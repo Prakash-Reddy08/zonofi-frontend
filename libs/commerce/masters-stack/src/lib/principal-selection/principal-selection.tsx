@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigate, useLocation } from 'react-router-dom';
 import _ from 'lodash';
@@ -9,7 +9,11 @@ import {
   PHARMA_CUSTOMER_ROUTES,
   PHARMA_CUSTOMER_ROUTES_VARIABLES,
   ThemeContext,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
+import { SVGS } from '@zonofi/commerce-design-system';
+
 import {
   CustomerSummaryResponse,
   PrincipalInvite,
@@ -36,7 +40,7 @@ export const PrincipalSelectionScreen = () => {
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
-  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
+  const env = getConfigValue('ENV');
 
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
@@ -140,28 +144,38 @@ export const PrincipalSelectionScreen = () => {
           styles['header'],
           {
             backgroundColor: theme.principalHeader.background,
+            justifyContent:
+              env === Environment.PHARMAQA ? 'space-between' : 'flex-start',
           },
         ]}
       >
-        <Text
-          style={[
-            styles['topTitle'],
-            {
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-            },
-          ]}
-        >
-          Principals
-        </Text>
-        <Text
-          style={[
-            styles['subTitle'],
-            { fontFamily: theme.fontConfig.regular.fontFamily },
-          ]}
-        >
-          View transaction details for individual principal
-        </Text>
+        <View>
+          <Text
+            style={[
+              styles['topTitle'],
+              {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+              },
+            ]}
+          >
+            Principals
+          </Text>
+          <Text
+            style={[
+              styles['subTitle'],
+              { fontFamily: theme.fontConfig.regular.fontFamily },
+            ]}
+          >
+            View transaction details for individual principal
+          </Text>
+        </View>
+        {env === Environment.PHARMAQA && (
+          <Image
+            source={{ uri: SVGS.PharmaIcon }}
+            style={styles['imageStyle']}
+          />
+        )}
       </View>
       <View
         style={[
@@ -233,7 +247,9 @@ const styles = EStyleSheet.create({
   header: {
     height: '8.75%',
     width: '99%',
-    justifyContent: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingLeft: 20,
     // backgroundColor: '#2D2F39',
     borderRadius: 10,
@@ -277,6 +293,11 @@ const styles = EStyleSheet.create({
     alignContent: 'space-between',
     flexWrap: 'wrap',
     overflowY: 'scroll',
+  },
+  imageStyle: {
+    width: 60,
+    height: 30,
+    marginRight: 20,
   },
 });
 

@@ -66,7 +66,11 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
       orderData.forEach((order) => {
         selectedIds.forEach((id) => {
           if (id === order.id) {
-            cnt += order?.skuCount ?? 0;
+            order?.lines?.forEach((orderLine) => {
+              if (orderLine.quantity > 0) {
+                cnt += 1;
+              }
+            });
           }
         });
       });

@@ -78,6 +78,11 @@ export const principalOrderConfig: Record<
     isVisible: false,
     isAdditional: true,
   },
+  headerDivision: {
+    name: 'Header Division',
+    isAdditional: true,
+    isVisible: false,
+  },
   divisions: {
     name: 'Divisions',
     isVisible: false,
@@ -105,10 +110,5 @@ export const principalOrderConfig: Record<
     isVisible: false,
     isAdditional: true,
     alignment: 'flex-end',
-  },
-  headerDivision: {
-    name: 'Header Division',
-    isAdditional: true,
-    isVisible: false,
   },
 };

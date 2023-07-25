@@ -75,6 +75,11 @@ export const customerOrderConfig: Record<
     name: 'Order Savings',
     isVisible: false,
     isAdditional: true,
+  }, 
+  headerDivision: {
+    name: 'Header Division',
+    isAdditional: true,
+    isVisible: false,
   },
   divisions: {
     name: 'Divisions',
@@ -105,13 +110,7 @@ export const customerOrderConfig: Record<
     isAdditional: true,
     alignment: 'flex-end',
   },
-
   download: {
     name: '',
-  },
-  headerDivision: {
-    name: 'Header Division',
-    isAdditional: true,
-    isVisible: false,
   },
 };

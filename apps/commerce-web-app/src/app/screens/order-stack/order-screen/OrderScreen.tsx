@@ -29,6 +29,7 @@ import {
   LoadingSpinner,
   PHARMA_CUSTOMER_ROUTES,
   PHARMA_CUSTOMER_ROUTES_VARIABLES,
+  useComponentDidUpdate,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -65,12 +66,15 @@ export const OrderScreen: React.FC = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [openCalender, setOpenCalender] = useState(false);
-  const [selectedTab, setSelectedTab] = useState(0);
+  const selectedOrderTab = location.state && location.state.selectedTab;
+  const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [pageNo, setPageNo] = useState(1);
-  const [poPageNo, setPoPageNo] = useState(1);
-  const [pageDetails, setPageSize] = useState(pagination);
-  const [poPageDetails, setPoPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(location?.state?.pageNo ?? 1);
+  const [poPageNo, setPoPageNo] = useState(location?.state?.poPageNo ?? 1);
+  const [pageSize, setPageSize] = useState(location?.state?.pageSize ?? 20);
+  const [poPageSize, setPoPageSize] = useState(
+    location?.state?.poPageSize ?? 20
+  );
   const [fetch, response] = useListOrdersMutation();
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
     useListOrdersMutation();
@@ -82,17 +86,9 @@ export const OrderScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('DESC');
   const [filterEmpty, setFilterEmpty] = useState(false);
   const [filterEmptyPO, setFilterEmptyPO] = useState(false);
-  const selectedOrderTab = location.state && location.state.selectedTab;
 
   const orderColumnConfig = UseTableConfigSelector('Orders');
   const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
-
-  const onSelectPage = (pageSize: number) => {
-    dispatch(updatePaginationKey(pageSize));
-    setPageSize(pageSize);
-    setPoPageSize(pageSize);
-    setPageNo(1);
-  };
 
   const handleNavigate = (id: number) => {
     navigate(
@@ -100,7 +96,7 @@ export const OrderScreen: React.FC = () => {
         selectedPrincipalName
       ) + PHARMA_CUSTOMER_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id),
       {
-        state: { selectedTab: selectedTab },
+        state: { selectedTab, pageNo, pageSize },
       }
     );
     // navigate(
@@ -122,7 +118,7 @@ export const OrderScreen: React.FC = () => {
         selectedPrincipalName
       ) + PHARMA_CUSTOMER_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(id),
       {
-        state: { selectedTab: selectedTab },
+        state: { selectedTab, poPageNo, poPageSize },
       }
     );
     // navigate()
@@ -164,7 +160,7 @@ export const OrderScreen: React.FC = () => {
   }, [ordersEnterlistResponse]);
 
   const getOrders = () => {
-    if (selectedPrincipal.sellerId && pageNo && pageDetails) {
+    if (selectedPrincipal.sellerId && pageNo && pageSize) {
       fetch({
         params: {
           customerWorkspaceId: selectedPrincipal.customerId,
@@ -174,7 +170,7 @@ export const OrderScreen: React.FC = () => {
           workspaceId: selectedPrincipal.sellerId,
           customerId: selectedPrincipal.inviteId,
           pageNo: pageNo,
-          pageSize: pageDetails,
+          pageSize: pageSize,
           sortBy: sortBy,
           sortDirection: sortDirection,
           includeSummary: true,
@@ -202,18 +198,12 @@ export const OrderScreen: React.FC = () => {
   };
 
   const tabDependencies = {
-    0: [
-      selectedPrincipal,
-      dateSelectionRange,
-      pageNo,
-      pageDetails,
-      sortDirection,
-    ],
+    0: [selectedPrincipal, dateSelectionRange, pageNo, pageSize, sortDirection],
     1: [
       selectedPrincipal,
       dateSelectionRange,
       poPageNo,
-      poPageDetails,
+      poPageSize,
       sortDirection,
     ],
   };
@@ -271,7 +261,7 @@ export const OrderScreen: React.FC = () => {
           body: {
             customerId: selectedPrincipal?.inviteId,
             pageNo: poPageNo,
-            pageSize: poPageDetails,
+            pageSize: poPageSize,
             sortDirection: sortDirection,
             sortBy: sortBy,
             includeSummary: true,
@@ -301,7 +291,24 @@ export const OrderScreen: React.FC = () => {
     setIsSearchShow(false);
   }, [searchTerm]);
 
+  useComponentDidUpdate(() => {
+    if (_.isEmpty(searchTerm)) {
+      if (selectedTab === 0) {
+        getOrders();
+      } else {
+        fetchPoList();
+      }
+    }
+  }, [searchTerm]);
+
   const handleKeyEnter = () => {
+    if (selectedTab === 0) {
+      setPageNo(1);
+      setPageSize(20);
+    } else {
+      setPoPageNo(1);
+      setPoPageSize(20);
+    }
     setShowSearchCard(false);
     handleSearch('keyEnter');
     setIsSearchShow(true);
@@ -313,7 +320,7 @@ export const OrderScreen: React.FC = () => {
       body: {
         customerId: selectedPrincipal?.inviteId,
         pageNo: poPageNo,
-        pageSize: poPageDetails,
+        pageSize: poPageSize,
         sortDirection: sortDirection,
         sortBy: sortBy,
         includeSummary: true,
@@ -404,12 +411,6 @@ export const OrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (selectedOrderTab !== null) {
-      setSelectedTab(selectedOrderTab);
-    }
-  }, []);
-
-  useEffect(() => {
     if (
       !_.isEmpty(response?.data?.order) ||
       !_.isEmpty(responsePo?.data?.files)
@@ -434,6 +435,14 @@ export const OrderScreen: React.FC = () => {
     return () => {
       dispatch(clearAppliedFilter());
     };
+  }, [selectedTab]);
+
+  // on tab switching page no. & page size should have default value
+  useComponentDidUpdate(() => {
+    setPageNo(1);
+    setPageSize(20);
+    setPoPageNo(1);
+    setPoPageSize(20);
   }, [selectedTab]);
 
   const tabs = ['Orders', 'Track PO'];
@@ -522,11 +531,15 @@ export const OrderScreen: React.FC = () => {
             pageNo: selectedTab === 0 ? pageNo : poPageNo,
             lastPage: Math.ceil(
               selectedTab === 0
-                ? response?.data?.totalRecords / pageDetails ?? 0
-                : responsePo?.data?.totalRecords / pageDetails ?? 0
+                ? (isSearchShow
+                    ? orderSearchResponse?.data?.totalRecords
+                    : response?.data?.totalRecords) / pageSize ?? 0
+                : (isSearchShow
+                    ? poOrderSearchResponse?.data?.totalRecords
+                    : responsePo?.data?.totalRecords) / pageSize ?? 0
             ),
-            pageSize: selectedTab === 0 ? pageDetails : poPageDetails,
-            setPageSize: onSelectPage,
+            pageSize: selectedTab === 0 ? pageSize : poPageSize,
+            setPageSize: selectedTab === 0 ? setPageSize : setPoPageSize,
           }}
           tabs={{
             setSelectedTab: setSelectedTab,
