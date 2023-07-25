@@ -15,10 +15,11 @@ import _ from 'lodash';
 import { Divider } from 'react-native-paper';
 import { PoFile, PoSummary } from '@zonofi/seller-rtk-store';
 import CheckoutButton from '../checkout-button/checkout-button';
+import RecommondedCheckoutButton from '../recommonded-checkout-button/recommonded-checkout-button';
 
 /* eslint-disable-next-line */
 export interface CartSummaryProps {
-  cartType: 'unified' | 'mini';
+  cartType?: 'unified' | 'mini';
   summary?: PoSummary;
   selectedIds?: string[];
   orderType?: OrderImportSourceEnum;
@@ -247,6 +248,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
       ]}
     >
       {summaryData.map((item, index) =>
+        isRecommended ||
         cartType === 'unified' ||
         (cartType === 'mini' && miniCartData.includes(item.id))
           ? displayData(
@@ -266,6 +268,9 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           orderType={orderType}
           orderData={orderData ?? []}
         />
+      )}
+      {isRecommended && (
+        <RecommondedCheckoutButton selectedIds={selectedIds ?? []} />
       )}
     </View>
   );

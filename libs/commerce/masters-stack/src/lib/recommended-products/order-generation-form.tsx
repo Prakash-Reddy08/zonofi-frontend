@@ -1,8 +1,37 @@
 import { MenuItem, TextField } from '@mui/material';
-import { Button, ThemeContext, colors } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import {
+  Button,
+  DropDownOptions,
+  SelectDropDown,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
+import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
+
+const mockDivisionSelectList: DropDownOptions[] = [
+  {
+    id: '6ad1fa40-09a0-4bc5-ac24-b5c907a9e62e',
+    mainText: 'Metabolics',
+  },
+  {
+    id: '4e23e247-b18f-4713-975a-7def508bc672',
+    mainText: 'Invicta',
+  },
+  {
+    id: 'cdd90f64-349a-481e-9e20-166636af7a90',
+    mainText: 'Diabetes Maximus',
+  },
+  {
+    id: '3b7e2eb1-b334-4a1e-8a2e-ed303ddb89f0',
+    mainText: 'Hospital Care',
+  },
+  {
+    id: '335a1a40-fca3-4613-ae0c-457fcd04362c',
+    mainText: 'Diabetes Primus',
+  },
+];
 
 const mockDivisionList = [
   {
@@ -26,7 +55,6 @@ const mockDivisionList = [
     divisionName: 'Diabetes Primus',
   },
 ];
-
 const mockCfasList = [
   {
     cfaIds: 'a6d3f403-2436-4546-b967-dcdeefed1084',
@@ -69,14 +97,15 @@ const salesDaysList = [
   },
 ];
 
-
 export const OrderGenerationForm = () => {
   const disable = false;
   const { theme } = useContext(ThemeContext);
-
+  const [selectedIds, setSelectedIds] = useState<DropDownOptions>();
   const sx = {
     '& .MuiInputBase-root': {
       height: 38,
+      color: theme.text.primary,
+      fontSize: 16,
     },
     '& label': {
       '&.Mui-focused': {
@@ -94,8 +123,8 @@ export const OrderGenerationForm = () => {
         borderColor: '#5281B0',
       },
     },
-  }
-  
+  };
+
   return (
     <View
       style={[
@@ -114,7 +143,7 @@ export const OrderGenerationForm = () => {
             color: theme.text.primary,
             fontFamily: theme.fontConfig.bold.fontFamily,
             fontSize: 16,
-            width: '15%'
+            width: '15%',
           }}
         >
           Get Recommended Products based on
@@ -126,7 +155,7 @@ export const OrderGenerationForm = () => {
           label="Sales Days"
           defaultValue="30 Days"
           style={{
-            width: '15%'
+            width: '15%',
           }}
           sx={sx}
         >
@@ -141,7 +170,7 @@ export const OrderGenerationForm = () => {
           required
           defaultValue="1.5"
           style={{
-            width: '15%'
+            width: '15%',
           }}
           sx={sx}
         ></TextField>
@@ -159,7 +188,7 @@ export const OrderGenerationForm = () => {
           label="CFA"
           select
           style={{
-            width: '25%'
+            width: '25%',
           }}
           InputLabelProps={{ shrink: true }}
           sx={sx}
@@ -174,7 +203,7 @@ export const OrderGenerationForm = () => {
           label="Division"
           select
           style={{
-            width: '25%'
+            width: '25%',
           }}
           sx={sx}
           InputLabelProps={{ shrink: true }}
@@ -185,6 +214,18 @@ export const OrderGenerationForm = () => {
             </MenuItem>
           ))}
         </TextField>
+        {/* <View>
+          <SelectDropDown
+            title={'CFA Selection*'}
+            optionList={mockDivisionSelectList}
+            inlineView={true}
+            onSelect={(id) =>
+              setSelectedIds(mockDivisionSelectList.find((x) => x.id === id))
+            }
+            // @ts-ignore
+            initialValue={''}
+          />
+        </View> */}
       </View>
 
       <Button

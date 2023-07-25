@@ -15,12 +15,14 @@ export interface CheckoutSuccessModalProps {
   open: boolean;
   onClose: () => void;
   orderCounts: number;
+  isRecommended?: boolean;
 }
 
 export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   open,
   onClose,
   orderCounts,
+  isRecommended,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -28,6 +30,18 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   const cfaView = selectedPrincipal.isCfa;
 
   const navigation = useNavigation();
+
+  const successMessage = isRecommended ? (
+    <span>
+      <strong>Recommended </strong> with {orderCounts} {orderCounts > 1 ? `SKU's`: 'SKU'}
+      has been created and submitted successfully{' '}
+    </span>
+  ) : (
+    <span>
+      <strong>{orderCounts} Orders </strong>
+      has been created and submitted successfully{' '}
+    </span>
+  );
 
   return (
     <Modal
@@ -74,8 +88,7 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
                   textAlign: 'center',
                 }}
               >
-                <strong>{orderCounts} Orders </strong>
-                has been created and submitted successfully.
+                {successMessage}
               </Text>
             </View>
           </View>

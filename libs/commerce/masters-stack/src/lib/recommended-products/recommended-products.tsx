@@ -5,7 +5,6 @@ import { RecommendedProductsList } from './recommended-products-list';
 import { OrderGenerationForm } from './order-generation-form';
 
 const summaryProps = {
-  cartType: 'unified',
   summary: {
     totalSKUCount: 68,
     totalOrderValue: 1831.6,
@@ -16,7 +15,7 @@ const summaryProps = {
     grossOrderNumber: 1831.6,
   },
   selectedIds: [],
-  orderType: 'upload',
+  isRecommended: true,
 };
 
 export const RecommendedProducts = () => {

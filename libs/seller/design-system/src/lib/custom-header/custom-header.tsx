@@ -73,7 +73,7 @@ export interface CustomHeaderProps {
   };
   search?: {
     searchData?: any[];
-    handleKeyEnter: () => void;
+    handleKeyEnter?: () => void;
     renderSearchCard?: (item: any, search: string, keyboardItemMetaData?: KeyboardItemMetaData) => JSX.Element;
     showSearchCard?: boolean;
     onCancelSearch?: () => void;
