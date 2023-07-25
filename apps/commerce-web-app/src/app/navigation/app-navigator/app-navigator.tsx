@@ -21,7 +21,9 @@ import {
   CustomersScreen,
   CfaOrderScreen,
   SearchAndAddProductsScreen,
-  CfaUploadOrderSelectCustomerScreen
+  CfaUploadOrderSelectCustomerScreen,
+  ReturnsScreen,
+  ManualReturnScreen,
 } from '../../screens';
 import { ROUTES } from '../routes';
 
@@ -48,6 +50,14 @@ export const AppNavigator = () => {
         <Route
           path={ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}
           element={<OrderDetailsScreen />}
+        />
+        <Route
+          path={ROUTES.PRINCIPAL_RETURNS_SCREEN}
+          element={<ReturnsScreen />}
+        />
+        <Route
+          path={ROUTES.MANUAL_RETURN_SCREEN}
+          element={<ManualReturnScreen />}
         />
         <Route
           path={ROUTES.CFA_ORDER_DETAILS_SCREEN}

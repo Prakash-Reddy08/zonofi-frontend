@@ -1,4 +1,4 @@
-import { colors, ThemeContext, useKeyPress, LoadingSpinner, KeyboardItemMetaData} from '@zonofi/shared';
+import { colors, ThemeContext, useKeyPress, LoadingSpinner, KeyboardItemMetaData, Tag} from '@zonofi/shared';
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -6,19 +6,22 @@ import {
   TouchableOpacity,
   View,
   StyleSheet,
+  TextInput,
   Text,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { TextInput } from 'react-native-paper';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import {
+  addSearchKeyToList,
   dispatch,
   getSearchKey,
+  getSearchKeyList,
   updateSearchActive,
   updateSearchKey,
+  updateSearchKeyList,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import EmptyView from '../empty-view/empty-view';
@@ -32,11 +35,11 @@ export interface CustomSearchBarProps {
   showSearchCard?: boolean;
   viewColor?: string;
   placeholderText?: string;
-  title: string;
   getSearch?: (text: string) => void;
-  headerType?: string;
   onCancelSearch?: () => void;
-  isLoading?: boolean
+  isLoading?: boolean;
+  multipleKeys?: boolean;
+  borderless?: boolean;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -46,11 +49,11 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   showSearchCard = false,
   viewColor = 'transparent',
   placeholderText,
-  title,
   getSearch,
-  headerType,
   onCancelSearch,
   isLoading,
+  multipleKeys = false,
+  borderless = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -64,9 +67,13 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const listItemRefs = useRef<any[]>([]);
 
   const [keyboardItemMetaData, setSearchItemMetaData] = useState<KeyboardItemMetaData[]>([]);
+  const searchText = useAppSelector(getSearchKey);
+  const searchList = useAppSelector(getSearchKeyList);
 
   const onCancel = () => {
-    setText('');
+    if (multipleKeys) {
+      dispatch(updateSearchKeyList([]));
+    }
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     onCancelSearch && onCancelSearch();
@@ -89,9 +96,20 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       dispatch(updateSearchActive(true));
     }
   };
+  React.useEffect(() => {
+    getSearch && getSearch(searchText ?? '');
+  }, [searchText]);
 
   const handleKeyDown = (e: any) => {
-    if (e.nativeEvent.key === 'Enter') {
+    if (multipleKeys && searchText && !_.isEmpty(searchText)) {
+      if (e.nativeEvent.key === 'Enter' || e.nativeEvent.key === ' ') {
+        dispatch(addSearchKeyToList(searchText));
+        dispatch(updateSearchKey(''));
+        inputRef.current?.clear();
+        inputRef.current?.focus();
+      }
+    }
+    if (handleKeyEnter && e.nativeEvent.key === 'Enter') {
       handleKeyEnter();
     } else if (e.code === 'Tab') {
       e.nativeEvent.preventDefault();
@@ -109,9 +127,10 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
 
   const functionDebounce = debounce((txt) => {
-    dispatch(updateSearchKey(txt));
+    dispatch(updateSearchKey(txt.trim()));
     dispatch(updateSearchActive(true));
   }, 400);
+
   const handleChange = (txt: string) => {
     functionDebounce(txt);
     setText(txt);
@@ -240,14 +259,17 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     setSearchItemMetaData(tempArr);
   }, [data]);
 
+  const removeSearchKey = (item: string) => {
+    const temp = searchList?.filter((x) => x !== item) ?? [];
+    dispatch(updateSearchKeyList(temp));
+  };
+
   return (
     <View style={{ position: 'relative', flex: 1 }}>
       <View
         style={[
           styles.container,
-          {
-            backgroundColor: viewColor,
-          },
+          { borderWidth: borderless ? 0 : 1, backgroundColor: viewColor },
         ]}
       >
         <View style={[styles.inputBox]}>
@@ -258,21 +280,29 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             style={{ marginRight: 10 }}
             color={colors.gray.primary}
           />
+          {multipleKeys &&
+            searchList?.map((item: string) => (
+              <Tag
+                style={theme.searchKeyTags}
+                label={item}
+                iconRight={
+                  <Icon
+                    type="entypo"
+                    name="cross"
+                    size={12}
+                    color={theme.searchKeyTags.text}
+                    onPress={() => removeSearchKey(item)}
+                    style={{ alignSelf: 'center' }}
+                  />
+                }
+              />
+            ))}
           <TextInput
-            style={{ width: '90%' }}
-            theme={{
-              colors: {
-                primary: colors.transparent.color,
-                text: theme.text.primary,
-                accent: colors.transparent.color,
-                background: colors.transparent.color,
-              },
-              fonts: {
-                regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
-              },
+            style={{
+              width: '90%',
+              color: theme.text.primary,
+              ...theme.fontConfig.semiBold,
             }}
-            underlineColor={colors.transparent.color}
-            value={text}
             onKeyPress={handleKeyDown}
             onChangeText={handleChange}
             ref={inputRef}
@@ -280,19 +310,37 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             placeholderTextColor={'rgba(0,0,0,0.5)'}
           />
         </View>
-        <TouchableOpacity onPress={onCancel}>
-          <Icon
-            type={'antdesign'}
-            name={'close'}
-            color={theme.text.primary}
-            size={20}
-          />
-        </TouchableOpacity>
+        {multipleKeys ? (
+          <Text
+            style={{
+              ...theme.fontConfig.regular,
+              color: colors.grey.color,
+              fontSize: 10,
+            }}
+          >
+            <Icon
+              type="antdesign"
+              name="enter"
+              size={8}
+              color={colors.grey.color}
+            />{' '}
+            Press Enter
+          </Text>
+        ) : (
+          <TouchableOpacity onPress={onCancel}>
+            <Icon
+              type={'antdesign'}
+              name={'close'}
+              color={theme.text.primary}
+              size={20}
+            />
+          </TouchableOpacity>
+        )}
       </View>
       {showSearchCard &&
         renderSearchCard &&
-        !_.isUndefined(getSearchText) &&
-        !_.isEmpty(getSearchText) && (
+        !_.isUndefined(searchText) &&
+        !_.isEmpty(searchText) && (
           <View
             style={[
               styles.searchDropDown,
@@ -369,7 +417,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                 //       // }}
                 //     />
                 //   )
-                getSearchText.length > 2 && (
+                getSearchText?.length > 2 && (
                   <View
                     style={{
                       width: wp(90),
@@ -391,12 +439,12 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: 35,
+    // height: 35,
     borderWidth: 1,
     borderColor: '#5281B080',
     flexDirection: 'row',
     borderRadius: 6,
-    paddingVertical: 8,
+    // paddingVertical: 8,
     paddingHorizontal: 10,
     justifyContent: 'space-between',
     alignItems: 'center',

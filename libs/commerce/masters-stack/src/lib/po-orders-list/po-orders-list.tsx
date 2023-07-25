@@ -97,7 +97,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
             >
               {itemNumber}
             </Text>
-            <OrderTypeTag orderType={item.importSource} />
+            <OrderTypeTag type={item.importSource} category="Order" />
           </TouchableOpacity>
         ),
         orderDate: moment(item.uploadedDate).format('DD/MM/YYYY'),

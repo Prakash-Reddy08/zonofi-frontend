@@ -33,7 +33,7 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
-  DetailsHeader,
+  OrderDetailsHeader,
   OrderDetailsList,
   OrderDetailsSummary,
   ProductDetailsDrawer,
@@ -321,7 +321,7 @@ export const OrderDetailsScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1, marginHorizontal: 10 }}
     >
-      <DetailsHeader
+      <OrderDetailsHeader
         value={response?.data?.refOrderNumber}
         goBack={goBack}
         status={getStatus(response?.data?.status)}
@@ -371,6 +371,8 @@ export const OrderDetailsScreen: React.FC = () => {
                 },
                 showSearchCard: showSearchCard,
                 isLoading: searchResponse?.isLoading,
+                placeholderText:
+                  'Search by Order Number, PO Number and Company Order Number',
               }}
               columnsFilter={{
                 columns: additionalColumns,
@@ -383,9 +385,6 @@ export const OrderDetailsScreen: React.FC = () => {
                   );
                 },
               }}
-              placeholderText={
-                'Search by Order Number, PO Number and Company Order Number'
-              }
             />
             <AppliedSmartFilterView />
             <View style={{ zIndex: -1, flex: 1 }}>

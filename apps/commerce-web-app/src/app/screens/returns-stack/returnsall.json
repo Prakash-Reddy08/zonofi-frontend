@@ -1,0 +1,498 @@
+{
+    "data": {
+        "returns": [
+            {
+                "id": 16136,
+                "documentDate": "2023-07-17T13:49:05.996Z",
+                "customerName": "Pakshi Nigam",
+                "status": "SUBMITTED",
+                "returnOrderNo": "X98BO3P",
+                "erpOrderNumber": "015156428433",
+                "batchCount": 50,
+                "returnAmt":"20854.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 16137,
+                "documentDate": "2023-07-17T13:47:31.301Z",
+                "customerName": "Pavan Sanagapalli",
+                "status": "DRAFT",
+                "returnOrderNo": "",
+                "erpOrderNumber": "",
+                "batchCount": 11,
+                "returnAmt":"37067.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 16136,
+                "documentDate": "2023-07-17T13:43:02.263Z",
+                "customerName": "Rakesh Bhandari",
+                "status": "IN TRANSIT",
+                "returnOrderNo": "YSJJLIU",
+                "erpOrderNumber": "100616641323",
+                "batchCount": 41,
+                "returnAmt":"4377.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 16135,
+                "documentDate": "2023-07-17T13:43:02.262Z",
+                "customerName": "Teja Dandibotla",
+                "status": "RECEIVED",
+                "returnOrderNo": "37UMCKC",
+                "erpOrderNumber": "886504455742",
+                "batchCount": 36,
+                "returnAmt":"20,854.00",
+                "importSource": "e-mail"
+            },
+            {
+                "id": 16122,
+                "documentDate": "2023-07-17T13:04:27.428Z",
+                "customerName": "Gokuldas Bhandari",
+                "status": "SUBMITTED BY CFA",
+                "returnOrderNo": "37UMCKC",
+                "erpOrderNumber": "886504455742",
+                "batchCount": 36,
+                "returnAmt":"76328.00",
+                "importSource": ""
+            },
+            {
+                "id": 16117,
+                "documentDate": "2023-07-17T12:02:32.722Z",
+                "customerName": "Harshini Thota",
+                "status": "APPROVED BY CFA",
+                "returnOrderNo": "RMYKOTG",
+                "erpOrderNumber": "",
+                "batchCount": 16,
+                "returnAmt":"70337.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 16116,
+                "documentDate": "2023-07-17T11:51:27.465Z",
+                "customerName": "Yaditasri Haldar",
+                "status": "REJECTED BY CFA",
+                "returnOrderNo": "RMYKOTG",
+                "erpOrderNumber": "",
+                "batchCount": 16,
+                "returnAmt":"28141.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 16113,
+                "documentDate": "2023-07-17T11:38:07.536Z",
+                "customerName": "ABLY ENTERPRISES",
+                "status": "WAITING FOR CONFORMATION",
+                "returnOrderNo": "X7CSEJ0",
+                "erpOrderNumber": "552634524348",
+                "batchCount": 48,
+                "returnAmt":"86631.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 16042,
+                "documentDate": "2023-07-17T06:48:45.350Z",
+                "customerName": "Geetha Savant",
+                "status": "APPROVED",
+                "returnOrderNo": "X7CSEJ0",
+                "erpOrderNumber": "552634524348",
+                "batchCount": 48,
+                "returnAmt":"20854.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 16004,
+                "documentDate": "2023-07-17T05:26:57.483Z",
+                "customerName": "Alekhya Bandaru",
+                "status": "REJECTED",
+                "returnOrderNo": "T2Q2ZZZ",
+                "erpOrderNumber": "784062182522",
+                "batchCount": 13,
+                "returnAmt":"10878.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 15999,
+                "documentDate": "2023-07-17T05:18:57.583Z",
+                "customerName": "Arun Kumar",
+                "status": "REJECTED",
+                "returnOrderNo": "6SZZNL4",
+                "erpOrderNumber": "",
+                "batchCount": 21,
+                "returnAmt":"14325.00",
+                "importSource": "e-mail"
+            },
+            {
+                "id": 15997,
+                "documentDate": "2023-07-17T05:18:57.577Z",
+                "customerName": "ABLY ENTERPRISES",
+                "status": "SUBMITTED BY CFA",
+                "returnOrderNo": "Z3SH35G",
+                "erpOrderNumber": "584216546552",
+                "batchCount": 10,
+                "returnAmt":"37085.00",
+                "importSource": "e-mail"
+            },
+            {
+                "id": 15988,
+                "documentDate": "2023-07-16T21:29:31.519Z",
+                "customerName": "ABLY ENTERPRISES",
+                "status": "SUBMITTED BY CFA",
+                "returnOrderNo": "RMYKOTG",
+                "erpOrderNumber": "230706433245",
+                "batchCount": 37,
+                "returnAmt":"20854.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 15987,
+                "documentDate": "2023-07-16T20:50:09.528Z",
+                "customerName": "ABLY ENTERPRISES",
+                "status": "SUBMITTED",
+                "returnOrderNo": "RFDMYKOTG",
+                "erpOrderNumber": "230706433245",
+                "batchCount": 37,
+                "returnAmt":"20854.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 15986,
+                "documentDate": "2023-07-16T20:35:40.086Z",
+                "customerName": "ABLY ENTERPRISES",
+                "status": "SUBMITTED",
+                "returnOrderNo": "RMYKIIOTG",
+                "erpOrderNumber": "230706433245",
+                "batchCount": 37,
+                "returnAmt":"20854.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 15985,
+                "documentDate": "2023-07-16T20:05:15.728Z",
+                "customerName": "ABLY ENTERPRISES",
+                "status": "SUBMITTED",
+                "returnOrderNo": "RMYKJHGOTG",
+                "erpOrderNumber": "230706433245",
+                "batchCount": 37,
+                "returnAmt":"20854.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 15984,
+                "documentDate": "2023-07-16T19:54:20.787Z",
+                "customerName": "ABLY ENTERPRISES",
+                "status": "RECEIVED",
+                "returnOrderNo": "RMYKOTSDSG",
+                "erpOrderNumber": "230706433245",
+                "batchCount": 37,
+                "returnAmt":"20854.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 15983,
+                "documentDate": "2023-07-16T19:33:13.603Z",
+                "customerName": "ABLY ENTERPRISES",
+                "status": "RECEIVED",
+                "returnOrderNo": "RMYKOTSDSG",
+                "erpOrderNumber": "230706433245",
+                "batchCount": 37,
+                "returnAmt":"20854.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 15981,
+                "documentDate": "2023-07-16T19:30:19.668Z",
+                "customerName": "ABLY ENTERPRISES",
+                "status": "APPROVED BY CFA",
+                "returnOrderNo": "RMYKSDSOTG",
+                "erpOrderNumber": "230706433245",
+                "batchCount": 37,
+                "returnAmt":"20854.00",
+                "importSource": "manual"
+            },
+            {
+                "id": 15979,
+                "documentDate": "2023-07-16T19:27:31.323Z",
+                "customerName": "ABLY ENTERPRISES",
+                "status": "APPROVED BY CFA",
+                "returnOrderNo": "RMYKEWWOTG",
+                "erpOrderNumber": "230706433245",
+                "batchCount": 37,
+                "returnAmt":"20854.00",
+                "importSource": "manual"
+            }
+        ],
+        "status": {
+            "SUBMITTED": "submitted",
+            "DRAFT": "draft",
+            "IN_TRANSIT": "inTransit",
+            "RECEIVED": "received",
+            "SUBMITTED_BY_CFA": "SubmittedByCFA",
+            "APPROVED_BY_CFA": "ApprovedByCfa",
+            "REJECTED_BY_CFA": "RejectedByCFA",
+            "WAITING_FOR_CONFIRMATION": "WaitingForCNF",
+            "APPROVED": "Approved",
+            "REJECTED": "Rejected"
+        },
+        "facets": [],
+        "divisions": [
+            {
+                "divisionId": null,
+                "divisionName": null
+            },
+            {
+                "divisionId": "00feea76-04cd-46a1-933b-fc26a3a1406c",
+                "divisionName": null
+            },
+            {
+                "divisionId": "e8436e3f-5a59-4dda-a8c1-2bc4353c2809",
+                "divisionName": null
+            },
+            {
+                "divisionId": "6ad1fa40-09a0-4bc5-ac24-b5c907a9e62e",
+                "divisionName": "Metabolics"
+            },
+            {
+                "divisionId": "4e23e247-b18f-4713-975a-7def508bc672",
+                "divisionName": "Invicta"
+            },
+            {
+                "divisionId": "cdd90f64-349a-481e-9e20-166636af7a90",
+                "divisionName": "Diabetes Maximus"
+            },
+            {
+                "divisionId": "3b7e2eb1-b334-4a1e-8a2e-ed303ddb89f0",
+                "divisionName": "Hospital Care"
+            },
+            {
+                "divisionId": "335a1a40-fca3-4613-ae0c-457fcd04362c",
+                "divisionName": "Diabetes Primus"
+            },
+            {
+                "divisionId": "9889476e-fe52-4274-abd2-2a06bbce8a1b",
+                "divisionName": "GenNext"
+            },
+            {
+                "divisionId": "a7b28cf3-c4fe-4001-b496-998dd9f20505",
+                "divisionName": "GI Maxima"
+            },
+            {
+                "divisionId": "7188c9b4-dab9-4b9f-8bd6-1718572726bc",
+                "divisionName": "General Medicine"
+            },
+            {
+                "divisionId": "8a94318e-6798-401e-9dfa-7298b1a70c9f",
+                "divisionName": "Endura"
+            },
+            {
+                "divisionId": "8d24a829-68b3-49aa-a613-00c6799bceb4",
+                "divisionName": "Derma Magna"
+            },
+            {
+                "divisionId": "cd4f71f6-5c13-4c67-8a13-149148737051",
+                "divisionName": "Restora"
+            },
+            {
+                "divisionId": "43e5c9c8-47c6-466d-b5a2-1d1f7dde1069",
+                "divisionName": "Consumer Care"
+            },
+            {
+                "divisionId": "60d3424b-529f-4655-886f-a83b27fca057",
+                "divisionName": "WH- Mitera"
+            },
+            {
+                "divisionId": "7d0619d5-6952-4612-b5a1-a3227a0e304c",
+                "divisionName": "Novacare"
+            },
+            {
+                "divisionId": "a605ec19-c719-4bf7-b06a-3d3a2ad84fc1",
+                "divisionName": "Osvita"
+            },
+            {
+                "divisionId": "43e3f480-3c89-4ad1-879e-acd843debda3",
+                "divisionName": "GI Prima"
+            },
+            {
+                "divisionId": "1035702a-e1fa-47cc-ac25-e6c3fb1a74d1",
+                "divisionName": "GI Prospera"
+            },
+            {
+                "divisionId": "ca7bb257-803e-4513-b16a-ee624a6ce363",
+                "divisionName": "Orocare"
+            },
+            {
+                "divisionId": "e6e52773-b647-43f0-b2cc-225f0a5d630c",
+                "divisionName": "Multi Therapy"
+            },
+            {
+                "divisionId": "0d104109-7cc5-466d-bcbb-d4202791273a",
+                "divisionName": "Abbott Spectra"
+            },
+            {
+                "divisionId": "ae05a39d-72c5-40b5-8670-caab94797fab",
+                "divisionName": "Respicare"
+            },
+            {
+                "divisionId": "17fe0b47-edeb-4566-b0b4-b28d5175dc06",
+                "divisionName": "Derma Amore"
+            },
+            {
+                "divisionId": "a683509f-e3e0-4ab7-a750-c1bb01c8267c",
+                "divisionName": "Abbott Victora"
+            },
+            {
+                "divisionId": "d55683f0-3708-4aec-aa15-522a95ed3b7c",
+                "divisionName": "Infinia"
+            },
+            {
+                "divisionId": "1a02640d-027e-4405-9127-f1b9f436aae4",
+                "divisionName": "WH-Fostera"
+            },
+            {
+                "divisionId": "a241d54c-6821-4c77-80f8-ca3046810c4b",
+                "divisionName": "DIV-21"
+            },
+            {
+                "divisionId": "cb7cd1c2-3b16-4f68-8b8d-b04298a50613",
+                "divisionName": "Derma Prime"
+            },
+            {
+                "divisionId": "650d109b-53d6-4ec4-a6f0-8e788ab37eae",
+                "divisionName": "NeuroLife"
+            },
+            {
+                "divisionId": "6af63a18-f86f-4e35-83f7-95c362115ded",
+                "divisionName": "Insulin"
+            },
+            {
+                "divisionId": "d19f0997-77ba-4dfc-847f-a2e5ab146fa1",
+                "divisionName": "Vaccines"
+            },
+            {
+                "divisionId": "daee41b4-4992-4c0a-adcc-500f82e54458",
+                "divisionName": "APC_ARDX"
+            },
+            {
+                "divisionId": "c411beb7-1ddf-47c2-8a5c-677d57a6e1e9",
+                "divisionName": "Max In"
+            },
+            {
+                "divisionId": "d6ba6bae-6602-4905-859b-3bc512f61817",
+                "divisionName": "UNOcare"
+            },
+            {
+                "divisionId": "239290ea-39f5-46e3-b1ef-9d2021536891",
+                "divisionName": "GI Advance"
+            },
+            {
+                "divisionId": "1cb1a2ca-9ecb-46d6-9db0-eed053781a2a",
+                "divisionName": "Restora"
+            }
+        ],
+        "fulfillments": [
+            {
+                "cfaIds": "1d3cdb4c-0a3a-4758-844c-d5850c386906",
+                "cfaName": null
+            },
+            {
+                "cfaIds": "134b00ba-636d-4f6c-8fb1-f53434b3a516",
+                "cfaName": null
+            },
+            {
+                "cfaIds": "cb5b6719-7e19-4fa0-812e-5cb3623b9d3f",
+                "cfaName": null
+            },
+            {
+                "cfaIds": "278fff81-1d86-43ad-a6cc-ca46f94b3965",
+                "cfaName": null
+            },
+            {
+                "cfaIds": "636b8237-6f71-46bf-bdde-b4065563419a",
+                "cfaName": null
+            },
+            {
+                "cfaIds": "3f79ca34-7f92-4f1a-a874-84a7618643b0",
+                "cfaName": null
+            },
+            {
+                "cfaIds": "7b1163b4-33b1-4a8a-b88b-7ed519c72321",
+                "cfaName": null
+            },
+            {
+                "cfaIds": "f08581de-eeff-4dd8-876f-c35d6482f8d2",
+                "cfaName": null
+            },
+            {
+                "cfaIds": "a6d3f403-2436-4546-b967-dcdeefed1084",
+                "cfaName": "CFA-AHPL-HCS-Ghaziabad"
+            },
+            {
+                "cfaIds": "d646bb65-aa4f-4dfc-82bd-edbd95201b98",
+                "cfaName": "CFA AIL GHAZIABAD"
+            },
+            {
+                "cfaIds": "2127bf62-1e45-46ee-9e90-ca50dace37a6",
+                "cfaName": "CFA-AHPL-HCS-NAGPUR"
+            },
+            {
+                "cfaIds": "59e667cc-e5f2-4d8f-81b2-92871fb7ad91",
+                "cfaName": "CFA-AIL-NAGPUR"
+            },
+            {
+                "cfaIds": "cada486f-07b5-4019-8e71-86e412bf7614",
+                "cfaName": "CFA-AHPL-HCS-Mumbai"
+            },
+            {
+                "cfaIds": "77e43c51-d2ae-42bd-a262-2ebe00281ba8",
+                "cfaName": "CFA-AIL-Mumbai"
+            },
+            {
+                "cfaIds": "7e097505-cd10-46a6-b7e9-d40d5803cc6d",
+                "cfaName": "CFA-AIL-Cuttack"
+            },
+            {
+                "cfaIds": "779d8447-f801-4c1d-aebb-a79d34f04d35",
+                "cfaName": "CFA-AHPL-HCS-Bhubaneshwar"
+            },
+            {
+                "cfaIds": "cdb1e9aa-4be9-462e-a340-2872e26db2f9",
+                "cfaName": "CFA-2443"
+            },
+            {
+                "cfaIds": "f1e74811-90ed-42c6-8619-9a0f7711b051",
+                "cfaName": "CFA-2424"
+            },
+            {
+                "cfaIds": "e875ae01-f343-4a30-bdbe-5f61993df122",
+                "cfaName": "CFA AHPL VIJAYAWADA"
+            },
+            {
+                "cfaIds": "33adc4f6-cef7-4f3e-9c2c-8f9e5b85e919",
+                "cfaName": "CFA-AHPL-Cuttack"
+            },
+            {
+                "cfaIds": "3ed866c5-b008-464b-bff1-072fe3bfbcd4",
+                "cfaName": "CFA-AHPL-HCS-Bhubaneshwar"
+            },
+            {
+                "cfaIds": null,
+                "cfaName": null
+            }
+        ],
+        "customers": [],
+        "totalRecords": 369,
+        "startRecord": 1,
+        "endRecord": 20,
+        "totalOrderValue": "2294617414.37",
+        "totalSkuCount": "1553",
+        "totalAmountSaved": "14663066.55",
+        "invoicedTotalQuantity": "1064",
+        "invoicedTotalAmount": "73851.81",
+        "summary": {
+            "totalSubmitted": "4239402.23",
+            "pendingToApprove": "22834.00",
+            "pendingToReceive": "534483.00",
+            "creditReceived": "100000.00"
+        }
+    }
+}

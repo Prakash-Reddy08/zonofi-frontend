@@ -284,6 +284,68 @@ const appTheme: AppTheme = {
         borderRadius: 4,
       },
     },
+    returnTooltipTags: {
+      accepted: {
+        color: colors.apple.secondary,
+        text: colors.middleGreen.opacity10
+      },
+      rejected: {
+        text: colors.persianRed.color,
+        color: colors.persianRed.color,
+      },
+      templateNotFound: {
+        text: colors.persianRed.color,
+        color: colors.persianRed.color,
+      },
+      ticketCreated: {
+        text: colors.royalOrange.color,
+        color: colors.royalOrange.color,
+      }
+    },
+    returnStatusTags: {
+      draft: {
+        backgroundColor: colors.gray.opacity10,
+        borderColor: colors.gray.opacity10,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      },
+      submitted: {
+        backgroundColor: colors.mediumAquamarine.opacity10,
+        borderColor: colors.mediumAquamarine.opacity10,
+        text: colors.munsellGreen.color,
+        borderRadius: 4,
+      },
+      waiting: {
+        backgroundColor: colors.royalOrange.opacity10,
+        borderColor: colors.royalOrange.opacity10,
+        text: colors.royalOrange.color,
+        borderRadius: 4,
+      },
+      rejected: {
+        backgroundColor: colors.persianRed.opacity10,
+        borderColor: colors.persianRed.opacity10,
+        text: colors.persianRed.color,
+        borderRadius: 4,
+      },
+      transit: {
+        backgroundColor: colors.steelBlue.opacity10,
+        borderColor: colors.steelBlue.opacity10,
+        text: colors.steelBlue.color,
+        borderRadius: 4,
+      },
+      issued: {
+        backgroundColor: colors.paleLavender.opacity50,
+        borderColor: colors.paleLavender.opacity50,
+        text: colors.blueMagentaViolet.color,
+        borderRadius: 4,
+      },
+    },
+    searchKeyTags: {
+      backgroundColor: colors.steelBlue.opacity10,
+      borderColor: colors.steelBlue.opacity50,
+      text: colors.white.color,
+      borderRadius: 22,
+    },
     disabledButton: { background: colors.gray.color, text: colors.white.color },
     accordian: {
       openTitleBackground: colors.chineseBlack.color,
@@ -630,6 +692,68 @@ const appTheme: AppTheme = {
         borderRadius: 4,
       },
     },
+    returnTooltipTags: {
+      accepted: {
+        color: colors.apple.secondary,
+        text: colors.middleGreen.opacity10
+      },
+      rejected: {
+        text: colors.persianRed.color,
+        color: colors.persianRed.color,
+      },
+      templateNotFound: {
+        text: colors.persianRed.color,
+        color: colors.persianRed.color,
+      },
+      ticketCreated: {
+        text: colors.royalOrange.color,
+        color: colors.royalOrange.color,
+      }
+    },
+    returnStatusTags: {
+      draft: {
+        backgroundColor: colors.gray.opacity10,
+        borderColor: colors.gray.opacity10,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      },
+      submitted: {
+        backgroundColor: colors.mediumAquamarine.opacity10,
+        borderColor: colors.mediumAquamarine.opacity10,
+        text: colors.munsellGreen.color,
+        borderRadius: 4,
+      },
+      waiting: {
+        backgroundColor: colors.royalOrange.opacity10,
+        borderColor: colors.royalOrange.opacity10,
+        text: colors.royalOrange.color,
+        borderRadius: 4,
+      },
+      rejected: {
+        backgroundColor: colors.persianRed.opacity10,
+        borderColor: colors.persianRed.opacity10,
+        text: colors.persianRed.color,
+        borderRadius: 4,
+      },
+      transit: {
+        backgroundColor: colors.steelBlue.opacity10,
+        borderColor: colors.steelBlue.opacity10,
+        text: colors.steelBlue.color,
+        borderRadius: 4,
+      },
+      issued: {
+        backgroundColor: colors.paleLavender.opacity50,
+        borderColor: colors.paleLavender.opacity50,
+        text: colors.blueMagentaViolet.color,
+        borderRadius: 4,
+      },
+    },
+    searchKeyTags: {
+      backgroundColor: colors.steelBlue.opacity10,
+      borderColor: colors.steelBlue.opacity50,
+      text: colors.eerieBlack.teritiary,
+      borderRadius: 22,
+    },
     disabledButton: {
       background: colors.chineseWhite.primary,
       text: colors.gray.primary,
@@ -703,7 +827,7 @@ export interface ThemeContextInterface {
 
 export const ThemeContext = createContext<ThemeContextInterface>({
   theme: appTheme.dark,
-  toggleTheme: () => {},
+  toggleTheme: () => { },
 });
 
 interface ProviderProps {

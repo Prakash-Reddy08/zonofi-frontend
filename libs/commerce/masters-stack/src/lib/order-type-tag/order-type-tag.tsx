@@ -15,7 +15,8 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Divider } from 'react-native-paper';
 
 export interface OrderTypeTagProps {
-  orderType: string;
+  type: string;
+  category: 'Order' | 'Return';
   fileDateTime?: string;
   downloadFile?: () => void;
 }
@@ -30,7 +31,8 @@ interface OrderTypeConfig {
 }
 
 export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
-  orderType,
+  type,
+  category,
   fileDateTime,
   downloadFile,
 }) => {
@@ -39,26 +41,26 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
 
   const orderTypeConfig: OrderTypeConfig = {
     [OrderImportSourceEnum.MANUAL]: {
-      label: 'Manual Order',
+      label: `Manual ${category}`,
       svg: SVGS.SearchProperty,
       theme: theme.orderTypeTags.manual,
     },
     [OrderImportSourceEnum.UPLOAD]: {
-      label: 'Upload Order',
+      label: `Upload ${category}`,
       svg: SVGS.UploadFile,
       svgRight: SVGS.Info,
       theme: theme.orderTypeTags.upload,
     },
     [OrderImportSourceEnum.EMAIL]: {
-      label: 'Email Order',
+      label: `Email ${category}`,
       svg: SVGS.Bot,
       svgRight: SVGS.Info,
       theme: theme.orderTypeTags.email,
     },
   };
 
-  const config = orderTypeConfig[orderType]!;
-  const theming = config.theme;
+  const config = orderTypeConfig[type];
+  const theming = config?.theme;
 
   if (!config) {
     return null;
@@ -71,7 +73,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
       iconLeft={<CustomSvg svg={config.svg} colors={{ fill: theming?.text }} />}
       iconRight={
         config.svgRight ? (
-          orderType !== OrderImportSourceEnum.MANUAL && fileDateTime ? (
+          type !== OrderImportSourceEnum.MANUAL && fileDateTime ? (
             <CustomPopUp
               icon={
                 <CustomSvg

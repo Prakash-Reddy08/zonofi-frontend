@@ -173,7 +173,8 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             list={
               <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
                 <OrderTypeTag
-                  orderType={item.value}
+                  type={item.value}
+                  category="Order"
                   fileDateTime={summary?.documentDate}
                   downloadFile={onDownload}
                 />
@@ -213,7 +214,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         <LoadingSpinner size={'large'} />
       ) : (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'center'}}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             {upperSection
               .filter((x) => (!isCfaView ? x.id !== 'distributor' : x))
               .map((item) => displayData(item))}

@@ -27,7 +27,7 @@ import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import {
-  DetailsHeader,
+  OrderDetailsHeader,
   PODetailsSearchCard,
   PoOrderDetailsList,
   PoOrderDetailsSummary,
@@ -287,7 +287,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1, paddingBottom: '0.2%', marginHorizontal: 10 }}
     >
-      <DetailsHeader
+      <OrderDetailsHeader
         value={response?.data?.poNumber ?? '-'}
         isDownloading={isDownLoading}
         goBack={goBack}

@@ -36,6 +36,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 
@@ -356,7 +357,7 @@ export const SchemesScreen: React.FC = () => {
     });
   };
 
-  const headerRight = cfaView
+  const headerRight: HeaderFeatures[] = cfaView
     ? ['search', 'filter', 'calendar', 'pagination']
     : ['search', 'filter', 'calendar', 'break', 'pagination'];
 
@@ -415,9 +416,9 @@ export const SchemesScreen: React.FC = () => {
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
               isLoading: searchSchemesResponse?.isLoading,
+              placeholderText: 'Search by Scheme Code, SKU Code, Title',
             }}
             iconViewColor={theme.table.linearGradient.primary}
-            placeholderText="Search by Scheme Code, SKU Code, Title"
           />
           <AppliedSmartFilterView />
         </View>

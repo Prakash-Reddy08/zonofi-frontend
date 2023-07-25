@@ -16,7 +16,18 @@ export type ColumnKey =
   | CFASchemesColumnKey
   | CustomersColumnKey
   | OrderDetailsColumnKey
-  | CfaCustomersColumnKey;
+  | CfaCustomersColumnKey
+  | ReturnsAllColumnKey;
+
+export type ReturnsAllColumnKey =
+  | 'returnOrderNo'
+  | 'erpOrderNumber'
+  | 'date'
+  | 'status'
+  | 'returnAmt'
+  | 'batchCount'
+  | 'customerName'
+  | 'download';
 
 export type TrackPOColumnKey =
   | 'poNo'
@@ -279,6 +290,15 @@ export type RecommendedProductsColumnKey =
   | 'total'
   | 'packSize'
   | 'recommendedQty';
+export type CustomerManualReturnColumnKey =
+  | 'batchNo'
+  | 'product'
+  | 'expiryDate'
+  | 'pts'
+  | 'invoiceNo'
+  | 'category'
+  | 'returnQty'
+  | 'delete';
 
 export type TableKey =
   | 'trackPO'
@@ -297,7 +317,9 @@ export type TableKey =
   | 'customerProducts'
   | 'cfaProducts'
   | 'principalProducts'
-  | 'recommendedProducts';
+  | 'recommendedProducts'
+  | 'customerReturns'
+  | 'customerManualReturn';
 
 export interface ColumnConfig {
   name: string;
@@ -314,6 +336,7 @@ export interface ColumnConfig {
     | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
+  isComponent?: boolean;
   isCheckboxField?: boolean;
   checkboxIcon?: string;
   handleCheckboxClick?: () => void;
@@ -449,6 +472,10 @@ export interface TagStyle {
   borderRadius: number;
 }
 
+export interface TooltipStyle {
+  color?: string;
+  text?: string;
+}
 export interface Theme {
   primary: string;
   secondary: string;
@@ -666,12 +693,27 @@ export interface Theme {
     email: TagStyle;
     manual: TagStyle;
   };
+  returnTooltipTags: {
+    accepted: TooltipStyle;
+    rejected: TooltipStyle;
+    templateNotFound: TooltipStyle;
+    ticketCreated: TooltipStyle;
+  };
   orderStatusTags: {
     submitted: TagStyle;
     waiting: TagStyle;
     billed: TagStyle;
     cancelled: TagStyle;
   };
+  returnStatusTags: {
+    draft: TagStyle;
+    submitted: TagStyle;
+    waiting: TagStyle;
+    transit: TagStyle;
+    issued: TagStyle;
+    rejected: TagStyle;
+  };
+  searchKeyTags: TagStyle;
   disabledButton: {
     background: string;
     text: string;

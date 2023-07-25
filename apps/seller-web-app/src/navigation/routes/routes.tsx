@@ -60,9 +60,6 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
-  useLazyGetInvoiceListQuery,
-  useLazyGetKycDetailsQuery,
-  useSendLoginInfoToServerMutation,
   writeSessionData,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -78,61 +75,47 @@ const env = getConfigValue('ENV');
 const isPharma = env === Environment.PHARMAQA;
 const WorkspaceList = (props) => {
   const { workspaces, workspaceId } = props;
-  return (
-    <>
-      {workspaces?.map((workspace, key) => {
-        return (
-          <TouchableOpacity
-            key={key}
-            style={{
-              justifyContent: 'center',
-              marginTop: 15,
-            }}
-            onPress={() => {
-              dispatch(selectWorkspace(workspace));
-              dispatch(clearSession());
-              dispatch(removeEvents());
-            }}
-          >
-            <CustomAvatar
-              style={{
-                opacity: workspaceId === workspace.id ? 1 : 0.5,
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-              userName={workspace.spaceName}
-              source={workspace?.profilePic ?? ''}
-              skipDownload={true}
-              title={imageTitle(workspace.spaceName, 1)}
-              titleStyle={{
-                fontSize: 28,
-                alignSelf: 'center',
-                fontFamily: 'Fira Sans, sans-serif',
-                fontWeight: '900',
-              }}
-            />
-          </TouchableOpacity>
-        );
-      })}
-    </>
-  );
+  return workspaces?.map((workspace, key) => {
+    return (
+      <TouchableOpacity
+        key={key}
+        style={{
+          justifyContent: 'center',
+          marginTop: 15,
+        }}
+        onPress={() => {
+          dispatch(selectWorkspace(workspace));
+          dispatch(clearSession());
+          dispatch(removeEvents());
+        }}
+      >
+        <CustomAvatar
+          style={{
+            opacity: workspaceId === workspace.id ? 1 : 0.5,
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+          userName={workspace.spaceName}
+          source={workspace?.profilePic ?? ''}
+          skipDownload={true}
+          title={imageTitle(workspace.spaceName, 1)}
+          titleStyle={{
+            fontSize: 28,
+            alignSelf: 'center',
+            fontFamily: 'Fira Sans, sans-serif',
+            fontWeight: '900',
+          }}
+        />
+      </TouchableOpacity>
+    );
+  });
 };
 
 const WithLayout = (WrappedComponent) => (props) => {
-  const {
-    navigation,
-    threadCount,
-    channelCount,
-    isInZonoMoney,
-    user,
-    linkTo,
-    route,
-  } = props;
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+  const { navigation, isInZonoMoney, user, linkTo, route, theme } = props;
   const isCfa = user.inviteUserType === 'CFA';
 
   const renderAddWorkSpaceIcon = () => {
@@ -281,6 +264,8 @@ export const AppStackNavigator = (props: AppProps<'home'>) => {
   const isInZonoMoney = getIsInZonoMoney();
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   useEffect(() => {
     NavigationService.setUpLinkTo(linkTo);
@@ -297,6 +282,7 @@ export const AppStackNavigator = (props: AppProps<'home'>) => {
       user={user}
       workspaces={workspaces}
       workspaceId={workspaceId}
+      theme={theme}
     />
   );
 };
@@ -466,6 +452,10 @@ const linking = {
               searchAndAdd: {
                 path: 'searchAndAdd',
               },
+              returns: {
+                path: 'returns',
+              },
+              manualReturn: { path: 'manualReturn' },
             },
           },
           sales: {
@@ -720,6 +710,9 @@ const linking = {
               selectionhiearachy: {
                 path: 'selectionhiearachy',
               },
+              returns: {
+                path: 'returns',
+              },
             },
           },
           hierarchy: {
@@ -762,6 +755,7 @@ const linking = {
           orders: 'orders',
           invoices: 'invoices',
           ledger: 'ledger',
+          returns: 'returns',
         },
       },
     },
@@ -769,7 +763,7 @@ const linking = {
   getStateFromPath(path, config) {
     // You can perform own checks on the path
     console.log('in get state from path', path, config);
-    let redirectPaths = {
+    const redirectPaths = {
       '/channels': '/admin/channels',
       '/chat': '/admin/channels/chat',
       '/admin/chat': '/admin/channels/chat',
@@ -792,9 +786,6 @@ function Routes() {
   const isOnBoarding = sessionData?.session?.isOnBoarding ?? true;
   const isOnBoardingSuccess =
     sessionData?.session?.isOnBoardingSuccess ?? false;
-  const [sendLoginInfoToServer] = useSendLoginInfoToServerMutation();
-  const [getEkycDetails] = useLazyGetKycDetailsQuery();
-  const [getInvoicesDataFromServer] = useLazyGetInvoiceListQuery();
   const token = useAppSelector(getToken);
   const navigatorRef = React.useRef();
   const routeNameRef = React.useRef();
@@ -813,30 +804,6 @@ function Routes() {
       // getInvoicesData();
     }
   }, [workspaceData?.id]);
-
-  const getEkycData = async () => {
-    try {
-      const payload: any = {
-        workspaceId: workspaceData.id,
-        includeStep: true,
-      };
-      await getEkycDetails(payload);
-    } catch (error) {}
-  };
-
-  const getInvoicesData = async () => {
-    try {
-      const payload: any = {
-        endDate: `${moment().endOf('year').format('YYYY-MM-DD')} 23:59:59`,
-        startDate: `${moment().startOf('year').format('YYYY-MM-DD')} 00:00:00`,
-        isNoNeedToDispatch: true,
-        pageNo: 1,
-        pageSize: 1,
-        workspaceId: workspaceData.id,
-      };
-      await getInvoicesDataFromServer(payload);
-    } catch (error) {}
-  };
 
   const isUserDetailsVisible = !isPharma && !user?.firstName;
   const isTeamInviteScreenVisible = !isPharma && user?.teamInviteId;
@@ -872,7 +839,6 @@ function Routes() {
           }
         }}
       >
-
         <View style={{ flex: 1, width: '100%', height: '100%' }}>
           <Stack.Navigator
             initialRouteName="AuthStack"
@@ -902,42 +868,36 @@ function Routes() {
                 </>
               )
             ) : !(workSpacesPresentInStore && !isSuccess) ? (
-              <>
-                  {isUserDetailsVisible && !isPharma ? (
+              isUserDetailsVisible && !isPharma ? (
+                <Stack.Screen
+                  name="userDetails"
+                  component={UserDetailsLayout}
+                />
+              ) : !isTeamInviteScreenVisible && !isPharma ? (
+                <Stack.Screen
+                  name="CreateWorkspace"
+                  component={CreateWorkspaceStackNavigator}
+                />
+              ) : (
+                <>
                   <Stack.Screen
-                    name="userDetails"
-                    component={UserDetailsLayout}
+                    name="TeamInvite"
+                    component={AcceptTeamInvite}
+                    options={{
+                      animationEnabled: true,
+                      headerShown: false,
+                    }}
                   />
-                ) : (
-                  <>
-                        {!isTeamInviteScreenVisible && !isPharma ? (
-                      <Stack.Screen
-                        name="CreateWorkspace"
-                        component={CreateWorkspaceStackNavigator}
-                      />
-                    ) : (
-                      <>
-                        <Stack.Screen
-                          name="TeamInvite"
-                          component={AcceptTeamInvite}
-                          options={{
-                            animationEnabled: true,
-                            headerShown: false,
-                          }}
-                        />
-                        <Stack.Screen
-                          name="TeamInviteSuccess"
-                          component={SuccessInviteLayout}
-                          options={{
-                            animationEnabled: true,
-                            headerShown: false,
-                          }}
-                        />
-                      </>
-                    )}
-                  </>
-                )}
-              </>
+                  <Stack.Screen
+                    name="TeamInviteSuccess"
+                    component={SuccessInviteLayout}
+                    options={{
+                      animationEnabled: true,
+                      headerShown: false,
+                    }}
+                  />
+                </>
+              )
             ) : (
               <>
                 {!isOnBoardingSuccess ? (
