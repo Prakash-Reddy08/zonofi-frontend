@@ -25,6 +25,7 @@ import {
   HierarchyGroupLayout,
   CreateGroupsLayout,
   HierarchySegmentationLayout,
+  ImportLayout,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import { PHARMA_CUSTOMER_ROUTES } from '@zonofi/shared';
@@ -85,6 +86,10 @@ const PharmaRoutes: React.FC = () => {
               element={
                 <PharmaBaseLayout component={<SentTeamInviteListLayout />} />
               }
+            />
+            <Route
+              path={PHARMA_CUSTOMER_ROUTES.IMPORTS}
+              element={<PharmaBaseLayout component={<ImportLayout />} />}
             />
             {/* HIERARCHY */}
             <Route

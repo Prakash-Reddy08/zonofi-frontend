@@ -33,6 +33,7 @@ export const PHARMA_CUSTOMER_ROUTES = {
   HIERARCHY_GROUP_CREATE: '/admin/hierarchy/creategroups',
   HIERARCHY_SEGMENTATION: '/admin/hierarchy/segmentation',
   SETTINGS: '/admin/settings',
+  IMPORTS: '/admin/imports',
 };
 
 export const PHARMA_CUSTOMER_ROUTES_VARIABLES = {

@@ -136,7 +136,10 @@ const Menu = () => {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          // onPress={() => linkTo('/admin/imports')}
+          onPress={() => {
+            navigate(PHARMA_CUSTOMER_ROUTES.IMPORTS);
+            // linkTo('/admin/imports')
+          }}
           style={{ flexDirection: 'row', alignItems: 'center' }}
         >
           <Icon
