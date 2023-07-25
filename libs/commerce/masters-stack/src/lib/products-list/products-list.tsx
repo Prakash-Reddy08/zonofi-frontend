@@ -332,7 +332,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               }}
             >
               {allOffers.slice(0, 2).map((item) => {
-                console.log("item",item)
                 if (_.isString(item)) {
                   return item === 'isSpecial'
                     ? getTag('Special Product', SVGS.Special)
@@ -384,7 +383,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       }}
                     >
                       {additionalOffers.map((item) => {
-                        console.log("items...",item)
                         if (_.isString(item)) {
                           getTag(item, item === 'New' ? SVGS.New : SVGS.Folder);
                         } else {
