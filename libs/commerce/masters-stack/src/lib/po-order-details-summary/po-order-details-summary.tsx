@@ -168,7 +168,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
         {data.map((item) => {
           const bold = item.bold ?? false;
           return (
-            <View style={{ width: itemWidth }}>
+            <View  key={item.id} style={{ width: itemWidth }}>
               {item.id === 'orderVia' ? (
                 <DetailsItem
                   heading={item.header}
