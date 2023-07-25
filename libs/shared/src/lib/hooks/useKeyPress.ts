@@ -8,7 +8,7 @@ export interface KeyboardItemMetaData {
   keyboardListIndex: number;
 }
 
-type KeyType = 'ArrowUp'| 'ArrowDown'| 'Enter'| 'Backspace' | 'Tab' | 'Escape' | 'Shift'
+type KeyType = 'ArrowUp'| 'ArrowDown'| 'Enter'| 'Backspace' | 'Tab' | 'Escape' | 'Shift' | 's'
 
 export const useKeyPress = (
   targetKeys: KeyType[],

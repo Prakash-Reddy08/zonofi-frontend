@@ -211,7 +211,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       changeQuantityToCart(Action.add);
     } else if (e.nativeEvent.key === 'ArrowDown') {
       e.nativeEvent.preventDefault();
-      changeQuantityToCart(Action.delete);
+      if(!((Number(product.quantity) - qtyMultiplier) < minOrderQty)){
+        changeQuantityToCart(Action.delete);
+      }
     } else if (e.nativeEvent.key === 'Escape') {
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();

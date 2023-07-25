@@ -30,6 +30,7 @@ import {
   getSelectedCustomerDetails,
   Products,
   updateSearchKey,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -313,6 +314,7 @@ export const ProductsScreen: React.FC = () => {
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
+    dispatch(updateSearchActive(false));
     getProductSearch('keyEnter');
   };
 
@@ -470,7 +472,6 @@ export const ProductsScreen: React.FC = () => {
     ? ['search', 'filter', 'pagination']
     : ['search', 'filter', 'break', 'pagination'];
 
-  console.log('products screen rerendered');
   return (
     <>
       <LinearGradientCard
