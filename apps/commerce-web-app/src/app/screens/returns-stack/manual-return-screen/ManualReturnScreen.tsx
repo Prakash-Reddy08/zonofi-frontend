@@ -8,6 +8,7 @@ import {
   getConfigByTableKey,
   getSearchKeyList,
   updateHeaderVisible,
+  updateSearchKeyList,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -161,9 +162,10 @@ export const ManualReturnScreen: React.FC = () => {
     } else if (type === 'product') {
       temp = MOCK_DATA.map((x) => x.productSku);
     }
-    const remainingKeys = searchKeys?.filter((x) =>
-      temp.includes(x.toLowerCase())
+    const remainingKeys = searchKeys?.filter(
+      (x) => !temp.includes(x.toLowerCase())
     );
+    // dispatch(updateSearchKeyList([]));
     return (
       <View
         style={{
@@ -183,7 +185,9 @@ export const ManualReturnScreen: React.FC = () => {
               color: theme.status.danger,
             }}
           >
-            These batches are not found:
+            {`These ${
+              type === 'batch' ? 'batches' : 'products'
+            } are not found:`}
           </Text>
           {remainingKeys?.map((item: string) => (
             <Tag style={theme.searchKeyTags} label={item} />
