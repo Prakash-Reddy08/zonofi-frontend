@@ -332,6 +332,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               }}
             >
               {allOffers.slice(0, 2).map((item) => {
+                console.log("item",item)
                 if (_.isString(item)) {
                   return item === 'isSpecial'
                     ? getTag('Special Product', SVGS.Special)
@@ -383,6 +384,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       }}
                     >
                       {additionalOffers.map((item) => {
+                        console.log("items...",item)
                         if (_.isString(item)) {
                           getTag(item, item === 'New' ? SVGS.New : SVGS.Folder);
                         } else {
@@ -545,11 +547,11 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
+    padding:0
   },
   strikedText: {
     fontSize: 12,
     textDecorationLine: 'line-through',
-    marginLeft: 3,
     opacity: 0.7,
   },
   notStrikedText: {
