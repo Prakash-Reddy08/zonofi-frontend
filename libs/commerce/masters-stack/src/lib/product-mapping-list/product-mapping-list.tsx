@@ -109,6 +109,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
   const tabs = [
     `All (${mappedResponse?.length ?? 0})`,
+    `Mapped (${mappedProducts.length})`,
     `Unmapped (${unMappedCount})`,
   ];
 
@@ -719,6 +720,16 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             );
           })
         );
+      } else if (selectedTab === 1) {
+        setFilteredData(
+          mappedProducts.filter((item) => {
+            return (
+              item.principalErpSku?.includes(searchterm) ||
+              item.principalProductName?.toLowerCase()?.includes(searchterm) ||
+              item.distributorProductName.toLowerCase().includes(searchterm)
+            );
+          })
+        );
       } else {
         setFilteredData(
           unMappedData.filter((item) => {
@@ -733,6 +744,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     } else {
       if (selectedTab === 0) {
         setFilteredData(mappedResponse);
+      } else if (selectedTab === 1) {
+        setFilteredData(mappedProducts);
       } else {
         setFilteredData(unMappedData);
       }

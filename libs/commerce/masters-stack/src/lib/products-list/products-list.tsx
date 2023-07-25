@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { View, TouchableOpacity, Image } from 'react-native';
+import { View, TouchableOpacity, Image, Text, StyleSheet } from 'react-native';
 import {
   colors,
   ThemeContext,
@@ -99,6 +99,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
       const additionalOffers = allOffers.slice(2);
 
+      const disc = Number(product?.promotions[0]?.discount)
       return {
         id: product.id,
         skuCode: product.sku,
@@ -281,16 +282,33 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           />
         ),
         scheme: promotion?.promotion ?? '-',
-        pts: getFormattedAmount((product.price ?? 0) / 100),
+        pts: (
+          <View style={styles.ptsWrapper}>
+            <Text>
+              {getFormattedAmount((product.price ?? 0) / 100)}
+            </Text>
+            {!_.isNaN(disc) &&
+              <Text style={[
+                styles.strikedText,
+                {
+                  // color: 'rgba(128,128,128,0.7)'
+                  color:theme.details.subheader,
+                }
+              ]}>
+                {getFormattedAmount(((product.price ?? 0) / (100 - disc)))}
+              </Text>
+            }
+          </View >
+        ),
         ptr: getFormattedAmount((product.PTR ?? 0) / 100),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',
         margin:
-        product?.margin ?
-          Math.ceil(
-            parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
+          product?.margin ?
+            Math.ceil(
+              parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
               100
-          ) / 100 + '%' : '-',
+            ) / 100 + '%' : '-',
         packSize: product.packSize ?? '1',
         taxCategory: product.taxCategory.name,
         addToCart: product,
@@ -343,5 +361,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     </View>
   );
 };
-
+const styles = StyleSheet.create({
+  ptsWrapper: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start'
+  },
+  strikedText: {
+    fontSize: 12,
+    textDecorationLine: 'line-through',
+    marginLeft:3,
+    opacity:0.7
+  }
+})
 export default ProductsList;

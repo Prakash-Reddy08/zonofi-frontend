@@ -377,7 +377,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
           />
           <AppliedSmartFilterView />
         </View>
-        <View>
+        <View style={{ zIndex: -1 }}>
           {response?.isFetching ? (
             <View style={{ flex: 1, height: '100vh' }}>
               <ActivityIndicator
