@@ -1,16 +1,23 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import moment from 'moment';
 import {
   AllInclusiveTable,
   SchemeTypes,
   ColumnConfig,
   ColumnKey,
+  KeyboardItemMetaData,
+  useKeyPress,
+  scrollToItem,
 } from '@zonofi/shared';
 import {
   Scheme,
   useAppSelector,
   getActivePOOrderLines,
   POLineData,
+  getSearchActive,
+  dispatch,
+  updateSearchActive,
+  updateActiveKeyboardHandler,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -48,6 +55,107 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   selectedRows,
 }) => {
   const orderLines = useAppSelector(getActivePOOrderLines);
+  const [keyboardItemMetaData, setSearchItemMetaData] = useState<
+    KeyboardItemMetaData[]
+  >([]);
+  const containerRef = useRef<any>(null);
+  const listItemRefs = useRef<any[]>([]);
+  const [currentActiveIndex, setCurrentActiveIndex] = useState(0);
+  const isSearchActive = useAppSelector(getSearchActive);
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    // Schemes list handler
+    const container = containerRef.current;
+
+    if (container) {
+      let newCurrentIndex = currentActiveIndex;
+      if (event.shiftKey && event.code === 'Tab') {
+        event.preventDefault();
+        if (currentActiveIndex !== 0) {
+          newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
+          const tempArr = keyboardItemMetaData?.slice();
+          if (tempArr) {
+            tempArr[newCurrentIndex].keyboardEditQty = true;
+          }
+          setSearchItemMetaData(tempArr);
+          scrollToItem(containerRef, listItemRefs, newCurrentIndex);
+        }
+      } else if (event.key === 'Tab') {
+        event.preventDefault();
+        newCurrentIndex = Math.min(
+          currentActiveIndex + 1,
+          (schemes?.length ?? 0) - 1
+        );
+        const tempArr = keyboardItemMetaData?.slice();
+        if (tempArr) {
+          tempArr[newCurrentIndex].keyboardEditQty = true;
+        }
+        setSearchItemMetaData(tempArr);
+        scrollToItem(containerRef, listItemRefs, newCurrentIndex);
+      } else if (event.code === 'Enter') {
+        event.preventDefault();
+        const tempArr = keyboardItemMetaData?.slice();
+        if (tempArr) {
+          tempArr[currentActiveIndex].keyboardAddToCart = true;
+        }
+        setSearchItemMetaData(tempArr);
+      } else if (event.altKey && event.key === 's') {
+        dispatch(updateSearchActive(true));
+      }
+      setCurrentActiveIndex(newCurrentIndex);
+    }
+  };
+
+  useEffect(() => {
+    dispatch(updateActiveKeyboardHandler(handleKeyDown));
+  }, [schemes, keyboardItemMetaData, currentActiveIndex]);
+
+  const keyboardCallback = (selectedIndex: number, keyCombination?: string) => {
+    setSearchItemMetaData((prevState) => {
+      const tempArr = prevState;
+      let newCurrentIndex = selectedIndex;
+      if (keyCombination === 'tab') {
+        newCurrentIndex = Math.min(
+          selectedIndex + 1,
+          (schemes?.length ?? 0) - 1
+        );
+        tempArr[selectedIndex].keyboardEditQty = false;
+        tempArr[newCurrentIndex].keyboardEditQty = true;
+      } else if (keyCombination === 'shiftTab') {
+        newCurrentIndex = Math.max(selectedIndex - 1, 0);
+        tempArr[selectedIndex].keyboardEditQty = false;
+        tempArr[newCurrentIndex].keyboardEditQty = true;
+      } else if (keyCombination === 'delete') {
+        tempArr[newCurrentIndex].keyboardAddToCart = false;
+      } else if (keyCombination === 'escape' || keyCombination === 'blur') {
+        tempArr[newCurrentIndex].keyboardEditQty = false;
+      } else if (keyCombination === 'click') {
+        tempArr[newCurrentIndex].keyboardEditQty = true;
+      }
+      scrollToItem(containerRef, listItemRefs, newCurrentIndex);
+      setCurrentActiveIndex(newCurrentIndex);
+      return tempArr;
+    });
+  };
+
+  useEffect(() => {
+    const tempArr: KeyboardItemMetaData[] = [];
+    if (schemes?.length) {
+      schemes?.forEach((item, index) => {
+        tempArr.push({
+          keyboardAddToCart: false,
+          keyboardIsActive: false,
+          keyboardEditQty: false,
+          keyboardCallback: keyboardCallback,
+          keyboardListIndex: index,
+        });
+      });
+    }
+    if (tempArr && tempArr[0]) {
+      tempArr[0].keyboardEditQty = true;
+    }
+    setSearchItemMetaData(tempArr);
+  }, [schemes, schemes[0]?.id]);
 
   const getSvgComponent = (icon: string) => {
     return (
@@ -66,7 +174,15 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
   const getRowCellDataMap = (schemes: Scheme[]) => {
     const newSchemes = schemes?.filter((x) => x?.promotionType !== null);
-    return newSchemes.map((item) => {
+    return newSchemes.map((item, index) => {
+      const isSelected = currentActiveIndex === index;
+      if (keyboardItemMetaData[index]) {
+        if (isSelected) {
+          keyboardItemMetaData[index].keyboardIsActive = true;
+        } else {
+          keyboardItemMetaData[index].keyboardIsActive = false;
+        }
+      }
       const promotionType = item.promotionType;
       const isBuyXGetY =
         promotionType === SchemeTypes.BUYXGETY ||
@@ -141,6 +257,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           ? `${item.discountPercentage}%`
           : '-',
         addToCart: {
+          keyboardItemMetaData: keyboardItemMetaData[index],
           enabled: !moment(item.endsAt).isBefore(moment()),
           id: Number(
             JSON.parse(
@@ -198,6 +315,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     <AllInclusiveTable
       columns={columns}
       data={getRowCellDataMap(schemes) ?? []}
+      containerRef={containerRef}
+      currentActiveIndex={currentActiveIndex}
+      listItemRefs={listItemRefs}
     />
   );
 };
