@@ -374,6 +374,7 @@ export const SchemesScreen: React.FC = () => {
           overflow: 'hidden',
           flex: 1,
           marginHorizontal: 8,
+          marginBottom: 8,
           padding: 8,
           paddingTop: 0,
           height: '100%',
