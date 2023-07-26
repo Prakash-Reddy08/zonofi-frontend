@@ -514,6 +514,25 @@ export const OrderScreen: React.FC = () => {
       key: filteredKey,
     }));
 
+  const getPaginationField = React.useCallback(
+    (field: string) => {
+      return (
+        (selectedTab === 0
+          ? isSearchShow
+            ? ordersEnterlistResponse?.data?.[field]
+            : response?.data?.[field]
+          : responsePo?.data?.[field]) ?? 0
+      );
+    },
+    [
+      isSearchShow,
+      ordersEnterlistResponse,
+      response,
+      responsePo,
+      selectedTab,
+    ]
+  );
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
@@ -551,28 +570,14 @@ export const OrderScreen: React.FC = () => {
           }}
           heading={{ text: 'orders' }}
           pagination={{
-            startRecord:
-              selectedTab === 0
-                ? response?.data?.startRecord ?? 0
-                : responsePo?.data?.startRecord ?? 0,
-            endRecord:
-              selectedTab === 0
-                ? response?.data?.endRecord ?? 0
-                : responsePo?.data?.endRecord ?? 0,
-            totalRecords:
-              selectedTab === 0
-                ? response?.data?.totalRecords ?? 0
-                : responsePo?.data?.totalRecords ?? 0,
+            startRecord: getPaginationField('startRecord'),
+            endRecord: getPaginationField('endRecord'),
+            totalRecords: getPaginationField('totalRecords'),
             setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
             pageNo: selectedTab === 0 ? pageNo : poPageNo,
             lastPage: Math.ceil(
-              selectedTab === 0
-                ? (isSearchShow
-                    ? orderSearchResponse?.data?.totalRecords
-                    : response?.data?.totalRecords) / pageSize ?? 0
-                : (isSearchShow
-                    ? poOrderSearchResponse?.data?.totalRecords
-                    : responsePo?.data?.totalRecords) / pageSize ?? 0
+              getPaginationField('totalRecords') /
+                (selectedTab === 0 ? pageSize : poPageSize)
             ),
             pageSize: selectedTab === 0 ? pageSize : poPageSize,
             setPageSize: selectedTab === 0 ? setPageSize : setPoPageSize,
