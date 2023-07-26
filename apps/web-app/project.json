@@ -1,4 +1,5 @@
 {
+  "name": "web-app",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/web-app/src",
   "projectType": "application",
@@ -19,7 +20,8 @@
         "assets": ["apps/web-app/src/favicon.ico", "apps/web-app/src/assets"],
         "styles": [],
         "scripts": [],
-        "webpackConfig": "apps/web-app/webpack.js"
+        "webpackConfig": "apps/web-app/webpack.js",
+        "isolatedConfig": true
       },
       "configurations": {
         "production": {

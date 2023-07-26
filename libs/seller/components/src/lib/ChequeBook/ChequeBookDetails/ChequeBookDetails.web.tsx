@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { View, BackHandler } from 'react-native';
+import {
+  View,
+
+  // BackHandler
+} from 'react-native';
 import {
   useIsFocused,
   useNavigation,
@@ -110,10 +114,10 @@ const ChequeBookDetails = () => {
   }, [searchText]);
 
   useEffect(() => {
-    BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
-    return () => {
-      BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
-    };
+    // BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
+    // return () => {
+    //   BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
+    // };
   }, [isSearchOpen]);
 
   const [fetchSignedUrl, responseSignedUrl] = useGetChequeSignUrlMutation();

@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     minHeight: 200,
-    padding: 20
+    padding: 20,
   },
   imgContainer: {
     width: '50%',
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: '15%',
+    gap: 5,
     flex: 1,
   },
   textStyle: {

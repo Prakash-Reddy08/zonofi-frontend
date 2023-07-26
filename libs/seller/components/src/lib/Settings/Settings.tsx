@@ -1,6 +1,6 @@
 //@ts-nocheck
 import React, { useEffect } from 'react';
-import { BackHandler } from 'react-native';
+// import { BackHandler } from 'react-native';
 import LoadingOverlay from '../LoadingOverlay';
 import Header from './header';
 import Sidebar from './sidebar';
@@ -53,10 +53,10 @@ export default (props) => {
   };
 
   useEffect(() => {
-    BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
-    return () => {
-      BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
-    };
+    // BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
+    // return () => {
+    //   BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
+    // };
   }, [activeTab]);
 
   const headerTitle = () => {

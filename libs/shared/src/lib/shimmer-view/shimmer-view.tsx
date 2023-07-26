@@ -1,13 +1,6 @@
-import {
-  ShimmerPlaceHolder,
-} from '../shimmer-place-holder/shimmer-place-holder';
-import {
-  fontConfig,
-} from '../fonts/fonts';
-import {
-  ShimmerRefObject,
-  ShimmerTextRefObject,
-} from '../types/interfaces';
+import { ShimmerPlaceHolder } from '../shimmer-place-holder/shimmer-place-holder';
+import { fontConfig } from '../fonts/fonts';
+import { ShimmerRefObject, ShimmerTextRefObject } from '../types/interfaces';
 import React, { forwardRef, Ref } from 'react';
 import { colors } from '../colors/colors';
 
@@ -24,11 +17,7 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 /* eslint-disable-next-line */
 export interface ShimmerViewProps {
   style?: StyleProp<ViewStyle>;
-  children:
-    | React.ReactChildren
-    | React.ReactChild
-    | React.ReactChild[]
-    | React.ReactChildren[];
+  children: React.ReactNode;
   width?: number;
   shimmerStyle?: StyleProp<ViewStyle>;
 }

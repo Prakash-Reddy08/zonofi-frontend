@@ -1,6 +1,10 @@
 // @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
-import { BackHandler, View } from 'react-native';
+import {
+  // BackHandler,
+
+  View,
+} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   useIsFocused,
@@ -78,10 +82,10 @@ const ClaimsAppWebView = (props) => {
 
   useEffect(() => {
     // Todo: add app back button handling
-    BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
-    return () => {
-      BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
-    };
+    // BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
+    // return () => {
+    //   BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
+    // };
   }, [webviewRoute]);
 
   const onChannelPress = (item) => {
@@ -109,7 +113,7 @@ const ClaimsAppWebView = (props) => {
   };
 
   if (!_.isUndefined(claimId) && claimId !== null) {
-    payload = {...payload, claimId, view: 'activities'}
+    payload = { ...payload, claimId, view: 'activities' };
   }
 
   const params = _pickBy(payload, _identity);

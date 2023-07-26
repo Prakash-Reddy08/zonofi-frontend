@@ -24,5 +24,6 @@
     }
   },
   "tags": [],
-  "implicitDependencies": ["zono-money-design-system"]
+  "implicitDependencies": ["zono-money-design-system"],
+  "name": "design-system-e2e"
 }

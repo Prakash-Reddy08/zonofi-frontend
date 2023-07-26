@@ -60,5 +60,6 @@
     }
   },
   "tags": [],
-  "implicitDependencies": ["seller-native-app"]
+  "implicitDependencies": ["seller-native-app"],
+  "name": "seller-native-app-e2e"
 }

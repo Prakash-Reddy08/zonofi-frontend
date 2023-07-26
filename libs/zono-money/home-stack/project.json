@@ -19,5 +19,6 @@
         "passWithNoTests": true
       }
     }
-  }
+  },
+  "name": "zono-money-home-stack"
 }

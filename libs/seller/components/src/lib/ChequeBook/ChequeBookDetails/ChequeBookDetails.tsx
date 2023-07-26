@@ -1,5 +1,9 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, BackHandler } from 'react-native';
+import {
+  View,
+
+  // BackHandler
+} from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
 import { connect } from 'react-redux';
@@ -112,10 +116,10 @@ const ChequeBookDetails = (props) => {
   // };
 
   useEffect(() => {
-    BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
-    return () => {
-      BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
-    };
+    // BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
+    // return () => {
+    //   BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
+    // };
   }, [isSearchOpen]);
 
   const hardwareBackPress = () => {

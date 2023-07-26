@@ -53,7 +53,6 @@
       "options": {
         "buildTarget": "communication-web-app:build",
         "hmr": true
-        
       },
       "configurations": {
         "development": {
@@ -64,7 +63,7 @@
           "buildTarget": "communication-web-app:build:production",
           "hmr": false,
           "host": "https://dl0q0x2ypdmdd.cloudfront.net",
-        "port": 443
+          "port": 443
         }
       }
     },
@@ -88,7 +87,6 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "communication-web-app:build",
-       
         "watch": true
       },
       "configurations": {

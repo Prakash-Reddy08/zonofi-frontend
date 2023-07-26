@@ -1,5 +1,11 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, PermissionsAndroid, Platform, Modal } from 'react-native';
+import {
+  View,
+
+  // PermissionsAndroid,
+  Platform,
+  Modal,
+} from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
 import axios from 'axios';
 import { useLinkTo, useIsFocused } from '@react-navigation/native';
@@ -112,21 +118,21 @@ const Location = (props) => {
   };
 
   const requestFineLocation = async () => {
-    try {
-      if (Platform.OS === 'android') {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
-        );
-        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-          getUserLocation();
-        }
-      } else {
-        getUserLocation();
-      }
-    } catch (err) {
-      console.log('errrrrrrr', err);
-      //
-    }
+    // try {
+    //   if (Platform.OS === 'android') {
+    //     const granted = await PermissionsAndroid.request(
+    //       PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
+    //     );
+    //     if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+    //       getUserLocation();
+    //     }
+    //   } else {
+    //     getUserLocation();
+    //   }
+    // } catch (err) {
+    //   console.log('errrrrrrr', err);
+    //   //
+    // }
   };
 
   const getUserLocation = async () => {

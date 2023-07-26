@@ -127,7 +127,7 @@ export function SelectColumnFilter({
                     color: 'white',
                   }}
                 >
-                  {option}
+                  {option as React.ReactNode}
                 </Text>
                 {selectedValue === option ? (
                   <View

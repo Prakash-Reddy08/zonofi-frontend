@@ -21,5 +21,6 @@
         "passWithNoTests": true
       }
     }
-  }
+  },
+  "name": "zono-money-onboarding-stack"
 }

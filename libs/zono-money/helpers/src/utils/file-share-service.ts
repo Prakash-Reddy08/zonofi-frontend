@@ -1,17 +1,20 @@
-import { PermissionsAndroid, Platform } from 'react-native';
+import {
+  // PermissionsAndroid,
+  Platform,
+} from 'react-native';
 // import ReactNativeBlobUtil from 'react-native-blob-util';
 import Share from 'react-native-share';
 import { getConfigValue } from './get-config';
 
 const requestPermission = async () => {
-  if (Platform.OS === 'android') {
-    await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS['WRITE_EXTERNAL_STORAGE']
-    );
-    await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS['READ_EXTERNAL_STORAGE']
-    );
-  }
+  // if (Platform.OS === 'android') {
+  //   await PermissionsAndroid.request(
+  //     PermissionsAndroid.PERMISSIONS['WRITE_EXTERNAL_STORAGE']
+  //   );
+  //   await PermissionsAndroid.request(
+  //     PermissionsAndroid.PERMISSIONS['READ_EXTERNAL_STORAGE']
+  //   );
+  // }
 };
 
 export const shareFile = (

@@ -23,5 +23,6 @@
         "passWithNoTests": true
       }
     }
-  }
+  },
+  "name": "field-collection-collection-stack"
 }

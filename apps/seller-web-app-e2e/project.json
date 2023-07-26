@@ -24,5 +24,6 @@
     }
   },
   "tags": [],
-  "implicitDependencies": ["seller-web-app"]
+  "implicitDependencies": ["seller-web-app"],
+  "name": "seller-web-app-e2e"
 }

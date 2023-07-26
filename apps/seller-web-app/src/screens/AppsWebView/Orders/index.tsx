@@ -1,6 +1,10 @@
 // @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
-import { BackHandler, View } from 'react-native';
+import {
+  // BackHandler,
+
+  View,
+} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   useIsFocused,
@@ -30,7 +34,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AlertMessage } from '@zonofi/seller-components';
 import { createUUID } from '@zonofi/seller-utilities';
-import { downloadPdf, downloadText, getConfigValue, downloadFile } from '@zonofi/shared';
+import {
+  downloadPdf,
+  downloadText,
+  getConfigValue,
+  downloadFile,
+} from '@zonofi/shared';
 
 const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
@@ -69,7 +78,7 @@ const OrdersAppWebView = () => {
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
   const [post, response] = useRegenerateTokenMutation();
-  const [download] =  useLazyDownloadOrderDataQuery()
+  const [download] = useLazyDownloadOrderDataQuery();
 
   useEffect(() => {
     if (selectedPrincipal) {
@@ -92,10 +101,10 @@ const OrdersAppWebView = () => {
 
   useEffect(() => {
     // Todo: add app back button handling
-    BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
-    return () => {
-      BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
-    };
+    // BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
+    // return () => {
+    //   BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
+    // };
   }, [webviewRoute]);
 
   // useEffect(() => {
@@ -146,12 +155,13 @@ const OrdersAppWebView = () => {
   }
   if (!_.isUndefined(orderId)) {
     payload = {
-    ...payload,
-    view: 'details',
-    orderId: orderId,
-    inviteId: selectedPrincipal.inviteId,
-    workspaceId: selectedPrincipal.principalWorkspaceId,
-    userWorkspaceId: selectedPrincipal.clientWorkspaceId}
+      ...payload,
+      view: 'details',
+      orderId: orderId,
+      inviteId: selectedPrincipal.inviteId,
+      workspaceId: selectedPrincipal.principalWorkspaceId,
+      userWorkspaceId: selectedPrincipal.clientWorkspaceId,
+    };
   }
 
   if (salesPage) {
@@ -217,7 +227,7 @@ const OrdersAppWebView = () => {
         localSessionOperations?.writeLocalSessionData({
           param: 'modeType',
           value: data?.modeType,
-        }),
+        })
       );
       buildLocalStorage(data?.modeType);
     }
@@ -252,7 +262,11 @@ const OrdersAppWebView = () => {
     //   { responseType: 'blob' }
     // );
     // const { downloadContentType, status, taskType, createdDate } =
-    const response = await download({workspaceId, orderId:parseInt(orderNum), downloadContentType: type })
+    const response = await download({
+      workspaceId,
+      orderId: parseInt(orderNum),
+      downloadContentType: type,
+    });
 
     if (type === 'pdf') {
       downloadPdf(response?.data, `${refId}.${type}`);

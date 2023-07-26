@@ -1,4 +1,5 @@
 {
+  "name": "zono-money-design-system",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/zono-money/design-system/src",
   "projectType": "library",
@@ -26,9 +27,7 @@
       "options": {
         "uiFramework": "@storybook/react",
         "port": 4400,
-        "config": {
-          "configFolder": "libs/zono-money/design-system/.storybook"
-        }
+        "configDir": "libs/zono-money/design-system/.storybook"
       },
       "configurations": {
         "ci": {
@@ -38,13 +37,11 @@
     },
     "build-storybook": {
       "executor": "@nrwl/storybook:build",
-      "outputs": ["{options.outputPath}"],
+      "outputs": ["{options.outputDir}"],
       "options": {
         "uiFramework": "@storybook/react",
-        "outputPath": "dist/storybook/design-system",
-        "config": {
-          "configFolder": "libs/zono-money/design-system/.storybook"
-        }
+        "configDir": "libs/zono-money/design-system/.storybook",
+        "outputDir": "dist/storybook/design-system"
       },
       "configurations": {
         "ci": {

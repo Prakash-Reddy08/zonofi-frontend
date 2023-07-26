@@ -62,5 +62,6 @@
     }
   },
   "tags": [],
-  "implicitDependencies": ["field-collection-native-app"]
+  "implicitDependencies": ["field-collection-native-app"],
+  "name": "field-collection-native-app-e2e"
 }

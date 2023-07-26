@@ -21,5 +21,6 @@
         "passWithNoTests": true
       }
     }
-  }
+  },
+  "name": "field-collection-auth-stack"
 }

@@ -126,7 +126,8 @@
       "@zonofi/zono-money-store": ["libs/zono-money/store/src/index.ts"],
       "@zonofi/zono-money-vendor-stack": [
         "libs/zono-money/vendor-stack/src/index.ts"
-      ]
+      ],
+      "react": [ "./node_modules/@types/react" ]
     }
   },
   "exclude": ["node_modules", "tmp"]

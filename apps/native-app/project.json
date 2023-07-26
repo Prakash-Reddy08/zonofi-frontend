@@ -72,5 +72,6 @@
       }
     }
   },
-  "tags": []
+  "tags": [],
+  "name": "native-app"
 }
