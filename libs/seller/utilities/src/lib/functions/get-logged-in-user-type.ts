@@ -7,20 +7,13 @@ import _ from 'lodash';
 
 type loggedInUserType = 'principal' | 'distributor' | 'cfa';
 
-export const useGetLoggedInUserType = () => {
-  let loggedInUserType: loggedInUserType;
-
-  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
+export const useGetLoggedInUserType = (): loggedInUserType => {
+  const userData = useAppSelector(getUserData);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  if (_.isEmpty(linkedWorkSpaces)) {
-    loggedInUserType = 'principal';
-  } else {
-    loggedInUserType = 'distributor';
+
+  if (userData.inviteUserType === 'CFA') {
+    return 'cfa';
   }
 
-  if (isCfa) {
-    loggedInUserType = 'cfa';
-  }
-
-  return loggedInUserType;
+  return _.isEmpty(linkedWorkSpaces) ? 'principal' : 'distributor';
 };
