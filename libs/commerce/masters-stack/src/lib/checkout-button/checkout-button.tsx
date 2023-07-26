@@ -194,9 +194,8 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
           dispatch(closeCartModal());
         }}
         orderCounts={
-          response?.data?.orders?.length && !_.isEmpty(response?.data?.orders)
-            ? response.data.orders.length
-            : Number(localStorage.getItem(`${orderType}`))
+          response?.data?.orders?.length ??
+          Number(localStorage.getItem(`${orderType}`))
         }
       />
     </>

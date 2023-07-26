@@ -119,6 +119,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                 { fontSize: 16, color: colors.white.color },
               ]}
               gradientColors={Object.values(theme.gradientFilter)}
+              disabled={isLoading}
               onPress={onCheckout}
               isLoading={isLoading}
             />
