@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import CartSummary from '../cart-summary/cart-summary';
 import { RecommendedProductsList } from './recommended-products-list';
 import { OrderGenerationForm } from './order-generation-form';
+import { mockProductsData } from './mock-products-data';
 
 const summaryProps = {
   summary: {
@@ -27,7 +28,7 @@ export const RecommendedProducts = () => {
       <OrderGenerationForm/>
       {/* @ts-ignore */}
       <CartSummary {...summaryProps} />
-      <RecommendedProductsList/>
+      <RecommendedProductsList data={mockProductsData}/>
     </>
   );
 };

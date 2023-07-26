@@ -1,7 +1,7 @@
-import { MenuItem, TextField } from '@mui/material';
 import {
   Button,
   DropDownOptions,
+  InputField,
   SelectDropDown,
   ThemeContext,
   colors,
@@ -10,7 +10,7 @@ import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 
-const mockDivisionSelectList: DropDownOptions[] = [
+const mockDivisionList: DropDownOptions[] = [
   {
     id: '6ad1fa40-09a0-4bc5-ac24-b5c907a9e62e',
     mainText: 'Metabolics',
@@ -33,97 +33,64 @@ const mockDivisionSelectList: DropDownOptions[] = [
   },
 ];
 
-const mockDivisionList = [
-  {
-    divisionId: '6ad1fa40-09a0-4bc5-ac24-b5c907a9e62e',
-    divisionName: 'Metabolics',
-  },
-  {
-    divisionId: '4e23e247-b18f-4713-975a-7def508bc672',
-    divisionName: 'Invicta',
-  },
-  {
-    divisionId: 'cdd90f64-349a-481e-9e20-166636af7a90',
-    divisionName: 'Diabetes Maximus',
-  },
-  {
-    divisionId: '3b7e2eb1-b334-4a1e-8a2e-ed303ddb89f0',
-    divisionName: 'Hospital Care',
-  },
-  {
-    divisionId: '335a1a40-fca3-4613-ae0c-457fcd04362c',
-    divisionName: 'Diabetes Primus',
-  },
-];
 const mockCfasList = [
   {
-    cfaIds: 'a6d3f403-2436-4546-b967-dcdeefed1084',
-    cfaName: 'CFA-AHPL-HCS-Ghaziabad',
+    id: 'a6d3f403-2436-4546-b967-dcdeefed1084',
+    mainText: 'CFA-AHPL-HCS-Ghaziabad',
   },
   {
-    cfaIds: 'd646bb65-aa4f-4dfc-82bd-edbd95201b98',
-    cfaName: 'CFA AIL GHAZIABAD',
+    id: 'd646bb65-aa4f-4dfc-82bd-edbd95201b98',
+    mainText: 'CFA AIL GHAZIABAD',
   },
   {
-    cfaIds: '2127bf62-1e45-46ee-9e90-ca50dace37a6',
-    cfaName: 'CFA-AHPL-HCS-NAGPUR',
+    id: '2127bf62-1e45-46ee-9e90-ca50dace37a6',
+    mainText: 'CFA-AHPL-HCS-NAGPUR',
   },
   {
-    cfaIds: '59e667cc-e5f2-4d8f-81b2-92871fb7ad91',
-    cfaName: 'CFA-AIL-NAGPUR',
+    id: '59e667cc-e5f2-4d8f-81b2-92871fb7ad91',
+    mainText: 'CFA-AIL-NAGPUR',
   },
   {
-    cfaIds: 'cada486f-07b5-4019-8e71-86e412bf7614',
-    cfaName: 'CFA-AHPL-HCS-Mumbai',
+    id: 'cada486f-07b5-4019-8e71-86e412bf7614',
+    mainText: 'CFA-AHPL-HCS-Mumbai',
   },
 ];
 
 const salesDaysList = [
   {
-    value: '10 Days',
-    label: '10',
+    mainText: '10 Days',
+    id: '10',
   },
   {
-    value: '20 Days',
-    label: '€',
+    mainText: '20 Days',
+    id: '20',
   },
   {
-    value: '30 Days',
-    label: '30',
+    mainText: '30 Days',
+    id: '30',
   },
   {
-    value: '40 Days',
-    label: '40',
+    mainText: '40 Days',
+    id: '40',
   },
 ];
 
 export const OrderGenerationForm = () => {
   const disable = false;
   const { theme } = useContext(ThemeContext);
-  const [selectedIds, setSelectedIds] = useState<DropDownOptions>();
-  const sx = {
-    '& .MuiInputBase-root': {
-      height: 38,
-      color: theme.text.primary,
-      fontSize: 16,
-    },
-    '& label': {
-      '&.Mui-focused': {
-        color: '#5281B0',
-      },
-      fontFamily: theme.fontConfig.bold.fontFamily,
-      color: theme.text.primary,
-      fontSize: 14,
-    },
-    '& .MuiOutlinedInput-root': {
-      '& fieldset': {
-        borderColor: '#5281B0',
-      },
-      '&.Mui-focused fieldset': {
-        borderColor: '#5281B0',
-      },
-    },
-  };
+  const [selectedDivision, setSelectedDivision] = useState<
+    DropDownOptions | undefined
+  >();
+  const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
+  const [selectedSalesDay, setSelectedSalesDay] = useState<
+    DropDownOptions | undefined
+  >(salesDaysList[2]);
+  const [qtyMultiplier, setQtyMultiplier] = useState('1.5');
+
+  console.log('selectedDivision ', selectedDivision);
+  console.log('selectedCfa ', selectedCfa);
+  console.log('selectedSalesDay ', selectedSalesDay);
+  console.log('qtyMultiplier ', qtyMultiplier);
 
   return (
     <View
@@ -148,33 +115,33 @@ export const OrderGenerationForm = () => {
         >
           Get Recommended Products based on
         </Text>
-        <TextField
-          id="outlined-select-currency"
-          select
-          required
-          label="Sales Days"
-          defaultValue="30 Days"
-          style={{
-            width: '15%',
-          }}
-          sx={sx}
-        >
-          {salesDaysList.map((option) => (
-            <MenuItem key={option.value} value={option.value}>
-              {option.label}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          label="Qty Multiplier"
-          required
-          defaultValue="1.5"
-          style={{
-            width: '15%',
-          }}
-          sx={sx}
-        ></TextField>
 
+        <View style={{ width: '15%' }}>
+          <SelectDropDown
+            backgroundColor={'#F1EFE6'}
+            title={'Sales Days*'}
+            optionList={salesDaysList}
+            inlineView={true}
+            onSelect={(id) =>
+              setSelectedSalesDay(salesDaysList.find((x) => x.id === id))
+            }
+            inputHeight={38}
+            initialValue={selectedSalesDay ? [selectedSalesDay] : null}
+            showCheckIcon={false}
+          />
+        </View>
+        <View style={{ width: '15%' }}>
+          <InputField
+            labelStyle={{
+              backgroundColor: '#F1EFE6',
+            }}
+            label="Qty Multiplier*"
+            initialValue={qtyMultiplier}
+            onChangeText={(text) => setQtyMultiplier(text)}
+            inputHeight={38}
+            isPadding={false}
+          />
+        </View>
         <Divider
           style={{
             backgroundColor: '#29346280',
@@ -182,50 +149,32 @@ export const OrderGenerationForm = () => {
             height: 38,
           }}
         />
-
-        <TextField
-          className="cfa"
-          label="CFA"
-          select
-          style={{
-            width: '25%',
-          }}
-          InputLabelProps={{ shrink: true }}
-          sx={sx}
-        >
-          {mockCfasList.map((option) => (
-            <MenuItem key={option.cfaIds} value={option.cfaIds}>
-              {option.cfaName}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          label="Division"
-          select
-          style={{
-            width: '25%',
-          }}
-          sx={sx}
-          InputLabelProps={{ shrink: true }}
-        >
-          {mockDivisionList.map((option) => (
-            <MenuItem key={option.divisionId} value={option.divisionId}>
-              {option.divisionName}
-            </MenuItem>
-          ))}
-        </TextField>
-        {/* <View>
+        <View style={{ width: '25%' }}>
           <SelectDropDown
-            title={'CFA Selection*'}
-            optionList={mockDivisionSelectList}
+            backgroundColor={'#F1EFE6'}
+            title={'CFA'}
+            optionList={mockCfasList}
             inlineView={true}
             onSelect={(id) =>
-              setSelectedIds(mockDivisionSelectList.find((x) => x.id === id))
+              setSelectedCfa(mockCfasList.find((x) => x.id === id))
             }
-            // @ts-ignore
-            initialValue={''}
+            inputHeight={38}
+            showCheckIcon={false}
           />
-        </View> */}
+        </View>
+        <View style={{ width: '25%' }}>
+          <SelectDropDown
+            backgroundColor={'#F1EFE6'}
+            title={'Division'}
+            optionList={mockDivisionList}
+            inlineView={true}
+            onSelect={(id) =>
+              setSelectedDivision(mockDivisionList.find((x) => x.id === id))
+            }
+            inputHeight={38}
+            showCheckIcon={false}
+          />
+        </View>
       </View>
 
       <Button

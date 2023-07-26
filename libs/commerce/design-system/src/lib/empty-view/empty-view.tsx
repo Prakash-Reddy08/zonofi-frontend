@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { Text, View, Image } from 'react-native';
@@ -6,10 +6,12 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface EmptyViewProps {
-  image: string;
+  image?: string;
   header: string;
-  subHeader: string;
+  subHeader?: string;
   action?: { text: string; function: () => void };
+  icon?: ReactNode;
+  headerStyle?: any;
 }
 
 export const EmptyView: React.FC<EmptyViewProps> = ({
@@ -17,6 +19,8 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
   header,
   subHeader,
   action,
+  icon,
+  headerStyle = {},
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -30,13 +34,17 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
         }}
       >
         <View>
-          <Image
-            source={{ uri: image }}
-            style={{
-              width: 64,
-              height: 56,
-            }}
-          />
+          {icon ? (
+            icon
+          ) : (
+            <Image
+              source={{ uri: image }}
+              style={{
+                width: 64,
+                height: 56,
+              }}
+            />
+          )}
         </View>
         <View
           style={{
@@ -50,19 +58,22 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
               ...theme.fontConfig.semiBold,
               color: theme.text.primary,
               fontSize: 16,
+              ...headerStyle,
             }}
           >
             {header}
           </Text>
-          <Text
-            style={{
-              ...theme.fontConfig.regular,
-              color: theme.filter.text,
-              fontSize: 12,
-            }}
-          >
-            {subHeader}
-          </Text>
+          {subHeader && (
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                color: theme.filter.text,
+                fontSize: 12,
+              }}
+            >
+              {subHeader}
+            </Text>
+          )}
         </View>
         {action && (
           <Text

@@ -11,10 +11,15 @@ import {
 import React, { useContext, useState } from 'react';
 import { Image, TextInput, TouchableOpacity } from 'react-native';
 import { View, Text } from 'react-native';
-import { SVGS } from '@zonofi/commerce-design-system';
-import { mockProductsData } from './mock-products-data';
-import { useReactTableCell} from '@zonofi/seller-utilities';
+import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { StyleSheet } from 'react-native';
+import { isEmpty } from 'lodash';
+import Icon from 'react-native-easy-icon';
+
+interface Props {
+  data: any[];
+}
 
 const SkuCodeAndProductTitleCell = ({
   skuCode,
@@ -24,7 +29,6 @@ const SkuCodeAndProductTitleCell = ({
   productTitle: string;
 }) => {
   const { theme } = useContext(ThemeContext);
-
   return (
     <View style={styles.productTitleContainer}>
       <View>
@@ -83,7 +87,7 @@ const RecommendedQntyCell = ({
   );
 };
 
-export const RecommendedProductsList = () => {
+export const RecommendedProductsList = ({ data }: Props) => {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [sortBy, setSortBy] = useState('stock');
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -91,15 +95,19 @@ export const RecommendedProductsList = () => {
     getConfigByTableKey('recommendedProducts')
   );
 
+  const [isLoading, setIsLoading] = useState(true);
+
+  const { theme } = useContext(ThemeContext);
+
   const checkBoxCell = (productId: number) => {
-    return(
+    return (
       <TouchableOpacity
         onPress={() => {
-        if(selectedIds.includes(productId)) {
-          setSelectedIds(selectedIds.filter(id => id !== productId));
-        } else {
-          setSelectedIds([...selectedIds, productId]);
-        }
+          if (selectedIds.includes(productId)) {
+            setSelectedIds(selectedIds.filter((id) => id !== productId));
+          } else {
+            setSelectedIds([...selectedIds, productId]);
+          }
         }}
         style={{
           paddingRight: 20,
@@ -109,8 +117,8 @@ export const RecommendedProductsList = () => {
         <Image
           source={{
             uri: selectedIds.includes(productId)
-                  ? SVGS.Checked
-                  : SVGS.DefaultCheck
+              ? SVGS.Checked
+              : SVGS.DefaultCheck,
           }}
           style={{
             height: 15,
@@ -119,12 +127,12 @@ export const RecommendedProductsList = () => {
         />
       </TouchableOpacity>
     );
-  }
+  };
 
   const getRowCellDataMap = (data: ProductVariants[]) => {
     return data?.map((product) => {
       return {
-        checkbox:  checkBoxCell(product?.id),
+        checkbox: checkBoxCell(product?.id),
         skuCodeAndProductTitle: (
           <SkuCodeAndProductTitleCell
             skuCode={product.sku}
@@ -153,15 +161,15 @@ export const RecommendedProductsList = () => {
   const checkboxData = {
     checkboxIcon:
       selectedIds?.length > 0
-        ? selectedIds?.length === mockProductsData?.length
+        ? selectedIds?.length === data?.length
           ? SVGS.Checked
           : SVGS.Neutral
         : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
-      if(selectedIds?.length === mockProductsData?.length) {
+      if (selectedIds?.length === data?.length) {
         setSelectedIds([]);
       } else {
-        setSelectedIds(mockProductsData.map(product => product?.id));
+        setSelectedIds(data.map((product) => product?.id));
       }
     },
   };
@@ -176,11 +184,33 @@ export const RecommendedProductsList = () => {
     checkboxData
   );
 
-  return (
-      <AllInclusiveTable
-        data={getRowCellDataMap(mockProductsData) ?? []}
-        columns={columns}
-      />
+  return isLoading ? (
+    <EmptyView
+      icon={
+        <Icon
+          type="ionicon"
+          name="sync-circle-outline"
+          size={64}
+          style={{
+            color: '#BFC0C2',
+          }}
+        />
+      }
+      header={'Fetching Products...'}
+      headerStyle={{
+        ...theme.fontConfig.italic,
+      }}
+    />
+  ) : isEmpty(data) ? (
+    <EmptyView
+      image={SVGS.NoProducts}
+      header={'No filtered products available.'}
+      subHeader={
+        'Kindly contact your Principal or support team to enable product catalogue.'
+      }
+    />
+  ) : (
+    <AllInclusiveTable data={getRowCellDataMap(data) ?? []} columns={columns} />
   );
 };
 
@@ -189,7 +219,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
   },
   textInput: {
-    textAlign:'center',
+    textAlign: 'center',
     width: 48,
     height: 30,
     backgroundColor: '#FFFFFF',
