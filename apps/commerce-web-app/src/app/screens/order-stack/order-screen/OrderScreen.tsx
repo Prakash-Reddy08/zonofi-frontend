@@ -5,9 +5,7 @@ import {
   useAppSelector,
   useListOrdersMutation,
   getPrincipalWorkspaceDetails,
-  getPaginationKey,
   dispatch,
-  updatePaginationKey,
   useListPoOrdersMutation,
   getConfigByTableKey,
   updateHeaderVisible,
@@ -19,6 +17,8 @@ import {
   clearAppliedFilter,
   updateSearchKey,
   updateSearchActive,
+  updateCalendarInputItem,
+  updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -54,7 +54,6 @@ export const OrderScreen: React.FC = () => {
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const pagination = useAppSelector(getPaginationKey);
   const cartModal = useAppSelector(getCartModalState);
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -85,6 +84,7 @@ export const OrderScreen: React.FC = () => {
   const orderColumnConfig = UseTableConfigSelector('Orders');
   const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
 
+  console.log(location.state, appliedFilters, 'filterstate-> order ');
 
   const handleNavigate = (id: number) => {
     navigate(
@@ -92,7 +92,7 @@ export const OrderScreen: React.FC = () => {
         selectedPrincipal?.type ?? ''
       )}/orderDetails?oid=${id}`,
       {
-        state: { selectedTab, pageNo, pageSize },
+        state: { selectedTab, pageNo, pageSize, dateSelectionRange },
       }
     );
     dispatch(updateSearchKey(''));
@@ -106,7 +106,7 @@ export const OrderScreen: React.FC = () => {
         selectedPrincipal?.type ?? ''
       )}/poOrderDetails?oid=${id}`,
       {
-        state: { selectedTab, poPageNo, poPageSize },
+        state: { selectedTab, poPageNo, poPageSize, dateSelectionRange },
       }
     );
     dispatch(updateSearchKey(''));
@@ -120,7 +120,7 @@ export const OrderScreen: React.FC = () => {
   const getSelectedIds = (key) => {
     const listInputItem = appliedFilters?.listInputItem;
     const selectedFilters = listInputItem && Object.entries(listInputItem);
-    const found = selectedFilters?.find(([k]) => k === key);
+    const found: any = selectedFilters?.find(([k]) => k === key);
     return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
   };
 
@@ -194,7 +194,12 @@ export const OrderScreen: React.FC = () => {
       if (!cartModal && selectedTab === 1) {
         fetchPoList();
       }
-    }, [cartModal, selectedTab, ...tabDependencies[selectedTab]])
+    }, [
+      cartModal,
+      selectedTab,
+      appliedFilters,
+      ...tabDependencies[selectedTab],
+    ])
   );
 
   const handleSearch = (eventType: string) => {
@@ -420,10 +425,44 @@ export const OrderScreen: React.FC = () => {
   //clear the applied filters on tab-change & unmount
   useEffect(() => {
     dispatch(clearAppliedFilter());
+    setDateSelectionRange({
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    });
     return () => {
       dispatch(clearAppliedFilter());
     };
   }, [selectedTab]);
+
+  useEffect(() => {
+    if (
+      location?.state?.dateSelectionRange &&
+      selectedTab === location?.state?.selectedTab
+    ) {
+      const selectionRange = location?.state?.dateSelectionRange;
+      setDateSelectionRange(selectionRange);
+      dispatch(
+        updateCalendarInputItem({
+          key: `${moment(selectionRange.startDate).format(
+            'DD MMMM YYYY'
+          )} - ${moment(selectionRange.endDate).format('DD MMMM YYYY')}`,
+          value: 'Applied Date',
+        })
+      );
+      dispatch(updateAppliedFilters());
+    }
+    return () => {
+      dispatch(clearAppliedFilter());
+      setDateSelectionRange({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    };
+  }, [
+    location?.state?.dateSelectionRange,
+    location?.state?.selectedTab,
+    selectedTab,
+  ]);
 
   // on tab switching page no. & page size should have default value
   useComponentDidUpdate(() => {
