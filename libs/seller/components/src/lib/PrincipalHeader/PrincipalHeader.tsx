@@ -59,14 +59,16 @@ const PrincipalHeader = ({ disable = false }) => {
   const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
 
   useEffect(() => {
-    fetch({
-      workspaceId: principalWorkspaceDetails.sellerId,
-      body: {
-        customerId: principalWorkspaceDetails.inviteId,
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
-    });
+    if (!_.isEmpty(principalWorkspaceDetails.inviteId)) {
+      fetch({
+        workspaceId: principalWorkspaceDetails.sellerId,
+        body: {
+          customerId: principalWorkspaceDetails.inviteId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
   }, [principalWorkspaceDetails]);
 
   React.useEffect(() => {
