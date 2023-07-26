@@ -129,13 +129,10 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   }, [response]);
 
   useEffect(() => {
-    if (selectedOrderCount || manualOrderCount) {
-      localStorage.setItem(
-        `${orderType}`,
-        orderType === OrderImportSourceEnum.MANUAL
-          ? String(manualOrderCount)
-          : String(selectedOrderCount)
-      );
+    if (orderType === OrderImportSourceEnum.MANUAL) {
+      localStorage.setItem(`${orderType}`, '1');
+    } else if (selectedIds.length) {
+      localStorage.setItem(`${orderType}`, String(selectedIds.length));
     }
   }, [orderType, orderData, selectedIds]);
 
@@ -197,8 +194,9 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
           dispatch(closeCartModal());
         }}
         orderCounts={
-          response?.data?.orders?.length ??
-          Number(localStorage.getItem(`${orderType}`))
+          response?.data?.orders?.length && !_.isEmpty(response?.data?.orders)
+            ? response.data.orders.length
+            : Number(localStorage.getItem(`${orderType}`))
         }
       />
     </>
