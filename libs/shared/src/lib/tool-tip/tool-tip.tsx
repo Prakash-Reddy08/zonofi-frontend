@@ -2,7 +2,6 @@ import React from 'react';
 import { Tooltip as MUIToolTip } from '@mui/material';
 import { View, Image } from 'react-native';
 
-
 interface TooltipProps {
   title: string;
   bgColor: string;
@@ -16,11 +15,11 @@ export const Tooltip: React.FC<TooltipProps> = ({
   bgColor,
   image,
   textColor,
-  text
+  text,
 }) => {
   return (
     <MUIToolTip title={title} placement="bottom" arrow={true}>
-      <View
+      <div
         style={{
           backgroundColor: bgColor,
           display: 'flex',
@@ -28,19 +27,16 @@ export const Tooltip: React.FC<TooltipProps> = ({
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: 4,
-          paddingHorizontal: 3,
-          paddingVertical: 2,
+          paddingRight: 3,
+          paddingLeft: 3,
+          paddingTop: 2,
+          paddingBottom: 2,
           width: '5vw',
         }}
       >
-        {
-          <View style={{ marginRight: 2 }}>
-            <Image
-              source={{ uri: image }}
-              style={{ height: 16, width: 16 }}
-            />
-          </View>
-        }
+        <View style={{ marginRight: 2 }}>
+          <Image source={{ uri: image }} style={{ height: 16, width: 16 }} />
+        </View>
         <p
           style={{
             fontFamily: 'sans-serif',
@@ -53,7 +49,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
         >
           {text}
         </p>
-      </View>
+      </div>
     </MUIToolTip>
   );
 };

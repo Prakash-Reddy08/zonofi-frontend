@@ -84,15 +84,13 @@ export const OrderScreen: React.FC = () => {
   const orderColumnConfig = UseTableConfigSelector('Orders');
   const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
 
-  console.log(location.state, appliedFilters, 'filterstate-> order ');
-
   const handleNavigate = (id: number) => {
     navigate(
       `/admin/${checkRouteType(
         selectedPrincipal?.type ?? ''
       )}/orderDetails?oid=${id}`,
       {
-        state: { selectedTab, pageNo, pageSize, dateSelectionRange },
+        state: { selectedTab, pageNo, pageSize, appliedFilters },
       }
     );
     dispatch(updateSearchKey(''));
@@ -106,7 +104,7 @@ export const OrderScreen: React.FC = () => {
         selectedPrincipal?.type ?? ''
       )}/poOrderDetails?oid=${id}`,
       {
-        state: { selectedTab, poPageNo, poPageSize, dateSelectionRange },
+        state: { selectedTab, poPageNo, poPageSize, appliedFilters },
       }
     );
     dispatch(updateSearchKey(''));
@@ -436,20 +434,31 @@ export const OrderScreen: React.FC = () => {
 
   useEffect(() => {
     if (
-      location?.state?.dateSelectionRange &&
+      location?.state?.appliedFilters &&
+      location?.state?.appliedFilters?.calendarInputItem &&
       selectedTab === location?.state?.selectedTab
     ) {
-      const selectionRange = location?.state?.dateSelectionRange;
-      setDateSelectionRange(selectionRange);
-      dispatch(
-        updateCalendarInputItem({
-          key: `${moment(selectionRange.startDate).format(
-            'DD MMMM YYYY'
-          )} - ${moment(selectionRange.endDate).format('DD MMMM YYYY')}`,
-          value: 'Applied Date',
-        })
-      );
-      dispatch(updateAppliedFilters());
+      const selectedDateFilters = location?.state?.appliedFilters
+        ?.calendarInputItem
+        ? (Object.entries(
+            location?.state?.appliedFilters?.calendarInputItem
+          ).flat(1)[0] as string)
+        : '';
+      if (!_.isEmpty(selectedDateFilters)) {
+        const temp = selectedDateFilters.split('-');
+        const selectionRange = {
+          startDate: new Date(moment(temp[0], 'DD MMMM YYYY').toISOString()),
+          endDate: new Date(moment(temp[1], 'DD MMMM YYYY').toISOString()),
+        };
+        setDateSelectionRange(selectionRange);
+        dispatch(
+          updateCalendarInputItem({
+            key: selectedDateFilters,
+            value: 'Applied Date',
+          })
+        );
+        dispatch(updateAppliedFilters());
+      }
     }
     return () => {
       dispatch(clearAppliedFilter());

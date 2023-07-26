@@ -3,6 +3,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -16,6 +17,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import {
   ErrorVariants,
+  KeyboardItemMetaData,
   ThemeContext,
   colors,
   fontConfig,
@@ -43,6 +45,7 @@ interface AddToCartProps {
   isDisabled?: boolean;
   defaultMOQ?: number;
   fromCart?: boolean;
+  keyboardItemMetaData?: KeyboardItemMetaData;
 }
 
 enum Action {
@@ -57,6 +60,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   isDisabled,
   fromCart,
   defaultMOQ,
+  keyboardItemMetaData,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -68,6 +72,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     () => <Text>Are you sure you want to delete this product?</Text>,
     []
   );
+
+  const [keyboardAddToCart, setKeyboardAddToCart] = useState(keyboardItemMetaData?.keyboardAddToCart);
+
+  const inputRef = useRef(null) as any;
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
@@ -88,7 +96,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [fromCart, orderLines, selectedOrder]);
 
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
-
+  const [tabInput, setTabInput] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -194,6 +202,67 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     [getQuantity, sendPostRequest]
   );
 
+  const handleKeyPress = (e: any) => {
+    setTabInput(false);
+    if (e.nativeEvent.key === 'Enter') {
+      updateQuantity(Number(quantity));
+    } else if (e.nativeEvent.key === 'ArrowUp') {
+      e.nativeEvent.preventDefault();
+      changeQuantityToCart(Action.add);
+    } else if (e.nativeEvent.key === 'ArrowDown') {
+      e.nativeEvent.preventDefault();
+      if(!((Number(product.quantity) - qtyMultiplier) < minOrderQty)){
+        changeQuantityToCart(Action.delete);
+      }
+    } else if (e.nativeEvent.key === 'Escape') {
+      e.nativeEvent.preventDefault();
+      inputRef.current?.blur();
+      keyboardItemMetaData?.keyboardCallback(
+        keyboardItemMetaData?.keyboardListIndex,
+        'escape'
+      );
+    } else if (e.shiftKey && e.nativeEvent.key === 'Tab') {
+      setTabInput(true);
+      e.nativeEvent.preventDefault();
+      inputRef.current?.blur();
+      keyboardItemMetaData?.keyboardCallback(
+        keyboardItemMetaData?.keyboardListIndex,
+        'shiftTab'
+      );
+    } else if (e.nativeEvent.key === 'Tab') {
+      setTabInput(true);
+      e.nativeEvent.preventDefault();
+      inputRef.current?.blur();
+      keyboardItemMetaData?.keyboardCallback(
+        keyboardItemMetaData?.keyboardListIndex,
+        'tab'
+      );
+    } else if (e.nativeEvent.key === 'Delete') {
+      e.nativeEvent.preventDefault();
+      changeQuantityToCart(Action.remove);
+      keyboardItemMetaData?.keyboardCallback(
+        keyboardItemMetaData?.keyboardListIndex,
+        'delete'
+      );
+    }
+  };
+
+  const handleClick = () => {
+    keyboardItemMetaData?.keyboardCallback(
+      keyboardItemMetaData?.keyboardListIndex,
+      'click'
+    );
+    setIsEdit(true);
+  };
+
+  const handleBlur = () => {
+    updateQuantity(Number(quantity));
+    keyboardItemMetaData?.keyboardCallback(
+      keyboardItemMetaData?.keyboardListIndex,
+      'blur'
+    );
+  };
+
   useEffect(() => {
     if (
       response?.isSuccess &&
@@ -224,6 +293,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         })
       );
       setOpenWarningModal(false);
+      keyboardItemMetaData?.keyboardCallback(
+        keyboardItemMetaData?.keyboardListIndex,
+        'delete'
+      );
     } else if (response?.isError) {
       dispatch(
         showToast({
@@ -237,6 +310,33 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     }
   }, [response]);
 
+  useEffect(() => {
+    if (keyboardItemMetaData?.keyboardAddToCart) {
+      if (product.quantity === 0) {
+        sendPostRequest(minOrderQty);
+      }
+    }
+    setKeyboardAddToCart(keyboardItemMetaData?.keyboardAddToCart);
+  }, [keyboardItemMetaData?.keyboardAddToCart]);
+
+  useEffect(() => {
+    if (keyboardItemMetaData?.keyboardEditQty) {
+      inputRef.current?.focus();
+      setIsEdit(true);
+    } else {
+      inputRef.current?.blur();
+      setIsEdit(false);
+    }
+  }, [keyboardItemMetaData?.keyboardEditQty]);
+
+  useEffect(()=>{
+    if(keyboardItemMetaData?.keyboardEditQty){
+      setQuantity(product?.quantity);
+      inputRef.current?.focus();
+      setIsEdit(true);
+    }
+  }, [product?.quantity])
+
   return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>
       {isLoading ? (
@@ -247,24 +347,45 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             sendPostRequest(defaultMOQ ? defaultMOQ : minOrderQty);
           }}
           disabled={isDisabled ? isDisabled : false}
+          style={
+            keyboardItemMetaData?.keyboardIsActive
+              ? {
+                  padding: 10,
+                  backgroundColor: theme?.table.underline,
+                  borderRadius: 6,
+                }
+              : {
+                  padding: 10,
+                }
+          }
         >
           <Text
-            style={{
-              fontSize: 16,
-              color: isDisabled
-                ? isDisabled
-                  ? '#808285'
-                  : theme?.table.underline
-                : theme?.table.underline,
-              ...fontConfig.default.medium,
-            }}
+            style={
+              keyboardItemMetaData?.keyboardIsActive
+                ? {
+                    fontSize: 16,
+                    color: 'white',
+                    ...fontConfig.default.medium,
+                  }
+                : {
+                    fontSize: 16,
+                    color: isDisabled
+                      ? isDisabled
+                        ? '#808285'
+                        : theme?.table.underline
+                      : theme?.table.underline,
+                    ...fontConfig.default.medium,
+                  }
+            }
           >
             Add to Cart
             <Icon
               type={'font-awesome'}
               name={'arrow-circle-right'}
               color={
-                isDisabled
+                keyboardItemMetaData?.keyboardIsActive
+                  ? 'white'
+                  : isDisabled
                   ? isDisabled
                     ? '#808285'
                     : theme?.table.underline
@@ -293,7 +414,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         >
           {isAllowedMultiplier && !response?.isLoading && baseUOM}
         </Text>
-        {isAllowedQnty && response?.isLoading && (
+        {isAllowedQnty && response?.isLoading && !tabInput && (
           <ActivityIndicator color={theme?.text.primary} size={16} />
         )}
         {/* {isAllowedMultiplier && (
@@ -374,14 +495,14 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             />
           </TouchableOpacity>
           <TextInput
+            ref={inputRef}
             onChangeText={(value) => {
               setIsEdit(true);
               setQuantity(Number(value));
             }}
             editable={!isLoading}
-            onKeyPress={(e) =>
-              e.nativeEvent.key === 'Enter' && updateQuantity(Number(quantity))
-            }
+            onKeyPress={handleKeyPress}
+            onFocus={handleClick}
             value={isEdit ? quantity : product.quantity.toString()}
             style={[
               styles.inputBox,
@@ -391,7 +512,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 fontSize: 14,
               },
             ]}
-            onBlur={() => updateQuantity(Number(quantity))}
+            onBlur={handleBlur}
           />
           <TouchableOpacity
             disabled={isLoading}

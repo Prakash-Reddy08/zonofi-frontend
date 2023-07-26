@@ -872,7 +872,6 @@ function Routes() {
           }
         }}
       >
-
         <View style={{ flex: 1, width: '100%', height: '100%' }}>
           <Stack.Navigator
             initialRouteName="AuthStack"
@@ -903,14 +902,14 @@ function Routes() {
               )
             ) : !(workSpacesPresentInStore && !isSuccess) ? (
               <>
-                  {isUserDetailsVisible && !isPharma ? (
+                {isUserDetailsVisible && !isPharma ? (
                   <Stack.Screen
                     name="userDetails"
                     component={UserDetailsLayout}
                   />
                 ) : (
                   <>
-                        {!isTeamInviteScreenVisible && !isPharma ? (
+                    {!isTeamInviteScreenVisible && !isPharma ? (
                       <Stack.Screen
                         name="CreateWorkspace"
                         component={CreateWorkspaceStackNavigator}
