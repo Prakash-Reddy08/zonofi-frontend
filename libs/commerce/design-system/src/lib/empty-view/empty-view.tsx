@@ -38,6 +38,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
             icon
           ) : (
             <Image
+              resizeMode="contain"
               source={{ uri: image }}
               style={{
                 width: 64,

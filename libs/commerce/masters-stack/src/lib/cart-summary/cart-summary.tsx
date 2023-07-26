@@ -245,6 +245,10 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           alignItems: 'center',
           justifyContent: 'space-between',
         },
+        isRecommended && {
+          paddingHorizontal: 15,
+          backgroundColor: theme.table.linearGradient.primary
+        }
       ]}
     >
       {summaryData.map((item, index) =>

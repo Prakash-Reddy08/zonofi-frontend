@@ -485,7 +485,7 @@ export const ProductsScreen: React.FC = () => {
           overflow: 'hidden',
           marginHorizontal: 8,
           marginBottom: 8,
-          padding: 8,
+          padding: cfaView && 8,
           paddingTop: 0,
           height: '100%',
         }}

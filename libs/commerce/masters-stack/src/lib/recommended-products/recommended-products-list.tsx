@@ -95,7 +95,7 @@ export const RecommendedProductsList = ({ data }: Props) => {
     getConfigByTableKey('recommendedProducts')
   );
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   const { theme } = useContext(ThemeContext);
 
@@ -204,10 +204,8 @@ export const RecommendedProductsList = ({ data }: Props) => {
   ) : isEmpty(data) ? (
     <EmptyView
       image={SVGS.NoProducts}
-      header={'No filtered products available.'}
-      subHeader={
-        'Kindly contact your Principal or support team to enable product catalogue.'
-      }
+      header={`Please provide the necessary information for Sales days and Qty multiplier,
+       then select "Generate Order" to view the list of products.`}
     />
   ) : (
     <AllInclusiveTable data={getRowCellDataMap(data) ?? []} columns={columns} />

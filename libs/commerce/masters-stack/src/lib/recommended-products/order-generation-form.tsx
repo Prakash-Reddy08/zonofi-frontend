@@ -87,11 +87,6 @@ export const OrderGenerationForm = () => {
   >(salesDaysList[2]);
   const [qtyMultiplier, setQtyMultiplier] = useState('1.5');
 
-  console.log('selectedDivision ', selectedDivision);
-  console.log('selectedCfa ', selectedCfa);
-  console.log('selectedSalesDay ', selectedSalesDay);
-  console.log('qtyMultiplier ', qtyMultiplier);
-
   return (
     <View
       style={[
@@ -208,7 +203,7 @@ export const OrderGenerationForm = () => {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    padding: 20,
+    padding: 15,
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 10,
