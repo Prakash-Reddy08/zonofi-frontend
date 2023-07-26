@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { View, TouchableOpacity, Image, Text, StyleSheet } from 'react-native';
 import {
   colors,
@@ -11,12 +11,18 @@ import {
   getFormattedAmount,
   SchemeTypes,
   Tag,
+  KeyboardItemMetaData,
+  useKeyPress,
+  scrollToItem,
 } from '@zonofi/shared';
 import {
   useAppSelector,
   ProductVariants,
   getActivePOOrderLines,
   POLineData,
+  getSearchActive,
+  dispatch,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -51,6 +57,102 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const [keyboardItemMetaData, setSearchItemMetaData] = useState<
+    KeyboardItemMetaData[]
+  >([]);
+  const containerRef = useRef<any>(null);
+  const listItemRefs = useRef<any[]>([]);
+  const [currentActiveIndex, setCurrentActiveIndex] = useState(0);
+  const isSearchActive = useAppSelector(getSearchActive);
+
+  useKeyPress('productsList', (event: KeyboardEvent) => {
+      // Product list handler
+      const container = containerRef.current;
+
+      if (container) {
+        let newCurrentIndex = currentActiveIndex;
+        if (event.shiftKey && event.code === 'Tab') {
+          event.preventDefault();
+          if (currentActiveIndex !== 0) {
+            newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
+            const tempArr = keyboardItemMetaData?.slice();
+            if (tempArr) {
+              tempArr[newCurrentIndex].keyboardEditQty = true;
+            }
+            setSearchItemMetaData(tempArr);
+            scrollToItem(containerRef, listItemRefs, newCurrentIndex);
+          }
+        } else if (event.key === 'Tab') {
+          event.preventDefault();
+          newCurrentIndex = Math.min(
+            currentActiveIndex + 1,
+            (data?.length ?? 0) - 1
+          );
+          const tempArr = keyboardItemMetaData?.slice();
+          if (tempArr) {
+            tempArr[newCurrentIndex].keyboardEditQty = true;
+          }
+          setSearchItemMetaData(tempArr);
+          scrollToItem(containerRef, listItemRefs, newCurrentIndex);
+        } else if (event.code === 'Enter') {
+          event.preventDefault();
+          const tempArr = keyboardItemMetaData?.slice();
+          if (tempArr) {
+            tempArr[currentActiveIndex].keyboardAddToCart = true;
+          }
+          setSearchItemMetaData(tempArr);
+        } else if (event.altKey && event.key === 's') {
+          dispatch(updateSearchActive(true));
+        }
+        setCurrentActiveIndex(newCurrentIndex);
+      }
+    }
+  );
+
+  const keyboardCallback = (selectedIndex: number, keyCombination?: string) => {
+    setSearchItemMetaData((prevState) => {
+      const tempArr = prevState;
+      let newCurrentIndex = selectedIndex;
+      if (keyCombination === 'tab') {
+        newCurrentIndex = Math.min(selectedIndex + 1, (data?.length ?? 0) - 1);
+        tempArr[selectedIndex].keyboardEditQty = false;
+        tempArr[newCurrentIndex].keyboardEditQty = true;
+      } else if (keyCombination === 'shiftTab') {
+        newCurrentIndex = Math.max(selectedIndex - 1, 0);
+        tempArr[selectedIndex].keyboardEditQty = false;
+        tempArr[newCurrentIndex].keyboardEditQty = true;
+      } else if (keyCombination === 'delete') {
+        tempArr[newCurrentIndex].keyboardAddToCart = false;
+      } else if (keyCombination === 'escape' || keyCombination === 'blur') {
+        tempArr[newCurrentIndex].keyboardEditQty = false;
+      } else if (keyCombination === 'click') {
+        tempArr[newCurrentIndex].keyboardEditQty = true;
+      }
+      scrollToItem(containerRef, listItemRefs, newCurrentIndex);
+      setCurrentActiveIndex(newCurrentIndex);
+      return tempArr;
+    });
+  };
+
+  useEffect(() => {
+    const tempArr: KeyboardItemMetaData[] = [];
+    if (data?.length) {
+      data?.forEach((item, index) => {
+        tempArr.push({
+          keyboardAddToCart: false,
+          keyboardIsActive: false,
+          keyboardEditQty: false,
+          keyboardCallback: keyboardCallback,
+          keyboardListIndex: index,
+        });
+      });
+    }
+    if (tempArr && tempArr[0]) {
+      tempArr[0].keyboardEditQty = true;
+    }
+    setSearchItemMetaData(tempArr);
+  }, [data, data[0]?.name]);
+
   const getTag = (text: string, image: string) => {
     return (
       <Tag
@@ -80,7 +182,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const orderLines = useAppSelector(getActivePOOrderLines);
 
   const getRowCellDataMap = (data: ProductVariants[]) => {
-    return data.map((product) => {
+    return data.map((product, index) => {
       const productInACart =
         orderLines.find(
           (x: POLineData) => Number(x?.productVariantId) === product?.id
@@ -99,7 +201,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
       const additionalOffers = allOffers.slice(2);
 
-      const disc = Number(product?.promotions[0]?.discount)
+      const isSelected = currentActiveIndex === index;
+      if (keyboardItemMetaData[index]) {
+        if (isSelected) {
+          keyboardItemMetaData[index].keyboardIsActive = true;
+        } else {
+          keyboardItemMetaData[index].keyboardIsActive = false;
+        }
+      }
+      //@ts-ignore
+      const disc = Number(product?.promotions[0]?.discount);
+      //@ts-ignore
+      const discType = product?.promotions[0]?.promotionType;
       return {
         id: product.id,
         skuCode: product.sku,
@@ -203,7 +316,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 if (_.isString(item)) {
                   return item === 'isSpecial'
                     ? getTag('Special Product', SVGS.Special)
-                    : getTag(item, item === 'New' ? SVGS.New : SVGS.Folder);
+                    : item.toLowerCase() === 'new'
+                    ? getTag(
+                        item,
+                        item.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder
+                      )
+                    : null;
                 } else
                   return (
                     <OfferTooltip
@@ -211,6 +329,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         item.promotionType === SchemeTypes.BUYXGETY
                           ? 'Free Product'
                           : 'Discount'
+                      }
+                      text={
+                        item.promotionType === SchemeTypes.BUYXGETY
+                          ? `Buy ${item.minQtyASC} Qty, get ${item.freeQtyASC} free`
+                          : `Buy ${item.minQtyASC} Qty, get ${item.discount} % off`
                       }
                       promotionId={item.id}
                     />
@@ -284,34 +407,67 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         scheme: promotion?.promotion ?? '-',
         pts: (
           <View style={styles.ptsWrapper}>
-            <Text>
-              {getFormattedAmount((product.price ?? 0) / 100)}
-            </Text>
-            {!_.isNaN(disc) &&
-              <Text style={[
-                styles.strikedText,
-                {
-                  // color: 'rgba(128,128,128,0.7)'
-                  color:theme.details.subheader,
-                }
-              ]}>
-                {getFormattedAmount(((product.price ?? 0) / (100 - disc)))}
+            <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
+            {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' && (
+              <Text
+                style={[
+                  styles.strikedText,
+                  {
+                    // color: 'rgba(128,128,128,0.7)'
+                    color: theme.details.subheader,
+                  },
+                ]}
+              >
+                {getFormattedAmount((product.price ?? 0) / (100 - disc))}
               </Text>
-            }
-          </View >
+            )}
+          </View>
         ),
         ptr: getFormattedAmount((product.PTR ?? 0) / 100),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',
-        margin:
-          product?.margin ?
-            Math.ceil(
-              parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
-              100
-            ) / 100 + '%' : '-',
+        margin: product?.margin ? (
+          <View>
+            <Text style={styles.marginWrapper}>
+              {product?.PTR &&
+                getFormattedAmount((product?.PTR - product?.price) / 100)}
+            </Text>
+            {!_.isNaN(disc) && (
+              <Text
+                style={[
+                  styles.notStrikedText,
+                  {
+                    // color: 'rgba(128,128,128,0.7)'
+                    color: theme.details.subheader,
+                  },
+                ]}
+              >
+                {Math.ceil(
+                  parseFloat(
+                    product?.margin?.slice(0, product?.margin?.length - 1)
+                  ) * 100
+                ) /
+                  100 +
+                  '%'}
+              </Text>
+            )}
+          </View>
+        ) : (
+          '-'
+        ),
+        // product?.margin ?
+        //   Math.ceil(
+        //     parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
+        //     100
+        //   ) / 100 + '%' : '-',
         packSize: product.packSize ?? '1',
         taxCategory: product.taxCategory.name,
-        addToCart: product,
+        addToCart: isSearchActive
+          ? product
+          : {
+              product: product,
+              keyboardItemMetaData: keyboardItemMetaData[index],
+            },
       };
     });
   };
@@ -357,6 +513,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
+        containerRef={containerRef}
+        currentActiveIndex={currentActiveIndex}
+        listItemRefs={listItemRefs}
       />
     </View>
   );
@@ -366,13 +525,22 @@ const styles = StyleSheet.create({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'flex-start',
-    justifyContent: 'flex-start'
+    justifyContent: 'flex-start',
+    padding:0
   },
   strikedText: {
     fontSize: 12,
     textDecorationLine: 'line-through',
-    marginLeft:3,
-    opacity:0.7
-  }
-})
+    opacity: 0.7,
+  },
+  notStrikedText: {
+    fontSize: 12,
+    // textDecorationLine: 'line-through',
+    marginLeft: 3,
+    opacity: 0.7,
+  },
+  marginWrapper: {
+    color: '#24118A',
+  },
+});
 export default ProductsList;
