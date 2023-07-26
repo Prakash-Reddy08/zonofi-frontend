@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { View, TouchableOpacity, Text, Image } from 'react-native';
 import {
   NavigationContainer,
@@ -40,6 +40,7 @@ import {
   clearAppliedFilter,
   clearSession,
   dispatch,
+  getActiveKeyboardHandler,
   getAllSessionData,
   getAllWorkspaces,
   getBrowseProductsStatus,
@@ -799,6 +800,22 @@ function Routes() {
   const navigatorRef = React.useRef();
   const routeNameRef = React.useRef();
   useReduxDevToolsExtension(navigatorRef);
+
+  const activeHandler = useAppSelector(getActiveKeyboardHandler);
+  const activeHandlerRef = useRef(activeHandler); // Create a ref to hold the latest value
+  activeHandlerRef.current = activeHandler; // Update the ref with the latest value
+
+  const customKeydownHandler = (event: KeyboardEvent) => {
+    if (activeHandlerRef.current) {
+      activeHandlerRef.current(event);
+    }
+  };
+  useEffect(() => {
+    document.addEventListener('keydown', customKeydownHandler);
+    return () => {
+      document.removeEventListener('keydown', customKeydownHandler);
+    };
+  }, []);
 
   useEffect(() => {
     NavigationService.setTopLevelNavigator(navigatorRef);

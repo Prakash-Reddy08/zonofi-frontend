@@ -17,6 +17,7 @@ import {
 import {
   dispatch,
   getSearchKey,
+  updateActiveKeyboardHandler,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
@@ -96,6 +97,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     } else if (e.code === 'Tab') {
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
+      console.log("listItemRefs: ", listItemRefs)
       listItemRefs?.current[0].focus();
       const tempArr = keyboardItemMetaData?.slice();
       if (tempArr && tempArr[0]) {
@@ -118,61 +120,60 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     setCurrentActiveIndex(-1);
   };
 
-  useKeyPress('customSearchBar', (event: KeyboardEvent) => {
-      // Product list handler
-      const container = containerRef.current;
+  const handleKeyEvents = (event: KeyboardEvent) => {
+    // Custom Search list handler
+    const container = containerRef.current;
 
-      if (container) {
-        let newCurrentIndex = currentActiveIndex;
+    if (container) {
+      let newCurrentIndex = currentActiveIndex;
 
-        if (event.shiftKey && event.code === 'Tab') {
-          event.preventDefault();
-          if (currentActiveIndex !== 0) {
-            newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
-            const tempArr = keyboardItemMetaData?.slice();
-            if (tempArr) {
-              tempArr[newCurrentIndex].keyboardEditQty = true;
-            }
-            setSearchItemMetaData(tempArr);
-            scrollToItem(containerRef, listItemRefs, newCurrentIndex);
-          } else {
-            const tempArr = keyboardItemMetaData?.slice();
-            if (tempArr) {
-              tempArr[newCurrentIndex].keyboardEditQty = false;
-              tempArr[newCurrentIndex].keyboardIsActive = false;
-            }
-            listItemRefs?.current[0].blur();
-            inputRef.current?.focus();
-            setSearchItemMetaData(tempArr);
-          }
-        } else if (event.code === 'Tab') {
-          event.preventDefault();
-          newCurrentIndex = Math.min(
-            currentActiveIndex + 1,
-            (data?.length ?? 0) - 1
-          );
+      if (event.shiftKey && event.code === 'Tab') {
+        event.preventDefault();
+        if (currentActiveIndex !== 0) {
+          newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
           const tempArr = keyboardItemMetaData?.slice();
           if (tempArr) {
             tempArr[newCurrentIndex].keyboardEditQty = true;
           }
           setSearchItemMetaData(tempArr);
           scrollToItem(containerRef, listItemRefs, newCurrentIndex);
-        } else if (event.code === 'Enter') {
-          event.preventDefault();
+        } else {
           const tempArr = keyboardItemMetaData?.slice();
           if (tempArr) {
-            tempArr[currentActiveIndex].keyboardAddToCart = true;
+            tempArr[newCurrentIndex].keyboardEditQty = false;
+            tempArr[newCurrentIndex].keyboardIsActive = false;
           }
+          listItemRefs?.current[0].blur();
+          inputRef.current?.focus();
           setSearchItemMetaData(tempArr);
         }
-        //  else if (event.code === 'Tab') {
-        //   event.stopPropagation();
-        //   event.preventDefault();
-        // }
-        setCurrentActiveIndex(newCurrentIndex);
+      } else if (event.code === 'Tab') {
+        event.preventDefault();
+        newCurrentIndex = Math.min(
+          currentActiveIndex + 1,
+          (data?.length ?? 0) - 1
+        );
+        const tempArr = keyboardItemMetaData?.slice();
+        if (tempArr) {
+          tempArr[newCurrentIndex].keyboardEditQty = true;
+        }
+        setSearchItemMetaData(tempArr);
+        scrollToItem(containerRef, listItemRefs, newCurrentIndex);
+      } else if (event.code === 'Enter') {
+        event.preventDefault();
+        const tempArr = keyboardItemMetaData?.slice();
+        if (tempArr) {
+          tempArr[currentActiveIndex].keyboardAddToCart = true;
+        }
+        setSearchItemMetaData(tempArr);
       }
+      setCurrentActiveIndex(newCurrentIndex);
     }
-  );
+  }
+
+  useEffect(() => {
+    dispatch(updateActiveKeyboardHandler(handleKeyEvents));
+  }, [data, keyboardItemMetaData, currentActiveIndex]);
 
   const keyboardCallback = (selectedIndex: number, keyCombination?: string) => {
     setSearchItemMetaData((prevState) => {
@@ -302,9 +303,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                           keyboardItemMetaData[index].keyboardIsActive = false;
                         }
                       }
-                      if(isSelected && text !== item?.productVariants[0]?.name){
-                        setText(item?.productVariants[0]?.name)
-                      }
+                      // if(isSelected && text !== item?.productVariants[0]?.name){
+                      //   setText(item?.productVariants[0]?.name)
+                      // }
                       return (
                         <View
                           key={index}

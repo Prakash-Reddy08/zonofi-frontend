@@ -297,19 +297,12 @@ export const useReactTableCell = (
           />
         );
       case 'addToCart':
-        if (value?.product?.enabled) {
-          return (
-            <AddToCart
-              selectedOrder={value?.product}
-              keyboardItemMetaData={value?.keyboardItemMetaData}
-            />
-          );
-        } else {
-          if (value?.enabled) {
-            return <AddToCart selectedOrder={value} />;
-          }
-          return null;
-        }
+        return value.enabled ? (
+          <AddToCart
+            selectedOrder={value}
+            keyboardItemMetaData={value?.keyboardItemMetaData}
+          />
+        ) : null;
       case 'textWidOfferTooltip': {
         return (
           <TextWithOffer text={value?.text} promotionId={value?.promotionId} />
