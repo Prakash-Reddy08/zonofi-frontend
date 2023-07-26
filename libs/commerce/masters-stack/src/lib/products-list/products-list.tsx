@@ -13,6 +13,7 @@ import {
   Tag,
   KeyboardItemMetaData,
   useKeyPress,
+  scrollToItem,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -64,15 +65,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const [currentActiveIndex, setCurrentActiveIndex] = useState(0);
   const isSearchActive = useAppSelector(getSearchActive);
 
-  useKeyPress(
-    ['Enter', 'Backspace', 'Tab', 's'],
-    (event: KeyboardEvent) => {
+  useKeyPress('productsList', (event: KeyboardEvent) => {
       // Product list handler
       const container = containerRef.current;
 
       if (container) {
         let newCurrentIndex = currentActiveIndex;
         if (event.shiftKey && event.code === 'Tab') {
+          event.preventDefault();
           if (currentActiveIndex !== 0) {
             newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
             const tempArr = keyboardItemMetaData?.slice();
@@ -80,9 +80,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               tempArr[newCurrentIndex].keyboardEditQty = true;
             }
             setSearchItemMetaData(tempArr);
-            scrollToItem(newCurrentIndex);
+            scrollToItem(containerRef, listItemRefs, newCurrentIndex);
           }
         } else if (event.key === 'Tab') {
+          event.preventDefault();
           newCurrentIndex = Math.min(
             currentActiveIndex + 1,
             (data?.length ?? 0) - 1
@@ -92,8 +93,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             tempArr[newCurrentIndex].keyboardEditQty = true;
           }
           setSearchItemMetaData(tempArr);
-          scrollToItem(newCurrentIndex);
+          scrollToItem(containerRef, listItemRefs, newCurrentIndex);
         } else if (event.code === 'Enter') {
+          event.preventDefault();
           const tempArr = keyboardItemMetaData?.slice();
           if (tempArr) {
             tempArr[currentActiveIndex].keyboardAddToCart = true;
@@ -104,29 +106,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         }
         setCurrentActiveIndex(newCurrentIndex);
       }
-    },
-    isSearchActive
-  );
-
-  const scrollToItem = (index: number) => {
-    const listItemRef = listItemRefs.current[index];
-    if (listItemRef) {
-      if (containerRef.current) {
-        const containerRect = containerRef.current.getBoundingClientRect();
-        const itemRect = listItemRef.getBoundingClientRect();
-
-        const itemTop = itemRect.top - containerRect.top - 100;
-        const itemBottom = itemRect.bottom - containerRect.top + 50;
-        const containerHeight = containerRef.current.clientHeight;
-
-        if (itemTop < 0) {
-          containerRef.current.scrollTop += itemTop;
-        } else if (itemBottom > containerHeight) {
-          containerRef.current.scrollTop += itemBottom - containerHeight;
-        }
-      }
     }
-  };
+  );
 
   const keyboardCallback = (selectedIndex: number, keyCombination?: string) => {
     setSearchItemMetaData((prevState) => {
@@ -147,7 +128,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       } else if (keyCombination === 'click') {
         tempArr[newCurrentIndex].keyboardEditQty = true;
       }
-      scrollToItem(newCurrentIndex);
+      scrollToItem(containerRef, listItemRefs, newCurrentIndex);
       setCurrentActiveIndex(newCurrentIndex);
       return tempArr;
     });

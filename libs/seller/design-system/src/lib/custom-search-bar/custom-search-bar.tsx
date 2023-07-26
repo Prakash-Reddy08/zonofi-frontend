@@ -1,4 +1,4 @@
-import { colors, ThemeContext, useKeyPress, LoadingSpinner, KeyboardItemMetaData} from '@zonofi/shared';
+import { colors, ThemeContext, useKeyPress, LoadingSpinner, KeyboardItemMetaData, scrollToItem} from '@zonofi/shared';
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -118,9 +118,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     setCurrentActiveIndex(-1);
   };
 
-  useKeyPress(
-    ['Enter', 'Backspace', 'Tab'],
-    (event: KeyboardEvent) => {
+  useKeyPress('customSearchBar', (event: KeyboardEvent) => {
       // Product list handler
       const container = containerRef.current;
 
@@ -128,6 +126,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         let newCurrentIndex = currentActiveIndex;
 
         if (event.shiftKey && event.code === 'Tab') {
+          event.preventDefault();
           if (currentActiveIndex !== 0) {
             newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
             const tempArr = keyboardItemMetaData?.slice();
@@ -135,7 +134,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               tempArr[newCurrentIndex].keyboardEditQty = true;
             }
             setSearchItemMetaData(tempArr);
-            scrollToItem(newCurrentIndex);
+            scrollToItem(containerRef, listItemRefs, newCurrentIndex);
           } else {
             const tempArr = keyboardItemMetaData?.slice();
             if (tempArr) {
@@ -147,6 +146,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             setSearchItemMetaData(tempArr);
           }
         } else if (event.code === 'Tab') {
+          event.preventDefault();
           newCurrentIndex = Math.min(
             currentActiveIndex + 1,
             (data?.length ?? 0) - 1
@@ -156,8 +156,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             tempArr[newCurrentIndex].keyboardEditQty = true;
           }
           setSearchItemMetaData(tempArr);
-          scrollToItem(newCurrentIndex);
+          scrollToItem(containerRef, listItemRefs, newCurrentIndex);
         } else if (event.code === 'Enter') {
+          event.preventDefault();
           const tempArr = keyboardItemMetaData?.slice();
           if (tempArr) {
             tempArr[currentActiveIndex].keyboardAddToCart = true;
@@ -170,29 +171,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         // }
         setCurrentActiveIndex(newCurrentIndex);
       }
-    },
-    false
-  );
-
-  const scrollToItem = (index: number) => {
-    const listItemRef = listItemRefs.current[index];
-    if (listItemRef) {
-      if (containerRef.current) {
-        const containerRect = containerRef.current.getBoundingClientRect();
-        const itemRect = listItemRef.getBoundingClientRect();
-
-        const itemTop = itemRect.top - containerRect.top - 100;
-        const itemBottom = itemRect.bottom - containerRect.top + 50;
-        const containerHeight = containerRef.current.clientHeight;
-
-        if (itemTop < 0) {
-          containerRef.current.scrollTop += itemTop;
-        } else if (itemBottom > containerHeight) {
-          containerRef.current.scrollTop += itemBottom - containerHeight;
-        }
-      }
     }
-  };
+  );
 
   const keyboardCallback = (selectedIndex: number, keyCombination?: string) => {
     setSearchItemMetaData((prevState) => {
@@ -220,7 +200,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       } else if (keyCombination === 'click') {
         tempArr[newCurrentIndex].keyboardEditQty = true;
       }
-      scrollToItem(newCurrentIndex);
+      scrollToItem(containerRef, listItemRefs, newCurrentIndex);
       setCurrentActiveIndex(newCurrentIndex);
       return tempArr;
     });
