@@ -1,12 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  Text,
-  View,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-} from 'react-native';
+import { Text, View, StyleSheet, ScrollView } from 'react-native';
 
 import _ from 'lodash';
 import {
@@ -23,6 +16,9 @@ import {
   getUserPreferencesState,
   useAppSelector,
   getWorkspaceId,
+  useLazyGetNotificationsQuery,
+  useUpdateNotificationsMutation,
+  PartyType,
 } from '@zonofi/seller-rtk-store';
 
 export enum NotificationType {
@@ -33,12 +29,30 @@ export enum NotificationType {
   TICKETS_UPDATES = 'Ticket Updates',
 }
 
+export enum AppId {
+  order = 'ORDAPP01',
+}
+interface NotificationItem {
+  notificationType: NotificationType;
+  isSelected: boolean;
+  emailSelected: boolean;
+  webSelected: boolean;
+  smsSelected: boolean;
+  appSelected: boolean;
+  isDisabled: boolean;
+  appId: NotificationType | AppId;
+}
+
 const isWebPlatform = isWeb();
 
 export const NotificationSettings: React.FC = () => {
   const userData = useAppSelector(getUserPreferencesState);
   const workspaceId = useAppSelector(getWorkspaceId);
-
+  const [appIds, setAppIds] = useState<string[]>([]);
+  const [getNotifications, notificationsResponse] =
+    useLazyGetNotificationsQuery();
+  const [updateNotifications, updateNotificationResponse] =
+    useUpdateNotificationsMutation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [open, setOpen] = useState(false);
@@ -46,14 +60,24 @@ export const NotificationSettings: React.FC = () => {
 
   const n_types = [
     NotificationType.SELECT_ALL_UPDATES,
-    NotificationType.ACCOUNT_UPDATES,
-    NotificationType.ORDER_UPDATES,
-    NotificationType.RETURNS_UPDATES,
-    NotificationType.TICKETS_UPDATES,
+    AppId.order,
+    // NotificationType.ACCOUNT_UPDATES,
+    // NotificationType.ORDER_UPDATES,
+    // NotificationType.RETURNS_UPDATES,
+    // NotificationType.TICKETS_UPDATES,
   ];
+  const getNotificationType = (item: NotificationType | AppId) => {
+    switch (item) {
+      case AppId.order:
+        return NotificationType.ORDER_UPDATES;
+      default:
+        return item;
+    }
+  };
 
-  const notifications_ = n_types.map((type, index) => ({
-    notificationType: type,
+  const notifications_ = n_types.map((appId) => ({
+    notificationType: getNotificationType(appId),
+    appId: appId,
     isSelected: true,
     emailSelected: true,
     webSelected: true,
@@ -62,7 +86,88 @@ export const NotificationSettings: React.FC = () => {
     isDisabled: false,
   }));
 
-  const [notifications, setNotifications] = useState(notifications_);
+
+
+  const [notifications, setNotifications] =
+    useState<NotificationItem[]>(notifications_);
+
+  React.useEffect(() => {
+    getNotifications({ workspaceId });
+  }, [updateNotificationResponse]);
+
+  React.useEffect(() => {
+    if (
+      notificationsResponse?.data?.NotificationPreferences &&
+      notificationsResponse?.isSuccess
+    ) {
+      const notificationList = notifications.map((x) => {
+        let obj: NotificationItem;
+        if (!x?.isDisabled) {
+          notificationsResponse?.data?.NotificationPreferences?.forEach((y) => {
+            if (y?.appId === x?.appId) {
+              obj = {
+                ...x,
+                emailSelected: y?.isEmail,
+                webSelected: y?.isWeb,
+                smsSelected: y?.isSms,
+                appSelected: y?.isNative,
+              };
+            }
+          });
+          return !_.isUndefined(obj) ? obj : x;
+        } else {
+          return x;
+        }
+      });
+      setNotifications(notificationList);
+    }
+  }, [notificationsResponse]);
+
+  const updateNotificationsList = (items: NotificationItem[]) => {
+    const filteredList = items
+      ?.filter((x) => x?.appId !== NotificationType.SELECT_ALL_UPDATES)
+      .filter((y) => !_.isUndefined(y));
+
+    const NotificationPreferences = filteredList.map((x) => {
+      if (x.isDisabled) {
+        return {
+          appId: x?.appId as string,
+          partyType: PartyType.BUYER,
+          isEmail: false,
+          isSms: false,
+          isWeb: false,
+          isNative: false,
+        };
+      } else {
+        return {
+          appId: x?.appId as string,
+          partyType: PartyType.BUYER,
+          isEmail: x?.emailSelected,
+          isSms: x?.smsSelected,
+          isWeb: x?.webSelected,
+          isNative: x?.appSelected,
+        };
+      }
+    });
+    updateNotifications({
+      workspaceId,
+      NotificationPreferences: NotificationPreferences,
+    });
+    const updatedList = items.map((x) => {
+      if (
+        !x?.appSelected &&
+        !x?.emailSelected &&
+        !x?.smsSelected &&
+        !x?.webSelected  
+      ) {
+        return { ...x, isSelected: false };
+      } else {
+        return x
+      }
+    });
+    console.log('updatedList', updatedList)
+    setNotifications(items);
+  };
 
   const renderButton = () => {
     const gradientColor = isSaveActive
@@ -128,16 +233,19 @@ export const NotificationSettings: React.FC = () => {
         <View
           style={[
             styles.notificationsContainer,
-            { borderColor: theme.enableEdit ? theme.input.border : '#DFE0E0' },
+            {
+              borderColor: theme.enableEdit ? theme.input.border : '#DFE0E0',
+              height: 72.8 * n_types?.length,
+            },
           ]}
         >
-          {n_types.map((item) => (
+          {n_types?.map((item: AppId | NotificationType) => (
             <NotificationItem
               notificationList={notifications}
-              notificationType={item}
+              notificationType={getNotificationType(item)}
               setNotification={(item) => {
                 setIsSaveActive(true);
-                setNotifications(item);
+                updateNotificationsList(item);
               }}
             />
           ))}
@@ -190,7 +298,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   notificationsContainer: {
-    height: 364,
+    // height: 364,
     width: '98%',
     display: 'flex',
     borderRadius: 4,

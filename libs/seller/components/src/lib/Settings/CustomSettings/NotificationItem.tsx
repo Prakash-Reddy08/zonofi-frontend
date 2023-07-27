@@ -1,10 +1,11 @@
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import { Text, View, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { NotificationType } from './NotificationSettings';
+import { AppId, NotificationType} from './NotificationSettings';
 import { Switch } from 'react-native-paper';
 import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '../../Assets';
+
 interface NotificationItem {
   notificationType: NotificationType;
   isSelected: boolean;
@@ -13,12 +14,13 @@ interface NotificationItem {
   smsSelected: boolean;
   appSelected: boolean;
   isDisabled: boolean;
+  appId: NotificationType | AppId;
 }
 
 interface NotificationItemProps {
-  notificationType: NotificationType;
+  notificationType: NotificationType | any;
   notificationList: NotificationItem[];
-  setNotification: React.Dispatch<React.SetStateAction<NotificationItem[]>>;
+  setNotification: (item:  NotificationItem[]) => void;
 }
 
 export enum Notifications {
@@ -42,7 +44,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     Notifications.APP,
   ];
   const notification = notificationList.find(
-    (x) => x.notificationType === notificationType
+    (x) => x?.notificationType === notificationType
   );
 
   const renderNotification = (type: string) => {
@@ -50,12 +52,12 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       case Notifications.EMAIL:
         return renderCheckBox(
           Notifications.EMAIL,
-          notification.emailSelected,
-          notification.isDisabled,
+          notification?.emailSelected,
+          notification?.isDisabled,
           (selected: boolean) =>
             setNotification(
               notificationList.map((x) =>
-                x.notificationType === notificationType
+                x?.notificationType === notificationType
                   ? { ...x, emailSelected: selected }
                   : x
               )
@@ -64,12 +66,12 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       case Notifications.WEB:
         return renderCheckBox(
           Notifications.WEB,
-          notification.webSelected,
-          notification.isDisabled,
+          notification?.webSelected,
+          notification?.isDisabled,
           (selected: boolean) =>
             setNotification(
               notificationList.map((x) =>
-                x.notificationType === notificationType
+                x?.notificationType === notificationType
                   ? { ...x, webSelected: selected }
                   : x
               )
@@ -78,12 +80,12 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       case Notifications.SMS:
         return renderCheckBox(
           Notifications.SMS,
-          notification.smsSelected,
-          notification.isDisabled,
+          notification?.smsSelected,
+          notification?.isDisabled,
           (selected: boolean) =>
             setNotification(
-              notificationList.map((x) =>
-                x.notificationType === notificationType
+              notificationList?.map((x) =>
+                x?.notificationType === notificationType
                   ? { ...x, smsSelected: selected }
                   : x
               )
@@ -92,12 +94,12 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       case Notifications.APP:
         return renderCheckBox(
           Notifications.APP,
-          notification.appSelected,
-          notification.isDisabled,
+          notification?.appSelected,
+          notification?.isDisabled,
           (selected: boolean) =>
             setNotification(
-              notificationList.map((x) =>
-                x.notificationType === notificationType
+              notificationList?.map((x) =>
+                x?.notificationType === notificationType
                   ? { ...x, appSelected: selected }
                   : x
               )
@@ -148,8 +150,8 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   const getObj = () => {
     let isTrue;
     return notificationList.map((x) => {
-      if (x.notificationType === NotificationType.SELECT_ALL_UPDATES) {
-        isTrue = x.isSelected;
+      if (x?.notificationType === NotificationType.SELECT_ALL_UPDATES) {
+        isTrue = x?.isSelected;
       }
       return {
         ...x,
@@ -160,12 +162,12 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   };
   const getObj_ = () => {
     return notificationList.map((x) => {
-      if (x.notificationType === notificationType) {
+      if (x?.notificationType === notificationType) {
         const isTrue = x.isSelected;
         if (isTrue) {
-          return { ...x, isSelected: !x.isSelected, isDisabled: true };
+          return { ...x, isSelected: !x?.isSelected, isDisabled: true };
         } else {
-          return { ...x, isSelected: !x.isSelected, isDisabled: false };
+          return { ...x, isSelected: !x?.isSelected, isDisabled: false };
         }
       } else {
         return x;
@@ -184,7 +186,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     >
       <View style={[styles.row, { width: '25%' }]}>
         <Switch
-          value={notification.isSelected}
+          value={notification?.isSelected}
           onValueChange={() =>
             notificationType === NotificationType.SELECT_ALL_UPDATES
               ? setNotification(getObj())
@@ -193,7 +195,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
           style={[
             styles.switch,
             {
-              backgroundColor: notification.isSelected ? '#4481B4' : '#808285',
+              backgroundColor: notification?.isSelected ? '#4481B4' : '#808285',
             },
           ]}
           color="#fff"
@@ -217,7 +219,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       </View>
       <View style={styles.container2}>
         {notificationType !== NotificationType.SELECT_ALL_UPDATES &&
-          notifications.map((type) => renderNotification(type))}
+          notifications?.map((type) => renderNotification(type))}
       </View>
     </View>
   );

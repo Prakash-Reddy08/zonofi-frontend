@@ -6,12 +6,13 @@ import {
   ColumnKey,
   ThemeContext,
 } from '@zonofi/shared';
+import { BankAccount } from '@zonofi/seller-rtk-store';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 
 interface BankAccountListProps {
-  data: any[];
+  data: BankAccount[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
   editAccount: () => void;
   removeAccount: () => void;
@@ -26,12 +27,12 @@ export const BankAccountList: React.FC<BankAccountListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const getRowCellDataMap = (bankAccounts: any[]) => {
+  const getRowCellDataMap = (bankAccounts: BankAccount[]) => {
     return bankAccounts.map((item) => {
       return {
         bankName: {
           title: item?.bankName || '-',
-          image: item?.isDefault ? (
+          image: item?.isUsedForCashBack ? (
             <View style={styles.tagStyle}>
               <Text
                 style={[
@@ -49,10 +50,10 @@ export const BankAccountList: React.FC<BankAccountListProps> = ({
         accountNumber: item?.accountNumber ?? '-',
         accountHolderName: item?.accountHolderName ?? '-',
         ifscCode: item?.IFSCCode,
-        alias: item?.alias,
+        alias: item?.bankName,
         settings: (
           <View style={styles.iconsContainer}>
-            {!item?.isDefault && (
+            {!item?.isUsedForCashBack && (
               <TouchableOpacity>
                 <Icon
                   type="antdesign"

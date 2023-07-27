@@ -10,6 +10,7 @@ import {
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { AddBankButton } from './AddBankButton';
 import { AccountDetailsCard, PreferenceSelectionCard } from '..';
+import { AddBankAccountModal } from './addBankAccount';
 import _ from 'lodash';
 import {
   ThemeContext,
@@ -56,11 +57,14 @@ export const PaymentSettingsWeb: React.FC = () => {
   const [get, getResponse] = useLazyGetPaymentPreferencesQuery();
   const [update, updateResponse] = useUpdatePaymentPreferencesMutation();
   const [getBankDetails, bankDetails] = useLazyGetBankAccountsQuery();
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [selectedAccountType, setSelectedAccountType] = useState<AccountType>();
   const [open, setOpen] = useState(false);
-  const [isSaveActive, setIsSaveActive] = useState(false)
+  const [isSaveActive, setIsSaveActive] = useState(false);
+
+  const [openModal, setOpenModal] = useState(false);
 
   const columnConfig = useAppSelector(getConfigByTableKey('bankAccounts'));
   const upiColumnConfig = useAppSelector(getConfigByTableKey('upiIds'));
@@ -75,24 +79,24 @@ export const PaymentSettingsWeb: React.FC = () => {
     await getBankDetails({ id: workspaceId, isUsedForCashBack: true });
   };
 
-  const accountDetails = [
-    {
-      bankName: 'HDFC Bank',
-      isDefault: true,
-      accountNumber: '***********9023',
-      accountHolderName: 'Sridhar Enterprises',
-      IFSCCode: 'HDFC0003796',
-      alias: 'HDFC Bannk',
-    },
-    {
-      bankName: 'Kotak Mahindra Bank',
-      isDefault: false,
-      accountNumber: '***********7429',
-      accountHolderName: 'Sridhar Enterprises',
-      IFSCCode: 'KKBK0003796',
-      alias: 'Kotak Bank',
-    },
-  ];
+  // const accountDetails = [
+  //   {
+  //     bankName: 'HDFC Bank',
+  //     isDefault: true,
+  //     accountNumber: '***********9023',
+  //     accountHolderName: 'Sridhar Enterprises',
+  //     IFSCCode: 'HDFC0003796',
+  //     alias: 'HDFC Bannk',
+  //   },
+  //   {
+  //     bankName: 'Kotak Mahindra Bank',
+  //     isDefault: false,
+  //     accountNumber: '***********7429',
+  //     accountHolderName: 'Sridhar Enterprises',
+  //     IFSCCode: 'KKBK0003796',
+  //     alias: 'Kotak Bank',
+  //   },
+  // ];
 
   const upiDetails = [
     {
@@ -104,7 +108,7 @@ export const PaymentSettingsWeb: React.FC = () => {
   ];
 
   const setPaymentPreferences = async (type: string, isSelected: boolean) => {
-      setIsSaveActive(true);
+    setIsSaveActive(true);
     if (!_.isEmpty(workspaceId)) {
       await update({
         sellerWorkspaceId: workspaceId,
@@ -357,9 +361,10 @@ export const PaymentSettingsWeb: React.FC = () => {
                           : 'transparent',
                     },
                   ]}
-                  onPress={() =>
-                    setSelectedAccountType(AccountType.BANK_ACCOUNT)
-                  }
+                  onPress={() => {
+                    setSelectedAccountType(AccountType.BANK_ACCOUNT);
+                    setOpenModal(true);
+                  }}
                 >
                   <Text
                     style={{
@@ -411,26 +416,29 @@ export const PaymentSettingsWeb: React.FC = () => {
             </Popup>
           </View>
         )}
-        <View style={styles.detailsView}>
-          <BankAccountList
-            data={accountDetails}
-            columnConfig={columnConfig}
-            editAccount={() => {}}
-            removeAccount={() => {}}
-          />
-          {/* {userData?.customerBankDetails.map((item) => {
-            return (
-              <AccountDetailsCard
-                accountHolderName={item?.accountHolderName}
-                bankName={item?.bankName}
-                accountNumber={item?.accountNumber}
-                ifsc={item?.IFSCCode}
-                alias={item?.bankName}
-                accountType={true}
-              />
-            );
-          })} */}
-        </View>
+        {bankDetails?.data?.bankAccounts.length > 0 ? (
+          <View style={styles.detailsView}>
+            <BankAccountList
+              data={bankDetails?.data?.bankAccounts ?? []}
+              columnConfig={columnConfig}
+              editAccount={() => {}}
+              removeAccount={() => {}}
+            />
+          </View>
+        ) : (
+          <View style={styles.detailsView}>
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                textAlign: 'center'
+              }}
+            >
+              No Bank accounts Added
+            </Text>
+          </View>
+        )}
+
         <View style={styles.detailsView}>
           <UPIIdList
             data={upiDetails}
@@ -441,6 +449,7 @@ export const PaymentSettingsWeb: React.FC = () => {
         </View>
         {renderButton()}
       </ScrollView>
+      <AddBankAccountModal openModal={openModal} setOpenModal={setOpenModal} />
     </LinearGradientCard>
   );
 };
