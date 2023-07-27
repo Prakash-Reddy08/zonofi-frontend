@@ -147,7 +147,15 @@ export const CfaOrderScreen: React.FC = () => {
     } else {
       getWFCOrders('searchTerm');
     }
-  }, [selectedTab, dateSelectionRange, appliedFilters, pageNo, pageSize, sortBy, sortDirection]);
+  }, [
+    selectedTab,
+    dateSelectionRange,
+    appliedFilters,
+    pageNo,
+    pageSize,
+    sortBy,
+    sortDirection,
+  ]);
 
   const getWFCOrders = (eventType: string) => {
     const commonOptions = {
@@ -278,6 +286,11 @@ export const CfaOrderScreen: React.FC = () => {
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <View
@@ -336,7 +349,7 @@ export const CfaOrderScreen: React.FC = () => {
             pageNo: pageNo,
             lastPage: Math.ceil(response?.data?.totalRecords / pageSize),
             pageSize: pageSize,
-            setPageSize: setPageSize,
+            setPageSize: onSelectPage,
           }}
           tabs={{
             setSelectedTab: setSelectedTab,

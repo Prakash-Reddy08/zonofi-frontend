@@ -49,22 +49,26 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
   },
   bouncedQty: {
     name: 'Bounced Qty',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },
   bouncedAmt: {
     name: 'Bounced Amt',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },
   totalQty: {
     name: 'Total Qty',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },
 
   orderSavings: {
     name: 'Order Savings',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },

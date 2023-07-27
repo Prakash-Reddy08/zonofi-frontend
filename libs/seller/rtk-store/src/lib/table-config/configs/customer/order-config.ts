@@ -46,13 +46,13 @@ export const customerOrderConfig: Record<
   },
   invoicedAmt: {
     name: 'Invoiced Amt',
-
     sortField: 'invoicedAmount',
     alignment: 'flex-end',
   },
 
   subTotal: {
     name: 'Sub Total',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },
@@ -63,16 +63,19 @@ export const customerOrderConfig: Record<
   },
   totalQty: {
     name: 'Total Qty',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },
   totalOrderValue: {
     name: 'Total Order Value',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },
   orderSavings: {
     name: 'Order Savings',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   }, 
