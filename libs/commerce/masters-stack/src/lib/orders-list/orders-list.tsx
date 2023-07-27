@@ -83,10 +83,10 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         ),
         coNo: '-',
         skuCount: item.skucount,
-        orderedValue: getFormattedAmount(Number(item.totalWithTax)),
+        orderedValue: getFormattedAmount(Math.round(Number(item.totalWithTax))),
         orderSaving: getFormattedAmount(Number(item.discount)),
         invoicedQty: item.invoice.totalQty,
-        invoicedAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
+        invoicedAmt: getFormattedAmount(Math.round(Number(item.invoice.totalAmount))),
         download: (
           <DownloadView
             orderId={item?.id?.toString()}
