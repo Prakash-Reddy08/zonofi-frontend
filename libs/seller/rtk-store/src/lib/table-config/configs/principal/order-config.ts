@@ -67,6 +67,7 @@ export const principalOrderConfig: Record<
     name: 'Total Qty',
     isVisible: false,
     isAdditional: true,
+    alignment: 'flex-end',
   },
   totalOrderValue: {
     name: 'Total Order Value',

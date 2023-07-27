@@ -68,6 +68,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [isEdit, setIsEdit] = useState(false);
   const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [loader, setLoader] = useState(false)
   const warningMessage = useMemo(
     () => <Text>Are you sure you want to delete this product?</Text>,
     []
@@ -85,10 +86,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           x.product.sku === selectedOrderId) &&
         (fromCart
           ? x.orderLineId === selectedOrder?.orderLineId ||
-            x.id === selectedOrder?.poFileLineId ||
-            x.id === selectedOrder?.orderLineId
+          x.id === selectedOrder?.poFileLineId ||
+          x.id === selectedOrder?.orderLineId
           : true)
     );
+    setLoader(false)
     return {
       quantity: filteredProduct?.quantity || 0,
       importSource: filteredProduct?.modeOfOrder || 'manual',
@@ -116,7 +118,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     () =>
       Math.ceil(
         getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1) /
-          qtyMultiplier
+        qtyMultiplier
       ) * qtyMultiplier,
     [qtyMultiplier, selectedOrder]
   );
@@ -127,7 +129,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const baseUOM = useMemo(
     () =>
       !_.isUndefined(selectedOrder?.baseUom) &&
-      !_.isEmpty(selectedOrder?.baseUom)
+        !_.isEmpty(selectedOrder?.baseUom)
         ? selectedOrder?.baseUom
         : 'Qty',
     [selectedOrder]
@@ -137,6 +139,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const sendPostRequest = useCallback(
     (quantity: number) => {
+      setLoader(true)
       !isLoading &&
         post({
           sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -339,7 +342,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>
-      {isLoading ? (
+      {loader ? (
         <ActivityIndicator color={theme?.text.primary} size={20} />
       ) : (
         <TouchableOpacity
