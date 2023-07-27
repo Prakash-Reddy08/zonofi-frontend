@@ -13,6 +13,7 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
   },
   status: { name: 'Status' },
   customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
+  cfa:{name:'CFA Name'},
   coNo: { name: 'CO No.' },
   skuCount: {
     name: 'SKU Count',
