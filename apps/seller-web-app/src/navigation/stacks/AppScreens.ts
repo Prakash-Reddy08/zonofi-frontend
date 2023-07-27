@@ -33,7 +33,7 @@ import { SVGS } from '@zonofi/seller-components';
 const env = getConfigValue('ENV');
 
 export const screens = (isCfa: boolean) =>
-  env === Environment.PHARMAQA
+  env === Environment.PHARM_CONNECT
     ? isCfa
       ? [
           {

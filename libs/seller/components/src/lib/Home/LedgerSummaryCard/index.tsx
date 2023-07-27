@@ -1,23 +1,16 @@
 import {
-  getPrincipalWorkspaceDetails,
   getSelectedPrincipalAccount,
   useAppSelector,
   useLazyGetCustomerPartyAccountQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  Environment,
-  ThemeContext,
-  colors,
-  currencyFormat,
-  getConfigValue,
-} from '@zonofi/shared';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import { ThemeContext, colors, currencyFormat } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
 import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useTheme } from 'react-native-paper';
 
 interface LedgerSummaryCardProps {
   linkedWorkspaceID?: string;
@@ -46,11 +39,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
   const [fetch] = useLazyGetPrincipalLedgerBalanceQuery();
   const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
 
-  const jnjPrincipalWorkspaceIds: string[] =
-    getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',');
-
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const env = getConfigValue('ENV');
 
   const getBalance = async () => {
     setLoading(true);
@@ -88,19 +77,17 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
         closingBalance: customer?.closingBalance,
       });
     } catch (ex) {
-      console.log(ex)
+      console.log(ex);
     } finally {
       setLoading(false);
-
     }
-
   };
+
+  const connectedPOD = useGetConnectedPOD();
+
   useEffect(() => {
     if (linkedWorkspaceID && selectedPrincipal) {
-      if (
-        env !== Environment.PHARMAQA &&
-        jnjPrincipalWorkspaceIds?.includes(selectedPrincipal.principalWorkspaceId)
-      ) {
+      if (connectedPOD === 'zonoIndiaV1') {
         getBalance();
       } else {
         getNewLedger();
@@ -111,10 +98,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
   const getCurrentFinancialYearDates = (format: string) => {
     let thisFiscalStart: string, thisFiscalEnd: string;
     if (moment().quarter() >= 2) {
-      thisFiscalStart = moment()
-        .month('April')
-        .startOf('month')
-        .format(format);
+      thisFiscalStart = moment().month('April').startOf('month').format(format);
       thisFiscalEnd = moment()
         .add(1, 'year')
         .month('March')
@@ -126,10 +110,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
         .month('April')
         .startOf('month')
         .format(format);
-      thisFiscalEnd = moment()
-        .month('March')
-        .endOf('month')
-        .format(format);
+      thisFiscalEnd = moment().month('March').endOf('month').format(format);
     }
     return {
       thisFiscalStart,
@@ -304,11 +285,11 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
                 },
               ]}
             >
-                {data?.creditAmount > data?.debitAmount ? 'To Pay' : 'To Receive'}
+              {data?.creditAmount > data?.debitAmount ? 'To Pay' : 'To Receive'}
             </Text>
             <Text
               style={[
-                  data?.creditAmount > data?.debitAmount
+                data?.creditAmount > data?.debitAmount
                   ? [
                       styles.creditAmount,
                       {
