@@ -152,7 +152,7 @@ export const screens = (isCfa: boolean) =>
           },
           {
             path: 'payments',
-            name: 'ZONO Money',
+            name: 'Payments',
             icon: SVGS.ZonoMoneyIcon,
             component: PaymentsNavigator,
             layout: '/admin',

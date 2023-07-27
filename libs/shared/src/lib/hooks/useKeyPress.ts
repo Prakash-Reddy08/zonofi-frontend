@@ -1,5 +1,4 @@
 import { MutableRefObject, useCallback, useEffect, useRef } from 'react';
-import { useAppSelector } from '@zonofi/seller-rtk-store';
 export interface KeyboardItemMetaData {
   keyboardAddToCart: boolean;
   keyboardIsActive: boolean;
@@ -26,7 +25,7 @@ export const useKeyPress = (
 
   const handleKeyDown = useCallback((event) => {
     const componentHandlers = Array.from(handlersRegistry.values());
-    let latestHandler = componentHandlers[componentHandlers.length - 1];
+    const latestHandler = componentHandlers[componentHandlers.length - 1];
     if (latestHandler && latestHandler.keyDown) {
       latestHandler.keyDown.current(event);
     }
