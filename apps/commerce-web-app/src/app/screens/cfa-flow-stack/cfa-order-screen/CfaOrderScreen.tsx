@@ -61,8 +61,8 @@ export const CfaOrderScreen: React.FC = () => {
   });
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [openCalender, setOpenCalender] = useState(false);
-  const [sortBy, setSortBy] = useState('');
-  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('orderPlacedAt');
+  const [sortDirection, setSortDirection] = useState('DESC');
   const [wfcCount, setWFCCount] = useState(0);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [isSearchShow, setIsSearchShow] = useState(false);
@@ -102,8 +102,8 @@ export const CfaOrderScreen: React.FC = () => {
         customerId: selectedPrincipal.inviteId,
         pageNo,
         pageSize,
-        sortBy: 'orderPlacedAt',
-        sortDirection: 'DESC',
+        sortBy: sortBy,
+        sortDirection: sortDirection,
         includeSummary: true,
         includeInvoice: true,
         includeCustomer: true,
@@ -147,7 +147,7 @@ export const CfaOrderScreen: React.FC = () => {
     } else {
       getWFCOrders('searchTerm');
     }
-  }, [selectedTab, dateSelectionRange, appliedFilters, pageNo, pageSize]);
+  }, [selectedTab, dateSelectionRange, appliedFilters, pageNo, pageSize, sortBy, sortDirection]);
 
   const getWFCOrders = (eventType: string) => {
     const commonOptions = {
@@ -160,8 +160,8 @@ export const CfaOrderScreen: React.FC = () => {
         customerId: selectedPrincipal.inviteId,
         pageNo,
         pageSize,
-        sortBy: 'orderPlacedAt',
-        sortDirection: 'DESC',
+        sortBy: sortBy,
+        sortDirection: sortDirection,
         includeSummary: true,
         includeInvoice: true,
         includeCustomer: true,

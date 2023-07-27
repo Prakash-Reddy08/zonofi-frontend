@@ -5,9 +5,7 @@ import {
   useAppSelector,
   useListOrdersMutation,
   getPrincipalWorkspaceDetails,
-  getPaginationKey,
   dispatch,
-  updatePaginationKey,
   useListPoOrdersMutation,
   getConfigByTableKey,
   updateHeaderVisible,
@@ -19,6 +17,8 @@ import {
   clearAppliedFilter,
   updateSearchKey,
   updateSearchActive,
+  updateCalendarInputItem,
+  updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import {
   checkRouteType,
@@ -54,7 +54,6 @@ export const OrderScreen: React.FC = () => {
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const pagination = useAppSelector(getPaginationKey);
   const cartModal = useAppSelector(getCartModalState);
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -85,14 +84,13 @@ export const OrderScreen: React.FC = () => {
   const orderColumnConfig = UseTableConfigSelector('Orders');
   const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
 
-
   const handleNavigate = (id: number) => {
     navigate(
       `/admin/${checkRouteType(
         selectedPrincipal?.type ?? ''
       )}/orderDetails?oid=${id}`,
       {
-        state: { selectedTab, pageNo, pageSize },
+        state: { selectedTab, pageNo, pageSize, appliedFilters },
       }
     );
     dispatch(updateSearchKey(''));
@@ -106,7 +104,7 @@ export const OrderScreen: React.FC = () => {
         selectedPrincipal?.type ?? ''
       )}/poOrderDetails?oid=${id}`,
       {
-        state: { selectedTab, poPageNo, poPageSize },
+        state: { selectedTab, poPageNo, poPageSize, appliedFilters },
       }
     );
     dispatch(updateSearchKey(''));
@@ -120,7 +118,7 @@ export const OrderScreen: React.FC = () => {
   const getSelectedIds = (key) => {
     const listInputItem = appliedFilters?.listInputItem;
     const selectedFilters = listInputItem && Object.entries(listInputItem);
-    const found = selectedFilters?.find(([k]) => k === key);
+    const found: any = selectedFilters?.find(([k]) => k === key);
     return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
   };
 
@@ -194,7 +192,12 @@ export const OrderScreen: React.FC = () => {
       if (!cartModal && selectedTab === 1) {
         fetchPoList();
       }
-    }, [cartModal, selectedTab, ...tabDependencies[selectedTab]])
+    }, [
+      cartModal,
+      selectedTab,
+      appliedFilters,
+      ...tabDependencies[selectedTab],
+    ])
   );
 
   const handleSearch = (eventType: string) => {
@@ -420,10 +423,55 @@ export const OrderScreen: React.FC = () => {
   //clear the applied filters on tab-change & unmount
   useEffect(() => {
     dispatch(clearAppliedFilter());
+    setDateSelectionRange({
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    });
     return () => {
       dispatch(clearAppliedFilter());
     };
   }, [selectedTab]);
+
+  useEffect(() => {
+    if (
+      location?.state?.appliedFilters &&
+      location?.state?.appliedFilters?.calendarInputItem &&
+      selectedTab === location?.state?.selectedTab
+    ) {
+      const selectedDateFilters = location?.state?.appliedFilters
+        ?.calendarInputItem
+        ? (Object.entries(
+            location?.state?.appliedFilters?.calendarInputItem
+          ).flat(1)[0] as string)
+        : '';
+      if (!_.isEmpty(selectedDateFilters)) {
+        const temp = selectedDateFilters.split('-');
+        const selectionRange = {
+          startDate: new Date(moment(temp[0], 'DD MMMM YYYY').toISOString()),
+          endDate: new Date(moment(temp[1], 'DD MMMM YYYY').toISOString()),
+        };
+        setDateSelectionRange(selectionRange);
+        dispatch(
+          updateCalendarInputItem({
+            key: selectedDateFilters,
+            value: 'Applied Date',
+          })
+        );
+        dispatch(updateAppliedFilters());
+      }
+    }
+    return () => {
+      dispatch(clearAppliedFilter());
+      setDateSelectionRange({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    };
+  }, [
+    location?.state?.dateSelectionRange,
+    location?.state?.selectedTab,
+    selectedTab,
+  ]);
 
   // on tab switching page no. & page size should have default value
   useComponentDidUpdate(() => {
@@ -466,6 +514,25 @@ export const OrderScreen: React.FC = () => {
       key: filteredKey,
     }));
 
+  const getPaginationField = React.useCallback(
+    (field: string) => {
+      return (
+        (selectedTab === 0
+          ? isSearchShow
+            ? ordersEnterlistResponse?.data?.[field]
+            : response?.data?.[field]
+          : responsePo?.data?.[field]) ?? 0
+      );
+    },
+    [
+      isSearchShow,
+      ordersEnterlistResponse,
+      response,
+      responsePo,
+      selectedTab,
+    ]
+  );
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader
@@ -503,28 +570,14 @@ export const OrderScreen: React.FC = () => {
           }}
           heading={{ text: 'orders' }}
           pagination={{
-            startRecord:
-              selectedTab === 0
-                ? response?.data?.startRecord ?? 0
-                : responsePo?.data?.startRecord ?? 0,
-            endRecord:
-              selectedTab === 0
-                ? response?.data?.endRecord ?? 0
-                : responsePo?.data?.endRecord ?? 0,
-            totalRecords:
-              selectedTab === 0
-                ? response?.data?.totalRecords ?? 0
-                : responsePo?.data?.totalRecords ?? 0,
+            startRecord: getPaginationField('startRecord'),
+            endRecord: getPaginationField('endRecord'),
+            totalRecords: getPaginationField('totalRecords'),
             setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
             pageNo: selectedTab === 0 ? pageNo : poPageNo,
             lastPage: Math.ceil(
-              selectedTab === 0
-                ? (isSearchShow
-                    ? orderSearchResponse?.data?.totalRecords
-                    : response?.data?.totalRecords) / pageSize ?? 0
-                : (isSearchShow
-                    ? poOrderSearchResponse?.data?.totalRecords
-                    : responsePo?.data?.totalRecords) / pageSize ?? 0
+              getPaginationField('totalRecords') /
+                (selectedTab === 0 ? pageSize : poPageSize)
             ),
             pageSize: selectedTab === 0 ? pageSize : poPageSize,
             setPageSize: selectedTab === 0 ? setPageSize : setPoPageSize,

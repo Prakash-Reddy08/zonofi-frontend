@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { View, TouchableOpacity, Text, Image } from 'react-native';
 import {
   NavigationContainer,
@@ -40,6 +40,7 @@ import {
   clearAppliedFilter,
   clearSession,
   dispatch,
+  getActiveKeyboardHandler,
   getAllSessionData,
   getAllWorkspaces,
   getBrowseProductsStatus,
@@ -800,6 +801,22 @@ function Routes() {
   const routeNameRef = React.useRef();
   useReduxDevToolsExtension(navigatorRef);
 
+  const activeHandler = useAppSelector(getActiveKeyboardHandler);
+  const activeHandlerRef = useRef(activeHandler); // Create a ref to hold the latest value
+  activeHandlerRef.current = activeHandler; // Update the ref with the latest value
+
+  const customKeydownHandler = (event: KeyboardEvent) => {
+    if (activeHandlerRef.current) {
+      activeHandlerRef.current(event);
+    }
+  };
+  useEffect(() => {
+    document.addEventListener('keydown', customKeydownHandler);
+    return () => {
+      document.removeEventListener('keydown', customKeydownHandler);
+    };
+  }, []);
+
   useEffect(() => {
     NavigationService.setTopLevelNavigator(navigatorRef);
   }, []);
@@ -872,7 +889,6 @@ function Routes() {
           }
         }}
       >
-
         <View style={{ flex: 1, width: '100%', height: '100%' }}>
           <Stack.Navigator
             initialRouteName="AuthStack"
@@ -903,14 +919,14 @@ function Routes() {
               )
             ) : !(workSpacesPresentInStore && !isSuccess) ? (
               <>
-                  {isUserDetailsVisible && !isPharma ? (
+                {isUserDetailsVisible && !isPharma ? (
                   <Stack.Screen
                     name="userDetails"
                     component={UserDetailsLayout}
                   />
                 ) : (
                   <>
-                        {!isTeamInviteScreenVisible && !isPharma ? (
+                    {!isTeamInviteScreenVisible && !isPharma ? (
                       <Stack.Screen
                         name="CreateWorkspace"
                         component={CreateWorkspaceStackNavigator}

@@ -8,6 +8,7 @@ import {
   Button,
   colors,
   highlight,
+  KeyboardItemMetaData,
   LinearGradientCard,
   LoadingSpinner,
   SchemeTypes,
@@ -269,7 +270,11 @@ export const SchemesScreen: React.FC = () => {
     setPageNo(1);
   }, [isSearched, appliedFilters]);
 
-  const renderSearchCard = (item: any, searchKey: string) => {
+  const renderSearchCard = (
+    item: any,
+    searchKey: string,
+    keyboardItemMetaData?: KeyboardItemMetaData
+  ) => {
     return (
       <SchemesSearchCard
         name={highlight(item?.name, searchKey)}
@@ -279,6 +284,7 @@ export const SchemesScreen: React.FC = () => {
         minQty={item?.minimumQty}
         maxQty={item?.maximumQty}
         enableDivider={true}
+        keyboardItemMetaData={keyboardItemMetaData}
       />
     );
   };
@@ -373,6 +379,7 @@ export const SchemesScreen: React.FC = () => {
           overflow: 'hidden',
           flex: 1,
           marginHorizontal: 8,
+          marginBottom: 8,
           padding: 8,
           paddingTop: 0,
           height: '100%',

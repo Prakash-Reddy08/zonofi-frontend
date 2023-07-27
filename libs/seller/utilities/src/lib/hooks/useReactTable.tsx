@@ -205,7 +205,7 @@ export const useReactTableCell = (
         justifyContent: alignment ? alignment : 'flex-start',
         paddingLeft: index === 0 ? 10 : 0,
         alignItems: 'center',
-        paddingRight: alignment === 'flex-end' ? '8px' : 0, //added to offset render from divider line incase of actions
+        paddingRight: alignment === 'flex-end' ? 0 : 0, //added to offset render from divider line incase of actions
       },
       standardCellTextStyle: {
         fontSize: 16,
@@ -222,7 +222,7 @@ export const useReactTableCell = (
         justifyContent: alignment ? alignment : 'flex-start',
         paddingLeft: index === 0 ? 10 : 0,
         alignItems: 'center',
-        paddingRight: alignment === 'flex-end' ? '8px' : 0, //added to offset render from divider line incase of actions
+        paddingRight: alignment === 'flex-end' ? 0 : 0, //added to offset render from divider line incase of actions
         marginBlockStart: '0.5em',
         marginBlockEnd: '0.5em',
       },
@@ -297,7 +297,12 @@ export const useReactTableCell = (
           />
         );
       case 'addToCart':
-        return value.enabled ? <AddToCart selectedOrder={value} /> : null;
+        return value.enabled ? (
+          <AddToCart
+            selectedOrder={value}
+            keyboardItemMetaData={value?.keyboardItemMetaData}
+          />
+        ) : null;
       case 'textWidOfferTooltip': {
         return (
           <TextWithOffer text={value?.text} promotionId={value?.promotionId} />
