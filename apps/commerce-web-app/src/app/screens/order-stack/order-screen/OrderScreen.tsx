@@ -524,14 +524,18 @@ export const OrderScreen: React.FC = () => {
           : responsePo?.data?.[field]) ?? 0
       );
     },
-    [
-      isSearchShow,
-      ordersEnterlistResponse,
-      response,
-      responsePo,
-      selectedTab,
-    ]
+    [isSearchShow, ordersEnterlistResponse, response, responsePo, selectedTab]
   );
+
+  const onSelectPage = (pageSize: number) => {
+    if (selectedTab === 0) {
+      setPageSize(pageSize);
+      setPageNo(1);
+    } else {
+      setPoPageSize(pageSize);
+      setPoPageNo(1);
+    }
+  };
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -580,7 +584,7 @@ export const OrderScreen: React.FC = () => {
                 (selectedTab === 0 ? pageSize : poPageSize)
             ),
             pageSize: selectedTab === 0 ? pageSize : poPageSize,
-            setPageSize: selectedTab === 0 ? setPageSize : setPoPageSize,
+            setPageSize: onSelectPage,
           }}
           tabs={{
             setSelectedTab: setSelectedTab,
