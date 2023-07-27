@@ -33,7 +33,7 @@ import {
   CreateOnBoardingStackNavigator,
   CreateWorkspaceStackNavigator,
   OnboardingNavigator,
-  screens,
+  Screens,
 } from '../stacks';
 import moment from 'moment-timezone';
 import _ from 'lodash';
@@ -180,7 +180,7 @@ const WithLayout = (WrappedComponent) => (props) => {
           >
             <View>
               {RenderAppSidebar(
-                screens(isCfa),
+                Screens(isCfa),
                 navigation,
                 isInZonoMoney,
                 user,
@@ -250,7 +250,7 @@ const AppStackWithLayout = WithLayout(() => {
           };
         }}
       >
-        {getAppStackScreens(screens(isCfa))}
+        {getAppStackScreens(Screens(isCfa))}
       </AppStack.Navigator>
       <RootModal />
     </View>
