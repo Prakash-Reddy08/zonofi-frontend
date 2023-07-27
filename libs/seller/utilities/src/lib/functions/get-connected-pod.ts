@@ -15,7 +15,7 @@ export const useGetConnectedPOD = (): connectedPOD => {
 
   const isZonoIndiaV1 =
     env !== Environment.PHARM_CONNECT &&
-    jnjPrincipalWorkspaceIds.includes(
+    jnjPrincipalWorkspaceIds?.includes(
       selectedPrincipal?.principalWorkspaceId || ''
     );
 
