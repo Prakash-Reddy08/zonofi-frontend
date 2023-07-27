@@ -19,12 +19,12 @@ import {
   getChannelById,
 } from '@zonofi/seller-rtk-store';
 import {
-  Environment,
   ThemeContext,
-  getConfigValue,
   titleTruncate,
   currencyFormat,
+  Theme,
 } from '@zonofi/shared';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 interface PaymentTimelineItemProps {
   item: Event;
@@ -37,21 +37,47 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
 }) => {
   const linkTo = useLinkTo();
   const navigation = useNavigation();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
+
   switch (item.entity) {
     case EntityType.Payment:
-      return getPaymentFeed(item, item.addInfo as PaymentAddInfo, linkTo);
+      return getPaymentFeed(
+        theme,
+        item,
+        item.addInfo as PaymentAddInfo,
+        linkTo
+      );
     case EntityType.Order:
-      return getOrderFeed(item, item.addInfo as OrderAddInfo, navigation);
+      return getOrderFeed(
+        theme,
+        isPharma,
+        item,
+        item.addInfo as OrderAddInfo,
+        navigation
+      );
     case EntityType.Customer:
-      return getCustomerFeed(item, item.addInfo as CustomerAddInfo);
+      return getCustomerFeed(theme, item, item.addInfo as CustomerAddInfo);
     case EntityType.Invoice:
-      return getInvoiceFeed(item, item.addInfo as InvoiceAddInfo);
+      return getInvoiceFeed(theme, item, item.addInfo as InvoiceAddInfo);
     case EntityType.Settlement:
-      return getSettlementFeed(item, item.addInfo as SettlementAddInfo, linkTo);
+      return getSettlementFeed(
+        theme,
+        item,
+        item.addInfo as SettlementAddInfo,
+        linkTo
+      );
     case EntityType.Claim:
-      return getClaimFeed(item, item.addInfo as ClaimAddInfo, navigation);
+      return getClaimFeed(
+        theme,
+        item,
+        item.addInfo as ClaimAddInfo,
+        navigation
+      );
     case EntityType.Ledger:
       return getLedgerFeed(
+        theme,
         item,
         item.addInfo as LedgerAddInfo,
         selectedPrincipal,
@@ -61,10 +87,12 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
       return null;
   }
 };
-const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
-  const currentTheme = useContext(ThemeContext);
-
-  const { theme } = currentTheme;
+const getPaymentFeed = (
+  theme: Theme,
+  item: Event,
+  addInfo: PaymentAddInfo,
+  linkTo: any
+) => {
   return addInfo?.clientInfo?.buyer?.name ? (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
@@ -85,10 +113,10 @@ const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
         ]}
       >
         {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
+          <img src={SVGS.CircleColor} alt="" />
         ) : (
           // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
-          <img src={SVGS.CircleIconSVG} />
+          <img src={SVGS.CircleIconSVG} alt="" />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -106,7 +134,7 @@ const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
                 )}
               </Text>
             </View>
-            {getTag('PAYMENT')}
+            {getTag(theme, 'PAYMENT')}
           </View>
         </View>
         <View>
@@ -128,25 +156,24 @@ const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
     </TouchableOpacity>
   ) : null;
 };
-const getOrderFeed = (item: Event, addInfo: OrderAddInfo, navigation: any) => {
-  const env = getConfigValue('ENV');
-  const currentTheme = useContext(ThemeContext);
-
-  const { theme } = currentTheme;
-  const NewAppPrincipalIds: string[] = getConfigValue(
-    'NEW_COMMERCE_APP_PIDs'
-  )?.split(',');
+const getOrderFeed = (
+  theme: Theme,
+  isPharma: boolean,
+  item: Event,
+  addInfo: OrderAddInfo,
+  navigation: any
+) => {
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
       onPress={() => {
-        if (env === Environment.PHARMAQA) {
+        if (isPharma) {
           navigation.navigate('principal', {
             screen: 'orderDetails',
             params: {
               oid: `${addInfo?.orderId}`,
             },
-          })
+          });
         } else {
           const channelObj = getChannelById(addInfo?.channelId);
           if (channelObj) {
@@ -158,7 +185,7 @@ const getOrderFeed = (item: Event, addInfo: OrderAddInfo, navigation: any) => {
                 appId: 'ORDAPP01',
                 mode: 'new',
               },
-            })
+            });
           } else {
             AlertMessage('Error', 'You are not authorized to view the order');
           }
@@ -176,9 +203,9 @@ const getOrderFeed = (item: Event, addInfo: OrderAddInfo, navigation: any) => {
         ]}
       >
         {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
+          <img src={SVGS.CircleColor} alt="" />
         ) : (
-          <img src={SVGS.CircleIconSVG} />
+          <img src={SVGS.CircleIconSVG} alt="" />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -202,17 +229,14 @@ const getOrderFeed = (item: Event, addInfo: OrderAddInfo, navigation: any) => {
                 )}
               </Text>
             </View>
-            {getTag(item?.entity.toLocaleUpperCase())}
+            {getTag(theme, item?.entity.toLocaleUpperCase())}
           </View>
         </View>
       </View>
     </TouchableOpacity>
   );
 };
-const getInvoiceFeed = (item: Event, addInfo: InvoiceAddInfo) => {
-  const currentTheme = useContext(ThemeContext);
-
-  const { theme } = currentTheme;
+const getInvoiceFeed = (theme: Theme, item: Event, addInfo: InvoiceAddInfo) => {
   return (
     <View
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
@@ -229,9 +253,9 @@ const getInvoiceFeed = (item: Event, addInfo: InvoiceAddInfo) => {
       >
         {item?.isRead ? (
           // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
-          <img src={SVGS.CircleColor} />
+          <img src={SVGS.CircleColor} alt="" />
         ) : (
-          <img src={SVGS.CircleIconSVG} />
+          <img src={SVGS.CircleIconSVG} alt="" />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -248,7 +272,7 @@ const getInvoiceFeed = (item: Event, addInfo: InvoiceAddInfo) => {
                   : `New Invoice Records Uploaded`}
               </Text>
             </View>
-            {getTag(item?.entity?.toLocaleUpperCase())}
+            {getTag(theme, item?.entity?.toLocaleUpperCase())}
           </View>
         </View>
       </View>
@@ -256,14 +280,12 @@ const getInvoiceFeed = (item: Event, addInfo: InvoiceAddInfo) => {
   );
 };
 const getLedgerFeed = (
+  theme: Theme,
   item: Event,
   addInfo: LedgerAddInfo,
   selectedPrincipal: string,
   linkTo: any
 ) => {
-  const currentTheme = useContext(ThemeContext);
-
-  const { theme } = currentTheme;
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
@@ -284,9 +306,9 @@ const getLedgerFeed = (
         ]}
       >
         {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
+          <img src={SVGS.CircleColor} alt="" />
         ) : (
-          <img src={SVGS.CircleIconSVG} />
+          <img src={SVGS.CircleIconSVG} alt="" />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -306,7 +328,7 @@ const getLedgerFeed = (
                 )}
               </Text>
             </View>
-            {getTag(item?.entity?.toLocaleUpperCase())}
+            {getTag(theme, item?.entity?.toLocaleUpperCase())}
           </View>
         </View>
       </View>
@@ -314,13 +336,11 @@ const getLedgerFeed = (
   );
 };
 const getSettlementFeed = (
+  theme: Theme,
   item: Event,
   addInfo: SettlementAddInfo,
   linkTo: any
 ) => {
-  const currentTheme = useContext(ThemeContext);
-
-  const { theme } = currentTheme;
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
@@ -339,9 +359,9 @@ const getSettlementFeed = (
         ]}
       >
         {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
+          <img src={SVGS.CircleColor} alt="" />
         ) : (
-          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
+          // <Icon name="check-circle" tyalt=''pe={'feather'} color={'#4CA6D0'} />
           <img src={SVGS.CircleIconSVG} />
         )}
       </View>
@@ -357,27 +377,26 @@ const getSettlementFeed = (
                 style={[styles.nameText, { color: theme.text.primary }]}
               >{`Settlement Initiated`}</Text>
             </View>
-            {getTag(addInfo?.settlementUtr?.toString())}
+            {getTag(theme, addInfo?.settlementUtr?.toString())}
           </View>
         </View>
         <View>
           {addInfo?.settlementAmount && (
-            <>
-              <Text style={[styles.amountText, { color: theme.text.primary }]}>
-                <Text style={styles.rupeeSymStyle}>₹</Text>
-                {addInfo?.settlementAmount}
-              </Text>
-            </>
+            <Text style={[styles.amountText, { color: theme.text.primary }]}>
+              <Text style={styles.rupeeSymStyle}>₹</Text>
+              {addInfo?.settlementAmount}
+            </Text>
           )}
         </View>
       </View>
     </TouchableOpacity>
   );
 };
-const getCustomerFeed = (item: Event, addInfo: CustomerAddInfo) => {
-  const currentTheme = useContext(ThemeContext);
-
-  const { theme } = currentTheme;
+const getCustomerFeed = (
+  theme: Theme,
+  item: Event,
+  addInfo: CustomerAddInfo
+) => {
   return (
     <View
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
@@ -393,9 +412,9 @@ const getCustomerFeed = (item: Event, addInfo: CustomerAddInfo) => {
         ]}
       >
         {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
+          <img src={SVGS.CircleColor} alt="" />
         ) : (
-          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
+          // <Icon name="check-circle" tyalt=''pe={'feather'} color={'#4CA6D0'} />
           <img src={SVGS.CircleIconSVG} />
         )}
       </View>
@@ -413,17 +432,19 @@ const getCustomerFeed = (item: Event, addInfo: CustomerAddInfo) => {
                   : `New Customer Records Uploaded`}
               </Text>
             </View>
-            {getTag(item?.entity?.toLocaleUpperCase())}
+            {getTag(theme, item?.entity?.toLocaleUpperCase())}
           </View>
         </View>
       </View>
     </View>
   );
 };
-const getClaimFeed = (item: Event, addInfo: ClaimAddInfo, navigation: any) => {
-  const currentTheme = useContext(ThemeContext);
-
-  const { theme } = currentTheme;
+const getClaimFeed = (
+  theme: Theme,
+  item: Event,
+  addInfo: ClaimAddInfo,
+  navigation: any
+) => {
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
@@ -451,9 +472,9 @@ const getClaimFeed = (item: Event, addInfo: ClaimAddInfo, navigation: any) => {
         ]}
       >
         {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
+          <img src={SVGS.CircleColor} alt="" />
         ) : (
-          <img src={SVGS.CircleIconSVG} />
+          <img src={SVGS.CircleIconSVG} alt="" />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -473,7 +494,7 @@ const getClaimFeed = (item: Event, addInfo: ClaimAddInfo, navigation: any) => {
                 )}
               </Text>
             </View>
-            {getTag(item?.entity.toLocaleUpperCase())}
+            {getTag(theme, item?.entity.toLocaleUpperCase())}
           </View>
         </View>
       </View>
@@ -507,10 +528,7 @@ const getOrderVariant = (type: string) => {
   }
 };
 
-const getTag = (text: string) => {
-  const currentTheme = useContext(ThemeContext);
-
-  const { theme } = currentTheme;
+const getTag = (theme: Theme, text: string) => {
   let color = '#3b86bf';
   switch (text?.toLocaleLowerCase()) {
     case EntityType.Payment:

@@ -46,18 +46,12 @@ import {
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
-import {
-  Environment,
-  Strings,
-  ThemeContext,
-  colors,
-  getConfigValue,
-} from '@zonofi/shared';
-
+import { Strings, ThemeContext, colors } from '@zonofi/shared';
 import DistributorDashboard from './DistributorDashboard/DistributorDashboard';
 import ReactPlayer from 'react-player';
 import Joyride, { Step } from 'react-joyride';
 import { Z_PNGS } from '@zonofi/seller-design-system';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 const Home = () => {
   const currentTheme = useContext(ThemeContext);
@@ -82,6 +76,7 @@ const Home = () => {
     TeamInvite[] | PrincipalInvite[]
   >([]);
   const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   const renderTooltipContent = (title: string, description: string) => {
     return (
@@ -123,7 +118,7 @@ const Home = () => {
         !_.isEmpty(linkedWorkSpaces) &&
         !response?.data?.id &&
         !response?.isError &&
-        env === Environment.PHARMAQA
+        isPharma
           ? setRunTour(true)
           : setRunTour(false);
       }
@@ -245,8 +240,6 @@ const Home = () => {
     // setRunTour(true);
   }, [response?.isLoading]);
 
-  const env = getConfigValue('ENV');
-
   function isPrincipalInvite(
     value: TeamInvite | PrincipalInvite
   ): value is PrincipalInvite {
@@ -260,7 +253,7 @@ const Home = () => {
       customerId: selectedLinkedWorkSpace?.inviteId,
       requestedTotalItems: 1,
     };
-    env === Environment.PHARMAQA ? fetch(payload) : fetchLatestOrder(payload);
+    isPharma ? fetch(payload) : fetchLatestOrder(payload);
   };
   useEffect(() => {
     if (teamInvitesResponse?.isSuccess && teamInvitesResponse?.data) {
@@ -382,11 +375,6 @@ const Home = () => {
   useEffect(() => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
   }, []);
-  const hasLinkedWorkSpaces = !_.isEmpty(linkedWorkSpaces);
-  const isLoading = response?.isLoading;
-  const hasOrderData = !!response?.data?.id;
-  const isError = response?.isError;
-  const isEnvironmentPharmaQA = env === Environment.PHARMAQA;
 
   return (
     <LinearGradient
@@ -495,7 +483,7 @@ const Home = () => {
               !response?.isLoading &&
               !response?.data?.id &&
               !response?.isError &&
-              env === Environment.PHARMAQA ? (
+              isPharma ? (
                 <View>
                   <DistributorDashboard tourRef={tour4} />
                 </View>
@@ -503,9 +491,7 @@ const Home = () => {
                 <View style={styles.OrdersClaims}>
                   <Orders
                     latestOrderResponse={
-                      env === Environment.PHARMAQA
-                        ? response
-                        : latestOrderResponse
+                      isPharma ? response : latestOrderResponse
                     }
                     workspaceId={workspace.id}
                     selectedPrincipal={selectedLinkedWorkSpace}
@@ -579,7 +565,7 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {env === Environment.PHARMAQA && (
+            {isPharma && (
               <View
                 style={[
                   styles.videoContainer,
@@ -609,11 +595,7 @@ const Home = () => {
               lastRefreshedDateTime={lastRefreshedDateTime}
               selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
               workspaceObject={workspaceObject}
-              height={
-                !response?.data?.id && env === Environment.PHARMAQA
-                  ? '56vh'
-                  : '88vh'
-              }
+              height={!response?.data?.id && isPharma ? '56vh' : '88vh'}
             />
           </View>
         </View>

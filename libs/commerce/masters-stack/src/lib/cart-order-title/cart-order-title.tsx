@@ -57,8 +57,9 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const warningMessage = useMemo(
     () => (
       <Text>
-        Are you sure you want to delete this
-        Order, containing <strong>{`${item?.skuCount}`} SKUs.</strong>
+        Are you sure you want to delete this{' '}
+        <strong>{`PO#${item.number}`}</strong> Order, containing{' '}
+        <strong>{`${item?.skuCount}`} SKUs.</strong>
       </Text>
     ),
     [item]

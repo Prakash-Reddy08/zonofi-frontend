@@ -26,13 +26,14 @@ import {
   NavigationService,
   imageTitle,
   AnalyticsService,
+  useGetConnectedPOD,
 } from '@zonofi/seller-utilities';
 import {
   CreateLoginStackNavigator,
   CreateOnBoardingStackNavigator,
   CreateWorkspaceStackNavigator,
   OnboardingNavigator,
-  screens,
+  Screens,
 } from '../stacks';
 import moment from 'moment-timezone';
 import _ from 'lodash';
@@ -48,7 +49,6 @@ import {
   getIsAuthenticated,
   getIsInZonoMoney,
   getLinkedWorkspaces,
-  getToken,
   getUser,
   getUserData,
   getWorkspace,
@@ -61,9 +61,6 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
-  useLazyGetInvoiceListQuery,
-  useLazyGetKycDetailsQuery,
-  useSendLoginInfoToServerMutation,
   writeSessionData,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -76,64 +73,51 @@ import LinearGradient from 'react-native-linear-gradient';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
 
 const env = getConfigValue('ENV');
-const isPharma = env === Environment.PHARMAQA;
+
 const WorkspaceList = (props) => {
   const { workspaces, workspaceId } = props;
-  return (
-    <>
-      {workspaces?.map((workspace, key) => {
-        return (
-          <TouchableOpacity
-            key={key}
-            style={{
-              justifyContent: 'center',
-              marginTop: 15,
-            }}
-            onPress={() => {
-              dispatch(selectWorkspace(workspace));
-              dispatch(clearSession());
-              dispatch(removeEvents());
-            }}
-          >
-            <CustomAvatar
-              style={{
-                opacity: workspaceId === workspace.id ? 1 : 0.5,
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-              userName={workspace.spaceName}
-              source={workspace?.profilePic ?? ''}
-              skipDownload={true}
-              title={imageTitle(workspace.spaceName, 1)}
-              titleStyle={{
-                fontSize: 28,
-                alignSelf: 'center',
-                fontFamily: 'Fira Sans, sans-serif',
-                fontWeight: '900',
-              }}
-            />
-          </TouchableOpacity>
-        );
-      })}
-    </>
-  );
+  return workspaces?.map((workspace, key) => {
+    return (
+      <TouchableOpacity
+        key={key}
+        style={{
+          justifyContent: 'center',
+          marginTop: 15,
+        }}
+        onPress={() => {
+          dispatch(selectWorkspace(workspace));
+          dispatch(clearSession());
+          dispatch(removeEvents());
+        }}
+      >
+        <CustomAvatar
+          style={{
+            opacity: workspaceId === workspace.id ? 1 : 0.5,
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+          userName={workspace.spaceName}
+          source={workspace?.profilePic ?? ''}
+          skipDownload={true}
+          title={imageTitle(workspace.spaceName, 1)}
+          titleStyle={{
+            fontSize: 28,
+            alignSelf: 'center',
+            fontFamily: 'Fira Sans, sans-serif',
+            fontWeight: '900',
+          }}
+        />
+      </TouchableOpacity>
+    );
+  });
 };
 
 const WithLayout = (WrappedComponent) => (props) => {
-  const {
-    navigation,
-    threadCount,
-    channelCount,
-    isInZonoMoney,
-    user,
-    linkTo,
-    route,
-  } = props;
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+  const { navigation, isInZonoMoney, user, linkTo, route, theme, isPharma } =
+    props;
   const isCfa = user.inviteUserType === 'CFA';
 
   const renderAddWorkSpaceIcon = () => {
@@ -196,7 +180,7 @@ const WithLayout = (WrappedComponent) => (props) => {
           >
             <View>
               {RenderAppSidebar(
-                screens(isCfa),
+                Screens(isCfa),
                 navigation,
                 isInZonoMoney,
                 user,
@@ -266,7 +250,7 @@ const AppStackWithLayout = WithLayout(() => {
           };
         }}
       >
-        {getAppStackScreens(screens(isCfa))}
+        {getAppStackScreens(Screens(isCfa))}
       </AppStack.Navigator>
       <RootModal />
     </View>
@@ -282,6 +266,9 @@ export const AppStackNavigator = (props: AppProps<'home'>) => {
   const isInZonoMoney = getIsInZonoMoney();
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   useEffect(() => {
     NavigationService.setUpLinkTo(linkTo);
@@ -298,6 +285,8 @@ export const AppStackNavigator = (props: AppProps<'home'>) => {
       user={user}
       workspaces={workspaces}
       workspaceId={workspaceId}
+      theme={theme}
+      isPharma={isPharma}
     />
   );
 };
@@ -356,430 +345,432 @@ const getValidPath = (path: string) => {
   return path;
 };
 
-const linking = {
-  prefixes: ['zono://'], // Todo: YKS - Read documentation
-  config: {
-    screens: {
-      AuthStack: {
-        // path: '',
-        screens: isPharma
-          ? {
-              onboarding: 'onboarding',
-              login: 'login',
-              otp: 'otp',
-              firmDetails: 'firmDetails',
-              addMobile: 'addMobile',
-              workspaceSuccess: 'workspaceSuccess',
-            }
-          : {
-              Login: { path: '/login' },
-              TermsAndConditions: { path: '/termsAndConditions' },
-            },
-      },
-      CreateWorkspace: !isPharma && {
-        path: 'workspace/create',
-        screens: {
-          Form: {
-            path: 'form',
-          },
-          Location: {
-            path: 'location',
-          },
-          FirmDetails: {
-            path: 'firm-details',
-          },
-          WorkspaceSuccess: {
-            path: 'workspace-success',
-          },
-          // Reports: 'reports',
+const linking = (isPharma: boolean) => {
+  return {
+    prefixes: ['zono://'], // Todo: YKS - Read documentation
+    config: {
+      screens: {
+        AuthStack: {
+          // path: '',
+          screens: isPharma
+            ? {
+                onboarding: 'onboarding',
+                login: 'login',
+                otp: 'otp',
+                firmDetails: 'firmDetails',
+                addMobile: 'addMobile',
+                workspaceSuccess: 'workspaceSuccess',
+              }
+            : {
+                Login: { path: '/login' },
+                TermsAndConditions: { path: '/termsAndConditions' },
+              },
         },
-      },
-      OnBoarding: !isPharma && {
-        path: '/',
-        screens: {
-          OnBoarding: {
-            path: 'onboarding',
-          },
-          CreateFirm: {
-            path: '/onboarding/createfirm',
-          },
-          OTPForm: {
-            path: '/onboarding/otp',
-          },
-          SuccessScreen: {
-            path: '/onboarding/success',
-          },
-          TermsAndConditions: { path: '/onboarding/termsAndConditions' },
-        },
-      },
-      TeamInviteSuccess: 'teaminvite-success',
-      App: {
-        path: 'admin',
-        screens: {
-          home: 'home',
-          channels: {
-            path: 'channels/chat',
-            // exact: true,
-          },
-          details: {
-            path: 'channels/chat/details',
-          },
-          principal: {
-            path: 'principal',
-            screens: {
-              selectPrincipal: {
-                path: 'selectPrincipal',
-              },
-              order: {
-                path: 'order',
-              },
-              orderDetails: {
-                path: 'orderDetails',
-              },
-              schemes: {
-                path: 'schemes',
-              },
-              emptyOrder: {
-                path: 'emptyOrder',
-              },
-              cart: {
-                path: 'cart',
-              },
-              orders: {
-                path: 'orders',
-              },
-              claims: {
-                path: 'claims',
-              },
-              productsMapping: {
-                path: 'productsMapping',
-              },
-              checkBook: {
-                path: 'checkBook',
-              },
-              ledger: {
-                path: 'ledger',
-                screens: { details: { path: 'details' } },
-              },
-              products: {
-                path: 'products',
-              },
-              searchAndAdd: {
-                path: 'searchAndAdd',
-              },
+        CreateWorkspace: !isPharma && {
+          path: 'workspace/create',
+          screens: {
+            Form: {
+              path: 'form',
             },
+            Location: {
+              path: 'location',
+            },
+            FirmDetails: {
+              path: 'firm-details',
+            },
+            WorkspaceSuccess: {
+              path: 'workspace-success',
+            },
+            // Reports: 'reports',
           },
-          sales: {
-            path: 'sales',
-            screens: {
-              orders: {
-                path: 'orders',
-              },
-              products: {
-                path: 'products',
-              },
-              invoices: {
-                path: 'invoices',
-              },
-              ledgers: {
-                path: 'ledgers',
-                screens: { details: { path: 'details' } },
-              },
-              customers: {
-                path: 'customers',
-                screens: {
-                  list: {
-                    path: 'list',
-                  },
-                  profile: {
-                    path: 'profile',
-                  },
-                  ledger: {
-                    path: 'ledger',
-                  },
-                  invoice: {
-                    path: 'invoice',
-                  },
-                  transaction: {
-                    path: 'transaction',
-                  },
-                  accountDetails: {
-                    path: 'accountDetails',
-                  },
+        },
+        OnBoarding: !isPharma && {
+          path: '/',
+          screens: {
+            OnBoarding: {
+              path: 'onboarding',
+            },
+            CreateFirm: {
+              path: '/onboarding/createfirm',
+            },
+            OTPForm: {
+              path: '/onboarding/otp',
+            },
+            SuccessScreen: {
+              path: '/onboarding/success',
+            },
+            TermsAndConditions: { path: '/onboarding/termsAndConditions' },
+          },
+        },
+        TeamInviteSuccess: 'teaminvite-success',
+        App: {
+          path: 'admin',
+          screens: {
+            home: 'home',
+            channels: {
+              path: 'channels/chat',
+              // exact: true,
+            },
+            details: {
+              path: 'channels/chat/details',
+            },
+            principal: {
+              path: 'principal',
+              screens: {
+                selectPrincipal: {
+                  path: 'selectPrincipal',
+                },
+                order: {
+                  path: 'order',
+                },
+                orderDetails: {
+                  path: 'orderDetails',
+                },
+                schemes: {
+                  path: 'schemes',
+                },
+                emptyOrder: {
+                  path: 'emptyOrder',
+                },
+                cart: {
+                  path: 'cart',
+                },
+                orders: {
+                  path: 'orders',
+                },
+                claims: {
+                  path: 'claims',
+                },
+                productsMapping: {
+                  path: 'productsMapping',
+                },
+                checkBook: {
+                  path: 'checkBook',
+                },
+                ledger: {
+                  path: 'ledger',
+                  screens: { details: { path: 'details' } },
+                },
+                products: {
+                  path: 'products',
+                },
+                searchAndAdd: {
+                  path: 'searchAndAdd',
                 },
               },
-              schemes: {
-                path: 'schemes',
-              },
-              createScheme: {
-                path: 'createScheme',
-              },
-              settings: {
-                path: 'settings',
-                screens: {
-                  cfa: { path: 'cfa' },
-                  division: { path: 'division' },
-                  configSettings: {
-                    path: 'configSettings',
-                    screens: {
-                      workspace: { path: 'workspace' },
-                      divisions: { path: 'divisions' },
-                      customersGroups: { path: 'customersGroups' },
-                      customers: { path: 'customers' },
+            },
+            sales: {
+              path: 'sales',
+              screens: {
+                orders: {
+                  path: 'orders',
+                },
+                products: {
+                  path: 'products',
+                },
+                invoices: {
+                  path: 'invoices',
+                },
+                ledgers: {
+                  path: 'ledgers',
+                  screens: { details: { path: 'details' } },
+                },
+                customers: {
+                  path: 'customers',
+                  screens: {
+                    list: {
+                      path: 'list',
+                    },
+                    profile: {
+                      path: 'profile',
+                    },
+                    ledger: {
+                      path: 'ledger',
+                    },
+                    invoice: {
+                      path: 'invoice',
+                    },
+                    transaction: {
+                      path: 'transaction',
+                    },
+                    accountDetails: {
+                      path: 'accountDetails',
+                    },
+                  },
+                },
+                schemes: {
+                  path: 'schemes',
+                },
+                createScheme: {
+                  path: 'createScheme',
+                },
+                settings: {
+                  path: 'settings',
+                  screens: {
+                    cfa: { path: 'cfa' },
+                    division: { path: 'division' },
+                    configSettings: {
+                      path: 'configSettings',
+                      screens: {
+                        workspace: { path: 'workspace' },
+                        divisions: { path: 'divisions' },
+                        customersGroups: { path: 'customersGroups' },
+                        customers: { path: 'customers' },
+                      },
                     },
                   },
                 },
               },
             },
-          },
-          app: {
-            path: 'channels/chat/app',
-          },
-          orderApp: {
-            path: 'channels/app',
-          },
-          claimApp: {
-            path: 'channels/claimApp',
-          },
-          reports: 'reports',
-          help: 'help',
-          eInvoices: 'einvoices',
-          threads: {
-            path: 'threads/chat',
-          },
-          threadDetails: {
-            path: 'threads/chat/details',
-          },
-          chequeBookPartyList: {
-            path: 'chequebook/chequebookpartylist',
-          },
-          payments: {
-            path: 'payments',
-            screens: {
-              ekyc: {
-                path: 'ekyc',
-                screens: {
-                  ekycDetails: {
-                    path: 'ekycDetails',
+            app: {
+              path: 'channels/chat/app',
+            },
+            orderApp: {
+              path: 'channels/app',
+            },
+            claimApp: {
+              path: 'channels/claimApp',
+            },
+            reports: 'reports',
+            help: 'help',
+            eInvoices: 'einvoices',
+            threads: {
+              path: 'threads/chat',
+            },
+            threadDetails: {
+              path: 'threads/chat/details',
+            },
+            chequeBookPartyList: {
+              path: 'chequebook/chequebookpartylist',
+            },
+            payments: {
+              path: 'payments',
+              screens: {
+                ekyc: {
+                  path: 'ekyc',
+                  screens: {
+                    ekycDetails: {
+                      path: 'ekycDetails',
+                    },
                   },
                 },
-              },
-              transactions: {
-                path: 'transactions',
-              },
-              records: {
-                path: 'records',
-              },
-              details: {
-                path: 'details',
-              },
-              getStarted: {
-                path: 'getStarted',
-              },
-              invoices: {
-                path: 'invoices',
-                screens: {
-                  all: {
-                    path: 'all',
-                  },
-                  overDue: {
-                    path: 'overDue',
-                  },
-                  paid: {
-                    path: 'paid',
-                  },
-                  unPaid: {
-                    path: 'unPaid',
-                  },
-                  details: {
-                    path: 'details',
+                transactions: {
+                  path: 'transactions',
+                },
+                records: {
+                  path: 'records',
+                },
+                details: {
+                  path: 'details',
+                },
+                getStarted: {
+                  path: 'getStarted',
+                },
+                invoices: {
+                  path: 'invoices',
+                  screens: {
+                    all: {
+                      path: 'all',
+                    },
+                    overDue: {
+                      path: 'overDue',
+                    },
+                    paid: {
+                      path: 'paid',
+                    },
+                    unPaid: {
+                      path: 'unPaid',
+                    },
+                    details: {
+                      path: 'details',
+                    },
                   },
                 },
-              },
-              invoiceHelp: {
-                path: 'invoiceHelp',
-              },
-              dashboard: {
-                path: 'dashboard',
-              },
-              daybook: {
-                path: 'daybook',
-                screens: {
-                  details: {
-                    path: 'details',
-                  },
-                  collection: {
-                    path: 'collection',
-                  },
-                  teamCollection: {
-                    path: 'teamCollection',
-                  },
-                  dueByCustomerReport: {
-                    path: 'dueByCustomerReport',
-                  },
-                  dueByRoute: {
-                    path: 'dueByRoute',
-                  },
-                  collectionSummary: {
-                    path: 'teamCollectionSummary',
-                  },
-                  due: {
-                    path: 'due',
-                  },
-                  deposited: {
-                    path: 'deposited',
-                  },
-                  teamMemberOutstandingSummary: {
-                    path: 'teamMemberOutstandingSummary',
-                  },
-                  customerLedgerSummary: {
-                    path: 'customerLedgerSummary',
-                  },
-                  outstandingByRoute: {
-                    path: 'outstandingByRoute',
-                  },
-                  outstandingByTeamMember: {
-                    path: 'outstandingByTeamMember',
+                invoiceHelp: {
+                  path: 'invoiceHelp',
+                },
+                dashboard: {
+                  path: 'dashboard',
+                },
+                daybook: {
+                  path: 'daybook',
+                  screens: {
+                    details: {
+                      path: 'details',
+                    },
+                    collection: {
+                      path: 'collection',
+                    },
+                    teamCollection: {
+                      path: 'teamCollection',
+                    },
+                    dueByCustomerReport: {
+                      path: 'dueByCustomerReport',
+                    },
+                    dueByRoute: {
+                      path: 'dueByRoute',
+                    },
+                    collectionSummary: {
+                      path: 'teamCollectionSummary',
+                    },
+                    due: {
+                      path: 'due',
+                    },
+                    deposited: {
+                      path: 'deposited',
+                    },
+                    teamMemberOutstandingSummary: {
+                      path: 'teamMemberOutstandingSummary',
+                    },
+                    customerLedgerSummary: {
+                      path: 'customerLedgerSummary',
+                    },
+                    outstandingByRoute: {
+                      path: 'outstandingByRoute',
+                    },
+                    outstandingByTeamMember: {
+                      path: 'outstandingByTeamMember',
+                    },
                   },
                 },
-              },
-              customers: {
-                path: 'customers',
-                screens: {
-                  list: {
-                    path: 'list',
-                  },
-                  profile: {
-                    path: 'profile',
-                  },
-                  ledger: {
-                    path: 'ledger',
-                  },
-                  invoice: {
-                    path: 'invoice',
-                  },
-                  transaction: {
-                    path: 'transaction',
-                  },
-                  accountDetails: {
-                    path: 'accountDetails',
+                customers: {
+                  path: 'customers',
+                  screens: {
+                    list: {
+                      path: 'list',
+                    },
+                    profile: {
+                      path: 'profile',
+                    },
+                    ledger: {
+                      path: 'ledger',
+                    },
+                    invoice: {
+                      path: 'invoice',
+                    },
+                    transaction: {
+                      path: 'transaction',
+                    },
+                    accountDetails: {
+                      path: 'accountDetails',
+                    },
                   },
                 },
-              },
-              settlements: {
-                path: 'settlements',
-              },
-              receivingPayments: {
-                path: 'receivingPayments',
-              },
-              recordReceivingPayments: {
-                path: 'recordReceivingPayments',
-              },
-              receivingPaymentsDetails: {
-                path: 'receivingPaymentsDetails',
-              },
-            },
-          },
-          chequeBookDetails: {
-            path: 'chequeBook/chequeBookDetails',
-          },
-          addchannel: {
-            path: 'addchannel',
-          },
-          teaminvites: {
-            path: 'teaminvites',
-            screens: {
-              sentTeamInvitesList: {
-                path: 'sentTeamInvitesList',
+                settlements: {
+                  path: 'settlements',
+                },
+                receivingPayments: {
+                  path: 'receivingPayments',
+                },
+                recordReceivingPayments: {
+                  path: 'recordReceivingPayments',
+                },
+                receivingPaymentsDetails: {
+                  path: 'receivingPaymentsDetails',
+                },
               },
             },
-          },
-          loginOnBehalf: {
-            path: 'loginOnBehalf',
-          },
-          communication: {
-            path: 'communication',
-          },
-          invites: {
-            path: 'invites',
-            screens: {
-              customers: {
-                path: 'customers',
-              },
-              addcustomers: {
-                path: 'addcustomers',
-              },
-              helpCustomer: {
-                path: 'helpCustomer',
-              },
-              addcustomergroups: {
-                path: 'addCustomerGroups',
-              },
-              filtercustomergroups: {
-                path: 'filterCustomerGroups',
-              },
-              selectionhiearachy: {
-                path: 'selectionhiearachy',
+            chequeBookDetails: {
+              path: 'chequeBook/chequeBookDetails',
+            },
+            addchannel: {
+              path: 'addchannel',
+            },
+            teaminvites: {
+              path: 'teaminvites',
+              screens: {
+                sentTeamInvitesList: {
+                  path: 'sentTeamInvitesList',
+                },
               },
             },
-          },
-          hierarchy: {
-            path: 'hierarchy',
-            screens: {
-              create: {
-                path: 'create',
-              },
-              segmentation: {
-                path: 'segmentation',
-              },
-              creategroups: {
-                path: 'creategroups',
-              },
-              group: {
-                path: 'group',
-              },
-              list: {
-                path: 'list',
+            loginOnBehalf: {
+              path: 'loginOnBehalf',
+            },
+            communication: {
+              path: 'communication',
+            },
+            invites: {
+              path: 'invites',
+              screens: {
+                customers: {
+                  path: 'customers',
+                },
+                addcustomers: {
+                  path: 'addcustomers',
+                },
+                helpCustomer: {
+                  path: 'helpCustomer',
+                },
+                addcustomergroups: {
+                  path: 'addCustomerGroups',
+                },
+                filtercustomergroups: {
+                  path: 'filterCustomerGroups',
+                },
+                selectionhiearachy: {
+                  path: 'selectionhiearachy',
+                },
               },
             },
-          },
-          settings: {
-            path: 'settings',
-            screens: {
-              payment: {
-                path: 'payment',
+            hierarchy: {
+              path: 'hierarchy',
+              screens: {
+                create: {
+                  path: 'create',
+                },
+                segmentation: {
+                  path: 'segmentation',
+                },
+                creategroups: {
+                  path: 'creategroups',
+                },
+                group: {
+                  path: 'group',
+                },
+                list: {
+                  path: 'list',
+                },
               },
             },
+            settings: {
+              path: 'settings',
+              screens: {
+                payment: {
+                  path: 'payment',
+                },
+              },
+            },
+            imports: {
+              path: 'imports',
+            },
+            batchlog: {
+              path: '/imports/batchlog',
+            },
+            products: 'products',
+            schemes: 'schemes',
+            customers: 'customers',
+            orders: 'orders',
+            invoices: 'invoices',
+            ledger: 'ledger',
           },
-          imports: {
-            path: 'imports',
-          },
-          batchlog: {
-            path: '/imports/batchlog',
-          },
-          products: 'products',
-          schemes: 'schemes',
-          customers: 'customers',
-          orders: 'orders',
-          invoices: 'invoices',
-          ledger: 'ledger',
         },
       },
     },
-  },
-  getStateFromPath(path, config) {
-    // You can perform own checks on the path
-    console.log('in get state from path', path, config);
-    let redirectPaths = {
-      '/channels': '/admin/channels',
-      '/chat': '/admin/channels/chat',
-      '/admin/chat': '/admin/channels/chat',
-      '/admin/teaminvites/addTeams': '/admin/teaminvites/sentTeamInvitesList',
-    };
-    path = redirectPaths[path] ? redirectPaths[path] : path;
-    path = getValidPath(path);
-    return getStateFromPath(path, config);
-  },
+    getStateFromPath(path, config) {
+      // You can perform own checks on the path
+      console.log('in get state from path', path, config);
+      const redirectPaths = {
+        '/channels': '/admin/channels',
+        '/chat': '/admin/channels/chat',
+        '/admin/chat': '/admin/channels/chat',
+        '/admin/teaminvites/addTeams': '/admin/teaminvites/sentTeamInvitesList',
+      };
+      path = redirectPaths[path] ? redirectPaths[path] : path;
+      path = getValidPath(path);
+      return getStateFromPath(path, config);
+    },
+  };
 };
 
 function Routes() {
@@ -793,14 +784,11 @@ function Routes() {
   const isOnBoarding = sessionData?.session?.isOnBoarding ?? true;
   const isOnBoardingSuccess =
     sessionData?.session?.isOnBoardingSuccess ?? false;
-  const [sendLoginInfoToServer] = useSendLoginInfoToServerMutation();
-  const [getEkycDetails] = useLazyGetKycDetailsQuery();
-  const [getInvoicesDataFromServer] = useLazyGetInvoiceListQuery();
-  const token = useAppSelector(getToken);
   const navigatorRef = React.useRef();
   const routeNameRef = React.useRef();
   useReduxDevToolsExtension(navigatorRef);
-
+  const connectedPOD = useGetConnectedPOD();
+  const isPharma = connectedPOD === 'pharmConnect';
   const activeHandler = useAppSelector(getActiveKeyboardHandler);
   const activeHandlerRef = useRef(activeHandler); // Create a ref to hold the latest value
   activeHandlerRef.current = activeHandler; // Update the ref with the latest value
@@ -825,35 +813,7 @@ function Routes() {
     if (workspaceData?.timeZone) {
       moment.tz.setDefault(workspaceData.timeZone);
     }
-    if (token) {
-      // getEkycData();
-      // getInvoicesData();
-    }
   }, [workspaceData?.id]);
-
-  const getEkycData = async () => {
-    try {
-      const payload: any = {
-        workspaceId: workspaceData.id,
-        includeStep: true,
-      };
-      await getEkycDetails(payload);
-    } catch (error) {}
-  };
-
-  const getInvoicesData = async () => {
-    try {
-      const payload: any = {
-        endDate: `${moment().endOf('year').format('YYYY-MM-DD')} 23:59:59`,
-        startDate: `${moment().startOf('year').format('YYYY-MM-DD')} 00:00:00`,
-        isNoNeedToDispatch: true,
-        pageNo: 1,
-        pageSize: 1,
-        workspaceId: workspaceData.id,
-      };
-      await getInvoicesDataFromServer(payload);
-    } catch (error) {}
-  };
 
   const isUserDetailsVisible = !isPharma && !user?.firstName;
   const isTeamInviteScreenVisible = !isPharma && user?.teamInviteId;
@@ -868,7 +828,7 @@ function Routes() {
     >
       <NavigationContainer
         //@ts-ignore
-        linking={linking}
+        linking={linking(isPharma)}
         ref={navigatorRef}
         onReady={() => {
           if (routeNameRef)
@@ -918,42 +878,36 @@ function Routes() {
                 </>
               )
             ) : !(workSpacesPresentInStore && !isSuccess) ? (
-              <>
-                {isUserDetailsVisible && !isPharma ? (
+              isUserDetailsVisible && !isPharma ? (
+                <Stack.Screen
+                  name="userDetails"
+                  component={UserDetailsLayout}
+                />
+              ) : !isTeamInviteScreenVisible && !isPharma ? (
+                <Stack.Screen
+                  name="CreateWorkspace"
+                  component={CreateWorkspaceStackNavigator}
+                />
+              ) : (
+                <>
                   <Stack.Screen
-                    name="userDetails"
-                    component={UserDetailsLayout}
+                    name="TeamInvite"
+                    component={AcceptTeamInvite}
+                    options={{
+                      animationEnabled: true,
+                      headerShown: false,
+                    }}
                   />
-                ) : (
-                  <>
-                    {!isTeamInviteScreenVisible && !isPharma ? (
-                      <Stack.Screen
-                        name="CreateWorkspace"
-                        component={CreateWorkspaceStackNavigator}
-                      />
-                    ) : (
-                      <>
-                        <Stack.Screen
-                          name="TeamInvite"
-                          component={AcceptTeamInvite}
-                          options={{
-                            animationEnabled: true,
-                            headerShown: false,
-                          }}
-                        />
-                        <Stack.Screen
-                          name="TeamInviteSuccess"
-                          component={SuccessInviteLayout}
-                          options={{
-                            animationEnabled: true,
-                            headerShown: false,
-                          }}
-                        />
-                      </>
-                    )}
-                  </>
-                )}
-              </>
+                  <Stack.Screen
+                    name="TeamInviteSuccess"
+                    component={SuccessInviteLayout}
+                    options={{
+                      animationEnabled: true,
+                      headerShown: false,
+                    }}
+                  />
+                </>
+              )
             ) : (
               <>
                 {!isOnBoardingSuccess ? (

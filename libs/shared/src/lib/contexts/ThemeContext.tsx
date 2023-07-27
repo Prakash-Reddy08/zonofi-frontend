@@ -715,7 +715,7 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
   const env = getConfigValue('ENV');
 
   const [currentTheme, setCurrentTheme] = React.useState<Theme>(
-    env === Environment.PHARMAQA ? appTheme.light : appTheme.dark
+    env === Environment.PHARM_CONNECT ? appTheme.light : appTheme.dark
   );
 
   // Retrieve the data from localStorage on initial load

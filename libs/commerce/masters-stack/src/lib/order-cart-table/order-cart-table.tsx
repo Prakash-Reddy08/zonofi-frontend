@@ -155,8 +155,8 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   const warningMessage = useMemo(
     () => (
       <Text>
-        Are you sure you want to delete this
-        order, containing <strong>{`${skuCount}`} SKU’s?.</strong>
+        Are you sure you want to delete this order, containing{' '}
+        <strong>{`${skuCount}`} SKU’s?.</strong>
       </Text>
     ),
     []

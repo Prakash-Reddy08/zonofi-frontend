@@ -25,14 +25,10 @@ import {
   useLazyListCartQuery,
   getUserData,
 } from '@zonofi/seller-rtk-store';
-import {
-  colors,
-  Environment,
-  getConfigValue,
-  ThemeContext,
-} from '@zonofi/shared';
+import { colors, getConfigValue, ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 const PrincipalHeader = ({ disable = false }) => {
   const theme1 = useTheme() as any;
@@ -51,6 +47,7 @@ const PrincipalHeader = ({ disable = false }) => {
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const env = getConfigValue('ENV');
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -239,9 +236,7 @@ const PrincipalHeader = ({ disable = false }) => {
 
             <PrincipalTab
               onPress={() =>
-                env === Environment.PHARMAQA
-                  ? navigateTo('orders')
-                  : navigateTo('order')
+                isPharma ? navigateTo('orders') : navigateTo('order')
               }
               selected={ordersApp}
               text="Orders"
@@ -250,7 +245,7 @@ const PrincipalHeader = ({ disable = false }) => {
             <PrincipalTab
               onPress={() => navigateTo('claims')}
               selected={route.name === 'claims'}
-              disabled={env === Environment.PHARMAQA || disable}
+              disabled={isPharma || disable}
               text="Claims"
             />
 
@@ -263,7 +258,7 @@ const PrincipalHeader = ({ disable = false }) => {
             <PrincipalTab
               onPress={() => navigateTo('checkBook')}
               selected={route.name === 'checkBook'}
-              disabled={env === Environment.PHARMAQA || disable}
+              disabled={isPharma || disable}
               text="Cheque Book"
             />
           </View>
