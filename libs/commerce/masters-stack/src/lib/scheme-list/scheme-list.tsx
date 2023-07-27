@@ -77,6 +77,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       const productInACart =
         orderLines.find((x: POLineData) => Number(x?.promotionId) === item?.id)
           ?.quantity || 0;
+      console.log("item", item)
       return {
         id: item?.id,
         schemeCode: item?.id,
@@ -129,8 +130,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           image: isBuyXGetY
             ? getSvgComponent(SVGS.Free)
             : isProductDiscount
-            ? getSvgComponent(SVGS.offer)
-            : null,
+              ? getSvgComponent(SVGS.offer)
+              : null,
         },
         pts: item.pts ? `₹${(Number(item.pts) / 100 ?? 0).toFixed(2)}` : '-',
         minQty: item?.minimumQty,
@@ -138,8 +139,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         discount: isBuyXGetY
           ? '-'
           : item.discountPercentage
-          ? `${item.discountPercentage}%`
-          : '-',
+            ? `${item.discountPercentage}%`
+            : '-',
         addToCart: {
           enabled: !moment(item.endsAt).isBefore(moment()),
           id: Number(
@@ -156,6 +157,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           maxOrderQty: isBuyXGetY
             ? Number(item.qtyXTo)
             : item.maximumQty ?? 100,
+          packSize: item?.packSize ?? '1'
         },
       };
     });
@@ -215,14 +217,14 @@ export const getToolTipMap = (scheme: Scheme) => {
   const image = isComingSoon
     ? SVGS.CommingSoon
     : isExpired
-    ? SVGS.Expired
-    : SVGS.Active;
+      ? SVGS.Expired
+      : SVGS.Active;
   const bgColor = isComingSoon ? '#99c9f0' : isExpired ? '#F2c9c7' : '#Dffffb';
   const title = isComingSoon
     ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
     : isExpired
-    ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-    : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
+      ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
+      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
         'Do MMMM YYYY'
       )}`;
 
