@@ -71,6 +71,7 @@ import {
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
+import { FavIcon } from '../../favIcon';
 
 const env = getConfigValue('ENV');
 
@@ -114,7 +115,6 @@ const WorkspaceList = (props) => {
     );
   });
 };
-
 const WithLayout = (WrappedComponent) => (props) => {
   const { navigation, isInZonoMoney, user, linkTo, route, theme, isPharma } =
     props;
@@ -268,7 +268,8 @@ export const AppStackNavigator = (props: AppProps<'home'>) => {
   const workspaceId = getCurrentWorkspaceId();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
+  const connectedPOD = useGetConnectedPOD();
+  const isPharma = connectedPOD === 'pharmConnect';
 
   useEffect(() => {
     NavigationService.setUpLinkTo(linkTo);
@@ -798,6 +799,8 @@ function Routes() {
       activeHandlerRef.current(event);
     }
   };
+
+
   useEffect(() => {
     document.addEventListener('keydown', customKeydownHandler);
     return () => {
@@ -826,6 +829,7 @@ function Routes() {
         backgroundColor: 'black',
       }}
     >
+      <FavIcon connectedPOD={connectedPOD} />
       <NavigationContainer
         //@ts-ignore
         linking={linking(isPharma)}

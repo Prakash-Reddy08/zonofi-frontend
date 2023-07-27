@@ -39,6 +39,7 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   },
   orderSaving: {
     name: 'Order Saving',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
@@ -94,11 +95,13 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   // },
   actualNumberOfPlacedItems: {
     name: 'Actual Number Of Placed Items',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
   actualValueOfPlacedItems: {
     name: 'Actual Value Of Placed Items',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
@@ -114,11 +117,13 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   // },
   numberOfBouncedItems: {
     name: 'Number Of Bounced Items',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
   valueOfBouncedItems: {
     name: 'Value Of Bounced Items',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
