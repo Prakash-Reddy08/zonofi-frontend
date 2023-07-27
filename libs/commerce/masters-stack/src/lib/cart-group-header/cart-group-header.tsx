@@ -165,7 +165,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   const warningMessage = useMemo(
     () => (
       <Text>
-        Are you sure you what to delete this order, containing{' '}
+        Are you sure you want to delete this order, containing{' '}
         <strong>{`${skuCount} `}SKUs?</strong>
       </Text>
     ),
