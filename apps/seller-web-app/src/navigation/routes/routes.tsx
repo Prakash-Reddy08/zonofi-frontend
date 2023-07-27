@@ -71,6 +71,7 @@ import {
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
+import { FavIcon } from '../../favIcon';
 
 const env = getConfigValue('ENV');
 
@@ -268,7 +269,8 @@ export const AppStackNavigator = (props: AppProps<'home'>) => {
   const workspaceId = getCurrentWorkspaceId();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
+  const connectedPOD = useGetConnectedPOD();
+  const isPharma = connectedPOD === 'pharmConnect';
 
   useEffect(() => {
     NavigationService.setUpLinkTo(linkTo);
@@ -798,6 +800,12 @@ function Routes() {
       activeHandlerRef.current(event);
     }
   };
+  const memoizedFavIcon = React.useMemo(() => {
+    return () => FavIcon(connectedPOD);
+  }, [connectedPOD]);
+
+  React.useMemo(memoizedFavIcon, [connectedPOD]);
+
   useEffect(() => {
     document.addEventListener('keydown', customKeydownHandler);
     return () => {
