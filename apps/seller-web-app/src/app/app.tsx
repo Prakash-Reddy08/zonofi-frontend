@@ -30,12 +30,7 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
   });
 };
 
-
-
-
 export default () => {
-
-
   return (
     <SharedDataProvider>
       <Suspense fallback={null}>

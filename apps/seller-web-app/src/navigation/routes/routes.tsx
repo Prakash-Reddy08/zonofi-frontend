@@ -115,7 +115,6 @@ const WorkspaceList = (props) => {
     );
   });
 };
-
 const WithLayout = (WrappedComponent) => (props) => {
   const { navigation, isInZonoMoney, user, linkTo, route, theme, isPharma } =
     props;
@@ -800,11 +799,7 @@ function Routes() {
       activeHandlerRef.current(event);
     }
   };
-  const memoizedFavIcon = React.useMemo(() => {
-    return () => FavIcon(connectedPOD);
-  }, [connectedPOD]);
 
-  React.useMemo(memoizedFavIcon, [connectedPOD]);
 
   useEffect(() => {
     document.addEventListener('keydown', customKeydownHandler);
@@ -834,6 +829,7 @@ function Routes() {
         backgroundColor: 'black',
       }}
     >
+      <FavIcon connectedPOD={connectedPOD} />
       <NavigationContainer
         //@ts-ignore
         linking={linking(isPharma)}
