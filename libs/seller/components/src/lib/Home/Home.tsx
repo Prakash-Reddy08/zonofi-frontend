@@ -243,7 +243,7 @@ const Home = () => {
     ]);
 
     // setRunTour(true);
-  }, []);
+  }, [response?.isLoading]);
 
   const env = getConfigValue('ENV');
 
