@@ -130,7 +130,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           includePromotion: true,
           includeTax: true,
           filter: {
-            divisions: getSelectedIds(ListInputItemOptions.divisions),
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
             scheme: getSelectedIds(ListInputItemOptions.scheme)?.[0] ?? '',
             invoice: getSelectedIds(ListInputItemOptions.invoice)?.[0] ?? '',
