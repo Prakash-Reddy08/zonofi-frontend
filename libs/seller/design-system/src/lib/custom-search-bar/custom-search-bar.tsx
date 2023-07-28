@@ -1,4 +1,4 @@
-import { colors, ThemeContext, useKeyPress, LoadingSpinner, KeyboardItemMetaData, Tag} from '@zonofi/shared';
+import { colors, ThemeContext, useKeyPress, LoadingSpinner, KeyboardItemMetaData, scrollToItem, Tag} from '@zonofi/shared';
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -19,6 +19,7 @@ import {
   dispatch,
   getSearchKey,
   getSearchKeyList,
+  updateActiveKeyboardHandler,
   updateSearchActive,
   updateSearchKey,
   updateSearchKeyList,
@@ -114,6 +115,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     } else if (e.code === 'Tab') {
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
+      console.log("listItemRefs: ", listItemRefs)
       listItemRefs?.current[0].focus();
       const tempArr = keyboardItemMetaData?.slice();
       if (tempArr && tempArr[0]) {
@@ -137,81 +139,60 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     setCurrentActiveIndex(-1);
   };
 
-  useKeyPress(
-    ['Enter', 'Backspace', 'Tab'],
-    (event: KeyboardEvent) => {
-      // Product list handler
-      const container = containerRef.current;
+  const handleKeyEvents = (event: KeyboardEvent) => {
+    // Custom Search list handler
+    const container = containerRef.current;
 
-      if (container) {
-        let newCurrentIndex = currentActiveIndex;
+    if (container) {
+      let newCurrentIndex = currentActiveIndex;
 
-        if (event.shiftKey && event.code === 'Tab') {
-          if (currentActiveIndex !== 0) {
-            newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
-            const tempArr = keyboardItemMetaData?.slice();
-            if (tempArr) {
-              tempArr[newCurrentIndex].keyboardEditQty = true;
-            }
-            setSearchItemMetaData(tempArr);
-            scrollToItem(newCurrentIndex);
-          } else {
-            const tempArr = keyboardItemMetaData?.slice();
-            if (tempArr) {
-              tempArr[newCurrentIndex].keyboardEditQty = false;
-              tempArr[newCurrentIndex].keyboardIsActive = false;
-            }
-            listItemRefs?.current[0].blur();
-            inputRef.current?.focus();
-            setSearchItemMetaData(tempArr);
-          }
-        } else if (event.code === 'Tab') {
-          newCurrentIndex = Math.min(
-            currentActiveIndex + 1,
-            (data?.length ?? 0) - 1
-          );
+      if (event.shiftKey && event.code === 'Tab') {
+        event.preventDefault();
+        if (currentActiveIndex !== 0) {
+          newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
           const tempArr = keyboardItemMetaData?.slice();
           if (tempArr) {
             tempArr[newCurrentIndex].keyboardEditQty = true;
           }
           setSearchItemMetaData(tempArr);
-          scrollToItem(newCurrentIndex);
-        } else if (event.code === 'Enter') {
+          scrollToItem(containerRef, listItemRefs, newCurrentIndex);
+        } else {
           const tempArr = keyboardItemMetaData?.slice();
           if (tempArr) {
-            tempArr[currentActiveIndex].keyboardAddToCart = true;
+            tempArr[newCurrentIndex].keyboardEditQty = false;
+            tempArr[newCurrentIndex].keyboardIsActive = false;
           }
+          listItemRefs?.current[0].blur();
+          inputRef.current?.focus();
           setSearchItemMetaData(tempArr);
         }
-        //  else if (event.code === 'Tab') {
-        //   event.stopPropagation();
-        //   event.preventDefault();
-        // }
-        setCurrentActiveIndex(newCurrentIndex);
-      }
-    },
-    false
-  );
-
-  const scrollToItem = (index: number) => {
-    const listItemRef = listItemRefs.current[index];
-    if (listItemRef) {
-      if (containerRef.current) {
-        const containerRect = containerRef.current.getBoundingClientRect();
-        const itemRect = listItemRef.getBoundingClientRect();
-
-        const itemTop = itemRect.top - containerRect.top - 100;
-        const itemBottom = itemRect.bottom - containerRect.top + 50;
-        const containerHeight = containerRef.current.clientHeight;
-
-        if (itemTop < 0) {
-          containerRef.current.scrollTop += itemTop;
-        } else if (itemBottom > containerHeight) {
-          containerRef.current.scrollTop += itemBottom - containerHeight;
+      } else if (event.code === 'Tab') {
+        event.preventDefault();
+        newCurrentIndex = Math.min(
+          currentActiveIndex + 1,
+          (data?.length ?? 0) - 1
+        );
+        const tempArr = keyboardItemMetaData?.slice();
+        if (tempArr) {
+          tempArr[newCurrentIndex].keyboardEditQty = true;
         }
+        setSearchItemMetaData(tempArr);
+        scrollToItem(containerRef, listItemRefs, newCurrentIndex);
+      } else if (event.code === 'Enter') {
+        event.preventDefault();
+        const tempArr = keyboardItemMetaData?.slice();
+        if (tempArr) {
+          tempArr[currentActiveIndex].keyboardAddToCart = true;
+        }
+        setSearchItemMetaData(tempArr);
       }
+      setCurrentActiveIndex(newCurrentIndex);
     }
-  };
+  }
+
+  useEffect(() => {
+    dispatch(updateActiveKeyboardHandler(handleKeyEvents));
+  }, [data, keyboardItemMetaData, currentActiveIndex]);
 
   const keyboardCallback = (selectedIndex: number, keyCombination?: string) => {
     setSearchItemMetaData((prevState) => {
@@ -239,7 +220,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       } else if (keyCombination === 'click') {
         tempArr[newCurrentIndex].keyboardEditQty = true;
       }
-      scrollToItem(newCurrentIndex);
+      scrollToItem(containerRef, listItemRefs, newCurrentIndex);
       setCurrentActiveIndex(newCurrentIndex);
       return tempArr;
     });
@@ -370,9 +351,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                           keyboardItemMetaData[index].keyboardIsActive = false;
                         }
                       }
-                      if(isSelected && text !== item?.productVariants[0]?.name){
-                        setText(item?.productVariants[0]?.name)
-                      }
+                      // if(isSelected && text !== item?.productVariants[0]?.name){
+                      //   setText(item?.productVariants[0]?.name)
+                      // }
                       return (
                         <View
                           key={index}

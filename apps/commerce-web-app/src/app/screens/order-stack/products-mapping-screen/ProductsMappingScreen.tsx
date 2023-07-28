@@ -137,6 +137,7 @@ const styles = StyleSheet.create({
   contentSectionOne: {
     // flex: 1,
     height: '10%',
+    marginBottom: 10,
   },
   title: {
     fontWeight: '800',

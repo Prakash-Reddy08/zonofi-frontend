@@ -13,6 +13,7 @@ import {
   Tag,
   KeyboardItemMetaData,
   useKeyPress,
+  scrollToItem,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -22,6 +23,7 @@ import {
   getSearchActive,
   dispatch,
   updateSearchActive,
+  updateActiveKeyboardHandler,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -64,69 +66,52 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const [currentActiveIndex, setCurrentActiveIndex] = useState(0);
   const isSearchActive = useAppSelector(getSearchActive);
 
-  useKeyPress(
-    ['Enter', 'Backspace', 'Tab', 's'],
-    (event: KeyboardEvent) => {
-      // Product list handler
-      const container = containerRef.current;
+  const handleKeyDown = (event: KeyboardEvent) => {
+    // Product list handler
+    const container = containerRef.current;
 
-      if (container) {
-        let newCurrentIndex = currentActiveIndex;
-        if (event.shiftKey && event.code === 'Tab') {
-          if (currentActiveIndex !== 0) {
-            newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
-            const tempArr = keyboardItemMetaData?.slice();
-            if (tempArr) {
-              tempArr[newCurrentIndex].keyboardEditQty = true;
-            }
-            setSearchItemMetaData(tempArr);
-            scrollToItem(newCurrentIndex);
-          }
-        } else if (event.key === 'Tab') {
-          newCurrentIndex = Math.min(
-            currentActiveIndex + 1,
-            (data?.length ?? 0) - 1
-          );
+    if (container) {
+      let newCurrentIndex = currentActiveIndex;
+      if (event.shiftKey && event.code === 'Tab') {
+        event.preventDefault();
+        if (currentActiveIndex !== 0) {
+          newCurrentIndex = Math.max(currentActiveIndex - 1, 0);
           const tempArr = keyboardItemMetaData?.slice();
           if (tempArr) {
             tempArr[newCurrentIndex].keyboardEditQty = true;
           }
           setSearchItemMetaData(tempArr);
-          scrollToItem(newCurrentIndex);
-        } else if (event.code === 'Enter') {
-          const tempArr = keyboardItemMetaData?.slice();
-          if (tempArr) {
-            tempArr[currentActiveIndex].keyboardAddToCart = true;
-          }
-          setSearchItemMetaData(tempArr);
-        } else if (event.altKey && event.key === 's') {
-          dispatch(updateSearchActive(true));
+          scrollToItem(containerRef, listItemRefs, newCurrentIndex);
         }
-        setCurrentActiveIndex(newCurrentIndex);
-      }
-    },
-    isSearchActive
-  );
-
-  const scrollToItem = (index: number) => {
-    const listItemRef = listItemRefs.current[index];
-    if (listItemRef) {
-      if (containerRef.current) {
-        const containerRect = containerRef.current.getBoundingClientRect();
-        const itemRect = listItemRef.getBoundingClientRect();
-
-        const itemTop = itemRect.top - containerRect.top - 100;
-        const itemBottom = itemRect.bottom - containerRect.top + 50;
-        const containerHeight = containerRef.current.clientHeight;
-
-        if (itemTop < 0) {
-          containerRef.current.scrollTop += itemTop;
-        } else if (itemBottom > containerHeight) {
-          containerRef.current.scrollTop += itemBottom - containerHeight;
+      } else if (event.key === 'Tab') {
+        event.preventDefault();
+        newCurrentIndex = Math.min(
+          currentActiveIndex + 1,
+          (data?.length ?? 0) - 1
+        );
+        const tempArr = keyboardItemMetaData?.slice();
+        if (tempArr) {
+          tempArr[newCurrentIndex].keyboardEditQty = true;
         }
+        setSearchItemMetaData(tempArr);
+        scrollToItem(containerRef, listItemRefs, newCurrentIndex);
+      } else if (event.code === 'Enter') {
+        event.preventDefault();
+        const tempArr = keyboardItemMetaData?.slice();
+        if (tempArr) {
+          tempArr[currentActiveIndex].keyboardAddToCart = true;
+        }
+        setSearchItemMetaData(tempArr);
+      } else if (event.altKey && event.key === 's') {
+        dispatch(updateSearchActive(true));
       }
+      setCurrentActiveIndex(newCurrentIndex);
     }
   };
+
+  useEffect(() => {
+    dispatch(updateActiveKeyboardHandler(handleKeyDown));
+  }, [data, keyboardItemMetaData, currentActiveIndex]);
 
   const keyboardCallback = (selectedIndex: number, keyCombination?: string) => {
     setSearchItemMetaData((prevState) => {
@@ -147,7 +132,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       } else if (keyCombination === 'click') {
         tempArr[newCurrentIndex].keyboardEditQty = true;
       }
-      scrollToItem(newCurrentIndex);
+      scrollToItem(containerRef, listItemRefs, newCurrentIndex);
       setCurrentActiveIndex(newCurrentIndex);
       return tempArr;
     });
@@ -481,12 +466,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         //   ) / 100 + '%' : '-',
         packSize: product.packSize ?? '1',
         taxCategory: product.taxCategory.name,
-        addToCart: isSearchActive
-          ? product
-          : {
-              product: product,
-              keyboardItemMetaData: keyboardItemMetaData[index],
-            },
+        addToCart: {
+          ...product,
+          keyboardItemMetaData: keyboardItemMetaData[index],
+        },
       };
     });
   };
@@ -538,7 +521,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       />
     </View>
   );
-};
+};;
 const styles = StyleSheet.create({
   ptsWrapper: {
     display: 'flex',

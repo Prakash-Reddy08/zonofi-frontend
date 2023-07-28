@@ -27,13 +27,14 @@ import {
 import PrincipalNavigator from './PrincipalNavigator';
 import SalesNavigator from './SalesNavigator';
 import { OnboardingNavigator } from './OnboardingNavigator';
-import { Environment, getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '@zonofi/shared';
 import { SVGS } from '@zonofi/seller-components';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
-const env = getConfigValue('ENV');
+export const Screens = (isCfa: boolean) => {
+  const connectedPOD = useGetConnectedPOD();
 
-export const screens = (isCfa: boolean) =>
-  env === Environment.PHARMAQA
+  return connectedPOD === 'pharmConnect'
     ? isCfa
       ? [
           {
@@ -159,8 +160,8 @@ export const screens = (isCfa: boolean) =>
           },
           {
             path: 'payments',
-            name: 'ZONO Money',
-            icon: SVGS.ZonoMoneyIcon,
+            name: 'Payments',
+            icon: SVGS.PaymentsNavIcon,
             component: PaymentsNavigator,
             layout: '/admin',
           },
@@ -553,3 +554,5 @@ export const screens = (isCfa: boolean) =>
           hide: true,
         },
       ];
+};
+

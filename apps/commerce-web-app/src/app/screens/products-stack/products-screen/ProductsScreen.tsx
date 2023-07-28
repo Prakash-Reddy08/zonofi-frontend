@@ -245,7 +245,7 @@ export const ProductsScreen: React.FC = () => {
           ?.filter((x) => x.selected)
           .map((x) => {
             if (x.value === 'Free Product') {
-              return 'buy_x_get_y';
+              return 'buy_x_get_y_free';
             } else {
               return 'product_discount';
             }

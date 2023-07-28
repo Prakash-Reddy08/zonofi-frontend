@@ -6,14 +6,28 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { View } from 'react-native';
+import { View, Image, TouchableOpacity } from 'react-native';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { ActivityIndicator } from 'react-native-paper';
 
 /* eslint-disable-next-line */
 export interface DivisionListProps {
   data: Division[];
+  setSortBy?: (value: string) => void;
+  sortDirection?: string;
+  setSortDirection?: (value: string) => void;
+  sortBy?: string;
+  isLoading?: boolean
 }
 
-export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
+export const DivisionList: React.FC<DivisionListProps> = ({
+  data,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  sortBy,
+  isLoading
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const tableHeader = (headerText: string) => {
@@ -34,6 +48,12 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
       }
     };
     const paddingLeft = headerText === 'Division Name' ? 10 : 0;
+    const sortByList = [
+      "Division Name",
+      "Division Code",
+      "State",
+      "Pin Code"
+    ]
     const numberList = ['No. of Head Divisions', 'No. of Customers'];
     let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
@@ -51,9 +71,49 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
             fontSize: 14,
             color: colors.manatee.color,
             fontFamily: theme.fontConfig.bold.fontFamily,
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems:"center"
           }}
         >
-          {headerText}
+          {sortByList.includes(headerText) ? (
+            <>
+              {headerText}
+              <TouchableOpacity
+                onPress={() => {
+                  if (headerText === 'Division Name') {
+                    setSortBy('name');
+                  } else if (headerText === 'Division Code') {
+                    setSortBy('code')
+                  } else if (headerText === 'State') {
+                    setSortBy('state')
+                  } else if (headerText === 'Pin Code') {
+                    setSortBy('postalCode');
+                  } else {
+                    setSortBy('');
+                  }
+                  if (sortDirection === 'ASC' && sortBy !== '') {
+                    setSortDirection('DESC');
+                  } else {
+                    if (sortBy !== '') {
+                      setSortDirection('ASC');
+                    }
+                  }
+                }}
+              >
+                <Image
+                  source={{ uri: SVGS.SortIcon }}
+                  style={{
+                    width: 12,
+                    height: 12,
+                    marginLeft: 5,
+                  }}
+                />
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>{headerText}</>
+          )}
         </p>
       </div>
     );
@@ -194,14 +254,28 @@ export const DivisionList: React.FC<DivisionListProps> = ({ data }) => {
 
   return (
     <View style={{ flex: 1, height: '90vh' }}>
-      <ReactTable
-        columns={columns}
-        data={data ?? []}
-        isCustomer={false}
-        navigation={() => {}}
-        padding={5}
-        rowBorder={true}
-      />
+      {isLoading
+        ?
+        <ActivityIndicator
+          color={'#9295A5'}
+          animating
+          size={'large'}
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        />
+        :
+        <ReactTable
+          columns={columns}
+          data={data ?? []}
+          isCustomer={false}
+          navigation={() => { }}
+          padding={5}
+          rowBorder={true}
+        />
+      }
     </View>
   );
 };
