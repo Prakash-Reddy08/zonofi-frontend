@@ -374,7 +374,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             style={[
               theme.fontConfig.medium,
               {
-                fontSize: 12,
+                fontSize: 14,
                 color: keyboardItemMetaData?.keyboardIsActive
                   ? 'white'
                   : !_.isUndefined(isDisabled) && isDisabled
