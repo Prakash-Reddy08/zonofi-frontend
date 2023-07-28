@@ -455,6 +455,7 @@ export interface OrderData {
   invoice: Invoice3;
   isSpecial?: boolean;
   createdBy: null;
+  createdByName?: string;
   skucount: number;
   divisionIds: null[];
   divisionNames: null[];
@@ -462,7 +463,7 @@ export interface OrderData {
     customerId?: string;
     customerName?: string;
   };
-  invoiceSummary: InvoiceRootSummary[];
+  invoiceSummary: InvoiceRootSummary;
 }
 
 export interface LineData {
