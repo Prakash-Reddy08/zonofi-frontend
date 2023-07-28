@@ -53,13 +53,6 @@ export default (props: any) => {
       <View
         style={[styles.mainView, { backgroundColor: theme.header.primary }]}
       >
-        {/* <Icon
-          type="ionicon"
-          name="settings-sharp"
-          size={32}
-          color={theme.text.secondary}
-          style={styles.headerIcon}
-        /> */}
         <View style={styles.headerContainer}>
           <Text
             style={[
@@ -94,8 +87,6 @@ export default (props: any) => {
 const styles = EStyleSheet.create({
   wrapper: {
     height: 70,
-    // backgroundColor: '#21222b',
-    // flex: 1,
     flexDirection: 'row',
   },
   mainView: {

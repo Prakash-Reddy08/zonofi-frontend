@@ -48,7 +48,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   onOpen,
   containerStyles,
   dropDownContainerStyles,
-  disabled,
+  disabled = false,
   labelStyles,
   textStyles,
   value,

@@ -193,9 +193,6 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({
               selectedValue={accountDetails.bankName}
               changeSelected={(v) =>
                 setAccountDetails({ ...accountDetails, bankName: v })}
-              disabled={false}
-              textStyles={{ color: "#9295a5" }}
-              labelStyles={{ color: "#9295a5" }}
               onOpen={() => {}}
             />
             <TouchableOpacity onPress={() => addBankAccount()} disabled={false}>
