@@ -8,7 +8,7 @@ import {
   ThemeContext,
   getFormattedAmount,
 } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import React, { Dispatch, SetStateAction, useContext, useState } from 'react';
 import { Image, TextInput, TouchableOpacity } from 'react-native';
 import { View, Text } from 'react-native';
 import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
@@ -20,10 +20,10 @@ import { OfferTooltip } from '@zonofi/seller-design-system';
 
 interface Props {
   data: Products[];
-  setData: (product: Products) => void;
+  setData: Dispatch<SetStateAction<Products[]>>;
   isLoading: boolean;
-  // selectedIds: string[];
-  // setSelectedIds: (id: string) => void;
+  selectedIds: string[];
+  setSelectedIds: Dispatch<SetStateAction<string[]>>;
 }
 
 const SkuCodeAndProductTitleCell = ({
@@ -76,13 +76,12 @@ const SkuCodeAndProductTitleCell = ({
 export const RecommendedProductsList = ({
   data,
   setData,
-  // selectedIds,
-  // setSelectedIds,
+  selectedIds,
+  setSelectedIds,
   isLoading,
 }: Props) => {
   const [sortBy, setSortBy] = useState('stock');
   const [sortDirection, setSortDirection] = useState('ASC');
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const columnConfig = useAppSelector(
     getConfigByTableKey('recommendedProducts')
   );
