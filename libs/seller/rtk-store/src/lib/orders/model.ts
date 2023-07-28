@@ -35,6 +35,7 @@ export interface CreateOrderResponse {
   refOrderNumber?: string;
   invoiceSummary: OrderInvoiceSummary;
   customerName?: string;
+  distributorName?: string;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -985,6 +986,8 @@ export interface PoFile {
   status: string;
   invoice: InvoiceData;
   lines?: POLineData[];
+  orderState?: string;
+  createdBy?: string;
   // orderLines?: POLineData[];
 }
 

@@ -67,11 +67,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     {
       id: 'orderedBy',
       header: 'Ordered By',
-      value: summary?.orderedBy?.userName
-        ? `${summary?.orderedBy?.userName} (${
-            summary?.orderedBy?.userType ?? ''
-          })`
-        : '',
+      value: `${summary?.orderedBy} (${summary?.userType})`,
       color: '#4481B4',
       underline: true,
     },
