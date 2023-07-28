@@ -279,7 +279,6 @@ export type PrincipalProductColumnKey =
   | 'packSize';
 
 export type RecommendedProductsColumnKey =
-  | 'checkbox'
   | 'skuCodeAndProductTitle'
   | 'savings'
   | 'stock'

@@ -16,6 +16,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { StyleSheet } from 'react-native';
 import { isEmpty } from 'lodash';
 import Icon from 'react-native-easy-icon';
+import { OfferTooltip } from '@zonofi/seller-design-system';
 
 interface Props {
   data: any[];
@@ -31,7 +32,7 @@ const SkuCodeAndProductTitleCell = ({
   const { theme } = useContext(ThemeContext);
   return (
     <View style={styles.productTitleContainer}>
-      <View>
+      <View style={{ flexDirection: 'row' }}>
         <TouchableOpacity
           onPress={() => {
             // Todo navigation
@@ -46,9 +47,17 @@ const SkuCodeAndProductTitleCell = ({
             {skuCode}
           </Text>
         </TouchableOpacity>
-        {/* Todo Offer Tooltip */}
+        <OfferTooltip promotionId={123456789} variant={'Offer Applied'} />
       </View>
-      <Text>{productTitle}</Text>
+      <Text
+        style={{
+          fontSize: 16,
+          color: theme.text.primary,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+        }}
+      >
+        {productTitle}
+      </Text>
     </View>
   );
 };
@@ -132,13 +141,43 @@ export const RecommendedProductsList = ({ data }: Props) => {
   const getRowCellDataMap = (data: ProductVariants[]) => {
     return data?.map((product) => {
       return {
-        checkbox: checkBoxCell(product?.id),
-        skuCodeAndProductTitle: (
-          <SkuCodeAndProductTitleCell
-            skuCode={product.sku}
-            productTitle={product.name}
-          />
-        ),
+        skuCodeAndProductTitle: {
+          image: (
+            <TouchableOpacity
+              onPress={() => {
+                if (selectedIds.includes(product?.id)) {
+                  setSelectedIds(
+                    selectedIds.filter((id) => id !== product?.id)
+                  );
+                } else {
+                  setSelectedIds([...selectedIds, product?.id]);
+                }
+              }}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              <Image
+                source={{
+                  uri: selectedIds.includes(product?.id)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
+                }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
+          ),
+          title: (
+            <SkuCodeAndProductTitleCell
+              skuCode={product.sku}
+              productTitle={product.name}
+            />
+          ),
+        },
         savings: getFormattedAmount(Number(245)),
         stock: product.stock ?? '-',
         sales: product.sales ?? '-',

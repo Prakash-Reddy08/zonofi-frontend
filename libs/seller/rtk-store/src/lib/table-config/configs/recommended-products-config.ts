@@ -4,9 +4,10 @@ export const recommendedProductsConfig: Record<
   RecommendedProductsColumnKey,
   ColumnConfig
 > = {
-  checkbox: { name: '', isCheckboxField: true },
   skuCodeAndProductTitle: {
     name: 'SKU Code & Product Title',
+    field: 'checkboxNavigate',
+    isCheckboxField: true,
   },
   savings: { name: 'S.Savings', sortField: 'savings', alignment: 'flex-end' },
   stock: { name: 'C.Stock', sortField: 'stock', alignment: 'flex-end' },
