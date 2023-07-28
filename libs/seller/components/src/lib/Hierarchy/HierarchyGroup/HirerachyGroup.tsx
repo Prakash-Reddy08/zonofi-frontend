@@ -24,8 +24,8 @@ import {
   ThemeContext,
   LinearGradientCard,
   PHARMA_COMMUNICATION_ROUTES,
-  PHARMA_CUSTOMER_ROUTES_VARIABLES,
-  PHARMA_CUSTOMER_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
+  PHARMA_ROUTES,
 } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -252,7 +252,7 @@ const HirerachyGroup = () => {
   const onAddGroups = (item, id) => {
     const groupsName = getGroupsName(item.name, id);
     navigate(
-      PHARMA_CUSTOMER_ROUTES_VARIABLES.HIERARCHY_GROUP_CREATE({
+      PHARMA_ROUTES_VARIABLES.HIERARCHY_GROUP_CREATE({
         itemId: item?.id,
         groupsName: groupsName,
         parentGroupId: id,
@@ -262,7 +262,7 @@ const HirerachyGroup = () => {
 
   const goBack = () => {
     if (isWeb()) {
-      navigate(PHARMA_CUSTOMER_ROUTES.HIERARCHY_LIST);
+      navigate(PHARMA_ROUTES.HIERARCHY_LIST);
     } else {
       navigate(-1);
     }

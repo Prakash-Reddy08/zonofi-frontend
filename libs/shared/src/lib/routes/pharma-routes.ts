@@ -36,7 +36,7 @@ export const PHARMA_ROUTES = {
   IMPORTS: '/admin/imports',
 };
 
-export const PHARMA_CUSTOMER_ROUTES_VARIABLES = {
+export const PHARMA_ROUTES_VARIABLES = {
   COMMERCE_BASE_ROUTE: (principalName: string) =>
     `/admin/principal/${principalName}`,
   ORDERS_VIEW_DETAILS: (id: number) => `/orders/${id}`,

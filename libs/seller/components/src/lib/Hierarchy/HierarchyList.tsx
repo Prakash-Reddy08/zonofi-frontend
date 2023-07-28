@@ -14,8 +14,8 @@ import {
 import {
   ThemeContext,
   LinearGradientCard,
-  PHARMA_CUSTOMER_ROUTES,
-  PHARMA_CUSTOMER_ROUTES_VARIABLES,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
@@ -58,9 +58,7 @@ const HierarchyList = (props) => {
             return (
               <TouchableOpacity
                 onPress={() =>
-                  navigate(
-                    PHARMA_CUSTOMER_ROUTES_VARIABLES.HIERARCHY_GROUP(item.id)
-                  )
+                  navigate(PHARMA_ROUTES_VARIABLES.HIERARCHY_GROUP(item.id))
                 }
                 style={[
                   styles.itemContainer,
@@ -110,7 +108,7 @@ const HierarchyList = (props) => {
         />
         <TouchableOpacity
           style={styles.iconView}
-          onPress={() => navigate(PHARMA_CUSTOMER_ROUTES.HIERARCHY_CREATE)}
+          onPress={() => navigate(PHARMA_ROUTES.HIERARCHY_CREATE)}
         >
           <Icon
             type="ionicon"

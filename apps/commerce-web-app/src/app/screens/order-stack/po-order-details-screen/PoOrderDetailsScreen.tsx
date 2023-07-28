@@ -4,8 +4,8 @@ import {
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
-  PHARMA_CUSTOMER_ROUTES,
-  PHARMA_CUSTOMER_ROUTES_VARIABLES,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
   ThemeContext,
 } from '@zonofi/shared';
 import {
@@ -80,9 +80,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
     navigate(
-      PHARMA_CUSTOMER_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-        selectedPrincipalName
-      ) + PHARMA_CUSTOMER_ROUTES.ORDERS_LIST,
+      PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+        PHARMA_ROUTES.ORDERS_LIST,
       {
         state: { selectedTab: selectedTab },
       }

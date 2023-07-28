@@ -105,7 +105,7 @@ const RenderAppSidebar = (navigate) => {
     path: string,
     name: string,
     icon: string,
-    sideHighlightPathKey: string
+    sideHighlightPathKey?: string
   ) => {
     if (path === 'sales' && !_.isEmpty(linkedWorkSpaces)) return null;
     if (path === 'principal' && _.isEmpty(linkedWorkSpaces)) return null;

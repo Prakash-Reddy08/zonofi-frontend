@@ -55,10 +55,10 @@ const CommerceWebApp: React.FC = () => {
           inviteId={selectedPrincipal?.inviteId}
           principalId={selectedPrincipal?.id}
           principalWorkspaceId={
-            // isCfa || route?.params?.salesPage
-            //   ? workspaceData?.id
-            //   :
-            linkedWorkspace?.principalWorkspaceId
+            isCfa
+              ? // || route?.params?.salesPage
+                workspaceData?.id
+              : linkedWorkspace?.principalWorkspaceId
           }
           isCfa={isCfa}
         />

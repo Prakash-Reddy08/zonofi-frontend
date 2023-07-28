@@ -8,8 +8,8 @@ import {
 import {
   CustomPopUp,
   CustomSvg,
-  PHARMA_CUSTOMER_ROUTES,
-  PHARMA_CUSTOMER_ROUTES_VARIABLES,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -37,17 +37,15 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
     dispatch(updateHeaderVisible(false));
     selectedPrincipalName &&
       navigate(
-        PHARMA_CUSTOMER_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-          selectedPrincipalName
-        ) + uploadOrderFilePath
+        PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          uploadOrderFilePath
       );
   };
   const goToProductsPage = () => {
     selectedPrincipalName &&
       navigate(
-        PHARMA_CUSTOMER_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-          selectedPrincipalName
-        ) + searchAndOrderPath,
+        PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          searchAndOrderPath,
         { state: { parentPath: location.pathname } }
       );
     dispatch(updateHeaderVisible(false));

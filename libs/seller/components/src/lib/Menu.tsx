@@ -13,7 +13,7 @@ import {
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
 import { NavigationService } from '@zonofi/seller-utilities';
-import { PHARMA_CUSTOMER_ROUTES, ThemeContext, colors } from '@zonofi/shared';
+import { PHARMA_ROUTES, ThemeContext, colors } from '@zonofi/shared';
 import { SVGS } from './Assets';
 import { color } from 'react-native-reanimated';
 import { useNavigate } from 'react-router-dom';
@@ -73,7 +73,7 @@ const Menu = () => {
         </View>
         <View style={styles['divider']} />
         <TouchableOpacity
-          onPress={() => navigate(PHARMA_CUSTOMER_ROUTES.TEAM_INVITES_LIST)}
+          onPress={() => navigate(PHARMA_ROUTES.TEAM_INVITES_LIST)}
           style={{ flexDirection: 'row', alignItems: 'center' }}
         >
           <Icon
@@ -110,9 +110,9 @@ const Menu = () => {
         <TouchableOpacity
           onPress={() => {
             if (hierarchyList.length > 0) {
-              navigate(PHARMA_CUSTOMER_ROUTES.HIERARCHY_LIST);
+              navigate(PHARMA_ROUTES.HIERARCHY_LIST);
             } else {
-              navigate(PHARMA_CUSTOMER_ROUTES.HIERARCHY_CREATE);
+              navigate(PHARMA_ROUTES.HIERARCHY_CREATE);
             }
           }}
           style={{ flexDirection: 'row', alignItems: 'center' }}
@@ -137,7 +137,7 @@ const Menu = () => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            navigate(PHARMA_CUSTOMER_ROUTES.IMPORTS);
+            navigate(PHARMA_ROUTES.IMPORTS);
             // linkTo('/admin/imports')
           }}
           style={{ flexDirection: 'row', alignItems: 'center' }}

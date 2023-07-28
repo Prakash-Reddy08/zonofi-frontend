@@ -28,134 +28,153 @@ import {
   ImportLayout,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
-import { PHARMA_CUSTOMER_ROUTES } from '@zonofi/shared';
-import AuthRoutes from './authRoutes';
+import { PHARMA_CFA_COMMERCE_APP_ROUTES, PHARMA_ROUTES } from '@zonofi/shared';
 import PharmaBaseLayout from './pharmaBaseLayout';
 
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
-
-// import Home from './components/Home';
-// import Login from './components/Login';
-// import Dashboard from './components/Dashboard';
-// import NotFound from './components/NotFound';
+import CommonRoutes from './commonRoutes';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 const PharmaRoutes: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const navigate = useNavigate();
 
-  //   const PrivateRoute: React.FC<{ component: React.ComponentType }> = ({
-  //     component: Component,
-  //     ...rest
-  //   }) => (
-  //     <Route
-  //       {...rest}
-  //         render={(props) =>
-  //           isAuthenticated ? <Component {...props} /> : <Redirect to="/login" />
-  //         }
-  //     />
-  //   );
-
   useEffect(() => {
     if (isAuthenticated) {
-      navigate(PHARMA_CUSTOMER_ROUTES.HOME_PAGE);
+      navigate(PHARMA_ROUTES.HOME_PAGE);
     }
   }, [isAuthenticated]);
+  const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
-  console.log(location.pathname, 'path in seller navigation');
+  console.log(loggedInUserType, location, 'pharmaRoutes 26');
+  let shouldCommerceAppBeRendered = false;
+
+  if (loggedInUserType === 'cfa') {
+    Object.values(PHARMA_CFA_COMMERCE_APP_ROUTES).map((route) => {
+      if (route === location.pathname) {
+        shouldCommerceAppBeRendered = true;
+      }
+    });
+  }
 
   return (
     <>
-      <Routes>
-        {!isAuthenticated ? (
-          <>
-            <Route path="/onboarding" element={<InviteLoadingScreen />} />
-            <Route path="/login" element={<LoginScreen />} />
-            <Route path="/otp" element={<OtpScreen />} />
-            <Route path="/addMobile" element={<AddMobileScreen />} />
-            <Route path="/firmDetails" element={<FirmDetailsScreen />} />
-            <Route
-              path="/workspaceSuccess"
-              element={<WorkspaceSuccessScreen />}
-            />
-          </>
-        ) : (
-          <>
-            {/* SETTINGS ROUTES */}
-            <Route
-              path={PHARMA_CUSTOMER_ROUTES.TEAM_INVITES_LIST}
-              element={
-                <PharmaBaseLayout component={<SentTeamInviteListLayout />} />
-              }
-            />
-            <Route
-              path={PHARMA_CUSTOMER_ROUTES.IMPORTS}
-              element={<PharmaBaseLayout component={<ImportLayout />} />}
-            />
-            {/* HIERARCHY */}
-            <Route
-              path={PHARMA_CUSTOMER_ROUTES.HIERARCHY_CREATE}
-              element={
-                <PharmaBaseLayout component={<CreateHierarchyLayout />} />
-              }
-            />
-            <Route
-              path={PHARMA_CUSTOMER_ROUTES.HIERARCHY_LIST}
-              element={<PharmaBaseLayout component={<HierarchyListLayout />} />}
-            />
-            <Route
-              path={PHARMA_CUSTOMER_ROUTES.HIERARCHY_GROUP}
-              element={
-                <PharmaBaseLayout component={<HierarchyGroupLayout />} />
-              }
-            />
-            <Route
-              path={PHARMA_CUSTOMER_ROUTES.HIERARCHY_GROUP_CREATE}
-              element={<PharmaBaseLayout component={<CreateGroupsLayout />} />}
-            />
-            <Route
-              path={PHARMA_CUSTOMER_ROUTES.HIERARCHY_SEGMENTATION}
-              element={
-                <PharmaBaseLayout component={<HierarchySegmentationLayout />} />
-              }
-            />
+      {shouldCommerceAppBeRendered ? (
+        <PharmaBaseLayout header={false} component={<CommerceWebAppNew />} />
+      ) : (
+        <Routes>
+          {!isAuthenticated ? (
+            <>
+              <Route path="/onboarding" element={<InviteLoadingScreen />} />
+              <Route path="/login" element={<LoginScreen />} />
+              <Route path="/otp" element={<OtpScreen />} />
+              <Route path="/addMobile" element={<AddMobileScreen />} />
+              <Route path="/firmDetails" element={<FirmDetailsScreen />} />
+              <Route
+                path="/workspaceSuccess"
+                element={<WorkspaceSuccessScreen />}
+              />
+            </>
+          ) : (
+            <>
+              {/* {CommonRoutes()} */}
 
-            <Route
-              path={PHARMA_CUSTOMER_ROUTES.HOME_PAGE}
-              element={<PharmaBaseLayout component={<HomeLayout />} />}
-            />
-            <Route
-              path={PHARMA_CUSTOMER_ROUTES.REPORTS_PAGE}
-              element={<PharmaBaseLayout component={<ReportsLayout />} />}
-            />
-            <Route
-              path={PHARMA_CUSTOMER_ROUTES.SELECT_PRINCIPAL_PAGE}
-              element={
-                <PharmaBaseLayout component={<PrincipalSelectionLayout />} />
-              }
-            />
-            <Route
-              path={PHARMA_CUSTOMER_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
-              element={
-                <PharmaBaseLayout
-                  header={true}
-                  component={<CommerceWebAppNew />}
+              {/* SETTINGS ROUTES */}
+              <Route
+                path={PHARMA_ROUTES.TEAM_INVITES_LIST}
+                element={
+                  <PharmaBaseLayout component={<SentTeamInviteListLayout />} />
+                }
+              />
+              <Route
+                path={PHARMA_ROUTES.IMPORTS}
+                element={<PharmaBaseLayout component={<ImportLayout />} />}
+              />
+              {/* HIERARCHY */}
+              <Route
+                path={PHARMA_ROUTES.HIERARCHY_CREATE}
+                element={
+                  <PharmaBaseLayout component={<CreateHierarchyLayout />} />
+                }
+              />
+              <Route
+                path={PHARMA_ROUTES.HIERARCHY_LIST}
+                element={
+                  <PharmaBaseLayout component={<HierarchyListLayout />} />
+                }
+              />
+              <Route
+                path={PHARMA_ROUTES.HIERARCHY_GROUP}
+                element={
+                  <PharmaBaseLayout component={<HierarchyGroupLayout />} />
+                }
+              />
+              <Route
+                path={PHARMA_ROUTES.HIERARCHY_GROUP_CREATE}
+                element={
+                  <PharmaBaseLayout component={<CreateGroupsLayout />} />
+                }
+              />
+              <Route
+                path={PHARMA_ROUTES.HIERARCHY_SEGMENTATION}
+                element={
+                  <PharmaBaseLayout
+                    component={<HierarchySegmentationLayout />}
+                  />
+                }
+              />
+
+              <Route
+                path={PHARMA_ROUTES.HOME_PAGE}
+                element={<PharmaBaseLayout component={<HomeLayout />} />}
+              />
+              <Route
+                path={PHARMA_ROUTES.REPORTS_PAGE}
+                element={<PharmaBaseLayout component={<ReportsLayout />} />}
+              />
+
+              <Route
+                path={PHARMA_ROUTES.SELECT_PRINCIPAL_PAGE}
+                element={
+                  <PharmaBaseLayout component={<PrincipalSelectionLayout />} />
+                }
+              />
+              <Route
+                path={PHARMA_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
+                element={
+                  <PharmaBaseLayout
+                    header={true}
+                    component={<CommerceWebAppNew />}
+                  />
+                }
+              />
+              {shouldCommerceAppBeRendered && (
+                <Route
+                  path={PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
+                  element={
+                    <PharmaBaseLayout
+                      header={false}
+                      component={<CommerceWebAppNew />}
+                    />
+                  }
                 />
-              }
-            />
-            {/* <Route
-              path={PHARMA_CUSTOMER_ROUTES.COMMUNICATION_CHANNELS}
+              )}
+              {/* <Route
+              path={PHARMA_ROUTES.COMMUNICATION_CHANNELS}
               element={
                 <PharmaBaseLayout component={<CommunicationWebAppScreen />} />
               }
             /> */}
 
-            <Route
-              path="/"
-              element={<Navigate to={PHARMA_CUSTOMER_ROUTES.HOME_PAGE} />}
-            />
-          </>
-        )}
-      </Routes>
+              <Route
+                path="/"
+                element={<Navigate to={PHARMA_ROUTES.HOME_PAGE} />}
+              />
+              {/* CFA SPECIFIC ROUTES */}
+            </>
+          )}
+        </Routes>
+      )}
       <OrdersCart />
     </>
 

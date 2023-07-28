@@ -29,7 +29,7 @@ import {
   colors,
   Environment,
   getConfigValue,
-  PHARMA_CUSTOMER_ROUTES_VARIABLES,
+  PHARMA_ROUTES_VARIABLES,
   ThemeContext,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
@@ -218,7 +218,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
               const mapValue = headerNavigationMap[item];
               const { customerPath, text, disabled } = mapValue;
               const path =
-                PHARMA_CUSTOMER_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+                PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
                   selectedPrincipal.spaceName
                 ) + customerPath;
               const isSelected = location.pathname === path;

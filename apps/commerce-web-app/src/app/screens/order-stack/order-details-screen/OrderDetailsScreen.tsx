@@ -7,8 +7,8 @@ import {
   ThemeContext,
   highlight,
   getFormattedAmount,
-  PHARMA_CUSTOMER_ROUTES_VARIABLES,
-  PHARMA_CUSTOMER_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
+  PHARMA_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -141,9 +141,8 @@ export const OrderDetailsScreen: React.FC = () => {
     if (!cfaView) {
       dispatch(updateHeaderVisible(true));
       navigate(
-        PHARMA_CUSTOMER_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-          selectedPrincipalName
-        ) + PHARMA_CUSTOMER_ROUTES.ORDERS_LIST,
+        PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          PHARMA_ROUTES.ORDERS_LIST,
         {
           // state: { selectedTab: selectedTab },
         }

@@ -30,8 +30,9 @@ import {
   CfaUploadOrderSelectCustomerScreen,
 } from '../../screens';
 import {
-  PHARMA_CUSTOMER_ROUTES,
-  PHARMA_CUSTOMER_ROUTES_VARIABLES,
+  PHARMA_CFA_COMMERCE_APP_ROUTES,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
   ROUTES,
 } from '@zonofi/shared';
 import { PrincipalSelectionScreen } from '@zonofi/commerce-masters-stack';
@@ -42,14 +43,14 @@ export const AppNavigator = () => {
   const location = useLocation();
   console.log(
     location.pathname,
-    PHARMA_CUSTOMER_ROUTES.LEDGERS_LIST,
+    PHARMA_ROUTES.LEDGERS_LIST,
     ' location in commerce app navigator'
   );
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   // useEffect(() => {
   //   selectedPrincipal.spaceName &&
   //     navigate(
-  //       PHARMA_CUSTOMER_ROUTES_VARIABLES.LEDGERS_LIST(
+  //       PHARMA_ROUTES_VARIABLES.LEDGERS_LIST(
   //         selectedPrincipal.spaceName
   //       )
   //     );
@@ -168,45 +169,43 @@ export const AppNavigator = () => {
           element={<SearchAndAddProductsScreen />}
         /> */}
         {/* <Route
-          path={PHARMA_CUSTOMER_ROUTES.SELECT_PRINCIPAL_PAGE}
+          path={PHARMA_ROUTES.SELECT_PRINCIPAL_PAGE}
           element={< />}
         /> */}
+        <Route path={PHARMA_ROUTES.LEDGERS_LIST} element={<LedgerScreen />} />
         <Route
-          path={PHARMA_CUSTOMER_ROUTES.LEDGERS_LIST}
-          element={<LedgerScreen />}
-        />
-        <Route
-          path={PHARMA_CUSTOMER_ROUTES.PRODUCTS_LIST}
+          path={PHARMA_ROUTES.PRODUCTS_LIST}
           element={<ProductsScreen />}
         />
         <Route
-          path={PHARMA_CUSTOMER_ROUTES.SCHEMES_LIST}
-          element={<SchemesScreen />}
+          path={PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
+          element={<ProductsScreen />}
         />
+        <Route path={PHARMA_ROUTES.SCHEMES_LIST} element={<SchemesScreen />} />
         {/* ORDER ROUTES */}
+        <Route path={PHARMA_ROUTES.ORDERS_LIST} element={<OrderScreen />} />
         <Route
-          path={PHARMA_CUSTOMER_ROUTES.ORDERS_LIST}
-          element={<OrderScreen />}
-        />
-        <Route
-          path={PHARMA_CUSTOMER_ROUTES.ORDERS_VIEW_DETAILS}
+          path={PHARMA_ROUTES.ORDERS_VIEW_DETAILS}
           element={<OrderDetailsScreen />}
         />
         <Route
-          path={PHARMA_CUSTOMER_ROUTES.TRACK_PO_VIEW_DETAILS}
+          path={PHARMA_ROUTES.TRACK_PO_VIEW_DETAILS}
           element={<PoOrderDetailsScreen />}
         />
         <Route
-          path={PHARMA_CUSTOMER_ROUTES.MANUAL_ORDER}
+          path={PHARMA_ROUTES.MANUAL_ORDER}
           element={<SearchAndAddProductsScreen />}
         />
         <Route
-          path={PHARMA_CUSTOMER_ROUTES.UPLOAD_ORDER}
+          path={PHARMA_ROUTES.UPLOAD_ORDER}
           element={<UploadOrderProductsMappingScreen />}
+        />
+        <Route
+          path={PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
+          element={<ProductsScreen />}
         />
       </Routes>
     </>
-
     // </BrowserRouter>
   );
 };

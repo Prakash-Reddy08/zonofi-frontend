@@ -10,7 +10,7 @@ import { isWeb } from '@zonofi/seller-utilities';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import {
   LinearGradientCard,
-  PHARMA_CUSTOMER_ROUTES,
+  PHARMA_ROUTES,
   ThemeContext,
 } from '@zonofi/shared';
 import {

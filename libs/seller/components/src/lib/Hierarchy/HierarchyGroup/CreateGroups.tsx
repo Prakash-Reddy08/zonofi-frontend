@@ -31,7 +31,7 @@ import {
   ThemeContext,
   LinearGradientCard,
   fontConfig,
-  PHARMA_CUSTOMER_ROUTES_VARIABLES,
+  PHARMA_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -128,9 +128,7 @@ const CreateGroups = (props) => {
     }).unwrap();
 
     if (!_.isEmpty(response)) {
-      navigate(
-        PHARMA_CUSTOMER_ROUTES_VARIABLES.HIERARCHY_GROUP(response[0].id)
-      );
+      navigate(PHARMA_ROUTES_VARIABLES.HIERARCHY_GROUP(response[0].id));
       // linkTo(`/admin/hierarchy/group?groupId=${response[0].id}`);
     }
   };

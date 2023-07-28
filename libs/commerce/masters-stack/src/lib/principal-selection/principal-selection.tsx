@@ -6,8 +6,8 @@ import _ from 'lodash';
 import PrincipalCard from './principal-card/principal-card';
 import PendingInvite from './pending-invite/pending-invite';
 import {
-  PHARMA_CUSTOMER_ROUTES,
-  PHARMA_CUSTOMER_ROUTES_VARIABLES,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
   ThemeContext,
   getConfigValue,
   Environment,
@@ -92,11 +92,10 @@ export const PrincipalSelectionScreen = () => {
     const selectedPrincialName = customerName;
     selectedPrincialName &&
       navigate(
-        PHARMA_CUSTOMER_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-          selectedPrincialName
-        ) + PHARMA_CUSTOMER_ROUTES.LEDGERS_LIST
+        PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
+          PHARMA_ROUTES.LEDGERS_LIST
       );
-    // navigate(PHARMA_CUSTOMER_ROUTES.LEDGERS_LIST);
+    // navigate(PHARMA_ROUTES.LEDGERS_LIST);
   };
 
   React.useEffect(() => {

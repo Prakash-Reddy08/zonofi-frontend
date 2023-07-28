@@ -19,7 +19,7 @@ import {
   ThemeContext,
   LinearGradientCard,
   isWeb,
-  PHARMA_CUSTOMER_ROUTES,
+  PHARMA_ROUTES,
 } from '@zonofi/shared';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -341,11 +341,11 @@ const HierarchySegmentationContainer = () => {
   useEffect(() => {
     if (hierarchyList.isSuccess && hierarchyList.data) {
       if (isWeb()) {
-        navigate(PHARMA_CUSTOMER_ROUTES.HIERARCHY_LIST);
+        navigate(PHARMA_ROUTES.HIERARCHY_LIST);
         // linkTo('/admin/hierarchy/list');
       } else {
         //@ts-ignore
-        navigate(PHARMA_CUSTOMER_ROUTES.HIERARCHY_LIST);
+        navigate(PHARMA_ROUTES.HIERARCHY_LIST);
       }
     }
   }, [hierarchyList]);
