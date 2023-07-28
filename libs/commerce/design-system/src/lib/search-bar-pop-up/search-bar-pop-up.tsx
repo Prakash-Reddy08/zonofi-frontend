@@ -1,6 +1,12 @@
 import { colors, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  MutableRefObject,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   FlatList,
   TouchableOpacity,
@@ -33,10 +39,30 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [text, setText] = useState('');
+  const [isVisible, setIsVisible] = useState(false);
+
   const onCancel = () => {
     setText('');
   };
+
   const inputRef = useRef(null) as any;
+  const componentRef = useRef<any>(null);
+
+  const checkVisibility = () => {
+    console.log('componentRef.current: ', componentRef.current);
+    if (!componentRef.current) {
+      console.log('current is null');
+      return;
+    }
+    const { top, bottom } = componentRef.current.getBoundingClientRect();
+    const isVisible = top >= 0 && bottom <= window.innerHeight;
+    console.log('isVisible: ', isVisible);
+    setIsVisible(isVisible);
+  };
+
+  useEffect(() => {
+    checkVisibility();
+  }, [text, data, renderSearchCard]);
 
   useEffect(() => {
     // Focus on the input field when the component mounts
@@ -99,20 +125,25 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
           </Text>
         </View>
       </View>
-      {!_.isEmpty(text) &&
-        text?.length > 2 &&
-        !_.isEmpty(data) &&
-        renderSearchCard && (
-          <View
-            style={[
-              styles.emptyBox,
-              {
-                backgroundColor: theme.enableEdit
-                  ? theme.table.card
-                  : colors.white.color,
-              },
-            ]}
-          >
+      <View
+        style={[
+          styles.emptyBox,
+          {
+            top: isVisible ? '100%' : 'initial',
+            bottom: isVisible ? 'initial' : '100%',
+            minHeight: !_.isEmpty(text) ? '30vh' : 0,
+            padding: !_.isEmpty(text) ? 10 : 0,
+            backgroundColor: theme.enableEdit
+              ? theme.table.card
+              : colors.white.color,
+          },
+        ]}
+        ref={componentRef}
+      >
+        {!_.isEmpty(text) &&
+          text?.length > 2 &&
+          !_.isEmpty(data) &&
+          renderSearchCard && (
             <FlatList
               data={data}
               renderItem={({ item }) => renderSearchCard(item, text)}
@@ -123,26 +154,15 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
                 maxHeight: hp(30),
               }}
             />
-          </View>
-        )}
-      {!_.isEmpty(text) && _.isEmpty(data) && (
-        <View
-          style={[
-            styles.emptyBox,
-            {
-              backgroundColor: theme.enableEdit
-                ? theme.table.card
-                : colors.white.color,
-            },
-          ]}
-        >
+          )}
+        {!_.isEmpty(text) && _.isEmpty(data) && (
           <EmptyView
             image={SVGS.NoSearchResults}
             header={'No Search Results Found.'}
             subHeader={' '}
           />
-        </View>
-      )}
+        )}
+      </View>
     </>
   );
 };
@@ -171,7 +191,7 @@ const styles = StyleSheet.create({
   },
   emptyBox: {
     position: 'absolute',
-    top: '100%',
+    // top: '100%',
     // marginTop: 50,
     border: '1px solid #C9CCD680',
     borderRadius: 4,
@@ -184,7 +204,7 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 3,
     width: '100%',
-    minHeight: '30vh',
-    padding: 10,
+    // minHeight: '30vh',
+    // padding: 10,
   },
 });
