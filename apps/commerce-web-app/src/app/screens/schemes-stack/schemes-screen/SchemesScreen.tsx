@@ -80,6 +80,7 @@ export const SchemesScreen: React.FC = () => {
   // Other Variables
   const currentTheme = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
+
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const { theme } = currentTheme;
   const hasPromotions = response?.data?.promotions.length > 0;
@@ -142,6 +143,11 @@ export const SchemesScreen: React.FC = () => {
         skuCode: skuCode,
         sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
+        startDate: moment(startDate?.toString()).format(
+          'YYYY-MM-DD'),
+        endDate: moment(endDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
@@ -423,7 +429,7 @@ export const SchemesScreen: React.FC = () => {
               isLoading: searchSchemesResponse?.isLoading,
             }}
             iconViewColor={theme.table.linearGradient.primary}
-            placeholderText="Search by Scheme Code, SKU Code, Title"
+            placeholderText="Search by SKU Code, Title"
           />
           <AppliedSmartFilterView />
         </View>
