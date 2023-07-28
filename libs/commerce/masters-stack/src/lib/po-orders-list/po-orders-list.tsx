@@ -100,7 +100,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
             <OrderTypeTag orderType={item.importSource} />
           </TouchableOpacity>
         ),
-        orderDate: moment(item.uploadedDate).format('DD/MM/YYYY HH:MM:SS'),
+        orderDate: moment(item.uploadedDate).format('DD/MM/YYYY HH:mm:ss'),
         skuCount: item.skuCount,
         orderedValue: getFormattedAmount(Math.round(Number(item.totalWithTax))),
         discount: getFormattedAmount(Number(item.discount)),

@@ -462,7 +462,7 @@ export interface OrderData {
     customerId?: string;
     customerName?: string;
   };
-  invoiceSummary: InvoiceRootSummary[];
+  invoiceSummary: InvoiceRootSummary;
 }
 
 export interface LineData {
