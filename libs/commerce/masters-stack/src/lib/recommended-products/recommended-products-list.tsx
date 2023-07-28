@@ -25,9 +25,11 @@ interface Props {
 const SkuCodeAndProductTitleCell = ({
   skuCode,
   productTitle,
+  adjustments,
 }: {
   skuCode: string;
   productTitle: string;
+  adjustments: any;
 }) => {
   const { theme } = useContext(ThemeContext);
   return (
@@ -47,7 +49,12 @@ const SkuCodeAndProductTitleCell = ({
             {skuCode}
           </Text>
         </TouchableOpacity>
-        <OfferTooltip promotionId={123456789} variant={'Offer Applied'} />
+        {adjustments && (
+          <OfferTooltip
+            promotionId={adjustments.promotionId}
+            variant={'Offer Applied'}
+          />
+        )}
       </View>
       <Text
         style={{
@@ -138,7 +145,7 @@ export const RecommendedProductsList = ({ data }: Props) => {
     );
   };
 
-  const getRowCellDataMap = (data: ProductVariants[]) => {
+  const getRowCellDataMap = (data: any[]) => {
     return data?.map((product) => {
       return {
         skuCodeAndProductTitle: {
@@ -173,22 +180,25 @@ export const RecommendedProductsList = ({ data }: Props) => {
           ),
           title: (
             <SkuCodeAndProductTitleCell
-              skuCode={product.sku}
-              productTitle={product.name}
+              skuCode={product.skuCode}
+              productTitle={product.productTitle}
+              adjustments={product.adjustments}
             />
           ),
         },
         savings: getFormattedAmount(Number(245)),
-        stock: product.stock ?? '-',
+        stock: product.currentStock ?? '-',
         sales: product.sales ?? '-',
         ptr: getFormattedAmount(Number(product.PTR)),
         pts: getFormattedAmount(Number(product.price)),
-        margin: product.margin ?? '-',
+        margin: product.marginValue ?? '-',
         tax: getFormattedAmount(Number(145)),
         total: getFormattedAmount(Number(12345.56)),
         packSize: product.packSize ?? '1',
-        taxCategory: product.taxCategory.name,
-        recommendedQty: <RecommendedQntyCell qnty="234" type="Pcs" />,
+        taxCategory: product.taxCategory,
+        recommendedQty: (
+          <RecommendedQntyCell qnty={product.recommendedQty} type="Pcs" />
+        ),
       };
     });
   };
