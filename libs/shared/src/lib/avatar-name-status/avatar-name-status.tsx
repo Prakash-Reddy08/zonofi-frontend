@@ -5,7 +5,7 @@ import { ThemeContext } from '../contexts/ThemeContext';
 import { titleTruncate } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 export interface AvatarNameStatusProps {
   companyName: string;
   profilePic: string;
@@ -101,6 +101,7 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
                 textOverflow: 'ellipsis',
                 textDecoration: 'underline',
                 color: theme.table.underline,
+                // cursor: 'pointer'
               }}
               onClick={() => props.onClick()}
             >
@@ -110,7 +111,7 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
           arrowStyle={{ color: 'transparent' }}
           on={['hover', 'focus']}
         >
-          <View
+          <TouchableOpacity
             style={{
               width: '100%',
               backgroundColor: theme?.menu?.background,
@@ -125,6 +126,7 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
               shadowOpacity: 0.6,
               shadowRadius: 6,
             }}
+            onPress={() => props.onClick()}
           >
             <span
               style={{
@@ -139,7 +141,7 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
             >
               {props.companyName}
             </span>
-          </View>
+          </TouchableOpacity>
         </Popup>
         {['P', 'N', 'A'].includes(props?.status) && (
           <div
