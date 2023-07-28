@@ -68,13 +68,15 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [isEdit, setIsEdit] = useState(false);
   const [openWarningModal, setOpenWarningModal] = useState(false);
-  const [loader, setLoader] = useState(false)
+  const [loader, setLoader] = useState(false);
   const warningMessage = useMemo(
     () => <Text>Are you sure you want to delete this product?</Text>,
     []
   );
 
-  const [keyboardAddToCart, setKeyboardAddToCart] = useState(keyboardItemMetaData?.keyboardAddToCart);
+  const [keyboardAddToCart, setKeyboardAddToCart] = useState(
+    keyboardItemMetaData?.keyboardAddToCart
+  );
 
   const inputRef = useRef(null) as any;
 
@@ -86,11 +88,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           x.product.sku === selectedOrderId) &&
         (fromCart
           ? x.orderLineId === selectedOrder?.orderLineId ||
-          x.id === selectedOrder?.poFileLineId ||
-          x.id === selectedOrder?.orderLineId
+            x.id === selectedOrder?.poFileLineId ||
+            x.id === selectedOrder?.orderLineId
           : true)
     );
-    setLoader(false)
+    setLoader(false);
     return {
       quantity: filteredProduct?.quantity || 0,
       importSource: filteredProduct?.modeOfOrder || 'manual',
@@ -118,7 +120,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     () =>
       Math.ceil(
         getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1) /
-        qtyMultiplier
+          qtyMultiplier
       ) * qtyMultiplier,
     [qtyMultiplier, selectedOrder]
   );
@@ -129,7 +131,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const baseUOM = useMemo(
     () =>
       !_.isUndefined(selectedOrder?.baseUom) &&
-        !_.isEmpty(selectedOrder?.baseUom)
+      !_.isEmpty(selectedOrder?.baseUom)
         ? selectedOrder?.baseUom
         : 'Qty',
     [selectedOrder]
@@ -139,7 +141,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const sendPostRequest = useCallback(
     (quantity: number) => {
-      setLoader(true)
+      setLoader(true);
       !isLoading &&
         post({
           sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -214,7 +216,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       changeQuantityToCart(Action.add);
     } else if (e.nativeEvent.key === 'ArrowDown') {
       e.nativeEvent.preventDefault();
-      if(!((Number(product.quantity) - qtyMultiplier) < minOrderQty)){
+      if (!(Number(product.quantity) - qtyMultiplier < minOrderQty)) {
         changeQuantityToCart(Action.delete);
       }
     } else if (e.nativeEvent.key === 'Escape') {
@@ -332,13 +334,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     }
   }, [keyboardItemMetaData?.keyboardEditQty]);
 
-  useEffect(()=>{
-    if(keyboardItemMetaData?.keyboardEditQty){
+  useEffect(() => {
+    if (keyboardItemMetaData?.keyboardEditQty) {
       setQuantity(product?.quantity);
       inputRef.current?.focus();
       setIsEdit(true);
     }
-  }, [product?.quantity])
+  }, [product?.quantity]);
 
   return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>
@@ -404,22 +406,27 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   ) : (
     <View style={{ flexDirection: 'column' }}>
       <View style={styles.cartContainer}>
-        <Text
-          style={[
-            {
-              fontFamily: theme?.fontConfig.regular.fontFamily,
-              color: '#BFC0C2',
-              fontSize: 15,
-              textAlign: 'center',
-              marginRight: 5,
-            },
-          ]}
+        <View
+          style={{
+            minWidth: 35,
+          }}
         >
-          {isAllowedMultiplier && !response?.isLoading && baseUOM}
-        </Text>
-        {isAllowedQnty && response?.isLoading && !tabInput && (
-          <ActivityIndicator color={theme?.text.primary} size={16} />
-        )}
+          <Text
+            style={[
+              {
+                fontFamily: theme?.fontConfig.regular.fontFamily,
+                color: '#BFC0C2',
+                fontSize: 15,
+                textAlign: 'center',
+              },
+            ]}
+          >
+            {isAllowedMultiplier && !response?.isLoading && baseUOM}
+          </Text>
+          {isAllowedQnty && response?.isLoading && !tabInput && (
+            <ActivityIndicator color={theme?.text.primary} size={16} />
+          )}
+        </View>
         {/* {isAllowedMultiplier && (
             <Popup
               trigger={
@@ -484,7 +491,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           ]}
         >
           <TouchableOpacity
-            disabled={isLoading}
+            disabled={isLoading || product.quantity === minOrderQty}
             onPress={() => {
               changeQuantityToCart(Action.delete);
             }}
@@ -492,7 +499,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             <Icon
               type="antdesign"
               name="minus"
-              color={theme?.table.underline}
+              color={
+                isLoading || product.quantity === minOrderQty
+                  ? colors.cadetGrey.color
+                  : theme?.table.underline
+              }
               size={22}
               style={styles.incrementButtons}
             />
@@ -510,7 +521,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             style={[
               styles.inputBox,
               {
-                color: theme?.text.primary,
+                color: isLoading ? colors.cadetGrey.color : theme?.text.primary,
                 backgroundColor: theme?.addToCart?.input,
                 fontSize: 14,
               },
@@ -527,7 +538,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               type="antdesign"
               name="plus"
               size={20}
-              color={theme?.table.underline}
+              color={
+                isLoading ? colors.cadetGrey.color : theme?.table.underline
+              }
               style={styles.incrementButtons}
             />
           </TouchableOpacity>
