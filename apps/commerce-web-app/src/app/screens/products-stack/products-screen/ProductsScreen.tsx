@@ -29,6 +29,7 @@ import {
   Products,
   updateSearchKey,
   updateSearchActive,
+  useLazyGetRecommendedProductsQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -53,6 +54,8 @@ export const ProductsScreen: React.FC = () => {
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [fetchRecProducts, recProductsResponse] =
+    useLazyGetRecommendedProductsQuery();
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
@@ -269,9 +272,18 @@ export const ProductsScreen: React.FC = () => {
     }
   };
 
+  const getRecommendedProducts = () => {
+    fetchRecProducts({
+      workspaceId: selectedPrincipal?.sellerId,
+      params: { fulFillmentLocationId: '134b00ba-636d-4f6c-8fb1-f53434b3a516' },
+    });
+  };
+
   useFocusEffect(
     useCallback(() => {
-      getProducts();
+      if (selectedTab === 0) {
+        getProducts();
+      }
     }, [
       selectedPrincipal,
       pageNo,
@@ -280,7 +292,7 @@ export const ProductsScreen: React.FC = () => {
       skuCode,
       sortBy,
       sortDirection,
-      selectedTab
+      selectedTab,
     ])
   );
 
@@ -546,50 +558,55 @@ export const ProductsScreen: React.FC = () => {
             flex: 1,
           }}
         >
-          {selectedTab === 0 ?
-          productsResponse?.isLoading ? (
-            <View style={{ height: '100vh' }}>
-              <View
-                style={{
-                  borderWidth: 1,
-                  borderColor: theme.table.highlight,
-                  backgroundColor: theme.table.highlight,
-                  marginHorizontal: 10,
-                }}
+          {selectedTab === 0 ? (
+            productsResponse?.isLoading ? (
+              <View style={{ height: '100vh' }}>
+                <View
+                  style={{
+                    borderWidth: 1,
+                    borderColor: theme.table.highlight,
+                    backgroundColor: theme.table.highlight,
+                    marginHorizontal: 10,
+                  }}
+                />
+                <LoadingSpinner size={'large'} />
+              </View>
+            ) : productsData?.length > 0 &&
+              productsResponse?.data?.total > 0 ? (
+              <ProductsList
+                data={productsData ?? []}
+                onOpenDrawer={onOpenDrawer}
+                selectedIds={selectedIds}
+                setSelectedIds={setSelectedIds}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                columnConfig={columnConfig}
               />
-              <LoadingSpinner size={'large'} />
-            </View>
-          ) : productsData?.length > 0 && productsResponse?.data?.total > 0 ? (
-            <ProductsList
-              data={productsData ?? []}
-              onOpenDrawer={onOpenDrawer}
-              selectedIds={selectedIds}
-              setSelectedIds={setSelectedIds}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
-            />
-          ) : filterEmpty ? (
-            <EmptyView
-              image={SVGS.NoProducts}
-              header={'No products available.'}
-              subHeader={
-                'Kindly contact your Principal or support team to enable product catalogue.'
-              }
-            />
+            ) : filterEmpty ? (
+              <EmptyView
+                image={SVGS.NoProducts}
+                header={'No products available.'}
+                subHeader={
+                  'Kindly contact your Principal or support team to enable product catalogue.'
+                }
+              />
+            ) : (
+              <EmptyView
+                image={SVGS.NoProducts}
+                header={'No filtered products available.'}
+                subHeader={
+                  'Kindly contact your Principal or support team to enable product catalogue.'
+                }
+              />
+            )
           ) : (
-            <EmptyView
-              image={SVGS.NoProducts}
-              header={'No filtered products available.'}
-              subHeader={
-                'Kindly contact your Principal or support team to enable product catalogue.'
-              }
+            <RecommendedProducts
+              getProducts={getRecommendedProducts}
+              productResponse={recProductsResponse}
             />
-          ): (
-            <RecommendedProducts/>
           )}
         </LinearGradientCard>
         {toast && (

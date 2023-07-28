@@ -463,3 +463,31 @@ export interface CfaState {
   createdDate: string;
   updatedDate: string;
 }
+
+export interface RecommendedProductsResponse {
+  skuCode: string;
+  productTitle: string;
+  currentStock: number;
+  marginValue: string;
+  marginPercentage: string;
+  unitSalePrice: string;
+  unitPrice: string;
+  taxCategory: string;
+  taxApplied: string;
+  unitPriceWithTax: string;
+  linePrice: string;
+  linePriceWithTax: string;
+  packSize: number;
+  recommendedQty: number;
+  adjustments?: Adjustment[];
+}
+
+export interface Adjustment {
+  promotionId: number;
+  lineDiscount: number;
+  promotionCode: string;
+  promotionType: string;
+  minQty: number;
+  freeQty: number;
+  discountConfigured: string;
+}
