@@ -50,11 +50,9 @@ export const principalOrderConfig: Record<
     sortField: 'invoicedAmount',
     alignment: 'flex-end',
   },
-  download: {
-    name: '',
-  },
   subTotal: {
     name: 'Sub Total',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },
@@ -65,16 +63,19 @@ export const principalOrderConfig: Record<
   },
   totalQty: {
     name: 'Total Qty',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },
   totalOrderValue: {
     name: 'Total Order Value',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },
   orderSavings: {
     name: 'Order Savings',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },
@@ -110,5 +111,8 @@ export const principalOrderConfig: Record<
     isVisible: false,
     isAdditional: true,
     alignment: 'flex-end',
+  },
+  download: {
+    name: '',
   },
 };

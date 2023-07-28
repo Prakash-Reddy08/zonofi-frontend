@@ -102,7 +102,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         ),
         orderDate: moment(item.uploadedDate).format('DD/MM/YYYY'),
         skuCount: item.skuCount,
-        orderedValue: getFormattedAmount(Number(item.totalWithTax)),
+        orderedValue: getFormattedAmount(Math.round(Number(item.totalWithTax))),
         discount: getFormattedAmount(Number(item.discount)),
         invoicedAmount: getFormattedAmount(Number(item.invoice?.totalAmount)),
         invoicedQty: item.invoice.totalQty,

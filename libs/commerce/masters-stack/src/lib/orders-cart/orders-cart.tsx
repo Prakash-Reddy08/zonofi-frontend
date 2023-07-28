@@ -62,7 +62,7 @@ export const OrdersCart: React.FC = () => {
 
   const getCartList = () => {
     const customerId = getCustomerId();
-    if (customerId !== null) {
+    if (!_.isNull(customerId) && !_.isEmpty(customerId)) {
       fetch({
         workspaceId: selectedPrincipal.sellerId,
         body: createFetchBody(customerId),

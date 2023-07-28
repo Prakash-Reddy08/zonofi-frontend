@@ -120,9 +120,8 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
         )}
       </View>
       <View style={styles.right}>
-        {isCfaView ? (
-          status === OrderStatusEnum.SUBMITTED ||
-          status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ? (
+        {(isCfaView && (status === OrderStatusEnum.SUBMITTED ||
+          status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) && (
             <TouchableOpacity
               style={{
                 flexDirection: 'row',
@@ -151,27 +150,24 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
                 style={{ marginLeft: 8 }}
               />
             </TouchableOpacity>
-          ) : null
-        ) : (
-          <>
-            {highlightButton(
-              SVGS.ReOrder,
-              0,
-              'To enable reordering, simply select an item from the below.'
-            )}
-            {/* {highlightButton(SVGS.OrderHistory, 1)} */}
-            {isDownloading && (
-              <ActivityIndicator color={theme?.text.primary} size={20} />
-            )}
-            <TouchableOpacity disabled={isDownloading}>
-              <DownloadButton
-                invoices={invoices}
-                onSubmit={() => onDownload && onDownload()}
-                id={0}
-              />
-            </TouchableOpacity>
-          </>
+          ))}
+
+        {!isCfaView && highlightButton(
+          SVGS.ReOrder,
+          0,
+          'To enable reordering, simply select an item from the below.'
         )}
+        {/* {highlightButton(SVGS.OrderHistory, 1)} */}
+        {isDownloading && (
+          <ActivityIndicator color={theme?.text.primary} size={20} />
+        )}
+        <TouchableOpacity disabled={isDownloading}>
+          <DownloadButton
+            invoices={invoices}
+            onSubmit={() => onDownload && onDownload()}
+            id={0}
+          />
+        </TouchableOpacity>
       </View>
     </LinearGradientCard>
   );

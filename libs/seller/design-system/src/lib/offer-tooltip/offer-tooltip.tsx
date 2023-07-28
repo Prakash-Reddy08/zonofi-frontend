@@ -22,11 +22,13 @@ import { Button } from '../button/button';
 export interface OfferTooltipProps {
   variant: 'Offer Applied' | 'Offer Missed' | 'Free Product' | 'Discount';
   promotionId: number;
+  text?: string;
 }
 
 export const OfferTooltip: React.FC<OfferTooltipProps> = ({
   variant,
   promotionId,
+  text,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -43,8 +45,8 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
     text: offerApplied
       ? theme.status.success
       : offerMissed
-      ? theme.status.danger
-      : theme.text.primary,
+        ? theme.status.danger
+        : theme.text.primary,
     borderColor:
       offerApplied || offerMissed
         ? colors.transparent.color
@@ -53,20 +55,20 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
       !highlight && (offerApplied || offerMissed)
         ? colors.transparent.color
         : offerApplied
-        ? theme.status.background.success
-        : offerMissed
-        ? theme.status.background.danger
-        : theme.primary,
+          ? theme.status.background.success
+          : offerMissed
+            ? theme.status.background.danger
+            : theme.primary,
     borderRadius: 4,
   };
 
   const icon = offerApplied
     ? Z_SVGS.DoubleTick
     : offerMissed
-    ? Z_SVGS.Danger
-    : variant === 'Free Product'
-    ? Z_SVGS.Free
-    : Z_SVGS.Offer;
+      ? Z_SVGS.Danger
+      : variant === 'Free Product'
+        ? Z_SVGS.Free
+        : Z_SVGS.Offer;
 
   useEffect(() => {
     if (highlight && promotionId !== 0) {
@@ -104,7 +106,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           />
           <DetailsItem
             heading="PTS"
-            value={getFormattedAmount(schemeResponse.data?.pts)}
+            value={getFormattedAmount((schemeResponse?.data?.pts ?? 0 )/ 100)}
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
@@ -220,11 +222,10 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           >
             {offerMissed
               ? 'WARNING'
-              : `SCHEME APPLIED - ${
-                  schemeResponse.data?.promotionType === SchemeTypes.BUYXGETY
-                    ? 'FREE PRODUCT'
-                    : 'DISCOUNT'
-                }`}
+              : `SCHEME APPLIED - ${schemeResponse.data?.promotionType === SchemeTypes.BUYXGETY
+                ? 'FREE PRODUCT'
+                : 'DISCOUNT'
+              }`}
           </Text>
           {offerMissed ? offerNotAppliedView() : offerAppliedView()}
         </>
@@ -238,7 +239,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         <View style={{ marginLeft: -4 }}>
           <Tag
             style={tagStyle}
-            label={variant}
+            label={text ? text : variant}
             iconRight={
               offerApplied || offerMissed ? (
                 <Image

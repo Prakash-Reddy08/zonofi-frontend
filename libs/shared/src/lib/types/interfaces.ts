@@ -101,7 +101,8 @@ export type CfaOrdersColumnKey =
   | 'divisions'
   | 'bouncedAmt'
   | 'bouncedQty'
-  | 'headerDivision';
+  | 'headerDivision'
+  | 'cfa';
 
 export type PrincipalSchemesColumnKey =
   | 'schemeCode'

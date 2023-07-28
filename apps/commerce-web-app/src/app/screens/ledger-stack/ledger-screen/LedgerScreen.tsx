@@ -1,8 +1,5 @@
 import {
   checkRouteType,
-  Environment,
-  getConfigValue,
-  getFormattedDate,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
@@ -35,6 +32,7 @@ import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 export const LedgerScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -48,7 +46,7 @@ export const LedgerScreen: React.FC = () => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const searchTerm = useAppSelector(getLedgerSearchKey)
+  const searchTerm = useAppSelector(getLedgerSearchKey);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -62,13 +60,8 @@ export const LedgerScreen: React.FC = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [selectedFilter, setSelectedFilter] = React.useState<
-  Map<string, string>
->(new Map());
-
-  const jnjPrincipalWorkspaceIds: string[] =
-    getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',');
-
-  const env = getConfigValue('ENV');
+    Map<string, string>
+  >(new Map());
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [fetchLedgerBalance, ledgerBalanceResponse] =
@@ -126,8 +119,13 @@ export const LedgerScreen: React.FC = () => {
     if (response?.isSuccess && response?.data?.partyAccountBook) {
       dispatch(updateListLength(response?.data?.partyAccountBook?.length));
     }
-    if (ledgerTransactionResponse?.isSuccess && ledgerTransactionResponse?.data?.records) {
-      dispatch(updateListLength(ledgerTransactionResponse?.data?.records?.length));
+    if (
+      ledgerTransactionResponse?.isSuccess &&
+      ledgerTransactionResponse?.data?.records
+    ) {
+      dispatch(
+        updateListLength(ledgerTransactionResponse?.data?.records?.length)
+      );
     }
   }, [response, ledgerTransactionResponse]);
 
@@ -157,13 +155,11 @@ export const LedgerScreen: React.FC = () => {
     setOpenModal(false);
   };
 
+  const connectedPOD = useGetConnectedPOD();
+
   const isZonoIndiaV1 = useMemo(
-    () =>
-      env !== Environment.PHARMAQA &&
-      jnjPrincipalWorkspaceIds?.includes(
-        selectedPrincipal?.principalWorkspaceId
-      ),
-    [selectedPrincipal?.principalWorkspaceId]
+    () => connectedPOD === 'zonoIndiaV1',
+    [connectedPOD]
   );
 
   useFocusEffect(
@@ -218,7 +214,7 @@ export const LedgerScreen: React.FC = () => {
       pageNo,
       principalWorkspaceDetails,
       selectedFilter,
-      searchTerm
+      searchTerm,
     ])
   );
 
@@ -286,7 +282,7 @@ export const LedgerScreen: React.FC = () => {
                   : response?.data?.totalPartyAccountBook / pageSize
               )}
               setPageNo={setPageNo}
-              voucherTypes={ledgerTransactionResponse?.data?.voucherTypes ?? [] }
+              voucherTypes={ledgerTransactionResponse?.data?.voucherTypes ?? []}
               summaryData={ledgerBalanceResponse?.data || summaryData}
               setSelectedFilter={setSelectedFilter}
               selectedFilter={selectedFilter}
