@@ -541,7 +541,7 @@ export interface IOrderInvoices {
   invoiceNumber: string;
   discount: string;
   taxAmount: string;
-  invoiceId?: string
+  invoiceId?: string;
 }
 
 export interface InvoiceRootSummary {
@@ -1024,6 +1024,7 @@ export interface POLineData {
   modeOfOrder: string;
   schemeType: string;
   taxCategory?: string;
+  errorMessage?: string;
 }
 
 export interface PoProduct {

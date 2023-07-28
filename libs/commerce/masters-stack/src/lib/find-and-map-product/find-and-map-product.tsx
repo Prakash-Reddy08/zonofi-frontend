@@ -26,6 +26,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Modal } from 'react-bootstrap';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface FindAndMapProductProps {
@@ -49,7 +50,8 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   const { theme } = currentTheme;
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
-  const [fetchCfaProducts, cfaProductsResponse] = useGetCfaProductsListMutation();
+  const [fetchCfaProducts, cfaProductsResponse] =
+    useGetCfaProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const cfaView = selectedPrincipal?.isCfa;
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -193,19 +195,36 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
           <LoadingSpinner size={'small'} />
         ) : (
           <>
-            <Text
-              style={{
-                color: colors.steelBlue.color,
-                fontSize: 13,
-                ...theme.fontConfig.medium,
-              }}
-            >
-              Find Product
-            </Text>
+            <View>
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  fontSize: 12,
+                  ...theme.fontConfig.medium,
+                  textAlign: 'right',
+                }}
+              >
+                Find Product
+              </Text>
+              {mappingData?.mappingErrorMessage &&
+              !_.isEmpty(mappingData?.mappingErrorMessage) ? (
+                <Text
+                  style={{
+                    color: theme.status.danger,
+                    fontSize: 8,
+                    ...theme.fontConfig.bold,
+                    textAlign: 'right',
+                  }}
+                  numberOfLines={2}
+                >
+                  {mappingData?.mappingErrorMessage}
+                </Text>
+              ) : null}
+            </View>
             <Icon
               type="font-awesome5"
               name="arrow-circle-right"
-              size={14}
+              size={12}
               style={{
                 marginLeft: 6,
               }}
@@ -234,7 +253,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
             {
               backgroundColor: theme.dropDown.background,
               position: 'absolute',
-              top: position.top + 20,
+              top: position.top + 30,
               left: position.left + position.width - wp(35),
               zIndex: 99,
             },
@@ -311,7 +330,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 7,
     cursor: 'pointer',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },

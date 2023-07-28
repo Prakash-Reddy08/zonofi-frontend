@@ -297,13 +297,15 @@ export const useReactTableCell = (
           />
         );
       case 'component':
-        return value  
+        return value;
       case 'addToCart':
         return value.enabled ? (
-          <AddToCart
-            selectedOrder={value}
-            keyboardItemMetaData={value?.keyboardItemMetaData}
-          />
+          <View style={{ alignItems: 'center' }}>
+            <AddToCart
+              selectedOrder={value}
+              keyboardItemMetaData={value?.keyboardItemMetaData}
+            />
+          </View>
         ) : null;
       case 'textWidOfferTooltip': {
         return (
