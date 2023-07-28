@@ -10,7 +10,7 @@ import {
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { AddBankButton } from './AddBankButton';
 import { AccountDetailsCard, PreferenceSelectionCard } from '..';
-import { AddBankAccountModal } from './addBankAccount';
+import { AddBankAccountModal } from './AddBankAccount';
 import _ from 'lodash';
 import {
   ThemeContext,
@@ -439,14 +439,14 @@ export const PaymentSettingsWeb: React.FC = () => {
           </View>
         )}
 
-        <View style={styles.detailsView}>
+        {/* <View style={styles.detailsView}>
           <UPIIdList
             data={upiDetails}
             removeUPI={() => {}}
             editUPI={() => {}}
             columnConfig={upiColumnConfig}
           />
-        </View>
+        </View> */}
         {renderButton()}
       </ScrollView>
       <AddBankAccountModal openModal={openModal} setOpenModal={setOpenModal} />

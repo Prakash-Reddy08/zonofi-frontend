@@ -82,7 +82,7 @@ export default (props) => {
           <NotificationSettings setIsLoading={setIsLoading} />
         )}
         {isLoading && <LoadingOverlay />}
-         {env !== Environment.PHARMAQA && renderLogo()}
+         {env !== Environment.PHARM_CONNECT && renderLogo()}
       </View>
     </>
   );
