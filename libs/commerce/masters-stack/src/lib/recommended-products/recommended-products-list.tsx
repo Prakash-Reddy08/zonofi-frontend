@@ -1,5 +1,5 @@
 import {
-  ProductVariants,
+  RecommendedProductsResponse as Products,
   getConfigByTableKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -19,7 +19,11 @@ import Icon from 'react-native-easy-icon';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 
 interface Props {
-  data: any[];
+  data: Products[];
+  setData: (product: Products) => void;
+  isLoading: boolean;
+  // selectedIds: string[];
+  // setSelectedIds: (id: string) => void;
 }
 
 const SkuCodeAndProductTitleCell = ({
@@ -69,29 +73,32 @@ const SkuCodeAndProductTitleCell = ({
   );
 };
 
-
-export const RecommendedProductsList = ({ data }: Props) => {
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+export const RecommendedProductsList = ({
+  data,
+  setData,
+  // selectedIds,
+  // setSelectedIds,
+  isLoading,
+}: Props) => {
   const [sortBy, setSortBy] = useState('stock');
   const [sortDirection, setSortDirection] = useState('ASC');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const columnConfig = useAppSelector(
     getConfigByTableKey('recommendedProducts')
   );
-
-  const [isLoading, setIsLoading] = useState(false);
 
   const { theme } = useContext(ThemeContext);
 
   const RecommendedQntyCell = ({
     qnty,
     type,
-    product
+    product,
   }: {
-    qnty: string;
+    qnty: number;
     type: string;
-    product: any;
+    product: Products;
   }) => {
-    const [text, setText] = useState(qnty);
+    const [text, setText] = useState(String(qnty));
     return (
       <View
         style={{
@@ -117,20 +124,20 @@ export const RecommendedProductsList = ({ data }: Props) => {
       </View>
     );
   };
-  
-  const getRowCellDataMap = (data: any[]) => {
+
+  const getRowCellDataMap = (data: Products[]) => {
     return data?.map((product) => {
       return {
         skuCodeAndProductTitle: {
           image: (
             <TouchableOpacity
               onPress={() => {
-                if (selectedIds.includes(product?.id)) {
+                if (selectedIds.includes(product?.skuCode)) {
                   setSelectedIds(
-                    selectedIds.filter((id) => id !== product?.id)
+                    selectedIds.filter((id) => id !== product?.skuCode)
                   );
                 } else {
-                  setSelectedIds([...selectedIds, product?.id]);
+                  setSelectedIds([...selectedIds, product?.skuCode]);
                 }
               }}
               style={{
@@ -140,7 +147,7 @@ export const RecommendedProductsList = ({ data }: Props) => {
             >
               <Image
                 source={{
-                  uri: selectedIds.includes(product?.id)
+                  uri: selectedIds.includes(product?.skuCode)
                     ? SVGS.Checked
                     : SVGS.DefaultCheck,
                 }}
@@ -159,18 +166,24 @@ export const RecommendedProductsList = ({ data }: Props) => {
             />
           ),
         },
-        savings: getFormattedAmount(Number(245)),
+        savings: getFormattedAmount(
+          Number(product?.adjustments?.[0]?.lineDiscount)
+        ),
         stock: product.currentStock ?? '-',
-        sales: product.sales ?? '-',
-        ptr: getFormattedAmount(Number(product.PTR)),
-        pts: getFormattedAmount(Number(product.price)),
+        sales: getFormattedAmount(Number(product.unitSalePrice)),
+        ptr: getFormattedAmount(Number(product.linePrice)),
+        pts: getFormattedAmount(Number(product.unitSalePrice)),
         margin: product.marginValue ?? '-',
-        tax: getFormattedAmount(Number(145)),
-        total: getFormattedAmount(Number(12345.56)),
+        tax: getFormattedAmount(Number(product.taxApplied)),
+        total: getFormattedAmount(Number(product.unitPriceWithTax)),
         packSize: product.packSize ?? '1',
         taxCategory: product.taxCategory,
         recommendedQty: (
-          <RecommendedQntyCell product={product} qnty={product.recommendedQty} type="Pcs" />
+          <RecommendedQntyCell
+            product={product}
+            qnty={product.recommendedQty}
+            type="Pcs"
+          />
         ),
       };
     });
@@ -191,7 +204,7 @@ export const RecommendedProductsList = ({ data }: Props) => {
       if (selectedIds?.length === data?.length) {
         setSelectedIds([]);
       } else {
-        setSelectedIds(data.map((product) => product?.id));
+        setSelectedIds(data.map((product) => product?.skuCode));
       }
     },
   };

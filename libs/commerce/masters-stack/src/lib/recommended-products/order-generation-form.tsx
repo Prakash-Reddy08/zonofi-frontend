@@ -74,8 +74,10 @@ const salesDaysList = [
     id: '40',
   },
 ];
-
-export const OrderGenerationForm = () => {
+interface Props {
+  getProducts: () => void;
+}
+export const OrderGenerationForm = ({getProducts}: Props) => {
   const disable = false;
   const { theme } = useContext(ThemeContext);
   const [selectedDivision, setSelectedDivision] = useState<
@@ -175,7 +177,7 @@ export const OrderGenerationForm = () => {
       <Button
         variant={disable ? 'plain' : 'gradient'}
         onPress={() => {
-          // Todo
+          getProducts();
         }}
         disabled={disable}
         gradientColors={Object.values(theme.gradientButton)}
