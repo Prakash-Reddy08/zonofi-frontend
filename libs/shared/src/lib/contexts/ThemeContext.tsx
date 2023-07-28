@@ -12,8 +12,8 @@ const appTheme: AppTheme = {
       secondary: colors.black.color,
     },
     text: {
-      primary: colors.white.color,
-      secondary: colors.white.color,
+      primary: colors.white.primaryColor,
+      secondary: colors.white.primaryColor,
     },
     dropDown: {
       background: colors.gunMetal.teritiary,
@@ -636,7 +636,7 @@ const appTheme: AppTheme = {
     },
     input: {
       border: colors.manatee.secondary,
-      placeHolder: colors.grey.secondary,
+      placeHolder: colors.black.color,
       label: colors.grey.tertiary,
     },
     closeIcon: colors.gainsBoro.primary,

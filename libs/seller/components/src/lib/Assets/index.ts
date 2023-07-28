@@ -25,6 +25,8 @@ import Cancel from './svgs/cancel.svg';
 import CancelledIcon from './svgs/cancelled.svg';
 import CheckBox from './svgs/checkbox.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
+import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
+import ChechBoxGreySVG from './svgs/checkboxGrey.svg'
 import CheckCircleIconSVG from './svgs/checkCircleIcon.svg';
 import CircleIcon from './svgs/circleIcon.svg';
 import CheckIn from './svgs/checkIn.svg';
@@ -161,6 +163,8 @@ export const SVGS = {
   CancelledIcon: CancelledIcon,
   CheckBox: CheckBox,
   CheckBoxGreenSVG: CheckBoxGreenSVG,
+  CheckBoxBlueSVG: CheckBoxBlueSVG,
+  ChechBoxGreySVG: ChechBoxGreySVG,
   CheckCircleIconSVG: CheckCircleIconSVG,
   CheckIn: CheckIn,
   CircleIcon: CircleIcon,

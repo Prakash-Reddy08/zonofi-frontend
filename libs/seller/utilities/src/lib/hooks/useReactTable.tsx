@@ -304,6 +304,8 @@ export const useReactTableCell = (
             navigate={value?.navigate}
           />
         );
+      case 'component':
+        return value  
       case 'addToCart':
         return value.enabled ? (
           <AddToCart
