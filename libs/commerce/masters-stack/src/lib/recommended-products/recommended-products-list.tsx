@@ -69,39 +69,6 @@ const SkuCodeAndProductTitleCell = ({
   );
 };
 
-const RecommendedQntyCell = ({
-  qnty,
-  type,
-}: {
-  qnty: string;
-  type: string;
-}) => {
-  const [text, setText] = useState(qnty);
-  return (
-    <View
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        width: 80,
-        justifyContent: 'space-between',
-        alignItems: 'center',
-      }}
-    >
-      <Text
-        style={{
-          color: '#BFC0C2',
-        }}
-      >
-        {type}
-      </Text>
-      <TextInput
-        onChangeText={(newText) => setText(newText)}
-        value={text}
-        style={styles.textInput}
-      />
-    </View>
-  );
-};
 
 export const RecommendedProductsList = ({ data }: Props) => {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -115,36 +82,42 @@ export const RecommendedProductsList = ({ data }: Props) => {
 
   const { theme } = useContext(ThemeContext);
 
-  const checkBoxCell = (productId: number) => {
+  const RecommendedQntyCell = ({
+    qnty,
+    type,
+    product
+  }: {
+    qnty: string;
+    type: string;
+    product: any;
+  }) => {
+    const [text, setText] = useState(qnty);
     return (
-      <TouchableOpacity
-        onPress={() => {
-          if (selectedIds.includes(productId)) {
-            setSelectedIds(selectedIds.filter((id) => id !== productId));
-          } else {
-            setSelectedIds([...selectedIds, productId]);
-          }
-        }}
+      <View
         style={{
-          paddingRight: 20,
-          paddingLeft: 5,
+          display: 'flex',
+          flexDirection: 'row',
+          width: 80,
+          justifyContent: 'space-between',
+          alignItems: 'center',
         }}
       >
-        <Image
-          source={{
-            uri: selectedIds.includes(productId)
-              ? SVGS.Checked
-              : SVGS.DefaultCheck,
-          }}
+        <Text
           style={{
-            height: 15,
-            width: 15,
+            color: '#BFC0C2',
           }}
+        >
+          {type}
+        </Text>
+        <TextInput
+          onChangeText={(newText) => setText(newText)}
+          value={text}
+          style={styles.textInput}
         />
-      </TouchableOpacity>
+      </View>
     );
   };
-
+  
   const getRowCellDataMap = (data: any[]) => {
     return data?.map((product) => {
       return {
@@ -197,7 +170,7 @@ export const RecommendedProductsList = ({ data }: Props) => {
         packSize: product.packSize ?? '1',
         taxCategory: product.taxCategory,
         recommendedQty: (
-          <RecommendedQntyCell qnty={product.recommendedQty} type="Pcs" />
+          <RecommendedQntyCell product={product} qnty={product.recommendedQty} type="Pcs" />
         ),
       };
     });
