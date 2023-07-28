@@ -1325,7 +1325,7 @@ export interface TrackPODetailsRequest {
     includePromotion: boolean;
     includeTax: boolean;
     filter?: {
-      divisions?: string[];
+      divisionIds?: string[];
       status?: string[];
       invoice?: string;
       scheme?: string;

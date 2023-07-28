@@ -60,11 +60,13 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   // },
   bouncedOrderQuantity: {
     name: 'Bounced Order Quantity',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
   bouncedOrderValue: {
     name: 'Bounced Order Value',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
