@@ -735,11 +735,20 @@ const linking = (isPharma: boolean) => {
               },
             },
             settings: {
-              path: 'settings',
+              path: 'myAccount',
               screens: {
+              firmDetails: {
+                path: 'firmDetails'
+              },
+              credentials: {
+                path: 'credentials'
+              },
                 payment: {
                   path: 'payment',
                 },
+              notifications: {
+                path: 'notifications',
+              },
               },
             },
             imports: {

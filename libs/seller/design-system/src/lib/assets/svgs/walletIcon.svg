@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <g id="Group_339130" data-name="Group 339130" transform="translate(-444 -208)">
+    <rect id="Rectangle_112509" data-name="Rectangle 112509" width="32" height="32" transform="translate(444 208)" fill="#f7f5f5" opacity="0"/>
+    <g id="icons8-wallet" transform="translate(445.001 207)">
+      <path id="Path_339290" data-name="Path 339290" d="M3,12H3V25.727a2.288,2.288,0,0,0,2.288,2.288H24.162a.559.559,0,0,0,.572-.57V12Z" transform="translate(0 -1.712)" fill="#f57c00"/>
+      <path id="Path_339291" data-name="Path 339291" d="M24.162,8H5.288a2.288,2.288,0,1,0,0,4.576H24.162a.56.56,0,0,1,.572.572V8.572A.572.572,0,0,0,24.162,8Z" fill="#942a09"/>
+      <path id="Path_339292" data-name="Path 339292" d="M7,12v2.288H25.874a.561.561,0,0,1,.572.573V26.87H27.59V12Z" transform="translate(-1.712 -1.712)" fill="#4caf50"/>
+      <path id="Path_339293" data-name="Path 339293" d="M7,14v1.144H23.4A4.024,4.024,0,0,1,23.061,14Z" transform="translate(-1.712 -2.568)" fill="#c8e6c9"/>
+      <path id="Path_339294" data-name="Path 339294" d="M39.435,23H34.288a2.288,2.288,0,0,0,0,4.576h5.147Z" transform="translate(-12.414 -6.421)" fill="#bf360c"/>
+      <path id="Path_339295" data-name="Path 339295" d="M35.144,25a1.144,1.144,0,1,0,1.144,1.144A1.144,1.144,0,0,0,35.144,25Z" transform="translate(-13.27 -7.277)" fill="#ffecb3"/>
+    </g>
+  </g>
+</svg>
