@@ -207,12 +207,11 @@ export const DivisionScreen: React.FC = () => {
             handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,
             searchData: searchResponse?.data?.divisions,
-            placeholderText: 'Search by Division Name, Division Code',
+            placeholderText: "Search by Division Name, Division Code ....",
             showSearchCard: showSearchCard,
             isLoading: searchResponse?.isLoading,
           }}
           iconViewColor={theme.table.linearGradient.primary}
-          placeholderText="Search by Division Name, Division Code ...."
         />
       </View>
       <AppliedSmartFilterView />

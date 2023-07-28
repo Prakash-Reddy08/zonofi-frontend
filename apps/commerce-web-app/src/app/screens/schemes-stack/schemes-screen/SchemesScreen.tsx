@@ -428,10 +428,9 @@ export const SchemesScreen: React.FC = () => {
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
               isLoading: searchSchemesResponse?.isLoading,
-              placeholderText: 'Search by Scheme Code, SKU Code, Title',
+              placeholderText: "Search by SKU Code, Title",
             }}
             iconViewColor={theme.table.linearGradient.primary}
-            placeholderText="Search by SKU Code, Title"
           />
           <AppliedSmartFilterView />
         </View>
