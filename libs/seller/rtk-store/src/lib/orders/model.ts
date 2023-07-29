@@ -1037,6 +1037,7 @@ export interface PoProduct {
   description: string;
   name: string;
   packSize: number;
+  productVariantId?: number;
 }
 
 export interface PoSummary {
