@@ -503,32 +503,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           </div>
         );
       } else {
-        // if (
-        //   currentRowData?.mappingErrorMessage === '' ||
-        //   currentRowData?.mappingErrorMessage === null ||
-        //   currentRowData?.mappingErrorMessage === 'Product is not available.'
-        // ) {
-        //   return (
-        //     <FindAndMapProduct
-        //       onSelect={() => setActiveMappingRowData(currentRowData)}
-        //       mappingData={activeMappingRowData}
-        //       setSelectedProduct={setSelectedProduct}
-        //       onMappingSuccess={onMappingSuccess}
-        //     />
-        //   );
-        // } else {
-        //   return (
-        //     <div style={styles.tableCellContainerStatus}>
-        //       <Text style={setTextStyle()}>
-        //         {currentRowData?.mappingErrorMessage}
-        //       </Text>
-        //     </div>
-        //   );
-        // }
         return (
           <FindAndMapProduct
             onSelect={() => setActiveMappingRowData(currentRowData)}
-            mappingData={activeMappingRowData}
+            mappingData={currentRowData}
             setSelectedProduct={setSelectedProduct}
             onMappingSuccess={onMappingSuccess}
           />

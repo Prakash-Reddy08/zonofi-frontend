@@ -3,7 +3,6 @@ import {
   LoadingSpinner,
   ThemeContext,
   colors,
-  fontConfig,
   highlight,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect, useRef } from 'react';
@@ -184,50 +183,56 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
 
   return (
     <>
-      <View style={styles.container}>
-        <TouchableOpacity
-          ref={ref}
-          style={styles.findProduct}
-          onPress={() => {
-            onSelect && onSelect();
-            toggleSearch();
-          }}
-        >
-          {manualMappingResponse.isLoading && addToCartResponse.isLoading ? (
-            <LoadingSpinner size={'small'} />
-          ) : (
-            <>
+      <TouchableOpacity
+        ref={ref}
+        style={styles.container}
+        onPress={() => {
+          onSelect && onSelect();
+          toggleSearch();
+        }}
+      >
+        {manualMappingResponse.isLoading && addToCartResponse.isLoading ? (
+          <LoadingSpinner size={'small'} />
+        ) : (
+          <>
+            <View>
               <Text
                 style={{
                   color: colors.steelBlue.color,
                   fontSize: 14,
                   ...theme.fontConfig.medium,
+                  textAlign: 'right',
                 }}
               >
                 Find Product
               </Text>
-              <Icon
-                type="font-awesome"
-                name="arrow-circle-right"
-                size={12}
-                style={{
-                  marginLeft: 8,
-                }}
-                color={theme?.table.underline}
-              />
-            </>
-          )}
-        </TouchableOpacity>
-        <Text
-          style={{
-            color: theme.status.danger,
-            fontFamily: theme.fontConfig.medium.fontFamily,
-            fontSize: 12,
-          }}
-        >
-          {mappingData?.mappingErrorMessage}
-        </Text>
-      </View>
+              {mappingData?.mappingErrorMessage &&
+              !_.isEmpty(mappingData?.mappingErrorMessage) ? (
+                <Text
+                  style={{
+                    color: theme.status.danger,
+                    fontSize: 10,
+                    ...theme.fontConfig.bold,
+                    textAlign: 'right',
+                  }}
+                  numberOfLines={2}
+                >
+                  {mappingData?.mappingErrorMessage}
+                </Text>
+              ) : null}
+            </View>
+            <Icon
+              type="font-awesome5"
+              name="arrow-circle-right"
+              size={12}
+              style={{
+                marginLeft: 6,
+              }}
+              color={colors.steelBlue.color}
+            />
+          </>
+        )}
+      </TouchableOpacity>
       <Modal
         show={open}
         onHide={() => setOpen(false)}
@@ -322,17 +327,12 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    padding: 10,
-    paddingBottom: 0,
+    paddingHorizontal: 5,
+    paddingVertical: 7,
     cursor: 'pointer',
-    alignItems: 'flex-end',
-    textAlign: 'right',
-  },
-  findProduct: {
+    alignItems: 'flex-start',
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    textAlign: 'right',
-    alignItems: 'center',
   },
   searchProductCard: {
     position: 'absolute',
