@@ -5,29 +5,22 @@ export const PHARMA_CFA_ROUTES = {
   REPORTS_PAGE: '/admin/reports',
 
   LEDGERS_LIST: '/catalog/ledgers',
-  PRODUCTS_LIST: '/admin/catalog/products',
-  SCHEMES_LIST: '/schemes',
-  ORDERS_LIST: '/orders',
-  ORDERS_VIEW_DETAILS: '/orders/:id',
-  TRACK_PO_VIEW_DETAILS: '/orders/poFiles/:id',
-  MANUAL_ORDER: '/admin/orders/place-order/manual',
-  UPLOAD_ORDER: '/admin//place-order/upload',
-  CUSTOMERS_LIST: '/customers',
+
   INVOICES_LIST: 'admin/invoices',
   DIVISIONS_LIST: 'admin/divisions',
 };
 
 export const PHARMA_CFA_COMMERCE_APP_ROUTES = {
   // COMMERCE APP
-  LEDGERS_LIST: '/catalog/ledgers',
+  LEDGERS_LIST: 'admin/catalog/ledgers',
   PRODUCTS_LIST: '/admin/catalog/products',
-  SCHEMES_LIST: '/schemes',
-  ORDERS_LIST: '/orders',
-  ORDERS_VIEW_DETAILS: '/orders/:id',
-  TRACK_PO_VIEW_DETAILS: '/orders/poFiles/:id',
+  SCHEMES_LIST: '/admin/catalog/schemes',
+  ORDERS_LIST: 'admin/orders',
+  ORDERS_VIEW_DETAILS: 'admin/orders/:id',
+  TRACK_PO_VIEW_DETAILS: 'admin/orders/poFiles/:id',
   MANUAL_ORDER: '/admin/orders/place-order/manual',
   UPLOAD_ORDER: '/admin//place-order/upload',
-  CUSTOMERS_LIST: '/customers',
+  CUSTOMERS_LIST: 'admin/customers',
   INVOICES_LIST: 'admin/invoices',
   DIVISIONS_LIST: 'admin/divisions',
 };

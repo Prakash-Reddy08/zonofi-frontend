@@ -5,6 +5,7 @@ import {
   Routes,
   useLocation,
   useNavigate,
+  useRoutes,
 } from 'react-router-dom';
 import {
   CreateSchemesScreen,
@@ -173,15 +174,17 @@ export const AppNavigator = () => {
           element={< />}
         /> */}
         <Route path={PHARMA_ROUTES.LEDGERS_LIST} element={<LedgerScreen />} />
-        <Route
-          path={PHARMA_ROUTES.PRODUCTS_LIST}
+        {/* <Route
+          path={[
+            PHARMA_ROUTES.PRODUCTS_LIST,
+            PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+          ]}
           element={<ProductsScreen />}
-        />
-        <Route
+        /> */}
+        {/* <Route
           path={PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
           element={<ProductsScreen />}
-        />
-        <Route path={PHARMA_ROUTES.SCHEMES_LIST} element={<SchemesScreen />} />
+        /> */}
         {/* ORDER ROUTES */}
         <Route path={PHARMA_ROUTES.ORDERS_LIST} element={<OrderScreen />} />
         <Route
@@ -200,11 +203,24 @@ export const AppNavigator = () => {
           path={PHARMA_ROUTES.UPLOAD_ORDER}
           element={<UploadOrderProductsMappingScreen />}
         />
-        <Route
+        {/* <Route
           path={PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
           element={<ProductsScreen />}
-        />
+        /> */}
       </Routes>
+
+      {useRoutes(
+        [
+          PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+          PHARMA_ROUTES.PRODUCTS_LIST,
+        ].map((path) => ({ path, element: <ProductsScreen /> }))
+      )}
+      {useRoutes(
+        [
+          PHARMA_CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
+          PHARMA_ROUTES.SCHEMES_LIST,
+        ].map((path) => ({ path, element: <SchemesScreen /> }))
+      )}
     </>
     // </BrowserRouter>
   );

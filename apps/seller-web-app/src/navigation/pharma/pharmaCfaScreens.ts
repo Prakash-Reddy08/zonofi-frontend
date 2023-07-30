@@ -1,5 +1,9 @@
 import { SVGS } from '@zonofi/seller-components';
-import { PHARMA_CFA_ROUTES, PHARMA_ROUTES } from '@zonofi/shared';
+import {
+  PHARMA_CFA_COMMERCE_APP_ROUTES,
+  PHARMA_CFA_ROUTES,
+  PHARMA_ROUTES,
+} from '@zonofi/shared';
 import { HomeLayout } from '../../screens';
 
 export const pharmaCfaScreens = [
@@ -25,25 +29,25 @@ export const pharmaCfaScreens = [
     sideHighlightPathKey: '/admin/principal',
   },
   {
-    path: PHARMA_CFA_ROUTES.PRODUCTS_LIST,
+    path: PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
     name: 'Products',
     icon: SVGS.ProductsTabIcon,
   },
   {
-    path: PHARMA_CFA_ROUTES.SCHEMES_LIST,
+    path: PHARMA_CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
     name: 'Schemes',
     icon: SVGS.SchemesTabIcon,
   },
-  {
-    path: PHARMA_CFA_ROUTES.CUSTOMERS_LIST,
-    name: 'Customers',
-    icon: SVGS.CustomersTabIcon,
-  },
-  {
-    path: PHARMA_CFA_ROUTES.ORDERS_LIST,
-    name: 'Orders',
-    icon: SVGS.OrdersTabIcon,
-  },
+  // {
+  //   path: PHARMA_CFA_ROUTES.CUSTOMERS_LIST,
+  //   name: 'Customers',
+  //   icon: SVGS.CustomersTabIcon,
+  // },
+  // {
+  //   path: PHARMA_CFA_ROUTES.ORDERS_LIST,
+  //   name: 'Orders',
+  //   icon: SVGS.OrdersTabIcon,
+  // },
   {
     path: PHARMA_CFA_ROUTES.INVOICES_LIST,
     name: 'Invoices',

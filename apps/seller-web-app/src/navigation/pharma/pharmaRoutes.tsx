@@ -77,8 +77,6 @@ const PharmaRoutes: React.FC = () => {
             </>
           ) : (
             <>
-              {/* {CommonRoutes()} */}
-
               {/* SETTINGS ROUTES */}
               <Route
                 path={PHARMA_ROUTES.TEAM_INVITES_LIST}
