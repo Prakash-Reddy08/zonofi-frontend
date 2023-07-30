@@ -32,6 +32,7 @@ import {
 } from '../../screens';
 import {
   PHARMA_CFA_COMMERCE_APP_ROUTES,
+  PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES,
   PHARMA_ROUTES,
   PHARMA_ROUTES_VARIABLES,
   ROUTES,
@@ -205,30 +206,42 @@ export const AppNavigator = () => {
           element={<ProductsScreen />}
         /> */}
       </Routes>
+      {useRoutes(
+        [
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
+          PHARMA_ROUTES.LEDGERS_LIST,
+        ].map((path) => ({ path, element: <LedgerScreen /> }))
+      )}
 
       {useRoutes(
         [
           PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
           PHARMA_ROUTES.PRODUCTS_LIST,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
         ].map((path) => ({ path, element: <ProductsScreen /> }))
       )}
       {useRoutes(
         [
           PHARMA_CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
           PHARMA_ROUTES.SCHEMES_LIST,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.SCHEMES_LIST,
         ].map((path) => ({ path, element: <SchemesScreen /> }))
       )}
       {useRoutes(
         [
           PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
           PHARMA_CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
         ].map((path) => ({
           path,
           element: <CustomersScreen />,
         }))
       )}
       {useRoutes(
-        [PHARMA_ROUTES.ORDERS_LIST].map((path) => ({
+        [
+          PHARMA_ROUTES.ORDERS_LIST,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
+        ].map((path) => ({
           path,
           element: <OrderScreen />,
         }))
@@ -258,6 +271,7 @@ export const AppNavigator = () => {
         [
           PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
           PHARMA_ROUTES.ORDERS_VIEW_DETAILS,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
         ].map((path) => ({
           path,
           element: <OrderDetailsScreen />,

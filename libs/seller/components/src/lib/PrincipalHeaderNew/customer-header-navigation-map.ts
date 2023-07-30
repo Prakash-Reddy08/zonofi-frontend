@@ -1,6 +1,6 @@
 import { PHARMA_ROUTES, PHARMA_ROUTES_VARIABLES } from '@zonofi/shared';
 
-export const headerNavigationMap = {
+export const customerHeaderNavigationMap = {
   products: {
     text: 'Products',
     customerPath: PHARMA_ROUTES.PRODUCTS_LIST,

@@ -32,6 +32,7 @@ import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   PHARMA_CFA_COMMERCE_APP_ROUTES,
   PHARMA_CFA_ROUTES,
+  PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES,
   PHARMA_ROUTES,
 } from '@zonofi/shared';
 import PharmaBaseLayout from './pharmaBaseLayout';
@@ -54,6 +55,7 @@ const PharmaRoutes: React.FC = () => {
   const location = useLocation();
   console.log(loggedInUserType, location, 'pharmaRoutes 26');
   let shouldCommerceAppBeRendered = false;
+  let withHeader = false;
 
   if (loggedInUserType === 'cfa') {
     const allRoutes = Object.values(PHARMA_CFA_COMMERCE_APP_ROUTES).map(
@@ -65,18 +67,26 @@ const PharmaRoutes: React.FC = () => {
     if (!_.isEmpty(matches)) {
       shouldCommerceAppBeRendered = true;
     }
+  } else if (loggedInUserType === 'principal') {
+    const allRoutes = Object.values(PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES).map(
+      (item) => ({ path: item })
+    );
+
+    const matches = matchRoutes(allRoutes, location);
+
+    if (!_.isEmpty(matches)) {
+      shouldCommerceAppBeRendered = true;
+      withHeader = true;
+    }
   }
-  console.log(
-    loggedInUserType,
-    location,
-    'pharmaRoutes 26',
-    shouldCommerceAppBeRendered
-  );
 
   return (
     <>
       {shouldCommerceAppBeRendered ? (
-        <PharmaBaseLayout header={false} component={<CommerceWebAppNew />} />
+        <PharmaBaseLayout
+          header={withHeader}
+          component={<CommerceWebAppNew />}
+        />
       ) : (
         <Routes>
           {!isAuthenticated ? (

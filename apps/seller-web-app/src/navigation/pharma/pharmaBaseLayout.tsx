@@ -83,8 +83,9 @@ const WorkspaceList = () => {
 const RenderAppSidebar = (navigate) => {
   const user = getUser();
   const isCfa = user?.inviteUserType === 'CFA';
+  const loggedInUser = useGetLoggedInUserType();
 
-  const screensList = screens(isCfa);
+  const screensList = screens(loggedInUser);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   //   let currPath = !_.isUndefined(route?.params?.screen)

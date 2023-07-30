@@ -48,17 +48,18 @@ const CommerceWebApp: React.FC = () => {
           clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
           transactionType={
             //   route?.params?.salesPage ?
-            //   'S'
+            'S'
             //       :
-            'P'
+            // 'P'
           }
           inviteId={selectedPrincipal?.inviteId}
           principalId={selectedPrincipal?.id}
           principalWorkspaceId={
-            isCfa
-              ? // || route?.params?.salesPage
-                workspaceData?.id
-              : linkedWorkspace?.principalWorkspaceId
+            // isCfa
+            // ?
+            // || route?.params?.salesPage
+            workspaceData?.id
+            // : linkedWorkspace?.principalWorkspaceId
           }
           isCfa={isCfa}
         />

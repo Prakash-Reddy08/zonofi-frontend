@@ -36,7 +36,9 @@ import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
 import PrincipalDropDown from '../PrincipalHeader/PrincipalDropdown';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { headerNavigationMap } from './header-navigation-map';
+import { customerHeaderNavigationMap } from './customer-header-navigation-map';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { principalHeaderNavigationMap } from './principal-header-navigation-map';
 
 const PrincipalHeaderNew = ({ disable = false }) => {
   const theme1 = useTheme() as any;
@@ -165,6 +167,11 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     dispatch(clearAppliedFilter());
   };
 
+  const navigationMap =
+    useGetLoggedInUserType() === 'distributor'
+      ? customerHeaderNavigationMap
+      : principalHeaderNavigationMap;
+  const loggedInUserType = useGetLoggedInUserType();
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -203,24 +210,31 @@ const PrincipalHeaderNew = ({ disable = false }) => {
             </Pressable>
           )} */}
           {/* {route.name !== 'principalLedger' && ( */}
-          <View style={{ marginRight: 12, zIndex: 999 }}>
-            <PrincipalDropDown
-              selectedLinkedWorkSpace={selectedPrincipal}
-              linkedWorkSpaces={linkedWorkSpaces ?? []}
-              show={show}
-              setShow={setShow}
-              disable={disable}
-            />
-          </View>
+          {useGetLoggedInUserType() === 'distributor' && (
+            <View style={{ marginRight: 12, zIndex: 999 }}>
+              <PrincipalDropDown
+                selectedLinkedWorkSpace={selectedPrincipal}
+                linkedWorkSpaces={linkedWorkSpaces ?? []}
+                show={show}
+                setShow={setShow}
+                disable={disable}
+              />
+            </View>
+          )}
           {/* )} */}
           <View style={styles.tabView}>
-            {Object.keys(headerNavigationMap).map((item) => {
-              const mapValue = headerNavigationMap[item];
+            {Object.keys(navigationMap).map((item) => {
+              const mapValue = navigationMap[item];
               const { customerPath, text, disabled } = mapValue;
-              const path =
-                PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-                  selectedPrincipal.spaceName
-                ) + customerPath;
+              let path = '';
+              if (loggedInUserType === 'distributor') {
+                path =
+                  PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+                    selectedPrincipal.spaceName
+                  ) + customerPath;
+              } else {
+                path = customerPath;
+              }
               const isSelected = location.pathname === path;
               return (
                 <PrincipalTab
@@ -236,12 +250,14 @@ const PrincipalHeaderNew = ({ disable = false }) => {
             })}
           </View>
         </View>
-        <CartButton
-          // navigateToUploadOrderFilePath={() => navigateTo('productsMapping')}
-          // navigateToSearchAndOrderPath={() => navigateTo('searchAndAdd')}
-          summary={response?.data?.summary}
-          isLoading={response?.isFetching}
-        />
+        {useGetLoggedInUserType() === 'distributor' && (
+          <CartButton
+            // navigateToUploadOrderFilePath={() => navigateTo('productsMapping')}
+            // navigateToSearchAndOrderPath={() => navigateTo('searchAndAdd')}
+            summary={response?.data?.summary}
+            isLoading={response?.isFetching}
+          />
+        )}
       </View>
     </LinearGradient>
   );
