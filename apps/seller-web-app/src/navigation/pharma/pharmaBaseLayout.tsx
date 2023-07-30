@@ -27,6 +27,7 @@ import {
   Tooltip,
 } from '@zonofi/seller-components';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface PharmaBaseLayoutProps {
   component: any;
@@ -256,12 +257,13 @@ const PharmaBaseLayout: React.FC<PharmaBaseLayoutProps> = ({
               {
                 backgroundColor: theme.sideBar.background,
                 minWidth: isCfa ? 65 : 65,
+                maxWidth: 65,
               },
             ]}
           >
             <View>{RenderAppSidebar(navigate)}</View>
             <View style={styles.sideBarBottom}>
-              <Tooltip />
+              <Tooltip disabled={useGetLoggedInUserType() === 'cfa'} />
               <WorkspaceList />
             </View>
           </View>
