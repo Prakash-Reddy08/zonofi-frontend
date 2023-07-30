@@ -186,11 +186,8 @@ export const AppNavigator = () => {
           element={<ProductsScreen />}
         /> */}
         {/* ORDER ROUTES */}
-        <Route path={PHARMA_ROUTES.ORDERS_LIST} element={<OrderScreen />} />
-        <Route
-          path={PHARMA_ROUTES.ORDERS_VIEW_DETAILS}
-          element={<OrderDetailsScreen />}
-        />
+        {/* <Route path={PHARMA_ROUTES.ORDERS_LIST} element={<OrderScreen />} /> */}
+
         <Route
           path={PHARMA_ROUTES.TRACK_PO_VIEW_DETAILS}
           element={<PoOrderDetailsScreen />}
@@ -220,6 +217,65 @@ export const AppNavigator = () => {
           PHARMA_CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
           PHARMA_ROUTES.SCHEMES_LIST,
         ].map((path) => ({ path, element: <SchemesScreen /> }))
+      )}
+      {useRoutes(
+        [
+          PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+          PHARMA_CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER,
+        ].map((path) => ({
+          path,
+          element: <CustomersScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PHARMA_ROUTES.ORDERS_LIST].map((path) => ({
+          path,
+          element: <OrderScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_LIST].map((path) => ({
+          path,
+          element: <CfaOrderScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_MANUAL_ORDER].map((path) => ({
+          path,
+          element: <SearchAndAddProductsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [
+          PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER,
+          PHARMA_ROUTES.UPLOAD_ORDER,
+        ].map((path) => ({
+          path,
+          element: <UploadOrderProductsMappingScreen />,
+        }))
+      )}
+      {useRoutes(
+        [
+          PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
+          PHARMA_ROUTES.ORDERS_VIEW_DETAILS,
+        ].map((path) => ({
+          path,
+          element: <OrderDetailsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PHARMA_CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER].map(
+          (path) => ({
+            path,
+            element: <CfaUploadOrderSelectCustomerScreen />,
+          })
+        )
+      )}
+      {useRoutes(
+        [PHARMA_CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST].map((path) => ({
+          path,
+          element: <DivisionsScreen />,
+        }))
       )}
     </>
     // </BrowserRouter>

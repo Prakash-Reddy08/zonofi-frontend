@@ -18,7 +18,10 @@ import { SVGS } from './Assets';
 import { color } from 'react-native-reanimated';
 import { useNavigate } from 'react-router-dom';
 
-const Menu = () => {
+export interface MenuProps {
+  disabled?: boolean;
+}
+const Menu: React.FC<MenuProps> = ({ disabled }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme, toggleTheme } = currentTheme;
 
@@ -73,7 +76,7 @@ const Menu = () => {
         </View>
         <View style={styles['divider']} />
         <TouchableOpacity
-          onPress={() => navigate(PHARMA_ROUTES.TEAM_INVITES_LIST)}
+          onPress={() => !disabled && navigate(PHARMA_ROUTES.TEAM_INVITES_LIST)}
           style={{ flexDirection: 'row', alignItems: 'center' }}
         >
           <Icon
@@ -109,10 +112,12 @@ const Menu = () => {
         </TouchableOpacity> */}
         <TouchableOpacity
           onPress={() => {
-            if (hierarchyList.length > 0) {
-              navigate(PHARMA_ROUTES.HIERARCHY_LIST);
-            } else {
-              navigate(PHARMA_ROUTES.HIERARCHY_CREATE);
+            if (!disabled) {
+              if (hierarchyList.length > 0) {
+                navigate(PHARMA_ROUTES.HIERARCHY_LIST);
+              } else {
+                navigate(PHARMA_ROUTES.HIERARCHY_CREATE);
+              }
             }
           }}
           style={{ flexDirection: 'row', alignItems: 'center' }}
@@ -137,7 +142,9 @@ const Menu = () => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            navigate(PHARMA_ROUTES.IMPORTS);
+            if (!disabled) {
+              navigate(PHARMA_ROUTES.IMPORTS);
+            }
             // linkTo('/admin/imports')
           }}
           style={{ flexDirection: 'row', alignItems: 'center' }}

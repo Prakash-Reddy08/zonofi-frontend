@@ -7,7 +7,6 @@ export const PHARMA_CFA_ROUTES = {
   LEDGERS_LIST: '/catalog/ledgers',
 
   INVOICES_LIST: 'admin/invoices',
-  DIVISIONS_LIST: 'admin/divisions',
 };
 
 export const PHARMA_CFA_COMMERCE_APP_ROUTES = {
@@ -15,12 +14,19 @@ export const PHARMA_CFA_COMMERCE_APP_ROUTES = {
   LEDGERS_LIST: 'admin/catalog/ledgers',
   PRODUCTS_LIST: '/admin/catalog/products',
   SCHEMES_LIST: '/admin/catalog/schemes',
-  ORDERS_LIST: 'admin/orders',
-  ORDERS_VIEW_DETAILS: 'admin/orders/:id',
-  TRACK_PO_VIEW_DETAILS: 'admin/orders/poFiles/:id',
+  ORDERS_LIST: '/admin/orders',
+  ORDERS_VIEW_DETAILS: '/admin/orders/:id',
+  TRACK_PO_VIEW_DETAILS: '/admin/orders/poFiles/:id',
   MANUAL_ORDER: '/admin/orders/place-order/manual',
-  UPLOAD_ORDER: '/admin//place-order/upload',
-  CUSTOMERS_LIST: 'admin/customers',
-  INVOICES_LIST: 'admin/invoices',
-  DIVISIONS_LIST: 'admin/divisions',
+  CUSTOMERS_MANUAL_ORDER: '/admin/place-order/customers/manual',
+  CUSTOMERS_UPLOAD_ORDER: '/admin/place-order/customers/upload',
+  UPLOAD_ORDER: '/admin/orders/place-order/upload',
+  UPLOAD_ORDER_SELECT_CUSTOMER: '/admin/orders/place-order/select-customer',
+  CUSTOMERS_LIST: '/admin/customers',
+  INVOICES_LIST: '/admin/invoices',
+  DIVISIONS_LIST: '/admin/divisions',
+};
+
+export const PHARMA_CFA_COMMERCE_ROUTES_VARIABLES = {
+  ORDERS_VIEW_DETAILS: (id: any) => `/admin/orders/${id}`,
 };

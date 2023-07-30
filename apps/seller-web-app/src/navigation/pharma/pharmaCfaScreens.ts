@@ -38,23 +38,23 @@ export const pharmaCfaScreens = [
     name: 'Schemes',
     icon: SVGS.SchemesTabIcon,
   },
-  // {
-  //   path: PHARMA_CFA_ROUTES.CUSTOMERS_LIST,
-  //   name: 'Customers',
-  //   icon: SVGS.CustomersTabIcon,
-  // },
-  // {
-  //   path: PHARMA_CFA_ROUTES.ORDERS_LIST,
-  //   name: 'Orders',
-  //   icon: SVGS.OrdersTabIcon,
-  // },
   {
-    path: PHARMA_CFA_ROUTES.INVOICES_LIST,
+    path: PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+    name: 'Customers',
+    icon: SVGS.CustomersTabIcon,
+  },
+  {
+    path: PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
+    name: 'Orders',
+    icon: SVGS.OrdersTabIcon,
+  },
+  {
+    // path: PHARMA_CFA_ROUTES.INVOICES_LIST,
     name: 'Invoices',
     icon: SVGS.InvoiceTabIcon,
   },
   {
-    path: PHARMA_CFA_ROUTES.LEDGERS_LIST,
+    // path: PHARMA_CFA_ROUTES.LEDGERS_LIST,
     name: 'Ledger',
     icon: SVGS.LedgerTabIcon,
   },
@@ -64,7 +64,7 @@ export const pharmaCfaScreens = [
     icon: SVGS.ReportsIcon,
   },
   {
-    path: PHARMA_CFA_ROUTES.DIVISIONS_LIST,
+    path: PHARMA_CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
     name: 'Divisions',
     icon: SVGS.DivisionsTabIcon,
   },

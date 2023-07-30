@@ -27,6 +27,7 @@ import {
   highlight,
   LinearGradientCard,
   LoadingSpinner,
+  PHARMA_CFA_COMMERCE_APP_ROUTES,
   PHARMA_ROUTES,
   PHARMA_ROUTES_VARIABLES,
   useComponentDidUpdate,
@@ -35,7 +36,10 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -609,7 +613,7 @@ export const OrderScreen: React.FC = () => {
                 : poOrderSearchResponse?.isLoading,
           }}
           extraJSXElements={
-            selectedPrincipal.type === 'P'
+            useGetLoggedInUserType() === 'distributor'
               ? [
                   <CreateOrderDropdown
                     uploadOrderFilePath={PHARMA_ROUTES.UPLOAD_ORDER}

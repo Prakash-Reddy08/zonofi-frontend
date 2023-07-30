@@ -35,19 +35,31 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
   const navigate = useNavigate();
   const goToUploadOrder = () => {
     dispatch(updateHeaderVisible(false));
-    selectedPrincipalName &&
-      navigate(
-        PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          uploadOrderFilePath
-      );
+    if (!isCfa) {
+      selectedPrincipalName &&
+        navigate(
+          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            uploadOrderFilePath
+        );
+    } else {
+      navigate(uploadOrderFilePath, {
+        state: { parentPath: location.pathname },
+      });
+    }
   };
   const goToProductsPage = () => {
-    selectedPrincipalName &&
-      navigate(
-        PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          searchAndOrderPath,
-        { state: { parentPath: location.pathname } }
-      );
+    if (!isCfa) {
+      selectedPrincipalName &&
+        navigate(
+          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            searchAndOrderPath,
+          { state: { parentPath: location.pathname } }
+        );
+    } else {
+      navigate(searchAndOrderPath, {
+        state: { parentPath: location.pathname },
+      });
+    }
     dispatch(updateHeaderVisible(false));
   };
   const [headerOpened, setHeaderOpened] = useState(false);

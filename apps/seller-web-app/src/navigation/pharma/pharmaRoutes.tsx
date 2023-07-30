@@ -6,6 +6,7 @@ import {
   useNavigate,
   Navigate,
   useLocation,
+  matchRoutes,
 } from 'react-router-dom';
 import {
   LoginScreen,
@@ -28,12 +29,17 @@ import {
   ImportLayout,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
-import { PHARMA_CFA_COMMERCE_APP_ROUTES, PHARMA_ROUTES } from '@zonofi/shared';
+import {
+  PHARMA_CFA_COMMERCE_APP_ROUTES,
+  PHARMA_CFA_ROUTES,
+  PHARMA_ROUTES,
+} from '@zonofi/shared';
 import PharmaBaseLayout from './pharmaBaseLayout';
 
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import CommonRoutes from './commonRoutes';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import _ from 'lodash';
 
 const PharmaRoutes: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -50,12 +56,22 @@ const PharmaRoutes: React.FC = () => {
   let shouldCommerceAppBeRendered = false;
 
   if (loggedInUserType === 'cfa') {
-    Object.values(PHARMA_CFA_COMMERCE_APP_ROUTES).map((route) => {
-      if (route === location.pathname) {
-        shouldCommerceAppBeRendered = true;
-      }
-    });
+    const allRoutes = Object.values(PHARMA_CFA_COMMERCE_APP_ROUTES).map(
+      (item) => ({ path: item })
+    );
+
+    const matches = matchRoutes(allRoutes, location);
+    console.log(matches, '26 26 26');
+    if (!_.isEmpty(matches)) {
+      shouldCommerceAppBeRendered = true;
+    }
   }
+  console.log(
+    loggedInUserType,
+    location,
+    'pharmaRoutes 26',
+    shouldCommerceAppBeRendered
+  );
 
   return (
     <>
@@ -164,11 +180,21 @@ const PharmaRoutes: React.FC = () => {
               }
             /> */}
 
+              {/* CFA SPECIFIC ROUTES */}
+              <Route
+                path={PHARMA_CFA_ROUTES.REPORTS_PAGE}
+                element={
+                  <PharmaBaseLayout
+                    header={false}
+                    component={<ReportsLayout />}
+                  />
+                }
+              />
+
               <Route
                 path="/"
                 element={<Navigate to={PHARMA_ROUTES.HOME_PAGE} />}
               />
-              {/* CFA SPECIFIC ROUTES */}
             </>
           )}
         </Routes>
