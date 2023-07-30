@@ -12,6 +12,7 @@ import {
 // import { useRoute } from 'react-router-dom';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 const CommerceWebApp: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -31,6 +32,8 @@ const CommerceWebApp: React.FC = () => {
     async () => await import('commerce-web-app/Module')
   );
 
+  const loggedInUserType = useGetLoggedInUserType();
+
   return (
     <LinearGradient
       colors={Object.values(theme.linearGradient)}
@@ -46,20 +49,13 @@ const CommerceWebApp: React.FC = () => {
         <CommerceWebApp
           token={token}
           clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-          transactionType={
-            //   route?.params?.salesPage ?
-            'S'
-            //       :
-            // 'P'
-          }
+          transactionType={loggedInUserType === 'principal' ? 'S' : 'P'}
           inviteId={selectedPrincipal?.inviteId}
           principalId={selectedPrincipal?.id}
           principalWorkspaceId={
-            // isCfa
-            // ?
-            // || route?.params?.salesPage
-            workspaceData?.id
-            // : linkedWorkspace?.principalWorkspaceId
+            ['principal', 'cfa'].includes(loggedInUserType)
+              ? workspaceData?.id
+              : linkedWorkspace?.principalWorkspaceId
           }
           isCfa={isCfa}
         />
