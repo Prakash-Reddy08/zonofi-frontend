@@ -78,13 +78,12 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       header: 'SKU Count',
       value: summary?.skucount?.toString() ?? '-',
     },
-    { id: 'distributor', header: 'Distributor', value: summary?.customerName ?? '-' },
+    { id: 'distributor', header: 'Distributor', value: summary?.distributorName ?? '-' },
     {
       id: 'orderedBy',
       header: 'Ordered By',
       value:
-        summary?.createdByName ??
-        (orderedUserTypeLookup[summary?.userType || ''] || '-'),
+        `${summary?.createdByName ?? ''} (${(orderedUserTypeLookup[summary?.userType || ''] || '-')})`,
       color: '#4481B4',
       underline: true,
     },

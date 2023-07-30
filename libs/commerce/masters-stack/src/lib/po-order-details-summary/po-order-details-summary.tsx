@@ -67,11 +67,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     {
       id: 'orderedBy',
       header: 'Ordered By',
-      value: summary?.orderedBy?.userName
-        ? `${summary?.orderedBy?.userName} (${
-            summary?.orderedBy?.userType ?? ''
-          })`
-        : '',
+      value: `${summary?.orderedBy} (${summary?.userType})`,
       color: '#4481B4',
       underline: true,
     },
@@ -168,7 +164,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
         {data.map((item) => {
           const bold = item.bold ?? false;
           return (
-            <View  key={item.id} style={{ width: itemWidth }}>
+            <View style={{ width: itemWidth }}>
               {item.id === 'orderVia' ? (
                 <DetailsItem
                   heading={item.header}

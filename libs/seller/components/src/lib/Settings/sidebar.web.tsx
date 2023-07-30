@@ -1,16 +1,17 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Text, View, Pressable } from 'react-native';
+import { Text, View, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import {
-  FIRMDETAILS,
-  USERPROFILE,
+  FIRM_DETAILS,
   GSTPROFILE,
-  CUSTOMSETTINGS,
+  NOTIFICATION_SETTINGS,
+  PAYMENTS,
 } from './constants';
 import { AnalyticsService } from '@zonofi/seller-utilities';
 import { ThemeContext } from '@zonofi/shared';
+import { Hoverable } from 'react-native-web-hover';
 
 export default (props) => {
   const theme2 = useTheme() as any;
@@ -19,38 +20,15 @@ export default (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [firmHover, setFirmHover] = useState(false);
-  const [settingsHover, setSettingsHover] = useState(false);
-  const [gstHover, setGstHover] = useState(false);
-  const [profile, setProfile] = useState(false);
-  useEffect(() => {
-    if (activeTab === FIRMDETAILS) {
-      setFirmHover(true);
-    }
-  }, [activeTab]);
-  const isFirmDetailsActive = activeTab === FIRMDETAILS;
-  const isUserProfileActive = activeTab === USERPROFILE;
+  const isFirmDetailsActive = activeTab === FIRM_DETAILS;
+  const isPaymentActive = activeTab === PAYMENTS;
   const isGSTProfileActive = activeTab === GSTPROFILE;
-  const isSettingsActive = activeTab === CUSTOMSETTINGS;
+  const isSettingsActive = activeTab === NOTIFICATION_SETTINGS;
 
-  const settingsFontColor = isSettingsActive ? theme.highlight.text : '#909195';
-  const settingsActiveStyle = isSettingsActive ? styles.buttonActive : {};
-  const firmDetailsActiveStyle = isFirmDetailsActive ? styles.buttonActive : {};
-  const userProfileActiveStyle = isUserProfileActive ? styles.buttonActive : {};
-  const GSTProfileActiveStyle = isGSTProfileActive ? styles.buttonActive : {};
   const firmDetailsFont = isFirmDetailsActive ? fonts.semiBold : fonts.regular;
   const GSTProfileFont = isGSTProfileActive ? fonts.semiBold : fonts.regular;
   const settingsFont = isSettingsActive ? fonts.semiBold : fonts.regular;
-  const userprofileFont = isUserProfileActive ? fonts.semiBold : fonts.regular;
-  const firmDetailsFontColor = isFirmDetailsActive
-    ? theme.highlight.text
-    : '#909195';
-  const GSTProfileFontColor = isGSTProfileActive
-    ? theme.highlight.text
-    : '#909195';
-  const userProfileFontColor = isUserProfileActive
-    ? theme.highlight.text
-    : '#909195';
+  const userprofileFont = isPaymentActive ? fonts.semiBold : fonts.regular;
 
   return (
     <View
@@ -61,202 +39,160 @@ export default (props) => {
         },
       ]}
     >
-      <Pressable
-        onPress={() => setActiveTab(USERPROFILE)}
-        style={[
-          styles.button,
-          userProfileActiveStyle,
-          {
-            backgroundColor:
-              profile || isUserProfileActive
-                ? theme.enableEdit
-                  ? '#1A1B23'
-                  : theme.linearGradient.secondary
-                : '',
-          },
-        ]}
-      >
-        <div
-          onMouseEnter={() => setProfile(true)}
-          onMouseLeave={() => setProfile(false)}
-          style={{
-            width: '100%',
-            padding: 5,
-          }}
-        >
-          <Icon
-            type="ionicon"
-            name="person"
-            size={12}
-            color={userProfileFontColor}
-            style={styles.icon}
-          />
-
-          <Text
+      <Hoverable style={{}}>
+        {({ hovered }) => (
+          <TouchableOpacity
             style={[
-              styles.title,
-              userprofileFont,
-              { color: userProfileFontColor },
+              styles.button,
+              {
+                backgroundColor:
+                  hovered || isFirmDetailsActive
+                    ? theme.enableEdit
+                      ? '#1A1B23'
+                      : theme.linearGradient.secondary
+                    : '',
+                marginTop: 15,
+              },
+            ]}
+            onPress={() => {
+              setActiveTab(FIRM_DETAILS);
+              AnalyticsService.logEvent({
+                category: 'Setting',
+                action: 'firm_details',
+              });
+            }}
+          >
+            <View
+              style={{
+                width: '100%',
+                padding: 5,
+              }}
+            >
+              <Text
+                style={[
+                  styles.title,
+                  firmDetailsFont,
+                  { color: theme.text.primary },
+                ]}
+              >
+                Personal & Firm Details
+              </Text>
+            </View>
+          </TouchableOpacity>
+        )}
+      </Hoverable>
+
+      <Hoverable>
+        {({ hovered }) => (
+          <TouchableOpacity
+            style={[
+              styles.button,
+              {
+                backgroundColor:
+                  hovered || isGSTProfileActive
+                    ? theme.enableEdit
+                      ? '#1A1B23'
+                      : theme.linearGradient.secondary
+                    : '',
+              },
+            ]}
+            onPress={() => setActiveTab(GSTPROFILE)}
+          >
+            <View
+              style={{
+                width: '100%',
+                padding: 5,
+              }}
+            >
+              <Text
+                style={[
+                  styles.title,
+                  GSTProfileFont,
+                  { color: theme.text.primary },
+                ]}
+              >
+                GST Portal Credentials
+              </Text>
+            </View>
+          </TouchableOpacity>
+        )}
+      </Hoverable>
+      <Hoverable>
+        {({ hovered }) => (
+          <TouchableOpacity
+            onPress={() => setActiveTab(PAYMENTS)}
+            style={[
+              styles.button,
+              {
+                backgroundColor:
+                  hovered || isPaymentActive
+                    ? theme.enableEdit
+                      ? '#1A1B23'
+                      : theme.linearGradient.secondary
+                    : '',
+              },
             ]}
           >
-            Profile
-          </Text>
-        </div>
-      </Pressable>
-
-      <Pressable
-        style={[
-          styles.button,
-          firmDetailsActiveStyle,
-          {
-            backgroundColor:
-              firmHover || isFirmDetailsActive
-                ? theme.enableEdit
-                  ? '#1A1B23'
-                  : theme.linearGradient.secondary
-                : '',
-          },
-        ]}
-        onPress={() => {
-          setActiveTab(FIRMDETAILS);
-          AnalyticsService.logEvent({
-            category: 'Setting',
-            action: 'firm_details',
-          });
-        }}
-      >
-        <div
-          onMouseEnter={() => setFirmHover(true)}
-          onMouseLeave={() => setFirmHover(false)}
-          style={{
-            width: '100%',
-            padding: 5,
-          }}
-        >
-          <Icon
-            type="entypo"
-            name="shop"
-            size={12}
-            color={firmDetailsFontColor}
-            style={styles.icon}
-          />
-          <Text
+            <View
+              style={{
+                width: '100%',
+                padding: 5,
+              }}
+            >
+              <Text
+                style={[
+                  styles.title,
+                  userprofileFont,
+                  { color: theme.text.primary },
+                ]}
+              >
+                Payment Settings
+              </Text>
+            </View>
+          </TouchableOpacity>
+        )}
+      </Hoverable>
+      <Hoverable>
+        {({ hovered }) => (
+          <TouchableOpacity
             style={[
-              styles.title,
-              firmDetailsFont,
-              { color: firmDetailsFontColor },
+              styles.button,
+              {
+                backgroundColor:
+                  hovered || isSettingsActive
+                    ? theme.enableEdit
+                      ? '#1A1B23'
+                      : theme.linearGradient.secondary
+                    : '',
+              },
             ]}
+            onPress={() => {
+              setActiveTab(NOTIFICATION_SETTINGS);
+              AnalyticsService.logEvent({
+                category: 'Setting',
+                action: 'settings',
+              });
+            }}
           >
-            Firm Details
-          </Text>
-        </div>
-      </Pressable>
-      {/* <Pressable style={[styles.button, styles.buttonActive]}>
-        <Icon type='ionicon'
-          name='settings-sharp'
-          size={12}
-          color='#fff'
-          style={styles.icon}
-        />
-        <Text style={styles.title}>Firm Location</Text>
-      </Pressable>
-      <Pressable
-        style={[styles.button, userProfileActiveStyle]}
-        onPress={() => setActiveTab(USERPROFILE)}
-      >
-        <Icon type='font-awesome'
-          name='user-circle-o'
-          size={12}
-          color={userProfileFontColor}
-          style={styles.icon}
-        />
-        <Text style={[styles.title, userProfileFont, {color: userProfileFontColor}]}>User Profile</Text>
-      </Pressable> */}
-      <Pressable
-        style={[
-          styles.button,
-          GSTProfileActiveStyle,
-          {
-            backgroundColor:
-              gstHover || isGSTProfileActive
-                ? theme.enableEdit
-                  ? '#1A1B23'
-                  : theme.linearGradient.secondary
-                : '',
-          },
-        ]}
-        onPress={() => setActiveTab(GSTPROFILE)}
-      >
-        <div
-          onMouseEnter={() => setGstHover(true)}
-          onMouseLeave={() => setGstHover(false)}
-          style={{
-            width: '100%',
-            padding: 5,
-          }}
-        >
-          <Icon
-            type="foundation"
-            name="page"
-            size={12}
-            color={GSTProfileFontColor}
-            style={styles.icon}
-          />
-          <Text
-            style={[
-              styles.title,
-              GSTProfileFont,
-              { color: GSTProfileFontColor },
-            ]}
-          >
-            GST portal credentials
-          </Text>
-        </div>
-      </Pressable>
-
-      <Pressable
-        style={[
-          styles.button,
-          settingsActiveStyle,
-          {
-            backgroundColor:
-              settingsHover || isSettingsActive
-                ? theme.enableEdit
-                  ? '#1A1B23'
-                  : theme.linearGradient.secondary
-                : '',
-          },
-        ]}
-        onPress={() => {
-          setActiveTab(CUSTOMSETTINGS);
-          AnalyticsService.logEvent({
-            category: 'Setting',
-            action: 'settings',
-          });
-        }}
-      >
-        <div
-          onMouseEnter={() => setSettingsHover(true)}
-          onMouseLeave={() => setSettingsHover(false)}
-          style={{
-            width: '100%',
-            padding: 5,
-          }}
-        >
-          <Icon
-            type="ionicon"
-            name="settings-sharp"
-            size={12}
-            color={settingsFontColor}
-            style={styles.icon}
-          />
-          <Text
-            style={[styles.title, settingsFont, { color: settingsFontColor }]}
-          >
-            Settings
-          </Text>
-        </div>
-      </Pressable>
+            <View
+              style={{
+                width: '100%',
+                padding: 5,
+              }}
+            >
+              <Text
+                style={[
+                  styles.title,
+                  settingsFont,
+                  { color: theme.text.primary },
+                ]}
+              >
+                Notification Settings
+              </Text>
+            </View>
+          </TouchableOpacity>
+        )}
+      </Hoverable>
     </View>
   );
 };
@@ -268,18 +204,14 @@ const styles = EStyleSheet.create({
     borderRadius: 5,
     marginTop: 20,
     marginLeft: 10,
-    // backgroundColor: '#21222b',
-    // borderTopColor: '#34353e',
+
   },
   button: {
-    marginTop: 15,
-    height: 29,
+    height: 45,
+    width: '100%',
     flexDirection: 'row',
-  },
-  buttonActive: {
-    // backgroundColor: '#F39C26',
-    borderRightWidth: 3,
-    borderRightColor: '#F39C26',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   icon: {
     alignSelf: 'center',
@@ -287,8 +219,7 @@ const styles = EStyleSheet.create({
   },
   title: {
     color: '#fff',
-    alignSelf: 'center',
-    marginLeft: 8,
+    marginLeft: 14,
     fontSize: 12,
   },
   usersTab: {},

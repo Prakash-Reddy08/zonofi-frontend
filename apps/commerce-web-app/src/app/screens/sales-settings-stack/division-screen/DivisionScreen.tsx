@@ -48,6 +48,9 @@ export const DivisionScreen: React.FC = () => {
   const [pageDetails, setPageSize] = useState(pagination);
   const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const isFiltersActive = useAppSelector(getFiltersActive);
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('');
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -56,6 +59,8 @@ export const DivisionScreen: React.FC = () => {
       workspaceId: workspaceId,
       pageSize: pageDetails,
       pageNo: pageNo,
+      sortDirection: sortDirection,
+      sortBy: sortBy,
       ...filter,
     });
   };
@@ -146,7 +151,7 @@ export const DivisionScreen: React.FC = () => {
     } else {
       getData();
     }
-  }, [workspaceId, pageDetails, pageNo, appliedFilters]);
+  }, [workspaceId, pageDetails, pageNo, sortBy, sortDirection, appliedFilters]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -202,8 +207,8 @@ export const DivisionScreen: React.FC = () => {
             handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,
             searchData: searchResponse?.data?.divisions,
-            placeholderText: 'Search by Division Name, Division Code',
             showSearchCard: showSearchCard,
+            placeholderText: 'Search by Division Name, Division Code ....',
             isLoading: searchResponse?.isLoading,
           }}
           iconViewColor={theme.table.linearGradient.primary}
@@ -235,6 +240,15 @@ export const DivisionScreen: React.FC = () => {
               isSearchShow
                 ? searchEnterResponse?.data?.divisions ?? []
                 : response?.data?.divisions ?? []
+            }
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            sortBy={sortBy}
+            isLoading={
+              isSearchShow
+                ? searchEnterResponse?.isLoading
+                : response?.isLoading
             }
           />
         ) : (

@@ -40,7 +40,8 @@ export type TrackPOColumnKey =
   | 'invoicedAmount'
   | 'download'
   | 'invoicedItems'
-  | 'invoicedValue';
+  | 'invoicedValue'
+  | 'orderedBy';
 
 export type PrincipalOrdersColumnKey =
   | 'orderNo'
@@ -112,7 +113,8 @@ export type CfaOrdersColumnKey =
   | 'divisions'
   | 'bouncedAmt'
   | 'bouncedQty'
-  | 'headerDivision';
+  | 'headerDivision'
+  | 'cfa';
 
 export type PrincipalSchemesColumnKey =
   | 'schemeCode'
@@ -305,7 +307,23 @@ export type TableKey =
   | 'cfaProducts'
   | 'principalProducts'
   | 'customerReturns'
-  | 'customerManualReturn';
+  | 'customerManualReturn'
+  | 'bankAccounts'
+  | 'upiIds';
+
+export type BankAccountColumnKey =
+  | 'bankName'
+  | 'accountNumber'
+  | 'accountHolderName'
+  | 'ifscCode'
+  | 'alias'
+  | 'settings';
+
+export type UPIIdColumnKey =
+  | 'UPIId'
+  | 'phoneNumber'
+  | 'UPIAccountHolderName'
+  | 'settings';
 
 export interface ColumnConfig {
   name: string;

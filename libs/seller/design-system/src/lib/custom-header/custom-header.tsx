@@ -4,6 +4,7 @@ import {
   ColumnFilter,
   ColumnKey,
   CustomPopUp,
+  KeyboardItemMetaData,
   Pagination,
   ThemeContext,
 } from '@zonofi/shared';
@@ -73,7 +74,11 @@ export interface CustomHeaderProps {
   search?: {
     searchData?: any[];
     handleKeyEnter?: () => void;
-    renderSearchCard?: (item: any, search: string) => JSX.Element;
+    renderSearchCard?: (
+      item: any,
+      search: string,
+      keyboardItemMetaData?: KeyboardItemMetaData
+    ) => JSX.Element;
     showSearchCard?: boolean;
     onCancelSearch?: () => void;
     isLoading?: boolean;
@@ -102,6 +107,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
   const isSearchActive = useAppSelector(getSearchActive);
+
   const features = [
     {
       id: 'heading',

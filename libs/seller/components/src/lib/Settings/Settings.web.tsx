@@ -4,18 +4,18 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LoadingOverlay from '../LoadingOverlay';
 import { PNGS } from '../Assets';
 import FirmDetails from './FirmDetails/Container';
-import UserProfile from './UserProfile/Container';
 import GSTProfile from './GSTProfile/Container';
-import CustomSettings from './CustomSettings/Container';
+import NotificationSettings from './CustomSettings/Container';
+import { PaymentSettingsWeb } from './CustomSettings/PaymentSettingsWeb';
 import {
-  FIRMDETAILS,
-  USERPROFILE,
+  FIRM_DETAILS,
   GSTPROFILE,
-  CUSTOMSETTINGS,
-  COMMUNICATION,
+  NOTIFICATION_SETTINGS,
+  PAYMENTS,
 } from './constants';
 import SidebarWeb from './sidebar.web';
 import { SettingHeaderWeb } from '.';
+import { Environment, getConfigValue } from '@zonofi/shared';
 
 export default (props) => {
   const {
@@ -36,6 +36,7 @@ export default (props) => {
     updateUserToServer,
     updateWorkspaceCredentials,
   } = props;
+  const env = getConfigValue('ENV');
 
   const renderLogo = () => (
     <Image style={styles.logo} source={{ uri: PNGS.ZonoLogoV2 }} />
@@ -47,11 +48,11 @@ export default (props) => {
         isSaveActive={isSaveActive}
         onSaveClick={onSaveClick}
         onCancelClick={onCancelClick}
-        show={activeTab === CUSTOMSETTINGS}
+        show={activeTab === NOTIFICATION_SETTINGS}
       />
       <View style={{ flexDirection: 'row', height: '100%' }}>
         <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} />
-        {activeTab === FIRMDETAILS && (
+        {activeTab === FIRM_DETAILS && (
           <FirmDetails 
             setIsLoading={setIsLoading} 
             workspaceData={workspaceData}
@@ -60,16 +61,13 @@ export default (props) => {
             updateWorkspaceDetails={updateWorkspaceDetails}
             throwError={throwError}
             hierarchyList={hierarchyList}
-          />
-        )}
-        {activeTab === USERPROFILE && (
-          <UserProfile
-            setIsLoading={setIsLoading}
             userData={userData}
-            throwError={throwError}
             updateUserToServer={updateUserToServer}
           />
         )}
+          {activeTab === PAYMENTS && (
+              <PaymentSettingsWeb />
+            )}
         {activeTab === GSTPROFILE && (
           <GSTProfile
             workspaceId={workspaceId}
@@ -80,11 +78,11 @@ export default (props) => {
             updateWorkspaceCredentials={updateWorkspaceCredentials}
           />
         )}
-        {activeTab === CUSTOMSETTINGS && (
-          <CustomSettings setIsLoading={setIsLoading} />
+        {activeTab === NOTIFICATION_SETTINGS && (
+          <NotificationSettings setIsLoading={setIsLoading} />
         )}
         {isLoading && <LoadingOverlay />}
-        {renderLogo()}
+         {env !== Environment.PHARM_CONNECT && renderLogo()}
       </View>
     </>
   );

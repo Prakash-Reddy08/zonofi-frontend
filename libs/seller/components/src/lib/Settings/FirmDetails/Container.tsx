@@ -15,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 const Container = (props) => {
+  const {userData} = props
   const [name, setName] = useState('');
   const [spaceName, setSpaceName] = useState('');
   const [apartment, setApartment] = useState('');
@@ -22,6 +23,7 @@ const Container = (props) => {
   const [suburb, setSubUrb] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
+  const [country, setCountry] = useState('');
   const [postcode, setPostCode] = useState('');
   const [currency, setCurrency] = useState('');
   const [timeZone, setTimeZone] = useState('');
@@ -56,14 +58,16 @@ const Container = (props) => {
     setSubUrb(physicalAddress?.suburb ?? initialAddress?.suburb ?? '');
     setCity(physicalAddress?.city ?? initialAddress?.city ?? '');
     setState(physicalAddress?.state ?? initialAddress?.state ?? '');
+    setCountry(physicalAddress?.country ?? initialAddress?.country ?? '' );
     setPostCode(physicalAddress?.postcode ?? initialAddress?.postcode ?? '');
     setCurrency(workspaceData?.defaultCurrencyCode ?? '');
     setTimeZone(workspaceData?.timeZone ?? '');
     setHierarchyId(workspaceData?.businessDetails?.routeHierarchy ?? '');
     setRoutesHierarchyId(workspaceData?.businessDetails?.routeHierarchy ?? '');
     setSpaceName(workspaceData?.spaceName ?? '');
-    setFirmEmail(workspaceData?.businessDetails?.companyEmail ?? '');
-    setGst(workspaceData?.businessDetails?.gstin ?? '');
+    setFirmEmail(userData?.email
+      ?? '');
+    setGst(userData?.gstNumber ?? '');
   };
 
   useEffect(() => {
@@ -161,6 +165,7 @@ const Container = (props) => {
       suburb={suburb}
       city={city}
       state={state}
+      country={country}
       postcode={postcode}
       currency={currency}
       timeZone={timeZone}
@@ -186,6 +191,7 @@ const Container = (props) => {
       setFirmEmail={setFirmEmail}
       workspaceData={workspaceData}
       setGst={setGst}
+      {...props}
     />
   );
 };

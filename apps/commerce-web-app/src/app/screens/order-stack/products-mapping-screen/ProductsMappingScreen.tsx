@@ -135,13 +135,12 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   contentSectionOne: {
-    // flex: 1,
-    height: '10%',
+    height: 90,
   },
   title: {
     fontWeight: '800',
     fontSize: 30,
-    marginBottom: '1%',
+    marginBottom: 10,
   },
   contentSectionTwo: {
     flex: 1,

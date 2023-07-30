@@ -35,6 +35,7 @@ export interface CreateOrderResponse {
   refOrderNumber?: string;
   invoiceSummary: OrderInvoiceSummary;
   customerName?: string;
+  distributorName?: string;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -455,6 +456,7 @@ export interface OrderData {
   invoice: Invoice3;
   isSpecial?: boolean;
   createdBy: null;
+  createdByName?: string;
   skucount: number;
   divisionIds: null[];
   divisionNames: null[];
@@ -462,7 +464,7 @@ export interface OrderData {
     customerId?: string;
     customerName?: string;
   };
-  invoiceSummary: InvoiceRootSummary[];
+  invoiceSummary: InvoiceRootSummary;
 }
 
 export interface LineData {
@@ -541,7 +543,7 @@ export interface IOrderInvoices {
   invoiceNumber: string;
   discount: string;
   taxAmount: string;
-  invoiceId?: string
+  invoiceId?: string;
 }
 
 export interface InvoiceRootSummary {
@@ -984,6 +986,8 @@ export interface PoFile {
   status: string;
   invoice: InvoiceData;
   lines?: POLineData[];
+  orderState?: string;
+  createdBy?: string;
   // orderLines?: POLineData[];
 }
 
@@ -1024,6 +1028,7 @@ export interface POLineData {
   modeOfOrder: string;
   schemeType: string;
   taxCategory?: string;
+  errorMessage?: string;
 }
 
 export interface PoProduct {
@@ -1032,6 +1037,7 @@ export interface PoProduct {
   description: string;
   name: string;
   packSize: number;
+  productVariantId?: number;
 }
 
 export interface PoSummary {
@@ -1325,7 +1331,7 @@ export interface TrackPODetailsRequest {
     includePromotion: boolean;
     includeTax: boolean;
     filter?: {
-      divisions?: string[];
+      divisionIds?: string[];
       status?: string[];
       invoice?: string;
       scheme?: string;

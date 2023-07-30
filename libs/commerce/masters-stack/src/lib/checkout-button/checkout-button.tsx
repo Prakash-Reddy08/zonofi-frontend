@@ -129,13 +129,10 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   }, [response]);
 
   useEffect(() => {
-    if (selectedOrderCount || manualOrderCount) {
-      localStorage.setItem(
-        `${orderType}`,
-        orderType === OrderImportSourceEnum.MANUAL
-          ? String(manualOrderCount)
-          : String(selectedOrderCount)
-      );
+    if (orderType === OrderImportSourceEnum.MANUAL) {
+      localStorage.setItem(`${orderType}`, '1');
+    } else if (selectedIds.length) {
+      localStorage.setItem(`${orderType}`, String(selectedIds.length));
     }
   }, [orderType, orderData, selectedIds]);
 

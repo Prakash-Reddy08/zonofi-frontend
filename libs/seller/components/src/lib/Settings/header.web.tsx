@@ -53,87 +53,32 @@ export default (props: any) => {
       <View
         style={[styles.mainView, { backgroundColor: theme.header.primary }]}
       >
-        <Icon
-          type="ionicon"
-          name="settings-sharp"
-          size={32}
-          color={theme.text.secondary}
-          style={styles.headerIcon}
-        />
-        <Text
-          style={[
-            styles.headerTitle,
-            fonts.regular,
-            { color: theme.text.secondary },
-          ]}
-        >
-          Preferences
-        </Text>
-        {show && (
-          <Animated.View>
-            <View style={styles.animatedMainView}>
-              <View style={styles.tabView}>
-                <TouchableOpacity
-                  style={{ marginLeft: '20%' }}
-                  onPress={() => {
-                    dispatchSelectedTab(COMMUNICATION);
-                  }}
-                >
-                  <Text
-                    style={[
-                      fonts.regular,
-                      fontSize.p1,
-                      fonts.bold,
-                      activeTab === COMMUNICATION
-                        ? [styles.selectedTab, { color: theme.highlight.text }]
-                        : styles.tab,
-                      styles.paddingLeftTwenty,
-                    ]}
-                  >
-                    Communication
-                  </Text>
-                  {activeTab === COMMUNICATION && (
-                    <View
-                      style={[
-                        styles.selectedTabHighlighter,
-                        styles.marginLeftTwenty,
-                      ]}
-                    />
-                  )}
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={{ marginLeft: '22%' }}
-                  onPress={() => {
-                    //linkTo('/admin/settings/payment')
-                    dispatchSelectedTab(PAYMENTS);
-                  }}
-                >
-                  <Text
-                    style={[
-                      fonts.regular,
-                      fontSize.p1,
-                      fonts.bold,
-                      activeTab === PAYMENTS
-                        ? [styles.selectedTab, { color: theme.highlight.text }]
-                        : styles.tab,
-                      styles.paddingLeftTwenty,
-                    ]}
-                  >
-                    Payments
-                  </Text>
-                  {activeTab === PAYMENTS && (
-                    <View
-                      style={[
-                        styles.selectedTabHighlighter,
-                        styles.marginLeftTwenty,
-                      ]}
-                    />
-                  )}
-                </TouchableOpacity>
-              </View>
-            </View>
-          </Animated.View>
-        )}
+        <View style={styles.headerContainer}>
+          <Text
+            style={[
+              styles.headerTitle,
+              fonts.regular,
+              {
+                color: theme.enableEdit ? '#9295A5' : theme.text.secondary,
+                fontFamily: theme?.fontConfig.bold.fontFamily,
+              },
+            ]}
+          >
+            My Account
+          </Text>
+          <Text
+            style={[
+              fonts.regular,
+              {
+                color: theme.enableEdit ? '#9295A5' : '#9295A5',
+                fontSize: 12,
+              },
+            ]}
+          >
+            View and manage your profile, Manage your GST, Payments and
+            Notification settings
+          </Text>
+        </View>
       </View>
     </LinearGradient>
   );
@@ -142,8 +87,6 @@ export default (props: any) => {
 const styles = EStyleSheet.create({
   wrapper: {
     height: 70,
-    // backgroundColor: '#21222b',
-    // flex: 1,
     flexDirection: 'row',
   },
   mainView: {
@@ -160,8 +103,7 @@ const styles = EStyleSheet.create({
   },
   headerTitle: {
     color: '#fff',
-    alignSelf: 'center',
-    marginLeft: 8,
+    // alignSelf: 'center',
     fontSize: 20,
     fontWeight: 500,
   },
@@ -222,5 +164,10 @@ const styles = EStyleSheet.create({
   selectedTab: {
     textTransform: 'capitalize',
     paddingBottom: 6,
+  },
+  headerContainer: {
+    flexDirection: 'column',
+    justifyContent: 'flex-start',
+    marginLeft: 10,
   },
 });

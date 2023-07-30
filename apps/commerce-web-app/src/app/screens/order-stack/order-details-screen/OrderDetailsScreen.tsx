@@ -114,16 +114,17 @@ export const OrderDetailsScreen: React.FC = () => {
           item?.productVariant?.translations[0]?.name?.toString() ?? '',
           searchKey
         )}
-        pts={getFormattedAmount(Number(item?.unitPrice) / 100)}
-        tax={getFormattedAmount(
-          (Number(item.linePriceWithTax) - Number(item.linePrice)) / 100
-        )}
-        orderedAmt={getFormattedAmount(
-          Number(item?.proratedLinePriceWithTax) / 100
-        )}
+        pts={getFormattedAmount(Number(item?.unitPrice))}
+        tax={`${getFormattedAmount(
+          Number(item.linePriceWithTax) - Number(item.linePrice)
+        )} ${item.taxLines && !_.isEmpty(item.taxLines)
+          ? `(${item.taxLines[0]?.taxCategory})`
+          : ''
+          }`}
+        orderedAmt={getFormattedAmount(Number(item?.proratedLinePriceWithTax))}
         orderedQty={item?.quantity}
-        invoicedItems={item?.invoice?.totalQty || 0}
-        invoiceAmt={item?.invoice?.totalAmount || '-'}
+        invoicedItems={item?.invoiceLineSummary?.invoicedItem || 0}
+        invoiceAmt={item?.invoiceLineSummary?.totalAmount || '-'}
         enableDivider={true}
       />
     );

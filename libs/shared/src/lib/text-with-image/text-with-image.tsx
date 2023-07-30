@@ -31,7 +31,10 @@ export const TexWithImage: React.FC<TexWithImageProps> = ({
                 textDecorationLine: 'underline',
                 cursor: 'pointer',
               }
-            : {}),
+            : {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }),
         }}
       >
         {title}

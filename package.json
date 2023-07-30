@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.18",
+  "version": "0.0.20",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
@@ -173,6 +173,7 @@
     "react-native-tab-view": "^3.3.0",
     "react-native-vector-icons": "^9.2.0",
     "react-native-web": "^0.18.10",
+    "react-native-web-hover": "^0.2.9",
     "react-native-web-linear-gradient": "^1.1.2",
     "react-native-web-maps": "^0.3.0",
     "react-native-webview": "^11.23.1",

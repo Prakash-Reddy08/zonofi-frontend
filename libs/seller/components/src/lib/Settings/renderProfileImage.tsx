@@ -8,6 +8,7 @@ import _isEmpty from 'lodash/isEmpty';
 import { ActionSheetForMobile } from '../Chats';
 import { ThemeContext, imageTitle, isWeb } from '@zonofi/shared';
 import { pickImagesWeb } from '@zonofi/seller-utilities';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 export default (props) => {
   const { username, setIsSaveActive, setContentType, userData, throwError } =
@@ -83,9 +84,7 @@ export default (props) => {
             style={[
               styles.imageView,
               {
-                backgroundColor: theme.enableEdit
-                  ? '#34353e'
-                  : theme.linearGradient.secondary,
+                backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
               },
             ]}
             source={{
@@ -93,15 +92,13 @@ export default (props) => {
             }}
             resizeMode="cover"
           />
-          <View style={styles.addImageStyle}>
-            <Icon
-              type="material"
-              name="camera-alt"
-              style={[
-                styles.editIconStyle,
-                { color: theme.enableEdit ? '#000' : '#00C17F' },
-              ]}
-            />
+          <View
+            style={[
+              styles.addImageStyle,
+              { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
+            ]}
+          >
+            <Z_SVGS.PencilIcon />
           </View>
         </TouchableOpacity>
       ) : (
@@ -121,27 +118,21 @@ export default (props) => {
                 style={[
                   styles.imageView,
                   {
-                    backgroundColor: theme.enableEdit
-                      ? '#34353e'
-                      : theme.linearGradient.secondary,
+                    backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
                   },
                 ]}
               >
-                <Text
-                  style={[fonts.regular, { color: '#1ec17f', fontSize: 51 }]}
-                >
-                  {imageTitle(userData?.firstName, 1)}
+                <Text style={[fonts.regular, { color: '#000', fontSize: 40 }]}>
+                  {imageTitle(userData?.firstName, 2)}
                 </Text>
               </View>
-              <View style={styles.addImageStyle}>
-                <Icon
-                  type="material"
-                  name="camera-alt"
-                  style={[
-                    styles.editIconStyle,
-                    { color: theme.enableEdit ? '#000' : '#00C17F' },
-                  ]}
-                />
+              <View
+                style={[
+                  styles.addImageStyle,
+                  { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
+                ]}
+              >
+                <Z_SVGS.PencilIcon />
               </View>
             </TouchableOpacity>
           ) : (
@@ -159,9 +150,7 @@ export default (props) => {
                 style={[
                   styles.imageView,
                   {
-                    backgroundColor: theme.enableEdit
-                      ? '#34353e'
-                      : theme.linearGradient.secondary,
+                    backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
                   },
                 ]}
                 userName={username}
@@ -169,14 +158,7 @@ export default (props) => {
                 title={imageTitle(username)}
               />
               <View style={styles.addImageStyle}>
-                <Icon
-                  type="material"
-                  name="camera-alt"
-                  style={[
-                    styles.editIconStyle,
-                    { color: theme.enableEdit ? '#000' : '#00C17F' },
-                  ]}
-                />
+                <Z_SVGS.PencilIcon />
               </View>
             </TouchableOpacity>
           )}
@@ -219,20 +201,21 @@ export default (props) => {
 
 const styles = EStyleSheet.create({
   imageView: {
-    width: '102rem',
-    height: '102rem',
-    borderRadius: '51rem',
+    width: 100,
+    height: 100,
+    borderRadius: '50rem',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
-    backgroundColor: '#34353e',
-    marginBottom: '15rem',
+    backgroundColor: '#E0D2F1',
+    marginBottom: 5,
   },
   imageStyle: {
-    width: '102rem',
-    height: '102rem',
+    width: 100,
+    height: 100,
     // alignSelf: 'center',
-    marginBottom: '15rem',
+    marginBottom: 10,
+    marginTop: 5,
   },
   imageMobileStyle: {
     width: '102rem',
@@ -244,12 +227,14 @@ const styles = EStyleSheet.create({
     position: 'absolute',
     bottom: '4rem',
     right: '-4rem',
-    backgroundColor: '#87e2bd',
+    backgroundColor: '#DFE0E0',
     width: '28rem',
     height: '28rem',
     borderRadius: '14rem',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 3,
+    borderStyle: 'solid',
   },
   editIconStyle: {
     // color: '#fff',
