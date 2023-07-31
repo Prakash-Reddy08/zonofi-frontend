@@ -33,7 +33,7 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
 
   const successMessage = isRecommended ? (
     <span>
-      <strong>Recommended </strong> with {orderCounts} {orderCounts > 1 ? `SKU's`: 'SKU'}
+      <strong>Recommended </strong> with {orderCounts} {orderCounts > 1 ? `SKU's`: 'SKU'}{' '}
       has been created and submitted successfully{' '}
     </span>
   ) : (

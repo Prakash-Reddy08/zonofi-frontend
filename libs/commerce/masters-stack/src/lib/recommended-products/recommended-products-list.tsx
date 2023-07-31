@@ -24,16 +24,19 @@ interface Props {
   isLoading: boolean;
   selectedIds: string[];
   setSelectedIds: Dispatch<SetStateAction<string[]>>;
+  onOpenDrawer: (productId: number) => void;
 }
 
 const SkuCodeAndProductTitleCell = ({
   skuCode,
   productTitle,
   adjustments,
+  navigate
 }: {
   skuCode: string;
   productTitle: string;
   adjustments: any;
+  navigate: () => void;
 }) => {
   const { theme } = useContext(ThemeContext);
   return (
@@ -41,7 +44,7 @@ const SkuCodeAndProductTitleCell = ({
       <View style={{ flexDirection: 'row' }}>
         <TouchableOpacity
           onPress={() => {
-            // Todo navigation
+            navigate();
           }}
         >
           <Text
@@ -79,6 +82,7 @@ export const RecommendedProductsList = ({
   selectedIds,
   setSelectedIds,
   isLoading,
+  onOpenDrawer
 }: Props) => {
   const [sortBy, setSortBy] = useState('stock');
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -162,6 +166,9 @@ export const RecommendedProductsList = ({
               skuCode={product.skuCode}
               productTitle={product.productTitle}
               adjustments={product.adjustments}
+              navigate={() => {
+                onOpenDrawer(Number(product?.skuCode));
+              }}
             />
           ),
         },

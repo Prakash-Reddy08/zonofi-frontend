@@ -40,10 +40,10 @@ export const RecommondedCheckoutButton = ({ selectedIds }: Props) => {
       />
       <CheckoutSuccessModal
         open={openSuccessModal}
+        orderCounts={selectedIds.length}
         onClose={() => {
           setOpenSuccessModal(false);
         }}
-        orderCounts={2}
         isRecommended={true}
       />
     </>

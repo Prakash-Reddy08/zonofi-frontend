@@ -4,7 +4,11 @@ import CartSummary from '../cart-summary/cart-summary';
 import { RecommendedProductsList } from './recommended-products-list';
 import { OrderGenerationForm } from './order-generation-form';
 import { mockProductsData } from './mock-products-data';
-import { Product, RecommendedProductsResponse } from '@zonofi/seller-rtk-store';
+import {
+  PoSummary,
+  RecommendedProductsResponse,
+} from '@zonofi/seller-rtk-store';
+import { RecommendedProductDetailsDrawer } from './recommended-product-details-drawer';
 
 const summaryData = {
   totalSKUCount: 68,
@@ -14,6 +18,9 @@ const summaryData = {
   totalItemsCount: 954,
   grossOrderValue: 2051.39,
   grossOrderNumber: 1831.6,
+  divisions: [],
+  cfas: [],
+  orderStates: '',
 };
 
 interface Props {
@@ -27,21 +34,32 @@ export const RecommendedProducts = ({
 }: Props) => {
   const [inputResponse, setInputResponse] = useState<
     RecommendedProductsResponse[]
-  >(productResponse.data ?? []);
+  >(productResponse.data ?? mockProductsData);
 
-  React.useEffect(() => {
-    setInputResponse(productResponse.data);
-  }, [productResponse.data]);
+  // React.useEffect(() => {
+  //   setInputResponse(productResponse.data);
+  // }, [productResponse.data]);
 
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
+
+  // Details drawer
+  const [productDetailId, setproductDetailId] = useState(0);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const onOpenDrawer = (id: number) => {
+    setIsOpen(true);
+    setproductDetailId(id);
+  };
+
+  const onCloseDrawer = () => {
+    setIsOpen(false);
+    setproductDetailId(0);
+  };
+
   return (
     <>
-      {/* Todo OrderGenerationForm */}
-      {/* Todo Summary Header */}
-      {/* Todo RecommendedProductsList */}
       <OrderGenerationForm getProducts={getProducts} />
       <CartSummary
-      // @ts-ignore
         summary={summaryData}
         selectedIds={selectedProductIds}
         isRecommended={true}
@@ -51,7 +69,14 @@ export const RecommendedProducts = ({
         setData={setInputResponse}
         selectedIds={selectedProductIds}
         setSelectedIds={setSelectedProductIds}
-        isLoading={productResponse.isLoading || productResponse.isFetching}
+        // isLoading={productResponse.isLoading || productResponse.isFetching}
+        isLoading={false}
+        onOpenDrawer={onOpenDrawer}
+      />
+      <RecommendedProductDetailsDrawer
+        open={isOpen}
+        closeDrawer={onCloseDrawer}
+        selectedId={productDetailId}
       />
     </>
   );
