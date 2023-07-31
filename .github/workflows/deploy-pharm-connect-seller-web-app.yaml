@@ -24,18 +24,6 @@ jobs:
     steps:
     - name: Print environment
       run: echo ${{ github.event.inputs.environment }}
-
-    - name: Map environment to correct value
-      id: map_environment
-      run: |
-        if [ "${{ github.event.inputs.environment }}" == "PharmConnect-QA" ]; then
-          echo "::set-output name=mapped::pharma.qa"
-        elif [ "${{ github.event.inputs.environment }}" == "PharmConnect-UAT" ]; then
-          echo "::set-output name=mapped::pharma.uat"
-        elif [ "${{ github.event.inputs.environment }}" == "ZonoIndia" ]; then
-          echo "::set-output name=mapped::seller.qa"
-        fi
-
     - name: Check out code
       uses: actions/checkout@v2
 
@@ -60,23 +48,14 @@ jobs:
       run: yarn install
 
     - name: Build Pharma with environment
-      run: yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx build seller-web-app
+      run: yarn env-cmd -f .env.seller.pharma.${{ github.event.inputs.environment }} nx build seller-web-app
 
-    - name: Configure AWS Credentials for PharmConnect-UAT
+    - name: Configure AWS Credentials
       uses: aws-actions/configure-aws-credentials@v1
       with:
         aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_RELEASE_AGENT }}
         aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
         aws-region: ap-southeast-1
-      if: github.event.inputs.environment == 'PharmConnect-UAT'
-
-    - name: Configure AWS Credentials for ZonoIndia
-      uses: aws-actions/configure-aws-credentials@v1
-      with:
-        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        aws-region: ap-southeast-1
-      if: github.event.inputs.environment == 'ZonoIndia'
 
     - name: Publish PharmConnect-QA
       run: |
