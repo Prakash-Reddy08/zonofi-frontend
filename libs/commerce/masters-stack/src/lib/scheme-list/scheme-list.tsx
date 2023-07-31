@@ -1,12 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import moment from 'moment';
 import {
   AllInclusiveTable,
   SchemeTypes,
   ColumnConfig,
   ColumnKey,
   KeyboardItemMetaData,
-  useKeyPress,
   scrollToItem,
 } from '@zonofi/shared';
 import {
@@ -23,6 +21,8 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Image } from 'react-native';
+import moment from 'moment';
+
 
 interface SchemeListProps {
   schemes: Scheme[];
@@ -325,12 +325,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 };
 
 export const getToolTipMap = (scheme: Scheme) => {
-  const now = moment();
-  const startMoment = moment(scheme?.startsAt);
-  const endMoment = moment(scheme?.endsAt);
+  const startMoment = moment.utc(scheme?.startsAt);
+  const endMoment = moment.utc(scheme?.endsAt);
+  ;
 
-  const isComingSoon = startMoment?.isAfter(now);
-  const isExpired = endMoment?.isBefore(now);
+  const isComingSoon = startMoment.isAfter(moment());
+  const isExpired = endMoment.isBefore(moment());
 
   const text = isComingSoon ? 'COMING SOON' : isExpired ? 'EXPIRED' : 'ACTIVE';
   const color = isComingSoon ? '#4481B4' : isExpired ? '#e6564c' : '#4f9e52';

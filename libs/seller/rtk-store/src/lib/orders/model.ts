@@ -1136,6 +1136,7 @@ export interface POLines {
   discount?: string;
   taxAmount?: string;
   orderLineId?: number;
+  totalWithTax?: string;
   orderId?: number;
   proratedLinePriceWithTax?: string;
   proratedUnitPriceWithTax?: string;
@@ -1163,6 +1164,10 @@ export interface POLines {
   };
   invoices?: {
     invoicedItem: number;
+    totalAmount: number;
+  };
+  invoice?: {
+    totalItems: number;
     totalAmount: number;
   };
 }
