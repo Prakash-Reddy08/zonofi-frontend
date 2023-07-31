@@ -10,7 +10,12 @@ import {
   useAppSelector,
   getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, Avatar } from '@zonofi/shared';
+import {
+  ThemeContext,
+  Avatar,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
+} from '@zonofi/shared';
 import { colors, currencyFormat } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
@@ -20,10 +25,11 @@ interface principalCardProps {
   principal: Principal;
   summary: CustomerSummaryResponse | undefined;
   isLoading?: boolean;
+  navigate?: (path: string) => void;
 }
 
 export const PrincipalCard = (props: principalCardProps) => {
-  const { navigateTo, principal, summary } = props;
+  const { navigateTo, principal, summary, navigate } = props;
   const [prinicalUpdating, setPrincipalUpdating] = useState(false);
   const linkTo = useLinkTo();
 
@@ -91,33 +97,54 @@ export const PrincipalCard = (props: principalCardProps) => {
     );
   };
 
-  const navigateToPrincipalScreen = (screen: string) => {
+  const navigateToPrincipalScreen = (screen: string, principalName: string) => {
     updateSelectedPrincipalData();
     switch (screen) {
       case 'Orders':
-        linkTo('/admin/principal/orders');
+        navigate &&
+          navigate(
+            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              PHARMA_ROUTES.ORDERS_LIST
+          );
         break;
       case 'Schemes':
-        linkTo('/admin/principal/schemes');
+        //  navigate && navigate(PHARM)
+        navigate &&
+          navigate(
+            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              PHARMA_ROUTES.SCHEMES_LIST
+          );
         break;
       case 'Ledgers':
-        linkTo('/admin/principal/ledger');
+        navigate &&
+          navigate(
+            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              PHARMA_ROUTES.LEDGERS_LIST
+          );
         break;
       case 'Products':
-        linkTo('/admin/principal/products');
+        navigate &&
+          navigate(
+            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              PHARMA_ROUTES.PRODUCTS_LIST
+          );
         break;
       case 'Claims':
-        linkTo('/admin/principal/claims');
+        // linkTo('/admin/principal/claims');
         break;
       default:
         break;
     }
   };
 
-  const renderCard = (screen: string, isActive?: boolean) => {
+  const renderCard = (
+    screen: string,
+    isActive?: boolean,
+    prinicpalName?: string
+  ) => {
     return (
       <TouchableOpacity
-        onPress={() => navigateToPrincipalScreen(screen)}
+        onPress={() => navigateToPrincipalScreen(screen, prinicpalName)}
         style={[
           styles.card,
           { backgroundColor: theme.principalSelection.foreground },
@@ -290,15 +317,15 @@ export const PrincipalCard = (props: principalCardProps) => {
         ]}
       >
         <View style={{ width: '32%' }}>
-          {renderCard('Orders', true)}
-          {renderCard('Ledgers', true)}
+          {renderCard('Orders', true, principal.spaceName)}
+          {renderCard('Ledgers', true, principal.spaceName)}
         </View>
         <View style={{ width: '32%' }}>
-          {renderCard('Products', true)}
-          {renderCard('Schemes', true)}
+          {renderCard('Products', true, principal.spaceName)}
+          {renderCard('Schemes', true, principal.spaceName)}
         </View>
         <View style={{ width: '32%' }}>
-          {renderCard('Claims', true)}
+          {renderCard('Claims', true, principal.spaceName)}
           {renderCard('Campaigns')}
         </View>
       </View>

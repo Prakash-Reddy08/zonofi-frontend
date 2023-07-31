@@ -227,6 +227,7 @@ export const PrincipalSelectionScreen = () => {
                   )}
                   isLoading={isLoading}
                   navigateTo={navigateTo}
+                  navigate={navigate}
                 />
               </View>
             );

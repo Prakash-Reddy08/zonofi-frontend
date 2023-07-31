@@ -49,6 +49,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -76,9 +77,18 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
-  const orderId =
-    location?.pathname?.split('/')[5] &&
-    Number(location?.pathname?.split('/')[5]);
+
+  let orderId;
+  const loggedInUserType = useGetLoggedInUserType();
+  if (loggedInUserType === 'distributor') {
+    orderId =
+      location?.pathname?.split('/')[5] &&
+      Number(location?.pathname?.split('/')[5]);
+  } else if (loggedInUserType === 'cfa') {
+    orderId =
+      location?.pathname?.split('/')[3] &&
+      Number(location?.pathname?.split('/')[3]);
+  }
 
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);

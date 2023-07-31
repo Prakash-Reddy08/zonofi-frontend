@@ -10,7 +10,7 @@ export const PHARMA_ROUTES = {
   PRODUCTS_LIST: '/products',
   SCHEMES_LIST: '/schemes',
   ORDERS_LIST: '/orders',
-  ORDERS_VIEW_DETAILS: '/orders/:idg,b 0',
+  ORDERS_VIEW_DETAILS: '/orders/:id',
   TRACK_PO_LIST: '/orders/poFiles',
   TRACK_PO_VIEW_DETAILS: '/orders/poFiles/:id',
   MANUAL_ORDER: '/place-order/manual',

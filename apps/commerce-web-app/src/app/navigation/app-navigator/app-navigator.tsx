@@ -174,7 +174,6 @@ export const AppNavigator = () => {
           path={PHARMA_ROUTES.SELECT_PRINCIPAL_PAGE}
           element={< />}
         /> */}
-        <Route path={PHARMA_ROUTES.LEDGERS_LIST} element={<LedgerScreen />} />
         {/* <Route
           path={[
             PHARMA_ROUTES.PRODUCTS_LIST,
