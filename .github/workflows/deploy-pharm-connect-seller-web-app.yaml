@@ -60,7 +60,7 @@ jobs:
       run: yarn install
 
     - name: Build Pharma with environment
-      run: yarn env-cmd -f .env.seller.pharma.${{ steps.map_environment.outputs.mapped }} nx build seller-web-app
+      run: yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx build seller-web-app
 
     - name: Configure AWS Credentials for PharmConnect-UAT
       uses: aws-actions/configure-aws-credentials@v1
