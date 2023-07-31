@@ -15,7 +15,7 @@ import {
 } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
-const TEXT_INPUT_SIZE = 20;
+const TEXT_INPUT_SIZE = 15;
 const env = getConfigValue('ENV');
 
 export default (props) => {
@@ -89,12 +89,22 @@ export default (props) => {
   return (
     <>
       <LinearGradientCard cardStyle={styles.modalContent}>
+        <Text
+          style={{
+            fontSize: 16,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            marginVertical: 10,
+          }}
+        >
+          GST Portal Credentials
+        </Text>
         <View style={descriptionViewStyles as any}>
           <Text
             style={[
               styles.description,
               theme2.fonts.condensedRegular,
-              { color: theme.text.primary },
+              { color: '#808285' },
             ]}
           >
             Invoicing module is integrated with GST network eInvoicing system to
@@ -123,50 +133,64 @@ export default (props) => {
             https://einvoice1.gst.gov.in/Home/UserRegistration
           </Text>
         </View>
-        <FloatingTextInput
-          containerStyle={[
-            styles.inputContainerStyle,
-            theme2.fonts.regular,
-            { borderColor: theme.input.border },
-          ]}
-          placeholderTextstyle={[
-            theme2.fonts.regular,
-            styles.placeholderTextstyle,
-            { color: theme.input.placeHolder },
-          ]}
-          titleActiveColor="#9295a5"
-          titleInactiveColor="#9295a5"
-          textInputStyles={[
-            styles.textInputStyle,
-            fontConfig.default.segoeRegular,
-            { color: theme.text.primary },
-          ]}
-          title="GST Username"
-          value={gstUsername}
-          onChangeText={(v) => onChangeText(v, setGSTUsername)}
-        />
-        <FloatingTextInput
-          containerStyle={[
-            styles.inputContainerStyle,
-            theme2.fonts.regular,
-            { borderColor: theme.input.border },
-          ]}
-          placeholderTextstyle={[
-            theme2.fonts.regular,
-            styles.placeholderTextstyle,
-            { color: theme.input.placeHolder },
-          ]}
-          titleActiveColor="#9295a5"
-          titleInactiveColor="#9295a5"
-          textInputStyles={[
-            styles.textInputStyle,
-            fontConfig.default.segoeRegular,
-            { color: theme.text.primary },
-          ]}
-          title="GST Password"
-          value={gstPassword}
-          onChangeText={(v) => onChangeText(v, setGSTPassword)}
-        />
+        <Text
+          style={{
+            fontSize: 16,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            marginBottom: 20,
+            marginTop: 10,
+          }}
+        >
+          GST Portal Login Details
+        </Text>
+        <View style={{ flexDirection: 'row' }}>
+          <FloatingTextInput
+            containerStyle={[
+              styles.inputContainerStyle,
+              theme2.fonts.regular,
+              { borderColor: theme.input.border },
+            ]}
+            placeholderTextstyle={[
+              theme2.fonts.regular,
+              styles.placeholderTextstyle,
+              { color: '#BFC0C2' },
+            ]}
+            titleActiveColor="#9295a5"
+            titleInactiveColor="#9295a5"
+            textInputStyles={[
+              styles.textInputStyle,
+              fontConfig.default.segoeRegular,
+              { color: '#BFC0C2' },
+            ]}
+            disabled={true}
+            title="GST Number"
+            value={gstUsername}
+            onChangeText={(v) => onChangeText(v, setGSTUsername)}
+          />
+          <FloatingTextInput
+            containerStyle={[
+              styles.inputContainerStyle,
+              theme2.fonts.regular,
+              { borderColor: theme.input.border },
+            ]}
+            placeholderTextstyle={[
+              theme2.fonts.regular,
+              styles.placeholderTextstyle,
+              { color: theme.input.placeHolder },
+            ]}
+            titleActiveColor="#9295a5"
+            titleInactiveColor="#9295a5"
+            textInputStyles={[
+              styles.textInputStyle,
+              fontConfig.default.segoeRegular,
+              { color: theme.text.primary },
+            ]}
+            title="Password"
+            value={gstPassword}
+            onChangeText={(v) => onChangeText(v, setGSTPassword)}
+          />
+        </View>
         {env !== 'production' && (
           <View style={styles.checkBoxContainer}>
             <TouchableOpacity
@@ -178,8 +202,28 @@ export default (props) => {
             >
               {isSandBox ? <CheckBoxGreen /> : <CheckBox />}
             </TouchableOpacity>
-            <Text style={[styles.checkBoxText, { color: theme.text.primary }]}>
-              isSandBox
+            <Text
+              style={[
+                styles.checkBoxText,
+                {
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              I accept the{' '}
+              <Text
+                onPress={() =>
+                  Linking.openURL(
+                    'https://einvoice1.gst.gov.in/Home/UserRegistration'
+                  )
+                }
+                style={{
+                  color: theme.enableEdit ? theme.text.primary : '#7FBB5C',
+                  textDecoration: 'underline',
+                }}
+              >
+                Terms and Conditions
+              </Text>
             </Text>
           </View>
         )}
@@ -205,15 +249,15 @@ const styles = EStyleSheet.create({
     zIndex: 0,
   },
   inputContainerStyle: {
-    borderColor: '#34353e',
+    borderColor: '#29346280',
     borderWidth: 1,
-    height: 65,
+    height: 50,
     borderRadius: '6rem',
-    paddingTop: '20rem',
-    marginBottom: isWebPlatform ? 25 : 15,
-    marginRight: 49,
-    width: '363rem',
-    zIndex: isWebPlatform ? -1 : 0,
+    marginBottom: '25rem',
+    marginTop: '-10rem',
+    width: '400rem',
+    marginRight: 15,
+    zIndex: 0,
   },
   textInputStyle: {
     fontSize: `${TEXT_INPUT_SIZE}rem`,
@@ -243,7 +287,8 @@ const styles = EStyleSheet.create({
     marginBottom: 26,
   },
   linearGradientSaveWeb: {
-    width: 363,
+    width: 281,
+    height: 56,
     borderRadius: 6,
   },
   linearGradientSave: {
@@ -260,7 +305,7 @@ const styles = EStyleSheet.create({
     backgroundColor: '#21222b',
   },
   button: {
-    width: '363rem',
+    width: '100%',
     height: '56rem',
     borderRadius: '6rem',
     justifyContent: 'center',
@@ -273,17 +318,16 @@ const styles = EStyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    width: '200rem',
     height: '50rem',
-    marginBottom: '10rem',
   },
   checkBox: {
     height: '25rem',
     width: '25rem',
-    marginRight: '10rem',
+    marginRight: '5rem',
+    marginTop: 5,
   },
   checkBoxText: {
     color: '#ffffff',
-    fontSize: '16rem',
+    fontSize: '14rem',
   },
 });

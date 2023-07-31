@@ -312,7 +312,7 @@ export const PaymentTypes = [
 export enum Environment {
   SELLERQA = 'QA',
   SELLERPROD = 'production',
-  PHARMAQA = 'PHARMA_QA',
+  PHARM_CONNECT = 'PHARM_CONNECT',
 }
 
 export enum OrderStatusEnum {

@@ -6,6 +6,9 @@ import {
   ColumnKey,
   getFormattedAmount,
   ThemeContext,
+  CustomPopUp,
+  titleTruncate,
+  colors,
 } from '@zonofi/shared';
 import { View } from 'react-native';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
@@ -62,8 +65,47 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         productTitle: {
           text:
             item?.productVariant?.translations &&
-            isArray(item?.productVariant?.translations)
-              ? item?.productVariant?.translations[0].name ?? '-'
+              isArray(item?.productVariant?.translations)
+              ?
+              item?.productVariant?.translations[0]?.name.length > 20 ? (
+                <CustomPopUp
+                  icon={
+                    <p
+                      style={{
+                        fontSize: 16,
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        padding: 0,
+                        margin: 0,
+                        marginBottom: 3,
+                      }}
+                    >
+                      {titleTruncate(item?.productVariant?.translations[0]?.name ?? '-', 20)}
+                    </p>
+                  }
+                  arrow={true}
+                  color={'#9399B0'}
+                  event={'hover'}
+                  content={
+                    <span
+                      style={{
+                        color: colors.white.color,
+                        fontSize: 16,
+                        ...theme.fontConfig.regular,
+                      }}
+                    >
+                      {item?.productVariant?.translations[0]?.name}
+                    </span>
+                  }
+                  padding={'10px'}
+                  border={{
+                    borderRadius: 3,
+                  }}
+                />
+              )
+                :
+                item?.productVariant?.translations[0]?.name
+                ?? '-'
               : '-',
           promotionId:
             item?.promotionIds && !_.isEmpty(item?.promotionIds)

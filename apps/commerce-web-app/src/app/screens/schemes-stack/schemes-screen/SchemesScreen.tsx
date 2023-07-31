@@ -8,6 +8,7 @@ import {
   Button,
   colors,
   highlight,
+  KeyboardItemMetaData,
   LinearGradientCard,
   LoadingSpinner,
   SchemeTypes,
@@ -80,6 +81,7 @@ export const SchemesScreen: React.FC = () => {
   // Other Variables
   const currentTheme = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
+
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const { theme } = currentTheme;
   const hasPromotions = response?.data?.promotions.length > 0;
@@ -142,6 +144,11 @@ export const SchemesScreen: React.FC = () => {
         skuCode: skuCode,
         sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
+        startDate: moment(startDate?.toString()).format(
+          'YYYY-MM-DD'),
+        endDate: moment(endDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
@@ -270,7 +277,11 @@ export const SchemesScreen: React.FC = () => {
     setPageNo(1);
   }, [isSearched, appliedFilters]);
 
-  const renderSearchCard = (item: any, searchKey: string) => {
+  const renderSearchCard = (
+    item: any,
+    searchKey: string,
+    keyboardItemMetaData?: KeyboardItemMetaData
+  ) => {
     return (
       <SchemesSearchCard
         name={highlight(item?.name, searchKey)}
@@ -280,6 +291,7 @@ export const SchemesScreen: React.FC = () => {
         minQty={item?.minimumQty}
         maxQty={item?.maximumQty}
         enableDivider={true}
+        keyboardItemMetaData={keyboardItemMetaData}
       />
     );
   };
@@ -374,6 +386,7 @@ export const SchemesScreen: React.FC = () => {
           overflow: 'hidden',
           flex: 1,
           marginHorizontal: 8,
+          marginBottom: 8,
           padding: 8,
           paddingTop: 0,
           height: '100%',
@@ -417,6 +430,7 @@ export const SchemesScreen: React.FC = () => {
               isLoading: searchSchemesResponse?.isLoading,
             }}
             iconViewColor={theme.table.linearGradient.primary}
+            placeholderText="Search by SKU Code, Title"
           />
           <AppliedSmartFilterView />
         </View>

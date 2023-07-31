@@ -74,9 +74,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
     navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
-      state: { selectedTab: selectedTab },
+      state: location.state,
     });
   };
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -129,7 +130,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           includePromotion: true,
           includeTax: true,
           filter: {
-            divisions: getSelectedIds(ListInputItemOptions.divisions),
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
             scheme: getSelectedIds(ListInputItemOptions.scheme)?.[0] ?? '',
             invoice: getSelectedIds(ListInputItemOptions.invoice)?.[0] ?? '',
@@ -159,7 +160,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         selectedPrincipal?.type ?? ''
       )}/orderDetails?oid=${id}`,
       {
-        state: { selectedTab: selectedTab },
+        state: location.state,
       }
     );
     dispatch(updateHeaderVisible(false));
@@ -291,7 +292,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
         isDownloading={isDownLoading}
         goBack={goBack}
         isCfaView={false}
-        invoices={response?.data?.invoiceSummary?.invoices}
+        invoices={response?.data?.invoiceSummary?.invoices?.map(
+          (curInvoice) => ({
+            id: curInvoice.invoiceId,
+            invoiceNumber: curInvoice.invoiceNumber,
+          })
+        )}
         onDownload={onDownload}
       />
       <PoOrderDetailsSummary summary={response?.data} onDownload={onDownload} />

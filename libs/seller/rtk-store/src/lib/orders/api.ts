@@ -120,7 +120,7 @@ export const ordersApi = Api.injectEndpoints({
                 response?.data?.customers,
                 'customerId',
                 'customerName'
-              )?.filter((x:any) => x.value);
+              )?.filter((x: any) => x.value);
               dispatch(
                 addListInputItems({
                   inputItems: customerInputItems,
@@ -488,7 +488,6 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
-
             // adding filters option
             if (request?.dispatchFilters) {
               const mapDataToInputItems = (
@@ -505,7 +504,7 @@ export const ordersApi = Api.injectEndpoints({
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.divisions,
                 'divisionId',
-               'divisionName',
+                'divisionName'
               );
               dispatch(
                 addListInputItems({
@@ -514,12 +513,13 @@ export const ordersApi = Api.injectEndpoints({
                 })
               );
 
-              const statusInputItems = Object.entries(response?.data?.allStatus ?? {})
-                .map(([value, id]) => ({
-                  id,
-                  value,
-                  selected: false,
-                }));
+              const statusInputItems = Object.entries(
+                response?.data?.allStatus ?? {}
+              ).map(([value, id]) => ({
+                id,
+                value,
+                selected: false,
+              }));
 
               dispatch(
                 addListInputItems({
@@ -569,21 +569,17 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
-    downloadOrderData: 
-    builder.query<
-    string,
-    DownloadOrderRequest
-  >({
-    query(args) {
-      const {workspaceId, ...otherParams} = args
-      return {
-        url: `orders/download/${args.workspaceId}`,
-        method: 'GET',
-        params: otherParams,
-        responseHandler: (response) => response.blob(),
-      };
-    },
-  }),
+    downloadOrderData: builder.query<string, DownloadOrderRequest>({
+      query(args) {
+        const { workspaceId, ...otherParams } = args;
+        return {
+          url: `orders/download/${args.workspaceId}`,
+          method: 'GET',
+          params: otherParams,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
   }),
 });
 

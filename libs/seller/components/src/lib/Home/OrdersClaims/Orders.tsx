@@ -12,7 +12,8 @@ import {
   OrderVariants,
 } from '../types/enum';
 import { getAllChannels } from '@zonofi/seller-rtk-store';
-import { Environment, currencyFormat, getConfigValue } from '@zonofi/shared';
+import { currencyFormat, getConfigValue } from '@zonofi/shared';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 interface OrdersProps {
   latestOrderResponse: any;
@@ -26,7 +27,8 @@ export const Orders: React.FC<OrdersProps> = ({
   selectedPrincipal,
 }) => {
   const navigation = useNavigation();
-  const linkTo = useLinkTo()
+  const linkTo = useLinkTo();
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   const channelID = getAllChannels()?.find(
     (x) => x?.appId === 'ORDAPP01' && x?.workspaceId === workspaceId
@@ -35,7 +37,9 @@ export const Orders: React.FC<OrdersProps> = ({
   const env = getConfigValue('ENV');
 
   const order = latestOrderResponse?.data
-    ? env === Environment.PHARMAQA ? latestOrderResponse?.data : latestOrderResponse?.data[0]
+    ? isPharma
+      ? latestOrderResponse?.data
+      : latestOrderResponse?.data[0]
     : undefined;
 
   console.log('latestOrder', order);
@@ -230,7 +234,8 @@ export const Orders: React.FC<OrdersProps> = ({
         : {
             heading: 'OFFER ITEMS',
             value:
-              order?.lineCountBySkuType?.find((x) => x.skuType === 'OF')
+              order?.lineCountBySkuType
+                ?.find((x) => x.skuType === 'OF')
                 ?.totalLines?.toString() ?? '0',
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
@@ -251,7 +256,7 @@ export const Orders: React.FC<OrdersProps> = ({
             ),
           }
         : {
-          heading: 'ORDERED ITEMS',
+            heading: 'ORDERED ITEMS',
             value: order?.lineCount?.total?.toString(),
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
@@ -301,7 +306,7 @@ export const Orders: React.FC<OrdersProps> = ({
   };
 
   const getFooter = (type: OrderVariants) => {
-    console.log('type47', type)
+    console.log('type47', type);
     switch (type) {
       case OrderVariants.ACTIVE:
         return [
@@ -333,7 +338,7 @@ export const Orders: React.FC<OrdersProps> = ({
           },
         ];
       case OrderVariants.BILLED:
-      case OrderVariants.MODIFIED:  
+      case OrderVariants.MODIFIED:
         return [
           {
             heading: 'SUGGESTED VALUE',
@@ -362,7 +367,8 @@ export const Orders: React.FC<OrdersProps> = ({
                     <Text style={styles.billedFooterTagText}>
                       {`NET VALUE ${currencyFormat.format(
                         Number(
-                          order?.getBilledOrderLineCountByNumber[0]?.invoiceAmount
+                          order?.getBilledOrderLineCountByNumber[0]
+                            ?.invoiceAmount
                         )
                       )}`}
                     </Text>
@@ -411,12 +417,11 @@ export const Orders: React.FC<OrdersProps> = ({
       isLoading={latestOrderResponse?.isLoading}
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
-        // NewAppPrincipalIds.includes(selectedPrincipal?.principalWorkspaceId) &&
-        env !== Environment.PHARMAQA
-          ?
-            linkTo(`/admin/principal/order?orderId=${order.id}&id=${channelID}&appId=ORDAPP01&mode=new`)
-          :
-            linkTo(`/admin/principal/orderDetails?oid=${order.id}`)
+        !isPharma
+          ? linkTo(
+              `/admin/principal/order?orderId=${order.id}&id=${channelID}&appId=ORDAPP01&mode=new`
+            )
+          : linkTo(`/admin/principal/orderDetails?oid=${order.id}`)
       }
     />
   );

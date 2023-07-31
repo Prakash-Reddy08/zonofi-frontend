@@ -254,13 +254,13 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     id: 'buy_x_get_y_free',
                     value: 'Free Product',
                     selected: false,
-                    eitherOr: true,
+                    eitherOr: false,
                   },
                   {
                     id: 'product_discount',
                     value: 'Offer',
                     selected: false,
-                    eitherOr: true,
+                    eitherOr: false,
                   },
                 ],
               })
@@ -319,7 +319,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 ],
               })
             );
-            break;          
+            break;
           default:
             break;
         }
