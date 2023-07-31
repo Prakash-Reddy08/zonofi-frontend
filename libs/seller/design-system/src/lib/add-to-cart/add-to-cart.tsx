@@ -348,7 +348,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   useEffect(() => {
     if (moqError) {
-      setTimeout(() => setMoqError(false), 1200);
+      setTimeout(() => setMoqError(false), 2300);
     }
   }, [moqError]);
 
@@ -408,7 +408,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           {!response?.isLoading && baseUOM}
         </Text>
         {response?.isLoading && !tabInput && (
-          <ActivityIndicator color={theme?.text.primary} size={16} />
+          <ActivityIndicator
+            color={theme?.text.primary}
+            size={16}
+            style={{ marginRight: 5, minWidth: 15 }}
+          />
         )}
         <View
           style={[
@@ -445,6 +449,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                     }
                   : {
                       backgroundColor: 'rgba(68, 129, 180, 0.05)',
+                      borderWidth: 1,
+                      borderColor: 'transparent'
                     },
               ]}
             />
@@ -505,14 +511,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             paddingVertical: 1,
             alignItems: 'center',
             position: 'absolute',
-            top: 50,
-            width: 220,
+            top: '80%',
           }}
         >
           <Text
             style={{
               ...theme.fontConfig.semiBold,
-              fontSize: 12,
+              fontSize: 14,
               color: colors.white.color,
               textAlign: 'center',
             }}
