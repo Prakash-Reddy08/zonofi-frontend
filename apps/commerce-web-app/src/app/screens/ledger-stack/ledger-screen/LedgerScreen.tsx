@@ -1,8 +1,5 @@
 import {
   checkRouteType,
-  Environment,
-  getConfigValue,
-  getFormattedDate,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
@@ -36,6 +33,7 @@ import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 export const LedgerScreen: React.FC = () => {
   // const navigate = useNavigate();
@@ -51,8 +49,6 @@ export const LedgerScreen: React.FC = () => {
   );
   const searchTerm = useAppSelector(getLedgerSearchKey);
 
-  console.log('searchTerm', searchTerm);
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [selectedCustomer, setSelectedCustomer] =
@@ -67,11 +63,6 @@ export const LedgerScreen: React.FC = () => {
   const [selectedFilter, setSelectedFilter] = React.useState<
     Map<string, string>
   >(new Map());
-
-  const jnjPrincipalWorkspaceIds: string[] =
-    getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',');
-
-  const env = getConfigValue('ENV');
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchLedgerBalance, ledgerBalanceResponse] =
@@ -165,13 +156,11 @@ export const LedgerScreen: React.FC = () => {
     setOpenModal(false);
   };
 
+  const connectedPOD = useGetConnectedPOD();
+
   const isZonoIndiaV1 = useMemo(
-    () =>
-      env !== Environment.PHARMAQA &&
-      jnjPrincipalWorkspaceIds?.includes(
-        selectedPrincipal?.principalWorkspaceId
-      ),
-    [selectedPrincipal?.principalWorkspaceId]
+    () => connectedPOD === 'zonoIndiaV1',
+    [connectedPOD]
   );
 
   useEffect(() => {

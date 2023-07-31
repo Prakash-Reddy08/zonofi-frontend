@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <g id="Group_339127" data-name="Group 339127" transform="translate(-444 -208)">
+    <rect id="Rectangle_112509" data-name="Rectangle 112509" width="32" height="32" transform="translate(444 208)" fill="#f7f5f5" opacity="0"/>
+    <g id="icons8-euro_bank_building" transform="translate(444 207)">
+      <path id="Path_339285" data-name="Path 339285" d="M13,17H27.507V29.529H13Z" transform="translate(-3.747 -4.087)" fill="#3949ab"/>
+      <rect id="Rectangle_112505" data-name="Rectangle 112505" width="29" height="1" transform="translate(2 28)" fill="#d7ccc8"/>
+      <rect id="Rectangle_112506" data-name="Rectangle 112506" width="3" height="11" transform="translate(23 14)" fill="#d7ccc8"/>
+      <rect id="Rectangle_112507" data-name="Rectangle 112507" width="3" height="11" transform="translate(7 14)" fill="#d7ccc8"/>
+      <path id="Path_339286" data-name="Path 339286" d="M30.057,12.913H5V10.935L17.529,5l12.529,5.935Z" transform="translate(-1.022)" fill="#d7ccc8"/>
+      <rect id="Rectangle_112508" data-name="Rectangle 112508" width="23" height="2" transform="translate(5 25)" fill="#d7ccc8"/>
+      <path id="Path_339287" data-name="Path 339287" d="M22.463,14.616H28.4v1.319H22.463Zm-16.485,0h5.935v1.319H5.978ZM4,28.463H30.376v1.319H4ZM17.188,10a1.319,1.319,0,1,0,1.319,1.319A1.318,1.318,0,0,0,17.188,10Z" transform="translate(-0.681 -1.703)" fill="#bcaaa4"/>
+      <path id="Path_339288" data-name="Path 339288" d="M16,17H26.55v1.319H16Z" transform="translate(-4.768 -4.087)" fill="#303f9f"/>
+      <path id="Path_339289" data-name="Path 339289" d="M23.275,28.254h-.659a1.931,1.931,0,0,1-1.863-1.319h2.523V25.616H20.638v-.659h2.638V23.638H20.752a1.931,1.931,0,0,1,1.863-1.319h.659a1.834,1.834,0,0,1,1.188.4l.394-1.254A3.185,3.185,0,0,0,23.276,21h-.659a3.306,3.306,0,0,0-3.229,2.638H18v1.319h1.319v.659H18v1.319h1.386a3.312,3.312,0,0,0,3.23,2.638h.659a3.185,3.185,0,0,0,1.581-.461l-.394-1.254A1.837,1.837,0,0,1,23.275,28.254Z" transform="translate(-5.45 -5.45)" fill="#fdd835"/>
+    </g>
+  </g>
+</svg>

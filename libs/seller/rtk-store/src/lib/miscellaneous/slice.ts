@@ -27,6 +27,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   runTour: false,
   selectedCartTab: OrderImportSourceEnum.MANUAL,
   isZonoMoney: false,
+  activeKeyboardHandler: null,
 };
 
 export const miscellaneousSlice = createSlice({
@@ -117,6 +118,9 @@ export const miscellaneousSlice = createSlice({
     updateIsZonoMoneyState(state, action: PayloadAction<boolean>) {
       state.isZonoMoney = action.payload;
     },
+    updateActiveKeyboardHandler(state, action: PayloadAction<any>) {
+      state.activeKeyboardHandler = action.payload;
+    },
   },
 });
 
@@ -140,6 +144,7 @@ export const {
   updateRunTour,
   updateCartTab,
   updateIsZonoMoneyState,
+  updateActiveKeyboardHandler,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -215,4 +220,8 @@ export const getSelectedCartTab = createSelector(
 export const getIsZonoMoneyState = createSelector(
   getMiscellaneousSliceState,
   (state) => state.isZonoMoney
+);
+export const getActiveKeyboardHandler = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.activeKeyboardHandler
 );

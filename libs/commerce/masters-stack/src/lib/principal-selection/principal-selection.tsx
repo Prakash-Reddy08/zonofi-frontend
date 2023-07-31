@@ -13,14 +13,11 @@ import {
   Environment,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
-
 import {
   CustomerSummaryResponse,
   PrincipalInvite,
-  SelectedDateFilterType,
   dispatch,
   getLinkedWorkspaces,
-  getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   getWorkspaceId,
   updateSelectedPrincipal,
@@ -28,6 +25,7 @@ import {
   useLazyGetCustomerSummaryQuery,
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 export const PrincipalSelectionScreen = () => {
   const location = useLocation();
@@ -39,8 +37,7 @@ export const PrincipalSelectionScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
-  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
-  const env = getConfigValue('ENV');
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
@@ -143,8 +140,7 @@ export const PrincipalSelectionScreen = () => {
           styles['header'],
           {
             backgroundColor: theme.principalHeader.background,
-            justifyContent:
-              env === Environment.PHARMAQA ? 'space-between' : 'flex-start',
+            justifyContent: isPharma ? 'space-between' : 'flex-start',
           },
         ]}
       >
@@ -169,7 +165,7 @@ export const PrincipalSelectionScreen = () => {
             View transaction details for individual principal
           </Text>
         </View>
-        {env === Environment.PHARMAQA && (
+        {isPharma && (
           <Image
             source={{ uri: SVGS.PharmaIcon }}
             style={styles['imageStyle']}

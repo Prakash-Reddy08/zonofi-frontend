@@ -143,7 +143,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           includePromotion: true,
           includeTax: true,
           filter: {
-            divisions: getSelectedIds(ListInputItemOptions.divisions),
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
             scheme: getSelectedIds(ListInputItemOptions.scheme)?.[0] ?? '',
             invoice: getSelectedIds(ListInputItemOptions.invoice)?.[0] ?? '',
@@ -272,16 +272,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
         pts={getFormattedAmount(Number(item?.unitPrice))}
         tax={getFormattedAmount(Number(item?.taxAmount))}
         status={item?.status ?? '-'}
-        orderedAmt={getFormattedAmount(
-          Number(item?.proratedLinePriceWithTax) / 100
-        )}
+        orderedAmt={getFormattedAmount((Number(item.linePriceWithTax)))}
         orderedQty={item?.quantity?.toString()}
         invoicedItems={
-          item?.invoiceLineSummary?.invoicedItem === 0
-            ? item?.invoiceLineSummary?.invoicedItem?.toString()
-            : item?.invoiceLineSummary?.invoicedItem?.toString() ?? '-'
-        }
-        invoiceAmt={item?.invoiceLineSummary?.totalAmount || '-'}
+          item?.invoice?.totalItems?.toString() ?? '-'}
+        invoiceAmt={getFormattedAmount(Number(item.invoice?.totalAmount)) || '-'}
         enableDivider={true}
       />
     );

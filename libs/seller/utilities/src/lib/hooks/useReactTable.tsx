@@ -296,20 +296,17 @@ export const useReactTableCell = (
             navigate={value?.navigate}
           />
         );
+      case 'component':
+        return value;
       case 'addToCart':
-        if (value?.product?.enabled) {
-          return (
+        return value.enabled ? (
+          <View style={{ alignItems: 'center' }}>
             <AddToCart
-              selectedOrder={value?.product}
+              selectedOrder={value}
               keyboardItemMetaData={value?.keyboardItemMetaData}
             />
-          );
-        } else {
-          if (value?.enabled) {
-            return <AddToCart selectedOrder={value} />;
-          }
-          return null;
-        }
+          </View>
+        ) : null;
       case 'textWidOfferTooltip': {
         return (
           <TextWithOffer text={value?.text} promotionId={value?.promotionId} />

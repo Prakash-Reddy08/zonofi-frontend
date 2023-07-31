@@ -48,6 +48,8 @@ export const DivisionScreen: React.FC = () => {
   const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const isFiltersActive = useAppSelector(getFiltersActive);
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('');
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -56,6 +58,8 @@ export const DivisionScreen: React.FC = () => {
       workspaceId: workspaceId,
       pageSize: pageDetails,
       pageNo: pageNo,
+      sortDirection: sortDirection,
+      sortBy: sortBy,
       ...filter,
     });
   };
@@ -148,7 +152,7 @@ export const DivisionScreen: React.FC = () => {
     } else {
       getData();
     }
-  }, [workspaceId, pageDetails, pageNo, appliedFilters]);
+  }, [workspaceId, pageDetails, pageNo, sortBy, sortDirection, appliedFilters]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -208,7 +212,7 @@ export const DivisionScreen: React.FC = () => {
             isLoading: searchResponse?.isLoading,
           }}
           iconViewColor={theme.table.linearGradient.primary}
-          placeholderText="Search by Division Name, Division Code"
+          placeholderText="Search by Division Name, Division Code ...."
         />
       </View>
       <AppliedSmartFilterView />
@@ -237,6 +241,15 @@ export const DivisionScreen: React.FC = () => {
               isSearchShow
                 ? searchEnterResponse?.data?.divisions ?? []
                 : response?.data?.divisions ?? []
+            }
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            sortBy={sortBy}
+            isLoading={
+              isSearchShow
+                ? searchEnterResponse?.isLoading
+                : response?.isLoading
             }
           />
         ) : (

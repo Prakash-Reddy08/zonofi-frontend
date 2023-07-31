@@ -77,31 +77,30 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           navigate: () => handleNavigate(item.id),
         },
         poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
-        orderDate: moment(item.createdAt).format('DD/MM/YYYY'),
+        orderDate: moment(item.createdAt).format('DD/MM/YYYY HH:mm:ss'),
         status: (
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
         coNo: '-',
         skuCount: item.skucount,
-        orderedValue: getFormattedAmount(Number(item.totalWithTax)),
+        orderedValue: getFormattedAmount(Math.round(Number(item.totalWithTax))),
         orderSaving: getFormattedAmount(Number(item.discount)),
         invoicedQty: item.invoice.totalQty,
-        invoicedAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
+        invoicedAmt: getFormattedAmount(Math.round(Number(item.invoice.totalAmount))),
         download: (
           <DownloadView
             orderId={item?.id?.toString()}
-            invoices={ 
-              // @ts-ignore
+            invoices={
               item?.invoiceSummary?.invoices?.map(({ invoiceId, invoiceNumber }) => ({
-                id: invoiceId,
+                id: invoiceId || '',
                 invoiceNumber,
               })) ?? []
             }
           />
         ),
         subTotal: getFormattedAmount(Number(item.subTotal)),
-        orderedBy: item.createdBy || '-',
-        totalItems: item.totalQuantity,
+        orderedBy: item.createdByName || '-',
+        totalQty: Number(item?.totalQuantity ?? 0),
         totalOrderValue: getFormattedAmount(Number(item.totalWithTax)),
         orderSavings: getFormattedAmount(Number(item.discount)),
         cfa: item.orderMetaData?.cfa,

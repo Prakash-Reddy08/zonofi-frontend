@@ -20,6 +20,8 @@ export const divisionApi = Api.injectEndpoints({
         searchKey?: string;
         pageNo?: number;
         pageSize?: number;
+        sortDirection?:string;
+        sortBy?:string;
       }
     >({
       query(arg) {
@@ -40,6 +42,8 @@ export const divisionApi = Api.injectEndpoints({
         pageNo?: number;
         pageSize?: number;
         dispatchFilter?: boolean;
+        sortDirection?:string;
+        sortBy?:string;
       }
     >({
       query(arg) {

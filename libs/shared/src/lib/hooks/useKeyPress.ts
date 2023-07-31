@@ -1,5 +1,4 @@
 import { MutableRefObject, useCallback, useEffect, useRef } from 'react';
-
 export interface KeyboardItemMetaData {
   keyboardAddToCart: boolean;
   keyboardIsActive: boolean;
@@ -12,9 +11,11 @@ export interface KeyboardItemMetaData {
 
 const handlersRegistry = new Map();
 
+// const activeKeyboardEventListener = useAppSelector(getActiveKeyboardEventListener);
+
 export const useKeyPress = (
   componentId: string,
-  callback: (event: KeyboardEvent) => void,
+  callback: (event: KeyboardEvent) => void
 ) => {
   const callbackRef = useRef(callback);
 
@@ -24,9 +25,9 @@ export const useKeyPress = (
 
   const handleKeyDown = useCallback((event) => {
     const componentHandlers = Array.from(handlersRegistry.values());
-    let latestHandler = componentHandlers[componentHandlers.length - 1];
+    const latestHandler = componentHandlers[componentHandlers.length - 1];
     if (latestHandler && latestHandler.keyDown) {
-        latestHandler.keyDown.current(event);
+      latestHandler.keyDown.current(event);
     }
   }, []);
 
@@ -35,6 +36,7 @@ export const useKeyPress = (
       componentId: componentId,
       keyDown: callbackRef,
     });
+    document.removeEventListener('keydown', handleKeyDown);
 
     document.addEventListener('keydown', handleKeyDown);
     console.log('handlersRegistry: ', handlersRegistry);
@@ -45,7 +47,11 @@ export const useKeyPress = (
   }, [componentId, handleKeyDown]);
 };
 
-export const scrollToItem = (containerRef: MutableRefObject<any>, listItemRefs: MutableRefObject<any[]>, index: number) => {
+export const scrollToItem = (
+  containerRef: MutableRefObject<any>,
+  listItemRefs: MutableRefObject<any[]>,
+  index: number
+) => {
   const listItemRef = listItemRefs.current[index];
   if (listItemRef) {
     if (containerRef.current) {

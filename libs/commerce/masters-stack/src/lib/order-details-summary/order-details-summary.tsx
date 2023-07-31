@@ -86,9 +86,9 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'orderedBy',
       header: 'Ordered By',
-      value:
-        summary?.createdByName ??
-        (orderedUserTypeLookup[summary?.userType || ''] || '-'),
+      value: `${summary?.createdByName ?? ''} (${
+        orderedUserTypeLookup[summary?.userType || ''] || '-'
+      })`,
       color: '#4481B4',
       underline: true,
     },

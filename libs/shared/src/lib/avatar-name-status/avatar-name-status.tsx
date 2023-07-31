@@ -4,6 +4,8 @@ import { Avatar } from '../avatar/avatar';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { titleTruncate } from '../helpers';
 import Icon from 'react-native-easy-icon';
+import Popup from 'reactjs-popup';
+import { View, Text, TouchableOpacity } from 'react-native';
 export interface AvatarNameStatusProps {
   companyName: string;
   profilePic: string;
@@ -87,21 +89,60 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
           maxWidth: '85%',
         }}
       >
-        <span
-          style={{
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontSize: 16,
-            width: '12rem',
-            overflow: 'hidden',
-            whiteSpace: 'nowrap',
-            textOverflow: 'ellipsis',
-            textDecoration: 'underline',
-            color: theme.table.underline,
-          }}
-          onClick={() => props.onClick()}
+        <Popup
+          trigger={
+            <span
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
+                width: '12rem',
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                textOverflow: 'ellipsis',
+                textDecoration: 'underline',
+                color: theme.table.underline,
+                // cursor: 'pointer'
+              }}
+              onClick={() => props.onClick()}
+            >
+              {titleTruncate(props.companyName ?? '-', 12)}
+            </span>
+          }
+          arrowStyle={{ color: 'transparent' }}
+          on={['hover', 'focus']}
         >
-          {titleTruncate(props.companyName ?? '-', 12)}
-        </span>
+          <TouchableOpacity
+            style={{
+              width: '100%',
+              backgroundColor: theme?.menu?.background,
+              padding: 10,
+              borderRadius: 5,
+              elevation: 3,
+              shadowColor: '#00000029',
+              shadowOffset: {
+                width: 0,
+                height: 3,
+              },
+              shadowOpacity: 0.6,
+              shadowRadius: 6,
+            }}
+            onPress={() => props.onClick()}
+          >
+            <span
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                textOverflow: 'ellipsis',
+                textDecoration: 'underline',
+                color: theme.table.underline,
+              }}
+            >
+              {props.companyName}
+            </span>
+          </TouchableOpacity>
+        </Popup>
         {['P', 'N', 'A'].includes(props?.status) && (
           <div
             style={{

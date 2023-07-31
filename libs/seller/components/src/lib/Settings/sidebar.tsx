@@ -9,7 +9,7 @@ import {
   FIRMDETAILS,
   USERPROFILE,
   GSTPROFILE,
-  CUSTOMSETTINGS,
+  NOTIFICATION_SETTINGS,
 } from './constants';
 import RenderImage from './renderProfileImage';
 import { AnalyticsService } from '@zonofi/seller-utilities';
@@ -130,7 +130,7 @@ export default (props) => {
         </Pressable>
         <Pressable
           style={[styles.button]}
-          onPress={() => setActiveTab(CUSTOMSETTINGS)}
+          onPress={() => setActiveTab(NOTIFICATION_SETTINGS)}
         >
           <Icon
             type="ionicon"
