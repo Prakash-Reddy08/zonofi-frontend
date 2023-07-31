@@ -33,13 +33,6 @@ import { hierarchySlice } from '../hierarchy';
 import { importsSlice } from '../imports';
 import { tableConfigSlice } from '../table-config';
 
-import { createReduxHistoryContext } from 'redux-first-history';
-import { createBrowserHistory } from 'history';
-
-const { routerReducer } = createReduxHistoryContext({
-  history: createBrowserHistory(),
-});
-
 const messagesPersistConfig = {
   key: 'messages',
   storage: localAppStorage,
@@ -80,7 +73,6 @@ const appReducer = combineReducers({
   [hierarchySlice.name]: hierarchySlice.reducer,
   [importsSlice.name]: importsSlice.reducer,
   [tableConfigSlice.name]: tableConfigSlice.reducer,
-  router: routerReducer,
 });
 
 export default appReducer;

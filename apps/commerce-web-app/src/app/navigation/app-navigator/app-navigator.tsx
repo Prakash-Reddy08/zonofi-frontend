@@ -1,6 +1,4 @@
-import React, { useEffect } from 'react';
 import {
-  BrowserRouter,
   Route,
   Routes,
   useLocation,
@@ -8,21 +6,12 @@ import {
   useRoutes,
 } from 'react-router-dom';
 import {
-  CreateSchemesScreen,
-  EmptyOrderScreen,
-  LoadingScreen,
   OrderScreen,
   OrderDetailsScreen,
   SchemesScreen,
   LedgerScreen,
-  CfaScreen,
   ProductsScreen,
-  PaymentDetailsScreen,
-  DivisionScreen,
   DivisionsScreen,
-  WorkspaceScreen,
-  CustomersGroupsScreen,
-  ConfigCustomersScreen,
   PoOrderDetailsScreen,
   UploadOrderProductsMappingScreen,
   CustomersScreen,
@@ -34,10 +23,7 @@ import {
   PHARMA_CFA_COMMERCE_APP_ROUTES,
   PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES,
   PHARMA_ROUTES,
-  PHARMA_ROUTES_VARIABLES,
-  ROUTES,
 } from '@zonofi/shared';
-import { PrincipalSelectionScreen } from '@zonofi/commerce-masters-stack';
 import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const AppNavigator = () => {

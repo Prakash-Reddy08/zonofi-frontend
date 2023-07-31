@@ -7,6 +7,7 @@ import {
   Navigate,
   useLocation,
   matchRoutes,
+  Outlet,
 } from 'react-router-dom';
 import {
   LoginScreen,
@@ -38,19 +39,11 @@ import {
 import PharmaBaseLayout from './pharmaBaseLayout';
 
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
-import CommonRoutes from './commonRoutes';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 
 const PharmaRoutes: React.FC = () => {
-  const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const navigate = useNavigate();
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate(PHARMA_ROUTES.HOME_PAGE);
-    }
-  }, [isAuthenticated]);
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
   console.log(loggedInUserType, location, 'pharmaRoutes 26');
@@ -88,23 +81,25 @@ const PharmaRoutes: React.FC = () => {
           component={<CommerceWebAppNew />}
         />
       ) : (
-        <Routes>
-          {!isAuthenticated ? (
-            <>
-              <Route path="/onboarding" element={<InviteLoadingScreen />} />
-              <Route path="/login" element={<LoginScreen />} />
-              <Route path="/otp" element={<OtpScreen />} />
-              <Route path="/addMobile" element={<AddMobileScreen />} />
-              <Route path="/firmDetails" element={<FirmDetailsScreen />} />
-              <Route
-                path="/workspaceSuccess"
-                element={<WorkspaceSuccessScreen />}
-              />
-            </>
-          ) : (
+          <Routes>
+            <Route path="/onboarding" element={<InviteLoadingScreen />} />
+            <Route path="/login" element={<LoginScreen />} />
+            <Route path="/otp" element={<OtpScreen />} />
+            <Route path="/addMobile" element={<AddMobileScreen />} />
+            <Route path="/firmDetails" element={<FirmDetailsScreen />} />
+            <Route
+              path="/workspaceSuccess"
+              element={<WorkspaceSuccessScreen />}
+            />
+
+            <Route element={<RequireAuth />}>
             <>
               {/* SETTINGS ROUTES */}
               <Route
+                  path={'/'}
+                  element={<PharmaBaseLayout component={<HomeLayout />} />}
+                />
+                <Route
                 path={PHARMA_ROUTES.TEAM_INVITES_LIST}
                 element={
                   <PharmaBaseLayout component={<SentTeamInviteListLayout />} />
@@ -182,13 +177,7 @@ const PharmaRoutes: React.FC = () => {
                     />
                   }
                 />
-              )}
-              {/* <Route
-              path={PHARMA_ROUTES.COMMUNICATION_CHANNELS}
-              element={
-                <PharmaBaseLayout component={<CommunicationWebAppScreen />} />
-              }
-            /> */}
+                )}
 
               {/* CFA SPECIFIC ROUTES */}
               <Route
@@ -206,19 +195,23 @@ const PharmaRoutes: React.FC = () => {
                 element={<Navigate to={PHARMA_ROUTES.HOME_PAGE} />}
               />
             </>
-          )}
+            </Route>
         </Routes>
       )}
       <OrdersCart />
     </>
-
-    // <Routes>
-    //       {!isAuthenticated &&
-    //           <AuthRoutes />}
-    //   {isAuthenticated && <Route path="/home" element={<HomeLayout />} />}
-    // </Routes>
-    // </Router>
   );
+};
+
+const RequireAuth = () => {
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const location = useLocation();
+
+  if (!isAuthenticated) {
+    return <Navigate to={PHARMA_ROUTES.HOME_PAGE} state={{ from: location }} />;
+  }
+
+  return <Outlet />;
 };
 
 export default PharmaRoutes;
