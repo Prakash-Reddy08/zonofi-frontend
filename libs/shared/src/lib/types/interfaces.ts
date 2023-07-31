@@ -40,7 +40,8 @@ export type TrackPOColumnKey =
   | 'invoicedAmount'
   | 'download'
   | 'invoicedItems'
-  | 'invoicedValue';
+  | 'invoicedValue'
+  | 'orderedBy';
 
 export type PrincipalOrdersColumnKey =
   | 'orderNo'
@@ -330,12 +331,12 @@ export type TableKey =
    | 'ifscCode'
    | 'alias'
    | 'settings'
-  
-  export type UPIIdColumnKey = 
-  | 'UPIId'
-  | 'phoneNumber' 
-  | 'UPIAccountHolderName'
-  | 'settings'
+
+  export type UPIIdColumnKey =
+    | 'UPIId'
+    | 'phoneNumber'
+    | 'UPIAccountHolderName'
+    | 'settings';
 
 export interface ColumnConfig {
   name: string;

@@ -77,7 +77,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           navigate: () => handleNavigate(item.id),
         },
         poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
-        orderDate: moment(item.createdAt).format('DD/MM/YYYY HH:MM:SS'),
+        orderDate: moment(item.createdAt).format('DD/MM/YYYY HH:mm:ss'),
         status: (
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
@@ -90,17 +90,16 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         download: (
           <DownloadView
             orderId={item?.id?.toString()}
-            invoices={ 
-              // @ts-ignore
+            invoices={
               item?.invoiceSummary?.invoices?.map(({ invoiceId, invoiceNumber }) => ({
-                id: invoiceId,
+                id: invoiceId || '',
                 invoiceNumber,
               })) ?? []
             }
           />
         ),
         subTotal: getFormattedAmount(Number(item.subTotal)),
-        orderedBy: item.createdBy || '-',
+        orderedBy: item.createdByName || '-',
         totalQty: Number(item?.totalQuantity ?? 0),
         totalOrderValue: getFormattedAmount(Number(item.totalWithTax)),
         orderSavings: getFormattedAmount(Number(item.discount)),

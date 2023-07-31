@@ -58,8 +58,8 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
     () => (
       <Text>
         Are you sure you want to delete this{' '}
-        <strong>{`PO#${item.number}`}</strong> Order, containing{' '}
-        <strong>{`${item?.skuCount}`} SKUs.</strong>
+        <strong>{item.number ? `PO#${item.number}` : 'PO#-'}</strong> Order,
+        containing <strong>{`${item?.skuCount}`} SKUs.</strong>
       </Text>
     ),
     [item]

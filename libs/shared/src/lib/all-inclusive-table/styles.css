@@ -55,3 +55,11 @@
   border-left-style: solid;
   border-left-color: #dfe0e0; */
 }
+
+*:focus {
+  outline: none;
+}
+
+*:focus-visible {
+  outline: none;
+}

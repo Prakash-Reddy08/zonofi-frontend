@@ -28,7 +28,7 @@ import _ from 'lodash';
 import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
 export const OrdersCart: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -250,35 +250,45 @@ export const OrdersCart: React.FC = () => {
         : '-',
       moq: line?.product?.MOQ ?? 0,
       quantity: line.quantity,
-      action:
-        line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
-          <AddToCart
-            selectedOrder={{
-              id: line.productVariantId || line.product.sku,
-              orderLineId: line.orderLineId,
-              poFileLineId: line.id,
-              poFileId: poFileId,
-              minOrderQty: line?.product?.MOQ,
-              packSize: line?.product?.packSize,
-            }}
-            fromCart={true}
-            minWidth={150}
-            defaultMOQ={line?.product?.MOQ}
-          />
-        ) : (
-          <FindAndMapProduct
-            mappingData={{
-              id: line.id,
-              poFileId: poFileId,
-              distributorErpSku: line.product.sku.toString(),
-              distributorProductName: line.product.description,
-              pts: Number(line.unitPrice),
-              source: line.modeOfOrder,
-              currentStock: line.quantity,
-            }}
-            fromCart={true}
-          />
-        ),
+      action: (
+        <View
+          style={{
+            alignItems: 'flex-end',
+            paddingRight: 3,
+            paddingVertical: 2,
+          }}
+        >
+          {line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
+            <AddToCart
+              selectedOrder={{
+                id: line?.product?.productVariantId,
+                orderLineId: line.orderLineId,
+                poFileLineId: line.id,
+                poFileId: poFileId,
+                minOrderQty: line?.product?.MOQ,
+                packSize: line?.product?.packSize,
+              }}
+              fromCart={true}
+              minWidth={150}
+              defaultMOQ={line?.product?.MOQ}
+            />
+          ) : (
+            <FindAndMapProduct
+              mappingData={{
+                id: line.id,
+                poFileId: poFileId,
+                distributorErpSku: line.product.sku.toString(),
+                distributorProductName: line.product.description,
+                pts: Number(line.unitPrice),
+                source: line.modeOfOrder,
+                currentStock: line.quantity,
+                mappingErrorMessage: line.errorMessage,
+              }}
+              fromCart={true}
+            />
+          )}
+        </View>
+      ),
     };
   };
 

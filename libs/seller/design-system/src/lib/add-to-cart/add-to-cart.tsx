@@ -20,7 +20,6 @@ import {
   KeyboardItemMetaData,
   ThemeContext,
   colors,
-  fontConfig,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import {
@@ -40,7 +39,7 @@ import {
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
 interface AddToCartProps {
-  selectedOrder?: any | undefined;
+  selectedOrder?: any;
   minWidth?: string | number;
   isDisabled?: boolean;
   defaultMOQ?: number;
@@ -68,13 +67,16 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [isEdit, setIsEdit] = useState(false);
   const [openWarningModal, setOpenWarningModal] = useState(false);
-  const [loader, setLoader] = useState(false)
+  const [loader, setLoader] = useState(false);
   const warningMessage = useMemo(
     () => <Text>Are you sure you want to delete this product?</Text>,
     []
   );
+  const [moqError, setMoqError] = useState(false);
 
-  const [keyboardAddToCart, setKeyboardAddToCart] = useState(keyboardItemMetaData?.keyboardAddToCart);
+  const [keyboardAddToCart, setKeyboardAddToCart] = useState(
+    keyboardItemMetaData?.keyboardAddToCart
+  );
 
   const inputRef = useRef(null) as any;
 
@@ -86,11 +88,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           x.product.sku === selectedOrderId) &&
         (fromCart
           ? x.orderLineId === selectedOrder?.orderLineId ||
-          x.id === selectedOrder?.poFileLineId ||
-          x.id === selectedOrder?.orderLineId
+            x.id === selectedOrder?.poFileLineId ||
+            x.id === selectedOrder?.orderLineId
           : true)
     );
-    setLoader(false)
+    setLoader(false);
     return {
       quantity: filteredProduct?.quantity || 0,
       importSource: filteredProduct?.modeOfOrder || 'manual',
@@ -118,18 +120,15 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     () =>
       Math.ceil(
         getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1) /
-        qtyMultiplier
+          qtyMultiplier
       ) * qtyMultiplier,
     [qtyMultiplier, selectedOrder]
   );
 
-  const isAllowedQnty = true;
-  const isAllowedMultiplier = true;
-
   const baseUOM = useMemo(
     () =>
       !_.isUndefined(selectedOrder?.baseUom) &&
-        !_.isEmpty(selectedOrder?.baseUom)
+      !_.isEmpty(selectedOrder?.baseUom)
         ? selectedOrder?.baseUom
         : 'Qty',
     [selectedOrder]
@@ -139,7 +138,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const sendPostRequest = useCallback(
     (quantity: number) => {
-      setLoader(true)
+      setLoader(true);
       !isLoading &&
         post({
           sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -200,9 +199,14 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const changeQuantityToCart = useCallback(
     (action: Action) => {
-      sendPostRequest(getQuantity(action));
+      const quantity = getQuantity(action);
+      if (action !== Action.remove && quantity < minOrderQty) {
+        setMoqError(true);
+      } else {
+        sendPostRequest(quantity);
+      }
     },
-    [getQuantity, sendPostRequest]
+    [getQuantity, minOrderQty, sendPostRequest]
   );
 
   const handleKeyPress = (e: any) => {
@@ -214,8 +218,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       changeQuantityToCart(Action.add);
     } else if (e.nativeEvent.key === 'ArrowDown') {
       e.nativeEvent.preventDefault();
-      if(!((Number(product.quantity) - qtyMultiplier) < minOrderQty)){
+      if (!(Number(product.quantity) - qtyMultiplier < minOrderQty)) {
         changeQuantityToCart(Action.delete);
+      } else {
+        setMoqError(true);
       }
     } else if (e.nativeEvent.key === 'Escape') {
       e.nativeEvent.preventDefault();
@@ -332,13 +338,19 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     }
   }, [keyboardItemMetaData?.keyboardEditQty]);
 
-  useEffect(()=>{
-    if(keyboardItemMetaData?.keyboardEditQty){
+  useEffect(() => {
+    if (keyboardItemMetaData?.keyboardEditQty) {
       setQuantity(product?.quantity);
       inputRef.current?.focus();
       setIsEdit(true);
     }
-  }, [product?.quantity])
+  }, [product?.quantity]);
+
+  useEffect(() => {
+    if (moqError) {
+      setTimeout(() => setMoqError(false), 1200);
+    }
+  }, [moqError]);
 
   return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>
@@ -350,36 +362,26 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             sendPostRequest(defaultMOQ ? defaultMOQ : minOrderQty);
           }}
           disabled={isDisabled ? isDisabled : false}
-          style={
-            keyboardItemMetaData?.keyboardIsActive
-              ? {
-                  padding: 10,
-                  backgroundColor: theme?.table.underline,
-                  borderRadius: 6,
-                }
-              : {
-                  padding: 10,
-                }
-          }
+          style={[
+            { padding: 10 },
+            keyboardItemMetaData?.keyboardIsActive && {
+              backgroundColor: theme?.table.underline,
+              borderRadius: 6,
+            },
+          ]}
         >
           <Text
-            style={
-              keyboardItemMetaData?.keyboardIsActive
-                ? {
-                    fontSize: 16,
-                    color: 'white',
-                    ...fontConfig.default.medium,
-                  }
-                : {
-                    fontSize: 16,
-                    color: isDisabled
-                      ? isDisabled
-                        ? '#808285'
-                        : theme?.table.underline
-                      : theme?.table.underline,
-                    ...fontConfig.default.medium,
-                  }
-            }
+            style={[
+              theme.fontConfig.medium,
+              {
+                fontSize: 14,
+                color: keyboardItemMetaData?.keyboardIsActive
+                  ? 'white'
+                  : !_.isUndefined(isDisabled) && isDisabled
+                  ? '#808285'
+                  : theme?.table.underline,
+              },
+            ]}
           >
             Add to Cart
             <Icon
@@ -388,10 +390,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               color={
                 keyboardItemMetaData?.keyboardIsActive
                   ? 'white'
-                  : isDisabled
-                  ? isDisabled
-                    ? '#808285'
-                    : theme?.table.underline
+                  : !_.isUndefined(isDisabled) && isDisabled
+                  ? '#808285'
                   : theme?.table.underline
               }
               size={12}
@@ -402,99 +402,51 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       )}
     </View>
   ) : (
-    <View style={{ flexDirection: 'column' }}>
+    <>
       <View style={styles.cartContainer}>
-        <Text
-          style={[
-            {
-              fontFamily: theme?.fontConfig.regular.fontFamily,
-              color: '#BFC0C2',
-              fontSize: 15,
-              textAlign: 'center',
-              marginRight: 5,
-            },
-          ]}
-        >
-          {isAllowedMultiplier && !response?.isLoading && baseUOM}
+        <Text style={[theme.fontConfig.regular, styles.uomText]}>
+          {!response?.isLoading && baseUOM}
         </Text>
-        {isAllowedQnty && response?.isLoading && !tabInput && (
+        {response?.isLoading && !tabInput && (
           <ActivityIndicator color={theme?.text.primary} size={16} />
         )}
-        {/* {isAllowedMultiplier && (
-            <Popup
-              trigger={
-                <img
-                  src={SVGS.infoOutlineIcon}
-                  style={{
-                    cursor: 'pointer',
-                    zIndex: 9999,
-                    width: 20,
-                  }}
-                />
-              }
-              on={['click']}
-              position={['bottom center', 'top center']}
-              closeOnDocumentClick
-              contentStyle={{ zIndex: 1500 }}
-              arrowStyle={{ color: '#34353e' }}
-            >
-              <View
-                style={[
-                  styles.popupContainer,
-                  { backgroundColor: theme?.addToCart?.backGround },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.popupTitle,
-                    {
-                      fontFamily: theme?.fontConfig.regular.fontFamily,
-                      fontSize: 10,
-                      color: theme?.text.primary,
-                    },
-                  ]}
-                >
-                  INCORRECT Quantity
-                </Text>
-                <Text
-                  style={[
-                    styles.popupText,
-                    {
-                      fontFamily: theme?.fontConfig.regular.fontFamily,
-                      color: theme?.text.primary,
-                    },
-                  ]}
-                >
-                    {productInACart % qtyMultiplier !== 0
-                    ? `Please enter a quantity in multipliers of ${qtyMultiplier}`
-                    : `Please enter a quantity between the range ${minOrderQty} - ${maxOrderQty}`}
-                </Text>
-              </View>
-            </Popup>
-          )} */}
-
         <View
           style={[
             styles.counterContainer,
             {
-              minWidth: minWidth ?? '',
-              borderColor: '#DFE0E0',
-              borderWidth: 1,
+              minWidth: minWidth,
+              borderColor: moqError ? theme.status.danger : '#DFE0E0',
             },
           ]}
         >
           <TouchableOpacity
             disabled={isLoading}
-            onPress={() => {
-              changeQuantityToCart(Action.delete);
-            }}
+            onPress={() => changeQuantityToCart(Action.delete)}
           >
             <Icon
               type="antdesign"
               name="minus"
-              color={theme?.table.underline}
-              size={22}
-              style={styles.incrementButtons}
+              color={
+                moqError
+                  ? theme.status.danger
+                  : isLoading
+                  ? colors.cadetGrey.color
+                  : theme?.table.underline
+              }
+              size={20}
+              style={[
+                styles.incrementButtons,
+                moqError
+                  ? {
+                      borderColor: theme.status.danger,
+                      borderWidth: 1,
+                      borderRadius: 6,
+                      backgroundColor: theme.status.background.danger,
+                    }
+                  : {
+                      backgroundColor: 'rgba(68, 129, 180, 0.05)',
+                    },
+              ]}
             />
           </TouchableOpacity>
           <TextInput
@@ -510,7 +462,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             style={[
               styles.inputBox,
               {
-                color: theme?.text.primary,
+                color: isLoading ? colors.cadetGrey.color : theme?.text.primary,
                 backgroundColor: theme?.addToCart?.input,
                 fontSize: 14,
               },
@@ -519,23 +471,21 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           />
           <TouchableOpacity
             disabled={isLoading}
-            onPress={() => {
-              changeQuantityToCart(Action.add);
-            }}
+            onPress={() => changeQuantityToCart(Action.add)}
           >
             <Icon
               type="antdesign"
               name="plus"
               size={20}
-              color={theme?.table.underline}
+              color={
+                isLoading ? colors.cadetGrey.color : theme?.table.underline
+              }
               style={styles.incrementButtons}
             />
           </TouchableOpacity>
         </View>
         <TouchableOpacity
-          onPress={() => {
-            setOpenWarningModal(true);
-          }}
+          onPress={() => setOpenWarningModal(true)}
           style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
         >
           <Icon
@@ -546,12 +496,31 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           />
         </TouchableOpacity>
       </View>
-
-      {/* {focusedInputId === selectedOrder?.id && (
-        <Text style={[styles.limitText, theme?.fontConfig.regular]}>
-          {`Limit • ${minOrderQty} - ${maxOrderQty}`}
-        </Text>
-      )} */}
+      {moqError && (
+        <View
+          style={{
+            backgroundColor: theme.status.danger,
+            borderRadius: 4,
+            paddingHorizontal: 2,
+            paddingVertical: 1,
+            alignItems: 'center',
+            position: 'absolute',
+            top: 50,
+            width: 220,
+          }}
+        >
+          <Text
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: 12,
+              color: colors.white.color,
+              textAlign: 'center',
+            }}
+          >
+            Qty can’t be below than product MOQ
+          </Text>
+        </View>
+      )}
       <DeleteWarningModal
         open={openWarningModal}
         warningMessage={warningMessage}
@@ -561,7 +530,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           changeQuantityToCart(Action.remove);
         }}
       />
-    </View>
+    </>
   );
 };
 
@@ -574,6 +543,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 10,
+    minWidth: 35,
   },
   infoIcon: {
     cursor: 'pointer',
@@ -619,11 +589,17 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
   },
   incrementButtons: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    backgroundColor: 'rgba(68, 129, 180, 0.05)',
+  },
+  uomText: {
+    color: '#BFC0C2',
+    fontSize: 14,
+    textAlign: 'center',
+    marginRight: 5,
   },
 });
 
