@@ -7,7 +7,7 @@ export const customerManualReturnConfig: Record<
   batchNo: { name: 'Batch Number' },
   product: { name: 'Product Title & SKU Code', field: 'multiLine' },
   expiryDate: { name: 'Expiry Date' },
-  pts: { name: 'PTS' },
+  pts: { name: 'P. PTS' },
   invoiceNo: { name: 'Invoice Number', field: 'dropdownOrInput' },
   category: { name: 'Category' },
   returnQty: { name: 'Return Qty', field: 'textinput', alignment: 'flex-end' },
