@@ -4,8 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: 'Environment for the build - Options: [PharmConnect-QA, PharmConnect-UAT, ZonoIndia]'
+        type: choice
+        description: "Environment for build and deployment"
         required: true
+        options:
+          - PharmConnect-QA
+          - PharmConnect-UAT
+          - ZonoIndia
+        default: PharmConnect-QA
+
 
 jobs:
   build-and-publish:
