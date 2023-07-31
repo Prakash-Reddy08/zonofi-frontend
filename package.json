@@ -92,6 +92,7 @@
     "buffer": "6.0.3",
     "circular-dependency-plugin": "^5.2.2",
     "core-js": "^3.6.5",
+    "env-cmd": "10.1.0",
     "csvtojson": "^2.0.10",
     "d3": "^7.6.1",
     "date-fns": "^2.30.0",
