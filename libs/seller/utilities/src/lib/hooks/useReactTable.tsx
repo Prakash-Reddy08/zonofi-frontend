@@ -374,6 +374,7 @@ export const useReactTableCell = (
           <SearchDropDown
             optionList={value.list}
             initialValue={value.selectedValue || value.list[0]}
+            onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
           />
         ) : (
           <View

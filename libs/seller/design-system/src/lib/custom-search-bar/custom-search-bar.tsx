@@ -1,7 +1,6 @@
 import {
   colors,
   ThemeContext,
-  useKeyPress,
   LoadingSpinner,
   KeyboardItemMetaData,
   scrollToItem,
@@ -10,7 +9,6 @@ import {
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-  FlatList,
   TouchableOpacity,
   View,
   StyleSheet,
@@ -104,14 +102,14 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
   const handleKeyDown = (e: any) => {
     if (multipleKeys && searchText && !_.isEmpty(searchText)) {
-      if (e.nativeEvent.key === 'Enter' || e.nativeEvent.key === ' ') {
+      if (e.code === 'Enter' || e.code === 'Space') {
         dispatch(addSearchKeyToList(searchText));
         dispatch(updateSearchKey(''));
         inputRef.current?.clear();
         inputRef.current?.focus();
+        e.code === 'Enter' && handleKeyEnter && handleKeyEnter();
       }
-    }
-    if (handleKeyEnter && e.nativeEvent.key === 'Enter') {
+    } else if (handleKeyEnter && e.code === 'Enter') {
       handleKeyEnter();
     } else if (e.code === 'Tab') {
       e.nativeEvent.preventDefault();
@@ -233,7 +231,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
   useEffect(() => {
     const tempArr: KeyboardItemMetaData[] = [];
-    data?.forEach((item, index) => {
+    data?.forEach((_item, index) => {
       tempArr.push({
         keyboardAddToCart: false,
         keyboardIsActive: false,
@@ -355,9 +353,6 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                         keyboardItemMetaData[index].keyboardIsActive = false;
                       }
                     }
-                    // if(isSelected && text !== item?.productVariants[0]?.name){
-                    //   setText(item?.productVariants[0]?.name)
-                    // }
                     return (
                       <View
                         key={index}
@@ -366,7 +361,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                         {renderSearchCard(
                           item,
                           searchText,
-                          keyboardItemMetaData[index] ?? {}
+                          keyboardItemMetaData[index]
                         )}
                       </View>
                     );

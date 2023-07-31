@@ -12,6 +12,7 @@ export interface ReturnDetailsHeaderProps {
   isEdit: boolean;
   goBack: () => void;
   returnId?: string;
+  onCreate?: () => void;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -21,6 +22,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   isEdit,
   goBack,
   returnId,
+  onCreate,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -65,7 +67,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const actionButton = (
     text: string,
     backgroundColor: string,
-    disabled: boolean
+    disabled: boolean,
+    onPress?: () => void
   ) => (
     <TouchableOpacity
       style={{
@@ -75,6 +78,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         ...styles.button,
       }}
       disabled={disabled}
+      onPress={onPress}
     >
       <Text
         style={{
@@ -107,7 +111,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         );
       case 'DRAFT':
         return isNew ? (
-          actionButton('Create Return', colors.steelBlue.color, isEmpty)
+          actionButton(
+            'Create Return',
+            colors.steelBlue.color,
+            isEmpty,
+            onCreate
+          )
         ) : isEdit ? (
           actionButton('Save Changes', colors.steelBlue.color, false)
         ) : (

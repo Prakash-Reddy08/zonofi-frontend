@@ -4,75 +4,35 @@ import {
   ReturnDetailsSummary,
 } from '@zonofi/commerce-masters-stack';
 import {
+  BatchSearchRequest,
+  BatchSearchResponse,
   dispatch,
   getConfigByTableKey,
+  getPrincipalWorkspaceDetails,
   getSearchKeyList,
   updateHeaderVisible,
-  updateSearchKeyList,
   useAppSelector,
+  useBatchSearchMutation,
+  useCreateReturnMutation,
+  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
-  DropDownOptions,
   LinearGradientCard,
   Tag,
   ThemeContext,
   colors,
   getFormattedAmount,
 } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
-import { Image, Text, View } from 'react-native';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
-
-const MOCK_DATA = [
-  {
-    id: 1,
-    productName: 'Pure Whey Protein Powder',
-    productSku: 'YU8QM9HR4S',
-    batchNo: ['RIS-3ROSF9', 'Q8G-2H8D53'],
-    expiryDate: moment('18/04/2023', 'DD/MM/YYYY'),
-    pts: 5634,
-    invoice: ['3AK9EZ21YUX4', 'PG4S98WC2YLX'],
-    expired: false,
-  },
-  {
-    id: 2,
-    productName: 'Red Dental Modeling Wax',
-    productSku: 'NQ204C1R0SUS',
-    batchNo: ['DKS-T39742', 'C2U-PUOOUV', '4EE-QIEC35'],
-    expiryDate: moment('02/04/2020', 'DD/MM/YYYY'),
-    pts: 6230,
-    invoice: [],
-    expired: true,
-  },
-  {
-    id: 3,
-    productName: 'Zingavita Sharp Eye',
-    productSku: 'LZV1SWSTHVV9',
-    batchNo: ['HAD-E93942'],
-    expiryDate: moment('16/04/2022', 'DD/MM/YYYY'),
-    pts: 24000,
-    invoice: [],
-    expired: true,
-  },
-];
-
-interface MockInterface {
-  id: number;
-  batchNo: DropDownOptions[];
-  product: { name: string; sku: string };
-  expiryDate: string;
-  pts: number;
-  invoiceNo: DropDownOptions[] | string;
-  expired: boolean;
-  returnQty: number;
-}
+import _, { sum } from 'lodash';
 
 export const ManualReturnScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -86,13 +46,16 @@ export const ManualReturnScreen: React.FC = () => {
   });
   const [showSearchCard, setShowSearchCard] = useState(false);
 
-  const [data, setData] = useState<MockInterface[]>([]);
+  const [data, setData] = useState<BatchSearchResponse[]>([]);
 
-  // const columnConfig = UseTableConfigSelector('ManualReturn');
   const columnConfig = useAppSelector(
     getConfigByTableKey('customerManualReturn')
   );
   const searchKeyList = useAppSelector(getSearchKeyList);
+  const [search, searchResults] = useBatchSearchMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [createReturn, response] = useCreateReturnMutation();
+  const [fetchProducts, product] = useGetProductsListMutation();
 
   const columns = useReactTableCell(
     columnConfig,
@@ -103,41 +66,47 @@ export const ManualReturnScreen: React.FC = () => {
     () => {}
   );
 
+  let payload: BatchSearchRequest = {
+    sellerWorkspace: selectedPrincipal?.sellerId,
+    batchCodes: [],
+    productVariantIds: [],
+    includeProduct: true,
+    includeInvoice: true,
+    customerId: selectedPrincipal?.inviteId,
+  };
+
   const handleSearchEnter = (type: 'batch' | 'product') => {
-    const searchKeys = searchKeyList?.map((x) => x.toLowerCase());
-    let temp = [];
     if (type === 'batch') {
-      temp = MOCK_DATA.filter((x) =>
-        x.batchNo.some((x) => searchKeys?.includes(x.toLowerCase()))
-      );
+      payload = { ...payload, batchCodes: searchKeyList };
+      search(payload);
     } else if (type === 'product') {
-      temp = MOCK_DATA.filter((x) =>
-        searchKeys?.includes(x.productSku.toLowerCase())
+      searchKeyList.map((searchKey) =>
+        fetchProducts({
+          workspaceId: selectedPrincipal?.sellerId,
+          params: { customerWorkspaceId: selectedPrincipal?.customerId },
+          body: { skuCode: searchKey },
+        })
       );
     }
-    temp = temp.map((item) => {
-      return {
-        id: item?.id,
-        batchNo: item?.batchNo.map((x, i) => {
-          return { id: i.toString(), mainText: x };
-        }),
-        product: { name: item?.productName, sku: item?.productSku },
-        invoiceNo:
-          _.isArray(item?.invoice) && !_.isEmpty(item?.invoice)
-            ? item?.invoice.map((x, i) => {
-                return { id: i.toString(), mainText: x };
-              })
-            : '',
-        expired: item?.expired,
-        expiryDate: item?.expiryDate.toISOString(),
-        pts: item?.pts,
-        returnQty: 0,
-      };
-    });
-    temp = temp.filter((x) => !data.map((i) => i.id).includes(x.id));
-    setData([...data, ...temp]);
-    setShowSearchCard(true);
   };
+
+  useEffect(() => {
+    if (searchResults.isSuccess && searchResults.data) {
+      const allIds = data.map((x) => x.id);
+      const temp = searchResults.data
+        .filter((item) => !allIds.includes(item.id))
+        .map((x) => {
+          return !_.isEmpty(x.invoiceLines)
+            ? {
+                ...x,
+                selectedInvoice: x.invoiceLines[0],
+                pts: Number(x.invoiceLines[0].listPrice),
+              }
+            : { ...x, pts: Number(x.listPrice) };
+        });
+      setData([...data, ...temp]);
+    }
+  }, [searchResults]);
 
   const handleChange = (txt: string, id: any, field: string) => {
     const temp = data.map((x) => {
@@ -145,7 +114,10 @@ export const ManualReturnScreen: React.FC = () => {
         ? field === 'returnQty'
           ? { ...x, returnQty: !_.isNaN(Number(txt)) ? Number(txt) : 0 }
           : field === 'invoice'
-          ? { ...x, invoiceNo: txt }
+          ? {
+              ...x,
+              selectedInvoice: { ...x.selectedInvoice, invoiceNumber: txt },
+            }
           : x
         : x;
     });
@@ -153,18 +125,16 @@ export const ManualReturnScreen: React.FC = () => {
   };
 
   const renderSearchCard = (type: 'batch' | 'product') => {
-    const searchKeys = searchKeyList?.map((x) => x.toLowerCase());
+    const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
     let temp: string[] = [];
     if (type === 'batch') {
-      MOCK_DATA.map(
-        (x) => (temp = [...temp, ...x.batchNo.map((i) => i.toLowerCase())])
-      );
+      temp = searchResults?.data?.map((x) => x?.batchCode?.toLowerCase());
     } else if (type === 'product') {
-      temp = MOCK_DATA.map((x) => x.productSku);
+      temp = searchResults?.data?.map((x) =>
+        x?.productVariant?.sku?.toLowerCase()
+      );
     }
-    const remainingKeys = searchKeys?.filter(
-      (x) => !temp.includes(x.toLowerCase())
-    );
+    const remainingKeys = searchKeys?.filter((x) => !temp?.includes(x));
     // dispatch(updateSearchKeyList([]));
     return (
       <View
@@ -207,18 +177,31 @@ export const ManualReturnScreen: React.FC = () => {
     );
   };
 
-  const getRowDataMap = (data: MockInterface[]) => {
+  const handleSelect = (id: string, invoiceId: string) => {
+    const temp = data.map((x) => {
+      return x.id === id
+        ? {
+            ...x,
+            selectedInvoice: x.invoiceLines.find(
+              (invoice) => invoice.invoiceId === invoiceId
+            ),
+            pts: Number(
+              x.invoiceLines.find((invoice) => invoice.invoiceId === invoiceId)
+                ?.listPrice ?? x.listPrice
+            ),
+          }
+        : x;
+    });
+    setData(temp);
+  };
+
+  const getRowDataMap = (data: BatchSearchResponse[]) => {
     return data.map((item) => {
       return {
         id: item?.id,
-        batchNo: {
-          list: item?.batchNo,
-          selectedValue: item?.batchNo?.find((x) =>
-            searchKeyList.includes(x.mainText.toLowerCase())
-          ),
-        },
+        batchNo: item?.batchCode,
         product: [
-          item?.product?.name,
+          item?.productVariant?.skuName,
           <Text
             style={{
               ...theme.fontConfig.regular,
@@ -227,31 +210,64 @@ export const ManualReturnScreen: React.FC = () => {
               fontSize: 12,
             }}
           >
-            {item?.product?.sku}
+            {item?.productVariant?.sku}
           </Text>,
         ],
         expiryDate: moment(item?.expiryDate).format('DD/MM/YYYY'),
-        pts: getFormattedAmount(item?.pts / 100),
-        invoiceNo: _.isArray(item?.invoiceNo)
-          ? { list: item?.invoiceNo }
-          : {
-              default: item?.invoiceNo,
+        pts: getFormattedAmount(item?.pts),
+        invoiceNo: _.isEmpty(item.invoiceLines)
+          ? {
+              default: '',
               handleChange: (text, id) => handleChange(text, id, 'invoice'),
               placeHolder: 'Enter invoice no.',
+            }
+          : {
+              list: item.invoiceLines.map((x) => {
+                return { id: x.invoiceId, mainText: x.invoiceNumber };
+              }),
+              selectedValue: {
+                id: item.selectedInvoice.invoiceId,
+                mainText: item.selectedInvoice.invoiceNumber,
+              },
+              onSelect: handleSelect,
             },
-        category: item?.expired ? (
-          <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
-        ) : (
-          'Not Expired'
-        ),
+        category:
+          item?.category === 'expired' ? (
+            <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+          ) : (
+            'Not Expired'
+          ),
         returnQty: {
-          default: item?.returnQty?.toString(),
+          default: item?.returnQty ?? 0,
           handleChange: (text, id) => handleChange(text, id, 'returnQty'),
         },
         delete: (
-          <Image source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }} />
+          <TouchableOpacity
+            onPress={() => setData(data.filter((x) => x.id !== item.id))}
+          >
+            <Image source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }} />
+          </TouchableOpacity>
         ),
       };
+    });
+  };
+
+  const onCreate = () => {
+    createReturn({
+      sellerWorkspace: selectedPrincipal?.sellerId,
+      customerId: selectedPrincipal?.inviteId,
+      cfaId: 'test0023',
+      importSource: 'manual',
+      orderPlacedAt: moment().format('YYYY/MM/DD'),
+      lines: data?.map((item) => {
+        return {
+          productVariantId: item?.productVariantId,
+          invoiceId: item?.selectedInvoice?.invoiceId,
+          batchId: item?.id,
+          quantity: item?.returnQty ?? 0,
+          invoiceNumber: item?.selectedInvoice?.invoiceNumber,
+        };
+      }),
     });
   };
 
@@ -260,14 +276,23 @@ export const ManualReturnScreen: React.FC = () => {
       <ReturnDetailsHeader
         status={'DRAFT'}
         isNew={true}
-        isEmpty={true}
+        isEmpty={_.isEmpty(data)}
         isEdit={false}
         goBack={() => {
           dispatch(updateHeaderVisible(true));
           navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
         }}
+        onCreate={onCreate}
       />
-      <ReturnDetailsSummary status={'draft'} />
+      <ReturnDetailsSummary
+        status={'draft'}
+        createdByName={'You'}
+        createdAt={moment().format('DD/MM/YYYY, hh:mm A')}
+        source={'manual'}
+        returnAmt={sum(data.map((x) => x.pts))}
+        skuCount={data.length !== 0 ? data.length.toString() : '-'}
+        cfaName="Rakesh Bhandari"
+      />
       <LinearGradientCard
         cardStyle={{
           paddingVertical: 10,
@@ -323,7 +348,7 @@ export const ManualReturnScreen: React.FC = () => {
             <AllInclusiveTable columns={columns} data={getRowDataMap(data)} />
             {_.isEmpty(data) ? (
               <EmptyView
-                image={SVGS.NoSearchResults}
+                image={SVGS.SearchView}
                 header={'Search with batch number and add to Return'}
                 subHeader={' '}
               />

@@ -151,9 +151,8 @@ export interface ProductsTaxCategory {
 }
 
 export interface ProductsRequestBody {
-  includeFacets: boolean;
+  includeFacets?: boolean;
   searchKey?: string;
-  // facetFilter?: FacetFilter[];
   includeDivisions?: boolean;
   includeCfas?: boolean;
   includeCollections?: boolean;

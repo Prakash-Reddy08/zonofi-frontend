@@ -5,7 +5,6 @@ import {
   colors,
   getFormattedAmount,
 } from '@zonofi/shared';
-import moment from 'moment';
 import React, { useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
@@ -13,6 +12,13 @@ import OrderTypeTag from '../order-type-tag/order-type-tag';
 /* eslint-disable-next-line */
 export interface ReturnDetailsSummaryProps {
   status: string;
+  refOrderNumber?: string;
+  createdByName?: string;
+  createdAt?: string;
+  source?: string;
+  returnAmt?: number;
+  skuCount?: string;
+  cfaName?: string;
 }
 
 interface Summary {
@@ -25,6 +31,13 @@ interface Summary {
 
 export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   status,
+  refOrderNumber,
+  createdByName,
+  createdAt,
+  source,
+  returnAmt,
+  skuCount,
+  cfaName,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -38,24 +51,32 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   };
 
   const summaryData: Summary[] = [
-    { id: 'erpReturnNo', heading: 'ERP Return Number', value: 'WHW2WE6HD8' },
-    { id: 'createdBy', heading: 'Return Created By', value: 'You' },
+    {
+      id: 'erpReturnNo',
+      heading: 'ERP Return Number',
+      value: refOrderNumber ?? '',
+    },
+    {
+      id: 'createdBy',
+      heading: 'Return Created By',
+      value: createdByName ?? 'You',
+    },
     {
       id: 'createdOn',
       heading: 'Return Created on',
-      value: moment().format('DD/MM/YYYY, hh:mm A'),
+      value: createdAt ?? '',
     },
-    { id: 'mode', heading: 'Mode of Return', value: 'manual' },
-    { id: 'skuCount', heading: 'SKU Count', value: '50' },
+    { id: 'mode', heading: 'Mode of Return', value: source ?? 'manual' },
+    { id: 'skuCount', heading: 'SKU Count', value: skuCount ?? '-' },
     {
       id: 'returnAmount',
-      heading: 'Return Amount',
-      value: getFormattedAmount(20854),
+      heading: 'Return Goods Value',
+      value: getFormattedAmount(returnAmt),
     },
     {
       id: 'cfa',
       heading: 'CFA Name',
-      value: 'Pakshi Nigam',
+      value: cfaName ?? '',
       underline: true,
       color: colors.steelBlue.color,
     },
@@ -71,6 +92,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           </View>
         }
         headingColor={theme.filter.text}
+        headingFont={theme.fontConfig.regular}
       />
     ) : (
       <DetailsItem
@@ -79,6 +101,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         headingColor={theme.filter.text}
         underline={item.underline}
         textColor={item.color}
+        headingFont={theme.fontConfig.regular}
       />
     );
   };

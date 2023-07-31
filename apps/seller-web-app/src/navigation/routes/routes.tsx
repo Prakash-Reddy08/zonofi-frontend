@@ -458,6 +458,12 @@ const linking = (isPharma: boolean) => {
                 searchAndAdd: {
                   path: 'searchAndAdd',
                 },
+                returns: {
+                  path: 'returns',
+                },
+                manualReturn: {
+                  path: 'manualReturn',
+                },
               },
             },
             sales: {
@@ -712,9 +718,6 @@ const linking = (isPharma: boolean) => {
                 selectionhiearachy: {
                   path: 'selectionhiearachy',
                 },
-              },
-              returns: {
-                path: 'returns',
               },
             },
             hierarchy: {
