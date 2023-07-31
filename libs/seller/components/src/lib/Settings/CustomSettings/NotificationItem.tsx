@@ -1,26 +1,17 @@
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import { Text, View, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { AppId, NotificationType} from './NotificationSettings';
+import { } from './NotificationSettings';
 import { Switch } from 'react-native-paper';
 import { ThemeContext } from '@zonofi/shared';
+import {Notification_, NotificationType} from '@zonofi/seller-rtk-store'
 import { SVGS } from '../../Assets';
 
-interface NotificationItem {
-  notificationType: NotificationType;
-  isSelected: boolean;
-  emailSelected: boolean;
-  webSelected: boolean;
-  smsSelected: boolean;
-  appSelected: boolean;
-  isDisabled: boolean;
-  appId: NotificationType | AppId;
-}
 
 interface NotificationItemProps {
   notificationType: NotificationType | any;
-  notificationList: NotificationItem[];
-  setNotification: (item:  NotificationItem[]) => void;
+  notificationList: Notification_[];
+  setNotification: (item:  Notification_[]) => void;
 }
 
 export enum Notifications {

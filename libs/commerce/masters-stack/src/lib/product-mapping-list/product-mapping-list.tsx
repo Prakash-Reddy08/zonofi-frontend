@@ -184,9 +184,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           minQty: selectedProduct?.minOrderQty ?? 0,
           currentStock: selectedProduct?.stock ?? 'NA',
           unitQuantity:
-            Math.ceil(
-              (x.unitQuantity ?? 0) / (selectedProduct?.packSize ?? 1)
-            ) * (selectedProduct?.packSize ?? 1),
+            x.unitQuantity === 0 
+              ? selectedProduct?.minOrderQty : Math.ceil(
+                  (x.unitQuantity ?? 0) / (selectedProduct?.packSize ?? 1)
+                ) * (selectedProduct?.packSize ?? 1),
         };
       } else {
         return x;
