@@ -373,8 +373,8 @@ export const OrderScreen: React.FC = () => {
         coNo={item?.orderMetaData?.erpOrderNumber ?? '-'}
         skuCount={item?.skucount}
         orderedAmt={item?.subTotalWithTaxAmount ?? '0'}
-        invoiceNo={'-'}
-        invoiceAmt={'0'}
+        invoiceNo={item?.invoice?.invoiceLines?.[0]?.invoiceNumber?? '-'}
+        invoiceAmt={item?.invoice?.totalAmount}
         enableDivider={true}
         handleNavigate={() => handleNavigate(item?.id?.toString())}
         orderId={item?.id}
@@ -389,12 +389,11 @@ export const OrderScreen: React.FC = () => {
         orderNo={item?.number}
         date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
         id={item?.id}
-        status={item?.status}
-        coNo={'-'}
+        status={item?.orderState ?? ''}
         skuCount={item?.skuCount}
         orderedAmt={item?.total}
-        invoiceNo={'-'}
-        invoiceAmt={item?.invoiceAmt}
+        invoiceNo={item?.invoice?.invoices?.[0]?.invoiceNumber ?? '-'}
+        invoiceAmt={item.invoice?.totalAmount ?? 0}
         enableDivider={true}
         handleNavigate={handleNavigatePo}
       />
