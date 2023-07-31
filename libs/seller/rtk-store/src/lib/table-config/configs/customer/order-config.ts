@@ -72,12 +72,6 @@ export const customerOrderConfig: Record<
     alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
-  },
-  orderSavings: {
-    name: 'Order Savings',
-    alignment: 'flex-end',
-    isVisible: false,
-    isAdditional: true,
   }, 
   headerDivision: {
     name: 'Header Division',
