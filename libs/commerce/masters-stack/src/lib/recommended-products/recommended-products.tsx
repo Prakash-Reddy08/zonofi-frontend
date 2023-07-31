@@ -42,7 +42,7 @@ export const RecommendedProducts = ({
 
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
 
-  // Details drawer
+  // Details Drawer
   const [productDetailId, setproductDetailId] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
 

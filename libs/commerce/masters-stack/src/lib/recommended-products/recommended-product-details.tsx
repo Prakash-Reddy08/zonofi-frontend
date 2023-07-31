@@ -117,9 +117,17 @@ export const RecommendedProductDetails: React.FC<Props> = ({
             <DetailsItem
               heading={'Batch Number'}
               list={
-                <View style={{ flexDirection: 'row' }}>
+                <View>
                   {currentStockDetailsMock.map((currentStock) => (
-                    <Text>{currentStock.batchNo}</Text>
+                    <Text
+                      style={{
+                        color: theme.text.primary,
+                        fontSize: 16,
+                        paddingTop: 10,
+                      }}
+                    >
+                      {currentStock.batchNo}
+                    </Text>
                   ))}
                 </View>
               }
@@ -129,9 +137,17 @@ export const RecommendedProductDetails: React.FC<Props> = ({
             <DetailsItem
               heading={'Stock'}
               list={
-                <View style={{ flexDirection: 'row' }}>
+                <View>
                   {currentStockDetailsMock.map((currentStock) => (
-                    <Text>{currentStock.stock}</Text>
+                    <Text
+                      style={{
+                        color: theme.text.primary,
+                        fontSize: 16,
+                        paddingTop: 10,
+                      }}
+                    >
+                      {currentStock.stock}
+                    </Text>
                   ))}
                 </View>
               }
@@ -140,9 +156,17 @@ export const RecommendedProductDetails: React.FC<Props> = ({
           <DetailsItem
             heading={'Ordered Date'}
             list={
-              <View style={{ flexDirection: 'row' }}>
+              <View>
                 {currentStockDetailsMock.map((currentStock) => (
-                  <Text>{currentStock.orderedDate}</Text>
+                  <Text
+                    style={{
+                      color: theme.text.primary,
+                      fontSize: 16,
+                      paddingTop: 10,
+                    }}
+                  >
+                    {currentStock.orderedDate}
+                  </Text>
                 ))}
               </View>
             }

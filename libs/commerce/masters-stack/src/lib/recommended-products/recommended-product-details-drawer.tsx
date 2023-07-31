@@ -2,12 +2,10 @@ import React, { useContext, useState } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import Drawer from 'react-modern-drawer';
 import {
-  StyleSheet,
   View,
   Text,
   Modal,
   Image,
-  TouchableOpacity,
 } from 'react-native';
 import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
 import {
@@ -93,7 +91,11 @@ export const RecommendedProductDetailsDrawer: React.FC<Props> = ({
           }
         />
       ),
-      tabView: <RecommendedProductDetails productDetails={productDetails} />,
+      tabView: (
+        <View style={{ marginTop: '2%' }}>
+          <RecommendedProductDetails productDetails={productDetails} />
+        </View>
+      ),
     },
     {
       tabOption: (focus: boolean) => (
@@ -132,13 +134,10 @@ export const RecommendedProductDetailsDrawer: React.FC<Props> = ({
         }}
         overlayOpacity={0.2}
       >
-        <View style={{ flex: 1, justifyContent: 'space-between' }}>
-          <View
-            style={[
-              styles.flex,
-              { backgroundColor: theme.drawer.header, height: '5%' },
-            ]}
-          >
+        <View
+          style={{ flex: 1, height: '100%' }}
+        >
+          <View style={[{ backgroundColor: theme.drawer.header }]}>
             <View
               style={{
                 display: 'flex',
@@ -160,19 +159,19 @@ export const RecommendedProductDetailsDrawer: React.FC<Props> = ({
                 {`${productDetails?.sku} - SKU Code`}
               </Text>
               {isHovered ? (
-                <TouchableOpacity
-                  onPress={closeDrawer}
-                  onPressOut={handlePressOut}
-                >
-                  <Image source={{ uri: SVGS.HoverActive }} />
-                </TouchableOpacity>
+                <img
+                  src={SVGS.HoverActive}
+                  onMouseLeave={handlePressOut}
+                  onClick={() => closeDrawer()}
+                  alt="hover_active_cross_icon"
+                />
               ) : (
-                <TouchableOpacity
-                  onPress={closeDrawer}
-                  onPressIn={handlePressIn}
-                >
-                  <Image source={{ uri: SVGS.Default }} />
-                </TouchableOpacity>
+                <img
+                  src={SVGS.Default}
+                  onMouseEnter={handlePressIn}
+                  onClick={() => closeDrawer()}
+                  alt="cross_icon"
+                />
               )}
             </View>
           </View>
@@ -183,8 +182,3 @@ export const RecommendedProductDetailsDrawer: React.FC<Props> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  flex: {
-    flex: 2,
-  },
-});
