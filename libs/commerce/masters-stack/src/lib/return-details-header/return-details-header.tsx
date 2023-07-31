@@ -1,5 +1,10 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { CustomSvg, ThemeContext, colors } from '@zonofi/shared';
+import {
+  CustomSvg,
+  LoadingSpinner,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -12,7 +17,8 @@ export interface ReturnDetailsHeaderProps {
   isEdit: boolean;
   goBack: () => void;
   returnId?: string;
-  onCreate?: () => void;
+  onAction?: () => void;
+  isLoading?: boolean;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -22,7 +28,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   isEdit,
   goBack,
   returnId,
-  onCreate,
+  onAction,
+  isLoading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -67,8 +74,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const actionButton = (
     text: string,
     backgroundColor: string,
-    disabled: boolean,
-    onPress?: () => void
+    disabled: boolean
   ) => (
     <TouchableOpacity
       style={{
@@ -77,25 +83,31 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           : backgroundColor,
         ...styles.button,
       }}
-      disabled={disabled}
-      onPress={onPress}
+      disabled={disabled || isLoading}
+      onPress={onAction}
     >
-      <Text
-        style={{
-          ...theme.fontConfig.bold,
-          fontSize: 16,
-          color: disabled ? theme.disabledButton.text : colors.white.color,
-        }}
-      >
-        {text}
-      </Text>
-      <Icon
-        type="material"
-        name="check-circle"
-        color={disabled ? theme.disabledButton.text : colors.white.color}
-        size={16}
-        style={{ marginLeft: 8 }}
-      />
+      {isLoading ? (
+        <LoadingSpinner size={'small'} color={colors.white.color} />
+      ) : (
+        <>
+          <Text
+            style={{
+              ...theme.fontConfig.bold,
+              fontSize: 16,
+              color: disabled ? theme.disabledButton.text : colors.white.color,
+            }}
+          >
+            {text}
+          </Text>
+          <Icon
+            type="material"
+            name="check-circle"
+            color={disabled ? theme.disabledButton.text : colors.white.color}
+            size={16}
+            style={{ marginLeft: 8 }}
+          />
+        </>
+      )}
     </TouchableOpacity>
   );
 
@@ -111,12 +123,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         );
       case 'DRAFT':
         return isNew ? (
-          actionButton(
-            'Create Return',
-            colors.steelBlue.color,
-            isEmpty,
-            onCreate
-          )
+          actionButton('Create Return', colors.steelBlue.color, isEmpty)
         ) : isEdit ? (
           actionButton('Save Changes', colors.steelBlue.color, false)
         ) : (
@@ -177,6 +184,8 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     paddingVertical: 8,
     paddingHorizontal: 12,
+    minWidth: 160,
+    justifyContent: 'center',
   },
   vDivider: {
     width: 1,

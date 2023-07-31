@@ -101,20 +101,24 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   }, [searchText]);
 
   const handleKeyDown = (e: any) => {
-    if (multipleKeys && searchText && !_.isEmpty(searchText)) {
-      if (e.code === 'Enter' || e.code === 'Space') {
+    console.log(e, 'handleKeyDown');
+    if (multipleKeys && searchText) {
+      if (
+        (!_.isEmpty(searchText) && e.code === 'Space') ||
+        e.code === 'Enter'
+      ) {
         dispatch(addSearchKeyToList(searchText));
         dispatch(updateSearchKey(''));
         inputRef.current?.clear();
         inputRef.current?.focus();
-        e.code === 'Enter' && handleKeyEnter && handleKeyEnter();
       }
-    } else if (handleKeyEnter && e.code === 'Enter') {
+    }
+    if (e.code === 'Enter' && handleKeyEnter) {
+      inputRef.current?.clear();
       handleKeyEnter();
     } else if (e.code === 'Tab') {
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
-      console.log('listItemRefs: ', listItemRefs);
       listItemRefs?.current[0].focus();
       const tempArr = keyboardItemMetaData?.slice();
       if (tempArr && tempArr[0]) {

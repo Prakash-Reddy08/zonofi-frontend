@@ -105,6 +105,7 @@ export const ManualReturnScreen: React.FC = () => {
             : { ...x, pts: Number(x.listPrice) };
         });
       setData([...data, ...temp]);
+      setShowSearchCard(true);
     }
   }, [searchResults]);
 
@@ -275,14 +276,15 @@ export const ManualReturnScreen: React.FC = () => {
     <View style={{ paddingHorizontal: 10, flex: 1, paddingBottom: 10 }}>
       <ReturnDetailsHeader
         status={'DRAFT'}
-        isNew={true}
+        isNew={!response.isSuccess}
         isEmpty={_.isEmpty(data)}
         isEdit={false}
         goBack={() => {
           dispatch(updateHeaderVisible(true));
           navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
         }}
-        onCreate={onCreate}
+        onAction={onCreate}
+        isLoading={response.isLoading}
       />
       <ReturnDetailsSummary
         status={'draft'}
