@@ -165,6 +165,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
       if (manualMappingResponse?.data?.statusCode === 200) {
         manualMappingResponse?.data?.records.forEach((e) => {
           if (e.status === 'MAPPED') {
+            setOpen(false);
             onMappingSuccess && onMappingSuccess(e);
           } else {
             dispatch(
