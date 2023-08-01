@@ -372,6 +372,8 @@ export const OrderDetailsScreen: React.FC = () => {
                 },
                 showSearchCard: showSearchCard,
                 isLoading: searchResponse?.isLoading,
+                placeholderText:
+                  'Search by Order Number, PO Number and Company Order Number',
               }}
               columnsFilter={{
                 columns: additionalColumns,

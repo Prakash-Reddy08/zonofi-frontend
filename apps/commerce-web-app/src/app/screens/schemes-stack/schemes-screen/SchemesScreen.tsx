@@ -144,11 +144,8 @@ export const SchemesScreen: React.FC = () => {
         skuCode: skuCode,
         sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
-        startDate: moment(startDate?.toString()).format(
-          'YYYY-MM-DD'),
-        endDate: moment(endDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
+        startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
+        endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
@@ -428,6 +425,7 @@ export const SchemesScreen: React.FC = () => {
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
               isLoading: searchSchemesResponse?.isLoading,
+              placeholderText: 'Search by SKU Code, Title',
             }}
             iconViewColor={theme.table.linearGradient.primary}
           />

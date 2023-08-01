@@ -292,6 +292,16 @@ export type PrincipalProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type CustomerManualReturnColumnKey =
+  | 'batchNo'
+  | 'product'
+  | 'expiryDate'
+  | 'pts'
+  | 'invoiceNo'
+  | 'category'
+  | 'returnQty'
+  | 'delete';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -311,22 +321,24 @@ export type TableKey =
   | 'principalProducts'
   | 'returns'
   | 'returnDetails'
+  | 'customerReturns'
+  | 'customerManualReturn'
   | 'bankAccounts'
   | 'upiIds';
 
-  export type BankAccountColumnKey =
-   | 'bankName'
-   | 'accountNumber'
-   | 'accountHolderName'
-   | 'ifscCode'
-   | 'alias'
-   | 'settings'
+export type BankAccountColumnKey =
+  | 'bankName'
+  | 'accountNumber'
+  | 'accountHolderName'
+  | 'ifscCode'
+  | 'alias'
+  | 'settings';
 
-  export type UPIIdColumnKey =
-    | 'UPIId'
-    | 'phoneNumber'
-    | 'UPIAccountHolderName'
-    | 'settings';
+export type UPIIdColumnKey =
+  | 'UPIId'
+  | 'phoneNumber'
+  | 'UPIAccountHolderName'
+  | 'settings';
 
 export interface ColumnConfig {
   name: string;
@@ -701,11 +713,11 @@ export interface Theme {
     manual: TagStyle;
   };
   returnTooltipTags: {
-    accepted: TooltipStyle,
-    rejected: TooltipStyle,
-    templateNotFound: TooltipStyle,
-    ticketCreated: TooltipStyle,
-  }
+    accepted: TooltipStyle;
+    rejected: TooltipStyle;
+    templateNotFound: TooltipStyle;
+    ticketCreated: TooltipStyle;
+  };
   orderStatusTags: {
     submitted: TagStyle;
     waiting: TagStyle;

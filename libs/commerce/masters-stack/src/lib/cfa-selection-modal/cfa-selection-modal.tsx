@@ -7,7 +7,8 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import _ from 'lodash';
+import React, { useContext, useState } from 'react';
 import { Text, View } from 'react-native';
 
 /* eslint-disable-next-line */
@@ -24,6 +25,8 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const [selectedCfa, setSelectedCfa] = useState<DropDownOptions>();
 
   const cfaList: DropDownOptions[] = [
     {
@@ -47,14 +50,11 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
       customModalCloseButtonStyle={{
         backgroundColor: colors.manatee.color,
         color: theme.closeIcon,
-        height: 24,
-        width: 24,
-        borderRadius: 24,
-        alignSelf: 'center',
+        borderRadius: 25,
       }}
       customModalStyle={{
         borderRadius: 22,
-        width: '30%',
+        width: '40%',
       }}
       modalContent={
         <View style={{ paddingHorizontal: '10%', paddingVertical: '5%' }}>
@@ -89,16 +89,24 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
               title={'CFA Selection*'}
               optionList={cfaList}
               inlineView={true}
+              onSelect={(id) =>
+                setSelectedCfa(cfaList.find((x) => x.id === id))
+              }
+              initialValue={selectedCfa ? [selectedCfa] : null}
             />
           </View>
           <Button
-            variant="gradient"
+            disabled={_.isUndefined(selectedCfa)}
+            variant={selectedCfa ? 'gradient' : 'plain'}
+            plainColor={theme.disabledButton.background}
             gradientColors={Object.values(theme.gradientFilter)}
             text={'Continue'}
             textStyle={{
               ...theme.fontConfig.bold,
               fontSize: 16,
-              color: colors.white.color,
+              color: selectedCfa
+                ? colors.white.color
+                : theme.disabledButton.text,
             }}
             outerStyle={{ marginHorizontal: '10%' }}
             onPress={onSubmit}

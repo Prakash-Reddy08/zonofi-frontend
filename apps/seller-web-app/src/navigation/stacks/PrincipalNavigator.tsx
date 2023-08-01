@@ -127,7 +127,16 @@ const PrincipalsNavigator = () => {
             name="returnsDetails"
             component={CommerceWebApp}
             options={{
-              headerShown:false
+              headerShown: false,
+              header: () => <PrincipalHeader />,
+            }}
+          />
+          <Principal.Screen
+            name="manualReturn"
+            component={CommerceWebApp}
+            options={{
+              headerShown: false,
+              header: () => <PrincipalHeader />,
             }}
           />
           <Principal.Screen

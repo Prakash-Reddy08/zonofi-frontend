@@ -39,7 +39,7 @@ export default (props) => {
         },
       ]}
     >
-      <Hoverable style={{}}>
+      <Hoverable>
         {({ hovered }) => (
           <TouchableOpacity
             style={[
@@ -81,7 +81,6 @@ export default (props) => {
           </TouchableOpacity>
         )}
       </Hoverable>
-
       <Hoverable>
         {({ hovered }) => (
           <TouchableOpacity

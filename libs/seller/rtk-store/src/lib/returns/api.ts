@@ -6,7 +6,11 @@ import {
     FetchReturnOrdersResponse,
     GetReturnsRequest,
     FetchReturnOrderDetailsResponse,
-    GetReturnOrderRequest
+    GetReturnOrderRequest,
+    BatchSearchRequest,
+    BatchSearchResponse,
+    CreateReturnRequest,
+    ReturnOrder,
 } from './model'
 
 export const returnsApi = Api.injectEndpoints({
@@ -31,11 +35,33 @@ export const returnsApi = Api.injectEndpoints({
                 body: args.body
             })
         }),
+        batchSearch: builder.mutation<BatchSearchResponse[], BatchSearchRequest>({
+            query(arg) {
+                const { sellerWorkspace, ...body } = arg;
+                return {
+                    url: `claims/batch/${sellerWorkspace}/search/`,
+                    body: body,
+                    method: 'POST',
+                };
+            },
+        }),
+        createReturn: builder.mutation<ReturnOrder, CreateReturnRequest>({
+            query(arg) {
+                const { sellerWorkspace, ...body } = arg;
+                return {
+                    url: `claims/return-orders/${sellerWorkspace}`,
+                    body: body,
+                    method: 'POST',
+                };
+            },
+        }),
 
     })
 })
 
 export const {
+    useBatchSearchMutation,
+    useCreateReturnMutation,
     useGetReturnsMutation,
-    useGetReturnDetailsMutation
-} = returnsApi
+    useGetReturnDetailsMutation,
+} = returnsApi;

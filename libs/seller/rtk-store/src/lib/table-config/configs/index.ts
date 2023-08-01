@@ -10,4 +10,5 @@ export * from './principal';
 export * from './cfa';
 export * from './returns-all-config'
 export * from './returns-details-config'
+export * from './returns-all-config';
 export * from './accounts';

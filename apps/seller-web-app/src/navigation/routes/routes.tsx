@@ -458,6 +458,12 @@ const linking = (isPharma: boolean) => {
                 searchAndAdd: {
                   path: 'searchAndAdd',
                 },
+                returns: {
+                  path: 'returns',
+                },
+                manualReturn: {
+                  path: 'manualReturn',
+                },
               },
             },
             sales: {
@@ -713,9 +719,6 @@ const linking = (isPharma: boolean) => {
                   path: 'selectionhiearachy',
                 },
               },
-              returns: {
-                path: 'returns'
-              }
             },
             hierarchy: {
               path: 'hierarchy',
@@ -740,18 +743,18 @@ const linking = (isPharma: boolean) => {
             settings: {
               path: 'myAccount',
               screens: {
-              firmDetails: {
-                path: 'firmDetails'
-              },
-              credentials: {
-                path: 'credentials'
-              },
+                firmDetails: {
+                  path: 'firmDetails',
+                },
+                credentials: {
+                  path: 'credentials',
+                },
                 payment: {
                   path: 'payment',
                 },
-              notifications: {
-                path: 'notifications',
-              },
+                notifications: {
+                  path: 'notifications',
+                },
               },
             },
             imports: {
@@ -811,7 +814,6 @@ function Routes() {
       activeHandlerRef.current(event);
     }
   };
-
 
   useEffect(() => {
     document.addEventListener('keydown', customKeydownHandler);

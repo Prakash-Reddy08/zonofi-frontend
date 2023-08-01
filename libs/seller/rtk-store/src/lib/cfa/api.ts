@@ -84,13 +84,11 @@ export const cfaApi = Api.injectEndpoints({
     }),
     createCfa: builder.mutation<LocationDetails, CfaUpdateRequest>({
       query(arg) {
-        {
-          return {
-            url: 'fulfillment-locations',
-            method: 'POST',
-            body: arg,
-          };
-        }
+        return {
+          url: 'fulfillment-locations',
+          method: 'POST',
+          body: arg,
+        };
       },
     }),
     assignCustomerToCfaAndDivision: builder.mutation<
@@ -98,24 +96,20 @@ export const cfaApi = Api.injectEndpoints({
       AssignRequest
     >({
       query(arg) {
-        {
-          return {
-            url: `cfa/customer`,
-            method: 'POST',
-            body: arg,
-          };
-        }
+        return {
+          url: `cfa/customer`,
+          method: 'POST',
+          body: arg,
+        };
       },
     }),
     assignTeamMemberToCfa: builder.mutation<CfaResponse, AssignRequest>({
       query(arg) {
-        {
-          return {
-            url: `fulfillment-locations/team-member/add`,
-            method: 'POST',
-            body: arg,
-          };
-        }
+        return {
+          url: `fulfillment-locations/team-member/add`,
+          method: 'POST',
+          body: arg,
+        };
       },
     }),
     removeCustomerFromCfaAndDivision: builder.mutation<string, RemoveRequest>({

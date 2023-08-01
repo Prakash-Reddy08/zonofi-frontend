@@ -16,7 +16,7 @@ import { Divider } from 'react-native-paper';
 
 export interface OrderTypeTagProps {
   type: string;
-  category:'Order'|'Return'
+  category: 'Order' | 'Return';
   fileDateTime?: string;
   downloadFile?: () => void;
 }
@@ -31,7 +31,8 @@ interface OrderTypeConfig {
 }
 
 export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
-  type,category,
+  type,
+  category,
   fileDateTime,
   downloadFile,
 }) => {

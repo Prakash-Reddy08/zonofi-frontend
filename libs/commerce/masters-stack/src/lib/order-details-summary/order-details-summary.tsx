@@ -134,11 +134,10 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'invoicedItems',
       header: 'Invoiced Items',
-      value: `${
-        isFinite(Number(summary?.invoiceSummary?.invoicedItem))
+      value: `${isFinite(Number(summary?.invoiceSummary?.invoicedItem))
           ? summary?.invoiceSummary?.invoicedItem
           : 0
-      } Of ${isFinite(Number(summary?.skucount)) ? summary?.skucount : 0}`,
+        } Of ${isFinite(Number(summary?.skucount)) ? summary?.skucount : 0}`,
       bold: true,
     },
     {
@@ -173,7 +172,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
               <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
                 <OrderTypeTag
                   type={item.value}
-                  category='Order'
+                  category="Order"
                   fileDateTime={summary?.documentDate}
                   downloadFile={onDownload}
                 />
@@ -213,7 +212,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         <LoadingSpinner size={'large'} />
       ) : (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'center'}}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             {upperSection
               .filter((x) => (!isCfaView ? x.id !== 'distributor' : x))
               .map((item) => displayData(item))}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import moment from 'moment';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -444,8 +444,8 @@ export const OrderScreen: React.FC = () => {
       const selectedDateFilters = location?.state?.appliedFilters
         ?.calendarInputItem
         ? (Object.entries(
-            location?.state?.appliedFilters?.calendarInputItem
-          ).flat(1)[0] as string)
+          location?.state?.appliedFilters?.calendarInputItem
+        ).flat(1)[0] as string)
         : '';
       if (!_.isEmpty(selectedDateFilters)) {
         const temp = selectedDateFilters.split('-');
@@ -604,7 +604,7 @@ export const OrderScreen: React.FC = () => {
             pageNo: selectedTab === 0 ? pageNo : poPageNo,
             lastPage: Math.ceil(
               getPaginationField('totalRecords') /
-                (selectedTab === 0 ? pageSize : poPageSize)
+              (selectedTab === 0 ? pageSize : poPageSize)
             ),
             pageSize: selectedTab === 0 ? pageSize : poPageSize,
             setPageSize: onSelectPage,
@@ -644,6 +644,8 @@ export const OrderScreen: React.FC = () => {
               selectedTab === 0
                 ? orderSearchResponse?.isLoading
                 : poOrderSearchResponse?.isLoading,
+            placeholderText:
+              'Search by Order Number, PO Number and Company Order Number',
           }}
           extraJSXElements={
             selectedPrincipal.type === 'P'

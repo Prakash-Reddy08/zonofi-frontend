@@ -71,7 +71,6 @@ export const DivisionScreen: React.FC = () => {
     }
   }, [searchTerm]);
 
-
   useEffect(() => {
     if (response?.isSuccess) {
       setData(response.data.divisions);
@@ -209,6 +208,7 @@ export const DivisionScreen: React.FC = () => {
             renderSearchCard: renderSearchCard,
             searchData: searchResponse?.data?.divisions,
             showSearchCard: showSearchCard,
+            placeholderText: 'Search by Division Name, Division Code ....',
             isLoading: searchResponse?.isLoading,
           }}
           iconViewColor={theme.table.linearGradient.primary}

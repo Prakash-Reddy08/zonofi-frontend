@@ -1,28 +1,363 @@
 import {
+  CreateReturnSearch,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
 } from '@zonofi/commerce-masters-stack';
-import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
-import { LinearGradientCard } from '@zonofi/shared';
-import React from 'react';
+import {
+  BatchSearchRequest,
+  BatchSearchResponse,
+  dispatch,
+  getConfigByTableKey,
+  getPrincipalWorkspaceDetails,
+  getSearchKeyList,
+  updateHeaderVisible,
+  useAppSelector,
+  useBatchSearchMutation,
+  useCreateReturnMutation,
+  useGetProductsListMutation,
+} from '@zonofi/seller-rtk-store';
+import {
+  AllInclusiveTable,
+  LinearGradientCard,
+  Tag,
+  ThemeContext,
+  colors,
+  getFormattedAmount,
+} from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../navigation';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
+import moment from 'moment';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { SVGS } from '@zonofi/commerce-design-system';
+import _, { sum } from 'lodash';
 
 export const ManualReturnScreen: React.FC = () => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const navigate = useNavigate();
+  const [openCalender, setOpenCalender] = useState(false);
+  const [dateSelectionRange, setDateSelectionRange] = useState({
+    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
+  });
+  const [showSearchCard, setShowSearchCard] = useState(false);
+
+  const [data, setData] = useState<BatchSearchResponse[]>([]);
+
+  const columnConfig = useAppSelector(
+    getConfigByTableKey('customerManualReturn')
+  );
+  const searchKeyList = useAppSelector(getSearchKeyList);
+  const [search, searchResults] = useBatchSearchMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [createReturn, response] = useCreateReturnMutation();
+  const [fetchProducts, product] = useGetProductsListMutation();
+
+  const columns = useReactTableCell(
+    columnConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {}
+  );
+
+  let payload: BatchSearchRequest = {
+    sellerWorkspace: selectedPrincipal?.sellerId,
+    batchCodes: [],
+    productVariantIds: [],
+    includeProduct: true,
+    includeInvoice: true,
+    customerId: selectedPrincipal?.inviteId,
+  };
+
+  const handleSearchEnter = (type: 'batch' | 'product') => {
+    if (type === 'batch') {
+      payload = { ...payload, batchCodes: searchKeyList };
+      search(payload);
+    } else if (type === 'product') {
+      searchKeyList.map((searchKey) =>
+        fetchProducts({
+          workspaceId: selectedPrincipal?.sellerId,
+          params: { customerWorkspaceId: selectedPrincipal?.customerId },
+          body: { skuCode: searchKey },
+        })
+      );
+    }
+  };
+
+  useEffect(() => {
+    if (searchResults.isSuccess && searchResults.data) {
+      const allIds = data.map((x) => x.id);
+      const temp = searchResults.data
+        .filter((item) => !allIds.includes(item.id))
+        .map((x) => {
+          return !_.isEmpty(x.invoiceLines)
+            ? {
+                ...x,
+                selectedInvoice: x.invoiceLines[0],
+                pts: Number(x.invoiceLines[0].listPrice),
+              }
+            : { ...x, pts: Number(x.listPrice) };
+        });
+      setData([...data, ...temp]);
+      setShowSearchCard(true);
+    }
+  }, [searchResults]);
+
+  const handleChange = (txt: string, id: any, field: string) => {
+    const temp = data.map((x) => {
+      return x.id === id
+        ? field === 'returnQty'
+          ? { ...x, returnQty: !_.isNaN(Number(txt)) ? Number(txt) : 0 }
+          : field === 'invoice'
+          ? {
+              ...x,
+              selectedInvoice: { ...x.selectedInvoice, invoiceNumber: txt },
+            }
+          : x
+        : x;
+    });
+    setData(temp);
+  };
+
+  const renderSearchCard = (type: 'batch' | 'product') => {
+    const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
+    let temp: string[] = [];
+    if (type === 'batch') {
+      temp = searchResults?.data?.map((x) => x?.batchCode?.toLowerCase());
+    } else if (type === 'product') {
+      temp = searchResults?.data?.map((x) =>
+        x?.productVariant?.sku?.toLowerCase()
+      );
+    }
+    const remainingKeys = searchKeys?.filter((x) => !temp?.includes(x));
+    // dispatch(updateSearchKeyList([]));
+    return (
+      <View
+        style={{
+          backgroundColor: theme.table.linearGradient.primary,
+          paddingHorizontal: 12,
+          paddingVertical: 10,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: 12,
+              color: theme.status.danger,
+            }}
+          >
+            {`These ${
+              type === 'batch' ? 'batches' : 'products'
+            } are not found:`}
+          </Text>
+          {remainingKeys?.map((item: string) => (
+            <Tag style={theme.searchKeyTags} label={item} />
+          ))}
+        </View>
+        <Text
+          style={{
+            ...theme.fontConfig.bold,
+            fontSize: 12,
+            color: theme.status.success,
+          }}
+          onPress={() => setShowSearchCard(false)}
+        >
+          Clear Results
+        </Text>
+      </View>
+    );
+  };
+
+  const handleSelect = (id: string, invoiceId: string) => {
+    const temp = data.map((x) => {
+      return x.id === id
+        ? {
+            ...x,
+            selectedInvoice: x.invoiceLines.find(
+              (invoice) => invoice.invoiceId === invoiceId
+            ),
+            pts: Number(
+              x.invoiceLines.find((invoice) => invoice.invoiceId === invoiceId)
+                ?.listPrice ?? x.listPrice
+            ),
+          }
+        : x;
+    });
+    setData(temp);
+  };
+
+  const getRowDataMap = (data: BatchSearchResponse[]) => {
+    return data.map((item) => {
+      return {
+        id: item?.id,
+        batchNo: item?.batchCode,
+        product: [
+          item?.productVariant?.skuName,
+          <Text
+            style={{
+              ...theme.fontConfig.regular,
+              color: colors.steelBlue.color,
+              textDecorationLine: 'underline',
+              fontSize: 12,
+            }}
+          >
+            {item?.productVariant?.sku}
+          </Text>,
+        ],
+        expiryDate: moment(item?.expiryDate).format('DD/MM/YYYY'),
+        pts: getFormattedAmount(item?.pts),
+        invoiceNo: _.isEmpty(item.invoiceLines)
+          ? {
+              default: '',
+              handleChange: (text, id) => handleChange(text, id, 'invoice'),
+              placeHolder: 'Enter invoice no.',
+            }
+          : {
+              list: item.invoiceLines.map((x) => {
+                return { id: x.invoiceId, mainText: x.invoiceNumber };
+              }),
+              selectedValue: {
+                id: item.selectedInvoice.invoiceId,
+                mainText: item.selectedInvoice.invoiceNumber,
+              },
+              onSelect: handleSelect,
+            },
+        category:
+          item?.category === 'expired' ? (
+            <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+          ) : (
+            'Not Expired'
+          ),
+        returnQty: {
+          default: item?.returnQty ?? 0,
+          handleChange: (text, id) => handleChange(text, id, 'returnQty'),
+        },
+        delete: (
+          <TouchableOpacity
+            onPress={() => setData(data.filter((x) => x.id !== item.id))}
+          >
+            <Image source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }} />
+          </TouchableOpacity>
+        ),
+      };
+    });
+  };
+
+  const onCreate = () => {
+    createReturn({
+      sellerWorkspace: selectedPrincipal?.sellerId,
+      customerId: selectedPrincipal?.inviteId,
+      cfaId: 'test0023',
+      importSource: 'manual',
+      orderPlacedAt: moment().format('YYYY/MM/DD'),
+      lines: data?.map((item) => {
+        return {
+          productVariantId: item?.productVariantId,
+          invoiceId: item?.selectedInvoice?.invoiceId,
+          batchId: item?.id,
+          quantity: item?.returnQty ?? 0,
+          invoiceNumber: item?.selectedInvoice?.invoiceNumber,
+        };
+      }),
+    });
+  };
+
   return (
-    <LinearGradientCard>
+    <View style={{ paddingHorizontal: 10, flex: 1, paddingBottom: 10 }}>
       <ReturnDetailsHeader
         status={'DRAFT'}
-        isNew={false}
-        isEmpty={false}
+        isNew={!response.isSuccess}
+        isEmpty={_.isEmpty(data)}
         isEdit={false}
         goBack={() => {
           dispatch(updateHeaderVisible(true));
           navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
         }}
+        onAction={onCreate}
+        isLoading={response.isLoading}
       />
-      <ReturnDetailsSummary status={'draft'} />
-    </LinearGradientCard>
+      <ReturnDetailsSummary
+        status={'draft'}
+        createdByName={'You'}
+        createdAt={moment().format('DD/MM/YYYY, hh:mm A')}
+        source={'manual'}
+        returnAmt={sum(data.map((x) => x.pts))}
+        skuCount={data.length !== 0 ? data.length.toString() : '-'}
+        cfaName="Rakesh Bhandari"
+      />
+      <LinearGradientCard
+        cardStyle={{
+          paddingVertical: 10,
+          flex: 1,
+          borderRadius: 4,
+        }}
+      >
+        <View style={{ paddingHorizontal: 20 }}>
+          <CustomHeader
+            left={['search']}
+            right={['filter', 'calendar']}
+            search={{
+              custom: (
+                <CreateReturnSearch
+                  handleSearch={handleSearchEnter}
+                  renderSearchCard={renderSearchCard}
+                  showSearchCard={showSearchCard}
+                />
+              ),
+            }}
+            filter={{ listInputItemOptions: [] }}
+            calendar={{
+              open: openCalender,
+              setOpen: setOpenCalender,
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+            }}
+          />
+        </View>
+        <View style={{ zIndex: -1 }}>
+          <View
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: colors.antiqueWhite.opacity40,
+              height: 24,
+            }}
+          >
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 12,
+                color: colors.milkChocolate.color,
+                textAlign: 'center',
+              }}
+            >
+              PTS and Values shown here are subject to change based on GST
+              exemption, actual selling price and principal discretion. All
+              values are exclusive of tax.
+            </Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <AllInclusiveTable columns={columns} data={getRowDataMap(data)} />
+            {_.isEmpty(data) ? (
+              <EmptyView
+                image={SVGS.SearchView}
+                header={'Search with batch number and add to Return'}
+                subHeader={' '}
+              />
+            ) : null}
+          </View>
+        </View>
+      </LinearGradientCard>
+    </View>
   );
 };

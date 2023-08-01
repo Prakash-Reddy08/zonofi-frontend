@@ -1,4 +1,5 @@
 export * from './lib/returns-details-list/returns-details-list';
+export * from './lib/create-return-search/create-return-search';
 export * from './lib/return-tooltip-tag/return-tooltip-tag';
 export * from './lib/returns-drafts-list/returns-drafts-list';
 export * from './lib/returns-all-list/returns-all-list';

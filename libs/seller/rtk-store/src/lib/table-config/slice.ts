@@ -21,7 +21,8 @@ import {
   returnsConfig,
   returnDetailsConfig,
   bankAccountConfig,
-  upiIdConfig
+  upiIdConfig,
+  customerManualReturnConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -50,6 +51,8 @@ export const initialTableConfigState: TableConfig = {
     principalProducts: principalProductConfig,
     returns:returnsConfig,
     returnDetails:returnDetailsConfig,
+    customerReturns: returnsConfig,
+    customerManualReturn: customerManualReturnConfig,
     bankAccounts: bankAccountConfig,
     upiIds: upiIdConfig,
   },

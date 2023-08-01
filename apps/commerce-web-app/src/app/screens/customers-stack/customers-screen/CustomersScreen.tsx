@@ -403,6 +403,8 @@ const Customers: React.FC = () => {
                 searchData: customerSearchListRes?.data?.customers ?? [],
                 showSearchCard: showSearchCard,
                 isLoading: customerSearchListRes?.isLoading,
+                placeholderText:
+                  'Search by Customer Name, Customer Code, Mobile Number',
               }}
             />
           </View>

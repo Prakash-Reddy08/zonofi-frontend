@@ -1,8 +1,14 @@
-import { colors, ThemeContext, useKeyPress, LoadingSpinner, KeyboardItemMetaData, scrollToItem, Tag} from '@zonofi/shared';
+import {
+  colors,
+  ThemeContext,
+  LoadingSpinner,
+  KeyboardItemMetaData,
+  scrollToItem,
+  Tag,
+} from '@zonofi/shared';
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-  FlatList,
   TouchableOpacity,
   View,
   StyleSheet,
@@ -31,8 +37,12 @@ import { Z_SVGS } from '../assets';
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
   data?: any[];
-  handleKeyEnter: () => void;
-  renderSearchCard?: (item: any, search: string, keyboardItemMetaData?: KeyboardItemMetaData) => JSX.Element;
+  handleKeyEnter?: () => void;
+  renderSearchCard?: (
+    item: any,
+    search: string,
+    keyboardItemMetaData?: KeyboardItemMetaData
+  ) => JSX.Element;
   showSearchCard?: boolean;
   viewColor?: string;
   placeholderText?: string;
@@ -40,6 +50,7 @@ export interface CustomSearchBarProps {
   onCancelSearch?: () => void;
   isLoading?: boolean;
   multipleKeys?: boolean;
+  borderless?: boolean;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -53,21 +64,22 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   onCancelSearch,
   isLoading,
   multipleKeys = false,
+  borderless = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const searchList = []
-  const searchText = useAppSelector(getSearchKey)
-  const getSearchText = useAppSelector(getSearchKey);
-  const [text, setText] = useState('');
+  const searchText = useAppSelector(getSearchKey);
+  const searchList = useAppSelector(getSearchKeyList);
 
   const [currentActiveIndex, setCurrentActiveIndex] = useState(-1);
 
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
 
-  const [keyboardItemMetaData, setSearchItemMetaData] = useState<KeyboardItemMetaData[]>([]);
+  const [keyboardItemMetaData, setSearchItemMetaData] = useState<
+    KeyboardItemMetaData[]
+  >([]);
 
   const onCancel = () => {
     if (multipleKeys) {
@@ -84,29 +96,29 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     inputRef.current?.focus();
   }, []);
 
-  // useEffect(() => {
-  //   getSearch && getSearch(text ?? '');
-  //   text?.length === 0 && dispatch(updateSearchKey(''));
-  // }, [text]);
-
-  const onSubmit = (searchText: string) => {
-    if (searchText.length > 2) {
-      dispatch(updateSearchKey(searchText));
-      dispatch(updateSearchActive(true));
-    }
-  };
+  React.useEffect(() => {
+    getSearch && getSearch(searchText ?? '');
+  }, [searchText]);
 
   const handleKeyDown = (e: any) => {
-    if (e.nativeEvent.key === 'Enter') {
-      if (multipleKeys && searchText) {
+    console.log(e, 'handleKeyDown');
+    if (multipleKeys && searchText) {
+      if (
+        (!_.isEmpty(searchText) && e.code === 'Space') ||
+        e.code === 'Enter'
+      ) {
         dispatch(addSearchKeyToList(searchText));
         dispatch(updateSearchKey(''));
+        inputRef.current?.clear();
+        inputRef.current?.focus();
       }
+    }
+    if (e.code === 'Enter' && handleKeyEnter) {
+      inputRef.current?.clear();
       handleKeyEnter();
     } else if (e.code === 'Tab') {
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
-      console.log("listItemRefs: ", listItemRefs)
       listItemRefs?.current[0].focus();
       const tempArr = keyboardItemMetaData?.slice();
       if (tempArr && tempArr[0]) {
@@ -114,18 +126,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       }
       setSearchItemMetaData(tempArr);
       setCurrentActiveIndex(0);
-    } else if(e.nativeEvent.key === 'Escape'){
+    } else if (e.nativeEvent.key === 'Escape') {
       onCancel();
-    }
-    if (
-      multipleKeys &&
-      e.nativeEvent.key === ' ' &&
-      searchText &&
-      !_.isEmpty(searchText)
-    ) {
-      dispatch(addSearchKeyToList(searchText));
-      dispatch(updateSearchKey(''));
-      inputRef.current?.clear();
     }
   };
 
@@ -136,7 +138,6 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
   const handleChange = (txt: string) => {
     functionDebounce(txt);
-    setText(txt);
     setCurrentActiveIndex(-1);
   };
 
@@ -194,7 +195,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       }
       setCurrentActiveIndex(newCurrentIndex);
     }
-  }
+  };
 
   useEffect(() => {
     dispatch(updateActiveKeyboardHandler(handleKeyEvents));
@@ -234,13 +235,13 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
   useEffect(() => {
     const tempArr: KeyboardItemMetaData[] = [];
-    data?.forEach((item, index) => {
+    data?.forEach((_item, index) => {
       tempArr.push({
         keyboardAddToCart: false,
         keyboardIsActive: false,
         keyboardEditQty: false,
         keyboardCallback: keyboardCallback,
-        keyboardListIndex: index
+        keyboardListIndex: index,
       });
     });
     setSearchItemMetaData(tempArr);
@@ -251,9 +252,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       <View
         style={[
           styles.container,
-          {
-            backgroundColor: viewColor,
-          },
+          { borderWidth: borderless ? 0 : 1, backgroundColor: viewColor },
         ]}
       >
         <View style={[styles.inputBox]}>
@@ -287,7 +286,6 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               color: theme.text.primary,
               ...theme.fontConfig.semiBold,
             }}
-            value={text}
             onKeyPress={handleKeyDown}
             onChangeText={handleChange}
             ref={inputRef}
@@ -295,14 +293,32 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             placeholderTextColor={'rgba(0,0,0,0.5)'}
           />
         </View>
-        <TouchableOpacity onPress={onCancel}>
-          <Icon
-            type={'antdesign'}
-            name={'close'}
-            color={theme.text.primary}
-            size={20}
-          />
-        </TouchableOpacity>
+        {multipleKeys ? (
+          <Text
+            style={{
+              ...theme.fontConfig.regular,
+              color: colors.grey.color,
+              fontSize: 10,
+            }}
+          >
+            <Icon
+              type="antdesign"
+              name="enter"
+              size={8}
+              color={colors.grey.color}
+            />{' '}
+            Press Enter
+          </Text>
+        ) : (
+          <TouchableOpacity onPress={onCancel}>
+            <Icon
+              type={'antdesign'}
+              name={'close'}
+              color={theme.text.primary}
+              size={20}
+            />
+          </TouchableOpacity>
+        )}
       </View>
       {showSearchCard &&
         renderSearchCard &&
@@ -319,85 +335,89 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               },
             ]}
           >
-            {!_.isEmpty(data)
-              ? getSearchText?.length > 2 && (
-                  <View
-                    style={{
-                      maxHeight: 350,
-                      overflow: 'scroll',
-                    }}
-                    ref={containerRef}
-                  >
-                    {data?.map((item, index) => {
-                      const isSelected = currentActiveIndex === index;
-                      if(keyboardItemMetaData[index]){
-                        if(isSelected){
-                          keyboardItemMetaData[index].keyboardIsActive = true;
-                        } else {
-                          keyboardItemMetaData[index].keyboardIsActive = false;
-                        }
+            {isLoading ? (
+              <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+                <LoadingSpinner size={'large'} />
+              </View>
+            ) : !_.isEmpty(data) ? (
+              searchText?.length > 2 && (
+                <View
+                  style={{
+                    maxHeight: 350,
+                    overflow: 'scroll',
+                  }}
+                  ref={containerRef}
+                >
+                  {data?.map((item, index) => {
+                    const isSelected = currentActiveIndex === index;
+                    if (keyboardItemMetaData[index]) {
+                      if (isSelected) {
+                        keyboardItemMetaData[index].keyboardIsActive = true;
+                      } else {
+                        keyboardItemMetaData[index].keyboardIsActive = false;
                       }
-                      // if(isSelected && text !== item?.productVariants[0]?.name){
-                      //   setText(item?.productVariants[0]?.name)
-                      // }
-                      return (
-                        <View
-                          key={index}
-                          ref={(ref) => (listItemRefs.current[index] = ref)}
-                        >
-                          {
-                            //@ts-ignore
-                            renderSearchCard(item, text, keyboardItemMetaData[index] ?? {})
-                          }
-                        </View>
-                      );
-                    })}
-                  </View>
-                )
-              : // (
-                //     <FlatList
-                //       ref={scrollContainerRef}
-                //       data={data}
-                //       style={{
-                //         maxHeight: hp(30),
-                //       }}
-                //       renderItem={({ item, index }) => {
-                //         const isSelected = currentIndex === index;
-                //         return (
-                //           <View
-                //             style={[
-                //               isSelected ? styles.highlightedItem : {},
-                //               { width: '90%' },
-                //             ]}
-                //             key={index}
-                //             //@ts-ignore
-                //             ref={(ref) => (listItemRefs.current[index] = ref)}
-                //           >
-                //             {renderSearchCard(item, text)}
-                //           </View>
-                //         );
-                //       }}
-                //       // scrollEnabled={true}
-                //       // nestedScrollEnabled={true}
-                //       // contentContainerStyle={{
-                //       //   maxHeight: hp(30),
-                //       // }}
-                //     />
-                //   )
-                getSearchText?.length > 2 && (
-                  <View
-                    style={{
-                      width: wp(90),
-                      height: hp(55),
-                    }}
-                  >
-                    <EmptyView
-                      image={Z_SVGS.NoSearchResults}
-                      header={'No Search Results Found.'}
-                      subHeader={' '}
-                    />
-                  </View>
-                )}
+                    }
+                    return (
+                      <View
+                        key={index}
+                        ref={(ref) => (listItemRefs.current[index] = ref)}
+                      >
+                        {renderSearchCard(
+                          item,
+                          searchText,
+                          keyboardItemMetaData[index]
+                        )}
+                      </View>
+                    );
+                  })}
+                </View>
+              )
+            ) : (
+              // (
+              //     <FlatList
+              //       ref={scrollContainerRef}
+              //       data={data}
+              //       style={{
+              //         maxHeight: hp(30),
+              //       }}
+              //       renderItem={({ item, index }) => {
+              //         const isSelected = currentIndex === index;
+              //         return (
+              //           <View
+              //             style={[
+              //               isSelected ? styles.highlightedItem : {},
+              //               { width: '90%' },
+              //             ]}
+              //             key={index}
+              //             //@ts-ignore
+              //             ref={(ref) => (listItemRefs.current[index] = ref)}
+              //           >
+              //             {renderSearchCard(item, text)}
+              //           </View>
+              //         );
+              //       }}
+              //       // scrollEnabled={true}
+              //       // nestedScrollEnabled={true}
+              //       // contentContainerStyle={{
+              //       //   maxHeight: hp(30),
+              //       // }}
+              //     />
+              //   )
+              searchText.length > 2 && (
+                <View
+                  style={{
+                    width: wp(90),
+                    height: hp(55),
+                  }}
+                >
+                  <EmptyView
+                    image={Z_SVGS.NoSearchResults}
+                    header={'No Search Results Found.'}
+                    subHeader={' '}
+                  />
+                </View>
+              )
+            )}
           </View>
         )}
     </View>
@@ -406,12 +426,12 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: 35,
+    // height: 35,
     borderWidth: 1,
     borderColor: '#5281B080',
     flexDirection: 'row',
     borderRadius: 6,
-    paddingVertical: 8,
+    // paddingVertical: 8,
     paddingHorizontal: 10,
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -444,8 +464,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#53799F0D',
     transition: 'opacity .3s',
     opacity: 1,
-    zIndex: 100
-  }
+    zIndex: 100,
+  },
 });
 
 export default CustomSearchBar;
