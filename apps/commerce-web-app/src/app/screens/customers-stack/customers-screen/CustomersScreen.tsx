@@ -17,7 +17,6 @@ import { useRoute } from '@react-navigation/native';
 import {
   getAppliedFilters,
   getConfigByTableKey,
-  getFiltersActive,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getWorkspaceId,
@@ -103,7 +102,7 @@ const Customers: React.FC<CustomersScreenProps> = () => {
     setPageSize(pageSize);
     setPageNo(1);
   };
-  const isFiltersActive = useAppSelector(getFiltersActive);
+
   React.useEffect(() => {
     setPageNo(1);
   }, [searchText]);

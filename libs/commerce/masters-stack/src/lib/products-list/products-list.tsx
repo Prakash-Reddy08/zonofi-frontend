@@ -157,9 +157,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     setSearchItemMetaData(tempArr);
   }, [data, data[0]?.name]);
 
-  const getTag = (text: string, image: string) => {
+  const getTag = (text: string, image: string, index: number) => {
     return (
       <Tag
+        key={index}
         variant="small"
         style={{
           text: theme.text.primary,
@@ -316,14 +317,15 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 marginLeft: -4,
               }}
             >
-              {allOffers.slice(0, 2).map((item) => {
+              {allOffers.slice(0, 2).map((item, index) => {
                 if (_.isString(item)) {
                   return item === 'isSpecial'
-                    ? getTag('Special Product', SVGS.Special)
+                    ? getTag('Special Product', SVGS.Special, index)
                     : item.toLowerCase() === 'new'
                     ? getTag(
                         item,
-                        item.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder
+                        item.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder,
+                        index
                       )
                     : null;
                 } else
@@ -369,7 +371,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     >
                       {additionalOffers.map((item) => {
                         if (_.isString(item)) {
-                          getTag(item, item === 'New' ? SVGS.New : SVGS.Folder);
+                          getTag(item, item === 'New' ? SVGS.New : SVGS.Folder, index);
                         } else {
                           return (
                             <OfferTooltip

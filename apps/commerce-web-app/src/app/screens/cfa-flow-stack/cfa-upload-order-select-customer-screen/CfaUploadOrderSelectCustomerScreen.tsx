@@ -18,7 +18,6 @@ import {
   dispatch,
   getAppliedFilters,
   getConfigByTableKey,
-  getFiltersActive,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getWorkspaceId,
@@ -89,7 +88,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
     setPageSize(pageSize);
     setPageNo(1);
   };
-  const isFiltersActive = useAppSelector(getFiltersActive);
+
   React.useEffect(() => {
     setPageNo(1);
   }, [searchText]);

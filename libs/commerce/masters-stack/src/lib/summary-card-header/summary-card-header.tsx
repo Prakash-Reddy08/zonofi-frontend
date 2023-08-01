@@ -64,7 +64,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
       </Text>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {cards.map((x, index) => (
-          <View style={{ marginLeft: index === cards.length - 1 ? 10 : 15 }}>
+          <View style={{ marginLeft: index === cards.length - 1 ? 10 : 15 }} key={index}>
             <SummaryCard
               heading={x.heading}
               value={x.value}

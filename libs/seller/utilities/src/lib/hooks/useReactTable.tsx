@@ -316,7 +316,7 @@ export const useReactTableCell = (
         return (
           <View style={cellStyles.multiLineCellStyle}>
             <View>
-              {value.map((line: any) => (
+              {value.map((line: any, index: number) => (
                 <Text
                   onPress={
                     isHyperlink
@@ -324,6 +324,7 @@ export const useReactTableCell = (
                       : undefined
                   }
                   style={cellStyles.multiLineCellTextStyle}
+                  key={index}
                 >
                   {line}
                 </Text>

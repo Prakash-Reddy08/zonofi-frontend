@@ -630,6 +630,7 @@ export const OrderScreen: React.FC = () => {
                       ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
                     }
                     searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
+                    key={'createOrderDropdown'}
                   />,
                 ]
               : null
