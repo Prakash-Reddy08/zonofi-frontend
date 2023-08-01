@@ -6,6 +6,7 @@ import {
   getAllWorkspaces,
   getBrowseProductsStatus,
   getCurrentWorkspaceId,
+  getHeaderVisibleState,
   getLinkedWorkspaces,
   getUser,
   removeEvents,
@@ -230,6 +231,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({ component, header }) => {
 
   const { theme } = currentTheme;
   const isCfa = user?.inviteUserType === 'CFA';
+  const headerState = useAppSelector(getHeaderVisibleState);
 
   return (
     <View
@@ -273,7 +275,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({ component, header }) => {
               backgroundColor: 'black',
             }}
           >
-            {header && <PrincipalHeaderNew />}
+            {header && headerState && <PrincipalHeaderNew />}
             {component}
           </View>
         </View>

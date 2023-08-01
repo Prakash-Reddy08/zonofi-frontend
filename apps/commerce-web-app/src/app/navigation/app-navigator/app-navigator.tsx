@@ -183,10 +183,10 @@ export const AppNavigator = () => {
           path={PHARMA_ROUTES.MANUAL_ORDER}
           element={<SearchAndAddProductsScreen />}
         />
-        <Route
+        {/* <Route
           path={PHARMA_ROUTES.UPLOAD_ORDER}
           element={<UploadOrderProductsMappingScreen />}
-        />
+        /> */}
         {/* <Route
           path={PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
           element={<ProductsScreen />}

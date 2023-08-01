@@ -2,13 +2,24 @@ import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Button, Modal, ThemeContext, colors } from '@zonofi/shared';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  Button,
+  Modal,
+  PHARMA_CFA_COMMERCE_APP_ROUTES,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text } from 'react-native';
 import { View, Image } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface CheckoutSuccessModalProps {
@@ -25,9 +36,13 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
   const cfaView = selectedPrincipal.isCfa;
 
-  // const navigation = useNavigation();
+  const navigate = useNavigate();
+  const loggedInUserType = useGetLoggedInUserType();
 
   return (
     <Modal
@@ -96,13 +111,16 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
             gradientColors={Object.values(theme.gradientFilter)}
             onPress={() => {
               onClose();
-              // if (cfaView) {
-              //   // @ts-ignore
-              //   navigation.navigate('orders');
-              // } else {
-              //   // @ts-ignore
-              //   navigation.navigate('principal', { screen: 'orders' });
-              // }
+              if (cfaView) {
+                navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
+              } else if (loggedInUserType === 'distributor') {
+                selectedPrincipalName &&
+                  navigate(
+                    PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+                      selectedPrincipalName
+                    ) + PHARMA_ROUTES.ORDERS_LIST
+                  );
+              }
             }}
           />
         </View>

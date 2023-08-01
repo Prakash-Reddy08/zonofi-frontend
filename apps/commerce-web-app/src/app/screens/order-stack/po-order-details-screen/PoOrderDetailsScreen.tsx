@@ -272,11 +272,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
         pts={getFormattedAmount(Number(item?.unitPrice))}
         tax={getFormattedAmount(Number(item?.taxAmount))}
         status={item?.status ?? '-'}
-        orderedAmt={getFormattedAmount((Number(item.linePriceWithTax)))}
+        orderedAmt={getFormattedAmount(Number(item.linePriceWithTax))}
         orderedQty={item?.quantity?.toString()}
-        invoicedItems={
-          item?.invoice?.totalItems?.toString() ?? '-'}
-        invoiceAmt={getFormattedAmount(Number(item.invoice?.totalAmount)) || '-'}
+        invoicedItems={item?.invoice?.totalItems?.toString() ?? '-'}
+        invoiceAmt={
+          getFormattedAmount(Number(item.invoice?.totalAmount)) || '-'
+        }
         enableDivider={true}
       />
     );
