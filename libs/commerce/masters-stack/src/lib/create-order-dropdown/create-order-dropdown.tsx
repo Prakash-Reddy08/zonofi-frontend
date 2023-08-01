@@ -2,6 +2,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getSelectedPrincipal,
+  getSelectedPrincipalAccount,
   updateHeaderVisible,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -30,7 +31,9 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
 }) => {
   const location = useLocation();
   const themeContext = useContext(ThemeContext);
-  const selectedPrincipalName = useAppSelector(getSelectedPrincipal)?.spaceName;
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  )?.spaceName;
   const { theme } = themeContext;
   const navigate = useNavigate();
   const goToUploadOrder = () => {
