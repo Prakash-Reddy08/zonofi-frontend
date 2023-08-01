@@ -289,6 +289,15 @@ export type CustomerManualReturnColumnKey =
   | 'returnQty'
   | 'delete';
 
+export type CustomerSubmitReturnColumnKey =
+  | 'batchNo'
+  | 'product'
+  | 'expiryDate'
+  | 'pts'
+  | 'invoiceNo'
+  | 'category'
+  | 'returnQty';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -308,6 +317,7 @@ export type TableKey =
   | 'principalProducts'
   | 'customerReturns'
   | 'customerManualReturn'
+  | 'customerSubmitReturn'
   | 'bankAccounts'
   | 'upiIds';
 

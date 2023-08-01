@@ -1,5 +1,6 @@
 import {
   CreateReturnSearch,
+  ProductDetailsDrawer,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
 } from '@zonofi/commerce-masters-stack';
@@ -11,6 +12,7 @@ import {
   getPrincipalWorkspaceDetails,
   getSearchKeyList,
   updateHeaderVisible,
+  updateSearchKeyList,
   useAppSelector,
   useBatchSearchMutation,
   useCreateReturnMutation,
@@ -47,18 +49,26 @@ export const ManualReturnScreen: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(false);
 
   const [data, setData] = useState<BatchSearchResponse[]>([]);
+  const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
 
-  const columnConfig = useAppSelector(
+  const createColumnConfig = useAppSelector(
     getConfigByTableKey('customerManualReturn')
   );
+  const submitColumnConfig = useAppSelector(
+    getConfigByTableKey('customerSubmitReturn')
+  );
+  const [selectedCategory, setSelectedCategory] = useState('batch');
   const searchKeyList = useAppSelector(getSearchKeyList);
   const [search, searchResults] = useBatchSearchMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [createReturn, response] = useCreateReturnMutation();
+  const [createReturn, createResponse] = useCreateReturnMutation();
   const [fetchProducts, product] = useGetProductsListMutation();
+  const [isEditMode, setIsEditMode] = useState(true);
+  const [openDrawer, setOpenDrawer] = useState(false);
+  const [productId, setProductId] = useState(0);
 
   const columns = useReactTableCell(
-    columnConfig,
+    isEditMode ? createColumnConfig : submitColumnConfig,
     () => {},
     '',
     () => {},
@@ -75,11 +85,11 @@ export const ManualReturnScreen: React.FC = () => {
     customerId: selectedPrincipal?.inviteId,
   };
 
-  const handleSearchEnter = (type: 'batch' | 'product') => {
-    if (type === 'batch') {
+  const handleSearchEnter = () => {
+    if (selectedCategory === 'batch') {
       payload = { ...payload, batchCodes: searchKeyList };
       search(payload);
-    } else if (type === 'product') {
+    } else if (selectedCategory === 'product') {
       searchKeyList.map((searchKey) =>
         fetchProducts({
           workspaceId: selectedPrincipal?.sellerId,
@@ -105,7 +115,26 @@ export const ManualReturnScreen: React.FC = () => {
             : { ...x, pts: Number(x.listPrice) };
         });
       setData([...data, ...temp]);
-      setShowSearchCard(true);
+      const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
+      let allValues: string[] = [];
+      if (selectedCategory === 'batch') {
+        allValues = searchResults?.data?.map((x) =>
+          x?.batchCode?.toLowerCase()
+        );
+      } else if (selectedCategory === 'product') {
+        allValues = searchResults?.data?.map((x) =>
+          x?.productVariant?.sku?.toLowerCase()
+        );
+      }
+      const remainingKeys = searchKeys?.filter((x) => !allValues?.includes(x));
+      if (_.isEmpty(remainingKeys)) {
+        setShowSearchCard(false);
+        setRemainingSearchKeys([]);
+      } else {
+        setShowSearchCard(true);
+        setRemainingSearchKeys(remainingKeys);
+      }
+      dispatch(updateSearchKeyList([]));
     }
   }, [searchResults]);
 
@@ -125,18 +154,7 @@ export const ManualReturnScreen: React.FC = () => {
     setData(temp);
   };
 
-  const renderSearchCard = (type: 'batch' | 'product') => {
-    const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
-    let temp: string[] = [];
-    if (type === 'batch') {
-      temp = searchResults?.data?.map((x) => x?.batchCode?.toLowerCase());
-    } else if (type === 'product') {
-      temp = searchResults?.data?.map((x) =>
-        x?.productVariant?.sku?.toLowerCase()
-      );
-    }
-    const remainingKeys = searchKeys?.filter((x) => !temp?.includes(x));
-    // dispatch(updateSearchKeyList([]));
+  const renderSearchCard = () => {
     return (
       <View
         style={{
@@ -157,10 +175,10 @@ export const ManualReturnScreen: React.FC = () => {
             }}
           >
             {`These ${
-              type === 'batch' ? 'batches' : 'products'
+              selectedCategory === 'batch' ? 'batches' : 'products'
             } are not found:`}
           </Text>
-          {remainingKeys?.map((item: string) => (
+          {remainingSearchKeys?.map((item: string) => (
             <Tag style={theme.searchKeyTags} label={item} />
           ))}
         </View>
@@ -196,6 +214,12 @@ export const ManualReturnScreen: React.FC = () => {
     setData(temp);
   };
 
+  useEffect(() => {
+    if (createResponse.isSuccess) {
+      setIsEditMode(false);
+    }
+  }, [createResponse]);
+
   const getRowDataMap = (data: BatchSearchResponse[]) => {
     return data.map((item) => {
       return {
@@ -210,38 +234,46 @@ export const ManualReturnScreen: React.FC = () => {
               textDecorationLine: 'underline',
               fontSize: 12,
             }}
+            onPress={() => {
+              setProductId(item?.productVariantId);
+              setOpenDrawer(true);
+            }}
           >
             {item?.productVariant?.sku}
           </Text>,
         ],
         expiryDate: moment(item?.expiryDate).format('DD/MM/YYYY'),
         pts: getFormattedAmount(item?.pts),
-        invoiceNo: _.isEmpty(item.invoiceLines)
-          ? {
-              default: '',
-              handleChange: (text, id) => handleChange(text, id, 'invoice'),
-              placeHolder: 'Enter invoice no.',
-            }
-          : {
-              list: item.invoiceLines.map((x) => {
-                return { id: x.invoiceId, mainText: x.invoiceNumber };
-              }),
-              selectedValue: {
-                id: item.selectedInvoice.invoiceId,
-                mainText: item.selectedInvoice.invoiceNumber,
-              },
-              onSelect: handleSelect,
-            },
+        invoiceNo: isEditMode
+          ? _.isEmpty(item.invoiceLines)
+            ? {
+                default: '',
+                handleChange: (text, id) => handleChange(text, id, 'invoice'),
+                placeHolder: 'Enter invoice no.',
+              }
+            : {
+                list: item.invoiceLines.map((x) => {
+                  return { id: x.invoiceId, mainText: x.invoiceNumber };
+                }),
+                selectedValue: {
+                  id: item.selectedInvoice.invoiceId,
+                  mainText: item.selectedInvoice.invoiceNumber,
+                },
+                onSelect: handleSelect,
+              }
+          : item?.selectedInvoice?.invoiceNumber,
         category:
           item?.category === 'expired' ? (
             <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
           ) : (
             'Not Expired'
           ),
-        returnQty: {
-          default: item?.returnQty ?? 0,
-          handleChange: (text, id) => handleChange(text, id, 'returnQty'),
-        },
+        returnQty: isEditMode
+          ? {
+              default: item?.returnQty ?? 0,
+              handleChange: (text, id) => handleChange(text, id, 'returnQty'),
+            }
+          : item?.returnQty ?? 0,
         delete: (
           <TouchableOpacity
             onPress={() => setData(data.filter((x) => x.id !== item.id))}
@@ -276,15 +308,16 @@ export const ManualReturnScreen: React.FC = () => {
     <View style={{ paddingHorizontal: 10, flex: 1, paddingBottom: 10 }}>
       <ReturnDetailsHeader
         status={'DRAFT'}
-        isNew={!response.isSuccess}
+        isNew={!createResponse.isSuccess}
         isEmpty={_.isEmpty(data)}
-        isEdit={false}
+        isEdit={isEditMode}
+        setIsEdit={setIsEditMode}
         goBack={() => {
           dispatch(updateHeaderVisible(true));
           navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
         }}
         onAction={onCreate}
-        isLoading={response.isLoading}
+        isLoading={createResponse.isLoading}
       />
       <ReturnDetailsSummary
         status={'draft'}
@@ -312,6 +345,14 @@ export const ManualReturnScreen: React.FC = () => {
                   handleSearch={handleSearchEnter}
                   renderSearchCard={renderSearchCard}
                   showSearchCard={showSearchCard}
+                  selectedCategory={selectedCategory}
+                  onSelectCategory={(options, id) =>
+                    setSelectedCategory(
+                      options
+                        .find((x) => x.id === id)
+                        ?.mainText?.toLocaleLowerCase() ?? ''
+                    )
+                  }
                 />
               ),
             }}
@@ -358,6 +399,14 @@ export const ManualReturnScreen: React.FC = () => {
           </View>
         </View>
       </LinearGradientCard>
+      <ProductDetailsDrawer
+        open={openDrawer}
+        closeDrawer={() => {
+          setOpenDrawer(false);
+          setProductId(0);
+        }}
+        selectedId={productId}
+      />
     </View>
   );
 };

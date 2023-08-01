@@ -15,6 +15,7 @@ export interface ReturnDetailsHeaderProps {
   isNew: boolean;
   isEmpty: boolean;
   isEdit: boolean;
+  setIsEdit?: (val: boolean) => void;
   goBack: () => void;
   returnId?: string;
   onAction?: () => void;
@@ -26,6 +27,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   isNew,
   isEmpty,
   isEdit,
+  setIsEdit,
   goBack,
   returnId,
   onAction,
@@ -36,7 +38,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const [hoverId, setHoverId] = useState(-1);
 
-  const hoverButton = (id: number, text: string, icon: string) => (
+  const hoverButton = (
+    id: number,
+    text: string,
+    icon: string,
+    onPress?: () => void
+  ) => (
     <div
       style={{
         display: 'flex',
@@ -55,6 +62,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       }}
       onMouseEnter={() => setHoverId(id)}
       onMouseLeave={() => setHoverId(-1)}
+      onClick={onPress}
     >
       <CustomSvg svg={icon} colors={{ fill: theme.filter.highlight }} />
       <Text
@@ -130,7 +138,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           <View style={styles.row}>
             {hoverButton(0, 'Delete', SVGS.DeleteIcon)}
             <View style={styles.vDivider} />
-            {hoverButton(1, 'Edit', SVGS.CreateIcon)}
+            {hoverButton(
+              1,
+              'Edit',
+              SVGS.CreateIcon,
+              () => setIsEdit && setIsEdit(true)
+            )}
             {actionButton('Submit Return', colors.apple.color, false)}
           </View>
         );
