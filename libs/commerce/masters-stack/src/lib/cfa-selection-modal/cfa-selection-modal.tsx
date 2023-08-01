@@ -1,4 +1,12 @@
 import {
+  getPrincipalWorkspaceDetails,
+  useLazyGetUserQuery,
+  useAppSelector,
+  getSelectedCfa,
+  dispatch,
+  updateSelectedCfa,
+} from '@zonofi/seller-rtk-store';
+import {
   Avatar,
   Button,
   DropDownOptions,
@@ -8,7 +16,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
 /* eslint-disable-next-line */
@@ -26,22 +34,42 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [selectedCfa, setSelectedCfa] = useState<DropDownOptions>();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCfa = useAppSelector(getSelectedCfa);
+  const [fetchUser, userData] = useLazyGetUserQuery();
+  const [cfaList, setCfaList] = useState<DropDownOptions[]>([]);
 
-  const cfaList: DropDownOptions[] = [
-    {
-      id: '1',
-      mainText: 'Rakesh Bhandari - 3248RUE38',
-      icon: (
-        <Avatar
-          title={'Rakesh Bhandari - 3248RUE38'}
-          cfa={true}
-          profileUrl={''}
-          size={20}
-        />
-      ),
-    },
-  ];
+  useEffect(() => {
+    fetchUser({
+      includeCFA: true,
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+    });
+  }, [selectedPrincipal]);
+
+  useEffect(() => {
+    if (userData.isSuccess && userData.data) {
+      const cfas = userData.data?.customerCFADivisions ?? [];
+      if (!_.isEmpty(cfas)) {
+        const temp = cfas.map((x) => {
+          return {
+            id: x.id,
+            mainText: x.name,
+            icon: (
+              <Avatar title={x.name} cfa={true} profileUrl={''} size={20} />
+            ),
+          };
+        });
+        setCfaList(temp);
+      }
+    }
+  }, [userData]);
+
+  const onCfaSelect = (id: string) => {
+    const cfa = cfaList.find((x) => x.id === id);
+    if (cfa) {
+      dispatch(updateSelectedCfa({ id: cfa.id, name: cfa.mainText }));
+    }
+  };
 
   return (
     <Modal
@@ -89,10 +117,25 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
               title={'CFA Selection*'}
               optionList={cfaList}
               inlineView={true}
-              onSelect={(id) =>
-                setSelectedCfa(cfaList.find((x) => x.id === id))
+              onSelect={onCfaSelect}
+              initialValue={
+                !_.isEmpty(selectedCfa.id)
+                  ? [
+                      {
+                        id: selectedCfa.id,
+                        mainText: selectedCfa.name,
+                        icon: (
+                          <Avatar
+                            title={selectedCfa.name}
+                            cfa={true}
+                            profileUrl={''}
+                            size={20}
+                          />
+                        ),
+                      },
+                    ]
+                  : undefined
               }
-              initialValue={selectedCfa ? [selectedCfa] : null}
             />
           </View>
           <Button

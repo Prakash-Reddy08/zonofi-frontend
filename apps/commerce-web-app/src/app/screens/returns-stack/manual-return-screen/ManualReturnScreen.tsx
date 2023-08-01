@@ -3,6 +3,7 @@ import {
   ProductDetailsDrawer,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
+  SuccessModal,
 } from '@zonofi/commerce-masters-stack';
 import {
   BatchSearchRequest,
@@ -11,12 +12,14 @@ import {
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
   getSearchKeyList,
+  getSelectedCfa,
   updateHeaderVisible,
   updateSearchKeyList,
   useAppSelector,
   useBatchSearchMutation,
   useCreateReturnMutation,
   useGetProductsListMutation,
+  useSubmitReturnByCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -57,23 +60,27 @@ export const ManualReturnScreen: React.FC = () => {
   const submitColumnConfig = useAppSelector(
     getConfigByTableKey('customerSubmitReturn')
   );
-  const [selectedCategory, setSelectedCategory] = useState('batch');
   const searchKeyList = useAppSelector(getSearchKeyList);
   const [search, searchResults] = useBatchSearchMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [createReturn, createResponse] = useCreateReturnMutation();
   const [fetchProducts, product] = useGetProductsListMutation();
+  const selectedCfa = useAppSelector(getSelectedCfa);
+  const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
+
+  const [selectedCategory, setSelectedCategory] = useState('batch');
   const [isEditMode, setIsEditMode] = useState(true);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [productId, setProductId] = useState(0);
+  const [openSuccessModal, setOpenSuccessModal] = useState(false);
 
   const columns = useReactTableCell(
     isEditMode ? createColumnConfig : submitColumnConfig,
-    () => {},
+    null,
     '',
-    () => {},
+    null,
     '',
-    () => {}
+    null
   );
 
   let payload: BatchSearchRequest = {
@@ -289,7 +296,7 @@ export const ManualReturnScreen: React.FC = () => {
     createReturn({
       sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: selectedPrincipal?.inviteId,
-      cfaId: 'test0023',
+      cfaId: selectedCfa.id,
       importSource: 'manual',
       orderPlacedAt: moment().format('YYYY/MM/DD'),
       lines: data?.map((item) => {
@@ -304,6 +311,30 @@ export const ManualReturnScreen: React.FC = () => {
     });
   };
 
+  const onSubmit = () => {
+    if (createResponse?.data?.id) {
+      submitReturn({
+        sellerWorkspace: selectedPrincipal.sellerId,
+        returnOrderId: createResponse?.data?.id,
+        status: 'SUBMITTED',
+      });
+    }
+  };
+
+  const headerAction = () => {
+    if (!createResponse.isSuccess || isEditMode) {
+      onCreate();
+    } else {
+      onSubmit();
+    }
+  };
+
+  useEffect(() => {
+    if (submitResponse.isSuccess && submitResponse.data) {
+      setOpenSuccessModal(true);
+    }
+  }, [submitResponse]);
+
   return (
     <View style={{ paddingHorizontal: 10, flex: 1, paddingBottom: 10 }}>
       <ReturnDetailsHeader
@@ -316,8 +347,12 @@ export const ManualReturnScreen: React.FC = () => {
           dispatch(updateHeaderVisible(true));
           navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
         }}
-        onAction={onCreate}
-        isLoading={createResponse.isLoading}
+        onAction={headerAction}
+        isLoading={
+          !createResponse.isSuccess || isEditMode
+            ? createResponse.isLoading
+            : submitResponse?.isLoading
+        }
       />
       <ReturnDetailsSummary
         status={'draft'}
@@ -406,6 +441,47 @@ export const ManualReturnScreen: React.FC = () => {
           setProductId(0);
         }}
         selectedId={productId}
+      />
+      <SuccessModal
+        open={openSuccessModal}
+        onClose={() => setOpenSuccessModal(false)}
+        buttonText="Go to Returns"
+        onButtonPress={() => {
+          setOpenSuccessModal(false);
+          navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
+        }}
+        successMessage={
+          <>
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 16,
+                color: theme.text.primary,
+                paddingBottom: 5,
+              }}
+            >
+              Return has been created and submitted successfully.
+            </Text>
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 16,
+                color: theme.text.primary,
+                paddingTop: 5,
+              }}
+            >
+              Return Order ID{' '}
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  textDecorationLine: 'underline',
+                }}
+              >
+                #{submitResponse?.data?.id}
+              </Text>
+            </Text>
+          </>
+        }
       />
     </View>
   );

@@ -4,6 +4,7 @@ import {
   BatchSearchResponse,
   CreateReturnRequest,
   Return,
+  SubmitReturnRequest,
 } from './model';
 
 export const returnsApi = Api.injectEndpoints({
@@ -28,7 +29,21 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
+    submitReturnByCustomer: builder.mutation<Return, SubmitReturnRequest>({
+      query(arg) {
+        const { sellerWorkspace, ...body } = arg;
+        return {
+          url: `claims/return-orders/update/bycustomer/${sellerWorkspace}`,
+          body: body,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
-export const { useBatchSearchMutation, useCreateReturnMutation } = returnsApi;
+export const {
+  useBatchSearchMutation,
+  useCreateReturnMutation,
+  useSubmitReturnByCustomerMutation,
+} = returnsApi;

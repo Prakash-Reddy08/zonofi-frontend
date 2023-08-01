@@ -5,9 +5,7 @@ import {
   useAppSelector,
   getSelectedCustomerDetails,
   PoFile,
-  toggleCartModal,
   dispatch,
-  toggleExtendedCartModal,
   closeExtendedCartModal,
   closeCartModal,
 } from '@zonofi/seller-rtk-store';
@@ -21,8 +19,9 @@ import {
 import _ from 'lodash';
 import React, { useContext, useState, useEffect, useMemo } from 'react';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
-import CheckoutSuccessModal from '../checkout-success-modal/checkout-success-modal';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import SuccessModal from '../success-modal/success-modal';
+import { Text } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface CheckoutButtonProps {
@@ -38,6 +37,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   orderType,
   orderData,
 }) => {
+  const navigation = useNavigation();
   const orderLinesCount = useMemo(
     () =>
       orderData?.reduce(
@@ -106,6 +106,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const cfaView = selectedPrincipal.isCfa;
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [post, response] = useCheckoutOrdersMutation();
 
@@ -147,6 +148,12 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     }, [])
   );
 
+  const onCloseSuccessModal = () => {
+    setOpenSuccessModal(false);
+    dispatch(closeExtendedCartModal());
+    dispatch(closeCartModal());
+  };
+
   return (
     <>
       <Button
@@ -186,17 +193,38 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         isLoading={response.isLoading}
         confirmMessage={confirmMessage}
       />
-      <CheckoutSuccessModal
+      <SuccessModal
         open={openSuccessModal}
-        onClose={() => {
-          setOpenSuccessModal(false);
-          dispatch(closeExtendedCartModal());
-          dispatch(closeCartModal());
-        }}
-        orderCounts={
-          response?.data?.orders?.length ??
-          Number(localStorage.getItem(`${orderType}`))
+        onClose={onCloseSuccessModal}
+        successMessage={
+          <Text
+            style={{
+              fontSize: 16,
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
+              width: '70%',
+              textAlign: 'center',
+            }}
+          >
+            <strong>
+              {response?.data?.orders?.length ??
+                Number(localStorage.getItem(`${orderType}`))}{' '}
+              Orders{' '}
+            </strong>
+            has been created and submitted successfully.
+          </Text>
         }
+        buttonText={'Go to Orders'}
+        onButtonPress={() => {
+          onCloseSuccessModal();
+          if (cfaView) {
+            // @ts-ignore
+            navigation.navigate('orders');
+          } else {
+            // @ts-ignore
+            navigation.navigate('principal', { screen: 'orders' });
+          }
+        }}
       />
     </>
   );
