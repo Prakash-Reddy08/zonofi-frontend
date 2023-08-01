@@ -21,14 +21,14 @@ on:
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
-
+    environment: pharmconnect-qa
 
     steps:
-    - name: Print environment
-      run: echo ${{ github.event.inputs.environment }}
+    # - name: Print environment
+    #   run: echo ${{ github.event.inputs.environment }}
 
-    - name: Set environment dynamically
-      run: echo "environment=${{ github.event.inputs.environment }}" >> $GITHUB_ENV
+    # - name: Set environment dynamically
+    #   run: echo "environment=${{ github.event.inputs.environment }}" >> $GITHUB_ENV
 
     - name: Map environment to correct value
       id: map_environment
