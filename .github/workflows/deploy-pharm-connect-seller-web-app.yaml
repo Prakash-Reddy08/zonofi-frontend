@@ -17,18 +17,14 @@ on:
           - zono-stage
         default: pharmconnect-qa
 
-
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
-    environment:  ${{ github.event.inputs.environment }}
+    environment:  ${{ github.event.inputs.environment || 'pharmconnect-qa'  }}
 
     steps:
-    # - name: Print environment
-    #   run: echo ${{ github.event.inputs.environment }}
-
-    # - name: Set environment dynamically
-    #   run: echo "environment=${{ github.event.inputs.environment }}" >> $GITHUB_ENV
+    - name: Print environment
+      run: echo ${{ github.event.inputs.environment || 'pharmconnect-qa' }}
 
     - name: Map environment to correct value
       id: map_environment
@@ -41,6 +37,8 @@ jobs:
           echo "::set-output name=mapped::seller.qa"
          elif [ "${{ github.event.inputs.environment }}" == "zono-prod" ]; then
           echo "::set-output name=mapped::seller.prod"
+        else
+          echo "::set-output name=mapped::pharma.qa"
         fi
 
     - name: Check out code
@@ -63,11 +61,11 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-yarn-
 
-    # - name: Install Dependencies
-    #   run: yarn install
+    - name: Install Dependencies
+      run: yarn install
 
-    # - name: Build Pharma with environment
-    #   run: yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx build seller-web-app
+    - name: Build Pharma with environment
+      run: yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx build seller-web-app
 
     - name: Configure AWS Credentials
       uses: aws-actions/configure-aws-credentials@v1
@@ -99,4 +97,11 @@ jobs:
         aws s3 cp dist/apps/seller-web-app/ s3://app.zonoapp.com/ --recursive --acl public-read --region ap-southeast-1
         aws cloudfront create-invalidation --distribution-id EVBG8I2PBAR5Y --paths /index.html
       if: github.event.inputs.environment == 'zono-prod'
+    - name: Publish PharmConnect QA
+      run: |
+        aws s3 cp dist/apps/seller-web-app/ s3://stagev2.app.zonoapp.com --recursive --acl public-read --region ap-southeast-1
+        aws cloudfront create-invalidation --distribution-id E1SIYFYKBW3N58 --paths /index.html
+      if: isEmpty(github.event.inputs.environment)
+
+
 
