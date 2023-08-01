@@ -101,7 +101,8 @@ jobs:
       run: |
         aws s3 cp dist/apps/seller-web-app/ s3://stagev2.app.zonoapp.com --recursive --acl public-read --region ap-southeast-1
         aws cloudfront create-invalidation --distribution-id E1SIYFYKBW3N58 --paths /index.html
-      if: isEmpty(github.event.inputs.environment)
+      if: github.event.inputs.environment == ''
+
 
 
 
