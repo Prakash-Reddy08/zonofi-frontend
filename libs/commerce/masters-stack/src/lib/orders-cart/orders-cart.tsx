@@ -13,6 +13,7 @@ import {
   useLazyListCartQuery,
   POLineData,
   CartPOFileDisplayData,
+  PoFile,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -42,6 +43,7 @@ export const OrdersCart: React.FC = () => {
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
+  const [filteredCartData, setFilteredCartData] = useState<PoFile[]>([])
 
   const getCustomerId = () => {
     let customerId = null;
@@ -53,6 +55,16 @@ export const OrdersCart: React.FC = () => {
 
     return customerId;
   };
+
+
+  useEffect(() => {
+    if (response?.data && response?.isSuccess) {
+      const filteredCartData = response.data?.files?.filter(file =>
+        !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(file.status) ? (file?.lines?.length || 0) > 0 : true
+      );
+      setFilteredCartData(filteredCartData);
+    }
+  }, [response])
 
   const createFetchBody = (customerId: string) => ({
     customerId,
@@ -343,12 +355,13 @@ export const OrdersCart: React.FC = () => {
   return (
     <>
       <MiniCart
-        cartData={response.data?.files ?? []}
+        cartData={filteredCartData}
+
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
       />
       <ExtendedOrdersCart
-        cartData={response.data?.files ?? []}
+        cartData={filteredCartData}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
       />
