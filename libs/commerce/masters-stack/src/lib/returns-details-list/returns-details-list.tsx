@@ -9,7 +9,7 @@ import {
 } from '@zonofi/shared';
 import { Image, View, Text, StyleSheet } from 'react-native';
 import {
-  ReturnDetails
+  ReturnDetails, ReturnOrderLine
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -20,7 +20,7 @@ import ReturnTooltipTag from '../return-tooltip-tag/return-tooltip-tag';
 
 /* eslint-disable-next-line */
 export interface ReturnsDetailsListProps {
-  data: ReturnDetails[];
+  data: ReturnOrderLine[];
   setIsOpen: (state: boolean) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
@@ -41,7 +41,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const getRowCellDataMap = (returns: ReturnDetails[]) => {
+  const getRowCellDataMap = (returns: ReturnOrderLine[]) => {
     return returns.map((item) => {
       return {
         batchNumber: (
@@ -49,14 +49,14 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             style={styles.textWrapper}
           >
             {item?.batchNumber}
-            <ReturnTooltipTag tagType={item?.status?.toUpperCase()} />
+            {/* <ReturnTooltipTag tagType={item?.status?.toUpperCase()} /> */}
           </View>
         ),
         title: (
           <View
             style={styles.textWrapper}
           >
-            {item?.title}
+            {item?.productVariant?.name}
             <TouchableOpacity>
               <Text
                 style={{
@@ -70,29 +70,29 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
                 }}
                 onPress={() => { }}
               >
-                {item?.skuCode}
+                {item?.productVariant?.sku}
               </Text>
             </TouchableOpacity>
           </View>
 
         ),
         quantity: item?.quantity,
-        expiryDate: moment(item?.expiryDate).format('DD/MM/YYYY'),
-        invoiceNumber: item?.invoiceNumber,
-        pts: getFormattedAmount(Number(item?.pts)),
+        expiryDate: moment(item?.createdAt).format('DD/MM/YYYY'),
+        invoiceNumber:'-',
+        pts:'-',
         category: (
           <Text
             style={{
-              color: item?.category === 'Expired'
+              color: item?.category?.toLowerCase() === 'expired'
                 ? theme.status.danger
                 : theme.status.default
             }}
           >
-            {item?.category}
+            {item?.category?.toUpperCase()}
           </Text>
         ),
-        cfaType: item?.cfaType,
-        cfaRemarks: item?.cfaRemarks
+        cfaType: !_.isEmpty(item?.cfaType) ? item?.cfaType : '-',
+        cfaRemarks: '-'
       }
     })
   }

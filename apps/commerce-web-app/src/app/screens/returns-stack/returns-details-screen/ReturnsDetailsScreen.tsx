@@ -18,7 +18,8 @@ import {
     updateHeaderVisible,
     ListInputItemOptions,
     getSearchKey,
-    getConfigByTableKey
+    getConfigByTableKey,
+    useGetReturnDetailsMutation
 } from '@zonofi/seller-rtk-store';
 import {
     AppliedSmartFilterView,
@@ -29,14 +30,20 @@ import {
     ReturnsDetailsList
 } from '@zonofi/commerce-masters-stack';
 import moment from 'moment';
-import returnDetailsResponse from "../returnsDetails.json"
+import returnDetailsResponses from "../returnsDetails.json"
 import _ from 'lodash';
+import { useSearchParams } from 'react-router-dom';
 
 
 export const ReturnsDetailsScreen: React.FC = () => {
     const navigate = useNavigate();
     const currentTheme = useContext(ThemeContext);
+    const [queryParameters] = useSearchParams();
     const { theme } = currentTheme;
+
+
+    //Constants
+    const orderId = queryParameters.get('oid');
 
 
     //State Variables
@@ -64,10 +71,11 @@ export const ReturnsDetailsScreen: React.FC = () => {
     );
     const workspaceId = principalWorkspaceDetails?.sellerId;
     const cfaView = principalWorkspaceDetails.isCfa;
+    const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
     const columnConfig = useAppSelector(getConfigByTableKey('returnDetails'));
+    const [fetchReturnDetails, returnDetailsResponse] = useGetReturnDetailsMutation()
 
-
-    const response = returnDetailsResponse
+    const response = returnDetailsResponses
 
     const handleKeyEnter = () => {
         setShowSearchCard(false);
@@ -106,6 +114,20 @@ export const ReturnsDetailsScreen: React.FC = () => {
         );
     };
 
+
+    useEffect(() => {
+        if (selectedPrincipal) {
+            const body = {
+                returnOrderId: orderId,
+                includeProduct: true
+            }
+            fetchReturnDetails({
+                workSpaceId: selectedPrincipal?.sellerId,
+                body
+            })
+        }
+    }, [selectedPrincipal, orderId])
+
     return (
         <LinearGradient
             colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -129,7 +151,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
                 }}
             >
                 {
-                    false ?
+                    returnDetailsResponse.isLoading ?
                         <LoadingSpinner size={'large'} />
                         :
                         <>
@@ -159,8 +181,8 @@ export const ReturnsDetailsScreen: React.FC = () => {
                                     },
                                     showSearchCard: showSearchCard,
                                     // isLoading: searchResponse?.isLoading,
-                                    placeholderText:
-                                        'Search by Batch Number, Product Title, SKU Code and Invoice Number',
+                                    // placeholderText:
+                                    //     'Search by Batch Number, Product Title, SKU Code and Invoice Number',
                                 }}
                                 pagination={{
                                     startRecord: response?.data?.startRecord ?? 0,
@@ -183,19 +205,19 @@ export const ReturnsDetailsScreen: React.FC = () => {
                             <AppliedSmartFilterView />
                             <View style={{ zIndex: -1, flex: 1 }}>
                                 {
-                                    false ? (
+                                    returnDetailsResponse.isLoading ? (
                                         <View style={{ height: '100vh' }}>
                                             <LoadingSpinner size={'large'} />
                                         </View>
                                     ) : (isSearchShow
-                                        ? !_.isEmpty(response?.data?.returns)
-                                        : !_.isEmpty(response?.data?.returns)
+                                        ? !_.isEmpty(returnDetailsResponse?.data?.lines)
+                                        : !_.isEmpty(returnDetailsResponse?.data?.lines)
                                     ) ?
                                         <ReturnsDetailsList
                                             data={
                                                 isSearchShow
-                                                    ? response?.data?.returns
-                                                    : response?.data?.returns
+                                                    ? returnDetailsResponse?.data?.lines
+                                                    : returnDetailsResponse?.data?.lines
                                             }
                                             setIsOpen={setIsOpen}
                                             setSortBy={setSortBy}
