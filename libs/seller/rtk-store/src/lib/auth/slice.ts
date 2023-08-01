@@ -53,6 +53,7 @@ export const userSlice = createSlice({
       state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;
       state.isInvite = false;
+      state.isAuthenticated = true;
     },
     onRefreshToken(state, action: PayloadAction<UserTokens>) {
       state.refreshToken = action.payload.refreshToken;

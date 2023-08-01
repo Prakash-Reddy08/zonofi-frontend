@@ -188,7 +188,7 @@ const RequireAuth = () => {
   const location = useLocation();
 
   if (!isAuthenticated) {
-    return <Navigate to={PHARMA_ROUTES.HOME_PAGE} state={{ from: location }} />;
+    return <Navigate to={'/login'} state={{ from: location }} />;
   }
 
   return <Outlet />;
