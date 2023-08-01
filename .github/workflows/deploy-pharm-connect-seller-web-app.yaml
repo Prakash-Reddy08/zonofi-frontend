@@ -17,9 +17,11 @@ on:
           - zono-stage
         default: pharmconnect-qa
 
+
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
+    environment: github.event.inputs.environment
 
     steps:
     - name: Print environment
