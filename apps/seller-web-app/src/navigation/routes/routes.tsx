@@ -75,7 +75,7 @@ import {
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
-import PharmaRoutes from '../pharma/pharmaRoutes';
+import AppNavigator from '../rework/app-navigator';
 import { FavIcon } from '../../favIcon';
 
 const env = getConfigValue('ENV');
@@ -870,7 +870,8 @@ function Routes() {
   const isUserDetailsVisible = !isPharma && !user?.firstName;
   const isTeamInviteScreenVisible = !isPharma && user?.teamInviteId;
   const isZonoMoney = useAppSelector(getIsZonoMoneyState);
-  if (!isPharma || isZonoMoney) {
+  // eslint-disable-next-line no-constant-condition
+  if ((!isPharma || isZonoMoney) && false) {
     return (
       //TODO: BLUNDER Things are there
       <View
@@ -1000,7 +1001,7 @@ function Routes() {
       </View>
     );
   } else {
-    return <PharmaRoutes />;
+    return <AppNavigator />;
   }
 }
 
@@ -1151,7 +1152,7 @@ const RenderAppSidebar = (
             if (prop.path !== 'payments' && prop.path !== 'communication') {
               dispatch(updateIsZonoMoneyState(false));
             } else {
-              dispatch(updateIsZonoMoneyState(true));
+              // dispatch(updateIsZonoMoneyState(true));
             }
 
             navigate(prop);

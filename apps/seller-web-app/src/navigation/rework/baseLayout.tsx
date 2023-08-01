@@ -19,7 +19,7 @@ import { ThemeContext, colors, imageTitle } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { TouchableOpacity, Text, View, Image, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { screens } from './pharmaScreens';
+import { sideBar } from './sidebar/sideBar';
 import _ from 'lodash';
 import {
   CustomAvatar,
@@ -29,7 +29,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
-export interface PharmaBaseLayoutProps {
+export interface BaseLayoutProps {
   component: any;
   header?: boolean;
 }
@@ -85,7 +85,7 @@ const RenderAppSidebar = (navigate) => {
   const isCfa = user?.inviteUserType === 'CFA';
   const loggedInUser = useGetLoggedInUserType();
 
-  const screensList = screens(loggedInUser);
+  const screensList = sideBar(loggedInUser);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   //   let currPath = !_.isUndefined(route?.params?.screen)
@@ -186,9 +186,9 @@ const RenderAppSidebar = (navigate) => {
       prop?.path === 'payments'
       // || prop?.path === 'communication'
     ) {
-      dispatch(updateIsZonoMoneyState(true));
+      // dispatch(updateIsZonoMoneyState(true));
     }
-    if (prop?.path !== 'communication') {
+    if (!prop.disable) {
       navigate(prop.path);
     }
     dispatch(clearAppliedFilter());
@@ -223,10 +223,7 @@ const RenderAppSidebar = (navigate) => {
   });
 };
 
-const PharmaBaseLayout: React.FC<PharmaBaseLayoutProps> = ({
-  component,
-  header,
-}) => {
+const BaseLayout: React.FC<BaseLayoutProps> = ({ component, header }) => {
   const currentTheme = useContext(ThemeContext);
   const user = getUser();
   const navigate = useNavigate();
@@ -285,7 +282,7 @@ const PharmaBaseLayout: React.FC<PharmaBaseLayoutProps> = ({
   );
 };
 
-export default PharmaBaseLayout;
+export default BaseLayout;
 
 const styles = StyleSheet.create({
   sideBar: {

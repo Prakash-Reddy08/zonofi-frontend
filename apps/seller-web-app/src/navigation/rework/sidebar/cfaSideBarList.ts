@@ -4,9 +4,9 @@ import {
   PHARMA_CFA_ROUTES,
   PHARMA_ROUTES,
 } from '@zonofi/shared';
-import { HomeLayout } from '../../screens';
+import { HomeLayout } from '../../../screens';
 
-export const pharmaCfaScreens = [
+export const cfaSideBarList = [
   // {
   //   path: 'invite',
   //   name: 'Invite',

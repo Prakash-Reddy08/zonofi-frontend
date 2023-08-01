@@ -1,12 +1,8 @@
 import { SVGS } from '@zonofi/seller-components';
-import {
-  PHARMA_COMMUNICATION_ROUTES,
-  PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES,
-  PHARMA_ROUTES,
-} from '@zonofi/shared';
-import { HomeLayout } from '../../screens';
+import { PHARMA_COMMUNICATION_ROUTES, PHARMA_ROUTES } from '@zonofi/shared';
+import { HomeLayout } from '../../../screens';
 
-export const pharmaPrincipalScreens = [
+export const customerSideBarList = [
   //   {
   //     path: 'invite',
   //     name: 'Invite',
@@ -24,17 +20,25 @@ export const pharmaPrincipalScreens = [
     path: 'communication',
     name: 'Channels',
     icon: SVGS.ChannelsIcon,
+    disable: true,
   },
   {
-    path: PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+    path: PHARMA_ROUTES.SELECT_PRINCIPAL_PAGE,
+    name: 'Principal',
+    icon: SVGS.PrincipalTabIcon,
+    sideHighlightPathKey: '/admin/principal',
+  },
+  {
+    path: 'sales',
     name: 'Sales',
     icon: SVGS.SalesTabIcon,
     layout: '/admin',
   },
   {
     path: 'payments',
-    name: 'ZONO Money',
-    icon: SVGS.ZonoMoneyIcon,
+    name: 'Payments',
+    icon: SVGS.PaymentsNavIcon,
+    disable: true,
   },
   {
     path: PHARMA_ROUTES.REPORTS_PAGE,
