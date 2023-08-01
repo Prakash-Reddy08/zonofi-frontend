@@ -38,12 +38,10 @@ export const NotificationSettings: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [isSaveActive, setIsSaveActive] = useState(false);
 
-  console.log('workspaceId', workspaceId);
-
   const n_types = [
     NotificationType.SELECT_ALL_UPDATES,
     AppId.order,
-    // NotificationType.ACCOUNT_UPDATES,
+    // NotificationType.ACCOUNT_UPDATES, Av
     // NotificationType.ORDER_UPDATES,
     // NotificationType.RETURNS_UPDATES,
     // NotificationType.TICKETS_UPDATES,
@@ -56,6 +54,7 @@ export const NotificationSettings: React.FC = () => {
         return item;
     }
   };
+
 
   const notifications_ = n_types.map((appId) => ({
     notificationType: getNotificationType(appId),
@@ -76,6 +75,7 @@ export const NotificationSettings: React.FC = () => {
   React.useEffect(() => {
     getNotifications({ workspaceId });
   }, []);
+  
 
   const updateNotification = (
     items: Notification_[],
@@ -86,13 +86,13 @@ export const NotificationSettings: React.FC = () => {
       if (!x?.isDisabled) {
         notificationsResponse?.data?.NotificationPreferences?.forEach((y) => {
           if (y?.appId === x?.appId) {
-            obj = {
-              ...x,
-              emailSelected: y?.isEmail,
-              webSelected: y?.isWeb,
-              smsSelected: y?.isSms,
-              appSelected: y?.isNative,
-            };
+              obj = {
+                ...x,
+                emailSelected: y?.isEmail,
+                webSelected: y?.isWeb,
+                smsSelected: y?.isSms,
+                appSelected: y?.isNative,
+              };
           }
         });
         return !_.isUndefined(obj) ? obj : x;
@@ -145,18 +145,7 @@ export const NotificationSettings: React.FC = () => {
         };
       }
     });
-    const updatedList = items.map((x) => {
-      if (
-        !x?.appSelected &&
-        !x?.emailSelected &&
-        !x?.smsSelected &&
-        !x?.webSelected
-      ) {
-        return { ...x, isSelectexd: false };
-      } else {
-        return x;
-      }
-    });
+
     try {
       const response = await updateNotifications({
         workspaceId,
@@ -166,7 +155,7 @@ export const NotificationSettings: React.FC = () => {
         // @ts-ignore
         response?.data?.NotificationPreferences
       ) {
-        const notificationList = updatedList?.map((x) => {
+        const notificationList = items?.map((x) => {
           let obj: Notification_;
           if (!x?.isDisabled) {
             // @ts-ignore
