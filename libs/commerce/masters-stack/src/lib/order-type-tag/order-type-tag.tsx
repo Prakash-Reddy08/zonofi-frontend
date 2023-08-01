@@ -82,19 +82,13 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
               }
               event="hover"
               arrow={true}
+              color={theme.primary}
               content={
                 <View
-                  style={[
-                    { backgroundColor: theme.primary },
-                    {
-                      paddingVertical: 16,
-                      maxWidth: 250,
-                      shadowColor: colors.black.color,
-                      shadowOpacity: 0.08,
-                      shadowRadius: 12,
-                      shadowOffset: { height: 4, width: 0 },
-                    },
-                  ]}
+                  style={{
+                    paddingVertical: 16,
+                    maxWidth: 250,
+                  }}
                 >
                   <View style={{ paddingHorizontal: 16 }}>
                     <Text

@@ -17,6 +17,22 @@
   position: sticky;
   left: 0;
   z-index: 2;
+  /* border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+  border-left-width: 1px;
+  border-left-style: solid; */
+}
+
+.generic-table tbody td:last-child {
+  /* border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px; */
+  /* border-right-width: 1px; */
+  /* border-right-style: solid; */
+}
+
+.generic-table tbody td {
+  /* border-top: 1px solid;
+  border-bottom: 1px solid; */
 }
 
 .fixActionColumn .generic-table tbody td:first-child {
@@ -38,4 +54,12 @@
   /* border-left: 1px;
   border-left-style: solid;
   border-left-color: #dfe0e0; */
+}
+
+*:focus {
+  outline: none;
+}
+
+*:focus-visible {
+  outline: none;
 }

@@ -1,6 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors, CustomPopUp } from '@zonofi/shared';
+import {
+  ThemeContext,
+  colors,
+  CustomPopUp,
+  KeyboardItemMetaData,
+} from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -12,6 +17,7 @@ import {
 import Parser from 'html-react-parser';
 import _ from 'lodash';
 import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
+import { useLocation } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
@@ -27,6 +33,7 @@ export interface ProductSearchCardProps {
   selectedId?: number;
   setIsOpen?: (state: boolean) => void;
   data?: any;
+  keyboardItemMetaData?: KeyboardItemMetaData;
   searchAndAdd?: boolean;
 }
 
@@ -43,6 +50,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   setIsOpen,
   item,
   data,
+  keyboardItemMetaData,
   searchAndAdd = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -55,6 +63,10 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
     : selectedPrincipal?.type === 'P';
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
+
+  const [keyboardIsActive, setKeyboardIsActive] = useState(
+    keyboardItemMetaData?.keyboardIsActive
+  );
 
   const handlePopupClick = (id: number) => {
     fetchScheme({
@@ -188,14 +200,20 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       </View>
     );
   };
+
+  useEffect(() => {
+    setKeyboardIsActive(keyboardItemMetaData?.keyboardIsActive);
+  }, [keyboardItemMetaData?.keyboardIsActive]);
+
   return (
     <SearchCard
+      isKeyboardActive={keyboardIsActive}
       left={
         <View>
           <Text
             style={{
               fontSize: 16,
-              paddingBottom: 8,
+              // paddingBottom: 8,
               fontWeight: '600',
               color: theme.text.primary,
             }}
@@ -216,8 +234,8 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                             <>
                               {getTag(
                                 collection?.promotionType === 'buy_x_get_y_free'
-                                  ? 'Free Product'
-                                  : 'Offer',
+                                  ? `Buy ${collection.minQtyASC} Qty, get ${collection.freeQtyASC} free`
+                                  : `Buy ${collection.minQtyASC} Qty, get ${collection.discount} % off`,
                                 collection?.promotionType === 'buy_x_get_y_free'
                                   ? SVGS.Free
                                   : SVGS.offer
@@ -344,7 +362,10 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         <>
           {enableAddToCart ? (
             <View style={{ marginRight: 50 }}>
-              <AddToCart selectedOrder={data} />
+              <AddToCart
+                selectedOrder={data}
+                keyboardItemMetaData={keyboardItemMetaData}
+              />
             </View>
           ) : (
             <TouchableOpacity

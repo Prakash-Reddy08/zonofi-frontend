@@ -12,8 +12,8 @@ const appTheme: AppTheme = {
       secondary: colors.black.color,
     },
     text: {
-      primary: colors.white.color,
-      secondary: colors.white.color,
+      primary: colors.white.primaryColor,
+      secondary: colors.white.primaryColor,
     },
     dropDown: {
       background: colors.gunMetal.teritiary,
@@ -636,7 +636,7 @@ const appTheme: AppTheme = {
     },
     input: {
       border: colors.manatee.secondary,
-      placeHolder: colors.grey.secondary,
+      placeHolder: colors.black.color,
       label: colors.grey.tertiary,
     },
     closeIcon: colors.gainsBoro.primary,
@@ -839,7 +839,7 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
   const env = getConfigValue('ENV');
 
   const [currentTheme, setCurrentTheme] = React.useState<Theme>(
-    env === Environment.PHARMAQA ? appTheme.light : appTheme.dark
+    env === Environment.PHARM_CONNECT ? appTheme.light : appTheme.dark
   );
 
   // Retrieve the data from localStorage on initial load
