@@ -212,7 +212,6 @@ export const DivisionScreen: React.FC = () => {
             isLoading: searchResponse?.isLoading,
           }}
           iconViewColor={theme.table.linearGradient.primary}
-          placeholderText="Search by Division Name, Division Code"
         />
       </View>
       <AppliedSmartFilterView />

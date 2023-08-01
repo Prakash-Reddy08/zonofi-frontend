@@ -1,4 +1,4 @@
-import { colors, ThemeContext, useKeyPress, LoadingSpinner, KeyboardItemMetaData, scrollToItem} from '@zonofi/shared';
+import { colors, ThemeContext, useKeyPress, LoadingSpinner, KeyboardItemMetaData, scrollToItem, Tag} from '@zonofi/shared';
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -57,6 +57,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const searchList = []
+  const searchText = useAppSelector(getSearchKey)
   const getSearchText = useAppSelector(getSearchKey);
   const [text, setText] = useState('');
 
@@ -231,7 +233,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
 
   useEffect(() => {
-    let tempArr: KeyboardItemMetaData[] = [];
+    const tempArr: KeyboardItemMetaData[] = [];
     data?.forEach((item, index) => {
       tempArr.push({
         keyboardAddToCart: false,
@@ -285,7 +287,6 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               color: theme.text.primary,
               ...theme.fontConfig.semiBold,
             }}
-            underlineColor={colors.transparent.color}
             value={text}
             onKeyPress={handleKeyDown}
             onChangeText={handleChange}
@@ -383,7 +384,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                 //       // }}
                 //     />
                 //   )
-                getSearchText.length > 2 && (
+                getSearchText?.length > 2 && (
                   <View
                     style={{
                       width: wp(90),

@@ -310,9 +310,9 @@ export type TableKey =
   | 'cfaProducts'
   | 'principalProducts'
   | 'returns'
-  | 'returnDetails';
+  | 'returnDetails'
   | 'bankAccounts'
-  | 'upiIds'
+  | 'upiIds';
 
   export type BankAccountColumnKey =
    | 'bankName'
