@@ -348,18 +348,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   icon={
                     <p
                       style={{
-                        fontSize: 16,
+                        fontSize: 14,
                         color: theme.text.primary,
                         fontFamily: theme.fontConfig.regular.fontFamily,
                         padding: 0,
                         margin: 0,
                         marginBottom: 3,
+                        cursor: 'pointer',
                       }}
                     >
                       {`+ ${additionalOffers.length}`}
                     </p>
                   }
-                  event="click"
+                  event="hover"
                   content={
                     <div
                       style={{
@@ -369,7 +370,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     >
                       {additionalOffers.map((item) => {
                         if (_.isString(item)) {
-                          getTag(item, item === 'New' ? SVGS.New : SVGS.Folder);
+                          return getTag(
+                            item,
+                            item === 'new' ? SVGS.New : SVGS.Folder
+                          );
                         } else {
                           return (
                             <OfferTooltip
@@ -382,7 +386,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             />
                           );
                         }
-                        return null;
                       })}
                     </div>
                   }
@@ -521,14 +524,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       />
     </View>
   );
-};;
+};
 const styles = StyleSheet.create({
   ptsWrapper: {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
-    padding:0
+    padding: 0,
   },
   strikedText: {
     fontSize: 12,
