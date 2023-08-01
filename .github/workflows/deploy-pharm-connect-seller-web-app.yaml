@@ -21,7 +21,7 @@ on:
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
-    environment: pharmconnect-qa
+    environment:  ${{ github.event.inputs.environment }}
 
     steps:
     # - name: Print environment
