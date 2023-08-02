@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { Pressable, Text, TouchableOpacity, View } from 'react-native';
+import React, { useContext } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
@@ -12,6 +12,7 @@ import {
   logOut,
   useAppSelector,
   useLazyGetHierarchyListQuery,
+  useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, PHARMA_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -35,6 +36,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
   const title = workspaceTitle.split(' ').join('');
   const hierarchyList = getHierarchyItems();
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
+  const [logout] = useLogoutMutation();
 
   React.useEffect(() => {
     if (workspaceData) {
@@ -490,6 +492,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
           {({ hovered }) => (
             <TouchableOpacity
               onPress={() => {
+                logout();
                 dispatch(logOut());
                 navigate('/login');
               }}
