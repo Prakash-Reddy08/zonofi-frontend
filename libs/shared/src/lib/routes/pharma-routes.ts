@@ -34,6 +34,10 @@ export const PHARMA_ROUTES = {
   HIERARCHY_SEGMENTATION: '/admin/hierarchy/segmentation',
   SETTINGS: '/admin/settings',
   IMPORTS: '/admin/imports',
+  FIRM_DETAILS: '/admin/myAccount/firmDetails',
+  CREDENTIALS: '/admin/myAccount/credentials',
+  PAYMENTS: '/admin/myAccount/payments',
+  NOTIFICATIONS: '/admin/myAccount/notifications',
 };
 
 export const PHARMA_ROUTES_VARIABLES = {
