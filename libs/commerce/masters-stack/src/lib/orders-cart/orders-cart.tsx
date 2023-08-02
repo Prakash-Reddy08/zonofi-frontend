@@ -43,7 +43,7 @@ export const OrdersCart: React.FC = () => {
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
-  const [filteredCartData, setFilteredCartData] = useState<PoFile[]>([])
+  const [filteredCartData, setFilteredCartData] = useState<PoFile[]>([]);
 
   const getCustomerId = () => {
     let customerId = null;
@@ -56,15 +56,16 @@ export const OrdersCart: React.FC = () => {
     return customerId;
   };
 
-
   useEffect(() => {
     if (response?.data && response?.isSuccess) {
-      const filteredCartData = response.data?.files?.filter(file =>
-        !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(file.status) ? (file?.lines?.length || 0) > 0 : true
+      const filteredCartData = response.data?.files?.filter((file) =>
+        !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(file.status)
+          ? (file?.lines?.length || 0) > 0
+          : true
       );
       setFilteredCartData(filteredCartData);
     }
-  }, [response])
+  }, [response]);
 
   const createFetchBody = (customerId: string) => ({
     customerId,
@@ -160,6 +161,8 @@ export const OrdersCart: React.FC = () => {
     poFileId: string
   ) => {
     const discount = Number(line?.linePrice) - Number(line.discountedLinePrice);
+    //@ts-ignore
+    const POlines: POLineData[] = response?.data?.files.find(obj => obj.id === poFileId)?.lines;
     return {
       poFileLineId: line.id,
       importSource: line.modeOfOrder,
@@ -297,6 +300,7 @@ export const OrdersCart: React.FC = () => {
                 mappingErrorMessage: line.errorMessage,
               }}
               fromCart={true}
+              lines={POlines}
             />
           )}
         </View>
@@ -356,7 +360,6 @@ export const OrdersCart: React.FC = () => {
     <>
       <MiniCart
         cartData={filteredCartData}
-
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
       />
