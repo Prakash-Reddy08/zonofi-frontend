@@ -184,8 +184,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           minQty: selectedProduct?.minOrderQty ?? 0,
           currentStock: selectedProduct?.stock ?? 'NA',
           unitQuantity:
-            x.unitQuantity === 0 
-              ? selectedProduct?.minOrderQty : Math.ceil(
+            x.unitQuantity === 0
+              ? selectedProduct?.minOrderQty
+              : Math.ceil(
                   (x.unitQuantity ?? 0) / (selectedProduct?.packSize ?? 1)
                 ) * (selectedProduct?.packSize ?? 1),
         };
@@ -510,21 +511,24 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             mappingData={currentRowData}
             setSelectedProduct={setSelectedProduct}
             onMappingSuccess={onMappingSuccess}
+            mappedResponse={mappedResponse}
           />
         );
       }
     }
     if (type === 'pts') {
-      return (
+      return currentRowData?.isMapped ? (
         <div style={{ ...styles.tableCellContainer, textAlign: 'center' }}>
           <Text style={setTextStyle()}>
             {value !== 0 ? `\u20B9 ${value}` : '-'}
           </Text>
         </div>
+      ) : (
+        <Text>-</Text>
       );
     }
     if (type === 'currentStock') {
-      return (
+      return currentRowData?.isMapped ? (
         <div
           style={{
             ...styles.tableCellContainer,
@@ -534,6 +538,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         >
           <Text style={setTextStyle()}>{value !== 0 ? value : '-'}</Text>
         </div>
+      ) : (
+        <Text>-</Text>
       );
     }
     if (type === 'orderedQty') {
@@ -598,6 +604,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           />
         </TouchableOpacity>
       );
+    }
+    if (type === 'skuCode') {
+      return currentRowData?.isMapped ? <Text>{value}</Text> : <Text>-</Text>;
     }
     return (
       <div style={styles.tableCellContainer}>
@@ -739,6 +748,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
   }, [searchTerm, mappedResponse, unMappedData, selectedTab]);
 
+  console.log("mappedResponse: ", mappedResponse)
   return (
     <>
       <CustomHeader
