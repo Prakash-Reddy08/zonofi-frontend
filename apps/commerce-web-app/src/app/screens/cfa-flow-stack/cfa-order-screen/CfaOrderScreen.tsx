@@ -391,11 +391,9 @@ export const CfaOrderScreen: React.FC = () => {
           }
         />
         <AppliedSmartFilterView />
-        <View style={{ zIndex: -1, flex: 1 }}>
+        <View style={{ flex: 1 }}>
           {response?.isLoading ? (
-            <View style={{ height: '100vh' }}>
-              <LoadingSpinner size={'large'} />
-            </View>
+            <LoadingSpinner size={'large'} />
           ) : (
               isSearchShow
                 ? !_.isEmpty(ordersEnterlistResponse?.data?.order)

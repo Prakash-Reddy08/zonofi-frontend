@@ -234,53 +234,31 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({ component, header }) => {
   const headerState = useAppSelector(getHeaderVisibleState);
 
   return (
-    <View
-      style={{
-        flex: 1,
-        flexDirection: 'row',
-        // width: '100vw',
-      }}
+    <LinearGradient
+      style={{ display: 'flex', flexDirection: 'row', flex: 1 }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
-      <LinearGradient
-        style={{ flex: 1 }}
-        colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      <View
+        style={[
+          styles.sideBar,
+          {
+            backgroundColor: theme.sideBar.background,
+            minWidth: 65,
+            maxWidth: 65,
+          },
+        ]}
       >
-        <View
-          style={{
-            flexDirection: 'row',
-            flex: 1,
-          }}
-        >
-          <View
-            style={[
-              styles.sideBar,
-              {
-                backgroundColor: theme.sideBar.background,
-                minWidth: isCfa ? 65 : 65,
-                maxWidth: 65,
-              },
-            ]}
-          >
-            <View>{RenderAppSidebar(navigate)}</View>
-            <View style={styles.sideBarBottom}>
-              <Tooltip disabled={useGetLoggedInUserType() === 'cfa'} />
-              <WorkspaceList />
-            </View>
-          </View>
-
-          <View
-            style={{
-              flexGrow: 1,
-              // width: '100%',
-              backgroundColor: 'black',
-            }}
-          >
-            {header && headerState && <PrincipalHeaderNew />}
-            {component}
-          </View>
+        <View>{RenderAppSidebar(navigate)}</View>
+        <View style={styles.sideBarBottom}>
+          <Tooltip disabled={useGetLoggedInUserType() === 'cfa'} />
+          <WorkspaceList />
         </View>
-      </LinearGradient>
-    </View>
+      </View>
+      <View style={{ flex: 1 }}>
+        {header && headerState && <PrincipalHeaderNew />}
+        {component}
+      </View>
+    </LinearGradient>
   );
 };
 
