@@ -13,6 +13,7 @@ import {
   getPrincipalWorkspaceDetails,
   getSearchKeyList,
   getSelectedCfa,
+  getSelectedPrincipalAccount,
   updateHeaderVisible,
   updateSearchActive,
   updateSearchKeyList,
@@ -25,14 +26,15 @@ import {
 import {
   AllInclusiveTable,
   LinearGradientCard,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
   Tag,
   ThemeContext,
   colors,
   getFormattedAmount,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ROUTES } from '../../../navigation';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
 import moment from 'moment';
@@ -45,6 +47,7 @@ export const ManualReturnScreen: React.FC = () => {
   const { theme } = currentTheme;
 
   const navigate = useNavigate();
+  const location = useLocation();
   const [openCalender, setOpenCalender] = useState(false);
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -335,10 +338,23 @@ export const ManualReturnScreen: React.FC = () => {
       setOpenSuccessModal(true);
     }
   }, [submitResponse]);
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  )?.spaceName;
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
-    navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
+    if (!selectedPrincipal?.isCfa) {
+      selectedPrincipalName &&
+        navigate(
+          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            PHARMA_ROUTES.RETURN_ORDER
+        );
+    } else {
+      navigate(PHARMA_ROUTES.RETURN_ORDER, {
+        state: { parentPath: location.pathname },
+      });
+    }
     dispatch(updateSearchActive(false));
   };
 

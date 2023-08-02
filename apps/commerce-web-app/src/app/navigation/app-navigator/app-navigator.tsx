@@ -287,6 +287,18 @@ export const AppNavigator = () => {
           element: <DivisionsScreen />,
         }))
       )}
+      {useRoutes(
+        [PHARMA_ROUTES.RETURN_ORDER].map((path) => ({
+          path,
+          element: <ReturnsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PHARMA_ROUTES.MANUAL_RETURN].map((path) => ({
+          path,
+          element: <ManualReturnScreen />,
+        }))
+      )}
     </>
     // </BrowserRouter>
   );

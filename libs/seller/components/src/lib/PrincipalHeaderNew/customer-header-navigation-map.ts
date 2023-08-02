@@ -1,4 +1,4 @@
-import { PHARMA_ROUTES, PHARMA_ROUTES_VARIABLES } from '@zonofi/shared';
+import { PHARMA_ROUTES } from '@zonofi/shared';
 
 export const customerHeaderNavigationMap = {
   products: {
@@ -14,6 +14,11 @@ export const customerHeaderNavigationMap = {
   orders: {
     text: 'Orders',
     customerPath: PHARMA_ROUTES.ORDERS_LIST,
+    disabled: false,
+  },
+  returns: {
+    text: 'Returns',
+    customerPath: PHARMA_ROUTES.RETURN_ORDER,
     disabled: false,
   },
   claims: {
