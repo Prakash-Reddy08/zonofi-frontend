@@ -371,6 +371,7 @@ export const OrderScreen: React.FC = () => {
         poNo={item?.poFile?.poNumber ?? '-'}
         status={item?.status}
         coNo={item?.orderMetaData?.erpOrderNumber ?? '-'}
+        refOrderNumber={item?.orderMetaData?.refOrderNumber}
         skuCount={item?.skucount}
         orderedAmt={item?.subTotalWithTaxAmount ?? '0'}
         invoiceNo={item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-'}
