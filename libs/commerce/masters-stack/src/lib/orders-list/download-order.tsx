@@ -4,9 +4,11 @@ import { getConfigValue } from '@zonofi/shared';
 export const downloadOrder = async ({
   workspaceId,
   orderId,
+  fileName,
 }: {
   workspaceId: string;
   orderId: string;
+  fileName: string;
 }) => {
   const accessToken = getToken(store.getState());
   const baseUrl = getConfigValue('API_ENDPOINT');
@@ -31,7 +33,7 @@ export const downloadOrder = async ({
       const blob = new Blob([response], {
         type: '',
       });
-      const filename = `${orderId}.csv`;
+      const filename = `${fileName}.csv`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;

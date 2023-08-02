@@ -419,6 +419,8 @@ export interface ListOrderResponse {
   divisions: DivisionSummary[];
   fulfillments: Fulfillments[];
   customers: CFACustomers[];
+  invoicedTotalAmount?: string; 
+  invoicedTotalQuantity?: string;
 }
 
 export interface DivisionSummary {
@@ -605,7 +607,7 @@ export interface OrderMetaData {
   id?: string;
   orderId?: string;
   suggestedOrderNumber?: string;
-  refOrderNumber?: number;
+  refOrderNumber?: string;
   erpOrderNumber?: string;
   erpOrderDate?: string;
   generationType?: string;
