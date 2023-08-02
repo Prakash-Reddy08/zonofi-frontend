@@ -39,7 +39,7 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [text, setText] = useState('');
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
 
   const onCancel = () => {
     setText('');
@@ -49,20 +49,19 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
   const componentRef = useRef<any>(null);
 
   const checkVisibility = () => {
-    console.log('componentRef.current: ', componentRef.current);
     if (!componentRef.current) {
-      console.log('current is null');
       return;
     }
     const { top, bottom } = componentRef.current.getBoundingClientRect();
     const isVisible = top >= 0 && bottom <= window.innerHeight;
-    console.log('isVisible: ', isVisible);
     setIsVisible(isVisible);
   };
 
   useEffect(() => {
-    checkVisibility();
-  }, [text, data, renderSearchCard]);
+    if(isVisible){
+      checkVisibility();
+    }
+  }, [text]);
 
   useEffect(() => {
     // Focus on the input field when the component mounts
