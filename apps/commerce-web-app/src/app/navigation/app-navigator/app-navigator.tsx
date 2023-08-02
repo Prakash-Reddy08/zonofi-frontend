@@ -21,7 +21,7 @@ import {
   CfaUploadOrderSelectCustomerScreen,
   ReturnsScreen,
   ManualReturnScreen,
-  ReturnsDetailsScreen
+  ReturnsDetailsScreen,
 } from '../../screens';
 import {
   PHARMA_CFA_COMMERCE_APP_ROUTES,
@@ -33,10 +33,7 @@ import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-rtk-store';
 export const AppNavigator = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  console.log(
-    location.pathname,
-    ' location in commerce app navigator'
-  );
+  console.log(location.pathname, ' location in commerce app navigator');
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   // useEffect(() => {
   //   selectedPrincipal.spaceName &&
