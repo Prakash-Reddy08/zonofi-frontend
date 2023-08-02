@@ -1,7 +1,12 @@
-import React, { MutableRefObject, useContext, useEffect, useState } from 'react';
+import React, {
+  MutableRefObject,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { TimelineItem } from './TimelineItem';
+// import { TimelineItem } from './TimelineItem';
 import moment from 'moment';
 import { useLazyGetEventsQuery, EntityType } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -28,7 +33,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   workspaceObject,
   events,
   height,
-  tourRef
+  tourRef,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -112,18 +117,15 @@ export const TimeLine: React.FC<TimeLineProps> = ({
         <FlatList
           data={data}
           renderItem={({ item }) => (
-            <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
+            <></>
+            // <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
           )}
           onEndReached={onFetchNewData}
           extraData={data}
         />
       )}
       {_.isEmpty(data) && (
-        <View
-          style={[
-            styles.noFeedContainer,
-          ]}
-        >
+        <View style={[styles.noFeedContainer]}>
           <Divider style={[styles.divider, { borderColor: '#ddd' }]} />
           <View style={styles.feedAndTextView}>
             <img
@@ -135,11 +137,11 @@ export const TimeLine: React.FC<TimeLineProps> = ({
               style={styles.noFeedIcon}
             />
             <Text style={[{ color: theme.text.primary }, styles.noFeedHeader]}>
-            No notification
+              No notification
             </Text>
 
             <Text style={styles.noFeedText}>
-            you don’t have any notification at this time
+              you don’t have any notification at this time
             </Text>
           </View>
         </View>

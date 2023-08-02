@@ -15,7 +15,13 @@ import {
   useCreateHierarchyMutation,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, LinearGradientCard, isWeb } from '@zonofi/shared';
+import {
+  ThemeContext,
+  LinearGradientCard,
+  isWeb,
+  PHARMA_ROUTES,
+} from '@zonofi/shared';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 
 const HierarchySegmentationContainer = () => {
   const theme2 = useTheme() as any;
@@ -28,10 +34,11 @@ const HierarchySegmentationContainer = () => {
   const [showTextInput, setShowTextInput] = useState(false);
   const [editText, setEditText] = useState('');
   const [showButton, setShowButton] = useState(true);
-  const route = useRoute();
-  const navigation = useNavigation();
+  // const route = useRoute();
+  // const navigation = useNavigation();
   const [getHierarchyList, hierarchyList] = useLazyGetHierarchyListQuery();
-  const linkTo = useLinkTo();
+  // const linkTo = useLinkTo();
+  const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -316,7 +323,7 @@ const HierarchySegmentationContainer = () => {
   const onCreateHierarchy = async (treeNodeData) => {
     let finalTreeNode = {
       //@ts-ignore
-      name: route?.params?.name,
+      name: name,
       dimensions: treeNodeData,
     };
     await createHierarchy({
@@ -334,20 +341,23 @@ const HierarchySegmentationContainer = () => {
   useEffect(() => {
     if (hierarchyList.isSuccess && hierarchyList.data) {
       if (isWeb()) {
-        linkTo('/admin/hierarchy/list');
+        navigate(PHARMA_ROUTES.HIERARCHY_LIST);
+        // linkTo('/admin/hierarchy/list');
       } else {
         //@ts-ignore
-        navigation.pop(2);
+        navigate(PHARMA_ROUTES.HIERARCHY_LIST);
       }
     }
   }, [hierarchyList]);
+  const [searchParams] = useSearchParams();
+  const name = searchParams.get('name');
 
   return (
     <View style={{ flex: 1 }}>
       <Header
         //@ts-ignore
-        title={route?.params?.name}
-        goBack={() => navigation.goBack()}
+        title={name}
+        goBack={() => navigate(-1)}
       />
       <LinearGradientCard
         cardStyle={{

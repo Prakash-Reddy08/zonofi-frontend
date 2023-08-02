@@ -30,6 +30,7 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   getLinkedWorkspaces,
   getSelectedPrincipal,
+  getSelectedPrincipalAccount,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -38,7 +39,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 export const PrincipalScreen: React.FC<
   HomeStackNavProps<'PrincipalScreen'>
 > = ({ navigation }) => {
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();

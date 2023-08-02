@@ -5,7 +5,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
-type loggedInUserType = 'principal' | 'distributor' | 'cfa';
+export type loggedInUserType = 'principal' | 'distributor' | 'cfa';
 
 export const useGetLoggedInUserType = (): loggedInUserType => {
   const userData = useAppSelector(getUserData);

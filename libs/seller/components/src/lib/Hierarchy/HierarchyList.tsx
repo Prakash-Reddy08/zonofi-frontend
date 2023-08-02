@@ -11,12 +11,18 @@ import {
   useAppSelector,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import {
+  ThemeContext,
+  LinearGradientCard,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const HierarchyList = (props) => {
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const linkTo = useLinkTo();
+  const navigate = useNavigate();
   const theme2 = useTheme() as any;
   const { colors, fonts, fontSize } = theme2;
   const currentTheme = useContext(ThemeContext);
@@ -33,10 +39,7 @@ const HierarchyList = (props) => {
 
   return (
     <View style={{ flex: 1 }}>
-      <Header
-        title="Customer Segments"
-        goBack={() => props.navigation.goBack()}
-      />
+      <Header title="Customer Segments" goBack={() => navigate(-1)} />
       <LinearGradientCard
         cardStyle={{
           width: '99%',
@@ -54,7 +57,9 @@ const HierarchyList = (props) => {
           renderItem={({ item, index }) => {
             return (
               <TouchableOpacity
-                onPress={() => linkTo(`/admin/hierarchy/group?id=${item.id}`)}
+                onPress={() =>
+                  navigate(PHARMA_ROUTES_VARIABLES.HIERARCHY_GROUP(item.id))
+                }
                 style={[
                   styles.itemContainer,
                   {
@@ -103,7 +108,7 @@ const HierarchyList = (props) => {
         />
         <TouchableOpacity
           style={styles.iconView}
-          onPress={() => linkTo('/admin/hierarchy/create')}
+          onPress={() => navigate(PHARMA_ROUTES.HIERARCHY_CREATE)}
         >
           <Icon
             type="ionicon"

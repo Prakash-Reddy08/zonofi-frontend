@@ -78,12 +78,17 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       header: 'SKU Count',
       value: summary?.skucount?.toString() ?? '-',
     },
-    { id: 'distributor', header: 'Distributor', value: summary?.distributorName ?? '-' },
+    {
+      id: 'distributor',
+      header: 'Distributor',
+      value: summary?.customerName ?? '-',
+    },
     {
       id: 'orderedBy',
       header: 'Ordered By',
-      value:
-        `${summary?.createdByName ?? ''} (${(orderedUserTypeLookup[summary?.userType || ''] || '-')})`,
+      value: `${summary?.createdByName ?? ''} (${
+        orderedUserTypeLookup[summary?.userType || ''] || '-'
+      })`,
       color: '#4481B4',
       underline: true,
     },
@@ -149,7 +154,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     },
   ];
 
-  const itemWidth = width / 8;
+  const itemWidth = 1500 / 8;
 
   const displayData = (item: SummaryItem) => {
     const bold = item.bold ?? false;

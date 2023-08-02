@@ -8,10 +8,14 @@ import {
   dispatch,
   closeExtendedCartModal,
   closeCartModal,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
   OrderImportSourceEnum,
+  PHARMA_CFA_COMMERCE_APP_ROUTES,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
   Strings,
   ThemeContext,
   colors,
@@ -19,9 +23,10 @@ import {
 import _ from 'lodash';
 import React, { useContext, useState, useEffect, useMemo } from 'react';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import SuccessModal from '../success-modal/success-modal';
 import { Text } from 'react-native';
+import { useNavigate } from 'react-router-dom';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface CheckoutButtonProps {
@@ -37,7 +42,14 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   orderType,
   orderData,
 }) => {
-  const navigation = useNavigation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
+  const cfaView = selectedPrincipal.isCfa;
+
+  const navigate = useNavigate();
+  const loggedInUserType = useGetLoggedInUserType();
   const orderLinesCount = useMemo(
     () =>
       orderData?.reduce(
@@ -104,9 +116,6 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   const { theme } = currentTheme;
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
-
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const cfaView = selectedPrincipal.isCfa;
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [post, response] = useCheckoutOrdersMutation();
 
@@ -138,15 +147,13 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   }, [orderType, orderData, selectedIds]);
 
   // clear the storage after unmount
-  useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        localStorage.removeItem(OrderImportSourceEnum.MANUAL);
-        localStorage.removeItem(OrderImportSourceEnum.UPLOAD);
-        localStorage.removeItem(OrderImportSourceEnum.EMAIL);
-      };
-    }, [])
-  );
+  useEffect(() => {
+    return () => {
+      localStorage.removeItem(OrderImportSourceEnum.MANUAL);
+      localStorage.removeItem(OrderImportSourceEnum.UPLOAD);
+      localStorage.removeItem(OrderImportSourceEnum.EMAIL);
+    };
+  }, []);
 
   const onCloseSuccessModal = () => {
     setOpenSuccessModal(false);
@@ -218,11 +225,14 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         onButtonPress={() => {
           onCloseSuccessModal();
           if (cfaView) {
-            // @ts-ignore
-            navigation.navigate('orders');
-          } else {
-            // @ts-ignore
-            navigation.navigate('principal', { screen: 'orders' });
+            navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
+          } else if (loggedInUserType === 'distributor') {
+            selectedPrincipalName &&
+              navigate(
+                PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+                  selectedPrincipalName
+                ) + PHARMA_ROUTES.ORDERS_LIST
+              );
           }
         }}
       />

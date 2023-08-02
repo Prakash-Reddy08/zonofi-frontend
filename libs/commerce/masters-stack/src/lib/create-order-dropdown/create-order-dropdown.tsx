@@ -1,6 +1,19 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
-import { CustomPopUp, CustomSvg, ThemeContext, colors } from '@zonofi/shared';
+import {
+  dispatch,
+  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
+  updateHeaderVisible,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
+  CustomPopUp,
+  CustomSvg,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -18,14 +31,38 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
 }) => {
   const location = useLocation();
   const themeContext = useContext(ThemeContext);
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  )?.spaceName;
   const { theme } = themeContext;
   const navigate = useNavigate();
   const goToUploadOrder = () => {
     dispatch(updateHeaderVisible(false));
-    navigate(uploadOrderFilePath);
+    if (!isCfa) {
+      selectedPrincipalName &&
+        navigate(
+          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            uploadOrderFilePath
+        );
+    } else {
+      navigate(uploadOrderFilePath, {
+        state: { parentPath: location.pathname },
+      });
+    }
   };
   const goToProductsPage = () => {
-    navigate(searchAndOrderPath, { state: { parentPath: location.pathname } });
+    if (!isCfa) {
+      selectedPrincipalName &&
+        navigate(
+          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            searchAndOrderPath,
+          { state: { parentPath: location.pathname } }
+        );
+    } else {
+      navigate(searchAndOrderPath, {
+        state: { parentPath: location.pathname },
+      });
+    }
     dispatch(updateHeaderVisible(false));
   };
   const [headerOpened, setHeaderOpened] = useState(false);

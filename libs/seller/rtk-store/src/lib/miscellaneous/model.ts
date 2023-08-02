@@ -45,6 +45,7 @@ export interface Miscellaneous {
   version?: string;
   runTour?: boolean;
   selectedCartTab: OrderImportSourceEnum;
+  isZonoMoney: boolean;
   activeKeyboardHandler: any;
 }
 

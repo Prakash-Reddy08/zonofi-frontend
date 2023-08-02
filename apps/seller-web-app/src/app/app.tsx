@@ -9,6 +9,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
 import { ToastComponent } from '@zonofi/seller-components';
+import { BrowserRouter as Router } from 'react-router-dom';
 import {
   SharedDataProvider,
   isWeb,
@@ -44,7 +45,9 @@ export default () => {
             <PersistGate loading={null} persistor={persistor}>
               <ThemeContextProvider>
                 <PaperProvider theme={ZonoDarkTheme}>
-                  <Routes />
+                  <Router>
+                    <Routes />
+                  </Router>
                 </PaperProvider>
               </ThemeContextProvider>
               <ToastComponent />

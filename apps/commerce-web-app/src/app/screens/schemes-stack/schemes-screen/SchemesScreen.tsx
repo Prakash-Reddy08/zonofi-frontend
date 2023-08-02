@@ -210,10 +210,11 @@ export const SchemesScreen: React.FC = () => {
     setSkuCode(skuCode);
   };
 
-  useFocusEffect(
-    React.useCallback(() => {
+  useEffect(
+    () => {
       setSchemeFilters();
-    }, [
+    },
+    [
       pricipalWorkspaceDetails,
       pageNo,
       appliedFilters,
@@ -223,7 +224,7 @@ export const SchemesScreen: React.FC = () => {
       sortDirection,
       editIcon,
       tokenValue,
-    ]) // dependencies
+    ] // dependencies
   );
 
   const handleSearch = async (eventType: string) => {
