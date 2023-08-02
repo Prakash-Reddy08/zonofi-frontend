@@ -21,7 +21,7 @@ export const customerSideBarList = [
     name: 'Channels',
     icon: SVGS.ChannelsIcon,
     sideHighlightPathKey: PHARMA_ROUTES.COMMERCE_BASE_ROUTE,
-    // disable: true,
+    disable: true,
   },
   {
     path: PHARMA_ROUTES.SELECT_PRINCIPAL_PAGE,

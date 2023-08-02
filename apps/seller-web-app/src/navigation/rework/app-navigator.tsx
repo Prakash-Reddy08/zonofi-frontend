@@ -28,6 +28,7 @@ import {
   CreateGroupsLayout,
   HierarchySegmentationLayout,
   ImportLayout,
+  SettingsLayout,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
@@ -94,6 +95,23 @@ const AppNavigator: React.FC = () => {
               <Route
                 path={'/'}
                 element={<BaseLayout component={<HomeLayout />} />}
+              />
+              <Route
+                path={PHARMA_ROUTES.FIRM_DETAILS}
+                element={<BaseLayout component={<SettingsLayout />} />}
+              />
+               <Route
+                path={PHARMA_ROUTES.CREDENTIALS}
+                element={<BaseLayout component={<SettingsLayout />} />}
+              />
+              <Route
+                path={PHARMA_ROUTES.PAYMENTS}
+                element={<BaseLayout component={<SettingsLayout />} />}
+              />
+
+              <Route
+                path={PHARMA_ROUTES.NOTIFICATIONS}
+                element={<BaseLayout component={<SettingsLayout />} />}
               />
               <Route
                 path={PHARMA_ROUTES.TEAM_INVITES_LIST}

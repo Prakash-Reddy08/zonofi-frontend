@@ -93,7 +93,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
         <Hoverable>
           {({ hovered }) => (
             <TouchableOpacity
-              // onPress={() => linkTo('/admin/myAccount')}
+              onPress={() => navigate(PHARMA_ROUTES.FIRM_DETAILS)}
               style={[
                 styles.tabStyles,
                 {
