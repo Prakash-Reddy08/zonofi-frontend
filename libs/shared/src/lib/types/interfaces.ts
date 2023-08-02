@@ -16,7 +16,18 @@ export type ColumnKey =
   | CFASchemesColumnKey
   | CustomersColumnKey
   | OrderDetailsColumnKey
-  | CfaCustomersColumnKey;
+  | CfaCustomersColumnKey
+  | ReturnsAllColumnKey;
+
+export type ReturnsAllColumnKey =
+  | 'returnOrderNo'
+  | 'erpOrderNumber'
+  | 'date'
+  | 'status'
+  | 'returnAmt'
+  | 'batchCount'
+  | 'customerName'
+  | 'download';
 
 export type TrackPOColumnKey =
   | 'poNo'
@@ -268,6 +279,25 @@ export type PrincipalProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type CustomerManualReturnColumnKey =
+  | 'batchNo'
+  | 'product'
+  | 'expiryDate'
+  | 'pts'
+  | 'invoiceNo'
+  | 'category'
+  | 'returnQty'
+  | 'delete';
+
+export type CustomerSubmitReturnColumnKey =
+  | 'batchNo'
+  | 'product'
+  | 'expiryDate'
+  | 'pts'
+  | 'invoiceNo'
+  | 'category'
+  | 'returnQty';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -285,22 +315,25 @@ export type TableKey =
   | 'customerProducts'
   | 'cfaProducts'
   | 'principalProducts'
+  | 'customerReturns'
+  | 'customerManualReturn'
+  | 'customerSubmitReturn'
   | 'bankAccounts'
-  | 'upiIds'
+  | 'upiIds';
 
-  export type BankAccountColumnKey =
-   | 'bankName'
-   | 'accountNumber'
-   | 'accountHolderName'
-   | 'ifscCode'
-   | 'alias'
-   | 'settings'
+export type BankAccountColumnKey =
+  | 'bankName'
+  | 'accountNumber'
+  | 'accountHolderName'
+  | 'ifscCode'
+  | 'alias'
+  | 'settings';
 
-  export type UPIIdColumnKey =
-    | 'UPIId'
-    | 'phoneNumber'
-    | 'UPIAccountHolderName'
-    | 'settings';
+export type UPIIdColumnKey =
+  | 'UPIId'
+  | 'phoneNumber'
+  | 'UPIAccountHolderName'
+  | 'settings';
 
 export interface ColumnConfig {
   name: string;
@@ -317,6 +350,7 @@ export interface ColumnConfig {
     | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
+  isComponent?: boolean;
   isCheckboxField?: boolean;
   checkboxIcon?: string;
   handleCheckboxClick?: () => void;
@@ -452,6 +486,10 @@ export interface TagStyle {
   borderRadius: number;
 }
 
+export interface TooltipStyle {
+  color?: string;
+  text?: string;
+}
 export interface Theme {
   primary: string;
   secondary: string;
@@ -669,12 +707,27 @@ export interface Theme {
     email: TagStyle;
     manual: TagStyle;
   };
+  returnTooltipTags: {
+    accepted: TooltipStyle;
+    rejected: TooltipStyle;
+    templateNotFound: TooltipStyle;
+    ticketCreated: TooltipStyle;
+  };
   orderStatusTags: {
     submitted: TagStyle;
     waiting: TagStyle;
     billed: TagStyle;
     cancelled: TagStyle;
   };
+  returnStatusTags: {
+    draft: TagStyle;
+    submitted: TagStyle;
+    waiting: TagStyle;
+    transit: TagStyle;
+    issued: TagStyle;
+    rejected: TagStyle;
+  };
+  searchKeyTags: TagStyle;
   disabledButton: {
     background: string;
     text: string;

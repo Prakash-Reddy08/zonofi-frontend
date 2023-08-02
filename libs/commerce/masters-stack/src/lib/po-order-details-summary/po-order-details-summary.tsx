@@ -171,7 +171,8 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
                   list={
                     <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
                       <OrderTypeTag
-                        orderType={item.value}
+                        type={item.value}
+                        category="Order"
                         fileDateTime={summary?.uploadedDate}
                         downloadFile={onDownload}
                       />

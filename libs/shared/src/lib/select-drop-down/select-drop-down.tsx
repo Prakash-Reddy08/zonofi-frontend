@@ -10,7 +10,7 @@ import {
   TextInput,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
+import { Divider, TextInput as RNPTextInput } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -36,6 +36,8 @@ export interface SelectDropDownProps {
   enableSearch?: boolean;
   maxLimit?: number;
   variant?: 'table';
+  inlineView?: boolean;
+  backgroundColor?: string;
 }
 
 export const SelectDropDown: React.FC<SelectDropDownProps> = ({
@@ -51,6 +53,8 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   enableSearch = false,
   maxLimit = 2,
   variant,
+  inlineView = false,
+  backgroundColor,
 }) => {
   const DropdownButton = useRef(undefined) as any;
   const [focus, setFocus] = useState(false);
@@ -85,21 +89,22 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
           borderRadius: 10,
           borderColor: theme.input.border,
           backgroundColor: colors.transparent.color,
-          listBackgroundColor: theme.linearGradient.primary,
+          listBackgroundColor: backgroundColor ?? theme.linearGradient.primary,
           titleStyle: {
             color: theme.input.label,
-            fontSize: 12,
-            ...theme.fontConfig.regular,
+            fontSize: 14,
+            ...(inlineView ? theme.fontConfig.bold : theme.fontConfig.regular),
+            backgroundColor: inlineView
+              ? backgroundColor ?? theme.primary
+              : 'transparent',
           },
-          selectedOption: [
-            {
-              color: theme.text.primary,
-              fontSize: 16,
-            },
-            !displayTitle || _.isEmpty(selectedItems)
+          selectedOption: {
+            color: theme.text.primary,
+            fontSize: 16,
+            ...(!displayTitle || _.isEmpty(selectedItems)
               ? theme.fontConfig.regular
-              : theme.fontConfig.bold,
-          ],
+              : theme.fontConfig.bold),
+          },
           searchText: {
             color: theme.text.primary,
             fontSize: 16,
@@ -217,107 +222,172 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
     );
   };
 
+  const dropdownArrow = () =>
+    focus ? (
+      <RNPTextInput.Icon
+        name={() => (
+          <Icon
+            type={'antdesign'}
+            name={'caretup'}
+            size={15}
+            color={theme.dropDown.arrow}
+            onPress={toggleDropdown}
+            style={{ marginRight: 3 }}
+          />
+        )}
+      />
+    ) : (
+      <RNPTextInput.Icon
+        name={() => (
+          <Icon
+            type={'antdesign'}
+            name={'caretdown'}
+            size={15}
+            color={theme.dropDown.arrow}
+            onPress={toggleDropdown}
+            style={{ marginRight: 3 }}
+          />
+        )}
+      />
+    );
+
   return (
     <>
       <TouchableOpacity
         ref={DropdownButton}
-        style={[
-          styles.container,
-          {
-            paddingVertical:
-              multiSelect && !_.isEmpty(selectedItems) ? hp(0.5) : 0,
-            borderColor: dropdownStyles.borderColor,
-            borderRadius: dropdownStyles.borderRadius,
-          },
-        ]}
         onPress={toggleDropdown}
         disabled={disabled}
       >
         {multiSelect && !_.isEmpty(selectedItems) ? (
-          <View style={{ width: '95%' }}>
-            {displayTitle && title ? (
-              <Text style={dropdownStyles.titleStyle}>{title}</Text>
-            ) : null}
-            <View style={styles.row}>
-              <View style={{ flexDirection: 'row' }}>
-                {selectedItems.slice(0, maxLimit).map((item) => getTag(item))}
-                {selectedItems.length > maxLimit && (
-                  <Tag
-                    style={{
-                      backgroundColor: color ?? colors.transparent.color,
-                      borderColor: color ?? colors.transparent.color,
-                      borderRadius: 2,
-                      text: color ? colors.white.color : theme.text.primary,
-                    }}
-                    label={`+ ${selectedItems.length - maxLimit}`}
-                    variant="small"
-                    fontSize={14}
+          <View
+            style={[
+              styles.container,
+              {
+                paddingVertical: 10,
+                borderColor: dropdownStyles.borderColor,
+                borderRadius: dropdownStyles.borderRadius,
+              },
+            ]}
+          >
+            <View style={{ width: '95%' }}>
+              {displayTitle && title ? (
+                <Text style={dropdownStyles.titleStyle}>{title}</Text>
+              ) : null}
+              <View style={styles.row}>
+                <View style={{ flexDirection: 'row' }}>
+                  {selectedItems.slice(0, maxLimit).map((item) => getTag(item))}
+                  {selectedItems.length > maxLimit && (
+                    <Tag
+                      style={{
+                        backgroundColor: color ?? colors.transparent.color,
+                        borderColor: color ?? colors.transparent.color,
+                        borderRadius: 2,
+                        text: color ? colors.white.color : theme.text.primary,
+                      }}
+                      label={`+ ${selectedItems.length - maxLimit}`}
+                      variant="small"
+                      fontSize={14}
+                    />
+                  )}
+                </View>
+                {!disabled && (
+                  <Icon
+                    type="entypo"
+                    name="cross"
+                    size={15}
+                    color={colors.white.color}
+                    onPress={() => setSelectedItems([])}
                   />
                 )}
               </View>
-              {!disabled && (
-                <Icon
-                  type="entypo"
-                  name="cross"
-                  size={15}
-                  color={colors.white.color}
-                  onPress={() => setSelectedItems([])}
-                />
-              )}
             </View>
+            {dropdownArrow()}
+          </View>
+        ) : !inlineView ? (
+          <View
+            style={[
+              styles.container,
+              {
+                borderColor: dropdownStyles.borderColor,
+                borderRadius: dropdownStyles.borderRadius,
+              },
+            ]}
+          >
+            <RNPTextInput
+              disabled={disabled}
+              label={<Text style={dropdownStyles.titleStyle}>{title}</Text>}
+              underlineColor="transparent"
+              theme={{
+                colors: {
+                  primary: 'transparent',
+                  text: theme.text.primary,
+                  accent: 'transparent',
+                  background: 'transparent',
+                  placeholder: 'rgba(255, 255, 255, 0.5)',
+                },
+                fonts: {
+                  regular: dropdownStyles.selectedOption,
+                },
+              }}
+              value={
+                !_.isUndefined(selectedItems) && !_.isEmpty(selectedItems)
+                  ? selectedItems[0].mainText
+                  : ''
+              }
+              style={{ width: '100%' }}
+              right={!disabled ? dropdownArrow() : undefined}
+              left={
+                !_.isUndefined(selectedItems) &&
+                !_.isEmpty(selectedItems) &&
+                selectedItems[0].icon ? (
+                  <RNPTextInput.Icon name={() => selectedItems[0].icon} />
+                ) : undefined
+              }
+              editable={false}
+            />
           </View>
         ) : (
-          <View
-            style={{
-              backgroundColor: colors.transparent.color,
-              justifyContent: 'center',
-              flexDirection: 'column',
-              marginLeft: -3,
-              paddingVertical: 10,
-            }}
-          >
-            {displayTitle ? (
-              !_.isUndefined(selectedItems) && !_.isEmpty(selectedItems) ? (
-                <>
-                  <Text style={dropdownStyles.titleStyle}>{title}</Text>
-                  <Text style={dropdownStyles.selectedOption}>
-                    {selectedItems[0].mainText}
-                  </Text>
-                </>
-              ) : (
-                <View style={{ paddingVertical: 6 }}>
-                  <Text style={dropdownStyles.selectedOption}>{title}</Text>
-                </View>
-              )
-            ) : !_.isUndefined(selectedItems) && !_.isEmpty(selectedItems) ? (
-              <Text style={dropdownStyles.selectedOption}>
-                {selectedItems[0].mainText}
+          <RNPTextInput
+            disabled={disabled}
+            label={
+              <Text
+                style={[dropdownStyles.titleStyle, { marginHorizontal: 1 }]}
+              >
+                {title}
               </Text>
-            ) : (
-              <Text style={dropdownStyles.selectedOption}>{title}</Text>
-            )}
-          </View>
+            }
+            value={
+              !_.isUndefined(selectedItems) && !_.isEmpty(selectedItems)
+                ? selectedItems[0].mainText
+                : ''
+            }
+            mode={'outlined'}
+            theme={{
+              colors: {
+                primary: colors.indigo.opacity50,
+                accent: colors.indigo.opacity50,
+                text: colors.eerieBlack.teritiary,
+                placeholder: colors.eerieBlack.teritiary,
+                background: colors.transparent.color,
+                disabled: colors.indigo.opacity20,
+              },
+            }}
+            style={{ width: '100%' }}
+            right={!disabled ? dropdownArrow() : undefined}
+            left={
+              !_.isUndefined(selectedItems) &&
+              !_.isEmpty(selectedItems) &&
+              selectedItems[0].icon ? (
+                <RNPTextInput.Icon name={() => selectedItems[0].icon} />
+              ) : undefined
+            }
+            outlineColor={
+              disabled ? colors.indigo.opacity20 : colors.indigo.opacity50
+            }
+            underlineColor={colors.transparent.color}
+            editable={false}
+          />
         )}
-        {!disabled &&
-          (focus ? (
-            <Icon
-              type={'antdesign'}
-              name={'caretup'}
-              size={15}
-              color={theme.dropDown.arrow}
-              onPress={toggleDropdown}
-              style={{ marginRight: 3 }}
-            />
-          ) : (
-            <Icon
-              type={'antdesign'}
-              name={'caretdown'}
-              size={15}
-              color={theme.dropDown.arrow}
-              onPress={toggleDropdown}
-              style={{ marginRight: 3 }}
-            />
-          ))}
       </TouchableOpacity>
       <Modal visible={focus} animationType="none" transparent>
         <TouchableOpacity style={styles.overlay} onPress={toggleDropdown}>
@@ -358,6 +428,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                   listItem={{
                     id: item.id,
                     value: item.mainText,
+                    icon: item.icon,
                   }}
                   onPress={onItemPress}
                   selectedIds={selectedItems.map((x) => x.id)}
@@ -376,11 +447,9 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
 const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
-    paddingLeft: wp(1),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginVertical: hp(1),
   },
   list: {
     maxHeight: hp(30),

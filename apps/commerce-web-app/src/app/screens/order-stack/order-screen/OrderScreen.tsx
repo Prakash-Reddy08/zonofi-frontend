@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import moment from 'moment';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -27,6 +27,7 @@ import {
   highlight,
   LinearGradientCard,
   LoadingSpinner,
+  ThemeContext,
   PHARMA_CFA_COMMERCE_APP_ROUTES,
   PHARMA_ROUTES,
   PHARMA_ROUTES_VARIABLES,
@@ -56,6 +57,8 @@ import { ROUTES } from '../../../navigation';
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -524,6 +527,33 @@ export const OrderScreen: React.FC = () => {
       key: filteredKey,
     }));
 
+  const cards = [
+    {
+      heading: 'Total Order Value',
+      value: summaryData?.totalOrderValue,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Amount Saved',
+      value: summaryData?.totalAmountSaved,
+      color: '#4F9E52',
+    },
+    {
+      heading: 'Total Orders',
+      value: summaryData?.totalOrders,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Invoiced Value',
+      value: summaryData?.totalInvoicedValue,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Invoiced Qty',
+      value: summaryData?.totalInvoicedQty,
+      color: theme.text.primary,
+    },
+  ];
   const getPaginationField = React.useCallback(
     (field: string) => {
       return (
@@ -549,14 +579,7 @@ export const OrderScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
-      <SummaryCardHeader
-        heading={'Orders'}
-        totalOrders={summaryData.totalOrders}
-        totalOrderValue={summaryData.totalOrderValue}
-        totalAmountSaved={summaryData.totalAmountSaved}
-        totalInvoicedValue={summaryData.totalInvoicedValue}
-        totalInvoicedQty={summaryData.totalInvoicedQty}
-      />
+      <SummaryCardHeader heading={'Orders'} cards={cards} />
       <LinearGradientCard
         cardStyle={{
           marginTop: 0,
@@ -631,6 +654,8 @@ export const OrderScreen: React.FC = () => {
               selectedTab === 0
                 ? orderSearchResponse?.isLoading
                 : poOrderSearchResponse?.isLoading,
+            placeholderText:
+              'Search by Order Number, PO Number and Company Order Number',
           }}
           extraJSXElements={
             useGetLoggedInUserType() === 'distributor'
@@ -642,10 +667,6 @@ export const OrderScreen: React.FC = () => {
                 ]
               : null
           }
-          placeholderText={
-            'Search by Order Number, PO Number and Company Order Number'
-          }
-          headerType="orders"
         />
         <AppliedSmartFilterView />
         <View style={{ zIndex: -1, flex: 1 }}>

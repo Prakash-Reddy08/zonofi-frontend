@@ -19,6 +19,8 @@ import {
   CfaOrderScreen,
   SearchAndAddProductsScreen,
   CfaUploadOrderSelectCustomerScreen,
+  ReturnsScreen,
+  ManualReturnScreen,
 } from '../../screens';
 import {
   PHARMA_CFA_COMMERCE_APP_ROUTES,
@@ -67,6 +69,14 @@ export const AppNavigator = () => {
         <Route
           path={ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}
           element={<OrderDetailsScreen />}
+        />
+        <Route
+          path={ROUTES.PRINCIPAL_RETURNS_SCREEN}
+          element={<ReturnsScreen />}
+        />
+        <Route
+          path={ROUTES.MANUAL_RETURN_SCREEN}
+          element={<ManualReturnScreen />}
         />
         <Route
           path={ROUTES.CFA_ORDER_DETAILS_SCREEN}
@@ -275,6 +285,18 @@ export const AppNavigator = () => {
         [PHARMA_CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST].map((path) => ({
           path,
           element: <DivisionsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PHARMA_ROUTES.RETURN_ORDER].map((path) => ({
+          path,
+          element: <ReturnsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PHARMA_ROUTES.MANUAL_RETURN].map((path) => ({
+          path,
+          element: <ManualReturnScreen />,
         }))
       )}
     </>

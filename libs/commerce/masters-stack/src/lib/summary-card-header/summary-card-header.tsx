@@ -3,52 +3,24 @@ import { View, StyleSheet, Text } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
 import SummaryCard from '../summary-card/summary-card';
 /* eslint-disable-next-line */
+
+interface Cards{
+  heading:string,
+  value:string,
+  color:string,
+}
 export interface SummaryCardHeaderProps {
   heading: string;
-  totalOrders: string;
-  totalOrderValue: string;
-  totalAmountSaved: string;
-  totalInvoicedValue: string;
-  totalInvoicedQty: string;
+  cards:Cards[]
 }
 
 export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
   heading,
-  totalOrders,
-  totalOrderValue,
-  totalAmountSaved,
-  totalInvoicedValue,
-  totalInvoicedQty,
+  cards
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const cards = [
-    {
-      heading: 'Total Order Value',
-      value: totalOrderValue,
-      color: theme.text.primary,
-    },
-    {
-      heading: 'Total Amount Saved',
-      value: totalAmountSaved,
-      color: '#4F9E52',
-    },
-    {
-      heading: 'Total Orders',
-      value: totalOrders,
-      color: theme.text.primary,
-    },
-    {
-      heading: 'Total Invoiced Value',
-      value: totalInvoicedValue,
-      color: theme.text.primary,
-    },
-    {
-      heading: 'Total Invoiced Qty',
-      value: totalInvoicedQty,
-      color: theme.text.primary,
-    },
-  ];
+
   return (
     <View style={styles.container}>
       <Text
@@ -68,7 +40,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
             <SummaryCard
               heading={x.heading}
               value={x.value}
-              color={theme.text.primary}
+              color={x.color ?? theme.text.primary}
             />
           </View>
         ))}

@@ -37,18 +37,12 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
 
-interface CustomersScreenProps {}
-
 interface SortBy {
   sortBy: string;
   sortDirection: string;
 }
 
-interface propState {
-  parentPath?: string;
-}
-
-const Customers: React.FC<CustomersScreenProps> = () => {
+const Customers: React.FC = () => {
   const location = useLocation();
   const parentPath = location.state && location.state.parentPath;
   const navigate = useNavigate();
@@ -412,8 +406,9 @@ const Customers: React.FC<CustomersScreenProps> = () => {
                 searchData: customerSearchListRes?.data?.customers ?? [],
                 showSearchCard: showSearchCard,
                 isLoading: customerSearchListRes?.isLoading,
+                placeholderText:
+                  'Search by Customer Name, Customer Code, Mobile Number',
               }}
-              placeholderText="Search by Customer Name, Customer Code, Mobile Number"
             />
           </View>
           <View style={{ height: '92%', zIndex: -1 }}>

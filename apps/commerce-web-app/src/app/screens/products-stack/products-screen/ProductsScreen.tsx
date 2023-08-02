@@ -5,7 +5,6 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
-  ColumnKey,
   KeyboardItemMetaData,
 } from '@zonofi/shared';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
@@ -23,13 +22,10 @@ import {
   getPaginationKey,
   updatePaginationKey,
   useUpdateActiveOrderItemMutation,
-  updateHeaderVisible,
-  getConfigByTableKey,
   getActivePOOrderLines,
   POLineData,
   getSelectedCustomerDetails,
   Products,
-  updateSearchKey,
   updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -37,6 +33,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import {
   ProductsList,
@@ -44,6 +41,7 @@ import {
   ProductSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
+import { useFocusEffect } from '@react-navigation/native';
 import { ROUTES } from '../../../navigation';
 import { useNavigate } from 'react-router-dom';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
@@ -79,7 +77,6 @@ export const ProductsScreen: React.FC = () => {
   const [filterEmpty, setFilterEmpty] = useState(false);
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
-  const navigate = useNavigate();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const columnConfig = UseTableConfigSelector('Products');
@@ -118,7 +115,7 @@ export const ProductsScreen: React.FC = () => {
     const checkNewFilters =
       filter?.inventoryFilter === '' &&
       filter?.stockFilter === '' &&
-      composition == '';
+      composition === '';
     if (checkNewFilters) {
       salesView
         ? fetchProducts({
@@ -183,8 +180,8 @@ export const ProductsScreen: React.FC = () => {
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedDivisions: any[] = [];
-      let selectedStatus: any;
-      let selectedCollections: any;
+      let selectedStatus: any = [];
+      let selectedCollections: any = [];
       let selectedInventories: any[] = [];
       let selectedStocks: any[] = [];
       let selectedCFAs: any[] = [];
@@ -463,7 +460,7 @@ export const ProductsScreen: React.FC = () => {
     setSelectedId(0);
   };
 
-  const headerRight = cfaView
+  const headerRight: HeaderFeatures[] = cfaView
     ? ['search', 'filter', 'pagination']
     : ['search', 'filter', 'break', 'pagination'];
 
@@ -524,9 +521,9 @@ export const ProductsScreen: React.FC = () => {
               showSearchCard: showSearchCard,
               onCancelSearch: cancelSearch,
               isLoading: productSearchResponse?.isLoading,
+              placeholderText: 'Search by Product Name, SKU Code',
             }}
             iconViewColor={theme.table.linearGradient.primary}
-            placeholderText="Search by Product Name, SKU Code"
           />
           <AppliedSmartFilterView />
         </View>

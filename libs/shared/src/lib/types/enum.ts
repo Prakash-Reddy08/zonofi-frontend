@@ -336,7 +336,7 @@ export enum OrderStatusEnum {
   SUBMITTED = 'SUBMITTED',
   ORDER_CREATED = 'ORDER_CREATED',
   ORDER_SUBMITTED = 'ORDER_SUBMITTED',
-  APPROVED = 'Approved' ,
+  APPROVED = 'Approved',
   APPROVED_BY_CFA = 'APPROVED BY CFA',
   REJECTED_BY_CFA = 'REJECTED_BY_CFA',
   PRODUCT_NOT_Found = 'PRODUCT_NOT_FOUND',
@@ -351,6 +351,13 @@ export enum OrderImportSourceEnum {
   UPLOAD = `upload`,
   EMAIL = 'e-mail',
   MANUAL = 'manual',
+}
+
+export enum ReturnsTooltipTagsEnum {
+  TEMPLATE_NOT_FOUND = 'TEMPLATE NOT FOUND',
+  TICKET_CREATED = 'TICKET CREATED',
+  REJECTED = 'REJECTED',
+  ACCEPTED = 'ACCEPTED'
 }
 
 export enum FilterType {

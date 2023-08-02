@@ -20,7 +20,7 @@ import DownloadButton from '../download-button/download-button';
 import { SVGS } from '@zonofi/commerce-design-system';
 
 /* eslint-disable-next-line */
-export interface DetailsHeaderProps {
+export interface OrderDetailsHeaderProps {
   value?: string;
   tagRequired?: boolean;
   goBack: () => void;
@@ -32,7 +32,7 @@ export interface DetailsHeaderProps {
   invoices?: { id: string; invoiceNumber: string }[];
 }
 
-export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
+export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   value,
   tagRequired,
   goBack,
@@ -202,4 +202,4 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
 });
-export default DetailsHeader;
+export default OrderDetailsHeader;
