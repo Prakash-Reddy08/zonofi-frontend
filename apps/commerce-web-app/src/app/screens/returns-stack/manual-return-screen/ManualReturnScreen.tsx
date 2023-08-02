@@ -447,7 +447,7 @@ export const ManualReturnScreen: React.FC = () => {
         selectedId={productId}
       />
       <SuccessModal
-        open={true}
+        open={openSuccessModal}
         onClose={() => setOpenSuccessModal(false)}
         buttonText="Go to Returns"
         onButtonPress={() => {
