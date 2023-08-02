@@ -285,7 +285,7 @@ export const OrderDetailsScreen: React.FC = () => {
       const blob = new Blob([downloadOrderDetailsResponse?.data], {
         type: 'text/csv',
       });
-      const filename = `order-details-${orderId}.csv`;
+      const filename = `${response.data?.refOrderNumber ?? orderId}.csv`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
