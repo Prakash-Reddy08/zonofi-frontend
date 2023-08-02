@@ -26,7 +26,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
       case OrderStatusEnum.APPROVED:
         return 'APPROVED';
       case OrderStatusEnum.APPROVED_BY_CFA:
-        return 'ACKNOWLEDGED BY CFA';  
+        return 'ACKNOWLEDGED BY CFA';
       case OrderStatusEnum.CONFIRMED:
         return 'CONFIRMED';
       case OrderStatusEnum.ORDER_SUBMITTED:
@@ -38,6 +38,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
       case OrderStatusEnum.PRODUCT_NOT_Found:
         return 'Product Not Found';
       case OrderStatusEnum.TEMPLATE_NOT_FOUND:
+      case OrderStatusEnum.PARSING_FAILED:
         return 'TEMPLATE NOT FOUND';
       case OrderStatusEnum.WAITING_FOR_CONFIRMATION_:
         return 'WAITING FOR CONFIRMATION';
