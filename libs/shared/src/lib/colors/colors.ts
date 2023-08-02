@@ -94,7 +94,7 @@ export const colors = {
   },
   cadetGrey: { color: '#98A5AC' },
   blueGreenLinearGradient: { firstColor: '#50c9ff', secondColor: '#007ab2' },
-  gray: { color: '#808080', primary: '#808285' },
+  gray: { color: '#808080', primary: '#808285', opacity10: '#8082851A' },
   arsenic: {
     primary: '#3E454A',
     secondary: '#373A46',
@@ -286,6 +286,7 @@ export const colors = {
   },
   paleLavender: {
     color: '#E0D2F1',
+    opacity50: '#E0D2F180',
   },
   blueMagentaViolet: {
     color: '#492999',
@@ -317,4 +318,5 @@ export const colors = {
   americanSilver: { color: '#C9CCD6', opacity50: '#C9CCD680' },
   blueYonder: { color: '#53799F', opacity5: '#53799F0D' },
   sonicSilver: { color: '#797A7C' },
+  antiqueWhite: { color: '#F9E9D4', opacity40: '#F9E9D466' },
 };

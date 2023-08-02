@@ -25,7 +25,6 @@ import {
   updateColumnToggleState,
   ListInputItemOptions,
   getSearchKey,
-  clearAppliedFilter,
   updateSearchKey,
   updateSearchActive,
 } from '@zonofi/seller-rtk-store';
@@ -370,10 +369,10 @@ export const CfaOrderScreen: React.FC = () => {
             showSearchCard: showSearchCard,
             renderSearchCard: renderSearchCard,
             searchData: orderSearchResponse?.data?.order,
-            handleKeyEnter: () => {
-              handleKeyEnter();
-            },
+            handleKeyEnter: handleKeyEnter,
             isLoading: orderSearchResponse?.isLoading,
+            placeholderText:
+              'Search by Order Number, PO Number and Company Order Number',
           }}
           columnsFilter={{
             columns: additionalColumns,
@@ -386,9 +385,6 @@ export const CfaOrderScreen: React.FC = () => {
               );
             },
           }}
-          placeholderText={
-            'Search by Order Number, PO Number and Company Order Number'
-          }
         />
         <AppliedSmartFilterView />
         <View style={{ flex: 1 }}>

@@ -15,6 +15,8 @@ export const PHARMA_ROUTES = {
   TRACK_PO_VIEW_DETAILS: '/orders/poFiles/:id',
   MANUAL_ORDER: '/place-order/manual',
   UPLOAD_ORDER: '/place-order/upload',
+  RETURN_ORDER: '/returns',
+  MANUAL_RETURN: '/create-return/manual',
   // COMMUNICATION APP
   COMMUNICATION_BASE_ROUTE: '/admin/communication',
   CONVERSATION_SCREEN: '/channels',

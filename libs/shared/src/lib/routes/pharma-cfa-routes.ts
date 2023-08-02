@@ -15,6 +15,8 @@ export const PHARMA_CFA_COMMERCE_APP_ROUTES = {
   PRODUCTS_LIST: '/admin/catalog/products',
   SCHEMES_LIST: '/admin/catalog/schemes',
   ORDERS_LIST: '/admin/orders',
+  RETURNS_LIST: '/admin/returns',
+  MANUAL_RETURN: '/admin/create-return/manual',
   ORDERS_VIEW_DETAILS: '/admin/orders/:id',
   TRACK_PO_VIEW_DETAILS: '/admin/orders/poFiles/:id',
   MANUAL_ORDER: '/admin/orders/place-order/manual',

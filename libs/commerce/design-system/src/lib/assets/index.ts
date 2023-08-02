@@ -98,9 +98,11 @@ import UploadIcon from './svgs/upload.svg';
 import SearchLarge from './svgs/searchLarge.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import Tick from './svgs/tick.svg';
-import Share from './svgs/share.svg'; 
+import Share from './svgs/share.svg';
 import DownloadIcon from './svgs/download';
-import PharmaIcon from './svgs/pharma.svg'
+import PharmaIcon from './svgs/pharma.svg';
+import SearchView from './svgs/searchView.svg';
+import Edit from './svgs/edit.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -201,6 +203,8 @@ export const SVGS = {
   InfoIcon: InfoIcon,
   Tick: Tick,
   PharmaIcon: PharmaIcon,
+  SearchView: SearchView,
+  Edit: Edit,
 };
 
 export const PNGS = {

@@ -1,5 +1,5 @@
-import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '@zonofi/commerce-design-system';
+<<<<<<< HEAD:libs/commerce/masters-stack/src/lib/checkout-success-modal/checkout-success-modal.tsx
 import {
   getNavigateToSomething,
   getPrincipalWorkspaceDetails,
@@ -16,6 +16,9 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
+=======
+import { Button, Modal, ThemeContext, colors } from '@zonofi/shared';
+>>>>>>> 4aaad7218a27a30a9e26c9a7071871acc096ef99:libs/commerce/masters-stack/src/lib/success-modal/success-modal.tsx
 import React, { useContext } from 'react';
 import { Text } from 'react-native';
 import { View, Image } from 'react-native';
@@ -23,19 +26,24 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
-export interface CheckoutSuccessModalProps {
+export interface SuccessModalProps {
   open: boolean;
   onClose: () => void;
-  orderCounts: number;
+  successMessage: JSX.Element;
+  buttonText: string;
+  onButtonPress: () => void;
 }
 
-export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
+export const SuccessModal: React.FC<SuccessModalProps> = ({
   open,
   onClose,
-  orderCounts,
+  successMessage,
+  buttonText,
+  onButtonPress,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+<<<<<<< HEAD:libs/commerce/masters-stack/src/lib/checkout-success-modal/checkout-success-modal.tsx
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedPrincipalName = useAppSelector(
     getSelectedPrincipalAccount
@@ -45,6 +53,8 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   // const navigate = useNavigate();
   const loggedInUserType = useGetLoggedInUserType();
   const navigate = useAppSelector(getNavigateToSomething);
+=======
+>>>>>>> 4aaad7218a27a30a9e26c9a7071871acc096ef99:libs/commerce/masters-stack/src/lib/success-modal/success-modal.tsx
 
   return (
     <Modal
@@ -82,23 +92,12 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
               >
                 Congratulations!
               </Text>
-              <Text
-                style={{
-                  fontSize: 16,
-                  ...theme.fontConfig.regular,
-                  color: theme.text.primary,
-                  width: '70%',
-                  textAlign: 'center',
-                }}
-              >
-                <strong>{orderCounts} Orders </strong>
-                has been created and submitted successfully.
-              </Text>
+              {successMessage}
             </View>
           </View>
           <Button
             variant="gradient"
-            text="Go to Orders"
+            text={buttonText}
             outerStyle={{ width: '80%', alignSelf: 'center' }}
             style={{
               borderRadius: 6,
@@ -111,6 +110,7 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
               { fontSize: 16, color: colors.white.color },
             ]}
             gradientColors={Object.values(theme.gradientFilter)}
+<<<<<<< HEAD:libs/commerce/masters-stack/src/lib/checkout-success-modal/checkout-success-modal.tsx
             onPress={() => {
               onClose();
               if (cfaView) {
@@ -119,6 +119,9 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
                 navigate();
               }
             }}
+=======
+            onPress={onButtonPress}
+>>>>>>> 4aaad7218a27a30a9e26c9a7071871acc096ef99:libs/commerce/masters-stack/src/lib/success-modal/success-modal.tsx
           />
         </View>
       }
@@ -126,4 +129,4 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   );
 };
 
-export default CheckoutSuccessModal;
+export default SuccessModal;

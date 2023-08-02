@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import DetailsHeader from './details-header';
+import ButtonDropdown from './button-dropdown';
 
-describe('DetailsHeader', () => {
+describe('ButtonDropdown', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<DetailsHeader />);
+    const { baseElement } = render(<ButtonDropdown />);
     expect(baseElement).toBeTruthy();
   });
 });
