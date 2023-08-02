@@ -133,10 +133,12 @@ export const ReturnsDetailsScreen: React.FC = () => {
       style={{ flex: 1, marginHorizontal: 10 }}
     >
       <ReturnDetailsHeader
-        status={'DRAFT'}
+        status={'DETAILS'}
         isNew={false}
         isEmpty={false}
         isEdit={false}
+        returnId={returnDetailsResponse?.data?.refOrderNumber}
+        ordStatus={returnDetailsResponse?.data?.status}
         goBack={() => {
           dispatch(updateHeaderVisible(true));
           navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
@@ -144,15 +146,15 @@ export const ReturnsDetailsScreen: React.FC = () => {
       />
       <ReturnDetailsSummary
         status={'draft'}
-        refOrderNumber={returnDetailsResponse?.data?.refOrderNumber}
+        refOrderNumber={returnDetailsResponse?.data?.refOrderNumber ?? '-'}
         skuCount={returnDetailsResponse?.data?.skucount?.toString()}
-        cfaName={returnDetailsResponse?.data?.cfaName}
+        cfaName={returnDetailsResponse?.data?.cfaName ?? '-'}
         createdAt={moment(returnDetailsResponse?.data?.createdAt).format(
           'DD/MM/YYYY, hh:mm A'
         )}
-        createdByName={returnDetailsResponse?.data?.createdByName}
-        returnAmt={returnDetailsResponse?.data?.grossTotal}
-        source={returnDetailsResponse?.data?.importSource}
+        createdByName={returnDetailsResponse?.data?.createdByName ?? '-'}
+        returnAmt={returnDetailsResponse?.data?.grossTotal ?? 0}
+        source={returnDetailsResponse?.data?.importSource ?? '-'}
       />
       <LinearGradientCard
         cardStyle={{

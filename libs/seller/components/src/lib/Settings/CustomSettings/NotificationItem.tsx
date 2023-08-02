@@ -1,17 +1,17 @@
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import { Text, View, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { } from './NotificationSettings';
+import {} from './NotificationSettings';
 import { Switch } from 'react-native-paper';
 import { ThemeContext } from '@zonofi/shared';
-import {Notification_, NotificationType} from '@zonofi/seller-rtk-store'
+import { Notification_, NotificationType } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 
 
 interface NotificationItemProps {
   notificationType: NotificationType | any;
   notificationList: Notification_[];
-  setNotification: (item:  Notification_[]) => void;
+  setNotification: (item: Notification_[]) => void;
 }
 
 export enum Notifications {
@@ -45,56 +45,108 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
           Notifications.EMAIL,
           notification?.emailSelected,
           notification?.isDisabled,
-          (selected: boolean) =>
-            setNotification(
-              notificationList.map((x) =>
+          (selected: boolean) => {
+            const updatedList = notificationList.map((x) => {
+              if (
+                !notification?.webSelected &&
+                !notification?.smsSelected &&
+                !notification?.appSelected &&
+                !selected
+              ) {
+                return { ...x, isSelected: false, isDisabled: true };
+              } else {
+                return { ...x, isSelected: true, isDisabled: false };
+              }
+            });
+            return setNotification(
+              updatedList?.map((x) =>
                 x?.notificationType === notificationType
                   ? { ...x, emailSelected: selected }
                   : x
               )
-            )
+            );
+          }
         );
       case Notifications.WEB:
         return renderCheckBox(
           Notifications.WEB,
           notification?.webSelected,
           notification?.isDisabled,
-          (selected: boolean) =>
-            setNotification(
-              notificationList.map((x) =>
+          (selected: boolean) => {
+            const updatedList = notificationList.map((x) => {
+              if (
+                !notification?.emailSelected &&
+                !notification?.smsSelected &&
+                !notification?.appSelected &&
+                !selected
+              ) {
+                return { ...x, isSelected: false, isDisabled: true };
+              } else {
+                return { ...x, isSelected: true, isDisabled: false };
+              }
+            });
+            return setNotification(
+              updatedList?.map((x) =>
                 x?.notificationType === notificationType
                   ? { ...x, webSelected: selected }
                   : x
               )
-            )
+            );
+          }
         );
       case Notifications.SMS:
         return renderCheckBox(
           Notifications.SMS,
           notification?.smsSelected,
           notification?.isDisabled,
-          (selected: boolean) =>
-            setNotification(
-              notificationList?.map((x) =>
+          (selected: boolean) => {
+            const updatedList = notificationList.map((x) => {
+              if (
+                !notification?.emailSelected &&
+                !notification?.appSelected &&
+                !notification?.webSelected &&
+                !selected
+              ) {
+                return { ...x, isSelected: false, isDisabled: true };
+              } else {
+                return { ...x, isSelected: true, isDisabled: false };
+              }
+            });
+            return setNotification(
+              updatedList?.map((x) =>
                 x?.notificationType === notificationType
                   ? { ...x, smsSelected: selected }
                   : x
               )
-            )
+            );
+          }
         );
       case Notifications.APP:
         return renderCheckBox(
           Notifications.APP,
           notification?.appSelected,
           notification?.isDisabled,
-          (selected: boolean) =>
-            setNotification(
-              notificationList?.map((x) =>
+          (selected: boolean) => {
+            const updatedList = notificationList.map((x) => {
+              if (
+                !notification?.emailSelected &&
+                !notification?.smsSelected &&
+                !notification?.webSelected &&
+                !selected
+              ) {
+                return { ...x, isSelected: false, isDisabled: true };
+              } else {
+                return { ...x, isSelected: true, isDisabled: false };
+              }
+            });
+            return setNotification(
+              updatedList?.map((x) =>
                 x?.notificationType === notificationType
                   ? { ...x, appSelected: selected }
                   : x
               )
-            )
+            );
+          }
         );
       default:
         return null;
@@ -152,7 +204,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     });
   };
   const getObj_ = () => {
-    return notificationList.map((x) => {
+    const updatedList = notificationList.map((x) => {
       if (x?.notificationType === notificationType) {
         const isTrue = x.isSelected;
         if (isTrue) {
@@ -164,6 +216,33 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         return x;
       }
     });
+    if (
+      updatedList
+        .filter(
+          (x) => x.notificationType !== NotificationType.SELECT_ALL_UPDATES
+        )
+        .every((x) => x.isSelected === false)
+    ) {
+      return updatedList.map((x) =>
+        x?.notificationType === NotificationType.SELECT_ALL_UPDATES
+          ? { ...x, isSelected: false }
+          : x
+      );
+    } else if (
+      updatedList
+        .filter(
+          (x) => x.notificationType !== NotificationType.SELECT_ALL_UPDATES
+        )
+        .every((x) => x.isSelected === true)
+    ) {
+      return updatedList.map((x) =>
+        x?.notificationType === NotificationType.SELECT_ALL_UPDATES
+          ? { ...x, isSelected: true }
+          : x
+      );
+    } else {
+      return updatedList;
+    }
   };
 
   return (

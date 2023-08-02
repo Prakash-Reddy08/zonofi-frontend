@@ -79,18 +79,10 @@ export const ReturnsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
   const [fetchReturns, returnsResponse] = useGetReturnsMutation();
-  // const [fetchPo, responsePo] = useState([]);
 
-  const responseAll = returnsResponses;
-  const responseDrafts = returnsDraftsResponse;
-  const searchResponseAll = returnsResponses;
-  const searchResponseDrafts = returnsDraftsResponse;
-  const enterResponseAll = returnsResponses;
-  const enterResponseDrafts = returnsDraftsResponse;
 
   const returnsAllColumnConfig = useAppSelector(getConfigByTableKey('returns'));
-  console.log('returnsAllColumnConfig', returnsAllColumnConfig);
-  // const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
+
 
   //State Variables Functions
   const onSelectPage = (pageSize: number) => {
@@ -141,16 +133,6 @@ export const ReturnsScreen: React.FC = () => {
       />
     );
   };
-
-  // const selectedColumnConfig =
-  //     selectedTab === 0 ? returnsAllColumnConfig : returnsAllColumnConfig;
-
-  // const additionalColumns = Object.keys(selectedColumnConfig)
-  //     .filter((key) => selectedColumnConfig[key].isAdditional)
-  //     .map((filteredKey) => ({
-  //         ...selectedColumnConfig[filteredKey],
-  //         key: filteredKey,
-  //     }));
 
   const summaryData = {
     totalSubmitted:

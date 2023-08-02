@@ -48,7 +48,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           <View
             style={styles.textWrapper}
           >
-            {item?.batchNumber}
+            {item?.batchNumber ?? '-'}
             {/* <ReturnTooltipTag tagType={item?.status?.toUpperCase()} /> */}
           </View>
         ),
