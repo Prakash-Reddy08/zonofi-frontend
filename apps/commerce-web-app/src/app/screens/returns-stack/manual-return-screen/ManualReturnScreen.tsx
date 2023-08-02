@@ -321,6 +321,7 @@ export const ManualReturnScreen: React.FC = () => {
         sellerWorkspace: selectedPrincipal.sellerId,
         returnOrderId: createResponse?.data?.id,
         status: 'SUBMITTED',
+        customerId: selectedPrincipal?.inviteId,
       });
     }
   };

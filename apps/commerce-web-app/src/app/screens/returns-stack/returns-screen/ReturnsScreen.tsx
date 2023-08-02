@@ -149,7 +149,7 @@ export const ReturnsScreen: React.FC = () => {
         date={moment(item?.uploadedDate).format('DD/MM/YYYY')}
         poNo={item?.number ?? ''}
         status={item?.status}
-        coNo={'-'}
+        // coNo={'-'}
         skuCount={item?.skuCount}
         orderedAmt={item?.total}
         invoiceNo={'-'}
