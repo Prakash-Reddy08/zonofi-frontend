@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  getNavigateToSomething,
   getPrincipalWorkspaceDetails,
   getSelectedPrincipalAccount,
   useAppSelector,
@@ -41,8 +42,9 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   ).spaceName;
   const cfaView = selectedPrincipal.isCfa;
 
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const loggedInUserType = useGetLoggedInUserType();
+  const navigate = useAppSelector(getNavigateToSomething);
 
   return (
     <Modal
@@ -112,14 +114,9 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
             onPress={() => {
               onClose();
               if (cfaView) {
-                navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
+                // navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
               } else if (loggedInUserType === 'distributor') {
-                selectedPrincipalName &&
-                  navigate(
-                    PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-                      selectedPrincipalName
-                    ) + PHARMA_ROUTES.ORDERS_LIST
-                  );
+                navigate();
               }
             }}
           />

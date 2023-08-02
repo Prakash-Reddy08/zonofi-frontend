@@ -30,12 +30,19 @@ import {
   ImportLayout,
   SettingsLayout,
 } from '../../screens';
-import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getIsAuthenticated,
+  getSelectedPrincipalAccount,
+  updateNavigateToSomething,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   PHARMA_CFA_COMMERCE_APP_ROUTES,
   PHARMA_CFA_ROUTES,
   PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES,
   PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import BaseLayout from './baseLayout';
 
@@ -72,6 +79,19 @@ const AppNavigator: React.FC = () => {
       withHeader = true;
     }
   }
+  const navigate = useNavigate();
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
+
+  useEffect(() => {
+    const navigateFunction = () =>
+      navigate(
+        PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          PHARMA_ROUTES.ORDERS_LIST
+      );
+    dispatch(updateNavigateToSomething(navigateFunction));
+  }, []);
 
   return (
     <>
@@ -100,7 +120,7 @@ const AppNavigator: React.FC = () => {
                 path={PHARMA_ROUTES.FIRM_DETAILS}
                 element={<BaseLayout component={<SettingsLayout />} />}
               />
-               <Route
+              <Route
                 path={PHARMA_ROUTES.CREDENTIALS}
                 element={<BaseLayout component={<SettingsLayout />} />}
               />

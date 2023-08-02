@@ -46,7 +46,8 @@ export interface Miscellaneous {
   runTour?: boolean;
   selectedCartTab: OrderImportSourceEnum;
   isZonoMoney: boolean;
-  activeKeyboardHandler: any;
+  activeKeyboardHandler: (keyboardEvent: KeyboardEvent) => void;
+  navigateToSomething: () => void;
 }
 
 export interface AppParams {
