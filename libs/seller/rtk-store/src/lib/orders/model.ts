@@ -605,7 +605,7 @@ export interface OrderMetaData {
   id?: string;
   orderId?: string;
   suggestedOrderNumber?: string;
-  refOrderNumber?: number;
+  refOrderNumber?: string;
   erpOrderNumber?: string;
   erpOrderDate?: string;
   generationType?: string;
