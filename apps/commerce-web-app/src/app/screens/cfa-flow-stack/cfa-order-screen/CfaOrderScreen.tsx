@@ -216,6 +216,7 @@ export const CfaOrderScreen: React.FC = () => {
         )}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
         poNo={!_.isEmpty(item?.poFile?.poNumber) ? item?.poFile?.poNumber : '-'}
+        refOrderNumber={item?.orderMetaData?.refOrderNumber}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.skucount}
