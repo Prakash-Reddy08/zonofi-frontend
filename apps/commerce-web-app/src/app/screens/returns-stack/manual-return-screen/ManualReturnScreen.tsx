@@ -14,6 +14,7 @@ import {
   getSearchKeyList,
   getSelectedCfa,
   updateHeaderVisible,
+  updateSearchActive,
   updateSearchKeyList,
   useAppSelector,
   useBatchSearchMutation,
@@ -335,6 +336,12 @@ export const ManualReturnScreen: React.FC = () => {
     }
   }, [submitResponse]);
 
+  const goBack = () => {
+    dispatch(updateHeaderVisible(true));
+    navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
+    dispatch(updateSearchActive(false));
+  };
+
   return (
     <View style={{ paddingHorizontal: 10, flex: 1, paddingBottom: 10 }}>
       <ReturnDetailsHeader
@@ -343,10 +350,7 @@ export const ManualReturnScreen: React.FC = () => {
         isEmpty={_.isEmpty(data)}
         isEdit={isEditMode}
         setIsEdit={setIsEditMode}
-        goBack={() => {
-          dispatch(updateHeaderVisible(true));
-          navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
-        }}
+        goBack={goBack}
         onAction={headerAction}
         isLoading={
           !createResponse.isSuccess || isEditMode
@@ -443,12 +447,12 @@ export const ManualReturnScreen: React.FC = () => {
         selectedId={productId}
       />
       <SuccessModal
-        open={openSuccessModal}
+        open={true}
         onClose={() => setOpenSuccessModal(false)}
         buttonText="Go to Returns"
         onButtonPress={() => {
           setOpenSuccessModal(false);
-          navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
+          goBack();
         }}
         successMessage={
           <>
