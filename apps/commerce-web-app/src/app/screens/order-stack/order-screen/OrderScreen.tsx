@@ -373,7 +373,7 @@ export const OrderScreen: React.FC = () => {
         coNo={item?.orderMetaData?.erpOrderNumber ?? '-'}
         skuCount={item?.skucount}
         orderedAmt={item?.subTotalWithTaxAmount ?? '0'}
-        invoiceNo={item?.invoice?.invoiceLines?.[0]?.invoiceNumber?? '-'}
+        invoiceNo={item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-'}
         invoiceAmt={item?.invoice?.totalAmount}
         enableDivider={true}
         handleNavigate={() => handleNavigate(item?.id?.toString())}
@@ -499,8 +499,12 @@ export const OrderScreen: React.FC = () => {
         : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
         ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
         : '-',
-    totalInvoicedValue: '-',
-    totalInvoicedQty: '-',
+    totalInvoicedValue:
+      selectedTab === 0
+        ? getFormattedAmount(Number(response?.data?.invoicedTotalAmount)) ?? '-'
+        : '-',
+    totalInvoicedQty:
+      selectedTab === 0 ? response?.data?.invoicedTotalQuantity ?? '-' : '-',
   };
 
   const selectedColumnConfig =
