@@ -345,6 +345,7 @@ export enum OrderStatusEnum {
   TICKET_CREATED = 'TICKET CREATED',
   BILLED_ = 'BILLED',
   DISPATCHED = 'DISPATCHED',
+  PARSING_FAILED = 'PARSING_FAILED',
 }
 
 export enum OrderImportSourceEnum {

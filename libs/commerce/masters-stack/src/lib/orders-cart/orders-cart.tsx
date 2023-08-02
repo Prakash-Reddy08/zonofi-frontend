@@ -166,14 +166,16 @@ export const OrdersCart: React.FC = () => {
     return {
       poFileLineId: line.id,
       importSource: line.modeOfOrder,
-      productId: line.productVariantId || Number(line.product.sku),
+      productId: line.productVariantId || line.product.productVariantId || 0,
       orderLineId: line.orderLineId,
       skuCode: {
         title: line.product.sku,
         image: null,
         isHyperLink: true,
         navigate: () =>
-          handleNavigate(line.productVariantId || Number(line.product.sku)),
+          handleNavigate(
+            line.productVariantId || line.product.productVariantId || 0
+          ),
       },
       productTitle: [
         line?.product?.description && !_.isEmpty(line?.product?.description) ? (

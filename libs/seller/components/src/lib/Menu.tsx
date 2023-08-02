@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { Pressable, Text, TouchableOpacity, View } from 'react-native';
+import React, { useContext } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
@@ -13,9 +13,9 @@ import {
   logOut,
   useAppSelector,
   useLazyGetHierarchyListQuery,
+  useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
-
 
 const Menu = () => {
   const currentTheme = useContext(ThemeContext);
@@ -34,6 +34,7 @@ const Menu = () => {
   const title = workspaceTitle.split(' ').join('');
   const hierarchyList = getHierarchyItems();
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
+  const [logout] = useLogoutMutation();
 
   React.useEffect(() => {
     if (workspaceData) {
@@ -480,6 +481,7 @@ const Menu = () => {
           {({ hovered }) => (
             <TouchableOpacity
               onPress={() => {
+                logout();
                 dispatch(logOut());
                 linkTo('/login');
               }}
