@@ -19,29 +19,10 @@ import {
   useLazyGetNotificationsQuery,
   useUpdateNotificationsMutation,
   PartyType,
+  NotificationType,
+  AppId,
+  Notification_,
 } from '@zonofi/seller-rtk-store';
-
-export enum NotificationType {
-  SELECT_ALL_UPDATES = 'Select All',
-  ACCOUNT_UPDATES = 'Account Updates',
-  ORDER_UPDATES = 'Order Updates',
-  RETURNS_UPDATES = 'Returns Updates',
-  TICKETS_UPDATES = 'Ticket Updates',
-}
-
-export enum AppId {
-  order = 'ORDAPP01',
-}
-interface NotificationItem {
-  notificationType: NotificationType;
-  isSelected: boolean;
-  emailSelected: boolean;
-  webSelected: boolean;
-  smsSelected: boolean;
-  appSelected: boolean;
-  isDisabled: boolean;
-  appId: NotificationType | AppId;
-}
 
 const isWebPlatform = isWeb();
 
@@ -51,8 +32,7 @@ export const NotificationSettings: React.FC = () => {
   const [appIds, setAppIds] = useState<string[]>([]);
   const [getNotifications, notificationsResponse] =
     useLazyGetNotificationsQuery();
-  const [updateNotifications, updateNotificationResponse] =
-    useUpdateNotificationsMutation();
+  const [updateNotifications] = useUpdateNotificationsMutation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [open, setOpen] = useState(false);
@@ -61,7 +41,7 @@ export const NotificationSettings: React.FC = () => {
   const n_types = [
     NotificationType.SELECT_ALL_UPDATES,
     AppId.order,
-    // NotificationType.ACCOUNT_UPDATES,
+    // NotificationType.ACCOUNT_UPDATES, Av
     // NotificationType.ORDER_UPDATES,
     // NotificationType.RETURNS_UPDATES,
     // NotificationType.TICKETS_UPDATES,
@@ -75,6 +55,7 @@ export const NotificationSettings: React.FC = () => {
     }
   };
 
+
   const notifications_ = n_types.map((appId) => ({
     notificationType: getNotificationType(appId),
     appId: appId,
@@ -86,25 +67,25 @@ export const NotificationSettings: React.FC = () => {
     isDisabled: false,
   }));
 
-
-
-  const [notifications, setNotifications] =
-    useState<NotificationItem[]>(notifications_);
+  const [buyerNotifications, setBuyerNotifications] =
+    useState<Notification_[]>(notifications_);
+  const [sellerNotifications, setSellerNotifications] =
+    useState<Notification_[]>(notifications_);
 
   React.useEffect(() => {
     getNotifications({ workspaceId });
-  }, [updateNotificationResponse]);
+  }, []);
+  
 
-  React.useEffect(() => {
-    if (
-      notificationsResponse?.data?.NotificationPreferences &&
-      notificationsResponse?.isSuccess
-    ) {
-      const notificationList = notifications.map((x) => {
-        let obj: NotificationItem;
-        if (!x?.isDisabled) {
-          notificationsResponse?.data?.NotificationPreferences?.forEach((y) => {
-            if (y?.appId === x?.appId) {
+  const updateNotification = (
+    items: Notification_[],
+    setNotifications: React.Dispatch<React.SetStateAction<Notification_[]>>
+  ) => {
+    const notificationList = items?.map((x) => {
+      let obj: Notification_;
+      if (!x?.isDisabled) {
+        notificationsResponse?.data?.NotificationPreferences?.forEach((y) => {
+          if (y?.appId === x?.appId) {
               obj = {
                 ...x,
                 emailSelected: y?.isEmail,
@@ -112,18 +93,33 @@ export const NotificationSettings: React.FC = () => {
                 smsSelected: y?.isSms,
                 appSelected: y?.isNative,
               };
-            }
-          });
-          return !_.isUndefined(obj) ? obj : x;
-        } else {
-          return x;
+          }
+        });
+        return !_.isUndefined(obj) ? obj : x;
+      } else {
+        return x;
+      }
+    });
+    setNotifications(notificationList);
+  };
+
+  React.useEffect(() => {
+    if (notificationsResponse?.data?.NotificationPreferences) {
+      notificationsResponse?.data?.NotificationPreferences?.forEach((x) => {
+        if (x.partyType === PartyType.BUYER) {
+          updateNotification(buyerNotifications, setBuyerNotifications);
+        } else if (x.partyType === PartyType.SELLER) {
+          updateNotification(sellerNotifications, setSellerNotifications);
         }
       });
-      setNotifications(notificationList);
     }
   }, [notificationsResponse]);
 
-  const updateNotificationsList = (items: NotificationItem[]) => {
+  const updateNotificationsList = async (
+    items: Notification_[],
+    partyType: PartyType,
+    setNotifications: React.Dispatch<React.SetStateAction<Notification_[]>>
+  ) => {
     const filteredList = items
       ?.filter((x) => x?.appId !== NotificationType.SELECT_ALL_UPDATES)
       .filter((y) => !_.isUndefined(y));
@@ -132,7 +128,7 @@ export const NotificationSettings: React.FC = () => {
       if (x.isDisabled) {
         return {
           appId: x?.appId as string,
-          partyType: PartyType.BUYER,
+          partyType: partyType,
           isEmail: false,
           isSms: false,
           isWeb: false,
@@ -141,7 +137,7 @@ export const NotificationSettings: React.FC = () => {
       } else {
         return {
           appId: x?.appId as string,
-          partyType: PartyType.BUYER,
+          partyType: partyType,
           isEmail: x?.emailSelected,
           isSms: x?.smsSelected,
           isWeb: x?.webSelected,
@@ -149,24 +145,41 @@ export const NotificationSettings: React.FC = () => {
         };
       }
     });
-    updateNotifications({
-      workspaceId,
-      NotificationPreferences: NotificationPreferences,
-    });
-    const updatedList = items.map((x) => {
+
+    try {
+      const response = await updateNotifications({
+        workspaceId,
+        NotificationPreferences: NotificationPreferences,
+      });
       if (
-        !x?.appSelected &&
-        !x?.emailSelected &&
-        !x?.smsSelected &&
-        !x?.webSelected  
+        // @ts-ignore
+        response?.data?.NotificationPreferences
       ) {
-        return { ...x, isSelected: false };
-      } else {
-        return x
+        const notificationList = items?.map((x) => {
+          let obj: Notification_;
+          if (!x?.isDisabled) {
+            // @ts-ignore
+            response?.data?.NotificationPreferences?.forEach((y) => {
+              if (y?.appId === x?.appId) {
+                obj = {
+                  ...x,
+                  emailSelected: y?.isEmail,
+                  webSelected: y?.isWeb,
+                  smsSelected: y?.isSms,
+                  appSelected: y?.isNative,
+                };
+              }
+            });
+            return !_.isUndefined(obj) ? obj : x;
+          } else {
+            return x;
+          }
+        });
+        setNotifications(notificationList);
       }
-    });
-    console.log('updatedList', updatedList)
-    setNotifications(items);
+    } catch (e) {
+      console.log('error', e);
+    }
   };
 
   const renderButton = () => {
@@ -230,27 +243,94 @@ export const NotificationSettings: React.FC = () => {
         >
           Configure notification settings for your firm
         </Text>
-        <View
-          style={[
-            styles.notificationsContainer,
-            {
-              borderColor: theme.enableEdit ? theme.input.border : '#DFE0E0',
-              height: 72.8 * n_types?.length,
-            },
-          ]}
-        >
-          {n_types?.map((item: AppId | NotificationType) => (
-            <NotificationItem
-              notificationList={notifications}
-              notificationType={getNotificationType(item)}
-              setNotification={(item) => {
-                setIsSaveActive(true);
-                updateNotificationsList(item);
-              }}
-            />
-          ))}
-        </View>
-        {renderButton()}
+
+        {notificationsResponse?.data?.NotificationPreferences?.some(
+          (x) => x.partyType === PartyType.SELLER
+        ) && (
+          <>
+            <Text
+              style={[
+                styles.text2,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  marginBottom: 5,
+                },
+              ]}
+            >
+              Principal Notifications
+            </Text>
+            <View
+              style={[
+                styles.notificationsContainer,
+                {
+                  borderColor: theme.enableEdit
+                    ? theme.input.border
+                    : '#DFE0E0',
+                  height: 72.8 * n_types?.length,
+                },
+              ]}
+            >
+              {n_types?.map((item: AppId | NotificationType) => (
+                <NotificationItem
+                  notificationList={sellerNotifications}
+                  notificationType={getNotificationType(item)}
+                  setNotification={(item) => {
+                    setIsSaveActive(true);
+                    updateNotificationsList(
+                      item,
+                      PartyType.BUYER,
+                      setSellerNotifications
+                    );
+                  }}
+                />
+              ))}
+            </View>
+          </>
+        )}
+        {notificationsResponse?.data?.NotificationPreferences?.some(
+          (x) => x.partyType === PartyType.BUYER
+        ) && (
+          <>
+            <Text
+              style={[
+                styles.text2,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  marginBottom: 5,
+                },
+              ]}
+            >
+              Retailer Notifications
+            </Text>
+            <View
+              style={[
+                styles.notificationsContainer,
+                {
+                  borderColor: theme.enableEdit
+                    ? theme.input.border
+                    : '#DFE0E0',
+                  height: 72.8 * n_types?.length,
+                },
+              ]}
+            >
+              {n_types?.map((item: AppId | NotificationType) => (
+                <NotificationItem
+                  notificationList={buyerNotifications}
+                  notificationType={getNotificationType(item)}
+                  setNotification={(item) => {
+                    setIsSaveActive(true);
+                    updateNotificationsList(
+                      item,
+                      PartyType.BUYER,
+                      setBuyerNotifications
+                    );
+                  }}
+                />
+              ))}
+            </View>
+          </>
+        )}
+        {/* {renderButton()} */}
       </ScrollView>
     </LinearGradientCard>
   );
