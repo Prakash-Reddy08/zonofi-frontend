@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ReturnDetailsHeader,
@@ -35,16 +35,18 @@ import {
 import moment from 'moment';
 import returnDetailsResponses from '../returnsDetails.json';
 import _ from 'lodash';
-import { useSearchParams } from 'react-router-dom';
 
 export const ReturnsDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
-  const [queryParameters] = useSearchParams();
+  const location = useLocation()
+
   const { theme } = currentTheme;
 
   //Constants
-  const orderId = queryParameters.get('oid');
+  const pathname = location.pathname;
+  const segments = pathname.split('/');
+  const orderId = segments[segments.length - 1];
 
   //State Variables
   const [showSearchCard, setShowSearchCard] = useState(true);

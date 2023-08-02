@@ -7,6 +7,8 @@ import {
   ThemeContext,
   highlight,
   getFormattedAmount,
+  PHARMA_ROUTES_VARIABLES,
+  PHARMA_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -26,6 +28,8 @@ import {
   useLazyDownloadOrderDetailsQuery,
   updateSearchKey,
   updateSearchActive,
+  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -40,12 +44,12 @@ import {
   OrdersDetailsSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -61,6 +65,9 @@ export const OrderDetailsScreen: React.FC = () => {
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const cfaView = principalWorkspaceDetails.isCfa;
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
   const [fetchSearch, searchResponse] = useGetOrderDetailsMutation();
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
@@ -70,7 +77,18 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
-  const orderId = parseInt(searchParams.get('oid'));
+
+  let orderId;
+  const loggedInUserType = useGetLoggedInUserType();
+  if (loggedInUserType === 'distributor') {
+    orderId =
+      location?.pathname?.split('/')[5] &&
+      Number(location?.pathname?.split('/')[5]);
+  } else if (loggedInUserType === 'cfa') {
+    orderId =
+      location?.pathname?.split('/')[3] &&
+      Number(location?.pathname?.split('/')[3]);
+  }
 
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -133,9 +151,13 @@ export const OrderDetailsScreen: React.FC = () => {
   const goBack = () => {
     if (!cfaView) {
       dispatch(updateHeaderVisible(true));
-      navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
-        state: location.state,
-      });
+      navigate(
+        PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          PHARMA_ROUTES.ORDERS_LIST,
+        {
+          // state: { selectedTab: selectedTab },
+        }
+      );
     } else {
       navigate(ROUTES.CFA_ORDER_LIST, {
         state: location.state,
@@ -247,15 +269,13 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [response, appliedFilters]);
 
   // clear the applied filters on unmount
-  useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-        dispatch(updateSearchKey(''));
-        dispatch(updateSearchActive(false));
-      };
-    }, [])
-  );
+  useEffect(() => {
+    return () => {
+      dispatch(clearAppliedFilter());
+      dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
+    };
+  }, []);
 
   useEffect(() => {
     if (searchTerm.length === 0) {
@@ -388,7 +408,12 @@ export const OrderDetailsScreen: React.FC = () => {
               }}
             />
             <AppliedSmartFilterView />
-            <View style={{ zIndex: -1, flex: 1 }}>
+            <View
+              style={
+                {}
+                // { zIndex: -1, flex: 1 }
+              }
+            >
               {response?.isLoading ? (
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />

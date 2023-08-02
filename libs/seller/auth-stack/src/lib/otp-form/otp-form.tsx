@@ -1,4 +1,4 @@
-import { Strings } from '@zonofi/shared';
+import { PHARMA_ROUTES, Strings } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
@@ -29,7 +29,7 @@ import {
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
-import { useIsFocused } from '@react-navigation/native';
+import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -50,7 +50,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigateToLogin,
   navigateToAddMobile,
 }) => {
-  const isFocused = useIsFocused();
+  const isFocused = true;
   const [otp, setOtp] = useState('');
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
@@ -67,6 +67,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const userId = useAppSelector(getUser).id;
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
+  const navigateTo = useNavigate();
 
   useEffect(() => {
     if ((isMobile && !customerMobile) || isFocused) {
@@ -126,7 +127,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
         } else {
+
           fetchWorkspaces();
+          navigateTo(PHARMA_ROUTES.HOME_PAGE)
         }
       }
     } else if (verifyUserResponse.isError && verifyUserResponse.error) {
@@ -182,6 +185,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   useEffect(() => {
     if (workspaces.isSuccess && workspaces.data) {
       if (!_.isEmpty(workspaces.data)) {
+        console.log(workspaces, 'workspaces data login test');
         dispatch(authenticate());
       } else {
         navigate();

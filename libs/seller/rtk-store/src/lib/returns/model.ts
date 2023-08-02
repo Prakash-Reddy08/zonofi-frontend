@@ -249,4 +249,8 @@ export interface ReturnInvoiceLineSummary {
   invoicedItem: number;
   invoiceLines: any[];
 }
-
+export interface SubmitReturnRequest {
+  sellerWorkspace: string;
+  returnOrderId: number;
+  status: string;
+}

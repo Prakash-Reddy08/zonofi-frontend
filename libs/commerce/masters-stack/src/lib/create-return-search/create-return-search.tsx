@@ -1,24 +1,26 @@
 import { CustomSearchBar } from '@zonofi/seller-design-system';
-import { SearchDropDown, ThemeContext } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import { DropDownOptions, SearchDropDown, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
 import { View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface CreateReturnSearchProps {
-  handleSearch: (type: string) => void;
-  renderSearchCard: (type: string) => JSX.Element;
+  handleSearch: () => void;
+  renderSearchCard: () => JSX.Element;
   showSearchCard: boolean;
+  selectedCategory: string;
+  onSelectCategory: (options: DropDownOptions[], id: string) => void;
 }
 
 export const CreateReturnSearch: React.FC<CreateReturnSearchProps> = ({
   handleSearch,
   renderSearchCard,
   showSearchCard,
+  selectedCategory,
+  onSelectCategory,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const [selectedCategory, setSelectedCategory] = useState('batch');
 
   const options = [
     { id: '1', mainText: 'Batch' },
@@ -41,14 +43,9 @@ export const CreateReturnSearch: React.FC<CreateReturnSearchProps> = ({
           <SearchDropDown
             optionList={options}
             disableSearch={true}
-            onSelect={(id) =>
-              setSelectedCategory(
-                options
-                  .find((x) => x.id === id)
-                  ?.mainText?.toLocaleLowerCase() ?? ''
-              )
-            }
+            onSelect={(id) => onSelectCategory(options, id)}
             borderless={true}
+            backgroundColor="#F0F0F0"
           />
         </View>
         <View
@@ -58,7 +55,7 @@ export const CreateReturnSearch: React.FC<CreateReturnSearchProps> = ({
           multipleKeys={true}
           borderless={true}
           placeholderText={`Enter multiple ${selectedCategory} numbers, separating them by space`}
-          handleKeyEnter={() => handleSearch(selectedCategory)}
+          handleKeyEnter={handleSearch}
         />
       </View>
       {showSearchCard && (
@@ -81,7 +78,7 @@ export const CreateReturnSearch: React.FC<CreateReturnSearchProps> = ({
             backgroundColor: theme.table.linearGradient.primary,
           }}
         >
-          {renderSearchCard(selectedCategory)}
+          {renderSearchCard()}
         </View>
       )}
     </View>

@@ -1,4 +1,5 @@
 export * from './lib/returns-details-list/returns-details-list';
+export * from './lib/success-modal/success-modal';
 export * from './lib/create-return-search/create-return-search';
 export * from './lib/return-tooltip-tag/return-tooltip-tag';
 export * from './lib/returns-drafts-list/returns-drafts-list';
@@ -11,7 +12,6 @@ export * from './lib/orders-details-search-card/orders-details-search-card';
 export * from './lib/find-and-map-product/find-and-map-product';
 export * from './lib/poorder-search-card/poorder-search-card';
 export * from './lib/delete-warning-modal/delete-warning-modal';
-export * from './lib/checkout-success-modal/checkout-success-modal';
 export * from './lib/confirmation-modal/confirmation-modal';
 export * from './lib/checkout-button/checkout-button';
 export * from './lib/orders-cart/orders-cart';

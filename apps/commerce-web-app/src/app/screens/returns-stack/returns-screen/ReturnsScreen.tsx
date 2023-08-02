@@ -14,6 +14,8 @@ import {
   ThemeContext,
   highlight,
   getFormattedAmount,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -28,7 +30,8 @@ import {
   updateSearchActive,
   getConfigByTableKey,
   useGetReturnsMutation,
-  useGetReturnDetailsMutation
+  useGetReturnDetailsMutation,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
@@ -39,16 +42,13 @@ import {
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { ROUTES } from '../../../navigation';
-import { useNavigate } from 'react-router-dom';
-
-//JSON responses
-import returnsResponses from '../returnsall.json';
-import returnsDraftsResponse from '../returnsDrafts.json';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export const ReturnsScreen: React.FC = () => {
   //Constant Variables
   const currentTheme = useContext(ThemeContext);
   const navigate = useNavigate();
+  const location = useLocation();
   const { theme } = currentTheme;
   const tabs = ['All', 'Drafts'];
 
@@ -98,8 +98,26 @@ export const ReturnsScreen: React.FC = () => {
     setIsSearchShow(true);
   };
 
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  )?.spaceName;
+
+  const navigateTo = (path: string) => {
+    if (!selectedPrincipal?.isCfa) {
+      selectedPrincipalName &&
+        navigate(
+          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            path
+        );
+    } else {
+      navigate(path, {
+        state: { parentPath: location.pathname },
+      });
+    }
+    dispatch(updateHeaderVisible(false));
+  };
+
   const navigatePage = (item) => {
-    // dispatch(updateHeaderVisible(false));
     // navigate(item.filePath)
     console.log('item', item);
     if (item.buttonName === 'Manual Returns') {
@@ -108,7 +126,11 @@ export const ReturnsScreen: React.FC = () => {
   };
 
   const handleNavigate = (id: number) => {
-    navigate(`/admin/principal/returnsDetails?oid=${id}`);
+    navigate(
+      PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+        PHARMA_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id),
+    );
+    // navigate(`/admin/principal/returns/${id}`);
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
@@ -185,7 +207,7 @@ export const ReturnsScreen: React.FC = () => {
   const btnsDropDownList = [
     {
       buttonName: 'Manual Returns',
-      filePath: ROUTES.MANUAL_RETURN_SCREEN,
+      filePath: PHARMA_ROUTES.MANUAL_RETURN,
       svg: SVGS.SearchLarge,
     },
     {
@@ -401,8 +423,7 @@ export const ReturnsScreen: React.FC = () => {
         open={openCfaModal}
         onClose={() => setOpenCfaModal(false)}
         onSubmit={() => {
-          navigate(ROUTES.MANUAL_RETURN_SCREEN);
-          dispatch(updateHeaderVisible(false));
+          navigateTo(PHARMA_ROUTES.MANUAL_RETURN);
           setOpenCfaModal(false);
         }}
       />

@@ -17,6 +17,7 @@ import {
   clearAppliedFilter,
   updateSearchKey,
   updateSearchActive,
+  getSelectedPrincipalAccount,
   updateCalendarInputItem,
   updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
@@ -27,13 +28,19 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
+  PHARMA_CFA_COMMERCE_APP_ROUTES,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
   useComponentDidUpdate,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -46,7 +53,6 @@ import {
   PoorderSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import { ROUTES } from '../../../navigation';
-import { useFocusEffect } from '@react-navigation/native';
 
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -56,6 +62,9 @@ export const OrderScreen: React.FC = () => {
 
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const cartModal = useAppSelector(getCartModalState);
   const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -89,13 +98,20 @@ export const OrderScreen: React.FC = () => {
 
   const handleNavigate = (id: number) => {
     navigate(
-      `/admin/${checkRouteType(
-        selectedPrincipal?.type ?? ''
-      )}/orderDetails?oid=${id}`,
+      PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+        PHARMA_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id),
       {
         state: { selectedTab, pageNo, pageSize, appliedFilters },
       }
     );
+    // navigate(
+    //   `/admin/${checkRouteType(
+    //     selectedPrincipal?.type ?? ''
+    //   )}/orderDetails?oid=${id}`,
+    //   {
+    //     state: { selectedTab: selectedTab },
+    //   }
+    // );
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
@@ -103,13 +119,21 @@ export const OrderScreen: React.FC = () => {
 
   const handleNavigatePo = (id: string) => {
     navigate(
-      `/admin/${checkRouteType(
-        selectedPrincipal?.type ?? ''
-      )}/poOrderDetails?oid=${id}`,
+      PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+        PHARMA_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(id),
       {
         state: { selectedTab, poPageNo, poPageSize, appliedFilters },
       }
     );
+    // navigate()
+    // navigate(
+    //   `/admin/${checkRouteType(
+    //     selectedPrincipal?.type ?? ''
+    //   )}/poOrderDetails?oid=${id}`,
+    //   {
+    //     state: { selectedTab: selectedTab },
+    //   }
+    // );
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
@@ -187,21 +211,14 @@ export const OrderScreen: React.FC = () => {
       sortDirection,
     ],
   };
-  useFocusEffect(
-    React.useCallback(() => {
-      if (!cartModal && selectedTab === 0) {
-        getOrders();
-      }
-      if (!cartModal && selectedTab === 1) {
-        fetchPoList();
-      }
-    }, [
-      cartModal,
-      selectedTab,
-      appliedFilters,
-      ...tabDependencies[selectedTab],
-    ])
-  );
+  useEffect(() => {
+    if (!cartModal && selectedTab === 0) {
+      getOrders();
+    }
+    if (!cartModal && selectedTab === 1) {
+      fetchPoList();
+    }
+  }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]]);
 
   const handleSearch = (eventType: string) => {
     const params = {
@@ -328,27 +345,20 @@ export const OrderScreen: React.FC = () => {
     });
   };
 
-  useFocusEffect(
-    React.useCallback(() => {
-      if (
-        !cartModal &&
-        appliedFilters &&
-        Object.keys(appliedFilters).length !== 0
-      ) {
-        if (!cartModal && selectedTab === 0) {
-          getOrders();
-        }
-        if (!cartModal && selectedTab === 1) {
-          fetchPoList();
-        }
+  useEffect(() => {
+    if (
+      !cartModal &&
+      appliedFilters &&
+      Object.keys(appliedFilters).length !== 0
+    ) {
+      if (!cartModal && selectedTab === 0) {
+        getOrders();
       }
-    }, [
-      cartModal,
-      selectedTab,
-      appliedFilters,
-      ...tabDependencies[selectedTab],
-    ])
-  );
+      if (!cartModal && selectedTab === 1) {
+        fetchPoList();
+      }
+    }
+  }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]]);
 
   useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
@@ -652,15 +662,13 @@ export const OrderScreen: React.FC = () => {
               'Search by Order Number, PO Number and Company Order Number',
           }}
           extraJSXElements={
-            selectedPrincipal.type === 'P'
+            useGetLoggedInUserType() === 'distributor'
               ? [
-                <CreateOrderDropdown
-                  uploadOrderFilePath={
-                    ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
-                  }
-                  searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
-                />,
-              ]
+                  <CreateOrderDropdown
+                    uploadOrderFilePath={PHARMA_ROUTES.UPLOAD_ORDER}
+                    searchAndOrderPath={PHARMA_ROUTES.MANUAL_ORDER}
+                  />,
+                ]
               : null
           }
         />

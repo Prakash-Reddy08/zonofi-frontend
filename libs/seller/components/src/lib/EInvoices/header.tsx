@@ -10,19 +10,19 @@ import { Appbar, useTheme, Button, Menu } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-import { useNavigation } from '@react-navigation/native';
+// import { useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '@zonofi/shared';
 
 const Header = (props) => {
   const theme2: any = useTheme();
   const { colors, fonts, fontSize } = theme2;
   const [visible, setVisible] = useState(false);
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const goBack = () => {
-    navigation.goBack();
+    // navigation.goBack();
   };
 
   return (
@@ -41,7 +41,7 @@ const Header = (props) => {
             width: '100%',
             flexDirection: 'row',
             alignItems: 'center',
-            borderRadius: 10
+            borderRadius: 10,
           }}
         >
           <TouchableOpacity disabled={!props.haveBackButton}>
@@ -105,7 +105,9 @@ const Header = (props) => {
               style={{
                 width: 94,
                 height: 34,
-                backgroundColor: theme.enableEdit ? '#50c9ff' : theme.linearGradient.secondary,
+                backgroundColor: theme.enableEdit
+                  ? '#50c9ff'
+                  : theme.linearGradient.secondary,
                 borderRadius: 4,
                 alignItems: 'center',
                 justifyContent: 'center',

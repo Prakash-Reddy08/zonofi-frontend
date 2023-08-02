@@ -8,6 +8,7 @@ import {
   ColumnKey,
   ColumnConfig,
   colors,
+  PHARMA_CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -358,10 +359,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             <Text
               style={{
                 ...theme.fontConfig.bold,
-                color: (item?.orderCount?.AddingItems
+                color: item?.orderCount?.AddingItems
                   ? colors.steelBlue.color
-                  : colors.philippineGrey.color
-                ),
+                  : colors.philippineGrey.color,
                 marginLeft: 5,
                 fontSize: 16,
                 marginBottom: 5,
@@ -377,7 +377,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               size={18}
               style={{
                 ...theme.fontConfig.bold,
-                color: (item?.orderCount?.AddingItems  ? colors.steelBlue.color : colors.philippineGrey.color),
+                color: item?.orderCount?.AddingItems
+                  ? colors.steelBlue.color
+                  : colors.philippineGrey.color,
                 marginLeft: 2,
               }}
             />
@@ -392,8 +394,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   name: item.name ?? '',
                 })
               ),
-              dispatch(openCartModal())
-            ]
+              dispatch(openCartModal()),
+            ];
           },
         },
         action: {
@@ -411,7 +413,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 name: item.name ?? '',
               })
             );
-            navigate(`/admin/searchAndAdd`);
+            navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_MANUAL_ORDER);
           },
           searchLargeIcon: SVGS.SearchLarge,
           uploadIcon: SVGS.UploadIcon,
@@ -422,7 +424,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 name: item.name ?? '',
               })
             );
-            navigate(`/admin/productsMapping`);
+            navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER);
           },
         },
         placeOrder: {
@@ -444,9 +446,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               })
             );
             if (isCfaOrdersToManualOrderFlow) {
-              navigate(`/admin/searchAndAdd`);
+              navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_MANUAL_ORDER);
             } else {
-              navigate(`/admin/productsMapping`);
+              navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER);
             }
           },
         },

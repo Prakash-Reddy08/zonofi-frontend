@@ -1,21 +1,18 @@
 import React from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import {
-  CreateSchemesScreen,
-  EmptyOrderScreen,
-  LoadingScreen,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useRoutes,
+} from 'react-router-dom';
+import {
   OrderScreen,
   OrderDetailsScreen,
   SchemesScreen,
   LedgerScreen,
-  CfaScreen,
   ProductsScreen,
-  PaymentDetailsScreen,
-  DivisionScreen,
   DivisionsScreen,
-  WorkspaceScreen,
-  CustomersGroupsScreen,
-  ConfigCustomersScreen,
   PoOrderDetailsScreen,
   UploadOrderProductsMappingScreen,
   CustomersScreen,
@@ -26,14 +23,35 @@ import {
   ManualReturnScreen,
   ReturnsDetailsScreen
 } from '../../screens';
-import { ROUTES } from '../routes';
+import {
+  PHARMA_CFA_COMMERCE_APP_ROUTES,
+  PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES,
+  PHARMA_ROUTES,
+} from '@zonofi/shared';
+import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const AppNavigator = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  console.log(
+    location.pathname,
+    ' location in commerce app navigator'
+  );
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  // useEffect(() => {
+  //   selectedPrincipal.spaceName &&
+  //     navigate(
+  //       PHARMA_ROUTES_VARIABLES.LEDGERS_LIST(
+  //         selectedPrincipal.spaceName
+  //       )
+  //     );
+  // }, [navigate, selectedPrincipal.spaceName]);
   return (
-    <BrowserRouter>
-      <LoadingScreen />
+    // <BrowserRouter>
+    <>
+      {/* <LoadingScreen /> */}
       <Routes>
-        <Route path={ROUTES.PRINCIPAL_ORDER_LIST} element={<OrderScreen />} />
+        {/* <Route path={ROUTES.PRINCIPAL_ORDER_LIST} element={<OrderScreen />} />
         <Route
           path={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING}
           element={<UploadOrderProductsMappingScreen />}
@@ -162,8 +180,154 @@ export const AppNavigator = () => {
         <Route
           path={ROUTES.CFA_SEARCH_AND_ADD_SCREEN}
           element={<SearchAndAddProductsScreen />}
+        /> */}
+        {/* <Route
+          path={PHARMA_ROUTES.SELECT_PRINCIPAL_PAGE}
+          element={< />}
+        /> */}
+        {/* <Route
+          path={[
+            PHARMA_ROUTES.PRODUCTS_LIST,
+            PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+          ]}
+          element={<ProductsScreen />}
+        /> */}
+        {/* <Route
+          path={PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
+          element={<ProductsScreen />}
+        /> */}
+        {/* ORDER ROUTES */}
+        {/* <Route path={PHARMA_ROUTES.ORDERS_LIST} element={<OrderScreen />} /> */}
+
+        <Route
+          path={PHARMA_ROUTES.TRACK_PO_VIEW_DETAILS}
+          element={<PoOrderDetailsScreen />}
         />
+        <Route
+          path={PHARMA_ROUTES.MANUAL_ORDER}
+          element={<SearchAndAddProductsScreen />}
+        />
+        {/* <Route
+          path={PHARMA_ROUTES.UPLOAD_ORDER}
+          element={<UploadOrderProductsMappingScreen />}
+        /> */}
+        {/* <Route
+          path={PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
+          element={<ProductsScreen />}
+        /> */}
       </Routes>
-    </BrowserRouter>
+      {useRoutes(
+        [
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
+          PHARMA_ROUTES.LEDGERS_LIST,
+        ].map((path) => ({ path, element: <LedgerScreen /> }))
+      )}
+
+      {useRoutes(
+        [
+          PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+          PHARMA_ROUTES.PRODUCTS_LIST,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+        ].map((path) => ({ path, element: <ProductsScreen /> }))
+      )}
+      {useRoutes(
+        [
+          PHARMA_CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
+          PHARMA_ROUTES.SCHEMES_LIST,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.SCHEMES_LIST,
+        ].map((path) => ({ path, element: <SchemesScreen /> }))
+      )}
+      {useRoutes(
+        [
+          PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+          PHARMA_CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+        ].map((path) => ({
+          path,
+          element: <CustomersScreen />,
+        }))
+      )}
+      {useRoutes(
+        [
+          PHARMA_ROUTES.ORDERS_LIST,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
+        ].map((path) => ({
+          path,
+          element: <OrderScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_LIST].map((path) => ({
+          path,
+          element: <CfaOrderScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_MANUAL_ORDER].map((path) => ({
+          path,
+          element: <SearchAndAddProductsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [
+          PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER,
+          PHARMA_ROUTES.UPLOAD_ORDER,
+        ].map((path) => ({
+          path,
+          element: <UploadOrderProductsMappingScreen />,
+        }))
+      )}
+      {useRoutes(
+        [
+          PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
+          PHARMA_ROUTES.ORDERS_VIEW_DETAILS,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
+        ].map((path) => ({
+          path,
+          element: <OrderDetailsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PHARMA_CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER].map(
+          (path) => ({
+            path,
+            element: <CfaUploadOrderSelectCustomerScreen />,
+          })
+        )
+      )}
+      {useRoutes(
+        [PHARMA_CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST].map((path) => ({
+          path,
+          element: <DivisionsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [
+          PHARMA_ROUTES.RETURNS_LIST,
+          PHARMA_CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST,
+        ].map((path) => ({
+          path,
+          element: <ReturnsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PHARMA_ROUTES.MANUAL_RETURN].map((path) => ({
+          path,
+          element: <ManualReturnScreen />,
+        }))
+      )}
+      {useRoutes(
+        [
+          PHARMA_ROUTES.RETURNS_VIEW_DETAILS,
+          PHARMA_CFA_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
+        ].map((path) => ({
+          path,
+          element: <ReturnsDetailsScreen />,
+        }))
+      )}
+    </>
+    // </BrowserRouter>
   );
 };

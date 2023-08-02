@@ -1,11 +1,17 @@
 import React, { useContext, useState } from 'react';
 import { View, Text, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigate, useLocation } from 'react-router-dom';
 import _ from 'lodash';
 import PrincipalCard from './principal-card/principal-card';
 import PendingInvite from './pending-invite/pending-invite';
-import { ThemeContext } from '@zonofi/shared';
+import {
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
+  ThemeContext,
+  getConfigValue,
+  Environment,
+} from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   CustomerSummaryResponse,
@@ -22,8 +28,8 @@ import {
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 export const PrincipalSelectionScreen = () => {
-  const route = useRoute();
-  const navigation = useNavigation();
+  const location = useLocation();
+  const navigate = useNavigate();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [principalData, setPrincipalData] =
     useState<CustomerSummaryResponse[]>();
@@ -75,45 +81,49 @@ export const PrincipalSelectionScreen = () => {
     setPendingInvites(newList);
   };
 
-  const navigateTo = (screen: string, params: any) => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'Principal' }],
-    });
-    //@ts-ignore
-    navigation.navigate('ledger', params);
+  const navigateTo = (customerName: any) => {
+    console.log(
+      selectedPrincipal?.spaceName,
+      'selected principal principal workspace'
+    );
+    const selectedPrincialName = customerName;
+    selectedPrincialName &&
+      navigate(
+        PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
+          PHARMA_ROUTES.LEDGERS_LIST
+      );
+    // navigate(PHARMA_ROUTES.LEDGERS_LIST);
   };
 
   React.useEffect(() => {
-    if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkspaces)) {
-      dispatch(
-        updateSelectedPrincipal({
-          customerName: linkedWorkspaces[0].spaceName,
-          id: linkedWorkspaces[0].id,
-          inviteId: linkedWorkspaces[0].inviteId,
-          principalWorkspaceId: linkedWorkspaces[0].principalWorkspaceId,
-          spaceName: linkedWorkspaces[0].spaceName,
-          workspaceId: workspaceId,
-        })
-      );
-    }
-    if (
-      route?.name === 'order' &&
-      workspaceId === '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
-    ) {
-      dispatch(
-        updateSelectedPrincipal({
-          id: '',
-          customerName: 'All',
-          workspaceId: '',
-        })
-      );
-    }
-
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'Principal' }],
-    });
+    // if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkspaces)) {
+    //   dispatch(
+    //     updateSelectedPrincipal({
+    //       customerName: linkedWorkspaces[0].spaceName,
+    //       id: linkedWorkspaces[0].id,
+    //       inviteId: linkedWorkspaces[0].inviteId,
+    //       principalWorkspaceId: linkedWorkspaces[0].principalWorkspaceId,
+    //       spaceName: linkedWorkspaces[0].spaceName,
+    //       workspaceId: workspaceId,
+    //     })
+    //   );
+    // }
+    // if (
+    //   route?.name === 'order' &&
+    //   workspaceId === '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
+    // ) {
+    //   dispatch(
+    //     updateSelectedPrincipal({
+    //       id: '',
+    //       customerName: 'All',
+    //       workspaceId: '',
+    //     })
+    //   );
+    // }
+    // navigation.reset({
+    //   //@ts-ignore
+    //   routes: [{ name: 'Principal' }],
+    // });
   }, []);
 
   return (
@@ -213,6 +223,7 @@ export const PrincipalSelectionScreen = () => {
                   )}
                   isLoading={isLoading}
                   navigateTo={navigateTo}
+                  navigate={navigate}
                 />
               </View>
             );

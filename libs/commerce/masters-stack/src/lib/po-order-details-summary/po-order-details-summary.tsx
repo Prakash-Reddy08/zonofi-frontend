@@ -156,7 +156,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     },
   ];
 
-  const itemWidth = width / 6;
+  const itemWidth = 1500 / 6;
 
   const displayData = (data: SummaryItem[]) => {
     return (

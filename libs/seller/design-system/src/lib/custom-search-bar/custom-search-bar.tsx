@@ -71,6 +71,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
   const searchText = useAppSelector(getSearchKey);
   const searchList = useAppSelector(getSearchKeyList);
+  const [check, setCheck] = useState(false);
 
   const [currentActiveIndex, setCurrentActiveIndex] = useState(-1);
 
@@ -100,6 +101,13 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     getSearch && getSearch(searchText ?? '');
   }, [searchText]);
 
+  useEffect(() => {
+    if (check && handleKeyEnter) {
+      handleKeyEnter();
+      setCheck(false);
+    }
+  }, [check]);
+
   const handleKeyDown = (e: any) => {
     console.log(e, 'handleKeyDown');
     if (multipleKeys && searchText) {
@@ -111,9 +119,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         dispatch(updateSearchKey(''));
         inputRef.current?.clear();
         inputRef.current?.focus();
+        e.code === 'Enter' && setCheck(true);
       }
-    }
-    if (e.code === 'Enter' && handleKeyEnter) {
+    } else if (e.code === 'Enter' && handleKeyEnter) {
       inputRef.current?.clear();
       handleKeyEnter();
     } else if (e.code === 'Tab') {
