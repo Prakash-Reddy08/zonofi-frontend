@@ -1,22 +1,52 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import CheckoutSuccessModal from '../checkout-success-modal/checkout-success-modal';
+import {
+  getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
+  useAppSelector,
+  useUpdateActiveOrderItemMutation,
+} from '@zonofi/seller-rtk-store';
 interface Props {
-  selectedIds: string[];
+  selectedProducts: { productVariantId: number; quantity: number }[];
 }
 
-export const RecommondedCheckoutButton = ({ selectedIds }: Props) => {
+export const RecommondedCheckoutButton = ({
+  selectedProducts,
+}: Props) => {
   const { theme } = useContext(ThemeContext);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
+  const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+
+  const postAddToCartItems = () => {
+    postCart({
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      body: {
+        customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        lines: selectedProducts,
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (cartResponse.isSuccess) {
+      setOpenSuccessModal(true);
+    }
+  }, [cartResponse]);
 
   return (
     <>
       <Button
-        onPress={() => setOpenSuccessModal(true)}
-        disabled={_.isEmpty(selectedIds)}
-        variant={_.isEmpty(selectedIds) ? 'plain' : 'gradient'}
-        text={Strings.CHECKOUT}
+        onPress={() => {
+          postAddToCartItems();
+        }}
+        disabled={_.isEmpty(selectedProducts) || cartResponse.isLoading}
+        variant={_.isEmpty(selectedProducts) || cartResponse.isLoading ? 'plain' : 'gradient'}
+        text={'Add to Cart'}
         gradientColors={Object.values(theme.gradientFilter)}
         plainColor={theme.disabledButton.background}
         outerStyle={{ marginVertical: 8 }}
@@ -32,7 +62,7 @@ export const RecommondedCheckoutButton = ({ selectedIds }: Props) => {
           },
           {
             ...theme.fontConfig.bold,
-            color: _.isEmpty(selectedIds)
+            color: _.isEmpty(selectedProducts)
               ? theme.disabledButton.text
               : colors.white.color,
           },
@@ -40,7 +70,7 @@ export const RecommondedCheckoutButton = ({ selectedIds }: Props) => {
       />
       <CheckoutSuccessModal
         open={openSuccessModal}
-        orderCounts={selectedIds.length}
+        orderCounts={selectedProducts.length}
         onClose={() => {
           setOpenSuccessModal(false);
         }}

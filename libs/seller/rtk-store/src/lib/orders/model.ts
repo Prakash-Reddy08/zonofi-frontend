@@ -1048,9 +1048,9 @@ export interface PoSummary {
   grossOrderNumber: number;
   grossOrderValue: number;
   totalItemsCount: number;
-  divisions: { id: string; name: string }[];
-  cfas: { cfaName: string; fullFillmentLocationId: string }[];
-  orderStates: string;
+  divisions?: { id: string; name: string }[];
+  cfas?: { cfaName: string; fullFillmentLocationId: string }[];
+  orderStates?: string;
 }
 
 export interface OrderCheckoutRequest {

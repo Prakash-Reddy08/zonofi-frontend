@@ -34,8 +34,22 @@ export interface User {
   workspaceId?: string;
   workspaceRoles?: string[];
   inviteUserType?: string;
+  customerCFADivisions?: ICfaDivision[];
+}
+export interface ICfaDivision {
+  id: string
+  cfaDivisionCode: string
+  state: string
+  name: string
+  divisions: IDivision[]
 }
 
+export interface IDivision {
+  id: string
+  code: string
+  name: string
+  headDivisionId: string
+}
 export interface SendOTPRequest {
   mobile?: string;
   authChannel?: 'email' | 'mobile';

@@ -12,6 +12,7 @@ import {
   TaxCategoryResponse,
   AddDivisionsToProductResponse,
   RecommendedProductsResponse,
+  RecommendedProductsParams,
 } from './model';
 
 export const productsApi = Api.injectEndpoints({
@@ -181,14 +182,10 @@ export const productsApi = Api.injectEndpoints({
       }),
     }),
     getRecommendedProducts: builder.query<
-      RecommendedProductsResponse,
+      RecommendedProductsResponse[],
       {
         workspaceId: string;
-        params: {
-          inventoryDays?: string;
-          multiplier?: string;
-          fulFillmentLocationId: string;
-        }
+        params: RecommendedProductsParams
       }
     >({
       query: (args) => ({

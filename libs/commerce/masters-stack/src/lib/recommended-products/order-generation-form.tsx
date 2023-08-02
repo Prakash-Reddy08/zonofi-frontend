@@ -1,3 +1,6 @@
+import React, { useContext, useState, useEffect } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { RecommendedProductsParams, User, getPrincipalWorkspaceDetails, getUser, useAppSelector, useLazyGetUserQuery } from '@zonofi/seller-rtk-store';
 import {
   Button,
   DropDownOptions,
@@ -6,8 +9,6 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 
 const mockDivisionList: DropDownOptions[] = [
@@ -73,11 +74,68 @@ const salesDaysList = [
     mainText: '40 Days',
     id: '40',
   },
+  {
+    mainText: '50 Days',
+    id: '50',
+  },
+  {
+    mainText: '60 Days',
+    id: '60',
+  },
+  {
+    mainText: '70 Days',
+    id: '70',
+  },
+  {
+    mainText: '70 Days',
+    id: '70',
+  },
+  {
+    mainText: '80 Days',
+    id: '80',
+  },
+  {
+    mainText: '90 Days',
+    id: '90',
+  },
+  {
+    mainText: '100 Days',
+    id: '100',
+  },
+  {
+    mainText: '110 Days',
+    id: '110',
+  },
+  {
+    mainText: '120 Days',
+    id: '120'
+  }
+  
 ];
 interface Props {
-  getProducts: () => void;
+  getProducts: (params: RecommendedProductsParams) => void;
 }
-export const OrderGenerationForm = ({getProducts}: Props) => {
+export const OrderGenerationForm = ({ getProducts }: Props) => {
+  const [getUserInfo, getUserInfoResponse] = useLazyGetUserQuery();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [cfaList, setCfaList] = useState<DropDownOptions[]>([])
+
+  useEffect(() => {
+      getUserInfo({
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        includeCFA: true,
+      });
+  }, []);
+
+  useEffect(() => {
+   if(getUserInfoResponse?.isSuccess) {
+    setCfaList(getUserInfoResponse.data?.customerCFADivisions?.map((cfa) => ({
+      id: cfa.id,
+      mainText: cfa.name
+    })) ?? [])
+   }
+  }, [getUserInfoResponse]);
+
   const disable = false;
   const { theme } = useContext(ThemeContext);
   const [selectedDivision, setSelectedDivision] = useState<
@@ -150,10 +208,10 @@ export const OrderGenerationForm = ({getProducts}: Props) => {
           <SelectDropDown
             backgroundColor={'#F1EFE6'}
             title={'CFA'}
-            optionList={mockCfasList}
+            optionList={cfaList}
             inlineView={true}
             onSelect={(id) =>
-              setSelectedCfa(mockCfasList.find((x) => x.id === id))
+              setSelectedCfa(cfaList.find((x) => x.id === id))
             }
             inputHeight={38}
             showCheckIcon={false}
@@ -177,7 +235,11 @@ export const OrderGenerationForm = ({getProducts}: Props) => {
       <Button
         variant={disable ? 'plain' : 'gradient'}
         onPress={() => {
-          getProducts();
+          getProducts({
+            fulFillmentLocationId: selectedCfa?.id || '',
+            inventoryDays: selectedSalesDay?.id || '',
+            multiplier: qtyMultiplier
+          });
         }}
         disabled={disable}
         gradientColors={Object.values(theme.gradientButton)}

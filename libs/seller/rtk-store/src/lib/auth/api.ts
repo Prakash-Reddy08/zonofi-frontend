@@ -32,11 +32,15 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
-    getUser: build.query<User, void>({
-      query: () => {
+    getUser: build.query<
+      User,
+      {sellerWorkspaceId?: string; includeCFA?: boolean } 
+    >({
+      query: (params) => {
         return {
           url: 'users/me',
           method: 'GET',
+          params,
         };
       },
     }),

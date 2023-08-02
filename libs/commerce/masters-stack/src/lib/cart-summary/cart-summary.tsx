@@ -25,6 +25,7 @@ export interface CartSummaryProps {
   orderType?: OrderImportSourceEnum;
   orderData?: PoFile[];
   isRecommended?: boolean;
+  selectedProducts?: { productVariantId: number; quantity: number }[];
 }
 
 export const CartSummary: React.FC<CartSummaryProps> = ({
@@ -34,10 +35,12 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
   orderType,
   orderData,
   isRecommended,
+  selectedProducts
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+ console.log(' selectedProducts ', selectedProducts);
+ 
   const summaryData = [
     {
       id: 'skuCount',
@@ -247,8 +250,8 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         },
         isRecommended && {
           paddingHorizontal: 15,
-          backgroundColor: theme.table.linearGradient.primary
-        }
+          backgroundColor: theme.table.linearGradient.primary,
+        },
       ]}
     >
       {summaryData.map((item, index) =>
@@ -274,7 +277,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         />
       )}
       {isRecommended && (
-        <RecommondedCheckoutButton selectedIds={selectedIds ?? []} />
+        <RecommondedCheckoutButton selectedProducts={selectedProducts ?? []} />
       )}
     </View>
   );

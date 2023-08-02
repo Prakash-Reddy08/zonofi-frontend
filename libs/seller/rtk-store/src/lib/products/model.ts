@@ -465,6 +465,7 @@ export interface CfaState {
 }
 
 export interface RecommendedProductsResponse {
+  productVariantId: number;
   skuCode: string;
   productTitle: string;
   currentStock: number;
@@ -490,4 +491,9 @@ export interface Adjustment {
   minQty: number;
   freeQty: number;
   discountConfigured: string;
+}
+export interface RecommendedProductsParams {
+  inventoryDays?: string;
+  multiplier?: string;
+  fulFillmentLocationId: string;
 }

@@ -8,7 +8,13 @@ import {
   ThemeContext,
   getFormattedAmount,
 } from '@zonofi/shared';
-import React, { Dispatch, SetStateAction, useContext, useState } from 'react';
+import React, {
+  Dispatch,
+  SetStateAction,
+  useContext,
+  useState,
+  useEffect,
+} from 'react';
 import { Image, TextInput, TouchableOpacity } from 'react-native';
 import { View, Text } from 'react-native';
 import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
@@ -20,18 +26,18 @@ import { OfferTooltip } from '@zonofi/seller-design-system';
 
 interface Props {
   data: Products[];
-  setData: Dispatch<SetStateAction<Products[]>>;
   isLoading: boolean;
-  selectedIds: string[];
-  setSelectedIds: Dispatch<SetStateAction<string[]>>;
+  selectedIds: number[];
+  setSelectedIds: Dispatch<SetStateAction<number[]>>;
   onOpenDrawer: (productId: number) => void;
+  updateRecommendedQnty: (productVariantId: number, quantity: string) => void;
 }
 
 const SkuCodeAndProductTitleCell = ({
   skuCode,
   productTitle,
   adjustments,
-  navigate
+  navigate,
 }: {
   skuCode: string;
   productTitle: string;
@@ -78,11 +84,11 @@ const SkuCodeAndProductTitleCell = ({
 
 export const RecommendedProductsList = ({
   data,
-  setData,
   selectedIds,
   setSelectedIds,
   isLoading,
-  onOpenDrawer
+  onOpenDrawer,
+  updateRecommendedQnty,
 }: Props) => {
   const [sortBy, setSortBy] = useState('stock');
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -93,15 +99,18 @@ export const RecommendedProductsList = ({
   const { theme } = useContext(ThemeContext);
 
   const RecommendedQntyCell = ({
-    qnty,
     type,
     product,
   }: {
-    qnty: number;
     type: string;
     product: Products;
   }) => {
-    const [text, setText] = useState(String(qnty));
+    const [text, setText] = useState('');
+
+    useEffect(() => {
+      setText(String(product.recommendedQty));
+    }, []);
+
     return (
       <View
         style={{
@@ -120,8 +129,12 @@ export const RecommendedProductsList = ({
           {type}
         </Text>
         <TextInput
-          onChangeText={(newText) => setText(newText)}
           value={text}
+          onChangeText={(newText) => {
+            setText(newText);
+            updateRecommendedQnty(product?.productVariantId, newText);
+          }}
+          keyboardType="numeric"
           style={styles.textInput}
         />
       </View>
@@ -135,12 +148,12 @@ export const RecommendedProductsList = ({
           image: (
             <TouchableOpacity
               onPress={() => {
-                if (selectedIds.includes(product?.skuCode)) {
+                if (selectedIds.includes(product?.productVariantId)) {
                   setSelectedIds(
-                    selectedIds.filter((id) => id !== product?.skuCode)
+                    selectedIds.filter((id) => id !== product?.productVariantId)
                   );
                 } else {
-                  setSelectedIds([...selectedIds, product?.skuCode]);
+                  setSelectedIds([...selectedIds, product?.productVariantId]);
                 }
               }}
               style={{
@@ -150,7 +163,7 @@ export const RecommendedProductsList = ({
             >
               <Image
                 source={{
-                  uri: selectedIds.includes(product?.skuCode)
+                  uri: selectedIds.includes(product?.productVariantId)
                     ? SVGS.Checked
                     : SVGS.DefaultCheck,
                 }}
@@ -167,7 +180,7 @@ export const RecommendedProductsList = ({
               productTitle={product.productTitle}
               adjustments={product.adjustments}
               navigate={() => {
-                onOpenDrawer(Number(product?.skuCode));
+                onOpenDrawer(Number(product?.productVariantId));
               }}
             />
           ),
@@ -184,13 +197,7 @@ export const RecommendedProductsList = ({
         total: getFormattedAmount(Number(product.unitPriceWithTax)),
         packSize: product.packSize ?? '1',
         taxCategory: product.taxCategory,
-        recommendedQty: (
-          <RecommendedQntyCell
-            product={product}
-            qnty={product.recommendedQty}
-            type="Pcs"
-          />
-        ),
+        recommendedQty: <RecommendedQntyCell product={product} type="Pcs" />,
       };
     });
   };
@@ -210,7 +217,7 @@ export const RecommendedProductsList = ({
       if (selectedIds?.length === data?.length) {
         setSelectedIds([]);
       } else {
-        setSelectedIds(data.map((product) => product?.skuCode));
+        setSelectedIds(data.map((product) => product?.productVariantId));
       }
     },
   };

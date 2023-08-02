@@ -30,6 +30,7 @@ import {
   updateSearchKey,
   updateSearchActive,
   useLazyGetRecommendedProductsQuery,
+  RecommendedProductsParams,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -272,10 +273,10 @@ export const ProductsScreen: React.FC = () => {
     }
   };
 
-  const getRecommendedProducts = () => {
+  const getRecommendedProducts = (params: RecommendedProductsParams) => {
     fetchRecProducts({
       workspaceId: selectedPrincipal?.sellerId,
-      params: { fulFillmentLocationId: '134b00ba-636d-4f6c-8fb1-f53434b3a516' },
+      params,
     });
   };
 
@@ -605,7 +606,8 @@ export const ProductsScreen: React.FC = () => {
           ) : (
             <RecommendedProducts
               getProducts={getRecommendedProducts}
-              productResponse={recProductsResponse}
+              productsData={recProductsResponse.data}
+              isProductsLoading={recProductsResponse.isLoading || recProductsResponse.isFetching}
             />
           )}
         </LinearGradientCard>
