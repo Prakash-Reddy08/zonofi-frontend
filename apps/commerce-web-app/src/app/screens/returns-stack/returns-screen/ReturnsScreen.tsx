@@ -215,7 +215,7 @@ export const ReturnsScreen: React.FC = () => {
       //   }
       // }
       const body = {
-        includeProduct: true,
+        includeProduct: false,
         includeSummary: true,
         pageNo: pageNo,
         pageSize: pageDetails,
@@ -354,7 +354,7 @@ export const ReturnsScreen: React.FC = () => {
                 header={
                   isSearchShow
                     ? 'No matching Returns for the applied filter.'
-                    : filterEmpty
+                    : !filterEmpty
                       ? 'Sorry, we couldn’t find any returns.'
                       : 'No matching returns for the applied filter.'
                 }
@@ -388,7 +388,7 @@ export const ReturnsScreen: React.FC = () => {
               header={
                 isSearchShow
                   ? 'No matching Drafts for the applied filter.'
-                  : filterEmptyDraft
+                  : !filterEmptyDraft
                     ? 'Sorry, we couldn’t find any drafts.'
                     : 'No matching drafts for the applied filter.'
               }
