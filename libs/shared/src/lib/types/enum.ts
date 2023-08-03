@@ -358,7 +358,7 @@ export enum ReturnsTooltipTagsEnum {
   TEMPLATE_NOT_FOUND = 'TEMPLATE NOT FOUND',
   TICKET_CREATED = 'TICKET CREATED',
   REJECTED = 'REJECTED',
-  ACCEPTED = 'ACCEPTED'
+  ACCEPTED = 'ACCEPTED',
 }
 
 export enum FilterType {
@@ -370,4 +370,21 @@ export enum FilterType {
   THIS_FINANCIAL_YEAR = 'This Year',
   SELECT_DATE_RANGE = 'Date Range',
   SELECT_DATE = 'Select Date',
+}
+
+export enum NotExpiredReturnType {
+  NotSold = 'Not Sold',
+  IncorrectProduct = 'Incorrect Product',
+  NotReceived = 'Not Received',
+  PurchaseReturn = 'Purchase Return',
+  Damaged = 'Damaged',
+  NearExpiry = 'Near Expiry',
+}
+export enum ExpiredReturnType {
+  IncorrectProduct = 'Incorrect Product',
+  RejectedByPolicy = 'Rejected by Policy',
+  NotSold = 'Not Sold',
+  NotReceived = 'Not Received',
+  Damaged = 'Damaged',
+  NonDamaged = 'Non-Damaged',
 }

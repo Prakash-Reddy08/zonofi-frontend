@@ -32,4 +32,5 @@ export const PHARMA_CFA_COMMERCE_APP_ROUTES = {
 
 export const PHARMA_CFA_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/orders/${id}`,
+  RETURNS_VIEW_DETAILS: (id: number) => `/admin/returns/${id}`,
 };

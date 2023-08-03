@@ -4,23 +4,23 @@ import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
-  getFormattedAmount,
-  ThemeContext
+  ExpiredReturnType,
+  NotExpiredReturnType,
+  ThemeContext,
+  colors,
 } from '@zonofi/shared';
-import { Image, View, Text, StyleSheet } from 'react-native';
-import {
-  ReturnDetails, ReturnOrderLine
-} from '@zonofi/seller-rtk-store';
+import { View, Text, StyleSheet } from 'react-native';
+import { ReturnOrderLine } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import moment from 'moment';
-import ReturnTooltipTag from '../return-tooltip-tag/return-tooltip-tag';
-
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface ReturnsDetailsListProps {
   data: ReturnOrderLine[];
+  isEdit: boolean;
   setIsOpen: (state: boolean) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
@@ -32,6 +32,7 @@ export interface ReturnsDetailsListProps {
 export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
   data,
   setIsOpen,
+  isEdit,
   setSortBy,
   sortDirection,
   setSortDirection,
@@ -44,18 +45,18 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
   const getRowCellDataMap = (returns: ReturnOrderLine[]) => {
     return returns.map((item) => {
       return {
-        batchNumber: (
-          <View
-            style={styles.textWrapper}
-          >
+        batchNumber: isEdit ? (
+          {
+            list: [{ id: item?.batchId, mainText: item?.batchNumber }],
+          }
+        ) : (
+          <View style={styles.textWrapper}>
             {item?.batchNumber ?? '-'}
             {/* <ReturnTooltipTag tagType={item?.status?.toUpperCase()} /> */}
           </View>
         ),
         title: (
-          <View
-            style={styles.textWrapper}
-          >
+          <View style={styles.textWrapper}>
             {item?.productVariant?.name}
             <TouchableOpacity>
               <Text
@@ -68,36 +69,115 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
                   marginBottom: 3,
                   textDecorationLine: 'underline',
                 }}
-                onPress={() => { }}
+                onPress={() => {}}
               >
                 {item?.productVariant?.sku}
               </Text>
             </TouchableOpacity>
           </View>
-
         ),
-        quantity: item?.quantity,
+        quantity: isEdit
+          ? { default: item?.quantity, handleChange: () => {} }
+          : item?.quantity,
         expiryDate: moment(item?.createdAt).format('DD/MM/YYYY'),
-        invoiceNumber:'-',
-        pts:'-',
+        invoiceNumber: '-',
+        pts: '-',
         category: (
           <Text
             style={{
-              color: item?.category?.toLowerCase() === 'expired'
-                ? theme.status.danger
-                : theme.status.default
+              color:
+                item?.category?.toLowerCase() === 'expired'
+                  ? theme.status.danger
+                  : theme.status.default,
             }}
           >
             {item?.category?.toUpperCase()}
           </Text>
         ),
         cfaType: !_.isEmpty(item?.cfaType) ? item?.cfaType : '-',
-        cfaRemarks: '-'
-      }
-    })
-  }
-
-
+        cfaRemarks: '-',
+        categoryExpiry: [
+          item?.category === 'expired' ? (
+            <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+          ) : (
+            'Not Expired'
+          ),
+          <Text style={{ fontSize: 12 }}>
+            {moment(item?.expiryDate).format('DD/MM/YYYY')}
+          </Text>,
+        ],
+        status: {
+          list: [
+            {
+              id: '1',
+              mainText: 'Accept',
+              icon: (
+                <Icon
+                  type="antdesign"
+                  name="checkcircle"
+                  size={12}
+                  color={theme.status.success}
+                />
+              ),
+              textStyle: {
+                ...theme.fontConfig.bold,
+                fontSize: 10,
+                color: theme.status.success,
+                lineHeight: 16,
+              },
+            },
+            {
+              id: '2',
+              mainText: 'Reject',
+              icon: (
+                <Icon
+                  type="antdesign"
+                  name="closecircle"
+                  size={12}
+                  color={theme.status.danger}
+                />
+              ),
+              textStyle: {
+                ...theme.fontConfig.bold,
+                fontSize: 10,
+                color: theme.status.danger,
+                lineHeight: 16,
+              },
+            },
+          ],
+          disable: true,
+        },
+        type: {
+          list:
+            item?.category === 'expired'
+              ? Object.values(ExpiredReturnType).map((x, i) => {
+                  return { id: i, mainText: x };
+                })
+              : Object.values(NotExpiredReturnType).map((x, i) => {
+                  return { id: i, mainText: x };
+                }),
+        },
+        actions: (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Icon
+              type="ionicon"
+              name="chatbox-outline"
+              color="#808285"
+              size={16}
+              style={{ marginHorizontal: 3 }}
+            />
+            <Icon
+              type="antdesign"
+              name="pluscircle"
+              color={colors.steelBlue.color}
+              size={16}
+              style={{ marginHorizontal: 3 }}
+            />
+          </View>
+        ),
+      };
+    });
+  };
 
   const columns = useReactTableCell(
     columnConfig,
@@ -105,7 +185,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.SortIcon,
-    handleNavigate,
+    handleNavigate
   );
   return (
     <View style={{ flex: 1, height: '90vh' }}>
@@ -116,7 +196,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
       />
     </View>
   );
-}
+};
 const styles = StyleSheet.create({
   textWrapper: {
     display: 'flex',
@@ -124,5 +204,5 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
   },
-})
+});
 export default ReturnsDetailsList;
