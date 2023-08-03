@@ -481,9 +481,12 @@ export const ProductsScreen: React.FC = () => {
     setSelectedId(0);
   };
 
-  const headerRight: HeaderFeatures[] = cfaView
-    ? ['search', 'filter', 'pagination']
-    : ['search', 'filter', 'break', 'pagination'];
+  const headerRight: HeaderFeatures[] =
+    selectedTab === 1
+      ? []
+      : cfaView
+      ? ['search', 'filter', 'pagination']
+      : ['search', 'filter', 'break', 'pagination'];
 
   return (
     <>
