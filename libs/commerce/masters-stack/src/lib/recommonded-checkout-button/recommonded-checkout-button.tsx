@@ -1,10 +1,12 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
+import { Button, ErrorVariants, Strings, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import CheckoutSuccessModal from '../checkout-success-modal/checkout-success-modal';
 import {
+  dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
+  showToast,
   useAppSelector,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
@@ -35,6 +37,14 @@ export const RecommondedCheckoutButton = ({
   useEffect(() => {
     if (cartResponse.isSuccess) {
       setOpenSuccessModal(true);
+    } else if (cartResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${(cartResponse?.error as any)?.data?.message ?? 'Something went wrong. Please! try again'}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        }))
     }
   }, [cartResponse]);
 

@@ -615,6 +615,7 @@ export const ProductsScreen: React.FC = () => {
               // isProductsError={recProductsResponse.isError}
               isProductsError={false}
               productsError={recProductsResponse.error}
+              onOpenDrawer={onOpenDrawer}
             />
           )}
         </LinearGradientCard>

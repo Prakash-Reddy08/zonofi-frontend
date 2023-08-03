@@ -33,10 +33,9 @@ import { View, Text } from 'react-native';
 import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { StyleSheet } from 'react-native';
-import { isEmpty, isEqual } from 'lodash';
+import { isEmpty } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { OfferTooltip } from '@zonofi/seller-design-system';
-import { IProductsWithQnty } from './recommended-products';
 interface Props {
   data: Products[];
   setData: Dispatch<SetStateAction<Products[]>>;
@@ -274,7 +273,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
               productTitle={product.productTitle}
               adjustments={product.adjustments}
               navigate={() => {
-                onOpenDrawer(Number(product?.productVariantId));
+                onOpenDrawer(product.productVariantId);
               }}
             />
           ),
