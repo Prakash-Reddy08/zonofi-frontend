@@ -213,6 +213,9 @@ export interface FetchReturnOrdersResponse {
   startRecord: number;
   endRecord: number;
   status: string;
+  allStatus: { status: string }[];
+  importSources: { importSource: string }[];
+  cfaIds: { cfaId: string; cfaName: string | null }[];
 }
 
 export interface GetReturnOrderRequest {

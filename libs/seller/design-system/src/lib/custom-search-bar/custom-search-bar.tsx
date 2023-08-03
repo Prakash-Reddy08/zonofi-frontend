@@ -449,6 +449,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     height: '100%',
+    padding:5
   },
   searchDropDown: {
     position: 'absolute',

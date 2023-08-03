@@ -20,7 +20,10 @@ export enum ListInputItemOptions {
   orderStatus = 'Order Status',
   invoice = 'Invoice',
   scheme = 'Scheme',
-  cfaCustomers = 'Customers'
+  cfaCustomers = 'Customers',
+  importSources = 'Import Sources',
+  returnStatus = 'Order Status',
+  
 }
 
 export enum StringInputItemOptions {
