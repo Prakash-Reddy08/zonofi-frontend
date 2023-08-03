@@ -254,4 +254,5 @@ export interface SubmitReturnRequest {
   sellerWorkspace: string;
   returnOrderId: number;
   status: string;
+  customerId: string;
 }
