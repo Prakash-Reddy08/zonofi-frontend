@@ -130,6 +130,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
       const body = {
         returnOrderId: orderId,
         includeProduct: true,
+        customerId: selectedPrincipal.inviteId,
       };
       fetchReturnDetails({
         workSpaceId: selectedPrincipal?.sellerId,
