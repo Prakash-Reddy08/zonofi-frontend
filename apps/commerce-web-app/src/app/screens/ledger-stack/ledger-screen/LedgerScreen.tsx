@@ -16,7 +16,6 @@ import {
   CustomerRecordsEntity,
   dispatch,
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
   getWorkspaceId,
   PrincipalLedgerResponse,
   updateListLength,

@@ -43,7 +43,6 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { useFocusEffect } from '@react-navigation/native';
 import moment from 'moment';
 
 export const PoOrderDetailsScreen: React.FC = () => {
@@ -86,9 +85,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
         state: { selectedTab: selectedTab },
       }
     );
-    // navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
-    //   state: location.state,
-    // });
   };
 
   const currentTheme = useContext(ThemeContext);

@@ -204,10 +204,9 @@ const AppNavigator: React.FC = () => {
                   <BaseLayout header={false} component={<ReportsLayout />} />
                 }
               />
-
               <Route
-                path="/"
-                element={<Navigate to={PHARMA_ROUTES.HOME_PAGE} />}
+                path="*"
+                element={<Navigate to={PHARMA_ROUTES.HOME_PAGE} replace />}
               />
             </>
           </Route>
@@ -223,7 +222,7 @@ const RequireAuth = () => {
   const location = useLocation();
 
   if (!isAuthenticated) {
-    return <Navigate to={'/login'} state={{ from: location }} />;
+    return <Navigate to={'/login'} replace state={{ from: location }} />;
   }
 
   return <Outlet />;

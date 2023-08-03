@@ -1,15 +1,8 @@
 import { SVGS } from '@zonofi/seller-components';
-import { PHARMA_COMMUNICATION_ROUTES, PHARMA_ROUTES } from '@zonofi/shared';
+import { PHARMA_ROUTES } from '@zonofi/shared';
 import { HomeLayout } from '../../../screens';
 
 export const customerSideBarList = [
-  //   {
-  //     path: 'invite',
-  //     name: 'Invite',
-  //     icon: 'stream',
-  //     component: OnboardingNavigator,
-  //     layout: '/invite',
-  //   },
   {
     path: PHARMA_ROUTES.HOME_PAGE,
     name: 'Home',

@@ -9,7 +9,6 @@ import {
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-// import { useRoute } from 'react-router-dom';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
@@ -24,7 +23,6 @@ const CommerceWebApp: React.FC = () => {
   const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
     (x) => x.id === selectedPrincipal?.id
   );
-  //   const route = useRoute() as any;
   const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
   console.log(' im in commerce app in seller app');
 
