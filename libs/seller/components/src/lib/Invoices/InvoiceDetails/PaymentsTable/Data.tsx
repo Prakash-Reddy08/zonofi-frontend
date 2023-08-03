@@ -5,7 +5,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Pressable, Text, View } from 'react-native';
 import { UPIIcon } from '../../../Icons';
 import { PaymentType } from '../../types/constants';
-import { PaymentModeCode, getMapOfPaymentsModeCode } from '../../../Payments';
+import { getMapOfPaymentsModeCode } from '../../../Payments/helpers';
+import { PaymentModeCode } from '../../../Payments/types/enums';
 import { useNavigation } from '@react-navigation/native';
 import { Theme, currencyFormat } from '@zonofi/shared';
 

@@ -14,7 +14,7 @@ import { PaymentsTransactionsTable } from './PaymentsTransactionsTable';
 import { SVGS } from '../../Assets';
 import usePaymentPage from '../custom-hooks/getPaymentScreen';
 import { Colors } from '../colors';
-import { DateRangePickerModal } from './DateFilter';
+import DateRangePickerModal from './DateFilter/DateRangePickerModal';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { TextInput, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';

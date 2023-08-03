@@ -8,7 +8,7 @@ import {
   store,
   getCustomerChannelItemById,
   updateChannelGroup,
-} from '../../lib';
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
 export const channelsSelectors = channelsAdapter.getSelectors(

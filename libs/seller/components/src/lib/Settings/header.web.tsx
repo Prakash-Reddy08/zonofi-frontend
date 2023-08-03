@@ -15,7 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 
-export default (props: any) => {
+export const SettingHeaderWeb = (props: any) => {
   const theme2 = useTheme() as any;
   const { fonts, fontSize } = theme2;
   const route = useRoute();
@@ -171,3 +171,5 @@ const styles = EStyleSheet.create({
     marginLeft: 10,
   },
 });
+
+export default SettingHeaderWeb;

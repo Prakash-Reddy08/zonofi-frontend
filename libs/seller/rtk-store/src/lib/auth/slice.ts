@@ -1,7 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import moment from 'moment';
-import { CreateUserResponse, RootState } from '../../lib';
+import { CreateUserResponse, RootState } from '@zonofi/seller-rtk-store';
 import { userApi } from './api';
 import { SendOTPResponse, UserTokens, User } from './model';
 

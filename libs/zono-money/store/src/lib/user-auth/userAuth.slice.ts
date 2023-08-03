@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { SendOtpResponse, userApi, UserTokens } from '.';
-import { UserAuthResponse } from './userAuth.interface';
+import { SendOtpResponse, UserAuthResponse, UserTokens } from './userAuth.interface';
+import { userApi } from './userApi';
 import _ from 'lodash';
 import { AppType } from '@zonofi/shared';
 import { RootState } from '../root/ReduxStore.store';

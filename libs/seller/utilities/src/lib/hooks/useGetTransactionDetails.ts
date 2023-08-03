@@ -8,7 +8,7 @@ import {
   PaymentMode as Mode,
   Customer,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '../hooks';
+import { useAppSelector } from '../hooks/useReduxHook';
 import { areNil } from '../assits';
 import { PaymentMode } from '../types/enum';
 interface TransactionConfig {

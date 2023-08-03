@@ -10,7 +10,7 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import PaymentDetailsHeader from './PaymentDetailsHeader';
-import { PaymentsInvoicesTable } from './PaymentsInvoicesTable';
+import PaymentsInvoicesTable from './PaymentsInvoicesTable/Table';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import PaymentDetailsView from './PaymentDetailsView';
 import { getMapOfPaymentsMode } from '../helpers';

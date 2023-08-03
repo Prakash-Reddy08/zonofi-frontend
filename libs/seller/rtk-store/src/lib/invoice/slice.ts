@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState, store } from '../root';
+import { RootState, store } from '@zonofi/seller-rtk-store';
 import { invoiceApi } from './api';
 import { Customer, SelectedInvoices } from './model';
 

@@ -5,7 +5,7 @@ import { Colors } from '../colors';
 import _ from 'lodash';
 import InvoiceDetailsHeader from './InvoiceDetailsHeader';
 import InvoiceMainDetails from './InvoiceMainDetails';
-import PaymentsTable from './PaymentsTable/Table';
+import { PaymentsTable } from './PaymentsTable';
 import { useRoute } from '@react-navigation/native';
 import { STRINGS } from '../strings';
 import { AlertMessage } from '../../AlertMessage';

@@ -1,6 +1,6 @@
 //@ts-nocheck
 import { ImportAdapter } from './slice';
-import { RootState, store } from '../root';
+import { RootState, store } from '@zonofi/seller-rtk-store';
 
 export const importSelectors = ImportAdapter.getSelectors(
   (state: RootState) => state.imports

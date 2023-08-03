@@ -1,6 +1,6 @@
 import { createEntityAdapter, createSlice } from '@reduxjs/toolkit';
 import { eventsApi } from '../events';
-import { RootState, store } from '../root';
+import { RootState, store } from '@zonofi/seller-rtk-store';
 import _forEach from 'lodash/forEach';
 
 export const SESSION_FEATURE_KEY = 'sessionData';

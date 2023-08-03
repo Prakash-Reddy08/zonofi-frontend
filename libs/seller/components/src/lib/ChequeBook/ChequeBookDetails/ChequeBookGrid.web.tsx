@@ -5,8 +5,7 @@ import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ChequeBookTable from './ChequeBookTable.web';
 import _ from 'lodash';
-import { ChequeReportDetails } from './interfaces';
-import { statusType, voucherTypes } from './ChequeBookDetails.web';
+import { ChequeReportDetails, statusType, voucherTypes } from './interfaces';
 import Icon from 'react-native-easy-icon';
 import { AnalyticsService } from '@zonofi/seller-utilities';
 
