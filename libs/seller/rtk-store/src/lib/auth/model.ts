@@ -34,6 +34,7 @@ export interface User {
   workspaceId?: string;
   workspaceRoles?: string[];
   inviteUserType?: string;
+  inviteDetails?: any;
   customerCFADivisions?: {
     id: string;
     cfaDivisionCode: string;

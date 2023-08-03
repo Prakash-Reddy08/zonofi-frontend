@@ -10,6 +10,7 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   ReturnDrafts,
+  ReturnOrder,
 } from '@zonofi/seller-rtk-store';
 import React, { useContext } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -23,7 +24,7 @@ import ReturnTooltipTag from '../return-tooltip-tag/return-tooltip-tag';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 
 export interface ReturnsDraftsListProps {
-  data: ReturnDrafts[];
+  data: ReturnOrder[];
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
@@ -71,7 +72,7 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
     }
   };
 
-  const getRowCellDataMap = (returns: ReturnDrafts[]) => {
+  const getRowCellDataMap = (returns: ReturnOrder[]) => {
     return returns.map((item) => {
       return {
         id: item?.id,
@@ -96,21 +97,21 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
               }}
               onPress={() => { }}
             >
-              {item?.returnOrderNo}
+              {item?.refOrderNumber}
             </Text>
             {!_.isEmpty(item?.importSource) ? (
               <OrderTypeTag type={item?.importSource} category="Return" />
             ) : null}
-            {item?.templateNotFound && <ReturnTooltipTag tagType={'TEMPLATE NOT FOUND'} />}
-            {item?.ticketCreated && <ReturnTooltipTag tagType={'TICKET CREATED'} />}
+            {/* {item?.templateNotFound && <ReturnTooltipTag tagType={'TEMPLATE NOT FOUND'} />}
+            {item?.ticketCreated && <ReturnTooltipTag tagType={'TICKET CREATED'} />} */}
           </TouchableOpacity>
         ),
         erpOrderNumber: item?.erpOrderNumber,
-        batchCount: item?.batchCount,
+        batchCount: item?.skucount,
         importSource: item?.importSource,
-        returnAmt: getFormattedAmount(Number(item?.returnAmt)),
+        returnAmt: getFormattedAmount(Number(item?.grossTotal)),
         customerName: {
-          companyName: item?.customerName,
+          companyName: !_.isEmpty(item?.cfaName) ? item?.cfaName : '-',
           profilePic: '',
           status: '',
           onClick: () => { },

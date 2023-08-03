@@ -19,9 +19,10 @@ import {
   principalProductConfig,
   cfaProductConfig,
   returnsConfig,
-  customerManualReturnConfig,
+  returnDetailsConfig,
   bankAccountConfig,
   upiIdConfig,
+  customerManualReturnConfig,
   customerSubmitReturnConfig,
 } from './configs';
 
@@ -49,6 +50,8 @@ export const initialTableConfigState: TableConfig = {
     customerProducts: customerProductConfig,
     cfaProducts: cfaProductConfig,
     principalProducts: principalProductConfig,
+    returns:returnsConfig,
+    returnDetails:returnDetailsConfig,
     customerReturns: returnsConfig,
     customerManualReturn: customerManualReturnConfig,
     bankAccounts: bankAccountConfig,

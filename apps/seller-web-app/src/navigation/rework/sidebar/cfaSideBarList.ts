@@ -49,6 +49,11 @@ export const cfaSideBarList = [
     icon: SVGS.OrdersTabIcon,
   },
   {
+    path: PHARMA_CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
+    name: 'Returns',
+    icon: SVGS.OrdersTabIcon,
+  },
+  {
     // path: PHARMA_CFA_ROUTES.INVOICES_LIST,
     name: 'Invoices',
     icon: SVGS.InvoiceTabIcon,

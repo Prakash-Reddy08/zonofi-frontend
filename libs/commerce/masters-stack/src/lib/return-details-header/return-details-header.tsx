@@ -8,6 +8,7 @@ import {
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import OrderStatusTags from '../order-status-tags/order-status-tags';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
@@ -20,6 +21,7 @@ export interface ReturnDetailsHeaderProps {
   returnId?: string;
   onAction?: () => void;
   isLoading?: boolean;
+  ordStatus?: string;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -32,6 +34,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   returnId,
   onAction,
   isLoading,
+  ordStatus,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -147,8 +150,26 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             {actionButton('Submit Return', colors.apple.color, false)}
           </View>
         );
+      case 'DETAILS':
+        return (
+          <View style={styles.row}>
+              {hoverButton(0, 'Download', SVGS.Download)}
+              {hoverButton(1, 'Print', SVGS.CreateIcon)}
+          </View>
+        )
       default:
         return null;
+    }
+  };
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
     }
   };
 
@@ -183,6 +204,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         >
           {returnId ?? '-'}
         </Text>
+        <View style={{
+          marginHorizontal:10
+        }}>
+          <OrderStatusTags
+            orderStatus={getStatus(ordStatus ?? '')}
+            inList={true}
+          />
+        </View>
       </View>
       {renderRightContents()}
     </View>

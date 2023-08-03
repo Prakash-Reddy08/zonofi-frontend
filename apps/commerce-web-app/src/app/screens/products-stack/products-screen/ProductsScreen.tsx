@@ -5,6 +5,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
+  ColumnKey,
   KeyboardItemMetaData,
 } from '@zonofi/shared';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
@@ -26,6 +27,7 @@ import {
   POLineData,
   getSelectedCustomerDetails,
   Products,
+  updateSearchKey,
   updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';

@@ -15,8 +15,9 @@ export const PHARMA_ROUTES = {
   TRACK_PO_VIEW_DETAILS: '/orders/poFiles/:id',
   MANUAL_ORDER: '/place-order/manual',
   UPLOAD_ORDER: '/place-order/upload',
-  RETURN_ORDER: '/returns',
+  RETURNS_LIST: '/returns',
   MANUAL_RETURN: '/create-return/manual',
+  RETURNS_VIEW_DETAILS: '/returns/:id',
   // COMMUNICATION APP
   COMMUNICATION_BASE_ROUTE: '/admin/communication',
   CONVERSATION_SCREEN: '/channels',
@@ -46,6 +47,7 @@ export const PHARMA_ROUTES_VARIABLES = {
   COMMERCE_BASE_ROUTE: (principalName: string) =>
     `/admin/principal/${principalName}`,
   ORDERS_VIEW_DETAILS: (id: number) => `/orders/${id}`,
+  RETURNS_VIEW_DETAILS: (id: number) => `/returns/${id}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,
   HIERARCHY_GROUP: (id: any) => `/admin/hierarchy/group?id=${id}`,
   HIERARCHY_SEGMENTATION: (name: any) =>

@@ -17,7 +17,20 @@ export type ColumnKey =
   | CustomersColumnKey
   | OrderDetailsColumnKey
   | CfaCustomersColumnKey
-  | ReturnsAllColumnKey;
+  | ReturnsAllColumnKey
+  | ReturnDetailsColumnKey;
+
+
+export type ReturnDetailsColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'expiryDate'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'category'
+  | 'cfaType'
+  | 'cfaRemarks';
 
 export type ReturnsAllColumnKey =
   | 'returnOrderNo'
@@ -312,6 +325,8 @@ export type TableKey =
   | 'customerProducts'
   | 'cfaProducts'
   | 'principalProducts'
+  | 'returns'
+  | 'returnDetails'
   | 'customerReturns'
   | 'customerManualReturn'
   | 'customerSubmitReturn'
@@ -339,17 +354,17 @@ export interface ColumnConfig {
   isAdditional?: boolean;
   isActionable?: boolean;
   alignment?:
-    | 'flex-start'
-    | 'flex-end'
-    | 'center'
-    | 'space-between'
-    | 'space-around'
-    | 'space-evenly';
+  | 'flex-start'
+  | 'flex-end'
+  | 'center'
+  | 'space-between'
+  | 'space-around'
+  | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
-  isComponent?: boolean;
   isCheckboxField?: boolean;
   checkboxIcon?: string;
+  isComponent?: boolean;
   handleCheckboxClick?: () => void;
   color?: string;
   headerExtra?: {
@@ -374,17 +389,17 @@ export interface SharedContext {
 export interface Font {
   fontFamily: string;
   fontWeight:
-    | 'normal'
-    | 'bold'
-    | '100'
-    | '200'
-    | '300'
-    | '400'
-    | '500'
-    | '600'
-    | '700'
-    | '800'
-    | '900';
+  | 'normal'
+  | 'bold'
+  | '100'
+  | '200'
+  | '300'
+  | '400'
+  | '500'
+  | '600'
+  | '700'
+  | '800'
+  | '900';
 }
 
 export interface PaymentErrorBottomSheetModalRef {

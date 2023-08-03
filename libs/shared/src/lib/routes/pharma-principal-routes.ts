@@ -15,6 +15,8 @@ export const PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES = {
   SCHEMES_LIST: '/admin/sales/schemes',
   ORDERS_LIST: '/admin/sales/orders',
   ORDERS_VIEW_DETAILS: '/admin/sales/orders/:id',
+  RETURNS_LIST:'/admin/sales/returns',
+  RETURNS_VIEW_DETAILS:'/admin/sales/returns/:id',
   //   TRACK_PO_VIEW_DETAILS: '/admin/orders/poFiles/:id',
   //   MANUAL_ORDER: '/admin/orders/place-order/manual',
   //   CUSTOMERS_MANUAL_ORDER: '/admin/place-order/customers/manual',

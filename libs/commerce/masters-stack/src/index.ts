@@ -1,3 +1,4 @@
+export * from './lib/returns-details-list/returns-details-list';
 export * from './lib/success-modal/success-modal';
 export * from './lib/create-return-search/create-return-search';
 export * from './lib/return-tooltip-tag/return-tooltip-tag';

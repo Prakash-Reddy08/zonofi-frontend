@@ -454,8 +454,8 @@ export const OrderScreen: React.FC = () => {
       const selectedDateFilters = location?.state?.appliedFilters
         ?.calendarInputItem
         ? (Object.entries(
-            location?.state?.appliedFilters?.calendarInputItem
-          ).flat(1)[0] as string)
+          location?.state?.appliedFilters?.calendarInputItem
+        ).flat(1)[0] as string)
         : '';
       if (!_.isEmpty(selectedDateFilters)) {
         const temp = selectedDateFilters.split('-');
@@ -505,8 +505,8 @@ export const OrderScreen: React.FC = () => {
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
         : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
-        : '-',
+          ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+          : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
@@ -618,7 +618,7 @@ export const OrderScreen: React.FC = () => {
             pageNo: selectedTab === 0 ? pageNo : poPageNo,
             lastPage: Math.ceil(
               getPaginationField('totalRecords') /
-                (selectedTab === 0 ? pageSize : poPageSize)
+              (selectedTab === 0 ? pageSize : poPageSize)
             ),
             pageSize: selectedTab === 0 ? pageSize : poPageSize,
             setPageSize: onSelectPage,
@@ -680,10 +680,10 @@ export const OrderScreen: React.FC = () => {
                 <LoadingSpinner size={'large'} />
               </View>
             ) : (
-                isSearchShow
-                  ? !_.isEmpty(ordersEnterlistResponse?.data?.order)
-                  : !_.isEmpty(response?.data?.order)
-              ) ? (
+              isSearchShow
+                ? !_.isEmpty(ordersEnterlistResponse?.data?.order)
+                : !_.isEmpty(response?.data?.order)
+            ) ? (
               <OrdersList
                 data={
                   isSearchShow
@@ -703,8 +703,8 @@ export const OrderScreen: React.FC = () => {
                   isSearchShow
                     ? 'No matching orders for the applied filter.'
                     : filterEmpty
-                    ? 'Sorry, we couldn’t find any orders.'
-                    : 'No matching orders for the applied filter.'
+                      ? 'Sorry, we couldn’t find any orders.'
+                      : 'No matching orders for the applied filter.'
                 }
                 subHeader={''}
               />

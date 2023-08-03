@@ -140,6 +140,16 @@ const SalesNavigator = () => {
         }}
       />
       <Sales.Screen
+        name="returns"
+        component={CommerceWebApp}
+        initialParams={{
+          salesPage: true,
+        }}
+        options={{
+          header: () => <SalesHeader />,
+        }}
+      />
+      <Sales.Screen
         name="createScheme"
         component={CommerceWebApp}
         initialParams={{

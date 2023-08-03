@@ -30,6 +30,11 @@ export const principalHeaderNavigationMap = {
     customerPath: PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
     disabled: false,
   },
+  returns: {
+    text: 'Returns',
+    customerPath: PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST,
+    disabled: false,
+  },
   claims: {
     text: 'Invoices',
     // customerPath: PHARMA_ROUTES.LEDGERS_LIST,

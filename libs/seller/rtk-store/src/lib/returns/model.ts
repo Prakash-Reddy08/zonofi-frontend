@@ -22,8 +22,61 @@ export interface ReturnDrafts {
   returnAmt: string;
   batchCount: number;
   importSource: string;
-  templateNotFound: boolean;
-  ticketCreated: boolean;
+  templateNotFound:boolean;
+  ticketCreated:boolean;
+}
+export interface ReturnDetailsData {
+  data: {
+    id: number;
+    createOn: string;
+    erpOrderNumber: string;
+    importSource: string;
+    skuCount: number;
+    returnAmt: string;
+    customerName: string;
+    divisions: Division[];
+    returns: ReturnDetails[];
+    totalRecords:number;
+    startRecord:number;
+    endRecord:number;
+  };
+}
+
+ interface Division {
+  divisionId: string;
+  divisionName: string;
+}
+
+export interface ReturnDetails {
+  batchNumber: string;
+  status: string;
+  title: string;
+  skuCode: string;
+  quantity: number;
+  expiryDate: string;
+  invoiceNumber: string;
+  pts: string;
+  category: string;
+  cfaType: string;
+  cfaRemarks: string;
+}
+
+export interface GetReturnsRequest {
+  includeProduct: boolean;
+  pageNo: number;
+  pageSize: number;
+  customerId: string;
+  includeSummary?:boolean;
+  userType:string;
+  filters?: Partial<{
+    status?: string[];
+    importSources?: string[];
+    cfaIds?: string[];
+    returnAmountRange?: Partial<{
+      minAmount?: number;
+      maxAmount?: number;
+    }>;
+  }>;
 }
 
 export interface BatchSearchRequest {
@@ -85,7 +138,7 @@ export interface CreateReturnLine {
   invoiceNumber: string;
 }
 
-export interface Return {
+export interface ReturnOrder {
   id: number;
   documentDate: null;
   customerId: string;
@@ -96,16 +149,34 @@ export interface Return {
   subTotal: number;
   grossTotal: number;
   cfaId: string;
-  cfaName: null;
+  cfaName: string;
   refOrderNumber: string;
-  createdAt: Date;
-  updatedAt: Date;
+  erpOrderNumber:string;
+  createdAt: string;
+  updatedAt: string;
   skucount: number;
   taxAmount: number;
   totalQuantity: number;
   importSource: string;
-  lines: ReturnLine[];
+  lines: ReturnOrderLine[];
 }
+
+export interface ReturnOrderLine {
+  batchNumber: string;
+  batchId: string;
+  cfaType: string | null;
+  remarks: string[];
+  expiryDate: string;
+  category: string;
+  createdAt: string;
+  updatedAt: string;
+  quantity: number;
+  erpOrderNumber: string;
+  sku: string;
+  lines: ReturnLine[];
+  productVariant?: ProductVariant;
+}
+
 
 export interface ReturnLine {
   batchId: string;
@@ -122,7 +193,55 @@ export interface ReturnLine {
   linePrice: number;
   id: number;
   productVariantId: number;
-  invoiceLineSummary: ReturnInvoiceLineSummary;
+  productVariant: ProductVariant;
+}
+
+ interface ProductVariant {
+  id: number;
+  sku: string;
+  listPrice: number;
+  name: string;
+}
+
+export interface FetchReturnOrdersResponse {
+  totalSubmitted:number;
+  pendingForApproval:number;
+  pendingToReceive:number;
+  creditReceived:number;
+  returnOrders: ReturnOrder[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  status: string;
+}
+
+export interface GetReturnOrderRequest {
+  returnOrderId: string;
+  includeProduct: boolean;
+}
+
+export interface FetchReturnOrderDetailsResponse {
+  id: number;
+  documentDate: string; // Assuming documentDate is always a string in ISO 8601 format.
+  customerId: string;
+  status: string;
+  createdBy: string;
+  createdByName: string;
+  userType: string;
+  subTotal: number;
+  grossTotal: number;
+  cfaId: string;
+  cfaName: string;
+  refOrderNumber: string;
+  createdAt: string; // Assuming createdAt and updatedAt are always strings in ISO 8601 format.
+  updatedAt: string;
+  skucount: number;
+  taxAmount: number;
+  totalQuantity: number;
+  importSource: string;
+  lines?: ReturnOrderLine[];
+ invoiceLineSummary?: ReturnInvoiceLineSummary;
+
 }
 
 export interface ReturnInvoiceLineSummary {
@@ -131,7 +250,6 @@ export interface ReturnInvoiceLineSummary {
   invoicedItem: number;
   invoiceLines: any[];
 }
-
 export interface SubmitReturnRequest {
   sellerWorkspace: string;
   returnOrderId: number;

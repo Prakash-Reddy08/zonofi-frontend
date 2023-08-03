@@ -1,14 +1,41 @@
-import { Api } from '../api';
 import {
+  Api,
+} from '../../lib';
+import _ from 'lodash';
+import {
+  FetchReturnOrdersResponse,
+  GetReturnsRequest,
+  FetchReturnOrderDetailsResponse,
+  GetReturnOrderRequest,
   BatchSearchRequest,
   BatchSearchResponse,
   CreateReturnRequest,
-  Return,
+  ReturnOrder,
   SubmitReturnRequest,
-} from './model';
+} from './model'
 
 export const returnsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
+    getReturns: builder.mutation<
+      FetchReturnOrdersResponse,
+      { body: GetReturnsRequest, workSpaceId: string }
+    >({
+      query: (args) => ({
+        url: `claims/return-orders/list/${args.workSpaceId}`,
+        method: 'POST',
+        body: args.body
+      })
+    }),
+    getReturnDetails: builder.mutation<
+      FetchReturnOrderDetailsResponse,
+      { body: GetReturnOrderRequest, workSpaceId: string }
+    >({
+      query: (args) => ({
+        url: `claims/return-orders/details/${args.workSpaceId}`,
+        method: 'POST',
+        body: args.body
+      })
+    }),
     batchSearch: builder.mutation<BatchSearchResponse[], BatchSearchRequest>({
       query(arg) {
         const { sellerWorkspace, ...body } = arg;
@@ -19,7 +46,7 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
-    createReturn: builder.mutation<Return, CreateReturnRequest>({
+    createReturn: builder.mutation<ReturnOrder, CreateReturnRequest>({
       query(arg) {
         const { sellerWorkspace, ...body } = arg;
         return {
@@ -29,7 +56,7 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
-    submitReturnByCustomer: builder.mutation<Return, SubmitReturnRequest>({
+    submitReturnByCustomer: builder.mutation<ReturnOrder, SubmitReturnRequest>({
       query(arg) {
         const { sellerWorkspace, ...body } = arg;
         return {
@@ -39,11 +66,14 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
-  }),
-});
+
+  })
+})
 
 export const {
   useBatchSearchMutation,
   useCreateReturnMutation,
+  useGetReturnsMutation,
+  useGetReturnDetailsMutation,
   useSubmitReturnByCustomerMutation,
 } = returnsApi;

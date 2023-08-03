@@ -21,6 +21,7 @@ import {
   CfaUploadOrderSelectCustomerScreen,
   ReturnsScreen,
   ManualReturnScreen,
+  ReturnsDetailsScreen,
 } from '../../screens';
 import {
   PHARMA_CFA_COMMERCE_APP_ROUTES,
@@ -32,11 +33,7 @@ import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-rtk-store';
 export const AppNavigator = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  console.log(
-    location.pathname,
-    PHARMA_ROUTES.LEDGERS_LIST,
-    ' location in commerce app navigator'
-  );
+  console.log(location.pathname, ' location in commerce app navigator');
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   // useEffect(() => {
   //   selectedPrincipal.spaceName &&
@@ -77,6 +74,18 @@ export const AppNavigator = () => {
         <Route
           path={ROUTES.MANUAL_RETURN_SCREEN}
           element={<ManualReturnScreen />}
+        />
+        <Route
+          path={ROUTES.SALES_RETURN_LIST}
+          element={<ReturnsScreen />}
+        />
+        <Route
+          path={ROUTES.SALES_RETURN_DETAILS_SCREEN}
+          element={<ReturnsDetailsScreen />}
+        />
+        <Route
+          path={ROUTES.PRINCIPAL_RETURNS_DETAILS_SCREEN}
+          element={<ReturnsDetailsScreen />}
         />
         <Route
           path={ROUTES.CFA_ORDER_DETAILS_SCREEN}
@@ -138,6 +147,8 @@ export const AppNavigator = () => {
 
         <Route path={ROUTES.CFA_SCREEN} element={<CfaScreen />} />
         <Route path={ROUTES.DIVISIONS_SCREEN} element={<DivisionScreen />} />
+        <Route path={ROUTES.CFA_RETURNS_LIST} element={<ReturnsScreen />} />
+        <Route path={ROUTES.CFA_RETURNS_DETAILS_SCREEN} element={<ReturnsDetailsScreen />} />
         <Route
           path={ROUTES.CONFIG_SETTINGS_DIVISIONS_SCREEN}
           element={<DivisionsScreen />}
@@ -288,7 +299,11 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
-        [PHARMA_ROUTES.RETURN_ORDER].map((path) => ({
+        [
+          PHARMA_ROUTES.RETURNS_LIST,
+          PHARMA_CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST,
+        ].map((path) => ({
           path,
           element: <ReturnsScreen />,
         }))
@@ -297,6 +312,16 @@ export const AppNavigator = () => {
         [PHARMA_ROUTES.MANUAL_RETURN].map((path) => ({
           path,
           element: <ManualReturnScreen />,
+        }))
+      )}
+      {useRoutes(
+        [
+          PHARMA_ROUTES.RETURNS_VIEW_DETAILS,
+          PHARMA_CFA_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
+          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
+        ].map((path) => ({
+          path,
+          element: <ReturnsDetailsScreen />,
         }))
       )}
     </>

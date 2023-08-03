@@ -18,7 +18,7 @@ export const customerHeaderNavigationMap = {
   },
   returns: {
     text: 'Returns',
-    customerPath: PHARMA_ROUTES.RETURN_ORDER,
+    customerPath: PHARMA_ROUTES.RETURNS_LIST,
     disabled: false,
   },
   claims: {

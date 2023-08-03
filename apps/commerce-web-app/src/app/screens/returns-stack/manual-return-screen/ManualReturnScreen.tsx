@@ -349,10 +349,10 @@ export const ManualReturnScreen: React.FC = () => {
       selectedPrincipalName &&
         navigate(
           PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            PHARMA_ROUTES.RETURN_ORDER
+            PHARMA_ROUTES.RETURNS_LIST
         );
     } else {
-      navigate(PHARMA_ROUTES.RETURN_ORDER, {
+      navigate(PHARMA_ROUTES.RETURNS_LIST, {
         state: { parentPath: location.pathname },
       });
     }

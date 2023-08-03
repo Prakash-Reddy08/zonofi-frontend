@@ -12,7 +12,7 @@ export const returnsConfig: Record<ReturnsAllColumnKey, ColumnConfig> = {
         field: 'status'
     },
     returnAmt: {
-        name: 'Return Amt',
+        name: 'Return Goods Value ',
         sortField: 'returnAmt',
         alignment: 'flex-end',
     },

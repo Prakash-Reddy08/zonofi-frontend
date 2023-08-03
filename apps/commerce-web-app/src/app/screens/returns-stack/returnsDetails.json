@@ -1,0 +1,156 @@
+{
+    "data": {
+        "id": 16348,
+        "createOn": "2023-07-19T13:53:33.745Z",
+        "erpOrderNumber": "WHW2WE6HD8",
+        "importSource": "manual",
+        "skuCount": 50,
+        "returnAmt": "20854.00",
+        "customerName": "Pakshi Nigam",
+        "totalRecords": 369,
+        "startRecord": 1,
+        "endRecord": 20,
+        "divisions": [
+            {
+                "divisionId": "e8436e3f-5a59-4dda-a8c1-2bc4353c2809",
+                "divisionName": "CCD CORDIS"
+            },
+            {
+                "divisionId": "cd4f71f6-5c13-4c67-8a13-149148737051",
+                "divisionName": "Restora"
+            }
+        ],
+        "returns": [
+            {
+                "batchNumber": "AVD-7ATGOD",
+                "status": "Accepted",
+                "title": "Red Dental Modeling Wax",
+                "skuCode": "0HURVS0J0J",
+                "quantity": 93,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "66D5ZJIFWF43",
+                "pts": "56.34",
+                "category": "Not Expired",
+                "cfaType": "Near to Expiry",
+                "cfaRemarks": "Product is nearing its expiry date."
+            },
+            {
+                "batchNumber": "DKS-T39742",
+                "status": "Accepted",
+                "title": "Pure Whey Protein Powder",
+                "skuCode": "YU8QM9HR4S",
+                "quantity": 50,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "UQQIGBA5EU0L",
+                "pts": "62.3",
+                "category": "Expired",
+                "cfaType": "Not Sold",
+                "cfaRemarks": "Due to mishandling during shipping."
+            },
+            {
+                "batchNumber": "DKS-T39742",
+                "status": "Accepted",
+                "title": "Pure Whey Protein Powder",
+                "skuCode": "YU8QM9HR4S",
+                "quantity": 50,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "UQQIGBA5EU0L",
+                "pts": "62.3",
+                "category": "Expired",
+                "cfaType": "Rejected By Policy",
+                "cfaRemarks": "Returned as it has expired."
+            },
+            {
+                "batchNumber": "FUE-R39420",
+                "status": "Rejected",
+                "title": "Augmentin 625 Duo Tablet",
+                "skuCode": "6QYIBY2RCB",
+                "quantity": 40,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "UQQIGBA5EU0L",
+                "pts": "62.34",
+                "category": "Not Expired",
+                "cfaType": "Damaged",
+                "cfaRemarks": "Manufacturing defect."
+            },
+            {
+                "batchNumber": "HAD-E93942",
+                "status": "Accepted",
+                "title": "Aricep 5 Tablet",
+                "skuCode": "CIS5ANQTAR",
+                "quantity": 132,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "HKLKX9UBOQAI",
+                "pts": "224.22",
+                "category": "Not Expired",
+                "cfaType": "Purchase Return",
+                "cfaRemarks": ""
+            },
+            {
+                "batchNumber": "V9F-VIPEJ3",
+                "status": "Rejected",
+                "title": "Ketoford 2% Cream 15gm",
+                "skuCode": "5P9UKPE7O9",
+                "quantity": 100,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "RKD3PE13HOZB",
+                "pts": "250.43",
+                "category": "Expired",
+                "cfaType": "Not Damaged",
+                "cfaRemarks": "Product has expired prior to beign."
+            },
+            {
+                "batchNumber": "Q8G-2H8D53",
+                "status": "Accepted",
+                "title": "Indocap SR Capsule",
+                "skuCode": "MX4ECXLHKQ",
+                "quantity": 100,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "ALZPCBAO0CBG",
+                "pts": "92.2",
+                "category": "Not Expired",
+                "cfaType": "Damaged",
+                "cfaRemarks": "May not meet the desired fresh."
+            },
+            {
+                "batchNumber": "Q8G-2H8D53",
+                "status": "Rejected",
+                "title": "Indocap SR Capsule",
+                "skuCode": "MX4ECXLHKQ",
+                "quantity": 132,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "ALZPCBAO0CBG",
+                "pts": "92.2",
+                "category": "Not Expired",
+                "cfaType": "Not Received",
+                "cfaRemarks": "Improper storage conditions."
+            },
+            {
+                "batchNumber": "X7P-88ZJL3",
+                "status": "Accepted",
+                "title": "Influvac Tetra 2022 Vaccine",
+                "skuCode": "EHP23BR64N",
+                "quantity": 132,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "WG5IEMG47T5U",
+                "pts": "278.32",
+                "category": "Not Expired",
+                "cfaType": "Damaged",
+                "cfaRemarks": "Exposure to extreme temperature."
+            },
+            {
+                "batchNumber": "L51-HIJU1N",
+                "status": "Accepted",
+                "title": "Pure Whey Protein Powder",
+                "skuCode": "YU8QM9HR4S",
+                "quantity": 100,
+                "expiryDate": "2023-07-19T13:53:33.962Z",
+                "invoiceNumber": "TG5J2A1DCJWZ",
+                "pts": "132.34",
+                "category": "Expired",
+                "cfaType": "Damaged",
+                "cfaRemarks": ""
+            }
+        ]
+    }
+}

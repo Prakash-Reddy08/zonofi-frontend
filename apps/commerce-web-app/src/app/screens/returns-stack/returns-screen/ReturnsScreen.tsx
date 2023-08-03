@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { View } from 'react-native';
 import {
   CfaSelectionModal,
@@ -28,6 +28,9 @@ import {
   getSearchKey,
   updateSearchKey,
   updateSearchActive,
+  getConfigByTableKey,
+  useGetReturnsMutation,
+  useGetReturnDetailsMutation,
   getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -41,10 +44,6 @@ import _ from 'lodash';
 import { ROUTES } from '../../../navigation';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-//JSON responses
-import returnsResponse from '../returnsall.json';
-import returnsDraftsResponse from '../returnsDrafts.json';
-
 export const ReturnsScreen: React.FC = () => {
   //Constant Variables
   const currentTheme = useContext(ThemeContext);
@@ -53,7 +52,7 @@ export const ReturnsScreen: React.FC = () => {
   const { theme } = currentTheme;
   const tabs = ['All', 'Drafts'];
 
-  console.log('returnsResponse', returnsResponse);
+  // console.log('returnsResponse', returnsResponse);
 
   //State Variables
   const [selectedTab, setSelectedTab] = useState(0);
@@ -79,19 +78,11 @@ export const ReturnsScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
-  // const [fetch, response] = useState([]);
-  // const [fetchPo, responsePo] = useState([]);
+  const [fetchReturns, returnsResponse] = useGetReturnsMutation();
 
-  const responseAll = returnsResponse;
-  const responseDrafts = returnsDraftsResponse;
-  const searchResponseAll = returnsResponse;
-  const searchResponseDrafts = returnsDraftsResponse;
-  const enterResponseAll = returnsResponse;
-  const enterResponseDrafts = returnsDraftsResponse;
 
-  const returnsAllColumnConfig = UseTableConfigSelector('Returns');
-  console.log('returnsAllColumnConfig', returnsAllColumnConfig);
-  // const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
+  const returnsAllColumnConfig = useAppSelector(getConfigByTableKey('returns'));
+
 
   //State Variables Functions
   const onSelectPage = (pageSize: number) => {
@@ -116,7 +107,7 @@ export const ReturnsScreen: React.FC = () => {
       selectedPrincipalName &&
         navigate(
           PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            path
+          path
         );
     } else {
       navigate(path, {
@@ -135,6 +126,11 @@ export const ReturnsScreen: React.FC = () => {
   };
 
   const handleNavigate = (id: number) => {
+    navigate(
+      PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+      PHARMA_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id),
+    );
+    // navigate(`/admin/principal/returns/${id}`);
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
@@ -155,54 +151,34 @@ export const ReturnsScreen: React.FC = () => {
         invoiceNo={'-'}
         invoiceAmt={'-'}
         enableDivider={true}
-        handleNavigate={() => {}}
+        handleNavigate={() => { }}
       />
     );
   };
 
-  // const selectedColumnConfig =
-  //     selectedTab === 0 ? returnsAllColumnConfig : returnsAllColumnConfig;
-
-  // const additionalColumns = Object.keys(selectedColumnConfig)
-  //     .filter((key) => selectedColumnConfig[key].isAdditional)
-  //     .map((filteredKey) => ({
-  //         ...selectedColumnConfig[filteredKey],
-  //         key: filteredKey,
-  //     }));
-
   const summaryData = {
     totalSubmitted:
       selectedTab === 0
-        ? responseAll?.data?.summary?.totalSubmitted?.toString() ?? '-'
-        : responseDrafts?.data?.summary?.totalSubmitted?.toString() ?? '-',
-    pendingToApprove:
-      selectedTab === 0 && responseAll?.data?.summary?.pendingToApprove
-        ? getFormattedAmount(
-            Number(responseAll?.data?.summary?.pendingToApprove)
-          )
-        : selectedTab === 1 && responseDrafts?.data?.summary?.pendingToApprove
-        ? getFormattedAmount(
-            Number(responseDrafts?.data?.summary?.pendingToApprove)
-          )
-        : '-',
+        ? returnsResponse?.data?.totalSubmitted?.toString() ?? '0'
+        : returnsResponse?.data?.totalSubmitted?.toString() ?? '0',
+    pendingForApproval:
+      selectedTab === 0 && returnsResponse?.data?.pendingForApproval
+        ? getFormattedAmount(Number(returnsResponse?.data?.pendingForApproval))
+        : selectedTab === 1 && returnsResponse?.data?.pendingForApproval
+          ? getFormattedAmount(Number(returnsResponse?.data?.pendingForApproval))
+          : '₹ 0',
     pendingToReceive:
-      selectedTab === 0 && responseAll?.data?.summary?.pendingToReceive
-        ? getFormattedAmount(
-            Number(responseAll?.data?.summary?.pendingToReceive)
-          )
-        : selectedTab === 1 && responseDrafts?.data?.summary?.pendingToReceive
-        ? getFormattedAmount(
-            Number(responseDrafts?.data?.summary?.pendingToReceive)
-          )
-        : '-',
+      selectedTab === 0 && returnsResponse?.data?.pendingToReceive
+        ? getFormattedAmount(Number(returnsResponse?.data?.pendingToReceive))
+        : selectedTab === 1 && returnsResponse?.data?.pendingToReceive
+          ? getFormattedAmount(Number(returnsResponse?.data?.pendingToReceive))
+          : '₹ 0',
     creditReceived:
-      selectedTab === 0 && responseAll?.data?.summary?.creditReceived
-        ? getFormattedAmount(Number(responseAll?.data?.summary?.creditReceived))
-        : selectedTab === 1 && responseDrafts?.data?.summary?.creditReceived
-        ? getFormattedAmount(
-            Number(responseDrafts?.data?.summary?.creditReceived)
-          )
-        : '-',
+      selectedTab === 0 && returnsResponse?.data?.creditReceived
+        ? getFormattedAmount(Number(returnsResponse?.data?.creditReceived))
+        : selectedTab === 1 && returnsResponse?.data?.creditReceived
+          ? getFormattedAmount(Number(returnsResponse?.data?.creditReceived))
+          : '₹ 0',
   };
 
   const cards = [
@@ -213,7 +189,7 @@ export const ReturnsScreen: React.FC = () => {
     },
     {
       heading: 'Pending To Approve',
-      value: summaryData?.pendingToApprove,
+      value: summaryData?.pendingForApproval,
       color: '#F39C26',
     },
     {
@@ -240,6 +216,51 @@ export const ReturnsScreen: React.FC = () => {
       svg: SVGS.UploadIcon,
     },
   ];
+
+  const getReturns = () => {
+    if (selectedPrincipal.sellerId && pageNo && pageDetails) {
+      const cfaView = selectedPrincipal.isCfa;
+      let filters = {}
+      if (selectedTab === 1) {
+        filters = { ...filters, status: ["DRAFT"] }
+      }
+
+
+      // const filters = {
+      //   status: [
+      //     "DRAFT"
+      //   ],
+      //   importSources: [
+      //     "manual"
+      //   ],
+      //   cfaIds: [],
+      //   returnAmountRange: {
+      //     "minAmount": 0,
+      //     "maxAmounr": 1000
+      //   }
+      // }
+      const body = {
+        includeProduct: false,
+        includeSummary: true,
+        pageNo: pageNo,
+        pageSize: pageDetails,
+        customerId: selectedPrincipal.inviteId,
+        userType: (cfaView ? 'CFA' : selectedPrincipal.type !== 'P' ? 'C' : ''),
+        ...filters,
+      }
+
+      fetchReturns({
+        workSpaceId: selectedPrincipal.sellerId,
+        body: body
+      })
+    }
+  }
+
+
+  useEffect(() => {
+    getReturns()
+  }, [selectedTab])
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader heading={'Returns'} cards={cards} />
@@ -272,22 +293,22 @@ export const ReturnsScreen: React.FC = () => {
           pagination={{
             startRecord:
               selectedTab === 0
-                ? responseAll?.data?.startRecord ?? 0
-                : responseDrafts?.data?.startRecord ?? 0,
+                ? returnsResponse?.data?.startRecord ?? 0
+                : returnsResponse?.data?.startRecord ?? 0,
             endRecord:
               selectedTab === 0
-                ? responseAll?.data?.endRecord ?? 0
-                : responseDrafts?.data?.endRecord ?? 0,
+                ? returnsResponse?.data?.endRecord ?? 0
+                : returnsResponse?.data?.endRecord ?? 0,
             totalRecords:
               selectedTab === 0
-                ? responseAll?.data?.totalRecords ?? 0
-                : responseDrafts?.data?.totalRecords ?? 0,
+                ? returnsResponse?.data?.totalRecords ?? 0
+                : returnsResponse?.data?.totalRecords ?? 0,
             setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
             pageNo: selectedTab === 0 ? pageNo : poPageNo,
             lastPage: Math.ceil(
               selectedTab === 0
-                ? responseAll?.data?.totalRecords / pageDetails ?? 0
-                : responseDrafts?.data?.totalRecords / pageDetails ?? 0
+                ? returnsResponse?.data?.totalRecords / pageDetails ?? 0
+                : returnsResponse?.data?.totalRecords / pageDetails ?? 0
             ),
             pageSize: selectedTab === 0 ? pageDetails : poPageDetails,
             setPageSize: onSelectPage,
@@ -306,15 +327,15 @@ export const ReturnsScreen: React.FC = () => {
           extraJSXElements={
             selectedPrincipal.type === 'P'
               ? [
-                  <CommonHeaderButtonDropdown
-                    title="Create Return"
-                    data={btnsDropDownList}
-                    navigatePage={(item) => {
-                      navigatePage(item);
-                    }}
-                    isCfa={false}
-                  />,
-                ]
+                <CommonHeaderButtonDropdown
+                  title="Create Return"
+                  data={btnsDropDownList}
+                  navigatePage={(item) => {
+                    navigatePage(item);
+                  }}
+                  isCfa={false}
+                />,
+              ]
               : null
           }
           search={{
@@ -322,34 +343,31 @@ export const ReturnsScreen: React.FC = () => {
               selectedTab === 0 ? renderPoSearchCard : renderPoSearchCard,
             searchData:
               selectedTab === 0
-                ? searchResponseAll?.data?.returns
-                : searchResponseDrafts?.data?.returns,
+                ? returnsResponse?.data?.returnOrders
+                : returnsResponse?.data?.returnOrders,
             handleKeyEnter: handleKeyEnter,
             showSearchCard: showSearchCard,
-            // isLoading: selectedTab === 0
-            //     ? searchResponseAll?.isLoading
-            //     : searchResponseDrafts?.isLoading
-            placeholderText:
-              'Search by Return Order Number, ERP Order Number and CFA Name.',
+            // placeholderText:
+            //   'Search by Return Order Number, ERP Order Number and CFA Name.',
           }}
         />
         <AppliedSmartFilterView />
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
-            false ? (
+            returnsResponse.isLoading ? (
               <View style={{ height: '100vh' }}>
                 <LoadingSpinner size={'large'} />
               </View>
             ) : (
-                isSearchShow
-                  ? !_.isEmpty(enterResponseAll?.data?.returns)
-                  : !_.isEmpty(responseAll?.data?.returns)
-              ) ? (
+              isSearchShow
+                ? !_.isEmpty(returnsResponse?.data?.returnOrders)
+                : !_.isEmpty(returnsResponse?.data?.returnOrders)
+            ) ? (
               <ReturnsAllList
                 data={
                   isSearchShow
-                    ? enterResponseAll.data?.returns
-                    : responseAll.data?.returns
+                    ? returnsResponse.data?.returnOrders
+                    : returnsResponse.data?.returnOrders
                 }
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
@@ -363,27 +381,27 @@ export const ReturnsScreen: React.FC = () => {
                 header={
                   isSearchShow
                     ? 'No matching Returns for the applied filter.'
-                    : filterEmpty
-                    ? 'Sorry, we couldn’t find any returns.'
-                    : 'No matching returns for the applied filter.'
+                    : !filterEmpty
+                      ? 'Sorry, we couldn’t find any returns.'
+                      : 'No matching returns for the applied filter.'
                 }
                 subHeader={''}
               />
             )
-          ) : false ? (
+          ) : returnsResponse.isLoading ? (
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
             </View>
           ) : (
-              isSearchShow
-                ? !_.isEmpty(enterResponseDrafts?.data?.returns)
-                : !_.isEmpty(responseDrafts?.data?.returns)
-            ) ? (
+            isSearchShow
+              ? !_.isEmpty(returnsResponse?.data?.returnOrders)
+              : !_.isEmpty(returnsResponse?.data?.returnOrders)
+          ) ? (
             <ReturnsDraftsList
               data={
                 isSearchShow
-                  ? enterResponseDrafts.data?.returns
-                  : responseDrafts.data?.returns
+                  ? returnsResponse.data?.returnOrders
+                  : returnsResponse.data?.returnOrders
               }
               setSortBy={setSortBy}
               sortDirection={sortDirection}
@@ -397,9 +415,9 @@ export const ReturnsScreen: React.FC = () => {
               header={
                 isSearchShow
                   ? 'No matching Drafts for the applied filter.'
-                  : filterEmptyDraft
-                  ? 'Sorry, we couldn’t find any drafts.'
-                  : 'No matching drafts for the applied filter.'
+                  : !filterEmptyDraft
+                    ? 'Sorry, we couldn’t find any drafts.'
+                    : 'No matching drafts for the applied filter.'
               }
               subHeader={''}
             />
