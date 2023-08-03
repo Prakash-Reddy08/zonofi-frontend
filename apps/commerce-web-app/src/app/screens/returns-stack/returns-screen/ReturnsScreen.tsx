@@ -107,7 +107,7 @@ export const ReturnsScreen: React.FC = () => {
       selectedPrincipalName &&
         navigate(
           PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            path
+          path
         );
     } else {
       navigate(path, {
@@ -128,7 +128,7 @@ export const ReturnsScreen: React.FC = () => {
   const handleNavigate = (id: number) => {
     navigate(
       PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        PHARMA_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id),
+      PHARMA_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id),
     );
     // navigate(`/admin/principal/returns/${id}`);
     dispatch(updateSearchKey(''));
@@ -219,10 +219,13 @@ export const ReturnsScreen: React.FC = () => {
 
   const getReturns = () => {
     if (selectedPrincipal.sellerId && pageNo && pageDetails) {
+      const cfaView = selectedPrincipal.isCfa;
       let filters = {}
       if (selectedTab === 1) {
         filters = { ...filters, status: ["DRAFT"] }
       }
+
+
       // const filters = {
       //   status: [
       //     "DRAFT"
@@ -242,8 +245,10 @@ export const ReturnsScreen: React.FC = () => {
         pageNo: pageNo,
         pageSize: pageDetails,
         customerId: selectedPrincipal.inviteId,
+        userType: (cfaView ? 'CFA' : selectedPrincipal.type !== 'P' ? 'C' : ''),
         ...filters,
       }
+
       fetchReturns({
         workSpaceId: selectedPrincipal.sellerId,
         body: body

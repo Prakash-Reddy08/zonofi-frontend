@@ -67,6 +67,7 @@ export interface GetReturnsRequest {
   pageSize: number;
   customerId: string;
   includeSummary?:boolean;
+  userType:string;
   filters?: Partial<{
     status?: string[];
     importSources?: string[];

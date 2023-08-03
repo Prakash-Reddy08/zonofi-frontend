@@ -52,7 +52,7 @@ export const userSlice = createSlice({
       state.userData = {
         ...action.payload,
         inviteUserType:
-          action.payload.inviteUserType || action.payload.userType, // made a workaround for bug in returnsScreen, need to find rootcause
+          action.payload.inviteUserType || action.payload?.inviteDetails?.userType, // made a workaround for bug in returnsScreen, need to find rootcause
       };
       state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;
