@@ -255,7 +255,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({ component, header }) => {
         </View>
       </View>
       <View style={{ flex: 1 }}>
-        {header && headerState && <PrincipalHeaderNew />}
+        {header && <PrincipalHeaderNew />}
         {component}
       </View>
     </LinearGradient>

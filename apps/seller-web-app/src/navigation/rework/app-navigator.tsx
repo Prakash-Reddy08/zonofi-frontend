@@ -7,6 +7,7 @@ import {
   useLocation,
   matchRoutes,
   Outlet,
+  matchPath,
 } from 'react-router-dom';
 import {
   LoginScreen,
@@ -41,6 +42,7 @@ import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
+import { HEADER_TRUE_PATHS } from './header-true-paths';
 
 // const AppNavigator: React.FC = () => {
 //   const loggedInUserType = useGetLoggedInUserType();
@@ -232,13 +234,18 @@ const AppNavigator: React.FC = () => {
     location
   );
 
+  const shouldHeaderBeRendered = determineShouldHeaderBeRendered(
+    location,
+    matchPath
+  );
+
   useUpdateNavigateMethodsInStore();
 
   return (
     <>
       {shouldCommerceAppBeRendered ? (
         <BaseLayout
-          header={loggedInUserType === 'principal'}
+          header={shouldHeaderBeRendered}
           component={<CommerceWebAppNew />}
         />
       ) : (
@@ -320,7 +327,10 @@ const AppNavigator: React.FC = () => {
             <Route
               path={PHARMA_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
               element={
-                <BaseLayout header={true} component={<CommerceWebAppNew />} />
+                <BaseLayout
+                  header={shouldHeaderBeRendered}
+                  component={<CommerceWebAppNew />}
+                />
               }
             />
             {shouldCommerceAppBeRendered && (
@@ -378,6 +388,27 @@ function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const matches = matchRoutes(allRoutes, location);
 
   return !_.isEmpty(matches);
+}
+
+function determineShouldHeaderBeRendered(location, matchPath) {
+  let matching = false;
+
+  // FOR CFA AND PRINCIPAL CASE
+  HEADER_TRUE_PATHS.map((item) => {
+    if (matchPath(location.pathname, item)) {
+      matching = true;
+    }
+  });
+  // FOR DT CASE
+  if (
+    ['orders', 'ledgers', 'schemes', 'products', 'returns'].includes(
+      location.pathname.split('/').slice(-1)[0]
+    )
+  ) {
+    matching = true;
+  }
+
+  return matching;
 }
 
 export default AppNavigator;
