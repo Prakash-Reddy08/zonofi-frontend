@@ -1,10 +1,15 @@
 import {
   RecommendedProductsResponse as Products,
   getConfigByTableKey,
+  getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
+  ColumnConfig,
+  ColumnKey,
+  DropDownOptions,
+  InputField,
   ThemeContext,
   getFormattedAmount,
 } from '@zonofi/shared';
@@ -20,17 +25,23 @@ import { View, Text } from 'react-native';
 import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { StyleSheet } from 'react-native';
-import { isEmpty } from 'lodash';
+import { isEmpty, isEqual } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { OfferTooltip } from '@zonofi/seller-design-system';
+import { IProductsWithQnty } from './recommended-products';
 
 interface Props {
   data: Products[];
   isLoading: boolean;
+  isError: boolean;
   selectedIds: number[];
   setSelectedIds: Dispatch<SetStateAction<number[]>>;
   onOpenDrawer: (productId: number) => void;
-  updateRecommendedQnty: (productVariantId: number, quantity: string) => void;
+  updateRecommendedQnty: (productVariantId: number, quantity: number) => void;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  error: any;
+  updateProduct: any;
+  selectedCfa: DropDownOptions | undefined;
 }
 
 const SkuCodeAndProductTitleCell = ({
@@ -82,65 +93,98 @@ const SkuCodeAndProductTitleCell = ({
   );
 };
 
-export const RecommendedProductsList = ({
+export const RecommendedProductsList: React.FC<Props> = ({
   data,
   selectedIds,
   setSelectedIds,
   isLoading,
+  isError,
   onOpenDrawer,
   updateRecommendedQnty,
-}: Props) => {
+  columnConfig,
+  error,
+  updateProduct,
+  selectedCfa,
+}) => {
   const [sortBy, setSortBy] = useState('stock');
   const [sortDirection, setSortDirection] = useState('ASC');
-  const columnConfig = useAppSelector(
-    getConfigByTableKey('recommendedProducts')
-  );
-
   const { theme } = useContext(ThemeContext);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const RecommendedQntyCell = ({
-    type,
-    product,
-  }: {
-    type: string;
-    product: Products;
-  }) => {
-    const [text, setText] = useState('');
-
-    useEffect(() => {
-      setText(String(product.recommendedQty));
-    }, []);
-
-    return (
-      <View
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          width: 80,
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
-        <Text
+  const RecommendedQntyCell = React.memo(
+    ({
+      type,
+      product,
+      updateRecommendedQnty,
+    }: {
+      type: string;
+      product: Products;
+      updateRecommendedQnty: (
+        productVariantId: number,
+        quantity: number
+      ) => void;
+    }) => {
+      const [text, setText] = useState(product.recommendedQty ?? 0);
+      const updateHandler = () => {
+        updateProduct({
+          workspaceId: selectedPrincipal?.sellerId,
+          params: {
+            fulFillmentLocationId: selectedCfa?.id,
+          },
+          body: {
+            sku: product.skuCode,
+            quantity: Number(text),
+            fulFillmentLocationId: selectedCfa?.id,
+            stock: product.currentStock,
+            sales: product.sales,
+          },
+        });
+      };
+      return (
+        <View
           style={{
-            color: '#BFC0C2',
+            display: 'flex',
+            flexDirection: 'row',
+            width: 80,
+            justifyContent: 'space-between',
+            alignItems: 'center',
           }}
         >
-          {type}
-        </Text>
-        <TextInput
-          value={text}
-          onChangeText={(newText) => {
-            setText(newText);
-            updateRecommendedQnty(product?.productVariantId, newText);
-          }}
-          keyboardType="numeric"
-          style={styles.textInput}
-        />
-      </View>
-    );
-  };
+          <Text
+            style={{
+              color: '#BFC0C2',
+            }}
+          >
+            {type}
+          </Text>
+          <TextInput
+            value={String(text)}
+            onChangeText={(newText) => {
 
+              if (Number.isInteger(Number(newText))) {
+                setText(Number(newText));
+                updateRecommendedQnty(
+                  product?.productVariantId,
+                  Number(newText)
+                );
+              }
+            }}
+            onKeyPress={(e: any) => {
+              if (e.nativeEvent.key === 'Enter') {
+                updateHandler();
+              }
+            }}
+            keyboardType="numeric"
+            style={styles.textInput}
+            onBlur={() => {
+              updateHandler();
+            }}
+          />
+        </View>
+      );
+    },
+    arePropsEqual
+  );
   const getRowCellDataMap = (data: Products[]) => {
     return data?.map((product) => {
       return {
@@ -197,7 +241,13 @@ export const RecommendedProductsList = ({
         total: getFormattedAmount(Number(product.unitPriceWithTax)),
         packSize: product.packSize ?? '1',
         taxCategory: product.taxCategory,
-        recommendedQty: <RecommendedQntyCell product={product} type="Pcs" />,
+        recommendedQty: (
+          <RecommendedQntyCell
+            product={product}
+            type="Qty"
+            updateRecommendedQnty={updateRecommendedQnty}
+          />
+        ),
       };
     });
   };
@@ -248,6 +298,11 @@ export const RecommendedProductsList = ({
       headerStyle={{
         ...theme.fontConfig.italic,
       }}
+    />
+  ) : isError ? (
+    <EmptyView
+      image={SVGS.NoProducts}
+      header={error?.data?.message ?? 'Error occured'}
     />
   ) : isEmpty(data) ? (
     <EmptyView

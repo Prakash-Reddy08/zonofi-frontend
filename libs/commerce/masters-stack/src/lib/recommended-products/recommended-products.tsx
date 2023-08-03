@@ -1,4 +1,10 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, {
+  useState,
+  useRef,
+  useMemo,
+  useEffect,
+  useCallback,
+} from 'react';
 import CartSummary from '../cart-summary/cart-summary';
 import { RecommendedProductsList } from './recommended-products-list';
 import { OrderGenerationForm } from './order-generation-form';
@@ -7,35 +13,57 @@ import {
   PoSummary,
   RecommendedProductsParams,
   RecommendedProductsResponse as Products,
+  useAppSelector,
+  getConfigByTableKey,
+  useUpdateRecommendedProductMutation,
 } from '@zonofi/seller-rtk-store';
 import { RecommendedProductDetailsDrawer } from './recommended-product-details-drawer';
+import { DropDownOptions } from '@zonofi/shared';
 interface Props {
   getProducts: (params: RecommendedProductsParams) => void;
   productsData: Products[];
   isProductsLoading: boolean;
+  isProductsError: boolean;
+  productsError: any;
 }
 
+export interface IProductsWithQnty {
+  [key: number]: number;
+}
 export const RecommendedProducts = ({
   getProducts,
   productsData,
   isProductsLoading,
+  isProductsError,
+  productsError,
 }: Props) => {
+  const columnConfig = useAppSelector(
+    getConfigByTableKey('recommendedProducts')
+  );
+  const [updateRecProduct, updatedRecProductRes] =
+    useUpdateRecommendedProductMutation();
+
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
-  const productsWithQty = useRef<{ [key: number]: number }>(
+  const productsWithQty = useRef<IProductsWithQnty>(
     []?.reduce(
-      (acc: any, product: Products) => ({
+      (acc: IProductsWithQnty, product: Products) => ({
         ...acc,
         [product.productVariantId]: product.recommendedQty,
       }),
       {}
     )
   );
+  const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
+
+  const [inputData, setInputData] = useState(productsData);
+  const isInputLoading = useMemo(() => isProductsLoading, [isProductsLoading]);
+  const isInputError = useMemo(() => isProductsError, [isProductsError]);
 
   const updateRecommendedQnty = (
     productVariantId: number,
-    quantity: string
+    quantity: number
   ) => {
-    productsWithQty.current[productVariantId] = Number(quantity);
+    productsWithQty.current[productVariantId] = quantity;
   };
 
   // Details Drawer
@@ -53,11 +81,11 @@ export const RecommendedProducts = ({
   };
 
   // side- effects
-  React.useEffect(() => {
+  useEffect(() => {
     if (productsData) {
       productsWithQty.current =
         productsData?.reduce(
-          (acc: any, product: Products) => ({
+          (acc: IProductsWithQnty, product: Products) => ({
             ...acc,
             [product.productVariantId]: product.recommendedQty,
           }),
@@ -66,7 +94,10 @@ export const RecommendedProducts = ({
     }
   }, [productsData]);
 
-  console.log('productsWithQty => ', productsWithQty.current);
+  useEffect(() => {
+    setInputData(productsData);
+  }, [productsData]);
+
   const selectedProduct = useMemo(
     () =>
       selectedProductIds.map((id) => ({
@@ -95,19 +126,28 @@ export const RecommendedProducts = ({
 
   return (
     <>
-      <OrderGenerationForm getProducts={getProducts} />
+      <OrderGenerationForm
+        getProducts={getProducts}
+        selectedCfa={selectedCfa}
+        setSelectedCfa={setSelectedCfa}
+      />
       <CartSummary
         summary={summaryData}
         isRecommended={true}
         selectedProducts={selectedProduct}
       />
       <RecommendedProductsList
-        data={productsData ?? []}
+        columnConfig={columnConfig}
+        data={inputData ?? []}
         selectedIds={selectedProductIds}
         setSelectedIds={setSelectedProductIds}
-        isLoading={isProductsLoading}
+        isLoading={isInputLoading}
+        isError={isInputError}
         onOpenDrawer={onOpenDrawer}
         updateRecommendedQnty={updateRecommendedQnty}
+        error={productsError}
+        updateProduct={updateRecProduct}
+        selectedCfa={selectedCfa}
       />
       <RecommendedProductDetailsDrawer
         open={isOpen}

@@ -481,6 +481,7 @@ export interface RecommendedProductsResponse {
   packSize: number;
   recommendedQty: number;
   adjustments?: Adjustment[];
+  sales: number;
 }
 
 export interface Adjustment {
@@ -496,4 +497,15 @@ export interface RecommendedProductsParams {
   inventoryDays?: string;
   multiplier?: string;
   fulFillmentLocationId: string;
+}
+
+export interface UpdateRecommendedProductRequest {
+  workspaceId: string;
+  body: {
+    sku: string;
+    quantity: number;
+    fulFillmentLocationId: string;
+    stock: number;
+    sales: number;
+  };
 }

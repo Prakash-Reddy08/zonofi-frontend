@@ -1,6 +1,19 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, {
+  useContext,
+  useState,
+  useEffect,
+  Dispatch,
+  SetStateAction,
+} from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { RecommendedProductsParams, User, getPrincipalWorkspaceDetails, getUser, useAppSelector, useLazyGetUserQuery } from '@zonofi/seller-rtk-store';
+import {
+  RecommendedProductsParams,
+  User,
+  getPrincipalWorkspaceDetails,
+  getUser,
+  useAppSelector,
+  useLazyGetUserQuery,
+} from '@zonofi/seller-rtk-store';
 import {
   Button,
   DropDownOptions,
@@ -108,32 +121,39 @@ const salesDaysList = [
   },
   {
     mainText: '120 Days',
-    id: '120'
-  }
-  
+    id: '120',
+  },
 ];
 interface Props {
   getProducts: (params: RecommendedProductsParams) => void;
+  selectedCfa: DropDownOptions | undefined;
+  setSelectedCfa: Dispatch<SetStateAction<DropDownOptions | undefined>>;
 }
-export const OrderGenerationForm = ({ getProducts }: Props) => {
+export const OrderGenerationForm = ({
+  getProducts,
+  selectedCfa,
+  setSelectedCfa,
+}: Props) => {
   const [getUserInfo, getUserInfoResponse] = useLazyGetUserQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [cfaList, setCfaList] = useState<DropDownOptions[]>([])
+  const [cfaList, setCfaList] = useState<DropDownOptions[]>([]);
 
   useEffect(() => {
-      getUserInfo({
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-        includeCFA: true,
-      });
+    getUserInfo({
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      includeCFA: true,
+    });
   }, []);
 
   useEffect(() => {
-   if(getUserInfoResponse?.isSuccess) {
-    setCfaList(getUserInfoResponse.data?.customerCFADivisions?.map((cfa) => ({
-      id: cfa.id,
-      mainText: cfa.name
-    })) ?? [])
-   }
+    if (getUserInfoResponse?.isSuccess) {
+      setCfaList(
+        getUserInfoResponse.data?.customerCFADivisions?.map((cfa) => ({
+          id: cfa.id,
+          mainText: cfa.name,
+        })) ?? []
+      );
+    }
   }, [getUserInfoResponse]);
 
   const disable = false;
@@ -141,7 +161,7 @@ export const OrderGenerationForm = ({ getProducts }: Props) => {
   const [selectedDivision, setSelectedDivision] = useState<
     DropDownOptions | undefined
   >();
-  const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
+
   const [selectedSalesDay, setSelectedSalesDay] = useState<
     DropDownOptions | undefined
   >(salesDaysList[2]);
@@ -210,9 +230,7 @@ export const OrderGenerationForm = ({ getProducts }: Props) => {
             title={'CFA'}
             optionList={cfaList}
             inlineView={true}
-            onSelect={(id) =>
-              setSelectedCfa(cfaList.find((x) => x.id === id))
-            }
+            onSelect={(id) => setSelectedCfa(cfaList.find((x) => x.id === id))}
             inputHeight={38}
             showCheckIcon={false}
           />
@@ -238,7 +256,7 @@ export const OrderGenerationForm = ({ getProducts }: Props) => {
           getProducts({
             fulFillmentLocationId: selectedCfa?.id || '',
             inventoryDays: selectedSalesDay?.id || '',
-            multiplier: qtyMultiplier
+            multiplier: qtyMultiplier,
           });
         }}
         disabled={disable}

@@ -13,6 +13,7 @@ import {
   AddDivisionsToProductResponse,
   RecommendedProductsResponse,
   RecommendedProductsParams,
+  UpdateRecommendedProductRequest,
 } from './model';
 
 export const productsApi = Api.injectEndpoints({
@@ -185,13 +186,24 @@ export const productsApi = Api.injectEndpoints({
       RecommendedProductsResponse[],
       {
         workspaceId: string;
-        params: RecommendedProductsParams
+        params: RecommendedProductsParams;
       }
     >({
       query: (args) => ({
         url: `commerce-v2/recommended-products/${args.workspaceId}`,
         method: 'GET',
         params: args.params,
+      }),
+    }),
+    updateRecommendedProduct: builder.mutation<
+    RecommendedProductsResponse,
+    UpdateRecommendedProductRequest
+    >({
+      query: (args) => ({
+        url: `commerce-v2/recommended-product/${args.workspaceId}`,
+        method: 'POST',
+        params: args.params,
+        body: args.body,
       }),
     }),
   }),
@@ -205,4 +217,5 @@ export const {
   useAddDivisionsToProductMutation,
   useGetCfaProductsListMutation,
   useLazyGetRecommendedProductsQuery,
+  useUpdateRecommendedProductMutation
 } = productsApi;
