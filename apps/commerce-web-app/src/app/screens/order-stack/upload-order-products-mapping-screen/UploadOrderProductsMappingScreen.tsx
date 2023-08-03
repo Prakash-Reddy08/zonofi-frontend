@@ -30,12 +30,12 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   const isCfa = selectedPrincipal.isCfa;
   const [mappingProducts, setMappingProducts] = useState(true);
   const [uploadErrorModal, setUploadErrorModal] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<any>('');
   const navigate = useNavigate();
 
   const openFileSelector = () => {
     getDocumentAsync({})
       .then((result) => {
-        console.log('res: ', result?.output);
         const file = result?.output[0].file;
         setUploadedFileDetails(file);
         setFileUploaded(true);
@@ -75,6 +75,19 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
 
   useEffect(() => {
     if (uploadFileResponse?.isError) {
+      let errData = (uploadFileResponse?.error as any)?.data;
+      if (errData?.message.includes('PO File with same name already exists')) {
+        setErrorMessage(Strings.UPLOAD_ORDER_FILE_ALREADY_USED);
+      } else if (errData?.variables?.message.includes('Template not found')) {
+        // let msg = `${errData?.variables?.message}. \nA ticket has been created. <Text>Please do not upload the same file for the next 48hrs.</Text>`;
+        let msg = (
+          <Text>
+            {errData?.variables?.message}. A ticket has been created.{' '}
+            <b>Please do not upload the same file for the next 48hrs.</b>
+          </Text>
+        );
+        setErrorMessage(msg);
+      }
       setRedirectToMapping(false);
       setUploadErrorModal(true);
     }
@@ -130,11 +143,21 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
                 },
               ]}
             >
-              {(uploadFileResponse?.error as any)?.data?.message ===
-              'PO File with same name already exists'
-                ? Strings.UPLOAD_ORDER_FILE_ALREADY_USED
-                : (uploadFileResponse?.error as any)?.data?.message}
+              {errorMessage}
             </Text>
+            {(uploadFileResponse?.error as any)?.data?.variables?.entity ? (
+              <Text
+                style={[
+                  styles.warningModalDescription,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    color: theme.text.primary,
+                  },
+                ]}
+              >
+                {(uploadFileResponse?.error as any)?.data?.variables?.entity}
+              </Text>
+            ) : null}
           </View>
         </View>
         <View style={styles.warningModalButtonContainer}>
@@ -245,7 +268,7 @@ const styles = StyleSheet.create({
   },
   warningModalDescription: {
     fontSize: 15,
-    marginBottom: '2%',
+    marginBottom: '3%',
   },
   warningModalButtonContainer: {
     marginVertical: '2%',
@@ -269,5 +292,8 @@ const styles = StyleSheet.create({
   },
   warningCancelButtonText: {
     color: '#5281B0',
+  },
+  ticketId: {
+    textDecorationLine: 'underline',
   },
 });
