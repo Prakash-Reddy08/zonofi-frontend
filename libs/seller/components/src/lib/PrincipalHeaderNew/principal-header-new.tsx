@@ -45,15 +45,12 @@ const PrincipalHeaderNew = ({ disable = false }) => {
   const { fonts, fontSize } = theme1;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  //   const route = useRoute() as any;
-  //   const navigation = useNavigation();A
+
   const navigate = useNavigate();
   const location = useLocation();
   //   const backbutton = route?.params?.channels ?? false;
   const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder'];
-  //   const ordersApp = orderStack.includes(route.name);
-  //   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
-  //   const products = route.name === 'products';
+
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceData = useAppSelector(getWorkspace);
@@ -84,45 +81,6 @@ const PrincipalHeaderNew = ({ disable = false }) => {
   const NewAppPrincipalIds: string[] = getConfigValue(
     'NEW_COMMERCE_APP_PIDs'
   )?.split(',');
-
-  //   const navigateTo = (screen, params) => {
-  //     navigation.reset({
-  //       //@ts-ignore
-  //       routes: [{ name: 'Principal' }],
-  //     });
-  //     //@ts-ignore
-  //     navigation.navigate(screen, params);
-  //     clearAllFilters();
-  //   };
-
-  React.useEffect(() => {
-    // if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
-    //   dispatch(
-    //     updateSelectedPrincipal({
-    //       customerName: linkedWorkSpaces[0].spaceName,
-    //       id: linkedWorkSpaces[0].id,
-    //       inviteId: linkedWorkSpaces[0].inviteId,
-    //       principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
-    //       spaceName: linkedWorkSpaces[0].spaceName,
-    //       workspaceId: linkedWorkSpaces[0]?.clientWorkspaceId,
-    //     })
-    //   );
-    //   dispatch(
-    //     updatePrincipalWorkspaceDetails({
-    //       sellerId: linkedWorkSpaces[0].principalWorkspaceId,
-    //       customerId: linkedWorkSpaces[0].clientWorkspaceId,
-    //       type: '',
-    //       inviteId: linkedWorkSpaces[0].inviteId,
-    //       id: linkedWorkSpaces[0].id,
-    //       isCfa: isCfa,
-    //     })
-    //   );
-    // }
-    //     navigation.reset({
-    //       //@ts-ignore
-    //       routes: [{ name: 'Principal' }],
-    //     });
-  }, []);
 
   const PrincipalTab = ({
     onPress,

@@ -9,12 +9,11 @@ import { Styles } from '../InviteCustomers/index.styles';
 import { FloatingTextInput } from '../FloatingTextInput';
 import {
   LinearGradientCard,
-  PHARMA_ROUTES,
   PHARMA_ROUTES_VARIABLES,
   ThemeContext,
   fontConfig,
 } from '@zonofi/shared';
-import { useNavigate, useNavigation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 const CreateHierarchy = (props) => {
   const theme2 = useTheme() as any;
@@ -114,10 +113,8 @@ const CreateHierarchy = (props) => {
             <Button
               uppercase={false}
               style={[styles.loginButton]}
-              onPress={
-                () =>
-                  navigate(PHARMA_ROUTES_VARIABLES.HIERARCHY_SEGMENTATION(name))
-                // linkTo(`/admin/hierarchy/segmentation?name=${name}`)
+              onPress={() =>
+                navigate(PHARMA_ROUTES_VARIABLES.HIERARCHY_SEGMENTATION(name))
               }
             >
               <Text

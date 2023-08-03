@@ -60,7 +60,6 @@ const Imports = (props: { uploadFile: any }) => {
     endRecord: 0,
     totalRecords: 0,
   });
-  // const route = useRoute();
   const taskType =
     // route.params ? route.params['taskType'] :
     '';
