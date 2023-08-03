@@ -1,0 +1,178 @@
+import { RouteProp } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
+/**
+ * @description
+ * AuthStackParamList
+ * This is the params that these screens recieve when navigating.
+ *
+ * @property LoginScreen - Represents the Login screen with no navigation parameters.
+ * @property OtpScreen - Represents the OTP (One-Time Password) screen with a single navigation parameter.
+ *   - `mobileNumber`: A string representing the mobile number to be used for OTP verification.
+ *
+ * @docsCategory StackParamList
+ */
+export type AuthStackParamList = {
+  LoginScreen: undefined;
+  OtpScreen: { mobileNumber: string };
+};
+
+/**
+ * @description
+ * AuthStackNavProps
+ * This is to type the navigation props of a react native screen.
+ *
+ * @typeParam T - A generic type parameter that should be a keyof AuthStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in AuthStackParamList for the given screen.
+ */
+export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
+  navigation: NativeStackNavigationProp<AuthStackParamList, T>;
+  route: RouteProp<AuthStackParamList, T>;
+};
+
+/**
+ * @description TypeScript type definition for BottomNavigationStackParamList.
+ *
+ * Represents the navigation parameter types for the Bottom Navigation Stack in a React Native app.
+ * It defines the available screens with no navigation parameters.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type ScreenParams = BottomNavigationStackParamList;
+ * ```
+ *
+ * @property HomeScreen - Represents the Home screen with no navigation parameters.
+ * @property CartScreen - Represents the Cart screen with no navigation parameters.
+ * @property OrdersScreen - Represents the Orders screen with no navigation parameters.
+ * @property ReturnsScreen - Represents the Returns screen with no navigation parameters.
+ * @property MoreOptionsScreen - Represents the MoreOptions screen with no navigation parameters.
+ */
+export type BottomNavigationStackParamList = {
+  HomeScreen: undefined;
+  CartScreen: undefined;
+  OrdersScreen: undefined;
+  ReturnsScreen: undefined;
+  MoreOptionsScreen: undefined;
+  QuickLinksStack: undefined;
+};
+
+/**
+ * TypeScript type definition for BottomNavigationStackNavProps.
+ *
+ * Represents the navigation and route props for the screens in the Bottom Navigation Stack of a React Native app.
+ * It is a generic type that takes a union of keys from the BottomNavigationStackParamList as its type parameter.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type HomeScreenProps = BottomNavigationStackNavProps<'HomeScreen'>;
+ * type CartScreenProps = BottomNavigationStackNavProps<'CartScreen'>;
+ * ```
+ *
+ * @typeParam T - A generic type parameter that should be a keyof BottomNavigationStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in BottomNavigationStackParamList for the given screen.
+ */
+export type BottomNavigationStackNavProps<
+  T extends keyof BottomNavigationStackParamList
+> = {
+  navigation: NativeStackNavigationProp<BottomNavigationStackParamList, T>;
+  route: RouteProp<BottomNavigationStackParamList, T>;
+};
+
+/**
+ * TypeScript type definition for PrincipalSideBarStackParamList.
+ *
+ * Represents the navigation parameter types for the Principal SideBar Stack in a React Native app.
+ * It defines the available screens with no navigation parameters.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type ScreenParams = PrincipalSideBarStackParamList;
+ * ```
+ *
+ * @property HomeScreen - Represents the Home screen with no navigation parameters.
+ */
+export type PrincipalSideBarStackParamList = {
+  HomeScreen: undefined;
+};
+
+/**
+ * TypeScript type definition for PrincipalSideBarStackNavProps.
+ *
+ * Represents the navigation and route props for the screens in the Principal SideBar Stack of a React Native app.
+ * It is a generic type that takes a union of keys from the PrincipalSideBarStackParamList as its type parameter.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type HomeScreenProps = PrincipalSideBarStackNavProps<'HomeScreen'>;
+ * ```
+ *
+ * @typeParam T - A generic type parameter that should be a keyof PrincipalSideBarStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in PrincipalSideBarStackParamList for the given screen.
+ */
+export type PrincipalSideBarStackNavProps<
+  T extends keyof PrincipalSideBarStackParamList
+> = {
+  navigation: NativeStackNavigationProp<PrincipalSideBarStackParamList, T>;
+  route: RouteProp<PrincipalSideBarStackParamList, T>;
+};
+
+/**
+ * TypeScript type definition for QuickLinksStackParamList.
+ *
+ * Represents the navigation parameter types for the Quick Links Stack in a React Native app.
+ * It defines the available screens with no navigation parameters.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type ScreenParams = QuickLinksStackParamList;
+ * ```
+ *
+ * @property ProductsScreen - Represents the Products screen with no navigation parameters.
+ * @property ZonoMoneyScreen - Represents the ZonoMoney screen with no navigation parameters.
+ * @property LedgerScreen - Represents the Ledger screen with no navigation parameters.
+ * @property ChannelsScreen - Represents the Channels screen with no navigation parameters.
+ */
+export type QuickLinksStackParamList = {
+  ProductsScreen: undefined;
+  ZonoMoneyScreen: undefined;
+  LedgerScreen: undefined;
+  ChannelsScreen: undefined;
+};
+
+/**
+ * TypeScript type definition for QuickLinksStackNavProps.
+ *
+ * Represents the navigation and route props for the screens in the Quick Links Stack of a React Native app.
+ * It is a generic type that takes a union of keys from the QuickLinksStackParamList as its type parameter.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type ProductsScreenProps = QuickLinksStackNavProps<'ProductsScreen'>;
+ * ```
+ *
+ * @typeParam T - A generic type parameter that should be a keyof QuickLinksStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in QuickLinksStackParamList for the given screen.
+ */
+export type QuickLinksStackNavProps<T extends keyof QuickLinksStackParamList> =
+  {
+    navigation: NativeStackNavigationProp<QuickLinksStackParamList, T>;
+    route: RouteProp<QuickLinksStackParamList, T>;
+  };
