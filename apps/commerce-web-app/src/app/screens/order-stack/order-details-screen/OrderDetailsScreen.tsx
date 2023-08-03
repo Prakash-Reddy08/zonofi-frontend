@@ -135,10 +135,11 @@ export const OrderDetailsScreen: React.FC = () => {
         pts={getFormattedAmount(Number(item?.unitPrice))}
         tax={`${getFormattedAmount(
           Number(item.linePriceWithTax) - Number(item.linePrice)
-        )} ${item.taxLines && !_.isEmpty(item.taxLines)
-          ? `(${item.taxLines[0]?.taxCategory})`
-          : ''
-          }`}
+        )} ${
+          item.taxLines && !_.isEmpty(item.taxLines)
+            ? `(${item.taxLines[0]?.taxCategory})`
+            : ''
+        }`}
         orderedAmt={getFormattedAmount(Number(item?.proratedLinePriceWithTax))}
         orderedQty={item?.quantity}
         invoicedItems={item?.invoiceLineSummary?.invoicedItem || 0}
@@ -301,7 +302,7 @@ export const OrderDetailsScreen: React.FC = () => {
     useLazyDownloadOrderDetailsQuery();
 
   React.useEffect(() => {
-    if (downloadOrderDetailsResponse?.status === "fulfilled") {
+    if (downloadOrderDetailsResponse?.status === 'fulfilled') {
       const blob = new Blob([downloadOrderDetailsResponse?.data], {
         type: 'text/csv',
       });
@@ -410,8 +411,8 @@ export const OrderDetailsScreen: React.FC = () => {
             <AppliedSmartFilterView />
             <View
               style={
-                {}
-                // { zIndex: -1, flex: 1 }
+                // {}
+                { zIndex: -1, flex: 1 }
               }
             >
               {response?.isLoading ? (
@@ -419,10 +420,10 @@ export const OrderDetailsScreen: React.FC = () => {
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : (
-                isSearchShow
-                  ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
-                  : !_.isEmpty(response?.data?.lines)
-              ) ? (
+                  isSearchShow
+                    ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
+                    : !_.isEmpty(response?.data?.lines)
+                ) ? (
                 <OrderDetailsList
                   data={
                     isSearchShow
@@ -445,8 +446,8 @@ export const OrderDetailsScreen: React.FC = () => {
                     isSearchShow
                       ? 'No matching orders for the applied filter.'
                       : filterEmpty
-                        ? 'Sorry, we couldn’t find any orders.'
-                        : 'No matching orders for the applied filter.'
+                      ? 'Sorry, we couldn’t find any orders.'
+                      : 'No matching orders for the applied filter.'
                   }
                   subHeader={''}
                 />

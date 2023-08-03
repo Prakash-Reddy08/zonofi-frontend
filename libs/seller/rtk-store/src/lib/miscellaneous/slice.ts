@@ -1,6 +1,12 @@
+/* eslint-disable @typescript-eslint/no-empty-function */
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { AppParams, Miscellaneous, ChannelType } from './model';
+import {
+  AppParams,
+  Miscellaneous,
+  ChannelType,
+  NavigateFunctions,
+} from './model';
 import { EventType, Notification } from '@notifee/react-native';
 import moment from 'moment';
 import { OrderImportSourceEnum } from '@zonofi/shared';
@@ -28,7 +34,13 @@ export const initialMiscellaneousState: Miscellaneous = {
   selectedCartTab: OrderImportSourceEnum.MANUAL,
   isZonoMoney: false,
   activeKeyboardHandler: () => {},
-  navigateToSomething: () => {},
+  navigateFunctions: {
+    navigateToOrders: () => {},
+    navigateToManualOrderFromCreateOrderDropdown: () => {},
+    navigateToUploadOrderFromCreateOrderDropdown: () => {},
+    navigateToCustomersManualOrder: () => {},
+    navigateToCustomersUploadOrder: () => {},
+  },
 };
 
 export const miscellaneousSlice = createSlice({
@@ -122,8 +134,8 @@ export const miscellaneousSlice = createSlice({
     updateActiveKeyboardHandler(state, action: PayloadAction<any>) {
       state.activeKeyboardHandler = action.payload;
     },
-    updateNavigateToSomething(state, action: PayloadAction<any>) {
-      state.navigateToSomething = action.payload;
+    updateNavigateFunctions(state, action: PayloadAction<any>) {
+      state.navigateFunctions = action.payload;
     },
   },
 });
@@ -149,7 +161,7 @@ export const {
   updateCartTab,
   updateIsZonoMoneyState,
   updateActiveKeyboardHandler,
-  updateNavigateToSomething,
+  updateNavigateFunctions,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -231,7 +243,7 @@ export const getActiveKeyboardHandler = createSelector(
   (state) => state.activeKeyboardHandler
 );
 
-export const getNavigateToSomething = createSelector(
+export const getNavigateFunctions = createSelector(
   getMiscellaneousSliceState,
-  (state) => state.navigateToSomething
+  (state) => state.navigateFunctions
 );

@@ -17,13 +17,10 @@ const Header = (props) => {
   const theme2: any = useTheme();
   const { colors, fonts, fontSize } = theme2;
   const [visible, setVisible] = useState(false);
-  // const navigation = useNavigation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const goBack = () => {
-    // navigation.goBack();
-  };
+  const goBack = () => {};
 
   return (
     <LinearGradient

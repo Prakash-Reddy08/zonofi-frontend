@@ -34,10 +34,8 @@ const HierarchySegmentationContainer = () => {
   const [showTextInput, setShowTextInput] = useState(false);
   const [editText, setEditText] = useState('');
   const [showButton, setShowButton] = useState(true);
-  // const route = useRoute();
-  // const navigation = useNavigation();
+
   const [getHierarchyList, hierarchyList] = useLazyGetHierarchyListQuery();
-  // const linkTo = useLinkTo();
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -342,7 +340,6 @@ const HierarchySegmentationContainer = () => {
     if (hierarchyList.isSuccess && hierarchyList.data) {
       if (isWeb()) {
         navigate(PHARMA_ROUTES.HIERARCHY_LIST);
-        // linkTo('/admin/hierarchy/list');
       } else {
         //@ts-ignore
         navigate(PHARMA_ROUTES.HIERARCHY_LIST);

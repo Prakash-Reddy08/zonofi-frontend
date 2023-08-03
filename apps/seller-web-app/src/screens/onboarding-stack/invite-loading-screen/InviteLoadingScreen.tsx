@@ -12,18 +12,11 @@ import {
   useLazyGetInviteByTokenQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import {
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const InviteLoadingScreen: React.FC = () => {
-  const location = useLocation();
   const [searchParams] = useSearchParams();
   const token = searchParams.getAll('token')[0];
-  console.log(useSearchParams(), token, 'TOKEN VALUE');
   const navigate = useNavigate();
 
   const [fetch, response] = useLazyGetInviteByTokenQuery();

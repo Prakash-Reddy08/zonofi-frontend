@@ -7,13 +7,6 @@ import {
 import { HomeLayout } from '../../../screens';
 
 export const cfaSideBarList = [
-  // {
-  //   path: 'invite',
-  //   name: 'Invite',
-  //   icon: 'stream',
-  //   component: OnboardingNavigator,
-  //   layout: '/invite',
-  // },
   {
     path: PHARMA_ROUTES.HOME_PAGE,
     name: 'Home',
@@ -21,10 +14,8 @@ export const cfaSideBarList = [
     layout: '/admin',
   },
   {
-    // path: PHARMA_ROUTES.COMMUNICATION_BASE_ROUTE,
     name: 'Channels',
     icon: SVGS.ChannelsIcon,
-    // component: CommunicationWebAppScreen,
     layout: '/admin',
     sideHighlightPathKey: '/admin/principal',
   },
@@ -54,12 +45,10 @@ export const cfaSideBarList = [
     icon: SVGS.OrdersTabIcon,
   },
   {
-    // path: PHARMA_CFA_ROUTES.INVOICES_LIST,
     name: 'Invoices',
     icon: SVGS.InvoiceTabIcon,
   },
   {
-    // path: PHARMA_CFA_ROUTES.LEDGERS_LIST,
     name: 'Ledger',
     icon: SVGS.LedgerTabIcon,
   },

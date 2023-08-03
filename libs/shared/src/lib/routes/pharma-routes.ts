@@ -41,6 +41,13 @@ export const PHARMA_ROUTES = {
   CREDENTIALS: '/admin/myAccount/credentials',
   PAYMENTS: '/admin/myAccount/payments',
   NOTIFICATIONS: '/admin/myAccount/notifications',
+  // ZONO MONEY
+  ZONO_MONEY_BASE_ROUTE: '/admin/payments',
+  DAYBOOK_BASE_ROUTE: 'daybook',
+  DAYBOOK_DETAILS: 'details',
+  DUE_BY_CUSTOMER_REPORT: 'dueByCustomerReport',
+  TEAM_COLLECTION: 'teamCollection',
+  DUE_BY_ROUTE: 'dueByRoute',
 };
 
 export const PHARMA_ROUTES_VARIABLES = {

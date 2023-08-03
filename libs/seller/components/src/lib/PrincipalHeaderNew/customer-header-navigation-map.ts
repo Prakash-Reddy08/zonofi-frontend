@@ -23,7 +23,6 @@ export const customerHeaderNavigationMap = {
   },
   claims: {
     text: 'Claims',
-    // customerPath: PHARMA_ROUTES.LEDGERS_LIST,
     disabled: true,
   },
   ledgers: {
@@ -33,7 +32,6 @@ export const customerHeaderNavigationMap = {
   },
   chequeBook: {
     text: 'Cheque Book',
-    // customerPath: PHARMA_ROUTES.LEDGERS_LIST,
     disabled: true,
   },
 };

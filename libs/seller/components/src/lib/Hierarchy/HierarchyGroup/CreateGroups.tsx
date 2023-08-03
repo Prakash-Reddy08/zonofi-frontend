@@ -39,7 +39,6 @@ const CreateGroups = (props) => {
   const [post, response] = useCreateGroupHierarchyMutation();
 
   const theme2 = useTheme() as any;
-  // const linkTo = useLinkTo();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { colors, fonts, fontSize } = theme2;
@@ -129,7 +128,6 @@ const CreateGroups = (props) => {
 
     if (!_.isEmpty(response)) {
       navigate(PHARMA_ROUTES_VARIABLES.HIERARCHY_GROUP(response[0].id));
-      // linkTo(`/admin/hierarchy/group?groupId=${response[0].id}`);
     }
   };
 

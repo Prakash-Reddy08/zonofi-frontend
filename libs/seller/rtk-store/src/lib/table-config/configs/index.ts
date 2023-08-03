@@ -8,7 +8,8 @@ export * from './track-po-details-config';
 export * from './customer';
 export * from './principal';
 export * from './cfa';
-export * from './returns-all-config'
-export * from './returns-details-config'
+export * from './returns-all-config';
+export * from './returns-details-config';
 export * from './returns-all-config';
 export * from './accounts';
+export * from './returns-details-edit-config';

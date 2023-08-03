@@ -35,13 +35,11 @@ const HirerachyGroup = () => {
   const [treeNodeData, setTreeNodeData] = useState({});
   const [groupsData, setGroupsData] = useState(new Map());
   const [parentArray, setParentArray] = useState([]);
-  // const navigation = useNavigation();
   const getParentGroupID = (arr, prevParentId) => {
     const parentGroup =
       arr && arr.filter((g) => g.parentDimensionId === prevParentId);
     return parentGroup && parentGroup[0];
   };
-  // const route = useRoute();
   const [getHierarchy] = useLazyGetHierarchyListQuery();
   const workspaceData = useAppSelector(getWorkspace);
   //@ts-ignore

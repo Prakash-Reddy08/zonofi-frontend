@@ -1,7 +1,6 @@
 import {
   dispatch,
   getSelectedChannel,
-  getSelectedPrincipalAccount,
   getToken,
   getWorkspaceId,
   updateChannelNavigation,

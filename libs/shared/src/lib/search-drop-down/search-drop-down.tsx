@@ -105,7 +105,7 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   }, [onSearch, optionList, searchKey]);
 
   const renderItem = (item: DropDownOptions) => {
-    const textStyle = {
+    const textStyle = item.textStyle ?? {
       ...theme.fontConfig.regular,
       fontSize: 16,
       color: theme.text.primary,
@@ -122,25 +122,35 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
           padding: 5,
           cursor: 'pointer',
           borderRadius: 6,
+          flexDirection: 'row',
+          alignItems: 'center',
         }}
         onMouseEnter={() => setHoverId(item.id)}
         onMouseLeave={() => setHoverId('')}
         onClick={() => onItemPress(item.id)}
       >
+        {item?.icon}
         <Text style={textStyle}>{item.mainText}</Text>
       </div>
     ) : (
       <TouchableOpacity
         onPress={() => onItemPress(item.id)}
-        style={{ flex: 1, padding: 5, borderRadius: 6 }}
+        style={{
+          flex: 1,
+          padding: 5,
+          borderRadius: 6,
+          alignItems: 'center',
+          flexDirection: 'row',
+        }}
       >
+        {item?.icon}
         <Text style={textStyle}>{item.mainText}</Text>
       </TouchableOpacity>
     );
   };
 
   return (
-    <>
+    <View>
       <TouchableOpacity
         ref={DropdownButton}
         style={[
@@ -155,19 +165,31 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
         disabled={disabled}
       >
         {disableSearch ? (
-          <Text
-            style={{
-              width: '90%',
-              color: theme.text.primary,
-              fontSize: 16,
-              ...theme.fontConfig.semiBold,
-              paddingVertical: 5,
-            }}
-          >
-            {selectedItem ? selectedItem.mainText : optionList[0].mainText}
-          </Text>
+          <>
+            {selectedItem ? selectedItem.icon : optionList[0].icon}
+            <Text
+              style={[
+                {
+                  width: '90%',
+                },
+                (selectedItem
+                  ? selectedItem.textStyle
+                  : optionList[0].textStyle) || {
+                  color: theme.text.primary,
+                  fontSize: 16,
+                  ...theme.fontConfig.semiBold,
+                  paddingVertical: 5,
+                },
+              ]}
+            >
+              {selectedItem ? selectedItem.mainText : optionList[0].mainText}
+            </Text>
+          </>
         ) : (
-          <TouchableOpacity onPress={(e) => e.stopPropagation()}>
+          <TouchableOpacity
+            onPress={(e) => e.stopPropagation()}
+            style={{ width: '85%' }}
+          >
             <TextInput
               placeholder="Select"
               value={selectedItem ? selectedItem.mainText : searchKey}
@@ -178,7 +200,7 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
               }}
               placeholderTextColor={theme.input.placeHolder}
               style={{
-                width: '90%',
+                width: '100%',
                 color: theme.text.primary,
                 fontSize: 16,
                 ...theme.fontConfig.regular,
@@ -231,9 +253,10 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
           renderItem={({ item }) => renderItem(item)}
           scrollEnabled={true}
           nestedScrollEnabled={true}
+          style={{ height: '100%' }}
         />
       </Modal>
-    </>
+    </View>
   );
 };
 
@@ -246,6 +269,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginVertical: 5,
     borderRadius: 4,
+    minHeight: 32,
   },
   list: {
     maxHeight: hp(30),

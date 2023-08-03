@@ -316,7 +316,9 @@ export const CfaOrderScreen: React.FC = () => {
           uploadOrderFilePath={
             PHARMA_CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER
           }
-          searchAndOrderPath={PHARMA_CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER}
+          searchAndOrderPath={
+            PHARMA_CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER
+          }
           isCfa={true}
         />
       </View>

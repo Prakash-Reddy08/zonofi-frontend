@@ -1,8 +1,4 @@
-import {
-  PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES,
-  PHARMA_ROUTES,
-  PHARMA_ROUTES_VARIABLES,
-} from '@zonofi/shared';
+import { PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 export const principalHeaderNavigationMap = {
   customers: {
@@ -37,7 +33,6 @@ export const principalHeaderNavigationMap = {
   },
   claims: {
     text: 'Invoices',
-    // customerPath: PHARMA_ROUTES.LEDGERS_LIST,
     disabled: true,
   },
 };

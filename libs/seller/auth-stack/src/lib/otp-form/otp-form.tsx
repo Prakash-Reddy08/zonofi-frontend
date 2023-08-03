@@ -127,9 +127,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
         } else {
-
           fetchWorkspaces();
-          navigateTo(PHARMA_ROUTES.HOME_PAGE)
+          navigateTo(PHARMA_ROUTES.HOME_PAGE);
         }
       }
     } else if (verifyUserResponse.isError && verifyUserResponse.error) {
@@ -185,7 +184,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   useEffect(() => {
     if (workspaces.isSuccess && workspaces.data) {
       if (!_.isEmpty(workspaces.data)) {
-        console.log(workspaces, 'workspaces data login test');
         dispatch(authenticate());
       } else {
         navigate();

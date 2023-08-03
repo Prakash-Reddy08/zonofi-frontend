@@ -251,7 +251,6 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
                 if (!disabled) {
                   navigate(PHARMA_ROUTES.IMPORTS);
                 }
-                // linkTo('/admin/imports')
               }}
               style={[
                 styles.tabStyles,

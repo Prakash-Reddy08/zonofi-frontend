@@ -13,7 +13,6 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { useRoute } from '@react-navigation/native';
 import {
   dispatch,
   getAppliedFilters,
@@ -44,7 +43,6 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
-  // const route = useRoute();
   const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);

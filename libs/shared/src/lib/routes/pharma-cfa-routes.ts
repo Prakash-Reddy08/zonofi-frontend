@@ -19,7 +19,7 @@ export const PHARMA_CFA_COMMERCE_APP_ROUTES = {
   MANUAL_RETURN: '/admin/create-return/manual',
   ORDERS_VIEW_DETAILS: '/admin/orders/:id',
   TRACK_PO_VIEW_DETAILS: '/admin/orders/poFiles/:id',
-  MANUAL_ORDER: '/admin/orders/place-order/manual',
+  MANUAL_ORDER_SELECT_CUSTOMER: '/admin/orders/place-order/manual',
   CUSTOMERS_MANUAL_ORDER: '/admin/place-order/customers/manual',
   CUSTOMERS_UPLOAD_ORDER: '/admin/place-order/customers/upload',
   UPLOAD_ORDER: '/admin/orders/place-order/upload',
@@ -27,9 +27,10 @@ export const PHARMA_CFA_COMMERCE_APP_ROUTES = {
   CUSTOMERS_LIST: '/admin/customers',
   INVOICES_LIST: '/admin/invoices',
   DIVISIONS_LIST: '/admin/divisions',
-  RETURNS_VIEW_DETAILS:'/admin/returns/:id',
+  RETURNS_VIEW_DETAILS: '/admin/returns/:id',
 };
 
 export const PHARMA_CFA_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/orders/${id}`,
+  RETURNS_VIEW_DETAILS: (id: number) => `/admin/returns/${id}`,
 };

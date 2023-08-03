@@ -1,6 +1,6 @@
 import { InputKeyboardType } from './enum';
 import { ValidationRule } from '../helpers/function-types';
-import { ReactElement } from 'react';
+import { StyleProp, TextStyle } from 'react-native';
 
 export interface ValidationResult {
   error?: string;
@@ -20,7 +20,6 @@ export type ColumnKey =
   | ReturnsAllColumnKey
   | ReturnDetailsColumnKey;
 
-
 export type ReturnDetailsColumnKey =
   | 'batchNumber'
   | 'title'
@@ -31,6 +30,17 @@ export type ReturnDetailsColumnKey =
   | 'category'
   | 'cfaType'
   | 'cfaRemarks';
+
+export type ReturnDetailsEditColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'categoryExpiry'
+  | 'type'
+  | 'status'
+  | 'actions';
 
 export type ReturnsAllColumnKey =
   | 'returnOrderNo'
@@ -331,7 +341,8 @@ export type TableKey =
   | 'customerManualReturn'
   | 'customerSubmitReturn'
   | 'bankAccounts'
-  | 'upiIds';
+  | 'upiIds'
+  | 'returnDetailsEdit';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -354,12 +365,12 @@ export interface ColumnConfig {
   isAdditional?: boolean;
   isActionable?: boolean;
   alignment?:
-  | 'flex-start'
-  | 'flex-end'
-  | 'center'
-  | 'space-between'
-  | 'space-around'
-  | 'space-evenly';
+    | 'flex-start'
+    | 'flex-end'
+    | 'center'
+    | 'space-between'
+    | 'space-around'
+    | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
   isCheckboxField?: boolean;
@@ -389,17 +400,17 @@ export interface SharedContext {
 export interface Font {
   fontFamily: string;
   fontWeight:
-  | 'normal'
-  | 'bold'
-  | '100'
-  | '200'
-  | '300'
-  | '400'
-  | '500'
-  | '600'
-  | '700'
-  | '800'
-  | '900';
+    | 'normal'
+    | 'bold'
+    | '100'
+    | '200'
+    | '300'
+    | '400'
+    | '500'
+    | '600'
+    | '700'
+    | '800'
+    | '900';
 }
 
 export interface PaymentErrorBottomSheetModalRef {
@@ -472,6 +483,7 @@ export interface DropDownOptions {
   subText?: string;
   icon?: React.ReactChild;
   id: string;
+  textStyle?: StyleProp<TextStyle>;
 }
 
 export interface FileUploadOutput {
