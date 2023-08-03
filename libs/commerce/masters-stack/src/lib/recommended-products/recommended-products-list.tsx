@@ -1,6 +1,5 @@
 import {
   RecommendedProductsResponse as Products,
-  getConfigByTableKey,
   getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -9,7 +8,6 @@ import {
   ColumnConfig,
   ColumnKey,
   DropDownOptions,
-  InputField,
   ThemeContext,
   getFormattedAmount,
 } from '@zonofi/shared';
@@ -29,7 +27,6 @@ import { isEmpty, isEqual } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 import { IProductsWithQnty } from './recommended-products';
-
 interface Props {
   data: Products[];
   isLoading: boolean;
@@ -37,7 +34,6 @@ interface Props {
   selectedIds: number[];
   setSelectedIds: Dispatch<SetStateAction<number[]>>;
   onOpenDrawer: (productId: number) => void;
-  updateRecommendedQnty: (productVariantId: number, quantity: number) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   error: any;
   updateProduct: any;
@@ -100,7 +96,6 @@ export const RecommendedProductsList: React.FC<Props> = ({
   isLoading,
   isError,
   onOpenDrawer,
-  updateRecommendedQnty,
   columnConfig,
   error,
   updateProduct,
@@ -111,80 +106,68 @@ export const RecommendedProductsList: React.FC<Props> = ({
   const { theme } = useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const RecommendedQntyCell = React.memo(
-    ({
-      type,
-      product,
-      updateRecommendedQnty,
-    }: {
-      type: string;
-      product: Products;
-      updateRecommendedQnty: (
-        productVariantId: number,
-        quantity: number
-      ) => void;
-    }) => {
-      const [text, setText] = useState(product.recommendedQty ?? 0);
-      const updateHandler = () => {
-        updateProduct({
-          workspaceId: selectedPrincipal?.sellerId,
-          params: {
-            fulFillmentLocationId: selectedCfa?.id,
-          },
-          body: {
-            sku: product.skuCode,
-            quantity: Number(text),
-            fulFillmentLocationId: selectedCfa?.id,
-            stock: product.currentStock,
-            sales: product.sales,
-          },
-        });
-      };
-      return (
-        <View
+  const RecommendedQntyCell = ({
+    type,
+    product,
+  }: {
+    type: string;
+    product: Products;
+  }) => {
+    const [text, setText] = useState(product.recommendedQty);
+    const updateHandler = () => {
+      updateProduct({
+        workspaceId: selectedPrincipal?.sellerId,
+        // params: {
+        //   fulFillmentLocationId: selectedCfa?.id,
+        // },
+        body: {
+          sku: product.skuCode,
+          quantity: text,
+          fulFillmentLocationId: selectedCfa?.id,
+          stock: product.currentStock,
+          sales: product.sales,
+        },
+      });
+    };
+    return (
+      <View
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          width: 80,
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
+        <Text
           style={{
-            display: 'flex',
-            flexDirection: 'row',
-            width: 80,
-            justifyContent: 'space-between',
-            alignItems: 'center',
+            color: '#BFC0C2',
           }}
         >
-          <Text
-            style={{
-              color: '#BFC0C2',
-            }}
-          >
-            {type}
-          </Text>
-          <TextInput
-            value={String(text)}
-            onChangeText={(newText) => {
-
-              if (Number.isInteger(Number(newText))) {
-                setText(Number(newText));
-                updateRecommendedQnty(
-                  product?.productVariantId,
-                  Number(newText)
-                );
-              }
-            }}
-            onKeyPress={(e: any) => {
-              if (e.nativeEvent.key === 'Enter') {
-                updateHandler();
-              }
-            }}
-            keyboardType="numeric"
-            style={styles.textInput}
-            onBlur={() => {
+          {type}
+        </Text>
+        <TextInput
+          value={String(text)}
+          onChangeText={(newText) => {
+            if (Number.isInteger(Number(newText))) {
+              setText(Number(newText));
+            }
+          }}
+          onKeyPress={(e: any) => {
+            if (e.nativeEvent.key === 'Enter') {
               updateHandler();
-            }}
-          />
-        </View>
-      );
-    },
-    arePropsEqual
-  );
+            }
+          }}
+          keyboardType="numeric"
+          style={styles.textInput}
+          onBlur={() => {
+            updateHandler();
+          }}
+        />
+      </View>
+    );
+  };
+
   const getRowCellDataMap = (data: Products[]) => {
     return data?.map((product) => {
       return {
@@ -245,7 +228,6 @@ export const RecommendedProductsList: React.FC<Props> = ({
           <RecommendedQntyCell
             product={product}
             type="Qty"
-            updateRecommendedQnty={updateRecommendedQnty}
           />
         ),
       };

@@ -202,7 +202,6 @@ export const productsApi = Api.injectEndpoints({
       query: (args) => ({
         url: `commerce-v2/recommended-product/${args.workspaceId}`,
         method: 'POST',
-        params: args.params,
         body: args.body,
       }),
     }),

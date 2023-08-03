@@ -48,6 +48,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import { useFocusEffect } from '@react-navigation/native';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import { mockProductsData } from 'libs/commerce/masters-stack/src/lib/recommended-products/mock-products-data';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -606,8 +607,14 @@ export const ProductsScreen: React.FC = () => {
           ) : (
             <RecommendedProducts
               getProducts={getRecommendedProducts}
-              productsData={recProductsResponse.data}
-              isProductsLoading={recProductsResponse.isLoading || recProductsResponse.isFetching}
+              productsData={mockProductsData}
+              // isProductsLoading={
+              //   recProductsResponse.isLoading || recProductsResponse.isFetching
+              // }
+              isProductsLoading={false}
+              // isProductsError={recProductsResponse.isError}
+              isProductsError={false}
+              productsError={recProductsResponse.error}
             />
           )}
         </LinearGradientCard>

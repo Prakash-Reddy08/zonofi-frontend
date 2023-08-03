@@ -39,7 +39,6 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
- console.log(' selectedProducts ', selectedProducts);
  
   const summaryData = [
     {
