@@ -1,15 +1,20 @@
 import {
   RecommendedProductsResponse as Products,
+  dispatch,
   getPrincipalWorkspaceDetails,
+  showToast,
   useAppSelector,
+  useUpdateRecommendedProductMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
   DropDownOptions,
+  ErrorVariants,
   ThemeContext,
   getFormattedAmount,
+  useComponentDidUpdate,
 } from '@zonofi/shared';
 import React, {
   Dispatch,
@@ -18,7 +23,12 @@ import React, {
   useState,
   useEffect,
 } from 'react';
-import { Image, TextInput, TouchableOpacity } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  TextInput,
+  TouchableOpacity,
+} from 'react-native';
 import { View, Text } from 'react-native';
 import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -29,6 +39,7 @@ import { OfferTooltip } from '@zonofi/seller-design-system';
 import { IProductsWithQnty } from './recommended-products';
 interface Props {
   data: Products[];
+  setData: Dispatch<SetStateAction<Products[]>>;
   isLoading: boolean;
   isError: boolean;
   selectedIds: number[];
@@ -36,9 +47,27 @@ interface Props {
   onOpenDrawer: (productId: number) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   error: any;
-  updateProduct: any;
   selectedCfa: DropDownOptions | undefined;
 }
+
+const mockProductObj = {
+  skuCode: '2030000059',
+  productTitle: "Gluformin G2 tablets 10's",
+  productVariantId: 11569,
+  currentStock: 405,
+  marginValue: '4.66',
+  marginPercentage: '0.09',
+  unitSalePrice: '51.26',
+  unitPrice: '46.60',
+  taxCategory: 'GST-12',
+  taxApplied: '13208.30',
+  unitPriceWithTax: '52.19',
+  linePrice: '110069.20',
+  linePriceWithTax: '123277.50',
+  packSize: 20,
+  recommendedQty: 23,
+  sales: 18,
+};
 
 const SkuCodeAndProductTitleCell = ({
   skuCode,
@@ -71,7 +100,7 @@ const SkuCodeAndProductTitleCell = ({
         </TouchableOpacity>
         {adjustments && (
           <OfferTooltip
-            promotionId={adjustments.promotionId}
+            promotionId={adjustments?.[0]?.promotionId}
             variant={'Offer Applied'}
           />
         )}
@@ -91,6 +120,7 @@ const SkuCodeAndProductTitleCell = ({
 
 export const RecommendedProductsList: React.FC<Props> = ({
   data,
+  setData,
   selectedIds,
   setSelectedIds,
   isLoading,
@@ -98,7 +128,6 @@ export const RecommendedProductsList: React.FC<Props> = ({
   onOpenDrawer,
   columnConfig,
   error,
-  updateProduct,
   selectedCfa,
 }) => {
   const [sortBy, setSortBy] = useState('stock');
@@ -114,8 +143,12 @@ export const RecommendedProductsList: React.FC<Props> = ({
     product: Products;
   }) => {
     const [text, setText] = useState(product.recommendedQty);
+    const [isEdit, setIsEdit] = useState(false);
+    const [updateRecProduct, updatedRecProductRes] =
+      useUpdateRecommendedProductMutation();
+
     const updateHandler = () => {
-      updateProduct({
+      updateRecProduct({
         workspaceId: selectedPrincipal?.sellerId,
         // params: {
         //   fulFillmentLocationId: selectedCfa?.id,
@@ -123,12 +156,40 @@ export const RecommendedProductsList: React.FC<Props> = ({
         body: {
           sku: product.skuCode,
           quantity: text,
-          fulFillmentLocationId: selectedCfa?.id,
+          fulFillmentLocationId: selectedCfa?.id || '',
           stock: product.currentStock,
           sales: product.sales,
         },
       });
     };
+
+    useComponentDidUpdate(() => {
+      if(updatedRecProductRes.isSuccess) {
+        const indexToUpdate = data.findIndex(
+          (product) => product.skuCode === mockProductObj.skuCode
+        );
+  
+        if (indexToUpdate !== -1) {
+          const updatedInputData = [...data];
+          updatedInputData[indexToUpdate] = {
+            ...mockProductObj,
+            packSize: Math.ceil(Math.random() * 100),
+          };
+          setData(updatedInputData);
+          console.log('products updated', data);
+        }
+      } else if (updatedRecProductRes.isError) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: `${(updatedRecProductRes?.error as any)?.data?.message}`,
+            responseStatus: 'WARNING',
+            type: ErrorVariants.WARNING,
+          }))
+      } 
+     
+    }, [updatedRecProductRes]);
+
     return (
       <View
         style={{
@@ -139,16 +200,21 @@ export const RecommendedProductsList: React.FC<Props> = ({
           alignItems: 'center',
         }}
       >
-        <Text
-          style={{
-            color: '#BFC0C2',
-          }}
-        >
-          {type}
-        </Text>
+        {updatedRecProductRes.isLoading ? (
+          <ActivityIndicator color={theme?.text.primary} size={20} />
+        ) : (
+          <Text
+            style={{
+              color: '#BFC0C2',
+            }}
+          >
+            {type}
+          </Text>
+        )}
         <TextInput
-          value={String(text)}
+          value={isEdit || updatedRecProductRes.isLoading ? String(text) : String(product.recommendedQty)}
           onChangeText={(newText) => {
+            setIsEdit(true);
             if (Number.isInteger(Number(newText))) {
               setText(Number(newText));
             }
@@ -161,6 +227,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
           keyboardType="numeric"
           style={styles.textInput}
           onBlur={() => {
+            setIsEdit(false);
             updateHandler();
           }}
         />
@@ -224,12 +291,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
         total: getFormattedAmount(Number(product.unitPriceWithTax)),
         packSize: product.packSize ?? '1',
         taxCategory: product.taxCategory,
-        recommendedQty: (
-          <RecommendedQntyCell
-            product={product}
-            type="Qty"
-          />
-        ),
+        recommendedQty: <RecommendedQntyCell product={product} type="Qty" />,
       };
     });
   };

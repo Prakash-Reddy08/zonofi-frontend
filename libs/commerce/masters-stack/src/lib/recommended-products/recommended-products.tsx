@@ -19,25 +19,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { RecommendedProductDetailsDrawer } from './recommended-product-details-drawer';
 import { DropDownOptions, useComponentDidUpdate } from '@zonofi/shared';
-
-const mockProductObj = {
-  skuCode: '2030000059',
-  productTitle: "Gluformin G2 tablets 10's",
-  productVariantId: 11569,
-  currentStock: 405,
-  marginValue: '4.66',
-  marginPercentage: '0.09',
-  unitSalePrice: '51.26',
-  unitPrice: '46.60',
-  taxCategory: 'GST-12',
-  taxApplied: '13208.30',
-  unitPriceWithTax: '52.19',
-  linePrice: '110069.20',
-  linePriceWithTax: '123277.50',
-  packSize: 20,
-  recommendedQty: 23,
-  sales: 18,
-};
 interface Props {
   getProducts: (params: RecommendedProductsParams) => void;
   productsData: Products[];
@@ -59,8 +40,6 @@ export const RecommendedProducts = ({
   const columnConfig = useAppSelector(
     getConfigByTableKey('recommendedProducts')
   );
-  const [updateRecProduct, updatedRecProductRes] =
-    useUpdateRecommendedProductMutation();
 
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
@@ -88,21 +67,6 @@ export const RecommendedProducts = ({
     setInputData(productsData);
   }, [productsData]);
 
-  useComponentDidUpdate(() => {
-    const indexToUpdate = inputData.findIndex(
-      (product) => product.skuCode === mockProductObj.skuCode
-    );
-
-    if (indexToUpdate !== -1) {
-      const updatedInputData = [...inputData];
-      updatedInputData[indexToUpdate] = {
-        ...mockProductObj,
-        packSize: Math.ceil(Math.random() * 100),
-      };
-      setInputData(updatedInputData);
-      console.log('products updated', inputData);
-    }
-  }, [updatedRecProductRes]);
 
   const selectedProducts = useMemo(
     () =>
@@ -150,13 +114,13 @@ export const RecommendedProducts = ({
       <RecommendedProductsList
         columnConfig={columnConfig}
         data={inputData ?? []}
+        setData={setInputData}
         selectedIds={selectedProductIds}
         setSelectedIds={setSelectedProductIds}
         isLoading={isInputLoading}
         isError={isInputError}
         onOpenDrawer={onOpenDrawer}
         error={productsError}
-        updateProduct={updateRecProduct}
         selectedCfa={selectedCfa}
       />
       <RecommendedProductDetailsDrawer

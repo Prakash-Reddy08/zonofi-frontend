@@ -191,7 +191,7 @@ export const OrderGenerationForm = ({
           Get Recommended Products based on
         </Text>
 
-        <View style={{ width: '15%' }}>
+        <View style={{ width: '25%' }}>
           <SelectDropDown
             backgroundColor={'#F1EFE6'}
             title={'Sales Days*'}
@@ -205,7 +205,7 @@ export const OrderGenerationForm = ({
             showCheckIcon={false}
           />
         </View>
-        <View style={{ width: '15%' }}>
+        <View style={{ width: '25%' }}>
           <InputField
             labelStyle={{
               backgroundColor: '#F1EFE6',
@@ -224,7 +224,7 @@ export const OrderGenerationForm = ({
             height: 38,
           }}
         />
-        <View style={{ width: '25%' }}>
+        <View style={{ width: '35%' }}>
           <SelectDropDown
             backgroundColor={'#F1EFE6'}
             title={'CFA'}
@@ -235,7 +235,7 @@ export const OrderGenerationForm = ({
             showCheckIcon={false}
           />
         </View>
-        <View style={{ width: '25%' }}>
+        {/* <View style={{ width: '25%' }}>
           <SelectDropDown
             backgroundColor={'#F1EFE6'}
             title={'Division'}
@@ -247,7 +247,7 @@ export const OrderGenerationForm = ({
             inputHeight={38}
             showCheckIcon={false}
           />
-        </View>
+        </View> */}
       </View>
 
       <Button
