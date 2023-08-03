@@ -6,13 +6,15 @@ import {
   ReturnDetailsHeader,
   ReturnDetailsSummary,
 } from '@zonofi/commerce-masters-stack';
-import { ROUTES } from '../../../navigation';
 import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
   highlight,
   getFormattedAmount,
+  PHARMA_ROUTES_VARIABLES,
+  PHARMA_ROUTES,
+  PHARMA_CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -23,6 +25,7 @@ import {
   getSearchKey,
   getConfigByTableKey,
   useGetReturnDetailsMutation,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -39,7 +42,7 @@ import _ from 'lodash';
 export const ReturnsDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
-  const location = useLocation()
+  const location = useLocation();
 
   const { theme } = currentTheme;
 
@@ -73,7 +76,12 @@ export const ReturnsDetailsScreen: React.FC = () => {
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const cfaView = principalWorkspaceDetails.isCfa;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [isEditMode, setIsEditMode] = useState(false);
   const columnConfig = useAppSelector(getConfigByTableKey('returnDetails'));
+  const editColumnConfig = useAppSelector(
+    getConfigByTableKey('returnDetailsEdit')
+  );
+
   const [fetchReturnDetails, returnDetailsResponse] =
     useGetReturnDetailsMutation();
 
@@ -129,6 +137,25 @@ export const ReturnsDetailsScreen: React.FC = () => {
     }
   }, [selectedPrincipal, orderId]);
 
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  )?.spaceName;
+
+  const goBack = () => {
+    dispatch(updateHeaderVisible(true));
+    if (!selectedPrincipal?.isCfa) {
+      selectedPrincipalName &&
+        navigate(
+          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            PHARMA_ROUTES.RETURNS_LIST
+        );
+    } else {
+      navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.RETURNS_LIST, {
+        state: { parentPath: location.pathname },
+      });
+    }
+  };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -138,13 +165,11 @@ export const ReturnsDetailsScreen: React.FC = () => {
         status={'DETAILS'}
         isNew={false}
         isEmpty={false}
-        isEdit={false}
+        isEdit={isEditMode}
+        setIsEdit={setIsEditMode}
         returnId={returnDetailsResponse?.data?.refOrderNumber}
         ordStatus={returnDetailsResponse?.data?.status}
-        goBack={() => {
-          dispatch(updateHeaderVisible(true));
-          navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
-        }}
+        goBack={goBack}
       />
       <ReturnDetailsSummary
         status={'draft'}
@@ -227,11 +252,12 @@ export const ReturnsDetailsScreen: React.FC = () => {
                       ? returnDetailsResponse?.data?.lines
                       : returnDetailsResponse?.data?.lines
                   }
+                  isEdit={isEditMode}
                   setIsOpen={setIsOpen}
                   setSortBy={setSortBy}
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
-                  columnConfig={columnConfig}
+                  columnConfig={isEditMode ? editColumnConfig : columnConfig}
                   handleNavigate={() => {}}
                 />
               ) : (

@@ -1,5 +1,5 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { View } from 'react-native';
+import { View, Text } from 'react-native';
 import {
   CfaSelectionModal,
   CommonHeaderButtonDropdown,
@@ -16,6 +16,7 @@ import {
   getFormattedAmount,
   PHARMA_ROUTES,
   PHARMA_ROUTES_VARIABLES,
+  PHARMA_CFA_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -76,13 +77,12 @@ export const ReturnsScreen: React.FC = () => {
   //RTK state Variables
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const cfaView = selectedPrincipal.isCfa;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
   const [fetchReturns, returnsResponse] = useGetReturnsMutation();
 
-
   const returnsAllColumnConfig = useAppSelector(getConfigByTableKey('returns'));
-
 
   //State Variables Functions
   const onSelectPage = (pageSize: number) => {
@@ -107,7 +107,7 @@ export const ReturnsScreen: React.FC = () => {
       selectedPrincipalName &&
         navigate(
           PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          path
+            path
         );
     } else {
       navigate(path, {
@@ -126,11 +126,16 @@ export const ReturnsScreen: React.FC = () => {
   };
 
   const handleNavigate = (id: number) => {
-    navigate(
-      PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-      PHARMA_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id),
-    );
-    // navigate(`/admin/principal/returns/${id}`);
+    if (!cfaView) {
+      navigate(
+        PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          PHARMA_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)
+      );
+    } else {
+      navigate(PHARMA_CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id), {
+        state: { selectedTab, pageNo },
+      });
+    }
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
@@ -151,7 +156,7 @@ export const ReturnsScreen: React.FC = () => {
         invoiceNo={'-'}
         invoiceAmt={'-'}
         enableDivider={true}
-        handleNavigate={() => { }}
+        handleNavigate={() => {}}
       />
     );
   };
@@ -165,20 +170,20 @@ export const ReturnsScreen: React.FC = () => {
       selectedTab === 0 && returnsResponse?.data?.pendingForApproval
         ? getFormattedAmount(Number(returnsResponse?.data?.pendingForApproval))
         : selectedTab === 1 && returnsResponse?.data?.pendingForApproval
-          ? getFormattedAmount(Number(returnsResponse?.data?.pendingForApproval))
-          : '₹ 0',
+        ? getFormattedAmount(Number(returnsResponse?.data?.pendingForApproval))
+        : '₹ 0',
     pendingToReceive:
       selectedTab === 0 && returnsResponse?.data?.pendingToReceive
         ? getFormattedAmount(Number(returnsResponse?.data?.pendingToReceive))
         : selectedTab === 1 && returnsResponse?.data?.pendingToReceive
-          ? getFormattedAmount(Number(returnsResponse?.data?.pendingToReceive))
-          : '₹ 0',
+        ? getFormattedAmount(Number(returnsResponse?.data?.pendingToReceive))
+        : '₹ 0',
     creditReceived:
       selectedTab === 0 && returnsResponse?.data?.creditReceived
         ? getFormattedAmount(Number(returnsResponse?.data?.creditReceived))
         : selectedTab === 1 && returnsResponse?.data?.creditReceived
-          ? getFormattedAmount(Number(returnsResponse?.data?.creditReceived))
-          : '₹ 0',
+        ? getFormattedAmount(Number(returnsResponse?.data?.creditReceived))
+        : '₹ 0',
   };
 
   const cards = [
@@ -219,12 +224,10 @@ export const ReturnsScreen: React.FC = () => {
 
   const getReturns = () => {
     if (selectedPrincipal.sellerId && pageNo && pageDetails) {
-      const cfaView = selectedPrincipal.isCfa;
-      let filters = {}
+      let filters = {};
       if (selectedTab === 1) {
-        filters = { ...filters, status: ["DRAFT"] }
+        filters = { ...filters, status: ['DRAFT'] };
       }
-
 
       // const filters = {
       //   status: [
@@ -245,25 +248,51 @@ export const ReturnsScreen: React.FC = () => {
         pageNo: pageNo,
         pageSize: pageDetails,
         customerId: selectedPrincipal.inviteId,
-        userType: (cfaView ? 'CFA' : selectedPrincipal.type !== 'P' ? 'C' : ''),
+        userType: cfaView ? 'CFA' : selectedPrincipal.type !== 'P' ? 'C' : '',
         ...filters,
-      }
+      };
 
       fetchReturns({
         workSpaceId: selectedPrincipal.sellerId,
-        body: body
-      })
+        body: body,
+      });
     }
-  }
-
+  };
 
   useEffect(() => {
-    getReturns()
-  }, [selectedTab])
+    getReturns();
+  }, [selectedTab]);
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
-      <SummaryCardHeader heading={'Returns'} cards={cards} />
+      {!cfaView ? (
+        <SummaryCardHeader heading={'Returns'} cards={cards} />
+      ) : (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginVertical: 10,
+          }}
+        >
+          <Text
+            style={{
+              ...theme.fontConfig.bold,
+              fontSize: 24,
+              color: theme.text.primary,
+            }}
+          >
+            Returns
+          </Text>
+          <CommonHeaderButtonDropdown
+            title="Create Return"
+            data={btnsDropDownList}
+            navigatePage={navigatePage}
+            isCfa={true}
+          />
+        </View>
+      )}
       <LinearGradientCard
         cardStyle={{
           marginTop: 0,
@@ -325,18 +354,16 @@ export const ReturnsScreen: React.FC = () => {
             setOpen: setOpenCalender,
           }}
           extraJSXElements={
-            selectedPrincipal.type === 'P'
+            !cfaView
               ? [
-                <CommonHeaderButtonDropdown
-                  title="Create Return"
-                  data={btnsDropDownList}
-                  navigatePage={(item) => {
-                    navigatePage(item);
-                  }}
-                  isCfa={false}
-                />,
-              ]
-              : null
+                  <CommonHeaderButtonDropdown
+                    title="Create Return"
+                    data={btnsDropDownList}
+                    navigatePage={navigatePage}
+                    isCfa={false}
+                  />,
+                ]
+              : undefined
           }
           search={{
             renderSearchCard:
@@ -359,10 +386,10 @@ export const ReturnsScreen: React.FC = () => {
                 <LoadingSpinner size={'large'} />
               </View>
             ) : (
-              isSearchShow
-                ? !_.isEmpty(returnsResponse?.data?.returnOrders)
-                : !_.isEmpty(returnsResponse?.data?.returnOrders)
-            ) ? (
+                isSearchShow
+                  ? !_.isEmpty(returnsResponse?.data?.returnOrders)
+                  : !_.isEmpty(returnsResponse?.data?.returnOrders)
+              ) ? (
               <ReturnsAllList
                 data={
                   isSearchShow
@@ -382,8 +409,8 @@ export const ReturnsScreen: React.FC = () => {
                   isSearchShow
                     ? 'No matching Returns for the applied filter.'
                     : !filterEmpty
-                      ? 'Sorry, we couldn’t find any returns.'
-                      : 'No matching returns for the applied filter.'
+                    ? 'Sorry, we couldn’t find any returns.'
+                    : 'No matching returns for the applied filter.'
                 }
                 subHeader={''}
               />
@@ -393,10 +420,10 @@ export const ReturnsScreen: React.FC = () => {
               <LoadingSpinner size={'large'} />
             </View>
           ) : (
-            isSearchShow
-              ? !_.isEmpty(returnsResponse?.data?.returnOrders)
-              : !_.isEmpty(returnsResponse?.data?.returnOrders)
-          ) ? (
+              isSearchShow
+                ? !_.isEmpty(returnsResponse?.data?.returnOrders)
+                : !_.isEmpty(returnsResponse?.data?.returnOrders)
+            ) ? (
             <ReturnsDraftsList
               data={
                 isSearchShow
@@ -416,8 +443,8 @@ export const ReturnsScreen: React.FC = () => {
                 isSearchShow
                   ? 'No matching Drafts for the applied filter.'
                   : !filterEmptyDraft
-                    ? 'Sorry, we couldn’t find any drafts.'
-                    : 'No matching drafts for the applied filter.'
+                  ? 'Sorry, we couldn’t find any drafts.'
+                  : 'No matching drafts for the applied filter.'
               }
               subHeader={''}
             />

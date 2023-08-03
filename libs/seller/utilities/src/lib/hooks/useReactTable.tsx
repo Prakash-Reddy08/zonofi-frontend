@@ -324,13 +324,9 @@ export const useReactTableCell = (
         return (
           <View style={cellStyles.multiLineCellStyle}>
             <View>
-              {value.map((line: any) =>
-                _.isString(line) ? (
-                  <Text style={cellStyles.multiLineCellTextStyle}>{line}</Text>
-                ) : (
-                  line
-                )
-              )}
+              {value?.map((line: any) => (
+                <Text style={cellStyles.multiLineCellTextStyle}>{line}</Text>
+              ))}
             </View>
           </View>
         );
@@ -339,13 +335,14 @@ export const useReactTableCell = (
           <SearchDropDown
             optionList={value.list}
             initialValue={value.selectedValue || value.list[0]}
+            disableSearch={value?.disable}
           />
         ) : null;
       case 'textinput':
         return (
           <View
             style={{
-              paddingVertical: 10,
+              paddingVertical: 5,
               paddingHorizontal: 3,
               borderRadius: 4,
               borderColor: theme.dropDown.borderColor,
@@ -354,7 +351,7 @@ export const useReactTableCell = (
           >
             <TextInput
               defaultValue={value?.default}
-              placeholder={value.placeHolder}
+              placeholder={value?.placeHolder}
               placeholderTextColor={theme.input.placeHolder}
               style={{
                 width: '100%',
@@ -379,7 +376,7 @@ export const useReactTableCell = (
         ) : (
           <View
             style={{
-              paddingVertical: 10,
+              paddingVertical: 5,
               paddingHorizontal: 3,
               borderRadius: 4,
               borderColor: theme.dropDown.borderColor,
