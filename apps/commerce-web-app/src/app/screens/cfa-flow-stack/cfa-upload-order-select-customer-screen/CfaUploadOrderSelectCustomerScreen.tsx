@@ -377,59 +377,47 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
           />
           <AppliedSmartFilterView />
         </View>
-        <View style={{ zIndex: -1 }}>
+        <View style={{ flex: 1 }}>
           {response?.isFetching ? (
-            <View style={{ flex: 1, height: '100vh' }}>
-              <ActivityIndicator
-                color={'#9295A5'}
-                animating
-                size={'large'}
-                style={{
-                  flex: 1,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              />
-            </View>
-          ) : (
-            <View
+            <ActivityIndicator
+              color={'#9295A5'}
+              animating
+              size={'large'}
               style={{
-                display: 'flex',
-                width: '100%',
-                height: '100%',
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
               }}
-            >
-              {response?.data?.customers?.length === 0 && !isEmptyView ? (
-                response?.isSuccess && (
-                  <EmptyView
-                    image={PNGS.People}
-                    header={'No customers added'}
-                    subHeader={' '}
-                    action={{ text: 'Add Customer', function: () => {} }}
-                  />
-                )
-              ) : isEmptyView ? (
-                <EmptyView
-                  image={SVGS.NoSearchResults}
-                  header={'No Search Results Found.'}
-                  subHeader={' '}
-                />
-              ) : (
-                <CustomersData
-                  customersList={listData}
-                  buildData={buildData}
-                  pageNo={pageNo}
-                  columns={columns}
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  columnConfig={columnConfig}
-                  setColumnConfig={updateIsAdditional}
-                  navigate={navigate}
-                  showPlaceOrderColumn={true}
-                />
-              )}
-            </View>
+            />
+          ) : response?.data?.customers?.length === 0 && !isEmptyView ? (
+            response?.isSuccess && (
+              <EmptyView
+                image={PNGS.People}
+                header={'No customers added'}
+                subHeader={' '}
+                action={{ text: 'Add Customer', function: () => {} }}
+              />
+            )
+          ) : isEmptyView ? (
+            <EmptyView
+              image={SVGS.NoSearchResults}
+              header={'No Search Results Found.'}
+              subHeader={' '}
+            />
+          ) : (
+            <CustomersData
+              customersList={listData}
+              buildData={buildData}
+              pageNo={pageNo}
+              columns={columns}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              setColumnConfig={updateIsAdditional}
+              navigate={navigate}
+              showPlaceOrderColumn={true}
+            />
           )}
         </View>
       </LinearGradientCard>

@@ -301,7 +301,7 @@ export const OrderDetailsScreen: React.FC = () => {
     useLazyDownloadOrderDetailsQuery();
 
   React.useEffect(() => {
-    if (downloadOrderDetailsResponse?.isSuccess) {
+    if (downloadOrderDetailsResponse?.status === "fulfilled") {
       const blob = new Blob([downloadOrderDetailsResponse?.data], {
         type: 'text/csv',
       });
@@ -419,10 +419,10 @@ export const OrderDetailsScreen: React.FC = () => {
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : (
-                  isSearchShow
-                    ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
-                    : !_.isEmpty(response?.data?.lines)
-                ) ? (
+                isSearchShow
+                  ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
+                  : !_.isEmpty(response?.data?.lines)
+              ) ? (
                 <OrderDetailsList
                   data={
                     isSearchShow
@@ -445,8 +445,8 @@ export const OrderDetailsScreen: React.FC = () => {
                     isSearchShow
                       ? 'No matching orders for the applied filter.'
                       : filterEmpty
-                      ? 'Sorry, we couldn’t find any orders.'
-                      : 'No matching orders for the applied filter.'
+                        ? 'Sorry, we couldn’t find any orders.'
+                        : 'No matching orders for the applied filter.'
                   }
                   subHeader={''}
                 />
