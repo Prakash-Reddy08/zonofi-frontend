@@ -9,6 +9,7 @@ import {
   closeExtendedCartModal,
   closeCartModal,
   getSelectedPrincipalAccount,
+  getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -160,7 +161,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     dispatch(closeExtendedCartModal());
     dispatch(closeCartModal());
   };
-
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
   return (
     <>
       <Button
@@ -224,16 +225,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         buttonText={'Go to Orders'}
         onButtonPress={() => {
           onCloseSuccessModal();
-          if (cfaView) {
-            navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
-          } else if (loggedInUserType === 'distributor') {
-            selectedPrincipalName &&
-              navigate(
-                PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-                  selectedPrincipalName
-                ) + PHARMA_ROUTES.ORDERS_LIST
-              );
-          }
+          navigateFunctions.navigateToOrders();
         }}
       />
     </>

@@ -81,12 +81,13 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   }, [uploadFileResponse]);
 
   const goBack = () => {
-    if (isCfa) {
-      navigate(ROUTES.CFA_ORDER_LIST);
-    } else {
-      dispatch(updateHeaderVisible(true));
-      navigate(ROUTES.PRINCIPAL_ORDER_LIST);
-    }
+    // if (isCfa) {
+    //   navigate(ROUTES.CFA_ORDER_LIST);
+    // } else {
+    //   dispatch(updateHeaderVisible(true));
+    //   navigate(ROUTES.PRINCIPAL_ORDER_LIST);
+    // }
+    navigate(-1);
   };
 
   useEffect(() => {

@@ -237,7 +237,7 @@ export const AppNavigator = () => {
       {useRoutes(
         [
           PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
-          PHARMA_CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER,
+          PHARMA_CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER,
           PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
         ].map((path) => ({
           path,

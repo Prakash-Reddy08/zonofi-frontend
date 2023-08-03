@@ -19,6 +19,8 @@ import {
   dispatch,
   updateSelectedCustomerDetails,
   openCartModal,
+  useAppSelector,
+  getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -332,6 +334,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+
   const getRowCellDataMap = (customersList: CustomerData[]) => {
     return customersList.map((item: CustomerData) => {
       return {
@@ -413,7 +417,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 name: item.name ?? '',
               })
             );
-            navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_MANUAL_ORDER);
+            navigateFunctions.navigateToCustomersManualOrder();
           },
           searchLargeIcon: SVGS.SearchLarge,
           uploadIcon: SVGS.UploadIcon,
@@ -424,7 +428,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 name: item.name ?? '',
               })
             );
-            navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER);
+            navigateFunctions.navigateToCustomersUploadOrder();
           },
         },
         placeOrder: {
@@ -446,9 +450,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               })
             );
             if (isCfaOrdersToManualOrderFlow) {
-              navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_MANUAL_ORDER);
+              navigateFunctions.navigateToCustomersManualOrder();
             } else {
-              navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER);
+              navigateFunctions.navigateToCustomersUploadOrder();
             }
           },
         },

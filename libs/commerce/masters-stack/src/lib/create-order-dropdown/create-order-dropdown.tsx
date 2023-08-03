@@ -1,6 +1,7 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
+  getNavigateFunctions,
   getSelectedPrincipal,
   getSelectedPrincipalAccount,
   updateHeaderVisible,
@@ -36,34 +37,37 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
   )?.spaceName;
   const { theme } = themeContext;
   const navigate = useNavigate();
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
   const goToUploadOrder = () => {
     dispatch(updateHeaderVisible(false));
-    if (!isCfa) {
-      selectedPrincipalName &&
-        navigate(
-          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            uploadOrderFilePath
-        );
-    } else {
-      navigate(uploadOrderFilePath, {
-        state: { parentPath: location.pathname },
-      });
-    }
+    // if (!isCfa) {
+    //   selectedPrincipalName &&
+    //     navigate(
+    //       PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+    //         uploadOrderFilePath
+    //     );
+    // } else {
+    //   navigate(uploadOrderFilePath, {
+    //     state: { parentPath: location.pathname },
+    //   });
+    // }
+    navigateFunctions.navigateToUploadOrderFromCreateOrderDropdown();
   };
   const goToProductsPage = () => {
-    if (!isCfa) {
-      selectedPrincipalName &&
-        navigate(
-          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            searchAndOrderPath,
-          { state: { parentPath: location.pathname } }
-        );
-    } else {
-      navigate(searchAndOrderPath, {
-        state: { parentPath: location.pathname },
-      });
-    }
+    // if (!isCfa) {
+    //   selectedPrincipalName &&
+    //     navigate(
+    //       PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+    //         searchAndOrderPath,
+    //       { state: { parentPath: location.pathname } }
+    //     );
+    // } else {
+    //   navigate(searchAndOrderPath, {
+    //     state: { parentPath: location.pathname },
+    //   });
+    // }
     dispatch(updateHeaderVisible(false));
+    navigateFunctions.navigateToManualOrderFromCreateOrderDropdown();
   };
   const [headerOpened, setHeaderOpened] = useState(false);
   return (

@@ -34,7 +34,6 @@ import {
   dispatch,
   getIsAuthenticated,
   getSelectedPrincipalAccount,
-  updateNavigateToSomething,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -49,6 +48,7 @@ import BaseLayout from './baseLayout';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import _ from 'lodash';
+import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -84,14 +84,11 @@ const AppNavigator: React.FC = () => {
     getSelectedPrincipalAccount
   ).spaceName;
 
-  useEffect(() => {
-    const navigateFunction = () =>
-      navigate(
-        PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          PHARMA_ROUTES.ORDERS_LIST
-      );
-    dispatch(updateNavigateToSomething(navigateFunction));
-  }, []);
+  // useEffect(() => {
+  //   useUpdateNavigateMethodsInStore();
+  // }, []);
+
+  useUpdateNavigateMethodsInStore();
 
   return (
     <>
