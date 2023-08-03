@@ -94,7 +94,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const inputRef = useRef(null) as any;
   useEffect(() => {
     // Focus on the input field when the component mounts
-    inputRef.current?.focus();
+    inputRef?.current?.focus();
   }, []);
 
   React.useEffect(() => {
@@ -117,17 +117,17 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       ) {
         dispatch(addSearchKeyToList(searchText));
         dispatch(updateSearchKey(''));
-        inputRef.current?.clear();
-        inputRef.current?.focus();
+        inputRef?.current?.clear();
+        inputRef?.current?.focus();
         e.code === 'Enter' && setCheck(true);
       }
     } else if (e.code === 'Enter' && handleKeyEnter) {
-      inputRef.current?.clear();
+      inputRef?.current?.clear();
       handleKeyEnter();
     } else if (e.code === 'Tab') {
       e.nativeEvent.preventDefault();
-      inputRef.current?.blur();
-      listItemRefs?.current[0].focus();
+      inputRef?.current?.blur();
+      listItemRefs?.current[0]?.focus();
       const tempArr = keyboardItemMetaData?.slice();
       if (tempArr && tempArr[0]) {
         tempArr[0].keyboardEditQty = true;
@@ -178,7 +178,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             tempArr[newCurrentIndex].keyboardIsActive = false;
           }
           listItemRefs?.current[0].blur();
-          inputRef.current?.focus();
+          inputRef?.current?.focus();
           setSearchItemMetaData(tempArr);
         }
       } else if (event.code === 'Tab') {
@@ -221,7 +221,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         if (selectedIndex === 0) {
           tempArr[newCurrentIndex].keyboardEditQty = false;
           listItemRefs?.current[0].blur();
-          inputRef.current?.focus();
+          inputRef?.current?.focus();
           newCurrentIndex = -1;
         } else {
           newCurrentIndex = Math.max(selectedIndex - 1, 0);

@@ -79,3 +79,4 @@ export * from './lib/SalesSettingsHeader';
 export * from './lib/ConfigSettingsHeader';
 export * from './lib/EmptyVew/emptyView';
 export * from './lib/PrincipalHeaderNew';
+export * from './lib/ZonoMoney';

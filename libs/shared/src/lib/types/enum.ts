@@ -373,18 +373,18 @@ export enum FilterType {
 }
 
 export enum NotExpiredReturnType {
-  NotSold = 'Not Sold',
-  IncorrectProduct = 'Incorrect Product',
-  NotReceived = 'Not Received',
-  PurchaseReturn = 'Purchase Return',
-  Damaged = 'Damaged',
-  NearExpiry = 'Near Expiry',
+  NotSold = 'NS',
+  IncorrectProduct = 'IP',
+  NotReceived = 'NR',
+  PurchaseReturn = 'PR',
+  Damaged = 'D',
+  NearExpiry = 'NE',
 }
 export enum ExpiredReturnType {
-  IncorrectProduct = 'Incorrect Product',
-  RejectedByPolicy = 'Rejected by Policy',
-  NotSold = 'Not Sold',
-  NotReceived = 'Not Received',
-  Damaged = 'Damaged',
-  NonDamaged = 'Non-Damaged',
+  IncorrectProduct = 'IP',
+  RejectedByPolicy = 'RBP',
+  NotSold = 'NS',
+  NotReceived = 'NR',
+  Damaged = 'D',
+  NonDamaged = 'ND',
 }

@@ -40,6 +40,7 @@ export const initialMiscellaneousState: Miscellaneous = {
     navigateToUploadOrderFromCreateOrderDropdown: () => {},
     navigateToCustomersManualOrder: () => {},
     navigateToCustomersUploadOrder: () => {},
+    navigateToCreateManualReturn: () => {},
   },
 };
 

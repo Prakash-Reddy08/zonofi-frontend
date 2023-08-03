@@ -138,7 +138,10 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
-        [PHARMA_ROUTES.MANUAL_RETURN].map((path) => ({
+        [
+          PHARMA_ROUTES.MANUAL_RETURN,
+          PHARMA_CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN,
+        ].map((path) => ({
           path,
           element: <ManualReturnScreen />,
         }))

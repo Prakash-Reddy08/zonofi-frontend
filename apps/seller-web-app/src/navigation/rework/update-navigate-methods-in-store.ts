@@ -70,6 +70,18 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToCustomersUploadOrder: () => {
       navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER);
     },
+    navigateToCreateManualReturn: () => {
+      if (userType === 'distributor') {
+        return navigate(
+          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            PHARMA_ROUTES.MANUAL_RETURN
+        );
+      } else if (userType === 'cfa') {
+        return navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN, {
+          state: { parentPath: location.pathname },
+        });
+      }
+    },
   };
 
   dispatch(updateNavigateFunctions(navigateFunctions));

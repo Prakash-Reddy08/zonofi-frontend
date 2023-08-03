@@ -8,6 +8,7 @@ import {
 import React, { useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsSummaryProps {
@@ -76,8 +77,8 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     {
       id: 'cfa',
       heading: 'CFA Name',
-      value: cfaName ?? '',
-      underline: true,
+      value: cfaName ?? '-',
+      underline: !_.isUndefined(cfaName),
       color: colors.steelBlue.color,
     },
   ];
