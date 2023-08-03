@@ -135,6 +135,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 0.0, x: 0.0 }}
+      style={{ zIndex: 999 }}
     >
       <View
         style={[
