@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: '15%',
+    margin: '15%',
     flex: 1,
   },
   textStyle: {

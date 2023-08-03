@@ -21,8 +21,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import { Image } from 'react-native';
+import { Image, TouchableOpacity } from 'react-native';
 
 interface SchemeListProps {
   schemes: Scheme[];
