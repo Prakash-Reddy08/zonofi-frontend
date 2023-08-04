@@ -1,0 +1,213 @@
+import { Text, View } from 'react-native';
+import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
+import { colors, globalStyles } from '../styles';
+import { SVGS } from '../assets';
+import Icon from 'react-native-easy-icon';
+import { TouchableOpacity } from 'react-native';
+
+interface ProductsInfoCardProps {
+  item: number;
+}
+export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({ item }) => {
+  return (
+    <ThreeVerticalSectionsCard
+      firstSection={
+        <View style={[globalStyles.flexColumn]}>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
+            <Text
+              style={[
+                globalStyles.poppinMedium10,
+                { color: colors['lightTheme'].grey },
+              ]}
+            >
+              TMNQPKJNCKSN
+            </Text>
+          </View>
+          <Text
+            style={[
+              globalStyles.poppinSemiBold16,
+              { color: colors['lightTheme'].crayolaBlue },
+            ]}
+          >
+            Johnson baby shampoo 100ml
+          </Text>
+        </View>
+      }
+      secondSection={
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceAr, globalStyles.mT10]}
+        >
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <SVGS.Stock />
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                globalStyles.mH4,
+                { color: colors['lightTheme'].grey },
+              ]}
+            >
+              C.Stock:
+            </Text>
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              492
+            </Text>
+          </View>
+          <Icon name="dot-single" type="entypo" color="black" />
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <SVGS.Pack />
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                globalStyles.mH4,
+                { color: colors['lightTheme'].grey },
+              ]}
+            >
+              Pack Size:
+            </Text>
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              10
+            </Text>
+          </View>
+          <Icon name="dot-single" type="entypo" color="black" />
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Icon
+              name="percent"
+              type="feather"
+              color={colors['lightTheme'].grey}
+            />
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                globalStyles.mH4,
+                { color: colors['lightTheme'].grey },
+              ]}
+            >
+              Margin:
+            </Text>
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              ₹20
+              <Text style={{ fontSize: 8 }}>(5%)</Text>
+            </Text>
+          </View>
+        </View>
+      }
+      thirdSection={
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
+        >
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Text
+              style={[
+                globalStyles.poppinMedium10,
+                { color: colors['lightTheme'].grey },
+              ]}
+            >
+              PTS
+            </Text>
+            <Text
+              style={[
+                globalStyles.poppinSemiBold16,
+                globalStyles.mL4,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              ₹283
+            </Text>
+          </View>
+          {item === 2 ? (
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceAr,
+                globalStyles.borderRd4,
+                {
+                  borderStyle: 'solid',
+                  borderWidth: 1,
+                  borderColor: colors['lightTheme'].steelBlue,
+                },
+              ]}
+            >
+              <TouchableOpacity
+                style={[
+                  globalStyles.padding7,
+                  globalStyles.borderRd4,
+                  {
+                    backgroundColor: colors['lightTheme'].red10Opacity,
+                  },
+                ]}
+              >
+                <Icon
+                  name="trash-outline"
+                  type="ionicon"
+                  color={colors['lightTheme'].red}
+                  size={20}
+                />
+              </TouchableOpacity>
+
+              <View style={[globalStyles.pV7, globalStyles.pH13]}>
+                <Text
+                  style={[
+                    globalStyles.poppinBold14,
+                    {
+                      color: colors['lightTheme'].textPrimary,
+                    },
+                  ]}
+                >
+                  50
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={[
+                  globalStyles.padding7,
+                  globalStyles.borderRd3,
+                  {
+                    backgroundColor: colors['lightTheme'].crayolaBlue,
+                  },
+                ]}
+              >
+                <Icon
+                  name="plus"
+                  type="antdesign"
+                  color={colors['lightTheme'].white}
+                  size={22}
+                />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={[
+                globalStyles.pH12,
+                globalStyles.pV6,
+                globalStyles.borderRd4,
+                { backgroundColor: colors['lightTheme'].crayolaBlue },
+              ]}
+            >
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold14,
+                  { color: colors['lightTheme'].textTertiary },
+                ]}
+              >
+                Add to Cart
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      }
+    />
+  );
+};

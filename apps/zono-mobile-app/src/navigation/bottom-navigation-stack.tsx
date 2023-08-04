@@ -7,6 +7,7 @@ import {
   OrdersScreen,
   ReturnsScreen,
 } from '../screens';
+import { ZONOAPPROUTES } from '@zonofi/zono-app';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type TabProps = {};
@@ -18,11 +19,17 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
         headerShown: false,
       }}
     >
-      <Tab.Screen name="HomeScreen" component={HomeScreen} />
-      <Tab.Screen name="CartScreen" component={CartScreen} />
-      <Tab.Screen name="MoreOptionsScreen" component={MoreOptionsScreen} />
-      <Tab.Screen name="OrdersScreen" component={OrdersScreen} />
-      <Tab.Screen name="ReturnsScreen" component={ReturnsScreen} />
+      <Tab.Screen name={ZONOAPPROUTES.HOME_SCREEN} component={HomeScreen} />
+      <Tab.Screen name={ZONOAPPROUTES.CART_SCREEN} component={CartScreen} />
+      <Tab.Screen
+        name={ZONOAPPROUTES.MORE_OPTIONS_SCREEN}
+        component={MoreOptionsScreen}
+      />
+      <Tab.Screen name={ZONOAPPROUTES.ORDERS_SCREEN} component={OrdersScreen} />
+      <Tab.Screen
+        name={ZONOAPPROUTES.RETURNS_SCREEN}
+        component={ReturnsScreen}
+      />
     </Tab.Navigator>
   );
 };

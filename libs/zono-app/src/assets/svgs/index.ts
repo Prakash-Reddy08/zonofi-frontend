@@ -8,6 +8,9 @@ import LedgerBook from './ledger-book.svg';
 import Chat from './chat.svg';
 import Stock from './stock.svg';
 import Pack from './pack.svg';
+import SchemeCode from './scheme-code.svg';
+import MinQty from './min-qty.svg';
+import Calendar from './calendar.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -20,4 +23,7 @@ export const SVGS = {
   Chat: Chat,
   Stock: Stock,
   Pack: Pack,
+  SchemeCode: SchemeCode,
+  MinQty: MinQty,
+  Calendar: Calendar,
 };

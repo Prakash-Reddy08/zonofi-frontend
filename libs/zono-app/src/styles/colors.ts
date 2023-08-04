@@ -20,5 +20,8 @@ export const colors = {
     persianIndigo: '#24118A',
     brightGray: '#EAEAEA',
     grey: '#808285',
+    red: 'rgba(255, 0, 0, 1)',
+    red10Opacity: 'rgba(255, 0, 0, 0.1)',
+    steelBlue: '#4481B433',
   },
 };

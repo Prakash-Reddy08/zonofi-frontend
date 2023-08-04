@@ -7,6 +7,7 @@ import {
   ProductsScreen,
   ZonoMoneyScreen,
 } from '../screens';
+import { ZONOAPPROUTES } from '@zonofi/zono-app';
 
 const Stack = createNativeStackNavigator<QuickLinksStackParamList>();
 type QuickLinkStackProps = {};
@@ -14,10 +15,22 @@ type QuickLinkStackProps = {};
 export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="ProductsScreen" component={ProductsScreen} />
-      <Stack.Screen name="LedgerScreen" component={LedgerScreen} />
-      <Stack.Screen name="ChannelsScreen" component={ChannelsScreen} />
-      <Stack.Screen name="ZonoMoneyScreen" component={ZonoMoneyScreen} />
+      <Stack.Screen
+        name={ZONOAPPROUTES.PRODUCTS_SCREEN}
+        component={ProductsScreen}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.LEDGER_SCREEN}
+        component={LedgerScreen}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CHANNELS_SCREEN}
+        component={ChannelsScreen}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.ZONO_MONEY_SCREEN}
+        component={ZonoMoneyScreen}
+      />
     </Stack.Navigator>
   );
 };

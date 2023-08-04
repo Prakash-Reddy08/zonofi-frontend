@@ -5,9 +5,13 @@ import { Avatar, Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 
-interface LatestReturnCardProps {}
+interface LatestReturnCardProps {
+  isLatest: boolean;
+}
 
-export const LatestReturnCard: React.FC<LatestReturnCardProps> = () => {
+export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
+  isLatest = true,
+}) => {
   return (
     <View
       style={[
@@ -21,36 +25,38 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = () => {
         },
       ]}
     >
-      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-        <Text
-          style={[
-            globalStyles.poppinBold16,
-            {
-              color: colors['lightTheme'].textPrimary,
-            },
-          ]}
-        >
-          Latest Return
-        </Text>
-        <TouchableOpacity style={[globalStyles.flexRowAlCenterJcCenter]}>
+      {isLatest && (
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
           <Text
             style={[
-              globalStyles.poppinSemiBold12,
+              globalStyles.poppinBold16,
               {
-                color: colors['lightTheme'].brandiesBlue,
+                color: colors['lightTheme'].textPrimary,
               },
             ]}
           >
-            View all Returns
+            Latest Return
           </Text>
-          <Icon
-            type="antdesign"
-            name="right"
-            color={colors['lightTheme'].brandiesBlue}
-            size={12}
-          />
-        </TouchableOpacity>
-      </View>
+          <TouchableOpacity style={[globalStyles.flexRowAlCenterJcCenter]}>
+            <Text
+              style={[
+                globalStyles.poppinSemiBold12,
+                {
+                  color: colors['lightTheme'].brandiesBlue,
+                },
+              ]}
+            >
+              View all Returns
+            </Text>
+            <Icon
+              type="antdesign"
+              name="right"
+              color={colors['lightTheme'].brandiesBlue}
+              size={12}
+            />
+          </TouchableOpacity>
+        </View>
+      )}
       <View
         style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
       >
@@ -89,12 +95,13 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = () => {
       <View
         style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
       >
-        <View style={[globalStyles.flexColAlCenterJcCenter]}>
+        <View style={[globalStyles.flexRowAlCenterJcCenter]}>
           <Avatar.Image
             source={{
               uri: `https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8cmFuZG9tJTIwcGVvcGxlfGVufDB8fDB8fHww&w=1000&q=80`,
             }}
-            size={22}
+            size={40}
+            style={[globalStyles.mH12]}
           />
           <HeaderWithSub
             header="Return To CFA"

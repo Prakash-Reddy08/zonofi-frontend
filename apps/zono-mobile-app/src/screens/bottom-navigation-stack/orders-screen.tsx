@@ -4,6 +4,7 @@ import { Dimensions, Text, View } from 'react-native';
 import {
   LatestOrderCard,
   SVGS,
+  SearchBar,
   SectionSlider,
   colors,
   globalStyles,
@@ -63,20 +64,7 @@ export const OrdersScreen: React.FC<
           />
         </View>
         <View style={[globalStyles.flexRowAlCenter, globalStyles.pV12]}>
-          <TextInput
-            placeholder="Search by Order number"
-            style={[
-              { backgroundColor: colors['lightTheme'].secondary },
-              globalStyles.flex1,
-              globalStyles.borderRd8,
-              globalStyles.mV5,
-              globalStyles.mL12,
-              globalStyles.poppinMedium14,
-            ]}
-            underlineColor="transparent"
-            activeUnderlineColor="transparent"
-            left={<TextInput.Icon name="magnify" color="#808285" />}
-          />
+          <SearchBar placeholder="Search by Order Number" />
           <Icon
             name="sliders"
             type="font-awesome"

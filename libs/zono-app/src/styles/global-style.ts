@@ -61,6 +61,9 @@ export const globalStyles = StyleSheet.create({
   mR8: {
     marginRight: 8,
   },
+  mR12: {
+    marginRight: 12,
+  },
   m4: { margin: 4 },
   mV12: {
     marginVertical: 12,
@@ -75,14 +78,26 @@ export const globalStyles = StyleSheet.create({
   mH4: { marginHorizontal: 4 },
   mH12: { marginHorizontal: 12 },
   /*  ---  Paddings --- */
+  padding7: {
+    padding: 7,
+  },
   padding12: {
     padding: 12,
   },
   paddingHo25: {
     paddingHorizontal: 25,
   },
+  pT7: {
+    paddingTop: 7,
+  },
+  pH13: {
+    paddingHorizontal: 13,
+  },
   pH12: {
     paddingHorizontal: 12,
+  },
+  pV7: {
+    paddingVertical: 7,
   },
   pV6: {
     paddingVertical: 6,
@@ -97,6 +112,10 @@ export const globalStyles = StyleSheet.create({
     paddingTop: 10,
   },
   /*  ---  Borders --- */
+
+  borderRd3: {
+    borderRadius: 3,
+  },
   borderRd4: {
     borderRadius: 4,
   },
@@ -142,6 +161,14 @@ export const globalStyles = StyleSheet.create({
   poppinSemiBold16: {
     fontSize: 16,
     ...fonts.poppinsSemiBold,
+  },
+  poppinSemiBold18: {
+    fontSize: 18,
+    ...fonts.poppinsSemiBold,
+  },
+  poppinBold14: {
+    fontSize: 14,
+    ...fonts.poppinsBold,
   },
   poppinBold16: {
     fontSize: 16,
