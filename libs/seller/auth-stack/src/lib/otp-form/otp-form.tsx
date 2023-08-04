@@ -20,6 +20,7 @@ import {
   authenticate,
   dispatch,
   getCustomerInvite,
+  getIsAuthenticated,
   getOtp,
   getUser,
   useAppSelector,
@@ -128,7 +129,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           navigateToAddMobile && navigateToAddMobile(value);
         } else {
           fetchWorkspaces();
-          navigateTo(PHARMA_ROUTES.HOME_PAGE);
         }
       }
     } else if (verifyUserResponse.isError && verifyUserResponse.error) {
@@ -190,6 +190,15 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       }
     }
   }, [workspaces]);
+
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const navigateToFunc = useNavigate();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigateToFunc(PHARMA_ROUTES.HOME_PAGE);
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
     const submitOnEnter = (event: any) => {
