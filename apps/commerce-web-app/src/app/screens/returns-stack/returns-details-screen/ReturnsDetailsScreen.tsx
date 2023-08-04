@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ReturnDetailsHeader,
@@ -23,10 +23,9 @@ import {
   updateHeaderVisible,
   ListInputItemOptions,
   getSearchKey,
-  getConfigByTableKey,
   useGetReturnDetailsMutation,
   getSelectedPrincipalAccount,
-  getAppliedFilters
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -39,28 +38,25 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 
 const renderReturnDetailsSearchCard = (item: any, searchKey: string) => {
-  console.log("+++++++++++++++++++++++++++++++")
+  console.log('+++++++++++++++++++++++++++++++');
   return (
     <ReturndetailsSearchCard
       id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
-      title={highlight(
-        item?.productVariant?.name.toString() ?? '',
-        searchKey
-      )}
+      title={highlight(item?.productVariant?.name.toString() ?? '', searchKey)}
       batchNumber={item?.batchNumber ?? '-'}
       productSku={item?.productVariant?.sku ?? '-'}
-      expiryDate={"-"}
+      expiryDate={'-'}
       pts={getFormattedAmount(Number(item?.pts))}
       category={item?.category ?? '-'}
       orderedQty={item?.quantity}
       enableDivider={true}
-      handleNavigate={() => { }}
+      handleNavigate={() => {}}
     />
   );
 };
-
 
 export const ReturnsDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -73,7 +69,8 @@ export const ReturnsDetailsScreen: React.FC = () => {
   const pathname = location.pathname;
   const segments = pathname.split('/');
   const orderId = segments[segments.length - 1];
-
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
   //State Variables
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [isSearchShow, setIsSearchShow] = useState(false);
@@ -82,9 +79,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
   const [filterEmpty, setFilterEmpty] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [pageNo, setPageNo] = useState(1);
-  const [poPageNo, setPoPageNo] = useState(1);
   const [pageDetails, setPageSize] = useState(20);
-  const [poPageDetails, setPoPageSize] = useState(20);
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -93,26 +88,24 @@ export const ReturnsDetailsScreen: React.FC = () => {
 
   //RTK Store
   const searchTerm = useAppSelector(getSearchKey);
-  const principalWorkspaceDetails = useAppSelector(
-    getPrincipalWorkspaceDetails
-  );
-  const workspaceId = principalWorkspaceDetails?.sellerId;
-  const cfaView = principalWorkspaceDetails.isCfa;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [isEditMode, setIsEditMode] = useState(false);
-  const columnConfig = useAppSelector(getConfigByTableKey('returnDetails'));
-  const editColumnConfig = useAppSelector(
-    getConfigByTableKey('returnDetailsEdit')
-  );
   const selectedPrincipalName = useAppSelector(
     getSelectedPrincipalAccount
   )?.spaceName;
 
+  const draftColumnConfig = UseTableConfigSelector('DraftReturn');
+  const editColumnConfig = UseTableConfigSelector('ReturnDetailsEdit');
+  const columnConfig = UseTableConfigSelector('ReturnDetails');
+
   const appliedFilters = useAppSelector(getAppliedFilters);
 
-  const [fetchReturnDetails, returnDetailsResponse] = useGetReturnDetailsMutation();
-  const [fetchSearchReturnDetails, returnSearchDetailsResponse] = useGetReturnDetailsMutation();
-  const [fetchEnterReturnDetails, returnEnterDetailsResponse] = useGetReturnDetailsMutation();
+  const [fetchReturnDetails, returnDetailsResponse] =
+    useGetReturnDetailsMutation();
+  const [fetchSearchReturnDetails, returnSearchDetailsResponse] =
+    useGetReturnDetailsMutation();
+  const [fetchEnterReturnDetails, returnEnterDetailsResponse] =
+    useGetReturnDetailsMutation();
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -121,21 +114,18 @@ export const ReturnsDetailsScreen: React.FC = () => {
   };
 
   const onSelectPage = (pageSize: number) => {
-    // dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
-    setPoPageSize(pageSize);
     setPageNo(1);
   };
 
-
   const handleSearch = (eventType: string) => {
-    console.log("searchTerm",searchTerm)
+    console.log('searchTerm', searchTerm);
     if (selectedPrincipal) {
       const body = {
         returnOrderId: orderId,
         includeProduct: true,
         customerId: selectedPrincipal.inviteId,
-        searchKeyword: searchTerm
+        searchKeyword: searchTerm,
       };
 
       if (eventType === 'enterKey') {
@@ -149,17 +139,15 @@ export const ReturnsDetailsScreen: React.FC = () => {
           body,
         });
       }
-
     }
-  }
-
+  };
 
   useEffect(() => {
     if (selectedPrincipal) {
       const body = {
         returnOrderId: orderId,
         includeProduct: true,
-        customerId: selectedPrincipal.inviteId,
+        customerId: selectedPrincipal.inviteId || customerId,
       };
       fetchReturnDetails({
         workSpaceId: selectedPrincipal?.sellerId,
@@ -168,13 +156,11 @@ export const ReturnsDetailsScreen: React.FC = () => {
     }
   }, [selectedPrincipal, orderId]);
 
-
   useEffect(() => {
     if (searchTerm.length === 0) {
       setShowSearchCard(false);
     }
   }, [appliedFilters, searchTerm]);
-
 
   useEffect(() => {
     setShowSearchCard(true);
@@ -190,7 +176,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
       selectedPrincipalName &&
         navigate(
           PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          PHARMA_ROUTES.RETURNS_LIST
+            PHARMA_ROUTES.RETURNS_LIST
         );
     } else {
       navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.RETURNS_LIST, {
@@ -205,13 +191,12 @@ export const ReturnsDetailsScreen: React.FC = () => {
       style={{ flex: 1, marginHorizontal: 10 }}
     >
       <ReturnDetailsHeader
-        status={'DETAILS'}
         isNew={false}
         isEmpty={false}
         isEdit={isEditMode}
         setIsEdit={setIsEditMode}
         returnId={returnDetailsResponse?.data?.refOrderNumber}
-        ordStatus={returnDetailsResponse?.data?.status}
+        status={returnDetailsResponse?.data?.status}
         goBack={goBack}
       />
       <ReturnDetailsSummary
@@ -273,10 +258,10 @@ export const ReturnsDetailsScreen: React.FC = () => {
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : (
-                isSearchShow
-                  ? !_.isEmpty(returnEnterDetailsResponse?.data?.lines)
-                  : !_.isEmpty(returnDetailsResponse?.data?.lines)
-              ) ? (
+                  isSearchShow
+                    ? !_.isEmpty(returnEnterDetailsResponse?.data?.lines)
+                    : !_.isEmpty(returnDetailsResponse?.data?.lines)
+                ) ? (
                 <ReturnsDetailsList
                   data={
                     isSearchShow
@@ -288,8 +273,14 @@ export const ReturnsDetailsScreen: React.FC = () => {
                   setSortBy={setSortBy}
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
-                  columnConfig={isEditMode ? editColumnConfig : columnConfig}
-                  handleNavigate={() => { }}
+                  columnConfig={
+                    returnDetailsResponse?.data?.status === 'DRAFT'
+                      ? draftColumnConfig
+                      : isEditMode
+                      ? editColumnConfig
+                      : columnConfig
+                  }
+                  handleNavigate={() => {}}
                 />
               ) : (
                 <EmptyView
@@ -298,8 +289,8 @@ export const ReturnsDetailsScreen: React.FC = () => {
                     isSearchShow
                       ? 'No matching Return Order Details for the applied filter.'
                       : !filterEmpty
-                        ? 'Sorry, we couldn’t find any Return Order Details.'
-                        : 'No matching Return Order Details for the applied filter.'
+                      ? 'Sorry, we couldn’t find any Return Order Details.'
+                      : 'No matching Return Order Details for the applied filter.'
                   }
                   subHeader={''}
                 />

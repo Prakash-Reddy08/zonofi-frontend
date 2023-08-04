@@ -72,16 +72,18 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           if (fileSize.size > 5 && fileSize.unit === 'mb') {
             setStatus(Strings.FILE_SIZE_EXCEEDED_ERROR);
             setSuccess(false);
+          } else if (!ALLOWED_MIME_TYPES.includes(file.file.type)) {
+            setStatus(Strings.INVALID_FILE_FORMAT_ERROR);
+            setSuccess(false);
           } else {
-            if (ALLOWED_MIME_TYPES.includes(file.file.type)) {
-              const presignedUrl = await getPresignedUrl(file.file.type);
-              await UploadToS3(presignedUrl, file, onUploadProgress);
-              setSuccess(success);
-              setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
-            } else {
-              setStatus(Strings.INVALID_FILE_FORMAT_ERROR);
-              setSuccess(false);
-            }
+            const presignedUrl = await getPresignedUrl(file.file.type);
+            await UploadToS3(
+              presignedUrl,
+              { ...file, ...file.file },
+              onUploadProgress
+            );
+            setSuccess(success);
+            setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
           }
           setFileuploaded(true);
         }

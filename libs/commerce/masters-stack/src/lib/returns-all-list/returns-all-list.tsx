@@ -9,7 +9,6 @@ import {
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  Returns,
   ReturnOrder,
 } from '@zonofi/seller-rtk-store';
 import React, { useContext } from 'react';
@@ -19,7 +18,7 @@ import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import DownloadButton from '../download-button/download-button';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 
 export interface ReturnsAllListProps {
@@ -28,7 +27,7 @@ export interface ReturnsAllListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigate: (id: number) => void;
+  handleNavigate: (id: number, customerId: string) => void;
 }
 
 export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
@@ -54,7 +53,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
       <DownloadButton
         // invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: '' }))}
         fromTable={true}
-        onSubmit={() => { }}
+        onSubmit={() => {}}
         id={0}
       />
     </TouchableOpacity>
@@ -96,7 +95,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
                 marginBottom: 3,
                 textDecorationLine: 'underline',
               }}
-              onPress={() => { handleNavigate(item?.id) }}
+              onPress={() => handleNavigate(item?.id, item?.customerId)}
             >
               {item?.refOrderNumber}
             </Text>
@@ -113,7 +112,13 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
           companyName: !_.isEmpty(item?.cfaName) ? item?.cfaName : '-',
           profilePic: '',
           status: '',
-          onClick: () => { },
+          onClick: () => {},
+        },
+        cfaName: {
+          companyName: !_.isEmpty(item?.cfaName) ? item?.cfaName : '-',
+          profilePic: '',
+          status: '',
+          onClick: () => {},
         },
         download: (
           <DownloadView orderId={item?.id?.toString()} invoiceIds={[]} />

@@ -103,6 +103,7 @@ export interface BatchSearchResponse {
   invoiceLines?: InvoiceLine[];
   selectedInvoice?: InvoiceLine;
   pts?: number;
+  deleted?: boolean;
 }
 
 interface InvoiceLine {

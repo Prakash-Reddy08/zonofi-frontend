@@ -12,7 +12,6 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
-  highlight,
   getFormattedAmount,
   PHARMA_ROUTES,
   PHARMA_ROUTES_VARIABLES,
@@ -29,11 +28,9 @@ import {
   getSearchKey,
   updateSearchKey,
   updateSearchActive,
-  getConfigByTableKey,
   useGetReturnsMutation,
   getSelectedPrincipalAccount,
   updatePaginationKey,
-  clearAppliedFilter,
   getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -45,6 +42,7 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { ROUTES } from '../../../navigation';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 
 export const ReturnsScreen: React.FC = () => {
   //Constant Variables
@@ -88,7 +86,7 @@ export const ReturnsScreen: React.FC = () => {
   const [fetchSearchReturns, searchReturnsResponse] = useGetReturnsMutation();
   const [fetchEnterReturns, enterReturnsResponse] = useGetReturnsMutation();
 
-  const returnsAllColumnConfig = useAppSelector(getConfigByTableKey('returns'));
+  const returnsAllColumnConfig = UseTableConfigSelector('Returns');
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
   //State Variables Functions
@@ -119,16 +117,21 @@ export const ReturnsScreen: React.FC = () => {
     }
   };
 
-  const handleNavigate = (id: number) => {
+  const handleNavigate = (id: number, customerId: string) => {
     if (!cfaView) {
       navigate(
         PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
           PHARMA_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)
       );
     } else {
-      navigate(PHARMA_CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id), {
-        state: { selectedTab, pageNo },
-      });
+      navigate(
+        `${PHARMA_CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+          id
+        )}?customerId=${customerId}`,
+        {
+          state: { selectedTab, pageNo },
+        }
+      );
     }
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
@@ -154,9 +157,7 @@ export const ReturnsScreen: React.FC = () => {
         returnAmt={item?.grossTotal}
         enableDivider={true}
         cfaName={!_.isEmpty(item?.cfaName) ? item?.cfaName : '-'}
-        handleNavigate={(id) => {
-          handleNavigate(Number(id));
-        }}
+        handleNavigate={(id) => handleNavigate(Number(id), item?.customerId)}
         searchKey={searchKey}
       />
     );

@@ -9,6 +9,7 @@ import React, { useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _ from 'lodash';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsSummaryProps {
@@ -50,6 +51,8 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       setWidth(width);
     });
   };
+  const user = useGetLoggedInUserType();
+  const isCfa = user === 'cfa';
 
   const summaryData: Summary[] = [
     {
@@ -76,7 +79,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     },
     {
       id: 'cfa',
-      heading: 'CFA Name',
+      heading: isCfa ? 'DT Name' : 'CFA Name',
       value: cfaName ?? '-',
       underline: !_.isUndefined(cfaName),
       color: colors.steelBlue.color,
@@ -126,7 +129,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     >
       {width === 0 ? (
         <LoadingSpinner size={'large'} />
-      ) : status === 'draft' &&
+      ) : status === 'DRAFT' &&
         summaryData.find((x) => x.id === 'mode')?.value === 'manual' ? (
         summaryData
           .slice(1)

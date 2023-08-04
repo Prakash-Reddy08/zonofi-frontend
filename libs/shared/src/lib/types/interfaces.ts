@@ -17,10 +17,9 @@ export type ColumnKey =
   | CustomersColumnKey
   | OrderDetailsColumnKey
   | CfaCustomersColumnKey
-  | ReturnsAllColumnKey
-  | ReturnDetailsColumnKey;
+  | CustomerReturnDetailsColumnKey;
 
-export type ReturnDetailsColumnKey =
+export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
   | 'title'
   | 'quantity'
@@ -31,7 +30,7 @@ export type ReturnDetailsColumnKey =
   | 'cfaType'
   | 'cfaRemarks';
 
-export type ReturnDetailsEditColumnKey =
+export type CfaReturnDetailsEditColumnKey =
   | 'batchNumber'
   | 'title'
   | 'quantity'
@@ -42,7 +41,27 @@ export type ReturnDetailsEditColumnKey =
   | 'status'
   | 'actions';
 
-export type ReturnsAllColumnKey =
+export type CfaReturnDetailsColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'categoryExpiry'
+  | 'type'
+  | 'status';
+
+export type CustomerReturnsAllColumnKey =
+  | 'returnOrderNo'
+  | 'erpOrderNumber'
+  | 'date'
+  | 'status'
+  | 'returnAmt'
+  | 'batchCount'
+  | 'cfaName'
+  | 'download';
+
+export type CfaReturnsAllColumnKey =
   | 'returnOrderNo'
   | 'erpOrderNumber'
   | 'date'
@@ -309,14 +328,14 @@ export type CustomerManualReturnColumnKey =
   | 'returnQty'
   | 'delete';
 
-export type CustomerSubmitReturnColumnKey =
-  | 'batchNo'
-  | 'product'
+export type CustomerDraftReturnColumnKey =
+  | 'batchNumber'
+  | 'title'
   | 'expiryDate'
   | 'pts'
-  | 'invoiceNo'
+  | 'invoiceNumber'
   | 'category'
-  | 'returnQty';
+  | 'quantity';
 
 export type TableKey =
   | 'trackPO'
@@ -335,14 +354,18 @@ export type TableKey =
   | 'customerProducts'
   | 'cfaProducts'
   | 'principalProducts'
-  | 'returns'
-  | 'returnDetails'
-  | 'customerReturns'
-  | 'customerManualReturn'
-  | 'customerSubmitReturn'
   | 'bankAccounts'
   | 'upiIds'
-  | 'returnDetailsEdit';
+  | 'customerReturns'
+  | 'cfaReturns'
+  | 'cfaReturnDetails'
+  | 'cfaReturnDetailsEdit'
+  | 'cfaDraftReturn'
+  | 'cfaManualReturn'
+  | 'customerReturnDetails'
+  | 'customerReturnDetailsEdit'
+  | 'customerDraftReturn'
+  | 'customerManualReturn';
 
 export type BankAccountColumnKey =
   | 'bankName'
