@@ -39,7 +39,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _, { sum } from 'lodash';
 
@@ -50,12 +53,9 @@ export const ManualReturnScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const createColumnConfig = useAppSelector(
-    getConfigByTableKey('customerManualReturn')
-  );
-  const submitColumnConfig = useAppSelector(
-    getConfigByTableKey('customerSubmitReturn')
-  );
+  const createColumnConfig = UseTableConfigSelector('ManualReturn');
+  const submitColumnConfig = UseTableConfigSelector('DraftReturn');
+
   const searchKeyList = useAppSelector(getSearchKeyList);
   const [search, searchResults] = useBatchSearchMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -138,6 +138,7 @@ export const ManualReturnScreen: React.FC = () => {
                 ...x,
                 selectedInvoice: x.invoiceLines[0],
                 pts: Number(x.invoiceLines[0].listPrice),
+                deleted: false,
               }
             : { ...x, pts: Number(x.listPrice) };
         });
@@ -165,7 +166,7 @@ export const ManualReturnScreen: React.FC = () => {
     }
   }, [searchResults]);
 
-  const handleChange = (txt: string, id: any, field: string) => {
+  const handleChange = (txt: string, id: string, field: string) => {
     const temp = data.map((x) => {
       return x.id === id
         ? field === 'returnQty'
@@ -248,68 +249,78 @@ export const ManualReturnScreen: React.FC = () => {
   }, [createResponse]);
 
   const getRowDataMap = (data: BatchSearchResponse[]) => {
-    return data.map((item) => {
-      return {
-        id: item?.id,
-        batchNo: item?.batchCode,
-        product: [
-          item?.productVariant?.skuName,
-          <Text
-            style={{
-              ...theme.fontConfig.regular,
-              color: colors.steelBlue.color,
-              textDecorationLine: 'underline',
-              fontSize: 12,
-            }}
-            onPress={() => {
-              setProductId(item?.productVariantId);
-              setOpenDrawer(true);
-            }}
-          >
-            {item?.productVariant?.sku}
-          </Text>,
-        ],
-        expiryDate: moment(item?.expiryDate).format('DD/MM/YYYY'),
-        pts: getFormattedAmount(item?.pts),
-        invoiceNo: isEditMode
-          ? _.isEmpty(item.invoiceLines)
+    return data
+      .filter((x) => !x.deleted)
+      .map((item) => {
+        return {
+          id: item?.id,
+          batchNo: { list: [{ id: item?.id, mainText: item?.batchCode }] },
+          product: [
+            item?.productVariant?.skuName,
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.steelBlue.color,
+                textDecorationLine: 'underline',
+                fontSize: 12,
+              }}
+              onPress={() => {
+                setProductId(item?.productVariantId);
+                setOpenDrawer(true);
+              }}
+            >
+              {item?.productVariant?.sku}
+            </Text>,
+          ],
+          expiryDate: moment(item?.expiryDate).format('DD/MM/YYYY'),
+          pts: getFormattedAmount(item?.pts),
+          invoiceNo: isEditMode
+            ? _.isEmpty(item.invoiceLines)
+              ? {
+                  default: '',
+                  handleChange: (text, id) => handleChange(text, id, 'invoice'),
+                  placeHolder: 'Enter invoice no.',
+                }
+              : {
+                  list: item.invoiceLines.map((x) => {
+                    return { id: x.invoiceId, mainText: x.invoiceNumber };
+                  }),
+                  selectedValue: {
+                    id: item.selectedInvoice.invoiceId,
+                    mainText: item.selectedInvoice.invoiceNumber,
+                  },
+                  onSelect: handleSelect,
+                }
+            : item?.selectedInvoice?.invoiceNumber,
+          category:
+            item?.category === 'expired' ? (
+              <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+            ) : (
+              'Not Expired'
+            ),
+          returnQty: isEditMode
             ? {
-                default: '',
-                handleChange: (text, id) => handleChange(text, id, 'invoice'),
-                placeHolder: 'Enter invoice no.',
+                default: item?.returnQty ?? 0,
+                handleChange: (text, id) => handleChange(text, id, 'returnQty'),
               }
-            : {
-                list: item.invoiceLines.map((x) => {
-                  return { id: x.invoiceId, mainText: x.invoiceNumber };
-                }),
-                selectedValue: {
-                  id: item.selectedInvoice.invoiceId,
-                  mainText: item.selectedInvoice.invoiceNumber,
-                },
-                onSelect: handleSelect,
+            : item?.returnQty ?? 0,
+          delete: (
+            <TouchableOpacity
+              onPress={() =>
+                setData(
+                  data.map((x) => {
+                    return x.id === item.id
+                      ? { ...x, deleted: true, returnQty: 0 }
+                      : x;
+                  })
+                )
               }
-          : item?.selectedInvoice?.invoiceNumber,
-        category:
-          item?.category === 'expired' ? (
-            <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
-          ) : (
-            'Not Expired'
+            >
+              <Image source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }} />
+            </TouchableOpacity>
           ),
-        returnQty: isEditMode
-          ? {
-              default: item?.returnQty ?? 0,
-              handleChange: (text, id) => handleChange(text, id, 'returnQty'),
-            }
-          : item?.returnQty ?? 0,
-        delete: (
-          <TouchableOpacity
-            onPress={() => setData(data.filter((x) => x.id !== item.id))}
-          >
-            <Image source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }} />
-          </TouchableOpacity>
-        ),
-      };
-    });
+        };
+      });
   };
 
   const onCreate = () => {
@@ -382,7 +393,8 @@ export const ManualReturnScreen: React.FC = () => {
         status={'DRAFT'}
         isNew={!createResponse.isSuccess}
         isEmpty={
-          !data.some((x) => !_.isUndefined(x.returnQty) && x.returnQty !== 0)
+          _.isEmpty(data) ||
+          data.some((x) => _.isUndefined(x.returnQty) || x.returnQty === 0)
         }
         isEdit={isEditMode}
         setIsEdit={setIsEditMode}
@@ -395,13 +407,15 @@ export const ManualReturnScreen: React.FC = () => {
         }
       />
       <ReturnDetailsSummary
-        status={'draft'}
+        status={'DRAFT'}
         createdByName={'You'}
         createdAt={moment().format('DD/MM/YYYY, hh:mm A')}
         source={'manual'}
         returnAmt={sum(data.map((x) => x.pts))}
         skuCount={data.length !== 0 ? data.length.toString() : '-'}
-        cfaName={selectedCfa?.name}
+        cfaName={
+          selectedPrincipal?.isCfa ? selectedCustomer?.name : selectedCfa?.name
+        }
       />
       <LinearGradientCard
         cardStyle={{

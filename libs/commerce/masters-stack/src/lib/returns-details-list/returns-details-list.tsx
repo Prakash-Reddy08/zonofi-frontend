@@ -9,7 +9,7 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import { ReturnOrderLine } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -69,7 +69,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
                   marginBottom: 3,
                   textDecorationLine: 'underline',
                 }}
-                onPress={() => { }}
+                onPress={() => {}}
               >
                 {item?.productVariant?.sku}
               </Text>
@@ -77,7 +77,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           </View>
         ),
         quantity: isEdit
-          ? { default: item?.quantity, handleChange: () => { } }
+          ? { default: item?.quantity, handleChange: () => {} }
           : item?.quantity,
         expiryDate: '-',
         invoiceNumber: '-',
@@ -106,77 +106,69 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             {moment(item?.expiryDate).format('DD/MM/YYYY')}
           </Text>,
         ],
-        status: {
-          list: [
-            {
-              id: '1',
-              mainText: 'Accept',
-              icon: (
-                <Icon
-                  type="antdesign"
-                  name="checkcircle"
-                  size={12}
-                  color={theme.status.success}
-                />
-              ),
-              textStyle: {
-                ...theme.fontConfig.bold,
-                fontSize: 10,
-                color: theme.status.success,
-                lineHeight: 16,
-              },
-            },
-            {
-              id: '2',
-              mainText: 'Reject',
-              icon: (
-                <Icon
-                  type="antdesign"
-                  name="closecircle"
-                  size={12}
-                  color={theme.status.danger}
-                />
-              ),
-              textStyle: {
-                ...theme.fontConfig.bold,
-                fontSize: 10,
-                color: theme.status.danger,
-                lineHeight: 16,
-              },
-            },
-          ],
-          disable: true,
-        },
-        type: {
-          list:
-            item?.category === 'expired'
-              ? Object.keys(ExpiredReturnType).map((x, i) => {
-                return {
-                  id: i,
-                  mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
-                };
-              })
-              : Object.keys(NotExpiredReturnType).map((x, i) => {
-                return {
-                  id: i,
-                  mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
-                };
-              }),
-        },
+        status: isEdit
+          ? {
+              list: [
+                {
+                  id: '1',
+                  mainText: 'Accept',
+                  icon: (
+                    <Image
+                      source={{ uri: SVGS.AcceptTick, height: 12, width: 12 }}
+                    />
+                  ),
+                  textStyle: {
+                    ...theme.fontConfig.bold,
+                    fontSize: 10,
+                    color: theme.status.success,
+                    lineHeight: 16,
+                  },
+                },
+                {
+                  id: '2',
+                  mainText: 'Reject',
+                  icon: (
+                    <Image
+                      source={{ uri: SVGS.RejectCross, height: 12, width: 12 }}
+                    />
+                  ),
+                  textStyle: {
+                    ...theme.fontConfig.bold,
+                    fontSize: 10,
+                    color: theme.status.danger,
+                    lineHeight: 16,
+                  },
+                },
+              ],
+              disable: true,
+            }
+          : '-',
+        type: isEdit
+          ? {
+              list:
+                item?.category === 'expired'
+                  ? Object.keys(ExpiredReturnType).map((x, i) => {
+                      return {
+                        id: i,
+                        mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
+                      };
+                    })
+                  : Object.keys(NotExpiredReturnType).map((x, i) => {
+                      return {
+                        id: i,
+                        mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
+                      };
+                    }),
+            }
+          : '-',
         actions: (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Icon
-              type="ionicon"
-              name="chatbox-outline"
-              color="#808285"
-              size={16}
+            <Image
+              source={{ uri: SVGS.Comment, height: 16, width: 16 }}
               style={{ marginHorizontal: 3 }}
             />
-            <Icon
-              type="antdesign"
-              name="pluscircle"
-              color={colors.steelBlue.color}
-              size={16}
+            <Image
+              source={{ uri: SVGS.AddCircle, height: 16, width: 16 }}
               style={{ marginHorizontal: 3 }}
             />
           </View>

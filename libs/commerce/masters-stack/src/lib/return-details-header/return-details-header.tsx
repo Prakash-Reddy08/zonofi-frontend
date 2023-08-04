@@ -21,7 +21,6 @@ export interface ReturnDetailsHeaderProps {
   returnId?: string;
   onAction?: () => void;
   isLoading?: boolean;
-  ordStatus?: string;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -34,7 +33,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   returnId,
   onAction,
   isLoading,
-  ordStatus,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -153,10 +151,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       case 'DETAILS':
         return (
           <View style={styles.row}>
-              {hoverButton(0, 'Download', SVGS.Download)}
-              {hoverButton(1, 'Print', SVGS.CreateIcon)}
+            {hoverButton(0, 'Download', SVGS.Download)}
+            {hoverButton(1, 'Print', SVGS.CreateIcon)}
           </View>
-        )
+        );
       default:
         return null;
     }
@@ -204,12 +202,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         >
           {returnId ?? '-'}
         </Text>
-        <View style={{
-          marginHorizontal:10
-        }}>
+        <View style={{ marginHorizontal: 10 }}>
           <OrderStatusTags
-            orderStatus={getStatus(ordStatus ?? '')}
-            inList={true}
+            orderStatus={getStatus(status ?? '')}
+            inList={false}
           />
         </View>
       </View>

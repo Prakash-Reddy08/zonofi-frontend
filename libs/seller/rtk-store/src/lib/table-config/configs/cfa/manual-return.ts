@@ -1,7 +1,7 @@
-import { ColumnConfig, ReturnDetailsEditColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CfaReturnDetailsEditColumnKey } from '@zonofi/shared';
 
-export const returnDetailsEditConfig: Record<
-  ReturnDetailsEditColumnKey,
+export const cfaManualReturnConfig: Record<
+  CfaReturnDetailsEditColumnKey,
   ColumnConfig
 > = {
   batchNumber: {

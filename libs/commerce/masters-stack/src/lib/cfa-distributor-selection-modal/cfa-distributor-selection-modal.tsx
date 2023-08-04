@@ -40,9 +40,8 @@ export const CfaDistributorSelectionModal: React.FC<
   const [requiredList, setRequiredList] = useState<DropDownOptions[]>([]);
   const [getCustomerList, customerResponse] = useLazyGetCustomerListQuery();
   const isCfa = selectedPrincipal.isCfa;
-  const selectedValue = useAppSelector(
-    isCfa ? getSelectedCfa : getSelectedCustomerDetails
-  );
+  const selectedCfa = useAppSelector(getSelectedCfa);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   useEffect(() => {
     if (isCfa) {
@@ -115,6 +114,9 @@ export const CfaDistributorSelectionModal: React.FC<
     ? 'Find and choose the Distributor for whom you wish to place the returns order.'
     : 'Find and choose the CFA with whom you wish to place the returns order.';
 
+  const selectedValue = isCfa ? selectedCustomer : selectedCfa;
+  console.log(selectedValue, 'selectedValue');
+
   return (
     <Modal
       open={open}
@@ -175,15 +177,15 @@ export const CfaDistributorSelectionModal: React.FC<
             />
           </View>
           <Button
-            disabled={_.isUndefined(selectedValue)}
-            variant={selectedValue ? 'gradient' : 'plain'}
+            disabled={_.isEmpty(selectedValue.id)}
+            variant={!_.isEmpty(selectedValue.id) ? 'gradient' : 'plain'}
             plainColor={theme.disabledButton.background}
             gradientColors={Object.values(theme.gradientFilter)}
             text={'Continue'}
             textStyle={{
               ...theme.fontConfig.bold,
               fontSize: 16,
-              color: selectedValue
+              color: !_.isEmpty(selectedValue.id)
                 ? colors.white.color
                 : theme.disabledButton.text,
             }}
