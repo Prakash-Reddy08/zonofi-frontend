@@ -101,6 +101,7 @@ const CFACustomers: React.FC<cfaCustomersScreen> = () => {
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
+    setPageNo(1);
   };
 
   console.log('showSearchCard', showSearchCard);
@@ -376,7 +377,7 @@ const CFACustomers: React.FC<cfaCustomersScreen> = () => {
                     subHeader={' '}
                   />
                 ) : (
-                  // <CustomersData
+                  // <CustomersDatap
                   //   customersList={
                   //     isSearchShow
                   //       ? customerSearchEnterListRes?.data?.customers

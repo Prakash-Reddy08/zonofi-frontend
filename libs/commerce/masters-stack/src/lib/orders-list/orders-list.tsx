@@ -42,19 +42,25 @@ export const OrdersList: React.FC<OrdersListProps> = ({
 
   const DownloadView = ({
     orderId,
-    invoiceIds,
+    refOrderNumber,
+    invoices,
   }: {
     orderId: string;
-    invoiceIds: string[];
+    refOrderNumber: string;
+    invoices: {
+      id: string;
+      invoiceNumber: string;
+    }[];
   }) => (
     <TouchableOpacity>
       <DownloadButton
-        invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: '' }))}
+        invoices={invoices}
         fromTable={true}
         onSubmit={() => {
           downloadOrder({
             workspaceId: selectedPrincipal?.sellerId,
             orderId,
+            fileName: refOrderNumber
           });
         }}
         id={0}
@@ -74,42 +80,48 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           navigate: () => handleNavigate(item.id),
         },
         poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
-        orderDate: moment(item.createdAt).format('DD/MM/YYYY'),
+        orderDate: moment(item.createdAt).format('DD/MM/YYYY HH:mm:ss'),
         status: (
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
         coNo: '-',
         skuCount: item.skucount,
-        orderedValue: getFormattedAmount(Number(item.totalWithTax)),
+        orderedValue: getFormattedAmount(Math.round(Number(item.totalWithTax))),
         orderSaving: getFormattedAmount(Number(item.discount)),
         invoicedQty: item.invoice.totalQty,
-        invoicedAmt: getFormattedAmount(Number(item.invoice.totalAmount)),
+        invoicedAmt: getFormattedAmount(Math.round(Number(item.invoice.totalAmount))),
         download: (
           <DownloadView
             orderId={item?.id?.toString()}
-            invoiceIds={item?.invoice?.invoices?.map(({ id }) => id) ?? []}
+            refOrderNumber={item?.orderMetaData?.refOrderNumber || item?.id?.toString()}
+            invoices={
+              item?.invoiceSummary?.invoices?.map(({ invoiceId, invoiceNumber }) => ({
+                id: invoiceId || '',
+                invoiceNumber,
+              })) ?? []
+            }
           />
         ),
         subTotal: getFormattedAmount(Number(item.subTotal)),
-        orderedBy: item.createdBy || '-',
-        totalItems: item.totalQuantity,
+        orderedBy: item.createdByName || '-',
+        totalQty: Number(item?.totalQuantity ?? 0),
         totalOrderValue: getFormattedAmount(Number(item.totalWithTax)),
-        orderSavings: getFormattedAmount(Number(item.discount)),
         cfa: item.orderMetaData?.cfa,
         invoicedItems: item?.invoice?.invoicedItem,
         invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
         orderValue: getFormattedAmount(Number(item.totalWithTax)),
         divisions: item?.orderMetaData?.divisionName || '-',
+        headerDivision: item?.orderMetaData?.headDivisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
-        invoiceNo: item?.invoice?.invoiceLines?.[0]?.num ?? '-',
+        invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber?? '-',
         customerName: {
           companyName: item?.customerName,
-          profilePic:'',
+          profilePic: '',
           status: '',
-          onClick: () => { }
+          onClick: () => {},
         },
-        customerId: item?.customerId
+        customerId: item?.customerId,
       };
     });
   };

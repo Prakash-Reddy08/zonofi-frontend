@@ -71,6 +71,9 @@ export const AllInclusiveTable = (props: any) => {
     ExpandableComponent = null,
     isExpandable = false,
     wrapperClassName,
+    containerRef = null,
+    currentActiveIndex = -1,
+    listItemRefs,
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -95,6 +98,7 @@ export const AllInclusiveTable = (props: any) => {
         overflow: 'auto',
       }}
       className={wrapperClassName}
+      ref={containerRef}
     >
       <Table
         className="generic-table"
@@ -140,6 +144,7 @@ export const AllInclusiveTable = (props: any) => {
         <tbody>
           {tableInstance.getRowModel().rows.map((row, index) => {
             const evenRow = index % 2 === 0;
+            const isSelected = currentActiveIndex === index;
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td>
@@ -160,6 +165,7 @@ export const AllInclusiveTable = (props: any) => {
                     totalSubRowCounts: row.getParentRow()?.subRows.length || 0,
                   }),
                 }}
+                ref={(ref) => listItemRefs ? listItemRefs.current[index] = ref : ref}
               >
                 {row.getVisibleCells().map((cell) => (
                   <td
@@ -167,9 +173,12 @@ export const AllInclusiveTable = (props: any) => {
                     style={{
                       textAlign: 'left',
                       paddingLeft: 12,
-                      backgroundColor: evenRow
+                      backgroundColor: isSelected
+                        ? '#E1F9DC'
+                        : evenRow
                         ? theme.dropDown.background
                         : theme.table.secondRow,
+                      borderColor: isSelected ? '#689C4980' : 'transparent',
                     }}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

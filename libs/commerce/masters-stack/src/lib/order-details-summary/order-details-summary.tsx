@@ -1,4 +1,4 @@
-import { CreateOrderResponse, OrderedUserType } from '@zonofi/seller-rtk-store';
+import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
   LoadingSpinner,
@@ -15,6 +15,7 @@ import _, { isFinite } from 'lodash';
 export interface OrderDetailsSummaryProps {
   summary?: CreateOrderResponse;
   isCfaView: boolean;
+  onDownload?: () => void;
 }
 
 interface SummaryItem {
@@ -30,6 +31,7 @@ interface SummaryItem {
 export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   summary,
   isCfaView,
+  onDownload,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -41,6 +43,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       setWidth(width);
     });
   };
+
   const orderedUserTypeLookup: { [key: string]: string } = {
     C: 'Customer',
     CFA: 'CFA',
@@ -55,7 +58,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           ? summary?.poFile.poNumber
           : '-') ?? '-',
       color: '#4481B4',
-      underline: true,
+      underline: !_.isUndefined(summary?.poFile) && !_.isEmpty(summary?.poFile),
       size: isCfaView ? 1 : 2,
     },
     {
@@ -75,13 +78,24 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       header: 'SKU Count',
       value: summary?.skucount?.toString() ?? '-',
     },
-    { id: 'distributor', header: 'Distributor', value: '-' },
+    {
+      id: 'distributor',
+      header: 'Distributor',
+      value: summary?.customerName ?? '-',
+    },
     {
       id: 'orderedBy',
       header: 'Ordered By',
-      value:
-        summary?.createdByName ??
-        (orderedUserTypeLookup[summary?.userType || ''] || '-'),
+      value: `${summary?.createdByName ?? ''} (${
+        orderedUserTypeLookup[summary?.userType || ''] || '-'
+      })`,
+      color: '#4481B4',
+      underline: true,
+    },
+    {
+      id: 'cfaName',
+      header: 'CFA Name',
+      value: summary?.cfaName ?? '-',
       color: '#4481B4',
       underline: true,
       size: 2,
@@ -125,11 +139,10 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'invoicedItems',
       header: 'Invoiced Items',
-      value: `${
-        isFinite(Number(summary?.invoiceSummary?.invoicedItem))
+      value: `${isFinite(Number(summary?.invoiceSummary?.invoicedItem))
           ? summary?.invoiceSummary?.invoicedItem
           : 0
-      } Of ${isFinite(Number(summary?.skucount)) ? summary?.skucount : 0}`,
+        } Of ${isFinite(Number(summary?.skucount)) ? summary?.skucount : 0}`,
       bold: true,
     },
     {
@@ -140,7 +153,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     },
   ];
 
-  const itemWidth = width / 7;
+  const itemWidth = 1500 / 8;
 
   const displayData = (item: SummaryItem) => {
     const bold = item.bold ?? false;
@@ -148,6 +161,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
 
     return (
       <View
+        key={item?.id}
         style={[
           { width: itemWidth * size },
           item.id === 'netOrderValue' && {
@@ -161,7 +175,12 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             heading={item.header}
             list={
               <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-                <OrderTypeTag type={item.value} category="Order" />
+                <OrderTypeTag
+                  type={item.value}
+                  category="Order"
+                  fileDateTime={summary?.documentDate}
+                  downloadFile={onDownload}
+                />
               </View>
             }
             padding={true}

@@ -67,6 +67,7 @@ export const colors = {
   },
   white: {
     color: '#FFFFFF',
+    primaryColor: '#ededed',
     primary: '#FCFDFF',
     secondary: '#9295a5',
     tertiary: '#F7F8FA',
@@ -78,7 +79,7 @@ export const colors = {
     opacity10: 'rgba(146, 149, 165, 0.1)',
     opacity50: '#9295A580',
     primary: '#9399B0',
-    secondary: '#989db3',
+    secondary: '#29346280',
   },
   mediumSeaGreen: { color: '#34AA54', secondColor: '#Dffffb' },
 
@@ -317,4 +318,5 @@ export const colors = {
   americanSilver: { color: '#C9CCD6', opacity50: '#C9CCD680' },
   blueYonder: { color: '#53799F', opacity5: '#53799F0D' },
   sonicSilver: { color: '#797A7C' },
+  antiqueWhite: { color: '#F9E9D4', opacity40: '#F9E9D466' },
 };

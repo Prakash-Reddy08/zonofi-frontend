@@ -22,11 +22,13 @@ import { Button } from '../button/button';
 export interface OfferTooltipProps {
   variant: 'Offer Applied' | 'Offer Missed' | 'Free Product' | 'Discount';
   promotionId: number;
+  text?: string;
 }
 
 export const OfferTooltip: React.FC<OfferTooltipProps> = ({
   variant,
   promotionId,
+  text,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -97,14 +99,14 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         <View style={{ marginLeft: -10 }}>
           <DetailsItem
             heading="Scheme Code"
-            value={schemeResponse.data?.promotionCode ?? ''}
+            value={schemeResponse.data?.id ?? ''}
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
           />
           <DetailsItem
             heading="PTS"
-            value={getFormattedAmount(schemeResponse.data?.pts)}
+            value={getFormattedAmount((schemeResponse?.data?.pts ?? 0) / 100)}
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}
@@ -192,10 +194,6 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         {
           padding: 16,
           maxWidth: 250,
-          shadowColor: colors.black.color,
-          shadowOpacity: 0.08,
-          shadowRadius: 12,
-          shadowOffset: { height: 4, width: 0 },
         },
       ]}
     >
@@ -238,7 +236,7 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
         <View style={{ marginLeft: -4 }}>
           <Tag
             style={tagStyle}
-            label={variant}
+            label={text ? text : variant}
             iconRight={
               offerApplied || offerMissed ? (
                 <Image

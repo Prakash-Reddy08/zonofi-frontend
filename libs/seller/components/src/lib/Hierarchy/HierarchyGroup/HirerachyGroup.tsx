@@ -20,24 +20,33 @@ import {
   useUpdateHierarchyNameMutation,
 } from '@zonofi/seller-rtk-store';
 import { isWeb } from '@zonofi/seller-utilities';
-import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import {
+  ThemeContext,
+  LinearGradientCard,
+  PHARMA_COMMUNICATION_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
+  PHARMA_ROUTES,
+} from '@zonofi/shared';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const HirerachyGroup = () => {
-  const linkTo = useLinkTo();
-  const isFocused = useIsFocused();
+  const navigate = useNavigate();
+  // const isFocused = useIsFocused();
   const [treeNodeData, setTreeNodeData] = useState({});
   const [groupsData, setGroupsData] = useState(new Map());
   const [parentArray, setParentArray] = useState([]);
-  const navigation = useNavigation();
   const getParentGroupID = (arr, prevParentId) => {
-    const parentGroup = arr && arr.filter((g) => g.parentDimensionId === prevParentId);
+    const parentGroup =
+      arr && arr.filter((g) => g.parentDimensionId === prevParentId);
     return parentGroup && parentGroup[0];
   };
-  const route = useRoute();
   const [getHierarchy] = useLazyGetHierarchyListQuery();
   const workspaceData = useAppSelector(getWorkspace);
   //@ts-ignore
-  const groupsHierarchyId = route?.params?.id;
+
+  const [searchParams] = useSearchParams();
+  const groupsHierarchyId = searchParams.get('id');
+
   const hierarchyItem = getHierarchyItemById(groupsHierarchyId);
   const [updateHierarchyName, updateHierarchyNameResponse] =
     useUpdateHierarchyNameMutation();
@@ -54,6 +63,7 @@ const HirerachyGroup = () => {
       workspaceId: workspaceData?.id,
       groupsHierarchyId: groupsHierarchyId,
     }).unwrap();
+    console.log(response, 'response debug');
     const dimensionArray = response[0].groupsHierarchyDimensions;
     // let dimensionArray = data12[0].groupsHierarchyDimensions;
     //converting api response to level wise array based on parentGroupId
@@ -77,9 +87,14 @@ const HirerachyGroup = () => {
     }
   };
 
-  useEffect(() => {
-    buildData();
-  }, [isFocused]);
+  useEffect(
+    () => {
+      buildData();
+    },
+    [
+      // isFocused
+    ]
+  );
 
   const removeIdFromArray = (id: string) => {
     const tempArray = parentArray;
@@ -234,21 +249,20 @@ const HirerachyGroup = () => {
 
   const onAddGroups = (item, id) => {
     const groupsName = getGroupsName(item.name, id);
-    linkTo(
-      `/admin/hierarchy/creategroups?id=${item?.id}&name=${groupsName}&parentGroupId=${id}`
+    navigate(
+      PHARMA_ROUTES_VARIABLES.HIERARCHY_GROUP_CREATE({
+        itemId: item?.id,
+        groupsName: groupsName,
+        parentGroupId: id,
+      })
     );
   };
 
   const goBack = () => {
     if (isWeb()) {
-      navigation.reset({
-        //@ts-ignore
-        routes: [{ name: 'hierarchy' }],
-      });
-      //@ts-ignore
-      navigation.navigate('hierarchy', { screen: 'list' });
+      navigate(PHARMA_ROUTES.HIERARCHY_LIST);
     } else {
-      navigation.goBack();
+      navigate(-1);
     }
   };
 
@@ -313,26 +327,26 @@ const HirerachyGroup = () => {
         }}
       >
         <ScrollView>
-        {Object.keys(treeNodeData).length > 0 && (
-          <View
-            style={{
-              borderColor: theme.input.border,
-              borderWidth: 1,
-              margin: 15,
-              borderRadius: 6,
-            }}
-          >
-            <GroupSegmentation
-              nodeData={treeNodeData}
-              onAddGroups={onAddGroups}
-              groupsData={groupsData}
-              onExpand={onExpand}
-              hirarchyName={hierarchyItem?.name ?? 'Unknown'}
-              editGroupName={editGroupName}
-            />
-          </View>
-        )}
-      </ScrollView>
+          {Object.keys(treeNodeData).length > 0 && (
+            <View
+              style={{
+                borderColor: theme.input.border,
+                borderWidth: 1,
+                margin: 15,
+                borderRadius: 6,
+              }}
+            >
+              <GroupSegmentation
+                nodeData={treeNodeData}
+                onAddGroups={onAddGroups}
+                groupsData={groupsData}
+                onExpand={onExpand}
+                hirarchyName={hierarchyItem?.name ?? 'Unknown'}
+                editGroupName={editGroupName}
+              />
+            </View>
+          )}
+        </ScrollView>
       </LinearGradientCard>
     </View>
   );

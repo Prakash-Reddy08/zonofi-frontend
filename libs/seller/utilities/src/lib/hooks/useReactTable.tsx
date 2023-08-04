@@ -213,7 +213,7 @@ export const useReactTableCell = (
         justifyContent: alignment ? alignment : 'flex-start',
         paddingLeft: index === 0 ? 10 : 0,
         alignItems: 'center',
-        paddingRight: alignment === 'flex-end' ? '8px' : 0, //added to offset render from divider line incase of actions
+        paddingRight: alignment === 'flex-end' ? 0 : 0, //added to offset render from divider line incase of actions
       },
       standardCellTextStyle: {
         fontSize: 16,
@@ -230,7 +230,7 @@ export const useReactTableCell = (
         justifyContent: alignment ? alignment : 'flex-start',
         paddingLeft: index === 0 ? 10 : 0,
         alignItems: 'center',
-        paddingRight: alignment === 'flex-end' ? '8px' : 0, //added to offset render from divider line incase of actions
+        paddingRight: alignment === 'flex-end' ? 0 : 0, //added to offset render from divider line incase of actions
         marginBlockStart: '0.5em',
         marginBlockEnd: '0.5em',
       },
@@ -304,8 +304,17 @@ export const useReactTableCell = (
             navigate={value?.navigate}
           />
         );
+      case 'component':
+        return value;
       case 'addToCart':
-        return value.enabled ? <AddToCart selectedOrder={value} /> : null;
+        return value.enabled ? (
+          <View style={{ alignItems: 'center' }}>
+            <AddToCart
+              selectedOrder={value}
+              keyboardItemMetaData={value?.keyboardItemMetaData}
+            />
+          </View>
+        ) : null;
       case 'textWidOfferTooltip': {
         return (
           <TextWithOffer text={value?.text} promotionId={value?.promotionId} />
@@ -315,23 +324,25 @@ export const useReactTableCell = (
         return (
           <View style={cellStyles.multiLineCellStyle}>
             <View>
-              {value.map((line: any) =>
-                _.isString(line) ? (
-                  <Text style={cellStyles.multiLineCellTextStyle}>{line}</Text>
-                ) : (
-                  line
-                )
-              )}
+              {value?.map((line: any) => (
+                <Text style={cellStyles.multiLineCellTextStyle}>{line}</Text>
+              ))}
             </View>
           </View>
         );
       case 'dropdown':
-        return <SearchDropDown optionList={value.list} />;
+        return value.list ? (
+          <SearchDropDown
+            optionList={value.list}
+            initialValue={value.selectedValue || value.list[0]}
+            disableSearch={value?.disable}
+          />
+        ) : null;
       case 'textinput':
         return (
           <View
             style={{
-              paddingVertical: 10,
+              paddingVertical: 5,
               paddingHorizontal: 3,
               borderRadius: 4,
               borderColor: theme.dropDown.borderColor,
@@ -339,19 +350,57 @@ export const useReactTableCell = (
             }}
           >
             <TextInput
-              value={value.text}
-              onChangeText={(text) => value.setText(text)}
+              defaultValue={value?.default}
+              placeholder={value?.placeHolder}
               placeholderTextColor={theme.input.placeHolder}
               style={{
                 width: '100%',
                 color: theme.text.primary,
                 fontSize: 16,
                 ...theme.fontConfig.regular,
-                textAlign: value.align ?? 'left',
+                textAlign: alignment === 'flex-end' ? 'right' : 'left',
               }}
+              onBlur={(e) =>
+                value.handleChange(e.nativeEvent.text, data?.row.original?.id)
+              }
             />
           </View>
         );
+      case 'dropdownOrInput':
+        return value.list ? (
+          <SearchDropDown
+            optionList={value.list}
+            initialValue={value.selectedValue || value.list[0]}
+            onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
+          />
+        ) : (
+          <View
+            style={{
+              paddingVertical: 5,
+              paddingHorizontal: 3,
+              borderRadius: 4,
+              borderColor: theme.dropDown.borderColor,
+              borderWidth: 1,
+            }}
+          >
+            <TextInput
+              defaultValue={value?.default}
+              placeholder={value.placeHolder}
+              placeholderTextColor={theme.input.placeHolder}
+              style={{
+                width: '100%',
+                color: theme.text.primary,
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                textAlign: alignment === 'flex-end' ? 'right' : 'left',
+              }}
+              onBlur={(e) =>
+                value.handleChange(e.nativeEvent.text, data?.row.original?.id)
+              }
+            />
+          </View>
+        );
+
       default:
         return (
           <View style={cellStyles.standardCellStyle}>
@@ -386,7 +435,7 @@ export const useReactTableCell = (
     )
     .map((id, i) => {
       const key = id as ColumnKey;
-      if (!columnConfig[key].isActionable || columnConfig[key].isComponent) {
+      if (!columnConfig[key].isActionable) {
         return {
           id,
           header: () => tableHeader(columnConfig[key]),

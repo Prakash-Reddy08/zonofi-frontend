@@ -13,6 +13,7 @@ import {
   useLazyListCartQuery,
   POLineData,
   CartPOFileDisplayData,
+  PoFile,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -28,7 +29,7 @@ import _ from 'lodash';
 import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
 export const OrdersCart: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -42,6 +43,7 @@ export const OrdersCart: React.FC = () => {
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
+  const [filteredCartData, setFilteredCartData] = useState<PoFile[]>([]);
 
   const getCustomerId = () => {
     let customerId = null;
@@ -54,6 +56,17 @@ export const OrdersCart: React.FC = () => {
     return customerId;
   };
 
+  useEffect(() => {
+    if (response?.data && response?.isSuccess) {
+      const filteredCartData = response.data?.files?.filter((file) =>
+        !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(file.status)
+          ? (file?.lines?.length || 0) > 0
+          : true
+      );
+      setFilteredCartData(filteredCartData);
+    }
+  }, [response]);
+
   const createFetchBody = (customerId: string) => ({
     customerId,
     includeActiveOrders: true,
@@ -62,7 +75,7 @@ export const OrdersCart: React.FC = () => {
 
   const getCartList = () => {
     const customerId = getCustomerId();
-    if (customerId !== null) {
+    if (!_.isNull(customerId) && !_.isEmpty(customerId)) {
       fetch({
         workspaceId: selectedPrincipal.sellerId,
         body: createFetchBody(customerId),
@@ -148,17 +161,21 @@ export const OrdersCart: React.FC = () => {
     poFileId: string
   ) => {
     const discount = Number(line?.linePrice) - Number(line.discountedLinePrice);
+    //@ts-ignore
+    const POlines: POLineData[] = response?.data?.files.find(obj => obj.id === poFileId)?.lines;
     return {
       poFileLineId: line.id,
       importSource: line.modeOfOrder,
-      productId: line.productVariantId || Number(line.product.sku),
+      productId: line.productVariantId || line.product.productVariantId || 0,
       orderLineId: line.orderLineId,
       skuCode: {
         title: line.product.sku,
         image: null,
         isHyperLink: true,
         navigate: () =>
-          handleNavigate(line.productVariantId || Number(line.product.sku)),
+          handleNavigate(
+            line.productVariantId || line.product.productVariantId || 0
+          ),
       },
       productTitle: [
         line?.product?.description && !_.isEmpty(line?.product?.description) ? (
@@ -250,35 +267,46 @@ export const OrdersCart: React.FC = () => {
         : '-',
       moq: line?.product?.MOQ ?? 0,
       quantity: line.quantity,
-      action:
-        line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
-          <AddToCart
-            selectedOrder={{
-              id: line.productVariantId || line.product.sku,
-              orderLineId: line.orderLineId,
-              poFileLineId: line.id,
-              poFileId: poFileId,
-              minOrderQty: line?.product?.MOQ,
-              packSize: line?.product?.packSize,
-            }}
-            fromCart={true}
-            minWidth={150}
-            defaultMOQ={line?.product?.MOQ}
-          />
-        ) : (
-          <FindAndMapProduct
-            mappingData={{
-              id: line.id,
-              poFileId: poFileId,
-              distributorErpSku: line.product.sku.toString(),
-              distributorProductName: line.product.description,
-              pts: Number(line.unitPrice),
-              source: line.modeOfOrder,
-              currentStock: line.quantity,
-            }}
-            fromCart={true}
-          />
-        ),
+      action: (
+        <View
+          style={{
+            alignItems: 'flex-end',
+            paddingRight: 3,
+            paddingVertical: 2,
+          }}
+        >
+          {line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
+            <AddToCart
+              selectedOrder={{
+                id: line?.product?.productVariantId,
+                orderLineId: line.orderLineId,
+                poFileLineId: line.id,
+                poFileId: poFileId,
+                minOrderQty: line?.product?.MOQ,
+                packSize: line?.product?.packSize,
+              }}
+              fromCart={true}
+              minWidth={150}
+              defaultMOQ={line?.product?.MOQ}
+            />
+          ) : (
+            <FindAndMapProduct
+              mappingData={{
+                id: line.id,
+                poFileId: poFileId,
+                distributorErpSku: line.product.sku.toString(),
+                distributorProductName: line.product.description,
+                pts: Number(line.unitPrice),
+                source: line.modeOfOrder,
+                currentStock: line.quantity,
+                mappingErrorMessage: line.errorMessage,
+              }}
+              fromCart={true}
+              lines={POlines}
+            />
+          )}
+        </View>
+      ),
     };
   };
 
@@ -333,12 +361,12 @@ export const OrdersCart: React.FC = () => {
   return (
     <>
       <MiniCart
-        cartData={response.data?.files ?? []}
+        cartData={filteredCartData}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
       />
       <ExtendedOrdersCart
-        cartData={response.data?.files ?? []}
+        cartData={filteredCartData}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
       />

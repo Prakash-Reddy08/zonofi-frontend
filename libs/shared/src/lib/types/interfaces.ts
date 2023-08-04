@@ -2,6 +2,7 @@ import { InputKeyboardType } from './enum';
 import { ValidationRule } from '../helpers/function-types';
 import { ReactElement } from 'react';
 import { type } from 'os';
+import { StyleProp, TextStyle } from 'react-native';
 
 export interface ValidationResult {
   error?: string;
@@ -18,9 +19,51 @@ export type ColumnKey =
   | CustomersColumnKey
   | OrderDetailsColumnKey
   | CfaCustomersColumnKey
-  | ReturnsAllColumnKey;
+  | CustomerReturnDetailsColumnKey;
 
-export type ReturnsAllColumnKey =
+export type CustomerReturnDetailsColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'expiryDate'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'category'
+  | 'cfaType'
+  | 'cfaRemarks';
+
+export type CfaReturnDetailsEditColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'categoryExpiry'
+  | 'type'
+  | 'status'
+  | 'actions';
+
+export type CfaReturnDetailsColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'categoryExpiry'
+  | 'type'
+  | 'status';
+
+export type CustomerReturnsAllColumnKey =
+  | 'returnOrderNo'
+  | 'erpOrderNumber'
+  | 'date'
+  | 'status'
+  | 'returnAmt'
+  | 'batchCount'
+  | 'cfaName'
+  | 'download';
+
+export type CfaReturnsAllColumnKey =
   | 'returnOrderNo'
   | 'erpOrderNumber'
   | 'date'
@@ -41,7 +84,8 @@ export type TrackPOColumnKey =
   | 'invoicedAmount'
   | 'download'
   | 'invoicedItems'
-  | 'invoicedValue';
+  | 'invoicedValue'
+  | 'orderedBy';
 
 export type PrincipalOrdersColumnKey =
   | 'orderNo'
@@ -58,14 +102,14 @@ export type PrincipalOrdersColumnKey =
   | 'download'
   | 'subTotal'
   | 'orderedBy'
-  | 'totalItems'
+  | 'totalQty'
   | 'totalOrderValue'
-  | 'orderSavings'
   | 'divisions'
   | 'cfa'
   | 'invoicedItems'
   | 'invoicedValue'
-  | 'orderValue';
+  | 'orderValue'
+  | 'headerDivision';
 
 export type CustomerOrdersColumnKey =
   | 'orderNo'
@@ -82,14 +126,14 @@ export type CustomerOrdersColumnKey =
   | 'download'
   | 'subTotal'
   | 'orderedBy'
-  | 'totalItems'
+  | 'totalQty'
   | 'totalOrderValue'
-  | 'orderSavings'
   | 'divisions'
   | 'cfa'
   | 'invoicedItems'
   | 'invoicedValue'
-  | 'orderValue';
+  | 'orderValue'
+  | 'headerDivision';
 
 export type CfaOrdersColumnKey =
   | 'orderNo'
@@ -106,11 +150,12 @@ export type CfaOrdersColumnKey =
   | 'invoicedAmt'
   | 'download'
   | 'orderedBy'
-  | 'totalItems'
-  | 'orderSavings'
+  | 'totalQty'
   | 'divisions'
   | 'bouncedAmt'
-  | 'bouncedQty';
+  | 'bouncedQty'
+  | 'headerDivision'
+  | 'cfa';
 
 export type PrincipalSchemesColumnKey =
   | 'schemeCode'
@@ -203,7 +248,7 @@ export type OrderDetailsColumnKey =
   // | 'recommendedOrderValue'
   | 'scheme'
   | 'division'
-  // | 'headerDivision'
+  | 'headerDivision'
   // | 'cfaName'
   | 'actualNumberOfPlacedItems'
   | 'actualValueOfPlacedItems'
@@ -283,6 +328,24 @@ export type BatchNumberLookupColumnKey =
   | 'category'
   | 'returnQty'
   | 'status';
+export type CustomerManualReturnColumnKey =
+  | 'batchNo'
+  | 'product'
+  | 'expiryDate'
+  | 'pts'
+  | 'invoiceNo'
+  | 'category'
+  | 'returnQty'
+  | 'delete';
+
+export type CustomerDraftReturnColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'expiryDate'
+  | 'pts'
+  | 'invoiceNumber'
+  | 'category'
+  | 'quantity';
 
 export type TableKey =
   | 'trackPO'
@@ -301,15 +364,39 @@ export type TableKey =
   | 'customerProducts'
   | 'cfaProducts'
   | 'principalProducts'
+  | 'batchNumberLookupConfig'
+  | 'bankAccounts'
+  | 'upiIds'
   | 'customerReturns'
-  | 'batchNumberLookupConfig';
+  | 'cfaReturns'
+  | 'cfaReturnDetails'
+  | 'cfaReturnDetailsEdit'
+  | 'cfaDraftReturn'
+  | 'cfaManualReturn'
+  | 'customerReturnDetails'
+  | 'customerReturnDetailsEdit'
+  | 'customerDraftReturn'
+  | 'customerManualReturn';
+
+export type BankAccountColumnKey =
+  | 'bankName'
+  | 'accountNumber'
+  | 'accountHolderName'
+  | 'ifscCode'
+  | 'alias'
+  | 'settings';
+
+export type UPIIdColumnKey =
+  | 'UPIId'
+  | 'phoneNumber'
+  | 'UPIAccountHolderName'
+  | 'settings';
 
 export interface ColumnConfig {
   name: string;
   field?: string;
   sortField?: string;
   isAdditional?: boolean;
-  isComponent?: boolean;
   isActionable?: boolean;
   alignment?:
     | 'flex-start'
@@ -322,6 +409,7 @@ export interface ColumnConfig {
   isVisible?: boolean;
   isCheckboxField?: boolean;
   checkboxIcon?: string;
+  isComponent?: boolean;
   handleCheckboxClick?: () => void;
   color?: string;
   headerExtra?: {
@@ -429,6 +517,7 @@ export interface DropDownOptions {
   subText?: string;
   icon?: React.ReactChild;
   id: string;
+  textStyle?: StyleProp<TextStyle>;
 }
 
 export interface FileUploadOutput {
@@ -455,9 +544,9 @@ export interface TagStyle {
   borderRadius: number;
 }
 
-export interface TooltipStyle{
-  color?:string;
-  text?:string;
+export interface TooltipStyle {
+  color?: string;
+  text?: string;
 }
 export interface Theme {
   primary: string;
@@ -676,12 +765,12 @@ export interface Theme {
     email: TagStyle;
     manual: TagStyle;
   };
-  returnTooltipTags:{
-    accepted:TooltipStyle,
-    rejected:TooltipStyle,
-    templateNotFound:TooltipStyle,
-    ticketCreated:TooltipStyle,
-  }
+  returnTooltipTags: {
+    accepted: TooltipStyle;
+    rejected: TooltipStyle;
+    templateNotFound: TooltipStyle;
+    ticketCreated: TooltipStyle;
+  };
   orderStatusTags: {
     submitted: TagStyle;
     waiting: TagStyle;

@@ -112,7 +112,8 @@ export interface ProductVariants {
   division?: Divisions[];
   MRP: number;
   PTR?: number;
-  cfa?: Cfa[];
+  cfas?: Cfa[];
+  cfa: Cfa[];
   collections?: string[];
   isSpecial?: string;
   stock?: number;
@@ -150,9 +151,8 @@ export interface ProductsTaxCategory {
 }
 
 export interface ProductsRequestBody {
-  includeFacets: boolean;
+  includeFacets?: boolean;
   searchKey?: string;
-  // facetFilter?: FacetFilter[];
   includeDivisions?: boolean;
   includeCfas?: boolean;
   includeCollections?: boolean;

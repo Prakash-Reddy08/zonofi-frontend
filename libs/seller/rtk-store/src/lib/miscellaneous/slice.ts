@@ -1,6 +1,12 @@
+/* eslint-disable @typescript-eslint/no-empty-function */
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { AppParams, Miscellaneous, ChannelType } from './model';
+import {
+  AppParams,
+  Miscellaneous,
+  ChannelType,
+  NavigateFunctions,
+} from './model';
 import { EventType, Notification } from '@notifee/react-native';
 import moment from 'moment';
 import { OrderImportSourceEnum } from '@zonofi/shared';
@@ -26,6 +32,16 @@ export const initialMiscellaneousState: Miscellaneous = {
   headerVisible: true,
   runTour: false,
   selectedCartTab: OrderImportSourceEnum.MANUAL,
+  isZonoMoney: false,
+  activeKeyboardHandler: () => {},
+  navigateFunctions: {
+    navigateToOrders: () => {},
+    navigateToManualOrderFromCreateOrderDropdown: () => {},
+    navigateToUploadOrderFromCreateOrderDropdown: () => {},
+    navigateToCustomersManualOrder: () => {},
+    navigateToCustomersUploadOrder: () => {},
+    navigateToCreateManualReturn: () => {},
+  },
 };
 
 export const miscellaneousSlice = createSlice({
@@ -113,6 +129,15 @@ export const miscellaneousSlice = createSlice({
     updateCartTab(state, action: PayloadAction<OrderImportSourceEnum>) {
       state.selectedCartTab = action.payload;
     },
+    updateIsZonoMoneyState(state, action: PayloadAction<boolean>) {
+      state.isZonoMoney = action.payload;
+    },
+    updateActiveKeyboardHandler(state, action: PayloadAction<any>) {
+      state.activeKeyboardHandler = action.payload;
+    },
+    updateNavigateFunctions(state, action: PayloadAction<any>) {
+      state.navigateFunctions = action.payload;
+    },
   },
 });
 
@@ -135,6 +160,9 @@ export const {
   updateHeaderVisible,
   updateRunTour,
   updateCartTab,
+  updateIsZonoMoneyState,
+  updateActiveKeyboardHandler,
+  updateNavigateFunctions,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -205,4 +233,18 @@ export const getTourState = createSelector(
 export const getSelectedCartTab = createSelector(
   getMiscellaneousSliceState,
   (state) => state.selectedCartTab
+);
+
+export const getIsZonoMoneyState = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.isZonoMoney
+);
+export const getActiveKeyboardHandler = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.activeKeyboardHandler
+);
+
+export const getNavigateFunctions = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.navigateFunctions
 );

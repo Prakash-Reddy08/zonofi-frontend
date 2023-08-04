@@ -34,6 +34,14 @@ export interface User {
   workspaceId?: string;
   workspaceRoles?: string[];
   inviteUserType?: string;
+  inviteDetails?: any;
+  customerCFADivisions?: {
+    id: string;
+    cfaDivisionCode: string;
+    state: string;
+    name: string;
+    divisions: any[];
+  }[];
 }
 
 export interface SendOTPRequest {

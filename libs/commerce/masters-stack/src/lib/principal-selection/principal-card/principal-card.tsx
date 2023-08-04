@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 
 import { StyleSheet, Text, View, Image } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -7,21 +7,30 @@ import {
   updateSelectedPrincipal,
   Principal,
   CustomerSummaryResponse,
+  useAppSelector,
+  getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, Avatar } from '@zonofi/shared';
+import {
+  ThemeContext,
+  Avatar,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
+} from '@zonofi/shared';
 import { colors, currencyFormat } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
 
 interface principalCardProps {
-  navigateTo: (screen: string, params: any) => void;
+  navigateTo: (customerName: any) => void;
   principal: Principal;
   summary: CustomerSummaryResponse | undefined;
   isLoading?: boolean;
+  navigate?: (path: string) => void;
 }
 
 export const PrincipalCard = (props: principalCardProps) => {
-  const { navigateTo, principal, summary } = props;
+  const { navigateTo, principal, summary, navigate } = props;
+  const [prinicalUpdating, setPrincipalUpdating] = useState(false);
   const linkTo = useLinkTo();
 
   const imageChar = (name: string) => {
@@ -30,8 +39,10 @@ export const PrincipalCard = (props: principalCardProps) => {
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   const updateSelectedPrincipalData = () => {
+    setPrincipalUpdating(true);
     dispatch(
       updateSelectedPrincipal({
         customerName: principal.spaceName,
@@ -42,6 +53,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         workspaceId: principal?.clientWorkspaceId,
       })
     );
+    navigateTo(principal.spaceName);
   };
 
   const renderInfo = (
@@ -85,33 +97,54 @@ export const PrincipalCard = (props: principalCardProps) => {
     );
   };
 
-  const navigateToPrincipalScreen = (screen: string) => {
+  const navigateToPrincipalScreen = (screen: string, principalName: string) => {
     updateSelectedPrincipalData();
     switch (screen) {
       case 'Orders':
-        linkTo('/admin/principal/orders');
+        navigate &&
+          navigate(
+            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              PHARMA_ROUTES.ORDERS_LIST
+          );
         break;
       case 'Schemes':
-        linkTo('/admin/principal/schemes');
+        //  navigate && navigate(PHARM)
+        navigate &&
+          navigate(
+            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              PHARMA_ROUTES.SCHEMES_LIST
+          );
         break;
       case 'Ledgers':
-        linkTo('/admin/principal/ledger');
+        navigate &&
+          navigate(
+            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              PHARMA_ROUTES.LEDGERS_LIST
+          );
         break;
       case 'Products':
-        linkTo('/admin/principal/products');
+        navigate &&
+          navigate(
+            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              PHARMA_ROUTES.PRODUCTS_LIST
+          );
         break;
       case 'Claims':
-        linkTo('/admin/principal/claims');
+        // linkTo('/admin/principal/claims');
         break;
       default:
         break;
     }
   };
 
-  const renderCard = (screen: string, isActive?: boolean) => {
+  const renderCard = (
+    screen: string,
+    isActive?: boolean,
+    prinicpalName?: string
+  ) => {
     return (
       <TouchableOpacity
-        onPress={() => navigateToPrincipalScreen(screen)}
+        onPress={() => navigateToPrincipalScreen(screen, prinicpalName)}
         style={[
           styles.card,
           { backgroundColor: theme.principalSelection.foreground },
@@ -125,8 +158,8 @@ export const PrincipalCard = (props: principalCardProps) => {
                   ? 'rgb(52, 183, 241)'
                   : colors.manatee.color
                 : isActive
-                  ? theme.secondary
-                  : colors.manatee.color,
+                ? theme.secondary
+                : colors.manatee.color,
               fontFamily: theme.fontConfig.bold.fontFamily,
               textDecorationLine: 'underline',
               textDecorationColor: theme.enableEdit
@@ -168,10 +201,8 @@ export const PrincipalCard = (props: principalCardProps) => {
       >
         <TouchableOpacity
           style={styles.rowCenter}
-          onPress={() => {
+          onPress={async () => {
             updateSelectedPrincipalData();
-            //@ts-ignore
-            navigateTo();
           }}
         >
           <View style={{ marginRight: 8 }}>
@@ -246,7 +277,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             { backgroundColor: theme.principalSelection.divider },
           ]}
         />
-         <Text
+        <Text
           style={[
             styles.mediumTxt,
             {
@@ -286,15 +317,15 @@ export const PrincipalCard = (props: principalCardProps) => {
         ]}
       >
         <View style={{ width: '32%' }}>
-          {renderCard('Orders', true)}
-          {renderCard('Ledgers', true)}
+          {renderCard('Orders', true, principal.spaceName)}
+          {renderCard('Ledgers', true, principal.spaceName)}
         </View>
         <View style={{ width: '32%' }}>
-          {renderCard('Products', true)}
-          {renderCard('Schemes', true)}
+          {renderCard('Products', true, principal.spaceName)}
+          {renderCard('Schemes', true, principal.spaceName)}
         </View>
         <View style={{ width: '32%' }}>
-          {renderCard('Claims', true)}
+          {renderCard('Claims', true, principal.spaceName)}
           {renderCard('Campaigns')}
         </View>
       </View>

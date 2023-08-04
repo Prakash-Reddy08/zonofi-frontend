@@ -6,14 +6,22 @@ import {
   authenticate,
   useAcceptPrincipalInviteMutation,
   useLazyGetWorkspaceQuery,
+  getIsAuthenticated,
 } from '@zonofi/seller-rtk-store';
-import { Button, colors, fontConfig, Strings } from '@zonofi/shared';
+import {
+  Button,
+  colors,
+  fontConfig,
+  PHARMA_ROUTES,
+  Strings,
+} from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface WorkspaceSuccessInfoProps {
@@ -30,6 +38,9 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
     useAcceptPrincipalInviteMutation();
   const [fetchWorkspace, workspace] = useLazyGetWorkspaceQuery();
   const [submit, setSubmit] = useState(false);
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const navigate = useNavigate();
+
   const onAccept = () => {
     if (inviteId) {
       acceptInvite({ inviteId: inviteId, workspaceId: workspaceId });
@@ -52,6 +63,12 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
       dispatch(authenticate());
     }
   }, [workspace]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(PHARMA_ROUTES.HOME_PAGE);
+    }
+  }, [isAuthenticated]);
 
   return (
     <View style={styles.container}>

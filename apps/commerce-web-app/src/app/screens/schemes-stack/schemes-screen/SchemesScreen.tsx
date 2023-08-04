@@ -8,6 +8,7 @@ import {
   Button,
   colors,
   highlight,
+  KeyboardItemMetaData,
   LinearGradientCard,
   LoadingSpinner,
   SchemeTypes,
@@ -32,7 +33,6 @@ import moment from 'moment';
 import { View, StyleSheet, Text } from 'react-native';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
-import { useFocusEffect } from '@react-navigation/native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -80,6 +80,7 @@ export const SchemesScreen: React.FC = () => {
   // Other Variables
   const currentTheme = useContext(ThemeContext);
   const appliedFilters = useAppSelector(getAppliedFilters);
+
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const { theme } = currentTheme;
   const hasPromotions = response?.data?.promotions.length > 0;
@@ -103,6 +104,7 @@ export const SchemesScreen: React.FC = () => {
   };
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
+    setPageNo(1);
   };
 
   React.useEffect(() => {
@@ -141,6 +143,8 @@ export const SchemesScreen: React.FC = () => {
         skuCode: skuCode,
         sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
+        startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
+        endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
@@ -205,10 +209,11 @@ export const SchemesScreen: React.FC = () => {
     setSkuCode(skuCode);
   };
 
-  useFocusEffect(
-    React.useCallback(() => {
+  useEffect(
+    () => {
       setSchemeFilters();
-    }, [
+    },
+    [
       pricipalWorkspaceDetails,
       pageNo,
       appliedFilters,
@@ -218,7 +223,7 @@ export const SchemesScreen: React.FC = () => {
       sortDirection,
       editIcon,
       tokenValue,
-    ]) // dependencies
+    ] // dependencies
   );
 
   const handleSearch = async (eventType: string) => {
@@ -254,6 +259,9 @@ export const SchemesScreen: React.FC = () => {
       setShowSearchCard(true);
       handleSearch('searchTerm');
     }
+    if (searchTerm.length === 0) {
+      setSchemeFilters();
+    }
   }, [searchTerm]);
 
   useEffect(() => {
@@ -266,7 +274,11 @@ export const SchemesScreen: React.FC = () => {
     setPageNo(1);
   }, [isSearched, appliedFilters]);
 
-  const renderSearchCard = (item: any, searchKey: string) => {
+  const renderSearchCard = (
+    item: any,
+    searchKey: string,
+    keyboardItemMetaData?: KeyboardItemMetaData
+  ) => {
     return (
       <SchemesSearchCard
         name={highlight(item?.name, searchKey)}
@@ -276,9 +288,11 @@ export const SchemesScreen: React.FC = () => {
         minQty={item?.minimumQty}
         maxQty={item?.maximumQty}
         enableDivider={true}
+        keyboardItemMetaData={keyboardItemMetaData}
       />
     );
   };
+
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     handleSearch('keyEnter');
@@ -315,11 +329,12 @@ export const SchemesScreen: React.FC = () => {
       setSchemesData(data);
     }
   };
+
   useEffect(() => {
     if (response || searchEnterResponse) {
       setResponse(isSearchShow ? searchEnterResponse : response);
     }
-  }, [response, searchEnterResponse]);
+  }, [response, searchEnterResponse, isSearchShow]);
 
   const postAddToCartItems = () => {
     console.log('selectedRows', selectedRows);
@@ -368,6 +383,7 @@ export const SchemesScreen: React.FC = () => {
           overflow: 'hidden',
           flex: 1,
           marginHorizontal: 8,
+          marginBottom: 8,
           padding: 8,
           paddingTop: 0,
           height: '100%',
@@ -409,7 +425,7 @@ export const SchemesScreen: React.FC = () => {
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
               isLoading: searchSchemesResponse?.isLoading,
-              placeholderText: 'Search by Scheme Code, SKU Code, Title',
+              placeholderText: 'Search by SKU Code, Title',
             }}
             iconViewColor={theme.table.linearGradient.primary}
           />
@@ -434,7 +450,7 @@ export const SchemesScreen: React.FC = () => {
               />
               <LoadingSpinner size={'large'} />
             </View>
-          ) : hasPromotions ? (
+          ) : hasPromotions && !_.isEmpty(schemesData) ? (
             <SchemesList
               schemes={schemesData}
               onOpenDrawer={onOpenDrawer}

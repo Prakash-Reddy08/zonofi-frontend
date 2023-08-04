@@ -6,6 +6,7 @@ import {
   ThemeContext,
   titleTruncate,
   DetailsItem,
+  getFormattedAmount,
 } from '@zonofi/shared';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
@@ -119,7 +120,11 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
             </View>
             <DetailsItem
               heading={'PTR'}
-              value={`₹${productDetails?.PTR?.toString() ?? '-'}`}
+              value={
+                productDetails.PTR && productDetails.PTR !== 0
+                  ? getFormattedAmount(productDetails.PTR / 100)
+                  : '-'
+              }
             />
           </View>
           <View style={styles.row}>

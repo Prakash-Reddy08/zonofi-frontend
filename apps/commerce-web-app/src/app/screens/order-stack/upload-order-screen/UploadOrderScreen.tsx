@@ -98,8 +98,7 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
                 },
               ]}
             >
-              Please wait while the order file is being uploaded. if you still
-              choose to cancel, the order will not be created.
+              Do you want to cancel upload order ?
             </Text>
           </View>
         </View>
@@ -120,12 +119,12 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
                 },
               ]}
             >
-              Proceed to Cancel
+              Yes (confirm)
             </Text>
           </TouchableOpacity>
           <Button
             variant={'gradient'}
-            text={'Close'}
+            text={'No'}
             onPress={() => setCancelUploadWarningModal(false)}
             gradientColors={Object.values(theme.gradientButton)}
             textStyle={[

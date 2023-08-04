@@ -16,7 +16,8 @@
         "polyfills": "apps/seller-web-app/src/polyfills.ts",
         "tsConfig": "apps/seller-web-app/tsconfig.app.json",
         "assets": [
-          "apps/seller-web-app/src/favicon.ico",
+          "apps/seller-web-app/src/zono_pod_favicon.ico",
+          "apps/seller-web-app/src/pharm_connect_pod_favicon.ico",
           "apps/seller-web-app/src/assets"
         ],
         "styles": [],

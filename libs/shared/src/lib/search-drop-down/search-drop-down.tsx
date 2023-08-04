@@ -13,20 +13,29 @@ import { DropDownOptions } from '../types';
 import { Text } from 'react-native';
 import { isWeb } from '../helpers';
 import _ from 'lodash';
+import { Modal } from 'react-bootstrap';
 
 /* eslint-disable-next-line */
 export interface SearchDropDownProps {
   optionList: DropDownOptions[];
+  initialValue?: DropDownOptions;
   disabled?: boolean;
   onSelect?: (id: string) => void;
   onSearch?: (searchKey: string) => DropDownOptions[];
+  disableSearch?: boolean;
+  backgroundColor?: string;
+  borderless?: boolean;
 }
 
 export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   disabled = false,
+  initialValue,
   optionList,
   onSelect,
   onSearch,
+  disableSearch = false,
+  backgroundColor,
+  borderless = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -39,10 +48,16 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   const [selectedItem, setSelectedItem] = useState<DropDownOptions>();
 
   useEffect(() => {
-    if (disabled && !_.isEmpty(optionList)) {
+    if ((disabled || disableSearch) && !_.isEmpty(optionList)) {
       setSelectedItem(optionList[0]);
     }
-  }, [disabled, optionList]);
+  }, [disabled, optionList, disableSearch]);
+
+  useEffect(() => {
+    if (initialValue) {
+      setSelectedItem(initialValue);
+    }
+  }, [initialValue]);
 
   const openDropdown = (): void => {
     if (DropdownButton && DropdownButton.current) {
@@ -90,7 +105,7 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   }, [onSearch, optionList, searchKey]);
 
   const renderItem = (item: DropDownOptions) => {
-    const textStyle = {
+    const textStyle = item.textStyle ?? {
       ...theme.fontConfig.regular,
       fontSize: 16,
       color: theme.text.primary,
@@ -107,67 +122,93 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
           padding: 5,
           cursor: 'pointer',
           borderRadius: 6,
+          flexDirection: 'row',
+          alignItems: 'center',
         }}
         onMouseEnter={() => setHoverId(item.id)}
         onMouseLeave={() => setHoverId('')}
         onClick={() => onItemPress(item.id)}
       >
+        {item?.icon}
         <Text style={textStyle}>{item.mainText}</Text>
       </div>
     ) : (
       <TouchableOpacity
         onPress={() => onItemPress(item.id)}
-        style={{ flex: 1, padding: 5, borderRadius: 6 }}
+        style={{
+          flex: 1,
+          padding: 5,
+          borderRadius: 6,
+          alignItems: 'center',
+          flexDirection: 'row',
+        }}
       >
+        {item?.icon}
         <Text style={textStyle}>{item.mainText}</Text>
       </TouchableOpacity>
     );
   };
 
   return (
-    <>
-      <TouchableOpacity
-        onPress={() => focus && toggleDropdown()} // Handle backdrop click event
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          height: '100vh',
-          width: '100vw',
-          // backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent black
-        }}
-      />
+    <View>
       <TouchableOpacity
         ref={DropdownButton}
         style={[
           styles.container,
           {
+            borderWidth: borderless ? 0 : 1,
             borderColor: theme.dropDown.borderColor,
-            backgroundColor: theme.dropDown.background,
+            backgroundColor: backgroundColor ?? theme.dropDown.background,
           },
         ]}
         onPress={toggleDropdown}
         disabled={disabled}
       >
-        <TouchableOpacity onPress={(e) => e.stopPropagation()}>
-          <TextInput
-            placeholder="Select"
-            value={selectedItem ? selectedItem.mainText : searchKey}
-            onChangeText={(text) => {
-              setSearchKey(text);
-              setSelectedItem(undefined);
-              !focus && toggleDropdown();
-            }}
-            placeholderTextColor={theme.input.placeHolder}
-            style={{
-              width: '90%',
-              color: theme.text.primary,
-              fontSize: 16,
-              ...theme.fontConfig.regular,
-              paddingVertical: 5,
-            }}
-          />
-        </TouchableOpacity>
+        {disableSearch ? (
+          <>
+            {selectedItem ? selectedItem.icon : optionList[0].icon}
+            <Text
+              style={[
+                {
+                  width: '90%',
+                },
+                (selectedItem
+                  ? selectedItem.textStyle
+                  : optionList[0].textStyle) || {
+                  color: theme.text.primary,
+                  fontSize: 16,
+                  ...theme.fontConfig.semiBold,
+                  paddingVertical: 5,
+                },
+              ]}
+            >
+              {selectedItem ? selectedItem.mainText : optionList[0].mainText}
+            </Text>
+          </>
+        ) : (
+          <TouchableOpacity
+            onPress={(e) => e.stopPropagation()}
+            style={{ width: '85%' }}
+          >
+            <TextInput
+              placeholder="Select"
+              value={selectedItem ? selectedItem.mainText : searchKey}
+              onChangeText={(text) => {
+                setSearchKey(text);
+                setSelectedItem(undefined);
+                !focus && toggleDropdown();
+              }}
+              placeholderTextColor={theme.input.placeHolder}
+              style={{
+                width: '100%',
+                color: theme.text.primary,
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                paddingVertical: 5,
+              }}
+            />
+          </TouchableOpacity>
+        )}
         {!disabled ? (
           focus ? (
             <Icon
@@ -190,26 +231,32 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
           )
         ) : null}
       </TouchableOpacity>
-      {focus ? (
-        <View
-          style={[
-            styles.list,
-            {
-              backgroundColor: theme.dropDown.background,
-              top: dropdown.top,
-              width: dropdown.width * 1.2,
-            },
-          ]}
-        >
-          <FlatList
-            data={options}
-            renderItem={({ item }) => renderItem(item)}
-            scrollEnabled={true}
-            nestedScrollEnabled={true}
-          />
-        </View>
-      ) : null}
-    </>
+      <Modal
+        show={focus}
+        onHide={toggleDropdown}
+        onBackdropClick={toggleDropdown}
+        style={{
+          backgroundColor: theme.dropDown.background,
+          top: dropdown.top,
+          left: dropdown.left,
+          width: dropdown.width,
+          maxHeight: hp(30),
+          position: 'absolute',
+          borderRadius: 6,
+          borderTopLeftRadius: 0,
+          boxShadow: '0px 0px 10px #00000040',
+          zIndex: 9999,
+        }}
+      >
+        <FlatList
+          data={options}
+          renderItem={({ item }) => renderItem(item)}
+          scrollEnabled={true}
+          nestedScrollEnabled={true}
+          style={{ height: '100%' }}
+        />
+      </Modal>
+    </View>
   );
 };
 
@@ -222,6 +269,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginVertical: 5,
     borderRadius: 4,
+    minHeight: 32,
   },
   list: {
     maxHeight: hp(30),
@@ -233,7 +281,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     shadowOffset: { height: 4, width: 0 },
     shadowOpacity: 0.5,
-    zIndex: 999,
+    zIndex: 9999,
   },
   overlay: {
     width: '100%',

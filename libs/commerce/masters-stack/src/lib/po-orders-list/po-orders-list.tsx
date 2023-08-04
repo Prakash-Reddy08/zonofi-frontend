@@ -46,14 +46,17 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
 
   const DownloadView = ({
     poFileId,
-    invoiceIds,
+    invoices,
   }: {
     poFileId: string;
-    invoiceIds: string[];
+    invoices: {
+      id: string;
+      invoiceNumber: string;
+    }[];
   }) => (
     <TouchableOpacity>
       <DownloadButton
-        invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: '' }))}
+        invoices={invoices}
         fromTable={true}
         onSubmit={() => {
           downloadPOorder({
@@ -97,21 +100,27 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
             <OrderTypeTag type={item.importSource} category="Order" />
           </TouchableOpacity>
         ),
-        orderDate: moment(item.uploadedDate).format('DD/MM/YYYY'),
+        orderDate: moment(item.uploadedDate).format('DD/MM/YYYY HH:mm:ss'),
         skuCount: item.skuCount,
-        orderedValue: getFormattedAmount(Number(item.totalWithTax)),
+        orderedValue: getFormattedAmount(Math.round(Number(item.totalWithTax))),
+        orderedBy: item?.createdBy,
         discount: getFormattedAmount(Number(item.discount)),
         invoicedAmount: getFormattedAmount(Number(item.invoice?.totalAmount)),
         invoicedQty: item.invoice.totalQty,
         invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
         invoicedItems: item?.invoice?.totalItems,
         status: (
-          <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
+          <OrderStatusTags orderStatus={getStatus(item.orderState ?? '')} inList={true} />
         ),
         download: (
           <DownloadView
             poFileId={item?.id?.toString()}
-            invoiceIds={item?.invoice?.invoices?.map(({ id }) => id) ?? []}
+            invoices={
+              item?.invoice?.invoices?.map(({ id, invoiceNumber }) => ({
+                id,
+                invoiceNumber,
+              })) ?? []
+            }
           />
         ),
       };

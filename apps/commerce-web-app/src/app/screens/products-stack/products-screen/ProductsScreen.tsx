@@ -5,6 +5,8 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
+  ColumnKey,
+  KeyboardItemMetaData,
 } from '@zonofi/shared';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -25,6 +27,8 @@ import {
   POLineData,
   getSelectedCustomerDetails,
   Products,
+  updateSearchKey,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -40,6 +44,8 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import { useFocusEffect } from '@react-navigation/native';
+import { ROUTES } from '../../../navigation';
+import { useNavigate } from 'react-router-dom';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 
 export const ProductsScreen: React.FC = () => {
@@ -80,6 +86,7 @@ export const ProductsScreen: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
+    setPageNo(1);
   };
 
   const postAddToCartItems = () => {
@@ -120,6 +127,7 @@ export const ProductsScreen: React.FC = () => {
               pageSize: pageSize,
             },
             body: {
+              searchKey: searchKey,
               includeFacets: true,
               includeDivisions: true,
               includeCfas: true,
@@ -179,6 +187,7 @@ export const ProductsScreen: React.FC = () => {
       let selectedInventories: any[] = [];
       let selectedStocks: any[] = [];
       let selectedCFAs: any[] = [];
+      let selectedSchemes: any[] = [];
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
       const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
       const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
@@ -187,6 +196,7 @@ export const ProductsScreen: React.FC = () => {
         (x) => x[0] === 'CFA Inventory'
       );
       const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level');
+      const findSchemes = selectedFilters.find((x) => x[0] === 'Scheme Type');
       selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
       selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
@@ -197,7 +207,7 @@ export const ProductsScreen: React.FC = () => {
         ? findInventories[1]
         : [];
       selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
-
+      selectedSchemes = !_.isUndefined(findSchemes) ? findSchemes[1] : [];
       selectedFilters
         ?.filter(
           (x) =>
@@ -231,6 +241,15 @@ export const ProductsScreen: React.FC = () => {
           ?.filter((x) => x.selected)
           .map((x) => x.id),
         cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
+        schemeType: selectedSchemes
+          ?.filter((x) => x.selected)
+          .map((x) => {
+            if (x.value === 'Free Product') {
+              return 'buy_x_get_y_free';
+            } else {
+              return 'product_discount';
+            }
+          }),
 
         collectionIds: finalCollections,
       };
@@ -250,19 +269,17 @@ export const ProductsScreen: React.FC = () => {
     }
   };
 
-  useFocusEffect(
-    useCallback(() => {
-      getProducts();
-    }, [
-      selectedPrincipal,
-      pageNo,
-      appliedFilters,
-      pageSize,
-      skuCode,
-      sortBy,
-      sortDirection,
-    ])
-  );
+  useEffect(() => {
+    getProducts();
+  }, [
+    selectedPrincipal,
+    pageNo,
+    appliedFilters,
+    pageSize,
+    skuCode,
+    sortBy,
+    sortDirection,
+  ]);
 
   useEffect(() => {
     setSelectedIds([]);
@@ -293,51 +310,44 @@ export const ProductsScreen: React.FC = () => {
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
+    dispatch(updateSearchActive(false));
     getProductSearch('keyEnter');
   };
 
+  useEffect(() => {
+    if (searchKey === '') {
+      getProducts();
+    }
+  }, [searchKey]);
   const cancelSearch = () => {
-    const params = {
-      workspaceId: selectedPrincipal?.sellerId,
-      params: {
-        customerWorkspaceId: selectedPrincipal?.customerId,
-        pageSize: pageSize,
-      },
-      body: {
-        searchKey: '',
-        includeFacets: true,
-        includeDivisions: true,
-        includeCollections: true,
-        includeCFAs: true,
-      },
-    };
-    fetchProducts(params);
+    // dispatch(updateSearchKey(''))
+    // getProducts();
+    // const params = {
+    //   workspaceId: selectedPrincipal?.sellerId,
+    //   params: {
+    //     customerWorkspaceId: selectedPrincipal?.customerId,
+    //     pageSize: pageSize,
+    //   },
+    //   body: {
+    //     searchKey: '',
+    //     includeFacets: true,
+    //     includeDivisions: true,
+    //     includeCollections: true,
+    //     includeCFAs: true,
+    //   },
+    // };
+    // fetchProducts(params);
   };
 
-  useFocusEffect(
-    useCallback(() => {
-      if (searchKey) {
-        setShowSearchCard(true);
-        salesView
-          ? searchKey
-            ? getProductSearch('searchTerm')
-            : productSearch({
-                workspaceId: selectedPrincipal?.sellerId,
-                params: { pageSize: pageSize },
-                body: {
-                  searchKey: searchKey,
-                  includeFacets: true,
-                  includeDivisions: true,
-                  includeCollections: true,
-                  includeCfas: true,
-                },
-              })
+  useEffect(() => {
+    if (searchKey) {
+      setShowSearchCard(true);
+      salesView
+        ? searchKey
+          ? getProductSearch('searchTerm')
           : productSearch({
               workspaceId: selectedPrincipal?.sellerId,
-              params: {
-                customerWorkspaceId: selectedPrincipal?.customerId,
-                pageSize: pageSize,
-              },
+              params: { pageSize: pageSize },
               body: {
                 searchKey: searchKey,
                 includeFacets: true,
@@ -345,10 +355,23 @@ export const ProductsScreen: React.FC = () => {
                 includeCollections: true,
                 includeCfas: true,
               },
-            });
-      }
-    }, [searchKey])
-  );
+            })
+        : productSearch({
+            workspaceId: selectedPrincipal?.sellerId,
+            params: {
+              customerWorkspaceId: selectedPrincipal?.customerId,
+              pageSize: pageSize,
+            },
+            body: {
+              searchKey: searchKey,
+              includeFacets: true,
+              includeDivisions: true,
+              includeCollections: true,
+              includeCfas: true,
+            },
+          });
+    }
+  }, [searchKey]);
 
   useEffect(() => {
     setPageNo(1);
@@ -402,7 +425,11 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [cartResponse]);
 
-  const renderSearchCard = (item: any, searchKey: string) => {
+  const renderSearchCard = (
+    item: any,
+    searchKey: string,
+    keyboardItemMetaData?: KeyboardItemMetaData
+  ) => {
     return (
       <ProductSearchCard
         name={highlight(item?.productVariants[0]?.name, searchKey)}
@@ -420,6 +447,7 @@ export const ProductsScreen: React.FC = () => {
         setIsOpen={setIsOpen}
         data={item?.productVariants[0]}
         enableDivider={true}
+        keyboardItemMetaData={keyboardItemMetaData}
       />
     );
   };
@@ -451,6 +479,7 @@ export const ProductsScreen: React.FC = () => {
           borderRadius: 4,
           overflow: 'hidden',
           marginHorizontal: 8,
+          marginBottom: 8,
           padding: 8,
           paddingTop: 0,
           height: '100%',
@@ -483,6 +512,7 @@ export const ProductsScreen: React.FC = () => {
                 ListInputItemOptions.cfaInventory,
                 ListInputItemOptions.stockLevel,
                 ListInputItemOptions.cfa,
+                ListInputItemOptions.schemeType,
               ],
               sales: salesView || cfaView,
             }}

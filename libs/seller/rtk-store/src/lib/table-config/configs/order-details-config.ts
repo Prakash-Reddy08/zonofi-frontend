@@ -10,8 +10,8 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     name: 'Product Title',
     field: 'textWidOfferTooltip',
   },
-  pts: { name: 'PTS', sortField: 'pts' },
-  tax: { name: 'Tax (GST)' },
+  pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
+  tax: { name: 'Tax (GST)', alignment: 'flex-end' },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
@@ -39,6 +39,7 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   },
   orderSaving: {
     name: 'Order Saving',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
@@ -59,11 +60,13 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   // },
   bouncedOrderQuantity: {
     name: 'Bounced Order Quantity',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
   bouncedOrderValue: {
     name: 'Bounced Order Value',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
@@ -72,6 +75,11 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   //   isAdditional: true,
   //   isVisible: false,
   // },
+  headerDivision: {
+    name: 'Header Division',
+    isAdditional: true,
+    isVisible: false,
+  },
   scheme: {
     name: 'Scheme',
     isAdditional: true,
@@ -82,11 +90,6 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     isAdditional: true,
     isVisible: false,
   },
-  // headerDivision: {
-  //   name: 'Header Division',
-  //   isAdditional: true,
-  //   isVisible: false,
-  // },
   // cfaName: {
   //   name: 'CFA Name',
   //   isAdditional: true,
@@ -94,11 +97,13 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   // },
   actualNumberOfPlacedItems: {
     name: 'Actual Number Of Placed Items',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
   actualValueOfPlacedItems: {
     name: 'Actual Value Of Placed Items',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
@@ -114,11 +119,13 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   // },
   numberOfBouncedItems: {
     name: 'Number Of Bounced Items',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
   valueOfBouncedItems: {
     name: 'Value Of Bounced Items',
+    alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },

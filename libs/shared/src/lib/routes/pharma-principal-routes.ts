@@ -1,0 +1,17 @@
+export const PHARMA_PRINCIPAL_ROUTES = {};
+
+export const PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES = {
+  // COMMERCE APP
+  CUSTOMERS_LIST: '/admin/sales/customers',
+  LEDGERS_LIST: '/admin/sales/ledgers',
+  PRODUCTS_LIST: '/admin/sales/products',
+  SCHEMES_LIST: '/admin/sales/schemes',
+  ORDERS_LIST: '/admin/sales/orders',
+  ORDERS_VIEW_DETAILS: '/admin/sales/orders/:id',
+  RETURNS_LIST: '/admin/sales/returns',
+  RETURNS_VIEW_DETAILS: '/admin/sales/returns/:id',
+};
+
+export const PHARMA_PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {
+  ORDERS_VIEW_DETAILS: (id: any) => `/admin/sales/orders/${id}`,
+};

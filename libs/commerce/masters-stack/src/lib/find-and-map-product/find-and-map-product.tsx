@@ -13,18 +13,22 @@ import { SearchBarPopUp } from '@zonofi/commerce-design-system';
 import {
   MappingData,
   MappingResponseRecord,
+  POLineData,
+  Product,
   ProductVariants,
   dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   showToast,
   useAppSelector,
+  useGetCfaProductsListMutation,
   useGetProductsListMutation,
   useManualProductMappingMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { Modal } from 'react-bootstrap';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface FindAndMapProductProps {
@@ -34,6 +38,8 @@ export interface FindAndMapProductProps {
   onMappingSuccess?: (val: MappingResponseRecord) => void;
   setSelectedProduct?: (val?: ProductVariants) => void;
   fromCart?: boolean;
+  mappedResponse?: MappingData[];
+  lines?: POLineData[];
 }
 
 export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
@@ -43,12 +49,17 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   onMappingSuccess,
   setSelectedProduct,
   fromCart = false,
+  mappedResponse,
+  lines,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
+  const [fetchCfaProducts, cfaProductsResponse] =
+    useGetCfaProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const cfaView = selectedPrincipal?.isCfa;
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
@@ -82,7 +93,9 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   };
 
   const onSubmitSearch = (searchedText: string) => {
-    fetchProducts({
+    const fetchProductsFunc = cfaView ? fetchCfaProducts : fetchProducts;
+
+    fetchProductsFunc({
       workspaceId: selectedPrincipal?.sellerId,
       params: {
         customerWorkspaceId: selectedPrincipal.customerId,
@@ -95,6 +108,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
         includeDivisions: true,
         includeCollections: true,
         includeCfas: true,
+        ...(cfaView ? { inviteId: selectedCustomer?.id } : {}),
       },
       dispatchFilter: true,
     });
@@ -102,7 +116,8 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
 
   const mapProductManually = async (id: number) => {
     setSelectedId(id);
-    const currentSelectedProduct = productsResponse.data?.products.find(
+    const response = cfaView ? cfaProductsResponse : productsResponse;
+    const currentSelectedProduct = response.data?.products.find(
       (products) => products.productVariants[0].id === id
     )?.productVariants[0];
 
@@ -119,7 +134,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
               distributorProductName: mappingData?.distributorProductName,
               principleProductName: currentSelectedProduct?.name,
               productVariantId: currentSelectedProduct?.productVariantId,
-              principalErpSku: currentSelectedProduct?.sku
+              principalErpSku: currentSelectedProduct?.sku,
             },
           ],
         },
@@ -156,6 +171,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
       if (manualMappingResponse?.data?.statusCode === 200) {
         manualMappingResponse?.data?.records.forEach((e) => {
           if (e.status === 'MAPPED') {
+            setOpen(false);
             onMappingSuccess && onMappingSuccess(e);
           } else {
             dispatch(
@@ -186,19 +202,36 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
           <LoadingSpinner size={'small'} />
         ) : (
           <>
-            <Text
-              style={{
-                color: colors.steelBlue.color,
-                fontSize: 13,
-                ...theme.fontConfig.medium,
-              }}
-            >
-              Find Product
-            </Text>
+            <View>
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  fontSize: 14,
+                  ...theme.fontConfig.medium,
+                  textAlign: 'right',
+                }}
+              >
+                Find Product
+              </Text>
+              {mappingData?.mappingErrorMessage &&
+              !_.isEmpty(mappingData?.mappingErrorMessage) ? (
+                <Text
+                  style={{
+                    color: theme.status.danger,
+                    fontSize: 10,
+                    ...theme.fontConfig.bold,
+                    textAlign: 'right',
+                  }}
+                  numberOfLines={2}
+                >
+                  {mappingData?.mappingErrorMessage}
+                </Text>
+              ) : null}
+            </View>
             <Icon
               type="font-awesome5"
               name="arrow-circle-right"
-              size={14}
+              size={12}
               style={{
                 marginLeft: 6,
               }}
@@ -227,7 +260,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
             {
               backgroundColor: theme.dropDown.background,
               position: 'absolute',
-              top: position.top + 20,
+              top: position.top + 30,
               left: position.left + position.width - wp(35),
               zIndex: 99,
             },
@@ -235,14 +268,75 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
         >
           <View style={styles.searchProductCardHeader}>
             <SearchBarPopUp
-              data={productsResponse?.data?.products}
+              data={
+                cfaView
+                  ? cfaProductsResponse?.data?.products
+                  : productsResponse?.data?.products
+              }
               onSearchSubmit={(value) => onSubmitSearch(value)}
               handleKeyEnter={(value) => onSubmitSearch(value)}
               onClickCancel={() => {
                 onCancel && onCancel();
                 toggleSearch();
               }}
-              renderSearchCard={(item, search) => {
+              renderSearchCard={(item: Product, search) => {
+                let buttonText = 'Map Product';
+                let buttonOnClick = mapProductManually;
+                let buttonTextStyle = {
+                  color: colors.steelBlue.color,
+                  fontSize: 13,
+                  ...theme.fontConfig.medium,
+                };
+                let buttonLogo = (
+                  <Icon
+                    type="font-awesome5"
+                    name="arrow-circle-right"
+                    size={14}
+                    style={{
+                      marginLeft: 6,
+                    }}
+                    color={colors.steelBlue.color}
+                  />
+                );
+                if (fromCart) {
+                  lines?.forEach((line) => {
+                    if (item?.productVariants[0]?.sku === line?.product?.sku) {
+                      buttonText = 'Product already added';
+                      buttonOnClick = async () => {};
+                      buttonTextStyle = {
+                        color: theme.status.success,
+                        fontSize: 13,
+                        ...theme.fontConfig.boldItalic,
+                      };
+                      buttonLogo = (<></>);
+                      return;
+                    }
+                  });
+                } else {
+                  mappedResponse?.forEach((mappedItem) => {
+                    if (
+                      item?.productVariants[0]?.sku ===
+                      mappedItem?.principalErpSku
+                    ) {
+                      buttonText = 'Already Mapped';
+                      buttonOnClick = async () => {};
+                      buttonTextStyle = {
+                        color: theme.status.success,
+                        fontSize: 13,
+                        ...theme.fontConfig.boldItalic,
+                      };
+                      buttonLogo = (
+                        <Icon
+                          type="antdesign"
+                          name="checkcircle"
+                          size={14}
+                          style={styles.mappedIcon}
+                        />
+                      );
+                      return;
+                    }
+                  });
+                }
                 return (
                   <ProductSearchCardGeneric
                     id={item?.productVariants[0]?.id}
@@ -257,13 +351,9 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                       ...(item?.productVariants[0]?.promotions ?? []),
                       ...(item?.productVariants[0]?.collections ?? []),
                     ]}
-                    buttonOnClick={mapProductManually}
-                    buttonText="Map Product"
-                    buttonTextStyle={{
-                      color: colors.steelBlue.color,
-                      fontSize: 13,
-                      ...theme.fontConfig.medium,
-                    }}
+                    buttonOnClick={buttonOnClick}
+                    buttonText={buttonText}
+                    buttonTextStyle={buttonTextStyle}
                     buttonStyle={{
                       // @ts-ignore
                       cursor: 'pointer',
@@ -271,17 +361,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                       alignItems: 'center',
                       marginRight: 6,
                     }}
-                    buttonLogo={
-                      <Icon
-                        type="font-awesome5"
-                        name="arrow-circle-right"
-                        size={14}
-                        style={{
-                          marginLeft: 6,
-                        }}
-                        color={colors.steelBlue.color}
-                      />
-                    }
+                    buttonLogo={buttonLogo}
                     isLoading={manualMappingResponse.isLoading}
                     selectedId={selectedId}
                   />
@@ -300,7 +380,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 7,
     cursor: 'pointer',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },
@@ -320,6 +400,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     alignItems: 'center',
+  },
+  mappedIcon: {
+    color: '#6BBE4D',
+    marginLeft: 6,
   },
 });
 

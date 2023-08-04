@@ -13,6 +13,7 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
   },
   status: { name: 'Status' },
   customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
+  cfa:{name:'CFA Name'},
   coNo: { name: 'CO No.' },
   skuCount: {
     name: 'SKU Count',
@@ -49,24 +50,26 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
   },
   bouncedQty: {
     name: 'Bounced Qty',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },
   bouncedAmt: {
     name: 'Bounced Amt',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },
-  totalItems: {
-    name: 'Total Items',
+  totalQty: {
+    name: 'Total Qty',
+    alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
   },
-
-  orderSavings: {
-    name: 'Order Savings',
-    isVisible: false,
+  headerDivision: {
+    name: 'Header Division',
     isAdditional: true,
+    isVisible: false,
   },
   divisions: {
     name: 'Divisions',
@@ -75,7 +78,5 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
   },
   download: {
     name: '',
-    isActionable: true,
-    isComponent: true
   },
 };

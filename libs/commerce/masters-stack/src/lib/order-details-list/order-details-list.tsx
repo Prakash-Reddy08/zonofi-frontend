@@ -1,18 +1,17 @@
-import React from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SVGS } from '../../../../design-system/src/lib/assets';
 import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
   getFormattedAmount,
+  CustomPopUp,
+  titleTruncate,
+  colors,
+  ThemeContext
 } from '@zonofi/shared';
 import { Image, View } from 'react-native';
-import {
-  LineData,
-  getPrincipalWorkspaceDetails,
-  useAppSelector,
-  useLazyGetSchemeQuery,
-} from '@zonofi/seller-rtk-store';
+import { LineData } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
@@ -28,7 +27,7 @@ export interface OrderDetailsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigate: (id: number) => void;
+  handleNavigate?: (id: number) => void;
 }
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
@@ -44,7 +43,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   handleNavigate,
 }) => {
   const getRowCellDataMap = (orderItems: LineData[]) => {
-    
+    const currentTheme = useContext(ThemeContext);
+    const { theme } = currentTheme;
+
     return orderItems.map((item) => {
       return {
         skuCode: {
@@ -81,7 +82,50 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           },
         },
         productTitle: {
-          text: item?.productVariant?.translations[0]?.name ?? '-',
+          text: (
+            <>
+              {
+                item?.productVariant?.translations[0]?.name?.length > 20 ? (
+                  <CustomPopUp
+                    icon={
+                      <p
+                        style={{
+                          fontSize: 16,
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          padding: 0,
+                          margin: 0,
+                          marginBottom: 3,
+                        }}
+                      >
+                        {titleTruncate(item?.productVariant?.translations[0]?.name ?? '-', 20)}
+                      </p>
+                    }
+                    arrow={true}
+                    color={'#9399B0'}
+                    event={'hover'}
+                    content={
+                      <span
+                        style={{
+                          color: colors.white.color,
+                          fontSize: 16,
+                          ...theme.fontConfig.regular,
+                        }}
+                      >
+                        {item?.productVariant?.translations[0]?.name}
+                      </span>
+                    }
+                    padding={'10px'}
+                    border={{
+                      borderRadius: 3,
+                    }}
+                  />
+                )
+                  :
+                  item?.productVariant?.translations[0]?.name
+              }
+            </>
+          ),
           promotionId:
             item?.promotionIds && !_.isEmpty(item?.promotionIds)
               ? Number(item?.promotionIds[0])
@@ -90,11 +134,16 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         pts: getFormattedAmount(Number(item?.unitPrice)),
         tax: `${getFormattedAmount(
           Number(item.linePriceWithTax) - Number(item.linePrice)
-        )} (${item.taxLines ? item.taxLines[0]?.taxCategory : ''})`,
+        )} ${item.taxLines && !_.isEmpty(item.taxLines)
+          ? `(${item.taxLines[0]?.taxCategory})`
+          : ''
+          }`,
         orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
         invoicedQty: item?.invoiceLineSummary?.totalQty || 0,
-        invoicedAmt: item?.invoiceLineSummary?.totalAmount || '-',
+        invoicedAmt: getFormattedAmount(
+          Number(item?.invoiceLineSummary?.totalAmount)
+        ),
         orderSaving: `${getFormattedAmount(
           Number(item?.linePrice) - Number(item?.discountedLinePrice)
         )}`,
@@ -112,7 +161,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         scheme: '-',
         CO: item?.erpOrderNumber,
         division: item?.divisionName,
-        headerDivision: item?.orderLineMetaData?.headDivisionName,
+        headerDivision: item?.orderLineMetaData?.headDivisonName,
         cfaName: item?.orderLineMetaData?.cfa,
         actualNumberOfPlacedItems: item?.quantity || '-',
         numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
@@ -145,7 +194,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.SortIcon,
-    handleNavigate,
+    () => { },
     checkboxData
   );
   return (

@@ -1,6 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
-import { SchemeTypes, Tag, ThemeContext } from '@zonofi/shared';
+import {
+  KeyboardItemMetaData,
+  SchemeTypes,
+  Tag,
+  ThemeContext,
+} from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, Image } from 'react-native';
 import {
@@ -21,6 +26,7 @@ export interface SchemesSearchCardProps {
   minQty?: string;
   maxQty?: string;
   enableDivider?: boolean;
+  keyboardItemMetaData?: KeyboardItemMetaData;
 }
 
 export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
@@ -31,6 +37,7 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
   maxQty,
   enableDivider,
   item,
+  keyboardItemMetaData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -38,6 +45,10 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
   const cartIcon = selectedPrincipal?.type !== 'S' && !selectedPrincipal.isCfa;
   const isBuyXGetY = item?.promotionType === SchemeTypes.BUYXGETY;
   const value = item ? getToolTipMap(item) : undefined;
+
+  const [keyboardIsActive, setKeyboardIsActive] = useState(
+    keyboardItemMetaData?.keyboardIsActive
+  );
 
   const getStatusTag = () => {
     if (value) {
@@ -85,8 +96,13 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
     );
   };
 
+  useEffect(() => {
+    setKeyboardIsActive(keyboardItemMetaData?.keyboardIsActive);
+  }, [keyboardItemMetaData?.keyboardIsActive]);
+
   return (
     <SearchCard
+      isKeyboardActive={keyboardIsActive}
       left={
         <View>
           <Text
@@ -112,7 +128,7 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
               }}
             >
               {Parser(
-                `Date: ${value?.title} | Scheme Code: ${name} | PTS: ₹${(
+                `Date: ${value?.title} | Scheme Code: ${item?.id} | PTS: ₹${(
                   pts / 100 ?? 0
                 ).toFixed(
                   2
@@ -145,6 +161,7 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
                 ? Number(item?.qtyXTo)
                 : item?.maximumQty ?? 100,
             }}
+            keyboardItemMetaData={keyboardItemMetaData}
           />
         ) : undefined
       }

@@ -31,6 +31,7 @@ export interface OrderSearchCardProps {
   enableDivider?: boolean;
   handleNavigate: (id: number) => void;
   orderId: string;
+  refOrderNumber: string;
 }
 
 export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
@@ -46,6 +47,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
   enableDivider,
   handleNavigate,
   orderId,
+  refOrderNumber
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -63,7 +65,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
       const blob = new Blob([downloadOrderDetailsResponse?.data], {
         type: 'text/csv',
       });
-      const filename = `order-details-${orderId}.csv`;
+      const filename = `${refOrderNumber}.csv`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -72,6 +74,17 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
       URL.revokeObjectURL(url);
     }
   }, [downloadOrderDetailsResponse]);
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
+    }
+  };
 
   return (
     <SearchCard
@@ -87,7 +100,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
             >
               {Parser(`${id} | Order Date: ${date} | `)}
             </Text>
-            <OrderStatusTags orderStatus={status} inList={true} />
+            <OrderStatusTags orderStatus={getStatus(status)} inList={true} />
           </View>
           <Text
             style={{

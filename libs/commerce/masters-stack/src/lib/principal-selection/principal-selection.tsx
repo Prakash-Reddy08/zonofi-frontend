@@ -1,18 +1,23 @@
 import React, { useContext, useState } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigate, useLocation } from 'react-router-dom';
 import _ from 'lodash';
 import PrincipalCard from './principal-card/principal-card';
 import PendingInvite from './pending-invite/pending-invite';
-import { ThemeContext } from '@zonofi/shared';
+import {
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
+  ThemeContext,
+  getConfigValue,
+  Environment,
+} from '@zonofi/shared';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   CustomerSummaryResponse,
   PrincipalInvite,
-  SelectedDateFilterType,
   dispatch,
   getLinkedWorkspaces,
-  getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   getWorkspaceId,
   updateSelectedPrincipal,
@@ -20,10 +25,11 @@ import {
   useLazyGetCustomerSummaryQuery,
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 export const PrincipalSelectionScreen = () => {
-  const route = useRoute();
-  const navigation = useNavigation();
+  const location = useLocation();
+  const navigate = useNavigate();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [principalData, setPrincipalData] =
     useState<CustomerSummaryResponse[]>();
@@ -31,8 +37,7 @@ export const PrincipalSelectionScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
-  const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
-  const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
@@ -60,7 +65,7 @@ export const PrincipalSelectionScreen = () => {
     const getPrincipal = async () => {
       await getCustomerSummary({
         customerWorkspaceId: workspaceId,
-        principalWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? "",
+        principalWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? '',
       });
       if (response.isSuccess && response.data) {
         setPrincipalData(response.data);
@@ -76,46 +81,14 @@ export const PrincipalSelectionScreen = () => {
     setPendingInvites(newList);
   };
 
-  const navigateTo = (screen: string, params: any) => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'Principal' }],
-    });
-    //@ts-ignore
-    navigation.navigate('ledger', params);
+  const navigateTo = (customerName: any) => {
+    const selectedPrincialName = customerName;
+    selectedPrincialName &&
+      navigate(
+        PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
+          PHARMA_ROUTES.LEDGERS_LIST
+      );
   };
-
-  React.useEffect(() => {
-    if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkspaces)) {
-      dispatch(
-        updateSelectedPrincipal({
-          customerName: linkedWorkspaces[0].spaceName,
-          id: linkedWorkspaces[0].id,
-          inviteId: linkedWorkspaces[0].inviteId,
-          principalWorkspaceId: linkedWorkspaces[0].principalWorkspaceId,
-          spaceName: linkedWorkspaces[0].spaceName,
-          workspaceId: workspaceId,
-        })
-      );
-    }
-    if (
-      route?.name === 'order' &&
-      workspaceId === '7d31d883-2c7d-4b36-9101-0d74293aa5e3'
-    ) {
-      dispatch(
-        updateSelectedPrincipal({
-          id: '',
-          customerName: 'All',
-          workspaceId: '',
-        })
-      );
-    }
-
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'Principal' }],
-    });
-  }, []);
 
   return (
     <View
@@ -131,28 +104,37 @@ export const PrincipalSelectionScreen = () => {
           styles['header'],
           {
             backgroundColor: theme.principalHeader.background,
+            justifyContent: isPharma ? 'space-between' : 'flex-start',
           },
         ]}
       >
-        <Text
-          style={[
-            styles['topTitle'],
-            {
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-            },
-          ]}
-        >
-          Principals
-        </Text>
-        <Text
-          style={[
-            styles['subTitle'],
-            { fontFamily: theme.fontConfig.regular.fontFamily },
-          ]}
-        >
-          View transaction details for individual principal
-        </Text>
+        <View>
+          <Text
+            style={[
+              styles['topTitle'],
+              {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+              },
+            ]}
+          >
+            Principals
+          </Text>
+          <Text
+            style={[
+              styles['subTitle'],
+              { fontFamily: theme.fontConfig.regular.fontFamily },
+            ]}
+          >
+            View transaction details for individual principal
+          </Text>
+        </View>
+        {isPharma && (
+          <Image
+            source={{ uri: SVGS.PharmaIcon }}
+            style={styles['imageStyle']}
+          />
+        )}
       </View>
       <View
         style={[
@@ -205,6 +187,7 @@ export const PrincipalSelectionScreen = () => {
                   )}
                   isLoading={isLoading}
                   navigateTo={navigateTo}
+                  navigate={navigate}
                 />
               </View>
             );
@@ -224,7 +207,9 @@ const styles = EStyleSheet.create({
   header: {
     height: '8.75%',
     width: '99%',
-    justifyContent: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingLeft: 20,
     // backgroundColor: '#2D2F39',
     borderRadius: 10,
@@ -268,6 +253,11 @@ const styles = EStyleSheet.create({
     alignContent: 'space-between',
     flexWrap: 'wrap',
     overflowY: 'scroll',
+  },
+  imageStyle: {
+    width: 60,
+    height: 30,
+    marginRight: 20,
   },
 });
 

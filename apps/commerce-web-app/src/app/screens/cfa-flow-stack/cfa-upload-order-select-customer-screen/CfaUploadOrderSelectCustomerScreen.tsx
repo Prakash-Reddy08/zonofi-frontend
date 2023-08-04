@@ -13,7 +13,6 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
-import { useRoute } from '@react-navigation/native';
 import {
   dispatch,
   getAppliedFilters,
@@ -44,7 +43,6 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
-  const route = useRoute();
   const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
@@ -87,6 +85,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
+    setPageNo(1);
   };
   const isFiltersActive = useAppSelector(getFiltersActive);
   React.useEffect(() => {
@@ -307,12 +306,17 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
   );
 
   const goBack = () => {
-    dispatch(updateSelectedCustomerDetails({
-      id: '',
-      name: ''
-    }));
     navigate(ROUTES.CFA_ORDER_LIST);
   };
+
+  useEffect(() => {
+    dispatch(
+      updateSelectedCustomerDetails({
+        id: '',
+        name: '',
+      })
+    );
+  }, []);
 
   return (
     <View style={{ flex: 1 }}>
@@ -371,59 +375,47 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
           />
           <AppliedSmartFilterView />
         </View>
-        <View>
+        <View style={{ flex: 1 }}>
           {response?.isFetching ? (
-            <View style={{ flex: 1, height: '100vh' }}>
-              <ActivityIndicator
-                color={'#9295A5'}
-                animating
-                size={'large'}
-                style={{
-                  flex: 1,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              />
-            </View>
-          ) : (
-            <View
+            <ActivityIndicator
+              color={'#9295A5'}
+              animating
+              size={'large'}
               style={{
-                display: 'flex',
-                width: '100%',
-                height: '100%',
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
               }}
-            >
-              {response?.data?.customers?.length === 0 && !isEmptyView ? (
-                response?.isSuccess && (
-                  <EmptyView
-                    image={PNGS.People}
-                    header={'No customers added'}
-                    subHeader={' '}
-                    action={{ text: 'Add Customer', function: () => {} }}
-                  />
-                )
-              ) : isEmptyView ? (
-                <EmptyView
-                  image={SVGS.NoSearchResults}
-                  header={'No Search Results Found.'}
-                  subHeader={' '}
-                />
-              ) : (
-                <CustomersData
-                  customersList={listData}
-                  buildData={buildData}
-                  pageNo={pageNo}
-                  columns={columns}
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  columnConfig={columnConfig}
-                  setColumnConfig={updateIsAdditional}
-                  navigate={navigate}
-                  showPlaceOrderColumn={true}
-                />
-              )}
-            </View>
+            />
+          ) : response?.data?.customers?.length === 0 && !isEmptyView ? (
+            response?.isSuccess && (
+              <EmptyView
+                image={PNGS.People}
+                header={'No customers added'}
+                subHeader={' '}
+                action={{ text: 'Add Customer', function: () => {} }}
+              />
+            )
+          ) : isEmptyView ? (
+            <EmptyView
+              image={SVGS.NoSearchResults}
+              header={'No Search Results Found.'}
+              subHeader={' '}
+            />
+          ) : (
+            <CustomersData
+              customersList={listData}
+              buildData={buildData}
+              pageNo={pageNo}
+              columns={columns}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              setColumnConfig={updateIsAdditional}
+              navigate={navigate}
+              showPlaceOrderColumn={true}
+            />
           )}
         </View>
       </LinearGradientCard>

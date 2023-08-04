@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import Popup from 'reactjs-popup';
 import React from 'react';
 import { PopupPosition } from 'reactjs-popup/dist/types';
+import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
 export interface CustomPopUpProps {
@@ -74,6 +75,10 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
               alignItems: 'center',
               height: height,
               width: width,
+              shadowColor: colors.black.color,
+              shadowOpacity: 0.08,
+              shadowRadius: 12,
+              shadowOffset: { height: 4, width: 0 },
             },
           ]}
         >

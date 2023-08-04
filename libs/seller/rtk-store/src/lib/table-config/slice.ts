@@ -18,8 +18,19 @@ import {
   customerProductConfig,
   principalProductConfig,
   cfaProductConfig,
-  returnsConfig,
-  batchNumberLookupConfig
+  batchNumberLookupConfig,
+  customerReturnsConfig,
+  bankAccountConfig,
+  upiIdConfig,
+  customerManualReturnConfig,
+  customerDraftReturnConfig,
+  customerReturnDetailsEditConfig,
+  cfaDraftReturnConfig,
+  cfaManualReturnConfig,
+  cfaReturnDetailsConfig,
+  cfaReturnDetailsEditConfig,
+  customerReturnDetailsConfig,
+  cfaReturnsConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -46,8 +57,19 @@ export const initialTableConfigState: TableConfig = {
     customerProducts: customerProductConfig,
     cfaProducts: cfaProductConfig,
     principalProducts: principalProductConfig,
-    customerReturns:returnsConfig,
-    batchNumberLookupConfig: batchNumberLookupConfig
+    batchNumberLookupConfig: batchNumberLookupConfig,
+    bankAccounts: bankAccountConfig,
+    upiIds: upiIdConfig,
+    customerReturns: customerReturnsConfig,
+    cfaReturns: cfaReturnsConfig,
+    cfaReturnDetails: cfaReturnDetailsConfig,
+    cfaReturnDetailsEdit: cfaReturnDetailsEditConfig,
+    cfaDraftReturn: cfaDraftReturnConfig,
+    cfaManualReturn: cfaManualReturnConfig,
+    customerReturnDetails: customerReturnDetailsConfig,
+    customerReturnDetailsEdit: customerReturnDetailsEditConfig,
+    customerDraftReturn: customerDraftReturnConfig,
+    customerManualReturn: customerManualReturnConfig,
   },
 };
 

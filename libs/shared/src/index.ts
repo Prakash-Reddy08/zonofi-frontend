@@ -66,3 +66,4 @@ export * from './lib/customer-list-actions/customer-list-actions';
 export * from './lib/cfa-customers-list-options/cfa-customers-list-options';
 export * from './lib/checkbox-navigate/checkbox-navigate';
 export * from './lib/product-delete-pop-up/product-delete-pop-up';
+export * from './lib/routes/index';

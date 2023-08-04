@@ -26,7 +26,7 @@ export const CommunicationWebAppScreen: React.FC = () => {
   const workspace = useAppSelector(getWorkspace);
   const events = useAppSelector(getEvents);
   const channelsNav = useAppSelector(getChannelNavigation);
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
     (x) => x.id === selectedPrincipal?.id
@@ -34,13 +34,13 @@ export const CommunicationWebAppScreen: React.FC = () => {
   const [showTimeLine, setShowTimeLine] = useState(true);
 
   useEffect(() => {
-    if (channelsNav === 'ordersList') {
-      // @ts-ignore
-      navigation.navigate('principal', { screen: 'order' });
-    } else if (channelsNav === 'claimsList') {
-      // @ts-ignore
-      navigation.navigate('principal', { screen: 'claims' });
-    }
+    // if (channelsNav === 'ordersList') {
+    //   // @ts-ignore
+    //   navigation.navigate('principal', { screen: 'order' });
+    // } else if (channelsNav === 'claimsList') {
+    //   // @ts-ignore
+    //   navigation.navigate('principal', { screen: 'claims' });
+    // }
     setShowTimeLine(channelsNav !== 'claim' && channelsNav !== 'order');
   }, [channelsNav]);
 

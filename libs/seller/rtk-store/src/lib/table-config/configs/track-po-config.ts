@@ -25,6 +25,12 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
     sortField: 'orderedAmount',
     alignment: 'flex-end',
   },
+  orderedBy: {
+    name: 'Ordered By',
+    field: 'orderedBy',
+    isAdditional: true,
+    alignment: 'flex-end',
+  },
   discount: {
     name: 'Order Saving',
     field: 'discount',
@@ -48,12 +54,14 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
     isVisible: false,
     isAdditional: true,
     field: 'invoicedItems',
+    alignment: 'flex-end',
   },
   invoicedValue: {
     name: 'Invoiced Value',
     isVisible: false,
     isAdditional: true,
     field: 'invoicedValue',
+    alignment: 'flex-end',
   },
-  download: { name: '', field: '', isActionable: true, isComponent: true, isVisible: true },
+  download: { name: '', isVisible: true },
 };
