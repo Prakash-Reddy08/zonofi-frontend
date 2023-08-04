@@ -236,7 +236,7 @@ const AppNavigator: React.FC = () => {
 
   const shouldHeaderBeRendered = determineShouldHeaderBeRendered(
     location,
-    matchPath
+    loggedInUserType
   );
 
   useUpdateNavigateMethodsInStore();
@@ -390,22 +390,29 @@ function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   return !_.isEmpty(matches);
 }
 
-function determineShouldHeaderBeRendered(location, matchPath) {
+function determineShouldHeaderBeRendered(location, loggedInUserType) {
   let matching = false;
 
   // FOR CFA AND PRINCIPAL CASE
-  HEADER_TRUE_PATHS.map((item) => {
-    if (matchPath(location.pathname, item)) {
+
+  const allRoutes = HEADER_TRUE_PATHS.map((item) => ({
+    path: item,
+  }));
+
+  const matches = matchRoutes(allRoutes, location);
+
+  if (!_.isEmpty(matches)) {
+    matching = true;
+  }
+  // FOR DT CASE
+  if (loggedInUserType === 'distributor') {
+    if (
+      ['orders', 'ledgers', 'schemes', 'products', 'returns'].includes(
+        location.pathname.split('/').slice(-1)[0]
+      )
+    ) {
       matching = true;
     }
-  });
-  // FOR DT CASE
-  if (
-    ['orders', 'ledgers', 'schemes', 'products', 'returns'].includes(
-      location.pathname.split('/').slice(-1)[0]
-    )
-  ) {
-    matching = true;
   }
 
   return matching;
