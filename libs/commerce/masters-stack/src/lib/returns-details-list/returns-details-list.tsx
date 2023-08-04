@@ -150,11 +150,17 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         type: {
           list:
             item?.category === 'expired'
-              ? Object.values(ExpiredReturnType).map((x, i) => {
-                  return { id: i, mainText: x };
+              ? Object.keys(ExpiredReturnType).map((x, i) => {
+                  return {
+                    id: i,
+                    mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
+                  };
                 })
-              : Object.values(NotExpiredReturnType).map((x, i) => {
-                  return { id: i, mainText: x };
+              : Object.keys(NotExpiredReturnType).map((x, i) => {
+                  return {
+                    id: i,
+                    mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
+                  };
                 }),
         },
         actions: (

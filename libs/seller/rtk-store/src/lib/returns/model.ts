@@ -22,8 +22,8 @@ export interface ReturnDrafts {
   returnAmt: string;
   batchCount: number;
   importSource: string;
-  templateNotFound:boolean;
-  ticketCreated:boolean;
+  templateNotFound: boolean;
+  ticketCreated: boolean;
 }
 export interface ReturnDetailsData {
   data: {
@@ -36,13 +36,13 @@ export interface ReturnDetailsData {
     customerName: string;
     divisions: Division[];
     returns: ReturnDetails[];
-    totalRecords:number;
-    startRecord:number;
-    endRecord:number;
+    totalRecords: number;
+    startRecord: number;
+    endRecord: number;
   };
 }
 
- interface Division {
+interface Division {
   divisionId: string;
   divisionName: string;
 }
@@ -66,8 +66,8 @@ export interface GetReturnsRequest {
   pageNo: number;
   pageSize: number;
   customerId: string;
-  includeSummary?:boolean;
-  userType:string;
+  includeSummary?: boolean;
+  userType: string;
   filters?: Partial<{
     status?: string[];
     importSources?: string[];
@@ -132,10 +132,13 @@ export interface CreateReturnRequest {
 
 export interface CreateReturnLine {
   productVariantId: number;
-  invoiceId: string;
+  sku?: string;
+  invoiceId?: string;
   batchId: string;
+  batchCode?: string;
   quantity: number;
-  invoiceNumber: string;
+  invoiceNumber?: string;
+  category: string;
 }
 
 export interface ReturnOrder {
@@ -151,7 +154,7 @@ export interface ReturnOrder {
   cfaId: string;
   cfaName: string;
   refOrderNumber: string;
-  erpOrderNumber:string;
+  erpOrderNumber: string;
   createdAt: string;
   updatedAt: string;
   skucount: number;
@@ -177,7 +180,6 @@ export interface ReturnOrderLine {
   productVariant?: ProductVariant;
 }
 
-
 export interface ReturnLine {
   batchId: string;
   cfaType: null;
@@ -196,7 +198,7 @@ export interface ReturnLine {
   productVariant: ProductVariant;
 }
 
- interface ProductVariant {
+interface ProductVariant {
   id: number;
   sku: string;
   listPrice: number;
@@ -204,15 +206,18 @@ export interface ReturnLine {
 }
 
 export interface FetchReturnOrdersResponse {
-  totalSubmitted:number;
-  pendingForApproval:number;
-  pendingToReceive:number;
-  creditReceived:number;
+  totalSubmitted: number;
+  pendingForApproval: number;
+  pendingToReceive: number;
+  creditReceived: number;
   returnOrders: ReturnOrder[];
   totalRecords: number;
   startRecord: number;
   endRecord: number;
   status: string;
+  allStatus: { status: string }[];
+  importSources: { importSource: string }[];
+  cfaIds: { cfaId: string; cfaName: string | null }[];
 }
 
 export interface GetReturnOrderRequest {
@@ -240,8 +245,7 @@ export interface FetchReturnOrderDetailsResponse {
   totalQuantity: number;
   importSource: string;
   lines?: ReturnOrderLine[];
- invoiceLineSummary?: ReturnInvoiceLineSummary;
-
+  invoiceLineSummary?: ReturnInvoiceLineSummary;
 }
 
 export interface ReturnInvoiceLineSummary {

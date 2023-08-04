@@ -38,6 +38,7 @@ import {
 import moment from 'moment';
 import returnDetailsResponses from '../returnsDetails.json';
 import _ from 'lodash';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 
 export const ReturnsDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -119,7 +120,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
         invoicedItems={item?.invoice?.totalQty || 0}
         invoiceAmt={item?.invoice?.totalAmount || '-'}
         enableDivider={true}
-        handleNavigate={() => {}}
+        handleNavigate={() => { }}
       />
     );
   };
@@ -129,6 +130,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
       const body = {
         returnOrderId: orderId,
         includeProduct: true,
+        customerId: selectedPrincipal.inviteId,
       };
       fetchReturnDetails({
         workSpaceId: selectedPrincipal?.sellerId,
@@ -242,10 +244,10 @@ export const ReturnsDetailsScreen: React.FC = () => {
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : (
-                  isSearchShow
-                    ? !_.isEmpty(returnDetailsResponse?.data?.lines)
-                    : !_.isEmpty(returnDetailsResponse?.data?.lines)
-                ) ? (
+                isSearchShow
+                  ? !_.isEmpty(returnDetailsResponse?.data?.lines)
+                  : !_.isEmpty(returnDetailsResponse?.data?.lines)
+              ) ? (
                 <ReturnsDetailsList
                   data={
                     isSearchShow
@@ -261,7 +263,17 @@ export const ReturnsDetailsScreen: React.FC = () => {
                   handleNavigate={() => {}}
                 />
               ) : (
-                <></>
+                <EmptyView
+                  image={SVGS.NoProducts}
+                  header={
+                    isSearchShow
+                      ? 'No matching Return Order Details for the applied filter.'
+                      : !filterEmpty
+                        ? 'Sorry, we couldn’t find any Return Order Details.'
+                        : 'No matching Return Order Details for the applied filter.'
+                  }
+                  subHeader={''}
+                />
               )}
             </View>
           </>

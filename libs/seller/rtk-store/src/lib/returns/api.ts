@@ -13,18 +13,69 @@ import {
   ReturnOrder,
   SubmitReturnRequest,
 } from './model'
+import { ListInputItemOptions, addListInputItems } from '../filter';
 
 export const returnsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getReturns: builder.mutation<
       FetchReturnOrdersResponse,
-      { body: GetReturnsRequest, workSpaceId: string }
+      { body: GetReturnsRequest, workSpaceId: string, dispatchFilters?: boolean }
     >({
       query: (args) => ({
         url: `claims/return-orders/list/${args.workSpaceId}`,
         method: 'POST',
-        body: args.body
-      })
+        body: args.body,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (request?.dispatchFilters) {
+
+              const importSourcesInputItems = response?.data?.importSources?.map((x, i) => {
+                return {
+                  id: i,
+                  value: x.importSource,
+                  selected: false,
+                }
+              });
+              dispatch(
+                addListInputItems({
+                  inputItems: importSourcesInputItems,
+                  key: ListInputItemOptions.importSources,
+                })
+              );
+
+              const allStatusInputItems = response?.data?.allStatus?.map((x, i) => {
+                return {
+                  id: i,
+                  value: x.status,
+                  selected: false,
+                }
+              });
+              dispatch(
+                addListInputItems({
+                  inputItems: allStatusInputItems,
+                  key: ListInputItemOptions.returnStatus,
+                })
+              );
+
+              const cfaIdsInputItems = response?.data?.cfaIds?.map((x, i) => {
+                return {
+                  id: x.cfaId,
+                  value: x.cfaName,
+                  selected: false,
+                }
+              });
+              dispatch(
+                addListInputItems({
+                  inputItems: cfaIdsInputItems,
+                  key: ListInputItemOptions.cfa,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
+      },
     }),
     getReturnDetails: builder.mutation<
       FetchReturnOrderDetailsResponse,

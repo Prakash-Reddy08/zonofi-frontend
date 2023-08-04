@@ -62,4 +62,5 @@ export interface NavigateFunctions {
   navigateToManualOrderFromCreateOrderDropdown: () => void;
   navigateToCustomersManualOrder: () => void;
   navigateToCustomersUploadOrder: () => void;
+  navigateToCreateManualReturn: () => void;
 }

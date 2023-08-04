@@ -13,6 +13,7 @@ import {
   getPrincipalWorkspaceDetails,
   getSearchKeyList,
   getSelectedCfa,
+  getSelectedCustomerDetails,
   getSelectedPrincipalAccount,
   updateHeaderVisible,
   updateSearchActive,
@@ -48,15 +49,6 @@ export const ManualReturnScreen: React.FC = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const [openCalender, setOpenCalender] = useState(false);
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-  });
-  const [showSearchCard, setShowSearchCard] = useState(false);
-
-  const [data, setData] = useState<BatchSearchResponse[]>([]);
-  const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
 
   const createColumnConfig = useAppSelector(
     getConfigByTableKey('customerManualReturn')
@@ -71,12 +63,23 @@ export const ManualReturnScreen: React.FC = () => {
   const [fetchProducts, product] = useGetProductsListMutation();
   const selectedCfa = useAppSelector(getSelectedCfa);
   const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
+  const [openCalender, setOpenCalender] = useState(false);
+  const [dateSelectionRange, setDateSelectionRange] = useState({
+    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
+  });
+  const [showSearchCard, setShowSearchCard] = useState(false);
+
+  const [data, setData] = useState<BatchSearchResponse[]>([]);
+  const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [isEditMode, setIsEditMode] = useState(true);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [productId, setProductId] = useState(0);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
+  const [searchedData, setSearchedData] = useState<BatchSearchResponse[]>([]);
 
   const columns = useReactTableCell(
     isEditMode ? createColumnConfig : submitColumnConfig,
@@ -93,21 +96,34 @@ export const ManualReturnScreen: React.FC = () => {
     productVariantIds: [],
     includeProduct: true,
     includeInvoice: true,
-    customerId: selectedPrincipal?.inviteId,
+    customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
   };
 
   const handleSearchEnter = () => {
-    if (selectedCategory === 'batch') {
-      payload = { ...payload, batchCodes: searchKeyList };
-      search(payload);
-    } else if (selectedCategory === 'product') {
-      searchKeyList.map((searchKey) =>
-        fetchProducts({
-          workspaceId: selectedPrincipal?.sellerId,
-          params: { customerWorkspaceId: selectedPrincipal?.customerId },
-          body: { skuCode: searchKey },
-        })
-      );
+    if (isEditMode) {
+      if (selectedCategory === 'batch') {
+        payload = { ...payload, batchCodes: searchKeyList };
+        search(payload);
+      } else if (selectedCategory === 'product') {
+        searchKeyList.map((searchKey) =>
+          fetchProducts({
+            workspaceId: selectedPrincipal?.sellerId,
+            params: { customerWorkspaceId: selectedPrincipal?.customerId },
+            body: { skuCode: searchKey },
+          })
+        );
+      }
+    } else {
+      let temp: BatchSearchResponse[] = [];
+      const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
+      if (selectedCategory === 'batch') {
+        temp = data.filter((x) =>
+          searchKeys.includes(x.batchCode.toLowerCase())
+        );
+      } else if (selectedCategory === 'product') {
+        temp = data.filter((x) => searchKeys.includes(x.productVariant.sku));
+      }
+      setSearchedData(temp);
     }
   };
 
@@ -310,6 +326,7 @@ export const ManualReturnScreen: React.FC = () => {
           batchId: item?.id,
           quantity: item?.returnQty ?? 0,
           invoiceNumber: item?.selectedInvoice?.invoiceNumber,
+          category: item?.category === 'expired' ? 'E' : 'NE',
         };
       }),
     });
@@ -364,7 +381,9 @@ export const ManualReturnScreen: React.FC = () => {
       <ReturnDetailsHeader
         status={'DRAFT'}
         isNew={!createResponse.isSuccess}
-        isEmpty={_.isEmpty(data)}
+        isEmpty={
+          !data.some((x) => !_.isUndefined(x.returnQty) && x.returnQty !== 0)
+        }
         isEdit={isEditMode}
         setIsEdit={setIsEditMode}
         goBack={goBack}
@@ -382,7 +401,7 @@ export const ManualReturnScreen: React.FC = () => {
         source={'manual'}
         returnAmt={sum(data.map((x) => x.pts))}
         skuCount={data.length !== 0 ? data.length.toString() : '-'}
-        cfaName="Rakesh Bhandari"
+        cfaName={selectedCfa?.name}
       />
       <LinearGradientCard
         cardStyle={{
@@ -444,7 +463,12 @@ export const ManualReturnScreen: React.FC = () => {
             </Text>
           </View>
           <View style={{ flex: 1 }}>
-            <AllInclusiveTable columns={columns} data={getRowDataMap(data)} />
+            <AllInclusiveTable
+              columns={columns}
+              data={getRowDataMap(
+                !isEditMode && !_.isEmpty(searchKeyList) ? searchedData : data
+              )}
+            />
             {_.isEmpty(data) ? (
               <EmptyView
                 image={SVGS.SearchView}
