@@ -715,5 +715,10 @@
   "TOUR_INTRO_STEP_2": "View all your transactions, in real-time for better cashflow management.",
   "TOUR_INTRO_STEP_3": "Your dynamic information hub keeps you updated and informed about your real time distribution business activities.",
   "TOUR_INTRO_STEP_4": "Placing your first order is simple. Browse our extensive range of products, choose products, add them to your cart, and proceed to checkout. Your journey to discovering great products begins here.",
-  "TOUR_INTRO_STEP_5": "With just a click , you can easily add products to your cart. Review and modify your cart items before proceeding to checkout"
+  "TOUR_INTRO_STEP_5": "With just a click , you can easily add products to your cart. Review and modify your cart items before proceeding to checkout",
+  "UPLOAD_RETURN": "Upload Return",
+  "UPLOAD_RETURN_DESC": "To create a return, please select a CFA and upload the return file that you downloaded from the ERP system",
+  "UPLOAD_RETURN_FILE_TYPES": "xls, xlsx, csv, txt, xlsb & pdf file of maximum 5 mb size is supported.",
+  "BATCH_NUMBER_LOOKUP": "Batch Number Lookup",
+  "BATCH_NUMBER_LOOKUP_DESC": "Please wait, we are looking for batch numbers"
 }

@@ -114,6 +114,12 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
           status: '',
           onClick: () => {},
         },
+        cfaName: {
+          companyName: !_.isEmpty(item?.cfaName) ? item?.cfaName : '-',
+          profilePic: '',
+          status: '',
+          onClick: () => {},
+        },
         download: (
           <DownloadView orderId={item?.id?.toString()} invoiceIds={[]} />
         ),

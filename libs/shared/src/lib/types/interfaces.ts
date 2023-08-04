@@ -1,5 +1,7 @@
 import { InputKeyboardType } from './enum';
 import { ValidationRule } from '../helpers/function-types';
+import { ReactElement } from 'react';
+import { type } from 'os';
 import { StyleProp, TextStyle } from 'react-native';
 
 export interface ValidationResult {
@@ -330,6 +332,14 @@ export type RecommendedProductsColumnKey =
   | 'total'
   | 'packSize'
   | 'recommendedQty';
+export type BatchNumberLookupColumnKey =
+  | 'batchNumber'
+  | 'productTitle'
+  | 'pts'
+  | 'expiryDate'
+  | 'category'
+  | 'returnQty'
+  | 'status';
 export type CustomerManualReturnColumnKey =
   | 'batchNo'
   | 'product'
@@ -366,8 +376,9 @@ export type TableKey =
   | 'customerProducts'
   | 'cfaProducts'
   | 'principalProducts'
-| 'recommendedProducts'  
-| 'bankAccounts'
+  | 'recommendedProducts'
+  | 'batchNumberLookupConfig'
+  | 'bankAccounts'
   | 'upiIds'
   | 'customerReturns'
   | 'cfaReturns'

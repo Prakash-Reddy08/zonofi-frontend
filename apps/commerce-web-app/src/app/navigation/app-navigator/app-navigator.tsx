@@ -20,6 +20,7 @@ import {
   SearchAndAddProductsScreen,
   CfaUploadOrderSelectCustomerScreen,
   ReturnsScreen,
+  UploadReturnBatchLookupScreen,
   ManualReturnScreen,
   ReturnsDetailsScreen,
 } from '../../screens';
@@ -33,6 +34,13 @@ export const AppNavigator = () => {
   return (
     <>
       <Routes>
+        {/* 
+       
+        <Route
+          path={ROUTES.PRINCIPAL_UPLOAD_RETURN}
+          element={<UploadReturnBatchLookupScreen />}
+        />
+        */}
         <Route
           path={PHARMA_ROUTES.TRACK_PO_VIEW_DETAILS}
           element={<PoOrderDetailsScreen />}

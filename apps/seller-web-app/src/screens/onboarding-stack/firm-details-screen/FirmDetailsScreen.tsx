@@ -7,7 +7,9 @@ export const FirmDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
 
   const navigateToSuccess = (id: string) => {
-    navigate('workspaceSuccess', { state: { workspaceId: id } });
+    navigate(`/workspaceSuccess?workspaceId=${id}`, {
+      state: { workspaceId: id },
+    });
   };
 
   return (

@@ -219,7 +219,7 @@ export const ReturnsScreen: React.FC = () => {
     },
     {
       buttonName: 'Upload Returns',
-      filePath: ROUTES.SEARCH_AND_ADD_SCREEN,
+      filePath: ROUTES.PRINCIPAL_UPLOAD_RETURN,
       svg: SVGS.UploadIcon,
     },
   ];
