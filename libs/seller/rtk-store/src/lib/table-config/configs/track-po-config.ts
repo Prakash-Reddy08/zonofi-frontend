@@ -25,6 +25,12 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
     sortField: 'orderedAmount',
     alignment: 'flex-end',
   },
+  orderedBy: {
+    name: 'Ordered By',
+    field: 'orderedBy',
+    isAdditional: true,
+    alignment: 'flex-end',
+  },
   discount: {
     name: 'Order Saving',
     field: 'discount',

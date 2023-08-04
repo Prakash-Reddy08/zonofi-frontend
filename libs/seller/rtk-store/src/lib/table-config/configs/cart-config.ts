@@ -21,5 +21,6 @@ export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
   moq: { name: 'MOQ' },
   action: {
     name: 'Ordered Qty',
+    field: 'component',
   },
 };

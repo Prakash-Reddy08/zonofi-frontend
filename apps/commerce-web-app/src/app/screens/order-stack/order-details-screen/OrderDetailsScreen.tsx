@@ -114,16 +114,17 @@ export const OrderDetailsScreen: React.FC = () => {
           item?.productVariant?.translations[0]?.name?.toString() ?? '',
           searchKey
         )}
-        pts={getFormattedAmount(Number(item?.unitPrice) / 100)}
-        tax={getFormattedAmount(
-          (Number(item.linePriceWithTax) - Number(item.linePrice)) / 100
-        )}
-        orderedAmt={getFormattedAmount(
-          Number(item?.proratedLinePriceWithTax) / 100
-        )}
+        pts={getFormattedAmount(Number(item?.unitPrice))}
+        tax={`${getFormattedAmount(
+          Number(item.linePriceWithTax) - Number(item.linePrice)
+        )} ${item.taxLines && !_.isEmpty(item.taxLines)
+          ? `(${item.taxLines[0]?.taxCategory})`
+          : ''
+          }`}
+        orderedAmt={getFormattedAmount(Number(item?.proratedLinePriceWithTax))}
         orderedQty={item?.quantity}
-        invoicedItems={item?.invoice?.totalQty || 0}
-        invoiceAmt={item?.invoice?.totalAmount || '-'}
+        invoicedItems={item?.invoiceLineSummary?.invoicedItem || 0}
+        invoiceAmt={item?.invoiceLineSummary?.totalAmount || '-'}
         enableDivider={true}
       />
     );
@@ -280,11 +281,11 @@ export const OrderDetailsScreen: React.FC = () => {
     useLazyDownloadOrderDetailsQuery();
 
   React.useEffect(() => {
-    if (downloadOrderDetailsResponse?.isSuccess) {
+    if (downloadOrderDetailsResponse?.status === "fulfilled") {
       const blob = new Blob([downloadOrderDetailsResponse?.data], {
         type: 'text/csv',
       });
-      const filename = `order-details-${orderId}.csv`;
+      const filename = `${response.data?.refOrderNumber ?? orderId}.csv`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -394,10 +395,10 @@ export const OrderDetailsScreen: React.FC = () => {
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : (
-                  isSearchShow
-                    ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
-                    : !_.isEmpty(response?.data?.lines)
-                ) ? (
+                isSearchShow
+                  ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
+                  : !_.isEmpty(response?.data?.lines)
+              ) ? (
                 <OrderDetailsList
                   data={
                     isSearchShow
@@ -420,8 +421,8 @@ export const OrderDetailsScreen: React.FC = () => {
                     isSearchShow
                       ? 'No matching orders for the applied filter.'
                       : filterEmpty
-                      ? 'Sorry, we couldn’t find any orders.'
-                      : 'No matching orders for the applied filter.'
+                        ? 'Sorry, we couldn’t find any orders.'
+                        : 'No matching orders for the applied filter.'
                   }
                   subHeader={''}
                 />

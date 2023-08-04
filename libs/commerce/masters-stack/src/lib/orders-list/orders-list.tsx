@@ -42,9 +42,11 @@ export const OrdersList: React.FC<OrdersListProps> = ({
 
   const DownloadView = ({
     orderId,
+    refOrderNumber,
     invoices,
   }: {
     orderId: string;
+    refOrderNumber: string;
     invoices: {
       id: string;
       invoiceNumber: string;
@@ -58,6 +60,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           downloadOrder({
             workspaceId: selectedPrincipal?.sellerId,
             orderId,
+            fileName: refOrderNumber
           });
         }}
         id={0}
@@ -77,7 +80,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           navigate: () => handleNavigate(item.id),
         },
         poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
-        orderDate: moment(item.createdAt).format('DD/MM/YYYY HH:MM:SS'),
+        orderDate: moment(item.createdAt).format('DD/MM/YYYY HH:mm:ss'),
         status: (
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
@@ -90,20 +93,19 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         download: (
           <DownloadView
             orderId={item?.id?.toString()}
-            invoices={ 
-              // @ts-ignore
+            refOrderNumber={item?.orderMetaData?.refOrderNumber || item?.id?.toString()}
+            invoices={
               item?.invoiceSummary?.invoices?.map(({ invoiceId, invoiceNumber }) => ({
-                id: invoiceId,
+                id: invoiceId || '',
                 invoiceNumber,
               })) ?? []
             }
           />
         ),
         subTotal: getFormattedAmount(Number(item.subTotal)),
-        orderedBy: item.createdBy || '-',
+        orderedBy: item.createdByName || '-',
         totalQty: Number(item?.totalQuantity ?? 0),
         totalOrderValue: getFormattedAmount(Number(item.totalWithTax)),
-        orderSavings: getFormattedAmount(Number(item.discount)),
         cfa: item.orderMetaData?.cfa,
         invoicedItems: item?.invoice?.invoicedItem,
         invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),

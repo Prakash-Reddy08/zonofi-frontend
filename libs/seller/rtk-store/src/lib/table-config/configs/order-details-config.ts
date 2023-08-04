@@ -10,8 +10,8 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     name: 'Product Title',
     field: 'textWidOfferTooltip',
   },
-  pts: { name: 'PTS', sortField: 'pts' },
-  tax: { name: 'Tax (GST)' },
+  pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
+  tax: { name: 'Tax (GST)', alignment: 'flex-end' },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',

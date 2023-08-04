@@ -51,7 +51,6 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const mode = 'new';
 
-  console.log('orderId', orderId);
 
   React.useEffect(() => {
     if (selectedPrincipal && token) {

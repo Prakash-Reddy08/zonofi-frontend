@@ -19,7 +19,6 @@ export interface PoorderSearchCardProps {
   date: string;
   poNo: any;
   status: string;
-  coNo: string;
   skuCount: string;
   orderedAmt: string;
   invoiceNo: string;
@@ -34,7 +33,6 @@ export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
   orderNo,
   poNo,
   status,
-  coNo,
   skuCount,
   orderedAmt,
   invoiceNo,
@@ -67,7 +65,7 @@ export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
               color: theme.text.primary,
             }}
-          >{`CO No: ${coNo} | SKU Count: ${skuCount} | Ordered Amt: ₹  ${orderedAmt} | Invoice No: ${invoiceNo} | Invoice Amt: ₹ ${invoiceAmt}`}</Text>
+          >{`SKU Count: ${skuCount} | Ordered Amt: ₹  ${orderedAmt} | Invoice No: ${invoiceNo} | Invoice Amt: ₹ ${invoiceAmt}`}</Text>
         </View>
       }
       right={
