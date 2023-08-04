@@ -5,6 +5,8 @@ const withModuleFederation = require('@nrwl/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
 const packageJson = require('../../package.json');
 
+// const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
+// const smp = new SpeedMeasurePlugin();
 
 const federatedWebpack = withModuleFederation({
   ...moduleFederationConfig,
@@ -12,6 +14,7 @@ const federatedWebpack = withModuleFederation({
 
 module.exports = new Promise((resolve) => {
   federatedWebpack.then((fn) => {
+    // resolve(smp.wrap((config) => {
     resolve((config) => {
       // const config = getWebpackConfig(config);
       const isProduction = config.mode === 'production';
@@ -129,6 +132,17 @@ module.exports = new Promise((resolve) => {
                       },
                     },
                   ],
+                  ['@babel/plugin-proposal-private-methods',
+                    { loose: true }
+                  ],
+                  [
+                    '@babel/plugin-proposal-private-property-in-object',
+                    { loose: true },
+                  ],
+                  [
+                    '@babel/plugin-proposal-class-properties',
+                    { loose: true },
+                  ],
                   ['@babel/plugin-transform-react-jsx', { loose: true }],
                   [
                     '@babel/plugin-proposal-export-default-from',
@@ -142,6 +156,7 @@ module.exports = new Promise((resolve) => {
       }
 
       return fn(config);
+      // }));
     });
   });
 });
