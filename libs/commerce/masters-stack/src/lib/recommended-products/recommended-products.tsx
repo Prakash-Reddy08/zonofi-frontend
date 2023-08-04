@@ -13,23 +13,15 @@ import {
   RecommendedProductsResponse as Products,
   useAppSelector,
   getConfigByTableKey,
+  useLazyGetRecommendedProductsQuery,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { DropDownOptions } from '@zonofi/shared';
 interface Props {
-  getProducts: (params: RecommendedProductsParams) => void;
-  productsData: Products[];
-  isProductsLoading: boolean;
-  isProductsError: boolean;
-  productsError: any;
   onOpenDrawer: (id: number) => void;
 }
 
 export const RecommendedProducts = ({
-  getProducts,
-  productsData,
-  isProductsLoading,
-  isProductsError,
-  productsError,
   onOpenDrawer
 }: Props) => {
   const columnConfig = useAppSelector(
@@ -38,15 +30,22 @@ export const RecommendedProducts = ({
 
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
+  const [fetchRecProducts, recProductsResponse] = useLazyGetRecommendedProductsQuery();
+  const [inputData, setInputData] = useState(recProductsResponse.data ?? []);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const [inputData, setInputData] = useState(productsData);
-  const isInputLoading = useMemo(() => isProductsLoading, [isProductsLoading]);
-  const isInputError = useMemo(() => isProductsError, [isProductsError]);
+  const getProducts = (params: RecommendedProductsParams) => {
+    fetchRecProducts({
+      workspaceId: selectedPrincipal?.sellerId,
+      params,
+    });
+  };
 
   // side- effects
   useEffect(() => {
-    setInputData(productsData);
-  }, [productsData]);
+    setInputData(recProductsResponse.data ?? []);
+    setSelectedProductIds([]);
+  }, [recProductsResponse]);
 
 
   const selectedProducts = useMemo(
@@ -93,15 +92,16 @@ export const RecommendedProducts = ({
         selectedProducts={selectedProducts}
       />
       <RecommendedProductsList
+      // @ts-ignore
         columnConfig={columnConfig}
-        data={inputData ?? []}
+        data={inputData}
         setData={setInputData}
         selectedIds={selectedProductIds}
         setSelectedIds={setSelectedProductIds}
-        isLoading={isInputLoading}
-        isError={isInputError}
+        isLoading={recProductsResponse.isLoading || recProductsResponse.isFetching}
+        isError={recProductsResponse.isError}
         onOpenDrawer={onOpenDrawer}
-        error={productsError}
+        error={recProductsResponse.error}
         selectedCfa={selectedCfa}
       />
     </>

@@ -14,7 +14,6 @@ import {
   ErrorVariants,
   ThemeContext,
   getFormattedAmount,
-  useComponentDidUpdate,
 } from '@zonofi/shared';
 import React, {
   Dispatch,
@@ -33,7 +32,7 @@ import { View, Text } from 'react-native';
 import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { StyleSheet } from 'react-native';
-import { isEmpty } from 'lodash';
+import { isEmpty, isNaN } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 interface Props {
@@ -48,25 +47,6 @@ interface Props {
   error: any;
   selectedCfa: DropDownOptions | undefined;
 }
-
-const mockProductObj = {
-  skuCode: '2030000059',
-  productTitle: "Gluformin G2 tablets 10's",
-  productVariantId: 11569,
-  currentStock: 405,
-  marginValue: '4.66',
-  marginPercentage: '0.09',
-  unitSalePrice: '51.26',
-  unitPrice: '46.60',
-  taxCategory: 'GST-12',
-  taxApplied: '13208.30',
-  unitPriceWithTax: '52.19',
-  linePrice: '110069.20',
-  linePriceWithTax: '123277.50',
-  packSize: 20,
-  recommendedQty: 23,
-  sales: 18,
-};
 
 const SkuCodeAndProductTitleCell = ({
   skuCode,
@@ -149,9 +129,6 @@ export const RecommendedProductsList: React.FC<Props> = ({
     const updateHandler = () => {
       updateRecProduct({
         workspaceId: selectedPrincipal?.sellerId,
-        // params: {
-        //   fulFillmentLocationId: selectedCfa?.id,
-        // },
         body: {
           sku: product.skuCode,
           quantity: text,
@@ -162,31 +139,32 @@ export const RecommendedProductsList: React.FC<Props> = ({
       });
     };
 
-    useComponentDidUpdate(() => {
-      if(updatedRecProductRes.isSuccess) {
+    useEffect(() => {
+      if (updatedRecProductRes.isSuccess) {
         const indexToUpdate = data.findIndex(
-          (product) => product.skuCode === mockProductObj.skuCode
+          (product) => product.skuCode === updatedRecProductRes.data.skuCode
         );
-  
+
         if (indexToUpdate !== -1) {
           const updatedInputData = [...data];
-          updatedInputData[indexToUpdate] = {
-            ...mockProductObj,
-            packSize: Math.ceil(Math.random() * 100),
-          };
+          updatedInputData[indexToUpdate] = updatedRecProductRes.data;
+
           setData(updatedInputData);
-          console.log('products updated', data);
+          setIsEdit(false);
         }
       } else if (updatedRecProductRes.isError) {
+        setIsEdit(false);
         dispatch(
           showToast({
             canDisplay: true,
-            message: `${(updatedRecProductRes?.error as any)?.data?.message}`,
+            message: `${
+              (updatedRecProductRes?.error as any)?.data?.message ?? 'Error!'
+            }`,
             responseStatus: 'WARNING',
             type: ErrorVariants.WARNING,
-          }))
-      } 
-     
+          })
+        );
+      }
     }, [updatedRecProductRes]);
 
     return (
@@ -211,7 +189,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
           </Text>
         )}
         <TextInput
-          value={isEdit || updatedRecProductRes.isLoading ? String(text) : String(product.recommendedQty)}
+          value={isEdit ? String(text) : String(product.recommendedQty)}
           onChangeText={(newText) => {
             setIsEdit(true);
             if (Number.isInteger(Number(newText))) {
@@ -226,7 +204,6 @@ export const RecommendedProductsList: React.FC<Props> = ({
           keyboardType="numeric"
           style={styles.textInput}
           onBlur={() => {
-            setIsEdit(false);
             updateHandler();
           }}
         />
@@ -285,7 +262,27 @@ export const RecommendedProductsList: React.FC<Props> = ({
         sales: getFormattedAmount(Number(product.unitSalePrice)),
         ptr: getFormattedAmount(Number(product.linePrice)),
         pts: getFormattedAmount(Number(product.unitSalePrice)),
-        margin: product.marginValue ?? '-',
+        margin: product.marginValue ? (
+          <View>
+            <Text style={styles.marginWrapper}>
+              {getFormattedAmount(Number(product.marginValue))}
+            </Text>
+            {!isNaN(Number(product.marginPercentage)) && (
+              <Text
+                style={[
+                  styles.notStrikedText,
+                  {
+                    color: theme.details.subheader,
+                  },
+                ]}
+              >
+                {product.marginPercentage + '%'}
+              </Text>
+            )}
+          </View>
+        ) : (
+          '-'
+        ),
         tax: getFormattedAmount(Number(product.taxApplied)),
         total: getFormattedAmount(Number(product.unitPriceWithTax)),
         packSize: product.packSize ?? '1',
@@ -370,5 +367,14 @@ const styles = StyleSheet.create({
     borderColor: '#29346240',
     borderWidth: 1,
     borderRadius: 4,
+  },
+  notStrikedText: {
+    fontSize: 12,
+    // textDecorationLine: 'line-through',
+    textAlign: 'right',
+    opacity: 0.7,
+  },
+  marginWrapper: {
+    color: '#24118A',
   },
 });

@@ -85,7 +85,7 @@ export const ProductsScreen: React.FC = () => {
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [selectedTab, setSelectedTab] = useState(0);
-  const tabs = ['All', 'Recommended'];
+  const tabs = cfaView ? ['All'] : ['All', 'Recommended'];
   const columnConfig = UseTableConfigSelector('Products');
 
   const onSelectPage = (pageSize: number) => {
@@ -272,13 +272,6 @@ export const ProductsScreen: React.FC = () => {
         composition
       );
     }
-  };
-
-  const getRecommendedProducts = (params: RecommendedProductsParams) => {
-    fetchRecProducts({
-      workspaceId: selectedPrincipal?.sellerId,
-      params,
-    });
   };
 
   useFocusEffect(
@@ -609,15 +602,6 @@ export const ProductsScreen: React.FC = () => {
             )
           ) : (
             <RecommendedProducts
-              getProducts={getRecommendedProducts}
-              productsData={mockProductsData}
-              // isProductsLoading={
-              //   recProductsResponse.isLoading || recProductsResponse.isFetching
-              // }
-              isProductsLoading={false}
-              // isProductsError={recProductsResponse.isError}
-              isProductsError={false}
-              productsError={recProductsResponse.error}
               onOpenDrawer={onOpenDrawer}
             />
           )}
@@ -662,6 +646,7 @@ export const ProductsScreen: React.FC = () => {
         open={isOpen}
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
+        showAddToCart={selectedTab !== 1}
       />
     </>
   );

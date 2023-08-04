@@ -4,6 +4,7 @@ import React, {
   useEffect,
   Dispatch,
   SetStateAction,
+  useMemo,
 } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
@@ -23,6 +24,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
+import { isEmpty } from 'lodash';
 
 const mockDivisionList: DropDownOptions[] = [
   {
@@ -100,10 +102,6 @@ const salesDaysList = [
     id: '70',
   },
   {
-    mainText: '70 Days',
-    id: '70',
-  },
-  {
     mainText: '80 Days',
     id: '80',
   },
@@ -123,6 +121,18 @@ const salesDaysList = [
     mainText: '120 Days',
     id: '120',
   },
+  {
+    mainText: '130 Days',
+    id: '130',
+  },
+  {
+    mainText: '140 Days',
+    id: '140',
+  },
+  {
+    mainText: '150 Days',
+    id: '150',
+  },
 ];
 interface Props {
   getProducts: (params: RecommendedProductsParams) => void;
@@ -137,6 +147,8 @@ export const OrderGenerationForm = ({
   const [getUserInfo, getUserInfoResponse] = useLazyGetUserQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [cfaList, setCfaList] = useState<DropDownOptions[]>([]);
+ const isDisableButton = useMemo(() => isEmpty(selectedCfa), [selectedCfa]);
+console.log(selectedCfa);
 
   useEffect(() => {
     getUserInfo({
@@ -202,10 +214,10 @@ export const OrderGenerationForm = ({
             }
             inputHeight={38}
             initialValue={selectedSalesDay ? [selectedSalesDay] : null}
-            showCheckIcon={false}
+            showCheckIcon={true}
           />
         </View>
-        <View style={{ width: '25%' }}>
+        <View style={{ width: '25%', marginTop: 8 }}>
           <InputField
             labelStyle={{
               backgroundColor: '#F1EFE6',
@@ -232,7 +244,7 @@ export const OrderGenerationForm = ({
             inlineView={true}
             onSelect={(id) => setSelectedCfa(cfaList.find((x) => x.id === id))}
             inputHeight={38}
-            showCheckIcon={false}
+            showCheckIcon={true}
           />
         </View>
         {/* <View style={{ width: '25%' }}>
@@ -251,7 +263,7 @@ export const OrderGenerationForm = ({
       </View>
 
       <Button
-        variant={disable ? 'plain' : 'gradient'}
+        variant={isDisableButton ? 'plain' : 'gradient'}
         onPress={() => {
           getProducts({
             fulFillmentLocationId: selectedCfa?.id || '',
@@ -259,15 +271,22 @@ export const OrderGenerationForm = ({
             multiplier: qtyMultiplier,
           });
         }}
-        disabled={disable}
+        disabled={isDisableButton}
         gradientColors={Object.values(theme.gradientButton)}
         plainColor={theme.disabledButton.background}
         text="Generate"
-        textStyle={{
-          ...theme.fontConfig.bold,
-          color: disable ? theme.disabledButton.text : colors.white.color,
-          fontSize: 16,
-        }}
+        textStyle={[
+          {
+            fontSize: 16,
+            textAlign: 'center',
+          },
+          {
+            ...theme.fontConfig.bold,
+            color: isDisableButton
+              ? theme.disabledButton.text
+              : colors.white.color,
+          },
+        ]}
         outerStyle={{
           width: '10%',
         }}
@@ -285,7 +304,8 @@ export const OrderGenerationForm = ({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    padding: 15,
+    paddingHorizontal: 15,
+    paddingVertical: 10,
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 10,
