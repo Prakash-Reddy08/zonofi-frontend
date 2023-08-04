@@ -267,7 +267,6 @@ export const RecommendedProductsList: React.FC<Props> = ({
             <Text style={styles.marginWrapper}>
               {getFormattedAmount(Number(product.marginValue))}
             </Text>
-            {!isNaN(Number(product.marginPercentage)) && (
               <Text
                 style={[
                   styles.notStrikedText,
@@ -278,14 +277,13 @@ export const RecommendedProductsList: React.FC<Props> = ({
               >
                 {product.marginPercentage + '%'}
               </Text>
-            )}
           </View>
         ) : (
           '-'
         ),
         tax: getFormattedAmount(Number(product.taxApplied)),
-        total: getFormattedAmount(Number(product.unitPriceWithTax)),
-        packSize: product.packSize ?? '1',
+        total: getFormattedAmount(Number(product.linePriceWithTax)),
+        packSize: product.packSize,
         taxCategory: product.taxCategory,
         recommendedQty: <RecommendedQntyCell product={product} type="Qty" />,
       };
@@ -370,7 +368,6 @@ const styles = StyleSheet.create({
   },
   notStrikedText: {
     fontSize: 12,
-    // textDecorationLine: 'line-through',
     textAlign: 'right',
     opacity: 0.7,
   },

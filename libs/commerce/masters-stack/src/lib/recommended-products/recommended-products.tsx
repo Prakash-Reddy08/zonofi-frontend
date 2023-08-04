@@ -1,16 +1,9 @@
-import React, {
-  useState,
-  useMemo,
-  useEffect,
-} from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import CartSummary from '../cart-summary/cart-summary';
 import { RecommendedProductsList } from './recommended-products-list';
 import { OrderGenerationForm } from './order-generation-form';
-import { mockProductsData } from './mock-products-data';
 import {
-  PoSummary,
   RecommendedProductsParams,
-  RecommendedProductsResponse as Products,
   useAppSelector,
   getConfigByTableKey,
   useLazyGetRecommendedProductsQuery,
@@ -21,16 +14,15 @@ interface Props {
   onOpenDrawer: (id: number) => void;
 }
 
-export const RecommendedProducts = ({
-  onOpenDrawer
-}: Props) => {
+export const RecommendedProducts = ({ onOpenDrawer }: Props) => {
   const columnConfig = useAppSelector(
     getConfigByTableKey('recommendedProducts')
   );
 
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
-  const [fetchRecProducts, recProductsResponse] = useLazyGetRecommendedProductsQuery();
+  const [fetchRecProducts, recProductsResponse] =
+    useLazyGetRecommendedProductsQuery();
   const [inputData, setInputData] = useState(recProductsResponse.data ?? []);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
@@ -40,13 +32,6 @@ export const RecommendedProducts = ({
       params,
     });
   };
-
-  // side- effects
-  useEffect(() => {
-    setInputData(recProductsResponse.data ?? []);
-    setSelectedProductIds([]);
-  }, [recProductsResponse]);
-
 
   const selectedProducts = useMemo(
     () =>
@@ -61,23 +46,29 @@ export const RecommendedProducts = ({
 
   const summaryData = useMemo(
     () => ({
-      totalSKUCount: inputData?.length ?? 0,
-      totalOrderValue:
-        inputData?.reduce(
-          (orderValue, product) => orderValue + Number(product.unitPrice),
-          0
-        ) ?? 0,
-      totalDiscount: 0,
-      totalTax: inputData?.reduce(
+      totalSKUCount: inputData.length,
+      totalOrderValue: inputData.reduce(
+        (orderValue, product) => orderValue + Number(product.unitPrice),
+        0
+      ),
+      totalDiscount: inputData.reduce(
+        (discount, product) =>
+          discount + Number(product?.adjustments?.[0]?.lineDiscount ?? 0),
+        0
+      ),
+      totalTax: inputData.reduce(
         (tax, product) => tax + Number(product.taxApplied),
         0
-      ) ?? 0,
-      totalItemsCount: 954,
-      grossOrderValue: 2051.39,
-      grossOrderNumber: 1831.6,
+      ),
     }),
     [inputData]
   );
+
+  // side- effects
+  useEffect(() => {
+    setInputData(recProductsResponse.data ?? []);
+    setSelectedProductIds([]);
+  }, [recProductsResponse]);
 
   return (
     <>
@@ -92,13 +83,15 @@ export const RecommendedProducts = ({
         selectedProducts={selectedProducts}
       />
       <RecommendedProductsList
-      // @ts-ignore
+        // @ts-ignore
         columnConfig={columnConfig}
         data={inputData}
         setData={setInputData}
         selectedIds={selectedProductIds}
         setSelectedIds={setSelectedProductIds}
-        isLoading={recProductsResponse.isLoading || recProductsResponse.isFetching}
+        isLoading={
+          recProductsResponse.isLoading || recProductsResponse.isFetching
+        }
         isError={recProductsResponse.isError}
         onOpenDrawer={onOpenDrawer}
         error={recProductsResponse.error}

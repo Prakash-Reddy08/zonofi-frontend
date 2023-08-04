@@ -148,7 +148,6 @@ export const OrderGenerationForm = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [cfaList, setCfaList] = useState<DropDownOptions[]>([]);
  const isDisableButton = useMemo(() => isEmpty(selectedCfa), [selectedCfa]);
-console.log(selectedCfa);
 
   useEffect(() => {
     getUserInfo({
