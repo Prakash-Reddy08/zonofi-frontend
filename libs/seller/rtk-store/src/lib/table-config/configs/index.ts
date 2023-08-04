@@ -8,4 +8,5 @@ export * from './track-po-details-config';
 export * from './customer';
 export * from './principal';
 export * from './cfa';
+export * from './batch-number-lookup-config';
 export * from './accounts';
