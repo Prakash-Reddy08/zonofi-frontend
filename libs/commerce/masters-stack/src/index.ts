@@ -1,3 +1,4 @@
+export * from './lib/returndetails-search-card/returndetails-search-card';
 export * from './lib/returnorder-search-card/returnorder-search-card';
 export * from './lib/returns-details-list/returns-details-list';
 export * from './lib/success-modal/success-modal';
@@ -76,3 +77,4 @@ export * from './lib/po-details-search-card/po-details-search-card';
 export * from './lib/button-dropdown/button-dropdown';
 export * from './lib/returns-all-list/returns-all-list';
 export * from './lib/returnorder-search-card/returnorder-search-card';
+export * from './lib/returndetails-search-card/returndetails-search-card'

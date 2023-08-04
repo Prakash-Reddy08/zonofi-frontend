@@ -26,19 +26,41 @@ import {
   getConfigByTableKey,
   useGetReturnDetailsMutation,
   getSelectedPrincipalAccount,
+  getAppliedFilters
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import {
-  OrdersDetailsSearchCard,
+  ReturndetailsSearchCard,
   ReturnsDetailsList,
 } from '@zonofi/commerce-masters-stack';
 import moment from 'moment';
-import returnDetailsResponses from '../returnsDetails.json';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+
+const renderReturnDetailsSearchCard = (item: any, searchKey: string) => {
+  console.log("+++++++++++++++++++++++++++++++")
+  return (
+    <ReturndetailsSearchCard
+      id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
+      title={highlight(
+        item?.productVariant?.name.toString() ?? '',
+        searchKey
+      )}
+      batchNumber={item?.batchNumber ?? '-'}
+      productSku={item?.productVariant?.sku ?? '-'}
+      expiryDate={"-"}
+      pts={getFormattedAmount(Number(item?.pts))}
+      category={item?.category ?? '-'}
+      orderedQty={item?.quantity}
+      enableDivider={true}
+      handleNavigate={() => { }}
+    />
+  );
+};
+
 
 export const ReturnsDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -82,14 +104,19 @@ export const ReturnsDetailsScreen: React.FC = () => {
   const editColumnConfig = useAppSelector(
     getConfigByTableKey('returnDetailsEdit')
   );
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  )?.spaceName;
 
-  const [fetchReturnDetails, returnDetailsResponse] =
-    useGetReturnDetailsMutation();
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
-  const response = returnDetailsResponses;
+  const [fetchReturnDetails, returnDetailsResponse] = useGetReturnDetailsMutation();
+  const [fetchSearchReturnDetails, returnSearchDetailsResponse] = useGetReturnDetailsMutation();
+  const [fetchEnterReturnDetails, returnEnterDetailsResponse] = useGetReturnDetailsMutation();
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
+    handleSearch('keyEnter');
     setIsSearchShow(true);
   };
 
@@ -100,30 +127,32 @@ export const ReturnsDetailsScreen: React.FC = () => {
     setPageNo(1);
   };
 
-  const renderSearchCard = (item: any, searchKey: string) => {
-    return (
-      <OrdersDetailsSearchCard
-        id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
-        date={moment(item?.createdAt).format('DD/MM/YYYY')}
-        title={highlight(
-          item?.productVariant?.translations[0]?.name?.toString() ?? '',
-          searchKey
-        )}
-        pts={getFormattedAmount(Number(item?.unitPrice) / 100)}
-        tax={getFormattedAmount(
-          (Number(item.linePriceWithTax) - Number(item.linePrice)) / 100
-        )}
-        orderedAmt={getFormattedAmount(
-          Number(item?.proratedLinePriceWithTax) / 100
-        )}
-        orderedQty={item?.quantity}
-        invoicedItems={item?.invoice?.totalQty || 0}
-        invoiceAmt={item?.invoice?.totalAmount || '-'}
-        enableDivider={true}
-        handleNavigate={() => { }}
-      />
-    );
-  };
+
+  const handleSearch = (eventType: string) => {
+    console.log("searchTerm",searchTerm)
+    if (selectedPrincipal) {
+      const body = {
+        returnOrderId: orderId,
+        includeProduct: true,
+        customerId: selectedPrincipal.inviteId,
+        searchKeyword: searchTerm
+      };
+
+      if (eventType === 'enterKey') {
+        fetchEnterReturnDetails({
+          workSpaceId: selectedPrincipal?.sellerId,
+          body,
+        });
+      } else if (eventType === 'searchTerm') {
+        fetchSearchReturnDetails({
+          workSpaceId: selectedPrincipal?.sellerId,
+          body,
+        });
+      }
+
+    }
+  }
+
 
   useEffect(() => {
     if (selectedPrincipal) {
@@ -139,9 +168,21 @@ export const ReturnsDetailsScreen: React.FC = () => {
     }
   }, [selectedPrincipal, orderId]);
 
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  )?.spaceName;
+
+  useEffect(() => {
+    if (searchTerm.length === 0) {
+      setShowSearchCard(false);
+    }
+  }, [appliedFilters, searchTerm]);
+
+
+  useEffect(() => {
+    setShowSearchCard(true);
+    if (searchTerm) {
+      handleSearch('searchTerm');
+    }
+    setIsSearchShow(false);
+  }, [searchTerm]);
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
@@ -149,7 +190,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
       selectedPrincipalName &&
         navigate(
           PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            PHARMA_ROUTES.RETURNS_LIST
+          PHARMA_ROUTES.RETURNS_LIST
         );
     } else {
       navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.RETURNS_LIST, {
@@ -197,7 +238,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
           <>
             <CustomHeader
               left={['heading']}
-              right={['search', 'filter', 'calendar', 'columns', 'pagination']}
+              right={['search', 'filter', 'calendar', 'columns']}
               heading={{ text: 'Return Details' }}
               filter={{
                 listInputItemOptions: [
@@ -208,27 +249,15 @@ export const ReturnsDetailsScreen: React.FC = () => {
                 stringInputItemOptions: [],
               }}
               search={{
-                renderSearchCard: renderSearchCard,
-                searchData: [],
+                renderSearchCard: renderReturnDetailsSearchCard,
+                searchData: returnSearchDetailsResponse?.data?.lines,
                 handleKeyEnter: () => {
                   handleKeyEnter();
                 },
                 showSearchCard: showSearchCard,
                 // isLoading: searchResponse?.isLoading,
-                // placeholderText:
-                //     'Search by Batch Number, Product Title, SKU Code and Invoice Number',
-              }}
-              pagination={{
-                startRecord: response?.data?.startRecord ?? 0,
-                endRecord: response?.data?.endRecord ?? 0,
-                totalRecords: response?.data?.totalRecords ?? 0,
-                setPageNo: setPageNo,
-                pageNo: pageNo,
-                lastPage: Math.ceil(
-                  response?.data?.totalRecords / pageDetails ?? 0
-                ),
-                pageSize: pageDetails,
-                setPageSize: onSelectPage,
+                placeholderText:
+                  'Search by Batch Number, Product Title, SKU Code and Invoice Number',
               }}
               calendar={{
                 dateSelectionRange: dateSelectionRange,
@@ -245,13 +274,13 @@ export const ReturnsDetailsScreen: React.FC = () => {
                 </View>
               ) : (
                 isSearchShow
-                  ? !_.isEmpty(returnDetailsResponse?.data?.lines)
+                  ? !_.isEmpty(returnEnterDetailsResponse?.data?.lines)
                   : !_.isEmpty(returnDetailsResponse?.data?.lines)
               ) ? (
                 <ReturnsDetailsList
                   data={
                     isSearchShow
-                      ? returnDetailsResponse?.data?.lines
+                      ? returnEnterDetailsResponse?.data?.lines
                       : returnDetailsResponse?.data?.lines
                   }
                   isEdit={isEditMode}
@@ -260,7 +289,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={isEditMode ? editColumnConfig : columnConfig}
-                  handleNavigate={() => {}}
+                  handleNavigate={() => { }}
                 />
               ) : (
                 <EmptyView

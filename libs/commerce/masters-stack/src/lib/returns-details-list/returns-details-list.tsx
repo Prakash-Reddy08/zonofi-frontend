@@ -69,7 +69,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
                   marginBottom: 3,
                   textDecorationLine: 'underline',
                 }}
-                onPress={() => {}}
+                onPress={() => { }}
               >
                 {item?.productVariant?.sku}
               </Text>
@@ -77,9 +77,9 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           </View>
         ),
         quantity: isEdit
-          ? { default: item?.quantity, handleChange: () => {} }
+          ? { default: item?.quantity, handleChange: () => { } }
           : item?.quantity,
-        expiryDate: moment(item?.createdAt).format('DD/MM/YYYY'),
+        expiryDate: '-',
         invoiceNumber: '-',
         pts: '-',
         category: (
@@ -151,17 +151,17 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           list:
             item?.category === 'expired'
               ? Object.keys(ExpiredReturnType).map((x, i) => {
-                  return {
-                    id: i,
-                    mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
-                  };
-                })
+                return {
+                  id: i,
+                  mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
+                };
+              })
               : Object.keys(NotExpiredReturnType).map((x, i) => {
-                  return {
-                    id: i,
-                    mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
-                  };
-                }),
+                return {
+                  id: i,
+                  mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
+                };
+              }),
         },
         actions: (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
