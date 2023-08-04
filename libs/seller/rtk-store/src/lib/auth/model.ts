@@ -35,20 +35,21 @@ export interface User {
   workspaceRoles?: string[];
   inviteUserType?: string;
   customerCFADivisions?: ICfaDivision[];
+  inviteDetails?: any;
 }
 export interface ICfaDivision {
-  id: string
-  cfaDivisionCode: string
-  state: string
-  name: string
-  divisions: IDivision[]
+  id: string;
+  cfaDivisionCode: string;
+  state: string;
+  name: string;
+  divisions: IDivision[];
 }
 
 export interface IDivision {
-  id: string
-  code: string
-  name: string
-  headDivisionId: string
+  id: string;
+  code: string;
+  name: string;
+  headDivisionId: string;
 }
 export interface SendOTPRequest {
   mobile?: string;

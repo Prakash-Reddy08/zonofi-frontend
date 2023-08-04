@@ -8,6 +8,7 @@ import {
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { StyleSheet, Text, View, Image } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 
 export interface ReturnTooltipTagProps {
@@ -16,8 +17,6 @@ export interface ReturnTooltipTagProps {
   fontSize?: number;
   truncate?: number;
   letterSpacing?: boolean;
-
-
 }
 
 interface ReturnTypeConfig {
@@ -43,22 +42,54 @@ export const ReturnTooltipTag: React.FC<ReturnTooltipTagProps> = ({
   const returnToolTipConfig: ReturnTypeConfig = {
     [ReturnsTooltipTagsEnum.ACCEPTED]: {
       label: 'Accepted',
-      svg: SVGS.rightArrowCircleIconActive,
+      svg: (<Icon
+        type={'font-awesome'}
+        name={'check-circle'}
+        size={12}
+        style={[
+          styles.errorMsgWarningIcon,
+          { color: theme?.returnTooltipTags?.accepted?.text },
+        ]}
+      />),
       theme: theme.returnTooltipTags.accepted,
     },
     [ReturnsTooltipTagsEnum.REJECTED]: {
       label: 'Rejected',
-      svg: SVGS.CloseIcon,
+      svg: (<Icon
+        type={'antdesign'}
+        name={'closecircle'}
+        size={12}
+        style={[
+          styles.errorMsgWarningIcon,
+          { color: theme?.returnTooltipTags?.rejected?.text },
+        ]}
+      />),
       theme: theme.returnTooltipTags.rejected,
     },
     [ReturnsTooltipTagsEnum.TEMPLATE_NOT_FOUND]: {
       label: 'Template not found',
-      svg: SVGS.Bot,
+      svg: (<Icon
+        type={'font-awesome'}
+        name={'file-text'}
+        size={12}
+        style={[
+          styles.errorMsgWarningIcon,
+          { color: theme?.returnTooltipTags?.rejected?.text },
+        ]}
+      />),
       theme: theme.returnTooltipTags.templateNotFound,
     },
     [ReturnsTooltipTagsEnum.TICKET_CREATED]: {
       label: 'Ticket Created',
-      svg: SVGS.Bot,
+      svg: (<Icon
+        type={'font-awesome'}
+        name={'ticket'}
+        size={12}
+        style={[
+          styles.errorMsgWarningIcon,
+          { color: theme?.returnTooltipTags?.ticketCreated?.text },
+        ]}
+      />),
       theme: theme.returnTooltipTags.ticketCreated,
     },
   };
@@ -77,20 +108,14 @@ export const ReturnTooltipTag: React.FC<ReturnTooltipTagProps> = ({
         styles.container,
       ]}
     >
-      <Image
-        source={{ uri: iconLeft }}
-        style={{
-          width: 10,
-          height: 10,
-        }}
-      />
+      {iconLeft}
       <Text
         style={[
           variant === 'small'
             ? theme.fontConfig.semiBold
             : theme.fontConfig.bold,
           {
-            color: theming.text, 
+            color: theming.text,
             fontSize: fontSize,
             marginHorizontal: 4
           },
@@ -109,6 +134,9 @@ const styles = StyleSheet.create({
     marginVertical: 4,
     alignItems: 'center',
 
+  },
+  errorMsgWarningIcon: {
+    marginRight: 2,
   },
 });
 

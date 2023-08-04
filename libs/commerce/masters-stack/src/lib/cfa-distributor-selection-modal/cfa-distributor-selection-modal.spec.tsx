@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import CfaSelectionModal from './cfa-selection-modal';
+import CfaDistributorSelectionModal from './cfa-distributor-selection-modal';
 
 describe('CfaSelectionModal', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<CfaSelectionModal />);
+    const { baseElement } = render(<CfaDistributorSelectionModal />);
     expect(baseElement).toBeTruthy();
   });
 });

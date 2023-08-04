@@ -1,6 +1,6 @@
 import { InputKeyboardType } from './enum';
 import { ValidationRule } from '../helpers/function-types';
-import { ReactElement } from 'react';
+import { StyleProp, TextStyle } from 'react-native';
 
 export interface ValidationResult {
   error?: string;
@@ -17,9 +17,51 @@ export type ColumnKey =
   | CustomersColumnKey
   | OrderDetailsColumnKey
   | CfaCustomersColumnKey
-  | ReturnsAllColumnKey;
+  | CustomerReturnDetailsColumnKey;
 
-export type ReturnsAllColumnKey =
+export type CustomerReturnDetailsColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'expiryDate'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'category'
+  | 'cfaType'
+  | 'cfaRemarks';
+
+export type CfaReturnDetailsEditColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'categoryExpiry'
+  | 'type'
+  | 'status'
+  | 'actions';
+
+export type CfaReturnDetailsColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'categoryExpiry'
+  | 'type'
+  | 'status';
+
+export type CustomerReturnsAllColumnKey =
+  | 'returnOrderNo'
+  | 'erpOrderNumber'
+  | 'date'
+  | 'status'
+  | 'returnAmt'
+  | 'batchCount'
+  | 'cfaName'
+  | 'download';
+
+export type CfaReturnsAllColumnKey =
   | 'returnOrderNo'
   | 'erpOrderNumber'
   | 'date'
@@ -298,6 +340,15 @@ export type CustomerManualReturnColumnKey =
   | 'returnQty'
   | 'delete';
 
+export type CustomerDraftReturnColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'expiryDate'
+  | 'pts'
+  | 'invoiceNumber'
+  | 'category'
+  | 'quantity';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -315,25 +366,33 @@ export type TableKey =
   | 'customerProducts'
   | 'cfaProducts'
   | 'principalProducts'
-  | 'recommendedProducts'
+| 'recommendedProducts'  
+| 'bankAccounts'
+  | 'upiIds'
   | 'customerReturns'
-  | 'customerManualReturn'
-  | 'bankAccounts'
-  | 'upiIds';
+  | 'cfaReturns'
+  | 'cfaReturnDetails'
+  | 'cfaReturnDetailsEdit'
+  | 'cfaDraftReturn'
+  | 'cfaManualReturn'
+  | 'customerReturnDetails'
+  | 'customerReturnDetailsEdit'
+  | 'customerDraftReturn'
+  | 'customerManualReturn';
 
-  export type BankAccountColumnKey =
-   | 'bankName'
-   | 'accountNumber'
-   | 'accountHolderName'
-   | 'ifscCode'
-   | 'alias'
-   | 'settings'
+export type BankAccountColumnKey =
+  | 'bankName'
+  | 'accountNumber'
+  | 'accountHolderName'
+  | 'ifscCode'
+  | 'alias'
+  | 'settings';
 
-  export type UPIIdColumnKey =
-    | 'UPIId'
-    | 'phoneNumber'
-    | 'UPIAccountHolderName'
-    | 'settings';
+export type UPIIdColumnKey =
+  | 'UPIId'
+  | 'phoneNumber'
+  | 'UPIAccountHolderName'
+  | 'settings';
 
 export interface ColumnConfig {
   name: string;
@@ -350,9 +409,9 @@ export interface ColumnConfig {
     | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
-  isComponent?: boolean;
   isCheckboxField?: boolean;
   checkboxIcon?: string;
+  isComponent?: boolean;
   handleCheckboxClick?: () => void;
   color?: string;
   headerExtra?: {
@@ -460,6 +519,7 @@ export interface DropDownOptions {
   subText?: string;
   icon?: React.ReactChild;
   id: string;
+  textStyle?: StyleProp<TextStyle>;
 }
 
 export interface FileUploadOutput {

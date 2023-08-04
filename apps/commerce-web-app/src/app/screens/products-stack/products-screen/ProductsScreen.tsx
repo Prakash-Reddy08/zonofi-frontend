@@ -47,6 +47,8 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import { useFocusEffect } from '@react-navigation/native';
+import { ROUTES } from '../../../navigation';
+import { useNavigate } from 'react-router-dom';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { mockProductsData } from 'libs/commerce/masters-stack/src/lib/recommended-products/mock-products-data';
 
@@ -349,30 +351,15 @@ export const ProductsScreen: React.FC = () => {
     // fetchProducts(params);
   };
 
-  useFocusEffect(
-    useCallback(() => {
-      if (searchKey) {
-        setShowSearchCard(true);
-        salesView
-          ? searchKey
-            ? getProductSearch('searchTerm')
-            : productSearch({
-                workspaceId: selectedPrincipal?.sellerId,
-                params: { pageSize: pageSize },
-                body: {
-                  searchKey: searchKey,
-                  includeFacets: true,
-                  includeDivisions: true,
-                  includeCollections: true,
-                  includeCfas: true,
-                },
-              })
+  useEffect(() => {
+    if (searchKey) {
+      setShowSearchCard(true);
+      salesView
+        ? searchKey
+          ? getProductSearch('searchTerm')
           : productSearch({
               workspaceId: selectedPrincipal?.sellerId,
-              params: {
-                customerWorkspaceId: selectedPrincipal?.customerId,
-                pageSize: pageSize,
-              },
+              params: { pageSize: pageSize },
               body: {
                 searchKey: searchKey,
                 includeFacets: true,
@@ -380,10 +367,23 @@ export const ProductsScreen: React.FC = () => {
                 includeCollections: true,
                 includeCfas: true,
               },
-            });
-      }
-    }, [searchKey])
-  );
+            })
+        : productSearch({
+            workspaceId: selectedPrincipal?.sellerId,
+            params: {
+              customerWorkspaceId: selectedPrincipal?.customerId,
+              pageSize: pageSize,
+            },
+            body: {
+              searchKey: searchKey,
+              includeFacets: true,
+              includeDivisions: true,
+              includeCollections: true,
+              includeCfas: true,
+            },
+          });
+    }
+  }, [searchKey]);
 
   useEffect(() => {
     setPageNo(1);

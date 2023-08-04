@@ -11,9 +11,11 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
-import { useRoute } from '@react-navigation/native';
 import {
   getAppliedFilters,
   getConfigByTableKey,
@@ -47,7 +49,6 @@ const Customers: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
-  const route = useRoute();
   const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
@@ -63,7 +64,7 @@ const Customers: React.FC = () => {
   const searchText = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
-  const cfaView = pricipalWorkspaceDetails.isCfa;
+  const cfaView = useGetLoggedInUserType() === 'cfa';
 
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =

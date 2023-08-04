@@ -377,7 +377,7 @@ const CFACustomers: React.FC<cfaCustomersScreen> = () => {
                     subHeader={' '}
                   />
                 ) : (
-                  // <CustomersData
+                  // <CustomersDatap
                   //   customersList={
                   //     isSearchShow
                   //       ? customerSearchEnterListRes?.data?.customers

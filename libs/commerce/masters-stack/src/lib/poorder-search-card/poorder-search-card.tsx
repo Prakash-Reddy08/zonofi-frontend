@@ -25,6 +25,7 @@ export interface PoorderSearchCardProps {
   invoiceAmt: string;
   enableDivider?: boolean;
   handleNavigate: (id: string) => void;
+  coNo?:string | number;
 }
 
 export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
@@ -39,6 +40,7 @@ export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
   invoiceAmt,
   enableDivider,
   handleNavigate,
+  coNo,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

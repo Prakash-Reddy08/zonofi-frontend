@@ -9,5 +9,4 @@ export * from './customer';
 export * from './principal';
 export * from './cfa';
 export * from './recommended-products-config';
-export * from './returns-all-config'
 export * from './accounts';

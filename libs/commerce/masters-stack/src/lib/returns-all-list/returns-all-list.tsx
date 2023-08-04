@@ -9,7 +9,7 @@ import {
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  Returns,
+  ReturnOrder,
 } from '@zonofi/seller-rtk-store';
 import React, { useContext } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -18,16 +18,16 @@ import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import DownloadButton from '../download-button/download-button';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 
 export interface ReturnsAllListProps {
-  data: Returns[];
+  data: ReturnOrder[];
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigate: (id: number) => void;
+  handleNavigate: (id: number, customerId: string) => void;
 }
 
 export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
@@ -70,11 +70,13 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
     }
   };
 
-  const getRowCellDataMap = (returns: Returns[]) => {
+  const getRowCellDataMap = (returns: ReturnOrder[]) => {
     return returns.map((item) => {
       return {
         id: item?.id,
-        date: moment(item?.documentDate).format('DD/MM/YYYY'),
+        date: !_.isEmpty(item?.documentDate)
+          ? moment(item?.documentDate).format('DD/MM/YYYY')
+          : '-',
         status: (
           <OrderStatusTags
             orderStatus={getStatus(item?.status)}
@@ -93,21 +95,21 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
                 marginBottom: 3,
                 textDecorationLine: 'underline',
               }}
-              onPress={() => {}}
+              onPress={() => handleNavigate(item?.id, item?.customerId)}
             >
-              {item?.returnOrderNo}
+              {item?.refOrderNumber}
             </Text>
             {!_.isEmpty(item?.importSource) ? (
               <OrderTypeTag type={item?.importSource} category="Return" />
             ) : null}
           </TouchableOpacity>
         ),
-        erpOrderNumber: item?.erpOrderNumber,
-        batchCount: item?.batchCount,
+        erpOrderNumber: item?.erpOrderNumber ?? '-',
+        batchCount: item?.skucount,
         importSource: item?.importSource,
-        returnAmt: getFormattedAmount(Number(item?.returnAmt)),
+        returnAmt: getFormattedAmount(Number(item?.grossTotal)),
         customerName: {
-          companyName: item?.customerName,
+          companyName: !_.isEmpty(item?.cfaName) ? item?.cfaName : '-',
           profilePic: '',
           status: '',
           onClick: () => {},

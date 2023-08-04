@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   colors,
   ColumnFilter,
@@ -74,7 +74,11 @@ export interface CustomHeaderProps {
   search?: {
     searchData?: any[];
     handleKeyEnter?: () => void;
-    renderSearchCard?: (item: any, search: string, keyboardItemMetaData?: KeyboardItemMetaData) => JSX.Element;
+    renderSearchCard?: (
+      item: any,
+      search: string,
+      keyboardItemMetaData?: KeyboardItemMetaData
+    ) => JSX.Element;
     showSearchCard?: boolean;
     onCancelSearch?: () => void;
     isLoading?: boolean;

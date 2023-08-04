@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigation, useRoute } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
-import { USERPROFILE, GSTPROFILE, FIRM_DETAILS } from './constants';
+import { FIRM_DETAILS } from './constants';
 import Settings from './Settings';
 import SettingsWeb from './Settings.web';
 import {
@@ -17,7 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isWeb } from '@zonofi/seller-utilities';
 
-const Container = () => {
+const Container = (props) => {
   const workspaceData = useAppSelector(getWorkspace);
   const [fetchWorkspace] = useLazyGetWorkspaceQuery();
   const workspaceId = workspaceData.id;
@@ -27,8 +26,6 @@ const Container = () => {
   const [updateWorkspaceDetails] = useUpdateWorkspaceDetailsMutation();
   const [updateWorkspaceCredentials] = useUpdateWorkspaceCredentialsMutation();
   const [updateUserToServer] = useUpdateUserMutation();
-  const navigation = useNavigation();
-  const route = useRoute();
   const [activeTab, setActiveTab] = useState(
     FIRM_DETAILS
   );
@@ -69,7 +66,6 @@ const Container = () => {
       activeTab={activeTab}
       onSetActiveTab={onSetActiveTab}
       isLoading={isLoading}
-      navigation={navigation}
     />
   ) : (
     <Settings
@@ -86,7 +82,7 @@ const Container = () => {
       activeTab={activeTab}
       onSetActiveTab={onSetActiveTab}
       isLoading={isLoading}
-      navigation={navigation}
+      navigation={props?.navigation}
     />
   );
 };

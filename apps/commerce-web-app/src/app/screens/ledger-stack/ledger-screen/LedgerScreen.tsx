@@ -16,7 +16,6 @@ import {
   CustomerRecordsEntity,
   dispatch,
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
   getWorkspaceId,
   PrincipalLedgerResponse,
   updateListLength,
@@ -27,6 +26,7 @@ import {
   useLazyGetLedgerTransactionsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
   getLedgerSearchKey,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -35,7 +35,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 export const LedgerScreen: React.FC = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const [openModal, setOpenModal] = useState(false);
   const [searchKey, setSearchKey] = useState('');
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -63,7 +63,7 @@ export const LedgerScreen: React.FC = () => {
     Map<string, string>
   >(new Map());
 
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchLedgerBalance, ledgerBalanceResponse] =
     useLazyGetPrincipalLedgerBalanceQuery();
 
@@ -71,11 +71,11 @@ export const LedgerScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
 
   const navigateToPaymentDetails = (id: string) => {
-    navigate(
-      `/admin/${checkRouteType(
-        principalWorkspaceDetails?.type
-      )}/ledger/details?paymentId=${id}`
-    );
+    // navigate(
+    //   `/admin/${checkRouteType(
+    //     principalWorkspaceDetails?.type
+    //   )}/ledger/details?paymentId=${id}`
+    // );
   };
 
   const fetchV1Ledger = () => {
@@ -162,61 +162,58 @@ export const LedgerScreen: React.FC = () => {
     [connectedPOD]
   );
 
-  useFocusEffect(
-    React.useCallback(() => {
-      const formattedStartDate = moment(dateSelectionRange.startDate).format(
-        'YYYY-MM-DD'
-      );
-      const formattedEndDate = moment(dateSelectionRange.endDate).format(
-        'YYYY-MM-DD'
-      );
-      const inviteId =
-        selectedCustomer?.id || principalWorkspaceDetails?.inviteId;
-      const sellerWorkspaceId = principalWorkspaceDetails?.sellerId;
+  useEffect(() => {
+    const formattedStartDate = moment(dateSelectionRange.startDate).format(
+      'YYYY-MM-DD'
+    );
+    const formattedEndDate = moment(dateSelectionRange.endDate).format(
+      'YYYY-MM-DD'
+    );
+    const inviteId =
+      selectedCustomer?.id || principalWorkspaceDetails?.inviteId;
+    const sellerWorkspaceId = principalWorkspaceDetails?.sellerId;
 
-      const commonPayload = {
-        sellerWorkspaceId,
-        startDate: formattedStartDate,
-        endDate: formattedEndDate,
-      };
+    const commonPayload = {
+      sellerWorkspaceId,
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
+    };
 
-      const payload = {
-        ...commonPayload,
-        pageSize,
-        pageNo,
-        inviteId,
-      };
-
-      const summaryPayload = {
-        ...commonPayload,
-        includeOpeningBalance: true,
-        inviteId,
-      };
-
-      if (isZonoIndiaV1) {
-        fetchLedgerBalance({
-          workspaceId: workspaceId,
-          params: {
-            partyWorkspaceId: selectedPrincipal?.id,
-            fromDate:
-              getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
-            toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
-          },
-        });
-        fetchV1Ledger();
-      } else {
-        fetch(payload);
-        fetchSummary(summaryPayload);
-      }
-    }, [
-      selectedCustomer,
-      dateSelectionRange,
+    const payload = {
+      ...commonPayload,
+      pageSize,
       pageNo,
-      principalWorkspaceDetails,
-      selectedFilter,
-      searchTerm,
-    ])
-  );
+      inviteId,
+    };
+
+    const summaryPayload = {
+      ...commonPayload,
+      includeOpeningBalance: true,
+      inviteId,
+    };
+
+    if (isZonoIndiaV1) {
+      fetchLedgerBalance({
+        workspaceId: workspaceId,
+        params: {
+          partyWorkspaceId: selectedPrincipal?.id,
+          fromDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
+          toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
+        },
+      });
+      fetchV1Ledger();
+    } else {
+      fetch(payload);
+      fetchSummary(summaryPayload);
+    }
+  }, [
+    selectedCustomer,
+    dateSelectionRange,
+    pageNo,
+    principalWorkspaceDetails,
+    selectedFilter,
+    searchTerm,
+  ]);
 
   useEffect(() => {
     if (summaryResponse?.isSuccess && summaryResponse?.data) {

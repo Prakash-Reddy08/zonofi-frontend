@@ -1,0 +1,65 @@
+import { SVGS } from '@zonofi/seller-components';
+import {
+  PHARMA_CFA_COMMERCE_APP_ROUTES,
+  PHARMA_CFA_ROUTES,
+  PHARMA_ROUTES,
+} from '@zonofi/shared';
+import { HomeLayout } from '../../../screens';
+
+export const cfaSideBarList = [
+  {
+    path: PHARMA_ROUTES.HOME_PAGE,
+    name: 'Home',
+    icon: SVGS.HomeIcon,
+    layout: '/admin',
+  },
+  {
+    name: 'Channels',
+    icon: SVGS.ChannelsIcon,
+    layout: '/admin',
+    sideHighlightPathKey: '/admin/principal',
+  },
+  {
+    path: PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+    name: 'Products',
+    icon: SVGS.ProductsTabIcon,
+  },
+  {
+    path: PHARMA_CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
+    name: 'Schemes',
+    icon: SVGS.SchemesTabIcon,
+  },
+  {
+    path: PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+    name: 'Customers',
+    icon: SVGS.CustomersTabIcon,
+  },
+  {
+    path: PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
+    name: 'Orders',
+    icon: SVGS.OrdersTabIcon,
+  },
+  {
+    path: PHARMA_CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
+    name: 'Returns',
+    icon: SVGS.OrdersTabIcon,
+  },
+  {
+    name: 'Invoices',
+    icon: SVGS.InvoiceTabIcon,
+  },
+  {
+    name: 'Ledger',
+    icon: SVGS.LedgerTabIcon,
+  },
+  {
+    path: PHARMA_CFA_ROUTES.REPORTS_PAGE,
+    name: 'Reports',
+    icon: SVGS.ReportsIcon,
+  },
+  {
+    path: PHARMA_CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
+    name: 'Divisions',
+    icon: SVGS.DivisionsTabIcon,
+  },
+];

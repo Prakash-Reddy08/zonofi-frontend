@@ -1,8 +1,14 @@
-import { colors, ThemeContext, useKeyPress, LoadingSpinner, KeyboardItemMetaData, scrollToItem, Tag} from '@zonofi/shared';
+import {
+  colors,
+  ThemeContext,
+  LoadingSpinner,
+  KeyboardItemMetaData,
+  scrollToItem,
+  Tag,
+} from '@zonofi/shared';
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-  FlatList,
   TouchableOpacity,
   View,
   StyleSheet,
@@ -31,8 +37,12 @@ import { Z_SVGS } from '../assets';
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
   data?: any[];
-  handleKeyEnter: () => void;
-  renderSearchCard?: (item: any, search: string, keyboardItemMetaData?: KeyboardItemMetaData) => JSX.Element;
+  handleKeyEnter?: () => void;
+  renderSearchCard?: (
+    item: any,
+    search: string,
+    keyboardItemMetaData?: KeyboardItemMetaData
+  ) => JSX.Element;
   showSearchCard?: boolean;
   viewColor?: string;
   placeholderText?: string;
@@ -59,17 +69,18 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const getSearchText = useAppSelector(getSearchKey);
-  const [text, setText] = useState('');
+  const searchText = useAppSelector(getSearchKey);
+  const searchList = useAppSelector(getSearchKeyList);
+  const [check, setCheck] = useState(false);
 
   const [currentActiveIndex, setCurrentActiveIndex] = useState(-1);
 
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
 
-  const [keyboardItemMetaData, setSearchItemMetaData] = useState<KeyboardItemMetaData[]>([]);
-  const searchText = useAppSelector(getSearchKey);
-  const searchList = useAppSelector(getSearchKeyList);
+  const [keyboardItemMetaData, setSearchItemMetaData] = useState<
+    KeyboardItemMetaData[]
+  >([]);
 
   const onCancel = () => {
     if (multipleKeys) {
@@ -83,47 +94,47 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   const inputRef = useRef(null) as any;
   useEffect(() => {
     // Focus on the input field when the component mounts
-    inputRef.current?.focus();
+    inputRef?.current?.focus();
   }, []);
 
-  // useEffect(() => {
-  //   getSearch && getSearch(text ?? '');
-  //   text?.length === 0 && dispatch(updateSearchKey(''));
-  // }, [text]);
-
-  const onSubmit = (searchText: string) => {
-    if (searchText.length > 2) {
-      dispatch(updateSearchKey(searchText));
-      dispatch(updateSearchActive(true));
-    }
-  };
   React.useEffect(() => {
     getSearch && getSearch(searchText ?? '');
   }, [searchText]);
 
+  useEffect(() => {
+    if (check && handleKeyEnter) {
+      handleKeyEnter();
+      setCheck(false);
+    }
+  }, [check]);
+
   const handleKeyDown = (e: any) => {
-    if (multipleKeys && searchText && !_.isEmpty(searchText)) {
-      if (e.nativeEvent.key === 'Enter' || e.nativeEvent.key === ' ') {
+    console.log(e, 'handleKeyDown');
+    if (multipleKeys && searchText) {
+      if (
+        (!_.isEmpty(searchText) && e.code === 'Space') ||
+        e.code === 'Enter'
+      ) {
         dispatch(addSearchKeyToList(searchText));
         dispatch(updateSearchKey(''));
-        inputRef.current?.clear();
-        inputRef.current?.focus();
+        inputRef?.current?.clear();
+        inputRef?.current?.focus();
+        e.code === 'Enter' && setCheck(true);
       }
-    }
-    if (handleKeyEnter && e.nativeEvent.key === 'Enter') {
+    } else if (e.code === 'Enter' && handleKeyEnter) {
+      inputRef?.current?.clear();
       handleKeyEnter();
     } else if (e.code === 'Tab') {
       e.nativeEvent.preventDefault();
-      inputRef.current?.blur();
-      console.log("listItemRefs: ", listItemRefs)
-      listItemRefs?.current[0].focus();
+      inputRef?.current?.blur();
+      listItemRefs?.current[0]?.focus();
       const tempArr = keyboardItemMetaData?.slice();
       if (tempArr && tempArr[0]) {
         tempArr[0].keyboardEditQty = true;
       }
       setSearchItemMetaData(tempArr);
       setCurrentActiveIndex(0);
-    } else if(e.nativeEvent.key === 'Escape'){
+    } else if (e.nativeEvent.key === 'Escape') {
       onCancel();
     }
   };
@@ -135,8 +146,12 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
   const handleChange = (txt: string) => {
     functionDebounce(txt);
-    setText(txt);
     setCurrentActiveIndex(-1);
+  };
+
+  const removeSearchKey = (item: string) => {
+    const temp = searchList?.filter((x) => x !== item) ?? [];
+    dispatch(updateSearchKeyList(temp));
   };
 
   const handleKeyEvents = (event: KeyboardEvent) => {
@@ -163,7 +178,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             tempArr[newCurrentIndex].keyboardIsActive = false;
           }
           listItemRefs?.current[0].blur();
-          inputRef.current?.focus();
+          inputRef?.current?.focus();
           setSearchItemMetaData(tempArr);
         }
       } else if (event.code === 'Tab') {
@@ -188,7 +203,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       }
       setCurrentActiveIndex(newCurrentIndex);
     }
-  }
+  };
 
   useEffect(() => {
     dispatch(updateActiveKeyboardHandler(handleKeyEvents));
@@ -206,7 +221,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         if (selectedIndex === 0) {
           tempArr[newCurrentIndex].keyboardEditQty = false;
           listItemRefs?.current[0].blur();
-          inputRef.current?.focus();
+          inputRef?.current?.focus();
           newCurrentIndex = -1;
         } else {
           newCurrentIndex = Math.max(selectedIndex - 1, 0);
@@ -227,23 +242,18 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
 
   useEffect(() => {
-    let tempArr: KeyboardItemMetaData[] = [];
-    data?.forEach((item, index) => {
+    const tempArr: KeyboardItemMetaData[] = [];
+    data?.forEach((_item, index) => {
       tempArr.push({
         keyboardAddToCart: false,
         keyboardIsActive: false,
         keyboardEditQty: false,
         keyboardCallback: keyboardCallback,
-        keyboardListIndex: index
+        keyboardListIndex: index,
       });
     });
     setSearchItemMetaData(tempArr);
   }, [data]);
-
-  const removeSearchKey = (item: string) => {
-    const temp = searchList?.filter((x) => x !== item) ?? [];
-    dispatch(updateSearchKeyList(temp));
-  };
 
   return (
     <View style={{ position: 'relative', flex: 1 }}>
@@ -333,85 +343,89 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               },
             ]}
           >
-            {!_.isEmpty(data)
-              ? getSearchText?.length > 2 && (
-                  <View
-                    style={{
-                      maxHeight: 350,
-                      overflow: 'scroll',
-                    }}
-                    ref={containerRef}
-                  >
-                    {data?.map((item, index) => {
-                      const isSelected = currentActiveIndex === index;
-                      if(keyboardItemMetaData[index]){
-                        if(isSelected){
-                          keyboardItemMetaData[index].keyboardIsActive = true;
-                        } else {
-                          keyboardItemMetaData[index].keyboardIsActive = false;
-                        }
+            {isLoading ? (
+              <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+                <LoadingSpinner size={'large'} />
+              </View>
+            ) : !_.isEmpty(data) ? (
+              searchText?.length > 2 && (
+                <View
+                  style={{
+                    maxHeight: 350,
+                    overflow: 'scroll',
+                  }}
+                  ref={containerRef}
+                >
+                  {data?.map((item, index) => {
+                    const isSelected = currentActiveIndex === index;
+                    if (keyboardItemMetaData[index]) {
+                      if (isSelected) {
+                        keyboardItemMetaData[index].keyboardIsActive = true;
+                      } else {
+                        keyboardItemMetaData[index].keyboardIsActive = false;
                       }
-                      // if(isSelected && text !== item?.productVariants[0]?.name){
-                      //   setText(item?.productVariants[0]?.name)
-                      // }
-                      return (
-                        <View
-                          key={index}
-                          ref={(ref) => (listItemRefs.current[index] = ref)}
-                        >
-                          {
-                            //@ts-ignore
-                            renderSearchCard(item, text, keyboardItemMetaData[index] ?? {})
-                          }
-                        </View>
-                      );
-                    })}
-                  </View>
-                )
-              : // (
-                //     <FlatList
-                //       ref={scrollContainerRef}
-                //       data={data}
-                //       style={{
-                //         maxHeight: hp(30),
-                //       }}
-                //       renderItem={({ item, index }) => {
-                //         const isSelected = currentIndex === index;
-                //         return (
-                //           <View
-                //             style={[
-                //               isSelected ? styles.highlightedItem : {},
-                //               { width: '90%' },
-                //             ]}
-                //             key={index}
-                //             //@ts-ignore
-                //             ref={(ref) => (listItemRefs.current[index] = ref)}
-                //           >
-                //             {renderSearchCard(item, text)}
-                //           </View>
-                //         );
-                //       }}
-                //       // scrollEnabled={true}
-                //       // nestedScrollEnabled={true}
-                //       // contentContainerStyle={{
-                //       //   maxHeight: hp(30),
-                //       // }}
-                //     />
-                //   )
-                getSearchText?.length > 2 && (
-                  <View
-                    style={{
-                      width: wp(90),
-                      height: hp(55),
-                    }}
-                  >
-                    <EmptyView
-                      image={Z_SVGS.NoSearchResults}
-                      header={'No Search Results Found.'}
-                      subHeader={' '}
-                    />
-                  </View>
-                )}
+                    }
+                    return (
+                      <View
+                        key={index}
+                        ref={(ref) => (listItemRefs.current[index] = ref)}
+                      >
+                        {renderSearchCard(
+                          item,
+                          searchText,
+                          keyboardItemMetaData[index]
+                        )}
+                      </View>
+                    );
+                  })}
+                </View>
+              )
+            ) : (
+              // (
+              //     <FlatList
+              //       ref={scrollContainerRef}
+              //       data={data}
+              //       style={{
+              //         maxHeight: hp(30),
+              //       }}
+              //       renderItem={({ item, index }) => {
+              //         const isSelected = currentIndex === index;
+              //         return (
+              //           <View
+              //             style={[
+              //               isSelected ? styles.highlightedItem : {},
+              //               { width: '90%' },
+              //             ]}
+              //             key={index}
+              //             //@ts-ignore
+              //             ref={(ref) => (listItemRefs.current[index] = ref)}
+              //           >
+              //             {renderSearchCard(item, text)}
+              //           </View>
+              //         );
+              //       }}
+              //       // scrollEnabled={true}
+              //       // nestedScrollEnabled={true}
+              //       // contentContainerStyle={{
+              //       //   maxHeight: hp(30),
+              //       // }}
+              //     />
+              //   )
+              searchText.length > 2 && (
+                <View
+                  style={{
+                    width: wp(90),
+                    height: hp(55),
+                  }}
+                >
+                  <EmptyView
+                    image={Z_SVGS.NoSearchResults}
+                    header={'No Search Results Found.'}
+                    subHeader={' '}
+                  />
+                </View>
+              )
+            )}
           </View>
         )}
     </View>
@@ -435,6 +449,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     height: '100%',
+    padding:5
   },
   searchDropDown: {
     position: 'absolute',
@@ -458,8 +473,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#53799F0D',
     transition: 'opacity .3s',
     opacity: 1,
-    zIndex: 100
-  }
+    zIndex: 100,
+  },
 });
 
 export default CustomSearchBar;

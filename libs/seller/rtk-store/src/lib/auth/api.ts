@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api } from '../api';
 import {
   SendOTPRequest,
   SendOTPResponse,
@@ -9,7 +9,6 @@ import {
   loginOnBehalfRequest,
   UserTokens,
   UserSendOtpRequest,
-  UserSendOtpResponse,
 } from './model';
 
 export const userApi = Api.injectEndpoints({
@@ -32,15 +31,12 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
-    getUser: build.query<
-      User,
-      {sellerWorkspaceId?: string; includeCFA?: boolean } 
-    >({
-      query: (params) => {
+    getUser: build.query<User, any>({
+      query: (args) => {
         return {
           url: 'users/me',
           method: 'GET',
-          params,
+          params: args,
         };
       },
     }),

@@ -5,15 +5,18 @@ import {
   useAppSelector,
   getSelectedCustomerDetails,
   PoFile,
-  toggleCartModal,
   dispatch,
-  toggleExtendedCartModal,
   closeExtendedCartModal,
   closeCartModal,
+  getSelectedPrincipalAccount,
+  getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
   OrderImportSourceEnum,
+  PHARMA_CFA_COMMERCE_APP_ROUTES,
+  PHARMA_ROUTES,
+  PHARMA_ROUTES_VARIABLES,
   Strings,
   ThemeContext,
   colors,
@@ -21,8 +24,10 @@ import {
 import _ from 'lodash';
 import React, { useContext, useState, useEffect, useMemo } from 'react';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
-import CheckoutSuccessModal from '../checkout-success-modal/checkout-success-modal';
-import { useFocusEffect } from '@react-navigation/native';
+import SuccessModal from '../success-modal/success-modal';
+import { Text } from 'react-native';
+import { useNavigate } from 'react-router-dom';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface CheckoutButtonProps {
@@ -38,6 +43,14 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   orderType,
   orderData,
 }) => {
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
+  const cfaView = selectedPrincipal.isCfa;
+
+  const navigate = useNavigate();
+  const loggedInUserType = useGetLoggedInUserType();
   const orderLinesCount = useMemo(
     () =>
       orderData?.reduce(
@@ -104,8 +117,6 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   const { theme } = currentTheme;
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
-
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [post, response] = useCheckoutOrdersMutation();
 
@@ -137,16 +148,20 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   }, [orderType, orderData, selectedIds]);
 
   // clear the storage after unmount
-  useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        localStorage.removeItem(OrderImportSourceEnum.MANUAL);
-        localStorage.removeItem(OrderImportSourceEnum.UPLOAD);
-        localStorage.removeItem(OrderImportSourceEnum.EMAIL);
-      };
-    }, [])
-  );
+  useEffect(() => {
+    return () => {
+      localStorage.removeItem(OrderImportSourceEnum.MANUAL);
+      localStorage.removeItem(OrderImportSourceEnum.UPLOAD);
+      localStorage.removeItem(OrderImportSourceEnum.EMAIL);
+    };
+  }, []);
 
+  const onCloseSuccessModal = () => {
+    setOpenSuccessModal(false);
+    dispatch(closeExtendedCartModal());
+    dispatch(closeCartModal());
+  };
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
   return (
     <>
       <Button
@@ -186,17 +201,32 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         isLoading={response.isLoading}
         confirmMessage={confirmMessage}
       />
-      <CheckoutSuccessModal
+      <SuccessModal
         open={openSuccessModal}
-        onClose={() => {
-          setOpenSuccessModal(false);
-          dispatch(closeExtendedCartModal());
-          dispatch(closeCartModal());
-        }}
-        orderCounts={
-          response?.data?.orders?.length ??
-          Number(localStorage.getItem(`${orderType}`))
+        onClose={onCloseSuccessModal}
+        successMessage={
+          <Text
+            style={{
+              fontSize: 16,
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
+              width: '70%',
+              textAlign: 'center',
+            }}
+          >
+            <strong>
+              {response?.data?.orders?.length ??
+                Number(localStorage.getItem(`${orderType}`))}{' '}
+              Orders{' '}
+            </strong>
+            has been created and submitted successfully.
+          </Text>
         }
+        buttonText={'Go to Orders'}
+        onButtonPress={() => {
+          onCloseSuccessModal();
+          navigateFunctions.navigateToOrders();
+        }}
       />
     </>
   );

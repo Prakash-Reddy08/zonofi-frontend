@@ -1,8 +1,14 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { CustomSvg, ThemeContext, colors } from '@zonofi/shared';
+import {
+  CustomSvg,
+  LoadingSpinner,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import OrderStatusTags from '../order-status-tags/order-status-tags';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
@@ -10,8 +16,11 @@ export interface ReturnDetailsHeaderProps {
   isNew: boolean;
   isEmpty: boolean;
   isEdit: boolean;
+  setIsEdit?: (val: boolean) => void;
   goBack: () => void;
   returnId?: string;
+  onAction?: () => void;
+  isLoading?: boolean;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -19,15 +28,23 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   isNew,
   isEmpty,
   isEdit,
+  setIsEdit,
   goBack,
   returnId,
+  onAction,
+  isLoading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [hoverId, setHoverId] = useState(-1);
 
-  const hoverButton = (id: number, text: string, icon: string) => (
+  const hoverButton = (
+    id: number,
+    text: string,
+    icon: string,
+    onPress?: () => void
+  ) => (
     <div
       style={{
         display: 'flex',
@@ -46,6 +63,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       }}
       onMouseEnter={() => setHoverId(id)}
       onMouseLeave={() => setHoverId(-1)}
+      onClick={onPress}
     >
       <CustomSvg svg={icon} colors={{ fill: theme.filter.highlight }} />
       <Text
@@ -74,24 +92,31 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           : backgroundColor,
         ...styles.button,
       }}
-      disabled={disabled}
+      disabled={disabled || isLoading}
+      onPress={onAction}
     >
-      <Text
-        style={{
-          ...theme.fontConfig.bold,
-          fontSize: 16,
-          color: disabled ? theme.disabledButton.text : colors.white.color,
-        }}
-      >
-        {text}
-      </Text>
-      <Icon
-        type="material"
-        name="check-circle"
-        color={disabled ? theme.disabledButton.text : colors.white.color}
-        size={16}
-        style={{ marginLeft: 8 }}
-      />
+      {isLoading ? (
+        <LoadingSpinner size={'small'} color={colors.white.color} />
+      ) : (
+        <>
+          <Text
+            style={{
+              ...theme.fontConfig.bold,
+              fontSize: 16,
+              color: disabled ? theme.disabledButton.text : colors.white.color,
+            }}
+          >
+            {text}
+          </Text>
+          <Icon
+            type="material"
+            name="check-circle"
+            color={disabled ? theme.disabledButton.text : colors.white.color}
+            size={16}
+            style={{ marginLeft: 8 }}
+          />
+        </>
+      )}
     </TouchableOpacity>
   );
 
@@ -114,12 +139,35 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           <View style={styles.row}>
             {hoverButton(0, 'Delete', SVGS.DeleteIcon)}
             <View style={styles.vDivider} />
-            {hoverButton(1, 'Edit', SVGS.CreateIcon)}
+            {hoverButton(
+              1,
+              'Edit',
+              SVGS.CreateIcon,
+              () => setIsEdit && setIsEdit(true)
+            )}
             {actionButton('Submit Return', colors.apple.color, false)}
+          </View>
+        );
+      case 'DETAILS':
+        return (
+          <View style={styles.row}>
+            {hoverButton(0, 'Download', SVGS.Download)}
+            {hoverButton(1, 'Print', SVGS.CreateIcon)}
           </View>
         );
       default:
         return null;
+    }
+  };
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
     }
   };
 
@@ -154,6 +202,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         >
           {returnId ?? '-'}
         </Text>
+        <View style={{ marginHorizontal: 10 }}>
+          <OrderStatusTags
+            orderStatus={getStatus(status ?? '')}
+            inList={false}
+          />
+        </View>
       </View>
       {renderRightContents()}
     </View>
@@ -168,6 +222,8 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     paddingVertical: 8,
     paddingHorizontal: 12,
+    minWidth: 160,
+    justifyContent: 'center',
   },
   vDivider: {
     width: 1,

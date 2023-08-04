@@ -168,75 +168,66 @@ const PaymentsNavigator = () => {
   console.log(workspaceData, isKycCompleted, 'workspaceData');
 
   return (
-    <>
-      <Payments.Navigator
-        initialRouteName={
-          isKycCompleted
-            ? !isPaymentInvoicesAvailable
-              ? 'invoiceHelp'
-              : 'daybook'
-            : isInitStep
-            ? 'getStarted'
-            : 'ekyc'
-        }
-        screenOptions={{
-          headerShown: false,
-          title: 'Payments',
-        }}
-      >
-        {isKycCompleted && isPaymentInvoicesAvailable ? (
-          <>
-            {/* <Payments.Screen name="dashboard" component={DashboardHomeLayout} /> */}
-            <Payments.Screen name="daybook" component={DaybookStackScreen} />
-            <Payments.Screen name="invoices" component={InvoicesStackScreen} />
-            <Payments.Screen name="transactions" component={PaymentsLayout} />
-            <Payments.Screen
-              name="receivingPayments"
-              component={ReceivingPaymentsLayout}
-            />
-            <Payments.Screen
-              name="recordReceivingPayments"
-              component={RecordReceivingPaymentsLayout}
-            />
-            <Payments.Screen
-              name="receivingPaymentsDetails"
-              component={ReceivingPaymentsDetailsLayout}
-            />
-            <Payments.Screen name="customers" component={CustomerStackScreen} />
-            <Payments.Screen name="records" component={PaymentsRecordsLayout} />
-            <Payments.Screen name="details" component={PaymentsDetailsLayout} />
-            <Payments.Screen
-              name="settlements"
-              component={SettlementHomeLayout}
-            />
+    <Payments.Navigator
+      initialRouteName={
+        isKycCompleted
+          ? !isPaymentInvoicesAvailable
+            ? 'invoiceHelp'
+            : 'daybook'
+          : isInitStep
+          ? 'getStarted'
+          : 'ekyc'
+      }
+      screenOptions={{
+        headerShown: false,
+        title: 'Payments',
+      }}
+    >
+      {isKycCompleted && isPaymentInvoicesAvailable ? (
+        <>
+          {/* <Payments.Screen name="dashboard" component={DashboardHomeLayout} /> */}
+          <Payments.Screen name="daybook" component={DaybookStackScreen} />
+          <Payments.Screen name="invoices" component={InvoicesStackScreen} />
+          <Payments.Screen name="transactions" component={PaymentsLayout} />
+          <Payments.Screen
+            name="receivingPayments"
+            component={ReceivingPaymentsLayout}
+          />
+          <Payments.Screen
+            name="recordReceivingPayments"
+            component={RecordReceivingPaymentsLayout}
+          />
+          <Payments.Screen
+            name="receivingPaymentsDetails"
+            component={ReceivingPaymentsDetailsLayout}
+          />
+          <Payments.Screen name="customers" component={CustomerStackScreen} />
+          <Payments.Screen name="records" component={PaymentsRecordsLayout} />
+          <Payments.Screen name="details" component={PaymentsDetailsLayout} />
+          <Payments.Screen
+            name="settlements"
+            component={SettlementHomeLayout}
+          />
 
-            {(route.params as any)?.screen === 'invoiceHelp' && (
-              <Payments.Screen
-                name="invoiceHelp"
-                component={InvoiceHelpSectionLayout}
-              />
-            )}
-          </>
-        ) : (
-          <>
-            {isKycCompleted && !isPaymentInvoicesAvailable ? (
-              <Payments.Screen
-                name="invoiceHelp"
-                component={InvoiceHelpSectionLayout}
-              />
-            ) : (
-              <>
-                <Payments.Screen
-                  name="getStarted"
-                  component={PaymentsStartLayout}
-                />
-                <Payments.Screen name="ekyc" component={EkycStackScreen} />
-              </>
-            )}
-          </>
-        )}
-      </Payments.Navigator>
-    </>
+          {(route.params as any)?.screen === 'invoiceHelp' && (
+            <Payments.Screen
+              name="invoiceHelp"
+              component={InvoiceHelpSectionLayout}
+            />
+          )}
+        </>
+      ) : isKycCompleted && !isPaymentInvoicesAvailable ? (
+        <Payments.Screen
+          name="invoiceHelp"
+          component={InvoiceHelpSectionLayout}
+        />
+      ) : (
+        <>
+          <Payments.Screen name="getStarted" component={PaymentsStartLayout} />
+          <Payments.Screen name="ekyc" component={EkycStackScreen} />
+        </>
+      )}
+    </Payments.Navigator>
   );
 };
 
