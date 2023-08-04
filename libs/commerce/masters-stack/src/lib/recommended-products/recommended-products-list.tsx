@@ -346,7 +346,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
     />
   ) : isEmpty(data) ? (
     <EmptyView
-      image={SVGS.NoProducts}
+      image={SVGS.OtherNoProducts}
       header={`Please provide the necessary information for Sales days and Qty multiplier,
        then select "Generate Order" to view the list of products.`}
     />
