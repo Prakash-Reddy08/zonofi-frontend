@@ -61,17 +61,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
               >
                 Congratulations!
               </Text>
-              <Text
-                style={{
-                  fontSize: 16,
-                  ...theme.fontConfig.regular,
-                  color: theme.text.primary,
-                  width: '70%',
-                  textAlign: 'center',
-                }}
-              >
                 {successMessage}
-              </Text>
             </View>
           </View>
           <Button

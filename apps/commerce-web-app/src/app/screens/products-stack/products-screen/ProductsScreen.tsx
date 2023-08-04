@@ -276,22 +276,20 @@ export const ProductsScreen: React.FC = () => {
     }
   };
 
-  useFocusEffect(
-    useCallback(() => {
-      if (selectedTab === 0) {
-        getProducts();
-      }
-    }, [
-      selectedPrincipal,
-      pageNo,
-      appliedFilters,
-      pageSize,
-      skuCode,
-      sortBy,
-      sortDirection,
-      selectedTab,
-    ])
-  );
+  useEffect(() => {
+    if (selectedTab === 0) {
+      getProducts();
+    }
+  }, [
+    selectedPrincipal,
+    pageNo,
+    appliedFilters,
+    pageSize,
+    skuCode,
+    sortBy,
+    sortDirection,
+    selectedTab,
+  ]);
 
   useEffect(() => {
     setSelectedIds([]);
@@ -601,9 +599,7 @@ export const ProductsScreen: React.FC = () => {
               />
             )
           ) : (
-            <RecommendedProducts
-              onOpenDrawer={onOpenDrawer}
-            />
+            <RecommendedProducts onOpenDrawer={onOpenDrawer} />
           )}
         </LinearGradientCard>
         {toast && (
