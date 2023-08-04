@@ -114,6 +114,12 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
           status: '',
           onClick: () => {},
         },
+        cfaName: {
+          companyName: !_.isEmpty(item?.cfaName) ? item?.cfaName : '-',
+          profilePic: '',
+          status: '',
+          onClick: () => {},
+        },
         download: (
           <DownloadView orderId={item?.id?.toString()} invoiceIds={[]} />
         ),
