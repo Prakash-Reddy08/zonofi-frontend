@@ -25,8 +25,9 @@ export const principalSideBarList = [
   },
   {
     path: 'payments',
-    name: 'ZONO Money',
-    icon: SVGS.ZonoMoneyIcon,
+    name: 'Payments',
+    icon: SVGS.PaymentsNavIcon,
+    disable: true,
   },
   {
     path: PHARMA_ROUTES.REPORTS_PAGE,
