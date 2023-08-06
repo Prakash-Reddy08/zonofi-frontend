@@ -93,6 +93,7 @@ module.exports = new Promise((resolve) => {
                       useBuiltIns: 'entry',
                       loose: true,
                       shippedProposals: true,
+                      corejs: 3
                     },
                   ],
                   '@babel/preset-react',
