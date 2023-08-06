@@ -62,7 +62,8 @@
         "buildTarget": "commerce-web-app:build",
         "hmr": false,
         "parallel": true,
-        "port": 4202
+        "host": "https://d1ikh6xygnjws8.cloudfront.net",
+        "port": 443
       },
       "configurations": {
         "development": {
@@ -94,8 +95,9 @@
       "options": {
         "buildTarget": "commerce-web-app:build",
         "watch": false,
-        "port": 4202,
-        "parallel": true
+        "parallel": true,
+        "host": "https://d1ikh6xygnjws8.cloudfront.net",
+        "port": 443
       },
       "configurations": {
         "development": {
