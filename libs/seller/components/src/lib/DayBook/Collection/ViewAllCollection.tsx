@@ -1,9 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { Colors } from '../colors';
-import _isUndefined from 'lodash/isUndefined';
-import _ from 'lodash';
 import { ViewAll } from '../ViewAll';
-import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
 import { updateDateFilters } from '../helpers/helpers';
 import {
@@ -14,12 +10,18 @@ import {
   getWorkspaceId,
   useLazyDownloadCollectionByTeamMembersQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, downloadText } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ThemeContext,
+  downloadText,
+  getZonoMoneyRoute,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const ViewAllCollection = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const [data, setData] = useState([]);
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
@@ -33,17 +35,12 @@ const ViewAllCollection = () => {
   const [downloadType, setDownloadType] = useState('');
   const navigateDetailPage = (teamMemeberId) => {
     updateDaybookFilterInfo();
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('daybook', {
-      screen: 'teamCollectionSummary',
-      params: {
-        teamMemeberId: teamMemeberId,
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+        ALL_ROUTES.TEAM_COLLECTION_SUMMARY
+      )}?teamMemeberId=${teamMemeberId}`
+    );
   };
 
   const updateDaybookFilterInfo = () => {
@@ -80,10 +77,8 @@ const ViewAllCollection = () => {
   const handleDownload = async (type) => {
     setDownloadType(type);
     setIsDownload(false);
-    let fromDate;
-    let toDate;
-    fromDate = moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
-    toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+    const fromDate = moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+    const toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
 
     downloadFile({
       workspaceId: workspaceId,

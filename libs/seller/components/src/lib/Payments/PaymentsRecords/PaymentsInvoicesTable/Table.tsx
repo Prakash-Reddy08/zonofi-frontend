@@ -1,12 +1,10 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useTable } from 'react-table';
 import { Columns } from './Data';
-import { Colors } from '../../colors';
 import { View, Text, TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 import { Container, Table } from 'react-bootstrap';
 import { SVGS } from '../../../Assets';
-import { useRoute } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import FilterInputTextField from './FilterInputTextField';
 import {
@@ -16,6 +14,7 @@ import {
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
+import { useSearchParams } from 'react-router-dom';
 
 interface PaymentsInvoicesTableProps {
   id: string;
@@ -60,13 +59,15 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
     columns: MemomizedColumns,
     data: data,
   });
-  const route = useRoute();
+  const [searchParams] = useSearchParams();
+
+  const inviteId = searchParams.get('inviteId') ?? '';
 
   const [showClose, setShowClose] = useState(false);
 
   useEffect(() => {
     getDataFromServer();
-  }, [pageNo, searchText, route]);
+  }, [pageNo, searchText, inviteId]);
 
   useEffect(() => {
     performSettlement();
@@ -86,11 +87,11 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
   let paidInvoices = [];
   let sync;
   const getDataFromServer = async (syncWithExistingInvoices?: any) => {
-    let requestObject: InvoiceRequest = {
+    const requestObject: InvoiceRequest = {
       pageNo: pageNo,
       pageSize: 20,
       workspaceId: workspaceId,
-      inviteId: (route.params as any).inviteId ?? '',
+      inviteId: inviteId ?? '',
       invoiceStatus: 'UD',
       searchKey: searchText,
       sortDirection: 'ASC',
@@ -108,10 +109,10 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
   };
 
   useEffect(() => {
-    let unPaidInvoices = (response.data?.invoices as any[])?.filter(
+    const unPaidInvoices = (response.data?.invoices as any[])?.filter(
       (i) => !paidInvoices?.some((pi) => pi.docNumber === i.docNumber)
     );
-    let dataCopy = [...paidInvoices, ...unPaidInvoices].map((d) => ({
+    const dataCopy = [...paidInvoices, ...unPaidInvoices].map((d) => ({
       ...d,
       isSelected: !sync ? selectedIds.includes(d?.id) : d.isSelected,
       pendingAmount: (+d?.invoiceAmount - +d?.paidAmount).toString(),
@@ -149,17 +150,17 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
     tempSelectedIds = [];
     let amountToBeSettle = amountPaid;
     setTotalAmountToBeSettled(amountPaid);
-    let selectedIdsToRemove = [];
+    const selectedIdsToRemove = [];
     for (let index = 0; index < tempSettledData.length; index++) {
       const d = tempSettledData[index];
       d.amountPending = +d.amountPending + +d.amountCleared;
       d.amountCleared = 0;
-      let tempRow = tempData.find(
+      const tempRow = tempData.find(
         (td: PaymentsInvoicesEntity) => td.id === d.id
       );
 
       if (amountToBeSettle > 0) {
-        let pendingAmount = +tempRow.invoiceAmount - +tempRow.paidAmount;
+        const pendingAmount = +tempRow.invoiceAmount - +tempRow.paidAmount;
         if (amountToBeSettle >= pendingAmount) {
           d.pendingAmount = '0';
           tempRow.pendingAmount = '0';
@@ -186,13 +187,13 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
       (ts) => selectedIdsToRemove.findIndex((si) => ts !== si) === -1
     );
 
-    let notYetSettled = tempData.filter(
+    const notYetSettled = tempData.filter(
       (t) => tempSelectedIds.findIndex((s) => s === t.id) === -1
     );
     for (let index = 0; index < notYetSettled.length; index++) {
       const d = notYetSettled[index];
       if (amountToBeSettle > 0) {
-        let pendingAmount = +d.pendingAmount;
+        const pendingAmount = +d.pendingAmount;
         if (amountToBeSettle >= pendingAmount) {
           d.pendingAmount = '0';
           amountToBeSettle -= pendingAmount;
@@ -228,14 +229,14 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
   };
 
   const onSelectionChange = (id: string) => {
-    let tempData = _.clone(data);
-    let tempRow = tempData.find((d: PaymentsInvoicesEntity) => d.id === id);
+    const tempData = _.clone(data);
+    const tempRow = tempData.find((d: PaymentsInvoicesEntity) => d.id === id);
     let tempSelectedIds = _.clone(selectedIds);
     let tempSettledInvoices = _.clone(settledInvoices);
     if (totalAmountToBeSettled || tempRow.isSelected) {
       tempRow.isSelected = !tempRow.isSelected;
       if (tempRow.isSelected) {
-        let pendingAmount = +tempRow.invoiceAmount - +tempRow.paidAmount;
+        const pendingAmount = +tempRow.invoiceAmount - +tempRow.paidAmount;
         if (totalAmountToBeSettled >= pendingAmount) {
           tempRow.pendingAmount = '0';
           setTotalAmountToBeSettled(

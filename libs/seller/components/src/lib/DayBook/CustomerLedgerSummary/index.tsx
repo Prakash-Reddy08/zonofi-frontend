@@ -15,15 +15,21 @@ import {
   dispatch,
   updateInviteId,
 } from '@zonofi/seller-rtk-store';
-import { useNavigation } from '@react-navigation/native';
-import { ThemeContext, colors, downloadText } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ThemeContext,
+  colors,
+  downloadText,
+  getZonoMoneyRoute,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const CustomerLedgerSummary = (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   // const customerState = useAppSelector(getCustomerState);
   const selectedDateFilters = useAppSelector(getDateFilters);
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const date =
     selectedDateFilters[SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARYY];
   const [isDownload, setIsDownload] = useState(true);
@@ -69,8 +75,7 @@ const CustomerLedgerSummary = (props) => {
   const handleDownload = async (type) => {
     setDownloadType(type);
     setIsDownload(false);
-    let toDate;
-    toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+    const toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
     downloadFile({
       workspaceId: workspaceId,
       startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))
@@ -100,14 +105,12 @@ const CustomerLedgerSummary = (props) => {
 
   const handleClickCustomer = (inviteId) => {
     dispatch(updateInviteId(inviteId));
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('customers', {
-      screen: 'profile',
-    });
+    navigate(
+      getZonoMoneyRoute(
+        ALL_ROUTES.CUSTOMER_BASE_ROUTE,
+        ALL_ROUTES.CUSTOMER_PROFILE
+      )
+    );
   };
 
   const columns = useMemo(
@@ -165,7 +168,7 @@ const CustomerLedgerSummary = (props) => {
                   paddingLeft: 17,
                 }}
               >
-                  {_.trim(data?.customerName) ?? '-'}
+                {_.trim(data?.customerName) ?? '-'}
               </div>
             </div>
           );
@@ -307,7 +310,7 @@ const CustomerLedgerSummary = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'right'
+                justifyContent: 'right',
               }}
             >
               <div
@@ -506,7 +509,7 @@ const CustomerLedgerSummary = (props) => {
       setPageNo={setPageNo}
       showPagination={true}
       tableHeaderRowStyle={{
-        padding: '10px 0px'
+        padding: '10px 0px',
       }}
     />
   );

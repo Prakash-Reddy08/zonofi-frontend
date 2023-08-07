@@ -5,13 +5,18 @@ import moment from 'moment-timezone';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Pressable, Text, View } from 'react-native';
 import { SVGS } from '../../../Assets';
-import { useNavigation } from '@react-navigation/native';
 import {
   PaymentInvoicesStatusParamCode,
   InvoicePaymentSummaryStatus,
   getInvoicePaymentStatusAsset,
 } from '../../../Invoices';
-import { Theme, currencyFormat } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  Theme,
+  currencyFormat,
+  getZonoMoneyRoute,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -98,7 +103,7 @@ export const Columns = (paymentId: string, theme: Theme) => [
       invoiceStatus: string;
     }) => {
       // eslint-disable-next-line react-hooks/rules-of-hooks
-      let navigation = useNavigation();
+      const navigate = useNavigate();
 
       function getStatus(status) {
         switch (status) {
@@ -118,18 +123,16 @@ export const Columns = (paymentId: string, theme: Theme) => [
             return InvoicePaymentSummaryStatus.Default;
         }
       }
-      let statusInvoice = getStatus(data.invoiceStatus);
+      const statusInvoice = getStatus(data.invoiceStatus);
       return (
         <Pressable
           onPress={() => {
-            //@ts-ignore
-            navigation.navigate('invoices', {
-              screen: 'details',
-              params: {
-                id: data.id,
-                inviteId: data.inviteId,
-              },
-            });
+            navigate(
+              `${getZonoMoneyRoute(
+                ALL_ROUTES.INVOICE_BASE_ROUTE,
+                ALL_ROUTES.INVOICE_DETAILS
+              )}?id=${data.id}&inviteId=${data.inviteId}`
+            );
           }}
           style={{
             flexDirection: 'row',

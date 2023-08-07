@@ -1,12 +1,9 @@
 import React, { useContext, useEffect } from 'react';
 import { Animated, TouchableOpacity, View, Text } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Colors } from '../../Invoices/colors';
 import { useTheme } from 'react-native-paper';
-import { useNavigation, useRoute } from '@react-navigation/native';
 import LedgerHeader from '../Ledger/headerLedger';
 import InvoiceHeader from '../Invoice/headerInvoice';
 import {
@@ -15,10 +12,10 @@ import {
   paymentInformation,
   dispatch,
 } from '@zonofi/seller-rtk-store';
-//todo
 import moment from 'moment-timezone';
 import TransactionHeader from '../Transaction/headerTransaction';
-import { ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, getZonoMoneyRoute } from '@zonofi/shared';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const CustomerTabs = (props) => {
   const currentTheme = useContext(ThemeContext);
@@ -46,20 +43,17 @@ const CustomerTabs = (props) => {
     endRecord,
     startRecord,
   } = props;
-  const route = useRoute();
-  const navigation = useNavigation();
-
+  const navigate = useNavigate();
   const navigateTo = (screen: string) => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'customers' }],
-    });
-    //@ts-ignore
-    navigation.navigate(screen);
+    navigate(getZonoMoneyRoute(ALL_ROUTES.CUSTOMER_BASE_ROUTE, screen));
   };
 
+  const location = useLocation();
+  const path = location.pathname.split('/');
+  const routeName = path[path.length - 1];
+
   useEffect(() => {
-    route.name === 'ledger' &&
+    routeName === 'ledger' &&
       dispatch(
         ledgerInformation({
           startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
@@ -68,7 +62,7 @@ const CustomerTabs = (props) => {
           searchKey: '',
         })
       );
-    route.name === 'invoice' &&
+    routeName === 'invoice' &&
       dispatch(
         invoiceInformation({
           startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
@@ -76,7 +70,7 @@ const CustomerTabs = (props) => {
           type: 'This Month',
         })
       );
-  }, [route.name]);
+  }, [routeName]);
 
   return (
     <View style={styles.mainView}>
@@ -94,13 +88,15 @@ const CustomerTabs = (props) => {
                   fonts.regular,
                   fontSize.p1,
                   fonts.bold,
-                  route.name === 'profile' ? [styles.selectedTab, {color: theme.text.primary}] : [styles.tab, {color: theme.header.secondary}],
+                  routeName === 'profile'
+                    ? [styles.selectedTab, { color: theme.text.primary }]
+                    : [styles.tab, { color: theme.header.secondary }],
                   styles.paddingLeftTwenty,
                 ]}
               >
                 Profile
               </Text>
-              {route.name === 'profile' && (
+              {routeName === 'profile' && (
                 <View
                   style={[
                     styles.selectedTabHighlighter,
@@ -120,13 +116,15 @@ const CustomerTabs = (props) => {
                   fonts.regular,
                   fontSize.p1,
                   fonts.bold,
-                  route.name === 'ledger' ? [styles.selectedTab, {color: theme.text.primary}] : [styles.tab, {color: theme.header.secondary}],
+                  routeName === 'ledger'
+                    ? [styles.selectedTab, { color: theme.text.primary }]
+                    : [styles.tab, { color: theme.header.secondary }],
                   styles.paddingLeftTwenty,
                 ]}
               >
                 Ledger
               </Text>
-              {route.name === 'ledger' && (
+              {routeName === 'ledger' && (
                 <View
                   style={[
                     styles.selectedTabHighlighter,
@@ -146,13 +144,15 @@ const CustomerTabs = (props) => {
                   fonts.regular,
                   fontSize.p1,
                   fonts.bold,
-                  route.name === 'invoice' ? [styles.selectedTab, {color: theme.text.primary}] : [styles.tab, {color: theme.header.secondary}],
+                  routeName === 'invoice'
+                    ? [styles.selectedTab, { color: theme.text.primary }]
+                    : [styles.tab, { color: theme.header.secondary }],
                   styles.paddingLeftTwenty,
                 ]}
               >
                 Invoice
               </Text>
-              {route.name === 'invoice' && (
+              {routeName === 'invoice' && (
                 <View
                   style={[
                     styles.selectedTabHighlighter,
@@ -185,14 +185,15 @@ const CustomerTabs = (props) => {
                   fonts.regular,
                   fontSize.p1,
                   fonts.bold,
-                  route.name === 'transaction'
-                    ? [styles.selectedTab, {color: theme.text.primary}] : [styles.tab, {color: theme.header.secondary}],
+                  routeName === 'transaction'
+                    ? [styles.selectedTab, { color: theme.text.primary }]
+                    : [styles.tab, { color: theme.header.secondary }],
                   styles.paddingLeftTwenty,
                 ]}
               >
                 Transaction
               </Text>
-              {route.name === 'transaction' && (
+              {routeName === 'transaction' && (
                 <View
                   style={[
                     styles.selectedTabHighlighter,
@@ -212,14 +213,15 @@ const CustomerTabs = (props) => {
                   fonts.regular,
                   fontSize.p1,
                   fonts.bold,
-                  route.name === 'accountDetails'
-                    ? [styles.selectedTab, {color: theme.text.primary}] : [styles.tab, {color: theme.header.secondary}],
+                  routeName === 'accountDetails'
+                    ? [styles.selectedTab, { color: theme.text.primary }]
+                    : [styles.tab, { color: theme.header.secondary }],
                   styles.paddingLeftTwenty,
                 ]}
               >
                 Account Details
               </Text>
-              {route.name === 'accountDetails' && (
+              {routeName === 'accountDetails' && (
                 <View
                   style={[
                     styles.selectedTabHighlighter,
@@ -231,7 +233,7 @@ const CustomerTabs = (props) => {
           </View>
         </View>
       </Animated.View>
-      {route.name === 'ledger' && (
+      {routeName === 'ledger' && (
         <LedgerHeader
           onNextPage={onNextPage}
           onPreviousPage={onPreviousPage}
@@ -243,7 +245,7 @@ const CustomerTabs = (props) => {
           setPagination={setPagination}
         />
       )}
-      {route.name === 'invoice' && (
+      {routeName === 'invoice' && (
         <InvoiceHeader
           onNextPage={onNextPage}
           onPreviousPage={onPreviousPage}
@@ -259,7 +261,7 @@ const CustomerTabs = (props) => {
           startRecord={startRecord}
         />
       )}
-      {route.name === 'transaction' && (
+      {routeName === 'transaction' && (
         <TransactionHeader
           onNextPage={onNextPage}
           onPreviousPage={onPreviousPage}

@@ -1,7 +1,4 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { Colors } from '../colors';
-import _isUndefined from 'lodash/isUndefined';
-import _ from 'lodash';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
@@ -14,13 +11,18 @@ import {
   useLazyGetOutstandingSummaryOfTeamMembersQuery,
   useLazyDownloadTeamMemberOutstandingSummaryQuery,
 } from '@zonofi/seller-rtk-store';
-import { useNavigation } from '@react-navigation/native';
-import { ThemeContext, downloadText } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ThemeContext,
+  downloadText,
+  getZonoMoneyRoute,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const OutStandingSummaryOfTeamMembers = (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
     selectedDateFilters[SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY];
@@ -34,7 +36,6 @@ const OutStandingSummaryOfTeamMembers = (props) => {
   const [download, downloadResponse] =
     useLazyDownloadTeamMemberOutstandingSummaryQuery();
   const [pageNo, setPageNo] = useState(1);
-  const pageSize = 20;
 
   useEffect(() => {
     async function getData() {
@@ -64,17 +65,12 @@ const OutStandingSummaryOfTeamMembers = (props) => {
 
   const navigateDetailPage = (teamMemberId) => {
     updateDaybookFilterInfo();
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('daybook', {
-      screen: 'outstandingByTeamMember',
-      params: {
-        teamMemberId: teamMemberId,
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+        ALL_ROUTES.OUTSTANDING_BY_TEAM_MEMBER
+      )}?teamMemberId=${teamMemberId}`
+    );
   };
 
   const updateDaybookFilterInfo = () => {
@@ -91,8 +87,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
 
   const handleDownload = async (type) => {
     setIsDownload(false);
-    let toDate;
-    toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+    const toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
     download({
       workspaceId: workspaceId,
       startDate: getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY'))

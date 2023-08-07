@@ -20,7 +20,6 @@ import {
 import SchemeDrawerHeader from '../scheme-drawer-header/scheme-drawer-header';
 import SchemeDetails from '../scheme-details/scheme-details';
 import SchemeCfaList from '../scheme-cfa-list/scheme-cfa-list';
-import { useRoute } from '@react-navigation/native';
 
 export interface SchemeDetailsDrawerProps {
   open: boolean;
@@ -58,7 +57,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           params: {
             pageNo: 1,
             pageSize: 10,
-            customerWorkspaceId: principalWorkspaceDetails?.customerId,
+            customerId: principalWorkspaceDetails?.inviteId,
           },
         });
     }

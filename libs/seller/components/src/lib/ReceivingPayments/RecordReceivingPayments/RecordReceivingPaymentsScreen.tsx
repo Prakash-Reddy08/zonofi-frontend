@@ -5,13 +5,11 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import RecordReceivingPaymentsHeader from './RecordReceivingPaymentsHeader';
 import _ from 'lodash';
-import _isUndefined from 'lodash/isUndefined';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import RecordReceivingSummaryDetails from './RecordReceivingSummaryDetails';
 import RecordReceivingTable from './RecordReceivingTable';
-import { useRoute, useNavigation } from '@react-navigation/native';
 import { AlertMessage } from '../../AlertMessage';
 import {
   dispatch,
@@ -25,7 +23,8 @@ import {
   useLazyGetRecievedPaymentDetailsQuery,
   useSubmitReceivedPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, getZonoMoneyRoute } from '@zonofi/shared';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 interface PaymentNarration {
   paymentTransactionId: string;
@@ -41,9 +40,9 @@ const RecordReceivingPaymentsScreen: React.FC = () => {
   const [getPaymentsList] = useGetCustomerPaymentsMutation();
   const [getPaymentsListSummary] = useLazyGetPaymentDetailsQuery();
   const [getReceivedPaymentsDetail] = useLazyGetRecievedPaymentDetailsQuery();
-  const navigation = useNavigation();
-  const route = useRoute();
-  const paymentReceivedId = route?.params?.['receivedId'] ?? null;
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const paymentReceivedId = searchParams.get('receivedId') ?? null;
   const [canSubmit, setCanSubmit] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const receivePaymentsData = useAppSelector(getReceivedPayments);
@@ -87,14 +86,7 @@ const RecordReceivingPaymentsScreen: React.FC = () => {
   const [selectAllCheckBoxState, setSelectAllCheckBoxState] = useState(true);
 
   const navigateToReceivedPayments = () => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'receivingPayments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('payments', {
-      screen: 'receivingPayments',
-    });
+    navigate(getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS));
   };
 
   useEffect(() => {
@@ -279,7 +271,7 @@ const RecordReceivingPaymentsScreen: React.FC = () => {
   };
 
   const onSubmit = async () => {
-    let payloadObj = {
+    const payloadObj = {
       sellerWorkspaceId: workspaceId,
       paymentTransactionsNarrations: paymentNarration,
       totalAmountReceived: amountReceived,

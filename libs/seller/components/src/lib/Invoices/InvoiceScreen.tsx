@@ -9,9 +9,7 @@ import {
   InvoicePaymentSummaryStatus,
   InvoiceSummaryCardGroupType,
 } from './types/enum';
-import { mapInitialIdToSummaryStatus } from './helpers/helpers';
 import moment from 'moment-timezone';
-import { useLinkTo, useRoute, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import InvoiceDateCalendarModal from './InvoiceDateCalendarModal';
 import { SVGS } from '../Assets';
@@ -49,20 +47,21 @@ import {
   ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
 import {
+  ALL_ROUTES,
   downloadText,
   getCSVDocumentAsync,
   LinearGradientCard,
   ThemeContext,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface SelectState {
   value: string;
   selected: boolean;
 }
-interface InvoiceScreenProps {}
 
-const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
+const InvoiceScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getPaymentInvoiceRecords] = useLazyGetInvoiceListQuery();
   const [getPaymentAggregationResults] = useLazyGetDaybookSummaryQuery();
@@ -74,14 +73,15 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   const [getBatchLogs] = useLazyGetBatchLogsQuery();
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.INVOICE];
-  const linkTo = useLinkTo();
-  const route = useRoute();
-  const navigation = useNavigation();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const path = location.pathname.split('/');
+  const routeName = path[path.length - 1];
 
   const [tableData, setTableData] = useState<Invoice[]>([]);
   const [summaryCardGroupData, setSummaryCardGroupData] =
     useState<InvoiceSummaryCardGroupType>();
-  const [selectedStatusId, setSelectedStatusId] = useState('');
+  const [selectedStatusId, setSelectedStatusId] = useState(routeName);
   const [paymentAggregationGroupLoading, setPaymentAggregationGroupLoading] =
     useState({
       loading: false,
@@ -126,10 +126,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   const [currentFY, setCurrentFY] = useState({});
 
   const navigateToInvoiceImports = () => {
-    //@ts-ignore
-    navigation.navigate('imports', {
-      taskType: 'InvoiceMaster',
-    });
+    navigate(`${ALL_ROUTES.IMPORTS}?taskType=InvoiceMaster`);
   };
 
   const updateInvoiceFilterInfo = (startDate, endDate, selectedId) => {
@@ -194,14 +191,12 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   const { getInvoiceRecords, getSelectedDate, navigateToFilterPathName } =
     useInvoicePage(
       date,
-      route,
       sortValue,
       searchDocText,
       searchCustomerText,
       searchDate,
       pageNo,
       workspaceId,
-      pageLimit,
       customerCode,
       customerIds,
       customerGroupId,
@@ -222,8 +217,6 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
     }
   }, [
     date,
-    date.type,
-    route,
     sortValue,
     searchDocText,
     searchCustomerText,
@@ -316,8 +309,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   }, [date.type]);
 
   useEffect(() => {
-    setSelectedStatusId(mapInitialIdToSummaryStatus(route.name));
-  }, [route]);
+    setSelectedStatusId(routeName);
+  }, [routeName]);
 
   useEffect(() => {
     setTimeout(() => {
@@ -326,7 +319,6 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
           selectedStatusId,
           date.startDate,
           date.endDate,
-          linkTo,
           date.type
         );
       }
@@ -441,7 +433,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   };
 
   const pickPaymentInvoiceDocuments = async () => {
-    let result = await getCSVDocumentAsync({
+    const result = await getCSVDocumentAsync({
       type: 'text/csv',
       multiple: false,
       convertHeaderToCamelCase: true,
@@ -564,7 +556,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
 
   const buildUploadInvoiceData = async () => {
     setIsUploaded(!isUploaded);
-    let payloadObj: any = {
+    const payloadObj: any = {
       workspaceId: workspaceId,
       taskType: 'InvoiceMaster',
     };
@@ -574,10 +566,10 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
     } catch (error) {
       console.error(error);
     }
-    let finalData = [];
+    const finalData = [];
     let i = 0;
     if (data) {
-      let groupByData = data.data.reduce((rv, x) => {
+      const groupByData = data.data.reduce((rv, x) => {
         (rv[moment(x['creationTime']).format('DD:MM:YYYY')] =
           rv[moment(x['creationTime']).format('DD:MM:YYYY')] || []).push(x);
         return rv;
@@ -597,11 +589,11 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
     setUploadInvoiceHistory(finalData);
     const latestItem = finalData.sort(function (a: any, b: any) {
       // Sort by count
-      var dStatus = a.status - b.status;
+      const dStatus = a.status - b.status;
       if (dStatus) return dStatus;
 
       // If there is a tie, sort by year
-      var dLastUpdatedTime = a.lastUpdatedTime - b.lastUpdatedTime;
+      const dLastUpdatedTime = a.lastUpdatedTime - b.lastUpdatedTime;
       return dLastUpdatedTime;
     });
     setLatestInvoice(latestItem && latestItem.length > 0 ? data[0] : null);
@@ -612,7 +604,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
       batchId: batchId,
       workspaceId: workspaceId,
     });
-    let logs = Object.keys(response).map((r) => response[r]);
+    const logs = Object.keys(response).map((r) => response[r]);
     const csvData = await convertToCsv([].concat(...logs));
     downloadText(csvData, `${batchId}.csv`);
   };
@@ -646,12 +638,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   };
 
   const navigateToInvoiceHelpSection = () => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('payments', { screen: 'invoiceHelp' });
+    navigate(ALL_ROUTES.INVOICE_HELP);
   };
 
   const sendSMS = async () => {
@@ -786,7 +773,6 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
             setSelectedStatusId(selectedStatusId);
           }}
           selectedStatusId={selectedStatusId}
-          initialSelectedId={route.name}
           LoadingStatus={paymentAggregationGroupLoading}
           SummaryCards={summaryCardGroupData}
         />
@@ -818,6 +804,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
                   : SVGS.LeftArrowCircleIconActive
               }
               style={{ marginRight: '0.3rem', width: '90%' }}
+              alt=""
             />
           </TouchableOpacity>
           <TouchableOpacity onPress={nextPage}>
@@ -828,6 +815,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
                   : SVGS.RightArrowCircleIconActive
               }
               style={{ marginRight: '0.3rem', width: '90%' }}
+              alt=""
             />
           </TouchableOpacity>
         </View>

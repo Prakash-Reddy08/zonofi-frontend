@@ -7,19 +7,19 @@ import {
   getInviteId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useLinkTo } from '@react-navigation/native';
-import { ThemeContext, currencyFormat } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, currencyFormat } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const Details = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const linkTo = useLinkTo();
+  const navigate = useNavigate();
   const customerState = useAppSelector(getCustomerState);
   const selectedId = useAppSelector(getInviteId) ?? customerState?.inviteId;
   const customer = customerState?.customers[selectedId];
 
   const editProfile = () => {
-    linkTo(`/admin/invites/addcustomers?id=${selectedId}`);
+    navigate(`${ALL_ROUTES.ADD_CUSTOMERS}?id=${selectedId}`);
   };
   const address = customer?.physicalAddress
     ? JSON.parse(customer?.physicalAddress)

@@ -1,137 +1,10 @@
-import { ParamListBase, RouteProp } from '@react-navigation/native';
-import { AxiosResponse } from 'axios';
-import _ from 'lodash';
-//todo
 import moment from 'moment-timezone';
 import React from 'react';
 import { mapSummaryStatusToInitialIdPayment } from '../helpers';
-
-// removed seller store
-
-// import {
-//   PaymentsTransactionsEntity,
-//   PaymentsTransactionsPayloadProps,
-//   PaymentsTransactionsResponse,
-// } from '@zonofi/seller-store';
-import {
-  PaymentAsyncStateStatus,
-  PaymentsDateFilterOption,
-} from '../types/enums';
+import { PaymentsDateFilterOption } from '../types/enums';
 import { getFiscalDates } from '../../Home/helpers';
 
-const usePaymentPage = (
-  date: {
-    startDate: string;
-    endDate: string;
-  },
-  route: RouteProp<ParamListBase, string>,
-  sortValue: {
-    sortDirection: string;
-    sortBy: string;
-  },
-  searchText: string,
-  searchDate: string,
-  pageNo: number,
-  sellerWorkspaceId: string,
-  pageLimit: number
-) => {
-  // const getInvoiceRecords = async (
-  //   setRecordRanges: (
-  //     value: React.SetStateAction<{
-  //       startRecord: number;
-  //       endRecord: number;
-  //       totalRecords: number;
-  //     }>
-  //   ) => void,
-    // setPageLimit: (value: React.SetStateAction<number>) => void,
-    // setFetchInvoiceRecordsLoading: (
-    //   value: React.SetStateAction<{
-    //     loading: boolean;
-    //     error: string;
-    //   }>
-    // ) => void,
-    // selectedStatusId: string,
-    // setTableData: (
-    //   value: React.SetStateAction<PaymentsTransactionsEntity[]>
-    // ) => void,
-  //   getPaymentInvoiceRecords: (
-  //     payload: PaymentsTransactionsPayloadProps
-  //   ) => Promise<AxiosResponse<PaymentsTransactionsResponse>>
-  // ) => {
-  //   let requestObject: PaymentsTransactionsPayloadProps = {
-  //     endDate: date.endDate,
-  //     startDate: date.startDate,
-  //     pageNo: pageNo,
-  //     pageSize: 20,
-  //     sellerWorkspaceId: sellerWorkspaceId,
-  //     inviteId: '',
-  //     status: '',
-  //     searchKey: searchText,
-  //   };
-
-  //   const response = await getPaymentInvoiceRecords(requestObject);
-
-  //   if (response) {
-  //     if (response.status === PaymentAsyncStateStatus.SUCCESS) {
-  //       if (response.data) {
-  //         if (response.data.total < 20) {
-  //           setRecordRanges({
-  //             endRecord: response.data.total,
-  //             startRecord: response.data.startRecord,
-  //             totalRecords: response.data.total,
-  //           });
-  //         } else {
-  //           setRecordRanges({
-  //             endRecord: response.data.endRecord,
-  //             startRecord: response.data.startRecord,
-  //             totalRecords: response.data.total,
-  //           });
-  //         }
-  //         const pageLimit = response.data.total / 20;
-  //         setPageLimit(pageLimit);
-  //         if (_.isEmpty(response.data.payments)) {
-  //           setFetchInvoiceRecordsLoading({
-  //             error: 'You do not have any invoices.',
-  //             loading: false,
-  //           });
-  //           setTableData(response.data.payments);
-  //         } else {
-  //           setTableData(response.data.payments);
-  //           if (response.data.total < 20) {
-  //             setRecordRanges({
-  //               endRecord: response.data.total,
-  //               startRecord: response.data.startRecord,
-  //               totalRecords: response.data.total,
-  //             });
-  //           } else {
-  //             setRecordRanges({
-  //               endRecord: response.data.endRecord,
-  //               startRecord: response.data.startRecord,
-  //               totalRecords: response.data.total,
-  //             });
-  //           }
-  //           const pageLimit = response.data.total / 20;
-  //           setPageLimit(pageLimit);
-  //           setFetchInvoiceRecordsLoading({
-  //             error: '',
-  //             loading: false,
-  //           });
-  //         }
-  //       }
-  //     } else {
-  //       setFetchInvoiceRecordsLoading({
-  //         error: 'We are facing some problem to fetch your data',
-  //         loading: false,
-  //       });
-  //     }
-  //   } else {
-  //     setFetchInvoiceRecordsLoading({
-  //       loading: false,
-  //       error: 'There seems to  be some problem',
-  //     });
-  //   }
-  // };
-
+const usePaymentPage = () => {
   const previosPage = (
     pageNo: number,
     setPageNo: (value: React.SetStateAction<number>) => void
@@ -237,7 +110,6 @@ const usePaymentPage = (
     );
   };
   return {
-    // getInvoiceRecords,
     previosPage,
     nextPage,
     getSelectedDate,

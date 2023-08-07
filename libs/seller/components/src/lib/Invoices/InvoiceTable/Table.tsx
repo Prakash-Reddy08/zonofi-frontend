@@ -20,16 +20,15 @@ import { SVGS } from '../../Assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { SearchIcon } from '../../Icons';
 import { AlertMessage } from '../../AlertMessage';
-import { useNavigation } from '@react-navigation/native';
 import { CustomerData, ProvideContactModal } from '../ProvideContactModal';
-import _ from 'lodash';
 import {
   Invoice,
   useLazyGetCommunicationTemplateQuery,
   useTriggerShareEventMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, getZonoMoneyRoute } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
+import { useNavigate } from 'react-router-dom';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -155,9 +154,10 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
       <img
         src={SVGS.SortByIcon}
         style={{ transform: 'rotate(180deg)', marginLeft: '5px' }}
+        alt=""
       />
     ) : (
-      <img src={SVGS.SortByIcon} style={{ marginLeft: '5px' }} />
+      <img src={SVGS.SortByIcon} style={{ marginLeft: '5px' }} alt="" />
     );
   };
 
@@ -225,21 +225,15 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
     }
   };
 
-  const navigation = useNavigation();
+  const navigate = useNavigate();
 
   const navigateDetailPage = (id: any, inviteId: string) => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('invoices', {
-      screen: 'details',
-      params: {
-        id: id,
-        inviteId: inviteId,
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.INVOICE_BASE_ROUTE,
+        ALL_ROUTES.INVOICE_DETAILS
+      )}?id=${id}&inviteId=${inviteId}`
+    );
   };
 
   const getTableHeaders = (columnId: string, column: HeaderGroup<object>) => {
@@ -256,9 +250,9 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
             >
               <View style={styles.flextTenStart}>
                 {selectAllCheckBoxState ? (
-                  <img src={SVGS.CheckBoxGreenSVG} />
+                  <img src={SVGS.CheckBoxGreenSVG} alt="" />
                 ) : (
-                  <img src={SVGS.CheckBox} />
+                  <img src={SVGS.CheckBox} alt="" />
                 )}
               </View>
             </Pressable>
@@ -339,27 +333,24 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                 height: '50px',
                 width: '50px',
               }}
+              alt=""
             />
             <Text style={styles.errorText}>{loadingStatus.error}</Text>
-            <TouchableOpacity
-              onPress={uploadInvoice}
-            >
+            <TouchableOpacity onPress={uploadInvoice}>
               <LinearGradient
                 colors={Object.values(theme.gradientFilter)}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 1 }}
-                style={[
-                  styles.uploadButton,
-                ]}
+                style={[styles.uploadButton]}
               >
                 <View style={styles.fileUpload}>
-                  <img src={SVGS.FileUploadSVG} />
+                  <img src={SVGS.FileUploadSVG} alt="" />
                 </View>
                 <Text
                   style={[
                     styles.uploadText,
                     {
-                      color:'#ffffff',
+                      color: '#ffffff',
                     },
                   ]}
                 >
@@ -413,8 +404,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                       row.original['id'] && hoveredItemId === row.original['id']
                         ? theme.table.firstRow
                         : i % 2 === 1
-                          ? theme.table.secondRow
-                          : '',
+                        ? theme.table.secondRow
+                        : '',
                     cursor: 'pointer',
                     marginLeft: '1%',
                   }}
@@ -450,7 +441,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                     ) : cell.column.id === 'search' ? (
                       <td
                         {...cell.getCellProps()}
-                        onClick={() => { }}
+                        onClick={() => {}}
                         style={{
                           borderBottom: 'none',
                           padding: '16px',
@@ -568,8 +559,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           flexDirection: 'column',
           width: '100%',
           height: '100%',
-          marginLeft: 10
-
+          marginLeft: 10,
         }}
       >
         <thead
@@ -583,7 +573,6 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
             height: '3.5rem',
             width: '98%',
             marginLeft: '1%',
-
           }}
         >
           {headerGroups.map((headerGroup) => (
@@ -718,7 +707,7 @@ const styles = EStyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
   },
 });
 
