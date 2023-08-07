@@ -77,7 +77,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     {
       id: 'totalOrderValue',
       header: 'Total Order Value',
-      value: getFormattedAmount(totalOrderValue),
+      value: getFormattedAmount(Number(totalOrderValue.toFixed(2))),
       bold: true,
     },
     {

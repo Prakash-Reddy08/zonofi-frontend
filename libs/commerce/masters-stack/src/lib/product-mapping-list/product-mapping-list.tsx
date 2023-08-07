@@ -708,14 +708,14 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     //   },
     //   maxWidth: '5%',
     // },
-    {
-      id: 'offer_free',
-      Header: () => tableHeader('Offer / Free'),
-      accessor: (data: MappingData) => {
-        return renderCellData('-', 'offer_free');
-      },
-      maxWidth: '7%',
-    },
+    // {
+    //   id: 'offer_free',
+    //   Header: () => tableHeader('Offer / Free'),
+    //   accessor: (data: MappingData) => {
+    //     return renderCellData('-', 'offer_free');
+    //   },
+    //   maxWidth: '7%',
+    // },
     {
       id: 'status',
       Header: () => tableHeader(''),
