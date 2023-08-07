@@ -19,7 +19,7 @@ import {
 import { colors, currencyFormat } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
-
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 interface principalCardProps {
   navigateTo: (customerName: any) => void;
   principal: Principal;
@@ -32,6 +32,7 @@ export const PrincipalCard = (props: principalCardProps) => {
   const { navigateTo, principal, summary, navigate } = props;
   const [prinicalUpdating, setPrincipalUpdating] = useState(false);
   const linkTo = useLinkTo();
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   const imageChar = (name: string) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
@@ -131,6 +132,14 @@ export const PrincipalCard = (props: principalCardProps) => {
         break;
       case 'Claims':
         // linkTo('/admin/principal/claims');
+        break;
+      case 'Returns':
+        console.log('principalName', principalName)
+        navigate &&
+          navigate(
+            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              PHARMA_ROUTES.RETURNS_LIST
+          );
         break;
       default:
         break;
@@ -325,7 +334,7 @@ export const PrincipalCard = (props: principalCardProps) => {
           {renderCard('Schemes', true, principal.spaceName)}
         </View>
         <View style={{ width: '32%' }}>
-          {renderCard('Claims', true, principal.spaceName)}
+        {isPharma ? renderCard('Returns', true, principal.spaceName) : renderCard('Claims', true, principal.spaceName)}
           {renderCard('Campaigns')}
         </View>
       </View>
