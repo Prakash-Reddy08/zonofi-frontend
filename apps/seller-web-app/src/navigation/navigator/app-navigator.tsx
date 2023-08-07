@@ -40,10 +40,11 @@ import {
 import BaseLayout from './baseLayout';
 
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { useGetConnectedPOD, useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
+import { FavIcon } from '../../favIcon';
 
 // const AppNavigator: React.FC = () => {
 //   const loggedInUserType = useGetLoggedInUserType();
@@ -229,6 +230,7 @@ import { HEADER_TRUE_PATHS } from './header-true-paths';
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
+  const connectedPOD = useGetConnectedPOD();
   const location = useLocation();
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
@@ -247,6 +249,7 @@ const AppNavigator: React.FC = () => {
 
   return (
     <>
+     <FavIcon connectedPOD={connectedPOD}/>
       {shouldCommerceAppBeRendered ? (
         <BaseLayout
           header={shouldHeaderBeRendered}
