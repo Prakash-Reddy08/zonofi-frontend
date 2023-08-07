@@ -1,3 +1,5 @@
+import _ from 'lodash';
+
 export const ALL_ROUTES = {
   // HOME
   HOME_PAGE: '/admin/home',
@@ -45,9 +47,42 @@ export const ALL_ROUTES = {
   ZONO_MONEY_BASE_ROUTE: '/admin/payments',
   DAYBOOK_BASE_ROUTE: 'daybook',
   DAYBOOK_DETAILS: 'details',
-  DUE_BY_CUSTOMER_REPORT: 'dueByCustomerReport',
+  COLLECTION: 'collection',
+  DUE: 'due',
+  DEPOSITED: 'deposited',
   TEAM_COLLECTION: 'teamCollection',
+  TEAM_COLLECTION_SUMMARY: 'teamCollectionSummary',
+  TEAM_MEMBER_OUTSTANDING_SUMMARY: 'teamMemberOutstandingSummary',
+  DUE_BY_CUSTOMER: 'dueByCustomerReport',
   DUE_BY_ROUTE: 'dueByRoute',
+  CUSTOMER_LEDGER_SUMMARY: 'customerLedgerSummary',
+  OUTSTANDING_BY_ROUTE: 'outstandingByRoute',
+  OUTSTANDING_BY_TEAM_MEMBER: 'outstandingByTeamMember',
+  CUSTOMER_BASE_ROUTE: 'customers',
+  CUSTOMER_LIST: 'list',
+  CUSTOMER_PROFILE: 'profile',
+  CUSTOMER_LEDGER: 'ledger',
+  CUSTOMER_INVOICE: 'invoice',
+  CUSTOMER_TRANSACTION: 'transaction',
+  CUSTOMER_ACCOUNT_DETAILS: 'accountDetails',
+  INVOICE_BASE_ROUTE: 'invoices',
+  ALL_INVOICES: 'all',
+  OVERDUE_INVOICES: 'overDue',
+  UNPAID_INVOICES: 'unPaid',
+  PAID_INVOICES: 'paid',
+  INVOICE_DETAILS: 'details',
+  TRANSACTIONS: 'transactions',
+  RECEIVING_PAYMENTS: 'receivingPayments',
+  SETTLEMENTS: 'settlements',
+  RECORD_RECEIVING_PAYMENTS: 'recordReceivingPayments',
+  RECEIVING_PAYMENT_DETAILS: 'receivingPaymentsDetails',
+  RECORD_PAYMENT: 'records',
+  PAYMENT_DETAILS: 'details',
+  CUSTOMER_HELP: '/admin/invites/helpCustomer',
+  ADD_CUSTOMERS: '/admin/invites/addcustomers',
+  SELECTION_HIERARCHY: '/admin/invites/selectionhiearachy',
+  INVOICE_HELP: '/admin/payments/invoiceHelp',
+  EKYC_DETAILS: '/admin/payments/ekyc/ekycDetails',
 };
 
 export const ALL_ROUTES_VARIABLES = {
@@ -56,13 +91,25 @@ export const ALL_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: number) => `/orders/${id}`,
   RETURNS_VIEW_DETAILS: (id: number) => `/returns/${id}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,
-  HIERARCHY_GROUP: (id: any) => `/admin/hierarchy/group?id=${id}`,
-  HIERARCHY_SEGMENTATION: (name: any) =>
+  HIERARCHY_GROUP: (id: string) => `/admin/hierarchy/group?id=${id}`,
+  HIERARCHY_SEGMENTATION: (name: string) =>
     `/admin/hierarchy/segmentation?name=${name}`,
   HIERARCHY_GROUP_CREATE: (data: {
-    itemId: any;
-    groupsName: any;
-    parentGroupId: any;
+    itemId: string;
+    groupsName: string;
+    parentGroupId: string;
   }) =>
     `/admin/hierarchy/creategroups?id=${data.itemId}&name=${data.groupsName}&parentGroupId=${data.parentGroupId}`,
+};
+
+export const getZonoMoneyRoute = (r1: string, r2?: string) => {
+  let path = ALL_ROUTES.ZONO_MONEY_BASE_ROUTE;
+  if (!_.isEmpty(r1)) {
+    path = `${path}/${r1}`;
+    if (r2) {
+      path = `${path}/${r2}`;
+    }
+    return path;
+  }
+  return '';
 };

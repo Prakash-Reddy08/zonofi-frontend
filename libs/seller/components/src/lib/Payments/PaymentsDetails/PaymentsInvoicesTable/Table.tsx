@@ -1,14 +1,9 @@
 import React, { useContext, useMemo, useState } from 'react';
-//todo
 import { useTable } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../../colors';
 import { View, Text } from 'react-native';
-import _ from 'lodash';
-//todo
 import { Container, Table } from 'react-bootstrap';
-import { useRoute } from '@react-navigation/native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { InvoicesEntity } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';

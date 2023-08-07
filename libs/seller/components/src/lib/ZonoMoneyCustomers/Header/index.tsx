@@ -1,14 +1,14 @@
-import React,{ useContext, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
 import { ArrowBack } from '../../Icons';
-import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { dispatch, updateCustomerSelectedTab } from '@zonofi/seller-rtk-store';
 
-import { ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, getZonoMoneyRoute } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const Header = (props) => {
   const {
@@ -23,21 +23,19 @@ const Header = (props) => {
     setShowTemplateModal,
     isDisabledNextButton,
   } = props;
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const [isCustomerListPage, setIsCustomerListPage] = useState(
     screenName === 'list'
   );
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const customerNavigation = () => {
-    // dispatch(updateInviteId(null));
-    // navigation.goBack();
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'customers' }],
-    });
-    //@ts-ignore
-    navigation.navigate('list');
+    navigate(
+      getZonoMoneyRoute(
+        ALL_ROUTES.CUSTOMER_BASE_ROUTE,
+        ALL_ROUTES.CUSTOMER_LIST
+      )
+    );
   };
 
   const updateSelectedListTab = (value) => {

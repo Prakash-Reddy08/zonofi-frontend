@@ -5,10 +5,9 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
-  ColumnKey,
   KeyboardItemMetaData,
 } from '@zonofi/shared';
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import _ from 'lodash';
 import {
   dispatch,
@@ -27,10 +26,8 @@ import {
   POLineData,
   getSelectedCustomerDetails,
   Products,
-  updateSearchKey,
   updateSearchActive,
   useLazyGetRecommendedProductsQuery,
-  RecommendedProductsParams,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -46,11 +43,7 @@ import {
   RecommendedProducts,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
-import { useFocusEffect } from '@react-navigation/native';
-import { ROUTES } from '../../../navigation';
-import { useNavigate } from 'react-router-dom';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
-import { mockProductsData } from 'libs/commerce/masters-stack/src/lib/recommended-products/mock-products-data';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -58,8 +51,6 @@ export const ProductsScreen: React.FC = () => {
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
-  const [fetchRecProducts, recProductsResponse] =
-    useLazyGetRecommendedProductsQuery();
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
@@ -151,7 +142,7 @@ export const ProductsScreen: React.FC = () => {
             params: {
               pageNo: pageNo,
               pageSize: pageSize,
-              customerWorkspaceId: selectedPrincipal?.customerId,
+              customerId: selectedPrincipal?.inviteId,
             },
             body: {
               searchKey: searchKey,
@@ -369,7 +360,7 @@ export const ProductsScreen: React.FC = () => {
         : productSearch({
             workspaceId: selectedPrincipal?.sellerId,
             params: {
-              customerWorkspaceId: selectedPrincipal?.customerId,
+              customerId: selectedPrincipal?.inviteId,
               pageSize: pageSize,
             },
             body: {

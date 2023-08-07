@@ -98,7 +98,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
     fetchProductsFunc({
       workspaceId: selectedPrincipal?.sellerId,
       params: {
-        customerWorkspaceId: selectedPrincipal.customerId,
+        customerId: selectedPrincipal.inviteId,
         pageNo: 1,
         pageSize: 20,
       },
@@ -308,7 +308,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                         fontSize: 13,
                         ...theme.fontConfig.boldItalic,
                       };
-                      buttonLogo = (<></>);
+                      buttonLogo = <></>;
                       return;
                     }
                   });

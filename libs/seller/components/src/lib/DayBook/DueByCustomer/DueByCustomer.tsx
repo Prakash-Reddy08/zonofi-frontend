@@ -5,7 +5,6 @@ import moment from 'moment';
 import _ from 'lodash';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
-import { useNavigation } from '@react-navigation/native';
 import { getFiscalDates } from '../helpers/helpers';
 import {
   useLazyGetDueTodayByCustomersQuery,
@@ -14,7 +13,13 @@ import {
   useAppSelector,
   DueTodayByCustomersResponse,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, currencyFormat } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ThemeContext,
+  currencyFormat,
+  getZonoMoneyRoute,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 export interface DueByCustomerProps {
   workspaceID: string;
@@ -43,16 +48,15 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
     }
   }, [workspaceID, date]);
 
-  const navigation = useNavigation();
+  const navigate = useNavigate();
 
   const navigateViewAllCustomer = () => {
-    //@ts-ignore
-    navigation.navigate('daybook', {
-      screen: 'dueByCustomerReport',
-      params: {
-        isDaybook: true,
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+        ALL_ROUTES.DUE_BY_CUSTOMER
+      )}?isDaybook=true`
+    );
   };
 
   const getCardColour = (index: number) => {

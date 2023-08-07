@@ -9,7 +9,6 @@ interface SummaryCardGroupProps {
   getSelectedStatusId: (selectedStatusId: string) => void;
   SummaryCards: InvoiceSummaryCardGroupType;
   LoadingStatus: { loading: boolean; error: string };
-  initialSelectedId: string;
   selectedStatusId: string;
 }
 

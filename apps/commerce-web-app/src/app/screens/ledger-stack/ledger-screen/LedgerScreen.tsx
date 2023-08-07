@@ -29,9 +29,7 @@ import {
   getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useNavigate } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
-import { useFocusEffect } from '@react-navigation/native';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 export const LedgerScreen: React.FC = () => {

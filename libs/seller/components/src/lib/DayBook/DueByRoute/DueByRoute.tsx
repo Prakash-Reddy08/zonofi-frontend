@@ -5,7 +5,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Tooltip, Treemap } from 'recharts';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
-import { useNavigation } from '@react-navigation/native';
 import { getFiscalDates } from '../helpers/helpers';
 import moment from 'moment';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -15,7 +14,13 @@ import {
   getDateFilters,
   SelectedDateFilterType,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, currencyFormat } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ThemeContext,
+  currencyFormat,
+  getZonoMoneyRoute,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const COLORS = [
   '#46917C',
@@ -50,15 +55,15 @@ export interface DueByRouteProps {
 export const DueByRoute: React.FC<DueByRouteProps> = ({ workspaceID }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const navigation = useNavigation();
+  const navigate = useNavigate();
+
   const navigateViewAllCollection = () => {
-    //@ts-ignore
-    navigation.navigate('daybook', {
-      screen: 'dueByRoute',
-      params: {
-        isDaybook: true,
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+        ALL_ROUTES.DUE_BY_ROUTE
+      )}?isDaybook=true`
+    );
   };
   const [data, setData] = useState([]);
   const selectedDateFilters = useAppSelector(getDateFilters);
@@ -106,8 +111,8 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({ workspaceID }) => {
   const [width, setWidth] = useState(0);
 
   useEffect(() => {
-    let height = document.getElementById('treeContainer')?.clientHeight ?? 0;
-    let width = document.getElementById('treeContainer')?.clientWidth ?? 0;
+    const height = document.getElementById('treeContainer')?.clientHeight ?? 0;
+    const width = document.getElementById('treeContainer')?.clientWidth ?? 0;
     setHeight(height);
     setWidth(width);
   }, []);

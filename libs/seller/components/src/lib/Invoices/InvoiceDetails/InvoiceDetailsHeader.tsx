@@ -9,13 +9,13 @@ import {
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button } from 'react-native-paper';
 import { SVGS } from '../../Assets';
 import { STRINGS } from '../strings';
 import { FileDownload } from '../../Icons';
 import { ThemeContext } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 interface InvoiceDetailsHeaderProps {
   invoiceNo: string;
@@ -40,14 +40,10 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const navigation = useNavigation();
   const [hovered, setHovered] = useState(false);
+  const navigate = useNavigate();
   const goBack = () => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    navigation.goBack();
+    navigate(-1);
   };
   return (
     <View
@@ -85,6 +81,7 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
               onMouseLeave={() => {
                 setHovered(false);
               }}
+              alt=""
             />
           </Pressable>
         </TouchableOpacity>

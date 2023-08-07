@@ -2,20 +2,19 @@ import moment from 'moment-timezone';
 import React, { useContext, useMemo } from 'react';
 import { Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import _ from 'lodash';
-import { useNavigation } from '@react-navigation/native';
 import { PaymentSettleMentStatusEnum } from '../../Payments';
 import ReactTable from '../../ReactTable';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../../Assets';
-import { ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, getZonoMoneyRoute } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const SettlementTable = (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const getPaymentStatusByEnumValue = (enumValue) => {
-    let keys = Object.keys(PaymentSettleMentStatusEnum).filter(
+    const keys = Object.keys(PaymentSettleMentStatusEnum).filter(
       (x) => PaymentSettleMentStatusEnum[x] === enumValue
     );
     return keys.length > 0
@@ -53,17 +52,17 @@ const SettlementTable = (props) => {
           </Text>
         );
       case PaymentSettleMentStatusEnum.SETTLED_TO_SELLER_FAILED:
-        return <img src={SVGS.CancelledIcon} />;
+        return <img src={SVGS.CancelledIcon} alt="" />;
       case PaymentSettleMentStatusEnum.PENDING:
-        return <img src={SVGS.OverDue} />;
+        return <img src={SVGS.OverDue} alt="" />;
       case PaymentSettleMentStatusEnum.PENDING_FAILED:
-        return <img src={SVGS.CancelledIcon} />;
+        return <img src={SVGS.CancelledIcon} alt="" />;
       case PaymentSettleMentStatusEnum.SETTLED_TO_PAYOUT:
-        return <img src={SVGS.SuccessTick} />;
+        return <img src={SVGS.SuccessTick} alt="" />;
       case PaymentSettleMentStatusEnum.SETTLED_TO_PAYOUT_FAILED:
-        return <img src={SVGS.CancelledIcon} />;
+        return <img src={SVGS.CancelledIcon} alt="" />;
       case PaymentSettleMentStatusEnum.SETTLED_TO_SELLER_INITIATED:
-        return <img src={SVGS.Unpaid} />;
+        return <img src={SVGS.Unpaid} alt="" />;
       default:
         return null;
     }
@@ -92,7 +91,7 @@ const SettlementTable = (props) => {
           );
         },
         accessor: (data: { settlementDate: any }) => {
-          let settlementDate = data?.settlementDate
+          const settlementDate = data?.settlementDate
             ? moment(data?.settlementDate).format('Do MMM, YYYY, hh:mm A')
             : '-';
           return (
@@ -136,7 +135,7 @@ const SettlementTable = (props) => {
           );
         },
         accessor: (data: { settlementAmount: any }) => {
-          let settlementAmount = data?.settlementAmount
+          const settlementAmount = data?.settlementAmount
             ? `₹ ${data?.settlementAmount}`
             : '-';
           return (
@@ -180,7 +179,7 @@ const SettlementTable = (props) => {
           );
         },
         accessor: (data) => {
-          let paymentRefCode = data.payments
+          const paymentRefCode = data.payments
             ? data?.payments[0]?.paymentRefCode ?? '-'
             : '-';
 
@@ -230,7 +229,7 @@ const SettlementTable = (props) => {
           );
         },
         accessor: (data) => {
-          let customerName = data?.payments
+          const customerName = data?.payments
             ? data?.payments[0]?.customerName ?? '-'
             : '-';
           return (
@@ -274,7 +273,7 @@ const SettlementTable = (props) => {
           );
         },
         accessor: (data) => {
-          let amountPaid = data?.payments
+          const amountPaid = data?.payments
             ? `₹ ${data?.payments[0]?.amountPaid ?? 0}`
             : '-';
           return (
@@ -318,7 +317,9 @@ const SettlementTable = (props) => {
           );
         },
         accessor: (data: { transferUtr: any }) => {
-          let settlementUtr = data?.transferUtr ? `${data?.transferUtr}` : '-';
+          const settlementUtr = data?.transferUtr
+            ? `${data?.transferUtr}`
+            : '-';
           return (
             <div
               style={{
@@ -360,8 +361,8 @@ const SettlementTable = (props) => {
           );
         },
         accessor: (data: { settlementStatus: any }) => {
-          let statusVal = getPaymentStatusByEnumValue(data?.settlementStatus);
-          let statusAsset = getPaymentsStatusAsset(data?.settlementStatus);
+          const statusVal = getPaymentStatusByEnumValue(data?.settlementStatus);
+          const statusAsset = getPaymentsStatusAsset(data?.settlementStatus);
           console.log(statusVal, typeof statusVal, 'data?.settlementStatus');
           let status = statusVal ? statusVal : '-';
           if (status === 'Settled To Seller') status = 'Settled';
@@ -398,18 +399,11 @@ const SettlementTable = (props) => {
   );
 
   const navigateDetailPage = (id, inviteId) => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('payments', {
-      screen: 'details',
-      params: {
-        id: id,
-        inviteId: inviteId,
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.PAYMENT_DETAILS
+      )}?id=${id}&inviteId=${inviteId}`
+    );
   };
 
   return (

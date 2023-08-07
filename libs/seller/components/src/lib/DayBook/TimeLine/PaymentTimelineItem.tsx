@@ -4,9 +4,14 @@ import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
 import { Event, PaymentAddInfo } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useLinkTo } from '@react-navigation/native';
 import { getPaymentMode, toTitleCase } from '../../Home/helpers';
-import { ThemeContext, currencyFormat, titleTruncate } from '@zonofi/shared';
+import {
+  Theme,
+  ThemeContext,
+  currencyFormat,
+  titleTruncate,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 interface PaymentTimelineItemProps {
   item: Event;
@@ -15,19 +20,23 @@ interface PaymentTimelineItemProps {
 export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
   item,
 }) => {
-  const linkTo = useLinkTo();
-  return getPaymentFeed(item, item.addInfo as PaymentAddInfo, linkTo);
-};
-
-const getPaymentFeed = (item: Event, addInfo: PaymentAddInfo, linkTo: any) => {
+  const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  return getPaymentFeed(theme, item, item.addInfo as PaymentAddInfo, navigate);
+};
 
+const getPaymentFeed = (
+  theme: Theme,
+  item: Event,
+  addInfo: PaymentAddInfo,
+  navigate: any
+) => {
   return addInfo?.clientInfo?.buyer?.name ? (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
       onPress={() => {
-        linkTo(
+        navigate(
           `/admin/payments/details?id=${addInfo.id}&inviteId=${addInfo?.clientInfo?.inviteId}`
         );
       }}

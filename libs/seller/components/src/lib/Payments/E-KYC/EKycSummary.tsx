@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -13,7 +11,6 @@ import {
 } from '../../Icons';
 import LinearGradient from 'react-native-linear-gradient';
 import { Strings } from '../constants';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
 import { isWeb } from '@zonofi/seller-utilities';
 import { useTheme } from 'react-native-paper';
 import { KYCStatusEnum, KYCStepStatusEnum } from '../types/enums';
@@ -22,6 +19,8 @@ import {
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
+import { ALL_ROUTES, getZonoMoneyRoute } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 
@@ -34,18 +33,17 @@ const EKycSummary = ({ setDetailsCompleted, setCurrentStep }) => {
   const [pan, setPan] = useState('');
   const [aadhar, setAadhar] = useState('');
   const [bank, setBank] = useState('');
-  const linkTo = useLinkTo();
-  const navigation = useNavigation();
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const styles = makeStyles(colors);
+  const navigate = useNavigate();
 
   useEffect(() => {
     setPan(getEKycData(KYCStatusEnum.PAN)?.panNumber);
     setAadhar(getEKycData(KYCStatusEnum.AADHAR)?.aadharNumber);
     setBank(getEKycData(KYCStatusEnum.BANK)?.bankAccountNumber);
-    setIsSubmitted(getPendingItems()?.length);
-    setIsFailed(getFailedItem()?.length);
+    setIsSubmitted(getPendingItems()?.length === 0);
+    setIsFailed(getFailedItem()?.length !== 0);
     setFailedItem(getFailedItem()?.[0]?.kycStepType);
   }, [ekycData]);
 
@@ -80,7 +78,7 @@ const EKycSummary = ({ setDetailsCompleted, setCurrentStep }) => {
       case KYCStatusEnum.BANK:
         return 2;
       default:
-        break;
+        return null;
     }
   };
 
@@ -90,8 +88,9 @@ const EKycSummary = ({ setDetailsCompleted, setCurrentStep }) => {
   };
 
   const successHandler = async () => {
-    //@ts-ignore
-    navigation.navigate('payments', { screen: 'invoices' });
+    navigate(
+      getZonoMoneyRoute(ALL_ROUTES.INVOICE_BASE_ROUTE, ALL_ROUTES.ALL_INVOICES)
+    );
   };
 
   const summaryItem = (summary) => {
