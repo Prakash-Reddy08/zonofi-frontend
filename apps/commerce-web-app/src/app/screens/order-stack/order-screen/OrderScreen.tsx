@@ -28,9 +28,9 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
-  PHARMA_CFA_COMMERCE_APP_ROUTES,
-  PHARMA_ROUTES,
-  PHARMA_ROUTES_VARIABLES,
+  CFA_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
   useComponentDidUpdate,
 } from '@zonofi/shared';
 import {
@@ -98,8 +98,8 @@ export const OrderScreen: React.FC = () => {
 
   const handleNavigate = (id: number) => {
     navigate(
-      PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        PHARMA_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id),
+      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+        ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id),
       {
         state: { selectedTab, pageNo, pageSize, appliedFilters },
       }
@@ -112,8 +112,8 @@ export const OrderScreen: React.FC = () => {
 
   const handleNavigatePo = (id: string) => {
     navigate(
-      PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        PHARMA_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(id),
+      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+        ALL_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(id),
       {
         state: { selectedTab, poPageNo, poPageSize, appliedFilters },
       }
@@ -649,8 +649,8 @@ export const OrderScreen: React.FC = () => {
             useGetLoggedInUserType() === 'distributor'
               ? [
                   <CreateOrderDropdown
-                    uploadOrderFilePath={PHARMA_ROUTES.UPLOAD_ORDER}
-                    searchAndOrderPath={PHARMA_ROUTES.MANUAL_ORDER}
+                    uploadOrderFilePath={ALL_ROUTES.UPLOAD_ORDER}
+                    searchAndOrderPath={ALL_ROUTES.MANUAL_ORDER}
                   />,
                 ]
               : null

@@ -12,7 +12,7 @@ import {
   Button,
   colors,
   fontConfig,
-  PHARMA_ROUTES,
+  ALL_ROUTES,
   Strings,
 } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
@@ -66,7 +66,7 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate(PHARMA_ROUTES.HOME_PAGE);
+      navigate(ALL_ROUTES.HOME_PAGE);
     }
   }, [isAuthenticated]);
 

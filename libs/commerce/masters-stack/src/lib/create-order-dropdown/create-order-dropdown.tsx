@@ -10,8 +10,8 @@ import {
 import {
   CustomPopUp,
   CustomSvg,
-  PHARMA_ROUTES,
-  PHARMA_ROUTES_VARIABLES,
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -43,7 +43,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
     // if (!isCfa) {
     //   selectedPrincipalName &&
     //     navigate(
-    //       PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+    //        ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
     //         uploadOrderFilePath
     //     );
     // } else {
@@ -57,7 +57,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
     // if (!isCfa) {
     //   selectedPrincipalName &&
     //     navigate(
-    //       PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+    //        ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
     //         searchAndOrderPath,
     //       { state: { parentPath: location.pathname } }
     //     );

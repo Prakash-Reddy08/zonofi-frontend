@@ -32,10 +32,10 @@ import {
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
-  PHARMA_CFA_COMMERCE_APP_ROUTES,
-  PHARMA_CFA_ROUTES,
-  PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES,
-  PHARMA_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  CFA_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './baseLayout';
 
@@ -53,7 +53,7 @@ import { HEADER_TRUE_PATHS } from './header-true-paths';
 //   let withHeader = false;
 
 //   if (loggedInUserType === 'cfa') {
-//     const allRoutes = Object.values(PHARMA_CFA_COMMERCE_APP_ROUTES).map(
+//     const allRoutes = Object.values(CFA_COMMERCE_APP_ROUTES).map(
 //       (item) => ({ path: item })
 //     );
 
@@ -63,7 +63,7 @@ import { HEADER_TRUE_PATHS } from './header-true-paths';
 //       shouldCommerceAppBeRendered = true;
 //     }
 //   } else if (loggedInUserType === 'principal') {
-//     const allRoutes = Object.values(PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES).map(
+//     const allRoutes = Object.values(PRINCIPAL_COMMERCE_APP_ROUTES).map(
 //       (item) => ({ path: item })
 //     );
 
@@ -109,80 +109,80 @@ import { HEADER_TRUE_PATHS } from './header-true-paths';
 //                 element={<BaseLayout component={<HomeLayout />} />}
 //               />
 //               <Route
-//                 path={PHARMA_ROUTES.FIRM_DETAILS}
+//                 path={ ROUTES.FIRM_DETAILS}
 //                 element={<BaseLayout component={<SettingsLayout />} />}
 //               />
 //               <Route
-//                 path={PHARMA_ROUTES.CREDENTIALS}
+//                 path={ ROUTES.CREDENTIALS}
 //                 element={<BaseLayout component={<SettingsLayout />} />}
 //               />
 //               <Route
-//                 path={PHARMA_ROUTES.PAYMENTS}
+//                 path={ ROUTES.PAYMENTS}
 //                 element={<BaseLayout component={<SettingsLayout />} />}
 //               />
 
 //               <Route
-//                 path={PHARMA_ROUTES.NOTIFICATIONS}
+//                 path={ ROUTES.NOTIFICATIONS}
 //                 element={<BaseLayout component={<SettingsLayout />} />}
 //               />
 //               <Route
-//                 path={PHARMA_ROUTES.TEAM_INVITES_LIST}
+//                 path={ ROUTES.TEAM_INVITES_LIST}
 //                 element={
 //                   <BaseLayout component={<SentTeamInviteListLayout />} />
 //                 }
 //               />
 //               <Route
-//                 path={PHARMA_ROUTES.IMPORTS}
+//                 path={ ROUTES.IMPORTS}
 //                 element={<BaseLayout component={<ImportLayout />} />}
 //               />
 //               {/* HIERARCHY */}
 //               <Route
-//                 path={PHARMA_ROUTES.HIERARCHY_CREATE}
+//                 path={ ROUTES.HIERARCHY_CREATE}
 //                 element={<BaseLayout component={<CreateHierarchyLayout />} />}
 //               />
 //               <Route
-//                 path={PHARMA_ROUTES.HIERARCHY_LIST}
+//                 path={ ROUTES.HIERARCHY_LIST}
 //                 element={<BaseLayout component={<HierarchyListLayout />} />}
 //               />
 //               <Route
-//                 path={PHARMA_ROUTES.HIERARCHY_GROUP}
+//                 path={ ROUTES.HIERARCHY_GROUP}
 //                 element={<BaseLayout component={<HierarchyGroupLayout />} />}
 //               />
 //               <Route
-//                 path={PHARMA_ROUTES.HIERARCHY_GROUP_CREATE}
+//                 path={ ROUTES.HIERARCHY_GROUP_CREATE}
 //                 element={<BaseLayout component={<CreateGroupsLayout />} />}
 //               />
 //               <Route
-//                 path={PHARMA_ROUTES.HIERARCHY_SEGMENTATION}
+//                 path={ ROUTES.HIERARCHY_SEGMENTATION}
 //                 element={
 //                   <BaseLayout component={<HierarchySegmentationLayout />} />
 //                 }
 //               />
 
 //               <Route
-//                 path={PHARMA_ROUTES.HOME_PAGE}
+//                 path={ ROUTES.HOME_PAGE}
 //                 element={<BaseLayout component={<HomeLayout />} />}
 //               />
 //               <Route
-//                 path={PHARMA_ROUTES.REPORTS_PAGE}
+//                 path={ ROUTES.REPORTS_PAGE}
 //                 element={<BaseLayout component={<ReportsLayout />} />}
 //               />
 
 //               <Route
-//                 path={PHARMA_ROUTES.SELECT_PRINCIPAL_PAGE}
+//                 path={ ROUTES.SELECT_PRINCIPAL_PAGE}
 //                 element={
 //                   <BaseLayout component={<PrincipalSelectionLayout />} />
 //                 }
 //               />
 //               <Route
-//                 path={PHARMA_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
+//                 path={ ROUTES.COMMERCE_BASE_ROUTE + '/*'}
 //                 element={
 //                   <BaseLayout header={true} component={<CommerceWebAppNew />} />
 //                 }
 //               />
 //               {shouldCommerceAppBeRendered && (
 //                 <Route
-//                   path={PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
+//                   path={CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
 //                   element={
 //                     <BaseLayout
 //                       header={false}
@@ -194,14 +194,14 @@ import { HEADER_TRUE_PATHS } from './header-true-paths';
 
 //               {/* CFA SPECIFIC ROUTES */}
 //               <Route
-//                 path={PHARMA_CFA_ROUTES.REPORTS_PAGE}
+//                 path={CFA_ROUTES.REPORTS_PAGE}
 //                 element={
 //                   <BaseLayout header={false} component={<ReportsLayout />} />
 //                 }
 //               />
 //               <Route
 //                 path="*"
-//                 element={<Navigate to={PHARMA_ROUTES.HOME_PAGE} replace />}
+//                 element={<Navigate to={ ROUTES.HOME_PAGE} replace />}
 //               />
 //             </>
 //           </Route>
@@ -272,66 +272,66 @@ const AppNavigator: React.FC = () => {
               element={<BaseLayout component={<HomeLayout />} />}
             />
             <Route
-              path={PHARMA_ROUTES.FIRM_DETAILS}
+              path={ALL_ROUTES.FIRM_DETAILS}
               element={<BaseLayout component={<SettingsLayout />} />}
             />
             <Route
-              path={PHARMA_ROUTES.CREDENTIALS}
+              path={ALL_ROUTES.CREDENTIALS}
               element={<BaseLayout component={<SettingsLayout />} />}
             />
             <Route
-              path={PHARMA_ROUTES.PAYMENTS}
+              path={ALL_ROUTES.PAYMENTS}
               element={<BaseLayout component={<SettingsLayout />} />}
             />
             <Route
-              path={PHARMA_ROUTES.NOTIFICATIONS}
+              path={ALL_ROUTES.NOTIFICATIONS}
               element={<BaseLayout component={<SettingsLayout />} />}
             />
             <Route
-              path={PHARMA_ROUTES.TEAM_INVITES_LIST}
+              path={ALL_ROUTES.TEAM_INVITES_LIST}
               element={<BaseLayout component={<SentTeamInviteListLayout />} />}
             />
             <Route
-              path={PHARMA_ROUTES.IMPORTS}
+              path={ALL_ROUTES.IMPORTS}
               element={<BaseLayout component={<ImportLayout />} />}
             />
             {/* HIERARCHY */}
             <Route
-              path={PHARMA_ROUTES.HIERARCHY_CREATE}
+              path={ALL_ROUTES.HIERARCHY_CREATE}
               element={<BaseLayout component={<CreateHierarchyLayout />} />}
             />
             <Route
-              path={PHARMA_ROUTES.HIERARCHY_LIST}
+              path={ALL_ROUTES.HIERARCHY_LIST}
               element={<BaseLayout component={<HierarchyListLayout />} />}
             />
             <Route
-              path={PHARMA_ROUTES.HIERARCHY_GROUP}
+              path={ALL_ROUTES.HIERARCHY_GROUP}
               element={<BaseLayout component={<HierarchyGroupLayout />} />}
             />
             <Route
-              path={PHARMA_ROUTES.HIERARCHY_GROUP_CREATE}
+              path={ALL_ROUTES.HIERARCHY_GROUP_CREATE}
               element={<BaseLayout component={<CreateGroupsLayout />} />}
             />
             <Route
-              path={PHARMA_ROUTES.HIERARCHY_SEGMENTATION}
+              path={ALL_ROUTES.HIERARCHY_SEGMENTATION}
               element={
                 <BaseLayout component={<HierarchySegmentationLayout />} />
               }
             />
             <Route
-              path={PHARMA_ROUTES.HOME_PAGE}
+              path={ALL_ROUTES.HOME_PAGE}
               element={<BaseLayout component={<HomeLayout />} />}
             />
             <Route
-              path={PHARMA_ROUTES.REPORTS_PAGE}
+              path={ALL_ROUTES.REPORTS_PAGE}
               element={<BaseLayout component={<ReportsLayout />} />}
             />
             <Route
-              path={PHARMA_ROUTES.SELECT_PRINCIPAL_PAGE}
+              path={ALL_ROUTES.SELECT_PRINCIPAL_PAGE}
               element={<BaseLayout component={<PrincipalSelectionLayout />} />}
             />
             <Route
-              path={PHARMA_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
+              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
               element={
                 <BaseLayout
                   header={shouldHeaderBeRendered}
@@ -341,7 +341,7 @@ const AppNavigator: React.FC = () => {
             />
             {shouldCommerceAppBeRendered && (
               <Route
-                path={PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
+                path={CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
                 element={
                   <BaseLayout
                     header={false}
@@ -352,14 +352,14 @@ const AppNavigator: React.FC = () => {
             )}
 
             <Route
-              path={PHARMA_CFA_ROUTES.REPORTS_PAGE}
+              path={CFA_ROUTES.REPORTS_PAGE}
               element={
                 <BaseLayout header={false} component={<ReportsLayout />} />
               }
             />
             <Route
               path="*"
-              element={<Navigate to={PHARMA_ROUTES.HOME_PAGE} replace />}
+              element={<Navigate to={ALL_ROUTES.HOME_PAGE} replace />}
             />
           </Route>
         </Routes>
@@ -384,10 +384,10 @@ const RequireAuth = () => {
 function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =
     loggedInUserType === 'cfa'
-      ? Object.values(PHARMA_CFA_COMMERCE_APP_ROUTES).map((item) => ({
+      ? Object.values(CFA_COMMERCE_APP_ROUTES).map((item) => ({
           path: item,
         }))
-      : Object.values(PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES).map((item) => ({
+      : Object.values(PRINCIPAL_COMMERCE_APP_ROUTES).map((item) => ({
           path: item,
         }));
 

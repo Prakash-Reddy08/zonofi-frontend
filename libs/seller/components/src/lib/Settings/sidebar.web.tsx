@@ -3,7 +3,7 @@ import { Text, View, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { useNavigate} from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   FIRM_DETAILS,
   GSTPROFILE,
@@ -11,7 +11,7 @@ import {
   PAYMENTS,
 } from './constants';
 import { AnalyticsService } from '@zonofi/seller-utilities';
-import { ThemeContext, PHARMA_ROUTES } from '@zonofi/shared';
+import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
 import { Hoverable } from 'react-native-web-hover';
 
 export default (props) => {
@@ -20,8 +20,7 @@ export default (props) => {
   const { activeTab, setActiveTab } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const navigate = useNavigate()
-
+  const navigate = useNavigate();
 
   const isFirmDetailsActive = activeTab === FIRM_DETAILS;
   const isPaymentActive = activeTab === PAYMENTS;
@@ -59,7 +58,7 @@ export default (props) => {
             ]}
             onPress={() => {
               setActiveTab(FIRM_DETAILS);
-              navigate(PHARMA_ROUTES.FIRM_DETAILS)
+              navigate(ALL_ROUTES.FIRM_DETAILS);
               AnalyticsService.logEvent({
                 category: 'Setting',
                 action: 'firm_details',
@@ -100,8 +99,8 @@ export default (props) => {
               },
             ]}
             onPress={() => {
-              setActiveTab(GSTPROFILE)
-              navigate(PHARMA_ROUTES.CREDENTIALS)
+              setActiveTab(GSTPROFILE);
+              navigate(ALL_ROUTES.CREDENTIALS);
             }}
           >
             <View
@@ -127,8 +126,8 @@ export default (props) => {
         {({ hovered }) => (
           <TouchableOpacity
             onPress={() => {
-              navigate(PHARMA_ROUTES.PAYMENTS)
-              setActiveTab(PAYMENTS)
+              navigate(ALL_ROUTES.PAYMENTS);
+              setActiveTab(PAYMENTS);
             }}
             style={[
               styles.button,
@@ -177,7 +176,7 @@ export default (props) => {
             ]}
             onPress={() => {
               setActiveTab(NOTIFICATION_SETTINGS);
-              navigate(PHARMA_ROUTES.NOTIFICATIONS)
+              navigate(ALL_ROUTES.NOTIFICATIONS);
               AnalyticsService.logEvent({
                 category: 'Setting',
                 action: 'settings',
@@ -214,7 +213,6 @@ const styles = EStyleSheet.create({
     borderRadius: 5,
     marginTop: 20,
     marginLeft: 10,
-
   },
   button: {
     height: 45,

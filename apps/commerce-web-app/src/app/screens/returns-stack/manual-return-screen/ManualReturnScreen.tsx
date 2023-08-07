@@ -27,8 +27,8 @@ import {
 import {
   AllInclusiveTable,
   LinearGradientCard,
-  PHARMA_ROUTES,
-  PHARMA_ROUTES_VARIABLES,
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
   Tag,
   ThemeContext,
   colors,
@@ -378,11 +378,11 @@ export const ManualReturnScreen: React.FC = () => {
     if (!selectedPrincipal?.isCfa) {
       selectedPrincipalName &&
         navigate(
-          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            PHARMA_ROUTES.RETURNS_LIST
+          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            ALL_ROUTES.RETURNS_LIST
         );
     } else {
-      navigate(PHARMA_ROUTES.RETURNS_LIST, {
+      navigate(ALL_ROUTES.RETURNS_LIST, {
         state: { parentPath: location.pathname },
       });
     }

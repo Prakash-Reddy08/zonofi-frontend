@@ -13,9 +13,9 @@ import {
   LoadingSpinner,
   ThemeContext,
   getFormattedAmount,
-  PHARMA_ROUTES,
-  PHARMA_ROUTES_VARIABLES,
-  PHARMA_CFA_COMMERCE_ROUTES_VARIABLES,
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -120,12 +120,12 @@ export const ReturnsScreen: React.FC = () => {
   const handleNavigate = (id: number, customerId: string) => {
     if (!cfaView) {
       navigate(
-        PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          PHARMA_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)
+        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)
       );
     } else {
       navigate(
-        `${PHARMA_CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+        `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
           id
         )}?customerId=${customerId}`,
         {
@@ -214,7 +214,7 @@ export const ReturnsScreen: React.FC = () => {
   const btnsDropDownList = [
     {
       buttonName: 'Manual Returns',
-      filePath: PHARMA_ROUTES.MANUAL_RETURN,
+      filePath: ALL_ROUTES.MANUAL_RETURN,
       svg: SVGS.SearchLarge,
     },
     {
