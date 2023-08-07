@@ -137,8 +137,8 @@ export const PrincipalCard = (props: principalCardProps) => {
         console.log('principalName', principalName)
         navigate &&
           navigate(
-            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              PHARMA_ROUTES.RETURNS_LIST
+            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              ALL_ROUTES.RETURNS_LIST
           );
         break;
       default:
