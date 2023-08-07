@@ -13,9 +13,11 @@ export const principalSideBarList = [
     component: HomeLayout,
   },
   {
-    path: 'communication',
+    path: PHARMA_ROUTES.COMMUNICATION_BASE_ROUTE,
     name: 'Channels',
     icon: SVGS.ChannelsIcon,
+    sideHighlightPathKey: PHARMA_ROUTES.COMMUNICATION_BASE_ROUTE,
+    disable: false,
   },
   {
     path: PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,

@@ -17,6 +17,7 @@ import {
 } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -35,25 +36,27 @@ export default () => {
   return (
     <SharedDataProvider>
       <Suspense fallback={null}>
-        <SafeAreaView
-          style={{
-            height: isWeb() ? '100vh' : '100%',
-          }}
-        >
-          <style type="text/css">{fonts}</style>
-          <ReduxProvider store={store}>
-            <PersistGate loading={null} persistor={persistor}>
-              <ThemeContextProvider>
-                <PaperProvider theme={ZonoDarkTheme}>
-                  <Router>
-                    <Routes />
-                  </Router>
-                </PaperProvider>
-              </ThemeContextProvider>
-              <ToastComponent />
-            </PersistGate>
-          </ReduxProvider>
-        </SafeAreaView>
+        <SafeAreaProvider>
+          <SafeAreaView
+            style={{
+              height: isWeb() ? '100vh' : '100%',
+            }}
+          >
+            <style type="text/css">{fonts}</style>
+            <ReduxProvider store={store}>
+              <PersistGate loading={null} persistor={persistor}>
+                <ThemeContextProvider>
+                  <PaperProvider theme={ZonoDarkTheme}>
+                    <Router>
+                      <Routes />
+                    </Router>
+                  </PaperProvider>
+                </ThemeContextProvider>
+                <ToastComponent />
+              </PersistGate>
+            </ReduxProvider>
+          </SafeAreaView>
+        </SafeAreaProvider>
       </Suspense>
     </SharedDataProvider>
   );

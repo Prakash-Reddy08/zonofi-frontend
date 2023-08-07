@@ -14,10 +14,11 @@ export const cfaSideBarList = [
     layout: '/admin',
   },
   {
+    path: PHARMA_ROUTES.COMMUNICATION_BASE_ROUTE,
     name: 'Channels',
     icon: SVGS.ChannelsIcon,
-    layout: '/admin',
-    sideHighlightPathKey: '/admin/principal',
+    sideHighlightPathKey: PHARMA_ROUTES.COMMUNICATION_BASE_ROUTE,
+    disable: false,
   },
   {
     path: PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
