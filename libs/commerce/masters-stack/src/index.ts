@@ -1,3 +1,4 @@
+export * from './lib/recommonded-checkout-button/recommonded-checkout-button';
 export * from './lib/returndetails-search-card/returndetails-search-card';
 export * from './lib/returnorder-search-card/returnorder-search-card';
 export * from './lib/returns-details-list/returns-details-list';
@@ -74,6 +75,7 @@ export * from './lib/product-search-card-generic/product-search-card-generic';
 export * from './lib/customer-details-drawer/customer-details-drawer';
 export * from './lib/customer-details/customer-details';
 export * from './lib/po-details-search-card/po-details-search-card';
+export * from './lib/recommended-products/recommended-products';
 export * from './lib/button-dropdown/button-dropdown';
 export * from './lib/returns-all-list/returns-all-list';
 export * from './lib/batch-number-lookup-list/batch-number-lookup-list';

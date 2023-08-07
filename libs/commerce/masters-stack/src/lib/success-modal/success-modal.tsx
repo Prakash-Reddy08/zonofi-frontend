@@ -61,7 +61,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
               >
                 Congratulations!
               </Text>
-              {successMessage}
+                {successMessage}
             </View>
           </View>
           <Button

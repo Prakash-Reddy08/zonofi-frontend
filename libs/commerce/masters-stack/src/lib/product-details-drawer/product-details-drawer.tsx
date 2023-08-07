@@ -59,6 +59,7 @@ export interface ProductDetailsDrawerProps {
   closeDrawer: () => void;
   selectedId: number;
   includeSku?: boolean;
+  showAddToCart?: boolean;
 }
 
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
@@ -66,6 +67,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   closeDrawer,
   selectedId,
   includeSku = false,
+  showAddToCart = true,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -331,7 +333,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               TabList={salesView ? tabs : tabs.slice(0, 2)}
               setSelectedTab={setSelectedTab}
             />
-            {!(salesView || cfaView) &&
+            {!(salesView || cfaView) && showAddToCart &&
               submitResponse.data &&
               selectedTab !== 2 &&
               (productInACart === 0 ? (
@@ -373,7 +375,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                       : '#C9CCD680',
                   }}
                 >
-                  <Text
+                 <Text
                     style={{
                       ...theme.fontConfig.semiBold,
                       fontSize: 16,

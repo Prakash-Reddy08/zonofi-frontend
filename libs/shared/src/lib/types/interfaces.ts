@@ -320,6 +320,18 @@ export type PrincipalProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type RecommendedProductsColumnKey =
+  | 'skuCodeAndProductTitle'
+  | 'savings'
+  | 'stock'
+  | 'sales'
+  | 'ptr'
+  | 'pts'
+  | 'margin'
+  | 'tax'
+  | 'total'
+  | 'packSize'
+  | 'recommendedQty';
 export type BatchNumberLookupColumnKey =
   | 'batchNumber'
   | 'productTitle'
@@ -364,6 +376,7 @@ export type TableKey =
   | 'customerProducts'
   | 'cfaProducts'
   | 'principalProducts'
+  | 'recommendedProducts'
   | 'batchNumberLookupConfig'
   | 'bankAccounts'
   | 'upiIds'

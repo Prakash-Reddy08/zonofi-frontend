@@ -38,6 +38,8 @@ export interface SelectDropDownProps {
   variant?: 'table';
   inlineView?: boolean;
   backgroundColor?: string;
+  inputHeight?: number | string;
+  showCheckIcon?: boolean;
 }
 
 export const SelectDropDown: React.FC<SelectDropDownProps> = ({
@@ -55,6 +57,8 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   variant,
   inlineView = false,
   backgroundColor,
+  inputHeight,
+  showCheckIcon
 }) => {
   const DropdownButton = useRef(undefined) as any;
   const [focus, setFocus] = useState(false);
@@ -372,7 +376,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                 disabled: colors.indigo.opacity20,
               },
             }}
-            style={{ width: '100%' }}
+            style={{ width: '100%', height: inputHeight }}
             right={!disabled ? dropdownArrow() : undefined}
             left={
               !_.isUndefined(selectedItems) &&
@@ -432,6 +436,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                   }}
                   onPress={onItemPress}
                   selectedIds={selectedItems.map((x) => x.id)}
+                  showCheckIcon={ showCheckIcon ?? true}
                 />
               )}
               scrollEnabled={true}

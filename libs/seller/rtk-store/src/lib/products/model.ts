@@ -462,3 +462,49 @@ export interface CfaState {
   createdDate: string;
   updatedDate: string;
 }
+
+export interface RecommendedProductsResponse {
+  productVariantId: number;
+  skuCode: string;
+  productTitle: string;
+  currentStock: number;
+  marginValue: string;
+  marginPercentage: string;
+  unitSalePrice: string;
+  unitPrice: string;
+  taxCategory: string;
+  taxApplied: string;
+  unitPriceWithTax: string;
+  linePrice: string;
+  linePriceWithTax: string;
+  packSize: number;
+  recommendedQty: number;
+  adjustments?: Adjustment[];
+  sales: number;
+}
+
+export interface Adjustment {
+  promotionId: number;
+  lineDiscount: number;
+  promotionCode: string;
+  promotionType: string;
+  minQty: number;
+  freeQty: number;
+  discountConfigured: string;
+}
+export interface RecommendedProductsParams {
+  inventoryDays?: string;
+  multiplier?: string;
+  fulFillmentLocationId: string;
+}
+
+export interface UpdateRecommendedProductRequest {
+  workspaceId: string;
+  body: {
+    sku: string;
+    quantity: number;
+    fulFillmentLocationId: string;
+    stock: number;
+    sales: number;
+  };
+}

@@ -65,6 +65,7 @@ import CommingSoon from './svgs/commingSoon.svg';
 import Active from './svgs/active.svg';
 import Filters from './svgs/filter.svg';
 import NoProducts from './svgs/NoProducts.svg';
+import OtherNoProducts from './svgs/OtherNoProducts.svg';
 import FilterBlue from './svgs/filterBlue.svg';
 import NoCFA from './svgs/NoCFA.svg';
 import NoSchemeIcon from './svgs/NoSchemeIcon.svg';
@@ -166,6 +167,7 @@ export const SVGS = {
   Folder: Folder,
   Filters: Filters,
   NoProducts: NoProducts,
+  OtherNoProducts:OtherNoProducts,
   FilterBlue: FilterBlue,
   NoCFA: NoCFA,
   Free: Free,

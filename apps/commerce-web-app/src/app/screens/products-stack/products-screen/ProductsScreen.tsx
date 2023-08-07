@@ -29,6 +29,8 @@ import {
   Products,
   updateSearchKey,
   updateSearchActive,
+  useLazyGetRecommendedProductsQuery,
+  RecommendedProductsParams,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -41,12 +43,14 @@ import {
   ProductsList,
   ProductDetailsDrawer,
   ProductSearchCard,
+  RecommendedProducts,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import { useFocusEffect } from '@react-navigation/native';
 import { ROUTES } from '../../../navigation';
 import { useNavigate } from 'react-router-dom';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import { mockProductsData } from 'libs/commerce/masters-stack/src/lib/recommended-products/mock-products-data';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -54,6 +58,8 @@ export const ProductsScreen: React.FC = () => {
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [fetchRecProducts, recProductsResponse] =
+    useLazyGetRecommendedProductsQuery();
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
@@ -80,7 +86,8 @@ export const ProductsScreen: React.FC = () => {
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-
+  const [selectedTab, setSelectedTab] = useState(0);
+  const tabs = cfaView ? ['All'] : ['All', 'Recommended'];
   const columnConfig = UseTableConfigSelector('Products');
 
   const onSelectPage = (pageSize: number) => {
@@ -270,7 +277,9 @@ export const ProductsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    getProducts();
+    if (selectedTab === 0) {
+      getProducts();
+    }
   }, [
     selectedPrincipal,
     pageNo,
@@ -279,6 +288,7 @@ export const ProductsScreen: React.FC = () => {
     skuCode,
     sortBy,
     sortDirection,
+    selectedTab,
   ]);
 
   useEffect(() => {
@@ -462,9 +472,12 @@ export const ProductsScreen: React.FC = () => {
     setSelectedId(0);
   };
 
-  const headerRight: HeaderFeatures[] = cfaView
-    ? ['search', 'filter', 'pagination']
-    : ['search', 'filter', 'break', 'pagination'];
+  const headerRight: HeaderFeatures[] =
+    selectedTab === 1
+      ? []
+      : cfaView
+      ? ['search', 'filter', 'pagination']
+      : ['search', 'filter', 'break', 'pagination'];
 
   return (
     <>
@@ -480,14 +493,14 @@ export const ProductsScreen: React.FC = () => {
           overflow: 'hidden',
           marginHorizontal: 8,
           marginBottom: 8,
-          padding: 8,
+          padding: cfaView && 8,
           paddingTop: 0,
           height: '100%',
         }}
       >
         <View style={{ paddingVertical: 10 }}>
           <CustomHeader
-            left={['heading']}
+            left={['heading', 'tabs']}
             right={headerRight}
             heading={{ text: 'Products' }}
             pagination={{
@@ -499,6 +512,11 @@ export const ProductsScreen: React.FC = () => {
               lastPage: Math.ceil(activeResponse?.total / pageSize),
               setPageSize: onSelectPage,
               pageSize: pageSize,
+            }}
+            tabs={{
+              setSelectedTab: setSelectedTab,
+              selectedTab: selectedTab,
+              tabContent: tabs,
             }}
             filter={{
               stringInputItemOptions: [
@@ -536,47 +554,52 @@ export const ProductsScreen: React.FC = () => {
             flex: 1,
           }}
         >
-          {productsResponse?.isLoading ? (
-            <View style={{ height: '100vh' }}>
-              <View
-                style={{
-                  borderWidth: 1,
-                  borderColor: theme.table.highlight,
-                  backgroundColor: theme.table.highlight,
-                  marginHorizontal: 10,
-                }}
+          {selectedTab === 0 ? (
+            productsResponse?.isLoading ? (
+              <View style={{ height: '100vh' }}>
+                <View
+                  style={{
+                    borderWidth: 1,
+                    borderColor: theme.table.highlight,
+                    backgroundColor: theme.table.highlight,
+                    marginHorizontal: 10,
+                  }}
+                />
+                <LoadingSpinner size={'large'} />
+              </View>
+            ) : productsData?.length > 0 &&
+              productsResponse?.data?.total > 0 ? (
+              <ProductsList
+                data={productsData ?? []}
+                onOpenDrawer={onOpenDrawer}
+                selectedIds={selectedIds}
+                setSelectedIds={setSelectedIds}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                columnConfig={columnConfig}
               />
-              <LoadingSpinner size={'large'} />
-            </View>
-          ) : productsData?.length > 0 && productsResponse?.data?.total > 0 ? (
-            <ProductsList
-              data={productsData ?? []}
-              onOpenDrawer={onOpenDrawer}
-              selectedIds={selectedIds}
-              setSelectedIds={setSelectedIds}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
-            />
-          ) : filterEmpty ? (
-            <EmptyView
-              image={SVGS.NoProducts}
-              header={'No products available.'}
-              subHeader={
-                'Kindly contact your Principal or support team to enable product catalogue.'
-              }
-            />
+            ) : filterEmpty ? (
+              <EmptyView
+                image={SVGS.NoProducts}
+                header={'No products available.'}
+                subHeader={
+                  'Kindly contact your Principal or support team to enable product catalogue.'
+                }
+              />
+            ) : (
+              <EmptyView
+                image={SVGS.NoProducts}
+                header={'No filtered products available.'}
+                subHeader={
+                  'Kindly contact your Principal or support team to enable product catalogue.'
+                }
+              />
+            )
           ) : (
-            <EmptyView
-              image={SVGS.NoProducts}
-              header={'No filtered products available.'}
-              subHeader={
-                'Kindly contact your Principal or support team to enable product catalogue.'
-              }
-            />
+            <RecommendedProducts onOpenDrawer={onOpenDrawer} />
           )}
         </LinearGradientCard>
         {toast && (
@@ -619,6 +642,7 @@ export const ProductsScreen: React.FC = () => {
         open={isOpen}
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
+        showAddToCart={selectedTab !== 1}
       />
     </>
   );
