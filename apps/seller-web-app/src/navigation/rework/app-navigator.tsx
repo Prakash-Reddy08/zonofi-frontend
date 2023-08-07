@@ -28,6 +28,7 @@ import {
   HierarchySegmentationLayout,
   ImportLayout,
   SettingsLayout,
+  CommunicationWebAppScreen,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
@@ -239,6 +240,9 @@ const AppNavigator: React.FC = () => {
     loggedInUserType
   );
 
+  const shouldCommunicationAppBeRendered =
+    determineShouldCommunicationAppBeRendered(location, loggedInUserType);
+
   useUpdateNavigateMethodsInStore();
 
   return (
@@ -248,6 +252,8 @@ const AppNavigator: React.FC = () => {
           header={shouldHeaderBeRendered}
           component={<CommerceWebAppNew />}
         />
+      ) : shouldCommunicationAppBeRendered ? (
+        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
       ) : (
         <Routes>
           <Route path="/onboarding" element={<InviteLoadingScreen />} />
@@ -414,6 +420,30 @@ function determineShouldHeaderBeRendered(location, loggedInUserType) {
       matching = true;
     }
   }
+
+  return matching;
+}
+
+function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
+  let matching = false;
+
+  // FOR CFA AND PRINCIPAL CASE
+
+  // const allRoutes = HEADER_TRUE_PATHS.map((item) => ({
+  //   path: item,
+  // }));
+
+  // const matches = matchRoutes(allRoutes, location);
+
+  // if (!_.isEmpty(matches)) {
+  //   matching = true;
+  // }
+  // FOR DT CASE
+  // if (loggedInUserType === 'distributor') {
+  if (location.pathname.split('/').includes('communication')) {
+    matching = true;
+  }
+  // }
 
   return matching;
 }

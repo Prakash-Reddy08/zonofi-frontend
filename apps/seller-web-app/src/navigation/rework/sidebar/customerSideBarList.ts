@@ -13,8 +13,8 @@ export const customerSideBarList = [
     path: PHARMA_ROUTES.COMMUNICATION_BASE_ROUTE,
     name: 'Channels',
     icon: SVGS.ChannelsIcon,
-    sideHighlightPathKey: PHARMA_ROUTES.COMMERCE_BASE_ROUTE,
-    disable: true,
+    sideHighlightPathKey: PHARMA_ROUTES.COMMUNICATION_BASE_ROUTE,
+    disable: false,
   },
   {
     path: PHARMA_ROUTES.SELECT_PRINCIPAL_PAGE,
