@@ -341,13 +341,13 @@ export type BatchNumberLookupColumnKey =
   | 'returnQty'
   | 'status';
 export type CustomerManualReturnColumnKey =
-  | 'batchNo'
-  | 'product'
+  | 'batchNumber'
+  | 'title'
   | 'expiryDate'
   | 'pts'
-  | 'invoiceNo'
+  | 'invoiceNumber'
   | 'category'
-  | 'returnQty'
+  | 'quantity'
   | 'delete';
 
 export type CustomerDraftReturnColumnKey =

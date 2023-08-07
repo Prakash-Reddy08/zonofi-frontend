@@ -10,6 +10,7 @@ export const cfaReturnDetailsConfig: Record<
   },
   title: {
     name: 'Product Title & SKU Code',
+    field: 'multiLine',
   },
   pts: {
     name: 'P. PTS',

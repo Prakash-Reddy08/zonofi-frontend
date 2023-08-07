@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { SVGS } from '../../../../design-system/src/lib/assets';
 import {
   AllInclusiveTable,
@@ -16,6 +16,7 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
+import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 
 /* eslint-disable-next-line */
 export interface ReturnsDetailsListProps {
@@ -41,6 +42,8 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [openDrawer, setOpenDrawer] = useState(false);
+  const [productId, setProductId] = useState(0);
 
   const getRowCellDataMap = (returns: ReturnOrderLine[]) => {
     return returns.map((item) => {
@@ -55,27 +58,26 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             {/* <ReturnTooltipTag tagType={item?.status?.toUpperCase()} /> */}
           </View>
         ),
-        title: (
-          <View style={styles.textWrapper}>
-            {item?.productVariant?.name}
-            <TouchableOpacity>
-              <Text
-                style={{
-                  fontSize: 14,
-                  color: theme.table.underline,
-                  ...theme.fontConfig.regular,
-                  padding: 0,
-                  margin: 0,
-                  marginBottom: 3,
-                  textDecorationLine: 'underline',
-                }}
-                onPress={() => {}}
-              >
-                {item?.productVariant?.sku}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        ),
+        title: [
+          item?.productVariant?.name,
+          <Text
+            style={{
+              fontSize: 14,
+              color: theme.table.underline,
+              ...theme.fontConfig.regular,
+              padding: 0,
+              margin: 0,
+              marginBottom: 3,
+              textDecorationLine: 'underline',
+            }}
+            onPress={() => {
+              setProductId(item?.productVariant?.id || 0);
+              setOpenDrawer(true);
+            }}
+          >
+            {item?.productVariant?.sku}
+          </Text>,
+        ],
         quantity: isEdit
           ? { default: item?.quantity, handleChange: () => {} }
           : item?.quantity,
@@ -191,6 +193,14 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         wrapperClassName="fixActionColumn"
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
+      />
+      <ProductDetailsDrawer
+        open={openDrawer}
+        closeDrawer={() => {
+          setOpenDrawer(false);
+          setProductId(0);
+        }}
+        selectedId={productId}
       />
     </View>
   );

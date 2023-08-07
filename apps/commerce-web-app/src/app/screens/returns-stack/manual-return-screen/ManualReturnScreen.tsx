@@ -254,8 +254,10 @@ export const ManualReturnScreen: React.FC = () => {
       .map((item) => {
         return {
           id: item?.id,
-          batchNo: { list: [{ id: item?.id, mainText: item?.batchCode }] },
-          product: [
+          batchNumber: isEditMode
+            ? { list: [{ id: item?.id, mainText: item?.batchCode }] }
+            : item?.batchCode,
+          title: [
             item?.productVariant?.skuName,
             <Text
               style={{
@@ -274,7 +276,7 @@ export const ManualReturnScreen: React.FC = () => {
           ],
           expiryDate: moment(item?.expiryDate).format('DD/MM/YYYY'),
           pts: getFormattedAmount(item?.pts),
-          invoiceNo: isEditMode
+          invoiceNumber: isEditMode
             ? _.isEmpty(item.invoiceLines)
               ? {
                   default: '',
@@ -298,7 +300,7 @@ export const ManualReturnScreen: React.FC = () => {
             ) : (
               'Not Expired'
             ),
-          returnQty: isEditMode
+          quantity: isEditMode
             ? {
                 default: item?.returnQty ?? 0,
                 handleChange: (text, id) => handleChange(text, id, 'returnQty'),

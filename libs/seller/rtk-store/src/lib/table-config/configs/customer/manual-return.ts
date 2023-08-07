@@ -4,12 +4,12 @@ export const customerManualReturnConfig: Record<
   CustomerManualReturnColumnKey,
   ColumnConfig
 > = {
-  batchNo: { name: 'Batch Number', field: 'dropdown' },
-  product: { name: 'Product Title & SKU Code', field: 'multiLine' },
+  batchNumber: { name: 'Batch Number', field: 'dropdown' },
+  title: { name: 'Product Title & SKU Code', field: 'multiLine' },
   expiryDate: { name: 'Expiry Date' },
   pts: { name: 'P. PTS' },
-  invoiceNo: { name: 'Invoice Number', field: 'dropdownOrInput' },
+  invoiceNumber: { name: 'Invoice Number', field: 'dropdownOrInput' },
   category: { name: 'Category' },
-  returnQty: { name: 'Return Qty', field: 'textinput', alignment: 'flex-end' },
+  quantity: { name: 'Return Qty', field: 'textinput', alignment: 'flex-end' },
   delete: { name: '' },
 };

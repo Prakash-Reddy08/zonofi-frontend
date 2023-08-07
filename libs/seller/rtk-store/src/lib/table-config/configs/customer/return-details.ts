@@ -9,6 +9,7 @@ export const customerReturnDetailsConfig: Record<
   },
   title: {
     name: 'Product Title & SKU Code',
+    field: 'multiLine',
   },
   quantity: {
     name: 'Qty',
