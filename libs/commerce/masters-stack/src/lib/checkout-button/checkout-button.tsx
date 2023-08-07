@@ -14,9 +14,9 @@ import {
 import {
   Button,
   OrderImportSourceEnum,
-  PHARMA_CFA_COMMERCE_APP_ROUTES,
-  PHARMA_ROUTES,
-  PHARMA_ROUTES_VARIABLES,
+  CFA_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
   Strings,
   ThemeContext,
   colors,

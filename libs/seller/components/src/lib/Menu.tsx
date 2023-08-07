@@ -14,7 +14,7 @@ import {
   useLazyGetHierarchyListQuery,
   useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors, PHARMA_ROUTES } from '@zonofi/shared';
+import { ThemeContext, colors, ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 export interface MenuProps {
   disabled?: boolean;
@@ -95,7 +95,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
         <Hoverable>
           {({ hovered }) => (
             <TouchableOpacity
-              onPress={() => navigate(PHARMA_ROUTES.FIRM_DETAILS)}
+              onPress={() => navigate(ALL_ROUTES.FIRM_DETAILS)}
               style={[
                 styles.tabStyles,
                 {
@@ -143,7 +143,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
           {({ hovered }) => (
             <TouchableOpacity
               onPress={() =>
-                !disabled && navigate(PHARMA_ROUTES.TEAM_INVITES_LIST)
+                !disabled && navigate(ALL_ROUTES.TEAM_INVITES_LIST)
               }
               style={[
                 styles.tabStyles,
@@ -195,9 +195,9 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
               onPress={() => {
                 if (!disabled) {
                   if (hierarchyList.length > 0) {
-                    navigate(PHARMA_ROUTES.HIERARCHY_LIST);
+                    navigate(ALL_ROUTES.HIERARCHY_LIST);
                   } else {
-                    navigate(PHARMA_ROUTES.HIERARCHY_CREATE);
+                    navigate(ALL_ROUTES.HIERARCHY_CREATE);
                   }
                 }
               }}
@@ -249,7 +249,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
             <TouchableOpacity
               onPress={() => {
                 if (!disabled) {
-                  navigate(PHARMA_ROUTES.IMPORTS);
+                  navigate(ALL_ROUTES.IMPORTS);
                 }
               }}
               style={[

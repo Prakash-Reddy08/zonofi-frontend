@@ -1,4 +1,4 @@
-export const PHARMA_CFA_ROUTES = {
+export const CFA_ROUTES = {
   // HOME
   HOME_PAGE: '/admin/home',
   // REPORTS
@@ -9,7 +9,7 @@ export const PHARMA_CFA_ROUTES = {
   INVOICES_LIST: 'admin/invoices',
 };
 
-export const PHARMA_CFA_COMMERCE_APP_ROUTES = {
+export const CFA_COMMERCE_APP_ROUTES = {
   // COMMERCE APP
   LEDGERS_LIST: 'admin/catalog/ledgers',
   PRODUCTS_LIST: '/admin/catalog/products',
@@ -30,7 +30,7 @@ export const PHARMA_CFA_COMMERCE_APP_ROUTES = {
   RETURNS_VIEW_DETAILS: '/admin/returns/:id',
 };
 
-export const PHARMA_CFA_COMMERCE_ROUTES_VARIABLES = {
+export const CFA_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/orders/${id}`,
   RETURNS_VIEW_DETAILS: (id: number) => `/admin/returns/${id}`,
 };

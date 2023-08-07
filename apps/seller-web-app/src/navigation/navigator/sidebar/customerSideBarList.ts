@@ -1,23 +1,23 @@
 import { SVGS } from '@zonofi/seller-components';
-import { PHARMA_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES } from '@zonofi/shared';
 import { HomeLayout } from '../../../screens';
 
 export const customerSideBarList = [
   {
-    path: PHARMA_ROUTES.HOME_PAGE,
+    path: ALL_ROUTES.HOME_PAGE,
     name: 'Home',
     icon: SVGS.HomeIcon,
     component: HomeLayout,
   },
   {
-    path: PHARMA_ROUTES.COMMUNICATION_BASE_ROUTE,
+    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE,
     name: 'Channels',
     icon: SVGS.ChannelsIcon,
-    sideHighlightPathKey: PHARMA_ROUTES.COMMUNICATION_BASE_ROUTE,
+    sideHighlightPathKey: ALL_ROUTES.COMMUNICATION_BASE_ROUTE,
     disable: false,
   },
   {
-    path: PHARMA_ROUTES.SELECT_PRINCIPAL_PAGE,
+    path: ALL_ROUTES.SELECT_PRINCIPAL_PAGE,
     name: 'Principal',
     icon: SVGS.PrincipalTabIcon,
     sideHighlightPathKey: '/admin/principal',
@@ -35,7 +35,7 @@ export const customerSideBarList = [
     disable: true,
   },
   {
-    path: PHARMA_ROUTES.REPORTS_PAGE,
+    path: ALL_ROUTES.REPORTS_PAGE,
     name: 'Reports',
     icon: SVGS.ReportsIcon,
   },

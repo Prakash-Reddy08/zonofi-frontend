@@ -25,9 +25,9 @@ import {
   ReturnsDetailsScreen,
 } from '../../screens';
 import {
-  PHARMA_CFA_COMMERCE_APP_ROUTES,
-  PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES,
-  PHARMA_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 
 export const AppNavigator = () => {
@@ -42,70 +42,69 @@ export const AppNavigator = () => {
         />
         */}
         <Route
-          path={PHARMA_ROUTES.TRACK_PO_VIEW_DETAILS}
+          path={ALL_ROUTES.TRACK_PO_VIEW_DETAILS}
           element={<PoOrderDetailsScreen />}
         />
         <Route
-          path={PHARMA_ROUTES.MANUAL_ORDER}
+          path={ALL_ROUTES.MANUAL_ORDER}
           element={<SearchAndAddProductsScreen />}
         />
       </Routes>
       {useRoutes(
         [
-          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
-          PHARMA_ROUTES.LEDGERS_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
+          ALL_ROUTES.LEDGERS_LIST,
         ].map((path) => ({ path, element: <LedgerScreen /> }))
       )}
 
       {useRoutes(
         [
-          PHARMA_CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
-          PHARMA_ROUTES.PRODUCTS_LIST,
-          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+          CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+          ALL_ROUTES.PRODUCTS_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
         ].map((path) => ({ path, element: <ProductsScreen /> }))
       )}
       {useRoutes(
         [
-          PHARMA_CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
-          PHARMA_ROUTES.SCHEMES_LIST,
-          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.SCHEMES_LIST,
+          CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
+          ALL_ROUTES.SCHEMES_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.SCHEMES_LIST,
         ].map((path) => ({ path, element: <SchemesScreen /> }))
       )}
       {useRoutes(
         [
-          PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
-          PHARMA_CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER,
-          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+          CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+          CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER,
+          PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
         ].map((path) => ({
           path,
           element: <CustomersScreen />,
         }))
       )}
       {useRoutes(
-        [
-          PHARMA_ROUTES.ORDERS_LIST,
-          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
-        ].map((path) => ({
-          path,
-          element: <OrderScreen />,
-        }))
+        [ALL_ROUTES.ORDERS_LIST, PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST].map(
+          (path) => ({
+            path,
+            element: <OrderScreen />,
+          })
+        )
       )}
       {useRoutes(
-        [PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_LIST].map((path) => ({
+        [CFA_COMMERCE_APP_ROUTES.ORDERS_LIST].map((path) => ({
           path,
           element: <CfaOrderScreen />,
         }))
       )}
       {useRoutes(
-        [PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_MANUAL_ORDER].map((path) => ({
+        [CFA_COMMERCE_APP_ROUTES.CUSTOMERS_MANUAL_ORDER].map((path) => ({
           path,
           element: <SearchAndAddProductsScreen />,
         }))
       )}
       {useRoutes(
         [
-          PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER,
-          PHARMA_ROUTES.UPLOAD_ORDER,
+          CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER,
+          ALL_ROUTES.UPLOAD_ORDER,
         ].map((path) => ({
           path,
           element: <UploadOrderProductsMappingScreen />,
@@ -113,52 +112,49 @@ export const AppNavigator = () => {
       )}
       {useRoutes(
         [
-          PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
-          PHARMA_ROUTES.ORDERS_VIEW_DETAILS,
-          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
+          CFA_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
+          ALL_ROUTES.ORDERS_VIEW_DETAILS,
+          PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
         ].map((path) => ({
           path,
           element: <OrderDetailsScreen />,
         }))
       )}
       {useRoutes(
-        [PHARMA_CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER].map(
-          (path) => ({
-            path,
-            element: <CfaUploadOrderSelectCustomerScreen />,
-          })
-        )
+        [CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER].map((path) => ({
+          path,
+          element: <CfaUploadOrderSelectCustomerScreen />,
+        }))
       )}
       {useRoutes(
-        [PHARMA_CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST].map((path) => ({
+        [CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST].map((path) => ({
           path,
           element: <DivisionsScreen />,
         }))
       )}
       {useRoutes(
         [
-          PHARMA_ROUTES.RETURNS_LIST,
-          PHARMA_CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
-          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST,
+          ALL_ROUTES.RETURNS_LIST,
+          CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST,
         ].map((path) => ({
           path,
           element: <ReturnsScreen />,
         }))
       )}
       {useRoutes(
-        [
-          PHARMA_ROUTES.MANUAL_RETURN,
-          PHARMA_CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN,
-        ].map((path) => ({
-          path,
-          element: <ManualReturnScreen />,
-        }))
+        [ALL_ROUTES.MANUAL_RETURN, CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN].map(
+          (path) => ({
+            path,
+            element: <ManualReturnScreen />,
+          })
+        )
       )}
       {useRoutes(
         [
-          PHARMA_ROUTES.RETURNS_VIEW_DETAILS,
-          PHARMA_CFA_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
-          PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
+          ALL_ROUTES.RETURNS_VIEW_DETAILS,
+          CFA_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
+          PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
         ].map((path) => ({
           path,
           element: <ReturnsDetailsScreen />,

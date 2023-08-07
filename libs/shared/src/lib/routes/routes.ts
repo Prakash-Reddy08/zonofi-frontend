@@ -1,4 +1,4 @@
-export const PHARMA_ROUTES = {
+export const ALL_ROUTES = {
   // HOME
   HOME_PAGE: '/admin/home',
   // REPORTS
@@ -50,7 +50,7 @@ export const PHARMA_ROUTES = {
   DUE_BY_ROUTE: 'dueByRoute',
 };
 
-export const PHARMA_ROUTES_VARIABLES = {
+export const ALL_ROUTES_VARIABLES = {
   COMMERCE_BASE_ROUTE: (principalName: string) =>
     `/admin/principal/${principalName}`,
   ORDERS_VIEW_DETAILS: (id: number) => `/orders/${id}`,

@@ -75,7 +75,7 @@ import {
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
-import AppNavigator from '../rework/app-navigator';
+import AppNavigator from '../navigator/app-navigator';
 import { FavIcon } from '../../favIcon';
 
 const env = getConfigValue('ENV');

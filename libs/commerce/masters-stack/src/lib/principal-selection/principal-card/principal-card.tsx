@@ -13,8 +13,8 @@ import {
 import {
   ThemeContext,
   Avatar,
-  PHARMA_ROUTES,
-  PHARMA_ROUTES_VARIABLES,
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import { colors, currencyFormat } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
@@ -103,30 +103,30 @@ export const PrincipalCard = (props: principalCardProps) => {
       case 'Orders':
         navigate &&
           navigate(
-            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              PHARMA_ROUTES.ORDERS_LIST
+            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              ALL_ROUTES.ORDERS_LIST
           );
         break;
       case 'Schemes':
         //  navigate && navigate(PHARM)
         navigate &&
           navigate(
-            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              PHARMA_ROUTES.SCHEMES_LIST
+            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              ALL_ROUTES.SCHEMES_LIST
           );
         break;
       case 'Ledgers':
         navigate &&
           navigate(
-            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              PHARMA_ROUTES.LEDGERS_LIST
+            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              ALL_ROUTES.LEDGERS_LIST
           );
         break;
       case 'Products':
         navigate &&
           navigate(
-            PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              PHARMA_ROUTES.PRODUCTS_LIST
+            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
+              ALL_ROUTES.PRODUCTS_LIST
           );
         break;
       case 'Claims':

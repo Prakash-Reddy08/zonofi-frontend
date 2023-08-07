@@ -1,4 +1,4 @@
-// export const PHARMA_ROUTES = {
+// export const  ROUTES = {
 //   // HOME
 //   HOME_PAGE: '/admin/home',
 //   // REPORTS
@@ -36,7 +36,7 @@
 //   IMPORTS: '/admin/imports',
 // };
 
-// export const PHARMA_ROUTES_VARIABLES = {
+// export const  ROUTES_VARIABLES = {
 //   COMMERCE_BASE_ROUTE: (principalName: string) =>
 //     `/admin/principal/${principalName}`,
 //   ORDERS_VIEW_DETAILS: (id: number) => `/orders/${id}`,

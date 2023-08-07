@@ -7,10 +7,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
-  PHARMA_CFA_COMMERCE_APP_ROUTES,
-  PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES,
-  PHARMA_ROUTES,
-  PHARMA_ROUTES_VARIABLES,
+  CFA_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -25,59 +25,53 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToOrders: () => {
       if (userType === 'distributor') {
         return navigate(
-          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            PHARMA_ROUTES.ORDERS_LIST
+          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            ALL_ROUTES.ORDERS_LIST
         );
       } else if (userType === 'cfa') {
-        return navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
+        return navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
       } else {
-        return navigate(PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST);
+        return navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST);
       }
     },
     navigateToUploadOrderFromCreateOrderDropdown: () => {
       if (userType === 'distributor') {
         return navigate(
-          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            PHARMA_ROUTES.UPLOAD_ORDER
+          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            ALL_ROUTES.UPLOAD_ORDER
         );
       } else if (userType === 'cfa') {
-        return navigate(
-          PHARMA_CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER,
-          {
-            state: { parentPath: location.pathname },
-          }
-        );
+        return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER, {
+          state: { parentPath: location.pathname },
+        });
       }
     },
     navigateToManualOrderFromCreateOrderDropdown: () => {
       if (userType === 'distributor') {
         return navigate(
-          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            PHARMA_ROUTES.MANUAL_ORDER
+          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            ALL_ROUTES.MANUAL_ORDER
         );
       } else if (userType === 'cfa') {
-        return navigate(
-          PHARMA_CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER,
-          {
-            state: { parentPath: location.pathname },
-          }
-        );
+        return navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER, {
+          state: { parentPath: location.pathname },
+        });
       }
     },
     navigateToCustomersManualOrder: () => {
-      navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_MANUAL_ORDER);
+      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_MANUAL_ORDER);
     },
     navigateToCustomersUploadOrder: () => {
-      navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER);
+      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER);
     },
     navigateToCreateManualReturn: () => {
       if (userType === 'distributor') {
         return navigate(
-          PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            PHARMA_ROUTES.MANUAL_RETURN
+          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            ALL_ROUTES.MANUAL_RETURN
         );
       } else if (userType === 'cfa') {
-        return navigate(PHARMA_CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN, {
+        return navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN, {
           state: { parentPath: location.pathname },
         });
       }

@@ -8,11 +8,7 @@ import { CustomerGroupItem } from '../CreateChannel';
 import { CustomersListHeaderWeb } from './CustomerListHeader.web';
 import { isWeb } from '@zonofi/seller-utilities';
 import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
-import {
-  LinearGradientCard,
-  PHARMA_ROUTES,
-  ThemeContext,
-} from '@zonofi/shared';
+import { LinearGradientCard, ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import {
   addCustomerGroups,
   clearAppliedFilter,

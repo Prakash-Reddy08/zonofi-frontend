@@ -1,4 +1,4 @@
-import { PHARMA_ROUTES, Strings } from '@zonofi/shared';
+import { ALL_ROUTES, Strings } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
@@ -196,7 +196,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigateToFunc(PHARMA_ROUTES.HOME_PAGE);
+      navigateToFunc(ALL_ROUTES.HOME_PAGE);
     }
   }, [isAuthenticated]);
 

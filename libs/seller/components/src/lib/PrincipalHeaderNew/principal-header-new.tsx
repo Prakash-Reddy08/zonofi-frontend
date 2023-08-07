@@ -29,7 +29,7 @@ import {
   colors,
   Environment,
   getConfigValue,
-  PHARMA_ROUTES_VARIABLES,
+  ALL_ROUTES_VARIABLES,
   ThemeContext,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
@@ -188,7 +188,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
               let path = '';
               if (loggedInUserType === 'distributor') {
                 path =
-                  PHARMA_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+                  ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
                     selectedPrincipal.spaceName
                   ) + customerPath;
               } else {

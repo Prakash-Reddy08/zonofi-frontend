@@ -1,6 +1,6 @@
-export const PHARMA_PRINCIPAL_ROUTES = {};
+export const PRINCIPAL_ROUTES = {};
 
-export const PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES = {
+export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   // COMMERCE APP
   CUSTOMERS_LIST: '/admin/sales/customers',
   LEDGERS_LIST: '/admin/sales/ledgers',
@@ -12,6 +12,6 @@ export const PHARMA_PRINCIPAL_COMMERCE_APP_ROUTES = {
   RETURNS_VIEW_DETAILS: '/admin/sales/returns/:id',
 };
 
-export const PHARMA_PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {
+export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/sales/orders/${id}`,
 };

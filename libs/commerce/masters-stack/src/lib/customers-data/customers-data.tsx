@@ -8,7 +8,7 @@ import {
   ColumnKey,
   ColumnConfig,
   colors,
-  PHARMA_CFA_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';

@@ -9,7 +9,7 @@ import { Styles } from '../InviteCustomers/index.styles';
 import { FloatingTextInput } from '../FloatingTextInput';
 import {
   LinearGradientCard,
-  PHARMA_ROUTES_VARIABLES,
+  ALL_ROUTES_VARIABLES,
   ThemeContext,
   fontConfig,
 } from '@zonofi/shared';
@@ -114,7 +114,7 @@ const CreateHierarchy = (props) => {
               uppercase={false}
               style={[styles.loginButton]}
               onPress={() =>
-                navigate(PHARMA_ROUTES_VARIABLES.HIERARCHY_SEGMENTATION(name))
+                navigate(ALL_ROUTES_VARIABLES.HIERARCHY_SEGMENTATION(name))
               }
             >
               <Text
