@@ -37,7 +37,10 @@ import { CartButton } from '@zonofi/seller-design-system';
 import PrincipalDropDown from '../PrincipalHeader/PrincipalDropdown';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { customerHeaderNavigationMap } from './customer-header-navigation-map';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetConnectedPOD,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import { principalHeaderNavigationMap } from './principal-header-navigation-map';
 
 const PrincipalHeaderNew = ({ disable = false }) => {
@@ -124,12 +127,47 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     dispatch(updatePaginationKey(20));
     dispatch(clearAppliedFilter());
   };
-
-  const navigationMap =
-    useGetLoggedInUserType() === 'distributor'
-      ? customerHeaderNavigationMap
-      : principalHeaderNavigationMap;
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
   const loggedInUserType = useGetLoggedInUserType();
+
+  let navigationMap =
+    loggedInUserType === 'distributor'
+      ? customerHeaderNavigationMap.filter((item) => {
+          //@ts-ignore
+          if (item?.onlyZono === true) {
+            return false;
+          } else {
+            return true;
+          }
+        })
+      : principalHeaderNavigationMap;
+  // .filter((item) => {
+  //   if (item?.onlyZono === true) {
+  //     return false;
+  //   } else {
+  //     return true;
+  //   }
+  // });
+  if (!isPharma) {
+    navigationMap =
+      loggedInUserType === 'distributor'
+        ? customerHeaderNavigationMap.filter((item) => {
+            if (item?.onlyPharma === true) {
+              return false;
+            } else {
+              return true;
+            }
+          })
+        : principalHeaderNavigationMap;
+    // .filter((item) => {
+    //     if (item?.onlyPharma === true) {
+    //       return false;
+    //     } else {
+    //       return true;
+    //     }
+    //   });
+  }
+  console.log('navigation map', navigationMap);
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -182,8 +220,8 @@ const PrincipalHeaderNew = ({ disable = false }) => {
           )}
           {/* )} */}
           <View style={styles.tabView}>
-            {Object.keys(navigationMap).map((item) => {
-              const mapValue = navigationMap[item];
+            {navigationMap.map((item) => {
+              const mapValue = item;
               const { customerPath, text, disabled } = mapValue;
               let path = '';
               if (loggedInUserType === 'distributor') {

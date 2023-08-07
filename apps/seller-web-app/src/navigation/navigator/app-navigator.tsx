@@ -29,6 +29,8 @@ import {
   ImportLayout,
   SettingsLayout,
   CommunicationWebAppScreen,
+  OrdersAppWebView,
+  ChequeBookPartyListLayout,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
@@ -40,192 +42,13 @@ import {
 import BaseLayout from './baseLayout';
 
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetConnectedPOD,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
-
-// const AppNavigator: React.FC = () => {
-//   const loggedInUserType = useGetLoggedInUserType();
-//   const location = useLocation();
-//   console.log(loggedInUserType, location, 'pharmaRoutes 26');
-//   let shouldCommerceAppBeRendered = false;
-//   let withHeader = false;
-
-//   if (loggedInUserType === 'cfa') {
-//     const allRoutes = Object.values(CFA_COMMERCE_APP_ROUTES).map(
-//       (item) => ({ path: item })
-//     );
-
-//     const matches = matchRoutes(allRoutes, location);
-//     console.log(matches, '26 26 26');
-//     if (!_.isEmpty(matches)) {
-//       shouldCommerceAppBeRendered = true;
-//     }
-//   } else if (loggedInUserType === 'principal') {
-//     const allRoutes = Object.values(PRINCIPAL_COMMERCE_APP_ROUTES).map(
-//       (item) => ({ path: item })
-//     );
-
-//     const matches = matchRoutes(allRoutes, location);
-
-//     if (!_.isEmpty(matches)) {
-//       shouldCommerceAppBeRendered = true;
-//       withHeader = true;
-//     }
-//   }
-//   const navigate = useNavigate();
-//   const selectedPrincipalName = useAppSelector(
-//     getSelectedPrincipalAccount
-//   ).spaceName;
-
-//   // useEffect(() => {
-//   //   useUpdateNavigateMethodsInStore();
-//   // }, []);
-
-//   useUpdateNavigateMethodsInStore();
-
-//   return (
-//     <>
-//       {shouldCommerceAppBeRendered ? (
-//         <BaseLayout header={withHeader} component={<CommerceWebAppNew />} />
-//       ) : (
-//         <Routes>
-//           <Route path="/onboarding" element={<InviteLoadingScreen />} />
-//           <Route path="/login" element={<LoginScreen />} />
-//           <Route path="/otp" element={<OtpScreen />} />
-//           <Route path="/addMobile" element={<AddMobileScreen />} />
-//           <Route path="/firmDetails" element={<FirmDetailsScreen />} />
-//           <Route
-//             path="/workspaceSuccess"
-//             element={<WorkspaceSuccessScreen />}
-//           />
-
-//           <Route element={<RequireAuth />}>
-//             <>
-//               {/* SETTINGS ROUTES */}
-//               <Route
-//                 path={'/'}
-//                 element={<BaseLayout component={<HomeLayout />} />}
-//               />
-//               <Route
-//                 path={ ROUTES.FIRM_DETAILS}
-//                 element={<BaseLayout component={<SettingsLayout />} />}
-//               />
-//               <Route
-//                 path={ ROUTES.CREDENTIALS}
-//                 element={<BaseLayout component={<SettingsLayout />} />}
-//               />
-//               <Route
-//                 path={ ROUTES.PAYMENTS}
-//                 element={<BaseLayout component={<SettingsLayout />} />}
-//               />
-
-//               <Route
-//                 path={ ROUTES.NOTIFICATIONS}
-//                 element={<BaseLayout component={<SettingsLayout />} />}
-//               />
-//               <Route
-//                 path={ ROUTES.TEAM_INVITES_LIST}
-//                 element={
-//                   <BaseLayout component={<SentTeamInviteListLayout />} />
-//                 }
-//               />
-//               <Route
-//                 path={ ROUTES.IMPORTS}
-//                 element={<BaseLayout component={<ImportLayout />} />}
-//               />
-//               {/* HIERARCHY */}
-//               <Route
-//                 path={ ROUTES.HIERARCHY_CREATE}
-//                 element={<BaseLayout component={<CreateHierarchyLayout />} />}
-//               />
-//               <Route
-//                 path={ ROUTES.HIERARCHY_LIST}
-//                 element={<BaseLayout component={<HierarchyListLayout />} />}
-//               />
-//               <Route
-//                 path={ ROUTES.HIERARCHY_GROUP}
-//                 element={<BaseLayout component={<HierarchyGroupLayout />} />}
-//               />
-//               <Route
-//                 path={ ROUTES.HIERARCHY_GROUP_CREATE}
-//                 element={<BaseLayout component={<CreateGroupsLayout />} />}
-//               />
-//               <Route
-//                 path={ ROUTES.HIERARCHY_SEGMENTATION}
-//                 element={
-//                   <BaseLayout component={<HierarchySegmentationLayout />} />
-//                 }
-//               />
-
-//               <Route
-//                 path={ ROUTES.HOME_PAGE}
-//                 element={<BaseLayout component={<HomeLayout />} />}
-//               />
-//               <Route
-//                 path={ ROUTES.REPORTS_PAGE}
-//                 element={<BaseLayout component={<ReportsLayout />} />}
-//               />
-
-//               <Route
-//                 path={ ROUTES.SELECT_PRINCIPAL_PAGE}
-//                 element={
-//                   <BaseLayout component={<PrincipalSelectionLayout />} />
-//                 }
-//               />
-//               <Route
-//                 path={ ROUTES.COMMERCE_BASE_ROUTE + '/*'}
-//                 element={
-//                   <BaseLayout header={true} component={<CommerceWebAppNew />} />
-//                 }
-//               />
-//               {shouldCommerceAppBeRendered && (
-//                 <Route
-//                   path={CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
-//                   element={
-//                     <BaseLayout
-//                       header={false}
-//                       component={<CommerceWebAppNew />}
-//                     />
-//                   }
-//                 />
-//               )}
-
-//               {/* CFA SPECIFIC ROUTES */}
-//               <Route
-//                 path={CFA_ROUTES.REPORTS_PAGE}
-//                 element={
-//                   <BaseLayout header={false} component={<ReportsLayout />} />
-//                 }
-//               />
-//               <Route
-//                 path="*"
-//                 element={<Navigate to={ ROUTES.HOME_PAGE} replace />}
-//               />
-//             </>
-//           </Route>
-//         </Routes>
-//       )}
-//       <OrdersCart />
-//     </>
-//   );
-// };
-
-// const RequireAuth = () => {
-//   const isAuthenticated = useAppSelector(getIsAuthenticated);
-//   const location = useLocation();
-
-//   if (!isAuthenticated) {
-//     return <Navigate to={'/login'} replace state={{ from: location }} />;
-//   }
-
-//   return <Outlet />;
-// };
-
-// export default AppNavigator;
-
-/* eslint-disable react-hooks/exhaustive-deps */
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -244,6 +67,8 @@ const AppNavigator: React.FC = () => {
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
 
   useUpdateNavigateMethodsInStore();
+
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   return (
     <>
@@ -330,6 +155,7 @@ const AppNavigator: React.FC = () => {
               path={ALL_ROUTES.SELECT_PRINCIPAL_PAGE}
               element={<BaseLayout component={<PrincipalSelectionLayout />} />}
             />
+            {/* {isPharma && ( */}
             <Route
               path={ALL_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
               element={
@@ -339,6 +165,7 @@ const AppNavigator: React.FC = () => {
                 />
               }
             />
+            {/* )} */}
             {shouldCommerceAppBeRendered && (
               <Route
                 path={CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
@@ -350,6 +177,23 @@ const AppNavigator: React.FC = () => {
                 }
               />
             )}
+
+            <Route
+              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.ORDERS_LIST}
+              element={
+                <BaseLayout header={true} component={<OrdersAppWebView />} />
+              }
+            />
+
+            <Route
+              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.CHEQUE_BOOK}
+              element={
+                <BaseLayout
+                  header={true}
+                  component={<ChequeBookPartyListLayout />}
+                />
+              }
+            />
 
             <Route
               path={CFA_ROUTES.REPORTS_PAGE}
@@ -427,23 +271,9 @@ function determineShouldHeaderBeRendered(location, loggedInUserType) {
 function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
   let matching = false;
 
-  // FOR CFA AND PRINCIPAL CASE
-
-  // const allRoutes = HEADER_TRUE_PATHS.map((item) => ({
-  //   path: item,
-  // }));
-
-  // const matches = matchRoutes(allRoutes, location);
-
-  // if (!_.isEmpty(matches)) {
-  //   matching = true;
-  // }
-  // FOR DT CASE
-  // if (loggedInUserType === 'distributor') {
   if (location.pathname.split('/').includes('communication')) {
     matching = true;
   }
-  // }
 
   return matching;
 }

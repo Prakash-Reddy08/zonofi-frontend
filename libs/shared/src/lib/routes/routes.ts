@@ -48,11 +48,12 @@ export const ALL_ROUTES = {
   DUE_BY_CUSTOMER_REPORT: 'dueByCustomerReport',
   TEAM_COLLECTION: 'teamCollection',
   DUE_BY_ROUTE: 'dueByRoute',
+  CHEQUE_BOOK: '/cheque-book',
 };
 
 export const ALL_ROUTES_VARIABLES = {
   COMMERCE_BASE_ROUTE: (principalName: string) =>
-    `/admin/principal/${principalName}`,
+    `/admin/principal/${principalName.split(' ').join('-')}`,
   ORDERS_VIEW_DETAILS: (id: number) => `/orders/${id}`,
   RETURNS_VIEW_DETAILS: (id: number) => `/returns/${id}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,
