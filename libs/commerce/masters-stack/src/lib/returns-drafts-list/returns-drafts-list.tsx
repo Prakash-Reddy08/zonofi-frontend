@@ -93,7 +93,7 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
                 marginBottom: 3,
                 textDecorationLine: 'underline',
               }}
-              onPress={() => {}}
+              onPress={() => handleNavigate(item?.id, item?.customerId)}
             >
               {item?.refOrderNumber}
             </Text>
