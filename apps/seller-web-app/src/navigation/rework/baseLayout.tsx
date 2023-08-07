@@ -11,7 +11,6 @@ import {
   getUser,
   removeEvents,
   selectWorkspace,
-  updateIsZonoMoneyState,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
@@ -27,8 +26,9 @@ import {
   PrincipalHeaderNew,
   Tooltip,
 } from '@zonofi/seller-components';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { useNavigate } from 'react-router-dom';
+import { useGetConnectedPOD, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { FavIcon } from '../../favIcon';
 
 export interface BaseLayoutProps {
   component: any;
@@ -85,8 +85,10 @@ const RenderAppSidebar = (navigate) => {
   const user = getUser();
   const isCfa = user?.inviteUserType === 'CFA';
   const loggedInUser = useGetLoggedInUserType();
+  const connectedPOD = useGetConnectedPOD();
 
-  const screensList = sideBar(loggedInUser);
+
+  const screensList = sideBar(loggedInUser, connectedPOD);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   //   let currPath = !_.isUndefined(route?.params?.screen)
@@ -128,6 +130,7 @@ const RenderAppSidebar = (navigate) => {
           flex: 1,
         }}
       >
+        <FavIcon connectedPOD={connectedPOD}/>
         <View
           style={[
             {

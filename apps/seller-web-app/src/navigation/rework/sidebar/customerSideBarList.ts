@@ -2,7 +2,7 @@ import { SVGS } from '@zonofi/seller-components';
 import { PHARMA_ROUTES } from '@zonofi/shared';
 import { HomeLayout } from '../../../screens';
 
-export const customerSideBarList = [
+export const customerSideBarList = (connectedPOD: string) => [
   {
     path: PHARMA_ROUTES.HOME_PAGE,
     name: 'Home',
@@ -30,8 +30,11 @@ export const customerSideBarList = [
   },
   {
     path: 'payments',
-    name: 'Payments',
-    icon: SVGS.PaymentsNavIcon,
+    name: connectedPOD === 'PharmConnet' ? 'Payments' : 'ZONO Money',
+    icon:
+      connectedPOD === 'PharmConnet'
+        ? SVGS.PaymentsNavIcon
+        : SVGS.ZonoMoneyIcon,
     disable: true,
   },
   {
