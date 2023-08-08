@@ -1,18 +1,19 @@
 {
+  "name": "field-collection",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/field-collection/src",
   "projectType": "library",
   "tags": [],
   "targets": {
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/linter:eslint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["libs/field-collection/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/field-collection"],
       "options": {
         "jestConfig": "libs/field-collection/jest.config.ts",

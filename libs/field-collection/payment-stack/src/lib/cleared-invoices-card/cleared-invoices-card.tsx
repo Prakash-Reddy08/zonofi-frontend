@@ -13,6 +13,7 @@ import {
   StyleProp,
   ViewStyle,
   TouchableOpacity,
+  FlatList
 } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -22,7 +23,6 @@ import { colors } from '@zonofi/field-collection-design-system';
 import { Divider } from 'react-native-paper';
 import { getAmountPaid, getUnpaidInvoiceItemArray } from '@zonofi/zono-money-store';
 import _ from 'lodash';
-import { FlatList } from 'react-native-gesture-handler';
 
 /* eslint-disable-next-line */
 export interface ClearedInvoicesCardProps {

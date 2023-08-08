@@ -10,10 +10,9 @@ import {
   colors,
   ThemeContext
 } from '@zonofi/shared';
-import { Image, View } from 'react-native';
+import { Image, View,  TouchableOpacity } from 'react-native';
 import { LineData } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */

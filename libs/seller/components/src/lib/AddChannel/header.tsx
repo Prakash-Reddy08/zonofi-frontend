@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StatusBar, TouchableOpacity } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from 'react-native-easy-icon';
 import { titleTruncate } from '../helpers';
 
 interface headerProps {
@@ -20,6 +20,7 @@ const Header = (props: headerProps) => {
         <TouchableOpacity onPress={props.goBack}>
           <Icon
             name="chevron-back"
+            type="ionicon"
             color={colors.white}
             size={32}
             style={{ alignItems: 'center', justifyContent: 'center' }}

@@ -11,11 +11,12 @@ import {
   ViewStyle,
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import Icon from 'react-native-vector-icons/Ionicons';
+
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { ThemeContext, isWeb } from '@zonofi/shared';
 import { SVGS } from '../assets';
 import _ from 'lodash';
+import Icon from 'react-native-easy-icon';
 const LABEL_FONT_SIZE: number = isWeb() ? 18 : 16;
 interface selectDropDownProps {
   data: string[];
@@ -100,7 +101,10 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
           </Text>{' '}
         </View>{' '}
         <Icon
-          name="md-chevron-down-sharp"
+          name="chevron-down-sharp"
+          type='ionicon'
+          size={30}
+          color={'#9295a5'}
           style={[styles['iconStyle'], iconStyle]}
         />{' '}
       </Pressable>{' '}
@@ -169,8 +173,6 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
   },
   iconStyle: {
-    color: '#9295a5',
-    fontSize: '30rem',
     alignItems: 'center',
     marginRight: '10rem',
   },
