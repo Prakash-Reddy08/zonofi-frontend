@@ -10,6 +10,9 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   ORDERS_VIEW_DETAILS: '/admin/sales/orders/:id',
   RETURNS_LIST: '/admin/sales/returns',
   RETURNS_VIEW_DETAILS: '/admin/sales/returns/:id',
+
+  CFA_SETTINGS: '/admin/sales/settings/cfa',
+  DIVISION_SETTINGS: '/admin/sales/settings/divisions',
 };
 
 export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {

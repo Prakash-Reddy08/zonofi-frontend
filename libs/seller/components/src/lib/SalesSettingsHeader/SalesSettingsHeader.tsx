@@ -1,4 +1,3 @@
-//@ts-nocheck
 import React, { useContext } from 'react';
 import {
   Animated,
@@ -9,10 +8,14 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { useNavigation, useRoute } from '@react-navigation/native';
+// import { useNavigation, useRoute } from '@react-navigation/native';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  ThemeContext,
+} from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   updateSearchActive,
@@ -21,19 +24,20 @@ import {
   dispatch,
   clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
 const SalesSettingsHeader = () => {
   const theme1 = useTheme();
-  const { fonts, fontSize } = theme1;
-  const route = useRoute();
-  const navigation = useNavigation();
-  const cfa = route.name === 'cfa';
-  const division = route.name === 'division';
+  const { fonts } = theme1;
+  // const route = useRoute();
+  // const navigation = useNavigation();
+  // const cfa = route.name === 'cfa';
+  // const division = route.name === 'division';
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const configSettings = route.name === 'configSettings';
+  // const configSettings = route.name === 'configSettings';
+  const navigate = useNavigate();
 
   const navigateTo = (screen, params = {}) => {
-    navigation.navigate(screen, params);
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updatePaginationKey(20));
@@ -41,13 +45,7 @@ const SalesSettingsHeader = () => {
   };
 
   const goBack = () => {
-    const isStackEmpty = navigation.canGoBack();
-    dispatch(clearAppliedFilter());
-    if (!isStackEmpty) {
-      navigation.replace('sales');
-    } else {
-      navigation.goBack();
-    }
+    navigate(ALL_ROUTES.HOME_PAGE);
   };
 
   const tab = (title, selected, onPress, disabled = false) => {
@@ -61,8 +59,8 @@ const SalesSettingsHeader = () => {
         <Text
           style={[
             fonts.regular,
-            fontSize.p1,
-            fonts.bold,
+            // fontSize.p1,
+            // fonts.bold,
             selected ? styles.selectedTab : styles.tab,
           ]}
         >
@@ -103,14 +101,14 @@ const SalesSettingsHeader = () => {
               />
             </Pressable>
             <View style={styles.tabView}>
-              {tab('CFA', cfa, () => {
-                navigateTo('cfa');
+              {tab('CFA', '', () => {
+                navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS);
               })}
-              {tab('Divisions', division, () => {
-                navigateTo('division');
+              {tab('Divisions', '', () => {
+                navigate(PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_SETTINGS);
               })}
-              {tab('Config Settings', configSettings, () => {
-                navigateTo('configSettings');
+              {tab('Config Settings', '', () => {
+                navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS);
               })}
             </View>
           </View>

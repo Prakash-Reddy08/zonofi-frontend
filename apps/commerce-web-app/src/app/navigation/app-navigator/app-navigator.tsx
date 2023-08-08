@@ -23,6 +23,7 @@ import {
   UploadReturnBatchLookupScreen,
   ManualReturnScreen,
   ReturnsDetailsScreen,
+  CfaScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -158,6 +159,18 @@ export const AppNavigator = () => {
         ].map((path) => ({
           path,
           element: <ReturnsDetailsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS].map((path) => ({
+          path,
+          element: <CfaScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_SETTINGS].map((path) => ({
+          path,
+          element: <DivisionsScreen />,
         }))
       )}
     </>

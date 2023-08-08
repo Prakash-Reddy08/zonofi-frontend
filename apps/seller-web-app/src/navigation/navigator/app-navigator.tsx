@@ -61,11 +61,15 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
   getZonoMoneyRoute,
+  PRINCIPAL_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './baseLayout';
 
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
-import { useGetConnectedPOD, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetConnectedPOD,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
@@ -88,14 +92,18 @@ const AppNavigator: React.FC = () => {
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
 
+  const shouldSettingsHeaderBeRendered =
+    determineShouldSettingsHeaderBeRendered(location, loggedInUserType);
+
   useUpdateNavigateMethodsInStore();
 
   return (
     <>
-     <FavIcon connectedPOD={connectedPOD}/>
+      <FavIcon connectedPOD={connectedPOD} />
       {shouldCommerceAppBeRendered ? (
         <BaseLayout
-          header={shouldHeaderBeRendered}
+          header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
+          settingsHeader={shouldSettingsHeaderBeRendered}
           component={<CommerceWebAppNew />}
         />
       ) : shouldCommunicationAppBeRendered ? (
@@ -113,10 +121,12 @@ const AppNavigator: React.FC = () => {
           />
           <Route element={<RequireAuth />}>
             {/* SETTINGS ROUTES */}
+
             <Route
               path="/"
               element={<BaseLayout component={<HomeLayout />} />}
             />
+
             <Route
               path={ALL_ROUTES.FIRM_DETAILS}
               element={<BaseLayout component={<SettingsLayout />} />}
@@ -567,6 +577,14 @@ function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
   }
   // }
 
+  return matching;
+}
+
+function determineShouldSettingsHeaderBeRendered(location, loggedInUserType) {
+  let matching = false;
+  if (location.pathname.split('/').includes('settings')) {
+    matching = true;
+  }
   return matching;
 }
 
