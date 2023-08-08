@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, View, ActivityIndicator } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import Icon from 'react-native-vector-icons/Feather';
+import Icon from 'react-native-easy-icon';
 
 interface Props {
   isLoading: boolean;
@@ -27,6 +27,7 @@ const SuccessScreen = (props: Props) => {
           >
             <Icon
               name="check"
+              type="feather"
               size={50}
               style={{
                 color: colors.white,

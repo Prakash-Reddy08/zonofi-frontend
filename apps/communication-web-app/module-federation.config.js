@@ -1,14 +1,21 @@
-const shared = (arg1, arg2) => arg2;
 module.exports = {
   name: 'communication-web-app',
   exposes: {
     './Module': './src/remote-entry.ts',
   },
-  shared: shared('react', { eager: true }),
-  //   shared: ['react'],
-  //   shared: {
-  //     react: {
-  //       eager: true,
-  //     },
-  //   },
+  shared: (libraryName, libraryConfig) => {
+    if (libraryName === 'react-native') {
+      return {
+        requiredVersion: '0.71.7',
+        strictVersion: false,
+        singleton: false,
+        eager: true,
+      };
+    } else {
+      return {
+        ...libraryConfig,
+        eager: true,
+      };
+    }
+  },
 };

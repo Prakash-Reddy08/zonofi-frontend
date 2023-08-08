@@ -2,7 +2,7 @@ import React from 'react';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import { colors } from '../colors/colors';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface BackButtonProps {
@@ -26,7 +26,7 @@ export const BackButton: React.FC<BackButtonProps> = ({
       style={[styles.buttonStyle, { marginRight }]}
       onPress={navigateToRoute}
     >
-      <Icon name="chevron-left" color={colors.zonoWhite.color} size={30} />
+      <Icon name="chevron-left" type="material-community" color={colors.zonoWhite.color} size={30} />
     </TouchableOpacity>
   );
 };

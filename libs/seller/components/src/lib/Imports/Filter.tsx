@@ -102,7 +102,7 @@ export function SelectColumnFilter({
               )}
             </View>
           </TouchableOpacity>
-          {options.map((option, i) => (
+          {options.map((option: any, i) => (
             <TouchableOpacity
               key={i}
               style={{
@@ -127,7 +127,7 @@ export function SelectColumnFilter({
                     color: 'white',
                   }}
                 >
-                  {option}
+                  {option ?? ''}
                 </Text>
                 {selectedValue === option ? (
                   <View

@@ -296,7 +296,6 @@ export const ChannelsContainer: React.FC<ChannelsContainerProps> = ({
             height: 30,
           }}
         >
-          {console.log(theme, 'current theme ####')}
           <Text
             style={[
               // fonts.regular,

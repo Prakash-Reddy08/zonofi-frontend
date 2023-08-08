@@ -31,7 +31,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import Icon from 'react-native-easy-icon';
 import { useDispatch } from 'react-redux';
 import _ from 'lodash';
 
@@ -190,6 +190,7 @@ export const Receipt: React.FC<ReceiptProps> = ({
           <Text style={styles.statusText}>
             <Icon
               size={13}
+              type="material-community"
               color={colors.zonoGreen.color}
               name="check-circle"
             />

@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/shared';
 
 const modalHeight = Dimensions.get('screen').height;
@@ -92,6 +92,7 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
               >
                 <Icon
                   name="search"
+                  type="ionicon"
                   style={{
                     fontSize: 25,
                     color: colors.white,
@@ -123,7 +124,8 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
                   onPress={onClearText}
                 >
                   <Icon
-                    name="ios-close"
+                    name="close"
+                    type="antdesign"
                     style={{
                       fontSize: 20,
                       color: colors.buttonColor,
@@ -145,9 +147,10 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
             >
               <Icon
                 name="my-location"
+                type="material"
+                color={colors.white}
+                size={28}
                 style={{
-                  color: colors.white,
-                  fontSize: 28,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
@@ -174,8 +177,11 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
                   >
                     <View style={{ flexDirection: 'row' }}>
                       <Icon
-                        name="md-location-sharp"
-                        style={[styles.icon, { color: colors.white }]}
+                        name="location-sharp"
+                        type="ionicon"
+                        size={28}
+                        color={colors.white}
+                        style={styles.icon}
                       />
                       <View>
                         <Text

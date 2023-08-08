@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { SwipeListView } from '.';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from 'react-native-easy-icon';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import TeamLists from './TeamLists';
@@ -55,12 +55,13 @@ const renderSwipeListView = (props) => {
             >
               <Icon
                 style={{
-                  color: 'white',
-                  fontSize: 32,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
+                color={"#fff"}
+                size={30}
                 name="trash"
+                type="ionicon"
               />
             </TouchableOpacity>
           </View>

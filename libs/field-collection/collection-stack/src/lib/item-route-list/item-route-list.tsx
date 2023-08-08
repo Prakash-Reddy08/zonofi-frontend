@@ -2,8 +2,7 @@ import { fontConfig } from '@zonofi/zono-money-design-system';
 import { colors, ShimmerText } from '@zonofi/field-collection-design-system';
 import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
-import { View, StyleSheet, Text } from 'react-native';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   widthPercentageToDP as wp,

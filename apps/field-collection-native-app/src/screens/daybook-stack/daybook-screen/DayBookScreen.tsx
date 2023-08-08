@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { DayBookStackNavProps } from '../../../navigation';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ScrollView  } from 'react-native';
 import {
   DayBookSummaryCardType,
   FIELD_COLLECTION_ROUTES,
@@ -14,7 +14,6 @@ import {
   CalendarCard,
   GradientView,
 } from '@zonofi/field-collection-design-system';
-import { ScrollView } from 'react-native-gesture-handler';
 import moment from 'moment';
 import {
   widthPercentageToDP as wp,
