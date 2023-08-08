@@ -496,6 +496,7 @@ export interface RecommendedProductsParams {
   inventoryDays?: string;
   multiplier?: string;
   fulFillmentLocationId: string;
+  customerId: string;
 }
 
 export interface UpdateRecommendedProductRequest {
