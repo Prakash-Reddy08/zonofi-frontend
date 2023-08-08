@@ -30,6 +30,9 @@ export interface OrderDetailsHeaderProps {
   onDownload?: () => void;
   isDownloading?: boolean;
   invoices?: { id: string; invoiceNumber: string }[];
+  selectedIds?: number[];
+  onReorder?: () => void;
+  isReordering?: boolean;
 }
 
 export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
@@ -42,13 +45,47 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   isDownloading = false,
   onDownload,
   invoices,
+  selectedIds,
+  onReorder,
+  isReordering,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [highlight, setHighlight] = useState(false);
 
-  const highlightButton = (icon: any, id: number, content?: string) => {
+  const renderReorderButton = (icon: any, id: number, content?: string) => {
+    if (selectedIds && selectedIds.length > 0) {
+      return isReordering ? (
+        <View
+          style={{
+            paddingVertical: 9,
+            paddingHorizontal: 15,
+            marginVertical: 10,
+            marginHorizontal: 7,
+          }}
+        >
+          <ActivityIndicator color={theme?.text.primary} size={20} />
+        </View>
+      ) : (
+        <TouchableOpacity
+          style={[
+            styles.button,
+            highlight
+              ? theme.filterButton.selected
+              : theme.filterButton.unselected,
+          ]}
+          onPress={onReorder}
+        >
+          <CustomSvg
+            svg={icon}
+            colors={{
+              fill: highlight ? theme.filter.highlight : theme.filter.text,
+            }}
+          />
+        </TouchableOpacity>
+      );
+    }
     return (
       <CustomPopUp
         icon={
@@ -110,6 +147,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             fontSize: 16,
             fontFamily: theme.fontConfig.regular.fontFamily,
           }}
+          onPress={goBack}
         >
           {value}
         </Text>
@@ -120,8 +158,9 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         )}
       </View>
       <View style={styles.right}>
-        {(isCfaView && (status === OrderStatusEnum.SUBMITTED ||
-          status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) && (
+        {isCfaView &&
+          (status === OrderStatusEnum.SUBMITTED ||
+            status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) && (
             <TouchableOpacity
               style={{
                 flexDirection: 'row',
@@ -150,13 +189,14 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 style={{ marginLeft: 8 }}
               />
             </TouchableOpacity>
-          ))}
+          )}
 
-        {!isCfaView && highlightButton(
-          SVGS.ReOrder,
-          0,
-          'To enable reordering, simply select an item from the below.'
-        )}
+        {!isCfaView &&
+          renderReorderButton(
+            SVGS.ReOrder,
+            0,
+            'To enable reordering, simply select an item from the below.'
+          )}
         {/* {highlightButton(SVGS.OrderHistory, 1)} */}
         {isDownloading && (
           <ActivityIndicator color={theme?.text.primary} size={20} />
@@ -195,11 +235,12 @@ const styles = StyleSheet.create({
   },
   button: {
     paddingVertical: 9,
-    borderRadius: 6,
-    marginVertical: 10,
     paddingHorizontal: 15,
+    marginVertical: 10,
     marginHorizontal: 7,
+    borderRadius: 6,
     borderWidth: 1,
+    cursor: 'pointer',
   },
 });
 export default OrderDetailsHeader;

@@ -30,6 +30,9 @@ import {
   updateSearchActive,
   getSelectedPrincipal,
   getSelectedPrincipalAccount,
+  useUpdateActiveOrderItemMutation,
+  getSelectedCustomerDetails,
+  toggleCartModal,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -43,13 +46,14 @@ import {
   ProductDetailsDrawer,
   OrdersDetailsSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import Icon from 'react-native-easy-icon';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -77,7 +81,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
-
+  const [toast, setToast] = useState(false);
   let orderId;
   const loggedInUserType = useGetLoggedInUserType();
   if (loggedInUserType === 'distributor') {
@@ -96,6 +100,11 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [sortBy, setSortBy] = useState('pts');
   const [filterEmpty, setFilterEmpty] = useState(false);
+
+  const [addToCartAPI, addToCartAPIResponse] =
+    useUpdateActiveOrderItemMutation();
+
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -338,6 +347,133 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
+  const onReorder = () => {
+    let lines = [];
+    if (response?.data?.lines?.length > 0) {
+      selectedIds.forEach((id) => {
+        let selectedLine = response?.data?.lines.find((line) => line.id === id);
+        if (selectedLine) {
+          lines.push({
+            productVariantId: selectedLine?.productVariant?.id,
+            quantity: selectedLine?.quantity,
+          });
+        }
+      });
+    }
+    addToCartAPI({
+      body: {
+        customerId: principalWorkspaceDetails?.inviteId || selectedCustomer?.id,
+        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+        lines: lines,
+      },
+      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+    });
+  };
+
+  useEffect(() => {
+    if (addToCartAPIResponse?.isSuccess && !addToCartAPIResponse?.isUninitialized && addToCartAPIResponse?.data?.errors.length === 0) {
+      setToast(true);
+    }
+  }, [addToCartAPIResponse]);
+
+  const renderToast = () => {
+    if (toast) {
+      return (
+        <LinearGradientCard
+          cardStyle={{
+            position: 'absolute',
+            top: 10,
+            right: 0,
+            paddingHorizontal: 25,
+            paddingVertical: 15,
+            paddingBottom: 20,
+            borderLeftColor: '#6BBE4D',
+            borderLeftWidth: 5,
+            borderRadius: 6,
+            zIndex: 99,
+            shadowColor: 'black',
+            shadowOpacity: 0.08,
+            shadowRadius: 12,
+            shadowOffset: { height: 10, width: -5 },
+          }}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'baseline',
+            }}
+          >
+            <Text
+              style={{
+                ...theme.fontConfig.bold,
+                color: theme.text.primary,
+                marginBottom: 10,
+              }}
+            >
+              Re-ordered products are moved to Cart!
+            </Text>
+            <Icon
+              type="evilicon"
+              name="close"
+              size={20}
+              color="#4a4c57"
+              onPress={() => setToast(false)}
+            />
+          </View>
+          <Text
+            style={{
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
+              marginBottom: 20,
+            }}
+          >
+            Your re-ordered items have been successfully added to your cart.
+            <br />
+            Review and proceed with check out to place the order.
+          </Text>
+          <View
+            style={{
+              alignItems: 'flex-end',
+            }}
+          >
+            <TouchableOpacity
+              onPress={() => dispatch(toggleCartModal())}
+              style={[
+                {
+                  paddingHorizontal: 10,
+                  paddingVertical: 8,
+                  backgroundColor: '#6BBE4D',
+                  borderRadius: 6,
+                  width: 100,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  theme.fontConfig.semiBold,
+                  {
+                    fontSize: 14,
+                    color: 'white',
+                  },
+                ]}
+              >
+                Review Cart
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </LinearGradientCard>
+      );
+    }
+    return null;
+  };
+
+  useEffect(() => {
+    if (toast) {
+      setTimeout(() => setToast(false), 3000);
+    }
+  }, [toast]);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -357,7 +493,11 @@ export const OrderDetailsScreen: React.FC = () => {
             invoiceNumber: x.invoiceNumber,
           })) ?? []
         }
+        selectedIds={selectedIds}
+        onReorder={onReorder}
+        isReordering={addToCartAPIResponse?.isLoading}
       />
+      {renderToast()}
       <OrderDetailsSummary
         summary={response?.data}
         isCfaView={cfaView}
