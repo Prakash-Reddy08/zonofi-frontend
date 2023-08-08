@@ -21,6 +21,7 @@ export interface ReturnDetailsHeaderProps {
   returnId?: string;
   onAction?: () => void;
   isLoading?: boolean;
+  deleteReturn?: () => void;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -33,6 +34,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   returnId,
   onAction,
   isLoading,
+  deleteReturn,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -60,6 +62,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           id === hoverId ? colors.steelBlue.opacity10 : 'transparent',
         borderColor:
           id === hoverId ? colors.steelBlue.opacity50 : 'transparent',
+        cursor: 'pointer',
       }}
       onMouseEnter={() => setHoverId(id)}
       onMouseLeave={() => setHoverId(-1)}
@@ -137,7 +140,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           actionButton('Save Changes', colors.steelBlue.color, false)
         ) : (
           <View style={styles.row}>
-            {hoverButton(0, 'Delete', SVGS.DeleteIcon)}
+            {hoverButton(0, 'Delete', SVGS.DeleteIcon, deleteReturn)}
             <View style={styles.vDivider} />
             {hoverButton(
               1,
