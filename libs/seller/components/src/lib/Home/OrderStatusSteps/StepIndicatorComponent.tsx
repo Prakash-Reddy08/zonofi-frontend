@@ -1,5 +1,6 @@
 import React, { MutableRefObject, useContext } from 'react';
-import { View, Text, StyleSheet,  TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 import StepIndicator from 'react-native-step-indicator';
 import { useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '@zonofi/shared';

@@ -1,4 +1,4 @@
-/* eslint-disable @nx/enforce-module-boundaries */
+/* eslint-disable @nrwl/nx/enforce-module-boundaries */
 import {
   BaseQueryFn,
   createApi,

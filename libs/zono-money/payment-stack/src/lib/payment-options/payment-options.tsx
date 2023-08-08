@@ -45,7 +45,7 @@ import {
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/zono-money-store';
 import { useDispatch, useSelector } from 'react-redux';
-import Icon from 'react-native-easy-icon';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import { UpiOptions, UpiOptionsWeb } from '@zonofi/zono-money-vendor-stack';
 
 /* eslint-disable-next-line */
@@ -344,7 +344,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
         paymentSettingsResponse?.data?.linkSetting?.upi ? (
           <ArrowOptionButton
             icon={
-              <Icon name="qr-code" type="material" color={colors.zonoWhite.color} size={20} />
+              <Icon name="qr-code" color={colors.zonoWhite.color} size={20} />
             }
             heading={Strings.QR_CODE}
             description={Strings.QR_CODE_DESC}
@@ -361,7 +361,6 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
             icon={
               <Icon
                 name="credit-card"
-                type="material"
                 color={colors.zonoWhite.color}
                 size={20}
               />
@@ -382,7 +381,6 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           <ArrowOptionButton
             icon={
               <Icon
-               type='material'
                 name="credit-card"
                 color={colors.zonoWhite.color}
                 size={20}

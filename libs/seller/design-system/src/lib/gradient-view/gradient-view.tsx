@@ -7,8 +7,10 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 /* eslint-disable-next-line */
 export interface GradientViewProps {
   children:
-    | React.ReactElement
-    | React.ReactElement[]
+    | React.ReactChildren
+    | React.ReactChild
+    | React.ReactChild[]
+    | React.ReactChildren[];
   gradientColors?: string[];
   style?: StyleProp<ViewStyle>;
 }
@@ -20,7 +22,7 @@ export const GradientView: React.FC<GradientViewProps> = ({
 }) => {
   return (
     <LinearGradient colors={gradientColors} style={[style, styles.container]}>
-      {children ?? null}
+      {children}
     </LinearGradient>
   );
 };

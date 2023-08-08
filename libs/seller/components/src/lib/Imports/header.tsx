@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { View, StatusBar, Pressable, TouchableOpacity, StyleSheet } from 'react-native';
 import { ActivityIndicator, Appbar, useTheme } from 'react-native-paper';
-
+import IonIcon from 'react-native-vector-icons/Ionicons';
 import { useJsonToCsv } from 'react-json-csv';
 import moment from 'moment-timezone';
 import { FileDownload } from '../Icons';
@@ -14,7 +14,6 @@ import {
   useLazyGetBulkBatchLogsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
-import Icon from 'react-native-easy-icon';
 
 const headers = {
   recordNumber: 'Record Number',
@@ -116,9 +115,8 @@ const Header = (props) => {
         style={{ backgroundColor: '#21222b', height: 45 }}
       >
         <Pressable onPress={goBack}>
-          <Icon
+          <IonIcon
             name="chevron-back"
-            type="ionicon"
             color={theme.text.secondary}
             size={32}
             style={{ alignItems: 'center', justifyContent: 'center' }}

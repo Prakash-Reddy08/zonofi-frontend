@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import { Pressable, View, StatusBar } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
-import Icon from 'react-native-easy-icon';
+import Icon from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
 import { ThemeContext } from '@zonofi/shared';
 
@@ -31,7 +31,6 @@ export default (props) => {
         <Pressable onPress={props.goBack}>
           <Icon
             name="chevron-back"
-            type="ionicon"
             color={theme.text.primary}
             size={32}
             style={{ alignItems: 'center', justifyContent: 'center', marginRight: 10 }}

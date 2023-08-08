@@ -6,18 +6,10 @@ module.exports = {
       './src/app/screens/order-stack/order-details-screen/OrderDetailsScreen.tsx',
   },
   shared: (libraryName, libraryConfig) => {
-    if (libraryName === 'react-native') {
-      return {
-        requiredVersion: '0.71.7',
-        strictVersion: false,
-        singleton: false,
-        eager: true,
-      };
+    if (['@zonofi/shared'].includes(libraryName)) {
+      return { ...libraryConfig, eager: true };
     } else {
-      return {
-        ...libraryConfig,
-        eager: true,
-      };
+      return { ...libraryConfig, eager: true };
     }
   },
 };

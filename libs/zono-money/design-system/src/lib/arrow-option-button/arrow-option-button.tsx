@@ -5,7 +5,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import Icon from 'react-native-easy-icon';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { fontConfig } from '../fonts/fonts';
 import LoadingComponent from '../loading-component/loading-component';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
@@ -63,7 +63,6 @@ export const ArrowOptionButton: React.FC<ArrowOptionButtonProps> = ({
       <View style={styles.checkCircle}>
         <Icon
           name="chevron-right-circle"
-          type="material-community"
           color={colors.zonoWhite.color}
           size={24}
         />
