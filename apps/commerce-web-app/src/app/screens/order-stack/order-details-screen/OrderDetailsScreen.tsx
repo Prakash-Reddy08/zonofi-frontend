@@ -30,6 +30,9 @@ import {
   updateSearchActive,
   getSelectedPrincipal,
   getSelectedPrincipalAccount,
+  useUpdateActiveOrderItemMutation,
+  getSelectedCustomerDetails,
+  toggleCartModal,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -43,13 +46,15 @@ import {
   ProductDetailsDrawer,
   OrdersDetailsSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Toast,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import Icon from 'react-native-easy-icon';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -77,7 +82,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
-
+  const [toast, setToast] = useState(false);
   let orderId;
   const loggedInUserType = useGetLoggedInUserType();
   if (loggedInUserType === 'distributor') {
@@ -96,6 +101,11 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [sortBy, setSortBy] = useState('pts');
   const [filterEmpty, setFilterEmpty] = useState(false);
+
+  const [addToCartAPI, addToCartAPIResponse] =
+    useUpdateActiveOrderItemMutation();
+
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -338,6 +348,45 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
+  const onReorder = () => {
+    let lines = [];
+    if (response?.data?.lines?.length > 0) {
+      selectedIds.forEach((id) => {
+        let selectedLine = response?.data?.lines.find((line) => line.id === id);
+        if (selectedLine) {
+          lines.push({
+            productVariantId: selectedLine?.productVariant?.id,
+            quantity: selectedLine?.quantity,
+          });
+        }
+      });
+    }
+    addToCartAPI({
+      body: {
+        customerId: principalWorkspaceDetails?.inviteId || selectedCustomer?.id,
+        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+        lines: lines,
+      },
+      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+    });
+  };
+
+  useEffect(() => {
+    if (
+      addToCartAPIResponse?.isSuccess &&
+      !addToCartAPIResponse?.isUninitialized &&
+      addToCartAPIResponse?.data?.errors.length === 0
+    ) {
+      setToast(true);
+    }
+  }, [addToCartAPIResponse]);
+
+  useEffect(() => {
+    if (toast) {
+      setTimeout(() => setToast(false), 3000);
+    }
+  }, [toast]);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -357,6 +406,19 @@ export const OrderDetailsScreen: React.FC = () => {
             invoiceNumber: x.invoiceNumber,
           })) ?? []
         }
+        selectedIds={selectedIds}
+        onReorder={onReorder}
+        isReordering={addToCartAPIResponse?.isLoading}
+      />
+      <Toast
+        open={toast}
+        setToast={() => setToast(false)}
+        onButtonClick={() => dispatch(toggleCartModal())}
+        title={'Re-ordered products are moved to Cart!'}
+        description={`Your re-ordered items have been successfully added to your cart.
+        <br />
+        Review and proceed with check out to place the order.`}
+        buttonText={'Review Cart'}
       />
       <OrderDetailsSummary
         summary={response?.data}
