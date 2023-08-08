@@ -8,6 +8,7 @@ import {
   NotExpiredReturnType,
   ThemeContext,
   colors,
+  getFormattedAmount,
 } from '@zonofi/shared';
 import { View, Text, StyleSheet, Image } from 'react-native';
 import { ReturnOrderLine } from '@zonofi/seller-rtk-store';
@@ -82,8 +83,8 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           ? { default: item?.quantity, handleChange: () => {} }
           : item?.quantity,
         expiryDate: '-',
-        invoiceNumber: '-',
-        pts: '-',
+        invoiceNumber: item?.invoiceLineSummary?.invoiceLines?.[0]?.invoiceNumber ?? '-',
+        pts: getFormattedAmount(Number(item?.unitPrice)),
         category: (
           <Text
             style={{

@@ -538,7 +538,7 @@ export const ManualReturnScreen: React.FC = () => {
                   textDecorationLine: 'underline',
                 }}
               >
-                #{submitResponse?.data?.id}
+                #{submitResponse?.data?.refOrderNumber}
               </Text>
             </Text>
           </>

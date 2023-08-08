@@ -11,6 +11,8 @@ export interface AvatarNameStatusProps {
   profilePic: string;
   status: string;
   onClick: () => void;
+  textStyle?: React.CSSProperties;
+  textOverflowLimit?: number;
 }
 
 export function AvatarNameStatus(props: AvatarNameStatusProps) {
@@ -89,60 +91,81 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
           maxWidth: '85%',
         }}
       >
-        <Popup
-          trigger={
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                width: '12rem',
-                overflow: 'hidden',
-                whiteSpace: 'nowrap',
-                textOverflow: 'ellipsis',
-                textDecoration: 'underline',
-                color: theme.table.underline,
-                // cursor: 'pointer'
-              }}
-              onClick={() => props.onClick()}
-            >
-              {titleTruncate(props.companyName ?? '-', 12)}
-            </span>
-          }
-          arrowStyle={{ color: 'transparent' }}
-          on={['hover', 'focus']}
-        >
-          <TouchableOpacity
+        {props.companyName.length < (props.textOverflowLimit ?? 12) ? (
+          <span
             style={{
-              width: '100%',
-              backgroundColor: theme?.menu?.background,
-              padding: 10,
-              borderRadius: 5,
-              elevation: 3,
-              shadowColor: '#00000029',
-              shadowOffset: {
-                width: 0,
-                height: 3,
-              },
-              shadowOpacity: 0.6,
-              shadowRadius: 6,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+              width: '12rem',
+              whiteSpace: 'nowrap',
+              textDecoration: 'underline',
+              color: theme.table.underline,
+              ...(props.textStyle ? props.textStyle : {}),
             }}
-            onPress={() => props.onClick()}
           >
-            <span
+            {props.companyName}
+          </span>
+        ) : (
+          <Popup
+            trigger={
+              <span
+                style={{
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 16,
+                  width: '12rem',
+                  overflow: 'hidden',
+                  whiteSpace: 'nowrap',
+                  textOverflow: 'ellipsis',
+                  textDecoration: 'underline',
+                  color: theme.table.underline,
+                  cursor: 'pointer',
+                  ...(props.textStyle ? props.textStyle : {}),
+                }}
+                onClick={() => props.onClick()}
+              >
+                {titleTruncate(
+                  props.companyName ?? '-',
+                  props.textOverflowLimit ?? 12
+                )}
+              </span>
+            }
+            arrowStyle={{ color: 'transparent' }}
+            on={['hover', 'focus']}
+          >
+            <TouchableOpacity
               style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                overflow: 'hidden',
-                whiteSpace: 'nowrap',
-                textOverflow: 'ellipsis',
-                textDecoration: 'underline',
-                color: theme.table.underline,
+                width: '100%',
+                backgroundColor: theme?.menu?.background,
+                padding: 10,
+                borderRadius: 5,
+                elevation: 3,
+                shadowColor: '#00000029',
+                shadowOffset: {
+                  width: 0,
+                  height: 3,
+                },
+                shadowOpacity: 0.6,
+                shadowRadius: 6,
               }}
+              onPress={() => props.onClick()}
             >
-              {props.companyName}
-            </span>
-          </TouchableOpacity>
-        </Popup>
+              <span
+                style={{
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 16,
+                  overflow: 'hidden',
+                  whiteSpace: 'nowrap',
+                  textOverflow: 'ellipsis',
+                  textDecoration: 'underline',
+                  color: theme.table.underline,
+                  ...(props.textStyle ? props.textStyle : {}),
+                }}
+              >
+                {props.companyName}
+              </span>
+            </TouchableOpacity>
+          </Popup>
+        )}
         {['P', 'N', 'A'].includes(props?.status) && (
           <div
             style={{

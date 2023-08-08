@@ -1,3 +1,5 @@
+import { invoiceLineSummary } from "../orders";
+
 export interface Returns {
   id: number;
   documentDate: string;
@@ -179,6 +181,8 @@ export interface ReturnOrderLine {
   sku: string;
   lines: ReturnLine[];
   productVariant?: ProductVariant;
+  unitPrice: string;
+  invoiceLineSummary: invoiceLineSummary;
 }
 
 export interface ReturnLine {
