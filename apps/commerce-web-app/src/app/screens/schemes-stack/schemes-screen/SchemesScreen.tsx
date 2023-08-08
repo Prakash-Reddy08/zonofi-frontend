@@ -33,10 +33,10 @@ import moment from 'moment';
 import { View, StyleSheet, Text } from 'react-native';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
-import { useFocusEffect } from '@react-navigation/native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 
@@ -143,11 +143,8 @@ export const SchemesScreen: React.FC = () => {
         skuCode: skuCode,
         sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
-        startDate: moment(startDate?.toString()).format(
-          'YYYY-MM-DD'),
-        endDate: moment(endDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
+        startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
+        endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
         body: {
@@ -212,10 +209,11 @@ export const SchemesScreen: React.FC = () => {
     setSkuCode(skuCode);
   };
 
-  useFocusEffect(
-    React.useCallback(() => {
+  useEffect(
+    () => {
       setSchemeFilters();
-    }, [
+    },
+    [
       pricipalWorkspaceDetails,
       pageNo,
       appliedFilters,
@@ -225,7 +223,7 @@ export const SchemesScreen: React.FC = () => {
       sortDirection,
       editIcon,
       tokenValue,
-    ]) // dependencies
+    ] // dependencies
   );
 
   const handleSearch = async (eventType: string) => {
@@ -368,7 +366,7 @@ export const SchemesScreen: React.FC = () => {
     });
   };
 
-  const headerRight = cfaView
+  const headerRight: HeaderFeatures[] = cfaView
     ? ['search', 'filter', 'calendar', 'pagination']
     : ['search', 'filter', 'calendar', 'break', 'pagination'];
 
@@ -427,9 +425,9 @@ export const SchemesScreen: React.FC = () => {
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
               isLoading: searchSchemesResponse?.isLoading,
+              placeholderText: 'Search by SKU Code, Title',
             }}
             iconViewColor={theme.table.linearGradient.primary}
-            placeholderText="Search by SKU Code, Title"
           />
           <AppliedSmartFilterView />
         </View>

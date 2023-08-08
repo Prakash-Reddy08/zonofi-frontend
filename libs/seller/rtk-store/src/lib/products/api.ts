@@ -1,9 +1,7 @@
-import { Api, InputItem, ListInputItemOptions, addListInputItems } from '..';
-import _ from 'lodash';
+import { Api, ListInputItemOptions, addListInputItems } from '..';
 import {
   CreateProductRequest,
   CreateProductResponse,
-  Divisions,
   Product,
   Products,
   ProductSKUsRequest,
@@ -11,6 +9,9 @@ import {
   ProductsRequestParams,
   TaxCategoryResponse,
   AddDivisionsToProductResponse,
+  RecommendedProductsResponse,
+  RecommendedProductsParams,
+  UpdateRecommendedProductRequest,
 } from './model';
 
 export const productsApi = Api.injectEndpoints({
@@ -179,6 +180,29 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    getRecommendedProducts: builder.query<
+      RecommendedProductsResponse[],
+      {
+        workspaceId: string;
+        params: RecommendedProductsParams;
+      }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/recommended-products/${args.workspaceId}`,
+        method: 'GET',
+        params: args.params,
+      }),
+    }),
+    updateRecommendedProduct: builder.mutation<
+      RecommendedProductsResponse,
+      UpdateRecommendedProductRequest
+    >({
+      query: (args) => ({
+        url: `commerce-v2/recommended-product/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -188,5 +212,7 @@ export const {
   usePostProductDetailsMutation,
   useLazyGetTaxCategoryQuery,
   useAddDivisionsToProductMutation,
-  useGetCfaProductsListMutation
+  useGetCfaProductsListMutation,
+  useLazyGetRecommendedProductsQuery,
+  useUpdateRecommendedProductMutation,
 } = productsApi;

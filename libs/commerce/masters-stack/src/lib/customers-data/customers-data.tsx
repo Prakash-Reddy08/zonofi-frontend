@@ -8,6 +8,7 @@ import {
   ColumnKey,
   ColumnConfig,
   colors,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -18,6 +19,8 @@ import {
   dispatch,
   updateSelectedCustomerDetails,
   openCartModal,
+  useAppSelector,
+  getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -331,6 +334,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+
   const getRowCellDataMap = (customersList: CustomerData[]) => {
     return customersList.map((item: CustomerData) => {
       return {
@@ -358,10 +363,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             <Text
               style={{
                 ...theme.fontConfig.bold,
-                color: (item?.orderCount?.AddingItems
+                color: item?.orderCount?.AddingItems
                   ? colors.steelBlue.color
-                  : colors.philippineGrey.color
-                ),
+                  : colors.philippineGrey.color,
                 marginLeft: 5,
                 fontSize: 16,
                 marginBottom: 5,
@@ -377,7 +381,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               size={18}
               style={{
                 ...theme.fontConfig.bold,
-                color: (item?.orderCount?.AddingItems  ? colors.steelBlue.color : colors.philippineGrey.color),
+                color: item?.orderCount?.AddingItems
+                  ? colors.steelBlue.color
+                  : colors.philippineGrey.color,
                 marginLeft: 2,
               }}
             />
@@ -392,8 +398,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   name: item.name ?? '',
                 })
               ),
-              dispatch(openCartModal())
-            ]
+              dispatch(openCartModal()),
+            ];
           },
         },
         action: {
@@ -411,7 +417,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 name: item.name ?? '',
               })
             );
-            navigate(`/admin/searchAndAdd`);
+            navigateFunctions.navigateToCustomersManualOrder();
           },
           searchLargeIcon: SVGS.SearchLarge,
           uploadIcon: SVGS.UploadIcon,
@@ -422,7 +428,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 name: item.name ?? '',
               })
             );
-            navigate(`/admin/productsMapping`);
+            navigateFunctions.navigateToCustomersUploadOrder();
           },
         },
         placeOrder: {
@@ -444,9 +450,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               })
             );
             if (isCfaOrdersToManualOrderFlow) {
-              navigate(`/admin/searchAndAdd`);
+              navigateFunctions.navigateToCustomersManualOrder();
             } else {
-              navigate(`/admin/productsMapping`);
+              navigateFunctions.navigateToCustomersUploadOrder();
             }
           },
         },

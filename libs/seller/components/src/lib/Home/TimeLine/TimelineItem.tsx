@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../Assets';
 import moment from 'moment';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
+// import { useLinkTo, useNavigation } from '@react-navigation/native';
 import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
 import { AlertMessage } from '../../AlertMessage';
 import { OrderStatus, OrderVariants } from '../types/enum';
@@ -24,6 +24,7 @@ import {
   currencyFormat,
   Theme,
 } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 interface PaymentTimelineItemProps {
@@ -35,8 +36,8 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
   item,
   selectedPrincipal,
 }) => {
-  const linkTo = useLinkTo();
-  const navigation = useNavigation();
+  // const linkTo = useLinkTo();
+  // const navigation = useNavigation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const isPharma = useGetConnectedPOD() === 'pharmConnect';
@@ -46,43 +47,43 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
       return getPaymentFeed(
         theme,
         item,
-        item.addInfo as PaymentAddInfo,
-        linkTo
+        item.addInfo as PaymentAddInfo
+        // linkTo
       );
-    case EntityType.Order:
-      return getOrderFeed(
-        theme,
-        isPharma,
-        item,
-        item.addInfo as OrderAddInfo,
-        navigation
-      );
-    case EntityType.Customer:
-      return getCustomerFeed(theme, item, item.addInfo as CustomerAddInfo);
-    case EntityType.Invoice:
-      return getInvoiceFeed(theme, item, item.addInfo as InvoiceAddInfo);
-    case EntityType.Settlement:
-      return getSettlementFeed(
-        theme,
-        item,
-        item.addInfo as SettlementAddInfo,
-        linkTo
-      );
-    case EntityType.Claim:
-      return getClaimFeed(
-        theme,
-        item,
-        item.addInfo as ClaimAddInfo,
-        navigation
-      );
-    case EntityType.Ledger:
-      return getLedgerFeed(
-        theme,
-        item,
-        item.addInfo as LedgerAddInfo,
-        selectedPrincipal,
-        linkTo
-      );
+    // case EntityType.Order:
+    //   return getOrderFeed(
+    //     theme,
+    //     isPharma,
+    //     item,
+    //     item.addInfo as OrderAddInfo,
+    //     navigation
+    //   );
+    // case EntityType.Customer:
+    //   return getCustomerFeed(theme, item, item.addInfo as CustomerAddInfo);
+    // case EntityType.Invoice:
+    //   return getInvoiceFeed(theme, item, item.addInfo as InvoiceAddInfo);
+    // case EntityType.Settlement:
+    //   return getSettlementFeed(
+    //     theme,
+    //     item,
+    //     item.addInfo as SettlementAddInfo,
+    //     linkTo
+    //   );
+    // case EntityType.Claim:
+    //   return getClaimFeed(
+    //     theme,
+    //     item,
+    //     item.addInfo as ClaimAddInfo,
+    //     navigation
+    //   );
+    // case EntityType.Ledger:
+    //   return getLedgerFeed(
+    //     theme,
+    //     item,
+    //     item.addInfo as LedgerAddInfo,
+    //     selectedPrincipal
+    //     // linkTo
+    //   );
     default:
       return null;
   }
@@ -91,15 +92,15 @@ const getPaymentFeed = (
   theme: Theme,
   item: Event,
   addInfo: PaymentAddInfo,
-  linkTo: any
+  linkTo?: any
 ) => {
   return addInfo?.clientInfo?.buyer?.name ? (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
       onPress={() => {
-        linkTo(
-          `/admin/payments/details?id=${addInfo.id}&inviteId=${addInfo?.clientInfo?.inviteId}`
-        );
+        // linkTo(
+        //   `/admin/payments/details?id=${addInfo.id}&inviteId=${addInfo?.clientInfo?.inviteId}`
+        // );
       }}
     >
       <View
@@ -168,24 +169,24 @@ const getOrderFeed = (
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
       onPress={() => {
         if (isPharma) {
-          navigation.navigate('principal', {
-            screen: 'orderDetails',
-            params: {
-              oid: `${addInfo?.orderId}`,
-            },
-          });
+          // navigation.navigate('principal', {
+          //   screen: 'orderDetails',
+          //   params: {
+          //     oid: `${addInfo?.orderId}`,
+          //   },
+          // });
         } else {
           const channelObj = getChannelById(addInfo?.channelId);
           if (channelObj) {
-            navigation.navigate('principal', {
-              screen: 'order',
-              params: {
-                id: `${addInfo?.channelId}`,
-                orderId: `${addInfo?.orderId}`,
-                appId: 'ORDAPP01',
-                mode: 'new',
-              },
-            });
+            // navigation.navigate('principal', {
+            //   screen: 'order',
+            //   params: {
+            //     id: `${addInfo?.channelId}`,
+            //     orderId: `${addInfo?.orderId}`,
+            //     appId: 'ORDAPP01',
+            //     mode: 'new',
+            //   },
+            // });
           } else {
             AlertMessage('Error', 'You are not authorized to view the order');
           }
@@ -283,17 +284,17 @@ const getLedgerFeed = (
   theme: Theme,
   item: Event,
   addInfo: LedgerAddInfo,
-  selectedPrincipal: string,
-  linkTo: any
+  selectedPrincipal: string
+  // linkTo: any
 ) => {
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-      onPress={() => {
-        linkTo(
-          `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
-        );
-      }}
+      // onPress={() => {
+      //   linkTo(
+      //     `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
+      //   );
+      // }}
     >
       <View
         style={[
@@ -338,15 +339,15 @@ const getLedgerFeed = (
 const getSettlementFeed = (
   theme: Theme,
   item: Event,
-  addInfo: SettlementAddInfo,
-  linkTo: any
+  addInfo: SettlementAddInfo
+  // linkTo: any
 ) => {
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-      onPress={() => {
-        linkTo(`/admin/payments/settlements`);
-      }}
+      // onPress={() => {
+      //   linkTo(`/admin/payments/settlements`);
+      // }}
     >
       <View
         style={[
@@ -448,18 +449,18 @@ const getClaimFeed = (
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-      onPress={() => {
-        navigation.navigate('principal', {
-          screen: 'claims',
-          params: {
-            claimId: `${addInfo?.claimId}`,
-            inviteId: `${addInfo?.inviteId}`,
-            workspaceId: `${addInfo?.principalWorkspaceId}`,
-            appId: `CLMAPP01`,
-            mode: `new`,
-          },
-        });
-      }}
+      // onPress={() => {
+      //   navigation.navigate('principal', {
+      //     screen: 'claims',
+      //     params: {
+      //       claimId: `${addInfo?.claimId}`,
+      //       inviteId: `${addInfo?.inviteId}`,
+      //       workspaceId: `${addInfo?.principalWorkspaceId}`,
+      //       appId: `CLMAPP01`,
+      //       mode: `new`,
+      //     },
+      //   });
+      // }}
     >
       <View
         style={[

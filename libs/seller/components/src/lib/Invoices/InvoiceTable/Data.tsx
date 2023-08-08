@@ -7,16 +7,16 @@ import moment from 'moment-timezone';
 import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../Assets';
-import { currencyFormat } from '@zonofi/shared';
+import { ALL_ROUTES, currencyFormat, getZonoMoneyRoute } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
  * @information Header - For Column Header & Accessor renders the cells under that columns.
  * */
 export const Columns = (handleCheckBoxSelection, theme) => {
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   return [
     {
       id: 'createdDate',
@@ -152,11 +152,11 @@ export const Columns = (handleCheckBoxSelection, theme) => {
                 return (
                   <Pressable
                     onPress={() => {
-                      //@ts-ignore
-                      navigation.navigate('payments', {
-                        screen: 'details',
-                        params: { id: p.id, inviteId: data.inviteId },
-                      });
+                      navigate(
+                        `${getZonoMoneyRoute(ALL_ROUTES.PAYMENT_DETAILS)}?id=${
+                          data.id
+                        }&inviteId=${data.inviteId}`
+                      );
                     }}
                   >
                     <Text
@@ -195,7 +195,7 @@ export const Columns = (handleCheckBoxSelection, theme) => {
       },
       //InvoicesEntity
       accessor: (data) => {
-        let isOverDue =
+        const isOverDue =
           (data.invoiceStatus === PaymentInvoicesStatusParamCode.Pending ||
             data.invoiceStatus ===
               PaymentInvoicesStatusParamCode.PartiallyPaid) &&

@@ -7,6 +7,7 @@ import FirmDetails from './FirmDetails/Container';
 import GSTProfile from './GSTProfile/Container';
 import NotificationSettings from './CustomSettings/Container';
 import { PaymentSettingsWeb } from './CustomSettings/PaymentSettingsWeb';
+import { useLocation } from 'react-router-dom';
 import {
   FIRM_DETAILS,
   GSTPROFILE,
@@ -15,7 +16,7 @@ import {
 } from './constants';
 import SidebarWeb from './sidebar.web';
 import { SettingHeaderWeb } from '.';
-import { Environment, getConfigValue } from '@zonofi/shared';
+import { Environment, getConfigValue, ALL_ROUTES } from '@zonofi/shared';
 
 export default (props) => {
   const {
@@ -38,6 +39,8 @@ export default (props) => {
   } = props;
   const env = getConfigValue('ENV');
 
+  const path = useLocation();
+
   const renderLogo = () => (
     <Image style={styles.logo} source={{ uri: PNGS.ZonoLogoV2 }} />
   );
@@ -52,9 +55,9 @@ export default (props) => {
       />
       <View style={{ flexDirection: 'row', height: '100%' }}>
         <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} />
-        {activeTab === FIRM_DETAILS && (
-          <FirmDetails 
-            setIsLoading={setIsLoading} 
+        {path?.pathname === ALL_ROUTES.FIRM_DETAILS && (
+          <FirmDetails
+            setIsLoading={setIsLoading}
             workspaceData={workspaceData}
             workspaceId={workspaceId}
             getWorkspace={getWorkspace}
@@ -65,10 +68,8 @@ export default (props) => {
             updateUserToServer={updateUserToServer}
           />
         )}
-          {activeTab === PAYMENTS && (
-              <PaymentSettingsWeb />
-            )}
-        {activeTab === GSTPROFILE && (
+        {path?.pathname === ALL_ROUTES.PAYMENTS && <PaymentSettingsWeb />}
+        {path?.pathname === ALL_ROUTES.CREDENTIALS && (
           <GSTProfile
             workspaceId={workspaceId}
             setIsLoading={setIsLoading}
@@ -78,11 +79,11 @@ export default (props) => {
             updateWorkspaceCredentials={updateWorkspaceCredentials}
           />
         )}
-        {activeTab === NOTIFICATION_SETTINGS && (
+        {path?.pathname === ALL_ROUTES.NOTIFICATIONS && (
           <NotificationSettings setIsLoading={setIsLoading} />
         )}
         {isLoading && <LoadingOverlay />}
-         {env !== Environment.PHARM_CONNECT && renderLogo()}
+        {env !== Environment.PHARM_CONNECT && renderLogo()}
       </View>
     </>
   );

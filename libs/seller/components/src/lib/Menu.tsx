@@ -2,7 +2,6 @@ import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { useLinkTo } from '@react-navigation/native';
 import Icon from 'react-native-easy-icon';
 import { Hoverable } from 'react-native-web-hover';
 import {
@@ -15,16 +14,19 @@ import {
   useLazyGetHierarchyListQuery,
   useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
-
-const Menu = () => {
+import { ThemeContext, colors, ALL_ROUTES } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
+export interface MenuProps {
+  disabled?: boolean;
+}
+const Menu: React.FC<MenuProps> = ({ disabled }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme, toggleTheme } = currentTheme;
 
   const theme1 = useTheme() as any;
   const workspaceData = useAppSelector(getWorkspace);
   const { fonts, fontSize } = theme1;
-  const linkTo = useLinkTo();
+  const navigate = useNavigate();
   const user = useAppSelector(getUserData);
   const userRole = user?.role;
   const userfirstName = user?.firstName;
@@ -93,7 +95,7 @@ const Menu = () => {
         <Hoverable>
           {({ hovered }) => (
             <TouchableOpacity
-              onPress={() => linkTo('/admin/myAccount')}
+              onPress={() => navigate(ALL_ROUTES.FIRM_DETAILS)}
               style={[
                 styles.tabStyles,
                 {
@@ -140,7 +142,9 @@ const Menu = () => {
         <Hoverable>
           {({ hovered }) => (
             <TouchableOpacity
-              onPress={() => linkTo('/admin/teaminvites')}
+              onPress={() =>
+                !disabled && navigate(ALL_ROUTES.TEAM_INVITES_LIST)
+              }
               style={[
                 styles.tabStyles,
                 {
@@ -189,10 +193,12 @@ const Menu = () => {
           {({ hovered }) => (
             <TouchableOpacity
               onPress={() => {
-                if (hierarchyList.length > 0) {
-                  linkTo('/admin/hierarchy/list');
-                } else {
-                  linkTo('/admin/hierarchy/create');
+                if (!disabled) {
+                  if (hierarchyList.length > 0) {
+                    navigate(ALL_ROUTES.HIERARCHY_LIST);
+                  } else {
+                    navigate(ALL_ROUTES.HIERARCHY_CREATE);
+                  }
                 }
               }}
               style={[
@@ -241,7 +247,11 @@ const Menu = () => {
         <Hoverable>
           {({ hovered }) => (
             <TouchableOpacity
-              onPress={() => linkTo('/admin/imports')}
+              onPress={() => {
+                if (!disabled) {
+                  navigate(ALL_ROUTES.IMPORTS);
+                }
+              }}
               style={[
                 styles.tabStyles,
                 {
@@ -291,7 +301,7 @@ const Menu = () => {
             {({ hovered }) => (
               <TouchableOpacity
                 onPress={() => {
-                  linkTo('/admin/loginOnBehalf');
+                  // linkTo('/admin/loginOnBehalf');
                 }}
                 style={[
                   styles.tabStyles,
@@ -433,7 +443,7 @@ const Menu = () => {
         <Hoverable>
           {({ hovered }) => (
             <TouchableOpacity
-              onPress={() => linkTo('/admin/help')}
+              // onPress={() => linkTo('/admin/help')}
               style={[
                 styles.tabStyles,
                 {
@@ -483,7 +493,7 @@ const Menu = () => {
               onPress={() => {
                 logout();
                 dispatch(logOut());
-                linkTo('/login');
+                navigate('/login');
               }}
               style={[
                 styles.tabStyles,

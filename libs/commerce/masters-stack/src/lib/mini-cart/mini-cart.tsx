@@ -22,7 +22,6 @@ import React, {
   useRef,
   useMemo,
   useCallback,
-  useEffect,
 } from 'react';
 import {
   OrderImportSourceEnum,

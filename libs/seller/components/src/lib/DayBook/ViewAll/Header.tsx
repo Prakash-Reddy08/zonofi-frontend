@@ -1,12 +1,17 @@
 import React, { useContext } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, ViewStyle } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ActivityIndicator,
+  ViewStyle,
+} from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Popup from 'reactjs-popup';
 import DayPicker from '../DateFilter/DayPicker/DayPicker';
 import DayFilterPickerModal from '../DateFilter/DayFilterPickerModal/DayFilterPickerModal';
 import { DayFilterOption } from '../types/enum';
-import { useNavigation, useRoute } from '@react-navigation/native';
 import {
   getDateFilters,
   useAppSelector,
@@ -17,18 +22,28 @@ import moment from 'moment-timezone';
 import { ArrowBack, FileDownload } from '../../Icons';
 import { SVGS } from '../../Assets';
 import { isUndefined } from 'lodash';
-import { ThemeContext, colors } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ThemeContext,
+  colors,
+  getZonoMoneyRoute,
+} from '@zonofi/shared';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 const Header = ({ title, ...props }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const navigation = useNavigation();
-  const route = useRoute();
+  const location = useLocation();
+  const path = location.pathname.split('/');
+  const routeName = path[path.length - 1];
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+
   const isSummary = [
     'teamCollectionSummary',
     'outstandingByRoute',
     'outstandingByTeamMember',
-  ].includes(route.name);
+  ].includes(routeName);
   const isBothFormatsDownload = [
     'dueByCustomerReport',
     'dueByRoute',
@@ -37,38 +52,36 @@ const Header = ({ title, ...props }) => {
     'outstandingByRoute',
     'outstandingByTeamMember',
     'customerLedgerSummary',
-  ].includes(route.name);
+  ].includes(routeName);
   const isDateRangeRequired = [
     'teamCollectionSummary',
     'customerLedgerSummary',
     'dueByRoute',
     'dueByCustomerReport',
     'teamMemberOutstandingSummary',
-  ].includes(route.name);
-  const isFromDaybookPage = route?.params['isDaybook'] === true;
+  ].includes(routeName);
+  const isFromDaybookPage = JSON.parse(searchParams.get('isDaybook')) === true;
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];
+
   const goBack = () => {
-    //@ts-ignore
-    navigation?.navigate('App', { screen: 'reports' });
+    navigate(ALL_ROUTES.REPORTS_PAGE);
   };
   const navigateDaybookPage = () => {
     updateDaybookFilterInfo();
     if (isFromDaybookPage) {
-      navigation.reset({
-        //@ts-ignore
-        routes: [{ name: 'payments' }],
-      });
-      //@ts-ignore
-      navigation.navigate('daybook', {
-        screen: 'details',
-      });
+      navigate(
+        getZonoMoneyRoute(
+          ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+          ALL_ROUTES.DAYBOOK_DETAILS
+        )
+      );
     } else {
       window.history.back();
     }
   };
   const updateDaybookFilterInfo = () => {
-    route.name === 'teamCollection' && props.setDateKey(true);
+    routeName === 'teamCollection' && props.setDateKey(true);
     updateDateFilters(
       SelectedDateFilterType.DAYBOOK,
       moment(
@@ -169,138 +182,154 @@ const Header = ({ title, ...props }) => {
         </Text>
       </View>
       <View
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-          width: '70%',
-          gap: 50,
-          height: '100%',
-        } as ViewStyle}
-      > 
-            <Popup
-              trigger={
-                <View
-                  style={{
-                    height: '56%',
-                    // width:
-                    //   props.selectedId === DayFilterOption.Date_Range
-                    //     ? props.isTeamRoute ||
-                    //       props.isOutstandingByRoute ||
-                    //       props.isOutstandingByTeamMember
-                    //       ? '28%'
-                    //       : '19%'
-                    //     : '19%',
+        style={
+          {
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+            width: '70%',
+            gap: 50,
+            height: '100%',
+          } as ViewStyle
+        }
+      >
+        <Popup
+          trigger={
+            <View
+              style={{
+                height: '56%',
+                // width:
+                //   props.selectedId === DayFilterOption.Date_Range
+                //     ? props.isTeamRoute ||
+                //       props.isOutstandingByRoute ||
+                //       props.isOutstandingByTeamMember
+                //       ? '28%'
+                //       : '19%'
+                //     : '19%',
+              }}
+            >
+              {props.selectedId === DayFilterOption.Select_Date ? (
+                <DayPicker
+                  placeholder={props.selectedDay}
+                  selectedId={DayFilterOption.Select_Date}
+                  getDateSelectedId={(dateSelectedId) => {
+                    props.getDateSelectedId(dateSelectedId);
                   }}
-                >
-                  {props.selectedId === DayFilterOption.Select_Date ? (
-                    <DayPicker
-                      placeholder={props.selectedDay}
-                      selectedId={DayFilterOption.Select_Date}
-                      getDateSelectedId={(dateSelectedId) => {
-                        props.getDateSelectedId(dateSelectedId);
-                      }}
-                    />
+                />
+              ) : (
+                <DayPicker
+                  placeholder={props.selectedId}
+                  selectedId={props.selectedId}
+                  getDateSelectedId={(dateSelectedId) => {
+                    props.getDateSelectedId(dateSelectedId);
+                  }}
+                />
+              )}
+            </View>
+          }
+        >
+          <DayFilterPickerModal
+            getDateSelectedId={(dateSelectedId) => {
+              props.getDateSelectedId(dateSelectedId);
+            }}
+            selectedId={props.selectedId}
+            isDateRangeRequired={isDateRangeRequired}
+          />
+        </Popup>
+        {props.disableDownload &&
+          (!isBothFormatsDownload ? (
+            <TouchableOpacity
+              style={styles.downloadIconTouchable}
+              onPress={() => props.handleCSV()}
+            >
+              {props.isDownload ? (
+                <FileDownload color={'#9295A5'} height="20" width="20" />
+              ) : (
+                <ActivityIndicator
+                  size="small"
+                  color="#fff"
+                  style={styles.loadingStyle}
+                />
+              )}
+            </TouchableOpacity>
+          ) : (
+            <Popup
+              position={'bottom right'}
+              trigger={
+                <View style={styles.downloadIconTouchable}>
+                  {props.isDownload ? (
+                    <FileDownload color={'#9295A5'} height="20" width="20" />
                   ) : (
-                    <DayPicker
-                      placeholder={props.selectedId}
-                      selectedId={props.selectedId}
-                      getDateSelectedId={(dateSelectedId) => {
-                        props.getDateSelectedId(dateSelectedId);
-                      }}
+                    <ActivityIndicator
+                      size="small"
+                      color="#fff"
+                      style={styles.loadingStyle}
                     />
                   )}
                 </View>
               }
             >
-              <DayFilterPickerModal
-                getDateSelectedId={(dateSelectedId) => {
-                  props.getDateSelectedId(dateSelectedId);
-                }}
-                selectedId={props.selectedId}
-                isDateRangeRequired={isDateRangeRequired}
-              />
+              <View
+                style={[
+                  styles.popOverView,
+                  { backgroundColor: theme.dropDown.primary },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.popOverTitle,
+                    { color: colors.manatee.primary },
+                  ]}
+                >
+                  MORE OPTIONS
+                </Text>
+                {downloadButton('Download as PDF', props?.handlePDF)}
+                {downloadButton('Download as CSV', props?.handleCSV)}
+              </View>
             </Popup>
-          {props.disableDownload &&
-            (!isBothFormatsDownload ? (
-              <TouchableOpacity
-                style={styles.downloadIconTouchable}
-                onPress={() => props.handleCSV()}
-              >
-                {props.isDownload ? (
-                  <FileDownload color={'#9295A5'} height="20" width="20" />
-                ) : (
-                  <ActivityIndicator
-                    size="small"
-                    color="#fff"
-                    style={styles.loadingStyle}
-                  />
-                )}
-              </TouchableOpacity>
-            ) : (
-              <Popup
-                position={'bottom right'}
-                trigger={
-                  <View style={styles.downloadIconTouchable}>
-                    {props.isDownload ? (
-                      <FileDownload color={'#9295A5'} height="20" width="20" />
-                    ) : (
-                      <ActivityIndicator
-                        size="small"
-                        color="#fff"
-                        style={styles.loadingStyle}
-                      />
-                    )}
-                  </View>
+          ))}
+        {props.showPagination && (
+          <View style={styles.pagination}>
+            <Text style={styles.totalRecordText}>
+              {!isUndefined(props.startRecord) && !isUndefined(props.endRecord)
+                ? `${props.startRecord}-${props.endRecord} of ${props.totalCount}`
+                : ''}
+            </Text>
+            <TouchableOpacity
+              disabled={props.pageNo === 1 ? true : false}
+              onPress={() => {
+                props.onPreviousPage();
+              }}
+              style={styles.leftArrowStyle}
+            >
+              <img
+                src={
+                  props.pageNo === 1
+                    ? SVGS.LeftArrowCircleIcon
+                    : SVGS.LeftArrowCircleIconActive
                 }
-              >
-                <View style={[styles.popOverView, { backgroundColor: theme.dropDown.primary }]}>
-                  <Text style={[styles.popOverTitle, {color: colors.manatee.primary}]}>MORE OPTIONS</Text>
-                  {downloadButton('Download as PDF', props?.handlePDF)}
-                  {downloadButton('Download as CSV', props?.handleCSV)}
-                </View>
-              </Popup>
-            ))}
-          {props.showPagination && (
-            <View style={styles.pagination}>
-              <Text style={styles.totalRecordText}>
-                {!isUndefined(props.startRecord) && !isUndefined(props.endRecord)
-                  ? `${props.startRecord}-${props.endRecord} of ${props.totalCount}`
-                  : ''}
-              </Text>
-              <TouchableOpacity
-                disabled={props.pageNo === 1 ? true : false}
-                onPress={() => {
-                  props.onPreviousPage();
-                }}
-                style={styles.leftArrowStyle}
-              >
-                <img
-                  src={
-                    props.pageNo === 1
-                      ? SVGS.LeftArrowCircleIcon
-                      : SVGS.LeftArrowCircleIconActive
-                  }
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                disabled={props.pageNo === props.lastPage ? true : false}
-                onPress={() => {
-                  props.onNextPage();
-                }}
-                style={styles.rightArrowStyle}
-              >
-                <img
-                  src={
-                    props.pageNo === props.lastPage
-                      ? SVGS.RightArrowCircleIcon
-                      : SVGS.RightArrowCircleIconActive
-                  }
-                />
-              </TouchableOpacity>
-            </View>
-          )}
+                alt=""
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              disabled={props.pageNo === props.lastPage ? true : false}
+              onPress={() => {
+                props.onNextPage();
+              }}
+              style={styles.rightArrowStyle}
+            >
+              <img
+                src={
+                  props.pageNo === props.lastPage
+                    ? SVGS.RightArrowCircleIcon
+                    : SVGS.RightArrowCircleIconActive
+                }
+                alt=""
+              />
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
       {/* )} */}
     </View>

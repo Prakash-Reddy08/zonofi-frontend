@@ -79,14 +79,14 @@ export const CfaScreen: React.FC = () => {
 
     if (selectedFilters) {
       let temp: any[] = [];
-      let selectedStatus: any;
-      let selectedStates: any;
-      let filterResult: any;
+      let selectedStatus: any = [];
+      let selectedStates: any = [];
+      let filterResult: any = [];
       const findStatus = selectedFilters.find((x) => x[0] === 'CFA_Status');
       const findState = selectedFilters.find((x) => x[0] === 'States');
       selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
       selectedStates = !_.isUndefined(findState) ? findState[1] : [];
-      let final = selectedStates.filter((x) => x.selected).map((x) => x.id);
+      const final = selectedStates.filter((x) => x.selected).map((x) => x.id);
       selectedFilters
         .filter((x) => x[0] !== 'CFA_Status' && 'States')
         ?.map((x) => (temp = [...temp, ...x[1]]));
@@ -97,7 +97,7 @@ export const CfaScreen: React.FC = () => {
           .toString(),
         'selectedStatus'
       );
-      let finalStatus = selectedStatus
+      const finalStatus = selectedStatus
         .filter((x) => x.selected)
         .map((x) => x.id)
         .toString();
@@ -245,10 +245,10 @@ export const CfaScreen: React.FC = () => {
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               searchData: SearchResponse?.data?.cfas,
+              placeholderText: 'Search by CFA Name, Mobile Number, CFA Code',
               showSearchCard: showSearchCard,
               isLoading: SearchResponse?.isLoading,
             }}
-            placeholderText="Search by CFA Name, Mobile Number, CFA Code"
           />
         </View>
         <AppliedSmartFilterView />

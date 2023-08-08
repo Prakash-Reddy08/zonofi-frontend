@@ -23,14 +23,19 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { STRINGS } from '../../Payments/strings';
 import moment from 'moment-timezone';
-import { useNavigation, useRoute } from '@react-navigation/native';
 import Card from '../ViewAll/Card';
 import { updateDateFilters } from '../helpers/helpers';
 import useDaybookPage from '../DateFilter/custom-hooks/getDaybookScreen';
 import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePickerModal';
 import ReactTable from '../../ReactTable';
 import { getMapOfPaymentsModeCode, PaymentModeObj } from '../../Payments';
-import { ThemeContext, downloadText } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ThemeContext,
+  downloadText,
+  getZonoMoneyRoute,
+} from '@zonofi/shared';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const borderColors = [
   Colors.zonoMellowYellow,
@@ -47,8 +52,8 @@ const borderColors = [
 const CollectionSummary = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const route = useRoute();
-  const navigation = useNavigation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
     selectedDateFilters[SelectedDateFilterType.TEAM_MEMBER_COLLECTION_SUMMARY];
@@ -74,7 +79,7 @@ const CollectionSummary = () => {
       endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 23:59:59`,
-      teamMemberId: route.params['teamMemeberId'],
+      teamMemberId: searchParams.get('teamMemeberId'),
     };
     fetchCollectionReport(payload);
   };
@@ -88,24 +93,17 @@ const CollectionSummary = () => {
       endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 23:59:59`,
-      teamMemberId: route.params['teamMemeberId'],
+      teamMemberId: searchParams.get('teamMemeberId'),
     };
     fetchSummary(payload);
   };
 
   const navigateDetailPage = (id, inviteId) => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('payments', {
-      screen: 'details',
-      params: {
-        id: id,
-        inviteId: inviteId,
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.PAYMENT_DETAILS
+      )}?id=${id}&inviteId=${inviteId}`
+    );
   };
 
   const [getCustomerPartyAccount] = useLazyGetCustomerPartyAccountQuery();
@@ -117,7 +115,7 @@ const CollectionSummary = () => {
     await getCustomerList({
       workspaceId: workspaceId,
     });
-    let ledgerDate = {
+    const ledgerDate = {
       startDate: customerState?.ledgerSearchFilterInputs.startDate,
       endDate: customerState?.ledgerSearchFilterInputs?.endDate,
     };
@@ -129,10 +127,12 @@ const CollectionSummary = () => {
     };
     await getCustomerPartyAccount(payloadObj);
 
-    // @ts-ignore
-    navigation.navigate('customers', {
-      screen: 'profile',
-    });
+    navigate(
+      getZonoMoneyRoute(
+        ALL_ROUTES.CUSTOMER_BASE_ROUTE,
+        ALL_ROUTES.CUSTOMER_PROFILE
+      )
+    );
   };
 
   const [isDownload, setIsDownload] = useState(true);
@@ -140,15 +140,13 @@ const CollectionSummary = () => {
   const handleDownload = async (type) => {
     setDownloadType(type);
     setIsDownload(false);
-    let fromDate;
-    let toDate;
-    fromDate = moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
-    toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+    const fromDate = moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+    const toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
     downloadFile({
       sellerWorkspaceId: workspaceId,
       startDate: fromDate,
       endDate: toDate,
-      teamMemberId: route.params['teamMemeberId'],
+      teamMemberId: searchParams.get('teamMemeberId'),
       format: type,
     });
   };
@@ -157,7 +155,7 @@ const CollectionSummary = () => {
     if (downloadResponse?.isSuccess && !downloadResponse?.isFetching) {
       downloadText(
         downloadResponse?.data,
-        `${route.params['teamMemeberId']}.${
+        `${searchParams.get('teamMemeberId')}.${
           downloadType === 'CSV' ? 'csv' : 'pdf'
         }`
       );

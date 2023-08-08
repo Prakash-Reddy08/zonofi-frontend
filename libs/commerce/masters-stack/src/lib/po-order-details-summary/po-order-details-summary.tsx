@@ -77,7 +77,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     {
       id: 'totalOrderValue',
       header: 'Total Order Value',
-      value: getFormattedAmount(totalOrderValue),
+      value: getFormattedAmount(Number(totalOrderValue.toFixed(2))),
       bold: true,
     },
     {
@@ -156,7 +156,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     },
   ];
 
-  const itemWidth = width / 6;
+  const itemWidth = 1500 / 6;
 
   const displayData = (data: SummaryItem[]) => {
     return (
@@ -171,7 +171,8 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
                   list={
                     <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
                       <OrderTypeTag
-                        orderType={item.value}
+                        type={item.value}
+                        category="Order"
                         fileDateTime={summary?.uploadedDate}
                         downloadFile={onDownload}
                       />

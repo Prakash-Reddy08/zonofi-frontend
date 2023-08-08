@@ -1,144 +1,165 @@
 import React from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import {
-  CreateSchemesScreen,
-  EmptyOrderScreen,
-  LoadingScreen,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useRoutes,
+} from 'react-router-dom';
+import {
   OrderScreen,
   OrderDetailsScreen,
   SchemesScreen,
   LedgerScreen,
-  CfaScreen,
   ProductsScreen,
-  PaymentDetailsScreen,
-  DivisionScreen,
   DivisionsScreen,
-  WorkspaceScreen,
-  CustomersGroupsScreen,
-  ConfigCustomersScreen,
   PoOrderDetailsScreen,
   UploadOrderProductsMappingScreen,
   CustomersScreen,
   CfaOrderScreen,
   SearchAndAddProductsScreen,
-  CfaUploadOrderSelectCustomerScreen
+  CfaUploadOrderSelectCustomerScreen,
+  ReturnsScreen,
+  UploadReturnBatchLookupScreen,
+  ManualReturnScreen,
+  ReturnsDetailsScreen,
 } from '../../screens';
-import { ROUTES } from '../routes';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
+} from '@zonofi/shared';
 
 export const AppNavigator = () => {
   return (
-    <BrowserRouter>
-      <LoadingScreen />
+    <>
       <Routes>
-        <Route path={ROUTES.PRINCIPAL_ORDER_LIST} element={<OrderScreen />} />
+        {/* 
+       
         <Route
-          path={ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING}
-          element={<UploadOrderProductsMappingScreen />}
+          path={ROUTES.PRINCIPAL_UPLOAD_RETURN}
+          element={<UploadReturnBatchLookupScreen />}
         />
+        */}
         <Route
-          path={ROUTES.CFA_CREATE_ORDER_MAPPING}
-          element={<UploadOrderProductsMappingScreen />}
-        />
-        <Route
-          path={ROUTES.CFA_CREATE_ORDER_SELECT_CUSTOMER}
-          element={<CfaUploadOrderSelectCustomerScreen />}
-        />
-        <Route path={ROUTES.CFA_ORDER_LIST} element={<CfaOrderScreen />} />
-        <Route path={ROUTES.SALES_ORDER_LIST} element={<OrderScreen />} />
-        <Route
-          path={ROUTES.PRINCIPAL_ORDER_DETAILS_SCREEN}
-          element={<OrderDetailsScreen />}
-        />
-        <Route
-          path={ROUTES.CFA_ORDER_DETAILS_SCREEN}
-          element={<OrderDetailsScreen />}
-        />
-        <Route
-          path={ROUTES.PRINCIPAL_PO_ORDER_DETAILS_SCREEN}
+          path={ALL_ROUTES.TRACK_PO_VIEW_DETAILS}
           element={<PoOrderDetailsScreen />}
         />
         <Route
-          path={ROUTES.SALES_ORDER_DETAILS_SCREEN}
-          element={<OrderDetailsScreen />}
-        />
-        <Route
-          path={ROUTES.COMMUNICATION_ORDER_DETAILS}
-          element={<OrderDetailsScreen />}
-        />
-        <Route
-          path={ROUTES.EMPTY_ORDERS_SCREEN}
-          element={<EmptyOrderScreen />}
-        />
-        <Route
-          path={ROUTES.PRINCIPAL_SCHEMES_SCREEN}
-          element={<SchemesScreen />}
-        />
-        <Route path={ROUTES.SALES_SCHEMES_SCREEN} element={<SchemesScreen />} />
-        <Route
-          path={ROUTES.CREATE_SCHEMES_SCREEN}
-          element={<CreateSchemesScreen />}
-        />
-        <Route
-          path={ROUTES.PRINCIPAL_LEDGER_SCREEN}
-          element={<LedgerScreen />}
-        />
-        <Route path={ROUTES.SALES_LEDGER_SCREEN} element={<LedgerScreen />} />
-        <Route path={ROUTES.CFA_LEDGER_SCREEN} element={<LedgerScreen />} />
-        <Route
-          path={ROUTES.PRINCIPAL_LEDGER_PAYMENT_DETAILS_SCREEN}
-          element={<PaymentDetailsScreen />}
-        />
-        <Route
-          path={ROUTES.SALES_LEDGER_PAYMENT_DETAILS_SCREEN}
-          element={<PaymentDetailsScreen />}
-        />
-        <Route
-          path={ROUTES.PRINCIPAL_PRODUCTS_SCREEN}
-          element={<ProductsScreen />}
-        />
-        <Route
-          path={ROUTES.SALES_PRODUCTS_SCREEN}
-          element={<ProductsScreen />}
-        />
-        <Route path={ROUTES.CFA_PRODUCTS_SCREEN} element={<ProductsScreen />} />
-        <Route path={ROUTES.CFA_SCHEMES_SCREEN} element={<SchemesScreen />} />
-        <Route
-          path={ROUTES.CFA_DIVISIONS_SCREEN}
-          element={<DivisionScreen />}
-        />
-
-        <Route path={ROUTES.CFA_SCREEN} element={<CfaScreen />} />
-        <Route path={ROUTES.DIVISIONS_SCREEN} element={<DivisionScreen />} />
-        <Route
-          path={ROUTES.CONFIG_SETTINGS_DIVISIONS_SCREEN}
-          element={<DivisionsScreen />}
-        />
-        <Route
-          path={ROUTES.CONFIG_SETTINGS_WORKSSPACE_SCREEN}
-          element={<WorkspaceScreen />}
-        />
-        <Route
-          path={ROUTES.CONFIG_SETTINGS_CUSTOMERS_SCREEN}
-          element={<ConfigCustomersScreen />}
-        />
-        <Route
-          path={ROUTES.CONFIG_SETTINGS_CUSTOMERS_GROUPS_SCREEN}
-          element={<CustomersGroupsScreen />}
-        />
-        <Route path={ROUTES.CUSTOMERS_SCREEN} element={<CustomersScreen />} />
-        <Route
-          path={ROUTES.CFA_CUSTOMERS_SCREEN}
-          element={<CustomersScreen />}
-        />
-        <Route
-          path={ROUTES.SEARCH_AND_ADD_SCREEN}
-          element={<SearchAndAddProductsScreen />}
-        />
-        <Route
-          path={ROUTES.CFA_SEARCH_AND_ADD_SCREEN}
+          path={ALL_ROUTES.MANUAL_ORDER}
           element={<SearchAndAddProductsScreen />}
         />
       </Routes>
-    </BrowserRouter>
+      {useRoutes(
+        [
+          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
+          ALL_ROUTES.LEDGERS_LIST,
+        ].map((path) => ({ path, element: <LedgerScreen /> }))
+      )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+          ALL_ROUTES.PRODUCTS_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+        ].map((path) => ({ path, element: <ProductsScreen /> }))
+      )}
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
+          ALL_ROUTES.SCHEMES_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.SCHEMES_LIST,
+        ].map((path) => ({ path, element: <SchemesScreen /> }))
+      )}
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+          CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER,
+          PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+        ].map((path) => ({
+          path,
+          element: <CustomersScreen />,
+        }))
+      )}
+      {useRoutes(
+        [ALL_ROUTES.ORDERS_LIST, PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST].map(
+          (path) => ({
+            path,
+            element: <OrderScreen />,
+          })
+        )
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.ORDERS_LIST].map((path) => ({
+          path,
+          element: <CfaOrderScreen />,
+        }))
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.CUSTOMERS_MANUAL_ORDER].map((path) => ({
+          path,
+          element: <SearchAndAddProductsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER,
+          ALL_ROUTES.UPLOAD_ORDER,
+        ].map((path) => ({
+          path,
+          element: <UploadOrderProductsMappingScreen />,
+        }))
+      )}
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
+          ALL_ROUTES.ORDERS_VIEW_DETAILS,
+          PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
+        ].map((path) => ({
+          path,
+          element: <OrderDetailsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER].map((path) => ({
+          path,
+          element: <CfaUploadOrderSelectCustomerScreen />,
+        }))
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST].map((path) => ({
+          path,
+          element: <DivisionsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [
+          ALL_ROUTES.RETURNS_LIST,
+          CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST,
+        ].map((path) => ({
+          path,
+          element: <ReturnsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [ALL_ROUTES.MANUAL_RETURN, CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN].map(
+          (path) => ({
+            path,
+            element: <ManualReturnScreen />,
+          })
+        )
+      )}
+      {useRoutes(
+        [
+          ALL_ROUTES.RETURNS_VIEW_DETAILS,
+          CFA_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
+          PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
+        ].map((path) => ({
+          path,
+          element: <ReturnsDetailsScreen />,
+        }))
+      )}
+    </>
   );
 };

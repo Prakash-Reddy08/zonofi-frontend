@@ -11,7 +11,7 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 import React, { useState } from 'react';
 import IframeComm from 'react-iframe-comm';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { useNavigate } from 'react-router-dom';
@@ -37,7 +37,8 @@ interface OrdersDetailsPayload {
 export const OrderDetailsScreen: React.FC = () => {
   const token = useAppSelector(getToken);
   const [queryParameters] = useSearchParams();
-  const orderId = queryParameters.get('oid');
+  const location = useLocation();
+  const orderId = location?.pathname?.split('/')[5];
   const navigate = useNavigate();
   const selectedChannel = useAppSelector(getSelectedChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);

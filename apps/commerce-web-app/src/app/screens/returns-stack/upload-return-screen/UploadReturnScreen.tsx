@@ -1,0 +1,448 @@
+import React, { useContext, useEffect, useState } from 'react';
+import LinearGradient from 'react-native-linear-gradient';
+import {
+  ThemeContext,
+  Strings,
+  Button,
+  colors,
+  getFileSize,
+  Modal,
+} from '@zonofi/shared';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { TouchableOpacity } from 'react-native';
+import _ from 'lodash';
+import { SVGS } from '@zonofi/commerce-design-system';
+
+export interface UploadReturnScreenProps {
+  fileUploaded: boolean;
+  uploadedFileDetails: File;
+  openFileSelector: () => void;
+  uploadFile: () => void;
+  cancelUpload: () => void;
+}
+
+const ALLOWED_MIME_TYPES = [
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/csv',
+  'text/plain',
+  'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
+  'application/pdf',
+];
+
+export const UploadReturnScreen: React.FC<UploadReturnScreenProps> = ({
+  fileUploaded,
+  uploadedFileDetails,
+  openFileSelector,
+  uploadFile,
+  cancelUpload,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const textStyle = {
+    color: theme.text.primary,
+  };
+  const [error, setError] = useState('');
+  const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
+  const [cancelUploadWarningModal, setCancelUploadWarningModal] =
+    useState(false);
+
+  useEffect(() => {
+    if (uploadedFileDetails) {
+      const fileSize = getFileSize(uploadedFileDetails.size);
+      if (fileSize.size > 5 && fileSize.unit === 'mb') {
+        setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
+      } else if (!ALLOWED_MIME_TYPES.includes(uploadedFileDetails.type)) {
+        setError(Strings.INVALID_FILE_FORMAT_ERROR);
+      } else {
+        setFileSize(fileSize);
+        setError('');
+      }
+    }
+  }, [uploadedFileDetails]);
+
+  const renderCancelUploadModal = () => {
+    return (
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
+            <Image
+              source={{ uri: SVGS.WarningSymbol }}
+              style={{
+                height: 100,
+                width: 100,
+              }}
+            />
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Warning!
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Please wait while the return file is being uploaded. if you still
+              choose to cancel, the return will not be created.
+            </Text>
+          </View>
+        </View>
+        <View style={styles.warningModalButtonContainer}>
+          <TouchableOpacity
+            style={[styles.warningModalReturnButton]}
+            onPress={() => {
+              cancelUpload();
+              setCancelUploadWarningModal(false);
+            }}
+          >
+            <Text
+              style={[
+                styles.warningCancelButtonText,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Proceed to Cancel
+            </Text>
+          </TouchableOpacity>
+          <Button
+            variant={'gradient'}
+            text={'Close'}
+            onPress={() => setCancelUploadWarningModal(false)}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              {
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              },
+              { ...styles.warningModalButton },
+            ]}
+            outerStyle={styles.warningModalButtonOuterStyle}
+          />
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{
+        flex: 1,
+      }}
+    >
+      <View
+        style={[
+          styles.contentContainer,
+          {
+            backgroundColor: theme.dropDown.background,
+          },
+        ]}
+      >
+        <View style={styles.contentMain}>
+          <View style={styles.contentSectionOne}>
+            <Text
+              style={[
+                textStyle,
+                styles.title,
+                {
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                },
+              ]}
+            >
+              {Strings.UPLOAD_RETURN}
+            </Text>
+            <Text
+              style={[
+                textStyle,
+                {
+                  fontFamily: theme.fontConfig.light.fontFamily,
+                },
+              ]}
+            >
+              {Strings.UPLOAD_RETURN_DESC}
+            </Text>
+          </View>
+          <View style={styles.contentSectionTwo}>
+            {fileUploaded ? (
+              <View
+                style={[
+                  styles.fileBox,
+                  { backgroundColor: theme.dropDown.primary },
+                ]}
+              >
+                <Icon
+                  type="antdesign"
+                  name="file1"
+                  color={textStyle.color}
+                  size={24}
+                  style={styles.uploadIcon}
+                />
+                <Text
+                  style={[
+                    textStyle,
+                    styles.fileName,
+                    {
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  {uploadedFileDetails?.name}
+                </Text>
+                <View style={styles.flexRow}>
+                  <Text style={[styles.fileTypes, theme.fontConfig.italic]}>
+                    {`${fileSize.size} ${fileSize.unit} - `}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.fileTypes,
+                      {
+                        ...theme.fontConfig.italic,
+                        color: !_.isEmpty(error)
+                          ? theme.status.danger
+                          : theme.status.success,
+                      },
+                    ]}
+                  >
+                    {!_.isEmpty(error) ? error : `Uploaded`}
+                  </Text>
+                </View>
+                <View
+                  style={{
+                    backgroundColor: !_.isEmpty(error)
+                      ? theme.status.danger
+                      : theme.status.success,
+                    height: 3,
+                    borderRadius: 5,
+                    width: 150,
+                    alignSelf: 'center',
+                    marginVertical: 10,
+                  }}
+                />
+                {!_.isEmpty(error) ? (
+                  <Text
+                    style={{
+                      ...theme.fontConfig.bold,
+                      color: colors.steelBlue.color,
+                      fontSize: 14,
+                    }}
+                    onPress={() => cancelUpload()}
+                  >
+                    Reupload File
+                  </Text>
+                ) : (
+                  <Text
+                    style={{
+                      ...theme.fontConfig.bold,
+                      color: colors.steelBlue.color,
+                      fontSize: 14,
+                    }}
+                    onPress={() => setCancelUploadWarningModal(true)}
+                  >
+                    Cancel Upload
+                  </Text>
+                )}
+              </View>
+            ) : (
+              <TouchableOpacity
+                style={[
+                  styles.fileBox,
+                  { backgroundColor: theme.dropDown.primary },
+                ]}
+                onPress={openFileSelector}
+              >
+                <Icon
+                  type="feather"
+                  name="upload"
+                  color={textStyle.color}
+                  size={24}
+                  style={styles.uploadIcon}
+                />
+                <Text
+                  style={[
+                    textStyle,
+                    {
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  Upload Return File
+                </Text>
+                <Text
+                  style={[
+                    styles.fileTypes,
+                    {
+                      fontFamily: theme.fontConfig.italic.fontFamily,
+                    },
+                  ]}
+                >
+                  {Strings.UPLOAD_RETURN_FILE_TYPES}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
+          <Button
+            disabled={!(fileUploaded && _.isEmpty(error))}
+            variant={fileUploaded && _.isEmpty(error) ? 'gradient' : 'plain'}
+            text={'Continue'}
+            onPress={uploadFile}
+            gradientColors={Object.values(theme.gradientButton)}
+            plainColor={theme.disabledButton.background}
+            textStyle={[
+              theme.fontConfig.bold,
+              {
+                color:
+                  fileUploaded && _.isEmpty(error)
+                    ? colors.white.color
+                    : theme.disabledButton.text,
+              },
+            ]}
+          />
+        </View>
+      </View>
+      <Modal
+        open={cancelUploadWarningModal}
+        onClickClose={() =>
+          setCancelUploadWarningModal(!cancelUploadWarningModal)
+        }
+        modalContent={renderCancelUploadModal()}
+        customModalStyle={{
+          width: '30%',
+          padding: '2%',
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
+    </LinearGradient>
+  );
+};
+
+const styles = StyleSheet.create({
+  contentContainer: {
+    margin: 10,
+    marginTop: 0,
+    paddingHorizontal: '2%',
+    paddingVertical: '2%',
+    borderRadius: 6,
+    flex: 1,
+    textAlign: 'center',
+  },
+  contentMain: {
+    width: '40%',
+    height: '100%',
+    alignSelf: 'center',
+  },
+  contentSectionOne: {
+    // flex: 1,
+    height: '30%',
+  },
+  title: {
+    fontWeight: '800',
+    fontSize: 30,
+  },
+  contentSectionTwo: {
+    flex: 1,
+    textAlign: 'left',
+  },
+  fileBox: {
+    width: '100%',
+    height: '50%',
+    border: '2px dashed #D5DBE8',
+    padding: '5%',
+    textAlign: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+  },
+  button: {
+    padding: 15,
+    borderRadius: 6,
+    backgroundColor: '#DFE0E0',
+  },
+  nextStep: {
+    color: '#9295A5',
+  },
+  fileTypes: {
+    color: '#9295A5',
+  },
+  buttonText: {
+    color: '#808285',
+  },
+  uploadIcon: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: '1%',
+  },
+  fileName: {
+    marginBottom: 6,
+  },
+  flexRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+
+  warningModalContentSectionOne: {
+    width: '80%',
+    marginHorizontal: 'auto',
+    alignItems: 'center',
+  },
+  warningModalIconContainer: {
+    marginVertical: '5%',
+  },
+  warningModalTitleContainer: {
+    marginVertical: '3%',
+  },
+  warningModalTitle: {
+    fontSize: 26,
+  },
+  warningModalDescriptionContainer: {
+    marginVertical: '8%',
+    textAlign: 'center',
+    justifyContent: 'center',
+  },
+  warningModalDescription: {
+    fontSize: 15,
+    marginBottom: '2%',
+  },
+  warningModalButtonContainer: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  warningModalReturnButton: {
+    width: '45%',
+    marginRight: '1%',
+    paddingVertical: '1%',
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  warningModalButton: {
+    fontSize: 15,
+  },
+  warningModalButtonOuterStyle: {
+    width: '45%',
+  },
+  warningCancelButtonText: {
+    color: '#5281B0',
+  },
+});

@@ -27,13 +27,20 @@ import { useTheme, Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import Header from '../header';
 import _ from 'lodash';
-import { ThemeContext, LinearGradientCard, fontConfig } from '@zonofi/shared';
+import {
+  ThemeContext,
+  LinearGradientCard,
+  fontConfig,
+  ALL_ROUTES_VARIABLES,
+} from '@zonofi/shared';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const CreateGroups = (props) => {
   const [post, response] = useCreateGroupHierarchyMutation();
 
   const theme2 = useTheme() as any;
-  const linkTo = useLinkTo();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { colors, fonts, fontSize } = theme2;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -41,6 +48,10 @@ const CreateGroups = (props) => {
   const { route } = props;
   const [data, setData] = useState(new Map());
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const id = searchParams.get('id');
+  const name = searchParams.get('name');
+  const parentGroupId = searchParams.get('parentGroupId');
 
   useEffect(() => {
     buildData();
@@ -91,7 +102,7 @@ const CreateGroups = (props) => {
 
   const onSave = async () => {
     const obj: any = {
-      groupsHierarchyDimensionsId: route?.params?.id,
+      groupsHierarchyDimensionsId: id,
       groups: Array.from(data.values()).filter((item) => {
         if (item?.name) {
           return item;
@@ -99,8 +110,8 @@ const CreateGroups = (props) => {
       }),
     };
 
-    if (route?.params?.parentGroupId !== 'undefined') {
-      obj.parentGroupId = route?.params?.parentGroupId;
+    if (parentGroupId !== 'undefined') {
+      obj.parentGroupId = parentGroupId;
     }
     // const response = await createGroupsForHierarchy({
     //   workspaceId: workspaceData.id,
@@ -116,7 +127,7 @@ const CreateGroups = (props) => {
     }).unwrap();
 
     if (!_.isEmpty(response)) {
-      linkTo(`/admin/hierarchy/group?groupId=${response[0].id}`);
+      navigate(ALL_ROUTES_VARIABLES.HIERARCHY_GROUP(response[0].id));
     }
   };
 
@@ -128,10 +139,7 @@ const CreateGroups = (props) => {
 
   return (
     <View style={{ flex: 1 }}>
-      <Header
-        title={route?.params?.name}
-        goBack={() => props.navigation.goBack()}
-      />
+      <Header title={name} goBack={() => navigate(-1)} />
       <LinearGradientCard
         cardStyle={{
           width: '99%',
@@ -160,9 +168,7 @@ const CreateGroups = (props) => {
                   <TextInput
                     maxLength={60}
                     placeholderTextColor={theme.input.placeHolder}
-                    placeholder={`Enter a name for ${route?.params?.name} ${
-                      index + 1
-                    }`}
+                    placeholder={`Enter a name for ${name} ${index + 1}`}
                     style={[
                       fonts.regular,
                       fontSize.p2,
@@ -216,7 +222,7 @@ const CreateGroups = (props) => {
                 },
               ]}
             >
-              {`Add ${route?.params?.name}`}
+              {`Add ${name}`}
             </Text>
           </TouchableOpacity>
         </ScrollView>

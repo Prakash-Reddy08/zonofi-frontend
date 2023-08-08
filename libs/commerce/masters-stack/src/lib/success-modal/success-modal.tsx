@@ -1,33 +1,29 @@
-import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '@zonofi/commerce-design-system';
-import {
-  getPrincipalWorkspaceDetails,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
 import { Button, Modal, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text } from 'react-native';
 import { View, Image } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
-export interface CheckoutSuccessModalProps {
+export interface SuccessModalProps {
   open: boolean;
   onClose: () => void;
-  orderCounts: number;
+  successMessage: JSX.Element;
+  buttonText: string;
+  onButtonPress: () => void;
 }
 
-export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
+export const SuccessModal: React.FC<SuccessModalProps> = ({
   open,
   onClose,
-  orderCounts,
+  successMessage,
+  buttonText,
+  onButtonPress,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const cfaView = selectedPrincipal.isCfa;
-
-  const navigation = useNavigation();
 
   return (
     <Modal
@@ -65,23 +61,12 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
               >
                 Congratulations!
               </Text>
-              <Text
-                style={{
-                  fontSize: 16,
-                  ...theme.fontConfig.regular,
-                  color: theme.text.primary,
-                  width: '70%',
-                  textAlign: 'center',
-                }}
-              >
-                <strong>{orderCounts} Orders </strong>
-                has been created and submitted successfully.
-              </Text>
+                {successMessage}
             </View>
           </View>
           <Button
             variant="gradient"
-            text="Go to Orders"
+            text={buttonText}
             outerStyle={{ width: '80%', alignSelf: 'center' }}
             style={{
               borderRadius: 6,
@@ -94,16 +79,7 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
               { fontSize: 16, color: colors.white.color },
             ]}
             gradientColors={Object.values(theme.gradientFilter)}
-            onPress={() => {
-              onClose();
-              if (cfaView) {
-                // @ts-ignore
-                navigation.navigate('orders');
-              } else {
-                // @ts-ignore
-                navigation.navigate('principal', { screen: 'orders' });
-              }
-            }}
+            onPress={onButtonPress}
           />
         </View>
       }
@@ -111,4 +87,4 @@ export const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   );
 };
 
-export default CheckoutSuccessModal;
+export default SuccessModal;

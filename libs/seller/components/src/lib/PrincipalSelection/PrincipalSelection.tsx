@@ -11,6 +11,7 @@ import {
   getPrincipalWorkspaceDetails,
   getSelectedPrincipal,
   getWorkspaceId,
+  selectWorkspace,
   updateSelectedPrincipal,
   useAppSelector,
   useLazyGetCustomerSummaryQuery,
@@ -58,6 +59,8 @@ const PrincipalSelectionScreen = () => {
 
   React.useEffect(() => {
     if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
+      //@ts-ignore
+      dispatch(selectWorkspace(linkedWorkSpaces[0]));
       dispatch(
         updateSelectedPrincipal({
           customerName: linkedWorkSpaces[0].spaceName,

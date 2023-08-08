@@ -4,6 +4,8 @@ import {
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
   ThemeContext,
 } from '@zonofi/shared';
 import {
@@ -22,12 +24,14 @@ import {
   getSearchKey,
   POLines,
   updateSearchKey,
+  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import {
-  DetailsHeader,
+  OrderDetailsHeader,
   PODetailsSearchCard,
   PoOrderDetailsList,
   PoOrderDetailsSummary,
@@ -39,7 +43,6 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { useFocusEffect } from '@react-navigation/native';
 import moment from 'moment';
 
 export const PoOrderDetailsScreen: React.FC = () => {
@@ -60,6 +63,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('pts');
 
   const columnConfig = useAppSelector(getConfigByTableKey('trackPODetails'));
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
 
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [fetchSearch, responseSearch] = useGetTrackPODetailsMutation();
@@ -68,14 +74,17 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
 
   const [filterEmpty, setFilterEmpty] = useState(false);
-
-  const poFileId = searchParams.get('oid');
+  const poFileId = location?.pathname?.split('/')[6];
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
-    navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
-      state: location.state,
-    });
+    navigate(
+      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+        ALL_ROUTES.ORDERS_LIST,
+      {
+        state: { selectedTab: selectedTab },
+      }
+    );
   };
 
   const currentTheme = useContext(ThemeContext);
@@ -179,14 +188,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   // clear the applied filters on unmount
-  useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-        dispatch(updateSearchKey(''));
-      };
-    }, [])
-  );
+  useEffect(() => {
+    return () => {
+      dispatch(clearAppliedFilter());
+      dispatch(updateSearchKey(''));
+    };
+  }, []);
 
   const cancelSearch = () => {
     const params = {
@@ -261,11 +268,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
         pts={getFormattedAmount(Number(item?.unitPrice))}
         tax={getFormattedAmount(Number(item?.taxAmount))}
         status={item?.status ?? '-'}
-        orderedAmt={getFormattedAmount((Number(item.linePriceWithTax)))}
+        orderedAmt={getFormattedAmount(Number(item.linePriceWithTax))}
         orderedQty={item?.quantity?.toString()}
-        invoicedItems={
-          item?.invoice?.totalItems?.toString() ?? '-'}
-        invoiceAmt={getFormattedAmount(Number(item.invoice?.totalAmount)) || '-'}
+        invoicedItems={item?.invoice?.totalItems?.toString() ?? '-'}
+        invoiceAmt={
+          getFormattedAmount(Number(item.invoice?.totalAmount)) || '-'
+        }
         enableDivider={true}
       />
     );
@@ -282,7 +290,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1, paddingBottom: '0.2%', marginHorizontal: 10 }}
     >
-      <DetailsHeader
+      <OrderDetailsHeader
         value={response?.data?.poNumber ?? '-'}
         isDownloading={isDownLoading}
         goBack={goBack}

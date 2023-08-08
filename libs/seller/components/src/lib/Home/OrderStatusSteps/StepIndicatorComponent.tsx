@@ -54,22 +54,22 @@ const customStyles = {
   currentStepLabelColor: '#4285F4',
 };
 
-export interface StepIndicatorComponentProps{
+export interface StepIndicatorComponentProps {
   tourRef: MutableRefObject<any>;
 }
 
-const StepIndicatorComponent = ({tourRef}: StepIndicatorComponentProps) => {
+const StepIndicatorComponent = ({ tourRef }: StepIndicatorComponentProps) => {
   const currentTheme = useContext(ThemeContext);
 
   const { theme } = currentTheme;
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
   const navigateProdcuts = () => {
-    dispatch(updateBrowseProducts(true))
-    //@ts-ignore
-    navigation.navigate('principal',{
-      screen:'products'
-    })
-  }
+    dispatch(updateBrowseProducts(true));
+    // //@ts-ignore
+    // navigation.navigate('principal',{
+    //   screen:'products'
+    // })
+  };
   const renderLabel = ({ position, stepStatus, label, currentPosition }) => {
     return (
       <View style={[styles.container, { marginTop: position === 0 ? 38 : 36 }]}>
@@ -96,23 +96,29 @@ const StepIndicatorComponent = ({tourRef}: StepIndicatorComponentProps) => {
         )}
         {data[position]?.stepDescription && (
           <TouchableOpacity
-            onPress={() =>
-              position === 0
-                ? 
-                navigateProdcuts()
-                : ''
-            }
+            onPress={() => (position === 0 ? navigateProdcuts() : '')}
             style={{
               //@ts-ignore
               cursor: position === 0 ? 'pointer' : '',
             }}
           >
-            <View style={{ display: 'flex', flexDirection: 'row', alignItems: 'center'}}>
+            <View
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}
+            >
               <Text
                 style={{
                   fontSize: 12,
-                  color: position === 0 ? '#4481B4' : theme.enableEdit ? '#808285' : '#808285',
-                  fontFamily: theme.fontConfig.bold.fontFamily
+                  color:
+                    position === 0
+                      ? '#4481B4'
+                      : theme.enableEdit
+                      ? '#808285'
+                      : '#808285',
+                  fontFamily: theme.fontConfig.bold.fontFamily,
                 }}
               >
                 {data[position]?.stepDescription}

@@ -1,26 +1,24 @@
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import React from 'react';
 import { AddMobileForm } from '@zonofi/seller-auth-stack';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useParams, useNavigate } from 'react-router-dom';
 
 export const AddMobileScreen: React.FC = () => {
-  const navigation = useNavigation();
-  const route = useRoute() as any;
+  const navigate = useNavigate();
+  const { email } = useParams();
 
   const navigateToOtpScreen = (value: string, isMobile?: boolean) => {
-    // @ts-ignore
-    navigation.navigate('otp', {
-      value: value,
-      isMobile: isMobile,
+    navigate('/otp', {
+      state: {
+        value: value,
+        isMobile: isMobile,
+      },
     });
   };
 
   return (
     <PatternedBackdrop>
-      <AddMobileForm
-        email={route.params?.email}
-        navigateToOtpScreen={navigateToOtpScreen}
-      />
+      <AddMobileForm email={email} navigateToOtpScreen={navigateToOtpScreen} />
     </PatternedBackdrop>
   );
 };

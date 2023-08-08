@@ -4,7 +4,10 @@ import Popup from 'reactjs-popup';
 import Menu from './Menu';
 import ArrowUpIcon from './Icons/ArrowUpIcon';
 
-const Tooltip = () => {
+interface TooltipProps {
+  disabled?: boolean;
+}
+const Tooltip: React.FC<TooltipProps> = ({ disabled }) => {
   return (
     <View>
       <Popup
@@ -17,7 +20,7 @@ const Tooltip = () => {
         on={['hover', 'focus']}
         closeOnDocumentClick
       >
-        <Menu />
+        <Menu disabled={disabled} />
       </Popup>
     </View>
   );

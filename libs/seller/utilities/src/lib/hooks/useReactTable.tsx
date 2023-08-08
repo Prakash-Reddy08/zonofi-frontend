@@ -15,11 +15,19 @@ import {
   CustomPopUp,
   CustomSvg,
   ProductDeletePopUp,
+  SearchDropDown,
 } from '@zonofi/shared';
 import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
-
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import _ from 'lodash';
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig>,
@@ -316,21 +324,85 @@ export const useReactTableCell = (
         return (
           <View style={cellStyles.multiLineCellStyle}>
             <View>
-              {value.map((line: any) => (
-                <Text
-                  onPress={
-                    isHyperlink
-                      ? () => handleNavigate(data?.row.original?.id)
-                      : undefined
-                  }
-                  style={cellStyles.multiLineCellTextStyle}
-                >
-                  {line}
-                </Text>
+              {value?.map((line: any) => (
+                <Text style={cellStyles.multiLineCellTextStyle}>{line}</Text>
               ))}
             </View>
           </View>
         );
+      case 'dropdown':
+        return value.list ? (
+          <SearchDropDown
+            optionList={value.list}
+            initialValue={value.selectedValue || value.list[0]}
+            disableSearch={value?.disable}
+          />
+        ) : null;
+      case 'textinput':
+        return (
+          <View
+            style={{
+              paddingVertical: 5,
+              paddingHorizontal: 3,
+              borderRadius: 4,
+              borderColor: theme.dropDown.borderColor,
+              borderWidth: 1,
+            }}
+          >
+            <TextInput
+              defaultValue={value?.default}
+              placeholder={value?.placeHolder}
+              placeholderTextColor={theme.input.placeHolder}
+              style={{
+                width: '100%',
+                color: theme.text.primary,
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                textAlign: alignment === 'flex-end' ? 'right' : 'left',
+              }}
+              onBlur={(e) =>
+                value.handleChange &&
+                value.handleChange(e.nativeEvent.text, data?.row.original?.id)
+              }
+            />
+          </View>
+        );
+      case 'dropdownOrInput':
+        return value.list ? (
+          <SearchDropDown
+            optionList={value.list}
+            initialValue={value.selectedValue || value.list[0]}
+            onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
+          />
+        ) : (
+          <View
+            style={{
+              paddingVertical: 5,
+              paddingHorizontal: 3,
+              borderRadius: 4,
+              borderColor: theme.dropDown.borderColor,
+              borderWidth: 1,
+            }}
+          >
+            <TextInput
+              defaultValue={value?.default}
+              placeholder={value.placeHolder}
+              placeholderTextColor={theme.input.placeHolder}
+              style={{
+                width: '100%',
+                color: theme.text.primary,
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                textAlign: alignment === 'flex-end' ? 'right' : 'left',
+              }}
+              onBlur={(e) =>
+                value.handleChange &&
+                value.handleChange(e.nativeEvent.text, data?.row.original?.id)
+              }
+            />
+          </View>
+        );
+
       default:
         return (
           <View style={cellStyles.standardCellStyle}>

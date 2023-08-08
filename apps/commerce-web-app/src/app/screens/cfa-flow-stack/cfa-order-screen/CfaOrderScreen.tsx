@@ -6,6 +6,8 @@ import {
 import {
   LinearGradientCard,
   LoadingSpinner,
+  CFA_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
   ThemeContext,
   highlight,
   useComponentDidUpdate,
@@ -23,7 +25,6 @@ import {
   updateColumnToggleState,
   ListInputItemOptions,
   getSearchKey,
-  clearAppliedFilter,
   updateSearchKey,
   updateSearchActive,
 } from '@zonofi/seller-rtk-store';
@@ -78,7 +79,7 @@ export const CfaOrderScreen: React.FC = () => {
   const handleNavigate = (id: number) => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
-    navigate(`/admin/orderDetails?oid=${id}`, {
+    navigate(CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
       state: { selectedTab, pageNo, pageSize },
     });
   };
@@ -312,8 +313,12 @@ export const CfaOrderScreen: React.FC = () => {
           Orders
         </Text>
         <CreateOrderDropdown
-          uploadOrderFilePath={ROUTES.CFA_CREATE_ORDER_SELECT_CUSTOMER}
-          searchAndOrderPath={ROUTES.CFA_CUSTOMERS_SCREEN}
+          uploadOrderFilePath={
+            CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER
+          }
+          searchAndOrderPath={
+            CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER
+          }
           isCfa={true}
         />
       </View>
@@ -367,10 +372,10 @@ export const CfaOrderScreen: React.FC = () => {
             showSearchCard: showSearchCard,
             renderSearchCard: renderSearchCard,
             searchData: orderSearchResponse?.data?.order,
-            handleKeyEnter: () => {
-              handleKeyEnter();
-            },
+            handleKeyEnter: handleKeyEnter,
             isLoading: orderSearchResponse?.isLoading,
+            placeholderText:
+              'Search by Order Number, PO Number and Company Order Number',
           }}
           columnsFilter={{
             columns: additionalColumns,
@@ -383,16 +388,11 @@ export const CfaOrderScreen: React.FC = () => {
               );
             },
           }}
-          placeholderText={
-            'Search by Order Number, PO Number and Company Order Number'
-          }
         />
         <AppliedSmartFilterView />
-        <View style={{ zIndex: -1, flex: 1 }}>
+        <View style={{ flex: 1 }}>
           {response?.isLoading ? (
-            <View style={{ height: '100vh' }}>
-              <LoadingSpinner size={'large'} />
-            </View>
+            <LoadingSpinner size={'large'} />
           ) : (
               isSearchShow
                 ? !_.isEmpty(ordersEnterlistResponse?.data?.order)

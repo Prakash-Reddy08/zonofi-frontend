@@ -1,14 +1,15 @@
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import React from 'react';
 import { WorkspaceSuccessInfo } from '@zonofi/seller-onboarding-stack';
-import { useRoute } from '@react-navigation/native';
+import { useSearchParams } from 'react-router-dom';
 
 export const WorkspaceSuccessScreen: React.FC = () => {
-  const route = useRoute() as any;
+  const [searchParams] = useSearchParams();
+  const workspaceId = searchParams.get('workspaceId');
 
   return (
     <PatternedBackdrop>
-      <WorkspaceSuccessInfo workspaceId={route?.params?.workspaceId} />
+      <WorkspaceSuccessInfo workspaceId={workspaceId} />
     </PatternedBackdrop>
   );
 };

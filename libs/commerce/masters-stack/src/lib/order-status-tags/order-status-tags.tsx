@@ -60,18 +60,17 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
       case 'SUBMITTED BY CFA':
       case 'APPROVED':
       case 'CONFIRMED':
-      case 'ACKNOWLEDGED BY CFA':  
+      case 'ACKNOWLEDGED BY CFA':
       case 'ORDER SUBMITTED':
         return theme.orderStatusTags.submitted;
       case 'ORDER CREATED':
+      case 'WAITING FOR CONFIRMATION':
+      case 'TICKET CREATED':
         return theme.orderStatusTags.waiting;
       case 'REJECTED BY CFA':
       case 'Product Not Found':
       case 'TEMPLATE NOT FOUND':
         return theme.orderStatusTags.cancelled;
-      case 'WAITING FOR CONFIRMATION':
-      case 'TICKET CREATED':
-        return theme.orderStatusTags.waiting;
       case 'BILLED':
       case 'DISPATCHED':
         return theme.orderStatusTags.billed;

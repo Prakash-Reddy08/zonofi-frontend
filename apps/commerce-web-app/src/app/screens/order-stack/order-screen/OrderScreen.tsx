@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import moment from 'moment';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -17,6 +17,7 @@ import {
   clearAppliedFilter,
   updateSearchKey,
   updateSearchActive,
+  getSelectedPrincipalAccount,
   updateCalendarInputItem,
   updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
@@ -26,13 +27,20 @@ import {
   highlight,
   LinearGradientCard,
   LoadingSpinner,
+  ThemeContext,
+  CFA_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
   useComponentDidUpdate,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -45,14 +53,18 @@ import {
   PoorderSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import { ROUTES } from '../../../navigation';
-import { useFocusEffect } from '@react-navigation/native';
 
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const cartModal = useAppSelector(getCartModalState);
   const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -86,13 +98,13 @@ export const OrderScreen: React.FC = () => {
 
   const handleNavigate = (id: number) => {
     navigate(
-      `/admin/${checkRouteType(
-        selectedPrincipal?.type ?? ''
-      )}/orderDetails?oid=${id}`,
+      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+        ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id),
       {
         state: { selectedTab, pageNo, pageSize, appliedFilters },
       }
     );
+
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
@@ -100,9 +112,8 @@ export const OrderScreen: React.FC = () => {
 
   const handleNavigatePo = (id: string) => {
     navigate(
-      `/admin/${checkRouteType(
-        selectedPrincipal?.type ?? ''
-      )}/poOrderDetails?oid=${id}`,
+      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+        ALL_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(id),
       {
         state: { selectedTab, poPageNo, poPageSize, appliedFilters },
       }
@@ -184,21 +195,14 @@ export const OrderScreen: React.FC = () => {
       sortDirection,
     ],
   };
-  useFocusEffect(
-    React.useCallback(() => {
-      if (!cartModal && selectedTab === 0) {
-        getOrders();
-      }
-      if (!cartModal && selectedTab === 1) {
-        fetchPoList();
-      }
-    }, [
-      cartModal,
-      selectedTab,
-      appliedFilters,
-      ...tabDependencies[selectedTab],
-    ])
-  );
+  useEffect(() => {
+    if (!cartModal && selectedTab === 0) {
+      getOrders();
+    }
+    if (!cartModal && selectedTab === 1) {
+      fetchPoList();
+    }
+  }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]]);
 
   const handleSearch = (eventType: string) => {
     const params = {
@@ -325,27 +329,20 @@ export const OrderScreen: React.FC = () => {
     });
   };
 
-  useFocusEffect(
-    React.useCallback(() => {
-      if (
-        !cartModal &&
-        appliedFilters &&
-        Object.keys(appliedFilters).length !== 0
-      ) {
-        if (!cartModal && selectedTab === 0) {
-          getOrders();
-        }
-        if (!cartModal && selectedTab === 1) {
-          fetchPoList();
-        }
+  useEffect(() => {
+    if (
+      !cartModal &&
+      appliedFilters &&
+      Object.keys(appliedFilters).length !== 0
+    ) {
+      if (!cartModal && selectedTab === 0) {
+        getOrders();
       }
-    }, [
-      cartModal,
-      selectedTab,
-      appliedFilters,
-      ...tabDependencies[selectedTab],
-    ])
-  );
+      if (!cartModal && selectedTab === 1) {
+        fetchPoList();
+      }
+    }
+  }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]]);
 
   useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
@@ -518,6 +515,33 @@ export const OrderScreen: React.FC = () => {
       key: filteredKey,
     }));
 
+  const cards = [
+    {
+      heading: 'Total Order Value',
+      value: summaryData?.totalOrderValue,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Amount Saved',
+      value: summaryData?.totalAmountSaved,
+      color: '#4F9E52',
+    },
+    {
+      heading: 'Total Orders',
+      value: summaryData?.totalOrders,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Invoiced Value',
+      value: summaryData?.totalInvoicedValue,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Invoiced Qty',
+      value: summaryData?.totalInvoicedQty,
+      color: theme.text.primary,
+    },
+  ];
   const getPaginationField = React.useCallback(
     (field: string) => {
       return (
@@ -543,14 +567,7 @@ export const OrderScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
-      <SummaryCardHeader
-        heading={'Orders'}
-        totalOrders={summaryData.totalOrders}
-        totalOrderValue={summaryData.totalOrderValue}
-        totalAmountSaved={summaryData.totalAmountSaved}
-        totalInvoicedValue={summaryData.totalInvoicedValue}
-        totalInvoicedQty={summaryData.totalInvoicedQty}
-      />
+      <SummaryCardHeader heading={'Orders'} cards={cards} />
       <LinearGradientCard
         cardStyle={{
           marginTop: 0,
@@ -625,23 +642,19 @@ export const OrderScreen: React.FC = () => {
               selectedTab === 0
                 ? orderSearchResponse?.isLoading
                 : poOrderSearchResponse?.isLoading,
+            placeholderText:
+              'Search by Order Number, PO Number and Company Order Number',
           }}
           extraJSXElements={
-            selectedPrincipal.type === 'P'
+            useGetLoggedInUserType() === 'distributor'
               ? [
                   <CreateOrderDropdown
-                    uploadOrderFilePath={
-                      ROUTES.PRINCIPAL_ORDER_CREATE_ORDER_MAPPING
-                    }
-                    searchAndOrderPath={ROUTES.SEARCH_AND_ADD_SCREEN}
+                    uploadOrderFilePath={ALL_ROUTES.UPLOAD_ORDER}
+                    searchAndOrderPath={ALL_ROUTES.MANUAL_ORDER}
                   />,
                 ]
               : null
           }
-          placeholderText={
-            'Search by Order Number, PO Number and Company Order Number'
-          }
-          headerType="orders"
         />
         <AppliedSmartFilterView />
         <View style={{ zIndex: -1, flex: 1 }}>

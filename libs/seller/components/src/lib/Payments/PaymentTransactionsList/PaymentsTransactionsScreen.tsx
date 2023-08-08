@@ -1,4 +1,3 @@
-import { useRoute, useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState, useRef, useContext } from 'react';
 import {
   Pressable,
@@ -52,15 +51,16 @@ import {
   useUploadCSVFileMutation,
 } from '@zonofi/seller-rtk-store';
 import {
+  ALL_ROUTES,
   ThemeContext,
   downloadText,
   getCSVDocumentAsync,
+  getZonoMoneyRoute,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
+import { useNavigate } from 'react-router-dom';
 
-interface PaymentsScreenProps {}
-
-const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
+const PaymentsTransactionsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -75,7 +75,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     useState<PaymentsTransactionsEntity[]>();
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.PAYMENT];
-  const route = useRoute();
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
     useState(false);
 
@@ -143,16 +142,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     );
   };
 
-  const { getSelectedDate } = usePaymentPage(
-    date,
-    route,
-    sortValue,
-    searchText,
-    searchDate,
-    pageNo,
-    workspaceId,
-    pageLimit
-  );
+  const { getSelectedDate } = usePaymentPage();
 
   const getDateRangeString = () => {
     if (date) {
@@ -179,7 +169,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     // @ts-ignore
     if (fileUploadResult.type !== 'fail') {
       // @ts-ignore
-      let files = await getModfiedPaymentsData(fileUploadResult.output);
+      const files = await getModfiedPaymentsData(fileUploadResult.output);
       files.forEach(async (file) => {
         await uploadPayments({
           workspaceId: workspaceId,
@@ -213,16 +203,15 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
           const modifiedPayments = {
             ...payments[0],
           };
-          {
-            modifiedPayments.docNumber &&
-              modifiedPayments.amountCleared &&
-              (modifiedPayments.invoices = payments.map((payment) => {
-                return {
-                  docNumber: payment.docNumber,
-                  amountCleared: parseInt(payment.amountCleared),
-                };
-              }));
-          }
+          modifiedPayments.docNumber &&
+            modifiedPayments.amountCleared &&
+            (modifiedPayments.invoices = payments.map((payment) => {
+              return {
+                docNumber: payment.docNumber,
+                amountCleared: parseInt(payment.amountCleared),
+              };
+            }));
+
           delete modifiedPayments.docNumber;
           delete modifiedPayments.amountCleared;
           return modifiedPayments;
@@ -233,7 +222,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
   };
 
   const pickPaymentDocuments = async () => {
-    let result = await getCSVDocumentAsync({
+    const result = await getCSVDocumentAsync({
       type: 'text/csv',
       multiple: false,
       convertHeaderToCamelCase: true,
@@ -247,7 +236,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
       batchId: batchId,
       workspaceId: workspaceId,
     });
-    let logs = Object.keys(response).map((r) => response[r]);
+    const logs = Object.keys(response).map((r) => response[r]);
     const csvData = await convertToCsv([].concat(...logs));
     downloadText(csvData, `${batchId}.csv`);
   };
@@ -269,10 +258,10 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
   };
 
   const downloadPaymentCSVFile = async () => {
-    let status = Array.from(selectedFilter.keys()).map((d) => {
+    const status = Array.from(selectedFilter.keys()).map((d) => {
       return paymentStatuses.find((s) => s.key === d)?.value;
     });
-    let requestObject: any = {
+    const requestObject: any = {
       endDate: date?.endDate
         ? `${moment(date.endDate, 'DD/MM/YYYY').format(
             Strings.DATE_FORMAT_API
@@ -320,11 +309,11 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
   };
 
   const getDaysDifference = (startDate, endDate) => {
-    let start = moment(startDate).format(Strings.DATE_FORMAT_API);
-    let end = moment(endDate).format(Strings.DATE_FORMAT_API);
-    let millisStart = new Date(start).getTime();
-    let millisEnd = new Date(end).getTime();
-    let result = (millisEnd - millisStart) / (1000 * 3600 * 24);
+    const start = moment(startDate).format(Strings.DATE_FORMAT_API);
+    const end = moment(endDate).format(Strings.DATE_FORMAT_API);
+    const millisStart = new Date(start).getTime();
+    const millisEnd = new Date(end).getTime();
+    const result = (millisEnd - millisStart) / (1000 * 3600 * 24);
     return result + 1;
   };
 
@@ -414,7 +403,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
   };
 
   const getPaymentsSummary = async () => {
-    let requestObject: any = {
+    const requestObject: any = {
       endDate: date?.endDate
         ? `${moment(date.endDate, 'DD/MM/YYYY').format(
             Strings.DATE_FORMAT_API
@@ -456,7 +445,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     pageNo,
     searchText,
     selectedFilter,
-    route,
     customerCode,
     paymentId,
     customerIds,
@@ -495,7 +483,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
     }
   };
 
-  const navigation = useNavigation();
+  const navigate = useNavigate();
 
   const renderUploadPaymentsHistoryModal = () => {
     return (
@@ -562,6 +550,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
                   onClick={() => {
                     setShowCustomersModal(false);
                   }}
+                  alt=""
                 />
               </View>
             </View>
@@ -599,6 +588,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
                   zIndex: 999,
                   color: '#9295a5',
                 }}
+                alt=""
               />
             </View>
             {showCustomerList && (
@@ -647,13 +637,11 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
                   <Button
                     onPress={() => {
                       setShowCustomersModal(false);
-                      //@ts-ignore
-                      navigation.navigate('payments', {
-                        screen: 'records',
-                        params: {
-                          inviteId: selectedCustomer?.id,
-                        },
-                      });
+                      navigate(
+                        `${getZonoMoneyRoute(
+                          ALL_ROUTES.RECORD_PAYMENT
+                        )}?inviteId=${selectedCustomer?.id}`
+                      );
                     }}
                     uppercase={false}
                     disabled={selectedCustomer?.companyName?.length === 0}
@@ -672,10 +660,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = () => {
   };
 
   const navigateToPaymentImports = () => {
-    //@ts-ignore
-    navigation.navigate('imports', {
-      taskType: 'PaymentMaster',
-    });
+    navigate(`${ALL_ROUTES.IMPORTS}?taskType=PaymentMaster`);
   };
 
   const filterPayments = (filters: FilterInputs) => {
