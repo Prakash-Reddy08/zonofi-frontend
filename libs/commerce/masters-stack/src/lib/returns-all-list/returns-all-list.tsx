@@ -119,6 +119,11 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
           profilePic: '',
           status: '',
           onClick: () => {},
+          textStyle: {
+            textDecoration: 'none',
+            color: theme.text.primary,
+          },
+          textOverflowLimit: 15,
         },
         download: (
           <DownloadView orderId={item?.id?.toString()} invoiceIds={[]} />

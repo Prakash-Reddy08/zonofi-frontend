@@ -22,7 +22,7 @@ export const customerReturnsConfig: Record<
   batchCount: {
     name: 'Batch Count',
     sortField: 'batchCount',
-    alignment: 'flex-end',
+    alignment: 'center',
   },
   cfaName: {
     name: 'CFA Name',

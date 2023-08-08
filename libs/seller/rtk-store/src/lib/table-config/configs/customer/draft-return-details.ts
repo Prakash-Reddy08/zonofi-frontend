@@ -10,5 +10,5 @@ export const customerDraftReturnConfig: Record<
   pts: { name: 'P. PTS', sortField: 'pts' },
   invoiceNumber: { name: 'Invoice Number' },
   category: { name: 'Category' },
-  quantity: { name: 'Return Qty', alignment: 'flex-end' },
+  quantity: { name: 'Return Qty', alignment: 'center' },
 };

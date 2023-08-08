@@ -283,6 +283,8 @@ export const useReactTableCell = (
             profilePic={value.profilePic}
             status={value.status}
             onClick={value.onClick}
+            textStyle={value?.textStyle}
+            textOverflowLimit={value?.textOverflowLimit}
           />
         );
       case 'toolTip':
