@@ -13,8 +13,9 @@ import {
   PaymentInvoicesStatusParamCode,
   InvoiceSortDirection,
 } from '../../../Invoices/types/enum';
-import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../../Assets';
+import { useNavigate } from 'react-router-dom';
+import { ALL_ROUTES, getZonoMoneyRoute } from '@zonofi/shared';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -30,8 +31,7 @@ export const Columns = (
   sortCreatedDateTableHeader,
   setSortCreatedDateTableHeader
 ) => {
-  const navigation = useNavigation();
-
+  const navigate = useNavigate();
   const getSvgComponent = (flip: boolean) => {
     return flip ? (
       <img
@@ -287,11 +287,11 @@ export const Columns = (
                   <a
                     onClick={(event) => {
                       event.stopPropagation();
-                      //@ts-ignore
-                      navigation.navigate('payments', {
-                        screen: 'details',
-                        params: { id: p.id, inviteId: data.inviteId },
-                      });
+                      navigate(
+                        `${getZonoMoneyRoute(ALL_ROUTES.PAYMENT_DETAILS)}?id=${
+                          data.id
+                        }&inviteId=${data.inviteId}`
+                      );
                     }}
                   >
                     <div

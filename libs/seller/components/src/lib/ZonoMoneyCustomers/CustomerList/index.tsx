@@ -3,7 +3,6 @@ import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
-import { useNavigation, useLinkTo } from '@react-navigation/native';
 import { Text, TouchableOpacity, View, Modal, Pressable } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -25,15 +24,20 @@ import {
   getOutStandingCustomers,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, imageTitle } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ThemeContext,
+  getZonoMoneyRoute,
+  imageTitle,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const CustomerList = (props: any) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const themeDefault = useTheme() as any;
   const { fonts, fontSize, colors } = themeDefault;
-  const linkTo = useLinkTo();
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const outStandingCustomers = useAppSelector(getOutStandingCustomers);
   const getStatus = (status) => {
@@ -50,47 +54,35 @@ const CustomerList = (props: any) => {
   const [showModal, setShowModal] = useState(false);
   const [data, setData] = useState();
 
+  const navigateTo = (screen: string) => {
+    navigate(getZonoMoneyRoute(ALL_ROUTES.CUSTOMER_BASE_ROUTE, screen));
+  };
+
   const viewLedger = (event, id) => {
     dispatch(updateInviteId(id));
     event.stopPropagation();
     props.getCustomer(id);
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'zonoCustomers' }],
-    });
-    //@ts-ignore
-    navigation.navigate('ledger');
+    navigateTo(ALL_ROUTES.CUSTOMER_LEDGER);
   };
   const editCustomer = (event, id) => {
     event.stopPropagation();
-    linkTo(`/admin/invites/addcustomers?id=${id}&from=zonomoney`);
+    navigate(`${ALL_ROUTES.ADD_CUSTOMERS}?id=${id}&from=zonomoney`);
   };
   const viewProfile = (event, id) => {
     event.stopPropagation();
     props.getCustomer(id);
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'zonoCustomers' }],
-    });
-    //@ts-ignore
-    navigation.navigate('profile');
+    navigateTo(ALL_ROUTES.CUSTOMER_PROFILE);
   };
   const onNavigationToGroup = (item) => {
-    linkTo(
-      `/admin/invites/selectionhiearachy?id=${item?.id}&senderWorkspaceId=${item.senderWorkspaceId}&clientWorkspaceId=${item?.invitedWorkspaceId}&from=zonomoney`
+    navigate(
+      `${ALL_ROUTES.SELECTION_HIERARCHY}?id=${item?.id}&senderWorkspaceId=${item.senderWorkspaceId}&clientWorkspaceId=${item?.invitedWorkspaceId}&from=zonomoney`
     );
   };
 
   const navigateDetailPage = (id) => {
     dispatch(updateInviteId(id));
     props.getCustomer(id);
-
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'zonoCustomers' }],
-    });
-    //@ts-ignore
-    navigation.navigate('profile');
+    navigateTo(ALL_ROUTES.CUSTOMER_PROFILE);
     const obj = {
       startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
       endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),

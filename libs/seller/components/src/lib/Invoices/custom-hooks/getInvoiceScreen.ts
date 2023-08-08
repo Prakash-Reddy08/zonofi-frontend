@@ -1,4 +1,3 @@
-import { ParamListBase, RouteProp } from '@react-navigation/native';
 import _ from 'lodash';
 import moment from 'moment-timezone';
 import React from 'react';
@@ -14,7 +13,6 @@ const useInvoicePage = (
     startDate: string;
     endDate: string;
   },
-  route: RouteProp<ParamListBase, string>,
   sortValue: {
     sortDirection: string;
     sortBy: string;
@@ -30,7 +28,6 @@ const useInvoicePage = (
   searchDate: string,
   pageNo: number,
   workspaceId: string,
-  pageLimit?: number,
   customerCode?: string,
   customerIds?: string[],
   customerGroupId?: string[],
@@ -51,7 +48,7 @@ const useInvoicePage = (
         error: string;
       }>
     ) => void,
-    selectedStatusId: string,
+    routeName: string,
     setTableData: (value: React.SetStateAction<Invoice[]>) => void,
     getPaymentInvoiceRecords: any
   ) => {
@@ -70,7 +67,6 @@ const useInvoicePage = (
       }
     };
 
-    const routeName = mapSummaryStatusToInitialIdInvoice(selectedStatusId);
     const searchDocString = `${searchDocText.type}: ${searchDocText.text}`;
     const searchCustomerString = `${searchCustomerText.type}: ${searchCustomerText.text}`;
     const searchDocObject = splitStrToKeyValuePairInvoice(searchDocString);
@@ -283,7 +279,6 @@ const useInvoicePage = (
     paymentStatus: string,
     startDate: string,
     endDate: string,
-    linkTo: (path: string) => void,
     selectedId: string
   ) => {
     const dateString = `?startDate=${moment(startDate, 'DD/MM/YYYY').format(
@@ -291,11 +286,10 @@ const useInvoicePage = (
     )}&endDate=${moment(endDate, 'DD/MM/YYYY').format(
       'DDMMYYYY'
     )}&labelId=${selectedId}`;
-    const initialId = mapSummaryStatusToInitialIdInvoice(paymentStatus);
     window.history.pushState(
       {},
       '',
-      `/admin/payments/invoices/${initialId}${dateString}`
+      `/admin/payments/invoices/${paymentStatus}${dateString}`
     );
   };
   return {

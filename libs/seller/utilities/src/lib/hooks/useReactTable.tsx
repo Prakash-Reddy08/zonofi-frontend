@@ -361,6 +361,7 @@ export const useReactTableCell = (
                 textAlign: alignment === 'flex-end' ? 'right' : 'left',
               }}
               onBlur={(e) =>
+                value.handleChange &&
                 value.handleChange(e.nativeEvent.text, data?.row.original?.id)
               }
             />
@@ -395,6 +396,7 @@ export const useReactTableCell = (
                 textAlign: alignment === 'flex-end' ? 'right' : 'left',
               }}
               onBlur={(e) =>
+                value.handleChange &&
                 value.handleChange(e.nativeEvent.text, data?.row.original?.id)
               }
             />

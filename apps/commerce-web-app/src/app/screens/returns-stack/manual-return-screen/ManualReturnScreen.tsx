@@ -108,7 +108,7 @@ export const ManualReturnScreen: React.FC = () => {
         searchKeyList.map((searchKey) =>
           fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
-            params: { customerWorkspaceId: selectedPrincipal?.customerId },
+            params: { customerId: selectedPrincipal?.inviteId },
             body: { skuCode: searchKey },
           })
         );

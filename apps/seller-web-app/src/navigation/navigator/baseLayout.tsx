@@ -130,7 +130,6 @@ const RenderAppSidebar = (navigate) => {
           flex: 1,
         }}
       >
-        <FavIcon connectedPOD={connectedPOD}/>
         <View
           style={[
             {

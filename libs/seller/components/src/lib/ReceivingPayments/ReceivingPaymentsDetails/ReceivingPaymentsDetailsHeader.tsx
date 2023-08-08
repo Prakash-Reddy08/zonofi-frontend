@@ -3,9 +3,9 @@ import { View, Text, Pressable, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../Assets';
-import { ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, getZonoMoneyRoute } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 interface ReceivingPaymentsDetailsHEaderProps {
   title: string;
@@ -17,16 +17,11 @@ const ReceivingPaymentsDetailsHEader: React.FC<
 > = ({ title, onEdit }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const [hovered, setHovered] = useState(false);
 
   const goBack = () => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('payments', { screen: 'receivingPayments' });
+    navigate(getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS));
   };
   return (
     <View
@@ -58,6 +53,7 @@ const ReceivingPaymentsDetailsHEader: React.FC<
               onMouseLeave={() => {
                 setHovered(false);
               }}
+              alt=""
             />
           </Pressable>
         </TouchableOpacity>

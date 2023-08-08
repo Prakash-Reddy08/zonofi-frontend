@@ -22,13 +22,18 @@ import {
 import Card from '../ViewAll/Card';
 import { SVGS } from '../../Assets';
 import { Pressable } from 'react-native';
-import { ThemeContext, downloadText } from '@zonofi/shared';
-import { useNavigation } from '@react-navigation/native';
+import {
+  ALL_ROUTES,
+  ThemeContext,
+  downloadText,
+  getZonoMoneyRoute,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const ViewAllCustomer = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DUE_BY_CUSTOMER];
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -94,8 +99,7 @@ const ViewAllCustomer = () => {
   const handleDownload = async (type) => {
     setDownloadType(type);
     setIsDownload(false);
-    let toDate;
-    toDate = moment(date?.endDate, 'DD/MM/YYYY');
+    const toDate = moment(date?.endDate, 'DD/MM/YYYY');
 
     downloadFile({
       workspaceId: workspaceId,
@@ -151,7 +155,7 @@ const ViewAllCustomer = () => {
     await getCustomerList({
       workspaceId: workspaceId,
     });
-    let ledgerDate = {
+    const ledgerDate = {
       startDate: customerState?.ledgerSearchFilterInputs.startDate,
       endDate: customerState?.ledgerSearchFilterInputs?.endDate,
     };
@@ -163,10 +167,12 @@ const ViewAllCustomer = () => {
     };
     await getCustomerPartyAccount(payloadObj);
 
-    // @ts-ignore
-    navigation.navigate('customers', {
-      screen: 'profile',
-    });
+    navigate(
+      getZonoMoneyRoute(
+        ALL_ROUTES.CUSTOMER_BASE_ROUTE,
+        ALL_ROUTES.CUSTOMER_PROFILE
+      )
+    );
   };
 
   const columns = useMemo(

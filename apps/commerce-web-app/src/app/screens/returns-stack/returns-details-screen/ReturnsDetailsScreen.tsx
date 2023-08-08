@@ -274,11 +274,11 @@ export const ReturnsDetailsScreen: React.FC = () => {
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={
-                    returnDetailsResponse?.data?.status === 'DRAFT'
-                      ? draftColumnConfig
-                      : isEditMode
-                      ? editColumnConfig
-                      : columnConfig
+                    isEditMode
+                    ? editColumnConfig
+                    : returnDetailsResponse?.data?.status === 'DRAFT'
+                    ? draftColumnConfig
+                    : columnConfig
                   }
                   handleNavigate={() => {}}
                 />

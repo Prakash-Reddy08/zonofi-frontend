@@ -31,6 +31,7 @@ import {
   getConfigValue,
   ALL_ROUTES_VARIABLES,
   ThemeContext,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
@@ -63,6 +64,9 @@ const PrincipalHeaderNew = ({ disable = false }) => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const selectedPrincialName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
   const [fetch, response] = useLazyListCartQuery();
   const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
 
@@ -249,8 +253,18 @@ const PrincipalHeaderNew = ({ disable = false }) => {
         </View>
         {useGetLoggedInUserType() === 'distributor' && (
           <CartButton
-            // navigateToUploadOrderFilePath={() => navigateTo('productsMapping')}
-            // navigateToSearchAndOrderPath={() => navigateTo('searchAndAdd')}
+            navigateToUploadOrderFilePath={() =>
+              navigate(
+                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
+                  ALL_ROUTES.UPLOAD_ORDER
+              )
+            }
+            navigateToSearchAndOrderPath={() =>
+              navigate(
+                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
+                  ALL_ROUTES.MANUAL_ORDER
+              )
+            }
             summary={response?.data?.summary}
             isLoading={response?.isFetching}
           />

@@ -124,7 +124,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         params: {
           pageNo: pageNo,
           pageSize: pageSize,
-          customerWorkspaceId: selectedPrincipal?.customerId,
+          customerId: selectedPrincipal?.inviteId,
         },
         body: {
           includeFacets: true,
@@ -238,7 +238,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
       params: {
         pageNo: 1,
         pageSize: pageSize,
-        customerWorkspaceId: selectedPrincipal?.customerId,
+        customerId: selectedPrincipal?.inviteId,
       },
       body: {
         searchKey: searchKey,

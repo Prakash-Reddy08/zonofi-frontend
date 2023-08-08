@@ -12,7 +12,6 @@ import { Colors } from '../colors';
 import PaymentRecordsDetails from './PaymentRecordsDetails';
 import PaymentRecordsHeader from './PaymentRecordsHeader';
 import PaymentsInvoicesTable from './PaymentsInvoicesTable/Table';
-import { useRoute, useNavigation } from '@react-navigation/native';
 import { getMapOfPaymentsMode } from '../helpers';
 import { PaymentModeCode } from '../types/enums';
 import { Strings } from '../constants';
@@ -22,7 +21,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import { AlertMessage } from '../../AlertMessage';
 import { BlurView } from '../../BlurView';
 import {
-  getAllSentTeamInvites,
   getWorkspaceId,
   RecordDetails,
   useAppSelector,
@@ -37,7 +35,13 @@ import {
   PaymentsInvoicesEntity,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, downloadPdf } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ThemeContext,
+  downloadPdf,
+  getZonoMoneyRoute,
+} from '@zonofi/shared';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const PaymentsRecordsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -54,12 +58,17 @@ const PaymentsRecordsScreen: React.FC = () => {
     useLazyGetIndividualPaymentsQuery();
   const [cancelPayment] = useCancelPaymentMutation();
   const [getCustomerList, customerResponse] = useLazyGetCustomerListQuery();
-  const route = useRoute();
+
+  const [searchParams] = useSearchParams();
+
+  const id = searchParams.get('id') ?? '';
+  const inviteId = searchParams.get('inviteId') ?? '';
+
   const [recordDetails, setRecordDetails] = useState<RecordDetails>({
-    id: route.params['id'] ?? '',
+    id: id,
     customerName: '',
     sellerWorkspaceId: workspaceId,
-    inviteId: route.params['inviteId'] ?? '',
+    inviteId: inviteId ?? '',
     date: moment().format('YYYY-MM-DD HH:mm:ss'),
     paymentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
     paymentMode: getMapOfPaymentsMode('Cash'),
@@ -69,7 +78,7 @@ const PaymentsRecordsScreen: React.FC = () => {
     invoice: [],
   });
 
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedInvoices, setSelectedInvoices] = useState<
     PaymentsInvoicesEntity[]
@@ -89,7 +98,7 @@ const PaymentsRecordsScreen: React.FC = () => {
 
   useEffect(() => {
     getTeamInvite({ workspaceId: workspaceId });
-  }, [route.params['inviteId']]);
+  }, [inviteId]);
 
   const getTeamList = () => {
     const teamList = teamInvitesList.data?.filter(
@@ -114,9 +123,9 @@ const PaymentsRecordsScreen: React.FC = () => {
         return { invoiceId: si };
       });
       recordDetails.automatedInvoiceClearance = true;
-      if (route.params['id']) {
+      if (id) {
         recordDetails.paymentTransactionId = recordDetails.id;
-        recordDetails.inviteId = route.params['inviteId'];
+        recordDetails.inviteId = inviteId;
         await updatePayment(recordDetails);
         AlertMessage('Edit payment', 'Payment edited successfully', true);
       } else {
@@ -125,7 +134,7 @@ const PaymentsRecordsScreen: React.FC = () => {
 
       setRecordDetails({
         sellerWorkspaceId: workspaceId,
-        inviteId: route.params['inviteId'],
+        inviteId: inviteId,
         date: moment().format('YYYY-MM-DD HH:mm:ss'),
         paymentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
         paymentMode: getMapOfPaymentsMode('Offline Cash'),
@@ -136,7 +145,7 @@ const PaymentsRecordsScreen: React.FC = () => {
       });
       setSelectedIds([]);
       setSelectedInvoices([]);
-      let requestObject: any = {
+      const requestObject: any = {
         endDate: `${moment().format(Strings.DATE_FORMAT_API)} ${
           Strings.DAY_END_TIME
         }`,
@@ -148,29 +157,23 @@ const PaymentsRecordsScreen: React.FC = () => {
         sellerWorkspaceId: workspaceId,
       };
       await getPaymentsTransactionsDataRecords(requestObject);
-      navigation.reset({
-        //@ts-ignore
-        routes: [{ name: 'transactions' }],
-      });
-      //@ts-ignore
-      navigation.navigate('payments', { screen: 'transactions' });
+      navigate(getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS));
     } else {
       setShowRecordConfrimationModal(true);
     }
   };
 
   useEffect(() => {
-    let id = route.params['id'];
     if (id) {
       getRecordDetails(id);
     }
-  }, [route.params['id']]);
+  }, [id]);
 
   useEffect(() => {
-    if (route.params['inviteId'] && !route.params['id']) {
+    if (inviteId && !id) {
       getCustomerDetails();
     }
-  }, [route.params['inviteId']]);
+  }, [inviteId]);
 
   useEffect(() => {
     setCanSubmit(
@@ -190,15 +193,15 @@ const PaymentsRecordsScreen: React.FC = () => {
 
   const getRecordDetails = async (id: string) => {
     setIsLoading(true);
-    let requestObject: PaymentIdRequest = {
+    const requestObject: PaymentIdRequest = {
       paymentId: id,
       includeSettlement: true,
     };
     await getPaymentsTransactionsDataRecordById(requestObject);
     if (paymentById && paymentById.isSuccess && paymentById.data) {
-      let data = paymentById.data;
-      let invoices = paymentById?.data?.paymentInvoiceMap?.map((i) => {
-        let amountCleared = i.amountCleared;
+      const data = paymentById.data;
+      const invoices = paymentById?.data?.paymentInvoiceMap?.map((i) => {
+        const amountCleared = i.amountCleared;
         return {
           ...i.invoice,
           amountCleared: amountCleared,
@@ -212,7 +215,7 @@ const PaymentsRecordsScreen: React.FC = () => {
         //@ts-ignore
         customerName: data?.customerName ?? '',
         sellerWorkspaceId: workspaceId,
-        inviteId: route.params['inviteId'] ?? '',
+        inviteId: inviteId ?? '',
         date: moment(data.createdDate).format('Do, MMM YYYY'),
         paymentDate: data.paymentDate
           ? moment(data.paymentDate).format('YYYY-MM-DD HH:mm:ss')
@@ -243,9 +246,9 @@ const PaymentsRecordsScreen: React.FC = () => {
 
   const getCustomerDetails = async () => {
     setIsLoading(true);
-    let requestObject: any = {
+    const requestObject: any = {
       workspaceId: workspaceId,
-      inviteId: route.params['inviteId'],
+      inviteId: inviteId,
     };
     await getCustomerList(requestObject);
   };
@@ -256,8 +259,8 @@ const PaymentsRecordsScreen: React.FC = () => {
       customerResponse.isSuccess &&
       customerResponse.data
     ) {
-      let data = customerResponse.data.customers[0];
-      let recordDetailsCopy = _.cloneDeep(recordDetails);
+      const data = customerResponse.data.customers[0];
+      const recordDetailsCopy = _.cloneDeep(recordDetails);
       recordDetailsCopy.customerName = data.companyName;
       recordDetailsCopy.teamMemberId = data.teamMemberId ?? '';
       setCustomerName(data.companyName);
@@ -346,7 +349,7 @@ const PaymentsRecordsScreen: React.FC = () => {
           customerName={customerName}
           paymentId={recordDetails.paymentId}
           id={recordDetails.id}
-          inviteId={route.params['inviteId']}
+          inviteId={inviteId}
           canSubmit={canSubmit}
           downloadPdf={handleDownload}
           isSelectedIds={

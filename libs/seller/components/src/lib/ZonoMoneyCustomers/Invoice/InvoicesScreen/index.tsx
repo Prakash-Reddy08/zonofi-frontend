@@ -4,7 +4,6 @@ import { Columns } from '../InvoiceTableData';
 import ReactTable from '../../../ReactTable';
 import { STRINGS } from '../../../Invoices/strings';
 import { AlertMessage } from '../../../AlertMessage';
-import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../../Assets';
 import { EmptyStateView } from '../../EmptyStateView';
 import {
@@ -17,6 +16,8 @@ import {
   CustomerData,
 } from '../../../Invoices';
 import _ from 'lodash';
+import { useNavigate } from 'react-router-dom';
+import { ALL_ROUTES, getZonoMoneyRoute } from '@zonofi/shared';
 
 const InvoicesScreen = (props) => {
   const {
@@ -44,21 +45,15 @@ const InvoicesScreen = (props) => {
     useLazyGetCommunicationTemplateQuery();
   const [triggerShareEvent, triggerShareEventRes] =
     useTriggerShareEventMutation();
-  const navigation = useNavigation();
+  const navigate = useNavigate();
 
   const navigateDetailPage = (id) => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('invoices', {
-      screen: 'details',
-      params: {
-        id: id,
-        inviteId: inviteId,
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.INVOICE_BASE_ROUTE,
+        ALL_ROUTES.INVOICE_DETAILS
+      )}?id=${id}&inviteId=${inviteId}`
+    );
   };
 
   const moreOptionsEventHandler = (eventName: string, customerData) => {

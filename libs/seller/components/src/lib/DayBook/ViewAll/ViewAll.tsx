@@ -5,7 +5,6 @@ import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import Header from './Header';
-import { useRoute } from '@react-navigation/native';
 import moment from 'moment-timezone';
 import Card from './Card';
 import { LinearGradientCard, ReactTable, ThemeContext } from '@zonofi/shared';
@@ -21,6 +20,7 @@ import DayPickerModal from '../DateFilter/DayPickerModal/DayPickerModal';
 import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePickerModal';
 import { updateDateFilters } from '../helpers/helpers';
 import CardName from './CardName';
+import { useLocation } from 'react-router-dom';
 
 const ViewAll = ({
   columns,
@@ -44,17 +44,20 @@ const ViewAll = ({
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[props.segment];
   const { getDateFilter } = useDaybookPage(date);
-  const route = useRoute();
-  const isTeamRoute = route?.name === 'teamCollection';
-  const isDueByRoute = route?.name === 'dueByRoute';
-  const isOutstandingByRoute = route?.name === 'outstandingByRoute';
-  const isOutstandingByTeamMember = route?.name === 'outstandingByTeamMember';
-  // const showPagination = route?.name === 'dueByCustomerReport';
+  const location = useLocation();
+  const path = location.pathname.split('/');
+  const routeName = path[path.length - 1];
+
+  const isTeamRoute = routeName === 'teamCollection';
+  const isDueByRoute = routeName === 'dueByRoute';
+  const isOutstandingByRoute = routeName === 'outstandingByRoute';
+  const isOutstandingByTeamMember = routeName === 'outstandingByTeamMember';
+  // const showPagination = routeName === 'dueByCustomerReport';
   const showCards = [
     'teamCollection',
     'dueByCustomerReport',
     'outstandingByTeamMember',
-  ].includes(route?.name);
+  ].includes(routeName);
   const updateDaybookFilterInfo = (startDate, endDate, selectedId) => {
     updateDateFilters(props.segment, startDate, endDate, selectedId);
   };
@@ -78,7 +81,7 @@ const ViewAll = ({
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{padding: 8, paddingTop: 0, height: '100%'}}
+      style={{ padding: 8, paddingTop: 0, height: '100%' }}
     >
       <View style={styles.header}>
         <Header
@@ -121,7 +124,7 @@ const ViewAll = ({
           alignItems: 'center',
         }}
       >
-        {route?.name === 'teamMemberOutstandingSummary' && (
+        {routeName === 'teamMemberOutstandingSummary' && (
           <View style={styles.summaryCard2}>
             <Card
               title={'Team Members'}
@@ -225,66 +228,69 @@ const ViewAll = ({
           />
         </View>
       )}
-         <LinearGradientCard
-            cardStyle={{
-              marginTop: 0,
-              borderRadius: 4,
-              flex: 1,
-              position: 'relative',
-              overflow: 'hidden',
-            }}
-          >
-            <View
-              style={[styles.detailsContainer, { height: showCards ? '72%' : '87%' }]}
-            >
-              {isLoading ? (
-                <>
-                  {data?.length > 0 ? (
-                    <ReactTable
-                      columns={columns}
-                      data={data ?? []}
-                      isCustomer={false}
-                      navigation={navigation}
-                      padding={3}
-                      overrideStyles={{
-                        theadStyles: {
-                          width: '98%'
-                        }
-                      }}
-                      headerRowStyle={props.tableHeaderRowStyle ? props.tableHeaderRowStyle : {}}
-                    />
-                  ) : (
-                    <View
-                      style={{
-                        marginTop: '19%',
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: 'gray',
-                          fontSize: 18,
-                          textAlign: 'center',
-                        }}
-                      >
-                        {noDataMessage}
-                      </Text>
-                    </View>
-                  )}
-                </>
-              ) : (
-                <ActivityIndicator
-                  color="#9295A5"
-                  size={'large'}
+      <LinearGradientCard
+        cardStyle={{
+          marginTop: 0,
+          borderRadius: 4,
+          flex: 1,
+          position: 'relative',
+          overflow: 'hidden',
+        }}
+      >
+        <View
+          style={[
+            styles.detailsContainer,
+            { height: showCards ? '72%' : '87%' },
+          ]}
+        >
+          {isLoading ? (
+            data?.length > 0 ? (
+              <ReactTable
+                columns={columns}
+                data={data ?? []}
+                isCustomer={false}
+                navigation={navigation}
+                padding={3}
+                overrideStyles={{
+                  theadStyles: {
+                    width: '98%',
+                  },
+                }}
+                headerRowStyle={
+                  props.tableHeaderRowStyle ? props.tableHeaderRowStyle : {}
+                }
+              />
+            ) : (
+              <View
+                style={{
+                  marginTop: '19%',
+                }}
+              >
+                <Text
                   style={{
-                    height: '9.25vh',
-                    flex: 1,
-                    justifyContent: 'center',
-                    alignItems: 'center',
+                    color: 'gray',
+                    fontSize: 18,
+                    textAlign: 'center',
                   }}
-                />
-              )}
-            </View>
-         </LinearGradientCard>
+                >
+                  {noDataMessage}
+                </Text>
+              </View>
+            )
+          ) : (
+            <ActivityIndicator
+              color="#9295A5"
+              size={'large'}
+              style={{
+                height: '9.25vh',
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            />
+          )}
+        </View>
+      </LinearGradientCard>
       {openDatePickerModal &&
         (isTeamRoute || isOutstandingByRoute || isOutstandingByTeamMember ? (
           <DateRangePickerModal

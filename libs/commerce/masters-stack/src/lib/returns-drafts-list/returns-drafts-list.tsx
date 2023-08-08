@@ -74,7 +74,7 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
     return returns.map((item) => {
       return {
         id: item?.id,
-        date: moment(item?.documentDate).format('DD/MM/YYYY'),
+        date: item?.documentDate ? moment(item?.documentDate).format('DD/MM/YYYY') : '-',
         status: (
           <OrderStatusTags
             orderStatus={getStatus(item?.status)}
@@ -93,7 +93,7 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
                 marginBottom: 3,
                 textDecorationLine: 'underline',
               }}
-              onPress={() => {}}
+              onPress={() => handleNavigate(item?.id, item?.customerId)}
             >
               {item?.refOrderNumber}
             </Text>

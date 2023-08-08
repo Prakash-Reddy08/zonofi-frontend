@@ -8,7 +8,6 @@ import _ from 'lodash';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import ReceivingPaymentsDetailsSummary from './ReceivingPaymentsDetailsSummary';
 import ReceivingPaymentsDetailsTable from './ReceivingPaymentsDetailsTable';
-import { useRoute, useNavigation } from '@react-navigation/native';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import { SVGS } from '../../Assets';
 import {
@@ -19,13 +18,15 @@ import {
   useAppSelector,
   useLazyGetRecievedPaymentDetailsQuery,
 } from '@zonofi/seller-rtk-store';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ALL_ROUTES, getZonoMoneyRoute } from '@zonofi/shared';
 
 const ReceivingPaymentsDetailsScreen: React.FC = () => {
   const [getReceivedPaymentsDetail, recievedPaymentResponse] =
     useLazyGetRecievedPaymentDetailsQuery();
-  const route = useRoute();
-  const navigation = useNavigation();
-  const paymentReceivedId = route.params['receivedId'];
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const paymentReceivedId = searchParams.get('receivedId');
   const data = useAppSelector(getReceivedPayments);
   const userData = useAppSelector(
     getReceivedPaymentsDetails
@@ -35,7 +36,7 @@ const ReceivingPaymentsDetailsScreen: React.FC = () => {
     async function getData() {
       try {
         const payloadObj = {
-          paymentReceivedId: route.params['receivedId'],
+          paymentReceivedId: paymentReceivedId,
         };
         await getReceivedPaymentsDetail(payloadObj);
       } catch (error) {
@@ -55,13 +56,11 @@ const ReceivingPaymentsDetailsScreen: React.FC = () => {
 
   const navigateToRecordReceivePayments = () => {
     updateSelectedTeamMember(data?.summary);
-    //@ts-ignore
-    navigation.navigate('payments', {
-      screen: 'recordReceivingPayments',
-      params: {
-        receivedId: route.params['receivedId'],
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.RECORD_RECEIVING_PAYMENTS
+      )}?receivedId=${paymentReceivedId}`
+    );
   };
 
   const updateSelectedTeamMember = (summary) => {

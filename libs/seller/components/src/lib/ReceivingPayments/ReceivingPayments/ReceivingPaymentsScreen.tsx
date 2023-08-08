@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import { Modal } from 'react-native-paper';
 import ReceivingPaymentsHeader from './ReceivingPaymentsHeader';
 import ReceivingPaymentsSummary from './ReceivingPaymentsSummary';
@@ -39,7 +38,8 @@ import {
   ArithmeticOperatorInputOptions,
 } from '@zonofi/seller-rtk-store';
 import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
-import { ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, getZonoMoneyRoute } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const ReceivingPaymentsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -50,7 +50,7 @@ const ReceivingPaymentsScreen: React.FC = () => {
   const [getTeamInvite, teamInvitesList] =
     useLazyGetChannelMembersSentInviteQuery();
   const [isLoading, setIsLoading] = useState(false);
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
     useState(false);
   const [showTeamMembersModal, setShowTeamMembersModal] = useState(false);
@@ -107,19 +107,14 @@ const ReceivingPaymentsScreen: React.FC = () => {
 
   const navigateToRecordReceivePayments = () => {
     setShowTeamMembersModal(false);
-    //@ts-ignore
-    navigation.navigate('payments', {
-      screen: 'recordReceivingPayments',
-    });
+    navigate(getZonoMoneyRoute(ALL_ROUTES.RECORD_RECEIVING_PAYMENTS));
   };
   const navigateToDetails = (id) => {
-    //@ts-ignore
-    navigation.navigate('payments', {
-      screen: 'receivingPaymentsDetails',
-      params: {
-        receivedId: id,
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.RECEIVING_PAYMENT_DETAILS
+      )}?receivedId=${id}`
+    );
   };
 
   useEffect(() => {
@@ -244,7 +239,7 @@ const ReceivingPaymentsScreen: React.FC = () => {
     setTeamMemberIds(teamMemberIds);
     setReceivedAmount(receivedAmount);
     setReceivedAmountOperation(receivedAmountOperation);
-    let temp = false;
+    const temp = false;
     [teamMemberIds, receivedAmount, receivedAmountOperation].map(
       (x) => temp || !_.isEmpty(x)
     );
@@ -302,6 +297,7 @@ const ReceivingPaymentsScreen: React.FC = () => {
                   onClick={() => {
                     setShowTeamMembersModal(false);
                   }}
+                  alt=""
                 />
               </View>
             </View>
@@ -410,6 +406,7 @@ const ReceivingPaymentsScreen: React.FC = () => {
                   : SVGS.LeftArrowCircleIcon
               }
               style={{ marginRight: '0.3rem', width: '90%' }}
+              alt=""
             />
           </TouchableOpacity>
           <TouchableOpacity
@@ -423,6 +420,7 @@ const ReceivingPaymentsScreen: React.FC = () => {
                   : SVGS.RightArrowCircleIcon
               }
               style={{ marginRight: '0.3rem', width: '90%' }}
+              alt=""
             />
           </TouchableOpacity>
         </View>

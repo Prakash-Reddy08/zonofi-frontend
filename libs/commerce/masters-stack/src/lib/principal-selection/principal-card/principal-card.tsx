@@ -18,8 +18,8 @@ import {
 } from '@zonofi/shared';
 import { colors, currencyFormat } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
-import { useLinkTo } from '@react-navigation/native';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+
 interface principalCardProps {
   navigateTo: (customerName: any) => void;
   principal: Principal;
@@ -31,7 +31,6 @@ interface principalCardProps {
 export const PrincipalCard = (props: principalCardProps) => {
   const { navigateTo, principal, summary, navigate } = props;
   const [prinicalUpdating, setPrincipalUpdating] = useState(false);
-  const linkTo = useLinkTo();
   const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   const imageChar = (name: string) => {
@@ -40,7 +39,6 @@ export const PrincipalCard = (props: principalCardProps) => {
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   const updateSelectedPrincipalData = () => {
     setPrincipalUpdating(true);
@@ -134,7 +132,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         // linkTo('/admin/principal/claims');
         break;
       case 'Returns':
-        console.log('principalName', principalName)
+        console.log('principalName', principalName);
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
@@ -153,7 +151,7 @@ export const PrincipalCard = (props: principalCardProps) => {
   ) => {
     return (
       <TouchableOpacity
-        onPress={() => navigateToPrincipalScreen(screen, prinicpalName)}
+        onPress={() => navigateToPrincipalScreen(screen, prinicpalName ?? '')}
         style={[
           styles.card,
           { backgroundColor: theme.principalSelection.foreground },
@@ -334,7 +332,9 @@ export const PrincipalCard = (props: principalCardProps) => {
           {renderCard('Schemes', true, principal.spaceName)}
         </View>
         <View style={{ width: '32%' }}>
-        {isPharma ? renderCard('Returns', true, principal.spaceName) : renderCard('Claims', true, principal.spaceName)}
+          {isPharma
+            ? renderCard('Returns', true, principal.spaceName)
+            : renderCard('Claims', true, principal.spaceName)}
           {renderCard('Campaigns')}
         </View>
       </View>

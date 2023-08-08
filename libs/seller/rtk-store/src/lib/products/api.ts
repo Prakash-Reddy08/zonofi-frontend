@@ -1,9 +1,7 @@
-import { Api, InputItem, ListInputItemOptions, addListInputItems } from '..';
-import _ from 'lodash';
+import { Api, ListInputItemOptions, addListInputItems } from '..';
 import {
   CreateProductRequest,
   CreateProductResponse,
-  Divisions,
   Product,
   Products,
   ProductSKUsRequest,
@@ -196,8 +194,8 @@ export const productsApi = Api.injectEndpoints({
       }),
     }),
     updateRecommendedProduct: builder.mutation<
-    RecommendedProductsResponse,
-    UpdateRecommendedProductRequest
+      RecommendedProductsResponse,
+      UpdateRecommendedProductRequest
     >({
       query: (args) => ({
         url: `commerce-v2/recommended-product/${args.workspaceId}`,
@@ -216,5 +214,5 @@ export const {
   useAddDivisionsToProductMutation,
   useGetCfaProductsListMutation,
   useLazyGetRecommendedProductsQuery,
-  useUpdateRecommendedProductMutation
+  useUpdateRecommendedProductMutation,
 } = productsApi;

@@ -7,14 +7,14 @@ import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import _ from 'lodash';
 import { updateDateFilters } from '../helpers/helpers';
-import { useNavigation } from '@react-navigation/native';
 import {
   getDateFilters,
   useLazyGetCollectionByTeamMembersQuery,
   SelectedDateFilterType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, getZonoMoneyRoute } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 export interface CollectionProps {
   workSpaceId: string;
@@ -41,17 +41,16 @@ export const Collection: React.FC<CollectionProps> = ({ workSpaceId }) => {
     }
   }, [workSpaceId, date]);
 
-  const navigation = useNavigation();
+  const navigate = useNavigate();
 
   const navigateViewAllCollection = () => {
     updateDaybookFilterInfo();
-    //@ts-ignore
-    navigation.navigate('daybook', {
-      screen: 'teamCollection',
-      params: {
-        isDaybook: true,
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+        ALL_ROUTES.TEAM_COLLECTION
+      )}?isDaybook=true`
+    );
   };
 
   const updateDaybookFilterInfo = () => {

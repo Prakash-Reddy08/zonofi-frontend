@@ -1,4 +1,10 @@
-import React, { useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import React, {
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useCallback,
+} from 'react';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
@@ -10,8 +16,14 @@ import {
   getDateFilters,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { useNavigation } from '@react-navigation/native';
-import { ThemeContext, downloadText, colors } from '@zonofi/shared';
+import {
+  ThemeContext,
+  downloadText,
+  colors,
+  getZonoMoneyRoute,
+  ALL_ROUTES,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const ViewAllRoute = () => {
   const currentTheme = useContext(ThemeContext);
@@ -19,7 +31,7 @@ const ViewAllRoute = () => {
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.DUE_BY_ROUTE];
 
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const [fetch, response] = useLazyGetDueSellersByRoutesQuery();
   const [downloadFile, downloadResponse] = useLazyDownloadDueByRoutesQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -30,18 +42,12 @@ const ViewAllRoute = () => {
 
   const navigateDetailPage = (routeId) => {
     updateDaybookFilterInfo();
-    navigation.reset({
-      //@ts-ignore
-
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('daybook', {
-      screen: 'outstandingByRoute',
-      params: {
-        routeId: routeId,
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+        ALL_ROUTES.OUTSTANDING_BY_ROUTE
+      )}?routeId=${routeId}`
+    );
   };
   const updateDaybookFilterInfo = () => {
     updateDateFilters(
@@ -106,29 +112,30 @@ const ViewAllRoute = () => {
         return {
           justifyContent: 'flex-start',
           paddingLeft: '1rem',
-        }
-      case 'Due Date': 
+        };
+      case 'Due Date':
         return {
           justifyContent: 'flex-start',
           paddingLeft: '3rem',
-        }
-      case 'Due Amount': 
+        };
+      case 'Due Amount':
         return {
           justifyContent: 'center',
           paddingLeft: '3rem',
-        }
+        };
       default:
         return {
           justifyContent: 'center',
         };
     }
-}
-  const getHeader = useCallback((headerText) => (
+  };
+  const getHeader = useCallback(
+    (headerText) => (
       <div
         style={{
           display: 'flex',
           flexDirection: 'row',
-          ...renderStyles(headerText)
+          ...renderStyles(headerText),
         }}
       >
         <p
@@ -139,9 +146,11 @@ const ViewAllRoute = () => {
           }}
         >
           {headerText}
-          </p>
+        </p>
       </div>
-    ),[theme])
+    ),
+    [theme]
+  );
 
   const columns = useMemo(
     () => [
@@ -159,16 +168,16 @@ const ViewAllRoute = () => {
                 ...renderStyles('Route Name'),
               }}
             >
-                <span
-                  style={{
-                    fontSize: 16,
-                    color: theme.table.underline,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    textDecoration: 'underline',
-                  }}
-                >
-                  {data?.routeName ?? '-'}
-                </span>
+              <span
+                style={{
+                  fontSize: 16,
+                  color: theme.table.underline,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  textDecoration: 'underline',
+                }}
+              >
+                {data?.routeName ?? '-'}
+              </span>
             </div>
           );
         },
@@ -183,7 +192,7 @@ const ViewAllRoute = () => {
                 width: '100%',
                 display: 'flex',
                 ...renderStyles('Due Date'),
-                paddingLeft: '3rem'
+                paddingLeft: '3rem',
               }}
             >
               <p
@@ -208,7 +217,7 @@ const ViewAllRoute = () => {
               style={{
                 width: '100%',
                 display: 'flex',
-                ...renderStyles('Number of Due Customers')
+                ...renderStyles('Number of Due Customers'),
               }}
             >
               <div
@@ -233,7 +242,7 @@ const ViewAllRoute = () => {
               style={{
                 width: '100%',
                 display: 'flex',
-                ...renderStyles('Number of Due Invoices')
+                ...renderStyles('Number of Due Invoices'),
               }}
             >
               <div
@@ -251,7 +260,7 @@ const ViewAllRoute = () => {
       },
       {
         id: 'amount',
-        Header:  getHeader('Due Amount'),
+        Header: getHeader('Due Amount'),
         accessor: (data) => {
           return (
             <div
@@ -259,7 +268,7 @@ const ViewAllRoute = () => {
                 width: '100%',
                 display: 'flex',
                 ...renderStyles('Due Amount'),
-                paddingLeft: '1rem'
+                paddingLeft: '1rem',
               }}
             >
               <div
@@ -269,9 +278,9 @@ const ViewAllRoute = () => {
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
-                  {data?.dueAmount
-                    ? `₹ ${(Number(data?.dueAmount) / 100 ?? 0).toFixed(2)}` 
-                    : '0.00'}
+                {data?.dueAmount
+                  ? `₹ ${(Number(data?.dueAmount) / 100 ?? 0).toFixed(2)}`
+                  : '0.00'}
               </div>
             </div>
           );

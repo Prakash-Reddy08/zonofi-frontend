@@ -1,4 +1,3 @@
-// import Daybook from 'Features/Dashboard/Daybook/index';
 import { Daybook } from '@zonofi/seller-components';
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';

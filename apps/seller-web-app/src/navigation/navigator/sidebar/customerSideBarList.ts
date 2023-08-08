@@ -1,5 +1,5 @@
 import { SVGS } from '@zonofi/seller-components';
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, getZonoMoneyRoute } from '@zonofi/shared';
 import { HomeLayout } from '../../../screens';
 
 export const customerSideBarList = (connectedPOD: string) => [
@@ -29,13 +29,15 @@ export const customerSideBarList = (connectedPOD: string) => [
     layout: '/admin',
   },
   {
-    path: 'payments',
-    name: connectedPOD === 'PharmConnet' ? 'Payments' : 'ZONO Money',
+    path: getZonoMoneyRoute(
+      ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+      ALL_ROUTES.DAYBOOK_DETAILS
+    ),
+    name: connectedPOD === 'pharmConnect' ? 'Payments' : 'ZONO Money',
     icon:
-      connectedPOD === 'PharmConnet'
+      connectedPOD === 'pharmConnect'
         ? SVGS.PaymentsNavIcon
         : SVGS.ZonoMoneyIcon,
-    disable: true,
   },
   {
     path: ALL_ROUTES.REPORTS_PAGE,

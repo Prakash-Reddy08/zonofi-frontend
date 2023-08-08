@@ -7,7 +7,6 @@ import {
   useLocation,
   matchRoutes,
   Outlet,
-  matchPath,
 } from 'react-router-dom';
 import {
   LoginScreen,
@@ -28,9 +27,34 @@ import {
   HierarchySegmentationLayout,
   ImportLayout,
   SettingsLayout,
+  DaybookLayout,
+  DaybookViewAllLayout,
+  DaybookCollectionSummary,
+  DaybookCustomerLedgerSummary,
+  DaybookOutStandingByRoute,
+  DaybookOutStandingTeamMemberSummary,
+  DaybookTeamMemberOutstanding,
+  DaybookViewAllCollection,
+  DaybookViewAllDueByCustomer,
+  DaybookViewAllDueByRoute,
   CommunicationWebAppScreen,
   OrdersAppWebView,
   ChequeBookPartyListLayout,
+  CustomerAccountLayout,
+  CustomerTransactionLayout,
+  CustomerInvoiceLayout,
+  CustomerLedgerLayout,
+  CustomerProfileLayout,
+  ZonoMoneyCustomersLayout,
+  InvoiceDetailsLayout,
+  InvoiceLayout,
+  PaymentsLayout,
+  PaymentsDetailsLayout,
+  PaymentsRecordsLayout,
+  ReceivingPaymentsDetailsLayout,
+  ReceivingPaymentsLayout,
+  RecordReceivingPaymentsLayout,
+  SettlementHomeLayout,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
@@ -38,6 +62,7 @@ import {
   CFA_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
+  getZonoMoneyRoute,
 } from '@zonofi/shared';
 import BaseLayout from './baseLayout';
 
@@ -49,9 +74,11 @@ import {
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
+import { FavIcon } from '../../favIcon';
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
+  const connectedPOD = useGetConnectedPOD();
   const location = useLocation();
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
@@ -72,6 +99,7 @@ const AppNavigator: React.FC = () => {
 
   return (
     <>
+      <FavIcon connectedPOD={connectedPOD} />
       {shouldCommerceAppBeRendered ? (
         <BaseLayout
           header={shouldHeaderBeRendered}
@@ -177,6 +205,282 @@ const AppNavigator: React.FC = () => {
                 }
               />
             )}
+            {/* ZONO MONEY */}
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+                ALL_ROUTES.DAYBOOK_DETAILS
+              )}
+              element={
+                <BaseLayout header={false} component={<DaybookLayout />} />
+              }
+            />
+            {[ALL_ROUTES.COLLECTION, ALL_ROUTES.DUE, ALL_ROUTES.DEPOSITED].map(
+              (path) => (
+                <Route
+                  path={getZonoMoneyRoute(ALL_ROUTES.DAYBOOK_BASE_ROUTE, path)}
+                  element={
+                    <BaseLayout
+                      header={false}
+                      component={<DaybookViewAllLayout />}
+                    />
+                  }
+                />
+              )
+            )}
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+                ALL_ROUTES.TEAM_COLLECTION
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<DaybookViewAllCollection />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+                ALL_ROUTES.TEAM_COLLECTION_SUMMARY
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<DaybookCollectionSummary />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+                ALL_ROUTES.TEAM_MEMBER_OUTSTANDING_SUMMARY
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<DaybookOutStandingTeamMemberSummary />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+                ALL_ROUTES.DUE_BY_CUSTOMER
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<DaybookViewAllDueByCustomer />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+                ALL_ROUTES.DUE_BY_ROUTE
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<DaybookViewAllDueByRoute />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+                ALL_ROUTES.CUSTOMER_LEDGER_SUMMARY
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<DaybookCustomerLedgerSummary />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+                ALL_ROUTES.OUTSTANDING_BY_ROUTE
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<DaybookOutStandingByRoute />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+                ALL_ROUTES.OUTSTANDING_BY_TEAM_MEMBER
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<DaybookTeamMemberOutstanding />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
+                ALL_ROUTES.CUSTOMER_LIST
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<ZonoMoneyCustomersLayout />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
+                ALL_ROUTES.CUSTOMER_PROFILE
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<CustomerProfileLayout />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
+                ALL_ROUTES.CUSTOMER_LEDGER
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<CustomerLedgerLayout />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
+                ALL_ROUTES.CUSTOMER_INVOICE
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<CustomerInvoiceLayout />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
+                ALL_ROUTES.CUSTOMER_TRANSACTION
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<CustomerTransactionLayout />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
+                ALL_ROUTES.CUSTOMER_ACCOUNT_DETAILS
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<CustomerAccountLayout />}
+                />
+              }
+            />
+            {[
+              ALL_ROUTES.ALL_INVOICES,
+              ALL_ROUTES.OVERDUE_INVOICES,
+              ALL_ROUTES.UNPAID_INVOICES,
+              ALL_ROUTES.PAID_INVOICES,
+            ].map((path) => (
+              <Route
+                path={getZonoMoneyRoute(ALL_ROUTES.INVOICE_BASE_ROUTE, path)}
+                element={
+                  <BaseLayout header={false} component={<InvoiceLayout />} />
+                }
+              />
+            ))}
+            <Route
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.INVOICE_BASE_ROUTE,
+                ALL_ROUTES.INVOICE_DETAILS
+              )}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<InvoiceDetailsLayout />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS)}
+              element={
+                <BaseLayout header={false} component={<PaymentsLayout />} />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS)}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<ReceivingPaymentsLayout />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(ALL_ROUTES.SETTLEMENTS)}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<SettlementHomeLayout />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(ALL_ROUTES.RECORD_RECEIVING_PAYMENTS)}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<RecordReceivingPaymentsLayout />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENT_DETAILS)}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<ReceivingPaymentsDetailsLayout />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(ALL_ROUTES.RECORD_PAYMENT)}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<PaymentsRecordsLayout />}
+                />
+              }
+            />
+            <Route
+              path={getZonoMoneyRoute(ALL_ROUTES.PAYMENT_DETAILS)}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<PaymentsDetailsLayout />}
+                />
+              }
+            />
 
             <Route
               path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.ORDERS_LIST}
