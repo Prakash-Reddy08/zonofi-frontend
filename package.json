@@ -288,8 +288,8 @@
   },
   "resolutions": {
     "react-native-gesture-handler": "2.8.0",
-    "@types/react": "~18.0.0",
-    "@types/react-native": "~0.70.0",
-    "@types/react-dom": "^17.0.38"
+    "@types/react": "17.0.14",
+    "@types/react-native": "0.70.0",
+    "@types/react-dom": "17.0.14"
   }
 }

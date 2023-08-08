@@ -4,7 +4,7 @@ import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
 import { Button, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import Icon from 'react-native-easy-icon';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { FloatingTextInput } from '../FloatingTextInput';
 import { AnalyticsService, isWeb } from '@zonofi/seller-utilities';
 
@@ -98,12 +98,7 @@ const TeamDetails = (props: TeamListProps) => {
     <>
       <ScrollView style={[{ backgroundColor }, styles.wrapper]}>
         <View style={styles.labelView}>
-          <Icon
-            name="account-group-outline"
-            type="material-community"
-            color={'#fff'}
-            size={30}
-          />
+          <Icon name="account-group-outline" color={'white'} size={30} />
           <Text style={[theme.fonts.regular, styles.label]}>
             Get started by entering the team you want to add
           </Text>
