@@ -8,7 +8,7 @@ export const customerReturnsConfig: Record<
   erpOrderNumber: { name: 'ERP Order No.' },
   date: {
     name: 'Date',
-    sortField: 'orderDate',
+    sortField: 'date',
   },
   status: {
     name: 'Status',
@@ -16,7 +16,7 @@ export const customerReturnsConfig: Record<
   },
   returnAmt: {
     name: 'Return Goods Value ',
-    sortField: 'returnAmt',
+    sortField: 'grossTotal',
     alignment: 'flex-end',
   },
   batchCount: {

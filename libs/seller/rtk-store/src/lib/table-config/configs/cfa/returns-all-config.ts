@@ -5,7 +5,7 @@ export const cfaReturnsConfig: Record<CfaReturnsAllColumnKey, ColumnConfig> = {
   erpOrderNumber: { name: 'ERP Order No.' },
   date: {
     name: 'Date',
-    sortField: 'orderDate',
+    sortField: 'date',
   },
   status: {
     name: 'Status',
@@ -13,7 +13,7 @@ export const cfaReturnsConfig: Record<CfaReturnsAllColumnKey, ColumnConfig> = {
   },
   returnAmt: {
     name: 'Return Goods Value ',
-    sortField: 'returnAmt',
+    sortField: 'grossTotal',
     alignment: 'flex-end',
   },
   batchCount: {
