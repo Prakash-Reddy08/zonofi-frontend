@@ -50,6 +50,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Toast,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
@@ -371,102 +372,14 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (addToCartAPIResponse?.isSuccess && !addToCartAPIResponse?.isUninitialized && addToCartAPIResponse?.data?.errors.length === 0) {
+    if (
+      addToCartAPIResponse?.isSuccess &&
+      !addToCartAPIResponse?.isUninitialized &&
+      addToCartAPIResponse?.data?.errors.length === 0
+    ) {
       setToast(true);
     }
   }, [addToCartAPIResponse]);
-
-  const renderToast = () => {
-    if (toast) {
-      return (
-        <LinearGradientCard
-          cardStyle={{
-            position: 'absolute',
-            top: 10,
-            right: 0,
-            paddingHorizontal: 25,
-            paddingVertical: 15,
-            paddingBottom: 20,
-            borderLeftColor: '#6BBE4D',
-            borderLeftWidth: 5,
-            borderRadius: 6,
-            zIndex: 99,
-            shadowColor: 'black',
-            shadowOpacity: 0.08,
-            shadowRadius: 12,
-            shadowOffset: { height: 10, width: -5 },
-          }}
-        >
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'baseline',
-            }}
-          >
-            <Text
-              style={{
-                ...theme.fontConfig.bold,
-                color: theme.text.primary,
-                marginBottom: 10,
-              }}
-            >
-              Re-ordered products are moved to Cart!
-            </Text>
-            <Icon
-              type="evilicon"
-              name="close"
-              size={20}
-              color="#4a4c57"
-              onPress={() => setToast(false)}
-            />
-          </View>
-          <Text
-            style={{
-              ...theme.fontConfig.regular,
-              color: theme.text.primary,
-              marginBottom: 20,
-            }}
-          >
-            Your re-ordered items have been successfully added to your cart.
-            <br />
-            Review and proceed with check out to place the order.
-          </Text>
-          <View
-            style={{
-              alignItems: 'flex-end',
-            }}
-          >
-            <TouchableOpacity
-              onPress={() => dispatch(toggleCartModal())}
-              style={[
-                {
-                  paddingHorizontal: 10,
-                  paddingVertical: 8,
-                  backgroundColor: '#6BBE4D',
-                  borderRadius: 6,
-                  width: 100,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  theme.fontConfig.semiBold,
-                  {
-                    fontSize: 14,
-                    color: 'white',
-                  },
-                ]}
-              >
-                Review Cart
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </LinearGradientCard>
-      );
-    }
-    return null;
-  };
 
   useEffect(() => {
     if (toast) {
@@ -497,7 +410,16 @@ export const OrderDetailsScreen: React.FC = () => {
         onReorder={onReorder}
         isReordering={addToCartAPIResponse?.isLoading}
       />
-      {renderToast()}
+      <Toast
+        open={toast}
+        setToast={() => setToast(false)}
+        onButtonClick={() => dispatch(toggleCartModal())}
+        title={'Re-ordered products are moved to Cart!'}
+        description={`Your re-ordered items have been successfully added to your cart.
+        <br />
+        Review and proceed with check out to place the order.`}
+        buttonText={'Review Cart'}
+      />
       <OrderDetailsSummary
         summary={response?.data}
         isCfaView={cfaView}

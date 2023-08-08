@@ -57,14 +57,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   const renderReorderButton = (icon: any, id: number, content?: string) => {
     if (selectedIds && selectedIds.length > 0) {
       return isReordering ? (
-        <View
-          style={{
-            paddingVertical: 9,
-            paddingHorizontal: 15,
-            marginVertical: 10,
-            marginHorizontal: 7,
-          }}
-        >
+        <View style={styles.reorderButton}>
           <ActivityIndicator color={theme?.text.primary} size={20} />
         </View>
       ) : (
@@ -241,6 +234,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 1,
     cursor: 'pointer',
+  },
+  reorderButton: {
+    paddingVertical: 9,
+    paddingHorizontal: 15,
+    marginVertical: 10,
+    marginHorizontal: 7,
   },
 });
 export default OrderDetailsHeader;
