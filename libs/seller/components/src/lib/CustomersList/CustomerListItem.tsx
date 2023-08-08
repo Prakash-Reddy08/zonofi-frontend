@@ -4,7 +4,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import Icon from 'react-native-easy-icon';
+import Icon from 'react-native-vector-icons/Ionicons';
 import CustomAvatar from '../CustomAvatar';
 
 const CustomerListItem = (props) => {
@@ -46,9 +46,7 @@ const CustomerListItem = (props) => {
       >
         <Icon
           name="ellipsis-vertical-sharp"
-          type="ionicon"
-          size={30}
-          color={colors.white}
+          style={{ color: colors.white, fontSize: 30 }}
         />
       </TouchableOpacity>
       <View style={{ alignItems: 'center', justifyContent: 'center' }}>

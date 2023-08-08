@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import Icon from 'react-native-easy-icon';
+import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb } from '@zonofi/shared';
 import { CircleIcon, CheckCircleIcon } from '../../Icons';
@@ -45,7 +45,7 @@ const SelectDropDown = (props) => {
             {selectedValue}
           </Text>
         </View>
-        <Icon name="chevron-down-sharp" type="ionicon" style={styles.iconStyle} />
+        <Icon name="md-chevron-down-sharp" style={styles.iconStyle} />
       </Pressable>
       {showDropdown && data.length > 0 && (
         <View style={styles.dropDownList}>
