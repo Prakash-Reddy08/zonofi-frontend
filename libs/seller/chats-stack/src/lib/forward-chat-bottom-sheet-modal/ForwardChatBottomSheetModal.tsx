@@ -1,6 +1,6 @@
 import React, { forwardRef } from 'react';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Dimensions, StyleSheet, Text, View, ScrollView } from 'react-native';
+import { Dimensions, StyleSheet, Text, View } from 'react-native';
 import { Strings } from '@zonofi/zono-money-helpers';
 import { FormValue } from '@zonofi/zono-money-helpers';
 import BottomSheet, {
@@ -13,6 +13,7 @@ import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/typ
 //TO-DO
 // import { BlurView } from '@react-native-community/blur';
 import { ForwardChat } from '../../lib';
+import { ScrollView } from 'react-native-gesture-handler';
 
 interface ForwardChatBottomSheetModalProps {
   ref?: React.ForwardedRef<BottomSheetModalMethods>;

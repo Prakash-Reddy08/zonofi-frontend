@@ -15,8 +15,7 @@ import {
 } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-import Icon from 'react-native-easy-icon';
-
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 /* eslint-disable-next-line */
 export interface OptionsButtonProps {
@@ -98,7 +97,6 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                   {item.id === value && (
                     <Icon
                       size={24}
-                      type={'material-community'}
                       color={colors.tickColor.green}
                       name="check-circle"
                     />

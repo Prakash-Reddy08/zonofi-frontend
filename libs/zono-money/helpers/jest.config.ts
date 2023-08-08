@@ -3,10 +3,10 @@ export default {
   displayName: 'zono-money-helpers',
   preset: 'react-native',
 
-  resolver: '@nx/jest/plugins/resolver',
+  resolver: '@nrwl/jest/plugins/resolver',
   moduleFileExtensions: ['ts', 'js', 'html', 'tsx', 'jsx'],
   setupFilesAfterEnv: ['<rootDir>/test-setup.ts'],
   moduleNameMapper: {
-    '.svg': '@nx/react-native/plugins/jest/svg-mock',
+    '.svg': '@nrwl/react-native/plugins/jest/svg-mock',
   },
 };

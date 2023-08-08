@@ -1,6 +1,6 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React, { useState } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { ErrorVariants, ROUTES } from '@zonofi/zono-money-helpers';
 import {
   LinearBackgroundWrapper,
@@ -13,6 +13,7 @@ import {
   PaymentInfoCards,
   PayNowButton,
 } from '@zonofi/zono-money-payment-stack';
+import { ScrollView } from 'react-native-gesture-handler';
 import { Toast } from '@zonofi/zono-money-store';
 
 export const VendorPaymentScreen: React.FC<

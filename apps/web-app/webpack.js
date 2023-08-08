@@ -1,4 +1,4 @@
-const getWebpackConfig = require('@nx/react/plugins/webpack');
+const getWebpackConfig = require('@nrwl/react/plugins/webpack');
 
 function getCustomWebpackConfig(webpackConfig) {
   const config = getWebpackConfig(webpackConfig);
@@ -53,11 +53,13 @@ function getCustomWebpackConfig(webpackConfig) {
           );
         },
         use: {
-          loader: require.resolve('@nx/webpack/src/utils/web-babel-loader.js'),
+          loader: require.resolve(
+            '@nrwl/webpack/src/utils/web-babel-loader.js'
+          ),
           options: {
             presets: [
               [
-                '@nx/react/babel',
+                '@nrwl/react/babel',
                 {
                   runtime: 'automatic',
                   useBuiltIns: 'usage',

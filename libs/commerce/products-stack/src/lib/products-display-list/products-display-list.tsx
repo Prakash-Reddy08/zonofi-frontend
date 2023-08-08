@@ -22,9 +22,10 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState, useContext } from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import EasyIcon from 'react-native-easy-icon';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 import { ActivityIndicator } from 'react-native-paper';
 import Popup from 'reactjs-popup';
 export interface ProductsDisplayListProps {
