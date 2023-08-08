@@ -268,6 +268,7 @@ export const OrderGenerationForm = ({
             fulFillmentLocationId: selectedCfa?.id || '',
             inventoryDays: selectedSalesDay?.id || '',
             multiplier: qtyMultiplier,
+            customerId: selectedPrincipal.inviteId
           });
         }}
         disabled={isDisableButton}
