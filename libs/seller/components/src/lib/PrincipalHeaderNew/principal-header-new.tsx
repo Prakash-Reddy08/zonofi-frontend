@@ -49,23 +49,16 @@ const PrincipalHeaderNew = ({ disable = false }) => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  //   const backbutton = route?.params?.channels ?? false;
-  const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder'];
 
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const env = getConfigValue('ENV');
 
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const selectedPrincialName = useAppSelector(
-    getSelectedPrincipalAccount
-  ).spaceName;
+  const selectedPrincialName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useLazyListCartQuery();
-  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
 
   useEffect(() => {
     fetch({
@@ -82,9 +75,10 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     dispatch(updateChannelNavigation(''));
   }, []);
 
-  const NewAppPrincipalIds: string[] = getConfigValue(
-    'NEW_COMMERCE_APP_PIDs'
-  )?.split(',');
+  const navigateTo = (path) => {
+    navigate(path);
+    clearAllFilters();
+  };
 
   const PrincipalTab = ({
     onPress,
@@ -156,23 +150,6 @@ const PrincipalHeaderNew = ({ disable = false }) => {
         ]}
       >
         <View style={[{ flexDirection: 'row', marginRight: 20 }]}>
-          {/* {backbutton && (
-            <Pressable
-            //   onPress={() => navigation.goBack()}
-              style={{
-                justifyContent: 'center',
-              }}
-            >
-              <Icon
-                type="ionicon"
-                name="chevron-back"
-                color={colors.zonoWhite.color}
-                size={32}
-                style={{ alignItems: 'center', justifyContent: 'center' }}
-              />
-            </Pressable>
-          )} */}
-          {/* {route.name !== 'principalLedger' && ( */}
           {useGetLoggedInUserType() === 'distributor' && (
             <View style={{ marginRight: 12, zIndex: 999 }}>
               <PrincipalDropDown
@@ -184,7 +161,6 @@ const PrincipalHeaderNew = ({ disable = false }) => {
               />
             </View>
           )}
-          {/* )} */}
           <View style={styles.tabView}>
             {Object.keys(navigationMap).map((item) => {
               const mapValue = navigationMap[item];
@@ -201,10 +177,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
               const isSelected = location.pathname === path;
               return (
                 <PrincipalTab
-                  onPress={() => {
-                    console.log('im trying to navigate', path);
-                    navigate(path);
-                  }}
+                  onPress={() => navigateTo(path)}
                   selected={isSelected}
                   text={text}
                   disabled={disabled}
