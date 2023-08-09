@@ -56,20 +56,23 @@ export const useReactTableCell = (
         return (
           <CustomPopUp
             icon={
-              <div style={{ marginLeft: 2 }}>
-                <CustomSvg
-                  svg={headerIcon}
-                  colors={{
-                    fill: info ? colors.steelBlue.color : colors.manatee.color,
-                  }}
-                />
-              </div>
+              <Icon
+                type={'material'}
+                name={'info'}
+                color={colors.steelBlue.color}
+                style={{
+                  fontSize: 15,
+                }}
+              />
             }
-            event="click"
+            iconStyles={{
+              width: 100,
+            }}
+            event="hover"
             arrow={true}
             color={theme.primary}
-            onOpen={() => setInfo(true)}
-            onClose={() => setInfo(false)}
+            onOpen={() => {}}
+            onClose={() => {}}
             content={
               <View
                 style={[
@@ -190,7 +193,7 @@ export const useReactTableCell = (
             </TouchableOpacity>
           )}
         </Text>
-        {extraElement && <Text>{headerExtras(extraElement)}</Text>}
+        {extraElement && <Text>{' '}{headerExtras(extraElement)}</Text>}
       </View>
     );
   };

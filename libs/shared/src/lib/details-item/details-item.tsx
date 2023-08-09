@@ -7,7 +7,7 @@ import { ThemeContext } from '../contexts/ThemeContext';
 /* eslint-disable-next-line */
 export interface DetailsItemProps {
   heading: string;
-  value?: string | number;
+  value?: string | number | JSX.Element;
   list?: JSX.Element;
   headingFont?: Font;
   valueFont?: Font;
