@@ -9,6 +9,7 @@ import {
   getFormattedAmount,
   ALL_ROUTES_VARIABLES,
   ALL_ROUTES,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -28,14 +29,12 @@ import {
   useLazyDownloadOrderDetailsQuery,
   updateSearchKey,
   updateSearchActive,
-  getSelectedPrincipal,
-  getSelectedPrincipalAccount,
   useUpdateActiveOrderItemMutation,
   getSelectedCustomerDetails,
   toggleCartModal,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
@@ -46,7 +45,7 @@ import {
   ProductDetailsDrawer,
   OrdersDetailsSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -54,14 +53,12 @@ import {
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import Icon from 'react-native-easy-icon';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const location = useLocation();
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const searchTerm = useAppSelector(getSearchKey);
@@ -70,9 +67,7 @@ export const OrderDetailsScreen: React.FC = () => {
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const cfaView = principalWorkspaceDetails.isCfa;
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  ).spaceName;
+  const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
   const [fetchSearch, searchResponse] = useGetOrderDetailsMutation();
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
@@ -122,14 +117,7 @@ export const OrderDetailsScreen: React.FC = () => {
     { id: 'NotApplied', value: 'Not Applied', selected: false, eitherOr: true },
   ];
 
-  const getSelectedIds = (key) => {
-    const listInputItem = appliedFilters?.listInputItem ?? {};
-    return (
-      listInputItem[key]
-        ?.filter((filter) => filter.selected)
-        ?.map((filter) => filter.id) ?? []
-    );
-  };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
 

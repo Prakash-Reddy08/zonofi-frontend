@@ -196,15 +196,15 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           marginLeft: cartType === 'mini' ? -4 : 0,
         }}
       >
-        {item?.status === 'PARSING_FAILED' ||
-          (item?.status === 'TEMPLATE_NOT_AVAILABLE' && (
-            <Tag
-              style={theme.orderStatusTags.cancelled}
-              label={'TEMPLATE NOT FOUND'}
-              letterSpacing={true}
-              borderless={true}
-            />
-          ))}
+        {(item?.status === 'PARSING_FAILED' ||
+          item?.status === 'TEMPLATE_NOT_AVAILABLE') && (
+          <Tag
+            style={theme.orderStatusTags.cancelled}
+            label={'TEMPLATE NOT FOUND'}
+            letterSpacing={true}
+            borderless={true}
+          />
+        )}
       </View>
     );
   };

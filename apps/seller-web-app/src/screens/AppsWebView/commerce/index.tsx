@@ -5,13 +5,11 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getToken,
-  getUserData,
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useRoute } from '@react-navigation/native';
-import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 const CommerceWebApp: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -23,8 +21,7 @@ const CommerceWebApp: React.FC = () => {
   const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
     (x) => x.id === selectedPrincipal?.id
   );
-  const route = useRoute() as any;
-  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
+  const loggedInUserType = useGetLoggedInUserType();
 
   const CommerceWebApp = React.lazy(
     async () => await import('commerce-web-app/Module')
@@ -45,15 +42,16 @@ const CommerceWebApp: React.FC = () => {
         <CommerceWebApp
           token={token}
           clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
-          transactionType={route?.params?.salesPage ? 'S' : 'P'}
+          transactionType={loggedInUserType === 'principal' ? 'S' : 'P'}
           inviteId={selectedPrincipal?.inviteId}
           principalId={selectedPrincipal?.id}
           principalWorkspaceId={
-            isCfa || route?.params?.salesPage
+            ['principal', 'cfa'].includes(loggedInUserType)
               ? workspaceData?.id
               : linkedWorkspace?.principalWorkspaceId
           }
-          isCfa={isCfa}
+          isCfa={loggedInUserType === 'cfa'}
+          spaceName={linkedWorkspace?.spaceName}
         />
       </Suspense>
     </LinearGradient>

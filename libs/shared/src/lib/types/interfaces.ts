@@ -1,7 +1,11 @@
-import { InputKeyboardType } from './enum';
+import {
+  ArithmeticOperatorInputOptions,
+  InputKeyboardType,
+  ListInputItemOptions,
+  Operator,
+  StringInputItemOptions,
+} from './enum';
 import { ValidationRule } from '../helpers/function-types';
-import { ReactElement } from 'react';
-import { type } from 'os';
 import { StyleProp, TextStyle } from 'react-native';
 
 export interface ValidationResult {
@@ -841,32 +845,46 @@ export interface Theme {
   };
 }
 
-export interface Scheme {
-  startsAt: string | Date;
-  endsAt: string | Date;
-  couponCode: any;
-  perCustomerUsageLimit: any;
-  name: string;
-  enabled: boolean;
-  promotionCode: string | null;
-  promotionType: string;
-  skusX: string;
-  skusY: string;
-  pts: number;
-  upc: string;
-  discountPercentage: number;
-  sku: string;
-  baseUom?: string;
-  variantIdsX: string;
-  variantIdsY: string;
-  id: number;
-  qtyX?: string;
-  qtyY?: string;
-  minimumQty: number;
-  productVariantIds?: string;
-  title: string;
-  qtyXFrom?: string;
-  qtyXTo?: string;
-  cfaDetails?: any[];
-  maximumQty: number;
+export type ListInputItem = {
+  [key in ListInputItemOptions]: InputItem[];
+};
+export interface ListSearchInputItem {
+  listInputItem: ListInputItem | object;
+  searchTerm: string;
+}
+
+export type StringInputItem = {
+  [key in StringInputItemOptions]: string;
+};
+export type ArithmeticOperatorInputItem = {
+  [key in ArithmeticOperatorInputOptions]: ArithmeticOperator;
+};
+
+export type BooleanInputItem = {
+  [key: string]: boolean;
+};
+
+export type CalendarInputItem = {
+  [key: string]: string;
+};
+
+export interface InputItem {
+  id: string | number;
+  value: string;
+  selected: boolean;
+  icon?: string;
+  parentId?: string | number;
+  eitherOr?: boolean;
+}
+export interface ArithmeticOperator {
+  operator: Operator;
+  value: number;
+}
+export interface FilterInputs {
+  arithmeticOperatorInputItem: ArithmeticOperatorInputItem | object;
+  booleanInputItem: BooleanInputItem | object;
+  listInputItem?: ListInputItem | object;
+  searchInputItem?: ListSearchInputItem;
+  stringInputItem?: StringInputItem | object;
+  calendarInputItem?: StringInputItem | object;
 }

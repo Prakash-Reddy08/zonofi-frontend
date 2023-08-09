@@ -22,6 +22,7 @@ const App = ({
   principalWorkspaceId,
   orderId = '',
   isCfa,
+  spaceName,
 }) => {
   React.useEffect(() => {
     dispatch(updateCurrentOrderId(orderId));
@@ -43,6 +44,7 @@ const App = ({
           inviteId: inviteId,
           id: principalId,
           isCfa: isCfa,
+          spaceName: spaceName,
         })
       );
     }

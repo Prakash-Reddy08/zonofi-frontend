@@ -12,7 +12,6 @@ import {
 import React, { Suspense, useEffect, useState, useContext } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
-import { useNavigation } from '@react-navigation/native';
 
 const CommunicationWebApp = React.lazy(
   () => import('communication-web-app/Module')

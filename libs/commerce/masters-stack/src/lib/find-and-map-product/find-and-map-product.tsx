@@ -108,7 +108,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
         includeDivisions: true,
         includeCollections: true,
         includeCfas: true,
-        ...(cfaView ? { inviteId: selectedCustomer?.id } : {}),
+        ...(cfaView ? { customerId: selectedCustomer?.id } : {}),
       },
       dispatchFilter: true,
     });
