@@ -11,6 +11,7 @@ export interface DeleteWarningModalProps {
   onClose: () => void;
   warningMessage: JSX.Element;
   deleteHandler: () => void;
+  isLoading?: boolean;
 }
 
 export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
@@ -18,6 +19,7 @@ export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
   onClose,
   warningMessage,
   deleteHandler,
+  isLoading
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -111,7 +113,7 @@ export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
               ]}
               plainColor={theme.status.danger}
               onPress={() => deleteHandler()}
-              isLoading={false}
+              isLoading={isLoading ? isLoading : false}
             />
           </View>
         </View>

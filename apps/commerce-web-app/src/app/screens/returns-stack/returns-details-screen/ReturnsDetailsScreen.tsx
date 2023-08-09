@@ -1,8 +1,9 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import {
+  DeleteWarningModal,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
 } from '@zonofi/commerce-masters-stack';
@@ -26,6 +27,7 @@ import {
   useGetReturnDetailsMutation,
   getSelectedPrincipalAccount,
   getAppliedFilters,
+  useDeleteReturnMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -39,9 +41,9 @@ import moment from 'moment';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import { ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
 
 const renderReturnDetailsSearchCard = (item: any, searchKey: string) => {
-  console.log('+++++++++++++++++++++++++++++++');
   return (
     <ReturndetailsSearchCard
       id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
@@ -85,6 +87,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [openCalender, setOpenCalender] = useState(false);
+  const [deleteWarning, setDeleteWarning] = useState(false);
 
   //RTK Store
   const searchTerm = useAppSelector(getSearchKey);
@@ -106,6 +109,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
     useGetReturnDetailsMutation();
   const [fetchEnterReturnDetails, returnEnterDetailsResponse] =
     useGetReturnDetailsMutation();
+  const [deleteReturnAPI, deleteReturnAPIResponse] = useDeleteReturnMutation();
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -119,7 +123,6 @@ export const ReturnsDetailsScreen: React.FC = () => {
   };
 
   const handleSearch = (eventType: string) => {
-    console.log('searchTerm', searchTerm);
     if (selectedPrincipal) {
       const body = {
         returnOrderId: orderId,
@@ -141,6 +144,41 @@ export const ReturnsDetailsScreen: React.FC = () => {
       }
     }
   };
+
+  const deleteReturn = () => {
+    deleteReturnAPI({
+      sellerWorkspace: selectedPrincipal?.sellerId,
+      customerId: selectedPrincipal.inviteId,
+      cfaId: returnDetailsResponse?.data?.cfaId,
+      returnOrderId: Number(orderId),
+    });
+  };
+
+  useEffect(() => {
+    if (deleteReturnAPIResponse?.data?.success) {
+      navigate(
+        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          ALL_ROUTES.RETURNS_LIST
+      );
+      dispatch(
+        showToast({
+          message: `${deleteReturnAPIResponse?.data?.message}`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    } else if(deleteReturnAPIResponse?.isError) {
+      setDeleteWarning(false);
+      dispatch(showToast({
+        canDisplay: true,
+        //@ts-ignore
+        message: `${deleteReturnAPIResponse?.error?.data?.message}`,
+        responseStatus: 'WARNING',
+        type: ErrorVariants.WARNING,
+      }));
+    }
+  }, [deleteReturnAPIResponse]);
 
   useEffect(() => {
     if (selectedPrincipal) {
@@ -198,6 +236,19 @@ export const ReturnsDetailsScreen: React.FC = () => {
         returnId={returnDetailsResponse?.data?.refOrderNumber}
         status={returnDetailsResponse?.data?.status}
         goBack={goBack}
+        deleteReturn={() => setDeleteWarning(true)}
+      />
+      <DeleteWarningModal
+        open={deleteWarning}
+        warningMessage={
+          <Text>
+            Return order creation will be discarded. Are you sure you would like
+            to proceed?
+          </Text>
+        }
+        deleteHandler={deleteReturn}
+        onClose={() => setDeleteWarning(false)}
+        isLoading={deleteReturnAPIResponse?.isLoading}
       />
       <ReturnDetailsSummary
         status={'draft'}
@@ -275,10 +326,10 @@ export const ReturnsDetailsScreen: React.FC = () => {
                   setSortDirection={setSortDirection}
                   columnConfig={
                     isEditMode
-                    ? editColumnConfig
-                    : returnDetailsResponse?.data?.status === 'DRAFT'
-                    ? draftColumnConfig
-                    : columnConfig
+                      ? editColumnConfig
+                      : returnDetailsResponse?.data?.status === 'DRAFT'
+                      ? draftColumnConfig
+                      : columnConfig
                   }
                   handleNavigate={() => {}}
                 />
