@@ -383,7 +383,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (toast) {
-      setTimeout(() => setToast(false), 3000);
+      setTimeout(() => setToast(false), 5000);
     }
   }, [toast]);
 
@@ -416,7 +416,6 @@ export const OrderDetailsScreen: React.FC = () => {
         onButtonClick={() => dispatch(toggleCartModal())}
         title={'Re-ordered products are moved to Cart!'}
         description={`Your re-ordered items have been successfully added to your cart.
-        <br />
         Review and proceed with check out to place the order.`}
         buttonText={'Review Cart'}
       />
