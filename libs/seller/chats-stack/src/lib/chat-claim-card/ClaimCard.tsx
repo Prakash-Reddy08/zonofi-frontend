@@ -77,8 +77,6 @@ export const ClaimCard = (props) => {
     }
   };
 
-  console.log('currentMessage', currentMessage)
-
   return (
     <View style={styles.container}>
       <View style={{ flexDirection: 'row' }}>

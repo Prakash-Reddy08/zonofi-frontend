@@ -16,6 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 export interface MenuProps {
   disabled?: boolean;
 }
@@ -37,6 +38,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
   const hierarchyList = getHierarchyItems();
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const [logout] = useLogoutMutation();
+  const isPrincipal = useGetLoggedInUserType() === 'principal';
 
   React.useEffect(() => {
     if (workspaceData) {
@@ -139,6 +141,55 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
             </TouchableOpacity>
           )}
         </Hoverable>
+        {isPrincipal && (
+          <Hoverable>
+            {({ hovered }) => (
+              <TouchableOpacity
+                onPress={() => !disabled && navigate(ALL_ROUTES.CONFIGURATIONS)}
+                style={[
+                  styles.tabStyles,
+                  {
+                    backgroundColor: hovered
+                      ? theme.enableEdit
+                        ? theme.input.label
+                        : '#4481B41F'
+                      : 'transparent',
+                  },
+                ]}
+              >
+                <Icon
+                  type="material"
+                  name="person-add-alt-1"
+                  color={
+                    hovered
+                      ? theme.enableEdit
+                        ? theme.text.primary
+                        : theme.secondary
+                      : theme.text.primary
+                  }
+                  size={20}
+                  style={styles['iconStyle']}
+                />
+                <Text
+                  style={[
+                    fonts.regular,
+                    fontSize.p1,
+                    styles.textStyle,
+                    {
+                      color: hovered
+                        ? theme.enableEdit
+                          ? colors.white.color
+                          : colors.steelBlue.color
+                        : theme.text.primary,
+                    },
+                  ]}
+                >
+                  Configurations
+                </Text>
+              </TouchableOpacity>
+            )}
+          </Hoverable>
+        )}
         <Hoverable>
           {({ hovered }) => (
             <TouchableOpacity

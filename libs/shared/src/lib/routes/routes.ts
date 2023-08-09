@@ -31,6 +31,7 @@ export const ALL_ROUTES = {
   ORDER_DETAILS_SCREEN: '/order/details',
   //SETTINGS
   TEAM_INVITES_LIST: '/admin/teaminvites/sentTeamInvitesList',
+  CONFIGURATIONS: '/admin/configurations',
   //HIERARCHY
   HIERARCHY_CREATE: '/admin/hierarchy/create',
   HIERARCHY_LIST: '/admin/hierarchy/list',
