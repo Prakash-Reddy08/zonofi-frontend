@@ -44,7 +44,6 @@ import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import { ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
 
 const renderReturnDetailsSearchCard = (item: any, searchKey: string) => {
-  console.log('+++++++++++++++++++++++++++++++');
   return (
     <ReturndetailsSearchCard
       id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
@@ -124,7 +123,6 @@ export const ReturnsDetailsScreen: React.FC = () => {
   };
 
   const handleSearch = (eventType: string) => {
-    console.log('searchTerm', searchTerm);
     if (selectedPrincipal) {
       const body = {
         returnOrderId: orderId,
@@ -157,7 +155,6 @@ export const ReturnsDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    console.log(deleteReturnAPIResponse);
     if (deleteReturnAPIResponse?.data?.success) {
       navigate(
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
