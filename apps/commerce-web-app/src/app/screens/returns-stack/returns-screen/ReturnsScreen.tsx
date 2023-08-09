@@ -68,7 +68,7 @@ export const ReturnsScreen: React.FC = () => {
   const [filterEmpty, setFilterEmpty] = useState(false);
   const [filterEmptyDraft, setFilterEmptyDraft] = useState(false);
   const [sortDirection, setSortDirection] = useState('DESC');
-  const [sortBy, setSortBy] = useState('orderDate');
+  const [sortBy, setSortBy] = useState('date');
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
 
   //RTK state Variables
@@ -270,6 +270,8 @@ export const ReturnsScreen: React.FC = () => {
       pageNo: pageNo,
       pageSize: pageDetails,
       searchKeyword: searchTerm,
+      sortBy: sortBy,
+      sortDirection: sortDirection,
       customerId: selectedPrincipal.inviteId,
       userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
       filters: filters,
@@ -313,7 +315,7 @@ export const ReturnsScreen: React.FC = () => {
 
   useEffect(() => {
     handleSearchAndReturns();
-  }, [selectedTab, pageNo, pageDetails, appliedFilters]);
+  }, [sortBy,sortDirection,selectedTab, pageNo, pageDetails, appliedFilters]);
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
