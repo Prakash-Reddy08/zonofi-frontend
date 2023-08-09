@@ -7,6 +7,7 @@ import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
   ThemeContext,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -43,7 +44,6 @@ import {
 import moment from 'moment';
 
 export const PoOrderDetailsScreen: React.FC = () => {
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -100,14 +100,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     { id: 'NotApplied', value: 'Not Applied', selected: false, eitherOr: true },
   ];
 
-  const getSelectedIds = (key) => {
-    const listInputItem = appliedFilters?.listInputItem ?? {};
-    return (
-      listInputItem[key]
-        ?.filter((filter) => filter.selected)
-        ?.map((filter) => filter.id) ?? []
-    );
-  };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   useEffect(() => {
     dispatch(

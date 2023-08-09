@@ -16,6 +16,7 @@ import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -209,21 +210,9 @@ export const ReturnsScreen: React.FC = () => {
     },
   ];
 
-  const getSelectedIds = (key) => {
-    const listInputItem = appliedFilters?.listInputItem;
-    const selectedFilters = listInputItem && Object.entries(listInputItem);
-    const found = selectedFilters?.find(([k]) => k === key);
-    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
-  };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-  const getSelectedValues = (key) => {
-    const listInputItem = appliedFilters?.listInputItem;
-    const selectedFilters = listInputItem && Object.entries(listInputItem);
-    const found = selectedFilters?.find(([k]) => k === key);
-    return found
-      ? found[1]?.filter((x) => x.selected)?.map((x) => x.value)
-      : [];
-  };
+  const getSelectedValues = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const handleSearchAndReturns = (eventType?: string) => {
     if (!selectedPrincipal.sellerId || !pageNo || !pageDetails) {
@@ -302,7 +291,7 @@ export const ReturnsScreen: React.FC = () => {
 
   useEffect(() => {
     handleSearchAndReturns();
-  }, [sortBy,sortDirection,selectedTab, pageNo, pageDetails, appliedFilters]);
+  }, [sortBy, sortDirection, selectedTab, pageNo, pageDetails, appliedFilters]);
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>

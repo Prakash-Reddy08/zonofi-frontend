@@ -28,6 +28,7 @@ import {
   ThemeContext,
   ALL_ROUTES_VARIABLES,
   useComponentDidUpdate,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -119,12 +120,7 @@ export const OrderScreen: React.FC = () => {
   //TODO: whole screen has to be revamped
   const [sortBy, setSortBy] = useState('orderDate');
 
-  const getSelectedIds = (key) => {
-    const listInputItem = appliedFilters?.listInputItem;
-    const selectedFilters = listInputItem && Object.entries(listInputItem);
-    const found: any = selectedFilters?.find(([k]) => k === key);
-    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
-  };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   useEffect(() => {
     // setPageNo(1);

@@ -9,6 +9,7 @@ import {
   getFormattedAmount,
   ALL_ROUTES_VARIABLES,
   ALL_ROUTES,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -33,7 +34,7 @@ import {
   toggleCartModal,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
@@ -58,7 +59,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const { theme } = currentTheme;
   const location = useLocation();
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const searchTerm = useAppSelector(getSearchKey);
@@ -117,14 +117,7 @@ export const OrderDetailsScreen: React.FC = () => {
     { id: 'NotApplied', value: 'Not Applied', selected: false, eitherOr: true },
   ];
 
-  const getSelectedIds = (key) => {
-    const listInputItem = appliedFilters?.listInputItem ?? {};
-    return (
-      listInputItem[key]
-        ?.filter((filter) => filter.selected)
-        ?.map((filter) => filter.id) ?? []
-    );
-  };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
 

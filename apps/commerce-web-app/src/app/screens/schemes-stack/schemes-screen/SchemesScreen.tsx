@@ -7,6 +7,7 @@ import {
 import {
   Button,
   colors,
+  getSelectedFilterIds,
   highlight,
   KeyboardItemMetaData,
   LinearGradientCard,
@@ -156,12 +157,7 @@ export const SchemesScreen: React.FC = () => {
     });
   };
 
-  const getSelectedIds = (key) => {
-    const listInputItem = appliedFilters?.listInputItem;
-    const selectedFilters = listInputItem && Object.entries(listInputItem);
-    const found = selectedFilters?.find(([k]) => k === key);
-    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
-  };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const setSchemeFilters = () => {
     const { listInputItem, calendarInputItem, stringInputItem } =
