@@ -80,7 +80,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           navigate: () => handleNavigate(item.id),
         },
         poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
-        orderDate: moment(item.createdAt).format('DD/MM/YYYY HH:mm:ss'),
+        orderDate: moment(item.documentDate).format('DD/MM/YYYY HH:mm:ss'),
         status: (
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
