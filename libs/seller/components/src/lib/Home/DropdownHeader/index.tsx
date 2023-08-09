@@ -203,6 +203,7 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                         inviteId: item.inviteId,
                         id: item.id,
                         isCfa: isCfa,
+                        spaceName: item.spaceName,
                       })
                     );
                     handlePress();

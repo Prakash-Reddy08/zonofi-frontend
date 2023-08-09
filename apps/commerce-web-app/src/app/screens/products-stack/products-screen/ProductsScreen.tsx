@@ -320,25 +320,6 @@ export const ProductsScreen: React.FC = () => {
       getProducts();
     }
   }, [searchKey]);
-  const cancelSearch = () => {
-    // dispatch(updateSearchKey(''))
-    // getProducts();
-    // const params = {
-    //   workspaceId: selectedPrincipal?.sellerId,
-    //   params: {
-    //     customerWorkspaceId: selectedPrincipal?.customerId,
-    //     pageSize: pageSize,
-    //   },
-    //   body: {
-    //     searchKey: '',
-    //     includeFacets: true,
-    //     includeDivisions: true,
-    //     includeCollections: true,
-    //     includeCFAs: true,
-    //   },
-    // };
-    // fetchProducts(params);
-  };
 
   useEffect(() => {
     if (searchKey) {
@@ -530,7 +511,6 @@ export const ProductsScreen: React.FC = () => {
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
-              onCancelSearch: cancelSearch,
               isLoading: productSearchResponse?.isLoading,
               placeholderText: 'Search by Product Name, SKU Code',
             }}

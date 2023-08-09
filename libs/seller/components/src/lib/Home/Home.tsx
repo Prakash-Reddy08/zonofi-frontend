@@ -313,6 +313,7 @@ const Home = () => {
           inviteId: linkedWorkSpaces[0].inviteId,
           id: linkedWorkSpaces[0].id,
           isCfa: isCfa,
+          spaceName: linkedWorkSpaces[0].spaceName,
         })
       );
     }

@@ -16,11 +16,11 @@ import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import {
   useAppSelector,
   getPrincipalWorkspaceDetails,
-  getPaginationKey,
   dispatch,
   updateHeaderVisible,
   getAppliedFilters,
@@ -29,7 +29,6 @@ import {
   updateSearchKey,
   updateSearchActive,
   useGetReturnsMutation,
-  getSelectedPrincipalAccount,
   updatePaginationKey,
   getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
@@ -55,9 +54,7 @@ export const ReturnsScreen: React.FC = () => {
   //State Variables
   const [selectedTab, setSelectedTab] = useState(0);
   const [pageNo, setPageNo] = useState(1);
-  const [poPageNo, setPoPageNo] = useState(1);
   const [pageDetails, setPageSize] = useState(20);
-  const [poPageDetails, setPoPageSize] = useState(20);
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -76,10 +73,7 @@ export const ReturnsScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const cfaView = selectedPrincipal.isCfa;
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const pagination = useAppSelector(getPaginationKey);
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  )?.spaceName;
+  const selectedPrincipalName = selectedPrincipal?.spaceName;
   const [fetchReturns, returnsResponse] = useGetReturnsMutation();
   const [fetchSearchReturns, searchReturnsResponse] = useGetReturnsMutation();
   const [fetchEnterReturns, enterReturnsResponse] = useGetReturnsMutation();
@@ -91,18 +85,12 @@ export const ReturnsScreen: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
-    setPoPageSize(pageSize);
     setPageNo(1);
   };
 
   const handleKeyEnter = () => {
-    if (selectedTab === 0) {
-      setPageNo(1);
-      setPageSize(20);
-    } else {
-      setPoPageNo(1);
-      setPoPageSize(20);
-    }
+    setPageNo(1);
+    setPageSize(20);
     setShowSearchCard(false);
     handleSearchAndReturns('keyEnter');
     setIsSearchShow(true);
@@ -222,21 +210,9 @@ export const ReturnsScreen: React.FC = () => {
     },
   ];
 
-  const getSelectedIds = (key) => {
-    const listInputItem = appliedFilters?.listInputItem;
-    const selectedFilters = listInputItem && Object.entries(listInputItem);
-    const found = selectedFilters?.find(([k]) => k === key);
-    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
-  };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-  const getSelectedValues = (key) => {
-    const listInputItem = appliedFilters?.listInputItem;
-    const selectedFilters = listInputItem && Object.entries(listInputItem);
-    const found = selectedFilters?.find(([k]) => k === key);
-    return found
-      ? found[1]?.filter((x) => x.selected)?.map((x) => x.value)
-      : [];
-  };
+  const getSelectedValues = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const handleSearchAndReturns = (eventType?: string) => {
     if (!selectedPrincipal.sellerId || !pageNo || !pageDetails) {
@@ -315,7 +291,7 @@ export const ReturnsScreen: React.FC = () => {
 
   useEffect(() => {
     handleSearchAndReturns();
-  }, [sortBy,sortDirection,selectedTab, pageNo, pageDetails, appliedFilters]);
+  }, [sortBy, sortDirection, selectedTab, pageNo, pageDetails, appliedFilters]);
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>

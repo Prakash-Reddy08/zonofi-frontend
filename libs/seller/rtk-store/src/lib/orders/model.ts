@@ -77,6 +77,7 @@ export interface PrincipalWorkspaceDetails {
   inviteId: string;
   id: string;
   isCfa: boolean;
+  spaceName: string;
 }
 
 export interface CreateOrderRequest {
@@ -1365,47 +1366,47 @@ export interface CreateTicketRequest {
 }
 
 export interface CreateTicketResponse {
-  cc_emails: string[]
-  fwd_emails: any[]
-  reply_cc_emails: string[]
-  ticket_cc_emails: string[]
-  fr_escalated: boolean
-  spam: boolean
-  email_config_id: number
-  group_id: number
-  priority: number
-  requester_id: number
-  responder_id: any
-  source: number
-  company_id: any
-  status: number
-  subject: string
-  support_email: any
-  to_emails: any
-  product_id: number
-  id: number
-  type: any
-  due_by: string
-  fr_due_by: string
-  is_escalated: boolean
-  description: string
-  description_text: string
-  custom_fields: CustomFields
-  created_at: string
-  updated_at: string
-  tags: string[]
-  attachments: any[]
-  nr_due_by: any
-  nr_escalated: boolean
+  cc_emails: string[];
+  fwd_emails: any[];
+  reply_cc_emails: string[];
+  ticket_cc_emails: string[];
+  fr_escalated: boolean;
+  spam: boolean;
+  email_config_id: number;
+  group_id: number;
+  priority: number;
+  requester_id: number;
+  responder_id: any;
+  source: number;
+  company_id: any;
+  status: number;
+  subject: string;
+  support_email: any;
+  to_emails: any;
+  product_id: number;
+  id: number;
+  type: any;
+  due_by: string;
+  fr_due_by: string;
+  is_escalated: boolean;
+  description: string;
+  description_text: string;
+  custom_fields: CustomFields;
+  created_at: string;
+  updated_at: string;
+  tags: string[];
+  attachments: any[];
+  nr_due_by: any;
+  nr_escalated: boolean;
 }
 
 export interface CustomFields {
-  cf_reference_number: any
-  cf_po_file_id: string
-  cf_parsertype: string
-  cf_channelid: number
-  cf_importsource: string
-  cf_workspaceid: string
-  cf_distributorcode: string
-  cf_ponumber: string
+  cf_reference_number: any;
+  cf_po_file_id: string;
+  cf_parsertype: string;
+  cf_channelid: number;
+  cf_importsource: string;
+  cf_workspaceid: string;
+  cf_distributorcode: string;
+  cf_ponumber: string;
 }
