@@ -1,9 +1,9 @@
 import {
   NavigateFunctions,
   dispatch,
-  getSelectedPrincipalAccount,
   useAppSelector,
   updateNavigateFunctions,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
@@ -18,7 +18,7 @@ export const useUpdateNavigateMethodsInStore = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
+    getPrincipalWorkspaceDetails
   ).spaceName;
   const userType = useGetLoggedInUserType();
   const navigateFunctions: NavigateFunctions = {

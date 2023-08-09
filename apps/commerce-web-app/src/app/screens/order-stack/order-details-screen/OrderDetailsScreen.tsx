@@ -28,8 +28,6 @@ import {
   useLazyDownloadOrderDetailsQuery,
   updateSearchKey,
   updateSearchActive,
-  getSelectedPrincipal,
-  getSelectedPrincipalAccount,
   useUpdateActiveOrderItemMutation,
   getSelectedCustomerDetails,
   toggleCartModal,
@@ -46,7 +44,7 @@ import {
   ProductDetailsDrawer,
   OrdersDetailsSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -54,7 +52,6 @@ import {
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import Icon from 'react-native-easy-icon';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -70,9 +67,7 @@ export const OrderDetailsScreen: React.FC = () => {
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const cfaView = principalWorkspaceDetails.isCfa;
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  ).spaceName;
+  const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
   const [fetchSearch, searchResponse] = useGetOrderDetailsMutation();
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =

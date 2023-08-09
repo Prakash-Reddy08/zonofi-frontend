@@ -13,7 +13,7 @@ import {
   OtpScreen,
   HomeLayout,
   ReportsLayout,
-  CommerceWebAppNew,
+  CommerceWebApp,
   PrincipalSelectionLayout,
   InviteLoadingScreen,
   AddMobileScreen,
@@ -65,7 +65,10 @@ import {
 import BaseLayout from './baseLayout';
 
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
-import { useGetConnectedPOD, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetConnectedPOD,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
@@ -92,11 +95,11 @@ const AppNavigator: React.FC = () => {
 
   return (
     <>
-     <FavIcon connectedPOD={connectedPOD}/>
+      <FavIcon connectedPOD={connectedPOD} />
       {shouldCommerceAppBeRendered ? (
         <BaseLayout
           header={shouldHeaderBeRendered}
-          component={<CommerceWebAppNew />}
+          component={<CommerceWebApp />}
         />
       ) : shouldCommunicationAppBeRendered ? (
         <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
@@ -181,7 +184,7 @@ const AppNavigator: React.FC = () => {
               element={
                 <BaseLayout
                   header={shouldHeaderBeRendered}
-                  component={<CommerceWebAppNew />}
+                  component={<CommerceWebApp />}
                 />
               }
             />
@@ -189,10 +192,7 @@ const AppNavigator: React.FC = () => {
               <Route
                 path={CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
                 element={
-                  <BaseLayout
-                    header={false}
-                    component={<CommerceWebAppNew />}
-                  />
+                  <BaseLayout header={false} component={<CommerceWebApp />} />
                 }
               />
             )}

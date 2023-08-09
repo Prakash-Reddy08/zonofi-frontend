@@ -24,10 +24,7 @@ import {
   getSearchKey,
   POLines,
   updateSearchKey,
-  getSelectedPrincipal,
-  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
-import { ROUTES } from '../../../navigation';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -63,9 +60,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('pts');
 
   const columnConfig = useAppSelector(getConfigByTableKey('trackPODetails'));
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  ).spaceName;
+  const selectedPrincipalName = principalWorkspaceDetails.spaceName;
 
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [fetchSearch, responseSearch] = useGetTrackPODetailsMutation();

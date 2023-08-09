@@ -6,7 +6,6 @@ import {
 import {
   LinearGradientCard,
   LoadingSpinner,
-  CFA_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   ThemeContext,
   highlight,
@@ -14,7 +13,6 @@ import {
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect } from 'react';
 import { View, Text } from 'react-native';
-import { ROUTES } from '../../../navigation';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
@@ -312,15 +310,7 @@ export const CfaOrderScreen: React.FC = () => {
         >
           Orders
         </Text>
-        <CreateOrderDropdown
-          uploadOrderFilePath={
-            CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER
-          }
-          searchAndOrderPath={
-            CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER
-          }
-          isCfa={true}
-        />
+        <CreateOrderDropdown isCfa={true} />
       </View>
       <LinearGradientCard
         cardStyle={{

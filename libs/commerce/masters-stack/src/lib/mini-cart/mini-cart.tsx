@@ -89,8 +89,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
       params: {
         pageNo: 1,
         pageSize: 40,
-        customerWorkspaceId:
-          selectedCustomer?.id || selectedPrincipal?.customerId,
+        customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
       },
       body: {
         searchKey: searchKey,
@@ -98,6 +97,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
+        customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
       },
       dispatchFilter: true,
     };
@@ -271,7 +271,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           <CheckoutButton
             orderData={getOrderData()}
             orderType={selectedTab}
-            summary={cartsummary}
             selectedIds={selectedIds}
           />
         </View>

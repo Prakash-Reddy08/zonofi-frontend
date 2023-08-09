@@ -8,15 +8,11 @@ import {
   dispatch,
   closeExtendedCartModal,
   closeCartModal,
-  getSelectedPrincipalAccount,
   getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
   OrderImportSourceEnum,
-  CFA_COMMERCE_APP_ROUTES,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   Strings,
   ThemeContext,
   colors,
@@ -26,31 +22,20 @@ import React, { useContext, useState, useEffect, useMemo } from 'react';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import SuccessModal from '../success-modal/success-modal';
 import { Text } from 'react-native';
-import { useNavigate } from 'react-router-dom';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface CheckoutButtonProps {
-  summary?: PoSummary;
   selectedIds: string[];
   orderType?: OrderImportSourceEnum;
   orderData?: PoFile[];
 }
 
 export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
-  summary,
   selectedIds,
   orderType,
   orderData,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  ).spaceName;
-  const cfaView = selectedPrincipal.isCfa;
-
-  const navigate = useNavigate();
-  const loggedInUserType = useGetLoggedInUserType();
   const orderLinesCount = useMemo(
     () =>
       orderData?.reduce(

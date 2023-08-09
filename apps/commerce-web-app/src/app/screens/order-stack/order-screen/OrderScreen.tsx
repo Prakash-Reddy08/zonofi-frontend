@@ -17,19 +17,15 @@ import {
   clearAppliedFilter,
   updateSearchKey,
   updateSearchActive,
-  getSelectedPrincipalAccount,
   updateCalendarInputItem,
   updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import {
-  checkRouteType,
   getFormattedAmount,
   highlight,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
-  CFA_COMMERCE_APP_ROUTES,
-  ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
   useComponentDidUpdate,
 } from '@zonofi/shared';
@@ -52,7 +48,6 @@ import {
   SummaryCardHeader,
   PoorderSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { ROUTES } from '../../../navigation';
 
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -62,9 +57,7 @@ export const OrderScreen: React.FC = () => {
 
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  ).spaceName;
+  const selectedPrincipalName = selectedPrincipal.spaceName;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const cartModal = useAppSelector(getCartModalState);
   const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -647,12 +640,7 @@ export const OrderScreen: React.FC = () => {
           }}
           extraJSXElements={
             useGetLoggedInUserType() === 'distributor'
-              ? [
-                  <CreateOrderDropdown
-                    uploadOrderFilePath={ALL_ROUTES.UPLOAD_ORDER}
-                    searchAndOrderPath={ALL_ROUTES.MANUAL_ORDER}
-                  />,
-                ]
+              ? [<CreateOrderDropdown />]
               : null
           }
         />
