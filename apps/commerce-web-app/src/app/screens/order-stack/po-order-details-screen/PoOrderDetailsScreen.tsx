@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState, useMemo } from 'react';
 import {
-  checkRouteType,
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
@@ -8,6 +7,7 @@ import {
   ALL_ROUTES_VARIABLES,
   ThemeContext,
   getSelectedFilterIds,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -26,7 +26,7 @@ import {
   POLines,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   OrderDetailsHeader,
@@ -42,6 +42,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -149,17 +150,21 @@ export const PoOrderDetailsScreen: React.FC = () => {
     sortDirection,
   ]);
 
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const handleNavigate = (id: number) => {
-    navigate(
-      `/admin/${checkRouteType(
-        selectedPrincipal?.type ?? ''
-      )}/orderDetails?oid=${id}`,
-      {
+    if (loggedInUserType === 'distributor') {
+      navigate(
+        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id),
+        { state: location.state }
+      );
+    } else if (loggedInUserType === 'principal') {
+      navigate(PRINCIPAL_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
         state: location.state,
-      }
-    );
+      });
+    }
+
     dispatch(updateHeaderVisible(false));
   };
 

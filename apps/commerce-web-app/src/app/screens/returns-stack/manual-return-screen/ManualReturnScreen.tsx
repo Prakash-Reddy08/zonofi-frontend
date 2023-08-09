@@ -382,6 +382,7 @@ export const ManualReturnScreen: React.FC = () => {
         state: { parentPath: location.pathname },
       });
     }
+    dispatch(updateSearchKeyList([]))
     dispatch(updateSearchActive(false));
   };
 
