@@ -133,6 +133,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
           sortDirection: sortDirection,
           sortBy: sortBy,
           ...filter,
+          customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
         },
         dispatchFilter: true,
       });
@@ -245,7 +246,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
-        inviteId: selectedCustomer?.id,
+        customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
       },
       dispatchFilter: true,
     };

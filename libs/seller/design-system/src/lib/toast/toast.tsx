@@ -1,4 +1,4 @@
-import { dispatch } from '@zonofi/seller-rtk-store';
+import React from 'react';
 import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -33,6 +33,7 @@ export const Toast = ({
           style={{
             ...theme.fontConfig.bold,
             color: theme.text.primary,
+            fontSize: 16,
             marginBottom: 10,
           }}
         >
@@ -46,15 +47,16 @@ export const Toast = ({
           onPress={() => setToast(false)}
         />
       </View>
-      <Text
+      <div
         style={{
           ...theme.fontConfig.regular,
-          color: theme.text.primary,
+          color: '#808285',
+          fontSize: 15,
           marginBottom: 20,
         }}
       >
         {description}
-      </Text>
+      </div>
       <View
         style={{
           alignItems: 'flex-end',
@@ -105,10 +107,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { height: 10, width: -5 },
+    width: 500,
   },
   toastRoot: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'baseline',
+    textAlign: 'left',
   },
 });

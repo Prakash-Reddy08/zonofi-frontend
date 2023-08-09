@@ -23,3 +23,4 @@ export * from './connectivity';
 export * from './text-highlight';
 export * from './formatted-strings';
 export * from './date-filter';
+export * from './get-selected-filter';

@@ -41,6 +41,7 @@ export const initialOrderState: OrderData = {
     inviteId: '',
     id: '',
     isCfa: false,
+    spaceName: '',
   },
   fulfillmentLocations: null,
   modifiedProductIds: [],
@@ -93,12 +94,9 @@ export const ordersSlice = createSlice({
     ) {
       state.selectedCustomer = action.payload;
     },
-    updateDeletePOFileId(
-      state,
-      action: PayloadAction<string | null>
-    ) {
-      state.deletePOFileId =  action.payload;
-    }
+    updateDeletePOFileId(state, action: PayloadAction<string | null>) {
+      state.deletePOFileId = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -210,4 +208,4 @@ export const getSelectedCustomerDetails = createSelector(
 export const getDeletePOFileId = createSelector(
   getOrdersSliceState,
   (state) => state?.deletePOFileId
-)
+);

@@ -48,6 +48,18 @@ interface Props {
   selectedCfa: DropDownOptions | undefined;
 }
 
+const getErrorMessage = (errorMessage: string | undefined) => {
+  if (!errorMessage) {
+    return 'Error occured';
+  }
+
+  if (errorMessage === 'skuCodes are required') {
+    return 'Products are not found';
+  }
+
+  return errorMessage;
+};
+
 const SkuCodeAndProductTitleCell = ({
   skuCode,
   productTitle,
@@ -267,16 +279,16 @@ export const RecommendedProductsList: React.FC<Props> = ({
             <Text style={styles.marginWrapper}>
               {getFormattedAmount(Number(product.marginValue))}
             </Text>
-              <Text
-                style={[
-                  styles.notStrikedText,
-                  {
-                    color: theme.details.subheader,
-                  },
-                ]}
-              >
-                {product.marginPercentage + '%'}
-              </Text>
+            <Text
+              style={[
+                styles.notStrikedText,
+                {
+                  color: theme.details.subheader,
+                },
+              ]}
+            >
+              {product.marginPercentage + '%'}
+            </Text>
           </View>
         ) : (
           '-'
@@ -340,7 +352,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
   ) : isError ? (
     <EmptyView
       image={SVGS.NoProducts}
-      header={error?.data?.message ?? 'Error occured'}
+      header={getErrorMessage(error?.data?.message)}
     />
   ) : isEmpty(data) ? (
     <EmptyView

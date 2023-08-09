@@ -17,21 +17,18 @@ import {
   clearAppliedFilter,
   updateSearchKey,
   updateSearchActive,
-  getSelectedPrincipalAccount,
   updateCalendarInputItem,
   updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import {
-  checkRouteType,
   getFormattedAmount,
   highlight,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
-  CFA_COMMERCE_APP_ROUTES,
-  ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
   useComponentDidUpdate,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -52,7 +49,6 @@ import {
   SummaryCardHeader,
   PoorderSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { ROUTES } from '../../../navigation';
 
 export const OrderScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -62,9 +58,7 @@ export const OrderScreen: React.FC = () => {
 
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  ).spaceName;
+  const selectedPrincipalName = selectedPrincipal.spaceName;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const cartModal = useAppSelector(getCartModalState);
   const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -126,12 +120,7 @@ export const OrderScreen: React.FC = () => {
   //TODO: whole screen has to be revamped
   const [sortBy, setSortBy] = useState('orderDate');
 
-  const getSelectedIds = (key) => {
-    const listInputItem = appliedFilters?.listInputItem;
-    const selectedFilters = listInputItem && Object.entries(listInputItem);
-    const found: any = selectedFilters?.find(([k]) => k === key);
-    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
-  };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   useEffect(() => {
     // setPageNo(1);
@@ -647,12 +636,7 @@ export const OrderScreen: React.FC = () => {
           }}
           extraJSXElements={
             useGetLoggedInUserType() === 'distributor'
-              ? [
-                  <CreateOrderDropdown
-                    uploadOrderFilePath={ALL_ROUTES.UPLOAD_ORDER}
-                    searchAndOrderPath={ALL_ROUTES.MANUAL_ORDER}
-                  />,
-                ]
+              ? [<CreateOrderDropdown />]
               : null
           }
         />

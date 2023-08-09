@@ -2,73 +2,33 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getNavigateFunctions,
-  getSelectedPrincipal,
-  getSelectedPrincipalAccount,
   updateHeaderVisible,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  CustomPopUp,
-  CustomSvg,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { CustomPopUp, CustomSvg, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useLocation, useNavigate } from 'react-router-dom';
 
 export interface CreateOrderDropdownProps {
-  uploadOrderFilePath: string;
-  searchAndOrderPath: string;
   isCfa?: boolean;
 }
 
 export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
-  uploadOrderFilePath,
-  searchAndOrderPath,
   isCfa = false,
 }) => {
-  const location = useLocation();
   const themeContext = useContext(ThemeContext);
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  )?.spaceName;
   const { theme } = themeContext;
-  const navigate = useNavigate();
+
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const goToUploadOrder = () => {
     dispatch(updateHeaderVisible(false));
-    // if (!isCfa) {
-    //   selectedPrincipalName &&
-    //     navigate(
-    //        ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-    //         uploadOrderFilePath
-    //     );
-    // } else {
-    //   navigate(uploadOrderFilePath, {
-    //     state: { parentPath: location.pathname },
-    //   });
-    // }
     navigateFunctions.navigateToUploadOrderFromCreateOrderDropdown();
   };
   const goToProductsPage = () => {
-    // if (!isCfa) {
-    //   selectedPrincipalName &&
-    //     navigate(
-    //        ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-    //         searchAndOrderPath,
-    //       { state: { parentPath: location.pathname } }
-    //     );
-    // } else {
-    //   navigate(searchAndOrderPath, {
-    //     state: { parentPath: location.pathname },
-    //   });
-    // }
     dispatch(updateHeaderVisible(false));
     navigateFunctions.navigateToManualOrderFromCreateOrderDropdown();
   };
+
   const [headerOpened, setHeaderOpened] = useState(false);
   return (
     <CustomPopUp

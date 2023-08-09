@@ -9,12 +9,10 @@ import {
   BatchSearchRequest,
   BatchSearchResponse,
   dispatch,
-  getConfigByTableKey,
   getPrincipalWorkspaceDetails,
   getSearchKeyList,
   getSelectedCfa,
   getSelectedCustomerDetails,
-  getSelectedPrincipalAccount,
   updateHeaderVisible,
   updateSearchActive,
   updateSearchKeyList,
@@ -369,9 +367,7 @@ export const ManualReturnScreen: React.FC = () => {
       setOpenSuccessModal(true);
     }
   }, [submitResponse]);
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  )?.spaceName;
+  const selectedPrincipalName = selectedPrincipal?.spaceName;
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
@@ -386,6 +382,7 @@ export const ManualReturnScreen: React.FC = () => {
         state: { parentPath: location.pathname },
       });
     }
+    dispatch(updateSearchKeyList([]))
     dispatch(updateSearchActive(false));
   };
 
