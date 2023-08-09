@@ -83,9 +83,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   >([]);
 
   const onCancel = () => {
-    if (multipleKeys) {
-      dispatch(updateSearchKeyList([]));
-    }
+    dispatch(updateSearchKeyList([]));
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     onCancelSearch && onCancelSearch();
