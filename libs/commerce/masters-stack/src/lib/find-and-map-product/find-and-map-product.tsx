@@ -98,7 +98,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
     fetchProductsFunc({
       workspaceId: selectedPrincipal?.sellerId,
       params: {
-        customerId: selectedPrincipal.inviteId,
+        customerId: selectedCustomer?.id || selectedPrincipal.inviteId,
         pageNo: 1,
         pageSize: 20,
       },

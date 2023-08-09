@@ -124,7 +124,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         params: {
           pageNo: pageNo,
           pageSize: pageSize,
-          customerId: selectedPrincipal?.inviteId,
+          customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
         },
         body: {
           includeFacets: true,
@@ -132,7 +132,6 @@ export const SearchAndAddProductsScreen: React.FC = () => {
           skuCode: skuCode,
           sortDirection: sortDirection,
           sortBy: sortBy,
-          inviteId: selectedCustomer?.id,
           ...filter,
         },
         dispatchFilter: true,
@@ -238,7 +237,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
       params: {
         pageNo: 1,
         pageSize: pageSize,
-        customerId: selectedPrincipal?.inviteId,
+        customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
       },
       body: {
         searchKey: searchKey,
