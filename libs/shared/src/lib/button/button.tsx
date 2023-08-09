@@ -82,7 +82,9 @@ export const Button: React.FC<ButtonProps> = ({
               { backgroundColor: plainColor },
             ]}
           >
-            {icon ? (
+            {isLoading ? (
+              <LoadingSpinner size={'small'} color={colors.white.color} />
+            ) : icon ? (
               <View style={styles.alignmentStyle}>
                 {icon}
                 <Text style={textStyle ? textStyle : styles.text}>{text}</Text>

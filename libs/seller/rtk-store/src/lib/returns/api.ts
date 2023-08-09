@@ -12,6 +12,7 @@ import {
   CreateReturnRequest,
   ReturnOrder,
   SubmitReturnRequest,
+  DeleteReturnRequest,
 } from './model'
 import { ListInputItemOptions, addListInputItems } from '../filter';
 
@@ -117,7 +118,16 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
-
+    deleteReturn: builder.mutation<any, DeleteReturnRequest>({
+      query(arg) {
+        const { sellerWorkspace, ...body } = arg;
+        return {
+          url: `claims/return-orders/${sellerWorkspace}`,
+          body: body,
+          method: 'DELETE',
+        };
+      },
+    }),
   })
 })
 
@@ -127,4 +137,5 @@ export const {
   useGetReturnsMutation,
   useGetReturnDetailsMutation,
   useSubmitReturnByCustomerMutation,
+  useDeleteReturnMutation
 } = returnsApi;

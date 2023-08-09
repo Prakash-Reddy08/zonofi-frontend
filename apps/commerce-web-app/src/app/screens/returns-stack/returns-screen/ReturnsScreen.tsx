@@ -52,8 +52,6 @@ export const ReturnsScreen: React.FC = () => {
   const { theme } = currentTheme;
   const tabs = ['All', 'Drafts'];
 
-  // console.log('returnsResponse', returnsResponse);
-
   //State Variables
   const [selectedTab, setSelectedTab] = useState(0);
   const [pageNo, setPageNo] = useState(1);
