@@ -55,6 +55,7 @@ import {
   ReceivingPaymentsLayout,
   RecordReceivingPaymentsLayout,
   SettlementHomeLayout,
+  ClaimsAppWebView,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
@@ -486,6 +487,13 @@ const AppNavigator: React.FC = () => {
               path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.ORDERS_LIST}
               element={
                 <BaseLayout header={true} component={<OrdersAppWebView />} />
+              }
+            />
+
+            <Route
+              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.CLAIMS_LIST}
+              element={
+                <BaseLayout header={true} component={<ClaimsAppWebView />} />
               }
             />
 

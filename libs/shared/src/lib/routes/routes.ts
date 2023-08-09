@@ -20,6 +20,7 @@ export const ALL_ROUTES = {
   RETURNS_LIST: '/returns',
   MANUAL_RETURN: '/create-return/manual',
   RETURNS_VIEW_DETAILS: '/returns/:id',
+  CLAIMS_LIST: '/claims',
   // COMMUNICATION APP
   COMMUNICATION_BASE_ROUTE: '/admin/communication',
   CONVERSATION_SCREEN: '/channels',

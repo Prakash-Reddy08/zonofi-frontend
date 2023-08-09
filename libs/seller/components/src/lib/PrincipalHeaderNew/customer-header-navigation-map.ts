@@ -24,7 +24,9 @@ export const customerHeaderNavigationMap = [
   },
   {
     text: 'Claims',
-    disabled: true,
+    disabled: false,
+    customerPath: ALL_ROUTES.CLAIMS_LIST,
+    onlyZono: true
   },
   {
     text: 'Ledgers',
