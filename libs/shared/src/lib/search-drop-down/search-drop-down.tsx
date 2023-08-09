@@ -48,7 +48,7 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   const [selectedItem, setSelectedItem] = useState<DropDownOptions>();
 
   useEffect(() => {
-    if ((disabled || disableSearch) && !_.isEmpty(optionList)) {
+    if ((disabled || disableSearch) && !selectedItem && !_.isEmpty(optionList)) {
       setSelectedItem(optionList[0]);
     }
   }, [disabled, optionList, disableSearch]);
