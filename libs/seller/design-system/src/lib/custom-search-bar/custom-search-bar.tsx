@@ -83,9 +83,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   >([]);
 
   const onCancel = () => {
-    if (multipleKeys) {
-      dispatch(updateSearchKeyList([]));
-    }
+    dispatch(updateSearchKeyList([]));
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     onCancelSearch && onCancelSearch();
@@ -136,6 +134,13 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       setCurrentActiveIndex(0);
     } else if (e.nativeEvent.key === 'Escape') {
       onCancel();
+    } else if (e.code === 'Backspace') {
+      e.nativeEvent.preventDefault();
+      if (searchList?.length > 0) {
+        const updatedSearchList = [...searchList];
+        updatedSearchList.pop();
+        dispatch(updateSearchKeyList(updatedSearchList));
+      }
     }
   };
 
@@ -449,7 +454,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     height: '100%',
-    padding:5
+    padding: 5
   },
   searchDropDown: {
     position: 'absolute',

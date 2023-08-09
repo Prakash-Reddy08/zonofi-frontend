@@ -7,6 +7,7 @@ import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
   ThemeContext,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -44,6 +45,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -161,17 +163,15 @@ export const PoOrderDetailsScreen: React.FC = () => {
     sortDirection,
   ]);
 
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const loggedInUserType = useGetLoggedInUserType()
 
   const handleNavigate = (id: number) => {
-    navigate(
-      `/admin/${checkRouteType(
-        selectedPrincipal?.type ?? ''
-      )}/orderDetails?oid=${id}`,
-      {
-        state: location.state,
-      }
-    );
+    if(loggedInUserType === 'distributor'){
+      navigate(ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) + ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {state: location.state})
+    } else if(loggedInUserType === 'principal' ) {
+      navigate(PRINCIPAL_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {state: location.state})
+    }
+   
     dispatch(updateHeaderVisible(false));
   };
 
