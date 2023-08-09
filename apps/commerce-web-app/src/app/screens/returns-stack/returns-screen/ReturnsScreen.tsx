@@ -20,7 +20,6 @@ import {
 import {
   useAppSelector,
   getPrincipalWorkspaceDetails,
-  getPaginationKey,
   dispatch,
   updateHeaderVisible,
   getAppliedFilters,
@@ -29,7 +28,6 @@ import {
   updateSearchKey,
   updateSearchActive,
   useGetReturnsMutation,
-  getSelectedPrincipalAccount,
   updatePaginationKey,
   getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
@@ -52,14 +50,10 @@ export const ReturnsScreen: React.FC = () => {
   const { theme } = currentTheme;
   const tabs = ['All', 'Drafts'];
 
-  // console.log('returnsResponse', returnsResponse);
-
   //State Variables
   const [selectedTab, setSelectedTab] = useState(0);
   const [pageNo, setPageNo] = useState(1);
-  const [poPageNo, setPoPageNo] = useState(1);
   const [pageDetails, setPageSize] = useState(20);
-  const [poPageDetails, setPoPageSize] = useState(20);
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -78,10 +72,7 @@ export const ReturnsScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const cfaView = selectedPrincipal.isCfa;
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const pagination = useAppSelector(getPaginationKey);
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  )?.spaceName;
+  const selectedPrincipalName = selectedPrincipal?.spaceName;
   const [fetchReturns, returnsResponse] = useGetReturnsMutation();
   const [fetchSearchReturns, searchReturnsResponse] = useGetReturnsMutation();
   const [fetchEnterReturns, enterReturnsResponse] = useGetReturnsMutation();
@@ -93,18 +84,12 @@ export const ReturnsScreen: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
-    setPoPageSize(pageSize);
     setPageNo(1);
   };
 
   const handleKeyEnter = () => {
-    if (selectedTab === 0) {
-      setPageNo(1);
-      setPageSize(20);
-    } else {
-      setPoPageNo(1);
-      setPoPageSize(20);
-    }
+    setPageNo(1);
+    setPageSize(20);
     setShowSearchCard(false);
     handleSearchAndReturns('keyEnter');
     setIsSearchShow(true);

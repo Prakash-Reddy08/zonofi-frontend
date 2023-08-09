@@ -24,7 +24,6 @@ import {
   ListInputItemOptions,
   getSearchKey,
   useGetReturnDetailsMutation,
-  getSelectedPrincipalAccount,
   getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -90,9 +89,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [isEditMode, setIsEditMode] = useState(false);
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  )?.spaceName;
+  const selectedPrincipalName = selectedPrincipal.spaceName;
 
   const draftColumnConfig = UseTableConfigSelector('DraftReturn');
   const editColumnConfig = UseTableConfigSelector('ReturnDetailsEdit');
@@ -275,10 +272,10 @@ export const ReturnsDetailsScreen: React.FC = () => {
                   setSortDirection={setSortDirection}
                   columnConfig={
                     isEditMode
-                    ? editColumnConfig
-                    : returnDetailsResponse?.data?.status === 'DRAFT'
-                    ? draftColumnConfig
-                    : columnConfig
+                      ? editColumnConfig
+                      : returnDetailsResponse?.data?.status === 'DRAFT'
+                      ? draftColumnConfig
+                      : columnConfig
                   }
                   handleNavigate={() => {}}
                 />
