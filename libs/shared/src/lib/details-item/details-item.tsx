@@ -56,7 +56,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
       >
         {heading}
       </Text>
-      {value ? (
+      {!_.isNull(value) || !_.isUndefined(value) ? (
         <Text
           style={[
             valueFont ?? theme.fontConfig.regular,
