@@ -133,11 +133,11 @@ export const ManualReturnScreen: React.FC = () => {
         .map((x) => {
           return !_.isEmpty(x.invoiceLines)
             ? {
-                ...x,
-                selectedInvoice: x.invoiceLines[0],
-                pts: Number(x.invoiceLines[0].listPrice),
-                deleted: false,
-              }
+              ...x,
+              selectedInvoice: x.invoiceLines[0],
+              pts: Number(x.invoiceLines[0].listPrice),
+              deleted: false,
+            }
             : { ...x, pts: Number(x.listPrice) };
         });
       setData([...data, ...temp]);
@@ -170,11 +170,11 @@ export const ManualReturnScreen: React.FC = () => {
         ? field === 'returnQty'
           ? { ...x, returnQty: !_.isNaN(Number(txt)) ? Number(txt) : 0 }
           : field === 'invoice'
-          ? {
+            ? {
               ...x,
               selectedInvoice: { ...x.selectedInvoice, invoiceNumber: txt },
             }
-          : x
+            : x
         : x;
     });
     setData(temp);
@@ -200,9 +200,8 @@ export const ManualReturnScreen: React.FC = () => {
               color: theme.status.danger,
             }}
           >
-            {`These ${
-              selectedCategory === 'batch' ? 'batches' : 'products'
-            } are not found:`}
+            {`These ${selectedCategory === 'batch' ? 'batches' : 'products'
+              } are not found:`}
           </Text>
           {remainingSearchKeys?.map((item: string) => (
             <Tag style={theme.searchKeyTags} label={item} />
@@ -226,15 +225,15 @@ export const ManualReturnScreen: React.FC = () => {
     const temp = data.map((x) => {
       return x.id === id
         ? {
-            ...x,
-            selectedInvoice: x.invoiceLines.find(
-              (invoice) => invoice.invoiceId === invoiceId
-            ),
-            pts: Number(
-              x.invoiceLines.find((invoice) => invoice.invoiceId === invoiceId)
-                ?.listPrice ?? x.listPrice
-            ),
-          }
+          ...x,
+          selectedInvoice: x.invoiceLines.find(
+            (invoice) => invoice.invoiceId === invoiceId
+          ),
+          pts: Number(
+            x.invoiceLines.find((invoice) => invoice.invoiceId === invoiceId)
+              ?.listPrice ?? x.listPrice
+          ),
+        }
         : x;
     });
     setData(temp);
@@ -250,6 +249,7 @@ export const ManualReturnScreen: React.FC = () => {
     return data
       .filter((x) => !x.deleted)
       .map((item) => {
+        console.log("item", item)
         return {
           id: item?.id,
           batchNumber: isEditMode
@@ -277,20 +277,20 @@ export const ManualReturnScreen: React.FC = () => {
           invoiceNumber: isEditMode
             ? _.isEmpty(item.invoiceLines)
               ? {
-                  default: '',
-                  handleChange: (text, id) => handleChange(text, id, 'invoice'),
-                  placeHolder: 'Enter invoice no.',
-                }
+                default: item?.selectedInvoice?.invoiceNumber,
+                handleChange: (text, id) => handleChange(text, id, 'invoice'),
+                placeHolder: 'Enter invoice no.',
+              }
               : {
-                  list: item.invoiceLines.map((x) => {
-                    return { id: x.invoiceId, mainText: x.invoiceNumber };
-                  }),
-                  selectedValue: {
-                    id: item.selectedInvoice.invoiceId,
-                    mainText: item.selectedInvoice.invoiceNumber,
-                  },
-                  onSelect: handleSelect,
-                }
+                list: item.invoiceLines.map((x) => {
+                  return { id: x.invoiceId, mainText: x.invoiceNumber };
+                }),
+                selectedValue: {
+                  id: item.selectedInvoice.invoiceId,
+                  mainText: item.selectedInvoice.invoiceNumber,
+                },
+                onSelect: handleSelect,
+              }
             : item?.selectedInvoice?.invoiceNumber,
           category:
             item?.category === 'expired' ? (
@@ -300,9 +300,9 @@ export const ManualReturnScreen: React.FC = () => {
             ),
           quantity: isEditMode
             ? {
-                default: item?.returnQty ?? 0,
-                handleChange: (text, id) => handleChange(text, id, 'returnQty'),
-              }
+              default: item?.returnQty ?? 0,
+              handleChange: (text, id) => handleChange(text, id, 'returnQty'),
+            }
             : item?.returnQty ?? 0,
           delete: (
             <TouchableOpacity
@@ -375,7 +375,7 @@ export const ManualReturnScreen: React.FC = () => {
       selectedPrincipalName &&
         navigate(
           ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.RETURNS_LIST
+          ALL_ROUTES.RETURNS_LIST
         );
     } else {
       navigate(ALL_ROUTES.RETURNS_LIST, {

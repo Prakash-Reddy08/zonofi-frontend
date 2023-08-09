@@ -265,3 +265,10 @@ export interface SubmitReturnRequest {
   status: string;
   customerId: string;
 }
+
+export interface DeleteReturnRequest {
+  sellerWorkspace: string;
+  customerId: string;
+  cfaId: string;
+  returnOrderId: number;
+}
