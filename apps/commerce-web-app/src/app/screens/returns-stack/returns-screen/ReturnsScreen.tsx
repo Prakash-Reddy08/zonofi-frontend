@@ -17,6 +17,7 @@ import {
   ALL_ROUTES_VARIABLES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   getSelectedFilterIds,
+  getSelectedFilterValues,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -212,7 +213,7 @@ export const ReturnsScreen: React.FC = () => {
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-  const getSelectedValues = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedValues = (key) => getSelectedFilterValues(appliedFilters, key);
 
   const handleSearchAndReturns = (eventType?: string) => {
     if (!selectedPrincipal.sellerId || !pageNo || !pageDetails) {

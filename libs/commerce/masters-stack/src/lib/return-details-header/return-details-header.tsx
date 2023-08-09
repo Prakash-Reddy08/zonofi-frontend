@@ -185,6 +185,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
+        minHeight: 58
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -193,7 +194,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           name={'chevron-thin-left'}
           color={theme.text.primary}
           size={16}
-          onPress={goBack}
           style={{ marginRight: 12 }}
         />
         <Text
@@ -202,6 +202,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             fontSize: 16,
             ...theme.fontConfig.regular,
           }}
+          onPress={goBack}
         >
           {returnId ?? '-'}
         </Text>

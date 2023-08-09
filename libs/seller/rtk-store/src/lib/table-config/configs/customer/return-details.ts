@@ -24,8 +24,13 @@ export const customerReturnDetailsConfig: Record<
     name: 'Invoice Number',
   },
   pts: {
-    name: 'PTS',
+    name: 'P. PTS',
     sortField: 'pts',
+    headerExtra: {
+      type: 'info',
+      details: 'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
+      title: 'Potential PTS'
+    }
   },
   category: {
     name: 'Category',
