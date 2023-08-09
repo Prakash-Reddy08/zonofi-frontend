@@ -59,7 +59,7 @@ export const useReactTableCell = (
               <Icon
                 type={'material'}
                 name={'info'}
-                color={colors.steelBlue.color}
+                color={info ? colors.steelBlue.color : colors.manatee.color}
                 style={{
                   fontSize: 15,
                 }}
@@ -71,8 +71,8 @@ export const useReactTableCell = (
             event="hover"
             arrow={true}
             color={theme.primary}
-            onOpen={() => {}}
-            onClose={() => {}}
+            onOpen={() => setInfo(true)}
+            onClose={() => setInfo(false)}
             content={
               <View
                 style={[
@@ -193,7 +193,7 @@ export const useReactTableCell = (
             </TouchableOpacity>
           )}
         </Text>
-        {extraElement && <Text>{' '}{headerExtras(extraElement)}</Text>}
+        {extraElement && <Text> {headerExtras(extraElement)}</Text>}
       </View>
     );
   };
