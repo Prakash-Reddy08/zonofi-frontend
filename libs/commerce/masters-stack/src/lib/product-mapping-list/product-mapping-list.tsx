@@ -521,6 +521,26 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             />
           </div>
         );
+      } else if (ticketCreated) {
+        return (
+          <div style={styles.tableCellContainerStatus}>
+            <Text
+              style={{
+                color: theme.status.success,
+                fontFamily: theme.fontConfig.boldItalic.fontFamily,
+                fontSize: 13,
+              }}
+            >
+              Ticket Created
+              <Icon
+                type="antdesign"
+                name="checkcircle"
+                size={14}
+                style={styles.mappedIcon}
+              />
+            </Text>
+          </div>
+        );
       } else {
         return (
           <FindAndMapProduct
@@ -905,7 +925,12 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         <TouchableOpacity
           style={[
             styles.ticketButton,
-            { borderColor: !ticketCreated && unMappedData?.length > 0 ? '#5281B0' : '#808285' },
+            {
+              borderColor:
+                !ticketCreated && unMappedData?.length > 0
+                  ? '#5281B0'
+                  : '#808285',
+            },
           ]}
           onPress={createTicketAPIResponse?.isLoading ? () => {} : createTicket}
           disabled={!ticketCreated && unMappedData?.length > 0 ? false : true}
@@ -915,7 +940,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               styles.ticketButtonText,
               {
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
-                color: !ticketCreated && unMappedData?.length > 0 ? '#5281B0' : '#808285',
+                color:
+                  !ticketCreated && unMappedData?.length > 0
+                    ? '#5281B0'
+                    : '#808285',
               },
             ]}
           >
