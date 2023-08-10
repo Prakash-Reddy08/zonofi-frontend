@@ -5,6 +5,7 @@ import {
   TextInput,
   FlatList,
   View,
+  Dimensions,
 } from 'react-native';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
@@ -48,7 +49,11 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   const [selectedItem, setSelectedItem] = useState<DropDownOptions>();
 
   useEffect(() => {
-    if ((disabled || disableSearch) && !selectedItem && !_.isEmpty(optionList)) {
+    if (
+      (disabled || disableSearch) &&
+      !selectedItem &&
+      !_.isEmpty(optionList)
+    ) {
       setSelectedItem(optionList[0]);
     }
   }, [disabled, optionList, disableSearch]);
@@ -61,6 +66,8 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
 
   const openDropdown = (): void => {
     if (DropdownButton && DropdownButton.current) {
+      const windowHeight = Dimensions.get('window').height;
+
       DropdownButton?.current?.measure(
         (
           _fx: number,
@@ -70,7 +77,11 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
           px: number,
           py: number
         ) => {
-          setDropdown({ top: py + h, left: px, width: w });
+          if (windowHeight > py + h + 32 * options.length ) {
+            setDropdown({ top: py + h, left: px, width: w });
+          } else {
+            setDropdown({ top: py - (32 * options.length), left: px, width: w });
+          }
         }
       );
     }

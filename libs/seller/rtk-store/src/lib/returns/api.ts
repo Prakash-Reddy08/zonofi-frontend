@@ -64,7 +64,7 @@ export const returnsApi = Api.injectEndpoints({
                 })
               );
 
-              const cfaIdsInputItems = response?.data?.cfaIds?.map((x, i) => {
+              const cfaIdsInputItems = response?.data?.cfaIds?.filter(cfa => cfa.cfaName)?.map((x, i) => {
                 return {
                   id: x.cfaId,
                   value: x.cfaName,

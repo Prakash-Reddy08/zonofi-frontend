@@ -364,7 +364,7 @@ export const ManualReturnScreen: React.FC = () => {
           borderRadius: 4,
         }}
       >
-        <View style={{ paddingHorizontal: 20 }}>
+        <View style={{ paddingHorizontal: 20, zIndex: -1 }}>
           <CustomHeader
             left={['search']}
             right={['filter', 'calendar']}
@@ -416,22 +416,20 @@ export const ManualReturnScreen: React.FC = () => {
               values are exclusive of tax.
             </Text>
           </View>
-          <View style={{ flex: 1 }}>
-            <AllInclusiveTable
-              columns={columns}
-              data={getRowDataMap(
-                !isEditMode && !_.isEmpty(searchKeyList) ? searchedData : data
-              )}
-            />
-            {_.isEmpty(data) ? (
-              <EmptyView
-                image={SVGS.SearchView}
-                header={'Search with batch number and add to Return'}
-                subHeader={' '}
-              />
-            ) : null}
-          </View>
         </View>
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowDataMap(
+            !isEditMode && !_.isEmpty(searchKeyList) ? searchedData : data
+          )}
+        />
+        {_.isEmpty(data) ? (
+            <EmptyView
+              image={SVGS.SearchView}
+              header={'Search with batch number and add to Return'}
+              subHeader={' '}
+            />
+        ) : null}
       </LinearGradientCard>
       <ProductDetailsDrawer
         open={openDrawer}

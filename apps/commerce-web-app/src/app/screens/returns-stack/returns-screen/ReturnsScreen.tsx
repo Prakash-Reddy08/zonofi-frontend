@@ -34,6 +34,7 @@ import {
   getNavigateFunctions,
   FetchReturnOrdersResponse,
   useGetManualReturnsMutation,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -293,6 +294,14 @@ export const ReturnsScreen: React.FC = () => {
     searchTerm,
     selectedPrincipal,
   ]);
+  
+  //clear the applied filters on tab-change & unmount
+   useEffect(() => {
+    dispatch(clearAppliedFilter());
+    return () => {
+      dispatch(clearAppliedFilter());
+    };
+  }, [selectedTab]);
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
