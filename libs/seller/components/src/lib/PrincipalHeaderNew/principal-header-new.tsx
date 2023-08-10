@@ -61,14 +61,16 @@ const PrincipalHeaderNew = ({ disable = false }) => {
   const [fetch, response] = useLazyListCartQuery();
 
   useEffect(() => {
-    fetch({
-      workspaceId: principalWorkspaceDetails.sellerId,
-      body: {
-        customerId: principalWorkspaceDetails.inviteId,
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
-    });
+    if (!_.isEmpty(principalWorkspaceDetails?.inviteId)) {
+      fetch({
+        workspaceId: principalWorkspaceDetails.sellerId,
+        body: {
+          customerId: principalWorkspaceDetails.inviteId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
   }, [principalWorkspaceDetails]);
 
   React.useEffect(() => {

@@ -97,7 +97,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
-        customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
+        ...(cfaView ? { customerId: selectedCustomer?.id } : {}),
       },
       dispatchFilter: true,
     };

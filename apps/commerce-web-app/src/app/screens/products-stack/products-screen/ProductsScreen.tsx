@@ -291,7 +291,7 @@ export const ProductsScreen: React.FC = () => {
     const params = {
       workspaceId: selectedPrincipal?.sellerId,
       params: {
-        customerWorkspaceId: selectedPrincipal?.customerId,
+        customerId: selectedPrincipal?.inviteId,
         pageSize: pageSize,
       },
       body: {

@@ -73,12 +73,19 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       heading: 'Return Created on',
       value: createdAt ?? '',
     },
-    { id: 'mode', heading: 'Mode of Return', value: source ?? 'manual' },
+    {
+      id: 'mode',
+      heading: 'Mode of Return',
+      value: (
+        <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
+          <OrderTypeTag type={source ?? 'manual'} category="Return" />
+        </View>
+      ),
+    },
     { id: 'skuCount', heading: 'SKU Count', value: skuCount ?? '-' },
     {
       id: 'returnAmount',
       heading: 'Return Goods Value',
-      // value: getFormattedAmount(returnAmt),
       value: (
         <View
           style={{
@@ -104,8 +111,6 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             event="hover"
             arrow={true}
             color={theme.primary}
-            onOpen={() => {}}
-            onClose={() => {}}
             content={
               <View
                 style={[
@@ -157,17 +162,10 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   ];
 
   const displayData = (item: Summary) => {
-    return item.id === 'mode' ? (
+    return !_.isString(item.value) ? (
       <DetailsItem
         heading={item.heading}
-        list={
-          <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-            {
-              //@ts-ignore
-              <OrderTypeTag type={item.value} category="Return" />
-            }
-          </View>
-        }
+        list={item.value}
         headingColor={theme.filter.text}
         headingFont={theme.fontConfig.regular}
       />

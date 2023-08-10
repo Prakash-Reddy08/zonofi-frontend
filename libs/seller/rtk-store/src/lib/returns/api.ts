@@ -1,6 +1,4 @@
-import {
-  Api,
-} from '../../lib';
+import { Api } from '../../lib';
 import _ from 'lodash';
 import {
   FetchReturnOrdersResponse,
@@ -13,14 +11,18 @@ import {
   ReturnOrder,
   SubmitReturnRequest,
   DeleteReturnRequest,
-} from './model'
+} from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 
 export const returnsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getReturns: builder.mutation<
       FetchReturnOrdersResponse,
-      { body: GetReturnsRequest, workSpaceId: string, dispatchFilters?: boolean }
+      {
+        body: GetReturnsRequest;
+        workSpaceId: string;
+        dispatchFilters?: boolean;
+      }
     >({
       query: (args) => ({
         url: `claims/return-orders/list/${args.workSpaceId}`,
@@ -31,14 +33,14 @@ export const returnsApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             if (request?.dispatchFilters) {
-
-              const importSourcesInputItems = response?.data?.importSources?.map((x, i) => {
-                return {
-                  id: i,
-                  value: x.importSource,
-                  selected: false,
-                }
-              });
+              const importSourcesInputItems =
+                response?.data?.importSources?.map((x, i) => {
+                  return {
+                    id: i,
+                    value: x.importSource,
+                    selected: false,
+                  };
+                });
               dispatch(
                 addListInputItems({
                   inputItems: importSourcesInputItems,
@@ -46,13 +48,15 @@ export const returnsApi = Api.injectEndpoints({
                 })
               );
 
-              const allStatusInputItems = response?.data?.allStatus?.map((x, i) => {
-                return {
-                  id: i,
-                  value: x.status,
-                  selected: false,
+              const allStatusInputItems = response?.data?.allStatus?.map(
+                (x, i) => {
+                  return {
+                    id: i,
+                    value: x.status,
+                    selected: false,
+                  };
                 }
-              });
+              );
               dispatch(
                 addListInputItems({
                   inputItems: allStatusInputItems,
@@ -65,7 +69,7 @@ export const returnsApi = Api.injectEndpoints({
                   id: x.cfaId,
                   value: x.cfaName,
                   selected: false,
-                }
+                };
               });
               dispatch(
                 addListInputItems({
@@ -80,13 +84,13 @@ export const returnsApi = Api.injectEndpoints({
     }),
     getReturnDetails: builder.mutation<
       FetchReturnOrderDetailsResponse,
-      { body: GetReturnOrderRequest, workSpaceId: string }
+      { body: GetReturnOrderRequest; workSpaceId: string }
     >({
       query: (args) => ({
         url: `claims/return-orders/details/${args.workSpaceId}`,
         method: 'POST',
-        body: args.body
-      })
+        body: args.body,
+      }),
     }),
     batchSearch: builder.mutation<BatchSearchResponse[], BatchSearchRequest>({
       query(arg) {
@@ -128,8 +132,33 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
-  })
-})
+    getManualReturns: builder.mutation<
+      FetchReturnOrdersResponse,
+      {
+        sellerWorkspaceId: string;
+        customerId: string;
+      }
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, customerId } = arg;
+        const body = {
+          customerId,
+          filters: {
+            importSources: ['manual'],
+            status: ['DRAFT'],
+          },
+          pageNo: 1,
+          pageSize: 10,
+        };
+        return {
+          url: `claims/return-orders/list/${sellerWorkspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
+  }),
+});
 
 export const {
   useBatchSearchMutation,
@@ -137,5 +166,6 @@ export const {
   useGetReturnsMutation,
   useGetReturnDetailsMutation,
   useSubmitReturnByCustomerMutation,
-  useDeleteReturnMutation
+  useDeleteReturnMutation,
+  useGetManualReturnsMutation,
 } = returnsApi;
