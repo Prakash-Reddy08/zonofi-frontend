@@ -273,3 +273,18 @@ export interface DeleteReturnRequest {
   cfaId: string;
   returnOrderId: number;
 }
+
+export interface ApproveReturnRequest {
+  sellerWorkspaceId: string;
+  customerId: string
+  status: string
+  returnOrderId: number
+  lines: ApproveReturnLine[]
+}
+
+export interface ApproveReturnLine {
+  productVariantId: number
+  quantity: number
+  returnType: string
+  status: string
+}
