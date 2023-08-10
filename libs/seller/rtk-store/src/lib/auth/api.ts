@@ -9,7 +9,6 @@ import {
   loginOnBehalfRequest,
   UserTokens,
   UserSendOtpRequest,
-  UserSendOtpResponse,
 } from './model';
 
 export const userApi = Api.injectEndpoints({
@@ -32,11 +31,12 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
-    getUser: build.query<User, void>({
-      query: () => {
+    getUser: build.query<User, any>({
+      query: (args) => {
         return {
           url: 'users/me',
           method: 'GET',
+          params: args,
         };
       },
     }),
@@ -88,6 +88,11 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    logout: build.mutation<any, void>({
+      query() {
+        return { url: 'logout', method: 'PUT' };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -102,4 +107,5 @@ export const {
   useUpdateUserMutation,
   useRegenerateTokenMutation,
   useUserSendOtpMutation,
+  useLogoutMutation,
 } = userApi;

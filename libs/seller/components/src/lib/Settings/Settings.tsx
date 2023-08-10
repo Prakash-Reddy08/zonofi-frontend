@@ -102,10 +102,8 @@ export default (props) => {
           hierarchyList={hierarchyList}
         />
       )}
-      
-      {activeTab === PAYMENTS && (
-              <PaymentSettings />
-            )}
+
+      {activeTab === PAYMENTS && <PaymentSettings />}
       {activeTab === USERPROFILE && (
         <UserProfile
           setIsLoading={setIsLoading}

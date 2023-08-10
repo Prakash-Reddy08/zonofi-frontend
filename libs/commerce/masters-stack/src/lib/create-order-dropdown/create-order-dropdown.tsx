@@ -1,33 +1,34 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getNavigateFunctions,
+  updateHeaderVisible,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { CustomPopUp, CustomSvg, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useLocation, useNavigate } from 'react-router-dom';
 
 export interface CreateOrderDropdownProps {
-  uploadOrderFilePath: string;
-  searchAndOrderPath: string;
   isCfa?: boolean;
 }
 
 export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
-  uploadOrderFilePath,
-  searchAndOrderPath,
   isCfa = false,
 }) => {
-  const location = useLocation();
   const themeContext = useContext(ThemeContext);
   const { theme } = themeContext;
-  const navigate = useNavigate();
+
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
   const goToUploadOrder = () => {
     dispatch(updateHeaderVisible(false));
-    navigate(uploadOrderFilePath);
+    navigateFunctions.navigateToUploadOrderFromCreateOrderDropdown();
   };
   const goToProductsPage = () => {
-    navigate(searchAndOrderPath, { state: { parentPath: location.pathname } });
     dispatch(updateHeaderVisible(false));
+    navigateFunctions.navigateToManualOrderFromCreateOrderDropdown();
   };
+
   const [headerOpened, setHeaderOpened] = useState(false);
   return (
     <CustomPopUp

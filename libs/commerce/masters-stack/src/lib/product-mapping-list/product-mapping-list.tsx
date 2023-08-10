@@ -26,6 +26,7 @@ import {
   updateCartTab,
   updateHeaderVisible,
   useAppSelector,
+  useCreateTicketForUnmappedMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
@@ -65,6 +66,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
   const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
+  const [createTicketAPI, createTicketAPIResponse] =
+    useCreateTicketForUnmappedMutation();
+  const [ticketCreated, setTicketCreated] = useState(false);
 
   const mappedProducts = useMemo(
     () =>
@@ -184,8 +188,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           minQty: selectedProduct?.minOrderQty ?? 0,
           currentStock: selectedProduct?.stock ?? 'NA',
           unitQuantity:
-            x.unitQuantity === 0 
-              ? selectedProduct?.minOrderQty : Math.ceil(
+            x.unitQuantity === 0
+              ? selectedProduct?.minOrderQty
+              : Math.ceil(
                   (x.unitQuantity ?? 0) / (selectedProduct?.packSize ?? 1)
                 ) * (selectedProduct?.packSize ?? 1),
         };
@@ -242,10 +247,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                   },
                 ]}
               >
-                {`${unMappedCount} Unmapped Products`}
+                {`${unMappedCount} Unmapped Products.`}
               </Text>{' '}
-              for Ojaswini Kurubar. We will be in touch within 48 hours to
-              resolve this.
+              We will get in touch within 48 hours to resolve this.
             </Text>
             <Text
               style={[
@@ -265,16 +269,31 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                   },
                 ]}
               >
-                #34859762
+                {`#${createTicketAPIResponse?.data?.id}`}
               </Text>
             </Text>
           </View>
         </View>
-        <View style={styles.ticketModalButtonContainer}>
-          <Button
+        <TouchableOpacity
+          style={styles.ticketModalButtonContainer}
+          onPress={() => setTicketModal(!ticketModal)}
+        >
+          <Text
+            style={[
+              // styles.button,
+              {
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                color: theme.text.primary,
+              },
+            ]}
+          >
+            Close
+          </Text>
+        </TouchableOpacity>
+        {/* <Button
             variant={'gradient'}
             text={'Proceed to Cart with Mapped Products'}
-            onPress={() => {}}
+            onPress={addItemsToCart}
             gradientColors={Object.values(theme.gradientButton)}
             textStyle={[
               {
@@ -283,8 +302,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               },
               { ...styles.ticketModalButton },
             ]}
-          />
-        </View>
+          /> */}
       </View>
     );
   };
@@ -503,6 +521,26 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             />
           </div>
         );
+      } else if (ticketCreated) {
+        return (
+          <div style={styles.tableCellContainerStatus}>
+            <Text
+              style={{
+                color: theme.status.success,
+                fontFamily: theme.fontConfig.boldItalic.fontFamily,
+                fontSize: 13,
+              }}
+            >
+              Ticket Created
+              <Icon
+                type="antdesign"
+                name="checkcircle"
+                size={14}
+                style={styles.mappedIcon}
+              />
+            </Text>
+          </div>
+        );
       } else {
         return (
           <FindAndMapProduct
@@ -510,6 +548,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             mappingData={currentRowData}
             setSelectedProduct={setSelectedProduct}
             onMappingSuccess={onMappingSuccess}
+            mappedResponse={mappedResponse}
           />
         );
       }
@@ -518,7 +557,11 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       return (
         <div style={{ ...styles.tableCellContainer, textAlign: 'center' }}>
           <Text style={setTextStyle()}>
-            {value !== 0 ? `\u20B9 ${value}` : '-'}
+            {currentRowData?.isMapped
+              ? value !== 0
+                ? `\u20B9 ${value}`
+                : '-'
+              : '-'}
           </Text>
         </div>
       );
@@ -532,7 +575,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             marginLeft: 45,
           }}
         >
-          <Text style={setTextStyle()}>{value !== 0 ? value : '-'}</Text>
+          <Text style={setTextStyle()}>
+            {currentRowData?.isMapped ? (value !== 0 ? value : '-') : '-'}
+          </Text>
         </div>
       );
     }
@@ -599,6 +644,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         </TouchableOpacity>
       );
     }
+    if (type === 'skuCode' && !currentRowData?.isMapped) {
+      return (
+        <div style={styles.tableCellContainer}>
+          <Text>-</Text>
+        </div>
+      );
+    }
     return (
       <div style={styles.tableCellContainer}>
         <Text style={setTextStyle()}>{value}</Text>
@@ -619,7 +671,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       id: 'skuCode',
       Header: () => tableHeader('SKU Code'),
       accessor: (data: MappingData) => {
-        return renderCellData(data.principalErpSku ?? '-', 'skuCode');
+        return renderCellData(data.principalErpSku ?? '-', 'skuCode', data);
       },
       maxWidth: '100%',
     },
@@ -648,7 +700,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       id: 'pts',
       Header: () => tableHeader('PTS'),
       accessor: (data: MappingData) => {
-        return renderCellData(data.pts, 'pts');
+        return renderCellData(data.pts, 'pts', data);
       },
       maxWidth: '22%',
     },
@@ -656,7 +708,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       id: 'currentStock',
       Header: () => tableHeader('Current Stock'),
       accessor: (data: MappingData) => {
-        return renderCellData(data.currentStock, 'currentStock');
+        return renderCellData(data.currentStock, 'currentStock', data);
       },
       maxWidth: '12%',
     },
@@ -676,14 +728,14 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     //   },
     //   maxWidth: '5%',
     // },
-    {
-      id: 'offer_free',
-      Header: () => tableHeader('Offer / Free'),
-      accessor: (data: MappingData) => {
-        return renderCellData('-', 'offer_free');
-      },
-      maxWidth: '7%',
-    },
+    // {
+    //   id: 'offer_free',
+    //   Header: () => tableHeader('Offer / Free'),
+    //   accessor: (data: MappingData) => {
+    //     return renderCellData('-', 'offer_free');
+    //   },
+    //   maxWidth: '7%',
+    // },
     {
       id: 'status',
       Header: () => tableHeader(''),
@@ -738,6 +790,28 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       }
     }
   }, [searchTerm, mappedResponse, unMappedData, selectedTab]);
+
+  const createTicket = () => {
+    createTicketAPI({
+      sellerWorkspaceId: selectedPrincipal.sellerId,
+      body: {
+        poFileId: data[0]?.poFileId,
+        poNumber: '',
+        importSource: 'upload',
+        parserType: 'C2D_ORDER',
+        description: JSON.stringify(unMappedData),
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (createTicketAPIResponse?.data) {
+      if (createTicketAPIResponse?.data?.id) {
+        setTicketModal(!ticketModal);
+        setTicketCreated(true);
+      }
+    }
+  }, [createTicketAPIResponse]);
 
   return (
     <>
@@ -851,21 +925,31 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         <TouchableOpacity
           style={[
             styles.ticketButton,
-            { borderColor: unMappedData?.length > 0 ? '#5281B0' : '#808285' },
+            {
+              borderColor:
+                !ticketCreated && unMappedData?.length > 0
+                  ? '#5281B0'
+                  : '#808285',
+            },
           ]}
-          onPress={() => setTicketModal(!ticketModal)}
-          disabled={unMappedData?.length > 0 ? false : true}
+          onPress={createTicketAPIResponse?.isLoading ? () => {} : createTicket}
+          disabled={!ticketCreated && unMappedData?.length > 0 ? false : true}
         >
           <Text
             style={[
               styles.ticketButtonText,
               {
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
-                color: unMappedData?.length > 0 ? '#5281B0' : '#808285',
+                color:
+                  !ticketCreated && unMappedData?.length > 0
+                    ? '#5281B0'
+                    : '#808285',
               },
             ]}
           >
-            Create Ticket for Unmapped Products
+            {createTicketAPIResponse?.isLoading
+              ? 'Please wait...'
+              : 'Create Ticket for Unmapped Products'}
           </Text>
         </TouchableOpacity>
         <Button
@@ -1025,10 +1109,10 @@ const styles = StyleSheet.create({
   ticketModalButtonContainer: {
     marginVertical: '2%',
     fontSize: 15,
-    padding: '2%',
-  },
-  ticketModalButton: {
-    fontSize: 15,
+    padding: '3%',
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    justifyContent: 'center',
   },
   ticketUnmappedNumber: {},
   ticketId: {

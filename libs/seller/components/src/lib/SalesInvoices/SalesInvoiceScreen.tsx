@@ -535,7 +535,6 @@ const SalesInvoiceScreen: React.FC = () => {
             setSelectedStatusId(selectedStatusId);
           }}
           selectedStatusId={selectedStatusId}
-          initialSelectedId={route.name}
           LoadingStatus={paymentAggregationGroupLoading}
           SummaryCards={summaryCardGroupData}
         />

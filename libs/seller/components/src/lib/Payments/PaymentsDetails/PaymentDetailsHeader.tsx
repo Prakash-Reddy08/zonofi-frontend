@@ -7,16 +7,14 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Colors } from '../colors';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../Assets';
 import { FileDownload } from '../../Icons';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button } from 'react-native-paper';
-import { ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, getZonoMoneyRoute } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 interface PaymentDetailsHeaderProps {
   paymentId: string;
@@ -42,30 +40,19 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const [hovered, setHovered] = useState(false);
 
   const goBack = () => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    navigation.goBack();
+    navigate(getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS));
   };
 
   const edit = () => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('payments', {
-      screen: 'records',
-      params: {
-        id: id,
-        inviteId: inviteId,
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.RECORD_PAYMENT
+      )}?id=${id}&inviteId=${inviteId}`
+    );
   };
 
   return (
@@ -104,6 +91,7 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
               onMouseLeave={() => {
                 setHovered(false);
               }}
+              alt=""
             />
           </Pressable>
         </TouchableOpacity>

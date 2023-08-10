@@ -8,7 +8,7 @@ interface CheckListItemProps {
   listItem: {
     id: string;
     value: string;
-    icon?: string;
+    icon?: React.ReactChild;
     subHeader?: string;
   };
   onPress: (id: string) => void;
@@ -31,8 +31,10 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       }}
       style={styles.container}
     >
-      {listItem.icon && listItem.icon}
-      <View style={{ width: '90%' }}>
+      <View
+        style={[{ width: '90%', flexDirection: 'row', alignItems: 'center' }]}
+      >
+        {listItem.icon}
         <Text
           numberOfLines={1}
           style={[
@@ -82,6 +84,7 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
 const styles = StyleSheet.create({
   regularText: {
     fontSize: 16,
+    marginLeft: 4,
   },
   regularText10: {
     fontSize: 10,
@@ -92,5 +95,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: 5,
     flex: 1,
+    alignItems: 'center',
   },
 });

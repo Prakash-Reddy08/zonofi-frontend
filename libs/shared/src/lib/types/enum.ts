@@ -336,7 +336,7 @@ export enum OrderStatusEnum {
   SUBMITTED = 'SUBMITTED',
   ORDER_CREATED = 'ORDER_CREATED',
   ORDER_SUBMITTED = 'ORDER_SUBMITTED',
-  APPROVED = 'Approved' ,
+  APPROVED = 'Approved',
   APPROVED_BY_CFA = 'APPROVED BY CFA',
   REJECTED_BY_CFA = 'REJECTED_BY_CFA',
   PRODUCT_NOT_Found = 'PRODUCT_NOT_FOUND',
@@ -345,12 +345,20 @@ export enum OrderStatusEnum {
   TICKET_CREATED = 'TICKET CREATED',
   BILLED_ = 'BILLED',
   DISPATCHED = 'DISPATCHED',
+  PARSING_FAILED = 'PARSING_FAILED',
 }
 
 export enum OrderImportSourceEnum {
   UPLOAD = `upload`,
   EMAIL = 'e-mail',
   MANUAL = 'manual',
+}
+
+export enum ReturnsTooltipTagsEnum {
+  TEMPLATE_NOT_FOUND = 'TEMPLATE NOT FOUND',
+  TICKET_CREATED = 'TICKET CREATED',
+  REJECTED = 'REJECTED',
+  ACCEPTED = 'ACCEPTED',
 }
 
 export enum FilterType {
@@ -362,4 +370,73 @@ export enum FilterType {
   THIS_FINANCIAL_YEAR = 'This Year',
   SELECT_DATE_RANGE = 'Date Range',
   SELECT_DATE = 'Select Date',
+}
+
+export enum NotExpiredReturnType {
+  NotSold = 'NS',
+  IncorrectProduct = 'IP',
+  NotReceived = 'NR',
+  PurchaseReturn = 'PR',
+  Damaged = 'D',
+  NearExpiry = 'NE',
+}
+export enum ExpiredReturnType {
+  IncorrectProduct = 'IP',
+  RejectedByPolicy = 'RBP',
+  NotSold = 'NS',
+  NotReceived = 'NR',
+  Damaged = 'D',
+  NonDamaged = 'ND',
+}
+
+export enum ListInputItemOptions {
+  customers = 'customers',
+  status = 'status',
+  routes = 'Routes',
+  products = 'products',
+  teamMembers = 'teamMembers',
+  schemeActiveStatus = 'status ',
+  schemeType = 'Scheme Type',
+  divisions = 'Divisions',
+  activeStatus = 'Status ',
+  cfaStatus = 'CFA_Status',
+  states = 'States',
+  groups = 'Groups',
+  customerStatus = 'Status',
+  onboardingStatus = 'Onboarding Status',
+  collections = 'Category',
+  cfaInventory = 'CFA Inventory',
+  stockLevel = 'Stock Level',
+  cfa = 'CFAs',
+  orderStatus = 'Order Status',
+  invoice = 'Invoice',
+  scheme = 'Scheme',
+  cfaCustomers = 'Customers',
+  importSources = 'Import Sources',
+  returnStatus = 'Order Status',
+}
+
+export enum StringInputItemOptions {
+  paymentId = 'paymentId',
+  skuCode = 'SKU Code',
+  customerCode = 'Customer Code',
+  mobileNumber = 'Mobile Number',
+  composition = 'Composition',
+}
+
+export enum BooleanInputItemOptions {
+  PendingPayment = 'Include Pending Payment',
+}
+
+export enum ArithmeticOperatorInputOptions {
+  outstandingPayment = 'outstandingPayment',
+  pendingPayment = 'pendingPayment',
+  paidAmount = 'paidAmount',
+  receivedAmount = 'receivedAmount',
+}
+
+export enum Operator {
+  less_than = 'lt',
+  equal_to = 'eq',
+  greater_than = 'gt',
 }

@@ -27,6 +27,7 @@ const persistConfig = {
     inviteSlice.name,
     userPreferenceSlice.name,
     tableConfigSlice.name,
+    miscellaneousSlice.name,
   ],
   blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
   timeout: 10000, // for example, 10 seconds

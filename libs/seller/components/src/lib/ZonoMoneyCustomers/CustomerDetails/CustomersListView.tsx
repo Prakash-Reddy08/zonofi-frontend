@@ -24,11 +24,11 @@ import {
   useLazyGetCustomerListSearchQuery,
   useLazyGetCustomerPartyAccountQuery,
 } from '@zonofi/seller-rtk-store';
-import { useNavigation } from '@react-navigation/native';
 import CustomersItem from './CustomersItem';
 import moment from 'moment-timezone';
 import _ from 'lodash';
-import { ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, getZonoMoneyRoute } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const CustomersList = () => {
   const currentTheme = useContext(ThemeContext);
@@ -41,7 +41,7 @@ const CustomersList = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedId = useAppSelector(getInviteId);
   const customerList = Object.values(customerState?.customers);
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const searchList =
     customerState.searchedCustomer &&
     Object.values(customerState?.searchedCustomer);
@@ -139,13 +139,12 @@ const CustomersList = () => {
         type: 'This Month',
       })
     );
-
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'zonoCustomers' }],
-    });
-    //@ts-ignore
-    navigation.navigate('profile');
+    navigate(
+      getZonoMoneyRoute(
+        ALL_ROUTES.CUSTOMER_BASE_ROUTE,
+        ALL_ROUTES.CUSTOMER_PROFILE
+      )
+    );
   };
   const handleLoadMore = () => {
     if (customerList?.length < totalRecords) {
@@ -172,9 +171,9 @@ const CustomersList = () => {
   };
   const headerSearchForWeb = () => {
     return (
-      <View style={[styles.inputView, {borderColor: theme.header.secondary}]}>
+      <View style={[styles.inputView, { borderColor: theme.header.secondary }]}>
         <TextInput
-          style={[styles.textINputWithCustomer, {color: theme.text.primary}]}
+          style={[styles.textINputWithCustomer, { color: theme.text.primary }]}
           onChangeText={setCustomerSearch}
           value={customerSearch}
           placeholder={'Search Customer'}
@@ -202,7 +201,12 @@ const CustomersList = () => {
     );
   };
   return (
-    <View style={[styles.customersList, {backgroundColor: theme.dropDown.background}]}>
+    <View
+      style={[
+        styles.customersList,
+        { backgroundColor: theme.dropDown.background },
+      ]}
+    >
       {
         <>
           <View

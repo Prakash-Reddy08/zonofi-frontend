@@ -1,25 +1,21 @@
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { OtpForm } from '@zonofi/seller-auth-stack';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import React from 'react';
 
 export const OtpScreen: React.FC = () => {
-  const navigation = useNavigation();
-  const route = useRoute() as any;
-
+  const navigate = useNavigate();
+  const location = useLocation();
   const navigateToFirmDetails = () => {
-    // @ts-ignore
-    navigation.navigate('firmDetails');
+    navigate('/firmDetails');
   };
 
   const navigateToLogin = (isMobile?: boolean) => {
-    // @ts-ignore
-    navigation.navigate('login', { isMobile: isMobile });
+    navigate('/login', { state: { isMobile: isMobile } });
   };
 
   const navigateToAddMobile = (email: string) => {
-    // @ts-ignore
-    navigation.navigate('addMobile', { email: email });
+    navigate('/addMobile', { state: { email: email } });
   };
 
   React.useEffect(() => {
@@ -43,13 +39,13 @@ export const OtpScreen: React.FC = () => {
       // Redirect to the login screen
       navigateToLogin();
     }
-  }, [navigation]);
+  }, [location]);
 
   return (
     <PatternedBackdrop showFooter={true}>
       <OtpForm
-        value={route?.params?.value}
-        isMobile={route?.params?.isMobile}
+        value={location?.state?.value}
+        isMobile={location?.state?.isMobile}
         navigate={navigateToFirmDetails}
         navigateToLogin={navigateToLogin}
         navigateToAddMobile={navigateToAddMobile}

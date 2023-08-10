@@ -15,14 +15,17 @@ import _ from 'lodash';
 import { Divider } from 'react-native-paper';
 import { PoFile, PoSummary } from '@zonofi/seller-rtk-store';
 import CheckoutButton from '../checkout-button/checkout-button';
+import RecommondedCheckoutButton from '../recommonded-checkout-button/recommonded-checkout-button';
 
 /* eslint-disable-next-line */
 export interface CartSummaryProps {
-  cartType: 'unified' | 'mini';
+  cartType?: 'unified' | 'mini';
   summary?: PoSummary;
   selectedIds?: string[];
   orderType?: OrderImportSourceEnum;
   orderData?: PoFile[];
+  isRecommended?: boolean;
+  selectedProducts?: { productVariantId: number; quantity: number }[];
 }
 
 export const CartSummary: React.FC<CartSummaryProps> = ({
@@ -31,6 +34,8 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
   selectedIds,
   orderType,
   orderData,
+  isRecommended,
+  selectedProducts,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -61,8 +66,11 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
     {
       id: 'grossOrderNumber',
       header: Strings.GROSS_ORDER_NUMBER,
-      //@ts-ignore
-      value: getFormattedAmount(summary?.totalOrderValue - summary?.totalDiscount),
+      value: getFormattedAmount(
+        summary?.totalOrderValue
+          ? summary?.totalOrderValue - summary?.totalDiscount
+          : 0
+      ),
     },
     {
       id: 'taxAdded',
@@ -242,9 +250,14 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           alignItems: 'center',
           justifyContent: 'space-between',
         },
+        isRecommended && {
+          paddingHorizontal: 15,
+          backgroundColor: theme.table.linearGradient.primary,
+        },
       ]}
     >
       {summaryData.map((item, index) =>
+        isRecommended ||
         cartType === 'unified' ||
         (cartType === 'mini' && miniCartData.includes(item.id))
           ? displayData(
@@ -259,11 +272,13 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
       )}
       {cartType === 'unified' && (
         <CheckoutButton
-          summary={summary}
           selectedIds={selectedIds ?? []}
           orderType={orderType}
           orderData={orderData ?? []}
         />
+      )}
+      {isRecommended && (
+        <RecommondedCheckoutButton selectedProducts={selectedProducts ?? []} />
       )}
     </View>
   );

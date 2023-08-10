@@ -1,4 +1,4 @@
-import React,{ useState, useEffect, useRef, useContext } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import {
   View,
   Text,
@@ -60,8 +60,9 @@ const Imports = (props: { uploadFile: any }) => {
     endRecord: 0,
     totalRecords: 0,
   });
-  const route = useRoute();
-  const taskType = route.params ? route.params['taskType'] : '';
+  const taskType =
+    // route.params ? route.params['taskType'] :
+    '';
   const [pageLimit, setPageLimit] = useState(20);
   const [getBatchesList, getBatchesListResponse] = useLazyGetBatchesListQuery();
   const user = useAppSelector(getUserData);
@@ -113,7 +114,12 @@ const Imports = (props: { uploadFile: any }) => {
       //@ts-ignore
       buildData();
     }
-  }, [startDate, endDate, pageNo, route]);
+  }, [
+    startDate,
+    endDate,
+    pageNo,
+    // route
+  ]);
 
   const onRefresh = () => {
     setPageNo(1);

@@ -1,0 +1,461 @@
+import React, { useContext, useState, useEffect, useMemo } from 'react';
+import { View, Text } from 'react-native';
+import {
+  CfaDistributorSelectionModal,
+  CommonHeaderButtonDropdown,
+  ReturnsAllList,
+  ReturnsDraftsList,
+  SummaryCardHeader,
+  ReturnorderSearchCard,
+} from '@zonofi/commerce-masters-stack';
+import {
+  LinearGradientCard,
+  LoadingSpinner,
+  ThemeContext,
+  getFormattedAmount,
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  getSelectedFilterIds,
+  getSelectedFilterValues,
+} from '@zonofi/shared';
+import {
+  useAppSelector,
+  getPrincipalWorkspaceDetails,
+  dispatch,
+  updateHeaderVisible,
+  getAppliedFilters,
+  ListInputItemOptions,
+  getSearchKey,
+  updateSearchKey,
+  updateSearchActive,
+  useGetReturnsMutation,
+  updatePaginationKey,
+  getNavigateFunctions,
+  FetchReturnOrdersResponse,
+  useGetManualReturnsMutation,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import _ from 'lodash';
+import { ROUTES } from '../../../navigation';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+
+export const ReturnsScreen: React.FC = () => {
+  //Constant Variables
+  const currentTheme = useContext(ThemeContext);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { theme } = currentTheme;
+  const tabs = ['All', 'Drafts'];
+
+  //State Variables
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [pageNo, setPageNo] = useState(1);
+  const [pageDetails, setPageSize] = useState(20);
+  const [dateSelectionRange, setDateSelectionRange] = useState({
+    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
+  });
+  const [openCalender, setOpenCalender] = useState(false);
+  const [showSearchCard, setShowSearchCard] = useState(true);
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [filterEmpty, setFilterEmpty] = useState(false);
+  const [filterEmptyDraft, setFilterEmptyDraft] = useState(false);
+  const [sortDirection, setSortDirection] = useState('DESC');
+  const [sortBy, setSortBy] = useState('date');
+  const [openSelectionModal, setOpenSelectionModal] = useState(false);
+
+  //RTK state Variables
+  const searchTerm = useAppSelector(getSearchKey);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const cfaView = selectedPrincipal.isCfa;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedPrincipalName = selectedPrincipal?.spaceName;
+  const [fetch, response] = useGetReturnsMutation();
+  const [allReturns, setAllReturns] = useState<FetchReturnOrdersResponse>();
+  const [searchReturns, setSearchReturns] =
+    useState<FetchReturnOrdersResponse>();
+  const [eventType, setEventType] = useState('');
+  const [fetchManualReturn, manualReturn] = useGetManualReturnsMutation();
+
+  const returnsAllColumnConfig = UseTableConfigSelector('Returns');
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const isLoading = useMemo(
+    () => (eventType !== 'searchTerm' && response?.isLoading) || false,
+    [response?.isLoading, eventType]
+  );
+
+  //State Variables Functions
+  const onSelectPage = (pageSize: number) => {
+    dispatch(updatePaginationKey(pageSize));
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
+  const handleKeyEnter = () => {
+    setPageNo(1);
+    setPageSize(20);
+    setShowSearchCard(false);
+    setEventType('keyEnter');
+    setIsSearchShow(true);
+  };
+
+  const navigatePage = (item) => {
+    if (item.buttonName === 'Manual Returns') {
+      if (!_.isEmpty(manualReturn?.data?.returnOrders)) {
+        const temp = manualReturn?.data?.returnOrders[0];
+        handleNavigate(temp?.id);
+      } else {
+        setOpenSelectionModal(true);
+      }
+    }
+  };
+
+  useEffect(() => {
+    fetchManualReturn({
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      customerId: selectedPrincipal?.inviteId,
+    });
+  }, [selectedPrincipal]);
+
+  const handleNavigate = (id: number, customerId?: string) => {
+    if (!cfaView) {
+      navigate(
+        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)
+      );
+    } else {
+      navigate(
+        `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+          id
+        )}?customerId=${customerId}`,
+        {
+          state: { selectedTab, pageNo },
+        }
+      );
+    }
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+    dispatch(updateHeaderVisible(false));
+  };
+
+  // UI rendering Functions
+  const renderReturnSearchCard = (item: any, searchKey: string) => {
+    return (
+      <ReturnorderSearchCard
+        id={item?.id}
+        orderNo={!_.isEmpty(item?.refOrderNumber) ? item?.refOrderNumber : '-'}
+        erpOrderNo={
+          !_.isEmpty(item?.erpOrderNumber) ? item?.erpOrderNumber : '-'
+        }
+        date={
+          !_.isEmpty(item?.documentDate)
+            ? moment(item?.documentDate).format('DD/MM/YYYY')
+            : '-'
+        }
+        status={item?.status}
+        skuCount={item?.skucount}
+        returnAmt={item?.grossTotal}
+        enableDivider={true}
+        cfaName={!_.isEmpty(item?.cfaName) ? item?.cfaName : '-'}
+        handleNavigate={(id) => handleNavigate(Number(id), item?.customerId)}
+        searchKey={searchKey}
+      />
+    );
+  };
+
+  const cards = [
+    {
+      heading: 'Total Submitted',
+      value: getFormattedAmount(response?.data?.totalSubmitted || 0),
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Pending To Approve',
+      value: getFormattedAmount(response?.data?.pendingForApproval || 0),
+      color: '#F39C26',
+    },
+    {
+      heading: 'Pending To Receive',
+      value: getFormattedAmount(response?.data?.pendingToReceive || 0),
+      color: '#4481B4',
+    },
+    {
+      heading: 'Credit Received',
+      value: getFormattedAmount(response?.data?.creditReceived || 0),
+      color: '#4F9E52',
+    },
+  ];
+
+  const btnsDropDownList = [
+    {
+      buttonName: 'Manual Returns',
+      filePath: ALL_ROUTES.MANUAL_RETURN,
+      svg: SVGS.SearchLarge,
+    },
+    {
+      buttonName: 'Upload Returns',
+      filePath: ROUTES.PRINCIPAL_UPLOAD_RETURN,
+      svg: SVGS.UploadIcon,
+    },
+  ];
+
+  useEffect(() => {
+    if (response?.isSuccess && response?.data) {
+      if (eventType === 'searchTerm') {
+        setSearchReturns(response?.data);
+      } else {
+        setAllReturns(response?.data);
+      }
+    }
+  }, [eventType, response]);
+
+  useEffect(() => {
+    if (searchTerm.length === 0) {
+      setShowSearchCard(false);
+      setEventType('');
+    }
+  }, [appliedFilters, searchTerm]);
+
+  useEffect(() => {
+    setShowSearchCard(true);
+    if (searchTerm) {
+      setEventType('searchTerm');
+    }
+    setIsSearchShow(false);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+    const getSelectedValues = (key) =>
+      getSelectedFilterValues(appliedFilters, key);
+
+    const handleSearchAndReturns = () => {
+      if (!selectedPrincipal.sellerId || !pageNo || !pageDetails) {
+        return;
+      }
+      const cfaView = selectedPrincipal.isCfa;
+      const selectedImportSources = getSelectedValues(
+        ListInputItemOptions.importSources
+      );
+      const selectedCfa = getSelectedIds(ListInputItemOptions.cfa);
+      const selectedStatus = getSelectedValues(
+        ListInputItemOptions.returnStatus
+      );
+
+      const filters = {
+        ...(selectedTab === 1 ? { status: ['DRAFT'] } : {}),
+        ...(selectedImportSources.length > 0
+          ? { importSources: selectedImportSources }
+          : {}),
+        ...(selectedCfa.length > 0 ? { cfaIds: selectedCfa } : {}),
+        ...(selectedStatus.length > 0 ? { status: selectedStatus } : {}),
+      };
+
+      const body = {
+        includeProduct: false,
+        includeSummary: true,
+        includeImportSources: true,
+        includeStatus: true,
+        includecfaIds: true,
+        pageNo: pageNo,
+        pageSize: pageDetails,
+        searchKeyword: searchTerm,
+        sortBy: sortBy,
+        sortDirection: sortDirection,
+        customerId: selectedPrincipal.inviteId,
+        userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
+        filters: filters,
+      };
+      if (searchTerm.length === 0 || searchTerm.length > 2) {
+        fetch({
+          workSpaceId: selectedPrincipal.sellerId,
+          body: body,
+          dispatchFilters: Object.keys(appliedFilters)?.length === 0,
+        });
+      }
+    };
+
+    handleSearchAndReturns();
+  }, [
+    sortBy,
+    sortDirection,
+    selectedTab,
+    pageNo,
+    pageDetails,
+    appliedFilters,
+    searchTerm,
+    selectedPrincipal,
+  ]);
+
+  return (
+    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
+      {!cfaView ? (
+        <SummaryCardHeader heading={'Returns'} cards={cards} />
+      ) : (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginVertical: 10,
+          }}
+        >
+          <Text
+            style={{
+              ...theme.fontConfig.bold,
+              fontSize: 24,
+              color: theme.text.primary,
+            }}
+          >
+            Returns
+          </Text>
+          <CommonHeaderButtonDropdown
+            title="Create Return"
+            data={btnsDropDownList}
+            navigatePage={navigatePage}
+            isCfa={true}
+          />
+        </View>
+      )}
+      <LinearGradientCard
+        cardStyle={{
+          marginTop: 0,
+          borderRadius: 4,
+          flex: 1,
+        }}
+      >
+        <CustomHeader
+          left={['tabs']}
+          right={[
+            'search',
+            'filter',
+            'columns',
+            'calendar',
+            'other',
+            'pagination',
+          ]}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.cfa,
+              ListInputItemOptions.importSources,
+              ListInputItemOptions.returnStatus,
+            ],
+            stringInputItemOptions: [],
+          }}
+          heading={{ text: 'Returns' }}
+          pagination={{
+            startRecord: response?.data?.startRecord ?? 0,
+            endRecord: response?.data?.endRecord ?? 0,
+            totalRecords: response?.data?.totalRecords ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              response?.data?.totalRecords / pageDetails ?? 0
+            ),
+            pageSize: pageDetails,
+            setPageSize: onSelectPage,
+          }}
+          tabs={{
+            setSelectedTab: setSelectedTab,
+            selectedTab: selectedTab,
+            tabContent: tabs,
+          }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
+          extraJSXElements={
+            !cfaView
+              ? [
+                  <CommonHeaderButtonDropdown
+                    title="Create Return"
+                    data={btnsDropDownList}
+                    navigatePage={navigatePage}
+                    isCfa={false}
+                  />,
+                ]
+              : undefined
+          }
+          search={{
+            renderSearchCard: renderReturnSearchCard,
+            searchData: searchReturns?.returnOrders,
+            handleKeyEnter: handleKeyEnter,
+            showSearchCard: showSearchCard,
+            placeholderText:
+              'Search by Return Order Number and ERP Order Number',
+          }}
+        />
+        <AppliedSmartFilterView />
+        <View style={{ zIndex: -1, flex: 1 }}>
+          {isLoading ? (
+            <View style={{ height: '100vh' }}>
+              <LoadingSpinner size={'large'} />
+            </View>
+          ) : selectedTab === 0 ? (
+            !_.isEmpty(allReturns?.returnOrders) ? (
+              <ReturnsAllList
+                data={allReturns?.returnOrders}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                columnConfig={returnsAllColumnConfig}
+                handleNavigate={handleNavigate}
+              />
+            ) : (
+              <EmptyView
+                image={SVGS.NoProducts}
+                header={
+                  isSearchShow
+                    ? 'No matching Returns for the applied filter.'
+                    : !filterEmpty
+                    ? 'Sorry, we couldn’t find any returns.'
+                    : 'No matching returns for the applied filter.'
+                }
+                subHeader={''}
+              />
+            )
+          ) : !_.isEmpty(allReturns?.returnOrders) ? (
+            <ReturnsDraftsList
+              data={allReturns?.returnOrders}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={returnsAllColumnConfig}
+              handleNavigate={handleNavigate}
+            />
+          ) : (
+            <EmptyView
+              image={SVGS.NoProducts}
+              header={
+                isSearchShow
+                  ? 'No matching Drafts for the applied filter.'
+                  : !filterEmptyDraft
+                  ? 'Sorry, we couldn’t find any drafts.'
+                  : 'No matching drafts for the applied filter.'
+              }
+              subHeader={''}
+            />
+          )}
+        </View>
+      </LinearGradientCard>
+      <CfaDistributorSelectionModal
+        open={openSelectionModal}
+        onClose={() => setOpenSelectionModal(false)}
+        onSubmit={() => {
+          navigateFunctions.navigateToCreateManualReturn();
+          dispatch(updateHeaderVisible(false));
+          setOpenSelectionModal(false);
+        }}
+      />
+    </View>
+  );
+};

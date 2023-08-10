@@ -3,11 +3,11 @@ import { View, Text, Pressable, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button } from 'react-native-paper';
 import { SVGS } from '../../Assets';
-import { ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, getZonoMoneyRoute } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 interface RecordReceivingPaymentsHeaderProps {
   title: string;
@@ -20,26 +20,10 @@ const RecordReceivingPaymentsHeader: React.FC<
 > = ({ title, onSubmit, canSubmit }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const navigation = useNavigation();
   const [hovered, setHovered] = useState(false);
-
+  const navigate = useNavigate();
   const goBack = () => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    // if (id) {
-    //   //@ts-ignore
-    //   navigation.navigate('payments', {
-    //     screen: 'details',
-    //     params: {
-    //       id: id,
-    //       inviteId: inviteId,
-    //     },
-    //   });
-    // } else {
-    //@ts-ignore
-    navigation.navigate('payments', { screen: 'receivingPayments' });
+    navigate(getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS));
   };
   return (
     <View
@@ -66,6 +50,7 @@ const RecordReceivingPaymentsHeader: React.FC<
               onMouseLeave={() => {
                 setHovered(false);
               }}
+              alt=""
             />
           </Pressable>
         </TouchableOpacity>

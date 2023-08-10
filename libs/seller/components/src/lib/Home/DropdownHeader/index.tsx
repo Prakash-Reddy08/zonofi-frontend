@@ -15,14 +15,21 @@ import {
   updatePrincipalWorkspaceDetails,
   getUserData,
   getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
-import { ThemeContext, imageTitle } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
+  ThemeContext,
+  imageTitle,
+} from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { CartButton } from '@zonofi/seller-design-system';
 import { useLinkTo } from '@react-navigation/native';
 import _ from 'lodash';
+import { useNavigate } from 'react-router-dom';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
@@ -62,6 +69,10 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
   }, [selectedPrincipal]);
 
   const linkTo = useLinkTo();
+  const navigate = useNavigate();
+  const selectedPrincialName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
 
   return (
     <View
@@ -130,10 +141,18 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
         {!isCfa ? (
           <CartButton
             navigateToUploadOrderFilePath={() =>
-              linkTo('/admin/principal/productsMapping')
+              selectedPrincialName &&
+              navigate(
+                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
+                  ALL_ROUTES.UPLOAD_ORDER
+              )
             }
             navigateToSearchAndOrderPath={() =>
-              linkTo('/admin/principal/searchAndAdd')
+              selectedPrincialName &&
+              navigate(
+                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
+                  ALL_ROUTES.MANUAL_ORDER
+              )
             }
             summary={response?.data?.summary}
             isLoading={response?.isFetching}
@@ -184,6 +203,7 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                         inviteId: item.inviteId,
                         id: item.id,
                         isCfa: isCfa,
+                        spaceName: item.spaceName,
                       })
                     );
                     handlePress();

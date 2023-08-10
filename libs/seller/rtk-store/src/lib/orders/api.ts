@@ -33,6 +33,8 @@ import {
   PoOrderDetailsRequest,
   TrackPODetailsRequest,
   DownloadOrderRequest,
+  CreateTicketRequest,
+  CreateTicketResponse,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -470,6 +472,19 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    createTicketForUnmapped: builder.mutation<
+      CreateTicketResponse,
+      {
+        sellerWorkspaceId: string;
+        body: CreateTicketRequest;
+      }
+    >({
+      query: (args) => ({
+        url: `/commerce-v2/poFile/createMappingTicket/${args.sellerWorkspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
     getTrackPODetails: builder.mutation<
       PoOrderDetailsResponse,
       TrackPODetailsRequest
@@ -604,4 +619,5 @@ export const {
   useLazyDownloadOrderDetailsQuery,
   useDownloadOrderInvoiceMutation,
   useLazyDownloadOrderDataQuery,
+  useCreateTicketForUnmappedMutation
 } = ordersApi;

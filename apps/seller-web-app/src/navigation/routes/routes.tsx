@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-no-useless-fragment */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { View, TouchableOpacity, Text, Image } from 'react-native';
 import {
@@ -5,6 +6,7 @@ import {
   getStateFromPath,
   RouteProp,
   useLinkTo,
+  useNavigation,
 } from '@react-navigation/native';
 import {
   createStackNavigator,
@@ -48,6 +50,7 @@ import {
   getCurrentWorkspaceId,
   getIsAuthenticated,
   getIsInZonoMoney,
+  getIsZonoMoneyState,
   getLinkedWorkspaces,
   getUser,
   getUserData,
@@ -58,6 +61,7 @@ import {
   selectWorkspace,
   unreadMessageCountThread,
   unreadMessegeCountChannel,
+  updateIsZonoMoneyState,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
@@ -71,6 +75,7 @@ import {
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
+import AppNavigator from '../navigator/app-navigator';
 import { FavIcon } from '../../favIcon';
 
 const env = getConfigValue('ENV');
@@ -170,7 +175,7 @@ const WithLayout = (WrappedComponent) => (props) => {
                 justifyContent: 'space-between',
                 paddingTop: 20,
                 alignItems: 'center',
-                minWidth: isCfa ? 65 : 70,
+                maxWidth: isCfa ? 65 : 65,
                 borderRadius: 4,
                 marginVertical: 8,
                 marginLeft: 10,
@@ -266,6 +271,24 @@ export const AppStackNavigator = (props: AppProps<'home'>) => {
   const isInZonoMoney = getIsInZonoMoney();
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
+  // const isZonoMoney = useAppSelector(getIsZonoMoneyState);
+
+  const isZonoMoney = useAppSelector(getIsZonoMoneyState);
+  useEffect(() => {
+    console.log(' i am zono money 1', isZonoMoney);
+    if (isZonoMoney) {
+      console.log('i am zono money 2');
+      // navigation.reset({
+      //   //@ts-ignore
+      //   routes: [{ name: 'Sales' }],
+      // });
+      //@ts-ignore
+      navigation.navigate('App', { screen: 'payments' });
+    }
+    return () => {
+      console.log(' i am zono money 2');
+    };
+  }, [isZonoMoney]);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const connectedPOD = useGetConnectedPOD();
@@ -457,6 +480,12 @@ const linking = (isPharma: boolean) => {
                 },
                 searchAndAdd: {
                   path: 'searchAndAdd',
+                },
+                returns: {
+                  path: 'returns',
+                },
+                manualReturn: {
+                  path: 'manualReturn',
                 },
               },
             },
@@ -737,18 +766,18 @@ const linking = (isPharma: boolean) => {
             settings: {
               path: 'myAccount',
               screens: {
-              firmDetails: {
-                path: 'firmDetails'
-              },
-              credentials: {
-                path: 'credentials'
-              },
+                firmDetails: {
+                  path: 'firmDetails',
+                },
+                credentials: {
+                  path: 'credentials',
+                },
                 payment: {
                   path: 'payment',
                 },
-              notifications: {
-                path: 'notifications',
-              },
+                notifications: {
+                  path: 'notifications',
+                },
               },
             },
             imports: {
@@ -767,6 +796,7 @@ const linking = (isPharma: boolean) => {
         },
       },
     },
+
     getStateFromPath(path, config) {
       // You can perform own checks on the path
       console.log('in get state from path', path, config);
@@ -796,6 +826,8 @@ function Routes() {
     sessionData?.session?.isOnBoardingSuccess ?? false;
   const navigatorRef = React.useRef();
   const routeNameRef = React.useRef();
+  const isZonoMoneyT = useAppSelector(getIsZonoMoneyState);
+
   useReduxDevToolsExtension(navigatorRef);
   const connectedPOD = useGetConnectedPOD();
   const isPharma = connectedPOD === 'pharmConnect';
@@ -809,13 +841,27 @@ function Routes() {
     }
   };
 
-
   useEffect(() => {
     document.addEventListener('keydown', customKeydownHandler);
     return () => {
       document.removeEventListener('keydown', customKeydownHandler);
     };
   }, []);
+
+  // useEffect(() => {
+  //   console.log('is zono money 2');
+
+  //   if (isZonoMoneyT) {
+
+  //     console.log('is zono money 2');
+  //     navigation.reset({
+  //       //@ts-ignore
+  //       routes: [{ name: 'Sales' }],
+  //     });
+  //     //@ts-ignore
+  //     navigation.navigate('ledger');
+  //   }
+  // }, [isZonoMoneyT]);
 
   useEffect(() => {
     NavigationService.setTopLevelNavigator(navigatorRef);
@@ -829,129 +875,140 @@ function Routes() {
 
   const isUserDetailsVisible = !isPharma && !user?.firstName;
   const isTeamInviteScreenVisible = !isPharma && user?.teamInviteId;
-
-  return (
-    //TODO: BLUNDER Things are there
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: 'black',
-      }}
-    >
-      <FavIcon connectedPOD={connectedPOD} />
-      <NavigationContainer
-        //@ts-ignore
-        linking={linking(isPharma)}
-        ref={navigatorRef}
-        onReady={() => {
-          if (routeNameRef)
-            routeNameRef.current = NavigationService.getCurrentRoute().name;
-        }}
-        onStateChange={() => {
-          const previousRouteName = routeNameRef?.current;
-          const currentRouteName = NavigationService?.getCurrentRoute()?.name;
-          if (previousRouteName !== currentRouteName) {
-            AnalyticsService.pageView({
-              pathname: currentRouteName,
-              location: window.location,
-            });
-          }
-          // Save the current route name for later comparison
-          if (routeNameRef) {
-            routeNameRef.current = currentRouteName;
-          }
+  const isZonoMoney = useAppSelector(getIsZonoMoneyState);
+  // eslint-disable-next-line no-constant-condition
+  if ((!isPharma || isZonoMoney) && false) {
+    return (
+      //TODO: BLUNDER Things are there
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: 'black',
         }}
       >
-        <View style={{ flex: 1, width: '100%', height: '100%' }}>
-          <Stack.Navigator
-            initialRouteName="AuthStack"
-            screenOptions={{
-              headerShown: false,
-              animationEnabled: false,
-            }}
-          >
-            {isLoginScreenVisible ? (
-              isPharma ? (
-                <Stack.Screen
-                  name="AuthStack"
-                  component={OnboardingNavigator}
-                />
-              ) : (
-                <>
+        <FavIcon connectedPOD={connectedPOD} />
+        <NavigationContainer
+          //@ts-ignore
+          linking={linking(isPharma)}
+          ref={navigatorRef}
+          onReady={() => {
+            if (routeNameRef)
+              routeNameRef.current = NavigationService.getCurrentRoute().name;
+          }}
+          onStateChange={() => {
+            const previousRouteName = routeNameRef?.current;
+            const currentRouteName = NavigationService?.getCurrentRoute()?.name;
+            if (previousRouteName !== currentRouteName) {
+              AnalyticsService.pageView({
+                pathname: currentRouteName,
+                location: window.location,
+              });
+            }
+            // Save the current route name for later comparison
+            if (routeNameRef) {
+              routeNameRef.current = currentRouteName;
+            }
+          }}
+        >
+          <View style={{ flex: 1, width: '100%', height: '100%' }}>
+            <Stack.Navigator
+              initialRouteName="AuthStack"
+              screenOptions={{
+                headerShown: false,
+                animationEnabled: false,
+              }}
+            >
+              {isLoginScreenVisible ? (
+                isPharma ? (
                   <Stack.Screen
                     name="AuthStack"
-                    component={CreateLoginStackNavigator}
+                    component={OnboardingNavigator}
                   />
-                  {isOnBoarding && (
+                ) : (
+                  <>
                     <Stack.Screen
-                      name="OnBoarding"
-                      component={CreateOnBoardingStackNavigator}
+                      name="AuthStack"
+                      component={CreateLoginStackNavigator}
+                    />
+                    {isOnBoarding && (
+                      <Stack.Screen
+                        name="OnBoarding"
+                        component={CreateOnBoardingStackNavigator}
+                      />
+                    )}
+                  </>
+                )
+              ) : !(workSpacesPresentInStore && !isSuccess) ? (
+                <>
+                  {isUserDetailsVisible && !isPharma ? (
+                    <Stack.Screen
+                      name="userDetails"
+                      component={UserDetailsLayout}
+                    />
+                  ) : (
+                    <>
+                      {!isTeamInviteScreenVisible && !isPharma ? (
+                        <Stack.Screen
+                          name="CreateWorkspace"
+                          component={CreateWorkspaceStackNavigator}
+                        />
+                      ) : (
+                        <>
+                          <Stack.Screen
+                            name="TeamInvite"
+                            component={AcceptTeamInvite}
+                            options={{
+                              animationEnabled: true,
+                              headerShown: false,
+                            }}
+                          />
+                          <Stack.Screen
+                            name="TeamInviteSuccess"
+                            component={SuccessInviteLayout}
+                            options={{
+                              animationEnabled: true,
+                              headerShown: false,
+                            }}
+                          />
+                        </>
+                      )}
+                    </>
+                  )}
+                </>
+              ) : (
+                <>
+                  {!isOnBoardingSuccess ? (
+                    <Stack.Screen
+                      name="App"
+                      options={{
+                        animationEnabled: false,
+                        headerShown: false,
+                      }}
+                      component={AppStackNavigator}
+                    />
+                  ) : (
+                    <Stack.Screen
+                      name="SuccessScreen"
+                      component={SuccessScreen}
+                    />
+                  )}
+                  {!isPharma && (
+                    <Stack.Screen
+                      name="CreateWorkspace"
+                      component={CreateWorkspaceStackNavigator}
                     />
                   )}
                 </>
-              )
-            ) : !(workSpacesPresentInStore && !isSuccess) ? (
-              isUserDetailsVisible && !isPharma ? (
-                <Stack.Screen
-                  name="userDetails"
-                  component={UserDetailsLayout}
-                />
-              ) : !isTeamInviteScreenVisible && !isPharma ? (
-                <Stack.Screen
-                  name="CreateWorkspace"
-                  component={CreateWorkspaceStackNavigator}
-                />
-              ) : (
-                <>
-                  <Stack.Screen
-                    name="TeamInvite"
-                    component={AcceptTeamInvite}
-                    options={{
-                      animationEnabled: true,
-                      headerShown: false,
-                    }}
-                  />
-                  <Stack.Screen
-                    name="TeamInviteSuccess"
-                    component={SuccessInviteLayout}
-                    options={{
-                      animationEnabled: true,
-                      headerShown: false,
-                    }}
-                  />
-                </>
-              )
-            ) : (
-              <>
-                {!isOnBoardingSuccess ? (
-                  <Stack.Screen
-                    name="App"
-                    options={{
-                      animationEnabled: false,
-                      headerShown: false,
-                    }}
-                    component={AppStackNavigator}
-                  />
-                ) : (
-                  <Stack.Screen
-                    name="SuccessScreen"
-                    component={SuccessScreen}
-                  />
-                )}
-                {!isPharma && (
-                  <Stack.Screen
-                    name="CreateWorkspace"
-                    component={CreateWorkspaceStackNavigator}
-                  />
-                )}
-              </>
-            )}
-          </Stack.Navigator>
-        </View>
-        <OrdersCart />
-      </NavigationContainer>
-    </View>
-  );
+              )}
+            </Stack.Navigator>
+          </View>
+          <OrdersCart />
+        </NavigationContainer>
+      </View>
+    );
+  } else {
+    return <AppNavigator />;
+  }
 }
 
 const getAppStackScreens = (screens) => {
@@ -1010,7 +1067,7 @@ const RenderAppSidebar = (
         <View
           style={[
             {
-              width: isCfa ? 73 : 60,
+              width: isCfa ? 60 : 60,
               backgroundColor: currentPath.includes(path)
                 ? theme.sideBar.foreground
                 : 'transparent',
@@ -1097,7 +1154,15 @@ const RenderAppSidebar = (
         <TouchableOpacity
           key={key}
           style={{ marginTop: 8 }}
-          onPress={() => navigate(prop)}
+          onPress={() => {
+            if (prop.path !== 'payments' && prop.path !== 'communication') {
+              dispatch(updateIsZonoMoneyState(false));
+            } else {
+              // dispatch(updateIsZonoMoneyState(true));
+            }
+
+            navigate(prop);
+          }}
         >
           {renderSideBarButton(prop.path, prop.name, prop.icon)}
         </TouchableOpacity>

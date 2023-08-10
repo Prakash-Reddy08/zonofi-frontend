@@ -41,10 +41,10 @@ const SentTeamInviteListContainer = () => {
   const [revokeAccessForTeamMember] = useRevokeTeamMemberMutation();
   const [inviteTeam] = useUpdateInviteStatusMutation();
   const [reInviteTeamMember] = useReinviteTeamMemberMutation();
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
   const userData = useAppSelector(getUserData);
   const theme2 = useTheme() as any;
-  const isFocused = useIsFocused();
+  // const isFocused = useIsFocused();
   const { colors, fonts, fontSize } = theme2;
   const linkTo = useLinkTo();
   const currentTheme = useContext(ThemeContext);
@@ -52,7 +52,11 @@ const SentTeamInviteListContainer = () => {
 
   useEffect(() => {
     getTeamInvite({ workspaceId: workspaceId });
-  }, [isFocused, showModal]);
+  }, [
+    // isFocused
+    // ,
+    showModal,
+  ]);
 
   useEffect(() => {
     if (getTeamInviteResponse?.isSuccess) {
@@ -62,15 +66,15 @@ const SentTeamInviteListContainer = () => {
   }, [getTeamInviteResponse]);
 
   const onAddTeamClick = () => {
-    linkTo('/admin/teaminvites/addTeams');
+    // linkTo('/admin/teaminvites/addTeams');
   };
 
   const onNavigationToGroup = (member) => {
-    linkTo(
-      `/admin/invites/selectionhiearachy?id=${member?.id}&senderWorkspaceId=${
-        member?.senderWorkspace?.id
-      }&teammember=${true}`
-    );
+    // linkTo(
+    //   `/admin/invites/selectionhiearachy?id=${member?.id}&senderWorkspaceId=${
+    //     member?.senderWorkspace?.id
+    //   }&teammember=${true}`
+    // );
   };
 
   const renderAddTeamModal = () => {
@@ -261,7 +265,7 @@ const SentTeamInviteListContainer = () => {
       >
         <Header
           goBack={() => {
-            navigation.goBack();
+            // navigation.goBack();
           }}
           headerTitle={'Team'}
         />
@@ -338,7 +342,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-  }
+  },
 });
 
 export default SentTeamInviteListContainer;

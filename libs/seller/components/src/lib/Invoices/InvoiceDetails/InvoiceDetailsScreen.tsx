@@ -6,7 +6,6 @@ import _ from 'lodash';
 import InvoiceDetailsHeader from './InvoiceDetailsHeader';
 import InvoiceMainDetails from './InvoiceMainDetails';
 import { PaymentsTable } from './PaymentsTable';
-import { useRoute } from '@react-navigation/native';
 import { STRINGS } from '../strings';
 import { AlertMessage } from '../../AlertMessage';
 import ShareModal from '../ShareModal';
@@ -22,6 +21,7 @@ import {
   useUpdateInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, downloadPdf } from '@zonofi/shared';
+import { useSearchParams } from 'react-router-dom';
 
 const InvoiceDetailsScreen = () => {
   const currentTheme = useContext(ThemeContext);
@@ -50,26 +50,26 @@ const InvoiceDetailsScreen = () => {
     pdf: false,
     message: false,
   });
-  const route = useRoute();
   const [isCancelled, setIsCancelled] = useState(false);
   const [editedSubject, setEditedSubject] = useState('');
   const [editedBody, setEditedBody] = useState('');
   const [showAddNumberModal, setShowAddNumberModal] = useState(false);
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
-    if (route.params['id']) {
+    if (searchParams.get('id')) {
       getData();
       getInviteData();
     }
-  }, [route, isCancelled]);
+  }, [searchParams, isCancelled]);
 
   const getData = async () => {
     setIsLoading(true);
     // let requestObject: PaymentInvoiceByIdPayloadProps = {
-    //   invoiceId: route.params['id'] ?? '',
+    //   invoiceId: searchParams.get('id') ?? '',
     //   includePayment: true,
     // };
-    const invoiceId = route.params['id'] ?? '';
+    const invoiceId = searchParams.get('id') ?? '';
     const response = await getPaymentInvoiceById(invoiceId);
 
     if (response && response.isSuccess && response.data) {
@@ -80,11 +80,11 @@ const InvoiceDetailsScreen = () => {
   };
 
   const getInviteData = async () => {
-    const inviteId = route.params['inviteId'];
-    let response = await getInviteDetails({ inviteId: inviteId });
+    const inviteId = searchParams.get('inviteId');
+    const response = await getInviteDetails({ inviteId: inviteId });
     if (response && response.isSuccess && response.data) {
-      let responseData = response.data;
-      let billData: BillDetail = {
+      const responseData = response.data;
+      const billData: BillDetail = {
         customer: {
           name: responseData?.buyer?.name,
           phoneNumber: responseData?.buyer?.phone,
@@ -173,7 +173,7 @@ const InvoiceDetailsScreen = () => {
       workspaceId: data?.workspaceId,
     };
     try {
-      let response = await cancelInvoice(requestObject).unwrap();
+      const response = await cancelInvoice(requestObject).unwrap();
       if (response) {
         setIsCancelled(response?.invoiceStatus === 'C');
       } else {
@@ -234,7 +234,7 @@ const InvoiceDetailsScreen = () => {
       {data?.invoiceStatus !== 'P' && !_.isEmpty(data?.payments ?? []) && (
         <PaymentsTable
           data={data?.payments ?? []}
-          inviteId={route.params['inviteId']}
+          inviteId={searchParams.get('inviteId')}
         />
       )}
       {showModal && (

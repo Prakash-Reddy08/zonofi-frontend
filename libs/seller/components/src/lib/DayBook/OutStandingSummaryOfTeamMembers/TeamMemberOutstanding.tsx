@@ -4,7 +4,6 @@ import _ from 'lodash';
 import { CardName, ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates } from '../helpers/helpers';
-import { useNavigation, useRoute } from '@react-navigation/native';
 import {
   getDateFilters,
   useLazyGetOutstandingRouteSummaryQuery,
@@ -18,7 +17,7 @@ import {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerPartyAccountQuery,
 } from '@zonofi/seller-rtk-store';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import {
   getInvoicePaymentStatusAsset,
   PaymentInvoicesStatusParamCode,
@@ -26,14 +25,20 @@ import {
 } from '../../Invoices';
 import Card from '../ViewAll/Card';
 import { SVGS } from '../../Assets';
-import { ThemeContext, downloadText } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ThemeContext,
+  downloadText,
+  getZonoMoneyRoute,
+} from '@zonofi/shared';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const TeamMemberOutstanding = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const route = useRoute();
-  const navigation = useNavigation();
-  // const customerState = useAppSelector(getCustomerState);
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date =
     selectedDateFilters[SelectedDateFilterType.TEAM_MEMBER_OUTSTANDING];
@@ -74,7 +79,7 @@ const TeamMemberOutstanding = () => {
       endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 23:59:59`,
-      teamMemberId: route.params['teamMemberId'],
+      teamMemberId: searchParams.get('teamMemberId'),
       pageNo: pageNo,
       pageSize: 20,
       sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
@@ -103,10 +108,8 @@ const TeamMemberOutstanding = () => {
   const handleDownload = async (type) => {
     setDownloadType(type);
     setIsDownload(false);
-    let toDate;
-    let fromDate;
-    toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
-    fromDate =
+    const toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+    const fromDate =
       date?.type === 'Select Date'
         ? moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
         : getFiscalDates(moment(date?.endDate, 'DD/MM/YYYY')).thisFiscalStart;
@@ -115,7 +118,7 @@ const TeamMemberOutstanding = () => {
       sellerWorkspaceId: workspaceId,
       startDate: fromDate,
       endDate: toDate,
-      teamMemberId: route.params['teamMemberId'],
+      teamMemberId: searchParams.get('teamMemberId'),
       format: type,
     });
   };
@@ -124,7 +127,7 @@ const TeamMemberOutstanding = () => {
     if (downloadResponse?.isSuccess && !downloadResponse?.isFetching) {
       downloadText(
         downloadResponse?.data,
-        `${route.params['teamMemberId']}.${
+        `${searchParams.get('teamMemberId')}.${
           downloadType === 'CSV' ? 'csv' : 'pdf'
         }`
       );
@@ -148,7 +151,7 @@ const TeamMemberOutstanding = () => {
     await getCustomerList({
       workspaceId: workspaceId,
     });
-    let ledgerDate = {
+    const ledgerDate = {
       startDate: customerState?.ledgerSearchFilterInputs.startDate,
       endDate: customerState?.ledgerSearchFilterInputs?.endDate,
     };
@@ -160,10 +163,12 @@ const TeamMemberOutstanding = () => {
     };
     await getCustomerPartyAccount(payloadObj);
 
-    // @ts-ignore
-    navigation.navigate('customers', {
-      screen: 'profile',
-    });
+    navigate(
+      getZonoMoneyRoute(
+        ALL_ROUTES.CUSTOMER_BASE_ROUTE,
+        ALL_ROUTES.CUSTOMER_PROFILE
+      )
+    );
   };
 
   const getSvgComponent = (flip) => {
@@ -299,18 +304,12 @@ const TeamMemberOutstanding = () => {
             >
               <div
                 onClick={() => {
-                  navigation.reset({
-                    //@ts-ignore
-                    routes: [{ name: 'payments' }],
-                  });
-                  //@ts-ignore
-                  navigation.navigate('invoices', {
-                    screen: 'details',
-                    params: {
-                      id: data.id,
-                      inviteId: data.inviteId,
-                    },
-                  });
+                  navigate(
+                    `${getZonoMoneyRoute(
+                      ALL_ROUTES.INVOICE_BASE_ROUTE,
+                      ALL_ROUTES.INVOICE_DETAILS
+                    )}?id=${data.id}&inviteId=${data.inviteId}`
+                  );
                 }}
                 style={{
                   fontFamily: 'Fira Sans',
@@ -567,7 +566,7 @@ const TeamMemberOutstanding = () => {
           );
         },
         accessor: (data) => {
-          let isOverDue =
+          const isOverDue =
             (data?.invoiceStatus === PaymentInvoicesStatusParamCode.Pending ||
               data?.invoiceStatus ===
                 PaymentInvoicesStatusParamCode.PartiallyPaid) &&

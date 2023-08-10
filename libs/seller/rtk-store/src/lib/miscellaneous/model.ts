@@ -45,11 +45,22 @@ export interface Miscellaneous {
   version?: string;
   runTour?: boolean;
   selectedCartTab: OrderImportSourceEnum;
-  activeKeyboardHandler: any;
+  isZonoMoney: boolean;
+  activeKeyboardHandler: (keyboardEvent: KeyboardEvent) => void;
+  navigateFunctions: NavigateFunctions;
 }
 
 export interface AppParams {
   route: string;
   queryParams: string;
   cartCount?: number;
+}
+
+export interface NavigateFunctions {
+  navigateToOrders: () => void;
+  navigateToUploadOrderFromCreateOrderDropdown: () => void;
+  navigateToManualOrderFromCreateOrderDropdown: () => void;
+  navigateToCustomersManualOrder: () => void;
+  navigateToCustomersUploadOrder: () => void;
+  navigateToCreateManualReturn: () => void;
 }

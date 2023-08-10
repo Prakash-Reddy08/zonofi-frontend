@@ -1,12 +1,12 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SendPaymentsIcon, PaymentsMethod, Group, BonusPoints } from '../Icons';
 import { Strings } from './constants';
-import { isWeb } from '@zonofi/shared';
+import { ALL_ROUTES, isWeb } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
+import { useNavigate } from 'react-router-dom';
 
 const iconView = {
   width: 51,
@@ -18,10 +18,10 @@ const GetStarted = () => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const styles = makeStyles(colors);
-  const linkTo = useLinkTo();
+  const navigate = useNavigate();
 
   const handleClick = () => {
-    linkTo('/admin/payments/ekyc/ekycDetails');
+    navigate(ALL_ROUTES.EKYC_DETAILS);
   };
 
   const getStartedButton = () => {

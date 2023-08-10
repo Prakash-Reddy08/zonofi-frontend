@@ -6,7 +6,6 @@ import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
 import Header from './Header';
 import CustomerList from './CustomerList';
 import CustomersFloatingNav from './CustomersFloatingNav';
-import { useNavigation, useLinkTo } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
 import {
   dispatch,
@@ -42,6 +41,7 @@ import {
   SendTemplateModal,
 } from './Reminders';
 import {
+  ALL_ROUTES,
   downloadFile,
   getConfigValue,
   getCSVDocumentAsync,
@@ -53,14 +53,14 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import CustomerSearchCard from './customerSearchCard/customerSearchCard';
+import { useNavigate } from 'react-router-dom';
 
 const Customers = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
-  const linkTo = useLinkTo();
   const [customerGroupId, setCustomerGroupId] = useState([]);
   const [customerCode, setCustomerCode] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
@@ -271,23 +271,15 @@ const Customers = () => {
   };
 
   const navigateToCustomerImports = () => {
-    //@ts-ignore
-    navigation.navigate('imports', {
-      taskType: 'DistributorMaster',
-    });
+    navigate(`${ALL_ROUTES.IMPORTS}?tasktype=DistributorMaster`);
   };
 
   const navigateToCustomerHelpSection = () => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'invites' }],
-    });
-    //@ts-ignore
-    navigation.navigate('invites', { screen: 'helpCustomer' });
+    navigate(ALL_ROUTES.CUSTOMER_HELP);
   };
 
   const onAddCustomerClick = () => {
-    linkTo(`/admin/invites/addcustomers?pageNo=${pageNo}`);
+    navigate(`${ALL_ROUTES.ADD_CUSTOMERS}?pageNo=${pageNo}`);
   };
 
   const handleCustomerUpload = async () => {

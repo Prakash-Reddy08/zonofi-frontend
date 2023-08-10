@@ -19,13 +19,13 @@ export interface PoorderSearchCardProps {
   date: string;
   poNo: any;
   status: string;
-  coNo: string;
   skuCount: string;
   orderedAmt: string;
   invoiceNo: string;
   invoiceAmt: string;
   enableDivider?: boolean;
   handleNavigate: (id: string) => void;
+  coNo?:string | number;
 }
 
 export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
@@ -34,13 +34,13 @@ export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
   orderNo,
   poNo,
   status,
-  coNo,
   skuCount,
   orderedAmt,
   invoiceNo,
   invoiceAmt,
   enableDivider,
   handleNavigate,
+  coNo,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -67,7 +67,7 @@ export const PoorderSearchCard: React.FC<PoorderSearchCardProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
               color: theme.text.primary,
             }}
-          >{`CO No: ${coNo} | SKU Count: ${skuCount} | Ordered Amt: ₹  ${orderedAmt} | Invoice No: ${invoiceNo} | Invoice Amt: ₹ ${invoiceAmt}`}</Text>
+          >{`SKU Count: ${skuCount} | Ordered Amt: ₹  ${orderedAmt} | Invoice No: ${invoiceNo} | Invoice Amt: ₹ ${invoiceAmt}`}</Text>
         </View>
       }
       right={

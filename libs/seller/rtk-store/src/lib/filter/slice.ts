@@ -15,6 +15,7 @@ export interface FiltersState {
   appliedFilters: FilterInputs | object;
   error: string | null;
   searchKey?: string;
+  searchKeyList?: string[];
   searchActive?: boolean;
   pagination?: number;
 }
@@ -127,14 +128,17 @@ export const filtersSlice = createSlice({
         },
       };
     },
-    updateCalendarInputItem(state, action: PayloadAction<{
-      value: string;
-      key: string;
-    }>) {
+    updateCalendarInputItem(
+      state,
+      action: PayloadAction<{
+        value: string;
+        key: string;
+      }>
+    ) {
       state.filters = {
         ...state.filters,
         calendarInputItem: {
-          [action.payload.key]: action.payload.value
+          [action.payload.key]: action.payload.value,
         },
       };
     },
@@ -144,8 +148,8 @@ export const filtersSlice = createSlice({
     clearAppliedFilter(state) {
       state.appliedFilters = {};
       if (state?.filters?.searchInputItem) {
-        state.filters.searchInputItem.searchTerm = ''
-        state.filters.searchInputItem.listInputItem = {}
+        state.filters.searchInputItem.searchTerm = '';
+        state.filters.searchInputItem.listInputItem = {};
       }
       if (state.filters.listInputItem) {
         state.filters.listInputItem = Object.fromEntries(
@@ -158,7 +162,7 @@ export const filtersSlice = createSlice({
         );
       }
       if (state.filters.calendarInputItem) {
-        state.filters.calendarInputItem = {}
+        state.filters.calendarInputItem = {};
       }
       if (state.filters.stringInputItem) {
         state.filters.stringInputItem = Object.fromEntries(
@@ -200,6 +204,18 @@ export const filtersSlice = createSlice({
     },
     updateSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
+    },
+    updateSearchKeyList(state, action: PayloadAction<string[]>) {
+      state.searchKeyList = action.payload;
+    },
+    addSearchKeyToList(state, action: PayloadAction<string>) {
+      if (state.searchKeyList) {
+        if (!state.searchKeyList.includes(action.payload)) {
+          state.searchKeyList?.push(action.payload);
+        }
+      } else {
+        state.searchKeyList = [action.payload];
+      }
     },
     updateSearchActive(state, action: PayloadAction<boolean>) {
       state.searchActive = action.payload;
@@ -371,8 +387,8 @@ export const filtersSlice = createSlice({
         const inputItems: InputItem[] = action.payload?.collections?.map(
           (x) => {
             return {
-              id: x[0]?.parentId,
-              value: x[0]?.slug,
+              id: x?.parentId,
+              value: x?.slug,
               selected: false,
             };
           }
@@ -405,6 +421,8 @@ export const {
   addOperationInputItem,
   updateOperationInputItem,
   updatePaginationKey,
+  updateSearchKeyList,
+  addSearchKeyToList,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -432,4 +450,9 @@ export const getSearchActive = createSelector(
 export const getPaginationKey = createSelector(
   getFiltersSliceState,
   (state) => state?.pagination
+);
+
+export const getSearchKeyList = createSelector(
+  getFiltersSliceState,
+  (state) => state?.searchKeyList
 );

@@ -1,16 +1,14 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useLinkTo } from '@react-navigation/native';
 import { ArrowBack, Dot } from '../../Icons';
 import { isWeb } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
 
 const isWebPlatform = isWeb();
 const Header = ({ showBack, currentStep, setCurrentStep, gstin, name }) => {
-  const linkTo = useLinkTo();
   const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
+  const { colors } = theme;
   const styles = makeStyles(colors);
   const backHandler = () => {
     currentStep !== 0 && setCurrentStep(currentStep - 1);

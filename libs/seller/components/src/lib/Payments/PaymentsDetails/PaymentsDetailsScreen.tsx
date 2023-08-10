@@ -10,8 +10,7 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import PaymentDetailsHeader from './PaymentDetailsHeader';
-import PaymentsInvoicesTable from './PaymentsInvoicesTable/Table';
-import { useRoute, useNavigation } from '@react-navigation/native';
+import { PaymentsInvoicesTable } from './PaymentsInvoicesTable';
 import PaymentDetailsView from './PaymentDetailsView';
 import { getMapOfPaymentsMode } from '../helpers';
 import { PaymentModeCode } from '../types/enums';
@@ -36,7 +35,13 @@ import {
   useLazySearchCustomerQuery,
   InvoicesEntity,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, downloadPdf } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ThemeContext,
+  downloadPdf,
+  getZonoMoneyRoute,
+} from '@zonofi/shared';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const PaymentsDetailsScreen = () => {
   const currentTheme = useContext(ThemeContext);
@@ -49,12 +54,15 @@ const PaymentsDetailsScreen = () => {
   const [getTeamInvite] = useLazyGetChannelMembersSentInviteQuery();
   const [cancelPayment] = useCancelPaymentMutation();
   const [downloadPaymentDetailsPdf] = useLazyDownloadPaymentDetailsQuery();
-  const route = useRoute();
+  const [searchParams] = useSearchParams();
+
+  const id = searchParams.get('id') ?? '';
+  const inviteId = searchParams.get('inviteId') ?? '';
   const [recordDetails, setRecordDetails] = useState<RecordDetails>({
-    id: route.params['id'] ?? '',
+    id: id,
     customerName: '',
     sellerWorkspaceId: workspaceId,
-    inviteId: route.params['inviteId'] ?? '',
+    inviteId: inviteId,
     date: moment().format('YYYY-MM-DD HH:mm:ss'),
     paymentMode: getMapOfPaymentsMode('Cash'),
     amountPaid: 0,
@@ -79,20 +87,19 @@ const PaymentsDetailsScreen = () => {
     } catch (error) {
       console.error(error);
     }
-  }, [route.params['id']]);
+  }, [id]);
 
   useEffect(() => {
-    let id = route.params['id'];
     if (id) {
       getRecordDetails(id);
     }
-  }, [route.params['id']]);
+  }, [id]);
 
   useEffect(() => {
-    if (route.params['inviteId']) {
+    if (inviteId) {
       getCustomerDetails();
     }
-  }, [route.params['inviteId']]);
+  }, [inviteId]);
 
   useEffect(() => {
     setIsChequeMode(
@@ -102,7 +109,7 @@ const PaymentsDetailsScreen = () => {
 
   const handleDownload = async (id: string) => {
     setPdfLoading(true);
-    let response = await downloadPaymentDetailsPdf(id);
+    const response = await downloadPaymentDetailsPdf(id);
     if (response.isSuccess) {
       setPdfLoading(false);
       downloadPdf(response.data, `${id}.pdf`);
@@ -117,16 +124,16 @@ const PaymentsDetailsScreen = () => {
 
   const getRecordDetails = async (id: string) => {
     setIsLoading(true);
-    let requestObject: PaymentIdRequest = {
+    const requestObject: PaymentIdRequest = {
       paymentId: id,
       includeSettlement: true,
     };
-    let response = await getPaymentsTransactionsDataRecordById(requestObject);
+    const response = await getPaymentsTransactionsDataRecordById(requestObject);
     if (response && response.isSuccess && response.data) {
-      let data = response.data;
-      let invoices: InvoicesEntity[] = response?.data?.paymentInvoiceMap?.map(
+      const data = response.data;
+      const invoices: InvoicesEntity[] = response?.data?.paymentInvoiceMap?.map(
         (i) => {
-          let amountCleared = i.amountCleared;
+          const amountCleared = i.amountCleared;
           return {
             ...i.invoice,
             amountCleared: amountCleared,
@@ -139,7 +146,7 @@ const PaymentsDetailsScreen = () => {
         id: data.id ?? '',
         customerName: '',
         sellerWorkspaceId: workspaceId,
-        inviteId: route.params['inviteId'] ?? '',
+        inviteId: inviteId,
         date: moment(data.createdDate).format('Do, MMM YYYY'),
         paymentMode: data.paymentMode,
         paymentType: data.paymentType,
@@ -176,13 +183,13 @@ const PaymentsDetailsScreen = () => {
 
   const getCustomerDetails = async () => {
     setIsLoading(true);
-    let requestObject: any = {
+    const requestObject: any = {
       workspaceId: workspaceId,
-      inviteId: route.params['inviteId'],
+      inviteId: inviteId,
     };
-    let response = await getCustomersList(requestObject);
+    const response = await getCustomersList(requestObject);
     if (response && response.isSuccess && response.data) {
-      let data = response.data;
+      const data = response.data;
       setCustomerName(data.companyName);
       setIsLoading(false);
     }
@@ -291,22 +298,22 @@ const PaymentsDetailsScreen = () => {
     );
   };
 
-  const navigation = useNavigation();
+  const navigate = useNavigate();
 
   const onCancel = async () => {
-    if (route.params['id']) {
+    if (id) {
       recordDetails.paymentTransactionId = recordDetails.id;
-      recordDetails.inviteId = route.params['inviteId'];
+      recordDetails.inviteId = inviteId;
       try {
         await cancelPayment({
           paymentTransactionId: recordDetails.id,
-          inviteId: route.params['inviteId'],
+          inviteId: inviteId,
         });
         AlertMessage('Cancel payment', 'Payment cancelled successfully', true);
       } catch (error) {
         console.error(error);
       }
-      let requestObject: PaymentsRequest = {
+      const requestObject: PaymentsRequest = {
         endDate: `${moment().format(Strings.DATE_FORMAT_API)} ${
           Strings.DAY_END_TIME
         }`,
@@ -322,12 +329,7 @@ const PaymentsDetailsScreen = () => {
       } catch (error) {
         console.error(error);
       }
-      navigation.reset({
-        //@ts-ignore
-        routes: [{ name: 'transactions' }],
-      });
-      //@ts-ignore
-      navigation.navigate('payments', { screen: 'transactions' });
+      navigate(getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS));
     }
   };
 
@@ -411,7 +413,7 @@ const PaymentsDetailsScreen = () => {
             id={recordDetails.id}
             downloadPdf={handleDownload}
             pdfLoading={pdfLoading}
-            inviteId={route.params['inviteId']}
+            inviteId={inviteId}
             setShowCancellationConfrimationModal={
               setShowCancellationConfrimationModal
             }

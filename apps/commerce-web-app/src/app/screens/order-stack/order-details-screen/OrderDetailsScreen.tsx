@@ -7,6 +7,9 @@ import {
   ThemeContext,
   highlight,
   getFormattedAmount,
+  ALL_ROUTES_VARIABLES,
+  ALL_ROUTES,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -26,33 +29,36 @@ import {
   useLazyDownloadOrderDetailsQuery,
   updateSearchKey,
   updateSearchActive,
+  useUpdateActiveOrderItemMutation,
+  getSelectedCustomerDetails,
+  toggleCartModal,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
-  DetailsHeader,
+  OrderDetailsHeader,
   OrderDetailsList,
   OrderDetailsSummary,
   ProductDetailsDrawer,
   OrdersDetailsSearchCard,
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  Toast,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const location = useLocation();
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const searchTerm = useAppSelector(getSearchKey);
@@ -61,6 +67,7 @@ export const OrderDetailsScreen: React.FC = () => {
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const cfaView = principalWorkspaceDetails.isCfa;
+  const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
   const [fetchSearch, searchResponse] = useGetOrderDetailsMutation();
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
@@ -70,7 +77,18 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
-  const orderId = parseInt(searchParams.get('oid'));
+  const [toast, setToast] = useState(false);
+  let orderId;
+  const loggedInUserType = useGetLoggedInUserType();
+  if (loggedInUserType === 'distributor') {
+    orderId =
+      location?.pathname?.split('/')[5] &&
+      Number(location?.pathname?.split('/')[5]);
+  } else if (loggedInUserType === 'cfa') {
+    orderId =
+      location?.pathname?.split('/')[3] &&
+      Number(location?.pathname?.split('/')[3]);
+  }
 
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -78,6 +96,11 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [sortBy, setSortBy] = useState('pts');
   const [filterEmpty, setFilterEmpty] = useState(false);
+
+  const [addToCartAPI, addToCartAPIResponse] =
+    useUpdateActiveOrderItemMutation();
+
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -94,14 +117,7 @@ export const OrderDetailsScreen: React.FC = () => {
     { id: 'NotApplied', value: 'Not Applied', selected: false, eitherOr: true },
   ];
 
-  const getSelectedIds = (key) => {
-    const listInputItem = appliedFilters?.listInputItem ?? {};
-    return (
-      listInputItem[key]
-        ?.filter((filter) => filter.selected)
-        ?.map((filter) => filter.id) ?? []
-    );
-  };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
 
@@ -117,10 +133,11 @@ export const OrderDetailsScreen: React.FC = () => {
         pts={getFormattedAmount(Number(item?.unitPrice))}
         tax={`${getFormattedAmount(
           Number(item.linePriceWithTax) - Number(item.linePrice)
-        )} ${item.taxLines && !_.isEmpty(item.taxLines)
-          ? `(${item.taxLines[0]?.taxCategory})`
-          : ''
-          }`}
+        )} ${
+          item.taxLines && !_.isEmpty(item.taxLines)
+            ? `(${item.taxLines[0]?.taxCategory})`
+            : ''
+        }`}
         orderedAmt={getFormattedAmount(Number(item?.proratedLinePriceWithTax))}
         orderedQty={item?.quantity}
         invoicedItems={item?.invoiceLineSummary?.invoicedItem || 0}
@@ -133,9 +150,13 @@ export const OrderDetailsScreen: React.FC = () => {
   const goBack = () => {
     if (!cfaView) {
       dispatch(updateHeaderVisible(true));
-      navigate(ROUTES.PRINCIPAL_ORDER_LIST, {
-        state: location.state,
-      });
+      navigate(
+        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          ALL_ROUTES.ORDERS_LIST,
+        {
+          // state: { selectedTab: selectedTab },
+        }
+      );
     } else {
       navigate(ROUTES.CFA_ORDER_LIST, {
         state: location.state,
@@ -247,15 +268,13 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [response, appliedFilters]);
 
   // clear the applied filters on unmount
-  useFocusEffect(
-    React.useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-        dispatch(updateSearchKey(''));
-        dispatch(updateSearchActive(false));
-      };
-    }, [])
-  );
+  useEffect(() => {
+    return () => {
+      dispatch(clearAppliedFilter());
+      dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
+    };
+  }, []);
 
   useEffect(() => {
     if (searchTerm.length === 0) {
@@ -281,11 +300,11 @@ export const OrderDetailsScreen: React.FC = () => {
     useLazyDownloadOrderDetailsQuery();
 
   React.useEffect(() => {
-    if (downloadOrderDetailsResponse?.isSuccess) {
+    if (downloadOrderDetailsResponse?.status === 'fulfilled') {
       const blob = new Blob([downloadOrderDetailsResponse?.data], {
         type: 'text/csv',
       });
-      const filename = `order-details-${orderId}.csv`;
+      const filename = `${response.data?.refOrderNumber ?? orderId}.csv`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -317,12 +336,51 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
+  const onReorder = () => {
+    let lines = [];
+    if (response?.data?.lines?.length > 0) {
+      selectedIds.forEach((id) => {
+        let selectedLine = response?.data?.lines.find((line) => line.id === id);
+        if (selectedLine) {
+          lines.push({
+            productVariantId: selectedLine?.productVariant?.id,
+            quantity: selectedLine?.quantity,
+          });
+        }
+      });
+    }
+    addToCartAPI({
+      body: {
+        customerId: principalWorkspaceDetails?.inviteId || selectedCustomer?.id,
+        sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+        lines: lines,
+      },
+      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
+    });
+  };
+
+  useEffect(() => {
+    if (
+      addToCartAPIResponse?.isSuccess &&
+      !addToCartAPIResponse?.isUninitialized &&
+      addToCartAPIResponse?.data?.errors.length === 0
+    ) {
+      setToast(true);
+    }
+  }, [addToCartAPIResponse]);
+
+  useEffect(() => {
+    if (toast) {
+      setTimeout(() => setToast(false), 5000);
+    }
+  }, [toast]);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1, marginHorizontal: 10 }}
     >
-      <DetailsHeader
+      <OrderDetailsHeader
         value={response?.data?.refOrderNumber}
         goBack={goBack}
         status={getStatus(response?.data?.status)}
@@ -336,6 +394,18 @@ export const OrderDetailsScreen: React.FC = () => {
             invoiceNumber: x.invoiceNumber,
           })) ?? []
         }
+        selectedIds={selectedIds}
+        onReorder={onReorder}
+        isReordering={addToCartAPIResponse?.isLoading}
+      />
+      <Toast
+        open={toast}
+        setToast={() => setToast(false)}
+        onButtonClick={() => dispatch(toggleCartModal())}
+        title={'Re-ordered products are moved to Cart!'}
+        description={`Your re-ordered items have been successfully added to your cart.
+        Review and proceed with check out to place the order.`}
+        buttonText={'Review Cart'}
       />
       <OrderDetailsSummary
         summary={response?.data}
@@ -372,6 +442,8 @@ export const OrderDetailsScreen: React.FC = () => {
                 },
                 showSearchCard: showSearchCard,
                 isLoading: searchResponse?.isLoading,
+                placeholderText:
+                  'Search by Order Number, PO Number and Company Order Number',
               }}
               columnsFilter={{
                 columns: additionalColumns,
@@ -384,12 +456,14 @@ export const OrderDetailsScreen: React.FC = () => {
                   );
                 },
               }}
-              placeholderText={
-                'Search by Order Number, PO Number and Company Order Number'
-              }
             />
             <AppliedSmartFilterView />
-            <View style={{ zIndex: -1, flex: 1 }}>
+            <View
+              style={
+                // {}
+                { zIndex: -1, flex: 1 }
+              }
+            >
               {response?.isLoading ? (
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />

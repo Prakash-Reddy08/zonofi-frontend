@@ -1,47 +1,18 @@
 import React, { useContext } from 'react';
-import { Animated, Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
-import { Colors } from '../Invoices/colors';
-import { COMMUNICATION, PAYMENTS } from './constants';
-import {
-  dispatch,
-  getUserPreferencesState,
-  updateSelectedPreferences,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+
 import { ThemeContext } from '@zonofi/shared';
 
 export const SettingHeaderWeb = (props: any) => {
   const theme2 = useTheme() as any;
-  const { fonts, fontSize } = theme2;
-  const route = useRoute();
-  const navigation = useNavigation();
-  const { show } = props;
-  const linkTo = useLinkTo();
+  const { fonts } = theme2;
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const navigateTo = (screen: string) => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'settings' }],
-    });
-    //@ts-ignore
-    navigation.navigate(screen);
-  };
-  const userPreferenceData = useAppSelector(getUserPreferencesState);
-  const activeTab = userPreferenceData?.selectedPreferences?.activeTab;
-
-  const dispatchSelectedTab = (tab) => {
-    dispatch(
-      updateSelectedPreferences({
-        activeTab: tab,
-      })
-    );
-  };
 
   return (
     <LinearGradient

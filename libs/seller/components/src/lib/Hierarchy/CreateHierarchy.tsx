@@ -4,28 +4,32 @@ import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-import { useLinkTo } from '@react-navigation/native';
 import Header from './header';
 import { Styles } from '../InviteCustomers/index.styles';
 import { FloatingTextInput } from '../FloatingTextInput';
-import { LinearGradientCard, ThemeContext, fontConfig } from '@zonofi/shared';
+import {
+  LinearGradientCard,
+  ALL_ROUTES_VARIABLES,
+  ThemeContext,
+  fontConfig,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const CreateHierarchy = (props) => {
   const theme2 = useTheme() as any;
   const { colors, fonts, fontSize } = theme2;
-  const linkTo = useLinkTo();
   const [name, setName] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   React.useEffect(() => {
     setName('');
   }, []);
-
+  const navigate = useNavigate();
   return (
     <View style={{ flex: 1 }}>
       <Header
         title="Create new hierarchy"
-        goBack={() => props.navigation ? props.navigation.goBack() : window.history.back()}
+        goBack={() => (props.navigation ? navigate(-1) : window.history.back())}
       />
       <LinearGradientCard
         cardStyle={{
@@ -110,7 +114,7 @@ const CreateHierarchy = (props) => {
               uppercase={false}
               style={[styles.loginButton]}
               onPress={() =>
-                linkTo(`/admin/hierarchy/segmentation?name=${name}`)
+                navigate(ALL_ROUTES_VARIABLES.HIERARCHY_SEGMENTATION(name))
               }
             >
               <Text

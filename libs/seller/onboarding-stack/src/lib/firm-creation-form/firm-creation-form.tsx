@@ -192,7 +192,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
             label={Strings.EXPIRY_DATE}
             editable={false}
             initialValue={
-              firmDetails?.dlExpiry
+              !_.isEmpty(firmDetails?.dlExpiry)
                 ? moment(firmDetails?.dlExpiry).format('DD/MM/YY')
                 : ''
             }
@@ -200,22 +200,30 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         </View>
       </View>
       <Button
-        variant={(
-          !editable  ? 'gradient' :
-          !_.isEmpty(firmData.companyName) &&
-          !_.isEmpty(firmData.address) &&
-          !_.isEmpty(firmData.address?.state) &&
-          !_.isEmpty(firmData.address?.country) &&
-          !_.isEmpty(firmData.address?.postcode) &&
-          !_.isEmpty(firmData.address?.city)) ? 'gradient' : 'plain'}
-        disabled={(
-          !editable ? false :(
-          _.isEmpty(firmData.companyName) &&
-          _.isEmpty(firmData.address) &&
-          _.isEmpty(firmData.address?.state) &&
-          _.isEmpty(firmData.address?.country) &&
-          _.isEmpty(firmData.address?.postcode) &&
-          _.isEmpty(firmData.address?.city)))}
+        variant={
+          (
+            !editable
+              ? 'gradient'
+              : !_.isEmpty(firmData.companyName) &&
+                !_.isEmpty(firmData.address) &&
+                !_.isEmpty(firmData.address?.state) &&
+                !_.isEmpty(firmData.address?.country) &&
+                !_.isEmpty(firmData.address?.postcode) &&
+                !_.isEmpty(firmData.address?.city)
+          )
+            ? 'gradient'
+            : 'plain'
+        }
+        disabled={
+          !editable
+            ? false
+            : _.isEmpty(firmData.companyName) &&
+              _.isEmpty(firmData.address) &&
+              _.isEmpty(firmData.address?.state) &&
+              _.isEmpty(firmData.address?.country) &&
+              _.isEmpty(firmData.address?.postcode) &&
+              _.isEmpty(firmData.address?.city)
+        }
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         plainColor={colors.chineseWhite.primary}
         text={editable ? 'Save & Continue' : 'Continue'}

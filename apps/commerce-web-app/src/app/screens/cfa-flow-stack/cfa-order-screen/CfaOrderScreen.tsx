@@ -6,13 +6,14 @@ import {
 import {
   LinearGradientCard,
   LoadingSpinner,
+  CFA_COMMERCE_ROUTES_VARIABLES,
   ThemeContext,
   highlight,
   useComponentDidUpdate,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect } from 'react';
 import { View, Text } from 'react-native';
-import { ROUTES } from '../../../navigation';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
@@ -23,7 +24,6 @@ import {
   updateColumnToggleState,
   ListInputItemOptions,
   getSearchKey,
-  clearAppliedFilter,
   updateSearchKey,
   updateSearchActive,
 } from '@zonofi/seller-rtk-store';
@@ -68,17 +68,12 @@ export const CfaOrderScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [filterEmpty, setFilterEmpty] = useState(false);
 
-  const getSelectedIds = (key) => {
-    const listInputItem = appliedFilters?.listInputItem;
-    const selectedFilters = listInputItem && Object.entries(listInputItem);
-    const found = selectedFilters?.find(([k]) => k === key);
-    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
-  };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const handleNavigate = (id: number) => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
-    navigate(`/admin/orderDetails?oid=${id}`, {
+    navigate(CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
       state: { selectedTab, pageNo, pageSize },
     });
   };
@@ -217,6 +212,7 @@ export const CfaOrderScreen: React.FC = () => {
         )}
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
         poNo={!_.isEmpty(item?.poFile?.poNumber) ? item?.poFile?.poNumber : '-'}
+        refOrderNumber={item?.orderMetaData?.refOrderNumber}
         status={item?.status}
         coNo={'-'}
         skuCount={item?.skucount}
@@ -310,11 +306,7 @@ export const CfaOrderScreen: React.FC = () => {
         >
           Orders
         </Text>
-        <CreateOrderDropdown
-          uploadOrderFilePath={ROUTES.CFA_CREATE_ORDER_SELECT_CUSTOMER}
-          searchAndOrderPath={ROUTES.CFA_CUSTOMERS_SCREEN}
-          isCfa={true}
-        />
+        <CreateOrderDropdown isCfa={true} />
       </View>
       <LinearGradientCard
         cardStyle={{
@@ -366,10 +358,10 @@ export const CfaOrderScreen: React.FC = () => {
             showSearchCard: showSearchCard,
             renderSearchCard: renderSearchCard,
             searchData: orderSearchResponse?.data?.order,
-            handleKeyEnter: () => {
-              handleKeyEnter();
-            },
+            handleKeyEnter: handleKeyEnter,
             isLoading: orderSearchResponse?.isLoading,
+            placeholderText:
+              'Search by Order Number, PO Number and Company Order Number',
           }}
           columnsFilter={{
             columns: additionalColumns,
@@ -382,16 +374,11 @@ export const CfaOrderScreen: React.FC = () => {
               );
             },
           }}
-          placeholderText={
-            'Search by Order Number, PO Number and Company Order Number'
-          }
         />
         <AppliedSmartFilterView />
-        <View style={{ zIndex: -1, flex: 1 }}>
+        <View style={{ flex: 1 }}>
           {response?.isLoading ? (
-            <View style={{ height: '100vh' }}>
-              <LoadingSpinner size={'large'} />
-            </View>
+            <LoadingSpinner size={'large'} />
           ) : (
               isSearchShow
                 ? !_.isEmpty(ordersEnterlistResponse?.data?.order)

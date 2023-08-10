@@ -5,10 +5,14 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Pressable, Text, View } from 'react-native';
 import { UPIIcon } from '../../../Icons';
 import { PaymentType } from '../../types/constants';
-import { getMapOfPaymentsModeCode } from '../../../Payments/helpers';
-import { PaymentModeCode } from '../../../Payments/types/enums';
-import { useNavigation } from '@react-navigation/native';
-import { Theme, currencyFormat } from '@zonofi/shared';
+import { PaymentModeCode, getMapOfPaymentsModeCode } from '../../../Payments';
+import {
+  ALL_ROUTES,
+  Theme,
+  currencyFormat,
+  getZonoMoneyRoute,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -44,18 +48,15 @@ export const Columns = (inviteId?: string, theme?: Theme) => [
     },
     accessor: (data: { paymentRefCode: string; id: string }) => {
       // eslint-disable-next-line react-hooks/rules-of-hooks
-      let navigation = useNavigation();
+      const navigate = useNavigate();
       return (
         <Pressable
           onPress={() => {
-            //@ts-ignore
-            navigation.navigate('payments', {
-              screen: 'details',
-              params: {
-                id: data.id,
-                inviteId: inviteId,
-              },
-            });
+            navigate(
+              `${getZonoMoneyRoute(ALL_ROUTES.PAYMENT_DETAILS)}?id=${
+                data.id
+              }&inviteId=${inviteId}`
+            );
           }}
         >
           <Text

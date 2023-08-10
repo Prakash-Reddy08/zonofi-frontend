@@ -1,28 +1,22 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View } from 'react-native';
 import { Columns } from '../TransactionTableData';
 import ReactTable from '../../../ReactTable';
-import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../../Assets';
 import { EmptyStateView } from '../../EmptyStateView';
+import { useNavigate } from 'react-router-dom';
+import { ALL_ROUTES, getZonoMoneyRoute } from '@zonofi/shared';
 
 const TransactionsScreen = (props) => {
   const { inviteId, paymentDetails } = props;
-  const navigation = useNavigation();
+  const navigate = useNavigate();
 
   const navigateDetailPage = (id) => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('payments', {
-      screen: 'details',
-      params: {
-        id: id,
-        inviteId: inviteId,
-      },
-    });
+    navigate(
+      `${getZonoMoneyRoute(
+        ALL_ROUTES.PAYMENT_DETAILS
+      )}?id=${id}&inviteId=${inviteId}`
+    );
   };
 
   return (

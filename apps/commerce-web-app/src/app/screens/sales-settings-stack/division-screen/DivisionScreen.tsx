@@ -27,6 +27,7 @@ import { View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
 } from '@zonofi/seller-design-system';
 
 export const DivisionScreen: React.FC = () => {
@@ -67,7 +68,6 @@ export const DivisionScreen: React.FC = () => {
       setIsSearchShow(false);
     }
   }, [searchTerm]);
-
 
   useEffect(() => {
     if (response?.isSuccess) {
@@ -132,11 +132,10 @@ export const DivisionScreen: React.FC = () => {
 
     if (selectedFilters) {
       let temp: any[] = [];
-      let selectedStates: any;
-      let filterResult: any;
+      let selectedStates: any = [];
+      let filterResult: any = {};
       const findState = selectedFilters.find((x) => x[0] === 'States');
       selectedStates = !_.isUndefined(findState) ? findState[1] : [];
-      let final = selectedStates.filter((x) => x.selected).map((x) => x.id);
       selectedFilters
         .filter((x) => x[0] != 'States')
         ?.map((x) => (temp = [...temp, ...x[1]]));
@@ -163,7 +162,7 @@ export const DivisionScreen: React.FC = () => {
     );
   };
 
-  const headerRight = cfaView
+  const headerRight: HeaderFeatures[] = cfaView
     ? ['search', 'filter', 'pagination']
     : ['search', 'filter', 'break', 'pagination'];
 
@@ -207,10 +206,10 @@ export const DivisionScreen: React.FC = () => {
             renderSearchCard: renderSearchCard,
             searchData: searchResponse?.data?.divisions,
             showSearchCard: showSearchCard,
+            placeholderText: 'Search by Division Name, Division Code ....',
             isLoading: searchResponse?.isLoading,
           }}
           iconViewColor={theme.table.linearGradient.primary}
-          placeholderText="Search by Division Name, Division Code ...."
         />
       </View>
       <AppliedSmartFilterView />

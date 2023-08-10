@@ -24,14 +24,12 @@ import {
   AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 
-interface cfaCustomersScreen {}
-
 interface SortBy {
   sortBy: string;
   sortDirection: string;
 }
 
-const CFACustomers: React.FC<cfaCustomersScreen> = () => {
+const CFACustomers: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
@@ -375,7 +373,7 @@ const CFACustomers: React.FC<cfaCustomersScreen> = () => {
                     subHeader={' '}
                   />
                 ) : (
-                  // <CustomersData
+                  // <CustomersDatap
                   //   customersList={
                   //     isSearchShow
                   //       ? customerSearchEnterListRes?.data?.customers

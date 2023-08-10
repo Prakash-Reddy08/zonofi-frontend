@@ -42,6 +42,7 @@ const PrincipalHeader = ({ disable = false }) => {
   const ordersApp = orderStack.includes(route.name);
   const schemesApp = route.name === 'schemes' || route.name === 'createScheme';
   const products = route.name === 'products';
+  const returns = route.name === 'returns'
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceData = useAppSelector(getWorkspace);
@@ -150,12 +151,12 @@ const PrincipalHeader = ({ disable = false }) => {
           fonts.bold,
           selected
             ? [
-                {
-                  color: selectedColor,
-                  borderBottomWidth: 2,
-                  borderBottomColor: '#F39C26',
-                },
-              ]
+              {
+                color: selectedColor,
+                borderBottomWidth: 2,
+                borderBottomColor: '#F39C26',
+              },
+            ]
             : styles.tab,
         ]}
       >
@@ -240,6 +241,12 @@ const PrincipalHeader = ({ disable = false }) => {
               }
               selected={ordersApp}
               text="Orders"
+              disabled={disable}
+            />
+            <PrincipalTab
+              onPress={() => navigateTo('returns')}
+              selected={returns}
+              text="Returns"
               disabled={disable}
             />
             <PrincipalTab

@@ -1,4 +1,3 @@
-import { useLinkTo } from '@react-navigation/native';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -6,11 +5,12 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Header } from './Header';
 import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 const Reports = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const linkTo = useLinkTo();
+  const navigate = useNavigate();
   const renderButton = (text: string, onPress: () => void, posMid = false) => {
     return (
       <TouchableOpacity
@@ -54,12 +54,14 @@ const Reports = () => {
           </Text>
           <View style={styles.buttonContainer}>
             {renderButton('Collection by team members', () => {
-              linkTo('/admin/payments/daybook/teamCollection?isDaybook=false');
+              navigate(
+                '/admin/payments/daybook/teamCollection?isDaybook=false'
+              );
             })}
             {renderButton(
               'Collection summary',
               () =>
-                linkTo(
+                navigate(
                   `/admin/payments/daybook/collection?endDate=${moment().format(
                     'DD-MM-YYYY'
                   )}&selectedId=Today&startDate=${moment().format(
@@ -69,7 +71,7 @@ const Reports = () => {
               true
             )}
             {renderButton('Cheques to be deposited', () =>
-              linkTo(
+              navigate(
                 `/admin/payments/daybook/deposited?endDate=${moment().format(
                   'DD-MM-YYYY'
                 )}&selectedId=Today&startDate=${moment().format('DD-MM-YYYY')}`
@@ -90,18 +92,18 @@ const Reports = () => {
           </Text>
           <View style={styles.buttonContainer}>
             {renderButton('Due by routes', () =>
-              linkTo('/admin/payments/daybook/dueByRoute?isDaybook=false')
+              navigate('/admin/payments/daybook/dueByRoute?isDaybook=false')
             )}
             {renderButton(
               'Due by customers',
               () =>
-                linkTo(
+                navigate(
                   `/admin/payments/daybook/dueByCustomerReport?isDaybook=false`
                 ),
               true
             )}
             {renderButton('Outstanding summary', () =>
-              linkTo(
+              navigate(
                 `/admin/payments/daybook/due?endDate=${moment().format(
                   'DD-MM-YYYY'
                 )}&selectedId=Today&startDate=${moment().format('DD-MM-YYYY')}`
@@ -110,14 +112,14 @@ const Reports = () => {
           </View>
           <View style={styles.buttonContainer}>
             {renderButton('Customer ledger summary', () => {
-              linkTo(
+              navigate(
                 `/admin/payments/daybook/customerLedgerSummary?isDaybook=false`
               );
             })}
             {renderButton(
               'Outstanding summary of team members',
               () => {
-                linkTo(
+                navigate(
                   `/admin/payments/daybook/teamMemberOutstandingSummary?isDaybook=false`
                 );
               },

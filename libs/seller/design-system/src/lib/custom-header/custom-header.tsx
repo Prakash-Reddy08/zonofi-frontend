@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   colors,
   ColumnFilter,
@@ -24,10 +24,22 @@ import {
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
 import DateRangeCalendar from '../data-range-calendar/data-range-calendar';
+import _ from 'lodash';
+
+export type HeaderFeatures =
+  | 'heading'
+  | 'tabs'
+  | 'search'
+  | 'filter'
+  | 'columns'
+  | 'calendar'
+  | 'pagination'
+  | 'other'
+  | 'break';
 
 export interface CustomHeaderProps {
-  left: string[];
-  right: string[];
+  left: HeaderFeatures[];
+  right: HeaderFeatures[];
   heading?: { text: string; fontSize?: number };
   tabs?: {
     tabContent: string[];
@@ -61,16 +73,21 @@ export interface CustomHeaderProps {
   };
   search?: {
     searchData?: any[];
-    handleKeyEnter: () => void;
-    renderSearchCard?: (item: any, search: string, keyboardItemMetaData?: KeyboardItemMetaData) => JSX.Element;
+    handleKeyEnter?: () => void;
+    renderSearchCard?: (
+      item: any,
+      search: string,
+      keyboardItemMetaData?: KeyboardItemMetaData
+    ) => JSX.Element;
     showSearchCard?: boolean;
     onCancelSearch?: () => void;
-    isLoading?:boolean
+    isLoading?: boolean;
+    placeholderText?: string;
+    multipleKeys?: boolean;
+    custom?: React.ReactChild;
   };
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
-  placeholderText?: string;
-  headerType?: string;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -85,8 +102,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   pagination,
   extraJSXElements,
   iconViewColor = colors.transparent.color,
-  placeholderText,
-  headerType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -124,7 +139,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'search',
       content:
-        search && !isSearchActive ? (
+        search && !_.isUndefined(search.custom) ? (
+          search.custom
+        ) : !isSearchActive ? (
           <TouchableOpacity
             style={[
               styles.icon,
@@ -267,19 +284,18 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.left}>
-        {search && isSearchActive ? (
+        {search && !search.custom && isSearchActive ? (
           <CustomSearchBar
             data={search.searchData}
             handleKeyEnter={search.handleKeyEnter}
             renderSearchCard={search.renderSearchCard}
             showSearchCard={search.showSearchCard}
             viewColor={iconViewColor}
-            placeholderText={placeholderText}
-            title={heading?.text ?? ''}
+            placeholderText={search?.placeholderText}
             key={heading?.text ?? ''}
-            headerType={headerType}
             onCancelSearch={search.onCancelSearch}
             isLoading={search?.isLoading}
+            multipleKeys={search?.multipleKeys}
           />
         ) : (
           left?.map((x, i) => {
@@ -307,6 +323,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 24,
+    marginRight: 10,
   },
   icon: {
     paddingVertical: 9,

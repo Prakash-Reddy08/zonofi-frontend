@@ -8,13 +8,7 @@ import {
   useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  Button,
-  colors,
-  getFormattedAmount,
-  LoadingSpinner,
-  ThemeContext,
-} from '@zonofi/shared';
+import { Button, colors, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Drawer from 'react-modern-drawer';
@@ -59,6 +53,7 @@ export interface ProductDetailsDrawerProps {
   closeDrawer: () => void;
   selectedId: number;
   includeSku?: boolean;
+  showAddToCart?: boolean;
 }
 
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
@@ -66,6 +61,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   closeDrawer,
   selectedId,
   includeSku = false,
+  showAddToCart = true,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -117,7 +113,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           params: {
             pageNo: 1,
             pageSize: 10,
-            customerWorkspaceId: selectedPrincipal?.customerId,
+            customerId: selectedPrincipal?.inviteId,
           },
         });
       } else {
@@ -132,7 +128,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           params: {
             pageNo: 1,
             pageSize: 10,
-            customerWorkspaceId: selectedPrincipal?.customerId,
+            customerId: selectedPrincipal?.inviteId,
           },
         });
       }
@@ -181,7 +177,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         packingInfo: data?.packingInfo ?? '-',
         upc: data?.upcCode ?? '-',
         PTR: data?.PTR ?? 0,
-        stock: data?.stock
+        stock: data?.stock,
       });
     }
   }, [submitResponse?.data?.products]);
@@ -332,6 +328,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               setSelectedTab={setSelectedTab}
             />
             {!(salesView || cfaView) &&
+              showAddToCart &&
               submitResponse.data &&
               selectedTab !== 2 &&
               (productInACart === 0 ? (

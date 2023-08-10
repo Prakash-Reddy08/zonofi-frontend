@@ -26,7 +26,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
       case OrderStatusEnum.APPROVED:
         return 'APPROVED';
       case OrderStatusEnum.APPROVED_BY_CFA:
-        return 'ACKNOWLEDGED BY CFA';  
+        return 'ACKNOWLEDGED BY CFA';
       case OrderStatusEnum.CONFIRMED:
         return 'CONFIRMED';
       case OrderStatusEnum.ORDER_SUBMITTED:
@@ -38,6 +38,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
       case OrderStatusEnum.PRODUCT_NOT_Found:
         return 'Product Not Found';
       case OrderStatusEnum.TEMPLATE_NOT_FOUND:
+      case OrderStatusEnum.PARSING_FAILED:
         return 'TEMPLATE NOT FOUND';
       case OrderStatusEnum.WAITING_FOR_CONFIRMATION_:
         return 'WAITING FOR CONFIRMATION';
@@ -59,18 +60,17 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
       case 'SUBMITTED BY CFA':
       case 'APPROVED':
       case 'CONFIRMED':
-      case 'ACKNOWLEDGED BY CFA':  
+      case 'ACKNOWLEDGED BY CFA':
       case 'ORDER SUBMITTED':
         return theme.orderStatusTags.submitted;
       case 'ORDER CREATED':
+      case 'WAITING FOR CONFIRMATION':
+      case 'TICKET CREATED':
         return theme.orderStatusTags.waiting;
       case 'REJECTED BY CFA':
       case 'Product Not Found':
       case 'TEMPLATE NOT FOUND':
         return theme.orderStatusTags.cancelled;
-      case 'WAITING FOR CONFIRMATION':
-      case 'TICKET CREATED':
-        return theme.orderStatusTags.waiting;
       case 'BILLED':
       case 'DISPATCHED':
         return theme.orderStatusTags.billed;

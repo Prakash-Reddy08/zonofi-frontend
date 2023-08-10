@@ -13,6 +13,7 @@ import {
   useLazyListCartQuery,
   POLineData,
   CartPOFileDisplayData,
+  PoFile,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -42,6 +43,7 @@ export const OrdersCart: React.FC = () => {
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
+  const [filteredCartData, setFilteredCartData] = useState<PoFile[]>([]);
 
   const getCustomerId = () => {
     let customerId = null;
@@ -53,6 +55,17 @@ export const OrdersCart: React.FC = () => {
 
     return customerId;
   };
+
+  useEffect(() => {
+    if (response?.data && response?.isSuccess) {
+      const filteredCartData = response.data?.files?.filter((file) =>
+        !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(file.status)
+          ? (file?.lines?.length || 0) > 0
+          : true
+      );
+      setFilteredCartData(filteredCartData);
+    }
+  }, [response]);
 
   const createFetchBody = (customerId: string) => ({
     customerId,
@@ -148,17 +161,21 @@ export const OrdersCart: React.FC = () => {
     poFileId: string
   ) => {
     const discount = Number(line?.linePrice) - Number(line.discountedLinePrice);
+    //@ts-ignore
+    const POlines: POLineData[] = response?.data?.files.find(obj => obj.id === poFileId)?.lines;
     return {
       poFileLineId: line.id,
       importSource: line.modeOfOrder,
-      productId: line.productVariantId || Number(line.product.sku),
+      productId: line.productVariantId || line.product.productVariantId || 0,
       orderLineId: line.orderLineId,
       skuCode: {
         title: line.product.sku,
         image: null,
         isHyperLink: true,
         navigate: () =>
-          handleNavigate(line.productVariantId || Number(line.product.sku)),
+          handleNavigate(
+            line.productVariantId || line.product.productVariantId || 0
+          ),
       },
       productTitle: [
         line?.product?.description && !_.isEmpty(line?.product?.description) ? (
@@ -285,6 +302,7 @@ export const OrdersCart: React.FC = () => {
                 mappingErrorMessage: line.errorMessage,
               }}
               fromCart={true}
+              lines={POlines}
             />
           )}
         </View>
@@ -343,12 +361,12 @@ export const OrdersCart: React.FC = () => {
   return (
     <>
       <MiniCart
-        cartData={response.data?.files ?? []}
+        cartData={filteredCartData}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
       />
       <ExtendedOrdersCart
-        cartData={response.data?.files ?? []}
+        cartData={filteredCartData}
         cartsummary={response.data?.summary}
         getGroupedLineData={getGroupedData}
       />

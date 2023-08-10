@@ -4,262 +4,101 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Colors } from '../Invoices/colors';
 import { useTheme } from 'react-native-paper';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import DaybookIcon from '../Icons/DaybookIcon';
-import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, getZonoMoneyRoute } from '@zonofi/shared';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-interface ZonoMoneyHeaderProps { }
-
-const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({ }) => {
+const ZonoMoneyHeader: React.FC = () => {
   const themeDefault = useTheme() as any;
   const { fonts, fontSize } = themeDefault;
-  const route = useRoute();
-  const navigation = useNavigation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const navigateTo = (screen: string) => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate(screen);
-    dispatch(clearAppliedFilter());
-  };
+  const navigate = useNavigate();
+  const location = useLocation();
+  const path = location.pathname.split('/');
+  const routeName = path[path.length - 1];
 
-  console.log("route name", route?.name)
+  const Tab = ({ path, selected, text }) => (
+    <TouchableOpacity
+      style={{ marginLeft: '16%' }}
+      onPress={() => navigate(path)}
+    >
+      <Text
+        style={[
+          fonts.regular,
+          fontSize.p1,
+          fonts.bold,
+          selected
+            ? [styles.selectedTab, { color: theme.highlight.text }]
+            : styles.tab,
+          styles.paddingLeftTwenty,
+        ]}
+      >
+        {text}
+      </Text>
+      {selected && (
+        <View
+          style={[styles.selectedTabHighlighter, styles.marginLeftTwenty]}
+        />
+      )}
+    </TouchableOpacity>
+  );
+
   return (
     <View style={[styles.mainView, { backgroundColor: theme.header.primary }]}>
       <Animated.View>
         <View style={styles.animatedMainView}>
           <View style={styles.tabView}>
-            {/* <TouchableOpacity
-              style={{ marginLeft: '4%' }}
-              onPress={() => {
-                navigateTo('daybook');
-              }}
-            >
-              <View
-                style={[
-                  ['details', 'collection', 'due', 'deposited'].includes(
-                    route.name
-                  )
-                    ? [styles.selectedTab, { color: theme.highlight.text }]
-                    : styles.tab,
-                  styles.paddingLeftTwenty,
-                ]}
-              >
-                <DaybookIcon
-                  color={
-                    ['details', 'collection', 'due', 'deposited'].includes(
-                      route.name
-                    )
-                      ? '#e85b49'
-                      : '#909195'
-                  }
-                />
-
-              </View>
-              {['details', 'collection', 'due', 'deposited'].includes(
-                route.name
-              ) && (
-                <View
-                  style={[
-                    styles.selectedTabHighlighter,
-                    styles.marginLeftTwenty,
-                  ]}
-                />
+            <Tab
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
+                ALL_ROUTES.DAYBOOK_DETAILS
               )}
-            </TouchableOpacity> */}
-            <TouchableOpacity
-              style={{ marginLeft: '16%' }}
-              onPress={() => {
-                navigateTo('daybook');
-              }}
-            >
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  fonts.bold,
-                  ['details', 'collection', 'due', 'deposited'].includes(
-                    route.name
-                  )
-                    ? [styles.selectedTab, { color: theme.highlight.text }]
-                    : styles.tab,
-                  styles.paddingLeftTwenty,
-                ]}
-              >
-                Dashboard
-              </Text>
-              {
-                ['details', 'collection', 'due', 'deposited'].includes(route.name) && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{ marginLeft: '16%' }}
-              onPress={() => {
-                navigateTo('customers');
-              }}
-            >
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  fonts.bold,
-                  [
-                    'list',
-                    'profile',
-                    'ledger',
-                    'invoice',
-                    'transaction',
-                    'accountDetails',
-                  ].includes(route.name)
-                    ? [styles.selectedTab, { color: theme.highlight.text }]
-                    : styles.tab,
-                  styles.paddingLeftTwenty,
-                ]}
-              >
-                Customers
-              </Text>
-              {[
+              selected={['details', 'collection', 'due', 'deposited'].includes(
+                routeName
+              )}
+              text={'Dashboard'}
+            />
+            <Tab
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
+                ALL_ROUTES.CUSTOMER_LIST
+              )}
+              selected={[
                 'list',
                 'profile',
                 'ledger',
                 'invoice',
                 'transaction',
                 'accountDetails',
-              ].includes(route.name) && (
-                  <View
-                    style={[
-                      styles.selectedTabHighlighter,
-                      styles.marginLeftTwenty,
-                    ]}
-                  />
-                )}
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{ marginLeft: '16%' }}
-              onPress={() => {
-                navigateTo('invoices');
-              }}
-            >
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  fonts.bold,
-                  ['all', 'paid', 'unPaid', 'overDue'].includes(route.name)
-                    ? [styles.selectedTab, { color: theme.highlight.text }]
-                    : styles.tab,
-                  styles.paddingLeftTwenty,
-                ]}
-              >
-                Invoices
-              </Text>
-              {['all', 'paid', 'unPaid', 'overDue'].includes(route.name) && (
-                <View
-                  style={[
-                    styles.selectedTabHighlighter,
-                    styles.marginLeftTwenty,
-                  ]}
-                />
+              ].includes(routeName)}
+              text={'Customers'}
+            />
+            <Tab
+              path={getZonoMoneyRoute(
+                ALL_ROUTES.INVOICE_BASE_ROUTE,
+                ALL_ROUTES.ALL_INVOICES
               )}
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{ marginLeft: '16%' }}
-              onPress={() => {
-                navigateTo('transactions');
-              }}
-            >
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  fonts.bold,
-                  route.name === 'transactions'
-                    ? [styles.selectedTab, { color: theme.highlight.text }]
-                    : styles.tab,
-                  styles.paddingLeftTwenty,
-                ]}
-              >
-                Payments
-              </Text>
-              {route.name === 'transactions' && (
-                <View
-                  style={[
-                    styles.selectedTabHighlighter,
-                    styles.marginLeftTwenty,
-                  ]}
-                />
+              selected={['all', 'paid', 'unPaid', 'overDue'].includes(
+                routeName
               )}
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{ marginLeft: '16%' }}
-              onPress={() => {
-                navigateTo('settlements');
-              }}
-            >
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  fonts.bold,
-                  ['settlements'].includes(route.name)
-                    ? [styles.selectedTab, { color: theme.highlight.text }]
-                    : styles.tab,
-                  styles.paddingLeftTwenty,
-                  { zIndex: 200 },
-                ]}
-              >
-                Settlements
-              </Text>
-              {['settlements'].includes(route.name) && (
-                <View
-                  style={[
-                    styles.selectedTabHighlighter,
-                    styles.marginLeftTwenty,
-                  ]}
-                />
-              )}
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{ marginLeft: '16%' }}
-              onPress={() => {
-                navigateTo('receivingPayments');
-              }}
-            >
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  fonts.bold,
-                  route.name === 'receivingPayments'
-                    ? [styles.selectedTab, { color: theme.highlight.text }]
-                    : styles.tab,
-                  styles.paddingLeftTwenty,
-                  { zIndex: 200 },
-                ]}
-              >
-                Received
-              </Text>
-              {route.name === 'receivingPayments' && (
-                <View
-                  style={[
-                    styles.selectedTabHighlighter,
-                    styles.marginLeftTwenty,
-                  ]}
-                />
-              )}
-            </TouchableOpacity>
+              text={'Invoices'}
+            />
+            <Tab
+              path={getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS)}
+              selected={['transactions'].includes(routeName)}
+              text={'Payments'}
+            />
+            <Tab
+              path={getZonoMoneyRoute(ALL_ROUTES.SETTLEMENTS)}
+              selected={['settlements'].includes(routeName)}
+              text={'Settlements'}
+            />
+            <Tab
+              path={getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS)}
+              selected={['receivingPayments'].includes(routeName)}
+              text={'Received'}
+            />
           </View>
         </View>
       </Animated.View>
@@ -301,7 +140,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     //height: '8.75%',
     width: '45%',
-    borderRadius: "4px",
+    borderRadius: '4px',
   },
   leftView: { flexDirection: 'row', padding: 20, alignItems: 'center' },
   headerLeftText: {

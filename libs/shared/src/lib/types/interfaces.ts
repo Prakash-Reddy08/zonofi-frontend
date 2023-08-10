@@ -1,6 +1,12 @@
-import { InputKeyboardType } from './enum';
+import {
+  ArithmeticOperatorInputOptions,
+  InputKeyboardType,
+  ListInputItemOptions,
+  Operator,
+  StringInputItemOptions,
+} from './enum';
 import { ValidationRule } from '../helpers/function-types';
-import { ReactElement } from 'react';
+import { StyleProp, TextStyle } from 'react-native';
 
 export interface ValidationResult {
   error?: string;
@@ -16,7 +22,60 @@ export type ColumnKey =
   | CFASchemesColumnKey
   | CustomersColumnKey
   | OrderDetailsColumnKey
-  | CfaCustomersColumnKey;
+  | CfaCustomersColumnKey
+  | CustomerReturnDetailsColumnKey;
+
+export type CustomerReturnDetailsColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'expiryDate'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'category'
+  | 'cfaType'
+  | 'cfaRemarks';
+
+export type CfaReturnDetailsEditColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'categoryExpiry'
+  | 'type'
+  | 'status'
+  | 'actions';
+
+export type CfaReturnDetailsColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'categoryExpiry'
+  | 'type'
+  | 'status';
+
+export type CustomerReturnsAllColumnKey =
+  | 'returnOrderNo'
+  | 'erpOrderNumber'
+  | 'date'
+  | 'status'
+  | 'returnAmt'
+  | 'batchCount'
+  | 'cfaName'
+  | 'download';
+
+export type CfaReturnsAllColumnKey =
+  | 'returnOrderNo'
+  | 'erpOrderNumber'
+  | 'date'
+  | 'status'
+  | 'returnAmt'
+  | 'batchCount'
+  | 'customerName'
+  | 'download';
 
 export type TrackPOColumnKey =
   | 'poNo'
@@ -49,7 +108,6 @@ export type PrincipalOrdersColumnKey =
   | 'orderedBy'
   | 'totalQty'
   | 'totalOrderValue'
-  | 'orderSavings'
   | 'divisions'
   | 'cfa'
   | 'invoicedItems'
@@ -74,7 +132,6 @@ export type CustomerOrdersColumnKey =
   | 'orderedBy'
   | 'totalQty'
   | 'totalOrderValue'
-  | 'orderSavings'
   | 'divisions'
   | 'cfa'
   | 'invoicedItems'
@@ -98,7 +155,6 @@ export type CfaOrdersColumnKey =
   | 'download'
   | 'orderedBy'
   | 'totalQty'
-  | 'orderSavings'
   | 'divisions'
   | 'bouncedAmt'
   | 'bouncedQty'
@@ -268,6 +324,45 @@ export type PrincipalProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type RecommendedProductsColumnKey =
+  | 'skuCodeAndProductTitle'
+  | 'savings'
+  | 'stock'
+  | 'sales'
+  | 'ptr'
+  | 'pts'
+  | 'margin'
+  | 'tax'
+  | 'total'
+  | 'packSize'
+  | 'recommendedQty';
+export type BatchNumberLookupColumnKey =
+  | 'batchNumber'
+  | 'productTitle'
+  | 'pts'
+  | 'expiryDate'
+  | 'category'
+  | 'returnQty'
+  | 'status';
+export type CustomerManualReturnColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'expiryDate'
+  | 'pts'
+  | 'invoiceNumber'
+  | 'category'
+  | 'quantity'
+  | 'delete';
+
+export type CustomerDraftReturnColumnKey =
+  | 'batchNumber'
+  | 'title'
+  | 'expiryDate'
+  | 'pts'
+  | 'invoiceNumber'
+  | 'category'
+  | 'quantity';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -285,22 +380,34 @@ export type TableKey =
   | 'customerProducts'
   | 'cfaProducts'
   | 'principalProducts'
+  | 'recommendedProducts'
+  | 'batchNumberLookupConfig'
   | 'bankAccounts'
   | 'upiIds'
+  | 'customerReturns'
+  | 'cfaReturns'
+  | 'cfaReturnDetails'
+  | 'cfaReturnDetailsEdit'
+  | 'cfaDraftReturn'
+  | 'cfaManualReturn'
+  | 'customerReturnDetails'
+  | 'customerReturnDetailsEdit'
+  | 'customerDraftReturn'
+  | 'customerManualReturn';
 
-  export type BankAccountColumnKey =
-   | 'bankName'
-   | 'accountNumber'
-   | 'accountHolderName'
-   | 'ifscCode'
-   | 'alias'
-   | 'settings'
+export type BankAccountColumnKey =
+  | 'bankName'
+  | 'accountNumber'
+  | 'accountHolderName'
+  | 'ifscCode'
+  | 'alias'
+  | 'settings';
 
-  export type UPIIdColumnKey =
-    | 'UPIId'
-    | 'phoneNumber'
-    | 'UPIAccountHolderName'
-    | 'settings';
+export type UPIIdColumnKey =
+  | 'UPIId'
+  | 'phoneNumber'
+  | 'UPIAccountHolderName'
+  | 'settings';
 
 export interface ColumnConfig {
   name: string;
@@ -319,6 +426,7 @@ export interface ColumnConfig {
   isVisible?: boolean;
   isCheckboxField?: boolean;
   checkboxIcon?: string;
+  isComponent?: boolean;
   handleCheckboxClick?: () => void;
   color?: string;
   headerExtra?: {
@@ -426,6 +534,7 @@ export interface DropDownOptions {
   subText?: string;
   icon?: React.ReactChild;
   id: string;
+  textStyle?: StyleProp<TextStyle>;
 }
 
 export interface FileUploadOutput {
@@ -452,6 +561,10 @@ export interface TagStyle {
   borderRadius: number;
 }
 
+export interface TooltipStyle {
+  color?: string;
+  text?: string;
+}
 export interface Theme {
   primary: string;
   secondary: string;
@@ -669,12 +782,27 @@ export interface Theme {
     email: TagStyle;
     manual: TagStyle;
   };
+  returnTooltipTags: {
+    accepted: TooltipStyle;
+    rejected: TooltipStyle;
+    templateNotFound: TooltipStyle;
+    ticketCreated: TooltipStyle;
+  };
   orderStatusTags: {
     submitted: TagStyle;
     waiting: TagStyle;
     billed: TagStyle;
     cancelled: TagStyle;
   };
+  returnStatusTags: {
+    draft: TagStyle;
+    submitted: TagStyle;
+    waiting: TagStyle;
+    transit: TagStyle;
+    issued: TagStyle;
+    rejected: TagStyle;
+  };
+  searchKeyTags: TagStyle;
   disabledButton: {
     background: string;
     text: string;
@@ -717,32 +845,46 @@ export interface Theme {
   };
 }
 
-export interface Scheme {
-  startsAt: string | Date;
-  endsAt: string | Date;
-  couponCode: any;
-  perCustomerUsageLimit: any;
-  name: string;
-  enabled: boolean;
-  promotionCode: string | null;
-  promotionType: string;
-  skusX: string;
-  skusY: string;
-  pts: number;
-  upc: string;
-  discountPercentage: number;
-  sku: string;
-  baseUom?: string;
-  variantIdsX: string;
-  variantIdsY: string;
-  id: number;
-  qtyX?: string;
-  qtyY?: string;
-  minimumQty: number;
-  productVariantIds?: string;
-  title: string;
-  qtyXFrom?: string;
-  qtyXTo?: string;
-  cfaDetails?: any[];
-  maximumQty: number;
+export type ListInputItem = {
+  [key in ListInputItemOptions]: InputItem[];
+};
+export interface ListSearchInputItem {
+  listInputItem: ListInputItem | object;
+  searchTerm: string;
+}
+
+export type StringInputItem = {
+  [key in StringInputItemOptions]: string;
+};
+export type ArithmeticOperatorInputItem = {
+  [key in ArithmeticOperatorInputOptions]: ArithmeticOperator;
+};
+
+export type BooleanInputItem = {
+  [key: string]: boolean;
+};
+
+export type CalendarInputItem = {
+  [key: string]: string;
+};
+
+export interface InputItem {
+  id: string | number;
+  value: string;
+  selected: boolean;
+  icon?: string;
+  parentId?: string | number;
+  eitherOr?: boolean;
+}
+export interface ArithmeticOperator {
+  operator: Operator;
+  value: number;
+}
+export interface FilterInputs {
+  arithmeticOperatorInputItem: ArithmeticOperatorInputItem | object;
+  booleanInputItem: BooleanInputItem | object;
+  listInputItem?: ListInputItem | object;
+  searchInputItem?: ListSearchInputItem;
+  stringInputItem?: StringInputItem | object;
+  calendarInputItem?: StringInputItem | object;
 }

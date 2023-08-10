@@ -148,7 +148,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       params: {
         pageNo: 1,
         pageSize: 40,
-        customerWorkspaceId: selectedPrincipal?.customerId,
+        customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
       },
       body: {
         searchKey: searchKey,
@@ -156,7 +156,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
-        ...(cfaView ? { inviteId: selectedCustomer?.id } : {}),
+        ...(cfaView ? { customerId: selectedCustomer?.id } : {}),
       },
       dispatchFilter: true,
     };
