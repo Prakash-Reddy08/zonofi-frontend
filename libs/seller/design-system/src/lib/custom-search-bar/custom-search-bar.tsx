@@ -128,7 +128,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         updatedSearchList.pop();
         dispatch(updateSearchKeyList(updatedSearchList));
       }
-    } else if (e.code === 'Enter' && handleKeyEnter) {
+    }
+    if (e.code === 'Enter' && handleKeyEnter) {
       inputRef?.current?.clear();
       handleKeyEnter();
     } else if (e.code === 'Tab') {

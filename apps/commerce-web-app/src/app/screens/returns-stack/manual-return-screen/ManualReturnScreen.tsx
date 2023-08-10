@@ -3,7 +3,6 @@ import {
   ProductDetailsDrawer,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
-  SuccessModal,
 } from '@zonofi/commerce-masters-stack';
 import {
   BatchSearchRequest,
@@ -18,9 +17,7 @@ import {
   updateSearchKeyList,
   useAppSelector,
   useBatchSearchMutation,
-  useCreateReturnMutation,
   useGetProductsListMutation,
-  useSubmitReturnByCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -57,10 +54,8 @@ export const ManualReturnScreen: React.FC = () => {
   const searchKeyList = useAppSelector(getSearchKeyList);
   const [search, searchResults] = useBatchSearchMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [createReturn, createResponse] = useCreateReturnMutation();
   const [fetchProducts, product] = useGetProductsListMutation();
   const selectedCfa = useAppSelector(getSelectedCfa);
-  const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const [openCalender, setOpenCalender] = useState(false);
@@ -76,7 +71,6 @@ export const ManualReturnScreen: React.FC = () => {
   const [isEditMode, setIsEditMode] = useState(true);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [productId, setProductId] = useState(0);
-  const [openSuccessModal, setOpenSuccessModal] = useState(false);
   const [searchedData, setSearchedData] = useState<BatchSearchResponse[]>([]);
 
   const columns = useReactTableCell(
@@ -95,6 +89,7 @@ export const ManualReturnScreen: React.FC = () => {
     includeProduct: true,
     includeInvoice: true,
     customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+    doPartialSearch: false,
   };
 
   const handleSearchEnter = () => {
@@ -127,30 +122,30 @@ export const ManualReturnScreen: React.FC = () => {
 
   useEffect(() => {
     if (searchResults.isSuccess && searchResults.data) {
-      const allIds = data.map((x) => x.id);
+      const allIds = data.filter((x) => !x.deleted).map((x) => x.id);
       const temp = searchResults.data
         .filter((item) => !allIds.includes(item.id))
         .map((x) => {
           return !_.isEmpty(x.invoiceLines)
             ? {
-              ...x,
-              selectedInvoice: x.invoiceLines[0],
-              pts: Number(x.invoiceLines[0].listPrice),
-              deleted: false,
-            }
+                ...x,
+                selectedInvoice: x.invoiceLines[0],
+                pts: Number(x.invoiceLines[0].listPrice),
+                deleted: false,
+              }
             : { ...x, pts: Number(x.listPrice) };
         });
       setData([...data, ...temp]);
       const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
       let allValues: string[] = [];
       if (selectedCategory === 'batch') {
-        allValues = searchResults?.data?.map((x) =>
-          x?.batchCode?.toLowerCase()
-        );
+        allValues = searchResults?.data
+          ?.filter((x) => !x.deleted)
+          .map((x) => x?.batchCode?.toLowerCase());
       } else if (selectedCategory === 'product') {
-        allValues = searchResults?.data?.map((x) =>
-          x?.productVariant?.sku?.toLowerCase()
-        );
+        allValues = searchResults?.data
+          ?.filter((x) => !x.deleted)
+          .map((x) => x?.productVariant?.sku?.toLowerCase());
       }
       const remainingKeys = searchKeys?.filter((x) => !allValues?.includes(x));
       if (_.isEmpty(remainingKeys)) {
@@ -170,11 +165,11 @@ export const ManualReturnScreen: React.FC = () => {
         ? field === 'returnQty'
           ? { ...x, returnQty: !_.isNaN(Number(txt)) ? Number(txt) : 0 }
           : field === 'invoice'
-            ? {
+          ? {
               ...x,
               selectedInvoice: { ...x.selectedInvoice, invoiceNumber: txt },
             }
-            : x
+          : x
         : x;
     });
     setData(temp);
@@ -200,8 +195,9 @@ export const ManualReturnScreen: React.FC = () => {
               color: theme.status.danger,
             }}
           >
-            {`These ${selectedCategory === 'batch' ? 'batches' : 'products'
-              } are not found:`}
+            {`These ${
+              selectedCategory === 'batch' ? 'batches' : 'products'
+            } are not found:`}
           </Text>
           {remainingSearchKeys?.map((item: string) => (
             <Tag style={theme.searchKeyTags} label={item} />
@@ -225,31 +221,25 @@ export const ManualReturnScreen: React.FC = () => {
     const temp = data.map((x) => {
       return x.id === id
         ? {
-          ...x,
-          selectedInvoice: x.invoiceLines.find(
-            (invoice) => invoice.invoiceId === invoiceId
-          ),
-          pts: Number(
-            x.invoiceLines.find((invoice) => invoice.invoiceId === invoiceId)
-              ?.listPrice ?? x.listPrice
-          ),
-        }
+            ...x,
+            selectedInvoice: x.invoiceLines.find(
+              (invoice) => invoice.invoiceId === invoiceId
+            ),
+            pts: Number(
+              x.invoiceLines.find((invoice) => invoice.invoiceId === invoiceId)
+                ?.listPrice ?? x.listPrice
+            ),
+          }
         : x;
     });
     setData(temp);
   };
 
-  useEffect(() => {
-    if (createResponse.isSuccess) {
-      setIsEditMode(false);
-    }
-  }, [createResponse]);
-
   const getRowDataMap = (data: BatchSearchResponse[]) => {
     return data
       .filter((x) => !x.deleted)
       .map((item) => {
-        console.log("item", item)
+        console.log('item', item);
         return {
           id: item?.id,
           batchNumber: isEditMode
@@ -277,20 +267,20 @@ export const ManualReturnScreen: React.FC = () => {
           invoiceNumber: isEditMode
             ? _.isEmpty(item.invoiceLines)
               ? {
-                default: item?.selectedInvoice?.invoiceNumber,
-                handleChange: (text, id) => handleChange(text, id, 'invoice'),
-                placeHolder: 'Enter invoice no.',
-              }
+                  default: item?.selectedInvoice?.invoiceNumber,
+                  handleChange: (text, id) => handleChange(text, id, 'invoice'),
+                  placeHolder: 'Enter invoice no.',
+                }
               : {
-                list: item.invoiceLines.map((x) => {
-                  return { id: x.invoiceId, mainText: x.invoiceNumber };
-                }),
-                selectedValue: {
-                  id: item.selectedInvoice.invoiceId,
-                  mainText: item.selectedInvoice.invoiceNumber,
-                },
-                onSelect: handleSelect,
-              }
+                  list: item.invoiceLines.map((x) => {
+                    return { id: x.invoiceId, mainText: x.invoiceNumber };
+                  }),
+                  selectedValue: {
+                    id: item.selectedInvoice.invoiceId,
+                    mainText: item.selectedInvoice.invoiceNumber,
+                  },
+                  onSelect: handleSelect,
+                }
             : item?.selectedInvoice?.invoiceNumber,
           category:
             item?.category === 'expired' ? (
@@ -300,9 +290,9 @@ export const ManualReturnScreen: React.FC = () => {
             ),
           quantity: isEditMode
             ? {
-              default: item?.returnQty ?? 0,
-              handleChange: (text, id) => handleChange(text, id, 'returnQty'),
-            }
+                default: item?.returnQty ?? 0,
+                handleChange: (text, id) => handleChange(text, id, 'returnQty'),
+              }
             : item?.returnQty ?? 0,
           delete: (
             <TouchableOpacity
@@ -323,50 +313,6 @@ export const ManualReturnScreen: React.FC = () => {
       });
   };
 
-  const onCreate = () => {
-    createReturn({
-      sellerWorkspace: selectedPrincipal?.sellerId,
-      customerId: selectedPrincipal?.inviteId,
-      cfaId: selectedCfa.id,
-      importSource: 'manual',
-      orderPlacedAt: moment().format('YYYY/MM/DD'),
-      lines: data?.map((item) => {
-        return {
-          productVariantId: item?.productVariantId,
-          invoiceId: item?.selectedInvoice?.invoiceId,
-          batchId: item?.id,
-          quantity: item?.returnQty ?? 0,
-          invoiceNumber: item?.selectedInvoice?.invoiceNumber,
-          category: item?.category === 'expired' ? 'E' : 'NE',
-        };
-      }),
-    });
-  };
-
-  const onSubmit = () => {
-    if (createResponse?.data?.id) {
-      submitReturn({
-        sellerWorkspace: selectedPrincipal.sellerId,
-        returnOrderId: createResponse?.data?.id,
-        status: 'SUBMITTED',
-        customerId: selectedPrincipal?.inviteId,
-      });
-    }
-  };
-
-  const headerAction = () => {
-    if (!createResponse.isSuccess || isEditMode) {
-      onCreate();
-    } else {
-      onSubmit();
-    }
-  };
-
-  useEffect(() => {
-    if (submitResponse.isSuccess && submitResponse.data) {
-      setOpenSuccessModal(true);
-    }
-  }, [submitResponse]);
   const selectedPrincipalName = selectedPrincipal?.spaceName;
 
   const goBack = () => {
@@ -375,14 +321,14 @@ export const ManualReturnScreen: React.FC = () => {
       selectedPrincipalName &&
         navigate(
           ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES.RETURNS_LIST
+            ALL_ROUTES.RETURNS_LIST
         );
     } else {
       navigate(ALL_ROUTES.RETURNS_LIST, {
         state: { parentPath: location.pathname },
       });
     }
-    dispatch(updateSearchKeyList([]))
+    dispatch(updateSearchKeyList([]));
     dispatch(updateSearchActive(false));
   };
 
@@ -390,7 +336,7 @@ export const ManualReturnScreen: React.FC = () => {
     <View style={{ paddingHorizontal: 10, flex: 1, paddingBottom: 10 }}>
       <ReturnDetailsHeader
         status={'DRAFT'}
-        isNew={!createResponse.isSuccess}
+        isNew={true}
         isEmpty={
           _.isEmpty(data) ||
           data.some((x) => _.isUndefined(x.returnQty) || x.returnQty === 0)
@@ -398,12 +344,7 @@ export const ManualReturnScreen: React.FC = () => {
         isEdit={isEditMode}
         setIsEdit={setIsEditMode}
         goBack={goBack}
-        onAction={headerAction}
-        isLoading={
-          !createResponse.isSuccess || isEditMode
-            ? createResponse.isLoading
-            : submitResponse?.isLoading
-        }
+        cfaId={selectedCfa?.id}
       />
       <ReturnDetailsSummary
         status={'DRAFT'}
@@ -499,47 +440,6 @@ export const ManualReturnScreen: React.FC = () => {
           setProductId(0);
         }}
         selectedId={productId}
-      />
-      <SuccessModal
-        open={openSuccessModal}
-        onClose={() => setOpenSuccessModal(false)}
-        buttonText="Go to Returns"
-        onButtonPress={() => {
-          setOpenSuccessModal(false);
-          goBack();
-        }}
-        successMessage={
-          <>
-            <Text
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: 16,
-                color: theme.text.primary,
-                paddingBottom: 5,
-              }}
-            >
-              Return has been created and submitted successfully.
-            </Text>
-            <Text
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: 16,
-                color: theme.text.primary,
-                paddingTop: 5,
-              }}
-            >
-              Return Order ID{' '}
-              <Text
-                style={{
-                  color: colors.steelBlue.color,
-                  textDecorationLine: 'underline',
-                }}
-              >
-                #{submitResponse?.data?.refOrderNumber}
-              </Text>
-            </Text>
-          </>
-        }
       />
     </View>
   );
