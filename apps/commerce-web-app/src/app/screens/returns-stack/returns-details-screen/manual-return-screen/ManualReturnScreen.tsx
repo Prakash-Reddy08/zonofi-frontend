@@ -97,7 +97,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   };
 
   const handleSearchEnter = () => {
-    if (isEdit) {
+    if (isEdit && !_.isEmpty(searchKeyList)) {
       if (selectedCategory === 'batch') {
         payload = { ...payload, batchCodes: searchKeyList };
         search(payload);

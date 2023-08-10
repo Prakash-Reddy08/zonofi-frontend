@@ -7,7 +7,7 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
@@ -26,6 +26,7 @@ import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import SuccessModal from '../success-modal/success-modal';
 import { useSearchParams } from 'react-router-dom';
+import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
@@ -63,6 +64,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [hoverId, setHoverId] = useState(-1);
   const [deleteWarning, setDeleteWarning] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
+  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
 
   const [createReturn, createResponse] = useCreateReturnMutation();
   const [deleteReturn, deleteResponse] = useDeleteReturnMutation();
@@ -335,6 +337,22 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   };
 
+  const onBackPress = () => {
+    if (status === 'DRAFT') {
+      setOpenConfirmationModal(true);
+    } else {
+      goBack();
+    }
+  };
+
+  const confirmMessage = useMemo(
+    () =>
+      createResponse?.isSuccess
+        ? `Return order will be saved as draft. Are you sure you don't want to submit it?`
+        : `Return order will not be saved. Are you sure you want to go back?`,
+    [createResponse]
+  );
+
   return (
     <>
       <View
@@ -346,7 +364,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         ]}
       >
         <View style={[styles.row, { marginLeft: 12 }]}>
-          <TouchableOpacity style={styles.row} onPress={goBack}>
+          <TouchableOpacity style={styles.row} onPress={onBackPress}>
             <Icon
               type={'entypo'}
               name={'chevron-thin-left'}
@@ -375,6 +393,13 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         </View>
         {renderRightContents()}
       </View>
+      <ConfirmationModal
+        open={openConfirmationModal}
+        onClose={() => setOpenConfirmationModal(false)}
+        onCheckout={goBack}
+        isLoading={false}
+        confirmMessage={<Text>{confirmMessage}</Text>}
+      />
       <DeleteWarningModal
         open={deleteWarning}
         warningMessage={
