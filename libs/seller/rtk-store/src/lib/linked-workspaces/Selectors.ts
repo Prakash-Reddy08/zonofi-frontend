@@ -1,5 +1,5 @@
 import { linkedWorkspacesAdapter } from './LinkedWorkspacesSlice';
-import { RootState, store } from '../root';
+import { RootState, store } from '@zonofi/seller-rtk-store';
 import { EntityId } from '@reduxjs/toolkit';
 import { LinkedWorkspacePayload } from './model';
 

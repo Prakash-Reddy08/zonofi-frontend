@@ -329,8 +329,10 @@ export const useReactTableCell = (
         return (
           <View style={cellStyles.multiLineCellStyle}>
             <View>
-              {value?.map((line: any) => (
-                <Text style={cellStyles.multiLineCellTextStyle}>{line}</Text>
+              {value.map((line: any, index: number) => (
+                <Text style={cellStyles.multiLineCellTextStyle} key={index}>
+                  {line}
+                </Text>
               ))}
             </View>
           </View>

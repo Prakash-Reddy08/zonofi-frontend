@@ -442,21 +442,23 @@ const Home = () => {
             >
               <View style={{ width: '100%' }}>
                 {!_.isEmpty(pendingInvites) &&
-                  pendingInvites?.map((x) => {
+                  pendingInvites?.map((x, index) => {
                     return (
-                      <PendingInvite
-                        principalName={x?.senderWorkspace?.spaceName}
-                        setModalVisible={(visible) => {
-                          setSelectedInviteId(x.id);
-                          setModalVisible(visible);
-                          setModalVisible(visible);
-                          setSelectedInviteType(
-                            isPrincipalInvite(x)
-                              ? 'PrincipalInvite'
-                              : 'TeamInvite'
-                          );
-                        }}
-                      />
+                      <React.Fragment key={index}>
+                        <PendingInvite
+                          principalName={x?.senderWorkspace?.spaceName}
+                          setModalVisible={(visible) => {
+                            setSelectedInviteId(x.id);
+                            setModalVisible(visible);
+                            setModalVisible(visible);
+                            setSelectedInviteType(
+                              isPrincipalInvite(x)
+                                ? 'PrincipalInvite'
+                                : 'TeamInvite'
+                            );
+                          }}
+                        />
+                      </React.Fragment>
                     );
                   })}
               </View>

@@ -1,11 +1,5 @@
-import {
-  Api,
-  ListInputItemOptions,
-  addListInputItems,
-  closeCartModal,
-  toggleCartModal,
-  closeExtendedCartModal,
-} from '../../lib';
+import { Api } from '../api/root-api';
+import { ListInputItemOptions, addListInputItems } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import {
   CreateOrderRequest,

@@ -28,7 +28,8 @@ import {
   CustomerTransactionsGraphResponse,
   PaymentPreferencesResponse,
 } from './model';
-import { Api, updateReceivedPaymentsData } from '../../lib';
+import { Api } from '../api/root-api';
+import { updateReceivedPaymentsData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { getConfigValue, getQueryParams } from '@zonofi/shared';
 

@@ -29,12 +29,12 @@ export const Orders: React.FC<OrdersProps> = ({
   const navigation = useNavigation();
   const linkTo = useLinkTo();
   const isPharma = useGetConnectedPOD() === 'pharmConnect';
+  const env = getConfigValue('ENV');
 
   const channelID = getAllChannels()?.find(
     (x) => x?.appId === 'ORDAPP01' && x?.workspaceId === workspaceId
   )?.id;
 
-  const env = getConfigValue('ENV');
 
   const order = latestOrderResponse?.data
     ? isPharma
@@ -42,7 +42,7 @@ export const Orders: React.FC<OrdersProps> = ({
       : latestOrderResponse?.data[0]
     : undefined;
 
-  console.log('latestOrder', order);
+
 
   const getOrderVariant = (type: string) => {
     switch (type) {

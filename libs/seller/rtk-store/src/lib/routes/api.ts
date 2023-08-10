@@ -1,5 +1,5 @@
 import { RouteRequest, RouteResponse } from './model';
-import { Api } from '../../lib';
+import { Api } from '../api/root-api';
 import _ from 'lodash';
 
 export const routesApi = Api.injectEndpoints({

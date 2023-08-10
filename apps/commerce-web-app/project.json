@@ -22,14 +22,19 @@
         ],
         "styles": [],
         "scripts": [],
+        "parallel": true,
         "webpackConfig": "apps/commerce-web-app/webpack.js"
       },
       "configurations": {
         "development": {
           "extractLicenses": false,
-          "optimization": false,
+          "optimization": {
+            "scripts": false,
+            "styles": false
+          },
           "sourceMap": true,
-          "vendorChunk": true
+          "vendorChunk": true,
+          "outputHashing": "none"
         },
         "production": {
           "fileReplacements": [
@@ -38,7 +43,10 @@
               "with": "apps/commerce-web-app/src/environments/environment.prod.ts"
             }
           ],
-          "optimization": true,
+          "optimization": {
+            "scripts": false,
+            "styles": false
+          },
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -52,7 +60,8 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "hmr": true,
+        "hmr": false,
+        "parallel": true,
         "host": "https://d1ikh6xygnjws8.cloudfront.net",
         "port": 443
       },
@@ -61,8 +70,7 @@
           "buildTarget": "commerce-web-app:build:development"
         },
         "production": {
-          "buildTarget": "commerce-web-app:build:production",
-          "hmr": false
+          "buildTarget": "commerce-web-app:build:production"
         }
       }
     },
@@ -86,7 +94,8 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "watch": true,
+        "watch": false,
+        "parallel": true,
         "host": "https://d1ikh6xygnjws8.cloudfront.net",
         "port": 443
       },

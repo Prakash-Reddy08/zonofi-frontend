@@ -93,6 +93,7 @@ module.exports = new Promise((resolve) => {
                       useBuiltIns: 'entry',
                       loose: true,
                       shippedProposals: true,
+                      corejs: 3
                     },
                   ],
                   '@babel/preset-react',
@@ -111,6 +112,17 @@ module.exports = new Promise((resolve) => {
                         'victory-native': 'victory',
                       },
                     },
+                  ],
+                  ['@babel/plugin-proposal-private-methods',
+                    { loose: true }
+                  ],
+                  [
+                    '@babel/plugin-proposal-private-property-in-object',
+                    { loose: true },
+                  ],
+                  [
+                    '@babel/plugin-proposal-class-properties',
+                    { loose: true },
                   ],
                   ['@babel/plugin-transform-react-jsx', { loose: true }],
                   [
