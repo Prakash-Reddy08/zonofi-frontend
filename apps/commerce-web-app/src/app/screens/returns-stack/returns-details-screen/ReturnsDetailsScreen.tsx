@@ -54,7 +54,7 @@ const renderReturnDetailsSearchCard = (item: any, searchKey: string) => {
       category={item?.category ?? '-'}
       orderedQty={item?.quantity}
       enableDivider={true}
-      handleNavigate={() => {}}
+      handleNavigate={() => { }}
     />
   );
 };
@@ -126,8 +126,8 @@ export const ReturnsDetailsScreen: React.FC = () => {
         includeProduct: true,
         customerId: selectedPrincipal.inviteId,
         searchKeyword: searchTerm,
-        sortBy:sortBy,
-        sortDirection:sortDirection
+        sortBy: sortBy,
+        sortDirection: sortDirection
       };
 
       if (eventType === 'enterKey') {
@@ -157,7 +157,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
     if (deleteReturnAPIResponse?.data?.success) {
       navigate(
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES.RETURNS_LIST
+        ALL_ROUTES.RETURNS_LIST
       );
       dispatch(
         showToast({
@@ -167,7 +167,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
           responseStatus: 'Success',
         })
       );
-    } else if(deleteReturnAPIResponse?.isError) {
+    } else if (deleteReturnAPIResponse?.isError) {
       setDeleteWarning(false);
       dispatch(showToast({
         canDisplay: true,
@@ -185,15 +185,15 @@ export const ReturnsDetailsScreen: React.FC = () => {
         returnOrderId: orderId,
         includeProduct: true,
         customerId: selectedPrincipal.inviteId || customerId,
-        sortBy:sortBy,
-        sortDirection:sortDirection
+        sortBy: sortBy,
+        sortDirection: sortDirection
       };
       fetchReturnDetails({
         workSpaceId: selectedPrincipal?.sellerId,
         body,
       });
     }
-  }, [selectedPrincipal, orderId]);
+  }, [selectedPrincipal, orderId, sortBy, sortDirection]);
 
   useEffect(() => {
     if (searchTerm.length === 0) {
@@ -215,7 +215,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
       selectedPrincipalName &&
         navigate(
           ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.RETURNS_LIST
+          ALL_ROUTES.RETURNS_LIST
         );
     } else {
       navigate(CFA_COMMERCE_APP_ROUTES.RETURNS_LIST, {
@@ -310,10 +310,10 @@ export const ReturnsDetailsScreen: React.FC = () => {
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : (
-                  isSearchShow
-                    ? !_.isEmpty(returnEnterDetailsResponse?.data?.lines)
-                    : !_.isEmpty(returnDetailsResponse?.data?.lines)
-                ) ? (
+                isSearchShow
+                  ? !_.isEmpty(returnEnterDetailsResponse?.data?.lines)
+                  : !_.isEmpty(returnDetailsResponse?.data?.lines)
+              ) ? (
                 <ReturnsDetailsList
                   data={
                     isSearchShow
@@ -329,10 +329,10 @@ export const ReturnsDetailsScreen: React.FC = () => {
                     isEditMode
                       ? editColumnConfig
                       : returnDetailsResponse?.data?.status === 'DRAFT'
-                      ? draftColumnConfig
-                      : columnConfig
+                        ? draftColumnConfig
+                        : columnConfig
                   }
-                  handleNavigate={() => {}}
+                  handleNavigate={() => { }}
                 />
               ) : (
                 <EmptyView
@@ -341,8 +341,8 @@ export const ReturnsDetailsScreen: React.FC = () => {
                     isSearchShow
                       ? 'No matching Return Order Details for the applied filter.'
                       : !filterEmpty
-                      ? 'Sorry, we couldn’t find any Return Order Details.'
-                      : 'No matching Return Order Details for the applied filter.'
+                        ? 'Sorry, we couldn’t find any Return Order Details.'
+                        : 'No matching Return Order Details for the applied filter.'
                   }
                   subHeader={''}
                 />

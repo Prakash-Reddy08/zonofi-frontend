@@ -195,6 +195,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           color={theme.text.primary}
           size={16}
           style={{ marginRight: 12 }}
+          onPress={goBack}
         />
         <Text
           style={{
@@ -202,7 +203,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             fontSize: 16,
             ...theme.fontConfig.regular,
           }}
-          onPress={goBack}
         >
           {returnId ?? '-'}
         </Text>
