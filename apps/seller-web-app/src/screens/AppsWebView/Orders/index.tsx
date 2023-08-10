@@ -1,13 +1,11 @@
-// @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  useIsFocused,
-  useLinkTo,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+import // useIsFocused,
+// useLinkTo,
+// useNavigation,
+// useRoute,
+'@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -30,14 +28,21 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AlertMessage } from '@zonofi/seller-components';
 import { createUUID } from '@zonofi/seller-utilities';
-import { downloadPdf, downloadText, getConfigValue, downloadFile } from '@zonofi/shared';
+import {
+  downloadPdf,
+  downloadText,
+  getConfigValue,
+  downloadFile,
+} from '@zonofi/shared';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import _ from 'lodash';
 
 const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
 const OrdersAppWebView = () => {
-  const route = useRoute();
-  const linkTo = useLinkTo();
-  const isFocused = useIsFocused();
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [webviewRoute, setWebviewRoute] = useState('/');
   const [timeStamp, setTimeStamp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -48,12 +53,13 @@ const OrdersAppWebView = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const user = getUser();
   const linkedWorkspaceId = selectedPrincipal?.id;
-  const orderId = route && route?.params?.orderId;
+  const [searchParams] = useSearchParams();
+  const orderId = searchParams.get('orderId');
   const mode = 'new';
-  const salesPage =
-    route?.name === 'orders' || route?.name === 'products' ? true : false;
 
-  console.log(salesPage, 'mooo');
+  // const salesPage =
+  //   route?.name === 'orders' || route?.name === 'products' ? true : false;
+
   const channel = getAllChannels()?.find(
     (x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'ORDAPP01'
   );
@@ -65,30 +71,27 @@ const OrdersAppWebView = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [show, setShow] = useState(true);
   const [index, setIndex] = useState(1);
-  const navigation = useNavigation();
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
   const [post, response] = useRegenerateTokenMutation();
-  const [download] =  useLazyDownloadOrderDataQuery()
+  const [download] = useLazyDownloadOrderDataQuery();
 
   useEffect(() => {
     if (selectedPrincipal) {
-      navigation.setParams({
-        id: selectedPrincipal?.id,
-      });
+      // navigate()
+      // navigation.setParams({
+      //   id: selectedPrincipal?.id,
+      // });
       setIndex((index) => index + 1);
     }
   }, [selectedPrincipal]);
 
   useEffect(() => {
-    if (isFocused) {
-      const uuid = createUUID();
-      setTimeStamp(uuid);
-    } else {
-      setTimeStamp('');
-    }
+    const uuid = createUUID();
+    setTimeStamp(uuid);
+
     return () => setTimeStamp('');
-  }, [isFocused]);
+  }, []);
 
   useEffect(() => {
     // Todo: add app back button handling
@@ -112,7 +115,7 @@ const OrdersAppWebView = () => {
 
   const hardwareBackPress = () => {
     if (webviewRoute === '/') {
-      navigation.goBack();
+      navigate(-1);
     } else {
       webviewRef.current.goBack();
     }
@@ -146,15 +149,20 @@ const OrdersAppWebView = () => {
   }
   if (!_.isUndefined(orderId)) {
     payload = {
-    ...payload,
-    view: 'details',
-    orderId: orderId,
-    inviteId: selectedPrincipal.inviteId,
-    workspaceId: selectedPrincipal.principalWorkspaceId,
-    userWorkspaceId: selectedPrincipal.clientWorkspaceId}
+      ...payload,
+      view: 'details',
+      orderId: orderId,
+      inviteId: selectedPrincipal.inviteId,
+      workspaceId: selectedPrincipal.principalWorkspaceId,
+      userWorkspaceId: selectedPrincipal.clientWorkspaceId,
+    };
   }
 
-  if (salesPage) {
+  if (
+    // salesPage
+
+    true
+  ) {
     payload = {
       transactionType: 'S',
       sellerWorkspaceId: workspaceId,
@@ -175,11 +183,11 @@ const OrdersAppWebView = () => {
     const data = event?.data;
     console.log('onReceiveMessage', data);
     if (data?.error) {
-      navigation.goBack();
+      navigate(-1);
     }
     data?.route && setWebviewRoute(data.route);
     if (data?.goBack) {
-      if (navigation) {
+      if (navigate) {
         // navigation.goBack();
         // navigation.dispatch(state => {
         //   console.log("wqeqeqwewqewq", state);
@@ -194,7 +202,7 @@ const OrdersAppWebView = () => {
         setShow(true);
         // linkTo(`/admin/channels/chat?channelID=${id}`);
       } else {
-        linkTo(`/admin/channels/chat?channelID=${id}`);
+        // navigate(`/admin/channels/chat?channelID=${id}`);
       }
     }
     // data?.goBack && navigation.goBack();
@@ -213,12 +221,12 @@ const OrdersAppWebView = () => {
       });
     }
     if (data?.modeType) {
-      dispatch(
-        localSessionOperations?.writeLocalSessionData({
-          param: 'modeType',
-          value: data?.modeType,
-        }),
-      );
+      // dispatch(
+      //   localSessionOperations?.writeLocalSessionData({
+      //     param: 'modeType',
+      //     value: data?.modeType,
+      //   })
+      // );
       buildLocalStorage(data?.modeType);
     }
     if (data.hideHeader) {
@@ -239,7 +247,7 @@ const OrdersAppWebView = () => {
   const downloadOrder = async (orderNum, type, refId) => {
     setIsLoading(true);
     const workspaceId =
-      channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : workspaceId;
+      channelType === 'P' ? linkedWorkspace?.principalWorkspaceId : orderId;
     const object = {
       orderId: parseInt(orderNum),
       downloadContentType: type,
@@ -252,7 +260,11 @@ const OrdersAppWebView = () => {
     //   { responseType: 'blob' }
     // );
     // const { downloadContentType, status, taskType, createdDate } =
-    const response = await download({workspaceId, orderId:parseInt(orderNum), downloadContentType: type })
+    const response = await download({
+      workspaceId,
+      orderId: parseInt(orderNum),
+      downloadContentType: type,
+    });
 
     if (type === 'pdf') {
       downloadPdf(response?.data, `${refId}.${type}`);
@@ -284,7 +296,7 @@ const OrdersAppWebView = () => {
 
   const onChannelPress = (item) => {
     // console.log('channel item', item);
-    linkTo(`/admin/channels/chat?channelID=${item.id}`);
+    navigate(`/admin/channels/chat?channelID=${item.id}`);
   };
 
   const postMessageData = { isLoading: isLoading };
@@ -316,7 +328,7 @@ const OrdersAppWebView = () => {
     </View>
   );
 
-  return isFocused && renderWebView();
+  return renderWebView();
 };
 
 const styles = EStyleSheet.create({
