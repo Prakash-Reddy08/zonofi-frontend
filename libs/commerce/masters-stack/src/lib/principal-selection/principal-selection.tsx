@@ -147,9 +147,9 @@ export const PrincipalSelectionScreen = () => {
         ]}
       >
         {!_.isEmpty(pendingInvites) &&
-          pendingInvites?.map((x) => {
+          pendingInvites?.map((x, index) => {
             return (
-              <>
+              <React.Fragment key={index}>
                 <PendingInvite
                   principalName={x?.senderWorkspace?.spaceName}
                   setModalVisible={(id) => {
@@ -168,11 +168,11 @@ export const PrincipalSelectionScreen = () => {
                     marginHorizontal: 15,
                   }}
                 />
-              </>
+              </React.Fragment>
             );
           })}
         <View style={styles['scrollViewContainer']}>
-          {linkedWorkspaces?.map((principal) => {
+          {linkedWorkspaces?.map((principal, index) => {
             return (
               <View
                 style={{
@@ -180,6 +180,7 @@ export const PrincipalSelectionScreen = () => {
                   height: 330,
                   padding: '1%',
                 }}
+                key={index}
               >
                 <PrincipalCard
                   principal={principal}

@@ -1,5 +1,5 @@
 import { getQueryParams } from '@zonofi/shared';
-import { Api } from '../api';
+import { Api } from '../api/root-api';
 import {
   AssignDivisionRequest,
   CreateDivision,

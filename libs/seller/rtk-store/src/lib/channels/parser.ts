@@ -8,7 +8,7 @@ import {
   CreateCustomerChannel,
   EditChannel,
 } from './model';
-import { getChannelById, getThreadById } from '../../lib';
+import { getChannelById } from '@zonofi/seller-rtk-store';
 
 export const channelParser = (channel: Channel, existingChannel?: Channel) => {
   return initializeChannel(channel, existingChannel);

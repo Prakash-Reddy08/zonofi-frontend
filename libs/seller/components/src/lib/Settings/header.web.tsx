@@ -7,7 +7,7 @@ import { useTheme } from 'react-native-paper';
 
 import { ThemeContext } from '@zonofi/shared';
 
-export default (props: any) => {
+export const SettingHeaderWeb = (props: any) => {
   const theme2 = useTheme() as any;
   const { fonts } = theme2;
 
@@ -142,3 +142,5 @@ const styles = EStyleSheet.create({
     marginLeft: 10,
   },
 });
+
+export default SettingHeaderWeb;

@@ -11,7 +11,6 @@ import {
   dispatch,
   Division,
   getAppliedFilters,
-  getFiltersActive,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -48,7 +47,6 @@ export const DivisionScreen: React.FC = () => {
   const [pageDetails, setPageSize] = useState(pagination);
   const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const isFiltersActive = useAppSelector(getFiltersActive);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
 

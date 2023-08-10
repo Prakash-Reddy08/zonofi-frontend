@@ -23,7 +23,7 @@ const teamInvite = { title: 'Promote as Admin', type: 'onPromoteAsAdmin' };
 const applyLetterSpacing = (string, count = 1) =>
   string.split('').join('\u200A'.repeat(count));
 
-export default (props) => {
+export const SwipeListView = (props) => {
   const {
     invitesList = [],
     onAddTeamClick,
@@ -488,3 +488,5 @@ const styles = EStyleSheet.create({
     fontSize: 14,
   },
 });
+
+export default SwipeListView;

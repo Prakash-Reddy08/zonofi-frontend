@@ -1,4 +1,5 @@
-import { Api, store, updateUser } from '../../lib';
+import { Api } from '../api/root-api';
+import { store, updateUser } from '@zonofi/seller-rtk-store';
 import {
   PrincipalInvite,
   PrincipalInviteResponse,

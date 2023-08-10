@@ -13,7 +13,7 @@ import {
   getToken,
   logOut,
   onRefreshToken,
-} from '../../lib';
+} from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/shared';
 
 interface RefreshTokenResponse {

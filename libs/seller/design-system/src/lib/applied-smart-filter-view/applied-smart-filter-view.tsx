@@ -8,7 +8,6 @@ import {
   StringInputItem,
   CalendarInputItem,
   updateAppliedFilters,
-  updateFiltersActive,
   updateListInputItem,
   updateCalendarInputItem,
   updateStringInputItems,
@@ -286,7 +285,7 @@ export const AppliedSmartFilterView: React.FC = () => {
                   {!_.isEmpty(filterInputs[key as never]) &&
                     inputItem
                       .filter((x) => x.selected)
-                      .map((item) => (
+                      .map((item, index) => (
                         <View
                           style={[
                             styles.filterContainer,
@@ -298,6 +297,7 @@ export const AppliedSmartFilterView: React.FC = () => {
                               width: '100%',
                             },
                           ]}
+                          key={index}
                         >
                           <Text
                             style={[
@@ -396,7 +396,6 @@ export const AppliedSmartFilterView: React.FC = () => {
       appliedListInputItems?.length > 0 ||
       appliedStringInputItems.length > 0 ||
       appliedCalendarInputItems.length > 0;
-    dispatch(updateFiltersActive(showFilters));
     return showFilters;
   };
 

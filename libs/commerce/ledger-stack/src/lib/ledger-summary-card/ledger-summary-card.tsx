@@ -26,7 +26,7 @@ export const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
       style={[styles.container, { borderColor: theme.highlight.secondary }]}
     >
       {data.map((item, index) => (
-        <>
+        <React.Fragment key={index}>
           <LedgerSummaryCardInfo
             heading={item.heading}
             value={item.value}
@@ -34,7 +34,7 @@ export const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
             bold={item?.bold}
           />
           {index < data.length - 1 && <View style={styles.vDivider} />}
-        </>
+        </React.Fragment>
       ))}
     </View>
   );
