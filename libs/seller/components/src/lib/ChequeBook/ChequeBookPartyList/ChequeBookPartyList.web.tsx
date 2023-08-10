@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { useIsFocused, useLinkTo } from '@react-navigation/native';
+// import { useIsFocused, useLinkTo } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import Header from './Header.web';
 import ListItem from './ListItem.web';
@@ -28,8 +28,8 @@ import LedgerFloatingNav from '../../Ledger/LedgerFloatingNav';
 const ChequeBookPartyList = (props) => {
   // const { workspaceData, getLedgerPartyList } = props;
   const theme = useTheme() as any;
-  const linkTo = useLinkTo();
-  const isFocused = useIsFocused();
+  // const linkTo = useLinkTo();
+  // const isFocused = useIsFocused();
   const { colors, fonts, fontSize } = theme;
   const [data, setData] = useState(null);
   const [tabIndex, setTabIndex] = useState(0);
@@ -38,10 +38,10 @@ const ChequeBookPartyList = (props) => {
   const [showSearchCount, setShowSearchCount] = useState(false);
 
   useEffect(() => {
-    if (isFocused) {
-      buildData();
-    }
-  }, [isFocused, tabIndex, isSearchOpen, searchString]);
+    // if (isFocused) {
+    buildData();
+    // }
+  }, [tabIndex, isSearchOpen, searchString]);
 
   const buildData = async () => {
     // try {
@@ -75,9 +75,9 @@ const ChequeBookPartyList = (props) => {
   };
 
   const onPressChannel = (id, partyType) => {
-    linkTo(
-      `/admin/chequeBook/chequeBookDetails?id=${id}&partyType=${partyType}`
-    );
+    // linkTo(
+    //   `/admin/chequeBook/chequeBookDetails?id=${id}&partyType=${partyType}`
+    // );
   };
 
   const renderParties = (sectionName, items) => {
