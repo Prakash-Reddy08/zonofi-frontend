@@ -84,13 +84,51 @@ export const returnsApi = Api.injectEndpoints({
     }),
     getReturnDetails: builder.mutation<
       FetchReturnOrderDetailsResponse,
-      { body: GetReturnOrderRequest; workSpaceId: string }
+      { body: GetReturnOrderRequest; workSpaceId: string, dispatchFilters?: boolean }
     >({
       query: (args) => ({
         url: `claims/return-orders/details/${args.workSpaceId}`,
         method: 'POST',
         body: args.body,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (request?.dispatchFilters) {
+              const batchNumbersInputList =
+                response?.data?.batchNumberList?.map((x, i) => {
+                  return {
+                    id: i,
+                    value: x,
+                    selected: false,
+                  };
+                });
+              dispatch(
+                addListInputItems({
+                  inputItems: batchNumbersInputList,
+                  key: ListInputItemOptions.batchNumbers,
+                })
+              );
+
+              const allStatusInputItems = response?.data?.statusList?.map(
+                (x, i) => {
+                  return {
+                    id: i,
+                    value: x,
+                    selected: false,
+                  };
+                }
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: allStatusInputItems,
+                  key: ListInputItemOptions.returnStatus,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
+      },
     }),
     batchSearch: builder.mutation<BatchSearchResponse[], BatchSearchRequest>({
       query(arg) {

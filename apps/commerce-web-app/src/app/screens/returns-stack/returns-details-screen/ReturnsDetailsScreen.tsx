@@ -16,6 +16,7 @@ import {
   ALL_ROUTES_VARIABLES,
   ALL_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
+  getSelectedFilterValues,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -119,6 +120,8 @@ export const ReturnsDetailsScreen: React.FC = () => {
     setPageNo(1);
   };
 
+  const getSelectedValues = (key) => getSelectedFilterValues(appliedFilters, key);
+
   const handleSearch = (eventType: string) => {
     if (selectedPrincipal) {
       const body = {
@@ -127,18 +130,22 @@ export const ReturnsDetailsScreen: React.FC = () => {
         customerId: selectedPrincipal.inviteId,
         searchKeyword: searchTerm,
         sortBy: sortBy,
-        sortDirection: sortDirection
+        sortDirection: sortDirection,
+        includeBatchNumbers: true,
+        includeStatus: true,
       };
 
       if (eventType === 'enterKey') {
         fetchEnterReturnDetails({
           workSpaceId: selectedPrincipal?.sellerId,
           body,
+          dispatchFilters: Object.keys(appliedFilters)?.length === 0,
         });
       } else if (eventType === 'searchTerm') {
         fetchSearchReturnDetails({
           workSpaceId: selectedPrincipal?.sellerId,
           body,
+          dispatchFilters: Object.keys(appliedFilters)?.length === 0,
         });
       }
     }
@@ -183,19 +190,42 @@ export const ReturnsDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (selectedPrincipal) {
+      const selectedStatus = getSelectedValues(
+        ListInputItemOptions.returnStatus
+      );
+      const selectedBatchNumbers = getSelectedValues(
+        ListInputItemOptions.batchNumbers
+      );
+      const filters = {
+        ...(selectedBatchNumbers.length > 0
+          ? { batchNumberList: selectedBatchNumbers }
+          : {}),
+        ...(selectedStatus.length > 0 ? { statusList: selectedStatus } : {}),
+      };
+
       const body = {
         returnOrderId: orderId,
         includeProduct: true,
         customerId: selectedPrincipal.inviteId || customerId,
         sortBy: sortBy,
-        sortDirection: sortDirection
+        sortDirection: sortDirection,
+        includeBatchNumbers: true,
+        includeStatus: true,
+        filters: filters
       };
       fetchReturnDetails({
         workSpaceId: selectedPrincipal?.sellerId,
         body,
+        dispatchFilters: Object.keys(appliedFilters)?.length === 0,
       });
     }
-  }, [selectedPrincipal, orderId, sortBy, sortDirection]);
+  }, [
+    selectedPrincipal,
+    orderId,
+    sortBy,
+    sortDirection,
+    appliedFilters
+  ]);
 
   useEffect(() => {
     if (searchTerm.length === 0) {
@@ -282,9 +312,8 @@ export const ReturnsDetailsScreen: React.FC = () => {
               heading={{ text: 'Return Details' }}
               filter={{
                 listInputItemOptions: [
-                  ListInputItemOptions.invoice,
-                  ListInputItemOptions.scheme,
-                  ListInputItemOptions.divisions,
+                  ListInputItemOptions.batchNumbers,
+                  ListInputItemOptions.returnStatus,
                 ],
                 stringInputItemOptions: [],
               }}
