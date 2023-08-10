@@ -38,6 +38,8 @@ import {
   DaybookViewAllDueByCustomer,
   DaybookViewAllDueByRoute,
   CommunicationWebAppScreen,
+  OrdersAppWebView,
+  ChequeBookPartyListLayout,
   CustomerAccountLayout,
   CustomerTransactionLayout,
   CustomerInvoiceLayout,
@@ -53,6 +55,7 @@ import {
   ReceivingPaymentsLayout,
   RecordReceivingPaymentsLayout,
   SettlementHomeLayout,
+  ClaimsAppWebView,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
@@ -92,6 +95,8 @@ const AppNavigator: React.FC = () => {
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
 
   useUpdateNavigateMethodsInStore();
+
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   return (
     <>
@@ -179,6 +184,7 @@ const AppNavigator: React.FC = () => {
               path={ALL_ROUTES.SELECT_PRINCIPAL_PAGE}
               element={<BaseLayout component={<PrincipalSelectionLayout />} />}
             />
+            {/* {isPharma && ( */}
             <Route
               path={ALL_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
               element={
@@ -188,6 +194,7 @@ const AppNavigator: React.FC = () => {
                 />
               }
             />
+            {/* )} */}
             {shouldCommerceAppBeRendered && (
               <Route
                 path={CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
@@ -474,6 +481,30 @@ const AppNavigator: React.FC = () => {
             />
 
             <Route
+              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.ORDERS_LIST}
+              element={
+                <BaseLayout header={true} component={<OrdersAppWebView />} />
+              }
+            />
+
+            <Route
+              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.CLAIMS_LIST}
+              element={
+                <BaseLayout header={true} component={<ClaimsAppWebView />} />
+              }
+            />
+
+            <Route
+              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.CHEQUE_BOOK}
+              element={
+                <BaseLayout
+                  header={true}
+                  component={<ChequeBookPartyListLayout />}
+                />
+              }
+            />
+
+            <Route
               path={CFA_ROUTES.REPORTS_PAGE}
               element={
                 <BaseLayout header={false} component={<ReportsLayout />} />
@@ -549,23 +580,9 @@ function determineShouldHeaderBeRendered(location, loggedInUserType) {
 function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
   let matching = false;
 
-  // FOR CFA AND PRINCIPAL CASE
-
-  // const allRoutes = HEADER_TRUE_PATHS.map((item) => ({
-  //   path: item,
-  // }));
-
-  // const matches = matchRoutes(allRoutes, location);
-
-  // if (!_.isEmpty(matches)) {
-  //   matching = true;
-  // }
-  // FOR DT CASE
-  // if (loggedInUserType === 'distributor') {
   if (location.pathname.split('/').includes('communication')) {
     matching = true;
   }
-  // }
 
   return matching;
 }

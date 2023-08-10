@@ -15,10 +15,13 @@ import {
   useAppSelector,
   useDeleteReturnMutation,
   useSubmitReturnByCustomerMutation,
+  useApproveReturnMutation,
+  ReturnOrderLine,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import SuccessModal from '../success-modal/success-modal';
+import { useSearchParams } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
@@ -49,14 +52,36 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [hoverId, setHoverId] = useState(-1);
   const [deleteWarning, setDeleteWarning] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
 
   const [createReturn, createResponse] = useCreateReturnMutation();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [deleteReturn, deleteResponse] = useDeleteReturnMutation();
   const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
+  const [approveReturn, approveResponse] = useApproveReturnMutation();
+
+  const onApprove = () => {
+    let lines = returnLines?.map((item) => {
+      return {
+        productVariantId: item?.productVariantId,
+        quantity: item?.quantity || item?.returnQty || 0,
+        returnType: '',
+        status: item?.status,
+      };
+    });
+    approveReturn({
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      customerId: String(customerId),
+      status: 'IN_REVIEW',
+      returnOrderId: Number(id),
+      lines: lines,
+    });
+  };
 
   const onCreate = () => {
     createReturn({
@@ -103,6 +128,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       setOpenSuccessModal(true);
     }
   }, [submitResponse]);
+
+  useEffect(() => {
+    // console.log('approveResponse: ', approveResponse);
+    // This is incomplete ToDo
+  }, [approveResponse]);
 
   const hoverButton = (
     id: number,
@@ -244,6 +274,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             {hoverButton(0, 'Download', SVGS.Download)}
             {hoverButton(1, 'Print', SVGS.CreateIcon)}
           </View>
+        );
+      case 'WAITING FOR APPROVAL':
+        return actionButton(
+          'Approve Return',
+          colors.middleGreen.color,
+          false,
+          onApprove,
+          approveResponse?.isLoading
         );
       default:
         return null;

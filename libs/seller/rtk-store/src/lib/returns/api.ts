@@ -11,6 +11,7 @@ import {
   ReturnOrder,
   SubmitReturnRequest,
   DeleteReturnRequest,
+  ApproveReturnRequest,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 
@@ -158,6 +159,16 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
+    approveReturn: builder.mutation<any, ApproveReturnRequest>({
+      query(args){
+        const { sellerWorkspaceId, ...body } = args;
+        return {
+          url: `claims/return-orders/update/return-order/${sellerWorkspaceId}`,
+          method: 'POST',
+          body: body,
+        }
+      }
+    })
   }),
 });
 
@@ -169,4 +180,5 @@ export const {
   useSubmitReturnByCustomerMutation,
   useDeleteReturnMutation,
   useGetManualReturnsMutation,
+  useApproveReturnMutation
 } = returnsApi;
