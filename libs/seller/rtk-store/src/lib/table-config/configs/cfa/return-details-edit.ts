@@ -23,7 +23,7 @@ export const cfaReturnDetailsEditConfig: Record<
   quantity: {
     name: 'Qty',
     alignment: 'flex-end',
-    sortField: 'orderedQty',
+    sortField: 'qty',
     field: 'textinput',
   },
   type: { name: 'Type', field: 'dropdown', sortField: '' },

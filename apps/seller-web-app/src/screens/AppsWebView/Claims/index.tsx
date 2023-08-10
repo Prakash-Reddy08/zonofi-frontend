@@ -1,11 +1,10 @@
-// @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  useIsFocused,
-  useLinkTo,
-  useNavigation,
+  // useIsFocused,
+  // useLinkTo,
+  // useNavigation,
 } from '@react-navigation/native';
 import IframeComm from 'react-iframe-comm';
 import _pickBy from 'lodash/pickBy';
@@ -26,12 +25,14 @@ import {
 import { AlertMessage } from '@zonofi/seller-components';
 import { getConfigValue } from '@zonofi/shared';
 import { createUUID } from '@zonofi/seller-utilities';
+import { useNavigate } from 'react-router-dom';
 
 const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
 const ClaimsAppWebView = (props) => {
-  const linkTo = useLinkTo();
-  const isFocused = useIsFocused();
+  // const linkTo = useLinkTo();
+  // const isFocused = useIsFocused();
+  const navigate = useNavigate();
   const [timeStamp, setTimeStamp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const webviewRef = useRef(null);
@@ -54,27 +55,25 @@ const ClaimsAppWebView = (props) => {
   const accessToken = getToken(store.getState());
   const channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
   const [show, setShow] = useState(true);
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
   const [index, setIndex] = useState(1);
 
   useEffect(() => {
     if (selectedPrincipal) {
-      navigation.setParams({
-        id: selectedPrincipal?.id,
-      });
+      // navigation.setParams({
+      //   id: selectedPrincipal?.id,
+      // });
       setIndex((index) => index + 1);
     }
   }, [selectedPrincipal]);
 
   useEffect(() => {
-    if (isFocused) {
+   
       const uuid = createUUID();
       setTimeStamp(uuid);
-    } else {
-      setTimeStamp('');
-    }
+   
     return () => setTimeStamp('');
-  }, [isFocused]);
+  }, []);
 
   useEffect(() => {
     // Todo: add app back button handling
@@ -86,7 +85,8 @@ const ClaimsAppWebView = (props) => {
 
   const onChannelPress = (item) => {
     props.navigation.setParams({ claimId: null });
-    linkTo(`/admin/channels/chat?channelID=${item.id}`);
+    navigate(`/admin/channels/chat?channelID=${item.id}`);
+    // linkTo(`/admin/channels/chat?channelID=${item.id}`);
   };
 
   const hardwareBackPress = () => {
@@ -101,16 +101,16 @@ const ClaimsAppWebView = (props) => {
   const webviewUrl = `${APPS_ENDPOINT}claims/index.html`;
   // const webviewUrl = 'http://localhost:3000/apps/claims/index.html';
 
-  let payload = {
+  const payload = {
     token: accessToken,
     workspaceId: linkedWorkspace?.principalWorkspaceId,
     inviteId: linkedWorkspace?.inviteId,
     userWorkspaceId: workspaceId,
   };
 
-  if (!_.isUndefined(claimId) && claimId !== null) {
-    payload = {...payload, claimId, view: 'activities'}
-  }
+  // if (!_.isUndefined(claimId) && claimId !== null) {
+  //   payload = {...payload, claimId, view: 'activities'}
+  // }
 
   const params = _pickBy(payload, _identity);
 
@@ -126,35 +126,36 @@ const ClaimsAppWebView = (props) => {
       if (props?.navigation) {
         window.history.back();
       } else {
-        linkTo(`/admin/channels/chat?channelID=${id}`);
+        navigate(`/admin/channels/chat?channelID=${data.id}`);
       }
       setShow(true);
     }
     if (data?.isUnauthorized) {
       setIsLoading(true);
-      Api.post('regenerate/token', tokens).then((res) => {
-        if (res?.status === 200) {
-          dispatch(
-            updateUserTokens({
-              token: res.data.token,
-              refreshToken: res.data.refreshToken,
-            })
-          );
-          setTimeout(() => setIsLoading(false), 2300);
-        } else if (res?.status === 401) {
-          dispatch(logOut());
-          AlertMessage(
-            'ERROR',
-            'Too many active sessions found. Please relogin'
-          );
-        }
-      });
+      // Api.post('regenerate/token', tokens).then((res) => {
+      //   if (res?.status === 200) {
+      //     dispatch(
+      //       updateUserTokens({
+      //         token: res.data.token,
+      //         refreshToken: res.data.refreshToken,
+      //       })
+      //     );
+      //     setTimeout(() => setIsLoading(false), 2300);
+      //   } else if (res?.status === 401) {
+      //     dispatch(logOut());
+      //     AlertMessage(
+      //       'ERROR',
+      //       'Too many active sessions found. Please relogin'
+      //     );
+      //   }
+      // });
     }
     if (data?.modeType) {
       buildLocalStorage(data?.modeType);
     }
     if (data?.isRegistered) {
-      linkTo(`/admin/settings?isRegistered=${data?.isRegistered}`);
+      navigate(`/admin/settings?isRegistered=${data?.isRegistered}`)
+      // linkTo(`/admin/settings?isRegistered=${data?.isRegistered}`);
     }
     if (data.hideHeader) {
       setShow(false);
@@ -201,7 +202,7 @@ const ClaimsAppWebView = (props) => {
       </View>
     </View>
   );
-  return isFocused && renderWebView();
+  return  renderWebView();
 };
 
 export default ClaimsAppWebView;
