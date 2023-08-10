@@ -4,7 +4,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
-import { useNavigation } from '@react-navigation/native';
+// import { useNavigation } from '@react-navigation/native';
 import {
   COMMUNICATION_WEB_APP_ROUTES,
   imageTitle,
@@ -18,19 +18,19 @@ import { dispatch, updateChannelNavigation } from '@zonofi/seller-rtk-store';
 export const OrderCard = (props) => {
   const { currentMessage, modeType } = props;
   console.log(currentMessage, 'currentMessage');
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
   const navigate = useNavigate();
   const navigateToOrderDetailsScreen = () => {
     //TO-DO
     if (!isWeb()) {
       //@ts-ignore
-      navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
-        screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
-        params: {
-          orderId: currentMessage?.data?.orderId,
-          channelId: currentMessage.cId,
-        },
-      });
+      // navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
+      //   screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
+      //   params: {
+      //     orderId: currentMessage?.data?.orderId,
+      //     channelId: currentMessage.cId,
+      //   },
+      // });
     } else {
       dispatch(updateChannelNavigation(`order`));
       navigate(

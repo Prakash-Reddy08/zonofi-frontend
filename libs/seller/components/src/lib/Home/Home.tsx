@@ -490,7 +490,7 @@ const Home = () => {
                 </View>
               ) : (
                 <View style={styles.OrdersClaims}>
-                  {/* <Orders
+                  <Orders
                     latestOrderResponse={
                       isPharma ? response : latestOrderResponse
                     }
@@ -500,7 +500,7 @@ const Home = () => {
                   <Claims
                     selectedPrincipal={selectedLinkedWorkSpace}
                     workspaceId={workspace?.id}
-                  />   */}
+                  />  
                 </View>
               )}
 

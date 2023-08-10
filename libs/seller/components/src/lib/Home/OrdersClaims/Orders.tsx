@@ -12,8 +12,9 @@ import {
   OrderVariants,
 } from '../types/enum';
 import { getAllChannels } from '@zonofi/seller-rtk-store';
-import { currencyFormat, getConfigValue } from '@zonofi/shared';
+import { ALL_ROUTES, ALL_ROUTES_VARIABLES, currencyFormat, getConfigValue } from '@zonofi/shared';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import { useNavigate } from 'react-router-dom';
 
 interface OrdersProps {
   latestOrderResponse: any;
@@ -26,8 +27,8 @@ export const Orders: React.FC<OrdersProps> = ({
   workspaceId,
   selectedPrincipal,
 }) => {
-  const navigation = useNavigation();
-  const linkTo = useLinkTo();
+  // const navigation = useNavigation();
+  // const linkTo = useLinkTo();
   const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   const channelID = getAllChannels()?.find(
@@ -402,6 +403,7 @@ export const Orders: React.FC<OrdersProps> = ({
   const NewAppPrincipalIds: string[] = getConfigValue(
     'NEW_COMMERCE_APP_PIDs'
   )?.split(',');
+  const navigate = useNavigate();
 
   return (
     <Card
@@ -417,11 +419,11 @@ export const Orders: React.FC<OrdersProps> = ({
       isLoading={latestOrderResponse?.isLoading}
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
-        !isPharma
-          ? linkTo(
-              `/admin/principal/order?orderId=${order.id}&id=${channelID}&appId=ORDAPP01&mode=new`
-            )
-          : linkTo(`/admin/principal/orderDetails?oid=${order.id}`)
+        {}
+        // !isPharma
+        //   ? 
+        //   navigate( ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) + `/orders/${order.id}?id=${channelID}&appId=ORDAPP01&mode=new`)
+        //   : navigate( ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) + `/orders/${order.id}`)
       }
     />
   );
