@@ -14,11 +14,11 @@ export const customerReturnDetailsConfig: Record<
   quantity: {
     name: 'Qty',
     alignment: 'flex-end',
-    sortField: 'orderedQty',
+    sortField: 'qty',
   },
   expiryDate: {
     name: 'Expiry Date',
-    sortField: 'date',
+    sortField: 'expiryDate',
   },
   invoiceNumber: {
     name: 'Invoice Number',

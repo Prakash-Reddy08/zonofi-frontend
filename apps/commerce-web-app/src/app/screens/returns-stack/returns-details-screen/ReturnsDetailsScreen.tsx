@@ -129,6 +129,8 @@ export const ReturnsDetailsScreen: React.FC = () => {
         includeProduct: true,
         customerId: selectedPrincipal.inviteId,
         searchKeyword: searchTerm,
+        sortBy:sortBy,
+        sortDirection:sortDirection
       };
 
       if (eventType === 'enterKey') {
@@ -186,6 +188,8 @@ export const ReturnsDetailsScreen: React.FC = () => {
         returnOrderId: orderId,
         includeProduct: true,
         customerId: selectedPrincipal.inviteId || customerId,
+        sortBy:sortBy,
+        sortDirection:sortDirection
       };
       fetchReturnDetails({
         workSpaceId: selectedPrincipal?.sellerId,
