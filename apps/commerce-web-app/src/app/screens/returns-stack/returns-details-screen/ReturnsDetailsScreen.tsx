@@ -169,13 +169,15 @@ export const ReturnsDetailsScreen: React.FC = () => {
       );
     } else if (deleteReturnAPIResponse?.isError) {
       setDeleteWarning(false);
-      dispatch(showToast({
-        canDisplay: true,
-        //@ts-ignore
-        message: `${deleteReturnAPIResponse?.error?.data?.message}`,
-        responseStatus: 'WARNING',
-        type: ErrorVariants.WARNING,
-      }));
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: `${deleteReturnAPIResponse?.error?.data?.message}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
     }
   }, [deleteReturnAPIResponse]);
 
@@ -234,10 +236,11 @@ export const ReturnsDetailsScreen: React.FC = () => {
         isEmpty={false}
         isEdit={isEditMode}
         setIsEdit={setIsEditMode}
-        returnId={returnDetailsResponse?.data?.refOrderNumber}
+        refNumber={returnDetailsResponse?.data?.refOrderNumber}
         status={returnDetailsResponse?.data?.status}
         goBack={goBack}
-        deleteReturn={() => setDeleteWarning(true)}
+        cfaId={returnDetailsResponse?.data?.cfaId}
+        returnLines={returnDetailsResponse?.data?.lines}
       />
       <DeleteWarningModal
         open={deleteWarning}

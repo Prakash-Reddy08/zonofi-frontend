@@ -156,7 +156,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
         includeDivisions: true,
         includeCollections: true,
         includeCFAs: true,
-        customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
+        ...(cfaView ? { customerId: selectedCustomer?.id } : {}),
       },
       dispatchFilter: true,
     };
