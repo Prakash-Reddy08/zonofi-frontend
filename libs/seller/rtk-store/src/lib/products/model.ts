@@ -167,7 +167,7 @@ export interface ProductsRequestBody {
   statusFilter?: string;
   sortDirection?: string;
   sortBy?: string;
-  inviteId?: string;
+  customerId?: string;
 }
 
 export interface ProductsRequestParams {

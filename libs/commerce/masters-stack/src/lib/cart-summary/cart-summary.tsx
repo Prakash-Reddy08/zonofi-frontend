@@ -35,11 +35,11 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
   orderType,
   orderData,
   isRecommended,
-  selectedProducts
+  selectedProducts,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
- 
+
   const summaryData = [
     {
       id: 'skuCount',
@@ -66,8 +66,11 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
     {
       id: 'grossOrderNumber',
       header: Strings.GROSS_ORDER_NUMBER,
-      //@ts-ignore
-      value: getFormattedAmount(summary?.totalOrderValue - summary?.totalDiscount),
+      value: getFormattedAmount(
+        summary?.totalOrderValue
+          ? summary?.totalOrderValue - summary?.totalDiscount
+          : 0
+      ),
     },
     {
       id: 'taxAdded',
@@ -269,7 +272,6 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
       )}
       {cartType === 'unified' && (
         <CheckoutButton
-          summary={summary}
           selectedIds={selectedIds ?? []}
           orderType={orderType}
           orderData={orderData ?? []}

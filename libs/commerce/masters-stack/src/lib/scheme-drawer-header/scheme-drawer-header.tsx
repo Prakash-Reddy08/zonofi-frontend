@@ -1,11 +1,10 @@
-/* eslint-disable-next-line */
-import { colors, fontConfig, Strings, ThemeContext, Tooltip } from '@zonofi/shared';
+import { colors, ThemeContext, Tooltip } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import { getToolTipMap } from '../scheme-list/scheme-list';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Scheme } from '@zonofi/seller-rtk-store';
+
 export interface SchemeDrawerHeaderProps {
   closeDrawer: () => void;
   schemeName: string | number;
@@ -61,12 +60,14 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
           src={SVGS.HoverActive}
           onMouseLeave={handlePressOut}
           onClick={() => closeDrawer()}
+          alt=""
         />
       ) : (
         <img
           src={SVGS.Default}
           onMouseEnter={handlePressIn}
           onClick={() => closeDrawer()}
+          alt=""
         />
       )}
     </View>
@@ -75,9 +76,16 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
 
 const getToolTip = (scheme: Scheme) => {
   const value = getToolTipMap(scheme);
-  return <Tooltip title={value.title} bgColor={value.bgColor} image={value.image} textColor={value.color} text={value.text} />
-}
-
+  return (
+    <Tooltip
+      title={value.title}
+      bgColor={value.bgColor}
+      image={value.image}
+      textColor={value.color}
+      text={value.text}
+    />
+  );
+};
 
 const styles = StyleSheet.create({
   header: {
