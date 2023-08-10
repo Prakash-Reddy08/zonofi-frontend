@@ -228,6 +228,7 @@ export const ReturnsDetailsScreen: React.FC = () => {
       style={{ flex: 1, marginHorizontal: 10 }}
     >
       <ReturnDetailsHeader
+        id={returnDetailsResponse?.data?.id}
         isNew={false}
         isEmpty={false}
         isEdit={isEditMode}
