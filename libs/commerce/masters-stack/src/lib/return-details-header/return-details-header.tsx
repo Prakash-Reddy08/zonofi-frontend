@@ -1,11 +1,13 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  CategoryEnum,
   CustomSvg,
+  ErrorVariants,
   LoadingSpinner,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
@@ -16,12 +18,15 @@ import {
   useDeleteReturnMutation,
   useSubmitReturnByCustomerMutation,
   useApproveReturnMutation,
-  ReturnOrderLine,
+  CreateReturnData,
+  dispatch,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import SuccessModal from '../success-modal/success-modal';
 import { useSearchParams } from 'react-router-dom';
+import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
@@ -34,7 +39,7 @@ export interface ReturnDetailsHeaderProps {
   goBack: () => void;
   refNumber?: string;
   cfaId?: string;
-  returnLines?: any[];
+  returnLines?: CreateReturnData[];
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -59,6 +64,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [hoverId, setHoverId] = useState(-1);
   const [deleteWarning, setDeleteWarning] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
+  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
 
   const [createReturn, createResponse] = useCreateReturnMutation();
   const [deleteReturn, deleteResponse] = useDeleteReturnMutation();
@@ -66,12 +72,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [approveReturn, approveResponse] = useApproveReturnMutation();
 
   const onApprove = () => {
-    let lines = returnLines?.map((item) => {
+    const lines = returnLines?.map((item) => {
       return {
-        productVariantId: item?.productVariantId,
-        quantity: item?.quantity || item?.returnQty || 0,
-        returnType: '',
-        status: item?.status,
+        productVariantId: item?.productVariant.id,
+        quantity: item?.quantity || 0,
+        returnType: item?.type || '',
+        status: item?.status || '',
       };
     });
     approveReturn({
@@ -92,12 +98,15 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       orderPlacedAt: moment().format('YYYY/MM/DD'),
       lines: returnLines?.map((item) => {
         return {
-          productVariantId: item?.productVariantId,
+          productVariantId: item?.productVariant.id,
           invoiceId: item?.selectedInvoice?.invoiceId,
           batchId: item?.id,
-          quantity: item?.quantity || item?.returnQty || 0,
+          quantity: item?.quantity || 0,
           invoiceNumber: item?.selectedInvoice?.invoiceNumber,
-          category: item?.category === 'expired' ? 'E' : 'NE',
+          category:
+            item?.selectedBatch?.category === 'expired'
+              ? CategoryEnum.Expired
+              : CategoryEnum.NotExpired,
         };
       }),
     });
@@ -113,21 +122,50 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onSubmit = () => {
-    if (createResponse?.data?.id || id) {
+    if (createResponse?.data?.returnOrder?.id || id) {
       submitReturn({
         sellerWorkspace: selectedPrincipal.sellerId,
-        returnOrderId: createResponse?.data?.id || id || 0,
+        returnOrderId: createResponse?.data?.returnOrder?.id || id || 0,
         status: 'SUBMITTED',
         customerId: selectedPrincipal?.inviteId,
       });
     }
   };
+  useEffect(() => {
+    if (createResponse.isSuccess && createResponse.data) {
+      setIsEdit && setIsEdit(false);
+    }
+  }, [createResponse]);
 
   useEffect(() => {
     if (submitResponse.isSuccess && submitResponse.data) {
       setOpenSuccessModal(true);
     }
   }, [submitResponse]);
+
+  useEffect(() => {
+    if (deleteResponse?.data?.success) {
+      goBack();
+      dispatch(
+        showToast({
+          message: `${deleteResponse?.data?.message}`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    } else if (deleteResponse?.isError) {
+      setDeleteWarning(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${(deleteResponse?.error as any)?.data?.message}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [deleteResponse]);
 
   useEffect(() => {
     // console.log('approveResponse: ', approveResponse);
@@ -299,6 +337,22 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   };
 
+  const onBackPress = () => {
+    if (status === 'DRAFT') {
+      setOpenConfirmationModal(true);
+    } else {
+      goBack();
+    }
+  };
+
+  const confirmMessage = useMemo(
+    () =>
+      createResponse?.isSuccess
+        ? `Return order will be saved as draft. Are you sure you don't want to submit it?`
+        : `Return order will not be saved. Are you sure you want to go back?`,
+    [createResponse]
+  );
+
   return (
     <>
       <View
@@ -310,7 +364,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         ]}
       >
         <View style={[styles.row, { marginLeft: 12 }]}>
-          <TouchableOpacity style={styles.row} onPress={goBack}>
+          <TouchableOpacity style={styles.row} onPress={onBackPress}>
             <Icon
               type={'entypo'}
               name={'chevron-thin-left'}
@@ -325,7 +379,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                 ...theme.fontConfig.regular,
               }}
             >
-              {refNumber ?? '-'}
+              {refNumber ||
+                createResponse?.data?.returnOrder?.refOrderNumber ||
+                '-'}
             </Text>
           </TouchableOpacity>
           <View style={{ marginHorizontal: 10 }}>
@@ -337,6 +393,13 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         </View>
         {renderRightContents()}
       </View>
+      <ConfirmationModal
+        open={openConfirmationModal}
+        onClose={() => setOpenConfirmationModal(false)}
+        onCheckout={goBack}
+        isLoading={false}
+        confirmMessage={<Text>{confirmMessage}</Text>}
+      />
       <DeleteWarningModal
         open={deleteWarning}
         warningMessage={

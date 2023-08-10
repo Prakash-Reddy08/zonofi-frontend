@@ -1,12 +1,12 @@
 import {
   CreateReturnSearch,
-  ProductDetailsDrawer,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
+  ReturnDraftList,
 } from '@zonofi/commerce-masters-stack';
 import {
   BatchSearchRequest,
-  BatchSearchResponse,
+  CreateReturnData,
   dispatch,
   getPrincipalWorkspaceDetails,
   getSearchKeyList,
@@ -20,28 +20,44 @@ import {
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  AllInclusiveTable,
   LinearGradientCard,
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
   Tag,
   ThemeContext,
   colors,
-  getFormattedAmount,
+  LoadingSpinner,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Image, Text, TouchableOpacity, View } from 'react-native';
-import { CustomHeader, EmptyView } from '@zonofi/seller-design-system';
+import { Text, View } from 'react-native';
+import { CustomHeader } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import {
-  UseTableConfigSelector,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
 
-export const ManualReturnScreen: React.FC = () => {
+interface ManualReturnScreenProps {
+  isEdit: boolean;
+  setIsEdit: (val: boolean) => void;
+  returnLines: CreateReturnData[];
+  setReturnLines: (val: CreateReturnData[]) => void;
+  returnDetails?: {
+    id: number;
+    refNumber: string;
+    cfaId: string;
+    cfaName: string;
+    createdBy: string;
+    createdAt: string;
+  };
+}
+
+export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
+  isEdit,
+  setIsEdit,
+  returnLines,
+  setReturnLines,
+  returnDetails,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -57,6 +73,7 @@ export const ManualReturnScreen: React.FC = () => {
   const [fetchProducts, product] = useGetProductsListMutation();
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const selectedPrincipalName = selectedPrincipal?.spaceName;
 
   const [openCalender, setOpenCalender] = useState(false);
   const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -65,22 +82,9 @@ export const ManualReturnScreen: React.FC = () => {
   });
   const [showSearchCard, setShowSearchCard] = useState(false);
 
-  const [data, setData] = useState<BatchSearchResponse[]>([]);
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
-  const [isEditMode, setIsEditMode] = useState(true);
-  const [openDrawer, setOpenDrawer] = useState(false);
-  const [productId, setProductId] = useState(0);
-  const [searchedData, setSearchedData] = useState<BatchSearchResponse[]>([]);
-
-  const columns = useReactTableCell(
-    isEditMode ? createColumnConfig : submitColumnConfig,
-    null,
-    '',
-    null,
-    '',
-    null
-  );
+  const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
 
   let payload: BatchSearchRequest = {
     sellerWorkspace: selectedPrincipal?.sellerId,
@@ -93,28 +97,34 @@ export const ManualReturnScreen: React.FC = () => {
   };
 
   const handleSearchEnter = () => {
-    if (isEditMode) {
+    if (isEdit && !_.isEmpty(searchKeyList)) {
       if (selectedCategory === 'batch') {
         payload = { ...payload, batchCodes: searchKeyList };
         search(payload);
       } else if (selectedCategory === 'product') {
-        searchKeyList.map((searchKey) =>
-          fetchProducts({
+        const pvIds: number[] = [];
+        searchKeyList.map(async (searchKey) => {
+          const product = await fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
             params: { customerId: selectedPrincipal?.inviteId },
             body: { skuCode: searchKey },
-          })
-        );
+          }).unwrap();
+          pvIds.push(product.products[0].productVariants[0].id);
+        });
+        payload = { ...payload, productVariantIds: pvIds };
+        search(payload);
       }
     } else {
-      let temp: BatchSearchResponse[] = [];
+      let temp: CreateReturnData[] = [];
       const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
       if (selectedCategory === 'batch') {
-        temp = data.filter((x) =>
-          searchKeys.includes(x.batchCode.toLowerCase())
+        temp = returnLines.filter((x) =>
+          searchKeys.includes(x.selectedBatch.batchCode.toLowerCase())
         );
       } else if (selectedCategory === 'product') {
-        temp = data.filter((x) => searchKeys.includes(x.productVariant.sku));
+        temp = returnLines.filter((x) =>
+          searchKeys.includes(x.productVariant.sku)
+        );
       }
       setSearchedData(temp);
     }
@@ -122,30 +132,36 @@ export const ManualReturnScreen: React.FC = () => {
 
   useEffect(() => {
     if (searchResults.isSuccess && searchResults.data) {
-      const allIds = data.filter((x) => !x.deleted).map((x) => x.id);
-      const temp = searchResults.data
+      const allIds = returnLines.map((x) => x.id);
+      const temp: CreateReturnData[] = searchResults.data
         .filter((item) => !allIds.includes(item.id))
         .map((x) => {
-          return !_.isEmpty(x.invoiceLines)
-            ? {
-                ...x,
-                selectedInvoice: x.invoiceLines[0],
-                pts: Number(x.invoiceLines[0].listPrice),
-                deleted: false,
-              }
-            : { ...x, pts: Number(x.listPrice) };
+          let obj: CreateReturnData = {
+            id: x.id,
+            batches: [x],
+            selectedBatch: x,
+            productVariant: {
+              id: x.productVariantId,
+              sku: x.productVariant.sku,
+              name: x.productVariant.skuName,
+            },
+            quantity: 0,
+            deleted: false,
+          };
+          if (x.invoiceLines && !_.isEmpty(x.invoiceLines)) {
+            obj = { ...obj, selectedInvoice: x.invoiceLines[0] };
+          }
+          return obj;
         });
-      setData([...data, ...temp]);
+      setReturnLines([...returnLines, ...temp]);
       const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
       let allValues: string[] = [];
       if (selectedCategory === 'batch') {
-        allValues = searchResults?.data
-          ?.filter((x) => !x.deleted)
-          .map((x) => x?.batchCode?.toLowerCase());
+        allValues = searchResults?.data.map((x) => x?.batchCode?.toLowerCase());
       } else if (selectedCategory === 'product') {
-        allValues = searchResults?.data
-          ?.filter((x) => !x.deleted)
-          .map((x) => x?.productVariant?.sku?.toLowerCase());
+        allValues = searchResults?.data.map((x) =>
+          x?.productVariant?.sku?.toLowerCase()
+        );
       }
       const remainingKeys = searchKeys?.filter((x) => !allValues?.includes(x));
       if (_.isEmpty(remainingKeys)) {
@@ -158,22 +174,6 @@ export const ManualReturnScreen: React.FC = () => {
       dispatch(updateSearchKeyList([]));
     }
   }, [searchResults]);
-
-  const handleChange = (txt: string, id: string, field: string) => {
-    const temp = data.map((x) => {
-      return x.id === id
-        ? field === 'returnQty'
-          ? { ...x, returnQty: !_.isNaN(Number(txt)) ? Number(txt) : 0 }
-          : field === 'invoice'
-          ? {
-              ...x,
-              selectedInvoice: { ...x.selectedInvoice, invoiceNumber: txt },
-            }
-          : x
-        : x;
-    });
-    setData(temp);
-  };
 
   const renderSearchCard = () => {
     return (
@@ -217,104 +217,6 @@ export const ManualReturnScreen: React.FC = () => {
     );
   };
 
-  const handleSelect = (id: string, invoiceId: string) => {
-    const temp = data.map((x) => {
-      return x.id === id
-        ? {
-            ...x,
-            selectedInvoice: x.invoiceLines.find(
-              (invoice) => invoice.invoiceId === invoiceId
-            ),
-            pts: Number(
-              x.invoiceLines.find((invoice) => invoice.invoiceId === invoiceId)
-                ?.listPrice ?? x.listPrice
-            ),
-          }
-        : x;
-    });
-    setData(temp);
-  };
-
-  const getRowDataMap = (data: BatchSearchResponse[]) => {
-    return data
-      .filter((x) => !x.deleted)
-      .map((item) => {
-        console.log('item', item);
-        return {
-          id: item?.id,
-          batchNumber: isEditMode
-            ? { list: [{ id: item?.id, mainText: item?.batchCode }] }
-            : item?.batchCode,
-          title: [
-            item?.productVariant?.skuName,
-            <Text
-              style={{
-                ...theme.fontConfig.regular,
-                color: colors.steelBlue.color,
-                textDecorationLine: 'underline',
-                fontSize: 12,
-              }}
-              onPress={() => {
-                setProductId(item?.productVariantId);
-                setOpenDrawer(true);
-              }}
-            >
-              {item?.productVariant?.sku}
-            </Text>,
-          ],
-          expiryDate: moment(item?.expiryDate).format('DD/MM/YYYY'),
-          pts: getFormattedAmount(item?.pts),
-          invoiceNumber: isEditMode
-            ? _.isEmpty(item.invoiceLines)
-              ? {
-                  default: item?.selectedInvoice?.invoiceNumber,
-                  handleChange: (text, id) => handleChange(text, id, 'invoice'),
-                  placeHolder: 'Enter invoice no.',
-                }
-              : {
-                  list: item.invoiceLines.map((x) => {
-                    return { id: x.invoiceId, mainText: x.invoiceNumber };
-                  }),
-                  selectedValue: {
-                    id: item.selectedInvoice.invoiceId,
-                    mainText: item.selectedInvoice.invoiceNumber,
-                  },
-                  onSelect: handleSelect,
-                }
-            : item?.selectedInvoice?.invoiceNumber,
-          category:
-            item?.category === 'expired' ? (
-              <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
-            ) : (
-              'Not Expired'
-            ),
-          quantity: isEditMode
-            ? {
-                default: item?.returnQty ?? 0,
-                handleChange: (text, id) => handleChange(text, id, 'returnQty'),
-              }
-            : item?.returnQty ?? 0,
-          delete: (
-            <TouchableOpacity
-              onPress={() =>
-                setData(
-                  data.map((x) => {
-                    return x.id === item.id
-                      ? { ...x, deleted: true, returnQty: 0 }
-                      : x;
-                  })
-                )
-              }
-            >
-              <Image source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }} />
-            </TouchableOpacity>
-          ),
-        };
-      });
-  };
-
-  const selectedPrincipalName = selectedPrincipal?.spaceName;
-
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
     if (!selectedPrincipal?.isCfa) {
@@ -336,23 +238,39 @@ export const ManualReturnScreen: React.FC = () => {
     <View style={{ paddingHorizontal: 10, flex: 1, paddingBottom: 10 }}>
       <ReturnDetailsHeader
         status={'DRAFT'}
-        isNew={true}
+        isNew={_.isUndefined(returnDetails)}
         isEmpty={
-          _.isEmpty(data) ||
-          data.some((x) => _.isUndefined(x.returnQty) || x.returnQty === 0)
+          _.isEmpty(returnLines) ||
+          returnLines?.some(
+            (x) => _.isUndefined(x.quantity) || x.quantity === 0
+          )
         }
-        isEdit={isEditMode}
-        setIsEdit={setIsEditMode}
+        isEdit={isEdit}
+        setIsEdit={setIsEdit}
         goBack={goBack}
-        cfaId={selectedCfa?.id}
+        cfaId={returnDetails?.cfaId || selectedCfa?.id}
+        returnLines={returnLines}
+        refNumber={returnDetails?.refNumber}
       />
       <ReturnDetailsSummary
         status={'DRAFT'}
-        createdByName={'You'}
-        createdAt={moment().format('DD/MM/YYYY, hh:mm A')}
+        createdByName={returnDetails?.createdBy || 'You'}
+        createdAt={
+          returnDetails?.createdAt
+            ? moment(returnDetails?.createdAt).format('DD/MM/YYYY, hh:mm A')
+            : moment().format('DD/MM/YYYY, hh:mm A')
+        }
         source={'manual'}
-        returnAmt={sum(data.map((x) => x.pts))}
-        skuCount={data.length !== 0 ? data.length.toString() : '-'}
+        returnAmt={sum(
+          returnLines?.map(
+            (x) =>
+              x?.selectedInvoice?.listPrice ||
+              Number(x?.selectedBatch?.listPrice)
+          )
+        )}
+        skuCount={
+          returnLines?.length !== 0 ? returnLines?.length.toString() : '-'
+        }
         cfaName={
           selectedPrincipal?.isCfa ? selectedCustomer?.name : selectedCfa?.name
         }
@@ -364,7 +282,7 @@ export const ManualReturnScreen: React.FC = () => {
           borderRadius: 4,
         }}
       >
-        <View style={{ paddingHorizontal: 20 }}>
+        <View style={{ paddingHorizontal: 20, zIndex: -1 }}>
           <CustomHeader
             left={['search']}
             right={['filter', 'calendar']}
@@ -416,31 +334,22 @@ export const ManualReturnScreen: React.FC = () => {
               values are exclusive of tax.
             </Text>
           </View>
-          <View style={{ flex: 1 }}>
-            <AllInclusiveTable
-              columns={columns}
-              data={getRowDataMap(
-                !isEditMode && !_.isEmpty(searchKeyList) ? searchedData : data
-              )}
+          {_.isEmpty(returnLines) && searchResults?.isLoading ? (
+            <LoadingSpinner size={'large'} />
+          ) : (
+            <ReturnDraftList
+              columnConfig={isEdit ? createColumnConfig : submitColumnConfig}
+              data={
+                !isEdit && !_.isEmpty(searchKeyList)
+                  ? searchedData
+                  : returnLines
+              }
+              setData={setReturnLines}
+              isEdit={isEdit}
             />
-            {_.isEmpty(data) ? (
-              <EmptyView
-                image={SVGS.SearchView}
-                header={'Search with batch number and add to Return'}
-                subHeader={' '}
-              />
-            ) : null}
-          </View>
+          )}
         </View>
       </LinearGradientCard>
-      <ProductDetailsDrawer
-        open={openDrawer}
-        closeDrawer={() => {
-          setOpenDrawer(false);
-          setProductId(0);
-        }}
-        selectedId={productId}
-      />
     </View>
   );
 };

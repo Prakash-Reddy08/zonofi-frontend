@@ -65,13 +65,15 @@ export const returnsApi = Api.injectEndpoints({
                 })
               );
 
-              const cfaIdsInputItems = response?.data?.cfaIds?.map((x, i) => {
-                return {
-                  id: x.cfaId,
-                  value: x.cfaName,
-                  selected: false,
-                };
-              });
+              const cfaIdsInputItems = response?.data?.cfaIds
+                ?.filter((cfa) => cfa.cfaName)
+                ?.map((x, i) => {
+                  return {
+                    id: x.cfaId,
+                    value: x.cfaName,
+                    selected: false,
+                  };
+                });
               dispatch(
                 addListInputItems({
                   inputItems: cfaIdsInputItems,
@@ -103,7 +105,10 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
-    createReturn: builder.mutation<ReturnOrder, CreateReturnRequest>({
+    createReturn: builder.mutation<
+      { returnOrder: ReturnOrder; errors: [] },
+      CreateReturnRequest
+    >({
       query(arg) {
         const { sellerWorkspace, ...body } = arg;
         return {
@@ -138,12 +143,13 @@ export const returnsApi = Api.injectEndpoints({
       {
         sellerWorkspaceId: string;
         customerId: string;
+        userType: string;
       }
     >({
       query(arg) {
-        const { sellerWorkspaceId, customerId } = arg;
+        const { sellerWorkspaceId, ...params } = arg;
         const body = {
-          customerId,
+          ...params,
           filters: {
             importSources: ['manual'],
             status: ['DRAFT'],
@@ -159,15 +165,15 @@ export const returnsApi = Api.injectEndpoints({
       },
     }),
     approveReturn: builder.mutation<any, ApproveReturnRequest>({
-      query(args){
+      query(args) {
         const { sellerWorkspaceId, ...body } = args;
         return {
           url: `claims/return-orders/update/return-order/${sellerWorkspaceId}`,
           method: 'POST',
           body: body,
-        }
-      }
-    })
+        };
+      },
+    }),
   }),
 });
 
@@ -179,5 +185,5 @@ export const {
   useSubmitReturnByCustomerMutation,
   useDeleteReturnMutation,
   useGetManualReturnsMutation,
-  useApproveReturnMutation
+  useApproveReturnMutation,
 } = returnsApi;

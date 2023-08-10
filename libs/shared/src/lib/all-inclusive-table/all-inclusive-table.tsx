@@ -92,7 +92,7 @@ export const AllInclusiveTable = (props: any) => {
   return (
     <div
       style={{
-        height: '100%',
+        height: data?.length ? '100%': 'auto',
         width: isExpandable ? '96%' : '100%',
         marginLeft: isExpandable && '2%',
         overflow: 'auto',
