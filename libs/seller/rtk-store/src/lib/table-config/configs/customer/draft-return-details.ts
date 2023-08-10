@@ -6,9 +6,9 @@ export const customerDraftReturnConfig: Record<
 > = {
   batchNumber: { name: 'Batch Number' },
   title: { name: 'Product Title & SKU Code', field: 'multiLine' },
-  expiryDate: { name: 'Expiry Date' },
+  expiryDate: { name: 'Expiry Date', sortField: 'expiryDate' },
   pts: { name: 'P. PTS', sortField: 'pts' },
   invoiceNumber: { name: 'Invoice Number' },
   category: { name: 'Category' },
-  quantity: { name: 'Return Qty', alignment: 'center' },
+  quantity: { name: 'Return Qty', alignment: 'center', sortField: 'qty' },
 };

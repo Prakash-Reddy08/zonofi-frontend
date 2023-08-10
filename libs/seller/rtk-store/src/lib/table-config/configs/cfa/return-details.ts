@@ -24,7 +24,7 @@ export const cfaReturnDetailsConfig: Record<
   quantity: {
     name: 'Qty',
     alignment: 'flex-end',
-    sortField: 'orderedQty',
+    sortField: 'qty',
   },
   type: { name: 'Type', sortField: '' },
   status: { name: 'Status' },
