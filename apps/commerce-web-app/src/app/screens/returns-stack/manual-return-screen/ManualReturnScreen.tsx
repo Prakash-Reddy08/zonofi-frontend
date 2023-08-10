@@ -303,21 +303,19 @@ export const ManualReturnScreen: React.FC = () => {
               values are exclusive of tax.
             </Text>
           </View>
-          {_.isEmpty(data) && searchResults?.isLoading ? (
-            <LoadingSpinner size={'large'} />
-          ) : (
-            <ReturnDraftList
-              columnConfig={
-                isEditMode ? createColumnConfig : submitColumnConfig
-              }
-              data={
-                !isEditMode && !_.isEmpty(searchKeyList) ? searchedData : data
-              }
-              setData={setData}
-              isEdit={isEditMode}
-            />
-          )}
         </View>
+        {_.isEmpty(data) && searchResults?.isLoading ? (
+          <LoadingSpinner size={'large'} />
+        ) : (
+          <ReturnDraftList
+            columnConfig={isEditMode ? createColumnConfig : submitColumnConfig}
+            data={
+              !isEditMode && !_.isEmpty(searchKeyList) ? searchedData : data
+            }
+            setData={setData}
+            isEdit={isEditMode}
+          />
+        )}
       </LinearGradientCard>
     </View>
   );
