@@ -54,10 +54,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             list: [{ id: item?.batchId, mainText: item?.batchNumber }],
           }
         ) : (
-          <View style={styles.textWrapper}>
-            {item?.batchNumber ?? '-'}
-            {/* <ReturnTooltipTag tagType={item?.status?.toUpperCase()} /> */}
-          </View>
+          <View style={styles.textWrapper}>{item?.batchNumber ?? '-'}</View>
         ),
         title: [
           item?.productVariant?.name,
@@ -83,20 +80,15 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           ? { default: item?.quantity, handleChange: () => {} }
           : item?.quantity,
         expiryDate: '-',
-        invoiceNumber: item?.invoiceLineSummary?.invoiceLines?.[0]?.invoiceNumber ?? '-',
+        invoiceNumber:
+          item?.invoiceLineSummary?.invoiceLines?.[0]?.invoiceNumber ?? '-',
         pts: getFormattedAmount(Number(item?.unitPrice)),
-        category: (
-          <Text
-            style={{
-              color:
-                item?.category?.toLowerCase() === 'expired'
-                  ? theme.status.danger
-                  : theme.status.default,
-            }}
-          >
-            {item?.category?.toUpperCase()}
-          </Text>
-        ),
+        category:
+          item?.category === 'expired' ? (
+            <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+          ) : (
+            'Not Expired'
+          ),
         cfaType: !_.isEmpty(item?.cfaType) ? item?.cfaType : '-',
         cfaRemarks: '-',
         categoryExpiry: [

@@ -1,0 +1,205 @@
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { CreateReturnData } from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  AllInclusiveTable,
+  ColumnConfig,
+  ColumnKey,
+  ThemeContext,
+  colors,
+  getFormattedAmount,
+} from '@zonofi/shared';
+import _ from 'lodash';
+import moment from 'moment';
+import React, { useContext, useState } from 'react';
+import { Text, TouchableOpacity, Image } from 'react-native';
+import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
+
+/* eslint-disable-next-line */
+export interface ReturnDraftListProps {
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  data: CreateReturnData[];
+  setData: (val: CreateReturnData[]) => void;
+  isEdit?: boolean;
+}
+
+export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
+  columnConfig,
+  data,
+  setData,
+  isEdit = true,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  const [openDrawer, setOpenDrawer] = useState(false);
+  const [productId, setProductId] = useState(0);
+
+  const columns = useReactTableCell(
+    columnConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {}
+  );
+
+  const handleChange = (txt: string, id: string, field: string) => {
+    const temp = data.map((x) => {
+      return x.id === id
+        ? field === 'returnQty'
+          ? { ...x, quantity: !_.isNaN(Number(txt)) ? Number(txt) : 0 }
+          : field === 'invoice'
+          ? {
+              ...x,
+              selectedInvoice: { ...x.selectedInvoice, invoiceNumber: txt },
+            }
+          : x
+        : x;
+    });
+    setData(temp);
+  };
+
+  const handleSelect = (id: string, selectedId: string, field: string) => {
+    const temp = data.map((x) => {
+      return x.id === id
+        ? field === 'invoice'
+          ? {
+              ...x,
+              selectedInvoice: x.selectedBatch?.invoiceLines?.find(
+                (invoice) => invoice.invoiceId === selectedId
+              ),
+            }
+          : field === 'batch'
+          ? {
+              ...x,
+              selectedBatch:
+                x.batches?.find((batch) => batch.id === selectedId) ||
+                x.selectedBatch,
+            }
+          : x
+        : x;
+    });
+    setData(temp);
+  };
+
+  const getRowDataMap = (data: CreateReturnData[]) => {
+    return data
+      .filter((x) => !x.deleted)
+      .map((item) => {
+        const batchList = item.batches.map((x) => {
+          return { id: x.id, mainText: x.batchCode };
+        });
+        const invoiceList = item.selectedBatch?.invoiceLines?.map((x) => {
+          return { id: x.invoiceId, mainText: x.invoiceNumber };
+        });
+        return {
+          id: item?.id,
+          batchNumber: isEdit
+            ? {
+                list: batchList,
+                selectedValue: {
+                  id: item?.selectedBatch?.id,
+                  mainText: item?.selectedBatch?.batchCode,
+                },
+                onSelect: (id: string, selectedId: string) =>
+                  handleSelect(id, selectedId, 'batch'),
+              }
+            : item?.selectedBatch.batchCode,
+          title: [
+            item?.productVariant?.name,
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.steelBlue.color,
+                textDecorationLine: 'underline',
+                fontSize: 12,
+              }}
+              onPress={() => {
+                setProductId(item?.productVariant?.id);
+                setOpenDrawer(true);
+              }}
+            >
+              {item?.productVariant?.sku}
+            </Text>,
+          ],
+          expiryDate: moment(item?.selectedBatch?.expiryDate).format(
+            'DD/MM/YYYY'
+          ),
+          pts: getFormattedAmount(
+            item?.selectedInvoice?.listPrice ||
+              Number(item?.selectedBatch?.listPrice)
+          ),
+          invoiceNumber: isEdit
+            ? _.isEmpty(item.selectedBatch?.invoiceLines)
+              ? {
+                  default: item?.selectedInvoice?.invoiceNumber,
+                  handleChange: (text: string, id: string) =>
+                    handleChange(text, id, 'invoice'),
+                  placeHolder: 'Enter invoice no.',
+                }
+              : {
+                  list: invoiceList,
+                  selectedValue: {
+                    id: item?.selectedInvoice?.invoiceId,
+                    mainText: item?.selectedInvoice?.invoiceNumber,
+                  },
+                  onSelect: (id: string, selectedId: string) =>
+                    handleSelect(id, selectedId, 'invoice'),
+                }
+            : item?.selectedInvoice?.invoiceNumber,
+          category:
+            item?.selectedBatch?.category === 'expired' ? (
+              <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+            ) : (
+              'Not Expired'
+            ),
+          quantity: isEdit
+            ? {
+                default: item?.quantity ?? 0,
+                handleChange: (text: string, id: string) =>
+                  handleChange(text, id, 'returnQty'),
+              }
+            : item?.quantity ?? 0,
+          delete: (
+            <TouchableOpacity
+              onPress={() =>
+                setData(
+                  data.map((x) => {
+                    return x.id === item.id
+                      ? { ...x, deleted: true, returnQty: 0 }
+                      : x;
+                  })
+                )
+              }
+            >
+              <Image source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }} />
+            </TouchableOpacity>
+          ),
+        };
+      });
+  };
+
+  return (
+    <>
+      <AllInclusiveTable columns={columns} data={getRowDataMap(data)} />
+      {_.isEmpty(data) ? (
+        <EmptyView
+          image={SVGS.SearchView}
+          header={'Search with batch number and add to Return'}
+          subHeader={' '}
+        />
+      ) : null}
+      <ProductDetailsDrawer
+        open={openDrawer}
+        closeDrawer={() => {
+          setOpenDrawer(false);
+          setProductId(0);
+        }}
+        selectedId={productId}
+      />
+    </>
+  );
+};
+
+export default ReturnDraftList;

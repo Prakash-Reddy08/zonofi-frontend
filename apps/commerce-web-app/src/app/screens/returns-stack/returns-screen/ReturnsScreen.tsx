@@ -122,6 +122,7 @@ export const ReturnsScreen: React.FC = () => {
     fetchManualReturn({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       customerId: selectedPrincipal?.inviteId,
+      userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
     });
   }, [selectedPrincipal]);
 

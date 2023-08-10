@@ -137,12 +137,13 @@ export const returnsApi = Api.injectEndpoints({
       {
         sellerWorkspaceId: string;
         customerId: string;
+        userType: string;
       }
     >({
       query(arg) {
-        const { sellerWorkspaceId, customerId } = arg;
+        const { sellerWorkspaceId, ...params } = arg;
         const body = {
-          customerId,
+          ...params,
           filters: {
             importSources: ['manual'],
             status: ['DRAFT'],
