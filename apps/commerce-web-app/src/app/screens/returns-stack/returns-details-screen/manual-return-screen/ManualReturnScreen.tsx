@@ -36,7 +36,28 @@ import moment from 'moment';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
 
-export const ManualReturnScreen: React.FC = () => {
+interface ManualReturnScreenProps {
+  isEdit: boolean;
+  setIsEdit: (val: boolean) => void;
+  returnLines: CreateReturnData[];
+  setReturnLines: (val: CreateReturnData[]) => void;
+  returnDetails?: {
+    id: number;
+    refNumber: string;
+    cfaId: string;
+    cfaName: string;
+    createdBy: string;
+    createdAt: string;
+  };
+}
+
+export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
+  isEdit,
+  setIsEdit,
+  returnLines,
+  setReturnLines,
+  returnDetails,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -61,10 +82,8 @@ export const ManualReturnScreen: React.FC = () => {
   });
   const [showSearchCard, setShowSearchCard] = useState(false);
 
-  const [data, setData] = useState<CreateReturnData[]>([]);
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
-  const [isEditMode, setIsEditMode] = useState(true);
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
 
   let payload: BatchSearchRequest = {
@@ -78,7 +97,7 @@ export const ManualReturnScreen: React.FC = () => {
   };
 
   const handleSearchEnter = () => {
-    if (isEditMode) {
+    if (isEdit) {
       if (selectedCategory === 'batch') {
         payload = { ...payload, batchCodes: searchKeyList };
         search(payload);
@@ -99,11 +118,13 @@ export const ManualReturnScreen: React.FC = () => {
       let temp: CreateReturnData[] = [];
       const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
       if (selectedCategory === 'batch') {
-        temp = data.filter((x) =>
+        temp = returnLines.filter((x) =>
           searchKeys.includes(x.selectedBatch.batchCode.toLowerCase())
         );
       } else if (selectedCategory === 'product') {
-        temp = data.filter((x) => searchKeys.includes(x.productVariant.sku));
+        temp = returnLines.filter((x) =>
+          searchKeys.includes(x.productVariant.sku)
+        );
       }
       setSearchedData(temp);
     }
@@ -111,7 +132,7 @@ export const ManualReturnScreen: React.FC = () => {
 
   useEffect(() => {
     if (searchResults.isSuccess && searchResults.data) {
-      const allIds = data.map((x) => x.id);
+      const allIds = returnLines.map((x) => x.id);
       const temp: CreateReturnData[] = searchResults.data
         .filter((item) => !allIds.includes(item.id))
         .map((x) => {
@@ -132,7 +153,7 @@ export const ManualReturnScreen: React.FC = () => {
           }
           return obj;
         });
-      setData([...data, ...temp]);
+      setReturnLines([...returnLines, ...temp]);
       const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
       let allValues: string[] = [];
       if (selectedCategory === 'batch') {
@@ -217,29 +238,39 @@ export const ManualReturnScreen: React.FC = () => {
     <View style={{ paddingHorizontal: 10, flex: 1, paddingBottom: 10 }}>
       <ReturnDetailsHeader
         status={'DRAFT'}
-        isNew={true}
+        isNew={_.isUndefined(returnDetails)}
         isEmpty={
-          _.isEmpty(data) ||
-          data.some((x) => _.isUndefined(x.quantity) || x.quantity === 0)
+          _.isEmpty(returnLines) ||
+          returnLines?.some(
+            (x) => _.isUndefined(x.quantity) || x.quantity === 0
+          )
         }
-        isEdit={isEditMode}
-        setIsEdit={setIsEditMode}
+        isEdit={isEdit}
+        setIsEdit={setIsEdit}
         goBack={goBack}
-        cfaId={selectedCfa?.id}
+        cfaId={returnDetails?.cfaId || selectedCfa?.id}
+        returnLines={returnLines}
+        refNumber={returnDetails?.refNumber}
       />
       <ReturnDetailsSummary
         status={'DRAFT'}
-        createdByName={'You'}
-        createdAt={moment().format('DD/MM/YYYY, hh:mm A')}
+        createdByName={returnDetails?.createdBy || 'You'}
+        createdAt={
+          returnDetails?.createdAt
+            ? moment(returnDetails?.createdAt).format('DD/MM/YYYY, hh:mm A')
+            : moment().format('DD/MM/YYYY, hh:mm A')
+        }
         source={'manual'}
         returnAmt={sum(
-          data.map(
+          returnLines?.map(
             (x) =>
               x?.selectedInvoice?.listPrice ||
               Number(x?.selectedBatch?.listPrice)
           )
         )}
-        skuCount={data.length !== 0 ? data.length.toString() : '-'}
+        skuCount={
+          returnLines?.length !== 0 ? returnLines?.length.toString() : '-'
+        }
         cfaName={
           selectedPrincipal?.isCfa ? selectedCustomer?.name : selectedCfa?.name
         }
@@ -303,19 +334,21 @@ export const ManualReturnScreen: React.FC = () => {
               values are exclusive of tax.
             </Text>
           </View>
+          {_.isEmpty(returnLines) && searchResults?.isLoading ? (
+            <LoadingSpinner size={'large'} />
+          ) : (
+            <ReturnDraftList
+              columnConfig={isEdit ? createColumnConfig : submitColumnConfig}
+              data={
+                !isEdit && !_.isEmpty(searchKeyList)
+                  ? searchedData
+                  : returnLines
+              }
+              setData={setReturnLines}
+              isEdit={isEdit}
+            />
+          )}
         </View>
-        {_.isEmpty(data) && searchResults?.isLoading ? (
-          <LoadingSpinner size={'large'} />
-        ) : (
-          <ReturnDraftList
-            columnConfig={isEditMode ? createColumnConfig : submitColumnConfig}
-            data={
-              !isEditMode && !_.isEmpty(searchKeyList) ? searchedData : data
-            }
-            setData={setData}
-            isEdit={isEditMode}
-          />
-        )}
       </LinearGradientCard>
     </View>
   );

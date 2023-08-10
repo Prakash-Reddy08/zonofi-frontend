@@ -95,13 +95,13 @@ export interface BatchSearchResponse {
   id: string;
   batchCode: string;
   expiryDate: string;
-  manufactureDate: string;
-  packsizes: number;
-  divisionId: string;
-  listPrice: string;
+  manufactureDate?: string;
+  packsizes?: number;
+  divisionId?: string;
+  listPrice?: string;
   category: string;
-  productVariantId: number;
-  productVariant: ProductVariant;
+  productVariantId?: number;
+  productVariant?: ProductVariant;
   invoiceLines?: InvoiceLine[];
 }
 
@@ -138,6 +138,8 @@ export interface CreateReturnData {
   selectedInvoice?: InvoiceLine;
   quantity: number;
   deleted: boolean;
+  type?: string;
+  status?: string;
 }
 
 export interface CreateReturnLine {
@@ -282,15 +284,15 @@ export interface DeleteReturnRequest {
 
 export interface ApproveReturnRequest {
   sellerWorkspaceId: string;
-  customerId: string
-  status: string
-  returnOrderId: number
-  lines: ApproveReturnLine[]
+  customerId: string;
+  status: string;
+  returnOrderId: number;
+  lines: ApproveReturnLine[];
 }
 
 export interface ApproveReturnLine {
-  productVariantId: number
-  quantity: number
-  returnType: string
-  status: string
+  productVariantId: number;
+  quantity: number;
+  returnType: string;
+  status: string;
 }

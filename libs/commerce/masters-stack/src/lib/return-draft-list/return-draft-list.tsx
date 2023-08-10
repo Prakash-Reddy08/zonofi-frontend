@@ -5,6 +5,8 @@ import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
+  ExpiredReturnType,
+  NotExpiredReturnType,
   ThemeContext,
   colors,
   getFormattedAmount,
@@ -12,7 +14,7 @@ import {
 import _ from 'lodash';
 import moment from 'moment';
 import React, { useContext, useState } from 'react';
-import { Text, TouchableOpacity, Image } from 'react-native';
+import { Text, TouchableOpacity, Image, View } from 'react-native';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 
 /* eslint-disable-next-line */
@@ -87,7 +89,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     return data
       .filter((x) => !x.deleted)
       .map((item) => {
-        const batchList = item.batches.map((x) => {
+        const batchList = item?.batches?.map((x) => {
           return { id: x.id, mainText: x.batchCode };
         });
         const invoiceList = item.selectedBatch?.invoiceLines?.map((x) => {
@@ -161,6 +163,77 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   handleChange(text, id, 'returnQty'),
               }
             : item?.quantity ?? 0,
+          status: isEdit
+            ? {
+                list: [
+                  {
+                    id: '1',
+                    mainText: 'Accept',
+                    icon: (
+                      <Image
+                        source={{ uri: SVGS.AcceptTick, height: 12, width: 12 }}
+                      />
+                    ),
+                    textStyle: {
+                      ...theme.fontConfig.bold,
+                      fontSize: 10,
+                      color: theme.status.success,
+                      lineHeight: 16,
+                    },
+                  },
+                  {
+                    id: '2',
+                    mainText: 'Reject',
+                    icon: (
+                      <Image
+                        source={{
+                          uri: SVGS.RejectCross,
+                          height: 12,
+                          width: 12,
+                        }}
+                      />
+                    ),
+                    textStyle: {
+                      ...theme.fontConfig.bold,
+                      fontSize: 10,
+                      color: theme.status.danger,
+                      lineHeight: 16,
+                    },
+                  },
+                ],
+                disable: true,
+              }
+            : '-',
+          type: isEdit
+            ? {
+                list:
+                  item?.selectedBatch?.category === 'expired'
+                    ? Object.keys(ExpiredReturnType).map((x, i) => {
+                        return {
+                          id: i,
+                          mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
+                        };
+                      })
+                    : Object.keys(NotExpiredReturnType).map((x, i) => {
+                        return {
+                          id: i,
+                          mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
+                        };
+                      }),
+              }
+            : '-',
+          actions: (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Image
+                source={{ uri: SVGS.Comment, height: 16, width: 16 }}
+                style={{ marginHorizontal: 3 }}
+              />
+              <Image
+                source={{ uri: SVGS.AddCircle, height: 16, width: 16 }}
+                style={{ marginHorizontal: 3 }}
+              />
+            </View>
+          ),
           delete: (
             <TouchableOpacity
               onPress={() =>
@@ -182,7 +255,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
   return (
     <>
-      <AllInclusiveTable columns={columns} data={getRowDataMap(data)} />
+      <AllInclusiveTable columns={columns} data={getRowDataMap(data || [])} />
       {_.isEmpty(data) ? (
         <EmptyView
           image={SVGS.SearchView}

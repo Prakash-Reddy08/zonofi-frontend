@@ -1,6 +1,8 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  CategoryEnum,
   CustomSvg,
+  ErrorVariants,
   LoadingSpinner,
   ThemeContext,
   colors,
@@ -16,7 +18,9 @@ import {
   useDeleteReturnMutation,
   useSubmitReturnByCustomerMutation,
   useApproveReturnMutation,
-  ReturnOrderLine,
+  CreateReturnData,
+  dispatch,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
@@ -34,7 +38,7 @@ export interface ReturnDetailsHeaderProps {
   goBack: () => void;
   refNumber?: string;
   cfaId?: string;
-  returnLines?: any[];
+  returnLines?: CreateReturnData[];
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -66,12 +70,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [approveReturn, approveResponse] = useApproveReturnMutation();
 
   const onApprove = () => {
-    let lines = returnLines?.map((item) => {
+    const lines = returnLines?.map((item) => {
       return {
-        productVariantId: item?.productVariantId,
-        quantity: item?.quantity || item?.returnQty || 0,
-        returnType: '',
-        status: item?.status,
+        productVariantId: item?.productVariant.id,
+        quantity: item?.quantity || 0,
+        returnType: item?.type || '',
+        status: item?.status || '',
       };
     });
     approveReturn({
@@ -92,12 +96,15 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       orderPlacedAt: moment().format('YYYY/MM/DD'),
       lines: returnLines?.map((item) => {
         return {
-          productVariantId: item?.productVariantId,
+          productVariantId: item?.productVariant.id,
           invoiceId: item?.selectedInvoice?.invoiceId,
           batchId: item?.id,
-          quantity: item?.quantity || item?.returnQty || 0,
+          quantity: item?.quantity || 0,
           invoiceNumber: item?.selectedInvoice?.invoiceNumber,
-          category: item?.category === 'expired' ? 'E' : 'NE',
+          category:
+            item?.selectedBatch?.category === 'expired'
+              ? CategoryEnum.Expired
+              : CategoryEnum.NotExpired,
         };
       }),
     });
@@ -113,21 +120,50 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onSubmit = () => {
-    if (createResponse?.data?.id || id) {
+    if (createResponse?.data?.returnOrder?.id || id) {
       submitReturn({
         sellerWorkspace: selectedPrincipal.sellerId,
-        returnOrderId: createResponse?.data?.id || id || 0,
+        returnOrderId: createResponse?.data?.returnOrder?.id || id || 0,
         status: 'SUBMITTED',
         customerId: selectedPrincipal?.inviteId,
       });
     }
   };
+  useEffect(() => {
+    if (createResponse.isSuccess && createResponse.data) {
+      setIsEdit && setIsEdit(false);
+    }
+  }, [createResponse]);
 
   useEffect(() => {
     if (submitResponse.isSuccess && submitResponse.data) {
       setOpenSuccessModal(true);
     }
   }, [submitResponse]);
+
+  useEffect(() => {
+    if (deleteResponse?.data?.success) {
+      goBack();
+      dispatch(
+        showToast({
+          message: `${deleteResponse?.data?.message}`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    } else if (deleteResponse?.isError) {
+      setDeleteWarning(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${(deleteResponse?.error as any)?.data?.message}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [deleteResponse]);
 
   useEffect(() => {
     // console.log('approveResponse: ', approveResponse);
@@ -325,7 +361,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                 ...theme.fontConfig.regular,
               }}
             >
-              {refNumber ?? '-'}
+              {refNumber ||
+                createResponse?.data?.returnOrder?.refOrderNumber ||
+                '-'}
             </Text>
           </TouchableOpacity>
           <View style={{ marginHorizontal: 10 }}>
