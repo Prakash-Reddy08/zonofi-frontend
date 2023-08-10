@@ -1,4 +1,4 @@
-import { invoiceLineSummary } from "../orders";
+import { invoiceLineSummary } from '../orders';
 
 export interface Returns {
   id: number;
@@ -88,6 +88,7 @@ export interface BatchSearchRequest {
   includeInvoice: boolean;
   productVariantIds: number[];
   customerId: string;
+  doPartialSearch: boolean;
 }
 
 export interface BatchSearchResponse {
