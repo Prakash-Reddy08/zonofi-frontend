@@ -5,7 +5,7 @@ import { Colors } from '../colors';
 import _ from 'lodash';
 import InvoiceDetailsHeader from './InvoiceDetailsHeader';
 import InvoiceMainDetails from './InvoiceMainDetails';
-import { PaymentsTable } from './PaymentsTable';
+import PaymentsTable from './PaymentsTable/Table';
 import { STRINGS } from '../strings';
 import { AlertMessage } from '../../AlertMessage';
 import ShareModal from '../ShareModal';

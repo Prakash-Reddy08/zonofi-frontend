@@ -370,9 +370,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         display: 'flex',
                       }}
                     >
-                      {additionalOffers.map((item) => {
+                      {additionalOffers.map((item, index) => {
                         if (_.isString(item)) {
-                          getTag(item, item === 'New' ? SVGS.New : SVGS.Folder, index);
+                          return getTag(item, item === 'New' ? SVGS.New : SVGS.Folder, index);
                         } else {
                           return (
                             <OfferTooltip
