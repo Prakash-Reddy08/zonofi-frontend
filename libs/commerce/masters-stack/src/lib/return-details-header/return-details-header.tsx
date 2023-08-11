@@ -71,6 +71,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
   const [approveReturn, approveResponse] = useApproveReturnMutation();
 
+  const returnId = useMemo(
+    () => createResponse?.data?.returnOrder?.id || id || 0,
+    [createResponse?.data, id]
+  );
+
   const onApprove = () => {
     const lines = returnLines?.map((item) => {
       return {
@@ -84,7 +89,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       customerId: String(customerId),
       status: 'IN_REVIEW',
-      returnOrderId: Number(id),
+      returnOrderId: returnId,
       lines: lines,
     });
   };
@@ -122,10 +127,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onSubmit = () => {
-    if (createResponse?.data?.returnOrder?.id || id) {
+    if (returnId !== 0) {
       submitReturn({
         sellerWorkspace: selectedPrincipal.sellerId,
-        returnOrderId: createResponse?.data?.returnOrder?.id || id || 0,
+        returnOrderId: returnId,
         status: 'SUBMITTED',
         customerId: selectedPrincipal?.inviteId,
       });
@@ -269,7 +274,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           </View>
         );
       case 'DRAFT':
-        return isNew ? (
+        return isNew && returnId === 0 ? (
           actionButton(
             'Create Return',
             colors.steelBlue.color,
