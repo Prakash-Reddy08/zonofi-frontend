@@ -189,8 +189,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const getRowCellDataMap = (data: ProductVariants[]) => {
   
     return data.map((product, index) => {
-      console.log('product Promotion => ', product?.promotions?.[0]?.freeQtyASC, product?.promotions);
-
       const productInACart =
         orderLines.find(
           (x: POLineData) => Number(x?.productVariantId) === product?.id
