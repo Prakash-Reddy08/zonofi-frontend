@@ -260,6 +260,8 @@ export interface FetchReturnOrderDetailsResponse {
   importSource: string;
   lines?: ReturnOrderLine[];
   invoiceLineSummary?: ReturnInvoiceLineSummary;
+  batchNumberList:string[];
+  statusList:string[];
 }
 
 export interface ReturnInvoiceLineSummary {

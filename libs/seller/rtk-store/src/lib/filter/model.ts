@@ -23,6 +23,7 @@ export enum ListInputItemOptions {
   cfaCustomers = 'Customers',
   importSources = 'Import Sources',
   returnStatus = 'Order Status',
+  batchNumbers = 'Batch Numbers'
   
 }
 

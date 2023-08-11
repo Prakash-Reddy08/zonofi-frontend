@@ -187,9 +187,8 @@ export const OtherReturnDetailsScreen: React.FC<
               heading={{ text: 'Return Details' }}
               filter={{
                 listInputItemOptions: [
-                  ListInputItemOptions.invoice,
-                  ListInputItemOptions.scheme,
-                  ListInputItemOptions.divisions,
+                  ListInputItemOptions.batchNumbers,
+                  ListInputItemOptions.returnStatus,
                 ],
                 stringInputItemOptions: [],
               }}
