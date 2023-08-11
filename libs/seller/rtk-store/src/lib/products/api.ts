@@ -14,6 +14,7 @@ import {
   RecommendedProductsResponse,
   RecommendedProductsParams,
   UpdateRecommendedProductRequest,
+  RecommendedProducts,
 } from './model';
 
 export const productsApi = Api.injectEndpoints({
@@ -183,7 +184,7 @@ export const productsApi = Api.injectEndpoints({
       }),
     }),
     getRecommendedProducts: builder.query<
-      RecommendedProductsResponse[],
+      RecommendedProductsResponse,
       {
         workspaceId: string;
         params: RecommendedProductsParams;
@@ -196,7 +197,7 @@ export const productsApi = Api.injectEndpoints({
       }),
     }),
     updateRecommendedProduct: builder.mutation<
-      RecommendedProductsResponse,
+      RecommendedProducts,
       UpdateRecommendedProductRequest
     >({
       query: (args) => ({
