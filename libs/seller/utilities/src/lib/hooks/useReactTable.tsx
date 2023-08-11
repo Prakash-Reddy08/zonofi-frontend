@@ -343,6 +343,8 @@ export const useReactTableCell = (
             optionList={value.list}
             initialValue={value.selectedValue || value.list[0]}
             disableSearch={value?.disable}
+            onPress={() => value?.generateList(data?.row.original?.id)}
+            onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
           />
         ) : null;
       case 'textinput':
@@ -380,6 +382,7 @@ export const useReactTableCell = (
             optionList={value.list}
             initialValue={value.selectedValue || value.list[0]}
             onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
+            disableSearch={value?.disable}
           />
         ) : (
           <View

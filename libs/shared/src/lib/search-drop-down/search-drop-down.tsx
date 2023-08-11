@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   TouchableOpacity,
   StyleSheet,
@@ -13,7 +13,7 @@ import Icon from 'react-native-easy-icon';
 import { DropDownOptions } from '../types';
 import { Text } from 'react-native';
 import { isWeb } from '../helpers';
-import _ from 'lodash';
+import _, { min } from 'lodash';
 import { Modal } from 'react-bootstrap';
 
 /* eslint-disable-next-line */
@@ -22,10 +22,10 @@ export interface SearchDropDownProps {
   initialValue?: DropDownOptions;
   disabled?: boolean;
   onSelect?: (id: string) => void;
-  onSearch?: (searchKey: string) => DropDownOptions[];
   disableSearch?: boolean;
   backgroundColor?: string;
   borderless?: boolean;
+  onPress?: () => void;
 }
 
 export const SearchDropDown: React.FC<SearchDropDownProps> = ({
@@ -33,10 +33,10 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   initialValue,
   optionList,
   onSelect,
-  onSearch,
   disableSearch = false,
   backgroundColor,
   borderless = false,
+  onPress,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -47,6 +47,10 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   const [options, setOptions] = useState<DropDownOptions[]>(optionList);
   const [hoverId, setHoverId] = useState('');
   const [selectedItem, setSelectedItem] = useState<DropDownOptions>();
+  const listHeight = useMemo(
+    () => (min([options.length, 8]) || 1) * 32 + (disableSearch ? 0 : 70),
+    [options.length, disableSearch]
+  );
 
   useEffect(() => {
     if (
@@ -56,7 +60,7 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
     ) {
       setSelectedItem(optionList[0]);
     }
-  }, [disabled, optionList, disableSearch]);
+  }, [disabled, optionList, disableSearch, selectedItem]);
 
   useEffect(() => {
     if (initialValue) {
@@ -77,10 +81,14 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
           px: number,
           py: number
         ) => {
-          if (windowHeight > py + h + 32 * options.length ) {
+          if (windowHeight > py + h + listHeight) {
             setDropdown({ top: py + h, left: px, width: w });
           } else {
-            setDropdown({ top: py - (32 * options.length), left: px, width: w });
+            setDropdown({
+              top: py - listHeight,
+              left: px,
+              width: w,
+            });
           }
         }
       );
@@ -89,7 +97,12 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   };
 
   const toggleDropdown = (): void => {
-    focus ? setFocus(false) : openDropdown();
+    if (focus) {
+      setFocus(false);
+    } else {
+      openDropdown();
+      onPress && onPress();
+    }
   };
 
   const onItemPress = (id: string) => {
@@ -104,16 +117,12 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   useEffect(() => {
     let searchOptionList: DropDownOptions[] = optionList;
     if (searchKey.length > 2) {
-      if (onSearch) {
-        searchOptionList = onSearch(searchKey);
-      } else {
-        searchOptionList = optionList.filter((x) =>
-          x.mainText.toLowerCase().includes(searchKey.toLowerCase())
-        );
-      }
+      searchOptionList = optionList.filter((x) =>
+        x.mainText.toLowerCase().includes(searchKey.toLowerCase())
+      );
     }
     setOptions(searchOptionList);
-  }, [onSearch, optionList, searchKey]);
+  }, [optionList, searchKey]);
 
   const renderItem = (item: DropDownOptions) => {
     const textStyle = item.textStyle ?? {
@@ -172,7 +181,6 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
             backgroundColor: backgroundColor ?? theme.dropDown.background,
           },
         ]}
-        onPress={toggleDropdown}
         disabled={disabled}
       >
         {disableSearch ? (
@@ -217,6 +225,7 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
                 ...theme.fontConfig.regular,
                 paddingVertical: 5,
               }}
+              editable={false}
             />
           </TouchableOpacity>
         )}
@@ -245,13 +254,12 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
       <Modal
         show={focus}
         onHide={toggleDropdown}
-        onBackdropClick={toggleDropdown}
         style={{
           backgroundColor: theme.dropDown.background,
           top: dropdown.top,
           left: dropdown.left,
           width: dropdown.width,
-          maxHeight: hp(30),
+          maxHeight: listHeight,
           position: 'absolute',
           borderRadius: 6,
           borderTopLeftRadius: 0,
@@ -265,6 +273,33 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
           scrollEnabled={true}
           nestedScrollEnabled={true}
           style={{ height: '100%' }}
+          contentContainerStyle={{ height: listHeight }}
+          ListHeaderComponent={
+            !disableSearch ? (
+              <View style={styles.searchContainer}>
+                <Icon
+                  type="ionicon"
+                  name="search-sharp"
+                  color={theme.input.placeHolder}
+                  size={16}
+                  style={{ marginRight: 4 }}
+                />
+                <TextInput
+                  placeholder="Search"
+                  value={searchKey}
+                  onChangeText={(text) => setSearchKey(text)}
+                  placeholderTextColor={theme.input.placeHolder}
+                  style={{
+                    width: '90%',
+                    color: theme.text.primary,
+                    fontSize: 16,
+                    ...theme.fontConfig.regular,
+                    paddingVertical: 5,
+                  }}
+                />
+              </View>
+            ) : null
+          }
         />
       </Modal>
     </View>

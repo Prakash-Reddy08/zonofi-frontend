@@ -1,5 +1,11 @@
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { CreateReturnData } from '@zonofi/seller-rtk-store';
+import {
+  CreateReturnData,
+  getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
+  useAppSelector,
+  useBatchSearchMutation,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
@@ -37,6 +43,10 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   const [openDrawer, setOpenDrawer] = useState(false);
   const [productId, setProductId] = useState(0);
 
+  const [search] = useBatchSearchMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+
   const columns = useReactTableCell(
     columnConfig,
     () => {},
@@ -45,6 +55,28 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     '',
     () => {}
   );
+
+  const batchSearch = async (id: string, pvId: number) => {
+    const response = await search({
+      sellerWorkspace: selectedPrincipal?.sellerId,
+      batchCodes: [],
+      productVariantIds: [pvId],
+      includeProduct: true,
+      includeInvoice: true,
+      customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
+      doPartialSearch: true,
+    }).unwrap();
+    if (response) {
+      const temp = data.map((x) => {
+        return x.id === id ? { ...x, batches: response } : x;
+      });
+      setData(temp);
+      return response.map((x) => {
+        return { id: x.id, mainText: x.batchCode };
+      });
+    }
+    return undefined;
+  };
 
   const handleChange = (txt: string, id: string, field: string) => {
     const temp = data.map((x) => {
@@ -64,23 +96,30 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
   const handleSelect = (id: string, selectedId: string, field: string) => {
     const temp = data.map((x) => {
-      return x.id === id
-        ? field === 'invoice'
-          ? {
+      if (x.id === id) {
+        if (field === 'invoice') {
+          return {
+            ...x,
+            selectedInvoice: x.selectedBatch?.invoiceLines?.find(
+              (invoice) => invoice.invoiceId === selectedId
+            ),
+          };
+        }
+        if (field === 'batch') {
+          const batch = x.batches?.find((batch) => batch.id === selectedId);
+          if (batch) {
+            return {
               ...x,
-              selectedInvoice: x.selectedBatch?.invoiceLines?.find(
-                (invoice) => invoice.invoiceId === selectedId
-              ),
-            }
-          : field === 'batch'
-          ? {
-              ...x,
-              selectedBatch:
-                x.batches?.find((batch) => batch.id === selectedId) ||
-                x.selectedBatch,
-            }
-          : x
-        : x;
+              selectedBatch: batch,
+              selectedInvoice:
+                batch.invoiceLines && !_.isEmpty(batch.invoiceLines)
+                  ? batch?.invoiceLines[0]
+                  : undefined,
+            };
+          }
+        }
+      }
+      return x;
     });
     setData(temp);
   };
@@ -104,6 +143,10 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   id: item?.selectedBatch?.id,
                   mainText: item?.selectedBatch?.batchCode,
                 },
+                generateList: (id: string) =>
+                  item.batches &&
+                  item.batches?.length <= 1 &&
+                  batchSearch(id, item?.productVariant?.id),
                 onSelect: (id: string, selectedId: string) =>
                   handleSelect(id, selectedId, 'batch'),
               }

@@ -70,7 +70,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const searchKeyList = useAppSelector(getSearchKeyList);
   const [search, searchResults] = useBatchSearchMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [fetchProducts, product] = useGetProductsListMutation();
+  const [fetchProducts] = useGetProductsListMutation();
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipalName = selectedPrincipal?.spaceName;
@@ -96,24 +96,25 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     doPartialSearch: false,
   };
 
-  const handleSearchEnter = () => {
+  const handleSearchEnter = async () => {
     if (isEdit && !_.isEmpty(searchKeyList)) {
       if (selectedCategory === 'batch') {
         payload = { ...payload, batchCodes: searchKeyList };
-        search(payload);
       } else if (selectedCategory === 'product') {
         const pvIds: number[] = [];
-        searchKeyList.map(async (searchKey) => {
-          const product = await fetchProducts({
-            workspaceId: selectedPrincipal?.sellerId,
-            params: { customerId: selectedPrincipal?.inviteId },
-            body: { skuCode: searchKey },
-          }).unwrap();
-          pvIds.push(product.products[0].productVariants[0].id);
-        });
+        await Promise.all(
+          searchKeyList.map(async (searchKey) => {
+            const product = await fetchProducts({
+              workspaceId: selectedPrincipal?.sellerId,
+              params: { customerId: selectedPrincipal?.inviteId },
+              body: { skuCode: searchKey },
+            }).unwrap();
+            pvIds.push(product.products[0].productVariants[0].id);
+          })
+        );
         payload = { ...payload, productVariantIds: pvIds };
-        search(payload);
       }
+      search(payload);
     } else {
       let temp: CreateReturnData[] = [];
       const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
@@ -132,11 +133,32 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
 
   useEffect(() => {
     if (searchResults.isSuccess && searchResults.data) {
-      const allIds = returnLines.map((x) => x.id);
-      const temp: CreateReturnData[] = searchResults.data
-        .filter((item) => !allIds.includes(item.id))
-        .map((x) => {
-          let obj: CreateReturnData = {
+      const temp = searchResults?.data?.reduce<CreateReturnData[]>((acc, x) => {
+        const index = acc.findIndex(
+          (item) => item.productVariant.id === x.productVariantId
+        );
+        if (index !== -1) {
+          let curr = acc[index];
+          curr = {
+            ...curr,
+            batches: !curr?.batches?.map((batch) => batch.id)?.includes(x.id)
+              ? [...(curr?.batches || []), x]
+              : curr?.batches,
+          };
+          if (selectedCategory === 'batch') {
+            curr = {
+              ...curr,
+              selectedBatch: x,
+              id: x.id,
+              selectedInvoice:
+                x.invoiceLines && !_.isEmpty(x.invoiceLines)
+                  ? x.invoiceLines[0]
+                  : undefined,
+            };
+          }
+          acc[index] = curr;
+        } else {
+          acc.push({
             id: x.id,
             batches: [x],
             selectedBatch: x,
@@ -147,13 +169,15 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             },
             quantity: 0,
             deleted: false,
-          };
-          if (x.invoiceLines && !_.isEmpty(x.invoiceLines)) {
-            obj = { ...obj, selectedInvoice: x.invoiceLines[0] };
-          }
-          return obj;
-        });
-      setReturnLines([...returnLines, ...temp]);
+            selectedInvoice:
+              x.invoiceLines && !_.isEmpty(x.invoiceLines)
+                ? x.invoiceLines[0]
+                : undefined,
+          });
+        }
+        return acc;
+      }, returnLines);
+      setReturnLines(temp);
       const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
       let allValues: string[] = [];
       if (selectedCategory === 'batch') {
@@ -237,6 +261,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   return (
     <View style={{ paddingHorizontal: 10, flex: 1, paddingBottom: 10 }}>
       <ReturnDetailsHeader
+        id={returnDetails?.id}
         status={'DRAFT'}
         isNew={_.isUndefined(returnDetails)}
         isEmpty={
@@ -282,7 +307,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           borderRadius: 4,
         }}
       >
-        <View style={{ paddingHorizontal: 20, zIndex: -1 }}>
+        <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
             left={['search']}
             right={['filter', 'calendar']}
@@ -293,26 +318,28 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                   renderSearchCard={renderSearchCard}
                   showSearchCard={showSearchCard}
                   selectedCategory={selectedCategory}
-                  onSelectCategory={(options, id) =>
+                  onSelectCategory={(options, id) => {
                     setSelectedCategory(
                       options
                         .find((x) => x.id === id)
                         ?.mainText?.toLocaleLowerCase() ?? ''
-                    )
-                  }
+                    );
+                    dispatch(updateSearchKeyList([]));
+                    setShowSearchCard(false);
+                  }}
                 />
               ),
             }}
-            filter={{ listInputItemOptions: [] }}
-            calendar={{
-              open: openCalender,
-              setOpen: setOpenCalender,
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-            }}
+            // filter={{ listInputItemOptions: [] }}
+            // calendar={{
+            //   open: openCalender,
+            //   setOpen: setOpenCalender,
+            //   dateSelectionRange: dateSelectionRange,
+            //   setDateSelectionRange: setDateSelectionRange,
+            // }}
           />
         </View>
-        <View style={{ zIndex: -1 }}>
+        <View style={{ zIndex: -1, flex: 1 }}>
           <View
             style={{
               alignItems: 'center',
