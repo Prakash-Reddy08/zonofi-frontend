@@ -187,6 +187,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const orderLines = useAppSelector(getActivePOOrderLines);
 
   const getRowCellDataMap = (data: ProductVariants[]) => {
+  
     return data.map((product, index) => {
       const productInACart =
         orderLines.find(
@@ -372,7 +373,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     >
                       {additionalOffers.map((item, index) => {
                         if (_.isString(item)) {
-                          return getTag(item, item === 'New' ? SVGS.New : SVGS.Folder, index);
+                          return getTag(
+                            item,
+                            item === 'New' ? SVGS.New : SVGS.Folder,
+                            index
+                          );
                         } else {
                           return (
                             <OfferTooltip
@@ -471,6 +476,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         addToCart: {
           ...product,
           keyboardItemMetaData: keyboardItemMetaData[index],
+          defaultMOQ: product?.promotions?.[0]?.minQtyASC,
         },
       };
     });

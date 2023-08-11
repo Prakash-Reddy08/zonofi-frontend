@@ -286,7 +286,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           actionButton(
             'Save Changes',
             colors.steelBlue.color,
-            false,
+            Boolean(returnLines?.filter(line => line.quantity  === 0).length),
             onCreate,
             createResponse?.isLoading
           )

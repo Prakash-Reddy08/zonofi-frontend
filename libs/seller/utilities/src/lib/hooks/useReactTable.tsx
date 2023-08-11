@@ -317,6 +317,7 @@ export const useReactTableCell = (
             <AddToCart
               selectedOrder={value}
               keyboardItemMetaData={value?.keyboardItemMetaData}
+              defaultMOQ={value?.defaultMOQ}
             />
           </View>
         ) : null;
