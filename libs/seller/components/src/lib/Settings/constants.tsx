@@ -9,4 +9,6 @@ export const NOTIFICATION_SETTINGS = 'SETTINGS';
 export const COMMUNICATION = 'COMMUNICATION';
 export const PAYMENTS = 'PAYMENTS';
 export const FIRM_LICENSE_DETAILS = 'Firm License Details';
-export const OTHER_DETAILS = 'Other Details'
+export const OTHER_DETAILS = 'Other Details';
+export const GST_NAME = 'GST Name';
+export const CUSTOMSETTINGS = 'Custom Settings';

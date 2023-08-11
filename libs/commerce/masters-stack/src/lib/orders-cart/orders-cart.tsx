@@ -161,8 +161,8 @@ export const OrdersCart: React.FC = () => {
     poFileId: string
   ) => {
     const discount = Number(line?.linePrice) - Number(line.discountedLinePrice);
-    //@ts-ignore
-    const POlines: POLineData[] = response?.data?.files.find(obj => obj.id === poFileId)?.lines;
+    const POlines: POLineData[] =
+      response?.data?.files.find((obj) => obj.id === poFileId)?.lines || [];
     return {
       poFileLineId: line.id,
       importSource: line.modeOfOrder,

@@ -1,5 +1,5 @@
 import { createEntityAdapter } from '@reduxjs/toolkit';
-import { RootState, store } from '../root';
+import { RootState, store } from '@zonofi/seller-rtk-store';
 import { User } from './model';
 
 export const userAdapter = createEntityAdapter<User>({

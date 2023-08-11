@@ -39,7 +39,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   refOrderNumber,
   createdByName,
   createdAt,
-  source,
+  source = 'manual',
   returnAmt,
   skuCount,
   cfaName,
@@ -200,8 +200,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     >
       {width === 0 ? (
         <LoadingSpinner size={'large'} />
-      ) : status === 'DRAFT' &&
-        summaryData.find((x) => x.id === 'mode')?.value === 'manual' ? (
+      ) : status === 'DRAFT' && source === 'manual' ? (
         summaryData
           .slice(1)
           .map((item) => (

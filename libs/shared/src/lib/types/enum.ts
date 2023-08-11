@@ -372,6 +372,11 @@ export enum FilterType {
   SELECT_DATE = 'Select Date',
 }
 
+export enum CategoryEnum {
+  NotExpired = 'NotExpired',
+  Expired = 'Expired',
+}
+
 export enum NotExpiredReturnType {
   NotSold = 'NS',
   IncorrectProduct = 'IP',

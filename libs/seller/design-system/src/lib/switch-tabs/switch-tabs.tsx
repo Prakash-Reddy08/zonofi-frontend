@@ -35,6 +35,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
             alignItems: 'center',
             paddingHorizontal: 8,
           }}
+          key={index}
         >
           <View
             style={{

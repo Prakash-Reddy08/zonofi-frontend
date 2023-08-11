@@ -329,8 +329,10 @@ export const useReactTableCell = (
         return (
           <View style={cellStyles.multiLineCellStyle}>
             <View>
-              {value?.map((line: any) => (
-                <Text style={cellStyles.multiLineCellTextStyle}>{line}</Text>
+              {value.map((line: any, index: number) => (
+                <Text style={cellStyles.multiLineCellTextStyle} key={index}>
+                  {line}
+                </Text>
               ))}
             </View>
           </View>
@@ -341,6 +343,8 @@ export const useReactTableCell = (
             optionList={value.list}
             initialValue={value.selectedValue || value.list[0]}
             disableSearch={value?.disable}
+            onPress={() => value?.generateList(data?.row.original?.id)}
+            onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
           />
         ) : null;
       case 'textinput':
@@ -378,6 +382,7 @@ export const useReactTableCell = (
             optionList={value.list}
             initialValue={value.selectedValue || value.list[0]}
             onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
+            disableSearch={value?.disable}
           />
         ) : (
           <View

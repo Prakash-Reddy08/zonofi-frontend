@@ -13,7 +13,7 @@ import {
   unreadMessegeCountMyChannels,
 } from '@zonofi/seller-rtk-store';
 import ChannelItem from './ChannelItem';
-import { ForwardChannelItem } from '../Forward';
+import ForwardChannelItem from '../Forward/ForwardChannelItem';
 
 const LinkedWorkspaceChannelList = (props) => {
   const theme: any = useTheme();

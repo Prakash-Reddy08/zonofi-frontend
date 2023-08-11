@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { AddBankButton } from './AddBankButton';
-import { AccountDetailsCard, PreferenceSelectionCard } from '..';
+import { PreferenceSelectionCard } from './PreferenceSelectionCard';
 import { AddBankAccountModal } from './AddBankAccount';
 import _ from 'lodash';
 import {

@@ -1,5 +1,5 @@
 import { customerChannelAdapter } from './slice';
-import { RootState, store } from '../../lib';
+import { RootState, store } from '@zonofi/seller-rtk-store';
 
 export const customerChannelGroupsSelectors =
   customerChannelAdapter.getSelectors(

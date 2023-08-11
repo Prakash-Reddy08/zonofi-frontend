@@ -1,6 +1,6 @@
 import _, { method } from 'lodash';
 import moment from 'moment';
-import { Api } from '../../lib';
+import { Api } from '../api/root-api';
 import {
   CustomerLedgerRequest,
   CustomerLedgerResponse,

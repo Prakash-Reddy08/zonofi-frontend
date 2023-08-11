@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { View, TouchableOpacity, TextInput } from 'react-native';
-import { DateRangePicker } from '../../Invoices';
+import DateRangePicker from '../../Invoices/DateRangePicker';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';

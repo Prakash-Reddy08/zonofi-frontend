@@ -1,5 +1,4 @@
 import Icon from 'react-native-easy-icon';
-import { useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import moment from 'moment';
 import React, { useEffect, useContext } from 'react';
@@ -9,7 +8,8 @@ import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
 import { getClaimType } from '../helpers';
 import { ClaimsVariants } from '../types/enum';
 import { useLazyGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
-import { ThemeContext, currencyFormat, titleTruncate } from '@zonofi/shared';
+import { ALL_ROUTES, ThemeContext, currencyFormat, titleTruncate } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 interface ClaimsProps {
   selectedPrincipal: any;
@@ -22,9 +22,8 @@ export const Claims: React.FC<ClaimsProps> = ({
   workspaceId,
 }) => {
   const currentTheme = useContext(ThemeContext);
+  const navigate = useNavigate();
   const { theme } = currentTheme;
-  // const linkTo = useLinkTo();
-  const navigation = useNavigation();
   useEffect(() => {
     if (
       selectedPrincipal?.principalWorkspaceId &&
@@ -569,17 +568,19 @@ export const Claims: React.FC<ClaimsProps> = ({
       isEmpty={getEmptyState()}
       isClaim={true}
       navigateToDetails={() =>
-        // @ts-ignore
-        navigation.navigate('principal', {
-          screen: 'claims',
-          params: {
-            claimId: `${claimsState?.claim?.id}`,
-            inviteId: `${selectedPrincipal?.inviteId}`,
-            workspaceId: `${selectedPrincipal?.principalWorkspaceId}`,
-            appId: `CLMAPP01`,
-            mode: `new`,
-          },
-        })
+        {}
+        // navigate(ALL_ROUTES.CLAIMS_LIST)
+
+        // navigation.navigate('principal', {
+        //   screen: 'claims',
+        //   params: {
+        //     claimId: `${claimsState?.claim?.id}`,
+        //     inviteId: `${selectedPrincipal?.inviteId}`,
+        //     workspaceId: `${selectedPrincipal?.principalWorkspaceId}`,
+        //     appId: `CLMAPP01`,
+        //     mode: `new`,
+        //   },
+        // })
       }
     />
   );

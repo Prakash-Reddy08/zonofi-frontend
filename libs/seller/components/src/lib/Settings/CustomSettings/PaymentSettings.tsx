@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, StyleSheet, ScrollView } from 'react-native';
 import { SVGS } from '../../Assets';
 import { AddBankButton } from './AddBankButton';
-import { AccountDetailsCard, PreferenceSelectionCard } from '../../Settings';
 import _ from 'lodash';
 import { ThemeContext, LinearGradientCard, isWeb } from '@zonofi/shared';
 import { Payment, BankIcon, CreditCard, User, BhimUpi } from '../../Icons';
@@ -14,6 +13,8 @@ import {
   useLazyGetPaymentPreferencesQuery,
   useUpdatePaymentPreferencesMutation,
 } from '@zonofi/seller-rtk-store';
+import { PreferenceSelectionCard } from './PreferenceSelectionCard';
+import { AccountDetailsCard } from './AccountDetailsCard';
 
 const isWebPlatform = isWeb();
 
