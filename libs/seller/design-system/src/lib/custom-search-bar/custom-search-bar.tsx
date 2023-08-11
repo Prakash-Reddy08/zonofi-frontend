@@ -121,7 +121,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       } else if (
         e.code === 'Backspace' &&
         searchList &&
-        !_.isEmpty(searchList)
+        !_.isEmpty(searchList) && _.isEmpty(searchText)
       ) {
         e.nativeEvent.preventDefault();
         const updatedSearchList = [...searchList];
