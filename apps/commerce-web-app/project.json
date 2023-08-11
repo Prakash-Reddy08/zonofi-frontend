@@ -22,14 +22,19 @@
         ],
         "styles": [],
         "scripts": [],
+        "parallel": true,
         "webpackConfig": "apps/commerce-web-app/webpack.js"
       },
       "configurations": {
         "development": {
           "extractLicenses": false,
-          "optimization": false,
+          "optimization": {
+            "scripts": false,
+            "styles": false
+          },
           "sourceMap": true,
-          "vendorChunk": true
+          "vendorChunk": true,
+          "outputHashing": "none"
         },
         "production": {
           "fileReplacements": [
@@ -38,7 +43,10 @@
               "with": "apps/commerce-web-app/src/environments/environment.prod.ts"
             }
           ],
-          "optimization": true,
+          "optimization": {
+            "scripts": false,
+            "styles": false
+          },
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -61,8 +69,7 @@
           "buildTarget": "commerce-web-app:build:development"
         },
         "production": {
-          "buildTarget": "commerce-web-app:build:production",
-          "hmr": false
+          "buildTarget": "commerce-web-app:build:production"
         }
       }
     },
