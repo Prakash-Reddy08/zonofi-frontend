@@ -57,6 +57,7 @@ import {
   SettlementHomeLayout,
   ClaimsAppWebView,
   LoginLayout,
+  AppsSubscriptionLayout,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
@@ -125,6 +126,10 @@ const AppNavigator: React.FC = () => {
             <Route
               path="/"
               element={<BaseLayout component={<HomeLayout />} />}
+            />
+               <Route
+              path={ALL_ROUTES.CONFIGURATIONS}
+              element={<BaseLayout component={<AppsSubscriptionLayout />} />}
             />
             <Route
               path={ALL_ROUTES.FIRM_DETAILS}

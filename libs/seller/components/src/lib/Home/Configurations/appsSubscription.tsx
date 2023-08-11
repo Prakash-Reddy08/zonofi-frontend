@@ -1,15 +1,28 @@
 import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
-import React, { useContext } from 'react'
+import React, { useContext, useEffect } from 'react'
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {Text, ScrollView} from 'react-native'
 import { AppItem } from './appItem';
+import {getPrincipalWorkspaceDetails, getWorkspaceId, useAppSelector, useLazyUserSubscriptionQuery, getSelectedPrincipal} from '@zonofi/seller-rtk-store'
 
 interface AppsSubscriptionProps {
 
 }
+
 export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
     const currentTheme = useContext(ThemeContext);
     const { theme } = currentTheme;
+    const workspaceId = useAppSelector(getWorkspaceId);
+    const [getAppSubscriptions, appSubscriptionResponse] = useLazyUserSubscriptionQuery()
+    const principalWorkspaceDetails = useAppSelector(
+      getPrincipalWorkspaceDetails
+    );
+    const selectedPrincipal = useAppSelector(getSelectedPrincipal)
+    useEffect(() => {
+      getAppSubscriptions({workspaceId, sellerWorkspaceId: workspaceId})
+    },[])
+
+    console.log('apps47', selectedPrincipal )
 
     return (
         <LinearGradientCard cardStyle={styles.cardStyle}>
@@ -60,5 +73,5 @@ const styles = EStyleSheet.create({
       marginHorizontal: 10,
       position: 'relative',
       zIndex: 0,
-    },
+    }
   });

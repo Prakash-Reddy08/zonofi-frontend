@@ -123,3 +123,13 @@ export interface UserSendOtpResponse {
   status: string;
   otp: string;
 }
+
+export interface UserSubscriptionResponse {
+  appId: string;
+  isAvailable: boolean;
+  appName: string;
+}
+export interface UserSubscriptionRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+}

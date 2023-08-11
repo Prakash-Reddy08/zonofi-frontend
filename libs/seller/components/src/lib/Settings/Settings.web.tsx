@@ -1,6 +1,7 @@
 import { Image, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LoadingOverlay from '../LoadingOverlay';
+import React 
 import { PNGS } from '../Assets';
 import FirmDetails from './FirmDetails/Container';
 import GSTProfile from './GSTProfile/Container';
