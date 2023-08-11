@@ -138,16 +138,20 @@ interface Props {
   getProducts: (params: RecommendedProductsParams) => void;
   selectedCfa: DropDownOptions | undefined;
   setSelectedCfa: Dispatch<SetStateAction<DropDownOptions | undefined>>;
+  pageNo: number;
+  pageSize: number;
 }
 export const OrderGenerationForm = ({
   getProducts,
   selectedCfa,
   setSelectedCfa,
+  pageNo,
+  pageSize,
 }: Props) => {
   const [getUserInfo, getUserInfoResponse] = useLazyGetUserQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [cfaList, setCfaList] = useState<DropDownOptions[]>([]);
- const isDisableButton = useMemo(() => isEmpty(selectedCfa), [selectedCfa]);
+  const isDisableButton = useMemo(() => isEmpty(selectedCfa), [selectedCfa]);
 
   useEffect(() => {
     getUserInfo({
@@ -166,6 +170,20 @@ export const OrderGenerationForm = ({
       );
     }
   }, [getUserInfoResponse]);
+
+  useEffect(() => {
+    if(selectedCfa?.id) {
+      getProducts({
+        fulFillmentLocationId: selectedCfa?.id || '',
+        inventoryDays: selectedSalesDay?.id || '',
+        multiplier: qtyMultiplier,
+        customerId: selectedPrincipal.inviteId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+      });
+    }
+
+  },[pageNo, pageSize])
 
   const disable = false;
   const { theme } = useContext(ThemeContext);
@@ -268,7 +286,9 @@ export const OrderGenerationForm = ({
             fulFillmentLocationId: selectedCfa?.id || '',
             inventoryDays: selectedSalesDay?.id || '',
             multiplier: qtyMultiplier,
-            customerId: selectedPrincipal.inviteId
+            customerId: selectedPrincipal.inviteId,
+            pageNo,
+            pageSize,
           });
         }}
         disabled={isDisableButton}
