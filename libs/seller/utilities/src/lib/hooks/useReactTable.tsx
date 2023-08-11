@@ -16,6 +16,7 @@ import {
   CustomSvg,
   ProductDeletePopUp,
   SearchDropDown,
+  NewSearchDropDown,
 } from '@zonofi/shared';
 import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
@@ -339,11 +340,11 @@ export const useReactTableCell = (
         );
       case 'dropdown':
         return value.list ? (
-          <SearchDropDown
+          <NewSearchDropDown
             optionList={value.list}
             initialValue={value.selectedValue || value.list[0]}
             disableSearch={value?.disable}
-            onPress={() => value?.generateList(data?.row.original?.id)}
+            // onPress={() => value?.generateList(data?.row.original?.id)}
             onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
           />
         ) : null;
