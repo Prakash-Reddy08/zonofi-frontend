@@ -17,10 +17,11 @@ import {
   useAppSelector,
   useDeleteReturnMutation,
   useSubmitReturnByCustomerMutation,
-  useApproveReturnMutation,
   CreateReturnData,
   dispatch,
   showToast,
+  useUpdateReturnMutation,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
@@ -59,8 +60,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
-
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
   const [hoverId, setHoverId] = useState(-1);
   const [deleteWarning, setDeleteWarning] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
@@ -69,14 +71,19 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [createReturn, createResponse] = useCreateReturnMutation();
   const [deleteReturn, deleteResponse] = useDeleteReturnMutation();
   const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
-  const [approveReturn, approveResponse] = useApproveReturnMutation();
+  const [updateReturn, updateResponse] = useUpdateReturnMutation();
 
   const returnId = useMemo(
     () => createResponse?.data?.returnOrder?.id || id || 0,
     [createResponse?.data, id]
   );
 
-  const onApprove = () => {
+  const returnStatus = useMemo(
+    () => updateResponse?.data?.status || status,
+    [updateResponse?.data, status]
+  );
+
+  const onUpdate = (status: string) => {
     const lines = returnLines?.map((item) => {
       return {
         productVariantId: item?.productVariant.id,
@@ -85,10 +92,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         status: item?.status || '',
       };
     });
-    approveReturn({
+    updateReturn({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
-      customerId: String(customerId),
-      status: 'IN_REVIEW',
+      customerId: customerId || selectedCustomer?.id,
+      status: status,
       returnOrderId: returnId,
       lines: lines,
     });
@@ -97,7 +104,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const onCreate = () => {
     createReturn({
       sellerWorkspace: selectedPrincipal?.sellerId,
-      customerId: selectedPrincipal?.inviteId,
+      customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
       cfaId: cfaId,
       importSource: 'manual',
       orderPlacedAt: moment().format('YYYY/MM/DD'),
@@ -120,7 +127,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const onDelete = () => {
     deleteReturn({
       sellerWorkspace: selectedPrincipal?.sellerId,
-      customerId: selectedPrincipal.inviteId,
+      customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
       cfaId: cfaId,
       returnOrderId: Number(id),
     });
@@ -173,9 +180,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   }, [deleteResponse]);
 
   useEffect(() => {
-    // console.log('approveResponse: ', approveResponse);
-    // This is incomplete ToDo
-  }, [approveResponse]);
+    if (updateResponse.isSuccess && updateResponse.data) {
+      setIsEdit && setIsEdit(false);
+    }
+  }, [updateResponse]);
 
   const hoverButton = (
     id: number,
@@ -264,8 +272,52 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   );
 
   const renderRightContents = () => {
-    switch (status) {
+    switch (returnStatus) {
       case 'SUBMITTED':
+        if (selectedPrincipal?.isCfa) {
+          return actionButton(
+            'Save Changes',
+            colors.steelBlue.color,
+            false,
+            () => onUpdate('IN_REVIEW'),
+            updateResponse?.isLoading
+          );
+        } else {
+          return (
+            <View style={styles.row}>
+              {hoverButton(0, 'Download', SVGS.Download)}
+              {hoverButton(1, 'Print', SVGS.Download)}
+            </View>
+          );
+        }
+      case 'IN_REVIEW':
+        return isEdit ? (
+          actionButton(
+            'Save Changes',
+            colors.steelBlue.color,
+            false,
+            () => onUpdate('IN_REVIEW'),
+            updateResponse?.isLoading
+          )
+        ) : (
+          <View style={styles.row}>
+            {hoverButton(0, 'Download', SVGS.Download)}
+            {hoverButton(1, 'Print', SVGS.Download)}
+            {hoverButton(
+              2,
+              'Edit',
+              SVGS.CreateIcon,
+              () => setIsEdit && setIsEdit(true)
+            )}
+            {actionButton(
+              'Approve Return',
+              colors.middleGreen.color,
+              false,
+              () => onUpdate('APPROVED'),
+              updateResponse?.isLoading
+            )}
+          </View>
+        );
       case 'APPROVED BY CFA':
         return (
           <View style={styles.row}>
@@ -286,7 +338,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           actionButton(
             'Save Changes',
             colors.steelBlue.color,
-            Boolean(returnLines?.filter(line => line.quantity  === 0).length),
+            Boolean(returnLines?.filter((line) => line.quantity === 0).length),
             onCreate,
             createResponse?.isLoading
           )
@@ -306,7 +358,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               'Submit Return',
               colors.apple.color,
               false,
-              onSubmit,
+              selectedPrincipal?.isCfa ? () => onUpdate('SUBMITTED') : onSubmit,
               submitResponse?.isLoading
             )}
           </View>
@@ -318,32 +370,13 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             {hoverButton(1, 'Print', SVGS.CreateIcon)}
           </View>
         );
-      case 'WAITING FOR APPROVAL':
-        return actionButton(
-          'Approve Return',
-          colors.middleGreen.color,
-          false,
-          onApprove,
-          approveResponse?.isLoading
-        );
       default:
         return null;
     }
   };
 
-  const getStatus = (status: string) => {
-    switch (status?.toUpperCase()) {
-      case 'SUBMITTEDBYCUSTOMER':
-        return 'SUBMITTED';
-      case 'APPROVED':
-        return 'APPROVED BY CFA';
-      default:
-        return status;
-    }
-  };
-
   const onBackPress = () => {
-    if (status === 'DRAFT') {
+    if (returnStatus === 'DRAFT') {
       setOpenConfirmationModal(true);
     } else {
       goBack();
@@ -390,10 +423,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             </Text>
           </TouchableOpacity>
           <View style={{ marginHorizontal: 10 }}>
-            <OrderStatusTags
-              orderStatus={getStatus(status ?? '')}
-              inList={false}
-            />
+            <OrderStatusTags orderStatus={returnStatus ?? ''} inList={false} />
           </View>
         </View>
         {renderRightContents()}

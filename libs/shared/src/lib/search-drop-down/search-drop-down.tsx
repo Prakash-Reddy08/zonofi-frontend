@@ -25,7 +25,6 @@ export interface SearchDropDownProps {
   disableSearch?: boolean;
   backgroundColor?: string;
   borderless?: boolean;
-  onPress?: () => void;
 }
 
 export const SearchDropDown: React.FC<SearchDropDownProps> = ({
@@ -36,7 +35,6 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   disableSearch = false,
   backgroundColor,
   borderless = false,
-  onPress,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -97,12 +95,7 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   };
 
   const toggleDropdown = (): void => {
-    if (focus) {
-      setFocus(false);
-    } else {
-      openDropdown();
-      onPress && onPress();
-    }
+    focus ? setFocus(false) : openDropdown();
   };
 
   const onItemPress = (id: string) => {
@@ -183,52 +176,24 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
         ]}
         disabled={disabled}
       >
-        {disableSearch ? (
-          <>
-            {selectedItem ? selectedItem.icon : optionList[0].icon}
-            <Text
-              style={[
-                {
-                  width: '90%',
-                },
-                (selectedItem
-                  ? selectedItem.textStyle
-                  : optionList[0].textStyle) || {
-                  color: theme.text.primary,
-                  fontSize: 16,
-                  ...theme.fontConfig.semiBold,
-                  paddingVertical: 5,
-                },
-              ]}
-            >
-              {selectedItem ? selectedItem.mainText : optionList[0].mainText}
-            </Text>
-          </>
-        ) : (
-          <TouchableOpacity
-            onPress={(e) => e.stopPropagation()}
-            style={{ width: '85%' }}
-          >
-            <TextInput
-              placeholder="Select"
-              value={selectedItem ? selectedItem.mainText : searchKey}
-              onChangeText={(text) => {
-                setSearchKey(text);
-                setSelectedItem(undefined);
-                !focus && toggleDropdown();
-              }}
-              placeholderTextColor={theme.input.placeHolder}
-              style={{
-                width: '100%',
-                color: theme.text.primary,
-                fontSize: 16,
-                ...theme.fontConfig.regular,
-                paddingVertical: 5,
-              }}
-              editable={false}
-            />
-          </TouchableOpacity>
-        )}
+        {selectedItem ? selectedItem.icon : optionList[0].icon}
+        <Text
+          style={[
+            {
+              width: '90%',
+            },
+            (selectedItem
+              ? selectedItem.textStyle
+              : optionList[0].textStyle) || {
+              color: theme.text.primary,
+              fontSize: 16,
+              ...theme.fontConfig.regular,
+              paddingVertical: 5,
+            },
+          ]}
+        >
+          {selectedItem ? selectedItem.mainText : optionList[0].mainText}
+        </Text>
         {!disabled ? (
           focus ? (
             <Icon

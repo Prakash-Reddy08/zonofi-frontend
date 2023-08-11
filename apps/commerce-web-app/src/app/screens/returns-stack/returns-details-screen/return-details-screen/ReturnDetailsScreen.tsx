@@ -28,7 +28,7 @@ export const ReturnDetailScreen: React.FC = () => {
     useState<FetchReturnOrderDetailsResponse>();
   const [searchDetails, setSearchDetails] =
     useState<FetchReturnOrderDetailsResponse>();
-  const [draftData, setDraftData] = useState<CreateReturnData[]>([]);
+  const [returnLines, setReturnLines] = useState<CreateReturnData[]>([]);
   const [eventType, setEventType] = useState('');
   const [isEdit, setIsEdit] = useState(_.isNaN(returnId));
   const [sortDirection, setSortDirection] = useState('DESC');
@@ -70,23 +70,13 @@ export const ReturnDetailScreen: React.FC = () => {
       } else {
         setAllDetails(response?.data);
       }
-      if (
-        response?.data?.status === 'DRAFT' &&
-        response?.data?.importSource === 'manual' &&
-        !_.isEmpty(response?.data?.lines)
-      ) {
+      if (selectedPrincipal?.isCfa) {
+        setIsEdit(response?.data?.status === 'SUBMITTED');
+      }
+      if (!_.isEmpty(response?.data?.lines)) {
         const temp: CreateReturnData[] = response?.data?.lines.map((x) => {
           let obj: CreateReturnData = {
             id: x.batchId,
-            batches: [
-              {
-                id: x.batchId,
-                batchCode: x.batchNumber,
-                expiryDate: x.expiryDate,
-                category: x.category,
-                listPrice: x.unitPrice,
-              },
-            ],
             selectedBatch: {
               id: x.batchId,
               batchCode: x.batchNumber,
@@ -101,6 +91,8 @@ export const ReturnDetailScreen: React.FC = () => {
             },
             quantity: x.quantity,
             deleted: false,
+            type: x.returnType,
+            status: x.status,
           };
           if (
             x?.invoiceLineSummary?.invoiceLines &&
@@ -113,7 +105,7 @@ export const ReturnDetailScreen: React.FC = () => {
           }
           return obj;
         });
-        setDraftData(temp);
+        setReturnLines(temp);
       }
     }
   }, [response, eventType]);
@@ -127,8 +119,8 @@ export const ReturnDetailScreen: React.FC = () => {
     <ManualReturnScreen
       isEdit={isEdit}
       setIsEdit={setIsEdit}
-      returnLines={draftData}
-      setReturnLines={setDraftData}
+      returnLines={returnLines}
+      setReturnLines={setReturnLines}
       returnDetails={
         !_.isNaN(returnId)
           ? {
@@ -153,6 +145,8 @@ export const ReturnDetailScreen: React.FC = () => {
       sortDirection={sortDirection}
       setSortDirection={setSortDirection}
       setSortBy={setSortBy}
+      returnLines={returnLines}
+      setReturnLines={setReturnLines}
     />
   );
 };
