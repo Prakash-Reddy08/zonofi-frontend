@@ -1,5 +1,5 @@
 import { getConfigValue, getQueryParams } from '@zonofi/shared';
-import { addWorkspace, Api, store } from '../../lib';
+import { Api } from '../api/root-api';
 import {
   workspaceDetails,
   AccountDetailsRequest,

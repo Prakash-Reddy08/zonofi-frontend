@@ -7,7 +7,6 @@ import { ActivityIndicator } from 'react-native-paper';
 import { useRoute } from '@react-navigation/native';
 import {
   getAppliedFilters,
-  getFiltersActive,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getWorkspaceId,
@@ -55,7 +54,6 @@ const CFACustomers: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [isSearchShow, setIsSearchShow] = useState(false);
-  const isFiltersActive = useAppSelector(getFiltersActive);
   React.useEffect(() => {
     setPageNo(1);
   }, [searchText]);

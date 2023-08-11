@@ -1,7 +1,6 @@
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import { Text, View, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import {} from './NotificationSettings';
 import { Switch } from 'react-native-paper';
 import { ThemeContext } from '@zonofi/shared';
 import { Notification_, NotificationType } from '@zonofi/seller-rtk-store';

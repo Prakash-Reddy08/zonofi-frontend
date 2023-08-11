@@ -1,4 +1,5 @@
-import { Api, updateUser } from '../../lib';
+import { Api } from '../api/root-api';
+import { updateUser } from '@zonofi/seller-rtk-store';
 import {
   CreateUserRequest,
   CreateUserResponse,

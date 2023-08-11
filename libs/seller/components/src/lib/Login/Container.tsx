@@ -4,6 +4,8 @@ import { AlertMessage } from '../AlertMessage';
 import {
   authenticate,
   dispatch,
+  getIsAuthenticated,
+  useAppSelector,
   useLazyGetInvoiceListQuery,
   useLazyGetKycDetailsQuery,
   useLazyGetPrincipalInviteQuery,
@@ -15,6 +17,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
+import { useNavigate } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 const Container = () => {
   const [showOTPForm, setOTPForm] = useState(false);
@@ -34,6 +38,9 @@ const Container = () => {
   const [getKycDetails] = useLazyGetKycDetailsQuery();
   const [getInvoiceList] = useLazyGetInvoiceListQuery();
   const onEditPhoneNumber = () => setOTPForm(false);
+
+  const navigate = useNavigate();
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   useEffect(() => {}, [failedCounts]);
 
@@ -70,6 +77,8 @@ const Container = () => {
   const onOTPSubmit = ({ mobile, otp }) => {
     onVerifyOTP({ mobile, otp });
   };
+
+ 
 
   useEffect(() => {
     if (verifyOtpResponse?.isSuccess) {
@@ -124,6 +133,13 @@ const Container = () => {
       dispatch(authenticate());
     }
   }, [workspaceResponse, principalInvites, teamInvites]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(ALL_ROUTES.HOME_PAGE);
+    }
+  }, [isAuthenticated]);
+
 
   const onResendOTP = async (mobile) => {
     await onSendOTP({ mobile });

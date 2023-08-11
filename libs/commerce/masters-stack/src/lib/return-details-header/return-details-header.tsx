@@ -1,45 +1,176 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  CategoryEnum,
   CustomSvg,
+  ErrorVariants,
   LoadingSpinner,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
+import {
+  getPrincipalWorkspaceDetails,
+  useCreateReturnMutation,
+  useAppSelector,
+  useDeleteReturnMutation,
+  useSubmitReturnByCustomerMutation,
+  useApproveReturnMutation,
+  CreateReturnData,
+  dispatch,
+  showToast,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
+import SuccessModal from '../success-modal/success-modal';
+import { useSearchParams } from 'react-router-dom';
+import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
+  id?: number;
   status: string;
   isNew: boolean;
   isEmpty: boolean;
   isEdit: boolean;
   setIsEdit?: (val: boolean) => void;
   goBack: () => void;
-  returnId?: string;
-  onAction?: () => void;
-  isLoading?: boolean;
-  deleteReturn?: () => void;
+  refNumber?: string;
+  cfaId?: string;
+  returnLines?: CreateReturnData[];
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
+  id,
   status,
   isNew,
   isEmpty,
   isEdit,
   setIsEdit,
   goBack,
-  returnId,
-  onAction,
-  isLoading,
-  deleteReturn,
+  refNumber,
+  cfaId = '',
+  returnLines = [],
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [hoverId, setHoverId] = useState(-1);
+  const [deleteWarning, setDeleteWarning] = useState(false);
+  const [openSuccessModal, setOpenSuccessModal] = useState(false);
+  const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+
+  const [createReturn, createResponse] = useCreateReturnMutation();
+  const [deleteReturn, deleteResponse] = useDeleteReturnMutation();
+  const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
+  const [approveReturn, approveResponse] = useApproveReturnMutation();
+
+  const onApprove = () => {
+    const lines = returnLines?.map((item) => {
+      return {
+        productVariantId: item?.productVariant.id,
+        quantity: item?.quantity || 0,
+        returnType: item?.type || '',
+        status: item?.status || '',
+      };
+    });
+    approveReturn({
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      customerId: String(customerId),
+      status: 'IN_REVIEW',
+      returnOrderId: Number(id),
+      lines: lines,
+    });
+  };
+
+  const onCreate = () => {
+    createReturn({
+      sellerWorkspace: selectedPrincipal?.sellerId,
+      customerId: selectedPrincipal?.inviteId,
+      cfaId: cfaId,
+      importSource: 'manual',
+      orderPlacedAt: moment().format('YYYY/MM/DD'),
+      lines: returnLines?.map((item) => {
+        return {
+          productVariantId: item?.productVariant.id,
+          invoiceId: item?.selectedInvoice?.invoiceId,
+          batchId: item?.id,
+          quantity: item?.quantity || 0,
+          invoiceNumber: item?.selectedInvoice?.invoiceNumber,
+          category:
+            item?.selectedBatch?.category === 'expired'
+              ? CategoryEnum.Expired
+              : CategoryEnum.NotExpired,
+        };
+      }),
+    });
+  };
+
+  const onDelete = () => {
+    deleteReturn({
+      sellerWorkspace: selectedPrincipal?.sellerId,
+      customerId: selectedPrincipal.inviteId,
+      cfaId: cfaId,
+      returnOrderId: Number(id),
+    });
+  };
+
+  const onSubmit = () => {
+    if (createResponse?.data?.returnOrder?.id || id) {
+      submitReturn({
+        sellerWorkspace: selectedPrincipal.sellerId,
+        returnOrderId: createResponse?.data?.returnOrder?.id || id || 0,
+        status: 'SUBMITTED',
+        customerId: selectedPrincipal?.inviteId,
+      });
+    }
+  };
+  useEffect(() => {
+    if (createResponse.isSuccess && createResponse.data) {
+      setIsEdit && setIsEdit(false);
+    }
+  }, [createResponse]);
+
+  useEffect(() => {
+    if (submitResponse.isSuccess && submitResponse.data) {
+      setOpenSuccessModal(true);
+    }
+  }, [submitResponse]);
+
+  useEffect(() => {
+    if (deleteResponse?.data?.success) {
+      goBack();
+      dispatch(
+        showToast({
+          message: `${deleteResponse?.data?.message}`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    } else if (deleteResponse?.isError) {
+      setDeleteWarning(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${(deleteResponse?.error as any)?.data?.message}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [deleteResponse]);
+
+  useEffect(() => {
+    // console.log('approveResponse: ', approveResponse);
+    // This is incomplete ToDo
+  }, [approveResponse]);
 
   const hoverButton = (
     id: number,
@@ -57,6 +188,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         paddingBottom: 8,
         paddingRight: 12,
         paddingLeft: 12,
+        marginRight: 6,
+        marginLeft: 6,
         borderWidth: 1,
         backgroundColor:
           id === hoverId ? colors.steelBlue.opacity10 : 'transparent',
@@ -86,7 +219,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const actionButton = (
     text: string,
     backgroundColor: string,
-    disabled: boolean
+    disabled: boolean,
+    onPress?: () => void,
+    isLoading?: boolean
   ) => (
     <TouchableOpacity
       style={{
@@ -96,7 +231,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         ...styles.button,
       }}
       disabled={disabled || isLoading}
-      onPress={onAction}
+      onPress={onPress}
     >
       {isLoading ? (
         <LoadingSpinner size={'small'} color={colors.white.color} />
@@ -135,12 +270,26 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         );
       case 'DRAFT':
         return isNew ? (
-          actionButton('Create Return', colors.steelBlue.color, isEmpty)
+          actionButton(
+            'Create Return',
+            colors.steelBlue.color,
+            isEmpty,
+            onCreate,
+            createResponse?.isLoading
+          )
         ) : isEdit ? (
-          actionButton('Save Changes', colors.steelBlue.color, false)
+          actionButton(
+            'Save Changes',
+            colors.steelBlue.color,
+            false,
+            onCreate,
+            createResponse?.isLoading
+          )
         ) : (
           <View style={styles.row}>
-            {hoverButton(0, 'Delete', SVGS.DeleteIcon, deleteReturn)}
+            {hoverButton(0, 'Delete', SVGS.DeleteIcon, () =>
+              setDeleteWarning(true)
+            )}
             <View style={styles.vDivider} />
             {hoverButton(
               1,
@@ -148,7 +297,13 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               SVGS.CreateIcon,
               () => setIsEdit && setIsEdit(true)
             )}
-            {actionButton('Submit Return', colors.apple.color, false)}
+            {actionButton(
+              'Submit Return',
+              colors.apple.color,
+              false,
+              onSubmit,
+              submitResponse?.isLoading
+            )}
           </View>
         );
       case 'DETAILS':
@@ -157,6 +312,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             {hoverButton(0, 'Download', SVGS.Download)}
             {hoverButton(1, 'Print', SVGS.CreateIcon)}
           </View>
+        );
+      case 'WAITING FOR APPROVAL':
+        return actionButton(
+          'Approve Return',
+          colors.middleGreen.color,
+          false,
+          onApprove,
+          approveResponse?.isLoading
         );
       default:
         return null;
@@ -174,51 +337,137 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   };
 
+  const onBackPress = () => {
+    if (status === 'DRAFT') {
+      setOpenConfirmationModal(true);
+    } else {
+      goBack();
+    }
+  };
+
+  const confirmMessage = useMemo(
+    () =>
+      createResponse?.isSuccess
+        ? `Return order will be saved as draft. Are you sure you don't want to submit it?`
+        : `Return order will not be saved. Are you sure you want to go back?`,
+    [createResponse]
+  );
+
   return (
-    <View
-      style={{
-        backgroundColor: theme.table.linearGradient.primary,
-        borderRadius: 4,
-        marginVertical: 10,
-        paddingVertical: 10,
-        paddingHorizontal: 10,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        minHeight: 58
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Icon
-          type={'entypo'}
-          name={'chevron-thin-left'}
-          color={theme.text.primary}
-          size={16}
-          style={{ marginRight: 12 }}
-        />
-        <Text
-          style={{
-            color: theme.text.primary,
-            fontSize: 16,
-            ...theme.fontConfig.regular,
-          }}
-          onPress={goBack}
-        >
-          {returnId ?? '-'}
-        </Text>
-        <View style={{ marginHorizontal: 10 }}>
-          <OrderStatusTags
-            orderStatus={getStatus(status ?? '')}
-            inList={false}
-          />
+    <>
+      <View
+        style={[
+          {
+            backgroundColor: theme.table.linearGradient.primary,
+          },
+          styles.container,
+        ]}
+      >
+        <View style={[styles.row, { marginLeft: 12 }]}>
+          <TouchableOpacity style={styles.row} onPress={onBackPress}>
+            <Icon
+              type={'entypo'}
+              name={'chevron-thin-left'}
+              color={theme.text.primary}
+              size={16}
+              style={{ marginRight: 12 }}
+            />
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {refNumber ||
+                createResponse?.data?.returnOrder?.refOrderNumber ||
+                '-'}
+            </Text>
+          </TouchableOpacity>
+          <View style={{ marginHorizontal: 10 }}>
+            <OrderStatusTags
+              orderStatus={getStatus(status ?? '')}
+              inList={false}
+            />
+          </View>
         </View>
+        {renderRightContents()}
       </View>
-      {renderRightContents()}
-    </View>
+      <ConfirmationModal
+        open={openConfirmationModal}
+        onClose={() => setOpenConfirmationModal(false)}
+        onCheckout={goBack}
+        isLoading={false}
+        confirmMessage={<Text>{confirmMessage}</Text>}
+      />
+      <DeleteWarningModal
+        open={deleteWarning}
+        warningMessage={
+          <Text>
+            Return order creation will be discarded. Are you sure you would like
+            to proceed?
+          </Text>
+        }
+        deleteHandler={onDelete}
+        onClose={() => setDeleteWarning(false)}
+        isLoading={deleteResponse?.isLoading}
+      />
+      <SuccessModal
+        open={openSuccessModal}
+        onClose={() => setOpenSuccessModal(false)}
+        buttonText="Go to Returns"
+        onButtonPress={() => {
+          setOpenSuccessModal(false);
+          goBack();
+        }}
+        successMessage={
+          <>
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 16,
+                color: theme.text.primary,
+                paddingBottom: 5,
+              }}
+            >
+              Return has been created and submitted successfully.
+            </Text>
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 16,
+                color: theme.text.primary,
+                paddingTop: 5,
+              }}
+            >
+              Return Order ID{' '}
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  textDecorationLine: 'underline',
+                }}
+              >
+                #{submitResponse?.data?.refOrderNumber}
+              </Text>
+            </Text>
+          </>
+        }
+      />
+    </>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    borderRadius: 4,
+    marginVertical: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 58,
+  },
   row: { flexDirection: 'row', alignItems: 'center' },
   button: {
     flexDirection: 'row',

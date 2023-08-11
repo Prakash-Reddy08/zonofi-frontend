@@ -298,14 +298,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             multipleKeys={search?.multipleKeys}
           />
         ) : (
-          left?.map((x) => {
-            return features.find((item) => item.id === x)?.content;
+          left?.map((x, i) => {
+            return <React.Fragment key={i}>{features.find((item) => item.id === x)?.content}</React.Fragment>
           })
         )}
       </View>
       <View style={styles.right}>
-        {right?.map((x) => {
-          return features.find((item) => item.id === x)?.content;
+        {right?.map((x, i) => {
+          return <React.Fragment key={i}>{features.find((item) => item.id === x)?.content}</React.Fragment>;
         })}
       </View>
     </View>

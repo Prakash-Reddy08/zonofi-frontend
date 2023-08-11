@@ -20,6 +20,7 @@ export const ALL_ROUTES = {
   RETURNS_LIST: '/returns',
   MANUAL_RETURN: '/create-return/manual',
   RETURNS_VIEW_DETAILS: '/returns/:id',
+  CLAIMS_LIST: '/claims',
   // COMMUNICATION APP
   COMMUNICATION_BASE_ROUTE: '/admin/communication',
   CONVERSATION_SCREEN: '/channels',
@@ -56,6 +57,7 @@ export const ALL_ROUTES = {
   TEAM_MEMBER_OUTSTANDING_SUMMARY: 'teamMemberOutstandingSummary',
   DUE_BY_CUSTOMER: 'dueByCustomerReport',
   DUE_BY_ROUTE: 'dueByRoute',
+  CHEQUE_BOOK: '/cheque-book',
   CUSTOMER_LEDGER_SUMMARY: 'customerLedgerSummary',
   OUTSTANDING_BY_ROUTE: 'outstandingByRoute',
   OUTSTANDING_BY_TEAM_MEMBER: 'outstandingByTeamMember',
@@ -88,7 +90,7 @@ export const ALL_ROUTES = {
 
 export const ALL_ROUTES_VARIABLES = {
   COMMERCE_BASE_ROUTE: (principalName: string) =>
-    `/admin/principal/${principalName}`,
+    `/admin/principal/${principalName.split(' ').join('-')}`,
   ORDERS_VIEW_DETAILS: (id: number) => `/orders/${id}`,
   RETURNS_VIEW_DETAILS: (id: number) => `/returns/${id}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,

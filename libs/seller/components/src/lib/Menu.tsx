@@ -542,7 +542,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
           {({ hovered }) => (
             <TouchableOpacity
               onPress={() => {
-                logout();
+                // logout();
                 dispatch(logOut());
                 navigate('/login');
               }}

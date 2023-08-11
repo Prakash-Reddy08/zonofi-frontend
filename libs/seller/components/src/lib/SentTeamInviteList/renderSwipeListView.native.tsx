@@ -1,6 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { SwipeListView } from '.';
+import { SwipeListView } from './ListView';
 import Icon from 'react-native-vector-icons/Ionicons';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';

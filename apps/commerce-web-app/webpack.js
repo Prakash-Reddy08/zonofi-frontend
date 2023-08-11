@@ -69,51 +69,85 @@ module.exports = new Promise((resolve) => {
                 !/\/react-native-community\//.test(content)
               );
             },
-            use: {
-              loader: require.resolve('babel-loader'),
-              options: {
-                presets: [
-                  [
-                    '@nrwl/react/babel',
-                    {
-                      runtime: 'automatic',
-                      useBuiltIns: 'usage',
-                      loose: true,
-                    },
-                  ],
-                  [
-                    '@babel/preset-env',
-                    {
-                      useBuiltIns: 'entry',
-                      loose: true,
-                      shippedProposals: true,
-                    },
-                  ],
-                  '@babel/preset-react',
-                  '@babel/preset-flow',
-                ],
-                plugins: [
-                  [
-                    'module-resolver',
-                    {
-                      alias: {
-                        '^react-native$': 'react-native-web',
-                        'react-native-linear-gradient':
-                          'react-native-web-linear-gradient',
-                        'react-native-localization': 'react-localization',
-                        'react-native-maps': 'react-native-web-maps',
-                        'victory-native': 'victory',
-                      },
-                    },
-                  ],
-                  ['@babel/plugin-transform-react-jsx', { loose: true }],
-                  [
-                    '@babel/plugin-proposal-export-default-from',
-                    { loose: true },
-                  ],
-                ],
+            use: [
+              {
+                loader: 'thread-loader',
+                options: {
+                  // Number of worker threads to use, default is the number of CPU cores
+                  workers: 12,
+                  workerParallelJobs: 2000,
+                  poolRespawn: false,
+                  poolTimeout: 4000,
+                  poolParallelJobs: 200,
+                  workerNodeArgs: ['--max-old-space-size=16384'],
+                },
               },
-            },
+              {
+                loader: require.resolve('babel-loader'),
+                options: {
+                  cacheDirectory: true,
+                  presets: [
+                    [
+                      '@nrwl/react/babel',
+                      {
+                        runtime: 'automatic',
+                        useBuiltIns: 'usage',
+                        loose: true,
+                        decorators: {
+                          decoratorsBeforeExport: true,
+                          legacy: false
+                        },
+                        classProperties: {
+                          loose: false
+                        }
+                      },
+                    ],
+                    [
+                      '@babel/preset-env',
+                      {
+                        useBuiltIns: 'entry',
+                        loose: true,
+                        shippedProposals: true,
+                        corejs: 3
+                      },
+                    ],
+                    '@babel/preset-react',
+                    '@babel/preset-flow',
+                  ],
+                  plugins: [
+                    [
+                      'module-resolver',
+                      {
+                        alias: {
+                          '^react-native$': 'react-native-web',
+                          'react-native-linear-gradient':
+                            'react-native-web-linear-gradient',
+                          'react-native-localization': 'react-localization',
+                          'react-native-maps': 'react-native-web-maps',
+                          'victory-native': 'victory',
+                        },
+                      },
+                    ],
+                    ['@babel/plugin-proposal-private-methods',
+                      { loose: true }
+                    ],
+                    [
+                      '@babel/plugin-proposal-private-property-in-object',
+                      { loose: true },
+                    ],
+                    [
+                      '@babel/plugin-proposal-class-properties',
+                      { loose: true },
+                    ],
+                    ['@babel/plugin-transform-react-jsx', { loose: true }],
+                    [
+                      '@babel/plugin-proposal-export-default-from',
+                      { loose: true },
+                    ],
+                  ],
+                },
+              },
+            ]
           }
         );
       }

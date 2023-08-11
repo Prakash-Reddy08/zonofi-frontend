@@ -1,6 +1,6 @@
 /* eslint-disable @nrwl/nx/enforce-module-boundaries */
 import { getConfigValue } from '@zonofi/shared';
-import { Api } from '../../lib';
+import { Api } from '../api/root-api';
 import {
   CollectionByTeamMember,
   CollectionByTeamMemberRequest,

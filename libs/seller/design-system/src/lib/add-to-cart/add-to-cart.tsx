@@ -83,13 +83,14 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
     const filteredProduct = orderLines?.find(
-      (x: POLineData) =>
-        (x?.productVariantId === selectedOrderId ||
-          x.product.sku === selectedOrderId) &&
+      (line: POLineData) =>
+        (line?.productVariantId === selectedOrderId ||
+          line.product.sku === selectedOrderId ||
+          line?.product?.productVariantId === selectedOrderId) &&
         (fromCart
-          ? x.orderLineId === selectedOrder?.orderLineId ||
-            x.id === selectedOrder?.poFileLineId ||
-            x.id === selectedOrder?.orderLineId
+          ? line.orderLineId === selectedOrder?.orderLineId ||
+            line.id === selectedOrder?.poFileLineId ||
+            line.id === selectedOrder?.orderLineId
           : true)
     );
     setLoader(false);

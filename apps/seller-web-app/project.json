@@ -20,8 +20,8 @@
           "apps/seller-web-app/src/pharm_connect_pod_favicon.ico",
           "apps/seller-web-app/src/assets"
         ],
-        "styles": [],
-        "scripts": [],
+        "progress": true,
+        "parallel": true,
         "webpackConfig": "apps/seller-web-app/webpack.js"
       },
       "configurations": {
@@ -32,7 +32,10 @@
               "with": "apps/seller-web-app/src/environments/environment.prod.ts"
             }
           ],
-          "optimization": true,
+          "optimization": {
+            "scripts": true,
+            "styles": true
+          },
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -41,9 +44,13 @@
         },
         "development": {
           "extractLicenses": false,
-          "optimization": false,
+          "optimization": {
+            "scripts": false,
+            "styles": false
+          },
           "sourceMap": true,
-          "vendorChunk": true
+          "vendorChunk": true,
+          "outputHashing": "none"
         }
       }
     },
@@ -51,13 +58,15 @@
       "executor": "@nrwl/react:module-federation-dev-server",
       "options": {
         "buildTarget": "seller-web-app:build",
-        "hmr": true,
-        "port": 4200
+        "watch": false,
+        "hmr": false,
+        "port": 4200,
+        "parallel": true
+
       },
       "configurations": {
         "production": {
-          "buildTarget": "seller-web-app:build:production",
-          "hmr": false
+          "buildTarget": "seller-web-app:build:production"
         },
         "development": {
           "buildTarget": "seller-web-app:build:development"
@@ -85,7 +94,8 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "seller-web-app:build",
-        "port": 4200
+        "port": 4200,
+        "parallel": true
       },
       "configurations": {
         "development": {

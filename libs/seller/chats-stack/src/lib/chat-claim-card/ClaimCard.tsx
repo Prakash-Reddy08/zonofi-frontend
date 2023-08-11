@@ -8,7 +8,7 @@ import { imageTitle, isWeb } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { useNavigate } from 'react-router-dom';
-import { useNavigation } from '@react-navigation/native';
+// import { useNavigation } from '@react-navigation/native';
 import { COMMUNICATION_WEB_APP_ROUTES } from '@zonofi/shared';
 import { dispatch, updateChannelNavigation } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -55,7 +55,7 @@ export const ClaimCard = (props) => {
 
   const theme = useTheme() as any;
   const navigate = useNavigate();
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
   const { fonts, colors, fontSize } = theme;
 
   const navigateToClaimDetailsScreen = () => {
@@ -67,13 +67,13 @@ export const ClaimCard = (props) => {
     } else {
       //TO-DO
       //@ts-ignore
-      navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
-        screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
-        params: {
-          claimId: currentMessage?.data?.claimId,
-          channelId: currentMessage.cId,
-        },
-      });
+      // navigation.navigate(SELLER_NATIVE_APP_ROUTES.MICROAPP_STACK, {
+      //   screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
+      //   params: {
+      //     claimId: currentMessage?.data?.claimId,
+      //     channelId: currentMessage.cId,
+      //   },
+      // });
     }
   };
 

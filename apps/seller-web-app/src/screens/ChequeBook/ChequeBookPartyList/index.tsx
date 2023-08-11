@@ -21,13 +21,12 @@ import { connect } from 'react-redux';
 const ChequeBookPartyListLayout = (props) => {
   const { width, height } = Dimensions.get('window');
   console.log('dim', width, height);
-  const linkTo = useLinkTo();
-  const route = useRoute();
-  //@ts-ignore
-  const channelID = route?.params?.channelID ?? '';
-  console.log('route in chats layout', route);
-  const state = useNavigationState((state) => state);
-  let params = getPathFromState(state);
+  // const linkTo = useLinkTo();
+  // const route = useRoute();
+  // const channelID = route?.params?.channelID ?? '';
+  // console.log('route in chats layout', route);
+  // const state = useNavigationState((state) => state);
+  // let params = getPathFromState(state);
   let isIpad = false;
   if (width < 1024) {
     isIpad = true;
@@ -54,12 +53,9 @@ const ChequeBookPartyListLayout = (props) => {
 const mapStateToProps = () => {
   // const user = userOperations.getUser();
   // //@ts-ignore
-
   // const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   // //@ts-ignore
-
   // const recentlyViewedChannelId = workspaceData?.recentlyViewedChannelId ?? '';
-
   // return {
   //   user,
   //   recentlyViewedChannelId,
@@ -67,7 +63,6 @@ const mapStateToProps = () => {
   //   principals:
   //     workspaceData?.principals && workspaceData?.principals.length
   //       ? //@ts-ignore
-
   //         linkedWorkspacesOperations.getLinkedWorkspacesById(
   //           workspaceData.principals
   //         )

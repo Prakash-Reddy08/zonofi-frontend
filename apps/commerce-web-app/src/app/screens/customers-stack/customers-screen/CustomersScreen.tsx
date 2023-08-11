@@ -19,7 +19,6 @@ import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
   getConfigByTableKey,
-  getFiltersActive,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getWorkspaceId,
@@ -98,7 +97,7 @@ const Customers: React.FC = () => {
     setPageSize(pageSize);
     setPageNo(1);
   };
-  const isFiltersActive = useAppSelector(getFiltersActive);
+
   React.useEffect(() => {
     setPageNo(1);
   }, [searchText]);
