@@ -4,21 +4,24 @@ import { Text, View } from 'react-native';
 import {
   LatestReturnCard,
   SearchBar,
+  Strings,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-easy-icon';
 import { FlatList } from 'react-native';
+
+const ICON_SIZE = 28;
 export const ReturnsScreen: React.FC<
   BottomNavigationStackNavProps<'ReturnsScreen'>
 > = () => {
   return (
     <SafeAreaView
       style={[
+        globalStyles.flex1,
         {
           backgroundColor: colors['lightTheme'].tertiary,
-          flex: 1,
         },
       ]}
     >
@@ -42,12 +45,12 @@ export const ReturnsScreen: React.FC<
               { color: colors['lightTheme'].textTertiary },
             ]}
           >
-            Returns
+            {Strings.RETURNS}
           </Text>
           <Icon
             name="sliders"
             type="font-awesome"
-            size={28}
+            size={ICON_SIZE}
             color={colors['lightTheme'].secondary}
             style={[globalStyles.mH12]}
           />
@@ -59,7 +62,7 @@ export const ReturnsScreen: React.FC<
             globalStyles.mR12,
           ]}
         >
-          <SearchBar placeholder="Search Returns" />
+          <SearchBar placeholder={Strings.SEARCH_RETURNS} />
         </View>
       </View>
 

@@ -6,7 +6,6 @@ import Animated, {
   interpolate,
   runOnJS,
   useAnimatedGestureHandler,
-  useSharedValue,
   withSpring,
   useAnimatedStyle,
 } from 'react-native-reanimated';
@@ -23,6 +22,8 @@ interface SectionSliderProps {
   secondSectionText: string;
   slideTextColor?: string;
   sliderTextColor?: string;
+  sliderBackgroundColor?: string;
+  slideBackgroundColor?: string;
 }
 
 export const SectionSlider: React.FC<SectionSliderProps> = ({
@@ -36,6 +37,8 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
   secondSideEffectArgument = 1,
   slideTextColor = colors['lightTheme'].grey,
   sliderTextColor = colors['lightTheme'].textPrimary,
+  sliderBackgroundColor = colors['lightTheme'].secondary,
+  slideBackgroundColor = colors['lightTheme'].brightGrayOpacity70,
 }) => {
   const WIDTH = Dimensions.get('screen').width - safeMargins;
   const BUTTON_WIDTH = WIDTH / 2;
@@ -87,7 +90,7 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
         globalStyles.flexRowAlCenterJcSpaceAr,
         globalStyles.mT10,
         {
-          backgroundColor: 'rgba(234, 234, 234, 0.7)',
+          backgroundColor: slideBackgroundColor,
           height: height,
           width: WIDTH,
         },
@@ -125,7 +128,7 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
             {
               width: BUTTON_WIDTH,
               height: height,
-              backgroundColor: colors['lightTheme'].secondary,
+              backgroundColor: sliderBackgroundColor,
             },
             styles.slider,
             globalStyles.borderR42,

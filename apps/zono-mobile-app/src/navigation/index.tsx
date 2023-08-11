@@ -7,6 +7,8 @@ import { PrincipalSideBarStack } from './principal-sidebar-stack';
 import { Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
+import { CartStack } from './cart-stack';
+import { OrderStack } from './order-stack';
 
 const Stack = createNativeStackNavigator();
 
@@ -24,11 +26,6 @@ export const AppNavigator = () => {
   return (
     <>
       <Stack.Screen
-        name={'PrincipalSideBarStack'}
-        component={PrincipalSideBarStack}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
         name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK}
         component={BottomNavigationStack}
         options={{ headerShown: false }}
@@ -36,6 +33,21 @@ export const AppNavigator = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.QUICK_LINKS_STACK}
         component={QuickLinksStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.PRINCIPAL_SIDEBAR_STACK}
+        component={PrincipalSideBarStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CART_STACK}
+        component={CartStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.ORDER_STACK}
+        component={OrderStack}
         options={{ headerShown: false }}
       />
     </>

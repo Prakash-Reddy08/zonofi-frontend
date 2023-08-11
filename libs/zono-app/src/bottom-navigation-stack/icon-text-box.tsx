@@ -22,7 +22,7 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
         globalStyles.flex1,
         globalStyles.borderRd8,
         globalStyles.mL4,
-        globalStyles.padding12,
+        globalStyles.p12,
         {
           backgroundColor: colors['lightTheme'].secondary,
         },

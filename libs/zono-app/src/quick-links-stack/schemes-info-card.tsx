@@ -4,10 +4,14 @@ import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
+import { Strings } from '../constants';
 
 interface SchemesInfoCardProps {
   item: number;
 }
+
+const ICON_SIZE_TRASH = 20;
+const ICON_SIZE_PLUS = 22;
 export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
   return (
     <ThreeVerticalSectionsCard
@@ -45,7 +49,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
                   { color: colors['lightTheme'].grey },
                 ]}
               >
-                Scheme Code:
+                {Strings.SCHEME_CODE}
               </Text>
               <Text
                 style={[
@@ -66,7 +70,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
                   { color: colors['lightTheme'].grey },
                 ]}
               >
-                Min Qty:
+                {Strings.MIN_QTY}
               </Text>
               <Text
                 style={[
@@ -103,7 +107,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              PTS
+              {Strings.PTS}
             </Text>
             <Text
               style={[
@@ -140,7 +144,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
                   name="trash-outline"
                   type="ionicon"
                   color={colors['lightTheme'].red}
-                  size={20}
+                  size={ICON_SIZE_TRASH}
                 />
               </TouchableOpacity>
 
@@ -169,7 +173,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
                   name="plus"
                   type="antdesign"
                   color={colors['lightTheme'].white}
-                  size={22}
+                  size={ICON_SIZE_PLUS}
                 />
               </TouchableOpacity>
             </View>
@@ -188,7 +192,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
                   { color: colors['lightTheme'].textTertiary },
                 ]}
               >
-                Add to Cart
+                {Strings.ADD_TO_CART}
               </Text>
             </TouchableOpacity>
           )}

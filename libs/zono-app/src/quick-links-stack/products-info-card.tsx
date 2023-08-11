@@ -1,16 +1,22 @@
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
+import { Strings } from '../constants';
 
 interface ProductsInfoCardProps {
   item: number;
+  onPress: () => void;
 }
-export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({ item }) => {
+export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
+  item,
+  onPress,
+}) => {
   return (
     <ThreeVerticalSectionsCard
+      onPress={onPress}
       firstSection={
         <View style={[globalStyles.flexColumn]}>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
@@ -46,7 +52,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({ item }) => {
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              C.Stock:
+              {Strings.C_STOCK}
             </Text>
             <Text
               style={[
@@ -67,7 +73,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({ item }) => {
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              Pack Size:
+              {Strings.PACK_SIZE}
             </Text>
             <Text
               style={[
@@ -92,7 +98,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({ item }) => {
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              Margin:
+              {Strings.MARGIN}
             </Text>
             <Text
               style={[
@@ -101,7 +107,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({ item }) => {
               ]}
             >
               ₹20
-              <Text style={{ fontSize: 8 }}>(5%)</Text>
+              <Text style={styles.percentText}>(5%)</Text>
             </Text>
           </View>
         </View>
@@ -117,7 +123,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({ item }) => {
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              PTS
+              {Strings.PTS}
             </Text>
             <Text
               style={[
@@ -202,7 +208,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({ item }) => {
                   { color: colors['lightTheme'].textTertiary },
                 ]}
               >
-                Add to Cart
+                {Strings.ADD_TO_CART}
               </Text>
             </TouchableOpacity>
           )}
@@ -211,3 +217,9 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({ item }) => {
     />
   );
 };
+
+const styles = StyleSheet.create({
+  percentText: {
+    fontSize: 8,
+  },
+});

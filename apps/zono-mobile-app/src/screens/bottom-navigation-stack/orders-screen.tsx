@@ -1,42 +1,46 @@
 import React from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import { Dimensions, Text, View } from 'react-native';
+import { View } from 'react-native';
 import {
+  ACTUAL_WIDTH,
   LatestOrderCard,
-  SVGS,
+  ScrollCarousel,
   SearchBar,
   SectionSlider,
+  Strings,
+  TrackPOCard,
+  ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
-import { TextInput } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { FlatList } from 'react-native';
-import Carousel from 'react-native-reanimated-carousel';
-const SAFE_MARGINS = 120;
-const WIDTH = Dimensions.get('screen').width - SAFE_MARGINS;
+
+const SLIDER_MARGIN = 60;
+const SLIDER_HEIGHT = 32;
+const SAFE_MARGINS = SLIDER_MARGIN * 2;
+const BUTTON_WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
+
 export const OrdersScreen: React.FC<
   BottomNavigationStackNavProps<'OrdersScreen'>
-> = () => {
+> = ({ navigation }) => {
   const x = useSharedValue(0);
   const sliderRef = React.useRef(null);
-  const onNextClick = async (index: number) => {
-    setTimeout(() => {
-      //@ts-ignore
-      sliderRef?.current.scrollTo({
-        index: index,
-        animated: true,
-      });
-    }, 20);
+  const onNextClick = (index: number) => {
+    sliderRef?.current?.scrollTo({
+      x: ACTUAL_WIDTH * index,
+      y: 0,
+      animated: true,
+    });
   };
   return (
     <SafeAreaView
       style={[
+        globalStyles.flex1,
         {
           backgroundColor: colors['lightTheme'].tertiary,
-          flex: 1,
         },
       ]}
     >
@@ -49,22 +53,22 @@ export const OrdersScreen: React.FC<
       >
         <View
           style={{
-            marginHorizontal: 60,
+            marginHorizontal: SLIDER_MARGIN,
           }}
         >
           <SectionSlider
             sharedValue={x}
             sideEffects={onNextClick}
-            height={32}
-            safeMargins={120}
-            firstSectionText="Orders"
-            secondSectionText="Track PO"
+            height={SLIDER_HEIGHT}
+            safeMargins={SAFE_MARGINS}
+            firstSectionText={Strings.ORDERS}
+            secondSectionText={Strings.TRACK_PO}
             slideTextColor={colors['lightTheme'].textTertiary}
             sliderTextColor={colors['lightTheme'].crayolaBlue}
           />
         </View>
         <View style={[globalStyles.flexRowAlCenter, globalStyles.pV12]}>
-          <SearchBar placeholder="Search by Order Number" />
+          <SearchBar placeholder={Strings.SEARCH_ORDER_NO} />
           <Icon
             name="sliders"
             type="font-awesome"
@@ -75,42 +79,53 @@ export const OrdersScreen: React.FC<
         </View>
       </View>
 
-      <Carousel
-        data={[1, 2]}
+      <ScrollCarousel
         ref={sliderRef}
-        vertical={false}
-        width={Dimensions.get('screen').width}
-        loop={false}
-        pagingEnabled
-        panGestureHandlerProps={{
-          activeOffsetX: [-10, 10],
-        }}
-        onScrollEnd={(index) => {
+        onScroll={(index) => {
           if (index === 0) {
             x.value = withSpring(0);
           } else {
-            x.value = withSpring(WIDTH / 2);
+            x.value = withSpring(BUTTON_WIDTH / 2);
           }
         }}
-        renderItem={({ item }) => {
-          if (item === 1) {
-            return (
-              <FlatList
-                data={[1, 2, 3]}
-                style={[globalStyles.mH12]}
-                showsVerticalScrollIndicator={false}
-                renderItem={({ item }) => <LatestOrderCard isLatest={false} />}
+      >
+        <View style={{ width: ACTUAL_WIDTH }}>
+          <FlatList
+            data={[1, 2, 3]}
+            style={[globalStyles.mH12]}
+            showsVerticalScrollIndicator={false}
+            renderItem={({ item }) => (
+              <LatestOrderCard
+                onPress={() => {
+                  //@ts-ignore
+                  navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+                    screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+                  });
+                }}
+                isLatest={false}
               />
-            );
-          } else {
-            return (
-              <View>
-                <Text>HELLO JI</Text>
-              </View>
-            );
-          }
-        }}
-      />
+            )}
+          />
+        </View>
+
+        <View style={{ width: ACTUAL_WIDTH }}>
+          <FlatList
+            data={[1, 2, 3]}
+            style={[globalStyles.mH12]}
+            showsVerticalScrollIndicator={false}
+            renderItem={({ item }) => (
+              <TrackPOCard
+                onPress={() => {
+                  //@ts-ignore
+                  navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+                    screen: ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN,
+                  });
+                }}
+              />
+            )}
+          />
+        </View>
+      </ScrollCarousel>
     </SafeAreaView>
   );
 };

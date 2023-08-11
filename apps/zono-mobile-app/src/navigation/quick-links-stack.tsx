@@ -16,10 +16,6 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen
-        name={ZONOAPPROUTES.PRODUCTS_SCREEN}
-        component={ProductsScreen}
-      />
-      <Stack.Screen
         name={ZONOAPPROUTES.LEDGER_SCREEN}
         component={LedgerScreen}
       />

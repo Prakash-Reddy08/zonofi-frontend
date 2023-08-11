@@ -6,23 +6,24 @@ interface HeaderWithSubProps {
   sub: string;
   subColor?: string;
   subPositionEnd?: boolean;
+  headerFontStyle?: Object;
+  subFontStyle?: Object;
+  containerStyle?: Object[];
 }
 export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
   header,
   sub,
   subColor = colors['lightTheme'].textPrimary,
   subPositionEnd = true,
+  headerFontStyle = globalStyles.poppinMedium12,
+  subFontStyle = globalStyles.poppinMedium16,
+  containerStyle,
 }) => {
   return (
-    <View
-      style={{
-        flexDirection: 'column',
-        alignItems: subPositionEnd ? 'flex-end' : 'flex-start',
-      }}
-    >
+    <View style={[globalStyles.flexColumn, containerStyle]}>
       <Text
         style={[
-          globalStyles.poppinMedium12,
+          headerFontStyle,
           {
             color: colors['lightTheme'].textSecondary,
           },
@@ -32,8 +33,11 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
       </Text>
       <Text
         style={[
-          globalStyles.poppinMedium16,
+          subFontStyle,
           globalStyles.mT2,
+          {
+            alignSelf: subPositionEnd ? 'flex-end' : 'flex-start',
+          },
           {
             color: subColor,
           },

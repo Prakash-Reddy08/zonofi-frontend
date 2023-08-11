@@ -11,6 +11,13 @@ import Pack from './pack.svg';
 import SchemeCode from './scheme-code.svg';
 import MinQty from './min-qty.svg';
 import Calendar from './calendar.svg';
+import Home from './home.svg';
+import Cart from './cart.svg';
+import Bell from './bell.svg';
+import Orders from './orders.svg';
+import Returns from './returns.svg';
+import MoreOptions from './more-options.svg';
+import FreeItem from './free-item.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -26,4 +33,11 @@ export const SVGS = {
   SchemeCode: SchemeCode,
   MinQty: MinQty,
   Calendar: Calendar,
+  Home: Home,
+  Cart: Cart,
+  Bell: Bell,
+  Orders: Orders,
+  Returns: Returns,
+  MoreOptions: MoreOptions,
+  FreeItem: FreeItem,
 };

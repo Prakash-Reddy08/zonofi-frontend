@@ -1,32 +1,52 @@
-import { TextInput, View } from 'react-native';
+import { TextInput, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 
 interface SearchBarProps {
   placeholder: string;
+  placeHolderStyle?: Object[];
+  containerStyle?: Object[];
+  crossIcon?: boolean;
+  onCrossIconPress?: () => void;
 }
 
-export const SearchBar: React.FC<SearchBarProps> = ({ placeholder }) => {
+export const SearchBar: React.FC<SearchBarProps> = ({
+  placeholder,
+  placeHolderStyle = [globalStyles.poppinMedium14, { padding: 10 }],
+  containerStyle = [],
+  crossIcon = false,
+  onCrossIconPress,
+}) => {
   return (
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.flexRowAlCenter,
+        globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.borderRd8,
         globalStyles.mL12,
         { backgroundColor: colors['lightTheme'].secondary },
+        ...containerStyle,
       ]}
     >
-      <Icon
-        type="evilicon"
-        name="search"
-        size={25}
-        style={[globalStyles.mH12]}
-      />
-      <TextInput
-        placeholder={placeholder}
-        style={[globalStyles.poppinMedium14, { padding: 10 }]}
-      />
+      <View style={[globalStyles.flexRowAlCenter]}>
+        <Icon
+          type="evilicon"
+          name="search"
+          size={25}
+          // style={[globalStyles.mH8]}
+        />
+        <TextInput placeholder={placeholder} style={placeHolderStyle} />
+      </View>
+      {crossIcon && (
+        <TouchableOpacity onPress={onCrossIconPress}>
+          <Icon
+            type="antdesign"
+            name="closecircle"
+            size={18}
+            style={[globalStyles.mH4]}
+          />
+        </TouchableOpacity>
+      )}
     </View>
   );
 };

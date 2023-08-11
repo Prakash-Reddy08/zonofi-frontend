@@ -7,7 +7,8 @@ import React from 'react';
 import { LatestInvoiceCard } from './latest-invoice-card';
 import { LatestReturnCard } from './latest-return-card';
 import { BarChart } from 'react-native-chart-kit';
-import { ChartConfig } from 'react-native-chart-kit/dist/HelperTypes';
+import { ScrollCarousel } from '../common';
+import { ACTUAL_WIDTH } from '../constants';
 
 const SAFE_MARGINS = 32;
 const WIDTH = Dimensions.get('screen').width - SAFE_MARGINS;
@@ -61,14 +62,12 @@ export const OrdersAndDashboardInfo: React.FC<
   };
   const x = useSharedValue(0);
   const sliderRef = React.useRef(null);
-  const onNextClick = async (index: number) => {
-    setTimeout(() => {
-      //@ts-ignore
-      sliderRef?.current.scrollTo({
-        index: index,
-        animated: true,
-      });
-    }, 20);
+  const onNextClick = (index: number) => {
+    sliderRef?.current?.scrollTo({
+      x: ACTUAL_WIDTH * index,
+      y: 0,
+      animated: true,
+    });
   };
   return (
     <View style={{ marginHorizontal: 16 }}>
@@ -77,48 +76,37 @@ export const OrdersAndDashboardInfo: React.FC<
         sharedValue={x}
         firstSectionText="Track Orders"
         secondSectionText="Dashboards"
+        safeMargins={32}
       />
-      <Carousel
-        data={[1, 2]}
+
+      <ScrollCarousel
         ref={sliderRef}
-        vertical={false}
-        width={WIDTH - 10}
-        loop={false}
-        pagingEnabled
-        panGestureHandlerProps={{
-          activeOffsetX: [-10, 10],
-        }}
-        onScrollEnd={(index) => {
+        onScroll={(index) => {
           if (index === 0) {
             x.value = withSpring(0);
           } else {
             x.value = withSpring(BUTTON_WIDTH);
           }
         }}
-        renderItem={({ item }) => {
-          if (item === 1) {
-            return (
-              <View style={{ flex: 1 }}>
-                <LatestInvoiceCard />
-                <LatestReturnCard />
-              </View>
-            );
-          } else {
-            return (
-              <BarChart
-                data={data}
-                width={screenWidth - 32}
-                height={300}
-                yAxisLabel=""
-                yAxisSuffix="%"
-                chartConfig={chartConfig}
-                fromZero
-                segments={6}
-              />
-            );
-          }
-        }}
-      />
+      >
+        <View style={{ width: ACTUAL_WIDTH - 32 }}>
+          <LatestInvoiceCard />
+          <LatestReturnCard />
+        </View>
+
+        <View style={{ width: ACTUAL_WIDTH - 32 }}>
+          <BarChart
+            data={data}
+            width={screenWidth - 32}
+            height={300}
+            yAxisLabel=""
+            yAxisSuffix="%"
+            chartConfig={chartConfig}
+            fromZero
+            segments={6}
+          />
+        </View>
+      </ScrollCarousel>
     </View>
   );
 };

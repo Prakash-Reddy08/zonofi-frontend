@@ -2,12 +2,20 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { BottomNavigationStackParamList } from './stack-param-list';
 import {
   CartScreen,
-  HomeScreen,
   MoreOptionsScreen,
   OrdersScreen,
   ReturnsScreen,
 } from '../screens';
-import { ZONOAPPROUTES } from '@zonofi/zono-app';
+import {
+  SVGS,
+  Strings,
+  ZONOAPPROUTES,
+  colors,
+  fonts,
+  globalStyles,
+} from '@zonofi/zono-app';
+import { PrincipalSideBarStack } from './principal-sidebar-stack';
+import { StyleSheet } from 'react-native';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type TabProps = {};
@@ -17,19 +25,67 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
+        tabBarActiveTintColor: colors['lightTheme'].secondary,
+        tabBarInactiveTintColor: colors['lightTheme'].grey,
+        tabBarStyle: [
+          globalStyles.pT5,
+          styles.tabBarStyle,
+          {
+            backgroundColor: colors['lightTheme'].midnightBlue,
+          },
+        ],
+        tabBarLabelStyle: [globalStyles.poppinBold10, globalStyles.mB5],
       }}
     >
-      <Tab.Screen name={ZONOAPPROUTES.HOME_SCREEN} component={HomeScreen} />
-      <Tab.Screen name={ZONOAPPROUTES.CART_SCREEN} component={CartScreen} />
+      <Tab.Screen
+        name={ZONOAPPROUTES.PRINCIPAL_SIDEBAR_STACK}
+        component={PrincipalSideBarStack}
+        options={{
+          tabBarLabel: Strings.HOME,
+          tabBarIcon: ({ focused }) => <SVGS.Home />,
+        }}
+      />
+      <Tab.Screen
+        name={ZONOAPPROUTES.CART_SCREEN}
+        component={CartScreen}
+        options={{
+          tabBarLabel: Strings.CART,
+          tabBarIcon: ({ focused }) => <SVGS.Cart />,
+        }}
+      />
       <Tab.Screen
         name={ZONOAPPROUTES.MORE_OPTIONS_SCREEN}
         component={MoreOptionsScreen}
+        options={{
+          tabBarLabel: Strings.MORE_OPTIONS,
+          tabBarIcon: ({ focused }) => <SVGS.MoreOptions />,
+        }}
       />
-      <Tab.Screen name={ZONOAPPROUTES.ORDERS_SCREEN} component={OrdersScreen} />
+      <Tab.Screen
+        name={ZONOAPPROUTES.ORDERS_SCREEN}
+        component={OrdersScreen}
+        options={{
+          tabBarLabel: Strings.ORDERS,
+          tabBarIcon: ({ focused }) => <SVGS.Orders />,
+        }}
+      />
       <Tab.Screen
         name={ZONOAPPROUTES.RETURNS_SCREEN}
         component={ReturnsScreen}
+        options={{
+          tabBarLabel: Strings.RETURNS,
+          tabBarIcon: ({ focused }) => <SVGS.Returns />,
+        }}
       />
     </Tab.Navigator>
   );
 };
+
+const styles = StyleSheet.create({
+  tabBarStyle: {
+    borderTopWidth: 0,
+    height: 60,
+    alignItems: 'center',
+    elevation: 10,
+  },
+});

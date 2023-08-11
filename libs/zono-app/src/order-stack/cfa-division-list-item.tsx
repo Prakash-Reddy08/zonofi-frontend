@@ -1,0 +1,146 @@
+import { Text, View } from 'react-native';
+import { AccordionT, AccordionTouchable } from '../common';
+import { OrderLedgerDetails } from './order-ledger-details';
+import { colors, globalStyles } from '../styles';
+import { Strings } from '../constants';
+import Animated, {
+  Easing,
+  useAnimatedRef,
+  useAnimatedStyle,
+  useDerivedValue,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import Icon from 'react-native-easy-icon';
+import React from 'react';
+import { mix } from '@shopify/react-native-skia';
+import { InvoiceLedgerDetails } from './invoice-ledger-details';
+
+interface CfaDivisionListItemProps {
+  list: any;
+  name: string;
+  skuCount: number;
+  orderId: string;
+  status: string;
+}
+export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
+  list,
+  name,
+  orderId,
+  skuCount,
+  status,
+}) => {
+  const animatedRef = useAnimatedRef<View>();
+  const open = useSharedValue(false);
+  const [more, setMore] = React.useState(true);
+  const progress = useDerivedValue(() =>
+    open.value
+      ? withSpring(1)
+      : withTiming(0, { duration: 400, easing: Easing.linear })
+  );
+  const height = useSharedValue(0);
+  const animatedStyle = {
+    //@ts-ignore
+    icon: useAnimatedStyle(() => {
+      return {
+        transform: [{ rotateZ: `${mix(progress.value, 0, Math.PI)}rad` }],
+      };
+    }),
+  };
+
+  return (
+    <>
+      <AccordionTouchable
+        animatedRef={animatedRef}
+        height={height}
+        open={open}
+        touchableStyle={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pV20,
+        ]}
+        sideEffects={() => {
+          setMore(!more);
+        }}
+      >
+        <View style={[globalStyles.flexColAlFlexStartJcCenter]}>
+          <View style={[globalStyles.flexRow]}>
+            <Text style={[globalStyles.poppinSemiBold14]}>{Strings.CFA}</Text>
+            <Text
+              style={[
+                globalStyles.poppinSemiBold14,
+                {
+                  color: colors['lightTheme'].brandiesBlue,
+                  textDecorationLine: 'underline',
+                },
+              ]}
+            >
+              {name}
+            </Text>
+          </View>
+          <View style={[globalStyles.flexRow, globalStyles.mV4]}>
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                {
+                  color: colors['lightTheme'].grey,
+                },
+              ]}
+            >
+              {Strings.X_SKUS.replace('X', skuCount.toString())}
+            </Text>
+            <View
+              style={[
+                globalStyles.width2,
+                globalStyles.mH8,
+                globalStyles.mV2,
+                { backgroundColor: colors['lightTheme'].grey },
+              ]}
+            />
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                {
+                  color: colors['lightTheme'].grey,
+                },
+              ]}
+            >
+              {Strings.ORDER_X.replace('X', orderId)}
+            </Text>
+          </View>
+          <View
+            style={[
+              globalStyles.pV2,
+              globalStyles.pH4,
+              globalStyles.borderRd8,
+              { backgroundColor: colors['lightTheme'].paleLavender },
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.poppinMedium14,
+
+                {
+                  color: colors['lightTheme'].persianIndigo,
+                },
+              ]}
+            >
+              {Strings.STATUS_INV}
+            </Text>
+          </View>
+        </View>
+        <Animated.View style={[animatedStyle.icon]}>
+          <Icon
+            name="chevron-thin-down"
+            type="entypo"
+            color={colors['lightTheme'].crayolaBlue}
+            size={25}
+          />
+        </Animated.View>
+      </AccordionTouchable>
+      <AccordionT animatedRef={animatedRef} height={height} open={open}>
+        {list}
+      </AccordionT>
+    </>
+  );
+};

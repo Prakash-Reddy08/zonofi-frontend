@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { fonts } from './fonts';
+import { colors } from './colors';
 
 export const globalStyles = StyleSheet.create({
   /*  ---  Flex --- */
@@ -11,6 +12,10 @@ export const globalStyles = StyleSheet.create({
   },
   flexColumn: {
     flexDirection: 'column',
+  },
+  flexColumnAlCenter: {
+    flexDirection: 'column',
+    alignItems: 'center',
   },
   flexRowAlCenter: {
     flexDirection: 'row',
@@ -25,15 +30,46 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  flexRowAlFlexEndJcCenter: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+  },
+  flexRowAlFlexEndJcFlexStart: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'flex-end',
+  },
+  flexRowAlCenterJcFlexStart: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+  },
   flexColAlCenterJcCenter: {
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
   },
+
+  flexColAlCenterJcFlexStart: {
+    flexDirection: 'column',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+  },
+  flexColAlFlexStartJcCenter: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+  },
   flexRowAlCenterJcSpaceBetn: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  flexRowAlStartJcSpaceBetn: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
   },
   flexRowAlCenterJcSpaceEve: {
     alignItems: 'center',
@@ -52,37 +88,110 @@ export const globalStyles = StyleSheet.create({
   mB3: {
     marginBottom: 3,
   },
+  mB5: {
+    marginBottom: 5,
+  },
+  mB8: {
+    marginBottom: 8,
+  },
+  mB12: {
+    marginBottom: 12,
+  },
+  mB15: {
+    marginBottom: 15,
+  },
+  mB16: {
+    marginBottom: 16,
+  },
+  mB20: {
+    marginBottom: 20,
+  },
   m8: {
     margin: 8,
   },
   mL4: {
     marginLeft: 4,
   },
+  mL8: {
+    marginLeft: 4,
+  },
   mR8: {
     marginRight: 8,
   },
+  mR4: {
+    marginRight: 4,
+  },
   mR12: {
     marginRight: 12,
+  },
+  mR16: {
+    marginRight: 16,
   },
   m4: { margin: 4 },
   mV12: {
     marginVertical: 12,
   },
+  mV16: {
+    marginVertical: 16,
+  },
   mV5: {
     marginVertical: 5,
   },
+  mV2: {
+    marginVertical: 2,
+  },
+  mV4: {
+    marginVertical: 4,
+  },
   mT12: { marginTop: 12 },
+  mT16: { marginTop: 16 },
+  mT20: { marginTop: 20 },
   mT2: { marginTop: 2 },
+  mT8: {
+    marginTop: 8,
+  },
+  mT4: { marginTop: 4 },
   mL12: { marginLeft: 12 },
+  mL2: { marginLeft: 2 },
+  mL40: {
+    marginLeft: 40,
+  },
+  mL60: { marginLeft: 60 },
   mT10: { marginTop: 10 },
+  mT25: { marginTop: 25 },
   mH4: { marginHorizontal: 4 },
   mH12: { marginHorizontal: 12 },
+  mH10: { marginHorizontal: 10 },
+  mH8: { marginHorizontal: 8 },
+  mH16: { marginHorizontal: 16 },
+  mH60: { marginHorizontal: 60 },
   /*  ---  Paddings --- */
   padding7: {
     padding: 7,
   },
-  padding12: {
+  p4: {
+    padding: 4,
+  },
+  p5: {
+    padding: 5,
+  },
+  p6: {
+    padding: 6,
+  },
+  p8: {
+    padding: 8,
+  },
+  p10: {
+    padding: 10,
+  },
+  p12: {
     padding: 12,
+  },
+  pL4: {
+    paddingLeft: 4,
+  },
+  pR4: {
+    paddingRight: 4,
   },
   paddingHo25: {
     paddingHorizontal: 25,
@@ -90,11 +199,26 @@ export const globalStyles = StyleSheet.create({
   pT7: {
     paddingTop: 7,
   },
+  pV1: {
+    paddingVertical: 1,
+  },
+  pV2: {
+    paddingVertical: 2,
+  },
+  pH4: {
+    paddingHorizontal: 4,
+  },
   pH13: {
     paddingHorizontal: 13,
   },
   pH12: {
     paddingHorizontal: 12,
+  },
+  pH16: {
+    paddingHorizontal: 12,
+  },
+  pH20: {
+    paddingHorizontal: 20,
   },
   pV7: {
     paddingVertical: 7,
@@ -108,8 +232,26 @@ export const globalStyles = StyleSheet.create({
   pV16: {
     paddingVertical: 16,
   },
+  pT5: {
+    paddingTop: 5,
+  },
   pT10: {
     paddingTop: 10,
+  },
+  pB10: {
+    paddingBottom: 10,
+  },
+  pT12: {
+    paddingTop: 12,
+  },
+  pB12: {
+    paddingBottom: 12,
+  },
+  pT20: {
+    paddingTop: 20,
+  },
+  pV20: {
+    paddingVertical: 20,
   },
   /*  ---  Borders --- */
 
@@ -122,6 +264,15 @@ export const globalStyles = StyleSheet.create({
   borderRd8: {
     borderRadius: 8,
   },
+  borderRd15: {
+    borderRadius: 15,
+  },
+  borderRd16: {
+    borderRadius: 16,
+  },
+  borderRd20: {
+    borderRadius: 20,
+  },
   borderR42: {
     borderRadius: 42,
   },
@@ -129,7 +280,31 @@ export const globalStyles = StyleSheet.create({
     borderBottomLeftRadius: 12,
     borderBottomRightRadius: 12,
   },
+  topBorderR8: {
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+  },
+  borderSolid: {
+    borderStyle: 'solid',
+    borderWidth: 1,
+  },
   /*  ---  Fonts --- */
+  poppinRegular12: {
+    ...fonts.poppinsRegular,
+    fontSize: 12,
+  },
+  poppinRegular14: {
+    ...fonts.poppinsRegular,
+    fontSize: 14,
+  },
+  poppinRegular16: {
+    ...fonts.poppinsRegular,
+    fontSize: 16,
+  },
+  poppinMedium8: {
+    ...fonts.poppinsMedium,
+    fontSize: 8,
+  },
   poppinMedium10: {
     ...fonts.poppinsMedium,
     fontSize: 10,
@@ -150,6 +325,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 14,
     ...fonts.poppinsSemiBold,
   },
+  poppinSemiBold8: {
+    fontSize: 8,
+    ...fonts.poppinsSemiBold,
+  },
   poppinSemiBold10: {
     fontSize: 10,
     ...fonts.poppinsSemiBold,
@@ -166,6 +345,14 @@ export const globalStyles = StyleSheet.create({
     fontSize: 18,
     ...fonts.poppinsSemiBold,
   },
+  poppinBold10: {
+    fontSize: 10,
+    ...fonts.poppinsBold,
+  },
+  poppinBold12: {
+    fontSize: 12,
+    ...fonts.poppinsBold,
+  },
   poppinBold14: {
     fontSize: 14,
     ...fonts.poppinsBold,
@@ -173,5 +360,24 @@ export const globalStyles = StyleSheet.create({
   poppinBold16: {
     fontSize: 16,
     ...fonts.poppinsBold,
+  },
+  /* --- Divider --- */
+  divider: {
+    backgroundColor: colors['lightTheme'].chineseWhite,
+    height: 1,
+    marginTop: 10,
+  },
+  /* --- Position --- */
+  posAbsolute: {
+    position: 'absolute',
+  },
+  width100: {
+    width: '100%',
+  },
+  height100: {
+    height: '100%',
+  },
+  width2: {
+    width: 2,
   },
 });

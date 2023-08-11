@@ -6,9 +6,10 @@ import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
+import { Strings } from '../constants';
 
 interface LatestInvoiceCardProps {}
-
+const ICON_SIZE = 15;
 export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
   return (
     <ThreeVerticalSectionsCard
@@ -25,7 +26,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
                 },
               ]}
             >
-              Ordered On 27/04/2023
+              {Strings.ORDER_DATE_X.replace('X', '27/04/2023')}
             </Text>
             <Text
               style={[
@@ -36,10 +37,10 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
                 },
               ]}
             >
-              PO #TNQ9Y6M2NK
+              {Strings.PO_X.replace('X', '#TNQ9Y6M2NK')}
             </Text>
           </View>
-          <HeaderWithSub header="SKU Count" sub="50" />
+          <HeaderWithSub header={Strings.SKU_COUNT} sub="50" />
         </View>
       }
       secondSection={
@@ -47,12 +48,12 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
         >
           <HeaderWithSub
-            header="Order Number"
+            header={Strings.ORDER_NUMBER}
             sub="#EOPWE323"
             subPositionEnd={false}
           />
 
-          <HeaderWithSub header="Invoice Amount" sub="₹20,854" />
+          <HeaderWithSub header={Strings.INVOICE_AMOUNT} sub="₹20,854" />
         </View>
       }
       thirdSection={
@@ -79,18 +80,20 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
             </Text>
           </View>
           <TouchableOpacity
-            style={{
-              backgroundColor:
-                colors['lightTheme'].brandiesBlue10PercentOpacity,
-              borderRadius: 15,
-              padding: 5,
-            }}
+            style={[
+              globalStyles.borderRd15,
+              globalStyles.p5,
+              {
+                backgroundColor:
+                  colors['lightTheme'].brandiesBlue10PercentOpacity,
+              },
+            ]}
           >
             <Icon
               name="download"
               type="feather"
               color={colors['lightTheme'].brandiesBlue}
-              size={15}
+              size={ICON_SIZE}
             />
           </TouchableOpacity>
         </View>

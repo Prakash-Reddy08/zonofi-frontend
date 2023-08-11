@@ -1,0 +1,34 @@
+import _ from 'lodash';
+import { forwardRef } from 'react';
+import { Dimensions, ScrollView, View } from 'react-native';
+
+interface ScrollCarouselProps {
+  onScroll?: (index: number) => void;
+  children: React.ReactNode;
+}
+const ACTUAL_WIDTH = Dimensions.get('screen').width;
+
+export const ScrollCarousel = forwardRef(
+  (props: ScrollCarouselProps, ref: React.LegacyRef<ScrollView>) => {
+    const { onScroll, children } = props;
+    return (
+      <ScrollView
+        ref={ref}
+        horizontal
+        snapToInterval={ACTUAL_WIDTH}
+        disableIntervalMomentum
+        decelerationRate={0}
+        bounces
+        showsHorizontalScrollIndicator={false}
+        onScroll={(event) => {
+          if (!_.isUndefined(onScroll)) {
+            const index = event.nativeEvent.contentOffset.x / ACTUAL_WIDTH;
+            onScroll(index);
+          }
+        }}
+      >
+        {children}
+      </ScrollView>
+    );
+  }
+);

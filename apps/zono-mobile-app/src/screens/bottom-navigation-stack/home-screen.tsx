@@ -1,47 +1,20 @@
 import React from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import {
-  Dimensions,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { FlatList } from 'react-native';
 import {
-  IconInfoBox,
   IconTextBox,
-  LatestInvoiceCard,
   LedgerInfoScroll,
   OrdersAndDashboardInfo,
   SVGS,
-  SectionSlider,
+  Strings,
+  ZONOAPPROUTES,
   colors,
-  fonts,
   globalStyles,
 } from '@zonofi/zono-app';
-import Animated, {
-  interpolate,
-  runOnJS,
-  useAnimatedGestureHandler,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
-import { PanGestureHandler } from 'react-native-gesture-handler';
-import Carousel from 'react-native-reanimated-carousel';
-import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
-
-const SAFE_MARGINS = 32;
-const WIDTH = Dimensions.get('screen').width - SAFE_MARGINS;
-const BUTTON_WIDTH = WIDTH / 2;
 
 export const HomeScreen: React.FC<
-  BottomNavigationStackNavProps<'HomeScreen'>
+  BottomNavigationStackNavProps<'PrincipalSideBarStack'>
 > = ({ navigation }) => {
   return (
     <LinearGradient
@@ -51,10 +24,9 @@ export const HomeScreen: React.FC<
         colors['lightTheme'].secondary,
       ]}
       locations={[0, 0.4, 1]}
-      style={{ height: Dimensions.get('screen').height - 110 }}
     >
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={{ marginTop: 12 }}>
+        <View style={[globalStyles.mT12]}>
           <Text
             style={[
               globalStyles.poppinSemiBold14,
@@ -62,11 +34,11 @@ export const HomeScreen: React.FC<
               styles.scrollHeader,
             ]}
           >
-            Ledger
+            {Strings.LEDGER}
           </Text>
           <LedgerInfoScroll />
         </View>
-        <View style={{ marginTop: 12 }}>
+        <View style={[globalStyles.mT12]}>
           <Text
             style={[
               globalStyles.poppinSemiBold14,
@@ -74,7 +46,7 @@ export const HomeScreen: React.FC<
               styles.scrollHeader,
             ]}
           >
-            Quick Links
+            {Strings.QUICK_LINKS}
           </Text>
           <View
             style={[
@@ -86,16 +58,20 @@ export const HomeScreen: React.FC<
           >
             <IconTextBox
               Icon={<SVGS.ShoppingBag />}
-              text="Products"
+              text={Strings.PRODUCTS}
               onPress={() => {
-                navigation.navigate('QuickLinksStack', {
-                  screen: 'ProductsScreen',
+                //@ts-ignore
+                navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+                  screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
                 });
               }}
             />
-            <IconTextBox Icon={<SVGS.ShoppingBag />} text="Zono Money" />
-            <IconTextBox Icon={<SVGS.LedgerBook />} text="Ledger" />
-            <IconTextBox Icon={<SVGS.Chat />} text="Channels" />
+            <IconTextBox
+              Icon={<SVGS.ShoppingBag />}
+              text={Strings.ZONO_MONEY}
+            />
+            <IconTextBox Icon={<SVGS.LedgerBook />} text={Strings.LEDGER} />
+            <IconTextBox Icon={<SVGS.Chat />} text={Strings.CHANNELS} />
           </View>
         </View>
         <OrdersAndDashboardInfo />

@@ -1,14 +1,17 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { colors, fonts, globalStyles } from '../styles';
-import { Divider } from 'react-native-paper';
-import { SVGS } from '../assets';
+import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
+import { Strings } from '../constants';
 
 interface LatestInvoiceCardProps {}
-
+const states = {
+  upload: 'Upload Return',
+  invoiced: 'Invoiced',
+};
+const ICON_SIZE = 15;
 export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
   return (
     <ThreeVerticalSectionsCard
@@ -23,7 +26,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
                 },
               ]}
             >
-              Latest Invoice
+              {Strings.LATEST_INVOICE}
             </Text>
             <TouchableOpacity style={[globalStyles.flexRowAlCenterJcCenter]}>
               <Text
@@ -34,7 +37,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
                   },
                 ]}
               >
-                View all Invoices
+                {Strings.VIEW_ALL_INVOICES}
               </Text>
               <Icon
                 type="antdesign"
@@ -56,7 +59,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
                   },
                 ]}
               >
-                Invoice Number
+                {Strings.INVOICE_NUMBER}
               </Text>
               <Text
                 style={[
@@ -70,7 +73,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
                 #SDQTBY85
               </Text>
             </View>
-            <HeaderWithSub header="Invoiced Qty" sub="50" />
+            <HeaderWithSub header={Strings.INVOICE_QTY} sub="50" />
           </View>
         </>
       }
@@ -79,12 +82,12 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
         >
           <HeaderWithSub
-            header="Order Number"
+            header={Strings.ORDER_NUMBER}
             sub="#EOPWE323"
             subPositionEnd={false}
           />
 
-          <HeaderWithSub header="Invoice Amount" sub="₹20,854" />
+          <HeaderWithSub header={Strings.INVOICE_NUMBER} sub="₹20,854" />
         </View>
       }
       thirdSection={
@@ -98,7 +101,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
                 { color: colors['lightTheme'].metallicSunburst },
               ]}
             >
-              Upload Return
+              {states.upload}
             </Text>
             <Text
               style={[
@@ -107,22 +110,24 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
                 globalStyles.mL12,
               ]}
             >
-              Invoiced
+              {states.invoiced}
             </Text>
           </View>
           <TouchableOpacity
-            style={{
-              backgroundColor:
-                colors['lightTheme'].brandiesBlue10PercentOpacity,
-              borderRadius: 15,
-              padding: 5,
-            }}
+            style={[
+              globalStyles.p5,
+              globalStyles.borderRd15,
+              {
+                backgroundColor:
+                  colors['lightTheme'].brandiesBlue10PercentOpacity,
+              },
+            ]}
           >
             <Icon
               name="download"
               type="feather"
               color={colors['lightTheme'].brandiesBlue}
-              size={15}
+              size={ICON_SIZE}
             />
           </TouchableOpacity>
         </View>

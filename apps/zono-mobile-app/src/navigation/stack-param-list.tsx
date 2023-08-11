@@ -52,7 +52,7 @@ export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
  * @property MoreOptionsScreen - Represents the MoreOptions screen with no navigation parameters.
  */
 export type BottomNavigationStackParamList = {
-  HomeScreen: undefined;
+  PrincipalSideBarStack: undefined;
   CartScreen: undefined;
   OrdersScreen: undefined;
   ReturnsScreen: undefined;
@@ -101,7 +101,7 @@ export type BottomNavigationStackNavProps<
  * @property HomeScreen - Represents the Home screen with no navigation parameters.
  */
 export type PrincipalSideBarStackParamList = {
-  BottomNavigationStack: undefined;
+  HomeScreen: undefined;
 };
 
 /**
@@ -147,7 +147,6 @@ export type PrincipalSideBarStackNavProps<
  * @property ChannelsScreen - Represents the Channels screen with no navigation parameters.
  */
 export type QuickLinksStackParamList = {
-  ProductsScreen: undefined;
   ZonoMoneyScreen: undefined;
   LedgerScreen: undefined;
   ChannelsScreen: undefined;
@@ -176,3 +175,71 @@ export type QuickLinksStackNavProps<T extends keyof QuickLinksStackParamList> =
     navigation: NativeStackNavigationProp<QuickLinksStackParamList, T>;
     route: RouteProp<QuickLinksStackParamList, T>;
   };
+
+/**
+ * @description
+ * CartStackParamList
+ * This is the params that these screens recieve when navigating.
+ *
+ * @property ProductsScreen - Represents the Products screen with no navigation parameters.
+ *
+ * @docsCategory StackParamList
+ */
+export type CartStackParamList = {
+  ProductsScreen: undefined;
+  ProductDetailsScreen: undefined;
+};
+
+/**
+ * @description
+ * CartStackNavProps
+ * This is to type the navigation props of a react native screen.
+ *
+ * @typeParam T - A generic type parameter that should be a keyof CartStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in AuthStackParamList for the given screen.
+ */
+export type CartStackNavProps<T extends keyof CartStackParamList> = {
+  navigation: NativeStackNavigationProp<CartStackParamList, T>;
+  route: RouteProp<CartStackParamList, T>;
+};
+
+/**
+ * TypeScript type definition for OrderStackParamList.
+ *
+ * Represents the navigation parameter types for the Order stack in a navigation system.
+ * It defines the available screens with no navigation parameters.
+ *
+ * @property OrderDetailsScreen - Represents the Order Details screen with no navigation parameters.
+ * @property TrackPODetailsScreen - Represents the Track Purchase Order Details screen with no navigation parameters.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type ScreenParams = OrderStackParamList;
+ * ```
+ *
+ * @docsCategory StackParamList
+ */
+export type OrderStackParamList = {
+  OrderDetailsScreen: undefined;
+  TrackPODetailsScreen: undefined;
+};
+
+/**
+ * @description
+ * OrderStackNavProps
+ * This is to type the navigation props of a react native screen.
+ *
+ * @typeParam T - A generic type parameter that should be a keyof OrderStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in AuthStackParamList for the given screen.
+ */
+export type OrderStackNavProps<T extends keyof OrderStackParamList> = {
+  navigation: NativeStackNavigationProp<OrderStackParamList, T>;
+  route: RouteProp<OrderStackParamList, T>;
+};

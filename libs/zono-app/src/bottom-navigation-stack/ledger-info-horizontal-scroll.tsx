@@ -5,6 +5,7 @@ import { colors } from '../styles';
 import { SVGS } from '../assets';
 import { ScrollView } from 'react-native';
 import { IconInfoBox } from './icon-info-box';
+import { Strings } from '../constants';
 
 /* eslint-disable-next-line */
 export interface LedgerInfoScrollProps {}
@@ -14,31 +15,31 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = ({}) => {
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       <IconInfoBox
         Icon={<SVGS.SpeedoMeter />}
-        headerText="Credit Limit"
+        headerText={Strings.CREDIT_LIMIT}
         subText="₹1,10,701"
         subTextColor={colors['lightTheme'].textPrimary}
       />
       <IconInfoBox
         Icon={<SVGS.LendMoney />}
-        headerText="To Pay"
+        headerText={Strings.TO_PAY}
         subText="₹39,299"
         subTextColor={colors['lightTheme'].cherryRed}
       />
       <IconInfoBox
         Icon={<SVGS.OpeningBalance />}
-        headerText="Opening Balance"
+        headerText={Strings.OPEN_BALN}
         subText="₹39,299"
         subTextColor={colors['lightTheme'].textPrimary}
       />
       <IconInfoBox
         Icon={<SVGS.CreditCash />}
-        headerText="Credit Amount"
+        headerText={Strings.CREDIT_AMT}
         subText="₹39,299"
         subTextColor={colors['lightTheme'].tangerine}
       />
       <IconInfoBox
         Icon={<SVGS.DebitCash />}
-        headerText="Debit Amount"
+        headerText={Strings.DEBIT_AMT}
         subText="₹39,299"
         subTextColor={colors['lightTheme'].cashyGreen}
       />
