@@ -1,5 +1,5 @@
 import {
-  RecommendedProductsResponse as Products,
+  RecommendedProducts as Products,
   dispatch,
   getPrincipalWorkspaceDetails,
   showToast,

@@ -6,24 +6,38 @@ import {
   RecommendedProductsParams,
   useAppSelector,
   getConfigByTableKey,
-  useLazyGetRecommendedProductsQuery,
   getPrincipalWorkspaceDetails,
+  RecommendedProducts as Products,
 } from '@zonofi/seller-rtk-store';
 import { DropDownOptions } from '@zonofi/shared';
 interface Props {
   onOpenDrawer: (id: number) => void;
+  fetchRecProducts: any;
+  products: Products[];
+  isLoading: boolean;
+  isError: boolean;
+  error: any;
+  pageNo: number;
+  pageSize: number;
 }
 
-export const RecommendedProducts = ({ onOpenDrawer }: Props) => {
+export const RecommendedProducts = ({
+  onOpenDrawer,
+  fetchRecProducts,
+  products,
+  isLoading,
+  isError,
+  error,
+  pageNo,
+  pageSize,
+}: Props) => {
   const columnConfig = useAppSelector(
     getConfigByTableKey('recommendedProducts')
   );
 
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
-  const [fetchRecProducts, recProductsResponse] =
-    useLazyGetRecommendedProductsQuery();
-  const [inputData, setInputData] = useState(recProductsResponse.data ?? []);
+  const [inputData, setInputData] = useState(products ?? []);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const getProducts = (params: RecommendedProductsParams) => {
@@ -46,42 +60,49 @@ export const RecommendedProducts = ({ onOpenDrawer }: Props) => {
 
   const summaryData = useMemo(
     () => ({
-      totalSKUCount: inputData.length,
-      totalOrderValue: inputData.reduce(
-        (orderValue, product) => orderValue + Number(product.unitPrice),
-        0
-      ),
-      totalDiscount: inputData.reduce(
-        (discount, product) =>
-          discount + Number(product?.adjustments?.[0]?.lineDiscount ?? 0),
-        0
-      ),
-      totalTax: inputData.reduce(
-        (tax, product) => tax + Number(product.taxApplied),
-        0
-      ),
+      totalSKUCount: inputData?.length ?? 0,
+      totalOrderValue:
+        inputData?.reduce(
+          (orderValue, product) => orderValue + Number(product.unitPrice),
+          0
+        ) ?? 0,
+      totalDiscount:
+        inputData?.reduce(
+          (discount, product) =>
+            discount + Number(product?.adjustments?.[0]?.lineDiscount ?? 0),
+          0
+        ) ?? 0,
+      totalTax:
+        inputData?.reduce(
+          (tax, product) => tax + Number(product.taxApplied),
+          0
+        ) ?? 0,
     }),
     [inputData]
   );
 
   // side- effects
   useEffect(() => {
-    setInputData(recProductsResponse.data ?? []);
+    setInputData(products ?? []);
     setSelectedProductIds([]);
-  }, [recProductsResponse]);
+  }, [products]);
 
   return (
     <>
       <OrderGenerationForm
+        pageNo={pageNo}
+        pageSize={pageSize}
         getProducts={getProducts}
         selectedCfa={selectedCfa}
         setSelectedCfa={setSelectedCfa}
       />
-      <CartSummary
-        summary={summaryData}
-        isRecommended={true}
-        selectedProducts={selectedProducts}
-      />
+      {!isLoading && !isError && (
+        <CartSummary
+          summary={summaryData}
+          isRecommended={true}
+          selectedProducts={selectedProducts}
+        />
+      )}
       <RecommendedProductsList
         // @ts-ignore
         columnConfig={columnConfig}
@@ -89,12 +110,10 @@ export const RecommendedProducts = ({ onOpenDrawer }: Props) => {
         setData={setInputData}
         selectedIds={selectedProductIds}
         setSelectedIds={setSelectedProductIds}
-        isLoading={
-          recProductsResponse.isLoading || recProductsResponse.isFetching
-        }
-        isError={recProductsResponse.isError}
+        isLoading={isLoading}
+        isError={isError}
         onOpenDrawer={onOpenDrawer}
-        error={recProductsResponse.error}
+        error={error}
         selectedCfa={selectedCfa}
       />
     </>

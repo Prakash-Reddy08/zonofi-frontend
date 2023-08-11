@@ -51,6 +51,8 @@ export const ProductsScreen: React.FC = () => {
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [fetchRecProducts, recProductsResponse] =
+    useLazyGetRecommendedProductsQuery();
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
@@ -62,6 +64,8 @@ export const ProductsScreen: React.FC = () => {
   const [activeResponse, setActiveResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
+  const [recPageNo, setRecPageNo] = useState(1);
+  const [recPageSize, setRecPageSize] = useState(10);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [isOpen, setIsOpen] = React.useState(false);
   const [selectedId, setSelectedId] = useState(0);
@@ -83,8 +87,13 @@ export const ProductsScreen: React.FC = () => {
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
-    setPageSize(pageSize);
-    setPageNo(1);
+    if (selectedTab === 0) {
+      setPageSize(pageSize);
+      setPageNo(1);
+    } else {
+      setRecPageSize(pageSize);
+      setRecPageNo(1);
+    }
   };
 
   const postAddToCartItems = () => {
@@ -446,7 +455,7 @@ export const ProductsScreen: React.FC = () => {
 
   const headerRight: HeaderFeatures[] =
     selectedTab === 1
-      ? []
+      ? ['pagination']
       : cfaView
       ? ['search', 'filter', 'pagination']
       : ['search', 'filter', 'break', 'pagination'];
@@ -476,14 +485,28 @@ export const ProductsScreen: React.FC = () => {
             right={headerRight}
             heading={{ text: 'Products' }}
             pagination={{
-              startRecord: activeResponse?.startRecord ?? 0,
-              endRecord: activeResponse?.endRecord ?? 0,
-              totalRecords: activeResponse?.total ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(activeResponse?.total / pageSize),
+              startRecord:
+                selectedTab === 0
+                  ? activeResponse?.startRecord ?? 0
+                  : recProductsResponse.data?.startRecord ?? 0,
+              endRecord:
+                selectedTab === 0
+                  ? activeResponse?.endRecord ?? 0
+                  : recProductsResponse.data?.endRecord ?? 0,
+              totalRecords:
+                selectedTab === 0
+                  ? activeResponse?.total ?? 0
+                  : recProductsResponse.data?.totalRecords ?? 0,
+              setPageNo: selectedTab === 0 ? setPageNo : setRecPageNo,
+              pageNo: selectedTab === 0 ? pageNo : recPageNo,
+              lastPage:
+                selectedTab === 0
+                  ? Math.ceil(activeResponse?.total / pageSize)
+                  : Math.ceil(
+                      recProductsResponse.data?.totalRecords / recPageSize
+                    ),
               setPageSize: onSelectPage,
-              pageSize: pageSize,
+              pageSize: selectedTab === 0 ? pageSize : recPageSize,
             }}
             tabs={{
               setSelectedTab: setSelectedTab,
@@ -570,7 +593,18 @@ export const ProductsScreen: React.FC = () => {
               />
             )
           ) : (
-            <RecommendedProducts onOpenDrawer={onOpenDrawer} />
+            <RecommendedProducts
+              fetchRecProducts={fetchRecProducts}
+              products={recProductsResponse.data?.recommendedProducts}
+              isLoading={
+                recProductsResponse.isLoading || recProductsResponse.isFetching
+              }
+              isError={recProductsResponse.isError}
+              error={recProductsResponse.error}
+              pageNo={recPageNo}
+              pageSize={recPageSize}
+              onOpenDrawer={onOpenDrawer}
+            />
           )}
         </LinearGradientCard>
         {toast && (
