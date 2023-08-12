@@ -5,6 +5,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import {
   ReturnDetailsHeader,
   ReturnDetailsSummary,
+  ReturnDraftList,
 } from '@zonofi/commerce-masters-stack';
 import {
   LinearGradientCard,
@@ -25,6 +26,7 @@ import {
   getSearchKey,
   getAppliedFilters,
   FetchReturnOrderDetailsResponse,
+  CreateReturnData,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -49,6 +51,8 @@ interface OtherReturnDetailsScreenProps {
   sortDirection: string;
   setSortDirection: (val: string) => void;
   setSortBy: (val: string) => void;
+  returnLines: CreateReturnData[];
+  setReturnLines: (val: CreateReturnData[]) => void;
 }
 
 export const OtherReturnDetailsScreen: React.FC<
@@ -63,6 +67,8 @@ export const OtherReturnDetailsScreen: React.FC<
   sortDirection,
   setSortDirection,
   setSortBy,
+  returnLines,
+  setReturnLines,
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -86,7 +92,7 @@ export const OtherReturnDetailsScreen: React.FC<
   const selectedPrincipalName = selectedPrincipal.spaceName;
 
   const columnConfig = UseTableConfigSelector('ReturnDetails');
-
+  const createColumnConfig = UseTableConfigSelector('ManualReturn');
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const handleKeyEnter = () => {
@@ -158,10 +164,11 @@ export const OtherReturnDetailsScreen: React.FC<
         status={returnDetails?.status}
         goBack={goBack}
         cfaId={returnDetails?.cfaId}
+        returnLines={returnLines}
       />
       <ReturnDetailsSummary
         status={'draft'}
-        refOrderNumber={returnDetails?.refOrderNumber ?? '-'}
+        erpOrderNumber={'-'}
         skuCount={returnDetails?.skucount?.toString()}
         cfaName={returnDetails?.cfaName ?? '-'}
         createdAt={moment(returnDetails?.createdAt).format(
@@ -214,14 +221,23 @@ export const OtherReturnDetailsScreen: React.FC<
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : !_.isEmpty(returnDetails?.lines) ? (
-                <ReturnsDetailsList
-                  data={returnDetails?.lines}
-                  isEdit={isEdit}
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  columnConfig={columnConfig}
-                />
+                isEdit ? (
+                  <ReturnDraftList
+                    columnConfig={createColumnConfig}
+                    data={returnLines}
+                    setData={setReturnLines}
+                    isEdit={isEdit}
+                  />
+                ) : (
+                  <ReturnsDetailsList
+                    data={returnDetails?.lines}
+                    isEdit={isEdit}
+                    setSortBy={setSortBy}
+                    sortDirection={sortDirection}
+                    setSortDirection={setSortDirection}
+                    columnConfig={columnConfig}
+                  />
+                )
               ) : (
                 <EmptyView
                   image={SVGS.NoProducts}

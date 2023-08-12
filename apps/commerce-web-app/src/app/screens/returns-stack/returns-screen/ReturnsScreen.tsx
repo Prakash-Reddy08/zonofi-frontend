@@ -44,14 +44,13 @@ import {
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { ROUTES } from '../../../navigation';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 
 export const ReturnsScreen: React.FC = () => {
   //Constant Variables
   const currentTheme = useContext(ThemeContext);
   const navigate = useNavigate();
-  const location = useLocation();
   const { theme } = currentTheme;
   const tabs = ['All', 'Drafts'];
 
@@ -119,11 +118,13 @@ export const ReturnsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchManualReturn({
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
-      customerId: selectedPrincipal?.inviteId,
-      userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
-    });
+    if (selectedPrincipal.type === 'P') {
+      fetchManualReturn({
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        customerId: selectedPrincipal?.inviteId,
+        userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
+      });
+    }
   }, [selectedPrincipal]);
 
   const handleNavigate = (id: number, customerId?: string) => {
@@ -295,9 +296,9 @@ export const ReturnsScreen: React.FC = () => {
     searchTerm,
     selectedPrincipal,
   ]);
-  
+
   //clear the applied filters on tab-change & unmount
-   useEffect(() => {
+  useEffect(() => {
     dispatch(clearAppliedFilter());
     return () => {
       dispatch(clearAppliedFilter());

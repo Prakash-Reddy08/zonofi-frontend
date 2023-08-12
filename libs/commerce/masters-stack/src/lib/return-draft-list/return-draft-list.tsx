@@ -1,12 +1,9 @@
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { CreateReturnData } from '@zonofi/seller-rtk-store';
 import {
-  CreateReturnData,
-  getPrincipalWorkspaceDetails,
-  getSelectedCustomerDetails,
-  useAppSelector,
-  useBatchSearchMutation,
-} from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   ColumnConfig,
@@ -19,8 +16,8 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
-import React, { useContext, useState } from 'react';
-import { Text, TouchableOpacity, Image, View } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import { Text, TouchableOpacity, Image } from 'react-native';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 
 /* eslint-disable-next-line */
@@ -43,9 +40,71 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   const [openDrawer, setOpenDrawer] = useState(false);
   const [productId, setProductId] = useState(0);
 
-  const [search] = useBatchSearchMutation();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const userType = useGetLoggedInUserType();
+  const isCfa = userType === 'cfa';
+
+  const statusList = [
+    {
+      id: 'APPROVED',
+      mainText: 'Accept',
+      icon: <Image source={{ uri: SVGS.AcceptTick, height: 12, width: 12 }} />,
+      textStyle: {
+        ...theme.fontConfig.bold,
+        fontSize: 10,
+        color: theme.status.success,
+        lineHeight: 16,
+      },
+    },
+    {
+      id: 'REJECTED',
+      mainText: 'Reject',
+      icon: (
+        <Image
+          source={{
+            uri: SVGS.RejectCross,
+            height: 12,
+            width: 12,
+          }}
+        />
+      ),
+      textStyle: {
+        ...theme.fontConfig.bold,
+        fontSize: 10,
+        color: theme.status.danger,
+        lineHeight: 16,
+      },
+    },
+  ];
+
+  const typeList = (category: string) => {
+    const list =
+      category === 'expired'
+        ? Object.entries(ExpiredReturnType)
+        : Object.entries(NotExpiredReturnType);
+    return list.map(([key, value]) => {
+      return {
+        id: value as string,
+        mainText: key.replace(/([a-z])([A-Z])/g, '$1 $2'),
+      };
+    });
+  };
+
+  const getReturnType = (type: string) => {
+    const allTypes = [
+      ...Object.entries(ExpiredReturnType),
+      ...Object.entries(NotExpiredReturnType),
+    ];
+    const found = allTypes.find((x) => x[1] === type);
+    if (found) return found[0].replace(/([a-z])([A-Z])/g, '$1 $2');
+    return '-';
+  };
+
+  useEffect(() => {
+    const temp = data.map((x) => {
+      return { ...x, type: x.type || typeList(x.selectedBatch.category)[0].id };
+    });
+    setData(temp);
+  }, []);
 
   const columns = useReactTableCell(
     columnConfig,
@@ -56,67 +115,57 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     () => {}
   );
 
-  const batchSearch = async (id: string, pvId: number) => {
-    const response = await search({
-      sellerWorkspace: selectedPrincipal?.sellerId,
-      batchCodes: [],
-      productVariantIds: [pvId],
-      includeProduct: true,
-      includeInvoice: true,
-      customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
-      doPartialSearch: true,
-    }).unwrap();
-    if (response) {
-      const temp = data.map((x) => {
-        return x.id === id ? { ...x, batches: response } : x;
-      });
-      setData(temp);
-      return response.map((x) => {
-        return { id: x.id, mainText: x.batchCode };
-      });
-    }
-    return undefined;
-  };
-
   const handleChange = (txt: string, id: string, field: string) => {
     const temp = data.map((x) => {
-      return x.id === id
-        ? field === 'returnQty'
-          ? { ...x, quantity: !_.isNaN(Number(txt)) ? Number(txt) : 0 }
-          : field === 'invoice'
-          ? {
+      if (x.id === id) {
+        switch (field) {
+          case 'returnQty':
+            return { ...x, quantity: !_.isNaN(Number(txt)) ? Number(txt) : 0 };
+          case 'invoice':
+            return {
               ...x,
               selectedInvoice: { ...x.selectedInvoice, invoiceNumber: txt },
-            }
-          : x
-        : x;
+            };
+          default:
+            return x;
+        }
+      }
+      return x;
     });
+
     setData(temp);
   };
 
   const handleSelect = (id: string, selectedId: string, field: string) => {
     const temp = data.map((x) => {
       if (x.id === id) {
-        if (field === 'invoice') {
-          return {
-            ...x,
-            selectedInvoice: x.selectedBatch?.invoiceLines?.find(
-              (invoice) => invoice.invoiceId === selectedId
-            ),
-          };
-        }
-        if (field === 'batch') {
-          const batch = x.batches?.find((batch) => batch.id === selectedId);
-          if (batch) {
+        switch (field) {
+          case 'invoice':
             return {
               ...x,
-              selectedBatch: batch,
-              selectedInvoice:
-                batch.invoiceLines && !_.isEmpty(batch.invoiceLines)
-                  ? batch?.invoiceLines[0]
-                  : undefined,
+              selectedInvoice: x.selectedBatch?.invoiceLines?.find(
+                (invoice) => invoice.invoiceId === selectedId
+              ),
             };
-          }
+          case 'batch':
+            if (x.batches?.find((batch) => batch.id === selectedId)) {
+              const batch = x.batches?.find((batch) => batch.id === selectedId);
+              return {
+                ...x,
+                selectedBatch: batch || x.selectedBatch,
+                selectedInvoice:
+                  batch?.invoiceLines && !_.isEmpty(batch.invoiceLines)
+                    ? batch?.invoiceLines[0]
+                    : undefined,
+              };
+            }
+            return x;
+          case 'type':
+            return { ...x, type: selectedId };
+          case 'status':
+            return { ...x, status: selectedId };
+          default:
+            return x;
         }
       }
       return x;
@@ -130,7 +179,12 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       .map((item) => {
         const batchList = item?.batches?.map((x) => {
           return { id: x.id, mainText: x.batchCode };
-        });
+        }) || [
+          {
+            id: item?.selectedBatch?.id,
+            mainText: item?.selectedBatch?.batchCode,
+          },
+        ];
         const invoiceList = item.selectedBatch?.invoiceLines?.map((x) => {
           return { id: x.invoiceId, mainText: x.invoiceNumber };
         });
@@ -143,10 +197,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   id: item?.selectedBatch?.id,
                   mainText: item?.selectedBatch?.batchCode,
                 },
-                generateList: (id: string) =>
-                  item.batches &&
-                  item.batches?.length <= 1 &&
-                  batchSearch(id, item?.productVariant?.id),
                 onSelect: (id: string, selectedId: string) =>
                   handleSelect(id, selectedId, 'batch'),
               }
@@ -175,24 +225,25 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             item?.selectedInvoice?.listPrice ||
               Number(item?.selectedBatch?.listPrice)
           ),
-          invoiceNumber: isEdit
-            ? _.isEmpty(item.selectedBatch?.invoiceLines)
-              ? {
-                  default: item?.selectedInvoice?.invoiceNumber,
-                  handleChange: (text: string, id: string) =>
-                    handleChange(text, id, 'invoice'),
-                  placeHolder: 'Enter invoice no.',
-                }
-              : {
-                  list: invoiceList,
-                  selectedValue: {
-                    id: item?.selectedInvoice?.invoiceId,
-                    mainText: item?.selectedInvoice?.invoiceNumber,
-                  },
-                  onSelect: (id: string, selectedId: string) =>
-                    handleSelect(id, selectedId, 'invoice'),
-                }
-            : item?.selectedInvoice?.invoiceNumber,
+          invoiceNumber:
+            !isCfa && isEdit
+              ? _.isEmpty(item.selectedBatch?.invoiceLines)
+                ? {
+                    default: item?.selectedInvoice?.invoiceNumber,
+                    handleChange: (text: string, id: string) =>
+                      handleChange(text, id, 'invoice'),
+                    placeHolder: 'Enter invoice no.',
+                  }
+                : {
+                    list: invoiceList,
+                    selectedValue: {
+                      id: item?.selectedInvoice?.invoiceId,
+                      mainText: item?.selectedInvoice?.invoiceNumber,
+                    },
+                    onSelect: (id: string, selectedId: string) =>
+                      handleSelect(id, selectedId, 'invoice'),
+                  }
+              : item?.selectedInvoice?.invoiceNumber || '-',
           category:
             item?.selectedBatch?.category === 'expired' ? (
               <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
@@ -206,84 +257,56 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   handleChange(text, id, 'returnQty'),
               }
             : item?.quantity ?? 0,
+          categoryExpiry: [
+            item?.selectedBatch?.category === 'expired' ? (
+              <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+            ) : (
+              'Not Expired'
+            ),
+            <Text style={{ fontSize: 12 }}>
+              {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
+            </Text>,
+          ],
           status: isEdit
             ? {
-                list: [
-                  {
-                    id: '1',
-                    mainText: 'Accept',
-                    icon: (
-                      <Image
-                        source={{ uri: SVGS.AcceptTick, height: 12, width: 12 }}
-                      />
-                    ),
-                    textStyle: {
-                      ...theme.fontConfig.bold,
-                      fontSize: 10,
-                      color: theme.status.success,
-                      lineHeight: 16,
-                    },
-                  },
-                  {
-                    id: '2',
-                    mainText: 'Reject',
-                    icon: (
-                      <Image
-                        source={{
-                          uri: SVGS.RejectCross,
-                          height: 12,
-                          width: 12,
-                        }}
-                      />
-                    ),
-                    textStyle: {
-                      ...theme.fontConfig.bold,
-                      fontSize: 10,
-                      color: theme.status.danger,
-                      lineHeight: 16,
-                    },
-                  },
-                ],
+                list: statusList,
                 disable: true,
+                selectedValue:
+                  statusList.find((x) => x.id === item.status) || statusList[0],
+                onSelect: (id: string, selectedId: string) =>
+                  handleSelect(id, selectedId, 'status'),
               }
-            : '-',
+            : item?.status || '-',
           type: isEdit
             ? {
-                list:
-                  item?.selectedBatch?.category === 'expired'
-                    ? Object.keys(ExpiredReturnType).map((x, i) => {
-                        return {
-                          id: i,
-                          mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
-                        };
-                      })
-                    : Object.keys(NotExpiredReturnType).map((x, i) => {
-                        return {
-                          id: i,
-                          mainText: x.replace(/([a-z])([A-Z])/g, '$1 $2'),
-                        };
-                      }),
+                list: typeList(item?.selectedBatch?.category),
+                disable: true,
+                selectedValue:
+                  typeList(item?.selectedBatch?.category).find(
+                    (x) => x.id === item.type
+                  ) || typeList(item?.selectedBatch?.category)[0],
+                onSelect: (id: string, selectedId: string) =>
+                  handleSelect(id, selectedId, 'type'),
               }
-            : '-',
-          actions: (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Image
-                source={{ uri: SVGS.Comment, height: 16, width: 16 }}
-                style={{ marginHorizontal: 3 }}
-              />
-              <Image
-                source={{ uri: SVGS.AddCircle, height: 16, width: 16 }}
-                style={{ marginHorizontal: 3 }}
-              />
-            </View>
-          ),
+            : getReturnType(item?.type || ''),
+          actions: null,
+          // <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          //   <Image
+          //     source={{ uri: SVGS.Comment, height: 16, width: 16 }}
+          //     style={{ marginHorizontal: 3 }}
+          //   />
+          //   <Image
+          //     source={{ uri: SVGS.AddCircle, height: 16, width: 16 }}
+          //     style={{ marginHorizontal: 3 }}
+          //   />
+          // </View>
           delete: (
             <TouchableOpacity
               onPress={() =>
                 setData(
                   data.map((x) => {
                     return x.id === item.id
-                      ? { ...x, deleted: true, returnQty: 0 }
+                      ? { ...x, deleted: true, quantity: 0 }
                       : x;
                   })
                 )

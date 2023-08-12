@@ -192,6 +192,8 @@ export interface ReturnOrderLine {
   productVariant?: ProductVariant;
   unitPrice: string;
   invoiceLineSummary: invoiceLineSummary;
+  returnType?: string;
+  status?: string;
 }
 
 export interface ReturnLine {
@@ -284,15 +286,15 @@ export interface DeleteReturnRequest {
   returnOrderId: number;
 }
 
-export interface ApproveReturnRequest {
+export interface UpdateReturnRequest {
   sellerWorkspaceId: string;
   customerId: string;
   status: string;
   returnOrderId: number;
-  lines: ApproveReturnLine[];
+  lines: UpdateReturnLine[];
 }
 
-export interface ApproveReturnLine {
+export interface UpdateReturnLine {
   productVariantId: number;
   quantity: number;
   returnType: string;

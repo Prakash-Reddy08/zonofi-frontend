@@ -17,7 +17,7 @@ import Icon from 'react-native-easy-icon';
 /* eslint-disable-next-line */
 export interface ReturnDetailsSummaryProps {
   status: string;
-  refOrderNumber?: string;
+  erpOrderNumber?: string;
   createdByName?: string;
   createdAt?: string;
   source?: string;
@@ -36,7 +36,7 @@ interface Summary {
 
 export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   status,
-  refOrderNumber,
+  erpOrderNumber,
   createdByName,
   createdAt,
   source = 'manual',
@@ -61,7 +61,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     {
       id: 'erpReturnNo',
       heading: 'ERP Return Number',
-      value: refOrderNumber ?? '',
+      value: erpOrderNumber ?? '',
     },
     {
       id: 'createdBy',

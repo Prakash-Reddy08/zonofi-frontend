@@ -41,6 +41,16 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
   const [openDrawer, setOpenDrawer] = useState(false);
   const [productId, setProductId] = useState(0);
 
+  const getReturnType = (type: string) => {
+    const allTypes = [
+      ...Object.entries(ExpiredReturnType),
+      ...Object.entries(NotExpiredReturnType),
+    ];
+    const found = allTypes.find((x) => x[1] === type);
+    if (found) return found[0].replace(/([a-z])([A-Z])/g, '$1 $2');
+    return '-';
+  };
+
   const getRowCellDataMap = (returns: ReturnOrderLine[]) => {
     return returns.map((item) => {
       return {
@@ -88,6 +98,8 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             {moment(item?.expiryDate).format('DD/MM/YYYY')}
           </Text>,
         ],
+        type: getReturnType(item?.returnType || ''),
+        status: item?.status,
       };
     });
   };
@@ -100,6 +112,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     SVGS.SortIcon,
     handleNavigate
   );
+
   return (
     <View style={{ flex: 1, height: '90vh' }}>
       <AllInclusiveTable
@@ -118,12 +131,4 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     </View>
   );
 };
-const styles = StyleSheet.create({
-  textWrapper: {
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'flex-start',
-    alignItems: 'flex-start',
-  },
-});
 export default ReturnsDetailsList;

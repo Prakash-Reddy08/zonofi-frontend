@@ -27,10 +27,11 @@ import {
   ThemeContext,
   colors,
   LoadingSpinner,
+  Strings,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
@@ -68,148 +69,193 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const submitColumnConfig = UseTableConfigSelector('DraftReturn');
 
   const searchKeyList = useAppSelector(getSearchKeyList);
-  const [search, searchResults] = useBatchSearchMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [search] = useBatchSearchMutation();
   const [fetchProducts] = useGetProductsListMutation();
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipalName = selectedPrincipal?.spaceName;
 
-  const [openCalender, setOpenCalender] = useState(false);
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-  });
+  // const [openCalender, setOpenCalender] = useState(false);
+  // const [dateSelectionRange, setDateSelectionRange] = useState({
+  //   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+  //   endDate: new Date(moment().format('YYYY-MM-DD')),
+  // });
   const [showSearchCard, setShowSearchCard] = useState(false);
-
+  const [searchLoading, setSearchLoading] = useState(false);
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
 
-  let payload: BatchSearchRequest = {
+  const payload: BatchSearchRequest = {
     sellerWorkspace: selectedPrincipal?.sellerId,
     batchCodes: [],
     productVariantIds: [],
     includeProduct: true,
     includeInvoice: true,
-    customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+    customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
     doPartialSearch: false,
   };
 
-  const handleSearchEnter = async () => {
-    if (isEdit && !_.isEmpty(searchKeyList)) {
-      if (selectedCategory === 'batch') {
-        payload = { ...payload, batchCodes: searchKeyList };
-      } else if (selectedCategory === 'product') {
-        const pvIds: number[] = [];
-        await Promise.all(
-          searchKeyList.map(async (searchKey) => {
-            const product = await fetchProducts({
-              workspaceId: selectedPrincipal?.sellerId,
-              params: { customerId: selectedPrincipal?.inviteId },
-              body: { skuCode: searchKey },
-            }).unwrap();
-            pvIds.push(product.products[0].productVariants[0].id);
-          })
-        );
-        payload = { ...payload, productVariantIds: pvIds };
+  const batchSearch = async (pvIds: number[]) => {
+    setSearchLoading(true);
+    const isSearch = !_.isUndefined(searchKeyList);
+    const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
+    const allPvIds = returnLines
+      .filter((x) => x.batches?.length < 2)
+      .map((x) => x.productVariant.id);
+    const allValues = new Set();
+    const newPvIds: number[] = pvIds.reduce((acc, x) => {
+      if (!isSearch || (!allPvIds.includes(x) && !acc.includes(x))) {
+        acc.push(x);
       }
-      search(payload);
-    } else {
-      let temp: CreateReturnData[] = [];
-      const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
-      if (selectedCategory === 'batch') {
-        temp = returnLines.filter((x) =>
-          searchKeys.includes(x.selectedBatch.batchCode.toLowerCase())
-        );
-      } else if (selectedCategory === 'product') {
-        temp = returnLines.filter((x) =>
-          searchKeys.includes(x.productVariant.sku)
-        );
-      }
-      setSearchedData(temp);
-    }
-  };
+      return acc;
+    }, []);
+    let temp: CreateReturnData[] = returnLines;
+    if (newPvIds.length) {
+      const response = await search({
+        ...payload,
+        productVariantIds: newPvIds,
+      }).unwrap();
 
-  useEffect(() => {
-    if (searchResults.isSuccess && searchResults.data) {
-      const temp = searchResults?.data?.reduce<CreateReturnData[]>((acc, x) => {
-        const index = acc.findIndex(
-          (item) => item.productVariant.id === x.productVariantId
+      temp = response.reduce<CreateReturnData[]>((acc, item) => {
+        const { productVariantId, batchCode, invoiceLines } = item;
+        let index = acc.findIndex(
+          (x) => x.productVariant.id === productVariantId
         );
-        if (index !== -1) {
-          let curr = acc[index];
-          curr = {
-            ...curr,
-            batches: !curr?.batches?.map((batch) => batch.id)?.includes(x.id)
-              ? [...(curr?.batches || []), x]
-              : curr?.batches,
-          };
-          if (selectedCategory === 'batch') {
-            curr = {
-              ...curr,
-              selectedBatch: x,
-              id: x.id,
-              selectedInvoice:
-                x.invoiceLines && !_.isEmpty(x.invoiceLines)
-                  ? x.invoiceLines[0]
-                  : undefined,
-            };
-          }
-          acc[index] = curr;
-        } else {
-          acc.push({
-            id: x.id,
-            batches: [x],
-            selectedBatch: x,
+
+        if (index === -1) {
+          const newReturnData: CreateReturnData = {
+            id: item.id,
+            batches: [],
+            selectedBatch: item,
             productVariant: {
-              id: x.productVariantId,
-              sku: x.productVariant.sku,
-              name: x.productVariant.skuName,
+              id: productVariantId,
+              sku: item.productVariant.sku,
+              name: item.productVariant.skuName,
             },
             quantity: 0,
             deleted: false,
             selectedInvoice:
-              x.invoiceLines && !_.isEmpty(x.invoiceLines)
-                ? x.invoiceLines[0]
+              invoiceLines && !_.isEmpty(invoiceLines)
+                ? invoiceLines[0]
                 : undefined,
-          });
+          };
+
+          acc.push(newReturnData);
+          index = acc.length - 1;
         }
+
+        const curr = acc[index];
+        const existingBatches = new Set(curr.batches?.map((x) => x.id));
+        if (!existingBatches.has(item.id)) {
+          if (!curr.batches) {
+            curr.batches = [];
+          }
+          curr.batches?.push(item);
+          if (
+            isSearch &&
+            selectedCategory === 'batch' &&
+            searchKeys.includes(batchCode.toLowerCase())
+          ) {
+            curr.selectedBatch = item;
+            curr.selectedInvoice =
+              invoiceLines && !_.isEmpty(invoiceLines)
+                ? invoiceLines[0]
+                : undefined;
+          }
+        }
+        acc[index] = curr;
         return acc;
       }, returnLines);
+
       setReturnLines(temp);
-      const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
-      let allValues: string[] = [];
+    }
+
+    if (selectedCategory === 'batch') {
+      temp.forEach((item) => {
+        item.batches?.forEach((batch) => {
+          const batchCode = batch?.batchCode?.toLowerCase();
+          if (batchCode) {
+            allValues.add(batchCode);
+          }
+        });
+      });
+    } else if (selectedCategory === 'product') {
+      temp.forEach((item) => {
+        const sku = item?.productVariant?.sku?.toLowerCase();
+        if (sku) {
+          allValues.add(sku);
+        }
+      });
+    }
+
+    const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
+
+    setShowSearchCard(!_.isEmpty(remainingKeys));
+    setRemainingSearchKeys(remainingKeys || []);
+
+    dispatch(updateSearchKeyList([]));
+    setSearchLoading(false);
+  };
+
+  useEffect(() => {
+    if (isEdit) {
+      const pvIds = returnLines.map(({ productVariant }) => productVariant.id);
+      batchSearch(pvIds);
+    }
+  }, [isEdit]);
+
+  const handleSearchEnter = async () => {
+    if (isEdit && !_.isEmpty(searchKeyList)) {
+      let pvIds: number[] = [];
+
       if (selectedCategory === 'batch') {
-        allValues = searchResults?.data.map((x) => x?.batchCode?.toLowerCase());
+        const response = await search({
+          ...payload,
+          batchCodes: searchKeyList,
+        }).unwrap();
+        pvIds = response.map(({ productVariantId }) => productVariantId);
       } else if (selectedCategory === 'product') {
-        allValues = searchResults?.data.map((x) =>
-          x?.productVariant?.sku?.toLowerCase()
+        const productPromises = searchKeyList.map(async (searchKey) => {
+          const product = await fetchProducts({
+            workspaceId: selectedPrincipal?.sellerId,
+            params: { customerId: selectedPrincipal?.inviteId },
+            body: { skuCode: searchKey },
+          }).unwrap();
+          return product.products[0].productVariants[0].id;
+        });
+        pvIds = await Promise.all(productPromises);
+      }
+
+      batchSearch(pvIds);
+    } else {
+      let temp: CreateReturnData[] = [];
+      const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
+
+      if (selectedCategory === 'batch') {
+        temp = returnLines.filter(({ selectedBatch }) =>
+          searchKeys.includes(selectedBatch.batchCode.toLowerCase())
+        );
+      } else if (selectedCategory === 'product') {
+        temp = returnLines.filter(({ productVariant }) =>
+          searchKeys.includes(productVariant.sku)
         );
       }
-      const remainingKeys = searchKeys?.filter((x) => !allValues?.includes(x));
-      if (_.isEmpty(remainingKeys)) {
-        setShowSearchCard(false);
-        setRemainingSearchKeys([]);
-      } else {
-        setShowSearchCard(true);
-        setRemainingSearchKeys(remainingKeys);
-      }
-      dispatch(updateSearchKeyList([]));
+
+      setSearchedData(temp);
     }
-  }, [searchResults]);
+  };
 
   const renderSearchCard = () => {
     return (
       <View
-        style={{
-          backgroundColor: theme.table.linearGradient.primary,
-          paddingHorizontal: 12,
-          paddingVertical: 10,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
+        style={[
+          {
+            backgroundColor: theme.table.linearGradient.primary,
+          },
+          styles.searchCard,
+        ]}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text
@@ -259,7 +305,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   };
 
   return (
-    <View style={{ paddingHorizontal: 10, flex: 1, paddingBottom: 10 }}>
+    <View style={styles.container}>
       <ReturnDetailsHeader
         id={returnDetails?.id}
         status={'DRAFT'}
@@ -300,13 +346,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           selectedPrincipal?.isCfa ? selectedCustomer?.name : selectedCfa?.name
         }
       />
-      <LinearGradientCard
-        cardStyle={{
-          paddingVertical: 10,
-          flex: 1,
-          borderRadius: 4,
-        }}
-      >
+      <LinearGradientCard cardStyle={styles.cardContainer}>
         <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
             left={['search']}
@@ -340,29 +380,15 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           />
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
-          <View
-            style={{
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: colors.antiqueWhite.opacity40,
-              height: 24,
-            }}
-          >
-            <Text
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: 12,
-                color: colors.milkChocolate.color,
-                textAlign: 'center',
-              }}
-            >
-              PTS and Values shown here are subject to change based on GST
-              exemption, actual selling price and principal discretion. All
-              values are exclusive of tax.
+          <View style={styles.banner}>
+            <Text style={[theme.fontConfig.regular, styles.bannerText]}>
+              {Strings.DRAFT_RETURN_INFO}
             </Text>
           </View>
-          {_.isEmpty(returnLines) && searchResults?.isLoading ? (
-            <LoadingSpinner size={'large'} />
+          {_.isEmpty(returnLines) && searchLoading ? (
+            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+              <LoadingSpinner size={'large'} />
+            </View>
           ) : (
             <ReturnDraftList
               columnConfig={isEdit ? createColumnConfig : submitColumnConfig}
@@ -380,3 +406,30 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: { paddingHorizontal: 10, flex: 1, paddingBottom: 10 },
+  cardContainer: {
+    paddingVertical: 10,
+    flex: 1,
+    borderRadius: 4,
+  },
+  banner: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.antiqueWhite.opacity40,
+    height: 24,
+  },
+  bannerText: {
+    fontSize: 12,
+    color: colors.milkChocolate.color,
+    textAlign: 'center',
+  },
+  searchCard: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+});
