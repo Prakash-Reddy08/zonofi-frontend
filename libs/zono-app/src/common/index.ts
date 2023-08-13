@@ -6,3 +6,5 @@ export * from './accordion-t';
 export * from './accordion-touchable';
 export * from './header';
 export * from './icon-button-group';
+export * from './checkbox';
+export * from './checkbox-item';

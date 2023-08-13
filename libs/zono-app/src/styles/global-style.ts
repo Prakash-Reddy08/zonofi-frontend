@@ -7,6 +7,15 @@ export const globalStyles = StyleSheet.create({
   flex1: {
     flex: 1,
   },
+  flex: {
+    flex: 1,
+  },
+  flex40Percent: {
+    flex: 0.4,
+  },
+  flex60Percent: {
+    flex: 0.6,
+  },
   flexRow: {
     flexDirection: 'row',
   },
@@ -81,6 +90,9 @@ export const globalStyles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
   },
+  alignSelfCenter: {
+    alignSelf: 'center',
+  },
   /*  ---  Margins --- */
   mB18: {
     marginBottom: 18,
@@ -114,6 +126,9 @@ export const globalStyles = StyleSheet.create({
   },
   mL8: {
     marginLeft: 4,
+  },
+  mL10: {
+    marginLeft: 10,
   },
   mR8: {
     marginRight: 8,

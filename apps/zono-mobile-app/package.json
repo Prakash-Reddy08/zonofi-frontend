@@ -73,6 +73,7 @@
     "@react-navigation/drawer": "*",
     "react-native-screens": "*",
     "react-native-reanimated-carousel": "*",
-    "react-native-chart-kit": "*"
+    "react-native-chart-kit": "*",
+    "@react-native-community/blur": "*"
   }
 }

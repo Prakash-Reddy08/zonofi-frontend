@@ -128,5 +128,7 @@
     "CO_NUM": "CO Number",
     "NET_ORDER_AMT": "Net Order Amt",
     "INVD_SKUS": "Invoiced SKU’s",
-    "ORDER_BY": "Order by"
+    "ORDER_BY": "Order by",
+    "FILTERS_SORT": "Filter & Sort",
+    "CLEAR_ALL": "Clear All"
 }
