@@ -24,6 +24,7 @@ import {
   ManualReturnScreen,
   ReturnsDetailsScreen,
   CfaScreen,
+  ConfigCustomersScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -171,6 +172,12 @@ export const AppNavigator = () => {
         [PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_SETTINGS].map((path) => ({
           path,
           element: <DivisionsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CONFIG_SETTINGS].map((path) => ({
+          path,
+          element: <ConfigCustomersScreen />,
         }))
       )}
     </>

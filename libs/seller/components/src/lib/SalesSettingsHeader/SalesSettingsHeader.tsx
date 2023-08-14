@@ -108,7 +108,7 @@ const SalesSettingsHeader = () => {
                 navigate(PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_SETTINGS);
               })}
               {tab('Config Settings', '', () => {
-                navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS);
+                navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CONFIG_SETTINGS);
               })}
             </View>
           </View>
