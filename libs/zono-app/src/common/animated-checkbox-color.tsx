@@ -1,6 +1,8 @@
 import { memo } from 'react';
 import Animated, {
+  createAnimatedPropAdapter,
   interpolateColor,
+  processColor,
   useAnimatedProps,
 } from 'react-native-reanimated';
 import { Path } from 'react-native-svg';
@@ -22,19 +24,51 @@ export const AnimatedCheckboxColor: React.FC<AnimatedCheckboxColorProps> = memo(
     uncheckedBorderColor,
   }) => {
     const AnimationColor = Animated.createAnimatedComponent(Path);
-    const animation = useAnimatedProps(() => {
-      const fill = interpolateColor(
-        progress.value,
-        [0, 1],
-        [uncheckedBackgroundColor, checkedBackgroundColor]
-      );
-      const stroke = interpolateColor(
-        progress.value,
-        [0, 1],
-        [uncheckedBorderColor, checkedBorderColor]
-      );
-      return { fill, stroke };
-    });
+    const adapter = createAnimatedPropAdapter(
+      (props) => {
+        if (Object.keys(props).includes('fill')) {
+          props.fill = { type: 0, payload: processColor(props.fill as string) };
+        }
+        if (Object.keys(props).includes('stroke')) {
+          props.stroke = {
+            type: 0,
+            payload: processColor(props.stroke as string),
+          };
+        }
+      },
+      ['fill', 'stroke']
+    );
+    // const animation = useAnimatedProps(() => {
+    //   const fill = interpolateColor(
+    //     progress.value,
+    //     [0, 1],
+    //     [uncheckedBackgroundColor, checkedBackgroundColor]
+    //   );
+    //   const stroke = interpolateColor(
+    //     progress.value,
+    //     [0, 1],
+    //     [uncheckedBorderColor, checkedBorderColor]
+    //   );
+    //   return { fill, stroke };
+    // });
+
+    const animation = useAnimatedProps(
+      () => ({
+        fill: interpolateColor(
+          progress.value,
+          [0, 1],
+          [uncheckedBackgroundColor, checkedBackgroundColor]
+        ),
+        stroke: interpolateColor(
+          progress.value,
+          [0, 1],
+          [uncheckedBorderColor, checkedBorderColor]
+        ),
+      }),
+      [],
+      adapter
+    );
+
     return (
       <AnimationColor
         animatedProps={animation}
