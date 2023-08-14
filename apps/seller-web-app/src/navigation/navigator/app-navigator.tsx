@@ -110,6 +110,12 @@ const AppNavigator: React.FC = () => {
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
           settingsHeader={shouldSettingsHeaderBeRendered}
+          configSettingsHeader={[
+            PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS,
+            PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS,
+            PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS,
+            PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS,
+          ].includes(location.pathname)}
           component={<CommerceWebApp />}
         />
       ) : shouldCommunicationAppBeRendered ? (

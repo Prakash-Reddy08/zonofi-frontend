@@ -13,7 +13,10 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
 
   CFA_SETTINGS: '/admin/sales/settings/cfa',
   DIVISION_SETTINGS: '/admin/sales/settings/divisions',
-  CONFIG_SETTINGS: '/admin/sales/settings/customer-config',
+  CUSTOMER_SETTINGS: '/admin/sales/settings/customer-config',
+  WORKSPACE_SETTINGS: '/admin/sales/settings/workspace-config',
+  DIVISION_CONFIGURATION_SETTINGS: '/admin/sales/settings/division-config',
+  CUSTOMER_GROUP_SETTINGS: '/admin/sales/settings/customer-group-config',
 };
 
 export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {

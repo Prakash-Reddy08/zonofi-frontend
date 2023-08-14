@@ -22,6 +22,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { sideBar } from './sidebar/sideBar';
 import _ from 'lodash';
 import {
+  ConfigSettingsHeader,
   CustomAvatar,
   PrincipalHeaderNew,
   SalesSettingsHeader,
@@ -38,6 +39,7 @@ export interface BaseLayoutProps {
   component: any;
   header?: boolean;
   settingsHeader?: boolean;
+  configSettingsHeader?: boolean;
 }
 
 const WorkspaceList = () => {
@@ -234,6 +236,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   component,
   header,
   settingsHeader,
+  configSettingsHeader,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const user = getUser();
@@ -265,8 +268,9 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
         </View>
       </View>
       <View style={{ flex: 1 }}>
-        {header && <PrincipalHeaderNew />}
-        {settingsHeader && <SalesSettingsHeader />}
+        {header && !configSettingsHeader && <PrincipalHeaderNew />}
+        {settingsHeader && !configSettingsHeader && <SalesSettingsHeader />}
+        {configSettingsHeader && <ConfigSettingsHeader />}
         {component}
       </View>
     </LinearGradient>

@@ -24,7 +24,7 @@ import {
   dispatch,
   clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 const SalesSettingsHeader = () => {
   const theme1 = useTheme();
   const { fonts } = theme1;
@@ -33,6 +33,7 @@ const SalesSettingsHeader = () => {
   // const cfa = route.name === 'cfa';
   // const division = route.name === 'division';
   const currentTheme = useContext(ThemeContext);
+  const location = useLocation();
   const { theme } = currentTheme;
   // const configSettings = route.name === 'configSettings';
   const navigate = useNavigate();
@@ -101,15 +102,30 @@ const SalesSettingsHeader = () => {
               />
             </Pressable>
             <View style={styles.tabView}>
-              {tab('CFA', '', () => {
-                navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS);
-              })}
-              {tab('Divisions', '', () => {
-                navigate(PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_SETTINGS);
-              })}
-              {tab('Config Settings', '', () => {
-                navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CONFIG_SETTINGS);
-              })}
+              {tab(
+                'CFA',
+                location.pathname ===
+                  PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS,
+                () => {
+                  navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS);
+                }
+              )}
+              {tab(
+                'Divisions',
+                location.pathname ===
+                  PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_SETTINGS,
+                () => {
+                  navigate(PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_SETTINGS);
+                }
+              )}
+              {tab(
+                'Config Settings',
+                location.pathname ===
+                  PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS,
+                () => {
+                  navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS);
+                }
+              )}
             </View>
           </View>
         </Animated.View>
