@@ -12,6 +12,7 @@ import {
   ColumnKey,
   DropDownOptions,
   ErrorVariants,
+  Strings,
   ThemeContext,
   getFormattedAmount,
 } from '@zonofi/shared';
@@ -40,6 +41,7 @@ interface Props {
   setData: Dispatch<SetStateAction<Products[]>>;
   isLoading: boolean;
   isError: boolean;
+  isUninitialized: boolean;
   selectedIds: number[];
   setSelectedIds: Dispatch<SetStateAction<number[]>>;
   onOpenDrawer: (productId: number) => void;
@@ -116,6 +118,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
   setSelectedIds,
   isLoading,
   isError,
+  isUninitialized,
   onOpenDrawer,
   columnConfig,
   error,
@@ -332,36 +335,49 @@ export const RecommendedProductsList: React.FC<Props> = ({
     checkboxData
   );
 
-  return isLoading ? (
-    <EmptyView
-      icon={
-        <Icon
-          type="ionicon"
-          name="sync-circle-outline"
-          size={64}
-          style={{
-            color: '#BFC0C2',
+  return (
+    <>
+      <AllInclusiveTable
+        data={getRowCellDataMap(data) ?? []}
+        columns={columns}
+      />
+      {!isError && !isLoading && !isUninitialized && isEmpty(data) && (
+        <EmptyView
+          image={SVGS.NoProducts}
+          header={'No Recommended Products Found'}
+        />
+      )}
+      {isLoading && isEmpty(data) && (
+        <EmptyView
+          icon={
+            <Icon
+              type="ionicon"
+              name="sync-circle-outline"
+              size={64}
+              style={{
+                color: '#BFC0C2',
+              }}
+            />
+          }
+          header={'Fetching Products...'}
+          headerStyle={{
+            ...theme.fontConfig.italic,
           }}
         />
-      }
-      header={'Fetching Products...'}
-      headerStyle={{
-        ...theme.fontConfig.italic,
-      }}
-    />
-  ) : isError ? (
-    <EmptyView
-      image={SVGS.NoProducts}
-      header={getErrorMessage(error?.data?.message)}
-    />
-  ) : isEmpty(data) ? (
-    <EmptyView
-      image={SVGS.OtherNoProducts}
-      header={`Please provide the necessary information for Sales days and Qty multiplier,
-       then select "Generate Order" to view the list of products.`}
-    />
-  ) : (
-    <AllInclusiveTable data={getRowCellDataMap(data) ?? []} columns={columns} />
+      )}
+      {isError && isEmpty(data) && (
+        <EmptyView
+          image={SVGS.NoProducts}
+          header={getErrorMessage(error?.data?.message)}
+        />
+      )}{' '}
+      {isUninitialized && (
+        <EmptyView
+          image={SVGS.OtherNoProducts}
+          header={Strings.RECOMMENDED_PRODUCTS_TEXT}
+        />
+      )}
+    </>
   );
 };
 
