@@ -14,6 +14,7 @@ import {
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
   useLazyGetRecommendedProductsQuery,
+  RecommendedProducts as Products,
 } from '@zonofi/seller-rtk-store';
 import { DropDownOptions } from '@zonofi/shared';
 interface Props {
@@ -38,7 +39,7 @@ export const RecommendedProducts = ({
   );
   const [fetchProducts, productsResponse] =
     useLazyGetRecommendedProductsQuery();
-  const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
+  const [selectedProducts, setSelectedProducts] = useState<Products[]>([]);
   const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
   const [inputData, setInputData] = useState(
     productsResponse.data?.recommendedProducts ?? []
@@ -56,49 +57,45 @@ export const RecommendedProducts = ({
     () => productsResponse.isLoading || productsResponse.isFetching,
     [productsResponse]
   );
-  const selectedProducts = useMemo(
-    () =>
-      selectedProductIds.map((id) => ({
-        productVariantId: id,
-        quantity:
-          inputData.find((product) => product.productVariantId === id)
-            ?.recommendedQty || 0,
-      })),
-    [selectedProductIds, inputData]
-  );
 
   const summaryData = useMemo(
     () => ({
-      totalSKUCount: inputData?.length ?? 0,
+      totalSKUCount: selectedProducts?.length ?? 0,
+      totalFreeItems:
+        selectedProducts?.reduce(
+          (freeItemsCount, product) =>
+            freeItemsCount + Number(product?.adjustments?.[0]?.freeQty ?? 0),
+          0
+        ) ?? 0,
       totalOrderValue:
-        inputData?.reduce(
-          (orderValue, product) => orderValue + Number(product.unitPrice),
+        selectedProducts?.reduce(
+          (orderValue, product) => orderValue + Number(product.linePrice),
           0
         ) ?? 0,
       totalDiscount:
-        inputData?.reduce(
+        selectedProducts?.reduce(
           (discount, product) =>
             discount + Number(product?.adjustments?.[0]?.lineDiscount ?? 0),
           0
         ) ?? 0,
       totalTax:
-        inputData?.reduce(
+        selectedProducts?.reduce(
           (tax, product) => tax + Number(product.taxApplied),
           0
         ) ?? 0,
     }),
-    [inputData]
+    [selectedProducts]
   );
 
   // side- effects
   useEffect(() => {
-    setSelectedProductIds([]);
     setStartRecord(productsResponse.data?.startRecord ?? 0);
     setEndRecord(productsResponse.data?.endRecord ?? 0);
     setTotalRecord(productsResponse.data?.totalRecords ?? 0);
-   
+
     if (productsResponse.isSuccess) {
       setInputData(productsResponse.data?.recommendedProducts);
+      setSelectedProducts(productsResponse.data?.recommendedProducts ?? []);
     }
 
     if (
@@ -109,7 +106,6 @@ export const RecommendedProducts = ({
     ) {
       setInputData([]);
     }
-    
   }, [productsResponse]);
 
   return (
@@ -131,8 +127,8 @@ export const RecommendedProducts = ({
         columnConfig={columnConfig}
         data={inputData}
         setData={setInputData}
-        selectedIds={selectedProductIds}
-        setSelectedIds={setSelectedProductIds}
+        selectedProducts={selectedProducts}
+        setSelectedProducts={setSelectedProducts}
         isLoading={isLoading}
         isError={productsResponse.isError}
         isUninitialized={productsResponse.isUninitialized}
