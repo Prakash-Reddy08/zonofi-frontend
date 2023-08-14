@@ -2,8 +2,12 @@ import React, { useContext } from 'react';
 import { Animated, Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { useRoute, useNavigation } from '@react-navigation/native';
-import { colors, ThemeContext } from '@zonofi/shared';
+// import { useRoute, useNavigation } from '@react-navigation/native';
+import {
+  colors,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  ThemeContext,
+} from '@zonofi/shared';
 import Header from './header';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -11,18 +15,22 @@ import {
   updateSearchActive,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 export const ConfigSettingsHeader: React.FC = () => {
   const theme2 = useTheme() as any;
   const { fonts, fontSize } = theme2;
-  const navigation = useNavigation();
-  const route = useRoute().name;
+  // const navigation = useNavigation();
+  // const route = useRoute().name;
+  const route = '';
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const navigateTo = (screen: string, params = {}) => {
     // @ts-ignore
-    navigation.navigate(screen, params);
+    // navigation.navigate(screen, params);
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
   };
@@ -70,11 +78,14 @@ export const ConfigSettingsHeader: React.FC = () => {
       >
         <Header
           title="Config Settings"
-          goBack={() =>
-            navigation.reset({
-              // @ts-ignore
-              routes: [{ name: 'settings' }],
-            })
+          goBack={
+            () => {
+              navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS);
+            }
+            // navigation.reset({
+            //   // @ts-ignore
+            //   routes: [{ name: 'settings' }],
+            // })
           }
         />
         <View
@@ -90,18 +101,42 @@ export const ConfigSettingsHeader: React.FC = () => {
           <Animated.View>
             <View style={styles.animatedMainView}>
               <View style={styles.tabView}>
-                {tab('Workspace', route === 'workspace', () => {
-                  navigateTo('workspace');
-                })}
-                {tab('Divisions', route === 'divisions', () => {
-                  navigateTo('divisions');
-                })}
-                {tab('Customers Groups', route === 'customersGroups', () => {
-                  navigateTo('customersGroups');
-                })}
-                {tab('Customers', route === 'customers', () => {
-                  navigateTo('customers');
-                })}
+                {tab(
+                  'Workspace',
+                  location.pathname ===
+                    PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS,
+                  () => {
+                    navigate(PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS);
+                  }
+                )}
+                {tab(
+                  'Divisions',
+                  location.pathname ===
+                    PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS,
+                  () => {
+                    navigate(
+                      PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS
+                    );
+                  }
+                )}
+                {tab(
+                  'Customers Groups',
+                  location.pathname ===
+                    PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS,
+                  () => {
+                    navigate(
+                      PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS
+                    );
+                  }
+                )}
+                {tab(
+                  'Customers',
+                  location.pathname ===
+                    PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS,
+                  () => {
+                    navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS);
+                  }
+                )}
               </View>
             </View>
           </Animated.View>

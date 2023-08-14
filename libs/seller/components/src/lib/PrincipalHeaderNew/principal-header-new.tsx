@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext, useEffect, useRef } from 'react';
 import { TouchableOpacity, View, Text, Pressable } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -32,6 +32,7 @@ import {
   ALL_ROUTES_VARIABLES,
   ThemeContext,
   ALL_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
@@ -43,6 +44,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { principalHeaderNavigationMap } from './principal-header-navigation-map';
+import Popup from 'reactjs-popup';
 
 const PrincipalHeaderNew = ({ disable = false }) => {
   const theme1 = useTheme() as any;
@@ -168,6 +170,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     //   });
   }
   console.log('navigation map', navigationMap);
+  const ref = useRef();
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -243,6 +246,53 @@ const PrincipalHeaderNew = ({ disable = false }) => {
             summary={response?.data?.summary}
             isLoading={response?.isFetching}
           />
+        )}
+
+        {useGetLoggedInUserType() === 'principal' && (
+          <Popup
+            ref={ref}
+            trigger={
+              <View style={styles.optionsButton}>
+                <Icon
+                  type={'entypo'}
+                  name={'dots-three-vertical'}
+                  color={'#9295A5'}
+                  size={18}
+                />
+              </View>
+            }
+            on={['click']}
+            position={['bottom center', 'top center']}
+            closeOnDocumentClick
+            arrowStyle={{ color: theme.highlight.secondary }}
+            closeOnEscape
+          >
+            <View
+              style={{
+                backgroundColor: theme.highlight.secondary,
+                paddingHorizontal: 20,
+                paddingVertical: 10,
+              }}
+            >
+              <TouchableOpacity
+                onPress={() => {
+                  navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS);
+                  //@ts-ignore
+                  ref.current && ref?.current?.close();
+                }}
+              >
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontSize: 14,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                >
+                  Settings
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </Popup>
         )}
       </View>
     </LinearGradient>
