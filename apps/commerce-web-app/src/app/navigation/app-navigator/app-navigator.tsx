@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  Route,
-  Routes,
-  useLocation,
-  useNavigate,
-  useRoutes,
-} from 'react-router-dom';
+import { Route, Routes, useRoutes } from 'react-router-dom';
 import {
   OrderScreen,
   OrderDetailsScreen,
@@ -20,11 +14,9 @@ import {
   SearchAndAddProductsScreen,
   CfaUploadOrderSelectCustomerScreen,
   ReturnsScreen,
-  UploadReturnBatchLookupScreen,
-  ManualReturnScreen,
-  ReturnsDetailsScreen,
   CfaScreen,
   ConfigCustomersScreen,
+  ReturnDetailScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -36,13 +28,6 @@ export const AppNavigator = () => {
   return (
     <>
       <Routes>
-        {/* 
-       
-        <Route
-          path={ROUTES.PRINCIPAL_UPLOAD_RETURN}
-          element={<UploadReturnBatchLookupScreen />}
-        />
-        */}
         <Route
           path={ALL_ROUTES.TRACK_PO_VIEW_DETAILS}
           element={<PoOrderDetailsScreen />}
@@ -145,21 +130,15 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
-        [ALL_ROUTES.MANUAL_RETURN, CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN].map(
-          (path) => ({
-            path,
-            element: <ManualReturnScreen />,
-          })
-        )
-      )}
-      {useRoutes(
         [
+          ALL_ROUTES.MANUAL_RETURN,
+          CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN,
           ALL_ROUTES.RETURNS_VIEW_DETAILS,
           CFA_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
           PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
         ].map((path) => ({
           path,
-          element: <ReturnsDetailsScreen />,
+          element: <ReturnDetailScreen />,
         }))
       )}
       {useRoutes(

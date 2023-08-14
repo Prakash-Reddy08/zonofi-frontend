@@ -10,6 +10,7 @@ export const cfaManualReturnConfig: Record<
   },
   title: {
     name: 'Product Title & SKU Code',
+    field: 'multiLine',
   },
   pts: {
     name: 'P. PTS',
@@ -23,7 +24,7 @@ export const cfaManualReturnConfig: Record<
   quantity: {
     name: 'Qty',
     alignment: 'flex-end',
-    sortField: 'orderedQty',
+    sortField: 'qty',
     field: 'textinput',
   },
   type: { name: 'Type', field: 'dropdown', sortField: '' },

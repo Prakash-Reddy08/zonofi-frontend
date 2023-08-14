@@ -18,7 +18,7 @@ import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import DownloadButton from '../download-button/download-button';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
-import { Text, TouchableOpacity } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 
 export interface ReturnsAllListProps {
@@ -84,7 +84,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
           />
         ),
         returnOrderNo: (
-          <TouchableOpacity>
+          <View>
             <Text
               style={{
                 fontSize: 16,
@@ -92,7 +92,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
                 ...theme.fontConfig.regular,
                 padding: 0,
                 margin: 0,
-                marginBottom: 3,
+                marginBottom: 5,
                 textDecorationLine: 'underline',
               }}
               onPress={() => handleNavigate(item?.id, item?.customerId)}
@@ -102,14 +102,16 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             {!_.isEmpty(item?.importSource) ? (
               <OrderTypeTag type={item?.importSource} category="Return" />
             ) : null}
-          </TouchableOpacity>
+          </View>
         ),
         erpOrderNumber: item?.erpOrderNumber ?? '-',
         batchCount: item?.skucount,
         importSource: item?.importSource,
         returnAmt: getFormattedAmount(Number(item?.grossTotal)),
         customerName: {
-          companyName: !_.isEmpty(item?.cfaName) ? item?.cfaName : '-',
+          companyName: !_.isEmpty(item?.createdByName)
+            ? item?.createdByName
+            : '-',
           profilePic: '',
           status: '',
           onClick: () => {},
@@ -119,6 +121,11 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
           profilePic: '',
           status: '',
           onClick: () => {},
+          textStyle: {
+            textDecoration: 'none',
+            color: theme.text.primary,
+          },
+          textOverflowLimit: 15,
         },
         download: (
           <DownloadView orderId={item?.id?.toString()} invoiceIds={[]} />

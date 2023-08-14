@@ -313,6 +313,7 @@ const Home = () => {
           inviteId: linkedWorkSpaces[0].inviteId,
           id: linkedWorkSpaces[0].id,
           isCfa: isCfa,
+          spaceName: linkedWorkSpaces[0].spaceName,
         })
       );
     }
@@ -441,21 +442,23 @@ const Home = () => {
             >
               <View style={{ width: '100%' }}>
                 {!_.isEmpty(pendingInvites) &&
-                  pendingInvites?.map((x) => {
+                  pendingInvites?.map((x, index) => {
                     return (
-                      <PendingInvite
-                        principalName={x?.senderWorkspace?.spaceName}
-                        setModalVisible={(visible) => {
-                          setSelectedInviteId(x.id);
-                          setModalVisible(visible);
-                          setModalVisible(visible);
-                          setSelectedInviteType(
-                            isPrincipalInvite(x)
-                              ? 'PrincipalInvite'
-                              : 'TeamInvite'
-                          );
-                        }}
-                      />
+                      <React.Fragment key={index}>
+                        <PendingInvite
+                          principalName={x?.senderWorkspace?.spaceName}
+                          setModalVisible={(visible) => {
+                            setSelectedInviteId(x.id);
+                            setModalVisible(visible);
+                            setModalVisible(visible);
+                            setSelectedInviteType(
+                              isPrincipalInvite(x)
+                                ? 'PrincipalInvite'
+                                : 'TeamInvite'
+                            );
+                          }}
+                        />
+                      </React.Fragment>
                     );
                   })}
               </View>
@@ -489,7 +492,7 @@ const Home = () => {
                 </View>
               ) : (
                 <View style={styles.OrdersClaims}>
-                  {/* <Orders
+                  <Orders
                     latestOrderResponse={
                       isPharma ? response : latestOrderResponse
                     }
@@ -499,7 +502,7 @@ const Home = () => {
                   <Claims
                     selectedPrincipal={selectedLinkedWorkSpace}
                     workspaceId={workspace?.id}
-                  />   */}
+                  />  
                 </View>
               )}
 

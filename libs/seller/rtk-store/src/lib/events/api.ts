@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api } from '../api/root-api';
 import { Event, EventRequestParams } from './model';
 
 export const eventsApi = Api.injectEndpoints({

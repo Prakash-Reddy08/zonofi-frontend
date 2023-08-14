@@ -1,5 +1,5 @@
 import { replaceThreads, threadsAdapter, updateThreads } from './slice';
-import { dispatch, RootState, store, Thread } from '../../lib';
+import { dispatch, RootState, store, Thread } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import moment from 'moment';
 

@@ -20,7 +20,7 @@ export function DownloadIcon(props) {
         transform="translate(-5.5 -5.478)"
         fill={props?.color ? props?.color : theme.input.placeHolder}
         stroke={props?.color ? props?.color : theme.input.placeHolder}
-        stroke-width="1"
+        strokeWidth="1"
         opacity="0.5"
       />
     </Svg>

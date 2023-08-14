@@ -6,7 +6,6 @@ export const cfaReturnDetailsConfig: Record<
 > = {
   batchNumber: {
     name: 'Batch Number',
-    field: 'dropdown',
   },
   title: {
     name: 'Product Title & SKU Code',
@@ -24,7 +23,7 @@ export const cfaReturnDetailsConfig: Record<
   quantity: {
     name: 'Qty',
     alignment: 'flex-end',
-    sortField: 'orderedQty',
+    sortField: 'qty',
   },
   type: { name: 'Type', sortField: '' },
   status: { name: 'Status' },

@@ -1,3 +1,5 @@
+import { invoiceLineSummary } from '../orders';
+
 export interface Returns {
   id: number;
   documentDate: string;
@@ -86,34 +88,31 @@ export interface BatchSearchRequest {
   includeInvoice: boolean;
   productVariantIds: number[];
   customerId: string;
+  doPartialSearch: boolean;
 }
 
 export interface BatchSearchResponse {
   id: string;
   batchCode: string;
   expiryDate: string;
-  manufactureDate: string;
-  packsizes: number;
-  divisionId: string;
-  listPrice: string;
+  manufactureDate?: string;
+  packsizes?: number;
+  divisionId?: string;
+  listPrice?: string;
   category: string;
-  productVariantId: number;
-  productVariant: ProductVariant;
-  returnQty?: number;
+  productVariantId?: number;
+  productVariant?: ProductVariant;
   invoiceLines?: InvoiceLine[];
-  selectedInvoice?: InvoiceLine;
-  pts?: number;
-  deleted?: boolean;
 }
 
 interface InvoiceLine {
   invoiceNumber: string;
-  invoiceId: string;
-  quantity: number;
-  listPrice: number;
-  lineTotal: number;
-  lineTotalWithAdjustment: number;
-  lineTotalWithTax: number;
+  invoiceId?: string;
+  quantity?: number;
+  listPrice?: number;
+  lineTotal?: number;
+  lineTotalWithAdjustment?: number;
+  lineTotalWithTax?: number;
 }
 
 interface ProductVariant {
@@ -129,6 +128,18 @@ export interface CreateReturnRequest {
   importSource: string;
   orderPlacedAt: string;
   lines: CreateReturnLine[];
+}
+
+export interface CreateReturnData {
+  id: string;
+  batches?: BatchSearchResponse[];
+  selectedBatch: BatchSearchResponse;
+  productVariant: { id: number; sku: string; name: string };
+  selectedInvoice?: InvoiceLine;
+  quantity: number;
+  deleted: boolean;
+  type?: string;
+  status?: string;
 }
 
 export interface CreateReturnLine {
@@ -179,6 +190,10 @@ export interface ReturnOrderLine {
   sku: string;
   lines: ReturnLine[];
   productVariant?: ProductVariant;
+  unitPrice: string;
+  invoiceLineSummary: invoiceLineSummary;
+  returnType?: string;
+  status?: string;
 }
 
 export interface ReturnLine {
@@ -247,6 +262,8 @@ export interface FetchReturnOrderDetailsResponse {
   importSource: string;
   lines?: ReturnOrderLine[];
   invoiceLineSummary?: ReturnInvoiceLineSummary;
+  batchNumberList:string[];
+  statusList:string[];
 }
 
 export interface ReturnInvoiceLineSummary {
@@ -260,4 +277,26 @@ export interface SubmitReturnRequest {
   returnOrderId: number;
   status: string;
   customerId: string;
+}
+
+export interface DeleteReturnRequest {
+  sellerWorkspace: string;
+  customerId: string;
+  cfaId: string;
+  returnOrderId: number;
+}
+
+export interface UpdateReturnRequest {
+  sellerWorkspaceId: string;
+  customerId: string;
+  status: string;
+  returnOrderId: number;
+  lines: UpdateReturnLine[];
+}
+
+export interface UpdateReturnLine {
+  productVariantId: number;
+  quantity: number;
+  returnType: string;
+  status: string;
 }

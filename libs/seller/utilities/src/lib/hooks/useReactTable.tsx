@@ -56,16 +56,19 @@ export const useReactTableCell = (
         return (
           <CustomPopUp
             icon={
-              <div style={{ marginLeft: 2 }}>
-                <CustomSvg
-                  svg={headerIcon}
-                  colors={{
-                    fill: info ? colors.steelBlue.color : colors.manatee.color,
-                  }}
-                />
-              </div>
+              <Icon
+                type={'material'}
+                name={'info'}
+                color={info ? colors.steelBlue.color : colors.manatee.color}
+                style={{
+                  fontSize: 15,
+                }}
+              />
             }
-            event="click"
+            iconStyles={{
+              width: 100,
+            }}
+            event="hover"
             arrow={true}
             color={theme.primary}
             onOpen={() => setInfo(true)}
@@ -190,7 +193,7 @@ export const useReactTableCell = (
             </TouchableOpacity>
           )}
         </Text>
-        {extraElement && <Text>{headerExtras(extraElement)}</Text>}
+        {extraElement && <Text> {headerExtras(extraElement)}</Text>}
       </View>
     );
   };
@@ -283,6 +286,8 @@ export const useReactTableCell = (
             profilePic={value.profilePic}
             status={value.status}
             onClick={value.onClick}
+            textStyle={value?.textStyle}
+            textOverflowLimit={value?.textOverflowLimit}
           />
         );
       case 'toolTip':
@@ -312,6 +317,7 @@ export const useReactTableCell = (
             <AddToCart
               selectedOrder={value}
               keyboardItemMetaData={value?.keyboardItemMetaData}
+              defaultMOQ={value?.defaultMOQ}
             />
           </View>
         ) : null;
@@ -324,8 +330,10 @@ export const useReactTableCell = (
         return (
           <View style={cellStyles.multiLineCellStyle}>
             <View>
-              {value?.map((line: any) => (
-                <Text style={cellStyles.multiLineCellTextStyle}>{line}</Text>
+              {value.map((line: any, index: number) => (
+                <Text style={cellStyles.multiLineCellTextStyle} key={index}>
+                  {line}
+                </Text>
               ))}
             </View>
           </View>
@@ -336,6 +344,7 @@ export const useReactTableCell = (
             optionList={value.list}
             initialValue={value.selectedValue || value.list[0]}
             disableSearch={value?.disable}
+            onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
           />
         ) : null;
       case 'textinput':
@@ -373,6 +382,7 @@ export const useReactTableCell = (
             optionList={value.list}
             initialValue={value.selectedValue || value.list[0]}
             onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
+            disableSearch={value?.disable}
           />
         ) : (
           <View

@@ -1,6 +1,6 @@
 //@ts-nocheck
 import { messagesNativeSelectors } from './Adapter';
-import { RootState, store } from '../root';
+import { RootState, store } from '@zonofi/seller-rtk-store';
 import { createSelector } from '@reduxjs/toolkit';
 import { Message } from './model';
 

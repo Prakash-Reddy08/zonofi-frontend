@@ -22,26 +22,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { downloadFile } from '@zonofi/shared';
 import { AnalyticsService } from '@zonofi/seller-utilities';
-
-export const statusType = [
-  { name: 'Active', type: 'A' },
-  { name: 'Banked', type: 'B' },
-  { name: 'Voided', type: 'V' },
-  { name: 'Bounced', type: 'BD' },
-];
-
-export const voucherTypes = [
-  { name: 'Sale Invoice', type: 'SI' },
-  { name: 'Purchase Invoice', type: 'PI' },
-  { name: 'Payment Recieved', type: 'PR' },
-  { name: 'Payment Done', type: 'PD' },
-  { name: 'Credit Note', type: 'CN' },
-  { name: 'Debit Note', type: 'DN' },
-  { name: 'Part Payment Credit', type: 'PPC' },
-  { name: 'Part Payment due Debit', type: 'PPD' },
-  { name: 'Payment Due', type: 'DP' },
-  { name: 'Awaiting Payment', type: 'AP' },
-];
+import { statusType } from './interfaces';
 
 const ChequeBookDetails = () => {
   const isFocused = useIsFocused();

@@ -81,7 +81,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'distributor',
       header: 'Distributor',
-      value: summary?.customerName ?? '-',
+      value: summary?.distributorName ?? '-',
     },
     {
       id: 'orderedBy',

@@ -5,7 +5,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Pressable, Text, View } from 'react-native';
 import { UPIIcon } from '../../../Icons';
 import { PaymentType } from '../../types/constants';
-import { PaymentModeCode, getMapOfPaymentsModeCode } from '../../../Payments';
+import { PaymentModeCode } from '../../../Payments/types/enums';
+import { getMapOfPaymentsModeCode } from '../../../Payments/helpers';
 import {
   ALL_ROUTES,
   Theme,

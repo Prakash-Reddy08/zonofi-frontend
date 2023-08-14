@@ -29,7 +29,8 @@ import {
   InActiveCustomerResponse,
   InActiveCustomerRequest,
 } from './model';
-import { Api, dispatch } from '../../lib';
+import { Api } from '../api/root-api';
+import { dispatch } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';

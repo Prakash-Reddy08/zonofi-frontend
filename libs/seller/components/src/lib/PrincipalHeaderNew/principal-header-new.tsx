@@ -39,7 +39,10 @@ import { CartButton } from '@zonofi/seller-design-system';
 import PrincipalDropDown from '../PrincipalHeader/PrincipalDropdown';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { customerHeaderNavigationMap } from './customer-header-navigation-map';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetConnectedPOD,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import { principalHeaderNavigationMap } from './principal-header-navigation-map';
 import Popup from 'reactjs-popup';
 
@@ -51,42 +54,38 @@ const PrincipalHeaderNew = ({ disable = false }) => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  //   const backbutton = route?.params?.channels ?? false;
-  const orderStack = ['order', 'orders', 'orderApp', 'emptyOrder'];
 
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const env = getConfigValue('ENV');
 
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const selectedPrincialName = useAppSelector(
-    getSelectedPrincipalAccount
-  ).spaceName;
+  const selectedPrincialName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useLazyListCartQuery();
-  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
 
   useEffect(() => {
-    fetch({
-      workspaceId: principalWorkspaceDetails.sellerId,
-      body: {
-        customerId: principalWorkspaceDetails.inviteId,
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
-    });
+    if (!_.isEmpty(principalWorkspaceDetails?.inviteId)) {
+      fetch({
+        workspaceId: principalWorkspaceDetails.sellerId,
+        body: {
+          customerId: principalWorkspaceDetails.inviteId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
   }, [principalWorkspaceDetails]);
 
   React.useEffect(() => {
     dispatch(updateChannelNavigation(''));
   }, []);
 
-  const NewAppPrincipalIds: string[] = getConfigValue(
-    'NEW_COMMERCE_APP_PIDs'
-  )?.split(',');
+  const navigateTo = (path) => {
+    navigate(path);
+    clearAllFilters();
+  };
 
   const PrincipalTab = ({
     onPress,
@@ -130,12 +129,47 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     dispatch(updatePaginationKey(20));
     dispatch(clearAppliedFilter());
   };
-
-  const navigationMap =
-    useGetLoggedInUserType() === 'distributor'
-      ? customerHeaderNavigationMap
-      : principalHeaderNavigationMap;
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
   const loggedInUserType = useGetLoggedInUserType();
+
+  let navigationMap =
+    loggedInUserType === 'distributor'
+      ? customerHeaderNavigationMap.filter((item) => {
+          //@ts-ignore
+          if (item?.onlyZono === true) {
+            return false;
+          } else {
+            return true;
+          }
+        })
+      : principalHeaderNavigationMap;
+  // .filter((item) => {
+  //   if (item?.onlyZono === true) {
+  //     return false;
+  //   } else {
+  //     return true;
+  //   }
+  // });
+  if (!isPharma) {
+    navigationMap =
+      loggedInUserType === 'distributor'
+        ? customerHeaderNavigationMap.filter((item) => {
+            if (item?.onlyPharma === true) {
+              return false;
+            } else {
+              return true;
+            }
+          })
+        : principalHeaderNavigationMap;
+    // .filter((item) => {
+    //     if (item?.onlyPharma === true) {
+    //       return false;
+    //     } else {
+    //       return true;
+    //     }
+    //   });
+  }
+  console.log('navigation map', navigationMap);
   const ref = useRef();
   return (
     <LinearGradient
@@ -159,23 +193,6 @@ const PrincipalHeaderNew = ({ disable = false }) => {
         ]}
       >
         <View style={[{ flexDirection: 'row', marginRight: 20 }]}>
-          {/* {backbutton && (
-            <Pressable
-            //   onPress={() => navigation.goBack()}
-              style={{
-                justifyContent: 'center',
-              }}
-            >
-              <Icon
-                type="ionicon"
-                name="chevron-back"
-                color={colors.zonoWhite.color}
-                size={32}
-                style={{ alignItems: 'center', justifyContent: 'center' }}
-              />
-            </Pressable>
-          )} */}
-          {/* {route.name !== 'principalLedger' && ( */}
           {useGetLoggedInUserType() === 'distributor' && (
             <View style={{ marginRight: 12, zIndex: 999 }}>
               <PrincipalDropDown
@@ -187,10 +204,9 @@ const PrincipalHeaderNew = ({ disable = false }) => {
               />
             </View>
           )}
-          {/* )} */}
           <View style={styles.tabView}>
-            {Object.keys(navigationMap).map((item) => {
-              const mapValue = navigationMap[item];
+            {navigationMap.map((item) => {
+              const mapValue = item;
               const { customerPath, text, disabled } = mapValue;
               let path = '';
               if (loggedInUserType === 'distributor') {
@@ -204,10 +220,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
               const isSelected = location.pathname === path;
               return (
                 <PrincipalTab
-                  onPress={() => {
-                    console.log('im trying to navigate', path);
-                    navigate(path);
-                  }}
+                  onPress={() => navigateTo(path)}
                   selected={isSelected}
                   text={text}
                   disabled={disabled}

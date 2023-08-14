@@ -14,18 +14,23 @@ export const customerReturnDetailsConfig: Record<
   quantity: {
     name: 'Qty',
     alignment: 'flex-end',
-    sortField: 'orderedQty',
+    sortField: 'qty',
   },
   expiryDate: {
     name: 'Expiry Date',
-    sortField: 'date',
+    sortField: 'expiryDate',
   },
   invoiceNumber: {
     name: 'Invoice Number',
   },
   pts: {
-    name: 'PTS',
+    name: 'P. PTS',
     sortField: 'pts',
+    headerExtra: {
+      type: 'info',
+      details: 'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
+      title: 'Potential PTS'
+    }
   },
   category: {
     name: 'Category',

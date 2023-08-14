@@ -27,7 +27,6 @@ import {
   getSelectedCustomerDetails,
   Products,
   updateSearchActive,
-  useLazyGetRecommendedProductsQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -81,10 +80,22 @@ export const ProductsScreen: React.FC = () => {
   const tabs = cfaView ? ['All'] : ['All', 'Recommended'];
   const columnConfig = UseTableConfigSelector('Products');
 
+  //Recommended Products Variables
+  const [endRecordRecProducts, setEndRecordRecProducts] = useState(0);
+  const [startRecordRecProducts, setStartRecordRecProducts] = useState(0);
+  const [totalRecordsRecProducts, setTotalRecordsRecProducts] = useState(0);
+  const [recPageNo, setRecPageNo] = useState(1);
+  const [recPageSize, setRecPageSize] = useState(10);
+  
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
-    setPageSize(pageSize);
-    setPageNo(1);
+    if (selectedTab === 0) {
+      setPageSize(pageSize);
+      setPageNo(1);
+    } else {
+      setRecPageSize(pageSize);
+      setRecPageNo(1);
+    }
   };
 
   const postAddToCartItems = () => {
@@ -291,7 +302,7 @@ export const ProductsScreen: React.FC = () => {
     const params = {
       workspaceId: selectedPrincipal?.sellerId,
       params: {
-        customerWorkspaceId: selectedPrincipal?.customerId,
+        customerId: selectedPrincipal?.inviteId,
         pageSize: pageSize,
       },
       body: {
@@ -320,25 +331,6 @@ export const ProductsScreen: React.FC = () => {
       getProducts();
     }
   }, [searchKey]);
-  const cancelSearch = () => {
-    // dispatch(updateSearchKey(''))
-    // getProducts();
-    // const params = {
-    //   workspaceId: selectedPrincipal?.sellerId,
-    //   params: {
-    //     customerWorkspaceId: selectedPrincipal?.customerId,
-    //     pageSize: pageSize,
-    //   },
-    //   body: {
-    //     searchKey: '',
-    //     includeFacets: true,
-    //     includeDivisions: true,
-    //     includeCollections: true,
-    //     includeCFAs: true,
-    //   },
-    // };
-    // fetchProducts(params);
-  };
 
   useEffect(() => {
     if (searchKey) {
@@ -465,7 +457,7 @@ export const ProductsScreen: React.FC = () => {
 
   const headerRight: HeaderFeatures[] =
     selectedTab === 1
-      ? []
+      ? ['pagination']
       : cfaView
       ? ['search', 'filter', 'pagination']
       : ['search', 'filter', 'break', 'pagination'];
@@ -495,14 +487,28 @@ export const ProductsScreen: React.FC = () => {
             right={headerRight}
             heading={{ text: 'Products' }}
             pagination={{
-              startRecord: activeResponse?.startRecord ?? 0,
-              endRecord: activeResponse?.endRecord ?? 0,
-              totalRecords: activeResponse?.total ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(activeResponse?.total / pageSize),
+              startRecord:
+                selectedTab === 0
+                  ? activeResponse?.startRecord ?? 0
+                  : startRecordRecProducts,
+              endRecord:
+                selectedTab === 0
+                  ? activeResponse?.endRecord ?? 0
+                  : endRecordRecProducts,
+              totalRecords:
+                selectedTab === 0
+                  ? activeResponse?.total ?? 0
+                  : totalRecordsRecProducts,
+              setPageNo: selectedTab === 0 ? setPageNo : setRecPageNo,
+              pageNo: selectedTab === 0 ? pageNo : recPageNo,
+              lastPage:
+                selectedTab === 0
+                  ? Math.ceil(activeResponse?.total / pageSize)
+                  : Math.ceil(
+                    totalRecordsRecProducts / recPageSize
+                    ),
               setPageSize: onSelectPage,
-              pageSize: pageSize,
+              pageSize: selectedTab === 0 ? pageSize : recPageSize,
             }}
             tabs={{
               setSelectedTab: setSelectedTab,
@@ -530,7 +536,6 @@ export const ProductsScreen: React.FC = () => {
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
               showSearchCard: showSearchCard,
-              onCancelSearch: cancelSearch,
               isLoading: productSearchResponse?.isLoading,
               placeholderText: 'Search by Product Name, SKU Code',
             }}
@@ -590,10 +595,17 @@ export const ProductsScreen: React.FC = () => {
               />
             )
           ) : (
-            <RecommendedProducts onOpenDrawer={onOpenDrawer} />
+            <RecommendedProducts
+              pageNo={recPageNo}
+              pageSize={recPageSize}
+              setEndRecord={setEndRecordRecProducts}
+              setStartRecord={setStartRecordRecProducts}
+              setTotalRecord={setTotalRecordsRecProducts}
+              onOpenDrawer={onOpenDrawer}
+            />
           )}
         </LinearGradientCard>
-        {toast && (
+        {selectedTab === 0 && toast && (
           <CustomFooter
             left={
               <Text

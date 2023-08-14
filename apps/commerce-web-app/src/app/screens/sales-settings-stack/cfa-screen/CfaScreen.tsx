@@ -10,7 +10,6 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getAppliedFilters,
-  getFiltersActive,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -47,7 +46,6 @@ export const CfaScreen: React.FC = () => {
   const [pageDetails, setPageSize] = useState(pagination);
   const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const isFiltersActive = useAppSelector(getFiltersActive);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
 
@@ -265,7 +263,7 @@ export const CfaScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View style={{ height: isFiltersActive ? '85%' : '95%' }}>
+          <View style={{ height: '95%' }}>
             {response?.data?.totalRecords > 0 ? (
               <CfaList
                 onOpenDrawer={onOpenDrawer}

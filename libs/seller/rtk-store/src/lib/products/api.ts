@@ -1,4 +1,6 @@
-import { Api, ListInputItemOptions, addListInputItems } from '..';
+import { Api } from '../api/root-api';
+import { ListInputItemOptions, addListInputItems } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 import {
   CreateProductRequest,
   CreateProductResponse,
@@ -12,6 +14,7 @@ import {
   RecommendedProductsResponse,
   RecommendedProductsParams,
   UpdateRecommendedProductRequest,
+  RecommendedProducts,
 } from './model';
 
 export const productsApi = Api.injectEndpoints({
@@ -181,7 +184,7 @@ export const productsApi = Api.injectEndpoints({
       }),
     }),
     getRecommendedProducts: builder.query<
-      RecommendedProductsResponse[],
+      RecommendedProductsResponse,
       {
         workspaceId: string;
         params: RecommendedProductsParams;
@@ -194,7 +197,7 @@ export const productsApi = Api.injectEndpoints({
       }),
     }),
     updateRecommendedProduct: builder.mutation<
-      RecommendedProductsResponse,
+      RecommendedProducts,
       UpdateRecommendedProductRequest
     >({
       query: (args) => ({

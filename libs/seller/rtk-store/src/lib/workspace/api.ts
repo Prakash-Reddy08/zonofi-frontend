@@ -1,4 +1,5 @@
-import { addWorkspace, Api, store, updateLinkedWorkspaces } from '../../lib';
+import {Api} from '../api/root-api';
+import { addWorkspace, updateLinkedWorkspaces } from '@zonofi/seller-rtk-store';
 import {
   UploadWorkspaceDocumentRequest,
   Workspace,

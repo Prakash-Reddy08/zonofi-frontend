@@ -372,6 +372,11 @@ export enum FilterType {
   SELECT_DATE = 'Select Date',
 }
 
+export enum CategoryEnum {
+  NotExpired = 'NotExpired',
+  Expired = 'Expired',
+}
+
 export enum NotExpiredReturnType {
   NotSold = 'NS',
   IncorrectProduct = 'IP',
@@ -387,4 +392,56 @@ export enum ExpiredReturnType {
   NotReceived = 'NR',
   Damaged = 'D',
   NonDamaged = 'ND',
+}
+
+export enum ListInputItemOptions {
+  customers = 'customers',
+  status = 'status',
+  routes = 'Routes',
+  products = 'products',
+  teamMembers = 'teamMembers',
+  schemeActiveStatus = 'status ',
+  schemeType = 'Scheme Type',
+  divisions = 'Divisions',
+  activeStatus = 'Status ',
+  cfaStatus = 'CFA_Status',
+  states = 'States',
+  groups = 'Groups',
+  customerStatus = 'Status',
+  onboardingStatus = 'Onboarding Status',
+  collections = 'Category',
+  cfaInventory = 'CFA Inventory',
+  stockLevel = 'Stock Level',
+  cfa = 'CFAs',
+  orderStatus = 'Order Status',
+  invoice = 'Invoice',
+  scheme = 'Scheme',
+  cfaCustomers = 'Customers',
+  importSources = 'Import Sources',
+  returnStatus = 'Order Status',
+}
+
+export enum StringInputItemOptions {
+  paymentId = 'paymentId',
+  skuCode = 'SKU Code',
+  customerCode = 'Customer Code',
+  mobileNumber = 'Mobile Number',
+  composition = 'Composition',
+}
+
+export enum BooleanInputItemOptions {
+  PendingPayment = 'Include Pending Payment',
+}
+
+export enum ArithmeticOperatorInputOptions {
+  outstandingPayment = 'outstandingPayment',
+  pendingPayment = 'pendingPayment',
+  paidAmount = 'paidAmount',
+  receivedAmount = 'receivedAmount',
+}
+
+export enum Operator {
+  less_than = 'lt',
+  equal_to = 'eq',
+  greater_than = 'gt',
 }

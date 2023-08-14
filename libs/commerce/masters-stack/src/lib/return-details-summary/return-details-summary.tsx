@@ -1,20 +1,23 @@
 import {
+  CustomPopUp,
   DetailsItem,
   LoadingSpinner,
+  Strings,
   ThemeContext,
   colors,
   getFormattedAmount,
 } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsSummaryProps {
   status: string;
-  refOrderNumber?: string;
+  erpOrderNumber?: string;
   createdByName?: string;
   createdAt?: string;
   source?: string;
@@ -26,17 +29,17 @@ export interface ReturnDetailsSummaryProps {
 interface Summary {
   id: string;
   heading: string;
-  value: string;
+  value: string | JSX.Element;
   underline?: boolean;
   color?: string;
 }
 
 export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   status,
-  refOrderNumber,
+  erpOrderNumber,
   createdByName,
   createdAt,
-  source,
+  source = 'manual',
   returnAmt,
   skuCount,
   cfaName,
@@ -58,7 +61,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     {
       id: 'erpReturnNo',
       heading: 'ERP Return Number',
-      value: refOrderNumber ?? '',
+      value: erpOrderNumber ?? '',
     },
     {
       id: 'createdBy',
@@ -70,12 +73,84 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       heading: 'Return Created on',
       value: createdAt ?? '',
     },
-    { id: 'mode', heading: 'Mode of Return', value: source ?? 'manual' },
+    {
+      id: 'mode',
+      heading: 'Mode of Return',
+      value: (
+        <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
+          <OrderTypeTag type={source ?? 'manual'} category="Return" />
+        </View>
+      ),
+    },
     { id: 'skuCount', heading: 'SKU Count', value: skuCount ?? '-' },
     {
       id: 'returnAmount',
       heading: 'Return Goods Value',
-      value: getFormattedAmount(returnAmt),
+      value: (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+        >
+          {getFormattedAmount(returnAmt)}{' '}
+          <CustomPopUp
+            icon={
+              <Icon
+                type={'material'}
+                name={'info'}
+                color={colors.steelBlue.color}
+                style={{
+                  fontSize: 15,
+                }}
+              />
+            }
+            iconStyles={{
+              width: 100,
+            }}
+            event="hover"
+            arrow={true}
+            color={theme.primary}
+            content={
+              <View
+                style={[
+                  { backgroundColor: theme.primary },
+                  {
+                    padding: 16,
+                    width: 250,
+                    shadowColor: colors.black.color,
+                    shadowOpacity: 0.08,
+                    shadowRadius: 12,
+                    shadowOffset: { height: 4, width: 0 },
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    {
+                      ...theme.fontConfig.bold,
+                      color: theme.filter.text,
+                    },
+                    { letterSpacing: 1, fontSize: 10 },
+                  ]}
+                >
+                  Return Goods Value
+                </Text>
+                <Text
+                  style={{
+                    ...theme.fontConfig.regular,
+                    color: theme.text.primary,
+                    fontSize: 16,
+                    paddingTop: 12,
+                  }}
+                >
+                  {Strings.RETURN_GOODS_VALUE}
+                </Text>
+              </View>
+            }
+          />
+        </View>
+      ),
     },
     {
       id: 'cfa',
@@ -87,14 +162,10 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   ];
 
   const displayData = (item: Summary) => {
-    return item.id === 'mode' ? (
+    return !_.isString(item.value) ? (
       <DetailsItem
         heading={item.heading}
-        list={
-          <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-            <OrderTypeTag type={item.value} category="Return" />
-          </View>
-        }
+        list={item.value}
         headingColor={theme.filter.text}
         headingFont={theme.fontConfig.regular}
       />
@@ -129,8 +200,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     >
       {width === 0 ? (
         <LoadingSpinner size={'large'} />
-      ) : status === 'DRAFT' &&
-        summaryData.find((x) => x.id === 'mode')?.value === 'manual' ? (
+      ) : status === 'DRAFT' && source === 'manual' ? (
         summaryData
           .slice(1)
           .map((item) => (

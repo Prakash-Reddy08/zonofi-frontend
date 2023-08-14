@@ -157,9 +157,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     setSearchItemMetaData(tempArr);
   }, [data, data[0]?.name]);
 
-  const getTag = (text: string, image: string) => {
+  const getTag = (text: string, image: string, index: number) => {
     return (
       <Tag
+        key={index}
         variant="small"
         style={{
           text: theme.text.primary,
@@ -186,6 +187,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const orderLines = useAppSelector(getActivePOOrderLines);
 
   const getRowCellDataMap = (data: ProductVariants[]) => {
+  
     return data.map((product, index) => {
       const productInACart =
         orderLines.find(
@@ -316,14 +318,15 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 marginLeft: -4,
               }}
             >
-              {allOffers.slice(0, 2).map((item) => {
+              {allOffers.slice(0, 2).map((item, index) => {
                 if (_.isString(item)) {
                   return item === 'isSpecial'
-                    ? getTag('Special Product', SVGS.Special)
+                    ? getTag('Special Product', SVGS.Special, index)
                     : item.toLowerCase() === 'new'
                     ? getTag(
                         item,
-                        item.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder
+                        item.toLowerCase() === 'new' ? SVGS.New : SVGS.Folder,
+                        index
                       )
                     : null;
                 } else
@@ -368,11 +371,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         display: 'flex',
                       }}
                     >
-                      {additionalOffers.map((item) => {
+                      {additionalOffers.map((item, index) => {
                         if (_.isString(item)) {
                           return getTag(
                             item,
-                            item === 'new' ? SVGS.New : SVGS.Folder
+                            item === 'New' ? SVGS.New : SVGS.Folder,
+                            index
                           );
                         } else {
                           return (
@@ -472,6 +476,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         addToCart: {
           ...product,
           keyboardItemMetaData: keyboardItemMetaData[index],
+          defaultMOQ: product?.promotions?.[0]?.minQtyASC,
         },
       };
     });

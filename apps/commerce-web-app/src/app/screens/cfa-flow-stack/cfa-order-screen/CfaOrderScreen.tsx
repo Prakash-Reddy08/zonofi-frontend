@@ -6,15 +6,14 @@ import {
 import {
   LinearGradientCard,
   LoadingSpinner,
-  CFA_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   ThemeContext,
   highlight,
   useComponentDidUpdate,
+  getSelectedFilterIds,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect } from 'react';
 import { View, Text } from 'react-native';
-import { ROUTES } from '../../../navigation';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
@@ -69,12 +68,7 @@ export const CfaOrderScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [filterEmpty, setFilterEmpty] = useState(false);
 
-  const getSelectedIds = (key) => {
-    const listInputItem = appliedFilters?.listInputItem;
-    const selectedFilters = listInputItem && Object.entries(listInputItem);
-    const found = selectedFilters?.find(([k]) => k === key);
-    return found ? found[1]?.filter((x) => x.selected)?.map((x) => x.id) : [];
-  };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const handleNavigate = (id: number) => {
     dispatch(updateSearchKey(''));
@@ -312,15 +306,7 @@ export const CfaOrderScreen: React.FC = () => {
         >
           Orders
         </Text>
-        <CreateOrderDropdown
-          uploadOrderFilePath={
-            CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER
-          }
-          searchAndOrderPath={
-            CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER
-          }
-          isCfa={true}
-        />
+        <CreateOrderDropdown isCfa={true} />
       </View>
       <LinearGradientCard
         cardStyle={{

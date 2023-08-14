@@ -4,12 +4,10 @@ export const cfaDraftReturnConfig: Record<
   CfaReturnDetailsColumnKey,
   ColumnConfig
 > = {
-  batchNumber: {
-    name: 'Batch Number',
-    field: 'dropdown',
-  },
+  batchNumber: { name: 'Batch Number' },
   title: {
     name: 'Product Title & SKU Code',
+    field: 'multiLine',
   },
   pts: {
     name: 'P. PTS',
@@ -23,7 +21,7 @@ export const cfaDraftReturnConfig: Record<
   quantity: {
     name: 'Qty',
     alignment: 'flex-end',
-    sortField: 'orderedQty',
+    sortField: 'qty',
   },
   type: { name: 'Type', sortField: '' },
   status: { name: 'Status' },

@@ -1,12 +1,13 @@
 import React, { useContext, useEffect, useState, useMemo } from 'react';
 import {
-  checkRouteType,
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
   ThemeContext,
+  getSelectedFilterIds,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -24,11 +25,8 @@ import {
   getSearchKey,
   POLines,
   updateSearchKey,
-  getSelectedPrincipal,
-  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
-import { ROUTES } from '../../../navigation';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   OrderDetailsHeader,
@@ -44,9 +42,9 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const PoOrderDetailsScreen: React.FC = () => {
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -63,9 +61,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('pts');
 
   const columnConfig = useAppSelector(getConfigByTableKey('trackPODetails'));
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  ).spaceName;
+  const selectedPrincipalName = principalWorkspaceDetails.spaceName;
 
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [fetchSearch, responseSearch] = useGetTrackPODetailsMutation();
@@ -105,14 +101,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     { id: 'NotApplied', value: 'Not Applied', selected: false, eitherOr: true },
   ];
 
-  const getSelectedIds = (key) => {
-    const listInputItem = appliedFilters?.listInputItem ?? {};
-    return (
-      listInputItem[key]
-        ?.filter((filter) => filter.selected)
-        ?.map((filter) => filter.id) ?? []
-    );
-  };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   useEffect(() => {
     dispatch(
@@ -161,17 +150,21 @@ export const PoOrderDetailsScreen: React.FC = () => {
     sortDirection,
   ]);
 
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const handleNavigate = (id: number) => {
-    navigate(
-      `/admin/${checkRouteType(
-        selectedPrincipal?.type ?? ''
-      )}/orderDetails?oid=${id}`,
-      {
+    if (loggedInUserType === 'distributor') {
+      navigate(
+        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id),
+        { state: location.state }
+      );
+    } else if (loggedInUserType === 'principal') {
+      navigate(PRINCIPAL_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
         state: location.state,
-      }
-    );
+      });
+    }
+
     dispatch(updateHeaderVisible(false));
   };
 

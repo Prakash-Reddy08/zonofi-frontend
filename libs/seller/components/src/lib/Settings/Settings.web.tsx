@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Image, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LoadingOverlay from '../LoadingOverlay';
@@ -15,7 +15,7 @@ import {
   PAYMENTS,
 } from './constants';
 import SidebarWeb from './sidebar.web';
-import { SettingHeaderWeb } from '.';
+import { SettingHeaderWeb } from './header.web';
 import { Environment, getConfigValue, ALL_ROUTES } from '@zonofi/shared';
 
 export default (props) => {

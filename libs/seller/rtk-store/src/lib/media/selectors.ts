@@ -1,5 +1,5 @@
 import { mediaAdapter } from './slice';
-import { RootState, store } from '../root';
+import { RootState, store } from '@zonofi/seller-rtk-store';
 
 export const mediaNativeSelectors = mediaAdapter.getSelectors(
   (state: RootState) => state.media

@@ -83,9 +83,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   >([]);
 
   const onCancel = () => {
-    if (multipleKeys) {
-      dispatch(updateSearchKeyList([]));
-    }
+    dispatch(updateSearchKeyList([]));
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     onCancelSearch && onCancelSearch();
@@ -109,19 +107,29 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   }, [check]);
 
   const handleKeyDown = (e: any) => {
-    console.log(e, 'handleKeyDown');
-    if (multipleKeys && searchText) {
+    if (multipleKeys) {
       if (
-        (!_.isEmpty(searchText) && e.code === 'Space') ||
-        e.code === 'Enter'
+        searchText &&
+        !_.isEmpty(searchText) &&
+        (e.code === 'Space' || e.code === 'Enter')
       ) {
         dispatch(addSearchKeyToList(searchText));
         dispatch(updateSearchKey(''));
         inputRef?.current?.clear();
         inputRef?.current?.focus();
         e.code === 'Enter' && setCheck(true);
+      } else if (
+        e.code === 'Backspace' &&
+        searchList &&
+        !_.isEmpty(searchList) && _.isEmpty(searchText)
+      ) {
+        e.nativeEvent.preventDefault();
+        const updatedSearchList = [...searchList];
+        updatedSearchList.pop();
+        dispatch(updateSearchKeyList(updatedSearchList));
       }
-    } else if (e.code === 'Enter' && handleKeyEnter) {
+    }
+    if (e.code === 'Enter' && handleKeyEnter) {
       inputRef?.current?.clear();
       handleKeyEnter();
     } else if (e.code === 'Tab') {
@@ -449,7 +457,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     height: '100%',
-    padding:5
+    padding: 5,
   },
   searchDropDown: {
     position: 'absolute',
