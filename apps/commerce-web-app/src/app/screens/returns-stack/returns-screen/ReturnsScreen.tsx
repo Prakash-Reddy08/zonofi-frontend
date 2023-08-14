@@ -385,7 +385,7 @@ export const ReturnsScreen: React.FC = () => {
             setOpen: setOpenCalender,
           }}
           extraJSXElements={
-            !cfaView
+            !cfaView && selectedPrincipal.type === 'P'
               ? [
                   <CommonHeaderButtonDropdown
                     title="Create Return"

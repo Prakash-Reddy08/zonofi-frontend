@@ -283,6 +283,8 @@ export interface UpdateReturnRequest {
 }
 
 export interface UpdateReturnLine {
+  batchCode: string;
+  category: string;
   productVariantId: number;
   quantity: number;
   returnType: string;

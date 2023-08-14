@@ -85,8 +85,13 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   );
 
   const returnStatus = useMemo(
-    () => updateResponse?.data?.status || status,
+    () => updateResponse?.data?.returnOrder?.status || status,
     [updateResponse?.data, status]
+  );
+
+  const refOrderNumber = useMemo(
+    () => refNumber || createResponse?.data?.returnOrder?.refOrderNumber || '-',
+    [createResponse?.data, refNumber]
   );
 
   const onUpdate = (status: string) => {
@@ -98,6 +103,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         quantity: item?.quantity || 0,
         returnType: item?.returnType || '',
         status: item?.status || '',
+        category:
+          item?.selectedBatch?.category === 'expired'
+            ? CategoryEnum.Expired
+            : CategoryEnum.NotExpired,
       };
     });
     updateReturn({
@@ -115,6 +124,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         productVariantId: item?.productVariant.id,
         invoiceId: item?.selectedInvoice?.invoiceId,
         batchId: item?.selectedBatch?.id,
+        batchCode: item?.selectedBatch?.batchCode,
         quantity: item?.quantity || 0,
         invoiceNumber: item?.selectedInvoice?.invoiceNumber,
         category:
@@ -147,12 +157,16 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const onSubmit = () => {
     if (returnId !== 0) {
-      submitReturn({
-        sellerWorkspace: selectedPrincipal.sellerId,
-        returnOrderId: returnId,
-        status: 'SUBMITTED',
-        customerId: selectedPrincipal?.inviteId,
-      });
+      if (isCfa) {
+        onUpdate('APPROVED');
+      } else {
+        submitReturn({
+          sellerWorkspace: selectedPrincipal.sellerId,
+          returnOrderId: returnId,
+          status: 'SUBMITTED',
+          customerId: selectedPrincipal?.inviteId,
+        });
+      }
     }
   };
 
@@ -193,7 +207,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     ) {
       setIsEdit && setIsEdit(false);
       const lines =
-        createResponse.data?.returnOrder.lines || updateResponse.data?.lines;
+        createResponse.data?.returnOrder.lines ||
+        updateResponse.data?.returnOrder?.lines;
       if (lines && setReturnLines) {
         const temp = lines.map((x, i) => {
           let obj: CreateReturnData;
@@ -437,8 +452,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               'Submit Return',
               colors.apple.color,
               false,
-              isCfa ? () => onUpdate('SUBMITTED') : onSubmit,
-              submitResponse?.isLoading
+              onSubmit,
+              submitResponse?.isLoading || updateResponse?.isLoading
             )}
           </View>
         );
@@ -496,16 +511,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                 ...theme.fontConfig.regular,
               }}
             >
-              {refNumber ||
-                createResponse?.data?.returnOrder?.refOrderNumber ||
-                '-'}
+              {refOrderNumber}
             </Text>
           </TouchableOpacity>
           <View style={{ marginHorizontal: 10 }}>
             <OrderStatusTags orderStatus={returnStatus ?? ''} inList={false} />
           </View>
         </View>
-        {renderRightContents()}
+        {selectedPrincipal.type === 'P' || isCfa ? renderRightContents() : null}
       </View>
       <ConfirmationModal
         open={openConfirmationModal}
@@ -561,7 +574,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                   textDecorationLine: 'underline',
                 }}
               >
-                #{submitResponse?.data?.refOrderNumber}
+                #{refOrderNumber}
               </Text>
             </Text>
           </>
