@@ -164,7 +164,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
         closeOnDocumentClick
         arrowStyle={{ color: theme.enableEdit ? '#808285' : 'transparent' }}
         position={['bottom left', 'bottom right', 'bottom center']}
-        contentStyle={{ zIndex: 1500 }}
+        contentStyle={{ zIndex: 4250000 }}
       >
         {showDropdown && !disabled && (
           <ScrollView
@@ -244,6 +244,7 @@ const styles = EStyleSheet.create({
     borderStyle: 'solid',
     paddingTop: '20rem',
     position: 'relative',
+    zIndex: 420000,
   },
   iconStyle: {
     color: '#9295a5',
