@@ -13,6 +13,7 @@ import {
   getNavigateFunctions,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
+  openCartModal,
   showToast,
   useAppSelector,
   useUpdateActiveOrderItemMutation,
@@ -69,11 +70,11 @@ export const RecommondedCheckoutButton = ({ selectedProducts }: Props) => {
       }}
     >
       <strong>Recommended </strong> with {selectedProducts.length}{' '}
-      {selectedProducts.length > 1 ? `SKU's` : 'SKU'} has been created and
-      submitted successfully.
+      {selectedProducts.length > 1 ? `SKU's` : 'SKU'} has been added to Cart
+      successfully.
     </Text>
   );
-  
+
   return (
     <>
       <Button
@@ -114,10 +115,10 @@ export const RecommondedCheckoutButton = ({ selectedProducts }: Props) => {
           setOpenSuccessModal(false);
         }}
         successMessage={successMessage}
-        buttonText={'Go to Orders'}
+        buttonText={'Go to Cart'}
         onButtonPress={() => {
           setOpenSuccessModal(false);
-          navigateFunctions.navigateToOrders();
+          dispatch(openCartModal())
         }}
       />
     </>

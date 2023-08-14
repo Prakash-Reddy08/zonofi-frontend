@@ -278,7 +278,7 @@ export const NotificationSettings: React.FC = () => {
                     setIsSaveActive(true);
                     updateNotificationsList(
                       item,
-                      PartyType.BUYER,
+                      PartyType.SELLER,
                       setSellerNotifications
                     );
                   }}
