@@ -14,7 +14,12 @@ import {
   SearchAndAddProductsScreen,
   CfaUploadOrderSelectCustomerScreen,
   ReturnsScreen,
+  CfaScreen,
+  ConfigCustomersScreen,
   ReturnDetailScreen,
+  WorkspaceScreen,
+  CustomersGroupsScreen,
+  DivisionScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -138,6 +143,44 @@ export const AppNavigator = () => {
           path,
           element: <ReturnDetailScreen />,
         }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS].map((path) => ({
+          path,
+          element: <CfaScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_SETTINGS].map((path) => ({
+          path,
+          element: <DivisionScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS].map((path) => ({
+          path,
+          element: <ConfigCustomersScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS].map((path) => ({
+          path,
+          element: <WorkspaceScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS].map((path) => ({
+          path,
+          element: <CustomersGroupsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS].map(
+          (path) => ({
+            path,
+            element: <DivisionsScreen />,
+          })
+        )
       )}
     </>
   );

@@ -22,17 +22,24 @@ import LinearGradient from 'react-native-linear-gradient';
 import { sideBar } from './sidebar/sideBar';
 import _ from 'lodash';
 import {
+  ConfigSettingsHeader,
   CustomAvatar,
   PrincipalHeaderNew,
+  SalesSettingsHeader,
   Tooltip,
 } from '@zonofi/seller-components';
 import { useNavigate } from 'react-router-dom';
-import { useGetConnectedPOD, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetConnectedPOD,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import { FavIcon } from '../../favIcon';
 
 export interface BaseLayoutProps {
   component: any;
   header?: boolean;
+  settingsHeader?: boolean;
+  configSettingsHeader?: boolean;
 }
 
 const WorkspaceList = () => {
@@ -86,7 +93,6 @@ const RenderAppSidebar = (navigate) => {
   const isCfa = user?.inviteUserType === 'CFA';
   const loggedInUser = useGetLoggedInUserType();
   const connectedPOD = useGetConnectedPOD();
-
 
   const screensList = sideBar(loggedInUser, connectedPOD);
   const currentTheme = useContext(ThemeContext);
@@ -226,7 +232,12 @@ const RenderAppSidebar = (navigate) => {
   });
 };
 
-const BaseLayout: React.FC<BaseLayoutProps> = ({ component, header }) => {
+const BaseLayout: React.FC<BaseLayoutProps> = ({
+  component,
+  header,
+  settingsHeader,
+  configSettingsHeader,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const user = getUser();
   const navigate = useNavigate();
@@ -257,7 +268,9 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({ component, header }) => {
         </View>
       </View>
       <View style={{ flex: 1 }}>
-        {header && <PrincipalHeaderNew />}
+        {header && !configSettingsHeader && <PrincipalHeaderNew />}
+        {settingsHeader && !configSettingsHeader && <SalesSettingsHeader />}
+        {configSettingsHeader && <ConfigSettingsHeader />}
         {component}
       </View>
     </LinearGradient>

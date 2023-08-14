@@ -43,8 +43,8 @@ interface Props {
   isLoading: boolean;
   isError: boolean;
   isUninitialized: boolean;
-  selectedIds: number[];
-  setSelectedIds: Dispatch<SetStateAction<number[]>>;
+  selectedProducts: Products[];
+  setSelectedProducts: Dispatch<SetStateAction<Products[]>>;
   onOpenDrawer: (productId: number) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   error: any;
@@ -115,8 +115,8 @@ const SkuCodeAndProductTitleCell = ({
 export const RecommendedProductsList: React.FC<Props> = ({
   data,
   setData,
-  selectedIds,
-  setSelectedIds,
+  selectedProducts,
+  setSelectedProducts,
   isLoading,
   isError,
   isUninitialized,
@@ -141,17 +141,17 @@ export const RecommendedProductsList: React.FC<Props> = ({
     const [isEdit, setIsEdit] = useState(false);
     const [updateRecProduct, updatedRecProductRes] =
       useUpdateRecommendedProductMutation();
-      const getDefaultValueIfNotExists = (
-        value: number | undefined,
-        defaultValue: number
-      ) => {
-        return isUndefined(value) || value === 0 ? defaultValue : value;
-      };
+    const getDefaultValueIfNotExists = (
+      value: number | undefined,
+      defaultValue: number
+    ) => {
+      return isUndefined(value) || value === 0 ? defaultValue : value;
+    };
 
-      const qtyMultiplier = useMemo(
-        () => getDefaultValueIfNotExists(product?.packSize, 1),
-        [product]
-      );
+    const qtyMultiplier = useMemo(
+      () => getDefaultValueIfNotExists(product?.packSize, 1),
+      [product]
+    );
     const updateHandler = () => {
       updateRecProduct({
         workspaceId: selectedPrincipal?.sellerId,
@@ -244,12 +244,14 @@ export const RecommendedProductsList: React.FC<Props> = ({
           image: (
             <TouchableOpacity
               onPress={() => {
-                if (selectedIds.includes(product?.productVariantId)) {
-                  setSelectedIds(
-                    selectedIds.filter((id) => id !== product?.productVariantId)
+                if (selectedProducts.includes(product)) {
+                  setSelectedProducts(
+                    selectedProducts.filter(
+                      (currProduct) => currProduct !== product
+                    )
                   );
                 } else {
-                  setSelectedIds([...selectedIds, product?.productVariantId]);
+                  setSelectedProducts([...selectedProducts, product]);
                 }
               }}
               style={{
@@ -259,7 +261,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
             >
               <Image
                 source={{
-                  uri: selectedIds.includes(product?.productVariantId)
+                  uri: selectedProducts.includes(product)
                     ? SVGS.Checked
                     : SVGS.DefaultCheck,
                 }}
@@ -285,13 +287,13 @@ export const RecommendedProductsList: React.FC<Props> = ({
           Number(product?.adjustments?.[0]?.lineDiscount)
         ),
         stock: product.currentStock ?? '-',
-        sales: getFormattedAmount(Number(product.unitSalePrice)),
-        ptr: getFormattedAmount(Number(product.linePrice)),
+        sales: getFormattedAmount(Number(product.linePrice)),
+        ptr: getFormattedAmount(Number(product.unitSalePrice)),
         pts: getFormattedAmount(Number(product.unitPrice)),
         margin: product.marginValue ? (
           <View>
             <Text style={styles.marginWrapper}>
-              {getFormattedAmount(Number(product.marginValue))}
+              {product.marginPercentage + '%'}
             </Text>
             <Text
               style={[
@@ -301,7 +303,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
                 },
               ]}
             >
-              {product.marginPercentage + '%'}
+              {getFormattedAmount(Number(product.marginValue))}
             </Text>
           </View>
         ) : (
@@ -322,16 +324,16 @@ export const RecommendedProductsList: React.FC<Props> = ({
 
   const checkboxData = {
     checkboxIcon:
-      selectedIds?.length > 0
-        ? selectedIds?.length === data?.length
+      selectedProducts?.length > 0
+        ? selectedProducts?.length === data?.length
           ? SVGS.Checked
           : SVGS.Neutral
         : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
-      if (selectedIds?.length === data?.length) {
-        setSelectedIds([]);
+      if (selectedProducts?.length === data?.length) {
+        setSelectedProducts([]);
       } else {
-        setSelectedIds(data.map((product) => product?.productVariantId));
+        setSelectedProducts(data);
       }
     },
   };
