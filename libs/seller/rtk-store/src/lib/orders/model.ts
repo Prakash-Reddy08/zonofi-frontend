@@ -1048,6 +1048,7 @@ export interface PoSummary {
   totalOrderValue: number;
   totalDiscount: number;
   totalTax: number;
+  totalFreeItems?: number;
   grossOrderNumber?: number;
   grossOrderValue?: number;
   totalItemsCount?: number;

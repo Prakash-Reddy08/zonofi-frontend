@@ -61,19 +61,25 @@ export const RecommendedProducts = ({
   const summaryData = useMemo(
     () => ({
       totalSKUCount: selectedProducts?.length ?? 0,
+      totalFreeItems:
+        selectedProducts?.reduce(
+          (freeItemsCount, product) =>
+            freeItemsCount + Number(product?.adjustments?.[0]?.freeQty ?? 0),
+          0
+        ) ?? 0,
       totalOrderValue:
-      selectedProducts?.reduce(
+        selectedProducts?.reduce(
           (orderValue, product) => orderValue + Number(product.linePrice),
           0
         ) ?? 0,
       totalDiscount:
-      selectedProducts?.reduce(
+        selectedProducts?.reduce(
           (discount, product) =>
             discount + Number(product?.adjustments?.[0]?.lineDiscount ?? 0),
           0
         ) ?? 0,
       totalTax:
-      selectedProducts?.reduce(
+        selectedProducts?.reduce(
           (tax, product) => tax + Number(product.taxApplied),
           0
         ) ?? 0,
@@ -89,10 +95,6 @@ export const RecommendedProducts = ({
 
     if (productsResponse.isSuccess) {
       setInputData(productsResponse.data?.recommendedProducts);
-      const allProductIds: number[] =
-        productsResponse.data?.recommendedProducts.map(
-          (product) => product.productVariantId
-        ) ?? [];
       setSelectedProducts(productsResponse.data?.recommendedProducts ?? []);
     }
 
