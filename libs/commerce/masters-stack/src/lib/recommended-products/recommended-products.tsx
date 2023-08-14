@@ -1,4 +1,10 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, {
+  useState,
+  useMemo,
+  useEffect,
+  Dispatch,
+  SetStateAction,
+} from 'react';
 import CartSummary from '../cart-summary/cart-summary';
 import { RecommendedProductsList } from './recommended-products-list';
 import { OrderGenerationForm } from './order-generation-form';
@@ -7,46 +13,49 @@ import {
   useAppSelector,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
-  RecommendedProducts as Products,
+  useLazyGetRecommendedProductsQuery,
 } from '@zonofi/seller-rtk-store';
 import { DropDownOptions } from '@zonofi/shared';
 interface Props {
   onOpenDrawer: (id: number) => void;
-  fetchRecProducts: any;
-  products: Products[];
-  isLoading: boolean;
-  isError: boolean;
-  error: any;
   pageNo: number;
   pageSize: number;
+  setStartRecord: Dispatch<SetStateAction<number>>;
+  setEndRecord: Dispatch<SetStateAction<number>>;
+  setTotalRecord: Dispatch<SetStateAction<number>>;
 }
 
 export const RecommendedProducts = ({
   onOpenDrawer,
-  fetchRecProducts,
-  products,
-  isLoading,
-  isError,
-  error,
   pageNo,
   pageSize,
+  setStartRecord,
+  setEndRecord,
+  setTotalRecord,
 }: Props) => {
   const columnConfig = useAppSelector(
     getConfigByTableKey('recommendedProducts')
   );
-
+  const [fetchProducts, productsResponse] =
+    useLazyGetRecommendedProductsQuery();
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
-  const [inputData, setInputData] = useState(products ?? []);
+  const [inputData, setInputData] = useState(
+    productsResponse.data?.recommendedProducts ?? []
+  );
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const getProducts = (params: RecommendedProductsParams) => {
-    fetchRecProducts({
+    fetchProducts({
       workspaceId: selectedPrincipal?.sellerId,
       params,
     });
   };
 
+  const isLoading = useMemo(
+    () => productsResponse.isLoading || productsResponse.isFetching,
+    [productsResponse]
+  );
   const selectedProducts = useMemo(
     () =>
       selectedProductIds.map((id) => ({
@@ -83,9 +92,25 @@ export const RecommendedProducts = ({
 
   // side- effects
   useEffect(() => {
-    setInputData(products ?? []);
     setSelectedProductIds([]);
-  }, [products]);
+    setStartRecord(productsResponse.data?.startRecord ?? 0);
+    setEndRecord(productsResponse.data?.endRecord ?? 0);
+    setTotalRecord(productsResponse.data?.totalRecords ?? 0);
+   
+    if (productsResponse.isSuccess) {
+      setInputData(productsResponse.data?.recommendedProducts);
+    }
+
+    if (
+      productsResponse.isUninitialized ||
+      productsResponse.isError ||
+      productsResponse.isLoading ||
+      productsResponse.isFetching
+    ) {
+      setInputData([]);
+    }
+    
+  }, [productsResponse]);
 
   return (
     <>
@@ -96,13 +121,11 @@ export const RecommendedProducts = ({
         selectedCfa={selectedCfa}
         setSelectedCfa={setSelectedCfa}
       />
-      {!isLoading && !isError && (
-        <CartSummary
-          summary={summaryData}
-          isRecommended={true}
-          selectedProducts={selectedProducts}
-        />
-      )}
+      <CartSummary
+        summary={summaryData}
+        isRecommended={true}
+        selectedProducts={selectedProducts}
+      />
       <RecommendedProductsList
         // @ts-ignore
         columnConfig={columnConfig}
@@ -111,9 +134,10 @@ export const RecommendedProducts = ({
         selectedIds={selectedProductIds}
         setSelectedIds={setSelectedProductIds}
         isLoading={isLoading}
-        isError={isError}
+        isError={productsResponse.isError}
+        isUninitialized={productsResponse.isUninitialized}
         onOpenDrawer={onOpenDrawer}
-        error={error}
+        error={productsResponse.error}
         selectedCfa={selectedCfa}
       />
     </>

@@ -210,6 +210,7 @@ export const OrderGenerationForm = ({
     >
       <View style={styles.inputFields}>
         <Text
+        numberOfLines={2}
           style={{
             color: theme.text.primary,
             fontFamily: theme.fontConfig.bold.fontFamily,
