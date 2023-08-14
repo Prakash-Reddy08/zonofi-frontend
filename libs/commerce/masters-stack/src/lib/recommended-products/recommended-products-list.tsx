@@ -141,17 +141,17 @@ export const RecommendedProductsList: React.FC<Props> = ({
     const [isEdit, setIsEdit] = useState(false);
     const [updateRecProduct, updatedRecProductRes] =
       useUpdateRecommendedProductMutation();
-      const getDefaultValueIfNotExists = (
-        value: number | undefined,
-        defaultValue: number
-      ) => {
-        return isUndefined(value) || value === 0 ? defaultValue : value;
-      };
+    const getDefaultValueIfNotExists = (
+      value: number | undefined,
+      defaultValue: number
+    ) => {
+      return isUndefined(value) || value === 0 ? defaultValue : value;
+    };
 
-      const qtyMultiplier = useMemo(
-        () => getDefaultValueIfNotExists(product?.packSize, 1),
-        [product]
-      );
+    const qtyMultiplier = useMemo(
+      () => getDefaultValueIfNotExists(product?.packSize, 1),
+      [product]
+    );
     const updateHandler = () => {
       updateRecProduct({
         workspaceId: selectedPrincipal?.sellerId,
@@ -246,7 +246,9 @@ export const RecommendedProductsList: React.FC<Props> = ({
               onPress={() => {
                 if (selectedProducts.includes(product)) {
                   setSelectedProducts(
-                    selectedProducts.filter((currProduct) => currProduct !== product)
+                    selectedProducts.filter(
+                      (currProduct) => currProduct !== product
+                    )
                   );
                 } else {
                   setSelectedProducts([...selectedProducts, product]);
@@ -291,7 +293,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
         margin: product.marginValue ? (
           <View>
             <Text style={styles.marginWrapper}>
-              {getFormattedAmount(Number(product.marginValue))}
+              {product.marginPercentage + '%'}
             </Text>
             <Text
               style={[
@@ -301,7 +303,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
                 },
               ]}
             >
-              {product.marginPercentage + '%'}
+              {getFormattedAmount(Number(product.marginValue))}
             </Text>
           </View>
         ) : (
