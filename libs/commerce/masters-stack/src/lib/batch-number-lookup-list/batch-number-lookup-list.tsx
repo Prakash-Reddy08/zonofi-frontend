@@ -19,7 +19,8 @@ import {
   MappingData,
   MappingResponseRecord,
   ProductVariants,
-  UploadOrderFileResponse,
+  ReturnUploadLine,
+  UploadReturnFileResponse,
   dispatch,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -37,9 +38,9 @@ import _ from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { dummyData } from './dummyData';
 import moment from 'moment';
-/* eslint-disable-next-line */
+
 export interface BatchNumberLookupListProps {
-  data: UploadOrderFileResponse[];
+  uploadFileResponse: UploadReturnFileResponse;
   goBack: () => void;
   setUnMappedCount: (number: number) => void;
   unMappedCount: number;
@@ -47,7 +48,7 @@ export interface BatchNumberLookupListProps {
 }
 
 export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
-  data,
+  uploadFileResponse,
   goBack,
   setUnMappedCount,
   unMappedCount,
@@ -80,30 +81,30 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     [mappedResponse]
   );
 
-  useEffect(() => {
-    if (data) {
-      setMappedResponse(
-        data?.map((x) => {
-          return {
-            id: x.id,
-            distributorErpSku: x.distributorErpSku,
-            principalErpSku: x.principalErpSku ?? '-',
-            principalProductName: x.isMapped ? x.distributorProductName : '-',
-            distributorProductName: x.distributorProductName,
-            isMapped: x.isMapped,
-            poFileId: x.poFileId,
-            productVariantId: x.productVariantId ?? 0,
-            unitQuantity: x.unitQuantity ?? 0,
-            freeQty: x.freeQty,
-            pts: x.pts ?? 0,
-            currentStock: x.currentStock ?? 0,
-            minQty: x.minQty ?? 0,
-            mappingErrorMessage: x?.errorMessage,
-          };
-        })
-      );
-    }
-  }, [data]);
+  // useEffect(() => {
+  //   if (uploadResponse?.lines) {
+  //     setMappedResponse(
+  //       uploadResponse?.lines?.map((x) => {
+  //         return {
+  //           id: x.id,
+  //           distributorErpSku: x.distributorErpSku,
+  //           principalErpSku: x.principalErpSku ?? '-',
+  //           principalProductName: x.isMapped ? x.distributorProductName : '-',
+  //           distributorProductName: x.distributorProductName,
+  //           isMapped: x.isMapped,
+  //           poFileId: x.poFileId,
+  //           productVariantId: x.productVariantId ?? 0,
+  //           unitQuantity: x.unitQuantity ?? 0,
+  //           freeQty: x.freeQty,
+  //           pts: x.pts ?? 0,
+  //           currentStock: x.currentStock ?? 0,
+  //           minQty: x.minQty ?? 0,
+  //           mappingErrorMessage: x?.errorMessage,
+  //         };
+  //       })
+  //     );
+  //   }
+  // }, [uploadResponse]);
 
   useEffect(() => {
     if (mappedResponse) {
@@ -312,345 +313,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     }
   }, [searchTerm, mappedResponse, unMappedData, selectedTab]);
 
-  const tableHeader = (headerText: string) => {
-    const paddingLeft = headerText === 'PTS' ? 58 : 0;
-    return (
-      <div style={styles.tableHeaderContainer}>
-        <Text
-          style={[
-            styles.tableHeader,
-            {
-              color: colors.manatee.color,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              paddingLeft,
-            },
-          ]}
-        >
-          {headerText !== 'Checkbox' && headerText}
-          {headerText === 'PTS' && (
-            <img
-              src={SVGS.SortIcon}
-              style={styles.sortIcon}
-              onClick={() => {
-                setMappedResponse(
-                  mappedResponse.sort((a, b) =>
-                    sortDirection ? a.pts - b.pts : b.pts - a.pts
-                  )
-                );
-                setSortDirection(!sortDirection);
-              }}
-              alt=""
-            />
-          )}
-          {headerText === 'Current Stock' && (
-            <img
-              src={SVGS.SortIcon}
-              style={styles.sortIcon}
-              onClick={() => {
-                setMappedResponse(
-                  mappedResponse.sort((a, b) =>
-                    //@ts-ignore
-                    sortDirection
-                      ? Number(a.currentStock) - Number(b.currentStock)
-                      : Number(b.currentStock) - Number(a.currentStock)
-                  )
-                );
-                setSortDirection(!sortDirection);
-              }}
-              alt=""
-            />
-          )}
-
-          {headerText === 'Checkbox' && (
-            <TouchableOpacity
-              onPress={() => {
-                if (checkedProducts.length > 0) {
-                  setCheckedProducts([]);
-                } else {
-                  setCheckedProducts(mappedProducts);
-                }
-              }}
-            >
-              <Image
-                source={{
-                  uri:
-                    checkedProducts?.length > 0
-                      ? checkedProducts?.length === mappedProducts?.length
-                        ? SVGS.Checked
-                        : SVGS.Neutral
-                      : SVGS.DefaultCheck,
-                }}
-                style={{
-                  height: 15,
-                  width: 15,
-                }}
-              />
-            </TouchableOpacity>
-          )}
-        </Text>
-      </div>
-    );
-  };
-
-  const renderCellData = (
-    value: boolean | string | number,
-    type: string,
-    currentRowData?: MappingData
-  ) => {
-    if (value === null) {
-      value = '-';
-    }
-    const setTextStyle = () => {
-      if (type === 'skuCode') {
-        if (value === '-') {
-          return null;
-        }
-        return {
-          fontFamily: theme.fontConfig.regular.fontFamily,
-          color: theme.table.underline,
-          textDecoration: 'underline',
-        };
-      } else if (type === 'status') {
-        if (currentRowData?.isMapped) {
-          return {
-            color: theme.status.success,
-            fontFamily: theme.fontConfig.medium.fontFamily,
-            fontSize: 13,
-          };
-        } else {
-          return {
-            color: theme.status.danger,
-            cursor: 'pointer',
-            fontFamily: theme.fontConfig.medium.fontFamily,
-            fontSize: 13,
-          };
-        }
-      } else {
-        return {
-          color: theme.text.primary,
-          fontFamily: theme.fontConfig.regular.fontFamily,
-        };
-      }
-    };
-    if (type === 'status') {
-      if (currentRowData?.isMapped) {
-        return (
-          <div style={styles.tableCellContainerStatus}>
-            <Text style={setTextStyle()}>Mapped</Text>
-            <Icon
-              type="antdesign"
-              name="checkcircle"
-              size={14}
-              style={styles.mappedIcon}
-            />
-          </div>
-        );
-      } else {
-        if (
-          currentRowData?.mappingErrorMessage === '' ||
-          currentRowData?.mappingErrorMessage === null ||
-          currentRowData?.mappingErrorMessage === 'Product is not available.'
-        ) {
-          return (
-            <FindAndMapProduct
-              onSelect={() => setActiveMappingRowData(currentRowData)}
-              mappingData={activeMappingRowData}
-              setSelectedProduct={setSelectedProduct}
-              onMappingSuccess={onMappingSuccess}
-            />
-          );
-        } else {
-          return (
-            <div style={styles.tableCellContainerStatus}>
-              <Text style={setTextStyle()}>
-                {currentRowData?.mappingErrorMessage}
-              </Text>
-            </div>
-          );
-        }
-      }
-    }
-    if (type === 'pts') {
-      return (
-        <div style={{ ...styles.tableCellContainer, textAlign: 'center' }}>
-          <Text style={setTextStyle()}>
-            {value !== 0 ? `\u20B9 ${value}` : '-'}
-          </Text>
-        </div>
-      );
-    }
-    if (type === 'currentStock') {
-      return (
-        <div
-          style={{
-            ...styles.tableCellContainer,
-            textAlign: 'center',
-            marginLeft: 45,
-          }}
-        >
-          <Text style={setTextStyle()}>{value !== 0 ? value : '-'}</Text>
-        </div>
-      );
-    }
-    if (type === 'orderedQty') {
-      return (
-        <div
-          style={{
-            ...styles.tableCellContainer,
-            textAlign: 'center',
-            marginLeft: 45,
-          }}
-        >
-          <Text style={setTextStyle()}>{value}</Text>
-        </div>
-      );
-    }
-    if (type === 'moq') {
-      return (
-        <div
-          style={{
-            ...styles.tableCellContainer,
-            textAlign: 'center',
-            marginLeft: 45,
-          }}
-        >
-          <Text style={setTextStyle()}>{value}</Text>
-        </div>
-      );
-    }
-    if (type === 'offer_free') {
-      return (
-        <div style={{ ...styles.tableCellContainerOffer, textAlign: 'center' }}>
-          <Text style={setTextStyle()}>{value}</Text>
-        </div>
-      );
-    }
-    if (type === 'checkbox' && currentRowData) {
-      return (
-        <TouchableOpacity
-          disabled={!currentRowData?.isMapped || !currentRowData?.unitQuantity}
-          onPress={() => {
-            if (checkedProducts.includes(currentRowData)) {
-              setCheckedProducts(
-                checkedProducts.filter(({ id }) => id !== currentRowData.id)
-              );
-            } else {
-              setCheckedProducts([...checkedProducts, currentRowData]);
-            }
-          }}
-        >
-          <Image
-            source={{
-              uri:
-                currentRowData?.isMapped &&
-                checkedProducts.includes(currentRowData)
-                  ? SVGS.Checked
-                  : SVGS.DefaultCheck,
-            }}
-            style={{
-              height: 15,
-              width: 15,
-            }}
-          />
-        </TouchableOpacity>
-      );
-    }
-    return (
-      <div style={styles.tableCellContainer}>
-        <Text style={setTextStyle()}>{value}</Text>
-      </div>
-    );
-  };
-
-  const columns1 = [
-    {
-      id: 'checkbox',
-      Header: () => tableHeader('Checkbox'),
-      accessor: (data: MappingData) => {
-        return renderCellData('-', 'checkbox', data);
-      },
-      maxWidth: '3%',
-    },
-    {
-      id: 'skuCode',
-      Header: () => tableHeader('SKU Code'),
-      accessor: (data: MappingData) => {
-        return renderCellData(data.principalErpSku ?? '-', 'skuCode');
-      },
-      maxWidth: '100%',
-    },
-    {
-      id: 'productTitle',
-      Header: () => tableHeader('Product Title'),
-      accessor: (data: MappingData) => {
-        return renderCellData(
-          data.principalProductName && data.isMapped
-            ? data.principalProductName
-            : '-',
-          'productTitle'
-        );
-      },
-      maxWidth: '100%',
-    },
-    {
-      id: 'dtProductTitle',
-      Header: () => tableHeader('DT Product Title'),
-      accessor: (data: MappingData) => {
-        return renderCellData(data.distributorProductName, 'dtProductTitle');
-      },
-      maxWidth: '100%',
-    },
-    {
-      id: 'pts',
-      Header: () => tableHeader('PTS'),
-      accessor: (data: MappingData) => {
-        return renderCellData(data.pts, 'pts');
-      },
-      maxWidth: '22%',
-    },
-    {
-      id: 'currentStock',
-      Header: () => tableHeader('Current Stock'),
-      accessor: (data: MappingData) => {
-        return renderCellData(data.currentStock, 'currentStock');
-      },
-      maxWidth: '12%',
-    },
-    {
-      id: 'orderedQty',
-      Header: () => tableHeader('Ordered Qty'),
-      accessor: (data: MappingData) => {
-        return renderCellData(data.unitQuantity ?? 0, 'orderedQty');
-      },
-      maxWidth: '8%',
-    },
-    // {
-    //   id: 'moq',
-    //   Header: () => tableHeader('MOQ'),
-    //   accessor: (data: MappingData) => {
-    //     return renderCellData(data.minQty, 'moq');
-    //   },
-    //   maxWidth: '5%',
-    // },
-    {
-      id: 'offer_free',
-      Header: () => tableHeader('Offer / Free'),
-      accessor: (data: MappingData) => {
-        return renderCellData('-', 'offer_free');
-      },
-      maxWidth: '7%',
-    },
-    {
-      id: 'status',
-      Header: () => tableHeader(''),
-      accessor: (data: MappingData) => {
-        return renderCellData(data.isMapped ?? false, 'status', data);
-      },
-      maxWidth: '100%',
-    },
-  ];
-
-  const getRowCellDataMap = (filteredData: any[]) => {
+  const getRowCellDataMap = (filteredData: ReturnUploadLine[]) => {
     return filteredData.map((item) => {
       return {
         batchNumber: (
@@ -658,19 +321,19 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
             optionList={[
               {
                 id: '1',
-                mainText: item.batchNumber,
+                mainText: item.batchId,
               },
             ]}
           />
         ),
         productTitle: [
-          item?.productTitleSkuCode?.title,
-          <Text style={{ textDecorationLine: 'underline' }}>
-            {item?.productTitleSkuCode?.skuCode}
-          </Text>,
+          // item?.productTitleSkuCode?.title,
+          // <Text style={{ textDecorationLine: 'underline' }}>
+          //   {item?.productTitleSkuCode?.skuCode}
+          // </Text>,
         ],
-        pts: getFormattedAmount(Number(item?.pts)),
-        expiryDate: moment(item.expiryDate).format('DD/MM/YYYY'),
+        pts: '', // getFormattedAmount(Number(item?.pts)),
+        expiryDate: '', //moment(item.expiryDate).format('DD/MM/YYYY'),
         category:
           item?.category === 'Expired' ? (
             <Text style={{ color: colors.persianRed.color }}>
@@ -679,45 +342,45 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
           ) : (
             item?.category
           ),
-        returnQty: item?.returnQty,
-        status:
-          item?.status === 'Mapped' ? (
-            <>
-              <Text
-                style={{
-                  color: theme.status.success,
-                  fontFamily: theme.fontConfig.medium.fontFamily,
-                  fontSize: 13,
-                }}
-              >
-                Mapped
-              </Text>
-              <Icon
-                type="antdesign"
-                name="checkcircle"
-                size={14}
-                style={styles.mappedIcon}
-              />
-            </>
-          ) : (
-            <>
-              <Text
-                style={{
-                  color: theme.status.danger,
-                  fontFamily: theme.fontConfig.medium.fontFamily,
-                  fontSize: 13,
-                }}
-              >
-                Batch Not Found
-              </Text>
-              <Icon
-                type="ionicon"
-                name="warning"
-                size={14}
-                style={styles.unMappedIcon}
-              />
-            </>
-          ),
+        returnQty: item?.quantity,
+        status: item?.status,
+        // item?.status === 'Mapped' ? (
+        //   <>
+        //     <Text
+        //       style={{
+        //         color: theme.status.success,
+        //         fontFamily: theme.fontConfig.medium.fontFamily,
+        //         fontSize: 13,
+        //       }}
+        //     >
+        //       Mapped
+        //     </Text>
+        //     <Icon
+        //       type="antdesign"
+        //       name="checkcircle"
+        //       size={14}
+        //       style={styles.mappedIcon}
+        //     />
+        //   </>
+        // ) : (
+        //   <>
+        //     <Text
+        //       style={{
+        //         color: theme.status.danger,
+        //         fontFamily: theme.fontConfig.medium.fontFamily,
+        //         fontSize: 13,
+        //       }}
+        //     >
+        //       Batch Not Found
+        //     </Text>
+        //     <Icon
+        //       type="ionicon"
+        //       name="warning"
+        //       size={14}
+        //       style={styles.unMappedIcon}
+        //     />
+        //   </>
+        // ),
       };
     });
   };
@@ -804,28 +467,8 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         <AllInclusiveTable
           wrapperClassName="fixActionColumn"
           columns={columns}
-          data={getRowCellDataMap(dummyData ?? [])}
+          data={getRowCellDataMap(uploadFileResponse?.lines ?? [])}
         />
-        {/* <ReactTable
-          data={filteredData ?? []}
-          columns={columns}
-          bordered={true}
-          tableStyle={{ width: '100%' }}
-          headerStyle={{
-            padding: 0,
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-          headerRowStyle={{
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-          bodyStyle={{ padding: 0, margin: 0 }}
-          padding={0}
-          isCustomer={false}
-          navigation={() => {}}
-          rowBorder={true}
-        /> */}
       </View>
       <Modal
         open={warningModal}

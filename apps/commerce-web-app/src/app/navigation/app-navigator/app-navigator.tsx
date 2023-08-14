@@ -15,6 +15,7 @@ import {
   CfaUploadOrderSelectCustomerScreen,
   ReturnsScreen,
   ReturnDetailScreen,
+  UploadReturnBatchLookupScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -137,6 +138,12 @@ export const AppNavigator = () => {
         ].map((path) => ({
           path,
           element: <ReturnDetailScreen />,
+        }))
+      )}
+      {useRoutes(
+        [ALL_ROUTES.UPLOAD_RETURN].map((path) => ({
+          path,
+          element: <UploadReturnBatchLookupScreen />,
         }))
       )}
     </>

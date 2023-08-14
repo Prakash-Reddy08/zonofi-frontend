@@ -1,14 +1,23 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { Modal, Strings, ThemeContext, getDocumentAsync } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
+  Modal,
+  Strings,
+  ThemeContext,
+  getDocumentAsync,
+} from '@zonofi/shared';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
+  getSelectedCfa,
   getSelectedCustomerDetails,
   updateHeaderVisible,
+  updateSelectedCfa,
   updateSelectedCustomerDetails,
   useAppSelector,
-  useUploadOrderFileMutation,
+  useUploadReturnFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { UploadReturnScreen } from '../upload-return-screen/UploadReturnScreen';
 import { BatchNumberLookupScreen } from '../batch-number-lookup-screen/BatchNumberLookupScreen';
@@ -17,19 +26,23 @@ import { ROUTES } from '../../../navigation';
 import { UploadReturnHeader } from '@zonofi/commerce-order-stack';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { Toast } from '@zonofi/seller-design-system';
 
 export const UploadReturnBatchLookupScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const [uploadAPI, uploadFileResponse] = useUploadOrderFileMutation();
+  const [uploadAPI, uploadFileResponse] = useUploadReturnFileMutation();
   const [fileUploaded, setFileUploaded] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
-  const [redirectToMapping, setRedirectToMapping] = useState(true);
+  const [redirectToMapping, setRedirectToMapping] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = selectedPrincipal?.spaceName;
   const isCfa = selectedPrincipal.isCfa;
-  const [mappingProducts, setMappingProducts] = useState(true);
   const [uploadErrorModal, setUploadErrorModal] = useState(false);
+  const selectedCfa = useAppSelector(getSelectedCfa);
+  const [toast, setToast] = useState(false);
+
   const navigate = useNavigate();
 
   const openFileSelector = () => {
@@ -55,6 +68,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
         customerId: selectedPrincipal.inviteId || selectedCustomer?.id,
         importSource: 'upload',
         parserType: 'C2D_ORDER',
+        cfaId: selectedCfa?.id,
       },
       body: formData,
     });
@@ -66,38 +80,55 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (uploadFileResponse?.isLoading) {
-      setMappingProducts(true);
-    } else {
-      setMappingProducts(false);
-    }
-  }, [uploadFileResponse?.isLoading]);
-
-  useEffect(() => {
+    console.log(uploadFileResponse);
     if (uploadFileResponse?.isError) {
       setRedirectToMapping(false);
-      setUploadErrorModal(true);
+      // setUploadErrorModal(true);
     }
   }, [uploadFileResponse]);
 
   const goBack = () => {
     if (isCfa) {
+      // dispatch(
+      //   updateSelectedCustomerDetails({
+      //     id: '',
+      //     name: '',
+      //   })
+      // );
+      // navigate(ROUTES.CFA_ORDER_LIST);
+    } else {
+      dispatch(updateHeaderVisible(true));
       dispatch(
-        updateSelectedCustomerDetails({
+        updateSelectedCfa({
           id: '',
           name: '',
         })
       );
-      navigate(ROUTES.CFA_ORDER_LIST);
-    } else {
-      dispatch(updateHeaderVisible(true));
-      navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
+      navigate(
+        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          ALL_ROUTES.RETURNS_LIST
+      );
     }
   };
 
   useEffect(() => {
     dispatch(updateHeaderVisible(false));
+    if (selectedCfa?.name === '') {
+      goBack();
+    }
   }, []);
+
+  useEffect(() => {
+    if (!uploadFileResponse?.isLoading && uploadFileResponse?.status === "fulfilled") {
+      setToast(true);
+    }
+  }, [uploadFileResponse?.isLoading]);
+
+  useEffect(() => {
+    if (toast) {
+      setTimeout(() => setToast(false), 5000);
+    }
+  }, [toast]);
 
   const renderUploadErrorModal = () => {
     return (
@@ -207,8 +238,8 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       )}
       {redirectToMapping && (
         <BatchNumberLookupScreen
-          mappingProducts={mappingProducts}
-          data={uploadFileResponse?.data}
+          mappingProducts={uploadFileResponse?.isLoading}
+          uploadFileResponse={uploadFileResponse?.data}
           goBack={goBack}
         />
       )}
@@ -223,6 +254,13 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
         customModalCloseButtonStyle={{
           color: '#9295A5',
         }}
+      />
+      <Toast
+        open={toast}
+        setToast={() => setToast(false)}
+        showButton={false}
+        title={'Return order created successfully'}
+        description={`The return order has been successfully and is currently in draft status. Please proceed to review the return order.`}
       />
     </LinearGradient>
   );

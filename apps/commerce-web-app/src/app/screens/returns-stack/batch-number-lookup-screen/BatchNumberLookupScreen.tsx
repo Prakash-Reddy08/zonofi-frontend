@@ -3,27 +3,30 @@ import LinearGradient from 'react-native-linear-gradient';
 import { ThemeContext, Strings } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { UploadOrderFileResponse, getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  UploadReturnFileResponse,
+  getConfigByTableKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { BatchNumberLookupList } from '@zonofi/commerce-masters-stack';
 
 export interface BatchNumberLookupScreenProps {
   mappingProducts: boolean;
   goBack: () => void;
-  data: UploadOrderFileResponse[];
+  uploadFileResponse: UploadReturnFileResponse;
 }
 
-//TODO: NEED to revamp
-export const BatchNumberLookupScreen: React.FC<BatchNumberLookupScreenProps> = ({
-  mappingProducts,
-  data,
-  goBack,
-}) => {
+export const BatchNumberLookupScreen: React.FC<
+  BatchNumberLookupScreenProps
+> = ({ mappingProducts, uploadFileResponse, goBack }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
     color: theme.text.primary,
   };
-  const batchNumberLookupConfig = useAppSelector(getConfigByTableKey('batchNumberLookupConfig'));
+  const batchNumberLookupConfig = useAppSelector(
+    getConfigByTableKey('batchNumberLookupConfig')
+  );
 
   const [unMappedCount, setUnMappedCount] = useState(0);
 
@@ -107,7 +110,7 @@ export const BatchNumberLookupScreen: React.FC<BatchNumberLookupScreenProps> = (
               </>
             ) : (
               <BatchNumberLookupList
-                data={data}
+                uploadFileResponse={uploadFileResponse}
                 goBack={goBack}
                 unMappedCount={unMappedCount}
                 setUnMappedCount={setUnMappedCount}

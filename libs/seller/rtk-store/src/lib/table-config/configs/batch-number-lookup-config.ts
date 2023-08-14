@@ -12,7 +12,7 @@ export const batchNumberLookupConfig: Record<
     field: 'multiLine',
   },
   pts: {
-    name: 'pts',
+    name: 'PTS',
   },
   expiryDate: {
     name: 'Expiry Date',

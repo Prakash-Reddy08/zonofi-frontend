@@ -19,6 +19,7 @@ export const ALL_ROUTES = {
   UPLOAD_ORDER: '/place-order/upload',
   RETURNS_LIST: '/returns',
   MANUAL_RETURN: '/create-return/manual',
+  UPLOAD_RETURN: '/create-return/upload',
   RETURNS_VIEW_DETAILS: '/returns/:id',
   CLAIMS_LIST: '/claims',
   // COMMUNICATION APP
