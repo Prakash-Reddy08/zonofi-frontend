@@ -67,6 +67,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const customerId = searchParams.get('customerId');
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const isCfa = selectedPrincipal.isCfa;
 
   const [hoverId, setHoverId] = useState(-1);
   const [deleteWarning, setDeleteWarning] = useState(false);
@@ -341,7 +342,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const renderRightContents = () => {
     switch (returnStatus) {
       case 'SUBMITTED':
-        if (selectedPrincipal?.isCfa) {
+        if (isCfa) {
           return actionButton(
             'Save Changes',
             colors.steelBlue.color,
@@ -358,31 +359,38 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           );
         }
       case 'IN_REVIEW':
-        return isEdit ? (
-          actionButton(
-            'Save Changes',
-            colors.steelBlue.color,
-            false,
-            () => onUpdate('IN_REVIEW'),
-            updateResponse?.isLoading
+        return isCfa ? (
+          isEdit ? (
+            actionButton(
+              'Save Changes',
+              colors.steelBlue.color,
+              false,
+              () => onUpdate('IN_REVIEW'),
+              updateResponse?.isLoading
+            )
+          ) : (
+            <View style={styles.row}>
+              {hoverButton(0, 'Download', SVGS.Download)}
+              {hoverButton(1, 'Print', SVGS.Download)}
+              {hoverButton(
+                2,
+                'Edit',
+                SVGS.CreateIcon,
+                () => setIsEdit && setIsEdit(true)
+              )}
+              {actionButton(
+                'Approve Return',
+                colors.middleGreen.color,
+                false,
+                () => onUpdate('APPROVED'),
+                updateResponse?.isLoading
+              )}
+            </View>
           )
         ) : (
           <View style={styles.row}>
             {hoverButton(0, 'Download', SVGS.Download)}
             {hoverButton(1, 'Print', SVGS.Download)}
-            {hoverButton(
-              2,
-              'Edit',
-              SVGS.CreateIcon,
-              () => setIsEdit && setIsEdit(true)
-            )}
-            {actionButton(
-              'Approve Return',
-              colors.middleGreen.color,
-              false,
-              () => onUpdate('APPROVED'),
-              updateResponse?.isLoading
-            )}
           </View>
         );
       case 'APPROVED BY CFA':
@@ -429,7 +437,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               'Submit Return',
               colors.apple.color,
               false,
-              selectedPrincipal?.isCfa ? () => onUpdate('SUBMITTED') : onSubmit,
+              isCfa ? () => onUpdate('SUBMITTED') : onSubmit,
               submitResponse?.isLoading
             )}
           </View>
