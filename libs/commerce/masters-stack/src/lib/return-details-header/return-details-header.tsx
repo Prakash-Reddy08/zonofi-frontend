@@ -86,6 +86,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const onUpdate = (status: string) => {
     const lines = returnLines?.map((item) => {
       return {
+        batchCode: item.selectedBatch?.batchCode,
+        returnOrderLineId: item?.returnOrderLineId,
         productVariantId: item?.productVariant.id,
         quantity: item?.quantity || 0,
         returnType: item?.type || '',
@@ -102,25 +104,29 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onCreate = () => {
+    const lines = returnLines?.map((item) => {
+      const temp = {
+        productVariantId: item?.productVariant.id,
+        invoiceId: item?.selectedInvoice?.invoiceId,
+        batchId: item?.selectedBatch?.id,
+        quantity: item?.quantity || 0,
+        invoiceNumber: item?.selectedInvoice?.invoiceNumber,
+        category:
+          item?.selectedBatch?.category === 'expired'
+            ? CategoryEnum.Expired
+            : CategoryEnum.NotExpired,
+      };
+      return item.returnOrderLineId
+        ? { ...temp, returnOrderLineId: item.returnOrderLineId }
+        : temp;
+    });
     createReturn({
       sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
       cfaId: cfaId,
       importSource: 'manual',
       orderPlacedAt: moment().format('YYYY/MM/DD'),
-      lines: returnLines?.map((item) => {
-        return {
-          productVariantId: item?.productVariant.id,
-          invoiceId: item?.selectedInvoice?.invoiceId,
-          batchId: item?.id,
-          quantity: item?.quantity || 0,
-          invoiceNumber: item?.selectedInvoice?.invoiceNumber,
-          category:
-            item?.selectedBatch?.category === 'expired'
-              ? CategoryEnum.Expired
-              : CategoryEnum.NotExpired,
-        };
-      }),
+      lines: lines,
     });
   };
 
@@ -338,7 +344,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           actionButton(
             'Save Changes',
             colors.steelBlue.color,
-            Boolean(returnLines?.filter((line) => line.quantity === 0).length),
+            Boolean(
+              returnLines?.filter(
+                (line) => !line.deleted && line.quantity === 0
+              ).length
+            ),
             onCreate,
             createResponse?.isLoading
           )

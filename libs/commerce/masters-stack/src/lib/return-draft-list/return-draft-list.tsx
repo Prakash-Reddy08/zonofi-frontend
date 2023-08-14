@@ -115,7 +115,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     () => {}
   );
 
-  const handleChange = (txt: string, id: string, field: string) => {
+  const handleChange = (txt: string, id: number, field: string) => {
     const temp = data.map((x) => {
       if (x.id === id) {
         switch (field) {
@@ -136,7 +136,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     setData(temp);
   };
 
-  const handleSelect = (id: string, selectedId: string, field: string) => {
+  const handleSelect = (id: number, selectedId: string, field: string) => {
     const temp = data.map((x) => {
       if (x.id === id) {
         switch (field) {
@@ -197,7 +197,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   id: item?.selectedBatch?.id,
                   mainText: item?.selectedBatch?.batchCode,
                 },
-                onSelect: (id: string, selectedId: string) =>
+                onSelect: (id: number, selectedId: string) =>
                   handleSelect(id, selectedId, 'batch'),
               }
             : item?.selectedBatch.batchCode,
@@ -230,7 +230,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               ? _.isEmpty(item.selectedBatch?.invoiceLines)
                 ? {
                     default: item?.selectedInvoice?.invoiceNumber,
-                    handleChange: (text: string, id: string) =>
+                    handleChange: (text: string, id: number) =>
                       handleChange(text, id, 'invoice'),
                     placeHolder: 'Enter invoice no.',
                   }
@@ -240,7 +240,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                       id: item?.selectedInvoice?.invoiceId,
                       mainText: item?.selectedInvoice?.invoiceNumber,
                     },
-                    onSelect: (id: string, selectedId: string) =>
+                    onSelect: (id: number, selectedId: string) =>
                       handleSelect(id, selectedId, 'invoice'),
                   }
               : item?.selectedInvoice?.invoiceNumber || '-',
@@ -253,7 +253,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           quantity: isEdit
             ? {
                 default: item?.quantity ?? 0,
-                handleChange: (text: string, id: string) =>
+                handleChange: (text: string, id: number) =>
                   handleChange(text, id, 'returnQty'),
               }
             : item?.quantity ?? 0,
@@ -273,7 +273,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 disable: true,
                 selectedValue:
                   statusList.find((x) => x.id === item.status) || statusList[0],
-                onSelect: (id: string, selectedId: string) =>
+                onSelect: (id: number, selectedId: string) =>
                   handleSelect(id, selectedId, 'status'),
               }
             : item?.status || '-',
@@ -285,7 +285,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   typeList(item?.selectedBatch?.category).find(
                     (x) => x.id === item.type
                   ) || typeList(item?.selectedBatch?.category)[0],
-                onSelect: (id: string, selectedId: string) =>
+                onSelect: (id: number, selectedId: string) =>
                   handleSelect(id, selectedId, 'type'),
               }
             : getReturnType(item?.type || ''),
