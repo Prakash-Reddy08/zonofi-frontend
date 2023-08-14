@@ -22,6 +22,7 @@ import React, {
   useContext,
   useState,
   useEffect,
+  useMemo,
 } from 'react';
 import {
   ActivityIndicator,
@@ -33,7 +34,7 @@ import { View, Text } from 'react-native';
 import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { StyleSheet } from 'react-native';
-import { isEmpty, isNaN } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 interface Props {
@@ -140,13 +141,23 @@ export const RecommendedProductsList: React.FC<Props> = ({
     const [isEdit, setIsEdit] = useState(false);
     const [updateRecProduct, updatedRecProductRes] =
       useUpdateRecommendedProductMutation();
+      const getDefaultValueIfNotExists = (
+        value: number | undefined,
+        defaultValue: number
+      ) => {
+        return isUndefined(value) || value === 0 ? defaultValue : value;
+      };
 
+      const qtyMultiplier = useMemo(
+        () => getDefaultValueIfNotExists(product?.packSize, 1),
+        [product]
+      );
     const updateHandler = () => {
       updateRecProduct({
         workspaceId: selectedPrincipal?.sellerId,
         body: {
           sku: product.skuCode,
-          quantity: text,
+          quantity: Math.ceil(text / qtyMultiplier) * qtyMultiplier,
           fulFillmentLocationId: selectedCfa?.id || '',
           stock: product.currentStock,
           sales: product.sales,
@@ -276,7 +287,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
         stock: product.currentStock ?? '-',
         sales: getFormattedAmount(Number(product.unitSalePrice)),
         ptr: getFormattedAmount(Number(product.linePrice)),
-        pts: getFormattedAmount(Number(product.unitSalePrice)),
+        pts: getFormattedAmount(Number(product.unitPrice)),
         margin: product.marginValue ? (
           <View>
             <Text style={styles.marginWrapper}>
