@@ -125,8 +125,9 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         );
 
         if (index === -1) {
+          index = acc.length;
           const newReturnData: CreateReturnData = {
-            id: item.id,
+            id: index,
             batches: [],
             selectedBatch: item,
             productVariant: {
@@ -143,7 +144,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           };
 
           acc.push(newReturnData);
-          index = acc.length - 1;
         }
 
         const curr = acc[index];
@@ -322,6 +322,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         cfaId={returnDetails?.cfaId || selectedCfa?.id}
         returnLines={returnLines}
         refNumber={returnDetails?.refNumber}
+        setReturnLines={setReturnLines}
       />
       <ReturnDetailsSummary
         status={'DRAFT'}

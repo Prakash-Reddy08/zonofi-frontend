@@ -21,4 +21,5 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
 
 export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/sales/orders/${id}`,
+  RETURNS_VIEW_DETAILS: (id: any) => `/admin/sales/returns/${id}`,
 };

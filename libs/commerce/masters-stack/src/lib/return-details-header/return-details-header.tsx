@@ -28,6 +28,7 @@ import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import SuccessModal from '../success-modal/success-modal';
 import { useSearchParams } from 'react-router-dom';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
@@ -38,9 +39,11 @@ export interface ReturnDetailsHeaderProps {
   isEdit: boolean;
   setIsEdit?: (val: boolean) => void;
   goBack: () => void;
+  importSource?: string;
   refNumber?: string;
   cfaId?: string;
   returnLines?: CreateReturnData[];
+  setReturnLines?: (val: CreateReturnData[]) => void;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -51,9 +54,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   isEdit,
   setIsEdit,
   goBack,
+  importSource = 'manual',
   refNumber,
   cfaId = '',
   returnLines = [],
+  setReturnLines,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -62,6 +67,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const customerId = searchParams.get('customerId');
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const isCfa = selectedPrincipal.isCfa;
 
   const [hoverId, setHoverId] = useState(-1);
   const [deleteWarning, setDeleteWarning] = useState(false);
@@ -79,17 +85,28 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   );
 
   const returnStatus = useMemo(
-    () => updateResponse?.data?.status || status,
+    () => updateResponse?.data?.returnOrder?.status || status,
     [updateResponse?.data, status]
+  );
+
+  const refOrderNumber = useMemo(
+    () => refNumber || createResponse?.data?.returnOrder?.refOrderNumber || '-',
+    [createResponse?.data, refNumber]
   );
 
   const onUpdate = (status: string) => {
     const lines = returnLines?.map((item) => {
       return {
+        batchCode: item.selectedBatch?.batchCode,
+        returnOrderLineId: item?.returnOrderLineId,
         productVariantId: item?.productVariant.id,
         quantity: item?.quantity || 0,
-        returnType: item?.type || '',
+        returnType: item?.returnType || '',
         status: item?.status || '',
+        category:
+          item?.selectedBatch?.category === 'expired'
+            ? CategoryEnum.Expired
+            : CategoryEnum.NotExpired,
       };
     });
     updateReturn({
@@ -102,25 +119,30 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onCreate = () => {
+    const lines = returnLines?.map((item) => {
+      const temp = {
+        productVariantId: item?.productVariant.id,
+        invoiceId: item?.selectedInvoice?.invoiceId,
+        batchId: item?.selectedBatch?.id,
+        batchCode: item?.selectedBatch?.batchCode,
+        quantity: item?.quantity || 0,
+        invoiceNumber: item?.selectedInvoice?.invoiceNumber,
+        category:
+          item?.selectedBatch?.category === 'expired'
+            ? CategoryEnum.Expired
+            : CategoryEnum.NotExpired,
+      };
+      return item.returnOrderLineId
+        ? { ...temp, returnOrderLineId: item.returnOrderLineId }
+        : temp;
+    });
     createReturn({
       sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
       cfaId: cfaId,
-      importSource: 'manual',
+      importSource: importSource,
       orderPlacedAt: moment().format('YYYY/MM/DD'),
-      lines: returnLines?.map((item) => {
-        return {
-          productVariantId: item?.productVariant.id,
-          invoiceId: item?.selectedInvoice?.invoiceId,
-          batchId: item?.id,
-          quantity: item?.quantity || 0,
-          invoiceNumber: item?.selectedInvoice?.invoiceNumber,
-          category:
-            item?.selectedBatch?.category === 'expired'
-              ? CategoryEnum.Expired
-              : CategoryEnum.NotExpired,
-        };
-      }),
+      lines: lines,
     });
   };
 
@@ -135,19 +157,18 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const onSubmit = () => {
     if (returnId !== 0) {
-      submitReturn({
-        sellerWorkspace: selectedPrincipal.sellerId,
-        returnOrderId: returnId,
-        status: 'SUBMITTED',
-        customerId: selectedPrincipal?.inviteId,
-      });
+      if (isCfa) {
+        onUpdate('APPROVED');
+      } else {
+        submitReturn({
+          sellerWorkspace: selectedPrincipal.sellerId,
+          returnOrderId: returnId,
+          status: 'SUBMITTED',
+          customerId: selectedPrincipal?.inviteId,
+        });
+      }
     }
   };
-  useEffect(() => {
-    if (createResponse.isSuccess && createResponse.data) {
-      setIsEdit && setIsEdit(false);
-    }
-  }, [createResponse]);
 
   useEffect(() => {
     if (submitResponse.isSuccess && submitResponse.data) {
@@ -180,10 +201,72 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   }, [deleteResponse]);
 
   useEffect(() => {
-    if (updateResponse.isSuccess && updateResponse.data) {
+    if (
+      (createResponse.isSuccess && createResponse.data) ||
+      (updateResponse.isSuccess && updateResponse.data)
+    ) {
       setIsEdit && setIsEdit(false);
+      const lines =
+        createResponse.data?.returnOrder.lines ||
+        updateResponse.data?.returnOrder?.lines;
+      if (lines && setReturnLines) {
+        const temp = lines.map((x, i) => {
+          let obj: CreateReturnData;
+          const reqLine = returnLines.find(
+            (line) => line.returnOrderLineId === x.id
+          );
+          if (reqLine) {
+            obj = {
+              ...reqLine,
+              selectedBatch: {
+                id: x.batchId,
+                batchCode: x.batchNumber,
+                expiryDate: x.expiryDate,
+                category: x.category,
+                listPrice: x.unitPrice,
+              },
+              quantity: x.quantity,
+              deleted: false,
+              returnType: x.returnType,
+              status: x.status,
+            };
+          } else {
+            obj = {
+              id: i,
+              returnOrderLineId: x.id,
+              selectedBatch: {
+                id: x.batchId,
+                batchCode: x.batchNumber,
+                expiryDate: x.expiryDate,
+                category: x.category,
+                listPrice: x.unitPrice,
+              },
+              productVariant: {
+                id: x.productVariantId,
+                sku: x.productVariant?.sku || '',
+                name: x.productVariant?.name || '',
+              },
+              quantity: x.quantity,
+              deleted: false,
+              returnType: x.returnType,
+              status: x.status,
+            };
+          }
+          if (
+            x?.invoiceLineSummary?.invoiceLines &&
+            !_.isEmpty(x?.invoiceLineSummary?.invoiceLines)
+          ) {
+            obj = {
+              ...obj,
+              selectedInvoice: x?.invoiceLineSummary?.invoiceLines[0],
+            };
+          }
+          return obj;
+        });
+        setReturnLines(temp);
+      }
     }
-  }, [updateResponse]);
+  }, [updateResponse, createResponse]);
 
   const hoverButton = (
     id: number,
@@ -274,7 +357,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const renderRightContents = () => {
     switch (returnStatus) {
       case 'SUBMITTED':
-        if (selectedPrincipal?.isCfa) {
+        if (isCfa) {
           return actionButton(
             'Save Changes',
             colors.steelBlue.color,
@@ -291,31 +374,38 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           );
         }
       case 'IN_REVIEW':
-        return isEdit ? (
-          actionButton(
-            'Save Changes',
-            colors.steelBlue.color,
-            false,
-            () => onUpdate('IN_REVIEW'),
-            updateResponse?.isLoading
+        return isCfa ? (
+          isEdit ? (
+            actionButton(
+              'Save Changes',
+              colors.steelBlue.color,
+              false,
+              () => onUpdate('IN_REVIEW'),
+              updateResponse?.isLoading
+            )
+          ) : (
+            <View style={styles.row}>
+              {hoverButton(0, 'Download', SVGS.Download)}
+              {hoverButton(1, 'Print', SVGS.Download)}
+              {hoverButton(
+                2,
+                'Edit',
+                SVGS.CreateIcon,
+                () => setIsEdit && setIsEdit(true)
+              )}
+              {actionButton(
+                'Approve Return',
+                colors.middleGreen.color,
+                false,
+                () => onUpdate('APPROVED'),
+                updateResponse?.isLoading
+              )}
+            </View>
           )
         ) : (
           <View style={styles.row}>
             {hoverButton(0, 'Download', SVGS.Download)}
             {hoverButton(1, 'Print', SVGS.Download)}
-            {hoverButton(
-              2,
-              'Edit',
-              SVGS.CreateIcon,
-              () => setIsEdit && setIsEdit(true)
-            )}
-            {actionButton(
-              'Approve Return',
-              colors.middleGreen.color,
-              false,
-              () => onUpdate('APPROVED'),
-              updateResponse?.isLoading
-            )}
           </View>
         );
       case 'APPROVED BY CFA':
@@ -338,7 +428,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           actionButton(
             'Save Changes',
             colors.steelBlue.color,
-            Boolean(returnLines?.filter((line) => line.quantity === 0).length),
+            Boolean(
+              returnLines?.filter(
+                (line) => !line.deleted && line.quantity === 0
+              ).length
+            ),
             onCreate,
             createResponse?.isLoading
           )
@@ -358,8 +452,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               'Submit Return',
               colors.apple.color,
               false,
-              selectedPrincipal?.isCfa ? () => onUpdate('SUBMITTED') : onSubmit,
-              submitResponse?.isLoading
+              onSubmit,
+              submitResponse?.isLoading || updateResponse?.isLoading
             )}
           </View>
         );
@@ -417,16 +511,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                 ...theme.fontConfig.regular,
               }}
             >
-              {refNumber ||
-                createResponse?.data?.returnOrder?.refOrderNumber ||
-                '-'}
+              {refOrderNumber}
             </Text>
           </TouchableOpacity>
           <View style={{ marginHorizontal: 10 }}>
             <OrderStatusTags orderStatus={returnStatus ?? ''} inList={false} />
           </View>
         </View>
-        {renderRightContents()}
+        {selectedPrincipal.type === 'P' || isCfa ? renderRightContents() : null}
       </View>
       <ConfirmationModal
         open={openConfirmationModal}
@@ -482,7 +574,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                   textDecorationLine: 'underline',
                 }}
               >
-                #{submitResponse?.data?.refOrderNumber}
+                #{refOrderNumber}
               </Text>
             </Text>
           </>

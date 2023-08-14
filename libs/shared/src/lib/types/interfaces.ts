@@ -386,6 +386,8 @@ export type TableKey =
   | 'upiIds'
   | 'customerReturns'
   | 'cfaReturns'
+  | 'principalReturns'
+  | 'principalReturnDetails'
   | 'cfaReturnDetails'
   | 'cfaReturnDetailsEdit'
   | 'cfaDraftReturn'

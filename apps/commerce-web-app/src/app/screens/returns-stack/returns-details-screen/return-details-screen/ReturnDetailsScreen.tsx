@@ -74,9 +74,10 @@ export const ReturnDetailScreen: React.FC = () => {
         setIsEdit(response?.data?.status === 'SUBMITTED');
       }
       if (!_.isEmpty(response?.data?.lines)) {
-        const temp: CreateReturnData[] = response?.data?.lines.map((x) => {
+        const temp: CreateReturnData[] = response?.data?.lines.map((x, i) => {
           let obj: CreateReturnData = {
-            id: x.batchId,
+            id: i,
+            returnOrderLineId: x.id,
             selectedBatch: {
               id: x.batchId,
               batchCode: x.batchNumber,
@@ -85,14 +86,15 @@ export const ReturnDetailScreen: React.FC = () => {
               listPrice: x.unitPrice,
             },
             productVariant: {
-              id: x.productVariant.id,
+              id: x.productVariantId,
               sku: x.productVariant.sku,
               name: x.productVariant.name,
             },
             quantity: x.quantity,
             deleted: false,
-            type: x.returnType,
+            returnType: x.returnType,
             status: x.status,
+            cfaType: x.cfaType,
           };
           if (
             x?.invoiceLineSummary?.invoiceLines &&
