@@ -16,6 +16,7 @@ import {
   ALL_ROUTES_VARIABLES,
   ALL_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -39,7 +40,10 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  UseTableConfigSelector,
+} from '@zonofi/seller-utilities';
 
 interface OtherReturnDetailsScreenProps {
   isEdit: boolean;
@@ -75,6 +79,8 @@ export const OtherReturnDetailsScreen: React.FC<
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const loggedInUserType = useGetLoggedInUserType();
 
   //State Variables
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -117,7 +123,11 @@ export const OtherReturnDetailsScreen: React.FC<
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
-    if (!selectedPrincipal?.isCfa) {
+    if (loggedInUserType === 'principal') {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST, {
+        state: { parentPath: location.pathname },
+      });
+    } else if (!selectedPrincipal?.isCfa) {
       selectedPrincipalName &&
         navigate(
           ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +

@@ -18,6 +18,8 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   getSelectedFilterIds,
   getSelectedFilterValues,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -45,7 +47,10 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { ROUTES } from '../../../navigation';
 import { useNavigate } from 'react-router-dom';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  UseTableConfigSelector,
+} from '@zonofi/seller-utilities';
 
 export const ReturnsScreen: React.FC = () => {
   //Constant Variables
@@ -91,6 +96,8 @@ export const ReturnsScreen: React.FC = () => {
     [response?.isLoading, eventType]
   );
 
+  const loggedInUserType = useGetLoggedInUserType();
+
   //State Variables Functions
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -128,10 +135,19 @@ export const ReturnsScreen: React.FC = () => {
   }, [selectedPrincipal]);
 
   const handleNavigate = (id: number, customerId?: string) => {
-    if (!cfaView) {
+    if (loggedInUserType === 'distributor') {
       navigate(
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
           ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)
+      );
+    } else if (loggedInUserType === 'principal') {
+      navigate(
+        `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+          id
+        )}?customerId=${customerId}`,
+        {
+          state: { selectedTab, pageNo },
+        }
       );
     } else {
       navigate(
