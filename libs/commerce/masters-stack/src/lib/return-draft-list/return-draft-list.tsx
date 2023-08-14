@@ -101,7 +101,10 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
   useEffect(() => {
     const temp = data.map((x) => {
-      return { ...x, type: x.type || typeList(x.selectedBatch.category)[0].id };
+      return {
+        ...x,
+        type: x.returnType || typeList(x.selectedBatch.category)[0].id,
+      };
     });
     setData(temp);
   }, []);
@@ -161,7 +164,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             }
             return x;
           case 'type':
-            return { ...x, type: selectedId };
+            return { ...x, returnType: selectedId };
           case 'status':
             return { ...x, status: selectedId };
           default:
@@ -283,12 +286,12 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 disable: true,
                 selectedValue:
                   typeList(item?.selectedBatch?.category).find(
-                    (x) => x.id === item.type
+                    (x) => x.id === item.returnType
                   ) || typeList(item?.selectedBatch?.category)[0],
                 onSelect: (id: number, selectedId: string) =>
                   handleSelect(id, selectedId, 'type'),
               }
-            : getReturnType(item?.type || ''),
+            : getReturnType(item?.returnType || ''),
           actions: null,
           // <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           //   <Image

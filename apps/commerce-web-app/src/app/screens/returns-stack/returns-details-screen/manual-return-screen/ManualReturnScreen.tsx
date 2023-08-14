@@ -322,6 +322,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         cfaId={returnDetails?.cfaId || selectedCfa?.id}
         returnLines={returnLines}
         refNumber={returnDetails?.refNumber}
+        setReturnLines={setReturnLines}
       />
       <ReturnDetailsSummary
         status={'DRAFT'}

@@ -87,7 +87,11 @@ export const returnsApi = Api.injectEndpoints({
     }),
     getReturnDetails: builder.mutation<
       FetchReturnOrderDetailsResponse,
-      { body: GetReturnOrderRequest; workSpaceId: string, dispatchFilters?: boolean }
+      {
+        body: GetReturnOrderRequest;
+        workSpaceId: string;
+        dispatchFilters?: boolean;
+      }
     >({
       query: (args) => ({
         url: `claims/return-orders/details/${args.workSpaceId}`,
@@ -202,7 +206,10 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
-    updateReturn: builder.mutation<any, UpdateReturnRequest>({
+    updateReturn: builder.mutation<
+      FetchReturnOrderDetailsResponse,
+      UpdateReturnRequest
+    >({
       query(args) {
         const { sellerWorkspaceId, ...body } = args;
         return {

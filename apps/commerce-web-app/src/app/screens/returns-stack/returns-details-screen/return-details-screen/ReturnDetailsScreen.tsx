@@ -86,14 +86,15 @@ export const ReturnDetailScreen: React.FC = () => {
               listPrice: x.unitPrice,
             },
             productVariant: {
-              id: x.productVariant.id,
+              id: x.productVariantId,
               sku: x.productVariant.sku,
               name: x.productVariant.name,
             },
             quantity: x.quantity,
             deleted: false,
-            type: x.returnType,
+            returnType: x.returnType,
             status: x.status,
+            cfaType: x.cfaType,
           };
           if (
             x?.invoiceLineSummary?.invoiceLines &&

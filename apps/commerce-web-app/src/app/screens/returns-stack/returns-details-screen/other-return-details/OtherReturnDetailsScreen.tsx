@@ -165,6 +165,7 @@ export const OtherReturnDetailsScreen: React.FC<
         goBack={goBack}
         cfaId={returnDetails?.cfaId}
         returnLines={returnLines}
+        setReturnLines={setReturnLines}
       />
       <ReturnDetailsSummary
         status={'draft'}
@@ -230,7 +231,7 @@ export const OtherReturnDetailsScreen: React.FC<
                   />
                 ) : (
                   <ReturnsDetailsList
-                    data={returnDetails?.lines}
+                    data={returnLines}
                     isEdit={isEdit}
                     setSortBy={setSortBy}
                     sortDirection={sortDirection}

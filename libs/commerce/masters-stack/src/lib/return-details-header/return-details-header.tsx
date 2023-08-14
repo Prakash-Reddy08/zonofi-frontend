@@ -28,6 +28,7 @@ import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import SuccessModal from '../success-modal/success-modal';
 import { useSearchParams } from 'react-router-dom';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
@@ -38,9 +39,11 @@ export interface ReturnDetailsHeaderProps {
   isEdit: boolean;
   setIsEdit?: (val: boolean) => void;
   goBack: () => void;
+  importSource?: string;
   refNumber?: string;
   cfaId?: string;
   returnLines?: CreateReturnData[];
+  setReturnLines?: (val: CreateReturnData[]) => void;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -51,9 +54,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   isEdit,
   setIsEdit,
   goBack,
+  importSource = 'manual',
   refNumber,
   cfaId = '',
   returnLines = [],
+  setReturnLines,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -90,7 +95,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         returnOrderLineId: item?.returnOrderLineId,
         productVariantId: item?.productVariant.id,
         quantity: item?.quantity || 0,
-        returnType: item?.type || '',
+        returnType: item?.returnType || '',
         status: item?.status || '',
       };
     });
@@ -124,7 +129,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
       cfaId: cfaId,
-      importSource: 'manual',
+      importSource: importSource,
       orderPlacedAt: moment().format('YYYY/MM/DD'),
       lines: lines,
     });
@@ -149,11 +154,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       });
     }
   };
-  useEffect(() => {
-    if (createResponse.isSuccess && createResponse.data) {
-      setIsEdit && setIsEdit(false);
-    }
-  }, [createResponse]);
 
   useEffect(() => {
     if (submitResponse.isSuccess && submitResponse.data) {
@@ -186,10 +186,71 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   }, [deleteResponse]);
 
   useEffect(() => {
-    if (updateResponse.isSuccess && updateResponse.data) {
+    if (
+      (createResponse.isSuccess && createResponse.data) ||
+      (updateResponse.isSuccess && updateResponse.data)
+    ) {
       setIsEdit && setIsEdit(false);
+      const lines =
+        createResponse.data?.returnOrder.lines || updateResponse.data?.lines;
+      if (lines && setReturnLines) {
+        const temp = lines.map((x, i) => {
+          let obj: CreateReturnData;
+          const reqLine = returnLines.find(
+            (line) => line.returnOrderLineId === x.id
+          );
+          if (reqLine) {
+            obj = {
+              ...reqLine,
+              selectedBatch: {
+                id: x.batchId,
+                batchCode: x.batchNumber,
+                expiryDate: x.expiryDate,
+                category: x.category,
+                listPrice: x.unitPrice,
+              },
+              quantity: x.quantity,
+              deleted: false,
+              returnType: x.returnType,
+              status: x.status,
+            };
+          } else {
+            obj = {
+              id: i,
+              returnOrderLineId: x.id,
+              selectedBatch: {
+                id: x.batchId,
+                batchCode: x.batchNumber,
+                expiryDate: x.expiryDate,
+                category: x.category,
+                listPrice: x.unitPrice,
+              },
+              productVariant: {
+                id: x.productVariantId,
+                sku: x.productVariant?.sku || '',
+                name: x.productVariant?.name || '',
+              },
+              quantity: x.quantity,
+              deleted: false,
+              returnType: x.returnType,
+              status: x.status,
+            };
+          }
+          if (
+            x?.invoiceLineSummary?.invoiceLines &&
+            !_.isEmpty(x?.invoiceLineSummary?.invoiceLines)
+          ) {
+            obj = {
+              ...obj,
+              selectedInvoice: x?.invoiceLineSummary?.invoiceLines[0],
+            };
+          }
+          return obj;
+        });
+        setReturnLines(temp);
+      }
     }
-  }, [updateResponse]);
+  }, [updateResponse, createResponse]);
 
   const hoverButton = (
     id: number,

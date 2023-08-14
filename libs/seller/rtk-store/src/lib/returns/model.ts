@@ -139,8 +139,9 @@ export interface CreateReturnData {
   selectedInvoice?: InvoiceLine;
   quantity: number;
   deleted: boolean;
-  type?: string;
+  returnType?: string;
   status?: string;
+  cfaType?: string;
 }
 
 export interface CreateReturnLine {

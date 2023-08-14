@@ -9,8 +9,8 @@ import {
   ThemeContext,
   getFormattedAmount,
 } from '@zonofi/shared';
-import { View, Text, StyleSheet, Image } from 'react-native';
-import { ReturnOrderLine } from '@zonofi/seller-rtk-store';
+import { View, Text } from 'react-native';
+import { CreateReturnData } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import moment from 'moment';
@@ -18,7 +18,7 @@ import ProductDetailsDrawer from '../product-details-drawer/product-details-draw
 
 /* eslint-disable-next-line */
 export interface ReturnsDetailsListProps {
-  data: ReturnOrderLine[];
+  data: CreateReturnData[];
   isEdit: boolean;
   setSortBy: (value: string) => void;
   sortDirection: string;
@@ -51,10 +51,10 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     return '-';
   };
 
-  const getRowCellDataMap = (returns: ReturnOrderLine[]) => {
+  const getRowCellDataMap = (returns: CreateReturnData[]) => {
     return returns.map((item) => {
       return {
-        batchNumber: item?.batchNumber,
+        batchNumber: item?.selectedBatch?.batchCode,
         title: [
           item?.productVariant?.name,
           <Text
@@ -77,11 +77,10 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         ],
         quantity: item?.quantity,
         expiryDate: '-',
-        invoiceNumber:
-          item?.invoiceLineSummary?.invoiceLines?.[0]?.invoiceNumber ?? '-',
-        pts: getFormattedAmount(Number(item?.unitPrice)),
+        invoiceNumber: item?.selectedInvoice?.invoiceNumber ?? '-',
+        pts: getFormattedAmount(Number(item?.selectedBatch?.listPrice)),
         category:
-          item?.category === 'expired' ? (
+          item?.selectedBatch.category === 'expired' ? (
             <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
           ) : (
             'Not Expired'
@@ -89,13 +88,13 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         cfaType: !_.isEmpty(item?.cfaType) ? item?.cfaType : '-',
         cfaRemarks: '-',
         categoryExpiry: [
-          item?.category === 'expired' ? (
+          item?.selectedBatch?.category === 'expired' ? (
             <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
           ) : (
             'Not Expired'
           ),
           <Text style={{ fontSize: 12 }}>
-            {moment(item?.expiryDate).format('DD/MM/YYYY')}
+            {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
           </Text>,
         ],
         type: getReturnType(item?.returnType || ''),
