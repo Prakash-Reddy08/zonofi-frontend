@@ -27,7 +27,6 @@ import {
   getSelectedCustomerDetails,
   Products,
   updateSearchActive,
-  useLazyGetRecommendedProductsQuery,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -51,8 +50,6 @@ export const ProductsScreen: React.FC = () => {
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
-  const [fetchRecProducts, recProductsResponse] =
-    useLazyGetRecommendedProductsQuery();
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
