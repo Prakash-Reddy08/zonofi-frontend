@@ -124,9 +124,10 @@ interface ProductVariant {
 export interface CreateReturnRequest {
   sellerWorkspace: string;
   customerId: string;
-  cfaId: string;
+  cfaId?: string;
   importSource: string;
   orderPlacedAt: string;
+  returnOrderId?: number;
   lines: CreateReturnLine[];
 }
 
@@ -154,6 +155,8 @@ export interface CreateReturnLine {
   quantity: number;
   invoiceNumber?: string;
   category: string;
+  returnType?: string;
+  status?: string;
 }
 
 export interface ReturnOrder {
@@ -283,11 +286,12 @@ export interface UpdateReturnRequest {
 }
 
 export interface UpdateReturnLine {
-  batchCode: string;
+  batchCode?: string;
   category: string;
-  productVariantId: number;
+  productVariantId?: number;
   quantity: number;
   returnType: string;
   status: string;
   returnOrderLineId?: number;
+  batchId?: string;
 }

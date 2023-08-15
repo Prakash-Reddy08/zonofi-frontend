@@ -5,7 +5,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import {
   ReturnDetailsHeader,
   ReturnDetailsSummary,
-  ReturnDraftList,
 } from '@zonofi/commerce-masters-stack';
 import {
   LinearGradientCard,
@@ -166,8 +165,6 @@ export const OtherReturnDetailsScreen: React.FC<
     >
       <ReturnDetailsHeader
         id={returnDetails?.id}
-        isNew={false}
-        isEmpty={false}
         isEdit={isEdit}
         setIsEdit={setIsEdit}
         refNumber={returnDetails?.refOrderNumber}
@@ -176,6 +173,7 @@ export const OtherReturnDetailsScreen: React.FC<
         cfaId={returnDetails?.cfaId}
         returnLines={returnLines}
         setReturnLines={setReturnLines}
+        customerId={returnDetails?.customerId}
       />
       <ReturnDetailsSummary
         status={'draft'}
@@ -232,23 +230,14 @@ export const OtherReturnDetailsScreen: React.FC<
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : !_.isEmpty(returnDetails?.lines) ? (
-                isEdit ? (
-                  <ReturnDraftList
-                    columnConfig={createColumnConfig}
-                    data={returnLines}
-                    setData={setReturnLines}
-                    isEdit={isEdit}
-                  />
-                ) : (
-                  <ReturnsDetailsList
-                    data={returnLines}
-                    isEdit={isEdit}
-                    setSortBy={setSortBy}
-                    sortDirection={sortDirection}
-                    setSortDirection={setSortDirection}
-                    columnConfig={columnConfig}
-                  />
-                )
+                <ReturnsDetailsList
+                  data={returnLines}
+                  isEdit={isEdit}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  columnConfig={columnConfig}
+                />
               ) : (
                 <EmptyView
                   image={SVGS.NoProducts}

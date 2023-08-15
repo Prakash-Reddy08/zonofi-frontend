@@ -230,12 +230,12 @@ const Customers: React.FC = () => {
         sortDirection: sortBy?.sortDirection,
       };
     }
-    if (cfaView) {
-      payloadObj = {
-        ...payloadObj,
-        includeOrderCount: 1,
-      };
-    }
+    // if (cfaView) {
+    //   payloadObj = {
+    //     ...payloadObj,
+    //     includeOrderCount: 1,
+    //   };
+    // }
     const response = await getCustomerList(payloadObj);
 
     if (response) {
@@ -316,8 +316,14 @@ const Customers: React.FC = () => {
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
+  const isCfaReturnsToManualReturnFlow =
+    parentPath && parentPath === '/admin/returns';
+
   let selectedConfig = columnConfig;
-  if (cfaView && isCfaOrdersToManualOrderFlow) {
+  if (
+    cfaView &&
+    (isCfaOrdersToManualOrderFlow || isCfaReturnsToManualReturnFlow)
+  ) {
     selectedConfig = cfaSelectCustomerConfig;
   } else if (cfaView) {
     selectedConfig = cfaColumnConfig;
@@ -334,14 +340,17 @@ const Customers: React.FC = () => {
 
   return (
     <>
-      {isCfaOrdersToManualOrderFlow && (
+      {isCfaOrdersToManualOrderFlow ? (
         <SearchAndAddProductsHeader
-          goBack={() => {
-            navigate(-1);
-          }}
+          goBack={() => navigate(-1)}
           goBackText={'Search and Add Products'}
         />
-      )}
+      ) : isCfaReturnsToManualReturnFlow ? (
+        <SearchAndAddProductsHeader
+          goBack={() => navigate(-1)}
+          goBackText={'Create Manual Return'}
+        />
+      ) : null}
 
       <LinearGradient
         colors={[
@@ -370,7 +379,9 @@ const Customers: React.FC = () => {
               left={['heading']}
               right={['search', 'filter', 'break', 'pagination']}
               heading={{
-                text: isCfaOrdersToManualOrderFlow
+                text: isCfaReturnsToManualReturnFlow
+                  ? 'Find customer & create return'
+                  : isCfaOrdersToManualOrderFlow
                   ? 'Find Customer & add to cart'
                   : 'Customers',
               }}
@@ -458,8 +469,10 @@ const Customers: React.FC = () => {
                     columnConfig={columnConfig}
                     setColumnConfig={updateIsAdditional}
                     navigate={navigate}
-                    showPlaceOrderColumn={isCfaOrdersToManualOrderFlow}
                     isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
+                    isCfaReturnsToManualReturnFlow={
+                      isCfaReturnsToManualReturnFlow
+                    }
                     setSelectedId={setSelectedId}
                     setIsCustomerDetailsDrawerOpen={(val) =>
                       setIsCustomerDetailsDrawerOpen(true)

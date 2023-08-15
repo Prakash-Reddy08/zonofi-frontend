@@ -22,20 +22,20 @@ import {
   showToast,
   useUpdateReturnMutation,
   getSelectedCustomerDetails,
+  CreateReturnLine,
+  UpdateReturnLine,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import SuccessModal from '../success-modal/success-modal';
-import { useSearchParams } from 'react-router-dom';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import _ from 'lodash';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
   id?: number;
   status: string;
-  isNew: boolean;
-  isEmpty: boolean;
   isEdit: boolean;
   setIsEdit?: (val: boolean) => void;
   goBack: () => void;
@@ -44,13 +44,12 @@ export interface ReturnDetailsHeaderProps {
   cfaId?: string;
   returnLines?: CreateReturnData[];
   setReturnLines?: (val: CreateReturnData[]) => void;
+  customerId?: string;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   id,
   status,
-  isNew,
-  isEmpty,
   isEdit,
   setIsEdit,
   goBack,
@@ -59,15 +58,15 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   cfaId = '',
   returnLines = [],
   setReturnLines,
+  customerId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [searchParams] = useSearchParams();
-  const customerId = searchParams.get('customerId');
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const isCfa = selectedPrincipal.isCfa;
+  const userType = useGetLoggedInUserType();
 
   const [hoverId, setHoverId] = useState(-1);
   const [deleteWarning, setDeleteWarning] = useState(false);
@@ -85,8 +84,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   );
 
   const returnStatus = useMemo(
-    () => updateResponse?.data?.returnOrder?.status || status,
-    [updateResponse?.data, status]
+    () =>
+      updateResponse?.data?.returnOrder?.status ||
+      createResponse?.data?.returnOrder?.status ||
+      status,
+    [updateResponse?.data, createResponse?.data, status]
   );
 
   const refOrderNumber = useMemo(
@@ -94,12 +96,19 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     [createResponse?.data, refNumber]
   );
 
+  const disableButton = useMemo(
+    () =>
+      _.isEmpty(returnLines) ||
+      Boolean(
+        returnLines?.filter((line) => !line.deleted && line.quantity === 0)
+          .length
+      ),
+    [returnLines]
+  );
+
   const onUpdate = (status: string) => {
     const lines = returnLines?.map((item) => {
-      return {
-        batchCode: item.selectedBatch?.batchCode,
-        returnOrderLineId: item?.returnOrderLineId,
-        productVariantId: item?.productVariant.id,
+      let temp: UpdateReturnLine = {
         quantity: item?.quantity || 0,
         returnType: item?.returnType || '',
         status: item?.status || '',
@@ -108,6 +117,17 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             ? CategoryEnum.Expired
             : CategoryEnum.NotExpired,
       };
+      if (item.returnOrderLineId) {
+        temp = { ...temp, returnOrderLineId: item.returnOrderLineId };
+      } else {
+        temp = {
+          ...temp,
+          batchCode: item.selectedBatch?.batchCode,
+          productVariantId: item?.productVariant.id,
+          batchId: item.selectedBatch.id,
+        };
+      }
+      return temp;
     });
     updateReturn({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -120,7 +140,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const onCreate = () => {
     const lines = returnLines?.map((item) => {
-      const temp = {
+      let temp: CreateReturnLine = {
         productVariantId: item?.productVariant.id,
         invoiceId: item?.selectedInvoice?.invoiceId,
         batchId: item?.selectedBatch?.id,
@@ -132,18 +152,28 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             ? CategoryEnum.Expired
             : CategoryEnum.NotExpired,
       };
-      return item.returnOrderLineId
+      temp = item.returnOrderLineId
         ? { ...temp, returnOrderLineId: item.returnOrderLineId }
         : temp;
+      if (isCfa) {
+        temp = { ...temp, returnType: item.returnType, status: item.status };
+      }
+      return temp;
     });
-    createReturn({
+    let payload: any = {
       sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
-      cfaId: cfaId,
       importSource: importSource,
       orderPlacedAt: moment().format('YYYY/MM/DD'),
       lines: lines,
-    });
+    };
+    if (selectedPrincipal?.type === 'P' && !isCfa) {
+      payload = { ...payload, cfaId: cfaId };
+    }
+    if (returnId !== 0) {
+      payload = { ...payload, returnOrderId: returnId };
+    }
+    createReturn(payload);
   };
 
   const onDelete = () => {
@@ -354,118 +384,101 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     </TouchableOpacity>
   );
 
-  const renderRightContents = () => {
-    switch (returnStatus) {
-      case 'SUBMITTED':
-        if (isCfa) {
-          return actionButton(
-            'Save Changes',
-            colors.steelBlue.color,
-            false,
-            () => onUpdate('IN_REVIEW'),
-            updateResponse?.isLoading
-          );
-        } else {
-          return (
-            <View style={styles.row}>
-              {hoverButton(0, 'Download', SVGS.Download)}
-              {hoverButton(1, 'Print', SVGS.Download)}
-            </View>
-          );
-        }
-      case 'IN_REVIEW':
-        return isCfa ? (
-          isEdit ? (
-            actionButton(
+  const rightButtons = () => {
+    const defaultButtons = (
+      <>
+        {hoverButton(0, 'Download', SVGS.Download)}
+        {hoverButton(1, 'Print', SVGS.CreateIcon)}
+      </>
+    );
+
+    switch (userType) {
+      case 'cfa':
+        switch (returnStatus) {
+          case 'SUBMITTED':
+            return actionButton(
               'Save Changes',
               colors.steelBlue.color,
-              false,
+              disableButton,
               () => onUpdate('IN_REVIEW'),
               updateResponse?.isLoading
-            )
-          ) : (
-            <View style={styles.row}>
-              {hoverButton(0, 'Download', SVGS.Download)}
-              {hoverButton(1, 'Print', SVGS.Download)}
-              {hoverButton(
-                2,
-                'Edit',
-                SVGS.CreateIcon,
-                () => setIsEdit && setIsEdit(true)
-              )}
-              {actionButton(
-                'Approve Return',
-                colors.middleGreen.color,
-                false,
-                () => onUpdate('APPROVED'),
+            );
+          case 'IN_REVIEW':
+            return isEdit ? (
+              actionButton(
+                'Save Changes',
+                colors.steelBlue.color,
+                disableButton,
+                () => onUpdate('IN_REVIEW'),
                 updateResponse?.isLoading
-              )}
-            </View>
-          )
-        ) : (
-          <View style={styles.row}>
-            {hoverButton(0, 'Download', SVGS.Download)}
-            {hoverButton(1, 'Print', SVGS.Download)}
-          </View>
-        );
-      case 'APPROVED BY CFA':
-        return (
-          <View style={styles.row}>
-            {hoverButton(0, 'Download', SVGS.Download)}
-            {hoverButton(1, 'Print', SVGS.Download)}
-          </View>
-        );
-      case 'DRAFT':
-        return isNew && returnId === 0 ? (
-          actionButton(
-            'Create Return',
-            colors.steelBlue.color,
-            isEmpty,
-            onCreate,
-            createResponse?.isLoading
-          )
-        ) : isEdit ? (
-          actionButton(
-            'Save Changes',
-            colors.steelBlue.color,
-            Boolean(
-              returnLines?.filter(
-                (line) => !line.deleted && line.quantity === 0
-              ).length
-            ),
-            onCreate,
-            createResponse?.isLoading
-          )
-        ) : (
-          <View style={styles.row}>
-            {hoverButton(0, 'Delete', SVGS.DeleteIcon, () =>
-              setDeleteWarning(true)
-            )}
-            <View style={styles.vDivider} />
-            {hoverButton(
-              1,
-              'Edit',
-              SVGS.CreateIcon,
-              () => setIsEdit && setIsEdit(true)
-            )}
-            {actionButton(
-              'Submit Return',
-              colors.apple.color,
-              false,
-              onSubmit,
-              submitResponse?.isLoading || updateResponse?.isLoading
-            )}
-          </View>
-        );
-      case 'DETAILS':
-        return (
-          <View style={styles.row}>
-            {hoverButton(0, 'Download', SVGS.Download)}
-            {hoverButton(1, 'Print', SVGS.CreateIcon)}
-          </View>
-        );
+              )
+            ) : (
+              <>
+                {hoverButton(0, 'Download', SVGS.Download)}
+                {hoverButton(1, 'Print', SVGS.Download)}
+                {hoverButton(
+                  2,
+                  'Edit',
+                  SVGS.CreateIcon,
+                  () => setIsEdit && setIsEdit(true)
+                )}
+                {actionButton(
+                  'Approve Return',
+                  colors.middleGreen.color,
+                  false,
+                  () => onUpdate('APPROVED'),
+                  updateResponse?.isLoading
+                )}
+              </>
+            );
+          default:
+            return defaultButtons;
+        }
+      case 'distributor':
+        switch (returnStatus) {
+          case 'DRAFT':
+            return returnId === 0 ? (
+              actionButton(
+                'Create Return',
+                colors.steelBlue.color,
+                disableButton,
+                onCreate,
+                createResponse?.isLoading
+              )
+            ) : isEdit ? (
+              actionButton(
+                'Save Changes',
+                colors.steelBlue.color,
+                disableButton,
+                onCreate,
+                createResponse?.isLoading
+              )
+            ) : (
+              <>
+                {hoverButton(0, 'Delete', SVGS.DeleteIcon, () =>
+                  setDeleteWarning(true)
+                )}
+                <View style={styles.vDivider} />
+                {hoverButton(
+                  1,
+                  'Edit',
+                  SVGS.CreateIcon,
+                  () => setIsEdit && setIsEdit(true)
+                )}
+                {actionButton(
+                  'Submit Return',
+                  colors.apple.color,
+                  false,
+                  onSubmit,
+                  submitResponse?.isLoading || updateResponse?.isLoading
+                )}
+              </>
+            );
+          default:
+            return defaultButtons;
+        }
       default:
-        return null;
+        return defaultButtons;
     }
   };
 
@@ -518,7 +531,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             <OrderStatusTags orderStatus={returnStatus ?? ''} inList={false} />
           </View>
         </View>
-        {selectedPrincipal.type === 'P' || isCfa ? renderRightContents() : null}
+        <View style={styles.row}>{rightButtons()} </View>
       </View>
       <ConfirmationModal
         open={openConfirmationModal}
