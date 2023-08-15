@@ -1,5 +1,4 @@
 import { Api } from '../api/root-api';
-import _ from 'lodash';
 import {
   FetchReturnOrdersResponse,
   GetReturnsRequest,
@@ -183,32 +182,6 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
-    getManualReturns: builder.mutation<
-      FetchReturnOrdersResponse,
-      {
-        sellerWorkspaceId: string;
-        customerId: string;
-        userType: string;
-      }
-    >({
-      query(arg) {
-        const { sellerWorkspaceId, ...params } = arg;
-        const body = {
-          ...params,
-          filters: {
-            importSources: ['manual'],
-            status: ['DRAFT'],
-          },
-          pageNo: 1,
-          pageSize: 10,
-        };
-        return {
-          url: `claims/return-orders/list/${sellerWorkspaceId}`,
-          method: 'POST',
-          body: body,
-        };
-      },
-    }),
     updateReturn: builder.mutation<
       { returnOrder: FetchReturnOrderDetailsResponse; errors: any[] },
       UpdateReturnRequest
@@ -232,6 +205,5 @@ export const {
   useGetReturnDetailsMutation,
   useSubmitReturnByCustomerMutation,
   useDeleteReturnMutation,
-  useGetManualReturnsMutation,
   useUpdateReturnMutation,
 } = returnsApi;

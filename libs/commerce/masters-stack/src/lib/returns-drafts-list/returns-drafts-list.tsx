@@ -38,7 +38,6 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
   columnConfig,
   handleNavigate,
 }) => {
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -74,7 +73,9 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
     return returns.map((item) => {
       return {
         id: item?.id,
-        date: item?.documentDate ? moment(item?.documentDate).format('DD/MM/YYYY') : '-',
+        date: item?.documentDate
+          ? moment(item?.documentDate).format('DD/MM/YYYY')
+          : '-',
         status: (
           <OrderStatusTags
             orderStatus={getStatus(item?.status)}
@@ -109,7 +110,9 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
         importSource: item?.importSource,
         returnAmt: getFormattedAmount(Number(item?.grossTotal)),
         customerName: {
-          companyName: !_.isEmpty(item?.cfaName) ? item?.cfaName : '-',
+          companyName: !_.isEmpty(item?.createdByName)
+            ? item?.createdByName
+            : '-',
           profilePic: '',
           status: '',
           onClick: () => {},

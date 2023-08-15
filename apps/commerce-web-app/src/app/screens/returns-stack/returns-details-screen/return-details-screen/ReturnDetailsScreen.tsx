@@ -92,8 +92,11 @@ export const ReturnDetailScreen: React.FC = () => {
             },
             quantity: x.quantity,
             deleted: false,
-            returnType: x.returnType,
-            status: x.status,
+            returnType:
+              x.returnType || (x.category === 'expired' ? 'IP' : 'NS'),
+            status: ['APPROVED', 'REJECTED'].includes(x.status)
+              ? x.status
+              : 'APPROVED',
             cfaType: x.cfaType,
           };
           if (
@@ -117,7 +120,7 @@ export const ReturnDetailScreen: React.FC = () => {
     [response?.isLoading, eventType]
   );
 
-  return draftReturn || _.isNaN(returnId) ? (
+  return draftReturn || _.isNaN(returnId) || isEdit ? (
     <ManualReturnScreen
       isEdit={isEdit}
       setIsEdit={setIsEdit}
@@ -132,6 +135,8 @@ export const ReturnDetailScreen: React.FC = () => {
               cfaName: allDetails?.cfaName,
               createdBy: allDetails?.createdByName,
               createdAt: allDetails?.createdAt,
+              status: allDetails?.status,
+              customerId: allDetails?.customerId,
             }
           : undefined
       }

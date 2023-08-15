@@ -257,14 +257,7 @@ export const useReactTableCell = (
           />
         );
       case 'cfaCustomersListOptions':
-        return (
-          <CfaCustomersListOptions
-            uploadIcon={value.uploadIcon}
-            searchLargeIcon={value.searchLargeIcon}
-            navigate={value.navigate}
-            onClickUploadFile={value.onClickUploadFile}
-          />
-        );
+        return <CfaCustomersListOptions options={value} />;
       case 'customerListActions':
         return (
           <CustomerListActions

@@ -99,20 +99,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     return '-';
   };
 
-  useEffect(() => {
-    const temp = data.map((x) => {
-      return {
-        ...x,
-        returnType: x.returnType || typeList(x.selectedBatch.category)[0].id,
-        status:
-          x.status && statusList.map(({ id }) => id).includes(x?.status)
-            ? x.status
-            : statusList[0].id,
-      };
-    });
-    setData(temp);
-  }, []);
-
   const columns = useReactTableCell(
     columnConfig,
     () => {},
