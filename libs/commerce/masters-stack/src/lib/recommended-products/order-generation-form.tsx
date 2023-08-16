@@ -222,7 +222,7 @@ export const OrderGenerationForm = ({
             color: theme.text.primary,
             fontFamily: theme.fontConfig.bold.fontFamily,
             fontSize: 16,
-            width: '15%',
+            width: '14%',
           }}
         >
           Get Recommended Products based on
@@ -239,7 +239,6 @@ export const OrderGenerationForm = ({
             }
             inputHeight={38}
             initialValue={selectedSalesDay ? [selectedSalesDay] : null}
-            showCheckIcon={true}
           />
         </View>
         <View style={{ width: '15%', marginTop: 8 }}>
@@ -264,25 +263,23 @@ export const OrderGenerationForm = ({
         <View style={{ width: '25%' }}>
           <SelectDropDown
             backgroundColor={'#F1EFE6'}
-            title={'CFA'}
+            title={selectedCfa ? 'CFA' : 'Select CFA'}
             optionList={cfaList}
             inlineView={true}
             onSelect={(id) => setSelectedCfa(cfaList.find((x) => x.id === id))}
             inputHeight={38}
-            showCheckIcon={true}
           />
         </View>
         <View style={{ width: '25%' }}>
           <SelectDropDown
             backgroundColor={'#F1EFE6'}
-            title={'Division'}
+            title={selectedDivision ? 'Division' : 'Select Division'}
             optionList={divisionList}
             inlineView={true}
             onSelect={(id) =>
               setSelectedDivision(divisionList.find((x) => x.id === id))
             }
             inputHeight={38}
-            showCheckIcon={true}
           />
         </View>
       </View>
