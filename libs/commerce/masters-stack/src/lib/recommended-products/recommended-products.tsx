@@ -39,7 +39,7 @@ export const RecommendedProducts = ({
   );
   const [fetchProducts, productsResponse] =
     useLazyGetRecommendedProductsQuery();
-  const [selectedProducts, setSelectedProducts] = useState<Products[]>([]);
+  const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
   const [inputData, setInputData] = useState(
     productsResponse.data?.recommendedProducts ?? []
@@ -57,6 +57,19 @@ export const RecommendedProducts = ({
     () => productsResponse.isLoading || productsResponse.isFetching,
     [productsResponse]
   );
+
+  const selectedProducts = useMemo(() => {
+    const products: Products[]= [];
+
+    selectedProductIds.forEach((id) => {
+      const currProduct = inputData.find((product) => product.productVariantId === id);
+      if(currProduct) {
+        products.push(currProduct);
+      }
+    })
+
+    return products;
+  },[selectedProductIds, inputData])
 
   const summaryData = useMemo(
     () => ({
@@ -95,7 +108,11 @@ export const RecommendedProducts = ({
 
     if (productsResponse.isSuccess) {
       setInputData(productsResponse.data?.recommendedProducts);
-      setSelectedProducts(productsResponse.data?.recommendedProducts ?? []);
+      setSelectedProductIds(
+        productsResponse.data?.recommendedProducts?.map(
+          (product) => product.productVariantId
+        ) ?? []
+      );
     }
 
     if (
@@ -127,8 +144,8 @@ export const RecommendedProducts = ({
         columnConfig={columnConfig}
         data={inputData}
         setData={setInputData}
-        selectedProducts={selectedProducts}
-        setSelectedProducts={setSelectedProducts}
+        setSelectedIds={setSelectedProductIds}
+        selectedIds={selectedProductIds} 
         isLoading={isLoading}
         isError={productsResponse.isError}
         isUninitialized={productsResponse.isUninitialized}
