@@ -101,7 +101,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     batchCodes: [],
     productVariantIds: [],
     includeProduct: true,
-    includeInvoice: false,
+    includeInvoice: true,
     customerId: customerId,
     doPartialSearch: false,
   };
