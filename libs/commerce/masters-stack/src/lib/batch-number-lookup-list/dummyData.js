@@ -117,3 +117,208 @@ export const dummyData = [
     status: 'CFA not found',
   },
 ];
+
+export const dummyLines = [
+  {
+    batchId: "",
+    cfaType: null,
+    category: "NE",
+    returnType: null,
+    createdAt: "2023-08-14T10:22:39.232Z",
+    updatedAt: "2023-08-14T10:22:39.000Z",
+    quantity: 5,
+    sku: null,
+    status: "DRAFT",
+    returnOrderId: 325,
+    unitPrice: 0,
+    linePrice: 0,
+    id: 605,
+    productVariantId: 0,
+    invoiceLineSummary: {
+      totalQty: 0,
+      totalAmount: "0",
+      invoicedItem: 0,
+      invoiceLines: []
+    },
+    erpOrderNumber: null
+  },
+  {
+    batchId: "",
+    cfaType: null,
+    category: "NE",
+    returnType: null,
+    createdAt: "2023-08-14T10:22:39.224Z",
+    updatedAt: "2023-08-14T10:22:39.000Z",
+    quantity: 10,
+    sku: null,
+    status: "DRAFT",
+    returnOrderId: 325,
+    unitPrice: 0,
+    linePrice: 0,
+    id: 604,
+    productVariantId: 0,
+    invoiceLineSummary: {
+      totalQty: 0,
+      totalAmount: "0",
+      invoicedItem: 0,
+      invoiceLines: []
+    },
+    erpOrderNumber: null
+  },
+  {
+    batchId: "",
+    cfaType: null,
+    category: "NE",
+    returnType: null,
+    createdAt: "2023-08-14T10:22:39.216Z",
+    updatedAt: "2023-08-14T10:22:39.000Z",
+    quantity: 36,
+    sku: null,
+    status: "DRAFT",
+    returnOrderId: 325,
+    unitPrice: 0,
+    linePrice: 0,
+    id: 603,
+    productVariantId: 0,
+    invoiceLineSummary: {
+      totalQty: 0,
+      totalAmount: "0",
+      invoicedItem: 0,
+      invoiceLines: []
+    },
+    erpOrderNumber: null
+  },
+  {
+    batchId: "",
+    cfaType: null,
+    category: "NE",
+    returnType: null,
+    createdAt: "2023-08-14T10:08:03.760Z",
+    updatedAt: "2023-08-14T10:22:39.000Z",
+    quantity: 5,
+    sku: null,
+    status: "DRAFT",
+    returnOrderId: 325,
+    unitPrice: 0,
+    linePrice: 0,
+    id: 596,
+    productVariantId: 0,
+    invoiceLineSummary: {
+      totalQty: 0,
+      totalAmount: "0",
+      invoicedItem: 0,
+      invoiceLines: []
+    },
+    erpOrderNumber: null
+  }
+]
+
+export const dummyResponse = {
+  id: 571,
+  documentDate: "2023-08-16T12:57:07.000Z",
+  customerId: "63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8",
+  status: "DRAFT",
+  createdBy: "3a95729b-5f71-424f-8442-568d2fdbfd37",
+  createdByName: "ably enterprises",
+  userType: "C",
+  subTotal: 115,
+  grossTotal: 115,
+  cfaId: "7e097505-cd10-46a6-b7e9-d40d5803cc6d",
+  cfaName: "CFA-AIL-Cuttack",
+  refOrderNumber: "FSMVPZAXGAUBJ5M7",
+  createdAt: "2023-08-16T12:57:08.644Z",
+  updatedAt: "2023-08-16T12:57:08.000Z",
+  skucount: 3,
+  taxAmount: 0,
+  totalQuantity: 51,
+  importSource: "upload",
+  lines: [
+    {
+      batchNumber: "GTC1741B",
+      batchId: "135a9890-d152-4706-8580-db8118c40210",
+      cfaType: null,
+      expiryDate: "2022-10-27T00:00:00.000Z",
+      category: null,
+      returnType: null,
+      createdAt: "2023-08-16T12:57:08.681Z",
+      updatedAt: "2023-08-16T12:57:08.000Z",
+      quantity: 5,
+      erpOrderNumber: null,
+      sku: null,
+      status: "DRAFT",
+      returnOrderId: 571,
+      unitPrice: 23,
+      linePrice: 115,
+      id: 991,
+      productVariantId: 11809,
+      productVariant: {
+        id: 11809,
+        sku: "2030002239",
+        listPrice: 0,
+        name: "Limcee Chewable Tab 500mg 15s Sale"
+      },
+      invoiceLineSummary: {
+        totalQty: 0,
+        totalAmount: "0",
+        invoicedItem: 0,
+        invoiceLines: []
+      }
+    },
+    {
+      batchNumber: "SID1926A",
+      batchId: "",
+      cfaType: null,
+      expiryDate: null,
+      category: null,
+      returnType: null,
+      createdAt: "2023-08-16T12:57:08.672Z",
+      updatedAt: "2023-08-16T12:57:08.000Z",
+      quantity: 10,
+      erpOrderNumber: null,
+      sku: null,
+      status: "DRAFT",
+      returnOrderId: 571,
+      unitPrice: 0,
+      linePrice: 0,
+      id: 990,
+      productVariantId: 0,
+      productVariant: {
+        listPrice: 0
+      },
+      invoiceLineSummary: {
+        totalQty: 0,
+        totalAmount: "0",
+        invoicedItem: 0,
+        invoiceLines: []
+      }
+    },
+    {
+      batchNumber: "ZFY0010",
+      batchId: "",
+      cfaType: null,
+      expiryDate: null,
+      category: null,
+      returnType: null,
+      createdAt: "2023-08-16T12:57:08.662Z",
+      updatedAt: "2023-08-16T12:57:08.000Z",
+      quantity: 36,
+      erpOrderNumber: null,
+      sku: null,
+      status: "DRAFT",
+      returnOrderId: 571,
+      unitPrice: 0,
+      linePrice: 0,
+      id: 989,
+      productVariantId: 0,
+      productVariant: {
+        listPrice: 0
+      },
+      invoiceLineSummary: {
+        totalQty: 0,
+        totalAmount: "0",
+        invoicedItem: 0,
+        invoiceLines: []
+      }
+    }
+  ]
+}

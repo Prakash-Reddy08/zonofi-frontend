@@ -1,14 +1,23 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { ThemeContext, Strings } from '@zonofi/shared';
+import {
+  ThemeContext,
+  Strings,
+  ALL_ROUTES_VARIABLES,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
+} from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   UploadReturnFileResponse,
   getConfigByTableKey,
+  getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BatchNumberLookupList } from '@zonofi/commerce-masters-stack';
+import { useNavigate } from 'react-router-dom';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface BatchNumberLookupScreenProps {
   mappingProducts: boolean;
@@ -29,7 +38,38 @@ export const BatchNumberLookupScreen: React.FC<
   );
 
   const [unMappedCount, setUnMappedCount] = useState(0);
+  const navigate = useNavigate();
+  const loggedInUserType = useGetLoggedInUserType();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = selectedPrincipal?.spaceName;
 
+  const handleNavigate = (id: number, customerId?: string) => {
+    if (loggedInUserType === 'distributor') {
+      navigate(
+        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)
+      );
+    }
+    // else if (loggedInUserType === 'principal') {
+    //   navigate(
+    //     `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+    //       id
+    //     )}?customerId=${customerId}`,
+    //     {
+    //       state: { selectedTab, pageNo },
+    //     }
+    //   );
+    // } else {
+    //   navigate(
+    //     `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+    //       id
+    //     )}?customerId=${customerId}`,
+    //     {
+    //       state: { selectedTab, pageNo },
+    //     }
+    //   );
+    // }
+  };
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -115,6 +155,7 @@ export const BatchNumberLookupScreen: React.FC<
                 unMappedCount={unMappedCount}
                 setUnMappedCount={setUnMappedCount}
                 columnConfig={batchNumberLookupConfig}
+                handleNavigate={handleNavigate}
               />
             )}
           </View>
@@ -141,12 +182,12 @@ const styles = StyleSheet.create({
   },
   contentSectionOne: {
     // flex: 1,
-    height: '10%',
+    height: 75,
   },
   title: {
     fontWeight: '800',
     fontSize: 30,
-    marginBottom: '1%',
+    marginBottom: 8,
   },
   contentSectionTwo: {
     flex: 1,
