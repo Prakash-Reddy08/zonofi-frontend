@@ -66,6 +66,7 @@ import {
   ALL_ROUTES,
   getZonoMoneyRoute,
   PRINCIPAL_ROUTES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './baseLayout';
 
@@ -78,6 +79,9 @@ import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
 import { HEADER_TRUE_PATHS } from './header-true-paths';
 import { FavIcon } from '../../favIcon';
+import onboardingRoutes from './routes-split/onboardingRoutes';
+import settingsRoutes from './routes-split/settingsRoutes';
+import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -103,10 +107,12 @@ const AppNavigator: React.FC = () => {
 
   const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
-  return isPharma ? (
+  return (
     <>
       <FavIcon connectedPOD={connectedPOD} />
       {shouldCommerceAppBeRendered ? (
+        /// CASE FOR RENDERING COMMERCE APP FOR PRINCIPAL AND CFA
+        /// ADD THE RELVANT ROUTE IN CFA_COMMERCE_APP_ROUTES OR PRINCIPAL_COMMERCE_APP_ROUTES
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
           settingsHeader={shouldSettingsHeaderBeRendered}
@@ -119,87 +125,34 @@ const AppNavigator: React.FC = () => {
           component={<CommerceWebApp />}
         />
       ) : shouldCommunicationAppBeRendered ? (
+        /// ALL COMMUNICATION APP ROUTES ARE RENDERED HERE
         <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
       ) : (
         <Routes>
-          <Route path="/onboarding" element={<InviteLoadingScreen />} />
-          <Route path="/login" element={<LoginScreen />} />
-          <Route path="/otp" element={<OtpScreen />} />
-          <Route path="/addMobile" element={<AddMobileScreen />} />
-          <Route path="/firmDetails" element={<FirmDetailsScreen />} />
-          <Route
-            path="/workspaceSuccess"
-            element={<WorkspaceSuccessScreen />}
-          />
+          {onboardingRoutes.map((route) => (
+            <Route
+              key={route.path}
+              path={route.path}
+              element={<route.element />}
+            />
+          ))}
           <Route element={<RequireAuth />}>
-            {/* SETTINGS ROUTES */}
+            {settingsRoutes.map((route) => (
+              <Route
+                key={route.path}
+                path={route.path}
+                element={<BaseLayout component={<route.element />} />}
+              />
+            ))}
+            {miscSellerAppRoutes.map((route) => (
+              <Route
+                key={route.path}
+                path={route.path}
+                element={<BaseLayout component={<route.element />} />}
+              />
+            ))}
 
-            <Route
-              path="/"
-              element={<BaseLayout component={<HomeLayout />} />}
-            />
-
-            <Route
-              path={ALL_ROUTES.FIRM_DETAILS}
-              element={<BaseLayout component={<SettingsLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.CREDENTIALS}
-              element={<BaseLayout component={<SettingsLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.PAYMENTS}
-              element={<BaseLayout component={<SettingsLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.NOTIFICATIONS}
-              element={<BaseLayout component={<SettingsLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.TEAM_INVITES_LIST}
-              element={<BaseLayout component={<SentTeamInviteListLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.IMPORTS}
-              element={<BaseLayout component={<ImportLayout />} />}
-            />
-            {/* HIERARCHY */}
-            <Route
-              path={ALL_ROUTES.HIERARCHY_CREATE}
-              element={<BaseLayout component={<CreateHierarchyLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.HIERARCHY_LIST}
-              element={<BaseLayout component={<HierarchyListLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.HIERARCHY_GROUP}
-              element={<BaseLayout component={<HierarchyGroupLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.HIERARCHY_GROUP_CREATE}
-              element={<BaseLayout component={<CreateGroupsLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.HIERARCHY_SEGMENTATION}
-              element={
-                <BaseLayout component={<HierarchySegmentationLayout />} />
-              }
-            />
-            <Route
-              path={ALL_ROUTES.HOME_PAGE}
-              element={<BaseLayout component={<HomeLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.REPORTS_PAGE}
-              element={<BaseLayout component={<ReportsLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.SELECT_PRINCIPAL_PAGE}
-              element={<BaseLayout component={<PrincipalSelectionLayout />} />}
-            />
-            {/* {isPharma && ( */}
-            <Route
+            {/* <Route
               path={ALL_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
               element={
                 <BaseLayout
@@ -207,16 +160,15 @@ const AppNavigator: React.FC = () => {
                   component={<CommerceWebApp />}
                 />
               }
-            />
-            {/* )} */}
-            {shouldCommerceAppBeRendered && (
+            /> */}
+            {/* {shouldCommerceAppBeRendered && (
               <Route
                 path={CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
                 element={
                   <BaseLayout header={false} component={<CommerceWebApp />} />
                 }
               />
-            )}
+            )} */}
             {/* ZONO MONEY */}
             <Route
               path={getZonoMoneyRoute(
@@ -494,431 +446,12 @@ const AppNavigator: React.FC = () => {
               }
             />
 
-            <Route
-              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.CLAIMS_LIST}
-              element={
-                <BaseLayout header={true} component={<ClaimsAppWebView />} />
-              }
-            />
-
-            <Route
-              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.CHEQUE_BOOK}
-              element={
-                <BaseLayout
-                  header={true}
-                  component={<ChequeBookPartyListLayout />}
-                />
-              }
-            />
-
-            <Route
-              path={CFA_ROUTES.REPORTS_PAGE}
-              element={
-                <BaseLayout header={false} component={<ReportsLayout />} />
-              }
-            />
-            <Route
-              path="*"
-              element={<Navigate to={ALL_ROUTES.HOME_PAGE} replace />}
-            />
-          </Route>
-        </Routes>
-      )}
-      <OrdersCart />
-    </>
-  ) : (
-    <>
-      <FavIcon connectedPOD={connectedPOD} />
-      {shouldCommerceAppBeRendered ? (
-        <BaseLayout
-          header={shouldHeaderBeRendered}
-          component={<CommerceWebApp />}
-        />
-      ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
-      ) : (
-        <Routes>
-          <Route path="/onboarding" element={<InviteLoadingScreen />} />
-          <Route path="/login" element={<LoginLayout />} />
-          <Route path="/otp" element={<OtpScreen />} />
-          <Route path="/addMobile" element={<AddMobileScreen />} />
-          <Route path="/firmDetails" element={<FirmDetailsScreen />} />
-          <Route
-            path="/workspaceSuccess"
-            element={<WorkspaceSuccessScreen />}
-          />
-          <Route element={<RequireAuth />}>
-            {/* SETTINGS ROUTES */}
-            <Route
-              path="/"
-              element={<BaseLayout component={<HomeLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.FIRM_DETAILS}
-              element={<BaseLayout component={<SettingsLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.CREDENTIALS}
-              element={<BaseLayout component={<SettingsLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.PAYMENTS}
-              element={<BaseLayout component={<SettingsLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.NOTIFICATIONS}
-              element={<BaseLayout component={<SettingsLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.TEAM_INVITES_LIST}
-              element={<BaseLayout component={<SentTeamInviteListLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.IMPORTS}
-              element={<BaseLayout component={<ImportLayout />} />}
-            />
-            {/* HIERARCHY */}
-            <Route
-              path={ALL_ROUTES.HIERARCHY_CREATE}
-              element={<BaseLayout component={<CreateHierarchyLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.HIERARCHY_LIST}
-              element={<BaseLayout component={<HierarchyListLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.HIERARCHY_GROUP}
-              element={<BaseLayout component={<HierarchyGroupLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.HIERARCHY_GROUP_CREATE}
-              element={<BaseLayout component={<CreateGroupsLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.HIERARCHY_SEGMENTATION}
-              element={
-                <BaseLayout component={<HierarchySegmentationLayout />} />
-              }
-            />
-            <Route
-              path={ALL_ROUTES.HOME_PAGE}
-              element={<BaseLayout component={<HomeLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.REPORTS_PAGE}
-              element={<BaseLayout component={<ReportsLayout />} />}
-            />
-            <Route
-              path={ALL_ROUTES.SELECT_PRINCIPAL_PAGE}
-              element={<BaseLayout component={<PrincipalSelectionLayout />} />}
-            />
-            {/* {isPharma && ( */}
-            <Route
-              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
-              element={
-                <BaseLayout
-                  header={shouldHeaderBeRendered}
-                  component={<CommerceWebApp />}
-                />
-              }
-            />
-            {/* )} */}
-            {shouldCommerceAppBeRendered && (
-              <Route
-                path={CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST}
-                element={
-                  <BaseLayout header={false} component={<CommerceWebApp />} />
-                }
-              />
-            )}
-            {/* ZONO MONEY */}
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-                ALL_ROUTES.DAYBOOK_DETAILS
-              )}
-              element={
-                <BaseLayout header={false} component={<DaybookLayout />} />
-              }
-            />
-            {[ALL_ROUTES.COLLECTION, ALL_ROUTES.DUE, ALL_ROUTES.DEPOSITED].map(
-              (path) => (
-                <Route
-                  path={getZonoMoneyRoute(ALL_ROUTES.DAYBOOK_BASE_ROUTE, path)}
-                  element={
-                    <BaseLayout
-                      header={false}
-                      component={<DaybookViewAllLayout />}
-                    />
-                  }
-                />
-              )
-            )}
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-                ALL_ROUTES.TEAM_COLLECTION
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<DaybookViewAllCollection />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-                ALL_ROUTES.TEAM_COLLECTION_SUMMARY
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<DaybookCollectionSummary />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-                ALL_ROUTES.TEAM_MEMBER_OUTSTANDING_SUMMARY
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<DaybookOutStandingTeamMemberSummary />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-                ALL_ROUTES.DUE_BY_CUSTOMER
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<DaybookViewAllDueByCustomer />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-                ALL_ROUTES.DUE_BY_ROUTE
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<DaybookViewAllDueByRoute />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-                ALL_ROUTES.CUSTOMER_LEDGER_SUMMARY
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<DaybookCustomerLedgerSummary />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-                ALL_ROUTES.OUTSTANDING_BY_ROUTE
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<DaybookOutStandingByRoute />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-                ALL_ROUTES.OUTSTANDING_BY_TEAM_MEMBER
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<DaybookTeamMemberOutstanding />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
-                ALL_ROUTES.CUSTOMER_LIST
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<ZonoMoneyCustomersLayout />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
-                ALL_ROUTES.CUSTOMER_PROFILE
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<CustomerProfileLayout />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
-                ALL_ROUTES.CUSTOMER_LEDGER
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<CustomerLedgerLayout />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
-                ALL_ROUTES.CUSTOMER_INVOICE
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<CustomerInvoiceLayout />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
-                ALL_ROUTES.CUSTOMER_TRANSACTION
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<CustomerTransactionLayout />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
-                ALL_ROUTES.CUSTOMER_ACCOUNT_DETAILS
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<CustomerAccountLayout />}
-                />
-              }
-            />
-            {[
-              ALL_ROUTES.ALL_INVOICES,
-              ALL_ROUTES.OVERDUE_INVOICES,
-              ALL_ROUTES.UNPAID_INVOICES,
-              ALL_ROUTES.PAID_INVOICES,
-            ].map((path) => (
-              <Route
-                path={getZonoMoneyRoute(ALL_ROUTES.INVOICE_BASE_ROUTE, path)}
-                element={
-                  <BaseLayout header={false} component={<InvoiceLayout />} />
-                }
-              />
-            ))}
-            <Route
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.INVOICE_BASE_ROUTE,
-                ALL_ROUTES.INVOICE_DETAILS
-              )}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<InvoiceDetailsLayout />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS)}
-              element={
-                <BaseLayout header={false} component={<PaymentsLayout />} />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS)}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<ReceivingPaymentsLayout />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(ALL_ROUTES.SETTLEMENTS)}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<SettlementHomeLayout />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(ALL_ROUTES.RECORD_RECEIVING_PAYMENTS)}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<RecordReceivingPaymentsLayout />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENT_DETAILS)}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<ReceivingPaymentsDetailsLayout />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(ALL_ROUTES.RECORD_PAYMENT)}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<PaymentsRecordsLayout />}
-                />
-              }
-            />
-            <Route
-              path={getZonoMoneyRoute(ALL_ROUTES.PAYMENT_DETAILS)}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<PaymentsDetailsLayout />}
-                />
-              }
-            />
-
-            <Route
+            {/* <Route
               path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.ORDERS_LIST}
               element={
-                <BaseLayout
-                  header={true}
-                  component={
-                    isPharma ? <CommerceWebApp /> : <OrdersAppWebView />
-                  }
-                />
+                <BaseLayout header={false} component={<OrdersAppWebView />} />
               }
-            />
+            /> */}
 
             <Route
               path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.CLAIMS_LIST}
@@ -943,10 +476,10 @@ const AppNavigator: React.FC = () => {
                 <BaseLayout header={false} component={<ReportsLayout />} />
               }
             />
-            <Route
+            {/* <Route
               path="*"
               element={<Navigate to={ALL_ROUTES.HOME_PAGE} replace />}
-            />
+            /> */}
           </Route>
         </Routes>
       )}
@@ -973,7 +506,11 @@ function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
       ? Object.values(CFA_COMMERCE_APP_ROUTES).map((item) => ({
           path: item,
         }))
-      : Object.values(PRINCIPAL_COMMERCE_APP_ROUTES).map((item) => ({
+      : loggedInUserType === 'principal'
+      ? Object.values(PRINCIPAL_COMMERCE_APP_ROUTES).map((item) => ({
+          path: item,
+        }))
+      : Object.values(CUSTOMER_COMMERCE_APP_ROUTES).map((item) => ({
           path: item,
         }));
 
