@@ -138,15 +138,13 @@ interface Props {
   getProducts: (params: RecommendedProductsParams) => void;
   selectedCfa: DropDownOptions | undefined;
   setSelectedCfa: Dispatch<SetStateAction<DropDownOptions | undefined>>;
-  pageNo: number;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
 }
 export const OrderGenerationForm = ({
   getProducts,
   selectedCfa,
   setSelectedCfa,
-  pageNo,
-  pageSize,
 }: Props) => {
   const [getUserInfo, getUserInfoResponse] = useLazyGetUserQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -163,6 +161,7 @@ export const OrderGenerationForm = ({
     DropDownOptions | undefined
   >(salesDaysList[2]);
   const [qtyMultiplier, setQtyMultiplier] = useState('1.5');
+ 
   useEffect(() => {
     getUserInfo({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -189,19 +188,6 @@ export const OrderGenerationForm = ({
       );
     }
   }, [getUserInfoResponse]);
-
-  useEffect(() => {
-    if (selectedCfa?.id) {
-      getProducts({
-        fulFillmentLocationId: selectedCfa?.id || '',
-        inventoryDays: selectedSalesDay?.id || '',
-        multiplier: qtyMultiplier,
-        customerId: selectedPrincipal.inviteId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-      });
-    }
-  }, [pageNo, pageSize]);
 
   return (
     <View
@@ -292,8 +278,7 @@ export const OrderGenerationForm = ({
             inventoryDays: selectedSalesDay?.id || '',
             multiplier: qtyMultiplier,
             customerId: selectedPrincipal.inviteId,
-            pageNo: 1,
-            pageSize: 10,
+            divisionIds: selectedDivision?.id  ? [selectedDivision?.id] : [],
           });
         }}
         disabled={isDisableButton}
