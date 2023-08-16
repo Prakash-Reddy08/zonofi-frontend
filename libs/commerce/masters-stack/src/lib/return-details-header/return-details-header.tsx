@@ -102,9 +102,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const disableButton =
     _.isEmpty(returnLines) ||
-    Boolean(
-      returnLines?.filter((line) => !line.deleted && line.quantity === 0).length
-    );
+    returnLines.every((x) => x.deleted) ||
+    returnLines.some((x) => !x.deleted && x.quantity === 0);
 
   const onUpdate = (status: string) => {
     const lines = returnLines?.map((item) => {
@@ -239,6 +238,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       if (lines && setReturnLines) {
         const temp = lines.map((x, i) => {
           let obj: CreateReturnData;
+          const length = returnLines.length;
           const reqLine = returnLines.find(
             (line) => line.returnOrderLineId === x.id
           );
@@ -259,7 +259,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             };
           } else {
             obj = {
-              id: i,
+              id: length + i,
               returnOrderLineId: x.id,
               selectedBatch: {
                 id: x.batchId,
