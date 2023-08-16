@@ -16,6 +16,7 @@ import {
   UpdateRecommendedProductRequest,
   RecommendedProducts,
 } from './model';
+import { getQueryParams } from '@zonofi/shared';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -190,11 +191,13 @@ export const productsApi = Api.injectEndpoints({
         params: RecommendedProductsParams;
       }
     >({
-      query: (args) => ({
-        url: `commerce-v2/recommended-products/${args.workspaceId}`,
-        method: 'GET',
-        params: args.params,
-      }),
+      query: (args) => {
+        const queryParams = getQueryParams(args.params);
+        return {
+          url: `commerce-v2/recommended-products/${args.workspaceId}?${queryParams}`,
+          method: 'GET',
+        };
+      },
     }),
     updateRecommendedProduct: builder.mutation<
       RecommendedProducts,
