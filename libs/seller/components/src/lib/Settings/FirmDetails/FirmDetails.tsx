@@ -178,7 +178,7 @@ export default (props) => {
           marginTop: 2,
         }}
       >
-        Personal & Firm Details
+        Add and modify your personal and firm details
       </Text>
       <ScrollView
         showsHorizontalScrollIndicator={false}
