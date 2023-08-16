@@ -138,21 +138,30 @@ interface Props {
   getProducts: (params: RecommendedProductsParams) => void;
   selectedCfa: DropDownOptions | undefined;
   setSelectedCfa: Dispatch<SetStateAction<DropDownOptions | undefined>>;
-  pageNo: number;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
 }
 export const OrderGenerationForm = ({
   getProducts,
   selectedCfa,
   setSelectedCfa,
-  pageNo,
-  pageSize,
 }: Props) => {
   const [getUserInfo, getUserInfoResponse] = useLazyGetUserQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [cfaList, setCfaList] = useState<DropDownOptions[]>([]);
-  const isDisableButton = useMemo(() => isEmpty(selectedCfa), [selectedCfa]);
+  const [divisionList, setDivisionList] = useState<DropDownOptions[]>([]);
+  // const isDisableButton = useMemo(() => isEmpty(selectedCfa), [selectedCfa]);
+  const isDisableButton = false;
+  const { theme } = useContext(ThemeContext);
+  const [selectedDivision, setSelectedDivision] = useState<
+    DropDownOptions | undefined
+  >();
 
+  const [selectedSalesDay, setSelectedSalesDay] = useState<
+    DropDownOptions | undefined
+  >(salesDaysList[2]);
+  const [qtyMultiplier, setQtyMultiplier] = useState('1.5');
+ 
   useEffect(() => {
     getUserInfo({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -168,33 +177,17 @@ export const OrderGenerationForm = ({
           mainText: cfa.name,
         })) ?? []
       );
+
+      setDivisionList(
+        getUserInfoResponse.data?.customerCFADivisions
+          ?.flatMap((cfa) => cfa.divisions)
+          .map((division) => ({
+            id: division.id,
+            mainText: division.name,
+          })) ?? []
+      );
     }
   }, [getUserInfoResponse]);
-
-  useEffect(() => {
-    if(selectedCfa?.id) {
-      getProducts({
-        fulFillmentLocationId: selectedCfa?.id || '',
-        inventoryDays: selectedSalesDay?.id || '',
-        multiplier: qtyMultiplier,
-        customerId: selectedPrincipal.inviteId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-      });
-    }
-
-  },[pageNo, pageSize])
-
-  const disable = false;
-  const { theme } = useContext(ThemeContext);
-  const [selectedDivision, setSelectedDivision] = useState<
-    DropDownOptions | undefined
-  >();
-
-  const [selectedSalesDay, setSelectedSalesDay] = useState<
-    DropDownOptions | undefined
-  >(salesDaysList[2]);
-  const [qtyMultiplier, setQtyMultiplier] = useState('1.5');
 
   return (
     <View
@@ -210,18 +203,18 @@ export const OrderGenerationForm = ({
     >
       <View style={styles.inputFields}>
         <Text
-        numberOfLines={2}
+          numberOfLines={2}
           style={{
             color: theme.text.primary,
             fontFamily: theme.fontConfig.bold.fontFamily,
             fontSize: 16,
-            width: '15%',
+            width: '14%',
           }}
         >
           Get Recommended Products based on
         </Text>
 
-        <View style={{ width: '25%' }}>
+        <View style={{ width: '15%' }}>
           <SelectDropDown
             backgroundColor={'#F1EFE6'}
             title={'Sales Days*'}
@@ -232,10 +225,9 @@ export const OrderGenerationForm = ({
             }
             inputHeight={38}
             initialValue={selectedSalesDay ? [selectedSalesDay] : null}
-            showCheckIcon={true}
           />
         </View>
-        <View style={{ width: '25%', marginTop: 8 }}>
+        <View style={{ width: '15%', marginTop: 8 }}>
           <InputField
             labelStyle={{
               backgroundColor: '#F1EFE6',
@@ -254,30 +246,28 @@ export const OrderGenerationForm = ({
             height: 38,
           }}
         />
-        <View style={{ width: '35%' }}>
+        <View style={{ width: '25%' }}>
           <SelectDropDown
             backgroundColor={'#F1EFE6'}
-            title={'CFA'}
+            title={selectedCfa ? 'CFA' : 'Select CFA'}
             optionList={cfaList}
             inlineView={true}
             onSelect={(id) => setSelectedCfa(cfaList.find((x) => x.id === id))}
             inputHeight={38}
-            showCheckIcon={true}
           />
         </View>
-        {/* <View style={{ width: '25%' }}>
+        <View style={{ width: '25%' }}>
           <SelectDropDown
             backgroundColor={'#F1EFE6'}
-            title={'Division'}
-            optionList={mockDivisionList}
+            title={selectedDivision ? 'Division' : 'Select Division'}
+            optionList={divisionList}
             inlineView={true}
             onSelect={(id) =>
-              setSelectedDivision(mockDivisionList.find((x) => x.id === id))
+              setSelectedDivision(divisionList.find((x) => x.id === id))
             }
             inputHeight={38}
-            showCheckIcon={false}
           />
-        </View> */}
+        </View>
       </View>
 
       <Button
@@ -288,8 +278,7 @@ export const OrderGenerationForm = ({
             inventoryDays: selectedSalesDay?.id || '',
             multiplier: qtyMultiplier,
             customerId: selectedPrincipal.inviteId,
-            pageNo,
-            pageSize,
+            divisionIds: selectedDivision?.id  ? [selectedDivision?.id] : [],
           });
         }}
         disabled={isDisableButton}

@@ -501,10 +501,9 @@ export interface Adjustment {
 export interface RecommendedProductsParams {
   inventoryDays?: string;
   multiplier?: string;
-  fulFillmentLocationId: string;
+  fulFillmentLocationId?: string;
+  divisionIds?: string[];
   customerId: string;
-  pageNo: number;
-  pageSize: number;
 }
 
 export interface UpdateRecommendedProductRequest {

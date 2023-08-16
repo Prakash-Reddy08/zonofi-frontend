@@ -58,7 +58,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   inlineView = false,
   backgroundColor,
   inputHeight,
-  showCheckIcon
+  showCheckIcon,
 }) => {
   const DropdownButton = useRef(undefined) as any;
   const [focus, setFocus] = useState(false);
@@ -160,12 +160,20 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
           setSelectedItems([...selectedItems, item]);
         }
       } else {
-        setSelectedItems([item]);
+        if (selectedItems?.[0]?.id === item.id) {
+          setSelectedItems([]);
+        } else {
+          setSelectedItems([item]);
+        }
       }
     }
     setSearchKey('');
     if (onSelect) {
-      onSelect(id);
+      if(!multiSelect && selectedItems?.[0]?.id === item?.id) {
+        onSelect('');
+      } else {
+        onSelect(id);
+      }
     }
     toggleDropdown();
   };
@@ -436,7 +444,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                   }}
                   onPress={onItemPress}
                   selectedIds={selectedItems.map((x) => x.id)}
-                  showCheckIcon={ showCheckIcon ?? true}
+                  showCheckIcon={showCheckIcon ?? true}
                 />
               )}
               scrollEnabled={true}
