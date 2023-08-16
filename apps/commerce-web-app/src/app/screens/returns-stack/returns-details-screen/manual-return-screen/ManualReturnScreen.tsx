@@ -151,7 +151,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 ? invoiceLines[0]
                 : undefined,
             returnType: item.category === 'expired' ? 'IP' : 'NS',
-            status: 'APPROVED',
+            status: item.category === 'expired' ? 'APPROVED' : 'REJECTED',
           };
 
           acc.push(newReturnData);
