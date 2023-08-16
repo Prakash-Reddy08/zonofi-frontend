@@ -1,39 +1,25 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
-  ReactTable,
   Button,
   colors,
   Modal,
   ThemeContext,
-  OrderImportSourceEnum,
   AllInclusiveTable,
   getFormattedAmount,
-  SearchDropDown,
 } from '@zonofi/shared';
 import { TouchableOpacity } from 'react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
-  BatchSearchRequest,
-  BatchSearchResponse,
-  ErrorVariants,
   MappingData,
-  MappingResponseRecord,
   ProductVariants,
-  UpdateReturnLine,
   UploadReturnFileLine,
   UploadReturnFileResponse,
-  dispatch,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getSelectedCustomerDetails,
-  openCartModal,
-  showToast,
-  updateCartTab,
-  updateHeaderVisible,
   useAppSelector,
-  useBatchSearchMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { CustomHeader } from '@zonofi/seller-design-system';
@@ -41,6 +27,7 @@ import _ from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { dummyLines, dummyResponse } from './dummyData';
 import moment from 'moment';
+import BatchNumberLookup from '../batch-number-lookup/batch-number-lookup';
 
 export interface BatchNumberLookupListProps {
   uploadFileResponse: UploadReturnFileResponse;
@@ -51,13 +38,18 @@ export interface BatchNumberLookupListProps {
   handleNavigate: (id: number, customerId: string) => void;
 }
 
+export interface BatchList {
+  id: string;
+  mainText: string;
+}
+
 export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   uploadFileResponse,
   goBack,
   setUnMappedCount,
   unMappedCount,
   columnConfig,
-  handleNavigate
+  handleNavigate,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -73,28 +65,17 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   );
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [unMappedData, setUnMappedData] = useState<UploadReturnFileLine[]>([]);
+  const [filteredData, setFilteredData] = useState<UploadReturnFileLine[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
   const [sortDirection, setSortDirection] = useState(true);
   const searchTerm = useAppSelector(getSearchKey);
-  const [filteredData, setFilteredData] = useState<UploadReturnFileLine[]>([]);
   const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
   const [sortBy, setSortBy] = useState('');
-  const [searchBatchAPI, searchBatchAPIResponse] = useBatchSearchMutation();
 
   const customerId = useMemo(
     () => selectedCustomer?.id || selectedPrincipal?.inviteId,
     [selectedCustomer, selectedPrincipal?.inviteId]
   );
-
-  const payload: BatchSearchRequest = {
-    sellerWorkspace: selectedPrincipal?.sellerId,
-    batchCodes: [],
-    productVariantIds: [],
-    includeProduct: true,
-    includeInvoice: false,
-    customerId: customerId,
-    doPartialSearch: false,
-  };
 
   const mappedProducts = useMemo(
     () =>
@@ -109,9 +90,12 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     //   setMappedResponse(dummyResponse?.lines);
     // }
     if (uploadFileResponse?.lines) {
-    setMappedResponse(uploadFileResponse?.lines);
+      setMappedResponse(uploadFileResponse?.lines);
     }
-  }, [uploadFileResponse, dummyResponse]);
+  }, [
+    uploadFileResponse,
+    // ||dummyResponse
+  ]);
 
   useEffect(() => {
     if (mappedResponse) {
@@ -128,6 +112,10 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     `Mapped (${mappedProducts.length})`,
     `Unmapped (${unMappedCount})`,
   ];
+
+  // useEffect(() => {
+  //   console.log('response: ', responseSearch);
+  // }, [responseSearch]);
 
   // useEffect(() => {
   //   if (
@@ -336,24 +324,25 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   const getRowCellDataMap = (filteredData: UploadReturnFileLine[]) => {
     return filteredData.map((item) => {
       let isMapped = false;
-      let batchList: any[] = [
-        // { id: '0', mainText: 'hello' },
-        // { id: '1', mainText: 'hi' },
-      ];
       if (item?.productVariantId !== 0 && item?.batchId !== '') {
         isMapped = true;
       }
       return {
-        batchNumber: {
-          list: batchList,
-          selectedValue: {
-            id: '-',
-            mainText: item?.batchNumber,
-          },
-          onSelect: (id: number, selectedId: string) => {
-            // handleSelect(id, selectedId, 'batch'),
-          },
-        },
+        batchNumber: (
+          <BatchNumberLookup
+            uploadReturnFileLine={item}
+            returnOrderStatus={
+              uploadFileResponse?.status
+              // || dummyResponse?.status
+            }
+            returnOrderId={
+              uploadFileResponse?.id
+              // || dummyResponse?.id
+            }
+            initialValue={{ id: item?.batchId, mainText: item?.batchNumber }}
+            onMappingSuccess={() => {}}
+          />
+        ),
         productTitle: isMapped
           ? [
               item?.productVariant?.name,
@@ -509,7 +498,6 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         <AllInclusiveTable
           wrapperClassName="fixActionColumn"
           columns={columns}
-          // data={getRowCellDataMap(uploadFileResponse?.lines ?? [])}
           data={getRowCellDataMap(filteredData ?? [])}
         />
       </View>
@@ -533,7 +521,12 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
               ? 'Please wait...'
               : 'Proceed to Review'
           }
-          onPress={() => handleNavigate(uploadFileResponse?.id, uploadFileResponse?.customerId)}
+          onPress={() =>
+            handleNavigate(
+              uploadFileResponse?.id,
+              uploadFileResponse?.customerId
+            )
+          }
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
             {

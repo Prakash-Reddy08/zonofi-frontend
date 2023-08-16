@@ -6,7 +6,7 @@ export const batchNumberLookupConfig: Record<
 > = {
   batchNumber: {
     name: 'Batch Number',
-    field: 'dropdown',
+    field: 'component'
   },
   productTitle: {
     name: 'Product Title & SKU Code',

@@ -46,7 +46,7 @@ export const Toast = ({
           name="close"
           size={20}
           color="#4a4c57"
-          onPress={() => setToast}
+          onPress={() => setToast(false)}
         />
       </View>
       <div
