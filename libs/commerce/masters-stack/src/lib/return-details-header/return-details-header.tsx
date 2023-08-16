@@ -96,16 +96,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     [createResponse?.data, refNumber]
   );
 
-  const disableButton = useMemo(
-    () =>
-      _.isEmpty(returnLines) ||
-      Boolean(
-        returnLines?.filter((line) => !line.deleted && line.quantity === 0)
-          .length
-      ),
-    [returnLines]
-  );
-
+  const disableButton =
+    _.isEmpty(returnLines) ||
+    Boolean(
+      returnLines?.filter((line) => !line.deleted && line.quantity === 0).length
+    );
   const onUpdate = (status: string) => {
     const lines = returnLines?.map((item) => {
       let temp: UpdateReturnLine = {
@@ -181,7 +176,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
       cfaId: cfaId,
-      returnOrderId: Number(id),
+      returnOrderId: returnId,
     });
   };
 
@@ -395,6 +390,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     switch (userType) {
       case 'cfa':
         switch (returnStatus) {
+          case 'DRAFT':
+            return actionButton(
+              'Create Return',
+              colors.steelBlue.color,
+              disableButton,
+              onCreate,
+              createResponse?.isLoading
+            );
           case 'SUBMITTED':
             return actionButton(
               'Save Changes',
@@ -470,7 +473,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                   colors.apple.color,
                   false,
                   onSubmit,
-                  submitResponse?.isLoading || updateResponse?.isLoading
+                  submitResponse?.isLoading
                 )}
               </>
             );

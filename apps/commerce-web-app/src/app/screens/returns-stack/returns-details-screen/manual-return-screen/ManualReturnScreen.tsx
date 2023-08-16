@@ -156,6 +156,9 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         }
 
         const curr = acc[index];
+        if (curr.deleted) {
+          curr.deleted = false;
+        }
         const existingBatches = new Set(curr.batches?.map((x) => x.id));
         if (!existingBatches.has(item.id)) {
           if (!curr.batches) {
