@@ -498,9 +498,9 @@ export interface Adjustment {
   freeQty: number;
   discountConfigured: string;
 }
-export interface RecommendedProductsParams {
-  inventoryDays?: string;
-  multiplier?: string;
+export interface RecommendedProductsBody {
+  inventoryDays?: number;
+  multiplier?: number;
   fulFillmentLocationId?: string;
   divisionIds?: string[];
   customerId: string;
