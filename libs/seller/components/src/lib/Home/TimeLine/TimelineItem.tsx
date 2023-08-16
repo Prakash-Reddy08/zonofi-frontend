@@ -50,40 +50,40 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
         item.addInfo as PaymentAddInfo
         // linkTo
       );
-    // case EntityType.Order:
-    //   return getOrderFeed(
-    //     theme,
-    //     isPharma,
-    //     item,
-    //     item.addInfo as OrderAddInfo,
-    //     navigation
-    //   );
-    // case EntityType.Customer:
-    //   return getCustomerFeed(theme, item, item.addInfo as CustomerAddInfo);
-    // case EntityType.Invoice:
-    //   return getInvoiceFeed(theme, item, item.addInfo as InvoiceAddInfo);
-    // case EntityType.Settlement:
-    //   return getSettlementFeed(
-    //     theme,
-    //     item,
-    //     item.addInfo as SettlementAddInfo,
-    //     linkTo
-    //   );
-    // case EntityType.Claim:
-    //   return getClaimFeed(
-    //     theme,
-    //     item,
-    //     item.addInfo as ClaimAddInfo,
-    //     navigation
-    //   );
-    // case EntityType.Ledger:
-    //   return getLedgerFeed(
-    //     theme,
-    //     item,
-    //     item.addInfo as LedgerAddInfo,
-    //     selectedPrincipal
-    //     // linkTo
-    //   );
+    case EntityType.Order:
+      return getOrderFeed(
+        theme,
+        isPharma,
+        item,
+        item.addInfo as OrderAddInfo
+        // navigation
+      );
+    case EntityType.Customer:
+      return getCustomerFeed(theme, item, item.addInfo as CustomerAddInfo);
+    case EntityType.Invoice:
+      return getInvoiceFeed(theme, item, item.addInfo as InvoiceAddInfo);
+    case EntityType.Settlement:
+      return getSettlementFeed(
+        theme,
+        item,
+        item.addInfo as SettlementAddInfo
+        // linkTo
+      );
+    case EntityType.Claim:
+      return getClaimFeed(
+        theme,
+        item,
+        item.addInfo as ClaimAddInfo
+        // navigation
+      );
+    case EntityType.Ledger:
+      return getLedgerFeed(
+        theme,
+        item,
+        item.addInfo as LedgerAddInfo,
+        selectedPrincipal
+        // linkTo
+      );
     default:
       return null;
   }
@@ -162,7 +162,7 @@ const getOrderFeed = (
   isPharma: boolean,
   item: Event,
   addInfo: OrderAddInfo,
-  navigation: any
+  navigation?: any
 ) => {
   return (
     <TouchableOpacity
@@ -444,7 +444,7 @@ const getClaimFeed = (
   theme: Theme,
   item: Event,
   addInfo: ClaimAddInfo,
-  navigation: any
+  navigation?: any
 ) => {
   return (
     <TouchableOpacity

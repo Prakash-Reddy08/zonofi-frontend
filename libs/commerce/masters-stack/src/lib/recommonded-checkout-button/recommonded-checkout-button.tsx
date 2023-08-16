@@ -2,24 +2,24 @@ import React, { useContext, useState, useEffect } from 'react';
 import {
   Button,
   ErrorVariants,
-  Strings,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import SuccessModal from '../success-modal/success-modal';
 import {
+  RecommendedProducts,
   dispatch,
-  getNavigateFunctions,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
+  openCartModal,
   showToast,
   useAppSelector,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { Text } from 'react-native';
 interface Props {
-  selectedProducts: { productVariantId: number; quantity: number }[];
+  selectedProducts: RecommendedProducts[];
 }
 
 export const RecommondedCheckoutButton = ({ selectedProducts }: Props) => {
@@ -28,14 +28,16 @@ export const RecommondedCheckoutButton = ({ selectedProducts }: Props) => {
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const navigateFunctions = useAppSelector(getNavigateFunctions);
   const postAddToCartItems = () => {
     postCart({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       body: {
         customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
-        lines: selectedProducts,
+        lines: selectedProducts.map((product) => ({
+          productVariantId: product.productVariantId,
+          quantity: product.recommendedQty
+        })),
       },
     });
   };
@@ -69,11 +71,11 @@ export const RecommondedCheckoutButton = ({ selectedProducts }: Props) => {
       }}
     >
       <strong>Recommended </strong> with {selectedProducts.length}{' '}
-      {selectedProducts.length > 1 ? `SKU's` : 'SKU'} has been created and
-      submitted successfully.
+      {selectedProducts.length > 1 ? `SKU's` : 'SKU'} has been added to Cart
+      successfully.
     </Text>
   );
-  
+
   return (
     <>
       <Button
@@ -114,10 +116,10 @@ export const RecommondedCheckoutButton = ({ selectedProducts }: Props) => {
           setOpenSuccessModal(false);
         }}
         successMessage={successMessage}
-        buttonText={'Go to Orders'}
+        buttonText={'Go to Cart'}
         onButtonPress={() => {
           setOpenSuccessModal(false);
-          navigateFunctions.navigateToOrders();
+          dispatch(openCartModal())
         }}
       />
     </>

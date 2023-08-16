@@ -227,7 +227,7 @@ const TeamDetails = (props: TeamListProps) => {
               styles.textInputStyle,
               fontConfig.default.segoeRegular,
               { color: theme.text.primary },
-              { paddingLeft: 3 },
+              { paddingLeft: 3, paddingTop: 8, marginRight: 7 },
             ]}
             title="Enter Mobile Number"
             disabled={false}
@@ -305,7 +305,7 @@ const TeamDetails = (props: TeamListProps) => {
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
-                { color: theme.text.primary },
+                { color: theme.text.primary, marginLeft: 20 },
               ]}
               title="Enter Full Name"
               // isDeleteIconVisible={
@@ -334,8 +334,9 @@ const TeamDetails = (props: TeamListProps) => {
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
-                { color: theme.text.primary },
+                { color: theme.text.primary},
               ]}
+              
               title="Enter Another Mobile Number"
               isMobileNumber
               countryCode={
@@ -475,10 +476,15 @@ const styles = EStyleSheet.create({
     borderWidth: 1,
     height: '50rem',
     borderRadius: '6rem',
-    paddingTop: '20rem',
     marginTop: 18,
     width: 320,
-    left: 15,
+    left: 15,  
+     borderColor: '#34353e',
+    paddingTop: '10rem',
+    marginBottom: 25,
+    marginRight: 15,
+
+
   },
 
   inputContainerStyleN: {
@@ -541,6 +547,7 @@ const styles = EStyleSheet.create({
     width: 320,
     borderColor: '#29346280',
     marginRight: 15,
+    zIndex: 420000000,
   },
 });
 

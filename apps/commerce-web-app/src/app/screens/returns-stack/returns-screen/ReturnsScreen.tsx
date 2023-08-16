@@ -18,6 +18,7 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   getSelectedFilterIds,
   getSelectedFilterValues,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -33,7 +34,6 @@ import {
   updatePaginationKey,
   getNavigateFunctions,
   FetchReturnOrdersResponse,
-  useGetManualReturnsMutation,
   clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -45,14 +45,16 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { ROUTES } from '../../../navigation';
 import { useNavigate } from 'react-router-dom';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  UseTableConfigSelector,
+} from '@zonofi/seller-utilities';
 
 export const ReturnsScreen: React.FC = () => {
   //Constant Variables
   const currentTheme = useContext(ThemeContext);
   const navigate = useNavigate();
   const { theme } = currentTheme;
-  const tabs = ['All', 'Drafts'];
 
   //State Variables
   const [selectedTab, setSelectedTab] = useState(0);
@@ -83,7 +85,6 @@ export const ReturnsScreen: React.FC = () => {
   const [searchReturns, setSearchReturns] =
     useState<FetchReturnOrdersResponse>();
   const [eventType, setEventType] = useState('');
-  const [fetchManualReturn, manualReturn] = useGetManualReturnsMutation();
 
   const returnsAllColumnConfig = UseTableConfigSelector('Returns');
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -91,6 +92,9 @@ export const ReturnsScreen: React.FC = () => {
     () => (eventType !== 'searchTerm' && response?.isLoading) || false,
     [response?.isLoading, eventType]
   );
+
+  const loggedInUserType = useGetLoggedInUserType();
+  const tabs = cfaView ? ['All', 'Pending for Approval'] : ['All', 'Drafts'];
 
   //State Variables Functions
   const onSelectPage = (pageSize: number) => {
@@ -109,9 +113,8 @@ export const ReturnsScreen: React.FC = () => {
 
   const navigatePage = (item) => {
     if (item.buttonName === 'Manual Returns') {
-      if (!_.isEmpty(manualReturn?.data?.returnOrders)) {
-        const temp = manualReturn?.data?.returnOrders[0];
-        handleNavigate(temp?.id);
+      if (cfaView) {
+        navigateFunctions.navigateToCreateManualReturn();
       } else {
         setPostSelectionNavigateTo('manual');
         setOpenSelectionModal(true);
@@ -123,21 +126,20 @@ export const ReturnsScreen: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    if (selectedPrincipal.type === 'P') {
-      fetchManualReturn({
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-        customerId: selectedPrincipal?.inviteId,
-        userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
-      });
-    }
-  }, [selectedPrincipal]);
-
   const handleNavigate = (id: number, customerId?: string) => {
-    if (!cfaView) {
+    if (loggedInUserType === 'distributor') {
       navigate(
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
           ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)
+      );
+    } else if (loggedInUserType === 'principal') {
+      navigate(
+        `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+          id
+        )}?customerId=${customerId}`,
+        {
+          state: { selectedTab, pageNo },
+        }
       );
     } else {
       navigate(
@@ -249,7 +251,6 @@ export const ReturnsScreen: React.FC = () => {
       if (!selectedPrincipal.sellerId || !pageNo || !pageDetails) {
         return;
       }
-      const cfaView = selectedPrincipal.isCfa;
       const selectedImportSources = getSelectedValues(
         ListInputItemOptions.importSources
       );
@@ -259,7 +260,11 @@ export const ReturnsScreen: React.FC = () => {
       );
 
       const filters = {
-        ...(selectedTab === 1 ? { status: ['DRAFT'] } : {}),
+        ...(selectedTab === 1
+          ? {
+              status: cfaView ? ['SUBMITTED', 'IN_REVIEW'] : ['DRAFT'],
+            }
+          : {}),
         ...(selectedImportSources.length > 0
           ? { importSources: selectedImportSources }
           : {}),
@@ -391,7 +396,7 @@ export const ReturnsScreen: React.FC = () => {
             setOpen: setOpenCalender,
           }}
           extraJSXElements={
-            !cfaView
+            !cfaView && selectedPrincipal.type === 'P'
               ? [
                   <CommonHeaderButtonDropdown
                     title="Create Return"

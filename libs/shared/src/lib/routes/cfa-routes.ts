@@ -20,6 +20,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
   ORDERS_VIEW_DETAILS: '/admin/orders/:id',
   TRACK_PO_VIEW_DETAILS: '/admin/orders/poFiles/:id',
   MANUAL_ORDER_SELECT_CUSTOMER: '/admin/orders/place-order/manual',
+  MANUAL_RETURN_SELECT_CUSTOMER: '/admin/returns/place-order/manual',
   CUSTOMERS_MANUAL_ORDER: '/admin/place-order/customers/manual',
   CUSTOMERS_UPLOAD_ORDER: '/admin/place-order/customers/upload',
   UPLOAD_ORDER: '/admin/orders/place-order/upload',

@@ -12,6 +12,7 @@ import {
   ColumnKey,
   DropDownOptions,
   ErrorVariants,
+  Strings,
   ThemeContext,
   getFormattedAmount,
 } from '@zonofi/shared';
@@ -21,6 +22,7 @@ import React, {
   useContext,
   useState,
   useEffect,
+  useMemo,
 } from 'react';
 import {
   ActivityIndicator,
@@ -32,7 +34,7 @@ import { View, Text } from 'react-native';
 import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { StyleSheet } from 'react-native';
-import { isEmpty, isNaN } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 interface Props {
@@ -40,6 +42,7 @@ interface Props {
   setData: Dispatch<SetStateAction<Products[]>>;
   isLoading: boolean;
   isError: boolean;
+  isUninitialized: boolean;
   selectedIds: number[];
   setSelectedIds: Dispatch<SetStateAction<number[]>>;
   onOpenDrawer: (productId: number) => void;
@@ -112,14 +115,15 @@ const SkuCodeAndProductTitleCell = ({
 export const RecommendedProductsList: React.FC<Props> = ({
   data,
   setData,
-  selectedIds,
-  setSelectedIds,
   isLoading,
   isError,
+  isUninitialized,
   onOpenDrawer,
   columnConfig,
   error,
   selectedCfa,
+  selectedIds,
+  setSelectedIds,
 }) => {
   const [sortBy, setSortBy] = useState('stock');
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -137,13 +141,23 @@ export const RecommendedProductsList: React.FC<Props> = ({
     const [isEdit, setIsEdit] = useState(false);
     const [updateRecProduct, updatedRecProductRes] =
       useUpdateRecommendedProductMutation();
+    const getDefaultValueIfNotExists = (
+      value: number | undefined,
+      defaultValue: number
+    ) => {
+      return isUndefined(value) || value === 0 ? defaultValue : value;
+    };
 
+    const qtyMultiplier = useMemo(
+      () => getDefaultValueIfNotExists(product?.packSize, 1),
+      [product]
+    );
     const updateHandler = () => {
       updateRecProduct({
         workspaceId: selectedPrincipal?.sellerId,
         body: {
           sku: product.skuCode,
-          quantity: text,
+          quantity: Math.ceil(text / qtyMultiplier) * qtyMultiplier,
           fulFillmentLocationId: selectedCfa?.id || '',
           stock: product.currentStock,
           sales: product.sales,
@@ -230,12 +244,12 @@ export const RecommendedProductsList: React.FC<Props> = ({
           image: (
             <TouchableOpacity
               onPress={() => {
-                if (selectedIds.includes(product?.productVariantId)) {
+                if (selectedIds.includes(product.productVariantId)) {
                   setSelectedIds(
-                    selectedIds.filter((id) => id !== product?.productVariantId)
+                    selectedIds.filter((id) => id !== product.productVariantId)
                   );
                 } else {
-                  setSelectedIds([...selectedIds, product?.productVariantId]);
+                  setSelectedIds([...selectedIds, product.productVariantId]);
                 }
               }}
               style={{
@@ -245,7 +259,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
             >
               <Image
                 source={{
-                  uri: selectedIds.includes(product?.productVariantId)
+                  uri: selectedIds.includes(product.productVariantId)
                     ? SVGS.Checked
                     : SVGS.DefaultCheck,
                 }}
@@ -271,13 +285,13 @@ export const RecommendedProductsList: React.FC<Props> = ({
           Number(product?.adjustments?.[0]?.lineDiscount)
         ),
         stock: product.currentStock ?? '-',
-        sales: getFormattedAmount(Number(product.unitSalePrice)),
-        ptr: getFormattedAmount(Number(product.linePrice)),
-        pts: getFormattedAmount(Number(product.unitSalePrice)),
+        sales: getFormattedAmount(Number(product.linePrice)),
+        ptr: getFormattedAmount(Number(product.unitSalePrice)),
+        pts: getFormattedAmount(Number(product.unitPrice)),
         margin: product.marginValue ? (
           <View>
             <Text style={styles.marginWrapper}>
-              {getFormattedAmount(Number(product.marginValue))}
+              {product.marginPercentage + '%'}
             </Text>
             <Text
               style={[
@@ -287,7 +301,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
                 },
               ]}
             >
-              {product.marginPercentage + '%'}
+              {getFormattedAmount(Number(product.marginValue))}
             </Text>
           </View>
         ) : (
@@ -317,7 +331,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
       if (selectedIds?.length === data?.length) {
         setSelectedIds([]);
       } else {
-        setSelectedIds(data.map((product) => product?.productVariantId));
+        setSelectedIds(data.map((product) => product.productVariantId));
       }
     },
   };
@@ -332,36 +346,49 @@ export const RecommendedProductsList: React.FC<Props> = ({
     checkboxData
   );
 
-  return isLoading ? (
-    <EmptyView
-      icon={
-        <Icon
-          type="ionicon"
-          name="sync-circle-outline"
-          size={64}
-          style={{
-            color: '#BFC0C2',
+  return (
+    <>
+      <AllInclusiveTable
+        data={getRowCellDataMap(data) ?? []}
+        columns={columns}
+      />
+      {!isError && !isLoading && !isUninitialized && isEmpty(data) && (
+        <EmptyView
+          image={SVGS.NoProducts}
+          header={'No Recommended Products Found'}
+        />
+      )}
+      {isLoading && isEmpty(data) && (
+        <EmptyView
+          icon={
+            <Icon
+              type="ionicon"
+              name="sync-circle-outline"
+              size={64}
+              style={{
+                color: '#BFC0C2',
+              }}
+            />
+          }
+          header={'Fetching Products...'}
+          headerStyle={{
+            ...theme.fontConfig.italic,
           }}
         />
-      }
-      header={'Fetching Products...'}
-      headerStyle={{
-        ...theme.fontConfig.italic,
-      }}
-    />
-  ) : isError ? (
-    <EmptyView
-      image={SVGS.NoProducts}
-      header={getErrorMessage(error?.data?.message)}
-    />
-  ) : isEmpty(data) ? (
-    <EmptyView
-      image={SVGS.OtherNoProducts}
-      header={`Please provide the necessary information for Sales days and Qty multiplier,
-       then select "Generate Order" to view the list of products.`}
-    />
-  ) : (
-    <AllInclusiveTable data={getRowCellDataMap(data) ?? []} columns={columns} />
+      )}
+      {isError && isEmpty(data) && (
+        <EmptyView
+          image={SVGS.NoProducts}
+          header={getErrorMessage(error?.data?.message)}
+        />
+      )}{' '}
+      {isUninitialized && (
+        <EmptyView
+          image={SVGS.OtherNoProducts}
+          header={Strings.RECOMMENDED_PRODUCTS_TEXT}
+        />
+      )}
+    </>
   );
 };
 
