@@ -334,7 +334,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           returnLines?.map(
             (x) =>
               x?.selectedInvoice?.listPrice ||
-              Number(x?.selectedBatch?.listPrice)
+              Number(x?.selectedBatch?.listPrice) * x.quantity
           )
         )}
         skuCount={
