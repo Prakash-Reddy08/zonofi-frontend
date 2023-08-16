@@ -35,6 +35,7 @@ export enum NotificationType {
   
   export enum AppId {
     order = 'ORDAPP01',
+    claim = 'CLMAPP01',
   }
   export interface Notification_ {
     notificationType: NotificationType;
