@@ -155,8 +155,8 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     {
       id: 'cfa',
       heading: isCfa ? 'DT Name' : 'CFA Name',
-      value: cfaName ?? '-',
-      underline: !_.isUndefined(cfaName),
+      value: (isCfa ? createdByName : cfaName) || '-',
+      underline: !_.isUndefined(isCfa ? createdByName : cfaName),
       color: colors.steelBlue.color,
     },
   ];
