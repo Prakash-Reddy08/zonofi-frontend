@@ -8,6 +8,7 @@ import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { ClaimEmptyState } from './ClaimEmptyStateView';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 interface CardProps {
   variant: CardVariants;
@@ -72,6 +73,8 @@ export const Card: React.FC<CardProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
+
   const renderHeader = (type) => {
     let headerLeft = '';
     let headerRight = '';
@@ -82,7 +85,7 @@ export const Card: React.FC<CardProps> = ({
         headerRight = 'Order Number';
       }
     } else if (type === CardVariants.CLAIMS) {
-      headerLeft = 'Latest Return';
+      headerLeft = isPharma ? 'Latest Return' : 'Latest Claim';
       if (!isEmpty) {
         headerRight = 'Claims Number';
       }
@@ -499,13 +502,13 @@ const styles = StyleSheet.create({
   },
   highLight: {
     marginTop: '3%',
-    height: 2
+    height: 2,
   },
   headerRight: {
     textAlign: 'right',
     fontWeight: 'bold',
     fontSize: 14,
-    paddingRight: 5
+    paddingRight: 5,
   },
   title: {
     opacity: 0.8,
@@ -520,7 +523,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     width: '100%',
     minHeight: 100,
-    marginTop: 'auto'
+    marginTop: 'auto',
   },
   detailsColumn: {
     width: '40%',
@@ -543,7 +546,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'center',
-    paddingVertical: 10
+    paddingVertical: 10,
   },
   bannerStyle: {
     flexDirection: 'row',
@@ -554,7 +557,7 @@ const styles = StyleSheet.create({
   },
   bannerText: {
     fontSize: 10,
-    color: colors.white.color
+    color: colors.white.color,
   },
   subHeaderRight: {
     flexDirection: 'row',
@@ -601,15 +604,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   infoContainer: {
-    paddingBottom: 15
+    paddingBottom: 15,
   },
   footerRoot: {
     width: '100%',
     paddingHorizontal: 15,
     minHeight: 50,
-    marginBottom: 'auto'
+    marginBottom: 'auto',
   },
   detailsRoot: {
     flex: 1,
-  }
+  },
 });
