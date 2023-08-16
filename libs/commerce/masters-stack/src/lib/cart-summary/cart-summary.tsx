@@ -13,7 +13,7 @@ import { View, Text } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { Divider } from 'react-native-paper';
-import { PoFile, PoSummary } from '@zonofi/seller-rtk-store';
+import { PoFile, PoSummary, RecommendedProducts } from '@zonofi/seller-rtk-store';
 import CheckoutButton from '../checkout-button/checkout-button';
 import RecommondedCheckoutButton from '../recommonded-checkout-button/recommonded-checkout-button';
 
@@ -25,7 +25,7 @@ export interface CartSummaryProps {
   orderType?: OrderImportSourceEnum;
   orderData?: PoFile[];
   isRecommended?: boolean;
-  selectedProducts?: { productVariantId: number; quantity: number }[];
+  selectedProducts?: RecommendedProducts[];
 }
 
 export const CartSummary: React.FC<CartSummaryProps> = ({
@@ -44,9 +44,9 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
     {
       id: 'skuCount',
       header: Strings.SKU_COUNT,
-      value: summary?.totalSKUCount ?? '-',
+      value: summary?.totalSKUCount ?? 0,
     },
-    { id: 'totalFreeItems', header: Strings.TOTAL_FREE_ITEMS, value: '-' },
+    { id: 'totalFreeItems', header: Strings.TOTAL_FREE_ITEMS, value: summary?.totalFreeItems ?? 0 },
     {
       id: 'totalOrderValue',
       header: Strings.TOTAL_ORDER_VALUE,

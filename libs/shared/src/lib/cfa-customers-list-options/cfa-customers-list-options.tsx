@@ -3,21 +3,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ThemeContext } from '../contexts/ThemeContext';
 import Popup from 'reactjs-popup';
 import { colors } from '../colors/colors';
-import CustomSvg from '../custom-svg/custom-svg';
 
 /* eslint-disable-next-line */
 export interface cfaCustomersListProps {
-  navigate: () => void;
-  searchLargeIcon: any;
-  uploadIcon: any;
-  onClickUploadFile: () => void;
+  options: { icon: JSX.Element; text: string; action: () => void }[];
 }
 
 export const CfaCustomersListOptions: React.FC<cfaCustomersListProps> = ({
-  navigate,
-  searchLargeIcon,
-  uploadIcon,
-  onClickUploadFile,
+  options,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -49,41 +42,24 @@ export const CfaCustomersListOptions: React.FC<cfaCustomersListProps> = ({
           borderStyle: 'solid',
         }}
       >
-        <Pressable onPress={navigate} style={[]}>
-          <View style={[styles.listItem]}>
-            <CustomSvg
-              svg={searchLargeIcon}
-              colors={{ fill: theme.text.primary }}
-            />
-            <Text
-              style={[
-                styles.listText,
-                {
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-            >
-              Search and Add Products
-            </Text>
-          </View>
-        </Pressable>
-        <Pressable onPress={onClickUploadFile} style={[]}>
-          <View style={[styles.listItem]}>
-            <CustomSvg svg={uploadIcon} colors={{ fill: theme.text.primary }} />
-            <Text
-              style={[
-                styles.listText,
-                {
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-            >
-              Upload File
-            </Text>
-          </View>
-        </Pressable>
+        {options.map((item, index) => (
+          <Pressable onPress={item.action} key={index}>
+            <View style={styles.listItem}>
+              {item.icon}
+              <Text
+                style={[
+                  styles.listText,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                {item.text}
+              </Text>
+            </View>
+          </Pressable>
+        ))}
       </View>
     </Popup>
   );

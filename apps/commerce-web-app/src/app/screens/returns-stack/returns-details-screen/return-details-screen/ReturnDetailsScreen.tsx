@@ -74,9 +74,10 @@ export const ReturnDetailScreen: React.FC = () => {
         setIsEdit(response?.data?.status === 'SUBMITTED');
       }
       if (!_.isEmpty(response?.data?.lines)) {
-        const temp: CreateReturnData[] = response?.data?.lines.map((x) => {
+        const temp: CreateReturnData[] = response?.data?.lines.map((x, i) => {
           let obj: CreateReturnData = {
-            id: x.batchId,
+            id: i,
+            returnOrderLineId: x.id,
             selectedBatch: {
               id: x.batchId,
               batchCode: x.batchNumber,
@@ -85,14 +86,18 @@ export const ReturnDetailScreen: React.FC = () => {
               listPrice: x.unitPrice,
             },
             productVariant: {
-              id: x.productVariant.id,
+              id: x.productVariantId,
               sku: x.productVariant.sku,
               name: x.productVariant.name,
             },
             quantity: x.quantity,
             deleted: false,
-            type: x.returnType,
-            status: x.status,
+            returnType:
+              x.returnType || (x.category === 'expired' ? 'IP' : 'NS'),
+            status: ['APPROVED', 'REJECTED'].includes(x.status)
+              ? x.status
+              : 'APPROVED',
+            cfaType: x.cfaType,
           };
           if (
             x?.invoiceLineSummary?.invoiceLines &&
@@ -115,7 +120,7 @@ export const ReturnDetailScreen: React.FC = () => {
     [response?.isLoading, eventType]
   );
 
-  return draftReturn || _.isNaN(returnId) ? (
+  return draftReturn || _.isNaN(returnId) || isEdit ? (
     <ManualReturnScreen
       isEdit={isEdit}
       setIsEdit={setIsEdit}
@@ -130,6 +135,8 @@ export const ReturnDetailScreen: React.FC = () => {
               cfaName: allDetails?.cfaName,
               createdBy: allDetails?.createdByName,
               createdAt: allDetails?.createdAt,
+              status: allDetails?.status,
+              customerId: allDetails?.customerId,
             }
           : undefined
       }

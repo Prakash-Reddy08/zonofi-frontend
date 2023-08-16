@@ -99,13 +99,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     return '-';
   };
 
-  useEffect(() => {
-    const temp = data.map((x) => {
-      return { ...x, type: x.type || typeList(x.selectedBatch.category)[0].id };
-    });
-    setData(temp);
-  }, []);
-
   const columns = useReactTableCell(
     columnConfig,
     () => {},
@@ -115,7 +108,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     () => {}
   );
 
-  const handleChange = (txt: string, id: string, field: string) => {
+  const handleChange = (txt: string, id: number, field: string) => {
     const temp = data.map((x) => {
       if (x.id === id) {
         switch (field) {
@@ -136,7 +129,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     setData(temp);
   };
 
-  const handleSelect = (id: string, selectedId: string, field: string) => {
+  const handleSelect = (id: number, selectedId: string, field: string) => {
     const temp = data.map((x) => {
       if (x.id === id) {
         switch (field) {
@@ -161,7 +154,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             }
             return x;
           case 'type':
-            return { ...x, type: selectedId };
+            return { ...x, returnType: selectedId };
           case 'status':
             return { ...x, status: selectedId };
           default:
@@ -197,7 +190,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   id: item?.selectedBatch?.id,
                   mainText: item?.selectedBatch?.batchCode,
                 },
-                onSelect: (id: string, selectedId: string) =>
+                onSelect: (id: number, selectedId: string) =>
                   handleSelect(id, selectedId, 'batch'),
               }
             : item?.selectedBatch.batchCode,
@@ -230,7 +223,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               ? _.isEmpty(item.selectedBatch?.invoiceLines)
                 ? {
                     default: item?.selectedInvoice?.invoiceNumber,
-                    handleChange: (text: string, id: string) =>
+                    handleChange: (text: string, id: number) =>
                       handleChange(text, id, 'invoice'),
                     placeHolder: 'Enter invoice no.',
                   }
@@ -240,7 +233,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                       id: item?.selectedInvoice?.invoiceId,
                       mainText: item?.selectedInvoice?.invoiceNumber,
                     },
-                    onSelect: (id: string, selectedId: string) =>
+                    onSelect: (id: number, selectedId: string) =>
                       handleSelect(id, selectedId, 'invoice'),
                   }
               : item?.selectedInvoice?.invoiceNumber || '-',
@@ -253,7 +246,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           quantity: isEdit
             ? {
                 default: item?.quantity ?? 0,
-                handleChange: (text: string, id: string) =>
+                handleChange: (text: string, id: number) =>
                   handleChange(text, id, 'returnQty'),
               }
             : item?.quantity ?? 0,
@@ -273,7 +266,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 disable: true,
                 selectedValue:
                   statusList.find((x) => x.id === item.status) || statusList[0],
-                onSelect: (id: string, selectedId: string) =>
+                onSelect: (id: number, selectedId: string) =>
                   handleSelect(id, selectedId, 'status'),
               }
             : item?.status || '-',
@@ -283,12 +276,12 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 disable: true,
                 selectedValue:
                   typeList(item?.selectedBatch?.category).find(
-                    (x) => x.id === item.type
+                    (x) => x.id === item.returnType
                   ) || typeList(item?.selectedBatch?.category)[0],
-                onSelect: (id: string, selectedId: string) =>
+                onSelect: (id: number, selectedId: string) =>
                   handleSelect(id, selectedId, 'type'),
               }
-            : getReturnType(item?.type || ''),
+            : getReturnType(item?.returnType || ''),
           actions: null,
           // <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           //   <Image

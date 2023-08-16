@@ -373,8 +373,8 @@ export enum FilterType {
 }
 
 export enum CategoryEnum {
-  NotExpired = 'NotExpired',
-  Expired = 'Expired',
+  NotExpired = 'NE',
+  Expired = 'E',
 }
 
 export enum NotExpiredReturnType {

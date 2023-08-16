@@ -5,7 +5,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import {
   ReturnDetailsHeader,
   ReturnDetailsSummary,
-  ReturnDraftList,
 } from '@zonofi/commerce-masters-stack';
 import {
   LinearGradientCard,
@@ -16,6 +15,7 @@ import {
   ALL_ROUTES_VARIABLES,
   ALL_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -39,7 +39,10 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  UseTableConfigSelector,
+} from '@zonofi/seller-utilities';
 
 interface OtherReturnDetailsScreenProps {
   isEdit: boolean;
@@ -75,6 +78,8 @@ export const OtherReturnDetailsScreen: React.FC<
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const loggedInUserType = useGetLoggedInUserType();
 
   //State Variables
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -117,7 +122,11 @@ export const OtherReturnDetailsScreen: React.FC<
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
-    if (!selectedPrincipal?.isCfa) {
+    if (loggedInUserType === 'principal') {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST, {
+        state: { parentPath: location.pathname },
+      });
+    } else if (!selectedPrincipal?.isCfa) {
       selectedPrincipalName &&
         navigate(
           ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
@@ -156,8 +165,6 @@ export const OtherReturnDetailsScreen: React.FC<
     >
       <ReturnDetailsHeader
         id={returnDetails?.id}
-        isNew={false}
-        isEmpty={false}
         isEdit={isEdit}
         setIsEdit={setIsEdit}
         refNumber={returnDetails?.refOrderNumber}
@@ -165,6 +172,8 @@ export const OtherReturnDetailsScreen: React.FC<
         goBack={goBack}
         cfaId={returnDetails?.cfaId}
         returnLines={returnLines}
+        setReturnLines={setReturnLines}
+        customerId={returnDetails?.customerId}
       />
       <ReturnDetailsSummary
         status={'draft'}
@@ -221,23 +230,14 @@ export const OtherReturnDetailsScreen: React.FC<
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : !_.isEmpty(returnDetails?.lines) ? (
-                isEdit ? (
-                  <ReturnDraftList
-                    columnConfig={createColumnConfig}
-                    data={returnLines}
-                    setData={setReturnLines}
-                    isEdit={isEdit}
-                  />
-                ) : (
-                  <ReturnsDetailsList
-                    data={returnDetails?.lines}
-                    isEdit={isEdit}
-                    setSortBy={setSortBy}
-                    sortDirection={sortDirection}
-                    setSortDirection={setSortDirection}
-                    columnConfig={columnConfig}
-                  />
-                )
+                <ReturnsDetailsList
+                  data={returnLines}
+                  isEdit={isEdit}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  columnConfig={columnConfig}
+                />
               ) : (
                 <EmptyView
                   image={SVGS.NoProducts}

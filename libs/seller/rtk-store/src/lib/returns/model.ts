@@ -124,25 +124,29 @@ interface ProductVariant {
 export interface CreateReturnRequest {
   sellerWorkspace: string;
   customerId: string;
-  cfaId: string;
+  cfaId?: string;
   importSource: string;
   orderPlacedAt: string;
+  returnOrderId?: number;
   lines: CreateReturnLine[];
 }
 
 export interface CreateReturnData {
-  id: string;
+  id: number;
+  returnOrderLineId?: number;
   batches?: BatchSearchResponse[];
   selectedBatch: BatchSearchResponse;
   productVariant: { id: number; sku: string; name: string };
   selectedInvoice?: InvoiceLine;
   quantity: number;
   deleted: boolean;
-  type?: string;
+  returnType?: string;
   status?: string;
+  cfaType?: string;
 }
 
 export interface CreateReturnLine {
+  returnOrderLineId?: number;
   productVariantId: number;
   sku?: string;
   invoiceId?: string;
@@ -151,6 +155,8 @@ export interface CreateReturnLine {
   quantity: number;
   invoiceNumber?: string;
   category: string;
+  returnType?: string;
+  status?: string;
 }
 
 export interface ReturnOrder {
@@ -188,30 +194,15 @@ export interface ReturnOrderLine {
   quantity: number;
   erpOrderNumber: string;
   sku: string;
-  lines: ReturnLine[];
   productVariant?: ProductVariant;
   unitPrice: string;
   invoiceLineSummary: invoiceLineSummary;
   returnType?: string;
   status?: string;
-}
-
-export interface ReturnLine {
-  batchId: string;
-  cfaType: null;
-  category: string;
-  createdAt: Date;
-  updatedAt: Date;
-  quantity: number;
-  erpOrderNumber: null;
-  sku: null;
-  status: string;
   returnOrderId: number;
-  unitPrice: number;
   linePrice: number;
   id: number;
   productVariantId: number;
-  productVariant: ProductVariant;
 }
 
 interface ProductVariant {
@@ -262,8 +253,8 @@ export interface FetchReturnOrderDetailsResponse {
   importSource: string;
   lines?: ReturnOrderLine[];
   invoiceLineSummary?: ReturnInvoiceLineSummary;
-  batchNumberList:string[];
-  statusList:string[];
+  batchNumberList: string[];
+  statusList: string[];
 }
 
 export interface ReturnInvoiceLineSummary {
@@ -295,8 +286,12 @@ export interface UpdateReturnRequest {
 }
 
 export interface UpdateReturnLine {
-  productVariantId: number;
+  batchCode?: string;
+  category: string;
+  productVariantId?: number;
   quantity: number;
   returnType: string;
   status: string;
+  returnOrderLineId?: number;
+  batchId?: string;
 }

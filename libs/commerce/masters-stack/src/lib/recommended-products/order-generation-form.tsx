@@ -288,8 +288,8 @@ export const OrderGenerationForm = ({
             inventoryDays: selectedSalesDay?.id || '',
             multiplier: qtyMultiplier,
             customerId: selectedPrincipal.inviteId,
-            pageNo,
-            pageSize,
+            pageNo: 1,
+            pageSize: 10,
           });
         }}
         disabled={isDisableButton}

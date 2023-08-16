@@ -1,5 +1,4 @@
 import { Api } from '../api/root-api';
-import _ from 'lodash';
 import {
   FetchReturnOrdersResponse,
   GetReturnsRequest,
@@ -87,7 +86,11 @@ export const returnsApi = Api.injectEndpoints({
     }),
     getReturnDetails: builder.mutation<
       FetchReturnOrderDetailsResponse,
-      { body: GetReturnOrderRequest; workSpaceId: string, dispatchFilters?: boolean }
+      {
+        body: GetReturnOrderRequest;
+        workSpaceId: string;
+        dispatchFilters?: boolean;
+      }
     >({
       query: (args) => ({
         url: `claims/return-orders/details/${args.workSpaceId}`,
@@ -144,7 +147,7 @@ export const returnsApi = Api.injectEndpoints({
       },
     }),
     createReturn: builder.mutation<
-      { returnOrder: ReturnOrder; errors: [] },
+      { returnOrder: ReturnOrder; errors: any[] },
       CreateReturnRequest
     >({
       query(arg) {
@@ -156,7 +159,10 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
-    submitReturnByCustomer: builder.mutation<ReturnOrder, SubmitReturnRequest>({
+    submitReturnByCustomer: builder.mutation<
+      { returnOrder: ReturnOrder; errors: any[] },
+      SubmitReturnRequest
+    >({
       query(arg) {
         const { sellerWorkspace, ...body } = arg;
         return {
@@ -176,37 +182,14 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
-    getManualReturns: builder.mutation<
-      FetchReturnOrdersResponse,
-      {
-        sellerWorkspaceId: string;
-        customerId: string;
-        userType: string;
-      }
+    updateReturn: builder.mutation<
+      { returnOrder: FetchReturnOrderDetailsResponse; errors: any[] },
+      UpdateReturnRequest
     >({
-      query(arg) {
-        const { sellerWorkspaceId, ...params } = arg;
-        const body = {
-          ...params,
-          filters: {
-            importSources: ['manual'],
-            status: ['DRAFT'],
-          },
-          pageNo: 1,
-          pageSize: 10,
-        };
-        return {
-          url: `claims/return-orders/list/${sellerWorkspaceId}`,
-          method: 'POST',
-          body: body,
-        };
-      },
-    }),
-    updateReturn: builder.mutation<any, UpdateReturnRequest>({
       query(args) {
         const { sellerWorkspaceId, ...body } = args;
         return {
-          url: `claims/return-orders/update/return-order/${sellerWorkspaceId}`,
+          url: `claims/return-orders/update/${sellerWorkspaceId}`,
           method: 'POST',
           body: body,
         };
@@ -222,6 +205,5 @@ export const {
   useGetReturnDetailsMutation,
   useSubmitReturnByCustomerMutation,
   useDeleteReturnMutation,
-  useGetManualReturnsMutation,
   useUpdateReturnMutation,
 } = returnsApi;

@@ -29,7 +29,7 @@ import {
   LoadingSpinner,
   Strings,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { StyleSheet, Text, View } from 'react-native';
 import { CustomHeader } from '@zonofi/seller-design-system';
@@ -37,19 +37,22 @@ import moment from 'moment';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
 
+interface ReturnDetails {
+  id: number;
+  refNumber: string;
+  cfaId: string;
+  cfaName: string;
+  createdBy: string;
+  createdAt: string;
+  status: string;
+  customerId: string;
+}
 interface ManualReturnScreenProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
   returnLines: CreateReturnData[];
   setReturnLines: (val: CreateReturnData[]) => void;
-  returnDetails?: {
-    id: number;
-    refNumber: string;
-    cfaId: string;
-    cfaName: string;
-    createdBy: string;
-    createdAt: string;
-  };
+  returnDetails?: ReturnDetails;
 }
 
 export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
@@ -63,7 +66,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const { theme } = currentTheme;
 
   const navigate = useNavigate();
-  const location = useLocation();
 
   const createColumnConfig = UseTableConfigSelector('ManualReturn');
   const submitColumnConfig = UseTableConfigSelector('DraftReturn');
@@ -74,7 +76,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [fetchProducts] = useGetProductsListMutation();
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const selectedPrincipalName = selectedPrincipal?.spaceName;
 
   // const [openCalender, setOpenCalender] = useState(false);
   // const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -87,13 +88,21 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
 
+  const customerId = useMemo(
+    () =>
+      returnDetails?.customerId ||
+      selectedCustomer?.id ||
+      selectedPrincipal?.inviteId,
+    [returnDetails, selectedCustomer, selectedPrincipal?.inviteId]
+  );
+
   const payload: BatchSearchRequest = {
     sellerWorkspace: selectedPrincipal?.sellerId,
     batchCodes: [],
     productVariantIds: [],
     includeProduct: true,
-    includeInvoice: true,
-    customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
+    includeInvoice: false,
+    customerId: customerId,
     doPartialSearch: false,
   };
 
@@ -125,8 +134,9 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         );
 
         if (index === -1) {
+          index = acc.length;
           const newReturnData: CreateReturnData = {
-            id: item.id,
+            id: index,
             batches: [],
             selectedBatch: item,
             productVariant: {
@@ -143,7 +153,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           };
 
           acc.push(newReturnData);
-          index = acc.length - 1;
         }
 
         const curr = acc[index];
@@ -220,10 +229,11 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         const productPromises = searchKeyList.map(async (searchKey) => {
           const product = await fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
-            params: { customerId: selectedPrincipal?.inviteId },
+            params: { customerId: customerId },
             body: { skuCode: searchKey },
           }).unwrap();
-          return product.products[0].productVariants[0].id;
+          if (product.products.length)
+            return product.products[0].productVariants[0].id;
         });
         pvIds = await Promise.all(productPromises);
       }
@@ -289,42 +299,27 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
-    if (!selectedPrincipal?.isCfa) {
-      selectedPrincipalName &&
-        navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.RETURNS_LIST
-        );
-    } else {
-      navigate(ALL_ROUTES.RETURNS_LIST, {
-        state: { parentPath: location.pathname },
-      });
-    }
     dispatch(updateSearchKeyList([]));
     dispatch(updateSearchActive(false));
+    navigate(-1);
   };
 
   return (
     <View style={styles.container}>
       <ReturnDetailsHeader
         id={returnDetails?.id}
-        status={'DRAFT'}
-        isNew={_.isUndefined(returnDetails)}
-        isEmpty={
-          _.isEmpty(returnLines) ||
-          returnLines?.some(
-            (x) => _.isUndefined(x.quantity) || x.quantity === 0
-          )
-        }
+        status={returnDetails?.status || 'DRAFT'}
         isEdit={isEdit}
         setIsEdit={setIsEdit}
         goBack={goBack}
         cfaId={returnDetails?.cfaId || selectedCfa?.id}
         returnLines={returnLines}
         refNumber={returnDetails?.refNumber}
+        setReturnLines={setReturnLines}
+        customerId={returnDetails?.customerId}
       />
       <ReturnDetailsSummary
-        status={'DRAFT'}
+        status={returnDetails?.status || 'DRAFT'}
         createdByName={returnDetails?.createdBy || 'You'}
         createdAt={
           returnDetails?.createdAt
