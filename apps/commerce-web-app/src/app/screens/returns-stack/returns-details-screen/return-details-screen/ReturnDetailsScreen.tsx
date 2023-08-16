@@ -96,7 +96,9 @@ export const ReturnDetailScreen: React.FC = () => {
               x.returnType || (x.category === 'expired' ? 'IP' : 'NS'),
             status: ['APPROVED', 'REJECTED'].includes(x.status)
               ? x.status
-              : 'APPROVED',
+              : x.category === 'expired'
+              ? 'APPROVED'
+              : 'REJECTED',
             cfaType: x.cfaType,
           };
           if (

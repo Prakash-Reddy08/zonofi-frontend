@@ -83,27 +83,24 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             inList={true}
           />
         ),
-        returnOrderNo: (
-          <View>
-            <Text
-              style={{
-                fontSize: 16,
-                color: theme.table.underline,
-                ...theme.fontConfig.regular,
-                padding: 0,
-                margin: 0,
-                marginBottom: 5,
-                textDecorationLine: 'underline',
-              }}
-              onPress={() => handleNavigate(item?.id, item?.customerId)}
-            >
-              {item?.refOrderNumber}
-            </Text>
-            {!_.isEmpty(item?.importSource) ? (
+        returnOrderNo: [
+          <Text
+            style={{
+              fontSize: 16,
+              color: theme.table.underline,
+              ...theme.fontConfig.regular,
+              textDecorationLine: 'underline',
+            }}
+            onPress={() => handleNavigate(item?.id, item?.customerId)}
+          >
+            {item?.refOrderNumber}
+          </Text>,
+          !_.isEmpty(item?.importSource) ? (
+            <View style={{ marginLeft: -4, marginTop: 5 }}>
               <OrderTypeTag type={item?.importSource} category="Return" />
-            ) : null}
-          </View>
-        ),
+            </View>
+          ) : null,
+        ],
         erpOrderNumber: item?.erpOrderNumber ?? '-',
         batchCount: item?.skucount,
         importSource: item?.importSource,

@@ -77,6 +77,7 @@ export const ReturnsScreen: React.FC = () => {
   //RTK state Variables
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const principalView = selectedPrincipal.type === 'S'
   const cfaView = selectedPrincipal.isCfa;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedPrincipalName = selectedPrincipal?.spaceName;
@@ -130,7 +131,7 @@ export const ReturnsScreen: React.FC = () => {
     if (loggedInUserType === 'distributor') {
       navigate(
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)
+        ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)
       );
     } else if (loggedInUserType === 'principal') {
       navigate(
@@ -262,8 +263,8 @@ export const ReturnsScreen: React.FC = () => {
       const filters = {
         ...(selectedTab === 1
           ? {
-              status: cfaView ? ['SUBMITTED', 'IN_REVIEW'] : ['DRAFT'],
-            }
+            status: cfaView ? ['SUBMITTED', 'IN_REVIEW'] : ['DRAFT'],
+          }
           : {}),
         ...(selectedImportSources.length > 0
           ? { importSources: selectedImportSources }
@@ -354,7 +355,7 @@ export const ReturnsScreen: React.FC = () => {
         }}
       >
         <CustomHeader
-          left={['tabs']}
+          left={principalView ? [] : ['tabs']}
           right={[
             'search',
             'filter',
@@ -398,13 +399,13 @@ export const ReturnsScreen: React.FC = () => {
           extraJSXElements={
             !cfaView && selectedPrincipal.type === 'P'
               ? [
-                  <CommonHeaderButtonDropdown
-                    title="Create Return"
-                    data={btnsDropDownList}
-                    navigatePage={navigatePage}
-                    isCfa={false}
-                  />,
-                ]
+                <CommonHeaderButtonDropdown
+                  title="Create Return"
+                  data={btnsDropDownList}
+                  navigatePage={navigatePage}
+                  isCfa={false}
+                />,
+              ]
               : undefined
           }
           search={{
@@ -439,8 +440,8 @@ export const ReturnsScreen: React.FC = () => {
                   isSearchShow
                     ? 'No matching Returns for the applied filter.'
                     : !filterEmpty
-                    ? 'Sorry, we couldn’t find any returns.'
-                    : 'No matching returns for the applied filter.'
+                      ? 'Sorry, we couldn’t find any returns.'
+                      : 'No matching returns for the applied filter.'
                 }
                 subHeader={''}
               />
@@ -461,8 +462,8 @@ export const ReturnsScreen: React.FC = () => {
                 isSearchShow
                   ? 'No matching Drafts for the applied filter.'
                   : !filterEmptyDraft
-                  ? 'Sorry, we couldn’t find any drafts.'
-                  : 'No matching drafts for the applied filter.'
+                    ? 'Sorry, we couldn’t find any drafts.'
+                    : 'No matching drafts for the applied filter.'
               }
               subHeader={''}
             />

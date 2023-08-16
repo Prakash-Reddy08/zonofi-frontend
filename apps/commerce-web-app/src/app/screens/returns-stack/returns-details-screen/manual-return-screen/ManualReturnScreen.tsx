@@ -101,7 +101,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     batchCodes: [],
     productVariantIds: [],
     includeProduct: true,
-    includeInvoice: false,
+    includeInvoice: true,
     customerId: customerId,
     doPartialSearch: false,
   };
@@ -150,6 +150,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               invoiceLines && !_.isEmpty(invoiceLines)
                 ? invoiceLines[0]
                 : undefined,
+            returnType: item.category === 'expired' ? 'IP' : 'NS',
+            status: item.category === 'expired' ? 'APPROVED' : 'REJECTED',
           };
 
           acc.push(newReturnData);
@@ -334,7 +336,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           returnLines?.map(
             (x) =>
               x?.selectedInvoice?.listPrice ||
-              Number(x?.selectedBatch?.listPrice)
+              Number(x?.selectedBatch?.listPrice) * x.quantity
           )
         )}
         skuCount={

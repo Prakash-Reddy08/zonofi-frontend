@@ -7,6 +7,7 @@ import {
   ExpiredReturnType,
   NotExpiredReturnType,
   ThemeContext,
+  colors,
   getFormattedAmount,
 } from '@zonofi/shared';
 import { View, Text } from 'react-native';
@@ -15,6 +16,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import moment from 'moment';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
+import { Divider } from 'react-native-paper';
 
 /* eslint-disable-next-line */
 export interface ReturnsDetailsListProps {
@@ -99,6 +101,27 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         ],
         type: getReturnType(item?.returnType || ''),
         status: item?.status,
+        // footer: (
+        //   <View>
+        //     <Divider
+        //       style={{
+        //         height: 1,
+        //         backgroundColor: colors.gray.opacity10,
+        //         marginVertical: 2,
+        //       }}
+        //     />
+        //     <Text
+        //       style={{
+        //         ...theme.fontConfig.regular,
+        //         fontSize: 10,
+        //         color: colors.gray.primary,
+        //       }}
+        //     >
+        //       {`CFA Comment: `}
+        //       <Text style={{ color: theme.text.primary }}>This is comment</Text>
+        //     </Text>
+        //   </View>
+        // ),
       };
     });
   };
