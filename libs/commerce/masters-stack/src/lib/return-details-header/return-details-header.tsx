@@ -80,7 +80,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const returnId = useMemo(
     () => createResponse?.data?.returnOrder?.id || id || 0,
-    [createResponse?.data, id]
+    [createResponse?.data?.returnOrder?.id, id]
+  );
+
+  const refOrderNumber = useMemo(
+    () => refNumber || createResponse?.data?.returnOrder?.refOrderNumber || '-',
+    [createResponse?.data?.returnOrder?.refOrderNumber, refNumber]
   );
 
   const returnStatus = useMemo(
@@ -88,19 +93,18 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       updateResponse?.data?.returnOrder?.status ||
       createResponse?.data?.returnOrder?.status ||
       status,
-    [updateResponse?.data, createResponse?.data, status]
-  );
-
-  const refOrderNumber = useMemo(
-    () => refNumber || createResponse?.data?.returnOrder?.refOrderNumber || '-',
-    [createResponse?.data, refNumber]
+    [
+      updateResponse?.data?.returnOrder?.status,
+      createResponse?.data?.returnOrder?.status,
+      status,
+    ]
   );
 
   const disableButton =
     _.isEmpty(returnLines) ||
-    Boolean(
-      returnLines?.filter((line) => !line.deleted && line.quantity === 0).length
-    );
+    returnLines.every((x) => x.deleted) ||
+    returnLines.some((x) => !x.deleted && x.quantity === 0);
+
   const onUpdate = (status: string) => {
     const lines = returnLines?.map((item) => {
       let temp: UpdateReturnLine = {
@@ -174,7 +178,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const onDelete = () => {
     deleteReturn({
       sellerWorkspace: selectedPrincipal?.sellerId,
-      customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
+      customerId:
+        customerId || selectedCustomer?.id || selectedPrincipal?.inviteId,
       cfaId: cfaId,
       returnOrderId: returnId,
     });
@@ -182,16 +187,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const onSubmit = () => {
     if (returnId !== 0) {
-      if (isCfa) {
-        onUpdate('APPROVED');
-      } else {
-        submitReturn({
-          sellerWorkspace: selectedPrincipal.sellerId,
-          returnOrderId: returnId,
-          status: 'SUBMITTED',
-          customerId: selectedPrincipal?.inviteId,
-        });
-      }
+      submitReturn({
+        sellerWorkspace: selectedPrincipal.sellerId,
+        returnOrderId: returnId,
+        status: 'SUBMITTED',
+        customerId: selectedPrincipal?.inviteId,
+      });
     }
   };
 
@@ -232,11 +233,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     ) {
       setIsEdit && setIsEdit(false);
       const lines =
-        createResponse.data?.returnOrder.lines ||
+        createResponse.data?.returnOrder?.lines ||
         updateResponse.data?.returnOrder?.lines;
       if (lines && setReturnLines) {
         const temp = lines.map((x, i) => {
           let obj: CreateReturnData;
+          const length = returnLines.length;
           const reqLine = returnLines.find(
             (line) => line.returnOrderLineId === x.id
           );
@@ -257,7 +259,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             };
           } else {
             obj = {
-              id: i,
+              id: length + i,
               returnOrderLineId: x.id,
               selectedBatch: {
                 id: x.batchId,
@@ -419,8 +421,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               <>
                 {hoverButton(0, 'Download', SVGS.Download)}
                 {hoverButton(1, 'Print', SVGS.Download)}
+                {hoverButton(2, 'Delete', SVGS.DeleteIcon, () =>
+                  setDeleteWarning(true)
+                )}
+                <View style={styles.vDivider} />
                 {hoverButton(
-                  2,
+                  3,
                   'Edit',
                   SVGS.CreateIcon,
                   () => setIsEdit && setIsEdit(true)
