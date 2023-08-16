@@ -1,4 +1,5 @@
 import {
+  CfaDistributorSelectionModal,
   CreateReturnSearch,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
@@ -87,6 +88,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
+  const [openSelectionModal, setOpenSelectionModal] = useState(false);
 
   const customerId = useMemo(
     () =>
@@ -217,6 +219,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       batchSearch(pvIds);
     }
   }, [isEdit]);
+
+  useEffect(() => {
+    if (!selectedCfa?.id && !selectedCustomer?.id) {
+      setOpenSelectionModal(true);
+    }
+  }, [selectedCfa, selectedCustomer]);
 
   const handleSearchEnter = async () => {
     if (isEdit && !_.isEmpty(searchKeyList)) {
@@ -401,6 +409,13 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           )}
         </View>
       </LinearGradientCard>
+      <CfaDistributorSelectionModal
+        open={openSelectionModal}
+        onClose={() => setOpenSelectionModal(false)}
+        onSubmit={() => {
+          setOpenSelectionModal(false);
+        }}
+      />
     </View>
   );
 };
