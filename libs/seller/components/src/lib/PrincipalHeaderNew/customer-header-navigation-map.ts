@@ -47,8 +47,8 @@ export const customerHeaderNavigationMap = [
   },
   {
     text: 'Cheque Book',
-    // customerPath: ALL_ROUTES.CHEQUE_BOOK,
+    customerPath: ALL_ROUTES.CHEQUE_BOOK,
     onlyZono: true,
-    disabled: true,
+    disabled: false,
   },
 ];
