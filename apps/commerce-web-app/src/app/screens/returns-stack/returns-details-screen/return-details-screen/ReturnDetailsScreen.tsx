@@ -79,9 +79,6 @@ export const ReturnDetailScreen: React.FC = () => {
       } else {
         setAllDetails(response?.data);
       }
-      if (selectedPrincipal?.isCfa) {
-        setIsEdit(response?.data?.status === 'SUBMITTED');
-      }
       if (!_.isEmpty(response?.data?.lines)) {
         const temp: CreateReturnData[] = response?.data?.lines.map((x, i) => {
           let obj: CreateReturnData = {

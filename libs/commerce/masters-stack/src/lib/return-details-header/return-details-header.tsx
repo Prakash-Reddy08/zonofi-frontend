@@ -407,13 +407,20 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               createResponse?.isLoading
             );
           case 'SUBMITTED':
-            return actionButton(
-              'Save Changes',
-              colors.steelBlue.color,
-              disableButton,
-              () => onUpdate('IN_REVIEW'),
-              updateResponse?.isLoading
-            );
+            return isEdit
+              ? actionButton(
+                  'Save Changes',
+                  colors.steelBlue.color,
+                  disableButton,
+                  () => onUpdate('IN_REVIEW'),
+                  updateResponse?.isLoading
+                )
+              : hoverButton(
+                  3,
+                  'Edit',
+                  SVGS.CreateIcon,
+                  () => setIsEdit && setIsEdit(true)
+                );
           case 'IN_REVIEW':
             return isEdit ? (
               actionButton(
@@ -427,10 +434,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               <>
                 {hoverButton(0, 'Download', SVGS.Download)}
                 {hoverButton(1, 'Print', SVGS.Download)}
-                {hoverButton(2, 'Delete', SVGS.DeleteIcon, () =>
-                  setDeleteWarning(true)
-                )}
-                <View style={styles.vDivider} />
                 {hoverButton(
                   3,
                   'Edit',
