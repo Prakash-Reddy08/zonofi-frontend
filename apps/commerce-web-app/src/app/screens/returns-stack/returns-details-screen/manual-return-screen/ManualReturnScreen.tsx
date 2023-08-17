@@ -428,7 +428,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           )}
         </View>
       </LinearGradientCard>
-      {!selectedPrincipal?.isCfa && (
+       {!selectedPrincipal?.isCfa && (
         <CfaDistributorSelectionModal
           open={openSelectionModal}
           onClose={() => setOpenSelectionModal(false)}
