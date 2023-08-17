@@ -97,6 +97,20 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     }
   }, [mappedResponse, unMappedData, selectedTab]);
 
+  const updateItemById = (ReturnOrderLine: any) => {
+    setMappedResponse((prevState) => {
+      return prevState.map((item) => {
+        if (item.id === ReturnOrderLine.id) {
+          return {
+            ...item,
+            ...ReturnOrderLine,
+          };
+        }
+        return item;
+      });
+    });
+  };
+
   const getRowCellDataMap = (filteredData: UploadReturnFileLine[]) => {
     return filteredData.map((item) => {
       let isMapped = false;
@@ -109,7 +123,13 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
             uploadReturnFileLine={item}
             returnOrderStatus={item?.status}
             initialValue={{ id: item?.batchId, mainText: item?.batchNumber }}
-            onMappingSuccess={() => ({})}
+            onMappingSuccess={(response) => {
+              updateItemById({
+                ...response.filter((x: any) => x.id === item.id)
+              })
+            }}
+            cfaId={uploadFileResponse?.cfaId}
+            returnOrderId={uploadFileResponse?.id}
           />
         ),
         productTitle: isMapped
