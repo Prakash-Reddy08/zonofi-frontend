@@ -48,7 +48,7 @@ interface OtherReturnDetailsScreenProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
   setEventType: (val: string) => void;
-  returnDetails?: FetchReturnOrderDetailsResponse;
+  returnDetails?: Partial<FetchReturnOrderDetailsResponse>;
   isLoading?: boolean;
   searchData?: FetchReturnOrderDetailsResponse;
   sortDirection: string;
@@ -56,7 +56,7 @@ interface OtherReturnDetailsScreenProps {
   setSortBy: (val: string) => void;
   returnLines: CreateReturnData[];
   setReturnLines: (val: CreateReturnData[]) => void;
-  updateStatus?: (newStatus: string) => void;
+  updateDetails?: (newStatus: Partial<FetchReturnOrderDetailsResponse>) => void;
 }
 
 export const OtherReturnDetailsScreen: React.FC<
@@ -73,7 +73,7 @@ export const OtherReturnDetailsScreen: React.FC<
   setSortBy,
   returnLines,
   setReturnLines,
-  updateStatus
+  updateDetails,
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -176,7 +176,7 @@ export const OtherReturnDetailsScreen: React.FC<
         returnLines={returnLines}
         setReturnLines={setReturnLines}
         customerId={returnDetails?.customerId}
-        updateStatus={updateStatus}
+        updateDetails={updateDetails}
       />
       <ReturnDetailsSummary
         status={'draft'}

@@ -25,6 +25,7 @@ import {
   CreateReturnLine,
   UpdateReturnLine,
   ReturnOrderLine,
+  FetchReturnOrderDetailsResponse,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
@@ -46,7 +47,7 @@ export interface ReturnDetailsHeaderProps {
   returnLines?: CreateReturnData[];
   setReturnLines?: (val: CreateReturnData[]) => void;
   customerId?: string;
-  updateStatus?: (newStatus: string) => void;
+  updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -61,7 +62,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   returnLines = [],
   setReturnLines,
   customerId,
-  updateStatus,
+  updateDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -282,8 +283,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   useEffect(() => {
     if (createResponse.isSuccess && createResponse.data) {
       updateLines(createResponse.data?.returnOrder?.lines);
-      updateStatus &&
-        updateStatus(createResponse.data?.returnOrder?.status || status);
+      updateDetails && updateDetails(createResponse.data?.returnOrder);
       setIsEdit && setIsEdit(false);
     }
   }, [createResponse]);
@@ -291,8 +291,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   useEffect(() => {
     if (updateResponse.isSuccess && updateResponse.data) {
       updateLines(updateResponse.data?.returnOrder?.lines);
-      updateStatus &&
-        updateStatus(updateResponse.data?.returnOrder?.status || status);
+      updateDetails && updateDetails(updateResponse.data?.returnOrder);
       setIsEdit && setIsEdit(false);
     }
   }, [updateResponse]);
@@ -505,6 +504,18 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const confirmMessage = `Return order will be saved as draft. Are you sure you don't want to submit it?`;
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
+    }
+  };
+
   return (
     <>
       <View
@@ -535,7 +546,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             </Text>
           </TouchableOpacity>
           <View style={{ marginHorizontal: 10 }}>
-            <OrderStatusTags orderStatus={status ?? ''} inList={false} />
+            <OrderStatusTags orderStatus={getStatus(status)} inList={false} />
           </View>
         </View>
         <View style={styles.row}>{rightButtons()} </View>
