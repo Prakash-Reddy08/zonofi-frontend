@@ -28,15 +28,16 @@ export const customerReturnDetailsConfig: Record<
     sortField: 'pts',
     headerExtra: {
       type: 'info',
-      details: 'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
-      title: 'Potential PTS'
-    }
+      details:
+        'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
+      title: 'Potential PTS',
+    },
   },
   category: {
     name: 'Category',
   },
-  cfaType: {
-    name: 'CFA Type',
+  type: {
+    name: 'Type',
   },
   cfaRemarks: {
     name: 'CFA Remarks',

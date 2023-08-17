@@ -322,7 +322,7 @@ export interface UploadReturnFileResponse {
   taxAmount: number;
   totalQuantity: number;
   importSource: string;
-  lines: UploadReturnFileLine[];
+  lines: ReturnOrderLine[];
 }
 
 export interface UploadReturnFileLine {

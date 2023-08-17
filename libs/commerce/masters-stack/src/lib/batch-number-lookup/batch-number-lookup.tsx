@@ -21,30 +21,33 @@ import {
 import { isWeb } from '@zonofi/seller-utilities';
 import {
   BatchSearchRequest,
-  UploadReturnFileLine,
+  ReturnOrderLine,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   useAppSelector,
   useBatchSearchMutation,
-  useUpdateReturnMutation,
+  useCreateReturnMutation,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 export interface BatchNumberLookupProps {
-  returnOrderStatus: string;
-  onMappingSuccess: () => void;
-  uploadReturnFileLine: UploadReturnFileLine;
+  onMappingSuccess: (ReturnOrderLine: ReturnOrderLine[]) => void;
+  uploadReturnFileLine: ReturnOrderLine;
   disableSearch?: boolean;
   disabled?: boolean;
   initialValue?: DropDownOptions;
+  cfaId?: string;
+  returnOrderId?: number
 }
 
 export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
-  returnOrderStatus,
   onMappingSuccess,
   uploadReturnFileLine,
   disableSearch = false,
   disabled = false,
   initialValue,
+  cfaId,
+  returnOrderId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -63,7 +66,8 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
-  const [updateReturn, updateReturnResponse] = useUpdateReturnMutation();
+  const [updateReturn, updateReturnResponse] = useCreateReturnMutation();
+
   const customerId = useMemo(
     () => selectedCustomer?.id || selectedPrincipal?.inviteId,
     [selectedCustomer, selectedPrincipal?.inviteId]
@@ -118,26 +122,37 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
     focus ? setFocus(false) : openDropdown();
   };
 
-  const onItemPress = (selectedBatchId: string, selectedBatchNumber: string) => {
+  const onItemPress = (
+    selectedBatchId: string,
+    selectedBatchNumber: string
+  ) => {
     setSelectedItem({
       id: selectedBatchId,
       mainText: selectedBatchNumber,
     });
-    const category = responseSearch?.data?.find((x) => x.batchCode === selectedBatchNumber)?.category;
+    const selectedProduct = responseSearch?.data?.find(
+      (x) => x.batchCode === selectedBatchNumber
+    );
 
     updateReturn({
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: customerId,
-      status: returnOrderStatus,
-      returnOrderId: uploadReturnFileLine.returnOrderId,
+      returnOrderId: returnOrderId,
+      cfaId: cfaId,
+      importSource: 'upload',
+      orderPlacedAt: moment(uploadReturnFileLine.createdAt).format(
+        'YYYY/MM/DD'
+      ),
       lines: [
         {
-          category: category === 'expired' ? CategoryEnum.Expired : CategoryEnum.NotExpired,
+          category:
+            selectedProduct?.category === 'expired'
+              ? CategoryEnum.Expired
+              : CategoryEnum.NotExpired,
           quantity: uploadReturnFileLine?.quantity,
-          returnType: category === 'expired' ? 'IP' : 'NS',
-          status: uploadReturnFileLine?.status || '',
-          batchCode: selectedBatchNumber,
+          productVariantId: selectedProduct?.productVariantId || 0,
           batchId: selectedBatchId,
+          batchCode: selectedProduct?.batchCode,
           returnOrderLineId: uploadReturnFileLine?.id
         },
       ],
@@ -161,7 +176,8 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   }, [initialValue]);
 
   useEffect(() => {
-    console.log('updateReturnResponse: ', updateReturnResponse);
+    if (updateReturnResponse?.isSuccess && updateReturnResponse?.data)
+      onMappingSuccess(updateReturnResponse?.data?.returnOrder.lines)
   }, [updateReturnResponse]);
 
   const renderItem = (item: DropDownOptions) => {
@@ -216,7 +232,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
         style={[
           styles.container,
           {
-            borderWidth: false ? 0 : 1,
+            borderWidth: 1,
             borderColor: theme.dropDown.borderColor,
             backgroundColor: theme.dropDown.background,
           },

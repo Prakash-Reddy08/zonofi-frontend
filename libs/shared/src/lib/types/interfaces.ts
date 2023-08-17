@@ -33,7 +33,7 @@ export type CustomerReturnDetailsColumnKey =
   | 'invoiceNumber'
   | 'pts'
   | 'category'
-  | 'cfaType'
+  | 'type'
   | 'cfaRemarks';
 
 export type CfaReturnDetailsEditColumnKey =
