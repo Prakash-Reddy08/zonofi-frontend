@@ -7,10 +7,11 @@ import Icon from 'react-native-easy-icon';
 export interface ToastProps {
   open: boolean;
   setToast: (value: boolean) => void;
-  onButtonClick: () => void;
+  onButtonClick?: () => void;
   title: string;
   description: string;
-  buttonText: string;
+  showButton?: boolean;
+  buttonText?: string;
 }
 
 export const Toast = ({
@@ -19,6 +20,7 @@ export const Toast = ({
   onButtonClick,
   title,
   description,
+  showButton,
   buttonText,
 }: ToastProps) => {
   const currentTheme = useContext(ThemeContext);
@@ -57,36 +59,38 @@ export const Toast = ({
       >
         {description}
       </div>
-      <View
-        style={{
-          alignItems: 'flex-end',
-        }}
-      >
-        <TouchableOpacity
-          onPress={onButtonClick}
-          style={[
-            {
-              paddingHorizontal: 10,
-              paddingVertical: 8,
-              backgroundColor: '#6BBE4D',
-              borderRadius: 6,
-              width: 100,
-            },
-          ]}
+      {showButton ? (
+        <View
+          style={{
+            alignItems: 'flex-end',
+          }}
         >
-          <Text
+          <TouchableOpacity
+            onPress={onButtonClick}
             style={[
-              theme.fontConfig.semiBold,
               {
-                fontSize: 14,
-                color: 'white',
+                paddingHorizontal: 10,
+                paddingVertical: 8,
+                backgroundColor: '#6BBE4D',
+                borderRadius: 6,
+                width: 100,
               },
             ]}
           >
-            {buttonText}
-          </Text>
-        </TouchableOpacity>
-      </View>
+            <Text
+              style={[
+                theme.fontConfig.semiBold,
+                {
+                  fontSize: 14,
+                  color: 'white',
+                },
+              ]}
+            >
+              {buttonText}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
     </LinearGradientCard>
   );
 };
