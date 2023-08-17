@@ -22,8 +22,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   Tag,
   ThemeContext,
   colors,
@@ -31,7 +29,7 @@ import {
   Strings,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { StyleSheet, Text, View } from 'react-native';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import moment from 'moment';
@@ -223,7 +221,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   }, [isEdit]);
 
   useEffect(() => {
-    if (!selectedCfa?.id && !selectedCustomer?.id) {
+    if (!selectedCfa?.id) {
       setOpenSelectionModal(true);
     }
   }, [selectedCfa, selectedCustomer]);
@@ -411,13 +409,15 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           )}
         </View>
       </LinearGradientCard>
-      <CfaDistributorSelectionModal
-        open={openSelectionModal}
-        onClose={() => setOpenSelectionModal(false)}
-        onSubmit={() => {
-          setOpenSelectionModal(false);
-        }}
-      />
+      {selectedPrincipal?.type === 'P' && !selectedPrincipal?.isCfa && (
+        <CfaDistributorSelectionModal
+          open={openSelectionModal}
+          onClose={() => setOpenSelectionModal(false)}
+          onSubmit={() => {
+            setOpenSelectionModal(false);
+          }}
+        />
+      )}
     </View>
   );
 };

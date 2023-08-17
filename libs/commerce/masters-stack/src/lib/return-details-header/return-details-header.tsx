@@ -24,6 +24,7 @@ import {
   getSelectedCustomerDetails,
   CreateReturnLine,
   UpdateReturnLine,
+  ReturnOrderLine,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
@@ -72,11 +73,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [deleteWarning, setDeleteWarning] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [returnStatus, setReturnStatus] = useState('');
 
   const [createReturn, createResponse] = useCreateReturnMutation();
   const [deleteReturn, deleteResponse] = useDeleteReturnMutation();
   const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
   const [updateReturn, updateResponse] = useUpdateReturnMutation();
+
+  let currentAction = '';
 
   const returnId = useMemo(
     () => createResponse?.data?.returnOrder?.id || id || 0,
@@ -88,17 +92,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     [createResponse?.data?.returnOrder?.refOrderNumber, refNumber]
   );
 
-  const returnStatus = useMemo(
-    () =>
-      updateResponse?.data?.returnOrder?.status ||
-      createResponse?.data?.returnOrder?.status ||
-      status,
-    [
-      updateResponse?.data?.returnOrder?.status,
-      createResponse?.data?.returnOrder?.status,
-      status,
-    ]
-  );
+  useEffect(() => {
+    if (!returnStatus) {
+      setReturnStatus(status);
+    }
+  }, [status, returnStatus]);
 
   const disableButton =
     _.isEmpty(returnLines) ||
@@ -135,6 +133,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       returnOrderId: returnId,
       lines: lines,
     });
+    currentAction = 'update';
   };
 
   const onCreate = () => {
@@ -173,6 +172,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       payload = { ...payload, returnOrderId: returnId };
     }
     createReturn(payload);
+    currentAction = 'create';
   };
 
   const onDelete = () => {
@@ -232,9 +232,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       (updateResponse.isSuccess && updateResponse.data)
     ) {
       setIsEdit && setIsEdit(false);
-      const lines =
-        createResponse.data?.returnOrder?.lines ||
-        updateResponse.data?.returnOrder?.lines;
+      let lines: ReturnOrderLine[] | undefined;
+      if (currentAction === 'create') {
+        lines = createResponse.data?.returnOrder?.lines;
+        setReturnStatus(createResponse.data?.returnOrder?.status || status);
+      } else if (currentAction === 'update') {
+        lines = updateResponse.data?.returnOrder?.lines;
+        setReturnStatus(updateResponse.data?.returnOrder?.status || status);
+      }
       if (lines && setReturnLines) {
         const temp = lines.map((x, i) => {
           let obj: CreateReturnData;
@@ -421,12 +426,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               <>
                 {hoverButton(0, 'Download', SVGS.Download)}
                 {hoverButton(1, 'Print', SVGS.Download)}
-                {hoverButton(2, 'Delete', SVGS.DeleteIcon, () =>
-                  setDeleteWarning(true)
-                )}
-                <View style={styles.vDivider} />
                 {hoverButton(
-                  3,
+                  2,
                   'Edit',
                   SVGS.CreateIcon,
                   () => setIsEdit && setIsEdit(true)
