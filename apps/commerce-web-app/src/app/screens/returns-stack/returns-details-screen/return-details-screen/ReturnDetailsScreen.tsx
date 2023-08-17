@@ -34,6 +34,15 @@ export const ReturnDetailScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('pts');
 
+  const updateStatus = (newStatus: string) => {
+    setAllDetails((prevState) => {
+      return {
+        ...prevState,
+        status: newStatus,
+      };
+    });
+  };
+
   const getReturnDetails = () => {
     if (selectedPrincipal && !_.isNaN(returnId)) {
       let body: any = {
@@ -128,6 +137,7 @@ export const ReturnDetailScreen: React.FC = () => {
       setIsEdit={setIsEdit}
       returnLines={returnLines}
       setReturnLines={setReturnLines}
+      updateStatus={updateStatus}
       returnDetails={
         !_.isNaN(returnId)
           ? {
@@ -156,6 +166,7 @@ export const ReturnDetailScreen: React.FC = () => {
       setSortBy={setSortBy}
       returnLines={returnLines}
       setReturnLines={setReturnLines}
+      updateStatus={updateStatus}
     />
   );
 };

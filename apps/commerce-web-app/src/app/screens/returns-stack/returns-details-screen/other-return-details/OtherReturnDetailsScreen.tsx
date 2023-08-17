@@ -56,6 +56,7 @@ interface OtherReturnDetailsScreenProps {
   setSortBy: (val: string) => void;
   returnLines: CreateReturnData[];
   setReturnLines: (val: CreateReturnData[]) => void;
+  updateStatus?: (newStatus: string) => void;
 }
 
 export const OtherReturnDetailsScreen: React.FC<
@@ -72,6 +73,7 @@ export const OtherReturnDetailsScreen: React.FC<
   setSortBy,
   returnLines,
   setReturnLines,
+  updateStatus
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -174,6 +176,7 @@ export const OtherReturnDetailsScreen: React.FC<
         returnLines={returnLines}
         setReturnLines={setReturnLines}
         customerId={returnDetails?.customerId}
+        updateStatus={updateStatus}
       />
       <ReturnDetailsSummary
         status={'draft'}

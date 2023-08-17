@@ -45,6 +45,7 @@ export interface ReturnDetailsHeaderProps {
   returnLines?: CreateReturnData[];
   setReturnLines?: (val: CreateReturnData[]) => void;
   customerId?: string;
+  updateStatus?: (newStatus: string) => void;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -59,6 +60,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   returnLines = [],
   setReturnLines,
   customerId,
+  updateStatus,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -195,6 +197,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       });
     }
   };
+
+  useEffect(() => {
+    updateStatus && updateStatus(returnStatus);
+  }, [returnStatus]);
 
   useEffect(() => {
     if (submitResponse.isSuccess && submitResponse.data) {

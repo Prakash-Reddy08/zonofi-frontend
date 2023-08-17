@@ -54,6 +54,7 @@ interface ManualReturnScreenProps {
   returnLines: CreateReturnData[];
   setReturnLines: (val: CreateReturnData[]) => void;
   returnDetails?: ReturnDetails;
+  updateStatus?: (newStatus: string) => void;
 }
 
 export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
@@ -62,6 +63,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   returnLines,
   setReturnLines,
   returnDetails,
+  updateStatus
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -330,6 +332,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         refNumber={returnDetails?.refNumber}
         setReturnLines={setReturnLines}
         customerId={returnDetails?.customerId}
+        updateStatus={updateStatus}
       />
       <ReturnDetailsSummary
         status={returnDetails?.status || 'DRAFT'}
