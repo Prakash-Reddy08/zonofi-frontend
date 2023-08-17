@@ -11,7 +11,7 @@ import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   MappingData,
-  UploadReturnFileLine,
+  ReturnOrderLine,
   UploadReturnFileResponse,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
@@ -49,11 +49,11 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   const [selectedTab, setSelectedTab] = useState(0);
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
-  const [mappedResponse, setMappedResponse] = useState<UploadReturnFileLine[]>(
+  const [mappedResponse, setMappedResponse] = useState<ReturnOrderLine[]>(
     []
   );
-  const [unMappedData, setUnMappedData] = useState<UploadReturnFileLine[]>([]);
-  const [filteredData, setFilteredData] = useState<UploadReturnFileLine[]>([]);
+  const [unMappedData, setUnMappedData] = useState<ReturnOrderLine[]>([]);
+  const [filteredData, setFilteredData] = useState<ReturnOrderLine[]>([]);
 
   const [sortBy, setSortBy] = useState('');
 
@@ -74,7 +74,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   useEffect(() => {
     if (mappedResponse) {
       const unmapped = mappedResponse?.filter(
-        (x) => x.productVariantId === 0 && x.batchId === ''
+        (x) => x.productVariantId === 0 && x.batchNumber !== ''
       );
       setUnMappedCount(unmapped?.length);
       setUnMappedData(unmapped);
@@ -97,37 +97,20 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     }
   }, [mappedResponse, unMappedData, selectedTab]);
 
-  const updateItemById = (ReturnOrderLine: any) => {
-    setMappedResponse((prevState) => {
-      return prevState.map((item) => {
-        if (item.id === ReturnOrderLine.id) {
-          return {
-            ...item,
-            ...ReturnOrderLine,
-          };
-        }
-        return item;
-      });
-    });
-  };
 
-  const getRowCellDataMap = (filteredData: UploadReturnFileLine[]) => {
+
+  const getRowCellDataMap = (filteredData: ReturnOrderLine[]) => {
     return filteredData.map((item) => {
       let isMapped = false;
-      if (item?.productVariantId !== 0 && item?.batchId !== '') {
+      if (item?.productVariantId !== 0 && item?.batchNumber !== '') {
         isMapped = true;
       }
       return {
         batchNumber: (
           <BatchNumberLookup
             uploadReturnFileLine={item}
-            returnOrderStatus={item?.status}
             initialValue={{ id: item?.batchId, mainText: item?.batchNumber }}
-            onMappingSuccess={(response) => {
-              updateItemById({
-                ...response.filter((x: any) => x.id === item.id)
-              })
-            }}
+            onMappingSuccess={setMappedResponse}
             cfaId={uploadFileResponse?.cfaId}
             returnOrderId={uploadFileResponse?.id}
           />
@@ -158,10 +141,10 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         category:
           (item?.category?.toLowerCase() === 'expired' || item?.category?.toLowerCase() === 'e') ? (
             <Text style={{ color: colors.persianRed.color }}>
-              {item?.category?.toLowerCase() === 'expired' ? 'Expired' : 'Not Expired'}
+              {'Expired'}
             </Text>
           ) : (
-            item?.category?.toLowerCase() === 'expired' ? 'Expired' : 'Not Expired'
+            ' Not Expired'
           ),
         returnQty: item?.quantity,
         status: isMapped ? (

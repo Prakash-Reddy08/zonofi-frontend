@@ -22,7 +22,6 @@ import { isWeb } from '@zonofi/seller-utilities';
 import {
   BatchSearchRequest,
   ReturnOrderLine,
-  UploadReturnFileLine,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   useAppSelector,
@@ -32,9 +31,8 @@ import {
 import moment from 'moment';
 
 export interface BatchNumberLookupProps {
-  returnOrderStatus: string;
   onMappingSuccess: (ReturnOrderLine: ReturnOrderLine[]) => void;
-  uploadReturnFileLine: UploadReturnFileLine;
+  uploadReturnFileLine: ReturnOrderLine;
   disableSearch?: boolean;
   disabled?: boolean;
   initialValue?: DropDownOptions;
@@ -43,7 +41,6 @@ export interface BatchNumberLookupProps {
 }
 
 export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
-  returnOrderStatus,
   onMappingSuccess,
   uploadReturnFileLine,
   disableSearch = false,
@@ -235,7 +232,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
         style={[
           styles.container,
           {
-            borderWidth: false ? 0 : 1,
+            borderWidth: 1,
             borderColor: theme.dropDown.borderColor,
             backgroundColor: theme.dropDown.background,
           },
