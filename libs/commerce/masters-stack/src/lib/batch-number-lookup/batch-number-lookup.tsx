@@ -30,7 +30,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 export interface BatchNumberLookupProps {
-  returnOrderId: number;
   returnOrderStatus: string;
   onMappingSuccess: () => void;
   uploadReturnFileLine: UploadReturnFileLine;
@@ -40,7 +39,6 @@ export interface BatchNumberLookupProps {
 }
 
 export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
-  returnOrderId,
   returnOrderStatus,
   onMappingSuccess,
   uploadReturnFileLine,
@@ -125,16 +123,18 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
       id: selectedBatchId,
       mainText: selectedBatchNumber,
     });
+    const category = responseSearch?.data?.find((x) => x.batchCode === selectedBatchNumber)?.category;
+
     updateReturn({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       customerId: customerId,
       status: returnOrderStatus,
-      returnOrderId: returnOrderId,
+      returnOrderId: uploadReturnFileLine.returnOrderId,
       lines: [
         {
-          category: uploadReturnFileLine?.category || '',
+          category: category === 'expired' ? CategoryEnum.Expired : CategoryEnum.NotExpired,
           quantity: uploadReturnFileLine?.quantity,
-          returnType: uploadReturnFileLine?.returnType || '',
+          returnType: category === 'expired' ? 'IP' : 'NS',
           status: uploadReturnFileLine?.status || '',
           batchCode: selectedBatchNumber,
           batchId: selectedBatchId,
