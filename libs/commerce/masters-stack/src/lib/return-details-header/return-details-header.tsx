@@ -112,16 +112,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           item?.selectedBatch?.category === 'expired'
             ? CategoryEnum.Expired
             : CategoryEnum.NotExpired,
+        batchCode: item.selectedBatch?.batchCode,
+        productVariantId: item?.productVariant.id,
+        batchId: item.selectedBatch.id,
       };
       if (item.returnOrderLineId) {
         temp = { ...temp, returnOrderLineId: item.returnOrderLineId };
-      } else {
-        temp = {
-          ...temp,
-          batchCode: item.selectedBatch?.batchCode,
-          productVariantId: item?.productVariant.id,
-          batchId: item.selectedBatch.id,
-        };
       }
       return temp;
     });
@@ -501,21 +497,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onBackPress = () => {
-    if (status === 'DRAFT') {
+    if (status === 'DRAFT' && !_.isEmpty(returnLines)) {
       setOpenConfirmationModal(true);
     } else {
       goBack();
     }
   };
 
-  const confirmMessage = useMemo(
-    () =>
-      createResponse?.isSuccess
-        ? `Return order will be saved as draft. Are you sure you don't want to submit it?`
-        : `Return order will not be saved. Are you sure you want to go back?`,
-    [createResponse]
-  );
-
+  const confirmMessage = `Return order will be saved as draft. Are you sure you don't want to submit it?`;
   return (
     <>
       <View
