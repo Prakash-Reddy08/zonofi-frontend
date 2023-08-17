@@ -1,5 +1,6 @@
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { CreateReturnData } from '@zonofi/seller-rtk-store';
+import { v4 as uuid } from 'uuid';
 import {
   useGetLoggedInUserType,
   useReactTableCell,
@@ -14,13 +15,14 @@ import {
   colors,
   getFormattedAmount,
 } from '@zonofi/shared';
-import _ from 'lodash';
+import _, { isFinite } from 'lodash';
 import moment from 'moment';
 import React, { useContext, useState } from 'react';
 import { Text, TouchableOpacity, Image, View } from 'react-native';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 import { Divider } from 'react-native-paper';
 import ReturnCommentPopUp from '../return-comment-pop-up/return-comment-pop-up';
+import { isNullOrUndefined } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface ReturnDraftListProps {
@@ -29,6 +31,25 @@ export interface ReturnDraftListProps {
   setData: (val: CreateReturnData[]) => void;
   isEdit?: boolean;
 }
+
+const childStyle: React.CSSProperties = {
+  borderLeft: '1px solid #BFC0C2',
+  borderRight: '1px solid #BFC0C2',
+  // borderRadius: '4px',
+};
+
+const lastChildStyle: React.CSSProperties = {
+  borderBottom: '1px solid #BFC0C2',
+  ...childStyle,
+  // borderRadius: '4px',
+};
+
+const parentStyle: React.CSSProperties = {
+  backgroundColor: 'rgba(68, 129, 180, 0.15)',
+  // borderRadius: '4px',
+  borderTop: '1px solid #BFC0C2',
+  ...childStyle,
+};
 
 export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   columnConfig,
@@ -110,6 +131,71 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     () => {}
   );
 
+  const onAddChild = (parentIndex: number) => {
+    const newData = [...data];
+    const newParentData = { ...data[parentIndex] };
+
+    if (newParentData.childCount) {
+      newParentData.childCount += 1;
+    } else {
+      newParentData.childCount = 1;
+      newParentData.isParent = true;
+      newParentData.style = parentStyle;
+    }
+
+    const newChildData = {
+      ...data[parentIndex],
+      id: uuid(),
+      quantity: 0,
+      isParent: false,
+      isChild: true,
+      isLastChild: true,
+      parentIndex,
+      style: lastChildStyle,
+    };
+
+    const prevLastChildIndex =
+      parentIndex + (data[parentIndex].childCount ?? 0);
+
+    //  updated prev lastChild;
+    if (prevLastChildIndex !== parentIndex) {
+      newData[prevLastChildIndex].style = childStyle;
+      newData[prevLastChildIndex].isLastChild = false;
+    }
+
+    // update the parent
+    newData[parentIndex] = newParentData;
+    // append new child
+    newData.splice(parentIndex + newParentData.childCount, 0, newChildData);
+
+    setData(newData);
+  };
+
+  const onDeleteChild = (index: number) => {
+    const newData = [...data];
+    const parentIndex = newData[index].parentIndex;
+
+    // @ts-ignore
+    const newChildCount = newData[parentIndex as number ].childCount - 1;
+    
+    if (newChildCount <= 0) {
+      // @ts-ignore
+      newData[parentIndex].isParent = false;
+      // @ts-ignore
+      newData[parentIndex].style = undefined;
+      // @ts-ignore
+    } else if (index === parentIndex + newData[parentIndex].childCount) {
+      newData[index - 1].isLastChild = true;
+      newData[index - 1].style = lastChildStyle;
+    }
+
+   // @ts-ignore
+    newData[parentIndex].childCount  = newChildCount;
+    // remove the current child
+    newData.splice(index, 1);
+    setData(newData);
+  };
+
   const handleChange = (txt: string, id: number, field: string) => {
     const temp = data.map((x) => {
       if (x.id === id) {
@@ -133,7 +219,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
   const handleSelect = (id: number, selectedId: string, field: string) => {
     const temp = data.map((x) => {
-      if (x.id === id) {
+      // @ts-ignore
+      if (x.id === id ||  (!isNullOrUndefined(x.parentIndex) && data?.[x?.parentIndex]?.id === id)) {
         switch (field) {
           case 'invoice':
             return {
@@ -171,7 +258,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   const getRowDataMap = (data: CreateReturnData[]) => {
     return data
       .filter((x) => !x.deleted)
-      .map((item) => {
+      .map((item, index) => {
         const batchList = item?.batches?.map((x) => {
           return { id: x.id, mainText: x.batchCode };
         }) || [
@@ -188,6 +275,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           batchNumber: isEdit
             ? {
                 list: batchList,
+                borderless: item?.isChild,
+                disabledClick: item?.isChild,
                 selectedValue: {
                   id: item?.selectedBatch?.id,
                   mainText: item?.selectedBatch?.batchCode,
@@ -264,6 +353,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           ],
           status: isEdit
             ? {
+                hide: item.isParent,
                 list: statusList,
                 disable: true,
                 selectedValue:
@@ -274,6 +364,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             : item?.status || '-',
           type: isEdit
             ? {
+                hide: item.isParent,
                 list: typeList(item?.selectedBatch?.category),
                 disable: true,
                 selectedValue:
@@ -285,13 +376,33 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               }
             : getReturnType(item?.returnType || ''),
           actions: (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <ReturnCommentPopUp onSubmit={() => {}} />
-              {/* <Image
-              source={{ uri: SVGS.AddCircle, height: 16, width: 16 }}
-              style={{ marginHorizontal: 3 }}
-            /> */}
-            </View>
+            <TouchableOpacity
+              style={{ flexDirection: 'row', alignItems: 'center' }}
+            >
+              {
+                <TouchableOpacity
+                  onPress={async() => {
+                    if (item?.isChild) {
+                      onDeleteChild(index);
+                    } else {
+                     onAddChild(index);
+                    }
+                  }}
+                >
+                  {item?.isChild? (
+                    <Image
+                      source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }}
+                    />
+                  ) : (
+                    <Image
+                      source={{ uri: SVGS.AddCircle, height: 16, width: 16 }}
+                      style={{ marginHorizontal: 3 }}
+                    />
+                  )}
+                </TouchableOpacity>
+              }
+              {/* <ReturnCommentPopUp onSubmit={() => {}} /> */}
+            </TouchableOpacity>
           ),
           delete: (
             <TouchableOpacity
@@ -308,6 +419,12 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               <Image source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }} />
             </TouchableOpacity>
           ),
+          isParent: item.isParent,
+          childCount: item.childCount,
+          isChild: item.isChild,
+          isLastChild: item.isLastChild,
+          parentIndex: item.parentIndex,
+          style: item.style,
         };
       });
   };

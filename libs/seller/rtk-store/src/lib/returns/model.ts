@@ -132,7 +132,7 @@ export interface CreateReturnRequest {
 }
 
 export interface CreateReturnData {
-  id: number;
+  id: number | string;
   returnOrderLineId?: number;
   batches?: BatchSearchResponse[];
   selectedBatch: BatchSearchResponse;
@@ -143,6 +143,15 @@ export interface CreateReturnData {
   returnType?: string;
   status?: string;
   cfaType?: string;
+
+  // for splitting
+  isParent?: boolean; // can be removed
+  childCount?: number;
+  isChild?: boolean;
+  isLastChild?: boolean;
+  parentIndex?: number;
+  style?: React.CSSProperties;
+  childIndexArray?:[];
 }
 
 export interface CreateReturnLine {

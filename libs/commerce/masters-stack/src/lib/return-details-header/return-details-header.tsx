@@ -138,7 +138,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onCreate = () => {
-    const lines = returnLines?.map((item) => {
+    const lines = returnLines?.filter(item => !item.isParent).map((item) => {
       let temp: CreateReturnLine = {
         productVariantId: item?.productVariant.id,
         invoiceId: item?.selectedInvoice?.invoiceId,

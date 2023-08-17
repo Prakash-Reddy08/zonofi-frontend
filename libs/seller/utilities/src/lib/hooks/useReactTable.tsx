@@ -332,11 +332,13 @@ export const useReactTableCell = (
           </View>
         );
       case 'dropdown':
-        return value.list ? (
+        return value.list && (!value.hide) ? (
           <SearchDropDown
             optionList={value.list}
+            borderless={value.borderless}
             initialValue={value.selectedValue || value.list[0]}
             disableSearch={value?.disable}
+            disabled={value?.disabledClick}
             onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
           />
         ) : null;
