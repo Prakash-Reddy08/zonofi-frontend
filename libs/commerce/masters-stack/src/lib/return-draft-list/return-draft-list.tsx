@@ -16,9 +16,11 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
-import React, { useContext, useEffect, useState } from 'react';
-import { Text, TouchableOpacity, Image } from 'react-native';
+import React, { useContext, useState } from 'react';
+import { Text, TouchableOpacity, Image, View } from 'react-native';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
+import { Divider } from 'react-native-paper';
+import ReturnCommentPopUp from '../return-comment-pop-up/return-comment-pop-up';
 
 /* eslint-disable-next-line */
 export interface ReturnDraftListProps {
@@ -248,6 +250,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 default: item?.quantity ?? 0,
                 handleChange: (text: string, id: number) =>
                   handleChange(text, id, 'returnQty'),
+                type: 'number',
               }
             : item?.quantity ?? 0,
           categoryExpiry: [
@@ -282,17 +285,15 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   handleSelect(id, selectedId, 'type'),
               }
             : getReturnType(item?.returnType || ''),
-          actions: null,
-          // <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          //   <Image
-          //     source={{ uri: SVGS.Comment, height: 16, width: 16 }}
-          //     style={{ marginHorizontal: 3 }}
-          //   />
-          //   <Image
-          //     source={{ uri: SVGS.AddCircle, height: 16, width: 16 }}
-          //     style={{ marginHorizontal: 3 }}
-          //   />
-          // </View>
+          actions: (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <ReturnCommentPopUp onSubmit={() => {}} />
+              {/* <Image
+              source={{ uri: SVGS.AddCircle, height: 16, width: 16 }}
+              style={{ marginHorizontal: 3 }}
+            /> */}
+            </View>
+          ),
           delete: (
             <TouchableOpacity
               onPress={() =>

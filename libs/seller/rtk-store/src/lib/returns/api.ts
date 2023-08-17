@@ -11,6 +11,8 @@ import {
   SubmitReturnRequest,
   DeleteReturnRequest,
   UpdateReturnRequest,
+  UploadReturnFileRequest,
+  UploadReturnFileResponse,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 
@@ -195,6 +197,21 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
+    uploadReturnFile: builder.mutation<
+      UploadReturnFileResponse,
+      {
+        principalWorkspaceId: string;
+        params: UploadReturnFileRequest;
+        body: FormData;
+      }
+    >({
+      query: (args) => ({
+        url: `/claims/return-orders/upload/${args.principalWorkspaceId}`,
+        method: 'POST',
+        params: args.params,
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -206,4 +223,5 @@ export const {
   useSubmitReturnByCustomerMutation,
   useDeleteReturnMutation,
   useUpdateReturnMutation,
+  useUploadReturnFileMutation
 } = returnsApi;

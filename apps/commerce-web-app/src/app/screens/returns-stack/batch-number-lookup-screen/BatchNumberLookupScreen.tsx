@@ -1,32 +1,75 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { ThemeContext, Strings } from '@zonofi/shared';
+import {
+  ThemeContext,
+  Strings,
+  ALL_ROUTES_VARIABLES,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
+} from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { UploadOrderFileResponse, getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  UploadReturnFileResponse,
+  getConfigByTableKey,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { BatchNumberLookupList } from '@zonofi/commerce-masters-stack';
+import { useNavigate } from 'react-router-dom';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface BatchNumberLookupScreenProps {
   mappingProducts: boolean;
   goBack: () => void;
-  data: UploadOrderFileResponse[];
+  uploadFileResponse: UploadReturnFileResponse;
 }
 
-//TODO: NEED to revamp
-export const BatchNumberLookupScreen: React.FC<BatchNumberLookupScreenProps> = ({
-  mappingProducts,
-  data,
-  goBack,
-}) => {
+export const BatchNumberLookupScreen: React.FC<
+  BatchNumberLookupScreenProps
+> = ({ mappingProducts, uploadFileResponse, goBack }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
     color: theme.text.primary,
   };
-  const batchNumberLookupConfig = useAppSelector(getConfigByTableKey('batchNumberLookupConfig'));
+  const batchNumberLookupConfig = useAppSelector(
+    getConfigByTableKey('batchNumberLookupConfig')
+  );
 
   const [unMappedCount, setUnMappedCount] = useState(0);
+  const navigate = useNavigate();
+  const loggedInUserType = useGetLoggedInUserType();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = selectedPrincipal?.spaceName;
 
+  const handleNavigate = (id: number, customerId?: string) => {
+    if (loggedInUserType === 'distributor') {
+      navigate(
+        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)
+      );
+    }
+    // else if (loggedInUserType === 'principal') {
+    //   navigate(
+    //     `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+    //       id
+    //     )}?customerId=${customerId}`,
+    //     {
+    //       state: { selectedTab, pageNo },
+    //     }
+    //   );
+    // } else {
+    //   navigate(
+    //     `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+    //       id
+    //     )}?customerId=${customerId}`,
+    //     {
+    //       state: { selectedTab, pageNo },
+    //     }
+    //   );
+    // }
+  };
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -107,11 +150,12 @@ export const BatchNumberLookupScreen: React.FC<BatchNumberLookupScreenProps> = (
               </>
             ) : (
               <BatchNumberLookupList
-                data={data}
+                uploadFileResponse={uploadFileResponse}
                 goBack={goBack}
                 unMappedCount={unMappedCount}
                 setUnMappedCount={setUnMappedCount}
                 columnConfig={batchNumberLookupConfig}
+                handleNavigate={handleNavigate}
               />
             )}
           </View>
@@ -138,12 +182,12 @@ const styles = StyleSheet.create({
   },
   contentSectionOne: {
     // flex: 1,
-    height: '10%',
+    height: 75,
   },
   title: {
     fontWeight: '800',
     fontSize: 30,
-    marginBottom: '1%',
+    marginBottom: 8,
   },
   contentSectionTwo: {
     flex: 1,

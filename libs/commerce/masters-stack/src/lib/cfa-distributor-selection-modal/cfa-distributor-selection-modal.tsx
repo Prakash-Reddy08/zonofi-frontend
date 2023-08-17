@@ -115,7 +115,6 @@ export const CfaDistributorSelectionModal: React.FC<
     : 'Find and choose the CFA with whom you wish to place the returns order.';
 
   const selectedValue = isCfa ? selectedCustomer : selectedCfa;
-  console.log(selectedValue, 'selectedValue');
 
   return (
     <Modal

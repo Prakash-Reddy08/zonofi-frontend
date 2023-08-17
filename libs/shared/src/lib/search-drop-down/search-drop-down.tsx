@@ -175,16 +175,17 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
           },
         ]}
         disabled={disabled}
+        onPress={toggleDropdown}
       >
-        {selectedItem ? selectedItem.icon : optionList[0].icon}
+        {selectedItem ? selectedItem?.icon : optionList[0]?.icon}
         <Text
           style={[
             {
               width: '90%',
             },
             (selectedItem
-              ? selectedItem.textStyle
-              : optionList[0].textStyle) || {
+              ? selectedItem?.textStyle
+              : optionList[0]?.textStyle) || {
               color: theme.text.primary,
               fontSize: 16,
               ...theme.fontConfig.regular,
@@ -192,7 +193,7 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
             },
           ]}
         >
-          {selectedItem ? selectedItem.mainText : optionList[0].mainText}
+          {selectedItem ? selectedItem?.mainText : optionList[0]?.mainText}
         </Text>
         {!disabled ? (
           focus ? (

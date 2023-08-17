@@ -1,4 +1,5 @@
 import {
+  CfaDistributorSelectionModal,
   CreateReturnSearch,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
@@ -21,8 +22,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   Tag,
   ThemeContext,
   colors,
@@ -30,7 +29,7 @@ import {
   Strings,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { StyleSheet, Text, View } from 'react-native';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import moment from 'moment';
@@ -87,6 +86,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
+  const [openSelectionModal, setOpenSelectionModal] = useState(false);
 
   const customerId = useMemo(
     () =>
@@ -101,7 +101,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     batchCodes: [],
     productVariantIds: [],
     includeProduct: true,
-    includeInvoice: false,
+    includeInvoice: true,
     customerId: customerId,
     doPartialSearch: false,
   };
@@ -150,6 +150,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               invoiceLines && !_.isEmpty(invoiceLines)
                 ? invoiceLines[0]
                 : undefined,
+            returnType: item.category === 'expired' ? 'IP' : 'NS',
+            status: item.category === 'expired' ? 'APPROVED' : 'REJECTED',
           };
 
           acc.push(newReturnData);
@@ -217,6 +219,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       batchSearch(pvIds);
     }
   }, [isEdit]);
+
+  useEffect(() => {
+    if (!selectedCfa?.id) {
+      setOpenSelectionModal(true);
+    }
+  }, [selectedCfa, selectedCustomer]);
 
   const handleSearchEnter = async () => {
     if (isEdit && !_.isEmpty(searchKeyList)) {
@@ -334,7 +342,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           returnLines?.map(
             (x) =>
               x?.selectedInvoice?.listPrice ||
-              Number(x?.selectedBatch?.listPrice)
+              Number(x?.selectedBatch?.listPrice) * x.quantity
           )
         )}
         skuCount={
@@ -401,6 +409,15 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           )}
         </View>
       </LinearGradientCard>
+      {selectedPrincipal?.type === 'P' && !selectedPrincipal?.isCfa && (
+        <CfaDistributorSelectionModal
+          open={openSelectionModal}
+          onClose={() => setOpenSelectionModal(false)}
+          onSubmit={() => {
+            setOpenSelectionModal(false);
+          }}
+        />
+      )}
     </View>
   );
 };

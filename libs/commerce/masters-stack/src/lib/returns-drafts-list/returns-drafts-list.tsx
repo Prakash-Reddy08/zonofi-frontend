@@ -6,11 +6,7 @@ import {
   getFormattedAmount,
   ThemeContext,
 } from '@zonofi/shared';
-import {
-  getPrincipalWorkspaceDetails,
-  useAppSelector,
-  ReturnOrder,
-} from '@zonofi/seller-rtk-store';
+import { ReturnOrder } from '@zonofi/seller-rtk-store';
 import React, { useContext } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
@@ -82,29 +78,27 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
             inList={true}
           />
         ),
-        returnOrderNo: (
-          <TouchableOpacity>
-            <Text
-              style={{
-                fontSize: 16,
-                color: theme.table.underline,
-                ...theme.fontConfig.regular,
-                padding: 0,
-                margin: 0,
-                marginBottom: 3,
-                textDecorationLine: 'underline',
-              }}
-              onPress={() => handleNavigate(item?.id, item?.customerId)}
-            >
-              {item?.refOrderNumber}
-            </Text>
-            {!_.isEmpty(item?.importSource) ? (
-              <OrderTypeTag type={item?.importSource} category="Return" />
-            ) : null}
-            {/* {item?.templateNotFound && <ReturnTooltipTag tagType={'TEMPLATE NOT FOUND'} />}
-            {item?.ticketCreated && <ReturnTooltipTag tagType={'TICKET CREATED'} />} */}
-          </TouchableOpacity>
-        ),
+        returnOrderNo: [
+          <Text
+            style={{
+              fontSize: 16,
+              color: theme.table.underline,
+              ...theme.fontConfig.regular,
+              padding: 0,
+              margin: 0,
+              marginBottom: 3,
+              textDecorationLine: 'underline',
+            }}
+            onPress={() => handleNavigate(item?.id, item?.customerId)}
+          >
+            {item?.refOrderNumber}
+          </Text>,
+          !_.isEmpty(item?.importSource) ? (
+            <OrderTypeTag type={item?.importSource} category="Return" />
+          ) : null,
+          //  item?.templateNotFound && <ReturnTooltipTag tagType={'TEMPLATE NOT FOUND'} />,
+          // item?.ticketCreated && <ReturnTooltipTag tagType={'TICKET CREATED'} />
+        ],
         erpOrderNumber: item?.erpOrderNumber,
         batchCount: item?.skucount,
         importSource: item?.importSource,

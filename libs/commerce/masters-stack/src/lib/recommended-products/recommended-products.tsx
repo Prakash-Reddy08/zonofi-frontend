@@ -9,11 +9,11 @@ import CartSummary from '../cart-summary/cart-summary';
 import { RecommendedProductsList } from './recommended-products-list';
 import { OrderGenerationForm } from './order-generation-form';
 import {
-  RecommendedProductsParams,
+  RecommendedProductsBody,
   useAppSelector,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
-  useLazyGetRecommendedProductsQuery,
+  useRecommendedProductsMutation,
   RecommendedProducts as Products,
 } from '@zonofi/seller-rtk-store';
 import { DropDownOptions } from '@zonofi/shared';
@@ -38,25 +38,38 @@ export const RecommendedProducts = ({
     getConfigByTableKey('recommendedProducts')
   );
   const [fetchProducts, productsResponse] =
-    useLazyGetRecommendedProductsQuery();
-  const [selectedProducts, setSelectedProducts] = useState<Products[]>([]);
+    useRecommendedProductsMutation();
+  const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
   const [inputData, setInputData] = useState(
     productsResponse.data?.recommendedProducts ?? []
   );
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const getProducts = (params: RecommendedProductsParams) => {
+  const getProducts = (body: RecommendedProductsBody) => {
     fetchProducts({
       workspaceId: selectedPrincipal?.sellerId,
-      params,
+      body,
     });
   };
 
   const isLoading = useMemo(
-    () => productsResponse.isLoading || productsResponse.isFetching,
+    () => productsResponse.isLoading,
     [productsResponse]
   );
+
+  const selectedProducts = useMemo(() => {
+    const products: Products[]= [];
+
+    selectedProductIds.forEach((id) => {
+      const currProduct = inputData.find((product) => product.productVariantId === id);
+      if(currProduct) {
+        products.push(currProduct);
+      }
+    })
+
+    return products;
+  },[selectedProductIds, inputData])
 
   const summaryData = useMemo(
     () => ({
@@ -95,14 +108,17 @@ export const RecommendedProducts = ({
 
     if (productsResponse.isSuccess) {
       setInputData(productsResponse.data?.recommendedProducts);
-      setSelectedProducts(productsResponse.data?.recommendedProducts ?? []);
+      setSelectedProductIds(
+        productsResponse.data?.recommendedProducts?.map(
+          (product) => product.productVariantId
+        ) ?? []
+      );
     }
 
     if (
       productsResponse.isUninitialized ||
       productsResponse.isError ||
-      productsResponse.isLoading ||
-      productsResponse.isFetching
+      productsResponse.isLoading
     ) {
       setInputData([]);
     }
@@ -127,8 +143,8 @@ export const RecommendedProducts = ({
         columnConfig={columnConfig}
         data={inputData}
         setData={setInputData}
-        selectedProducts={selectedProducts}
-        setSelectedProducts={setSelectedProducts}
+        setSelectedIds={setSelectedProductIds}
+        selectedIds={selectedProductIds} 
         isLoading={isLoading}
         isError={productsResponse.isError}
         isUninitialized={productsResponse.isUninitialized}

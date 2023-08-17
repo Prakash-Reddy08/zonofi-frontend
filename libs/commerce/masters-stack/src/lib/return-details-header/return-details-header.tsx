@@ -24,6 +24,7 @@ import {
   getSelectedCustomerDetails,
   CreateReturnLine,
   UpdateReturnLine,
+  ReturnOrderLine,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
@@ -72,35 +73,36 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [deleteWarning, setDeleteWarning] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [returnStatus, setReturnStatus] = useState('');
 
   const [createReturn, createResponse] = useCreateReturnMutation();
   const [deleteReturn, deleteResponse] = useDeleteReturnMutation();
   const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
   const [updateReturn, updateResponse] = useUpdateReturnMutation();
 
+  let currentAction = '';
+
   const returnId = useMemo(
     () => createResponse?.data?.returnOrder?.id || id || 0,
-    [createResponse?.data, id]
-  );
-
-  const returnStatus = useMemo(
-    () =>
-      updateResponse?.data?.returnOrder?.status ||
-      createResponse?.data?.returnOrder?.status ||
-      status,
-    [updateResponse?.data, createResponse?.data, status]
+    [createResponse?.data?.returnOrder?.id, id]
   );
 
   const refOrderNumber = useMemo(
     () => refNumber || createResponse?.data?.returnOrder?.refOrderNumber || '-',
-    [createResponse?.data, refNumber]
+    [createResponse?.data?.returnOrder?.refOrderNumber, refNumber]
   );
+
+  useEffect(() => {
+    if (!returnStatus) {
+      setReturnStatus(status);
+    }
+  }, [status, returnStatus]);
 
   const disableButton =
     _.isEmpty(returnLines) ||
-    Boolean(
-      returnLines?.filter((line) => !line.deleted && line.quantity === 0).length
-    );
+    returnLines.every((x) => x.deleted) ||
+    returnLines.some((x) => !x.deleted && x.quantity === 0);
+
   const onUpdate = (status: string) => {
     const lines = returnLines?.map((item) => {
       let temp: UpdateReturnLine = {
@@ -131,6 +133,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       returnOrderId: returnId,
       lines: lines,
     });
+    currentAction = 'update';
   };
 
   const onCreate = () => {
@@ -169,12 +172,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       payload = { ...payload, returnOrderId: returnId };
     }
     createReturn(payload);
+    currentAction = 'create';
   };
 
   const onDelete = () => {
     deleteReturn({
       sellerWorkspace: selectedPrincipal?.sellerId,
-      customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
+      customerId:
+        customerId || selectedCustomer?.id || selectedPrincipal?.inviteId,
       cfaId: cfaId,
       returnOrderId: returnId,
     });
@@ -182,16 +187,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const onSubmit = () => {
     if (returnId !== 0) {
-      if (isCfa) {
-        onUpdate('APPROVED');
-      } else {
-        submitReturn({
-          sellerWorkspace: selectedPrincipal.sellerId,
-          returnOrderId: returnId,
-          status: 'SUBMITTED',
-          customerId: selectedPrincipal?.inviteId,
-        });
-      }
+      submitReturn({
+        sellerWorkspace: selectedPrincipal.sellerId,
+        returnOrderId: returnId,
+        status: 'SUBMITTED',
+        customerId: selectedPrincipal?.inviteId,
+      });
     }
   };
 
@@ -231,12 +232,18 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       (updateResponse.isSuccess && updateResponse.data)
     ) {
       setIsEdit && setIsEdit(false);
-      const lines =
-        createResponse.data?.returnOrder.lines ||
-        updateResponse.data?.returnOrder?.lines;
+      let lines: ReturnOrderLine[] | undefined;
+      if (currentAction === 'create') {
+        lines = createResponse.data?.returnOrder?.lines;
+        setReturnStatus(createResponse.data?.returnOrder?.status || status);
+      } else if (currentAction === 'update') {
+        lines = updateResponse.data?.returnOrder?.lines;
+        setReturnStatus(updateResponse.data?.returnOrder?.status || status);
+      }
       if (lines && setReturnLines) {
         const temp = lines.map((x, i) => {
           let obj: CreateReturnData;
+          const length = returnLines.length;
           const reqLine = returnLines.find(
             (line) => line.returnOrderLineId === x.id
           );
@@ -257,7 +264,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             };
           } else {
             obj = {
-              id: i,
+              id: length + i,
               returnOrderLineId: x.id,
               selectedBatch: {
                 id: x.batchId,
