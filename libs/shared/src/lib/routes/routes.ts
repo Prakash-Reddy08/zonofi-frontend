@@ -36,6 +36,7 @@ export const ALL_ROUTES = {
   // MANUAL_RETURN: '/admin/principal/:principal/create-return/manual',
   // RETURNS_VIEW_DETAILS: '/admin/principal/:principal/returns/:id',
   // CLAIMS_LIST: '/admin/principal/:principal/claims',
+
   // COMMUNICATION APP
   COMMUNICATION_BASE_ROUTE: '/admin/communication',
   CONVERSATION_SCREEN: '/channels',
@@ -122,8 +123,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
 export const ALL_ROUTES_VARIABLES = {
   COMMERCE_BASE_ROUTE: (principalName: string) =>
     `/admin/principal/${principalName.split(' ').join('-')}`,
-  ORDERS_VIEW_DETAILS: (principalName: string, id: number) =>
-    `/admin/principal/${principalName.split(' ').join('-')}/orders/${id}`,
+  ORDERS_VIEW_DETAILS: (id: number) => `/orders/${id}`,
   RETURNS_VIEW_DETAILS: (id: number) => `/returns/${id}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,
   HIERARCHY_GROUP: (id: string) => `/admin/hierarchy/group?id=${id}`,
@@ -136,6 +136,24 @@ export const ALL_ROUTES_VARIABLES = {
   }) =>
     `/admin/hierarchy/creategroups?id=${data.itemId}&name=${data.groupsName}&parentGroupId=${data.parentGroupId}`,
 };
+
+// export const ALL_ROUTES_VARIABLES = {
+//   COMMERCE_BASE_ROUTE: (principalName: string) =>
+//     `/admin/principal/${principalName.split(' ').join('-')}`,
+//   ORDERS_VIEW_DETAILS: (principalName: string, id: number) =>
+//     `/admin/principal/${principalName.split(' ').join('-')}/orders/${id}`,
+//   RETURNS_VIEW_DETAILS: (id: number) => `/returns/${id}`,
+//   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,
+//   HIERARCHY_GROUP: (id: string) => `/admin/hierarchy/group?id=${id}`,
+//   HIERARCHY_SEGMENTATION: (name: string) =>
+//     `/admin/hierarchy/segmentation?name=${name}`,
+//   HIERARCHY_GROUP_CREATE: (data: {
+//     itemId: string;
+//     groupsName: string;
+//     parentGroupId: string;
+//   }) =>
+//     `/admin/hierarchy/creategroups?id=${data.itemId}&name=${data.groupsName}&parentGroupId=${data.parentGroupId}`,
+// };
 
 export const getZonoMoneyRoute = (r1: string, r2?: string) => {
   let path = ALL_ROUTES.ZONO_MONEY_BASE_ROUTE;

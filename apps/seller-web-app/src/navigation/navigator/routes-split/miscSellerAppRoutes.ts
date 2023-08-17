@@ -1,4 +1,4 @@
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, CFA_ROUTES } from '@zonofi/shared';
 import {
   HomeLayout,
   PrincipalSelectionLayout,
@@ -21,6 +21,10 @@ const miscSellerAppRoutes = [
   {
     path: ALL_ROUTES.SELECT_PRINCIPAL_PAGE,
     element: PrincipalSelectionLayout,
+  },
+  {
+    path: CFA_ROUTES.REPORTS_PAGE,
+    element: ReportsLayout,
   },
 ];
 
