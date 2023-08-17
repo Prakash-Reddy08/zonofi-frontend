@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { ThemeContext, Strings } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
