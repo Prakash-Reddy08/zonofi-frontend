@@ -106,7 +106,7 @@ export const AppNavigator = () => {
         [
           CFA_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
           ALL_ROUTES.ORDERS_VIEW_DETAILS,
-          PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
         ].map((path) => ({
           path,
           element: <OrderDetailsScreen />,
