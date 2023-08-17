@@ -9,11 +9,11 @@ import CartSummary from '../cart-summary/cart-summary';
 import { RecommendedProductsList } from './recommended-products-list';
 import { OrderGenerationForm } from './order-generation-form';
 import {
-  RecommendedProductsParams,
+  RecommendedProductsBody,
   useAppSelector,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
-  useLazyGetRecommendedProductsQuery,
+  useRecommendedProductsMutation,
   RecommendedProducts as Products,
 } from '@zonofi/seller-rtk-store';
 import { DropDownOptions } from '@zonofi/shared';
@@ -38,7 +38,7 @@ export const RecommendedProducts = ({
     getConfigByTableKey('recommendedProducts')
   );
   const [fetchProducts, productsResponse] =
-    useLazyGetRecommendedProductsQuery();
+    useRecommendedProductsMutation();
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
   const [inputData, setInputData] = useState(
@@ -46,15 +46,15 @@ export const RecommendedProducts = ({
   );
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const getProducts = (params: RecommendedProductsParams) => {
+  const getProducts = (body: RecommendedProductsBody) => {
     fetchProducts({
       workspaceId: selectedPrincipal?.sellerId,
-      params,
+      body,
     });
   };
 
   const isLoading = useMemo(
-    () => productsResponse.isLoading || productsResponse.isFetching,
+    () => productsResponse.isLoading,
     [productsResponse]
   );
 
@@ -118,8 +118,7 @@ export const RecommendedProducts = ({
     if (
       productsResponse.isUninitialized ||
       productsResponse.isError ||
-      productsResponse.isLoading ||
-      productsResponse.isFetching
+      productsResponse.isLoading
     ) {
       setInputData([]);
     }

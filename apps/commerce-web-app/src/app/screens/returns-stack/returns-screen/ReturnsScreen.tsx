@@ -440,7 +440,7 @@ export const ReturnsScreen: React.FC = () => {
                   isSearchShow
                     ? 'No matching Returns for the applied filter.'
                     : !filterEmpty
-                      ? 'Sorry, we couldn’t find any returns.'
+                      ? 'You are yet to submit any returns, to file returns please click on return order.'
                       : 'No matching returns for the applied filter.'
                 }
                 subHeader={''}
@@ -462,7 +462,7 @@ export const ReturnsScreen: React.FC = () => {
                 isSearchShow
                   ? 'No matching Drafts for the applied filter.'
                   : !filterEmptyDraft
-                    ? 'Sorry, we couldn’t find any drafts.'
+                    ? 'You are yet to submit any returns, to file returns please click on return order.'
                     : 'No matching drafts for the applied filter.'
               }
               subHeader={''}
