@@ -184,9 +184,10 @@ function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
       ? Object.values(PRINCIPAL_COMMERCE_APP_ROUTES).map((item) => ({
           path: item,
         }))
-      : Object.values(CUSTOMER_COMMERCE_APP_ROUTES).map((item) => ({
-          path: item,
-        }));
+      : [];
+  // : Object.values(CUSTOMER_COMMERCE_APP_ROUTES).map((item) => ({
+  //     path: item,
+  //   }));
 
   const matches = matchRoutes(allRoutes, location);
 
