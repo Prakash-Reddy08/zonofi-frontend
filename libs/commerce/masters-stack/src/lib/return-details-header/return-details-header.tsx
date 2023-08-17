@@ -276,7 +276,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         }
         return obj;
       });
-      setReturnLines(temp);
+      setReturnLines(
+        temp.sort(
+          (a, b) => (b?.returnOrderLineId || 0) - (a?.returnOrderLineId || 0)
+        )
+      );
     }
   };
 
@@ -496,14 +500,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onBackPress = () => {
-    if (status === 'DRAFT' && !_.isEmpty(returnLines)) {
+    if (returnId === 0 && !_.isEmpty(returnLines)) {
       setOpenConfirmationModal(true);
     } else {
       goBack();
     }
   };
 
-  const confirmMessage = `Return order will be saved as draft. Are you sure you don't want to submit it?`;
+  const confirmMessage = `Return order will be not be saved as draft. Are you sure you want to go back?`;
 
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
