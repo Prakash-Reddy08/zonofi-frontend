@@ -8,10 +8,8 @@ import React, {
 } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
-  RecommendedProductsParams,
-  User,
+  RecommendedProductsBody,
   getPrincipalWorkspaceDetails,
-  getUser,
   useAppSelector,
   useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
@@ -24,53 +22,6 @@ import {
   colors,
 } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
-import { isEmpty } from 'lodash';
-
-const mockDivisionList: DropDownOptions[] = [
-  {
-    id: '6ad1fa40-09a0-4bc5-ac24-b5c907a9e62e',
-    mainText: 'Metabolics',
-  },
-  {
-    id: '4e23e247-b18f-4713-975a-7def508bc672',
-    mainText: 'Invicta',
-  },
-  {
-    id: 'cdd90f64-349a-481e-9e20-166636af7a90',
-    mainText: 'Diabetes Maximus',
-  },
-  {
-    id: '3b7e2eb1-b334-4a1e-8a2e-ed303ddb89f0',
-    mainText: 'Hospital Care',
-  },
-  {
-    id: '335a1a40-fca3-4613-ae0c-457fcd04362c',
-    mainText: 'Diabetes Primus',
-  },
-];
-
-const mockCfasList = [
-  {
-    id: 'a6d3f403-2436-4546-b967-dcdeefed1084',
-    mainText: 'CFA-AHPL-HCS-Ghaziabad',
-  },
-  {
-    id: 'd646bb65-aa4f-4dfc-82bd-edbd95201b98',
-    mainText: 'CFA AIL GHAZIABAD',
-  },
-  {
-    id: '2127bf62-1e45-46ee-9e90-ca50dace37a6',
-    mainText: 'CFA-AHPL-HCS-NAGPUR',
-  },
-  {
-    id: '59e667cc-e5f2-4d8f-81b2-92871fb7ad91',
-    mainText: 'CFA-AIL-NAGPUR',
-  },
-  {
-    id: 'cada486f-07b5-4019-8e71-86e412bf7614',
-    mainText: 'CFA-AHPL-HCS-Mumbai',
-  },
-];
 
 const salesDaysList = [
   {
@@ -135,7 +86,7 @@ const salesDaysList = [
   },
 ];
 interface Props {
-  getProducts: (params: RecommendedProductsParams) => void;
+  getProducts: (params: RecommendedProductsBody) => void;
   selectedCfa: DropDownOptions | undefined;
   setSelectedCfa: Dispatch<SetStateAction<DropDownOptions | undefined>>;
   pageNo?: number;
@@ -275,8 +226,8 @@ export const OrderGenerationForm = ({
         onPress={() => {
           getProducts({
             fulFillmentLocationId: selectedCfa?.id || '',
-            inventoryDays: selectedSalesDay?.id || '',
-            multiplier: qtyMultiplier,
+            inventoryDays: Number(selectedSalesDay?.id),
+            multiplier: Number(qtyMultiplier),
             customerId: selectedPrincipal.inviteId,
             divisionIds: selectedDivision?.id  ? [selectedDivision?.id] : [],
           });

@@ -17,6 +17,7 @@ import {
   CfaScreen,
   ConfigCustomersScreen,
   ReturnDetailScreen,
+  UploadReturnBatchLookupScreen,
   WorkspaceScreen,
   CustomersGroupsScreen,
   DivisionScreen,
@@ -143,6 +144,12 @@ export const AppNavigator = () => {
         ].map((path) => ({
           path,
           element: <ReturnDetailScreen />,
+        }))
+      )}
+      {useRoutes(
+        [ALL_ROUTES.UPLOAD_RETURN].map((path) => ({
+          path,
+          element: <UploadReturnBatchLookupScreen />,
         }))
       )}
       {useRoutes(

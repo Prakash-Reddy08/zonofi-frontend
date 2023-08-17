@@ -1,4 +1,5 @@
 import {
+  CfaDistributorSelectionModal,
   CreateReturnSearch,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
@@ -21,8 +22,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   Tag,
   ThemeContext,
   colors,
@@ -30,7 +29,7 @@ import {
   Strings,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { StyleSheet, Text, View } from 'react-native';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import moment from 'moment';
@@ -53,6 +52,7 @@ interface ManualReturnScreenProps {
   returnLines: CreateReturnData[];
   setReturnLines: (val: CreateReturnData[]) => void;
   returnDetails?: ReturnDetails;
+  updateStatus?: (newStatus: string) => void;
 }
 
 export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
@@ -61,6 +61,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   returnLines,
   setReturnLines,
   returnDetails,
+  updateStatus,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -87,6 +88,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
+  const [openSelectionModal, setOpenSelectionModal] = useState(false);
 
   const customerId = useMemo(
     () =>
@@ -158,6 +160,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         }
 
         const curr = acc[index];
+
         if (curr.deleted) {
           curr.deleted = false;
         }
@@ -215,10 +218,31 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
 
   useEffect(() => {
     if (isEdit) {
+      if (selectedPrincipal?.isCfa) {
+        const temp = returnLines.map((x) => {
+          return {
+            ...x,
+            returnType:
+              x.returnType || (x.selectedBatch.category === 'E' ? 'IP' : 'NS'),
+            status: ['APPROVED', 'REJECTED'].includes(x.status)
+              ? x.status
+              : x.selectedBatch.category === 'E'
+              ? 'APPROVED'
+              : 'REJECTED',
+          };
+        });
+        setReturnLines(temp);
+      }
       const pvIds = returnLines.map(({ productVariant }) => productVariant.id);
       batchSearch(pvIds);
     }
   }, [isEdit]);
+
+  useEffect(() => {
+    if (!selectedCfa?.id && returnDetails?.id === 0) {
+      setOpenSelectionModal(true);
+    }
+  }, [selectedCfa, returnDetails]);
 
   const handleSearchEnter = async () => {
     if (isEdit && !_.isEmpty(searchKeyList)) {
@@ -322,6 +346,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         refNumber={returnDetails?.refNumber}
         setReturnLines={setReturnLines}
         customerId={returnDetails?.customerId}
+        updateStatus={updateStatus}
       />
       <ReturnDetailsSummary
         status={returnDetails?.status || 'DRAFT'}
@@ -403,6 +428,15 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           )}
         </View>
       </LinearGradientCard>
+       {!selectedPrincipal?.isCfa && (
+        <CfaDistributorSelectionModal
+          open={openSelectionModal}
+          onClose={() => setOpenSelectionModal(false)}
+          onSubmit={() => {
+            setOpenSelectionModal(false);
+          }}
+        />
+      )}
     </View>
   );
 };
