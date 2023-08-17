@@ -167,7 +167,7 @@ const RequireAuth = () => {
   const location = useLocation();
   const isAuthorizedVariable = dummyProtectedRouteData[location.pathname];
 
-  const authorizationData = { selectPrincialView: false };
+  const authorizationData = { selectPrincialView: true };
   let isAuthorized = true;
   if (isAuthorizedVariable) {
     isAuthorized = authorizationData[isAuthorizedVariable];
