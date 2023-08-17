@@ -45,7 +45,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-    useState<MappingData>();
+  useState<MappingData>();
   const [selectedTab, setSelectedTab] = useState(0);
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
@@ -134,34 +134,34 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         ),
         productTitle: isMapped
           ? [
-              item?.productVariant?.name,
-              <Text
-                style={{
-                  ...theme.fontConfig.regular,
-                  color: colors.steelBlue.color,
-                  textDecorationLine: 'underline',
-                  fontSize: 12,
-                }}
-                onPress={() => {
-                  // setProductId(item?.productVariant?.id);
-                  // setOpenDrawer(true);
-                }}
-              >
-                {item?.productVariant?.sku}
-              </Text>,
-            ]
+            item?.productVariant?.name,
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.steelBlue.color,
+                textDecorationLine: 'underline',
+                fontSize: 12,
+              }}
+              onPress={() => {
+                // setProductId(item?.productVariant?.id);
+                // setOpenDrawer(true);
+              }}
+            >
+              {item?.productVariant?.sku}
+            </Text>,
+          ]
           : ['-'],
         pts: isMapped ? getFormattedAmount(Number(item?.unitPrice)) : '-',
         expiryDate: isMapped
           ? moment(item?.expiryDate).format('DD/MM/YYYY')
           : '-',
         category:
-          item?.category === 'Expired' ? (
+          (item?.category?.toLowerCase() === 'expired' || item?.category?.toLowerCase() === 'e') ? (
             <Text style={{ color: colors.persianRed.color }}>
-              {item?.category}
+              {item?.category?.toLowerCase() === 'expired' ? 'Expired' : 'Not Expired'}
             </Text>
           ) : (
-            item?.category
+            item?.category?.toLowerCase() === 'expired' ? 'Expired' : 'Not Expired'
           ),
         returnQty: item?.quantity,
         status: isMapped ? (
