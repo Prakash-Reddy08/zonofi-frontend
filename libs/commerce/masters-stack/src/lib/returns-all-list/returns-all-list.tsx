@@ -75,7 +75,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
       return {
         id: item?.id,
         date: !_.isEmpty(item?.documentDate)
-          ? moment(item?.documentDate).format('DD/MM/YYYY')
+          ? moment(item?.documentDate).format('DD/MM/YYYY HH:mm:ss')
           : '-',
         status: (
           <OrderStatusTags

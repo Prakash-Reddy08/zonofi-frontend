@@ -157,10 +157,10 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             status: item.category === 'expired' ? 'APPROVED' : 'REJECTED',
           };
 
-          acc.push(newReturnData);
+          acc = [newReturnData, ...acc];
         }
 
-        const curr = acc[index];
+        const curr = acc[0];
 
         if (curr.deleted) {
           curr.deleted = false;
@@ -183,7 +183,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 : undefined;
           }
         }
-        acc[index] = curr;
+        acc[0] = curr;
         return acc;
       }, returnLines);
 
@@ -351,7 +351,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       />
       <ReturnDetailsSummary
         status={returnDetails?.status || 'DRAFT'}
-        createdByName={returnDetails?.createdBy || 'You'}
+        createdByName={returnDetails?.createdByName || 'You'}
         createdAt={
           returnDetails?.createdAt
             ? moment(returnDetails?.createdAt).format('DD/MM/YYYY, hh:mm A')

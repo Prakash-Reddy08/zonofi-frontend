@@ -46,12 +46,6 @@ export const ReturnDetailScreen: React.FC = () => {
     });
   };
 
-  const updateSummary = (skuCount: number, returnGoodsValue: number) => {
-    setReturnDetails((prevState) => {
-      return { ...prevState, skucount: skuCount, grossTotal: returnGoodsValue };
-    });
-  };
-
   const updateLines = (lines: CreateReturnData[]) => {
     setReturnLines(lines);
   };

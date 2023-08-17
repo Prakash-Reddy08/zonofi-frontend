@@ -80,10 +80,11 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         quantity: item?.quantity,
         expiryDate: moment(item?.selectedBatch?.expiryDate).format(
           'DD/MM/YYYY'
-        ),        invoiceNumber: item?.selectedInvoice?.invoiceNumber ?? '-',
+        ),
+        invoiceNumber: item?.selectedInvoice?.invoiceNumber ?? '-',
         pts: getFormattedAmount(Number(item?.selectedBatch?.listPrice)),
         category:
-          item?.selectedBatch.category === 'E' ? (
+          item?.selectedBatch.category === 'expired' ? (
             <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
           ) : (
             'Not Expired'
