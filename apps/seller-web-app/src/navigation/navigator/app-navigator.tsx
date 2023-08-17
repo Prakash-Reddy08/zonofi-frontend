@@ -22,7 +22,6 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
   getZonoMoneyRoute,
-  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './baseLayout';
 
@@ -39,6 +38,7 @@ import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
+import dummyProtectedRouteData from './dummy-protected-route-data';
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -165,9 +165,20 @@ const AppNavigator: React.FC = () => {
 const RequireAuth = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const location = useLocation();
+  const isAuthorizedVariable = dummyProtectedRouteData[location.pathname];
+
+  const authorizationData = { selectPrincialView: false };
+  let isAuthorized = true;
+  if (isAuthorizedVariable) {
+    isAuthorized = authorizationData[isAuthorizedVariable];
+  }
 
   if (!isAuthenticated) {
     return <Navigate to={'/login'} replace state={{ from: location }} />;
+  }
+
+  if (!isAuthorized) {
+    return <Navigate to={'/admin/home'} />;
   }
 
   return <Outlet />;
