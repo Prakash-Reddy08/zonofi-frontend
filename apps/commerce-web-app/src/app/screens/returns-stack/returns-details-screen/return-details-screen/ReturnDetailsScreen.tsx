@@ -43,6 +43,10 @@ export const ReturnDetailScreen: React.FC = () => {
     });
   };
 
+  const updateLines = (lines: CreateReturnData[]) => {
+    setReturnLines(lines);
+  };
+
   const getReturnDetails = () => {
     if (selectedPrincipal && !_.isNaN(returnId)) {
       let body: any = {
@@ -66,12 +70,6 @@ export const ReturnDetailScreen: React.FC = () => {
     getReturnDetails();
   }, [selectedPrincipal, returnId, sortBy, sortDirection, customerId]);
 
-  const draftReturn = useMemo(
-    () =>
-      allDetails?.status === 'DRAFT' && allDetails?.importSource === 'manual',
-    [allDetails]
-  );
-
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
       if (eventType === 'searchTerm') {
@@ -88,7 +86,7 @@ export const ReturnDetailScreen: React.FC = () => {
               id: x.batchId,
               batchCode: x.batchNumber,
               expiryDate: x.expiryDate,
-              category: x.category,
+              category: x.category === 'E' ? 'expired' : 'notExpired',
               listPrice: x.unitPrice,
             },
             productVariant: {
@@ -98,14 +96,6 @@ export const ReturnDetailScreen: React.FC = () => {
             },
             quantity: x.quantity,
             deleted: false,
-            returnType:
-              x.returnType || (x.category === 'expired' ? 'IP' : 'NS'),
-            status: ['APPROVED', 'REJECTED'].includes(x.status)
-              ? x.status
-              : x.category === 'expired'
-              ? 'APPROVED'
-              : 'REJECTED',
-            cfaType: x.cfaType,
           };
           if (
             x?.invoiceLineSummary?.invoiceLines &&
@@ -128,12 +118,12 @@ export const ReturnDetailScreen: React.FC = () => {
     [response?.isLoading, eventType]
   );
 
-  return draftReturn || _.isNaN(returnId) || isEdit ? (
+  return _.isNaN(returnId) || isEdit ? (
     <ManualReturnScreen
       isEdit={isEdit}
       setIsEdit={setIsEdit}
       returnLines={returnLines}
-      setReturnLines={setReturnLines}
+      setReturnLines={updateLines}
       updateStatus={updateStatus}
       returnDetails={
         !_.isNaN(returnId)
@@ -162,7 +152,7 @@ export const ReturnDetailScreen: React.FC = () => {
       setSortDirection={setSortDirection}
       setSortBy={setSortBy}
       returnLines={returnLines}
-      setReturnLines={setReturnLines}
+      setReturnLines={updateLines}
       updateStatus={updateStatus}
     />
   );

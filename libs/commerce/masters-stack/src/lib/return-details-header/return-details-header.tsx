@@ -75,14 +75,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [deleteWarning, setDeleteWarning] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-  const [returnStatus, setReturnStatus] = useState('');
 
   const [createReturn, createResponse] = useCreateReturnMutation();
   const [deleteReturn, deleteResponse] = useDeleteReturnMutation();
   const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
   const [updateReturn, updateResponse] = useUpdateReturnMutation();
-
-  let currentAction = '';
 
   const returnId = useMemo(
     () => createResponse?.data?.returnOrder?.id || id || 0,
@@ -94,12 +91,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     [createResponse?.data?.returnOrder?.refOrderNumber, refNumber]
   );
 
-  useEffect(() => {
-    if (!returnStatus) {
-      setReturnStatus(status);
-    }
-  }, [status, returnStatus]);
-
   const disableButton =
     _.isEmpty(returnLines) ||
     returnLines.every((x) => x.deleted) ||
@@ -109,8 +100,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     const lines = returnLines?.map((item) => {
       let temp: UpdateReturnLine = {
         quantity: item?.quantity || 0,
-        returnType: item?.returnType || '',
-        status: item?.status || '',
+        returnType:
+          item?.returnType ||
+          (item.selectedBatch.category === 'expired' ? 'IP' : 'NS'),
+        status: ['APPROVED', 'REJECTED'].includes(item.status || '')
+          ? item.status || ''
+          : item.selectedBatch.category === 'expired'
+          ? 'APPROVED'
+          : 'REJECTED',
         category:
           item?.selectedBatch?.category === 'expired'
             ? CategoryEnum.Expired
@@ -135,7 +132,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       returnOrderId: returnId,
       lines: lines,
     });
-    currentAction = 'update';
   };
 
   const onCreate = () => {
@@ -174,7 +170,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       payload = { ...payload, returnOrderId: returnId };
     }
     createReturn(payload);
-    currentAction = 'create';
   };
 
   const onDelete = () => {
@@ -197,10 +192,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       });
     }
   };
-
-  useEffect(() => {
-    updateStatus && updateStatus(returnStatus);
-  }, [returnStatus]);
 
   useEffect(() => {
     if (submitResponse.isSuccess && submitResponse.data) {
@@ -232,79 +223,83 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   }, [deleteResponse]);
 
-  useEffect(() => {
-    if (
-      (createResponse.isSuccess && createResponse.data) ||
-      (updateResponse.isSuccess && updateResponse.data)
-    ) {
-      setIsEdit && setIsEdit(false);
-      let lines: ReturnOrderLine[] | undefined;
-      if (currentAction === 'create') {
-        lines = createResponse.data?.returnOrder?.lines;
-        setReturnStatus(createResponse.data?.returnOrder?.status || status);
-      } else if (currentAction === 'update') {
-        lines = updateResponse.data?.returnOrder?.lines;
-        setReturnStatus(updateResponse.data?.returnOrder?.status || status);
-      }
-      if (lines && setReturnLines) {
-        const temp = lines.map((x, i) => {
-          let obj: CreateReturnData;
-          const length = returnLines.length;
-          const reqLine = returnLines.find(
-            (line) => line.returnOrderLineId === x.id
-          );
-          if (reqLine) {
-            obj = {
-              ...reqLine,
-              selectedBatch: {
-                id: x.batchId,
-                batchCode: x.batchNumber,
-                expiryDate: x.expiryDate,
-                category: x.category,
-                listPrice: x.unitPrice,
-              },
-              quantity: x.quantity,
-              deleted: false,
-              returnType: x.returnType,
-              status: x.status,
-            };
-          } else {
-            obj = {
-              id: length + i,
-              returnOrderLineId: x.id,
-              selectedBatch: {
-                id: x.batchId,
-                batchCode: x.batchNumber,
-                expiryDate: x.expiryDate,
-                category: x.category,
-                listPrice: x.unitPrice,
-              },
-              productVariant: {
-                id: x.productVariantId,
-                sku: x.productVariant?.sku || '',
-                name: x.productVariant?.name || '',
-              },
-              quantity: x.quantity,
-              deleted: false,
-              returnType: x.returnType,
-              status: x.status,
-            };
-          }
-          if (
-            x?.invoiceLineSummary?.invoiceLines &&
-            !_.isEmpty(x?.invoiceLineSummary?.invoiceLines)
-          ) {
-            obj = {
-              ...obj,
-              selectedInvoice: x?.invoiceLineSummary?.invoiceLines[0],
-            };
-          }
-          return obj;
-        });
-        setReturnLines(temp);
-      }
+  const updateLines = (lines?: ReturnOrderLine[]) => {
+    if (lines && setReturnLines) {
+      const temp = lines.map((x, i) => {
+        let obj: CreateReturnData;
+        const length = returnLines.length;
+        const reqLine = returnLines.find(
+          (line) => line.returnOrderLineId === x.id
+        );
+        if (reqLine) {
+          obj = {
+            ...reqLine,
+            selectedBatch: {
+              id: x.batchId,
+              batchCode: x.batchNumber,
+              expiryDate: x.expiryDate,
+              category: x.category,
+              listPrice: x.unitPrice,
+            },
+            quantity: x.quantity,
+            deleted: false,
+            returnType: x.returnType,
+            status: x.status,
+          };
+        } else {
+          obj = {
+            id: length + i,
+            returnOrderLineId: x.id,
+            selectedBatch: {
+              id: x.batchId,
+              batchCode: x.batchNumber,
+              expiryDate: x.expiryDate,
+              category: x.category,
+              listPrice: x.unitPrice,
+            },
+            productVariant: {
+              id: x.productVariantId,
+              sku: x.productVariant?.sku || '',
+              name: x.productVariant?.name || '',
+            },
+            quantity: x.quantity,
+            deleted: false,
+            returnType: x.returnType,
+            status: x.status,
+          };
+        }
+        if (
+          x?.invoiceLineSummary?.invoiceLines &&
+          !_.isEmpty(x?.invoiceLineSummary?.invoiceLines)
+        ) {
+          obj = {
+            ...obj,
+            selectedInvoice: x?.invoiceLineSummary?.invoiceLines[0],
+          };
+        }
+        return obj;
+      });
+      setReturnLines(temp);
     }
-  }, [updateResponse, createResponse]);
+  };
+
+  useEffect(() => {
+    if (createResponse.isSuccess && createResponse.data) {
+      updateLines(createResponse.data?.returnOrder?.lines);
+      updateStatus &&
+        updateStatus(createResponse.data?.returnOrder?.status || status);
+      setIsEdit && setIsEdit(false);
+    }
+  }, [createResponse]);
+
+  useEffect(() => {
+    if (updateResponse.isSuccess && updateResponse.data) {
+      updateLines(updateResponse.data?.returnOrder?.lines);
+      updateStatus &&
+        updateStatus(updateResponse.data?.returnOrder?.status || status);
+      setIsEdit && setIsEdit(false);
+    }
+  }, [updateResponse]);
 
   const hoverButton = (
     id: number,
@@ -402,7 +397,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
     switch (userType) {
       case 'cfa':
-        switch (returnStatus) {
+        switch (status) {
           case 'DRAFT':
             return actionButton(
               'Create Return',
@@ -421,7 +416,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                   updateResponse?.isLoading
                 )
               : hoverButton(
-                  3,
+                  0,
                   'Edit',
                   SVGS.CreateIcon,
                   () => setIsEdit && setIsEdit(true)
@@ -458,7 +453,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             return defaultButtons;
         }
       case 'distributor':
-        switch (returnStatus) {
+        switch (status) {
           case 'DRAFT':
             return returnId === 0 ? (
               actionButton(
@@ -506,7 +501,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onBackPress = () => {
-    if (returnStatus === 'DRAFT') {
+    if (status === 'DRAFT') {
       setOpenConfirmationModal(true);
     } else {
       goBack();
@@ -551,7 +546,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             </Text>
           </TouchableOpacity>
           <View style={{ marginHorizontal: 10 }}>
-            <OrderStatusTags orderStatus={returnStatus ?? ''} inList={false} />
+            <OrderStatusTags orderStatus={status ?? ''} inList={false} />
           </View>
         </View>
         <View style={styles.row}>{rightButtons()} </View>

@@ -61,7 +61,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   returnLines,
   setReturnLines,
   returnDetails,
-  updateStatus
+  updateStatus,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -160,6 +160,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         }
 
         const curr = acc[index];
+
         if (curr.deleted) {
           curr.deleted = false;
         }
@@ -217,16 +218,31 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
 
   useEffect(() => {
     if (isEdit) {
+      if (selectedPrincipal?.isCfa) {
+        const temp = returnLines.map((x) => {
+          return {
+            ...x,
+            returnType:
+              x.returnType || (x.selectedBatch.category === 'E' ? 'IP' : 'NS'),
+            status: ['APPROVED', 'REJECTED'].includes(x.status)
+              ? x.status
+              : x.selectedBatch.category === 'E'
+              ? 'APPROVED'
+              : 'REJECTED',
+          };
+        });
+        setReturnLines(temp);
+      }
       const pvIds = returnLines.map(({ productVariant }) => productVariant.id);
       batchSearch(pvIds);
     }
   }, [isEdit]);
 
   useEffect(() => {
-    if (!selectedCfa?.id) {
+    if (!selectedCfa?.id && returnDetails?.id === 0) {
       setOpenSelectionModal(true);
     }
-  }, [selectedCfa, selectedCustomer]);
+  }, [selectedCfa, returnDetails]);
 
   const handleSearchEnter = async () => {
     if (isEdit && !_.isEmpty(searchKeyList)) {
@@ -412,7 +428,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           )}
         </View>
       </LinearGradientCard>
-      {selectedPrincipal?.type === 'P' && !selectedPrincipal?.isCfa && (
+      {!selectedPrincipal?.isCfa && (
         <CfaDistributorSelectionModal
           open={openSelectionModal}
           onClose={() => setOpenSelectionModal(false)}
