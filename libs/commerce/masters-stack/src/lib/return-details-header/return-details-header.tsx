@@ -32,10 +32,8 @@ import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import SuccessModal from '../success-modal/success-modal';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import _ from 'lodash';
-import {
-  getGroupedReturnsData,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { downloadReturnOrder } from '../download-return-order/download-return-order';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
@@ -205,6 +203,15 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   };
 
+  const onDownload = () => {
+    downloadReturnOrder({
+      workspaceId: selectedPrincipal.sellerId,
+      returnOrderId: String(returnId),
+      customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
+      fileName: refOrderNumber,
+    });
+  };
+
   useEffect(() => {
     if (submitResponse.isSuccess && submitResponse.data) {
       setOpenSuccessModal(true);
@@ -340,7 +347,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const rightButtons = () => {
     const defaultButtons = (
       <>
-        {hoverButton(0, 'Download', SVGS.Download)}
+        {hoverButton(0, 'Download', SVGS.Download, onDownload)}
         {hoverButton(1, 'Print', SVGS.CreateIcon)}
       </>
     );
@@ -382,7 +389,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               )
             ) : (
               <>
-                {hoverButton(0, 'Download', SVGS.Download)}
+                {hoverButton(0, 'Download', SVGS.Download, onDownload)}
                 {hoverButton(1, 'Print', SVGS.Download)}
                 {hoverButton(
                   2,
