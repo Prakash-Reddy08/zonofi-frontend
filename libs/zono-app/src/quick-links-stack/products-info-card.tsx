@@ -5,9 +5,10 @@ import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import { Strings } from '../constants';
+import { ProductVariant } from '@zonofi/seller-rtk-store';
 
 interface ProductsInfoCardProps {
-  item: number;
+  item: ProductVariant;
   onPress: () => void;
 }
 export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
@@ -26,7 +27,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              TMNQPKJNCKSN
+              {item.sku}
             </Text>
           </View>
           <Text

@@ -174,7 +174,7 @@ export interface ProductsRequestBody {
 export interface ProductsRequestParams {
   pageNo?: number;
   pageSize?: number;
-  customerWorkspaceId?: string;
+  customerId?: string;
   sellerWorkspaceId?: number;
 }
 export interface FacetFilter {
