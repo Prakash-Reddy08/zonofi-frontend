@@ -143,6 +143,8 @@ export interface CreateReturnData {
   returnType?: string;
   status?: string;
   cfaType?: string;
+  comments?: Comment[];
+  
   // for splitting
   isParent?: boolean; // can be removed
   childCount?: number;
@@ -151,7 +153,6 @@ export interface CreateReturnData {
   parentIndex?: number;
   style?: React.CSSProperties;
   childIndexArray?: [];
-  comments?: Comment[];
 }
 
 export interface Comment {

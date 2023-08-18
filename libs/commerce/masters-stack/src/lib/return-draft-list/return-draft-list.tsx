@@ -165,6 +165,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
     // update the parent
     newData[parentIndex] = newParentData;
+
+    // only send return orderId of first child
+    if(newParentData.childCount > 1) {
+      newChildData.returnOrderLineId = undefined;
+    }
     // append new child
     newData.splice(parentIndex + newParentData.childCount, 0, newChildData);
 

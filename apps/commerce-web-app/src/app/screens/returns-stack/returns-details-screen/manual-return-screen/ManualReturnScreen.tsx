@@ -353,7 +353,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         }
         source={'manual'}
         returnAmt={sum(
-          returnLines?.map(
+          returnLines?.filter(currLine => !currLine.isParent)?.map(
             (x) =>
               x?.selectedInvoice?.listPrice ||
               Number(x?.selectedBatch?.listPrice) * x.quantity
