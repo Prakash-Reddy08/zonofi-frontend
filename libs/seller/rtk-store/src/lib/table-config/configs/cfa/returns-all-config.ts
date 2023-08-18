@@ -27,9 +27,5 @@ export const cfaReturnsConfig: Record<CfaReturnsAllColumnKey, ColumnConfig> = {
   },
   download: {
     name: '',
-    field: '',
-    isActionable: true,
-    isComponent: true,
-    isVisible: true,
   },
 };
