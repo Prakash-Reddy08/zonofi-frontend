@@ -1,0 +1,371 @@
+import { ThemeContext, colors } from '@zonofi/shared';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { View, Text, StyleSheet, TextInput } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import LinearGradient from 'react-native-linear-gradient';
+import { Button } from 'react-native-paper';
+import Popup from 'reactjs-popup';
+import FloatingTextInput from '../FloatingTextInput';
+import SelectDropDown from '../Settings/selectDropDown';
+
+interface TeamInvitesSummaryProps {
+  setSearchInput: (text: string) => void;
+  isAddedTeamMember: boolean;
+  userCount: number;
+  handleKeyDown: () => void;
+}
+interface TeamDetails {
+  fullName: string;
+  mobileNumber: string;
+  emailAdress: string;
+  role: string;
+  type: string;
+}
+
+export const TeamInvitesSummary: React.FC<TeamInvitesSummaryProps> = ({
+  setSearchInput,
+  handleKeyDown,
+  isAddedTeamMember,
+  userCount,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const [teamDetails, setTeamDetails] = useState<TeamDetails>({
+    fullName: '',
+    mobileNumber: '',
+    emailAdress: '',
+    role: '',
+    type: '',
+  });
+  const userTypeOptions = ['CFA', 'Sales'];
+  const userRoleOptions = ['Admin', 'Manager', 'Operator', 'User']
+  const [roleDropDownShown, setRoleDropDownShown] = useState(false);
+  const [typeDropDownShown, setTypeDropDownShown] = useState(false);
+  const inputRef = useRef(null) as any;
+  useEffect(() => {
+    // Focus on the input field when the component mounts
+    inputRef?.current?.focus();
+  }, []);
+  
+
+  const renderButton = (text: string, height: number, width: number) => {
+    const gradientColor = ['#4481B4', '#22415A'];
+    return (
+      <LinearGradient
+        colors={gradientColor}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 0.0, x: 1.0 }}
+        style={[styles.linearGradient, {height, width}]}
+      >
+        <Button uppercase={false} style={[styles.button, {height, width}]} disabled={false}>
+          <Text style={{ color: '#fff', letterSpacing: 0 }}>{text}</Text>
+        </Button>
+      </LinearGradient>
+    );
+  };
+  const renderTeamInvitesPopup = () => {
+    return (
+      <View
+        style={[
+          styles.modalContainer,
+          {
+            backgroundColor: theme?.menu?.background,
+            borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+          },
+        ]}
+      >
+        <Text
+          style={[
+            {
+              fontSize: 16,
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            },
+          ]}
+        >
+          Invite Team Member
+        </Text>
+        <Text
+          style={{
+            color: theme.enableEdit ? theme.text.primary : '#808285',
+            fontSize: 12,
+            marginTop: 2,
+          }}
+        >
+          Get started by entering the team details you want to create.
+        </Text>
+        <FloatingTextInput
+          containerStyle={[
+            styles.inputContainerStyle,
+            {
+              borderColor: theme.input.border,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+          placeholderTextstyle={[
+            styles.placeholderTextstyle,
+            {
+              color: theme.enableEdit ? theme.input.placeHolder : '#BFC0C2',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+          titleActiveColor="#9295a5"
+          titleInactiveColor="#9295a5"
+          textInputStyles={[
+            styles.textInputStyle,
+            { color: theme.text.primary },
+          ]}
+          placeHolderText="Enter Full Name"
+          title="Full Name"
+          value={teamDetails?.fullName ?? ''}
+          onChangeText={(v) => setTeamDetails({ ...teamDetails, fullName: v })}
+          titleActiveSize={14}
+          titleInActiveSize={18}
+        />
+        <FloatingTextInput
+          containerStyle={[
+            styles.inputContainerStyle,
+            {
+              borderColor: theme.input.border,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+          placeholderTextstyle={[
+            styles.placeholderTextstyle,
+            {
+              color: theme.enableEdit ? theme.input.placeHolder : '#BFC0C2',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+          titleActiveColor="#9295a5"
+          titleInactiveColor="#9295a5"
+          textInputStyles={[
+            styles.textInputStyle,
+            { color: theme.text.primary },
+          ]}
+          placeHolderText="Enter Mobile Number"
+          title="Mobile Number"
+          disabled={false}
+          editable={true}
+          keyboardType="numeric"
+          value={teamDetails?.mobileNumber ?? ''}
+          onChangeText={(v) =>
+            setTeamDetails({ ...teamDetails, mobileNumber: v })
+          }
+          titleActiveSize={14}
+          titleInActiveSize={18}
+        />
+        <FloatingTextInput
+          containerStyle={[
+            styles.inputContainerStyle,
+            {
+              borderColor: theme.input.border,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+          placeholderTextstyle={[
+            styles.placeholderTextstyle,
+            {
+              color: theme.enableEdit ? theme.input.placeHolder : '#BFC0C2',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+          titleActiveColor="#9295a5"
+          titleInactiveColor="#9295a5"
+          textInputStyles={[
+            styles.textInputStyle,
+            { color: theme.text.primary },
+          ]}
+          placeHolderText="Enter Email Address"
+          title="Email Address"
+          value={teamDetails?.emailAdress ?? ''}
+          onChangeText={(v) =>
+            setTeamDetails({ ...teamDetails, emailAdress: v })
+          }
+          titleActiveSize={14}
+          titleInActiveSize={18}
+        />
+        <SelectDropDown
+          data={userRoleOptions}
+          title="Role"
+          containerStyles={[
+            styles.selectContainerStyle,
+          ]}
+          disabled={false}
+          dropDownContainerStyles={[styles.dropDownContainerStyles]}
+          showDropdown={roleDropDownShown}
+          setShowDropdown={setRoleDropDownShown}
+          selectedValue={teamDetails?.role}
+          changeSelected={(v) => {
+            setTeamDetails({ ...teamDetails, role: v });
+          }}
+          onOpen={() => {}}
+        />
+        <SelectDropDown
+          data={userTypeOptions}
+          title="Type"
+          containerStyles={[
+            styles.selectContainerStyle,
+            {marginBottom: 16}
+          ]}
+          disabled={false}
+          dropDownContainerStyles={[styles.dropDownContainerStyles]}
+          showDropdown={typeDropDownShown}
+          setShowDropdown={setTypeDropDownShown}
+          selectedValue={teamDetails?.type}
+          changeSelected={(v) => {
+            setTeamDetails({ ...teamDetails, type: v });
+          }}
+          onOpen={() => {}}
+        />
+        {renderButton('Create', 44, 298)}
+      </View>
+    );
+  };
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.flexColumn}>
+        <Text
+          style={[
+            styles.text,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+            },
+          ]}
+        >
+          + Invite Member
+        </Text>
+        <Text
+          style={[
+            styles.text2,
+            {
+              color: theme.enableEdit ? theme.text.primary : '#808285',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+        >{`${userCount} Users`}</Text>
+      </View>
+      <View style={styles.flexRow}>
+        <View style={[styles.searchContainer]}>
+          <Icon
+            type={'feather'}
+            name={'search'}
+            size={20}
+            style={{ marginRight: 10 }}
+            color={colors.gray.primary}
+          />
+          <TextInput
+            style={{
+              width: '90%',
+              color: theme.text.primary,
+              ...theme.fontConfig.semiBold,
+            }}
+            onKeyPress={(e) => e.nativeEvent.key === 'Enter' && handleKeyDown()}
+            onChangeText={(text) => setSearchInput(text)}
+            ref={inputRef}
+            placeholder={'Search by name and mobile number'}
+            placeholderTextColor={'rgba(0,0,0,0.5)'}
+          />
+        </View>
+        <Popup
+          trigger={renderButton('+ Invite Member', 36, 135)}
+          position={['bottom right', 'bottom left', 'top center']}
+        >
+          {renderTeamInvitesPopup()}
+        </Popup>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    width: '100%',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  flexColumn: {
+    flexDirection: 'column',
+  },
+  flexRow: {
+    flexDirection: 'row',
+  },
+  text: {
+    fontSize: 20,
+  },
+  text2: {
+    fontSize: 16,
+  },
+  searchContainer: {
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    flexDirection: 'row',
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: 274,
+    height: 36,
+    marginRight: 20,
+  },
+  linearGradient: {
+    borderRadius: 6,
+    marginVertical: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  button: {
+    height: 36,
+    borderRadius: 6,
+    justifyContent: 'center',
+  },
+  modalContainer: {
+    elevation: 3, // Android elevation
+    shadowColor: '#00000029',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    height: 543,
+    width: 330,
+    borderRadius: 8,
+    flexDirection: 'column',
+    padding: 20,
+  },
+  placeholderTextstyle: {
+    marginTop: -5,
+    paddingLeft: '10rem',
+  },
+  inputContainerStyle: {
+    left: 15,
+    marginBottom: 25,
+    borderColor: '#29346280',
+    borderWidth: 1,
+    height: 50,
+    borderRadius: 8,
+    paddingTop: '30rem',
+    marginTop: 16,
+    width: 298,
+  },
+  textInputStyle: {
+    fontSize: 16,
+    paddingVertical: 0,
+  },
+  selectContainerStyle: {
+    height: 50,
+    width: 298,
+    marginTop: 16,
+  },
+  dropDownContainerStyles: {
+    width: 298,
+    borderColor: '#29346280',
+    zIndex: 420000000,
+  },
+});

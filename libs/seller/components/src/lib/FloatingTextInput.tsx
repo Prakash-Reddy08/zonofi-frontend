@@ -46,6 +46,7 @@ interface FloatingTextInputProps {
   isFileDownload?: boolean;
   downloadFile?: () => void;
   deleteFile?: () => void;
+  placeHolderText?: string;
 }
 
 export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
@@ -75,6 +76,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   isFileDownload,
   downloadFile,
   deleteFile,
+  placeHolderText
 }) => {
   const position = useRef(
     new Animated.Value(value || isMobileNumber ? 1 : 0)
@@ -177,7 +179,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
             Styles.titleStyles,
           ]}
         >
-          {title}
+          {!_.isUndefined(placeHolderText) ? placeHolderText : title}
         </Animated.Text>
       )}
       <View
