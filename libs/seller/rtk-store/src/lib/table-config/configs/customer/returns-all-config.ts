@@ -30,9 +30,5 @@ export const customerReturnsConfig: Record<
   },
   download: {
     name: '',
-    field: '',
-    isActionable: true,
-    isComponent: true,
-    isVisible: true,
   },
 };

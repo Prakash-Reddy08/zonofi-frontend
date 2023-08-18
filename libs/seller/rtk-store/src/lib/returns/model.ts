@@ -360,3 +360,11 @@ export interface InvoiceLineSummary {
   invoicedItem: number;
   invoiceLines: any[];
 }
+
+export interface DownloadReturnOrderBody {
+  returnOrderId: string;
+  customerId: string;
+  includeProduct: string;
+  includeInvoice: string;
+  downloadContentType: string;
+}
