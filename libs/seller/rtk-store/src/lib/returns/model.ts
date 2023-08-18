@@ -178,7 +178,7 @@ export interface CreateReturnLine {
 
 export interface ReturnOrder {
   id: number;
-  documentDate: null;
+  documentDate?: string;
   customerId: string;
   status: string;
   createdBy: string;
@@ -247,6 +247,7 @@ export interface FetchReturnOrdersResponse {
 export interface GetReturnOrderRequest {
   returnOrderId: string;
   includeProduct: boolean;
+  includeComments: boolean;
 }
 
 export interface FetchReturnOrderDetailsResponse {
@@ -268,7 +269,7 @@ export interface FetchReturnOrderDetailsResponse {
   taxAmount: number;
   totalQuantity: number;
   importSource: string;
-  lines?: ReturnOrderLine[];
+  lines: ReturnOrderLine[];
   invoiceLineSummary?: ReturnInvoiceLineSummary;
   batchNumberList: string[];
   statusList: string[];

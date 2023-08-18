@@ -51,6 +51,7 @@ export interface ReturnDetailsHeaderProps {
   setReturnLines?: (val: CreateReturnData[]) => void;
   customerId?: string;
   updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
+  updateLines?: (val: ReturnOrderLine[]) => void;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -66,6 +67,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   setReturnLines,
   customerId,
   updateDetails,
+  updateLines,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -233,76 +235,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   }, [deleteResponse]);
 
-  const updateLines = (lines?: ReturnOrderLine[]) => {
-    if (lines && setReturnLines) {
-      const temp = lines.map((x, i) => {
-        let obj: CreateReturnData;
-        const length = returnLines.length;
-        const reqLine = returnLines.find(
-          (line) => line.returnOrderLineId === x.id
-        );
-        if (reqLine) {
-          obj = {
-            ...reqLine,
-            selectedBatch: {
-              id: x.batchId,
-              batchCode: x.batchNumber,
-              expiryDate: x.expiryDate,
-              category: x.category,
-              listPrice: x.unitPrice,
-            },
-            quantity: x.quantity,
-            deleted: false,
-            returnType: x.returnType,
-            status: x.status,
-          };
-        } else {
-          obj = {
-            id: length + i,
-            returnOrderLineId: x.id,
-            selectedBatch: {
-              id: x.batchId,
-              batchCode: x.batchNumber,
-              expiryDate: x.expiryDate,
-              category: x.category,
-              listPrice: x.unitPrice,
-            },
-            productVariant: {
-              id: x.productVariantId,
-              sku: x.productVariant?.sku || '',
-              name: x.productVariant?.name || '',
-            },
-            quantity: x.quantity,
-            deleted: false,
-            returnType: x.returnType,
-            status: x.status,
-          };
-        }
-        if (
-          x?.invoiceLineSummary?.invoiceLines &&
-          !_.isEmpty(x?.invoiceLineSummary?.invoiceLines)
-        ) {
-          obj = {
-            ...obj,
-            selectedInvoice: x?.invoiceLineSummary?.invoiceLines[0],
-          };
-        }
-        return obj;
-      });
-
-      setReturnLines(
-        getGroupedReturnsData(
-          temp.sort(
-            (a, b) => (b?.returnOrderLineId || 0) - (a?.returnOrderLineId || 0)
-          )
-        )
-      );
-    }
-  };
-
   useEffect(() => {
     if (createResponse.isSuccess && createResponse.data) {
-      updateLines(createResponse.data?.returnOrder?.lines);
+      updateLines && updateLines(createResponse.data?.returnOrder?.lines);
       updateDetails && updateDetails(createResponse.data?.returnOrder);
       setIsEdit && setIsEdit(false);
     }
@@ -310,7 +245,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   useEffect(() => {
     if (updateResponse.isSuccess && updateResponse.data) {
-      updateLines(updateResponse.data?.returnOrder?.lines);
+      updateLines && updateLines(updateResponse.data?.returnOrder?.lines);
       updateDetails && updateDetails(updateResponse.data?.returnOrder);
       setIsEdit && setIsEdit(false);
     }
