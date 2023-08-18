@@ -34,7 +34,7 @@ import { View, Text } from 'react-native';
 import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { StyleSheet } from 'react-native';
-import { isEmpty, isUndefined } from 'lodash';
+import { cloneDeep, isEmpty, isUndefined } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 interface Props {
@@ -125,11 +125,10 @@ export const RecommendedProductsList: React.FC<Props> = ({
   selectedIds,
   setSelectedIds,
 }) => {
-  const [sortBy, setSortBy] = useState('stock');
-  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState<string>('');
+  const [sortDirection, setSortDirection] = useState<string>('ASC');
   const { theme } = useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
   const RecommendedQntyCell = ({
     type,
     product,
@@ -165,6 +164,38 @@ export const RecommendedProductsList: React.FC<Props> = ({
       });
     };
 
+    const compare = (productA: Products, productB: Products) => {
+      let valueA = 0,
+        valueB = 0;
+      if (sortBy === 'savings') {
+        valueA = Number(productA?.adjustments?.[0]?.lineDiscount ?? 0);
+        valueB = Number(productB?.adjustments?.[0]?.lineDiscount ?? 0);
+      } else {
+        // @ts-ignore
+        valueA = Number(productA[sortBy] ?? 0);
+        // @ts-ignore
+        valueB = Number(productB[sortBy] ?? 0);
+      }
+
+      if (sortDirection === 'ASC') {
+        return valueA - valueB;
+      } else {
+        return valueB - valueA;
+      }
+    };
+
+    const sortData = () => {
+      const sortedData = cloneDeep(data);
+      if (sortBy) {
+        sortedData.sort(compare);
+        setData(sortedData);
+      }
+    };
+
+    useEffect(() => {
+      sortData();
+    }, [sortBy, sortDirection]);
+    
     useEffect(() => {
       if (updatedRecProductRes.isSuccess) {
         const indexToUpdate = data.findIndex(
@@ -285,7 +316,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
           Number(product?.adjustments?.[0]?.lineDiscount)
         ),
         stock: product.currentStock ?? '-',
-        sales: getFormattedAmount(Number(product.linePrice)),
+        sales: product.sales ?? '-',
         ptr: getFormattedAmount(Number(product.unitSalePrice)),
         pts: getFormattedAmount(Number(product.unitPrice)),
         margin: product.marginValue ? (
