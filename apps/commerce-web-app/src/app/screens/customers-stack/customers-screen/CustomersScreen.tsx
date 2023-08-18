@@ -230,12 +230,12 @@ const Customers: React.FC = () => {
         sortDirection: sortBy?.sortDirection,
       };
     }
-    // if (cfaView) {
-    //   payloadObj = {
-    //     ...payloadObj,
-    //     includeOrderCount: 1,
-    //   };
-    // }
+    if (cfaView) {
+      payloadObj = {
+        ...payloadObj,
+        includeOrderCount: 1,
+      };
+    }
     const response = await getCustomerList(payloadObj);
 
     if (response) {

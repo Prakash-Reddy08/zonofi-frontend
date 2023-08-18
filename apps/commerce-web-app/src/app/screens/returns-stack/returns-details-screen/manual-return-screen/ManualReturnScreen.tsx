@@ -9,6 +9,7 @@ import {
   BatchSearchRequest,
   CreateReturnData,
   FetchReturnOrderDetailsResponse,
+  ReturnOrderLine,
   dispatch,
   getPrincipalWorkspaceDetails,
   getSearchKeyList,
@@ -37,16 +38,6 @@ import moment from 'moment';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
 
-interface ReturnDetails {
-  id: number;
-  refNumber?: string;
-  cfaId?: string;
-  cfaName?: string;
-  createdBy?: string;
-  createdAt?: string;
-  status?: string;
-  customerId?: string;
-}
 interface ManualReturnScreenProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
@@ -54,6 +45,7 @@ interface ManualReturnScreenProps {
   setReturnLines: (val: CreateReturnData[]) => void;
   returnDetails?: Partial<FetchReturnOrderDetailsResponse>;
   updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
+  updateLines?: (val: ReturnOrderLine[]) => void;
 }
 
 export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
@@ -63,6 +55,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   setReturnLines,
   returnDetails,
   updateDetails,
+  updateLines,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -348,6 +341,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         setReturnLines={setReturnLines}
         customerId={returnDetails?.customerId}
         updateDetails={updateDetails}
+        updateLines={updateLines}
       />
       <ReturnDetailsSummary
         status={returnDetails?.status || 'DRAFT'}
@@ -359,7 +353,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         }
         source={'manual'}
         returnAmt={sum(
-          returnLines?.map(
+          returnLines?.filter(currLine => !currLine.isParent)?.map(
             (x) =>
               x?.selectedInvoice?.listPrice ||
               Number(x?.selectedBatch?.listPrice) * x.quantity

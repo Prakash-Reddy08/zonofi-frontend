@@ -132,7 +132,7 @@ export interface CreateReturnRequest {
 }
 
 export interface CreateReturnData {
-  id: number;
+  id: number | string;
   returnOrderLineId?: number;
   batches?: BatchSearchResponse[];
   selectedBatch: BatchSearchResponse;
@@ -143,6 +143,23 @@ export interface CreateReturnData {
   returnType?: string;
   status?: string;
   cfaType?: string;
+  comments?: Comment[];
+  
+  // for splitting
+  isParent?: boolean; // can be removed
+  childCount?: number;
+  isChild?: boolean;
+  isLastChild?: boolean;
+  parentIndex?: number;
+  style?: React.CSSProperties;
+  childIndexArray?: [];
+}
+
+export interface Comment {
+  commentId?: string;
+  comment: string;
+  userId?: string;
+  userType?: string;
 }
 
 export interface CreateReturnLine {
@@ -157,11 +174,12 @@ export interface CreateReturnLine {
   category: string;
   returnType?: string;
   status?: string;
+  comments?: Comment[];
 }
 
 export interface ReturnOrder {
   id: number;
-  documentDate: null;
+  documentDate?: string;
   customerId: string;
   status: string;
   createdBy: string;
@@ -186,7 +204,7 @@ export interface ReturnOrderLine {
   batchNumber: string;
   batchId: string;
   cfaType: string | null;
-  remarks: string[];
+  remarks: Comment[];
   expiryDate: string;
   category: string;
   createdAt: string;
@@ -230,6 +248,7 @@ export interface FetchReturnOrdersResponse {
 export interface GetReturnOrderRequest {
   returnOrderId: string;
   includeProduct: boolean;
+  includeComments: boolean;
 }
 
 export interface FetchReturnOrderDetailsResponse {
@@ -251,7 +270,7 @@ export interface FetchReturnOrderDetailsResponse {
   taxAmount: number;
   totalQuantity: number;
   importSource: string;
-  lines?: ReturnOrderLine[];
+  lines: ReturnOrderLine[];
   invoiceLineSummary?: ReturnInvoiceLineSummary;
   batchNumberList: string[];
   statusList: string[];
@@ -294,6 +313,7 @@ export interface UpdateReturnLine {
   status: string;
   returnOrderLineId?: number;
   batchId?: string;
+  comments?: Comment[];
 }
 
 export interface UploadReturnFileRequest {
