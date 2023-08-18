@@ -97,7 +97,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     returnLines.some((x) => !x.deleted && x.quantity === 0);
 
   const onUpdate = (status: string) => {
-    const lines = returnLines?.map((item) => {
+    const lines = returnLines?.filter((currReturnLine) => !currReturnLine.isParent)?.map((item) => {
       let temp: UpdateReturnLine = {
         quantity: item?.quantity || 0,
         returnType:

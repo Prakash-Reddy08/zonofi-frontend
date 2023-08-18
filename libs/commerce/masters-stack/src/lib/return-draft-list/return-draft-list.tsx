@@ -176,7 +176,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     const parentIndex = newData[index].parentIndex;
 
     // @ts-ignore
-    const newChildCount = newData[parentIndex as number ].childCount - 1;
+    const newChildCount = newData[parentIndex].childCount - 1;
     
     if (newChildCount <= 0) {
       // @ts-ignore
@@ -220,7 +220,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   const handleSelect = (id: number, selectedId: string, field: string) => {
     const temp = data.map((x) => {
       // @ts-ignore
-      if (x.id === id ||  (!isNullOrUndefined(x.parentIndex) && data?.[x?.parentIndex]?.id === id)) {
+      if (x.id === id ||  (!isNullOrUndefined(x.parentIndex) && data?.[x?.parentIndex]?.id === id &&  field === 'batch' )) {
         switch (field) {
           case 'invoice':
             return {

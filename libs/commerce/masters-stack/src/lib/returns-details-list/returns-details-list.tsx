@@ -80,7 +80,8 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         quantity: item?.quantity,
         expiryDate: moment(item?.selectedBatch?.expiryDate).format(
           'DD/MM/YYYY'
-        ),        invoiceNumber: item?.selectedInvoice?.invoiceNumber ?? '-',
+        ),
+        invoiceNumber: item?.selectedInvoice?.invoiceNumber ?? '-',
         pts: getFormattedAmount(Number(item?.selectedBatch?.listPrice)),
         category:
           item?.selectedBatch.category === 'E' ? (
@@ -88,8 +89,12 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           ) : (
             'Not Expired'
           ),
-        cfaType: !_.isEmpty(item?.cfaType) ? item?.cfaType : '-',
-        cfaRemarks: '-',
+        cfaType: item.isParent
+          ? ''
+          : !_.isEmpty(item?.cfaType)
+          ? item?.cfaType
+          : '-',
+        cfaRemarks: item.isParent ? '' : '-',
         categoryExpiry: [
           item?.selectedBatch?.category === 'expired' ? (
             <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
@@ -100,8 +105,15 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
           </Text>,
         ],
-        type: getReturnType(item?.returnType || ''),
-        status: item?.status,
+        type: item.isParent ? '' : getReturnType(item?.returnType || ''),
+        status: item.isParent ? '' : item?.status,
+        
+        isParent: item.isParent,
+        childCount: item.childCount,
+        isChild: item.isChild,
+        isLastChild: item.isLastChild,
+        parentIndex: item.parentIndex,
+        style: item.style,
         // footer: (
         //   <View>
         //     <Divider
