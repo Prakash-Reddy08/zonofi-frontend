@@ -32,7 +32,10 @@ import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import SuccessModal from '../success-modal/success-modal';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import _ from 'lodash';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  getGroupedReturnsData,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
@@ -98,30 +101,32 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     returnLines.some((x) => !x.deleted && x.quantity === 0);
 
   const onUpdate = (status: string) => {
-    const lines = returnLines?.filter((currReturnLine) => !currReturnLine.isParent)?.map((item) => {
-      let temp: UpdateReturnLine = {
-        quantity: item?.quantity || 0,
-        returnType:
-          item?.returnType ||
-          (item.selectedBatch.category === 'expired' ? 'IP' : 'NS'),
-        status: ['APPROVED', 'REJECTED'].includes(item.status || '')
-          ? item.status || ''
-          : item.selectedBatch.category === 'expired'
-          ? 'APPROVED'
-          : 'REJECTED',
-        category:
-          item?.selectedBatch?.category === 'expired'
-            ? CategoryEnum.Expired
-            : CategoryEnum.NotExpired,
-        batchCode: item.selectedBatch?.batchCode,
-        productVariantId: item?.productVariant.id,
-        batchId: item.selectedBatch.id,
-      };
-      if (item.returnOrderLineId) {
-        temp = { ...temp, returnOrderLineId: item.returnOrderLineId };
-      }
-      return temp;
-    });
+    const lines = returnLines
+      ?.filter((currReturnLine) => !currReturnLine.isParent)
+      ?.map((item) => {
+        let temp: UpdateReturnLine = {
+          quantity: item?.quantity || 0,
+          returnType:
+            item?.returnType ||
+            (item.selectedBatch.category === 'expired' ? 'IP' : 'NS'),
+          status: ['APPROVED', 'REJECTED'].includes(item.status || '')
+            ? item.status || ''
+            : item.selectedBatch.category === 'expired'
+            ? 'APPROVED'
+            : 'REJECTED',
+          category:
+            item?.selectedBatch?.category === 'expired'
+              ? CategoryEnum.Expired
+              : CategoryEnum.NotExpired,
+          batchCode: item.selectedBatch?.batchCode,
+          productVariantId: item?.productVariant.id,
+          batchId: item.selectedBatch.id,
+        };
+        if (item.returnOrderLineId) {
+          temp = { ...temp, returnOrderLineId: item.returnOrderLineId };
+        }
+        return temp;
+      });
     updateReturn({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       customerId: customerId || selectedCustomer?.id,
@@ -132,27 +137,29 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onCreate = () => {
-    const lines = returnLines?.filter(item => !item.isParent).map((item) => {
-      let temp: CreateReturnLine = {
-        productVariantId: item?.productVariant.id,
-        invoiceId: item?.selectedInvoice?.invoiceId,
-        batchId: item?.selectedBatch?.id,
-        batchCode: item?.selectedBatch?.batchCode,
-        quantity: item?.quantity || 0,
-        invoiceNumber: item?.selectedInvoice?.invoiceNumber,
-        category:
-          item?.selectedBatch?.category === 'expired'
-            ? CategoryEnum.Expired
-            : CategoryEnum.NotExpired,
-      };
-      temp = item.returnOrderLineId
-        ? { ...temp, returnOrderLineId: item.returnOrderLineId }
-        : temp;
-      if (isCfa) {
-        temp = { ...temp, returnType: item.returnType, status: item.status };
-      }
-      return temp;
-    });
+    const lines = returnLines
+      ?.filter((item) => !item.isParent)
+      .map((item) => {
+        let temp: CreateReturnLine = {
+          productVariantId: item?.productVariant.id,
+          invoiceId: item?.selectedInvoice?.invoiceId,
+          batchId: item?.selectedBatch?.id,
+          batchCode: item?.selectedBatch?.batchCode,
+          quantity: item?.quantity || 0,
+          invoiceNumber: item?.selectedInvoice?.invoiceNumber,
+          category:
+            item?.selectedBatch?.category === 'expired'
+              ? CategoryEnum.Expired
+              : CategoryEnum.NotExpired,
+        };
+        temp = item.returnOrderLineId
+          ? { ...temp, returnOrderLineId: item.returnOrderLineId }
+          : temp;
+        if (isCfa) {
+          temp = { ...temp, returnType: item.returnType, status: item.status };
+        }
+        return temp;
+      });
     let payload: any = {
       sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
@@ -276,9 +283,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         }
         return obj;
       });
+
       setReturnLines(
-        temp.sort(
-          (a, b) => (b?.returnOrderLineId || 0) - (a?.returnOrderLineId || 0)
+        getGroupedReturnsData(
+          temp.sort(
+            (a, b) => (b?.returnOrderLineId || 0) - (a?.returnOrderLineId || 0)
+          )
         )
       );
     }

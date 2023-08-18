@@ -177,7 +177,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
     // @ts-ignore
     const newChildCount = newData[parentIndex].childCount - 1;
-    
+
     if (newChildCount <= 0) {
       // @ts-ignore
       newData[parentIndex].isParent = false;
@@ -189,8 +189,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       newData[index - 1].style = lastChildStyle;
     }
 
-   // @ts-ignore
-    newData[parentIndex].childCount  = newChildCount;
+    // @ts-ignore
+    newData[parentIndex].childCount = newChildCount;
     // remove the current child
     newData.splice(index, 1);
     setData(newData);
@@ -220,7 +220,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   const handleSelect = (id: number, selectedId: string, field: string) => {
     const temp = data.map((x) => {
       // @ts-ignore
-      if (x.id === id ||  (!isNullOrUndefined(x.parentIndex) && data?.[x?.parentIndex]?.id === id &&  field === 'batch' )) {
+      const parentData = data?.[x?.parentIndex];
+
+      const isChildCase =
+        !isNullOrUndefined(x.parentIndex) && parentData?.id === id;
+      if (x.id === id || isChildCase) {
         switch (field) {
           case 'invoice':
             return {
@@ -229,7 +233,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 (invoice) => invoice.invoiceId === selectedId
               ),
             };
-          case 'batch':
+          case 'batch': {
             if (x.batches?.find((batch) => batch.id === selectedId)) {
               const batch = x.batches?.find((batch) => batch.id === selectedId);
               return {
@@ -241,7 +245,22 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     : undefined,
               };
             }
+            // child case
+            if (parentData?.batches?.find((batch: any) => batch.id === selectedId)) {
+              const batch = parentData?.batches?.find(
+                (batch: any) => batch.id === selectedId
+              );
+              return {
+                ...x,
+                selectedBatch: batch || x.selectedBatch,
+                selectedInvoice:
+                  batch?.invoiceLines && !_.isEmpty(batch.invoiceLines)
+                    ? batch?.invoiceLines[0]
+                    : undefined,
+              };
+            }
             return x;
+          }
           case 'type':
             return { ...x, returnType: selectedId };
           case 'status':
@@ -382,15 +401,15 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             >
               {
                 <TouchableOpacity
-                  onPress={async() => {
+                  onPress={async () => {
                     if (item?.isChild) {
                       onDeleteChild(index);
                     } else {
-                     onAddChild(index);
+                      onAddChild(index);
                     }
                   }}
                 >
-                  {item?.isChild? (
+                  {item?.isChild ? (
                     <Image
                       source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }}
                     />

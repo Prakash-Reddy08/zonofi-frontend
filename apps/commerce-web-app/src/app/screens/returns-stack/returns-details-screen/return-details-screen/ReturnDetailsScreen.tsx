@@ -10,27 +10,8 @@ import {
   useAppSelector,
   useGetReturnDetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import {v4 as uuid} from 'uuid';
 import _ from 'lodash';
-
-const childStyle: React.CSSProperties = {
-  borderLeft: '1px solid #BFC0C2',
-  borderRight: '1px solid #BFC0C2',
-  // borderRadius: '4px',
-};
-
-const lastChildStyle: React.CSSProperties = {
-  borderBottom: '1px solid #BFC0C2',
-  ...childStyle,
-  // borderRadius: '4px',
-};
-
-const parentStyle: React.CSSProperties = {
-  backgroundColor: 'rgba(68, 129, 180, 0.15)',
-  // borderRadius: '4px',
-  borderTop: '1px solid #BFC0C2',
-  ...childStyle,
-};
+import { getGroupedReturnsData } from '@zonofi/seller-utilities';
 
 export const ReturnDetailScreen: React.FC = () => {
   const location = useLocation();
@@ -133,7 +114,7 @@ export const ReturnDetailScreen: React.FC = () => {
           }
           return obj;
         });
-        setReturnLines(getGroupedData(temp));
+        setReturnLines(getGroupedReturnsData(temp));
       }
     }
   }, [response, eventType]);
@@ -142,64 +123,6 @@ export const ReturnDetailScreen: React.FC = () => {
     () => (eventType !== 'searchTerm' && response?.isLoading) || false,
     [response?.isLoading, eventType]
   );
-
-  console.log('returnLines => ', returnLines);
-  const getGroupedData = (data: CreateReturnData[]) => {
-    const groupedObj = {};
-    data?.forEach((returnline: CreateReturnData) => {
-      const mappingKey = `${returnline.productVariant.id}-${returnline.selectedBatch.id}`;
-      if (groupedObj[mappingKey]) {
-        const newChild = { ...returnline };
-        newChild.id = uuid();
-        newChild.isChild = true;
-        newChild.style = childStyle;
-        groupedObj[mappingKey].subRows.splice(0, 0, newChild);
-        groupedObj[mappingKey].data.quantity += returnline.quantity;
-        groupedObj[mappingKey].data.childCount += 1;
-      } else {
-        const newChild = { ...returnline };
-        newChild.id = uuid();
-        newChild.isLastChild = true;
-        newChild.isChild = true;
-        newChild.style = lastChildStyle;
-        groupedObj[mappingKey] = {};
-        groupedObj[mappingKey].subRows = [newChild];
-        groupedObj[mappingKey].data = { ...returnline };
-        groupedObj[mappingKey].data.childCount = 1;
-        groupedObj[mappingKey].data.isParent = true;
-        groupedObj[mappingKey].data.style = parentStyle;
-      }
-    });
-    let currentParentIndex = 0;
-
-    const newReturnLines = Object.values(groupedObj).flatMap((item: any) => [
-      item.data,
-      ...item.subRows,
-    ]);
-    console.log('groupObj => ', Object.values(groupedObj));
-
-    for (let i = 0; i < newReturnLines.length; i++) {
-      if (newReturnLines[i].isParent) {
-        currentParentIndex = i;
-        if (i + 1 < newReturnLines.length && newReturnLines[i + 1].isParent) {
-          newReturnLines[i].isParent = false;
-          currentParentIndex = i + 1;
-        }
-
-        if (i === newReturnLines.length - 1) {
-          newReturnLines[i].isParent = false;
-        }
-      } else if (newReturnLines[i].isChild) {
-        newReturnLines[i].parentIndex = currentParentIndex;
-      }
-    }
-
-    console.log('groupArray => ', newReturnLines);
-
-    return newReturnLines;
-  };
-
-getGroupedData(returnLines);
 
   return _.isNaN(returnId) || isEdit ? (
     <ManualReturnScreen
