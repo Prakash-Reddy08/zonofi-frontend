@@ -91,29 +91,51 @@ export const AllInclusiveTable = (props: any) => {
   });
 
   const getRowStyle = (evenRow: boolean, row: any) => {
-    return {
-      backgroundColor: evenRow ? 'transparent' : theme.table.secondRow,
+    const styleObj =  {
+      backgroundColor: row?.original?.isParent
+        ? 'rgba(68, 129, 180, 0.15)'
+        : evenRow
+        ? 'transparent'
+        : theme.table.secondRow,
       ...getStylesForExpdableRow({
         isExpandable,
         rowDepth: row.depth,
         currentRowIndex: row.index,
         totalSubRowCounts: row.getParentRow()?.subRows.length || 0,
       }),
+      ...(row?.original?.style ? row?.original.style : {}),
     };
-  };
+    console.log(
+      'getRowStyle => ',
+      row?.original?.isParent,
+      row?.original?.style,
+      styleObj
+    );
+    
+    return styleObj;
+  }
 
-  const getCellStyle = (evenRow: boolean, isSelected: boolean) => {
-    return {
+  const getCellStyle = (evenRow: boolean, isSelected: boolean, row: any) => {
+    const styleObj = {
       textAlign: 'left',
       paddingLeft: 12,
       paddingRight: 12,
-      backgroundColor: isSelected
+      backgroundColor: row?.original?.isParent
+        ? 'rgba(68, 129, 180, 0.15)'
+        : isSelected
         ? '#E1F9DC'
         : evenRow
         ? theme.dropDown.background
         : theme.table.secondRow,
-      borderColor: isSelected ? '#689C4980' : 'transparent',
     };
+    // console.log(
+    //   'getCellStyle => ',
+    //   row?.original?.isParent,
+    //   row?.original?.style?.backgroundColor,
+    //   styleObj
+    // );
+
+    return styleObj;
   };
 
   const getRowFooter = (
@@ -133,7 +155,7 @@ export const AllInclusiveTable = (props: any) => {
         >
           <td
             // @ts-ignore
-            style={getCellStyle(evenRow, isSelected)}
+            style={getCellStyle(evenRow, isSelected, row)}
             colSpan={row.getVisibleCells().length}
           >
             {row.original.footer}
@@ -160,7 +182,7 @@ export const AllInclusiveTable = (props: any) => {
         style={{
           borderSpacing: 0,
           width: '100%',
-          ...(isExpandable ? { borderCollapse: 'collapse' } : {}),
+          borderCollapse: 'collapse'
         }}
       >
         <thead
@@ -220,7 +242,7 @@ export const AllInclusiveTable = (props: any) => {
                     <td
                       key={cell.id}
                       // @ts-ignore
-                      style={getCellStyle(evenRow, isSelected)}
+                      style={getCellStyle(evenRow, isSelected, row)}
                     >
                       {flexRender(
                         cell.column.columnDef.cell,

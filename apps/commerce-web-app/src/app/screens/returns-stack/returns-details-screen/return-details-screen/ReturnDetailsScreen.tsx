@@ -5,12 +5,14 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   CreateReturnData,
   FetchReturnOrderDetailsResponse,
+  ReturnOrderLine,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   useAppSelector,
   useGetReturnDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { getGroupedReturnsData } from '@zonofi/seller-utilities';
 
 export const ReturnDetailScreen: React.FC = () => {
   const location = useLocation();
@@ -46,8 +48,45 @@ export const ReturnDetailScreen: React.FC = () => {
     });
   };
 
-  const updateLines = (lines: CreateReturnData[]) => {
-    setReturnLines(lines);
+  const updateLines = (lines: ReturnOrderLine[]) => {
+    const temp: CreateReturnData[] = lines.map((x, i) => {
+      const existingLine = returnLines?.find(
+        (line) => line.returnOrderLineId === x.id
+      );
+      const productVariant = {
+        ...existingLine?.productVariant,
+        id: x?.productVariantId,
+        ...x?.productVariant,
+      };
+      let obj: CreateReturnData = {
+        id: i,
+        returnOrderLineId: x?.id,
+        selectedBatch: {
+          id: x?.batchId,
+          batchCode: x?.batchNumber,
+          expiryDate: x?.expiryDate,
+          category: x?.category === 'E' ? 'expired' : 'notExpired',
+          listPrice: x?.unitPrice,
+        },
+        productVariant: productVariant,
+        quantity: x?.quantity,
+        deleted: false,
+        returnType: x?.returnType,
+        status: x?.status,
+        comments: x?.remarks,
+      };
+      if (
+        x?.invoiceLineSummary?.invoiceLines &&
+        !_.isEmpty(x?.invoiceLineSummary?.invoiceLines)
+      ) {
+        obj = {
+          ...obj,
+          selectedInvoice: x?.invoiceLineSummary?.invoiceLines[0],
+        };
+      }
+      return obj;
+    });
+    setReturnLines(getGroupedReturnsData(temp));
   };
 
   const getReturnDetails = () => {
@@ -58,6 +97,7 @@ export const ReturnDetailScreen: React.FC = () => {
         customerId: selectedPrincipal.inviteId || customerId,
         sortBy: sortBy,
         sortDirection: sortDirection,
+        includeComments: true,
       };
       if (searchTerm && searchTerm.length > 2) {
         body = { ...body, searchKeyword: searchTerm };
@@ -81,39 +121,7 @@ export const ReturnDetailScreen: React.FC = () => {
         setReturnDetails(response?.data);
       }
       if (!_.isEmpty(response?.data?.lines)) {
-        const temp: CreateReturnData[] = response?.data?.lines.map((x, i) => {
-          let obj: CreateReturnData = {
-            id: i,
-            returnOrderLineId: x.id,
-            selectedBatch: {
-              id: x.batchId,
-              batchCode: x.batchNumber,
-              expiryDate: x.expiryDate,
-              category: x.category === 'E' ? 'expired' : 'notExpired',
-              listPrice: x.unitPrice,
-            },
-            productVariant: {
-              id: x.productVariantId,
-              sku: x.productVariant.sku,
-              name: x.productVariant.name,
-            },
-            quantity: x.quantity,
-            deleted: false,
-            returnType: x.returnType,
-            status: x.status,
-          };
-          if (
-            x?.invoiceLineSummary?.invoiceLines &&
-            !_.isEmpty(x?.invoiceLineSummary?.invoiceLines)
-          ) {
-            obj = {
-              ...obj,
-              selectedInvoice: x?.invoiceLineSummary?.invoiceLines[0],
-            };
-          }
-          return obj;
-        });
-        setReturnLines(temp);
+        updateLines(response?.data?.lines);
       }
     }
   }, [response, eventType]);
@@ -128,8 +136,9 @@ export const ReturnDetailScreen: React.FC = () => {
       isEdit={isEdit}
       setIsEdit={setIsEdit}
       returnLines={returnLines}
-      setReturnLines={updateLines}
+      setReturnLines={setReturnLines}
       updateDetails={updateDetails}
+      updateLines={updateLines}
       returnDetails={returnDetails}
     />
   ) : (
@@ -144,7 +153,7 @@ export const ReturnDetailScreen: React.FC = () => {
       setSortDirection={setSortDirection}
       setSortBy={setSortBy}
       returnLines={returnLines}
-      setReturnLines={updateLines}
+      updateLines={updateLines}
       updateDetails={updateDetails}
     />
   );
