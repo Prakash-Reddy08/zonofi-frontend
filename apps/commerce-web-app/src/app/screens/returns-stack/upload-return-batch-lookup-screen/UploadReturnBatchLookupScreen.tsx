@@ -141,7 +141,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
     if (uploadFileResponse?.isSuccess) {
       let errData = (uploadFileResponse?.error as any)?.data;
       console.log(uploadFileResponse, 'return order error response');
-      if (errData?.isTemplateError) {
+      if (uploadFileResponse?.data?.isTemplateError) {
         // let msg = `${errData?.variables?.message}. \nA ticket has been created. <Text>Please do not upload the same file for the next 48hrs.</Text>`;
         let msg = (
           <Text>

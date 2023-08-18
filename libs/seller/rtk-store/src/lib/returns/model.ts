@@ -144,7 +144,7 @@ export interface CreateReturnData {
   status?: string;
   cfaType?: string;
   comments?: Comment[];
-  
+
   // for splitting
   isParent?: boolean; // can be removed
   childCount?: number;
@@ -343,6 +343,7 @@ export interface UploadReturnFileResponse {
   totalQuantity: number;
   importSource: string;
   lines: ReturnOrderLine[];
+  isTemplateError: boolean;
 }
 
 export interface UploadReturnFileLine {
