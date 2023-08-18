@@ -107,34 +107,36 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         ],
         type: item.isParent ? '' : getReturnType(item?.returnType || ''),
         status: item.isParent ? '' : item?.status,
-        
+
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,
         isLastChild: item.isLastChild,
         parentIndex: item.parentIndex,
         style: item.style,
-        // footer: (
-        //   <View>
-        //     <Divider
-        //       style={{
-        //         height: 1,
-        //         backgroundColor: colors.gray.opacity10,
-        //         marginVertical: 2,
-        //       }}
-        //     />
-        //     <Text
-        //       style={{
-        //         ...theme.fontConfig.regular,
-        //         fontSize: 10,
-        //         color: colors.gray.primary,
-        //       }}
-        //     >
-        //       {`CFA Comment: `}
-        //       <Text style={{ color: theme.text.primary }}>This is comment</Text>
-        //     </Text>
-        //   </View>
-        // ),
+        footer: item.comments?.length ? (
+          <View>
+            <Divider
+              style={{
+                height: 1,
+                backgroundColor: colors.gray.opacity10,
+                marginVertical: 2,
+              }}
+            />
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 10,
+                color: colors.gray.primary,
+              }}
+            >
+              {`CFA Comment: `}
+              <Text style={{ color: theme.text.primary }}>
+                {item.comments[0].comment}
+              </Text>
+            </Text>
+          </View>
+        ) : null,
       };
     });
   };

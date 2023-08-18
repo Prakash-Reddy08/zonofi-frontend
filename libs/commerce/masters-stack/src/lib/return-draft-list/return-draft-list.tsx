@@ -196,7 +196,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     setData(newData);
   };
 
-  const handleChange = (txt: string, id: number, field: string) => {
+  const handleChange = (txt: string, id: number | string, field: string) => {
     const temp = data.map((x) => {
       if (x.id === id) {
         switch (field) {
@@ -206,6 +206,13 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             return {
               ...x,
               selectedInvoice: { ...x.selectedInvoice, invoiceNumber: txt },
+            };
+          case 'comment':
+            return {
+              ...x,
+              comments: x.comments?.length
+                ? [{ ...x.comments[0], comment: txt }]
+                : [{ comment: txt }],
             };
           default:
             return x;
@@ -217,7 +224,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     setData(temp);
   };
 
-  const handleSelect = (id: number, selectedId: string, field: string) => {
+  const handleSelect = (
+    id: number | string,
+    selectedId: string,
+    field: string
+  ) => {
     const temp = data.map((x) => {
       // @ts-ignore
       const parentData = data?.[x?.parentIndex];
@@ -399,29 +410,31 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             <TouchableOpacity
               style={{ flexDirection: 'row', alignItems: 'center' }}
             >
-              {
-                <TouchableOpacity
-                  onPress={async () => {
-                    if (item?.isChild) {
-                      onDeleteChild(index);
-                    } else {
-                      onAddChild(index);
-                    }
-                  }}
-                >
-                  {item?.isChild ? (
-                    <Image
-                      source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }}
-                    />
-                  ) : (
-                    <Image
-                      source={{ uri: SVGS.AddCircle, height: 16, width: 16 }}
-                      style={{ marginHorizontal: 3 }}
-                    />
-                  )}
-                </TouchableOpacity>
-              }
-              {/* <ReturnCommentPopUp onSubmit={() => {}} /> */}
+              {!item.isParent ? (
+                <ReturnCommentPopUp
+                  onSubmit={(txt) => handleChange(txt, item.id, 'comment')}
+                />
+              ) : null}
+              <TouchableOpacity
+                onPress={async () => {
+                  if (item?.isChild) {
+                    onDeleteChild(index);
+                  } else {
+                    onAddChild(index);
+                  }
+                }}
+              >
+                {item?.isChild ? (
+                  <Image
+                    source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }}
+                  />
+                ) : (
+                  <Image
+                    source={{ uri: SVGS.AddCircle, height: 16, width: 16 }}
+                    style={{ marginHorizontal: 3 }}
+                  />
+                )}
+              </TouchableOpacity>
             </TouchableOpacity>
           ),
           delete: (
@@ -445,6 +458,29 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           isLastChild: item.isLastChild,
           parentIndex: item.parentIndex,
           style: item.style,
+          footer: item.comments?.length ? (
+            <View>
+              <Divider
+                style={{
+                  height: 1,
+                  backgroundColor: colors.gray.opacity10,
+                  marginVertical: 2,
+                }}
+              />
+              <Text
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: 10,
+                  color: colors.gray.primary,
+                }}
+              >
+                {`CFA Comment: `}
+                <Text style={{ color: theme.text.primary }}>
+                  {item.comments[0].comment}
+                </Text>
+              </Text>
+            </View>
+          ) : null,
         };
       });
   };

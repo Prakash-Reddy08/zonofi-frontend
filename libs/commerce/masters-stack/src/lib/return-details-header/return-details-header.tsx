@@ -122,6 +122,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           productVariantId: item?.productVariant.id,
           batchId: item.selectedBatch.id,
         };
+        if (item.comments?.length) {
+          temp = { ...temp, comments: item.comments };
+        }
         if (item.returnOrderLineId) {
           temp = { ...temp, returnOrderLineId: item.returnOrderLineId };
         }
@@ -155,6 +158,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         temp = item.returnOrderLineId
           ? { ...temp, returnOrderLineId: item.returnOrderLineId }
           : temp;
+        if (item.comments?.length) {
+          temp = { ...temp, comments: item.comments };
+        }
         if (isCfa) {
           temp = { ...temp, returnType: item.returnType, status: item.status };
         }

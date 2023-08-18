@@ -102,6 +102,7 @@ export const ReturnDetailScreen: React.FC = () => {
             deleted: false,
             returnType: x.returnType,
             status: x.status,
+            comments: x.remarks,
           };
           if (
             x?.invoiceLineSummary?.invoiceLines &&

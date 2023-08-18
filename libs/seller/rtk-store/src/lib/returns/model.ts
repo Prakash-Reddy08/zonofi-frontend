@@ -143,7 +143,6 @@ export interface CreateReturnData {
   returnType?: string;
   status?: string;
   cfaType?: string;
-
   // for splitting
   isParent?: boolean; // can be removed
   childCount?: number;
@@ -151,7 +150,15 @@ export interface CreateReturnData {
   isLastChild?: boolean;
   parentIndex?: number;
   style?: React.CSSProperties;
-  childIndexArray?:[];
+  childIndexArray?: [];
+  comments?: Comment[];
+}
+
+export interface Comment {
+  commentId?: string;
+  comment: string;
+  userId?: string;
+  userType?: string;
 }
 
 export interface CreateReturnLine {
@@ -166,6 +173,7 @@ export interface CreateReturnLine {
   category: string;
   returnType?: string;
   status?: string;
+  comments?: Comment[];
 }
 
 export interface ReturnOrder {
@@ -195,7 +203,7 @@ export interface ReturnOrderLine {
   batchNumber: string;
   batchId: string;
   cfaType: string | null;
-  remarks: string[];
+  remarks: Comment[];
   expiryDate: string;
   category: string;
   createdAt: string;
@@ -303,6 +311,7 @@ export interface UpdateReturnLine {
   status: string;
   returnOrderLineId?: number;
   batchId?: string;
+  comments?: Comment[];
 }
 
 export interface UploadReturnFileRequest {
