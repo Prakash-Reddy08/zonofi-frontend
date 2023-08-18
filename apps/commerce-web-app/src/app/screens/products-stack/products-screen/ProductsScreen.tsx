@@ -27,6 +27,7 @@ import {
   getSelectedCustomerDetails,
   Products,
   updateSearchActive,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -418,6 +419,12 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [cartResponse]);
 
+  useEffect(() => {
+    if (selectedTab === 1) {
+      dispatch(clearAppliedFilter());
+    }
+  }, [selectedTab]);
+
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -457,7 +464,7 @@ export const ProductsScreen: React.FC = () => {
 
   const headerRight: HeaderFeatures[] =
     selectedTab === 1
-      ? ['pagination']
+      ? []
       : cfaView
       ? ['search', 'filter', 'pagination']
       : ['search', 'filter', 'break', 'pagination'];
@@ -504,9 +511,7 @@ export const ProductsScreen: React.FC = () => {
               lastPage:
                 selectedTab === 0
                   ? Math.ceil(activeResponse?.total / pageSize)
-                  : Math.ceil(
-                    totalRecordsRecProducts / recPageSize
-                    ),
+                  : Math.ceil(totalRecordsRecProducts / recPageSize),
               setPageSize: onSelectPage,
               pageSize: selectedTab === 0 ? pageSize : recPageSize,
             }}

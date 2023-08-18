@@ -17,6 +17,7 @@ import {
   RecommendedProducts as Products,
 } from '@zonofi/seller-rtk-store';
 import { DropDownOptions } from '@zonofi/shared';
+import { cloneDeep } from 'lodash';
 interface Props {
   onOpenDrawer: (id: number) => void;
   pageNo: number;
@@ -25,6 +26,37 @@ interface Props {
   setEndRecord: Dispatch<SetStateAction<number>>;
   setTotalRecord: Dispatch<SetStateAction<number>>;
 }
+
+const sortProductsData = (
+  sortBy: string,
+  sortDirection: string,
+  inputData: Products[],
+  setInputData: Dispatch<SetStateAction<Products[]>>
+) => {
+  const compareFnc = (productA: Products, productB: Products) => {
+    let valueA = 0,
+      valueB = 0;
+    if (sortBy === 'savings') {
+      valueA = Number(productA?.adjustments?.[0]?.lineDiscount ?? 0);
+      valueB = Number(productB?.adjustments?.[0]?.lineDiscount ?? 0);
+    } else {
+      valueA = Number(productA[sortBy as keyof Products] ?? 0);
+      valueB = Number(productB[sortBy as keyof Products] ?? 0);
+    }
+
+    if (sortDirection === 'ASC') {
+      return valueA - valueB;
+    } else {
+      return valueB - valueA;
+    }
+  };
+
+  const sortedData = cloneDeep(inputData);
+  if (sortBy) {
+    sortedData.sort(compareFnc);
+    setInputData(sortedData);
+  }
+};
 
 export const RecommendedProducts = ({
   onOpenDrawer,
@@ -37,15 +69,14 @@ export const RecommendedProducts = ({
   const columnConfig = useAppSelector(
     getConfigByTableKey('recommendedProducts')
   );
-  const [fetchProducts, productsResponse] =
-    useRecommendedProductsMutation();
+  const [fetchProducts, productsResponse] = useRecommendedProductsMutation();
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
-  const [inputData, setInputData] = useState(
-    productsResponse.data?.recommendedProducts ?? []
-  );
+  const [inputData, setInputData] = useState(productsResponse.data?.recommendedProducts ?? []);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
+  const [sortBy, setSortBy] = useState<string>('');
+  const [sortDirection, setSortDirection] = useState<string>('ASC');
+  
   const getProducts = (body: RecommendedProductsBody) => {
     fetchProducts({
       workspaceId: selectedPrincipal?.sellerId,
@@ -59,17 +90,19 @@ export const RecommendedProducts = ({
   );
 
   const selectedProducts = useMemo(() => {
-    const products: Products[]= [];
+    const products: Products[] = [];
 
     selectedProductIds.forEach((id) => {
-      const currProduct = inputData.find((product) => product.productVariantId === id);
-      if(currProduct) {
+      const currProduct = inputData.find(
+        (product) => product.productVariantId === id
+      );
+      if (currProduct) {
         products.push(currProduct);
       }
-    })
+    });
 
     return products;
-  },[selectedProductIds, inputData])
+  }, [selectedProductIds, inputData]);
 
   const summaryData = useMemo(
     () => ({
@@ -124,6 +157,10 @@ export const RecommendedProducts = ({
     }
   }, [productsResponse]);
 
+  useEffect(() => {
+    sortProductsData(sortBy, sortDirection, inputData, setInputData);
+  }, [sortBy, sortDirection]);
+
   return (
     <>
       <OrderGenerationForm
@@ -142,6 +179,9 @@ export const RecommendedProducts = ({
         // @ts-ignore
         columnConfig={columnConfig}
         data={inputData}
+        setSortBy={setSortBy}
+        sortDirection={sortDirection}
+        setSortDirection={setSortDirection}
         setData={setInputData}
         setSelectedIds={setSelectedProductIds}
         selectedIds={selectedProductIds} 
