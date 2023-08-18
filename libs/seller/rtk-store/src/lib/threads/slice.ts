@@ -5,7 +5,7 @@ import {
   EntityState,
   PayloadAction,
 } from '@reduxjs/toolkit';
-import { ThreadTypesEnum } from '@zonofi/shared';
+import { ThreadTypesEnum } from '../helpers';
 import { channelsApi } from '../channels';
 import { RootState } from '../root';
 import { threadsApi } from './api';

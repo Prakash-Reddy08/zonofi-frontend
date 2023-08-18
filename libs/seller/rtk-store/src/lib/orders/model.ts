@@ -1,5 +1,3 @@
-import { InvoiceSummary } from '@zonofi/zono-money-store';
-
 /* eslint-disable @typescript-eslint/no-empty-interface */
 export interface CreateOrderResponse {
   id: number;
@@ -541,7 +539,7 @@ export interface IOrderInvoices {
   invoiceNumber: string;
   discount: string;
   taxAmount: string;
-  invoiceId?: string
+  invoiceId?: string;
 }
 
 export interface InvoiceRootSummary {

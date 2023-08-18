@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { SchemeActionButtons, SchemeTypes } from '@zonofi/shared';
+import { SchemeActionButtons, SchemeTypes } from '../helpers';
 import { RootState } from '../root';
 import { CreateBuyXGetYRequest } from './model';
 

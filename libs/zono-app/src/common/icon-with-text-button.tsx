@@ -6,15 +6,20 @@ interface IconWithTextButtonProps {
   textColor: string;
   icon: React.ReactNode;
   iconBackgroundColor: string;
+  onPress?: () => void;
 }
 export const IconWithTextButton: React.FC<IconWithTextButtonProps> = ({
   text,
   textColor,
   icon,
   iconBackgroundColor,
+  onPress,
 }) => {
   return (
-    <TouchableOpacity style={[globalStyles.flexColumnAlCenter]}>
+    <TouchableOpacity
+      style={[globalStyles.flexColumnAlCenter]}
+      onPress={onPress}
+    >
       <View
         style={[
           globalStyles.borderRd20,

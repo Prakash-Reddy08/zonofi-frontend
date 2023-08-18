@@ -1,4 +1,4 @@
-import { CartColumnKey, ColumnConfig, colors } from '@zonofi/shared';
+import { CartColumnKey, ColumnConfig } from '../../helpers';
 
 export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
   skuCode: {
@@ -15,7 +15,7 @@ export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
   tax: { name: 'Tax (GST)' },
   savings: {
     name: 'Scheme Savings',
-    color: colors.middleGreen.color,
+    color: '#4F9E52',
   },
   total: { name: 'Total' },
   moq: { name: 'MOQ' },

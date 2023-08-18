@@ -38,19 +38,6 @@ export const AnimatedCheckboxColor: React.FC<AnimatedCheckboxColorProps> = memo(
       },
       ['fill', 'stroke']
     );
-    // const animation = useAnimatedProps(() => {
-    //   const fill = interpolateColor(
-    //     progress.value,
-    //     [0, 1],
-    //     [uncheckedBackgroundColor, checkedBackgroundColor]
-    //   );
-    //   const stroke = interpolateColor(
-    //     progress.value,
-    //     [0, 1],
-    //     [uncheckedBorderColor, checkedBorderColor]
-    //   );
-    //   return { fill, stroke };
-    // });
 
     const animation = useAnimatedProps(
       () => ({

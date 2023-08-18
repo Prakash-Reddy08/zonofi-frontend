@@ -14,7 +14,8 @@ import {
   logOut,
   onRefreshToken,
 } from '../../lib';
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '../helpers';
+// import Config from 'react-native-config';
 
 interface RefreshTokenResponse {
   refreshToken: string;

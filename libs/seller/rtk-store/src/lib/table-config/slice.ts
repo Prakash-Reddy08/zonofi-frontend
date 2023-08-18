@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ColumnKey, ColumnConfig, TableKey } from '@zonofi/shared';
+import { ColumnKey, ColumnConfig, TableKey } from '../helpers';
 import {
   trackPOConfig,
   principalSchemeConfig,
@@ -19,7 +19,7 @@ import {
   principalProductConfig,
   cfaProductConfig,
   bankAccountConfig,
-  upiIdConfig
+  upiIdConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';

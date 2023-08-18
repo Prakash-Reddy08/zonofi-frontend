@@ -62,11 +62,19 @@ export const useReactTableCell = (
     };
     switch (field) {
       case 'toolTip':
-        return <Tooltip title={value.title} bgColor={value.bgColor} image={value.image} textColor={value.color} text={value.text} />;
+        return (
+          <Tooltip
+            title={value.title}
+            bgColor={value.bgColor}
+            image={value.image}
+            textColor={value.color}
+            text={value.text}
+          />
+        );
       case 'textWithImage':
         return <TexWithImage title={value.title} image={value.image} />;
       case 'addToCart':
-        return <AddToCa selectedOrder={value.addToCart} isScheme={true} />;
+        return <AddToCart selectedOrder={value.addToCart} isScheme={true} />;
       default:
         return (
           <div style={standardCellStyle} onClick={onClick}>
@@ -74,7 +82,6 @@ export const useReactTableCell = (
           </div>
         );
     }
-
   };
 
   const sortByColumns = (headerText: string) => {

@@ -1,4 +1,4 @@
-import { ColumnConfig, BankAccountColumnKey } from '@zonofi/shared';
+import { ColumnConfig, BankAccountColumnKey } from '../../../helpers';
 
 export const bankAccountConfig: Record<BankAccountColumnKey, ColumnConfig> = {
   bankName: {
@@ -14,6 +14,6 @@ export const bankAccountConfig: Record<BankAccountColumnKey, ColumnConfig> = {
   settings: {
     name: '',
     alignment: 'flex-end',
-    field: 'component'
+    field: 'component',
   },
 };

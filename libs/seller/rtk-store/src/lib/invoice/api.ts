@@ -1,4 +1,4 @@
-import { getConfigValue, getQueryParams } from '@zonofi/shared';
+import { getConfigValue, getQueryParams } from '../helpers';
 import { addWorkspace, Api, store } from '../../lib';
 import {
   workspaceDetails,
@@ -83,7 +83,7 @@ export const invoiceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          console.log('success')
+          console.log('success');
           dispatch(getOutstandingCustomerList(data));
         } catch (err) {
           console.log(err, 'dispatchErr');

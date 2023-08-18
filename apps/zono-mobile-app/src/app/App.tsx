@@ -9,6 +9,7 @@ import { Provider as ThemeProvider } from 'react-native-paper';
 // import { getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { store } from '@zonofi/seller-rtk-store';
 // import { PubNubProvider } from 'pubnub-react';
 // import PubNub from 'pubnub';
 // import messaging from '@react-native-firebase/messaging';
@@ -54,20 +55,19 @@ const App = () => {
   // }, []);
 
   return (
-    // <Provider store={store}>
-    // <PersistGate loading={null} persistor={persistor}>
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <BottomSheetModalProvider>
-        <ThemeProvider>
-          {/* <PubNubProvider client={pubNubClient}> */}
-          <RootNavigator />
-          {/* </PubNubProvider> */}
-        </ThemeProvider>
-      </BottomSheetModalProvider>
-    </GestureHandlerRootView>
-    // </PersistGate>
-
-    // </Provider>
+    <Provider store={store}>
+      {/* <PersistGate loading={null} persistor={persistor}> */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <BottomSheetModalProvider>
+          <ThemeProvider>
+            {/* <PubNubProvider client={pubNubClient}> */}
+            <RootNavigator />
+            {/* </PubNubProvider> */}
+          </ThemeProvider>
+        </BottomSheetModalProvider>
+      </GestureHandlerRootView>
+      {/* </PersistGate> */}
+    </Provider>
   );
 };
 

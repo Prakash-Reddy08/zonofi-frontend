@@ -1,4 +1,4 @@
-import { ColumnConfig, CustomerSchemesColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CustomerSchemesColumnKey } from '../../../helpers';
 
 export const customerSchemeConfig: Record<
   CustomerSchemesColumnKey,

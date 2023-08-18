@@ -7,7 +7,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { ThemeContext } from '../contexts/ThemeContext';
-import './styles.css';
+// import './styles.css';
 
 export interface RowData {
   subRows: any[];
@@ -165,7 +165,9 @@ export const AllInclusiveTable = (props: any) => {
                     totalSubRowCounts: row.getParentRow()?.subRows.length || 0,
                   }),
                 }}
-                ref={(ref) => listItemRefs ? listItemRefs.current[index] = ref : ref}
+                ref={(ref) =>
+                  listItemRefs ? (listItemRefs.current[index] = ref) : ref
+                }
               >
                 {row.getVisibleCells().map((cell) => (
                   <td

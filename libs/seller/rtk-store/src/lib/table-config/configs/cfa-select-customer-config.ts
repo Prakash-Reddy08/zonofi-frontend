@@ -1,4 +1,4 @@
-import { CfaSelectCustomerColumnKey, ColumnConfig } from '@zonofi/shared';
+import { CfaSelectCustomerColumnKey, ColumnConfig } from '../../helpers';
 
 export const cfaSelectCustomerConfig: Record<
   CfaSelectCustomerColumnKey,

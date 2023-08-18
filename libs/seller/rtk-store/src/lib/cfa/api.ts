@@ -1,4 +1,4 @@
-import { getQueryParams } from '@zonofi/shared';
+import { getQueryParams } from '../helpers';
 import { Api } from '../api';
 import {
   CfaCustomer,

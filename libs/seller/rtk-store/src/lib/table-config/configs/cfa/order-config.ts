@@ -1,4 +1,4 @@
-import { ColumnConfig, CfaOrdersColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CfaOrdersColumnKey } from '../../../helpers';
 
 export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
   orderNo: {
@@ -13,7 +13,7 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
   },
   status: { name: 'Status' },
   customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
-  cfa:{name:'CFA Name'},
+  cfa: { name: 'CFA Name' },
   coNo: { name: 'CO No.' },
   skuCount: {
     name: 'SKU Count',

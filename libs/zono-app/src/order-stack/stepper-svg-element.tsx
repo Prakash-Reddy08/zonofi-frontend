@@ -1,0 +1,131 @@
+import React from 'react';
+import Animated, {
+  Easing,
+  createAnimatedPropAdapter,
+  interpolateColor,
+  processColor,
+  useAnimatedProps,
+  useAnimatedStyle,
+  useDerivedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { Path, Svg } from 'react-native-svg';
+import { colors, globalStyles } from '../styles';
+import { View } from 'react-native';
+import { ACTUAL_HEIGHT } from '../constants';
+
+interface SvgStepperElementProps {
+  stepped: boolean;
+  d: string;
+  disabledColor?: string;
+  enabledColor: string;
+  disabledBackgroundColor?: string;
+  enabledBackgroundColor: string;
+  height?: number;
+  width?: number;
+  containerHeigthPercentage?: number;
+  showBar?: boolean;
+  marginHorizontal?: number;
+  numberOfElements: number;
+}
+export const SvgStepperElement: React.FC<SvgStepperElementProps> = ({
+  stepped,
+  d,
+  disabledColor = colors['lightTheme'].grey,
+  disabledBackgroundColor = '#F1F1F2',
+  enabledBackgroundColor,
+  enabledColor,
+  height = 25,
+  width = 25,
+  containerHeigthPercentage = 0.8,
+  showBar = true,
+  marginHorizontal = 26,
+  numberOfElements,
+}) => {
+  const AnimatedPath = Animated.createAnimatedComponent(Path);
+  const pathRef = React.useRef<typeof AnimatedPath>(null);
+  const [length, setLength] = React.useState(0);
+  const HEIGHT =
+    (ACTUAL_HEIGHT * containerHeigthPercentage) / numberOfElements -
+    height -
+    marginHorizontal / numberOfElements;
+  const progress = useDerivedValue(() => {
+    return withTiming(stepped ? 1 : 0, {
+      duration: 200,
+      easing: Easing.linear,
+    });
+  });
+  const animatedStyle = {
+    view: useAnimatedStyle(() => {
+      const backgroundColor = interpolateColor(
+        progress.value,
+        [0, 1],
+        [disabledBackgroundColor, enabledBackgroundColor]
+      );
+      return {
+        backgroundColor: backgroundColor,
+      };
+    }),
+    bar: useAnimatedStyle(() => {
+      const height = HEIGHT * progress.value;
+      return {
+        height: height,
+      };
+    }),
+  };
+  const adapter = createAnimatedPropAdapter(
+    (props) => {
+      if (Object.keys(props).includes('fill')) {
+        props.fill = { type: 0, payload: processColor(props.fill as string) };
+      }
+    },
+    ['fill']
+  );
+  const animatedProps = useAnimatedProps(
+    () => ({
+      fill: interpolateColor(
+        progress.value,
+        [0, 1],
+        [disabledColor, enabledColor]
+      ),
+      strokeDashoffset: length - length * progress.value,
+    }),
+    [],
+    adapter
+  );
+  return (
+    <View style={[globalStyles.flexColumnAlCenter]}>
+      <Animated.View
+        style={[globalStyles.borderRd8, globalStyles.p4, animatedStyle.view]}
+      >
+        <Svg
+          width={width}
+          height={height}
+          viewBox={[0, 0, width, height].join(' ')}
+        >
+          <AnimatedPath
+            animatedProps={animatedProps}
+            //@ts-ignore
+            ref={pathRef}
+            //@ts-ignore
+            onLayout={() => setLength(pathRef.current!.getTotalLength())}
+            d={d}
+            strokeDasharray={length}
+          />
+        </Svg>
+      </Animated.View>
+      {showBar && (
+        <View
+          style={[{ width: 2, height: HEIGHT, backgroundColor: '#F1F1F2' }]}
+        >
+          <Animated.View
+            style={[
+              { width: 2, backgroundColor: enabledBackgroundColor },
+              animatedStyle.bar,
+            ]}
+          />
+        </View>
+      )}
+    </View>
+  );
+};

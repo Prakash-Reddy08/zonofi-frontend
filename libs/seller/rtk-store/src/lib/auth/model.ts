@@ -1,4 +1,4 @@
-import { AppName, DevicePlatform } from '@zonofi/shared';
+import { AppName, DevicePlatform } from '../helpers';
 
 export interface User {
   teamInviteId?: string;

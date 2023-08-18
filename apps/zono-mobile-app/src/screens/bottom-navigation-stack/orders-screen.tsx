@@ -14,6 +14,7 @@ import {
   CheckBoxItem,
   LatestOrderCard,
   OrdersScreenHeader,
+  RadioButtonItem,
   ScrollCarousel,
   SearchBar,
   SearchView,
@@ -226,6 +227,37 @@ export const OrdersScreen: React.FC<
                   globalStyles.flexRowAlCenterJcSpaceBetn,
                   globalStyles.pV12,
                   globalStyles.pH16,
+                  {
+                    backgroundColor:
+                      colors['lightTheme'].brandiesBlue10PercentOpacity,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    globalStyles.poppinSemiBold16,
+                    { color: colors['lightTheme'].grey },
+                  ]}
+                >
+                  Sort
+                </Text>
+                <Icon name="dot-single" type="entypo" color="red" size={32} />
+              </TouchableOpacity>
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold12,
+                  globalStyles.mT24,
+                  globalStyles.pH16,
+                  { color: colors['lightTheme'].grey },
+                ]}
+              >
+                Filters
+              </Text>
+              <TouchableOpacity
+                style={[
+                  globalStyles.flexRowAlCenterJcSpaceBetn,
+                  globalStyles.pV12,
+                  globalStyles.pH16,
                 ]}
               >
                 <Text
@@ -261,6 +293,17 @@ export const OrdersScreen: React.FC<
               <CheckBoxItem text="Email Order" />
               <CheckBoxItem text="ERP Order" />
               <CheckBoxItem text="Recommended Order" />
+              {/* <Text
+                style={[
+                  globalStyles.poppinMedium14,
+                  globalStyles.mT20,
+                  { color: colors['lightTheme'].grey },
+                ]}
+              >
+                BY PTS
+              </Text>
+              <RadioButtonItem text="Low to High" />
+              <RadioButtonItem text="High to Low" /> */}
             </View>
           </View>
         </View>

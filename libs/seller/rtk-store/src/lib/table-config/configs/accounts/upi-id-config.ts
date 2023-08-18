@@ -1,4 +1,4 @@
-import { ColumnConfig, UPIIdColumnKey } from '@zonofi/shared';
+import { ColumnConfig, UPIIdColumnKey } from '../../../helpers';
 
 export const upiIdConfig: Record<UPIIdColumnKey, ColumnConfig> = {
   UPIId: {
@@ -11,6 +11,6 @@ export const upiIdConfig: Record<UPIIdColumnKey, ColumnConfig> = {
   settings: {
     name: '',
     alignment: 'flex-end',
-    field: 'component'
+    field: 'component',
   },
 };

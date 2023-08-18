@@ -1,4 +1,4 @@
-import { ColumnConfig, OrderDetailsColumnKey } from '@zonofi/shared';
+import { ColumnConfig, OrderDetailsColumnKey } from '../../helpers';
 
 export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   skuCode: {

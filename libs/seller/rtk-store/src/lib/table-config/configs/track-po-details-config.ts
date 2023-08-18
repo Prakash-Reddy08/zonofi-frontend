@@ -1,4 +1,4 @@
-import { ColumnConfig, TrackPODetailsColumnKey } from '@zonofi/shared';
+import { ColumnConfig, TrackPODetailsColumnKey } from '../../helpers';
 
 export const trackPODetailsConfig: Record<
   TrackPODetailsColumnKey,

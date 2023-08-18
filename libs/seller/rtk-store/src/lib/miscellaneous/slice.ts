@@ -3,7 +3,7 @@ import { RootState } from '../root';
 import { AppParams, Miscellaneous, ChannelType } from './model';
 import { EventType, Notification } from '@notifee/react-native';
 import moment from 'moment';
-import { OrderImportSourceEnum } from '@zonofi/shared';
+import { OrderImportSourceEnum } from '../helpers';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';
 

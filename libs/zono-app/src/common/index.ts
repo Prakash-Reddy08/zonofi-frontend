@@ -8,3 +8,4 @@ export * from './header';
 export * from './icon-button-group';
 export * from './checkbox';
 export * from './checkbox-item';
+export * from './radio-button-item';

@@ -1,4 +1,4 @@
-import { ColumnConfig, CustomerOrdersColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CustomerOrdersColumnKey } from '../../../helpers';
 
 export const customerOrderConfig: Record<
   CustomerOrdersColumnKey,
@@ -78,7 +78,7 @@ export const customerOrderConfig: Record<
     alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
-  }, 
+  },
   headerDivision: {
     name: 'Header Division',
     isAdditional: true,

@@ -4,8 +4,12 @@ import { Strings } from '../constants';
 import { globalStyles, colors } from '../styles';
 import { IconWithTextButton } from './icon-with-text-button';
 
-interface IconButtonGroupProps {}
-export const IconButtonGroup: React.FC<IconButtonGroupProps> = () => {
+interface IconButtonGroupProps {
+  onFirstItemPress?: () => void;
+}
+export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
+  onFirstItemPress,
+}) => {
   return (
     <View
       style={[
@@ -18,6 +22,7 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = () => {
       ]}
     >
       <IconWithTextButton
+        onPress={onFirstItemPress}
         textColor={colors['lightTheme'].milkChocolate}
         text={Strings.STATUS_HIST}
         icon={

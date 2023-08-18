@@ -1,9 +1,6 @@
-import { ColumnConfig, CFASchemesColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CFASchemesColumnKey } from '../../../helpers';
 
-export const cfaSchemeConfig: Record<
-  CFASchemesColumnKey,
-  ColumnConfig
-> = {
+export const cfaSchemeConfig: Record<CFASchemesColumnKey, ColumnConfig> = {
   schemeCode: { name: 'Scheme Code', isHyperlink: true },
   status: { name: 'Status', field: 'toolTip' },
   skuCode: { name: 'SKU Code' },

@@ -1,4 +1,3 @@
-import { KYCStatus } from '@zonofi/shared';
 import { addWorkspace, Api, store } from '../../lib';
 import {
   AadharVerificationRequest,

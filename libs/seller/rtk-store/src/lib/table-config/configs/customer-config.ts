@@ -1,4 +1,4 @@
-import { ColumnConfig, CustomersColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CustomersColumnKey } from '../../helpers';
 
 export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   customerName: { name: 'Customer Name', field: 'avatarNameStatus' },

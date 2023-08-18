@@ -1,5 +1,4 @@
 //@ts-nocheck
-import { ChannelAccessType, ThreadTypesEnum } from '@zonofi/shared';
 import _ from 'lodash';
 import {
   AddChannelMembersResponse,

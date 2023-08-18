@@ -4,7 +4,7 @@ import {
   CustomerSearchListRequest,
   CustomerPartyAccountResponse,
   CustomerPartyAccountRequest,
-  CustomerPartyAccountBook, 
+  CustomerPartyAccountBook,
   CreateCustomerReminderResponse,
   CreateCustomerReminderRequest,
   SendSMSToCustomersResponse,
@@ -43,7 +43,7 @@ import {
   updateVisits,
   updateMessageHistory,
 } from './slice';
-import { getQueryParams } from '@zonofi/shared';
+import { getQueryParams } from '../helpers';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -53,7 +53,7 @@ export const customersApi = Api.injectEndpoints({
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
       query(params: CustomerListRequest) {
         const { workspaceId, ...paramObject } = params;
-        const param: any = paramObject
+        const param: any = paramObject;
         const queryParams = Object.keys(param)
           .map((key) => {
             const qString: string[] = [];
@@ -142,7 +142,7 @@ export const customersApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          if(data){
+          if (data) {
             const customer = _.first(data?.customers);
             const patyAccount: CustomerPartyAccountBook = {
               openingBalance: customer?.openingBalance,
@@ -163,8 +163,6 @@ export const customersApi = Api.injectEndpoints({
               })
             );
           }
-        
-         
         } catch (err) {
           console.log(err, 'dispatchErr');
         }
@@ -349,7 +347,10 @@ export const customersApi = Api.injectEndpoints({
       query(arg) {
         return {
           url: `customer/search/${arg.workspaceId}`,
-          params: { inviteId: arg.inviteId, includeInactive: arg.includeInactive },
+          params: {
+            inviteId: arg.inviteId,
+            includeInactive: arg.includeInactive,
+          },
           method: 'GET',
         };
       },

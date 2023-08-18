@@ -1,4 +1,4 @@
-import { MessageType } from '@zonofi/shared';
+import { MessageType } from '../helpers';
 
 export interface PubNubMessage {
   entity: Message;
@@ -307,7 +307,7 @@ export interface UserData {
   lName: string;
   avatar?: UserAvatar;
   email: string;
-  id:string;
+  id: string;
 }
 export interface UserAvatar {
   mimeType: string;

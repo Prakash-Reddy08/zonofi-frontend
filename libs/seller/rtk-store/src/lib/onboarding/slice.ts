@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { FormValue } from '@zonofi/shared';
+import { FormValue } from '../helpers';
 import { RootState } from '../root';
 import { onboardingApi } from './api';
 

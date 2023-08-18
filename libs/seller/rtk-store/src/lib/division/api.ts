@@ -1,4 +1,4 @@
-import { getQueryParams } from '@zonofi/shared';
+import { getQueryParams } from '../helpers';
 import { Api } from '../api';
 import {
   AssignDivisionRequest,
@@ -20,8 +20,8 @@ export const divisionApi = Api.injectEndpoints({
         searchKey?: string;
         pageNo?: number;
         pageSize?: number;
-        sortDirection?:string;
-        sortBy?:string;
+        sortDirection?: string;
+        sortBy?: string;
       }
     >({
       query(arg) {
@@ -42,8 +42,8 @@ export const divisionApi = Api.injectEndpoints({
         pageNo?: number;
         pageSize?: number;
         dispatchFilter?: boolean;
-        sortDirection?:string;
-        sortBy?:string;
+        sortDirection?: string;
+        sortBy?: string;
       }
     >({
       query(arg) {

@@ -1,4 +1,4 @@
-import { getConfigValue } from '@zonofi/shared';
+import { getConfigValue } from '../helpers';
 import { Api } from '..';
 import {
   BatchesListRequest,

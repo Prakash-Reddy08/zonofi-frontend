@@ -1,0 +1,43 @@
+import React from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { AnimatedCheckbox } from './checkbox';
+import { AnimatedRadioButton } from './animated-radio-button';
+
+interface RadioButtonItemProps {
+  text: string;
+}
+export const RadioButtonItem: React.FC<RadioButtonItemProps> = ({ text }) => {
+  const [checked, setChecked] = React.useState<boolean>(false);
+
+  const handleCheckboxPress = () => {
+    setChecked((prev) => {
+      return !prev;
+    });
+  };
+
+  return (
+    <Pressable
+      style={[globalStyles.flexRowAlCenter, globalStyles.mT20]}
+      onPress={handleCheckboxPress}
+    >
+      <AnimatedRadioButton
+        checked={checked}
+        checkedBackgroundColor={colors['lightTheme'].crayolaBlue}
+        checkedBorderColor={colors['lightTheme'].crayolaBlue}
+        uncheckedBackgroundColor={colors['lightTheme'].white}
+        uncheckedBorderColor={colors['lightTheme'].grey}
+      />
+
+      <Text
+        style={[
+          globalStyles.poppinMedium16,
+          globalStyles.mL10,
+          { color: colors['lightTheme'].grey },
+        ]}
+      >
+        {text}
+      </Text>
+    </Pressable>
+  );
+};

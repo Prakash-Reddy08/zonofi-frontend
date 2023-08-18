@@ -1,4 +1,4 @@
-import { ColumnConfig, CfaProductColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CfaProductColumnKey } from '../../../helpers';
 
 export const cfaProductConfig: Record<CfaProductColumnKey, ColumnConfig> = {
   skuCode: {

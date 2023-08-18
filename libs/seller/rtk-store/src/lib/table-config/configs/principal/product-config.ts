@@ -1,4 +1,4 @@
-import { ColumnConfig, PrincipalProductColumnKey } from '@zonofi/shared';
+import { ColumnConfig, PrincipalProductColumnKey } from '../../../helpers';
 
 export const principalProductConfig: Record<
   PrincipalProductColumnKey,
