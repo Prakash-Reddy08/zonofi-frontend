@@ -117,12 +117,6 @@ const Container = (props) => {
       AlertMessage('INVALID NAME', 'Please enter a valid name');
     } else if (!isValidEmail(firmEmail)) {
       AlertMessage('INVALID EMAIL', 'Please enter a valid email');
-    } else if (!isValidName(apartment)) {
-      AlertMessage('INVALID APARTMENT', 'Please enter a valid apartment name');
-    } else if (!isValidName(neighborhood)) {
-      AlertMessage('INVALID STREET', 'Please enter a valid street name');
-    } else if (!isValidName(suburb)) {
-      AlertMessage('INVALID AREA', 'Please enter a valid area name');
     } else if (!isValidName(city)) {
       AlertMessage('INVALID CITY', 'Please enter a valid city name');
     } else if (!isValidState(state)) {
