@@ -40,6 +40,7 @@ import { OfferTooltip } from '@zonofi/seller-design-system';
 interface Props {
   data: Products[];
   setData: Dispatch<SetStateAction<Products[]>>;
+  setSortBy: Dispatch<SetStateAction<string>>;
   isLoading: boolean;
   isError: boolean;
   isUninitialized: boolean;
@@ -49,6 +50,8 @@ interface Props {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   error: any;
   selectedCfa: DropDownOptions | undefined;
+  sortDirection:string;
+  setSortDirection:Dispatch<SetStateAction<string>>;
 }
 
 const getErrorMessage = (errorMessage: string | undefined) => {
@@ -124,9 +127,11 @@ export const RecommendedProductsList: React.FC<Props> = ({
   selectedCfa,
   selectedIds,
   setSelectedIds,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
 }) => {
-  const [sortBy, setSortBy] = useState<string>('');
-  const [sortDirection, setSortDirection] = useState<string>('ASC');
+
   const { theme } = useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const RecommendedQntyCell = ({
@@ -164,38 +169,6 @@ export const RecommendedProductsList: React.FC<Props> = ({
       });
     };
 
-    const compare = (productA: Products, productB: Products) => {
-      let valueA = 0,
-        valueB = 0;
-      if (sortBy === 'savings') {
-        valueA = Number(productA?.adjustments?.[0]?.lineDiscount ?? 0);
-        valueB = Number(productB?.adjustments?.[0]?.lineDiscount ?? 0);
-      } else {
-        // @ts-ignore
-        valueA = Number(productA[sortBy] ?? 0);
-        // @ts-ignore
-        valueB = Number(productB[sortBy] ?? 0);
-      }
-
-      if (sortDirection === 'ASC') {
-        return valueA - valueB;
-      } else {
-        return valueB - valueA;
-      }
-    };
-
-    const sortData = () => {
-      const sortedData = cloneDeep(data);
-      if (sortBy) {
-        sortedData.sort(compare);
-        setData(sortedData);
-      }
-    };
-
-    useEffect(() => {
-      sortData();
-    }, [sortBy, sortDirection]);
-    
     useEffect(() => {
       if (updatedRecProductRes.isSuccess) {
         const indexToUpdate = data.findIndex(
@@ -312,8 +285,28 @@ export const RecommendedProductsList: React.FC<Props> = ({
             />
           ),
         },
-        savings: getFormattedAmount(
-          Number(product?.adjustments?.[0]?.lineDiscount)
+        savings: product?.adjustments ? (
+          <View>
+            <Text style={{ color: '#4F9E52', textAlign: 'right' }}>
+              {getFormattedAmount(
+                Number(product?.adjustments?.[0]?.lineDiscount)
+              )}
+            </Text>
+            <Text
+              style={[
+                styles.notStrikedText,
+                {
+                  color: theme.details.subheader,
+                },
+              ]}
+            >
+              {product.adjustments?.[0]?.promotionType === 'product_discount'
+                ? `${product.adjustments?.[0]?.discountConfigured}% Discount`
+                : `${product.adjustments?.[0]?.minQty} + ${product.adjustments?.[0]?.freeQty} Free`}
+            </Text>
+          </View>
+        ) : (
+          getFormattedAmount(0)
         ),
         stock: product.currentStock ?? '-',
         sales: product.sales ?? '-',
