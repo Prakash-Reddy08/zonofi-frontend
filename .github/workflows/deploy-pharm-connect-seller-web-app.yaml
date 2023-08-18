@@ -76,29 +76,29 @@ jobs:
 
       - name: Publish PharmConnect QA
         run: |
-          aws s3 cp dist/apps/seller-web-app/ s3://app-qa.beta.pharmconnect.com --recursive --acl public-read --region ap-southeast-1
+          aws s3 cp dist/apps/seller-web-app/ s3://app-qa.beta.pharmconnect.com --recursive --region ap-southeast-1
           aws cloudfront create-invalidation --distribution-id E195SA12VR93Z2 --paths /index.html
         if: github.event.inputs.environment == 'pharmconnect-qa'
 
       - name: Publish PharmConnect UAT
         run: |
-          aws s3 cp dist/apps/seller-web-app/ s3://app-uat.beta.pharmconnect.com --recursive --acl public-read --region ap-southeast-1
+          aws s3 cp dist/apps/seller-web-app/ s3://app-uat.beta.pharmconnect.com --recursive --region ap-southeast-1
           aws cloudfront create-invalidation --distribution-id E2A47XSXT3Q3ZU --paths /index.html
         if: github.event.inputs.environment == 'pharmconnect-uat'
 
       - name: Publish Zono STAGE
         run: |
-          aws s3 cp dist/apps/seller-web-app/ s3://stage.app.zonoapp.com --recursive --acl public-read --region ap-southeast-1
+          aws s3 cp dist/apps/seller-web-app/ s3://stage.app.zonoapp.com --recursive --region ap-southeast-1
           aws cloudfront create-invalidation --distribution-id EUVQ44K5A4G19 --paths /index.html
         if: github.event.inputs.environment == 'zono-stage'
 
       - name: Publish Zono PROD
         run: |
-          aws s3 cp dist/apps/seller-web-app/ s3://app.zonoapp.com/ --recursive --acl public-read --region ap-southeast-1
+          aws s3 cp dist/apps/seller-web-app/ s3://app.zonoapp.com/ --recursive --region ap-southeast-1
           aws cloudfront create-invalidation --distribution-id EVBG8I2PBAR5Y --paths /index.html
         if: github.event.inputs.environment == 'zono-prod'
       - name: Publish PharmConnect QA
         run: |
-          aws s3 cp dist/apps/seller-web-app/ s3://app-qa.beta.pharmconnect.com --recursive --acl public-read --region ap-southeast-1
+          aws s3 cp dist/apps/seller-web-app/ s3://app-qa.beta.pharmconnect.com --recursive --region ap-southeast-1
           aws cloudfront create-invalidation --distribution-id E195SA12VR93Z2 --paths /index.html
         if: github.event.inputs.environment == ''

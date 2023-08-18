@@ -8,6 +8,7 @@ import {
 import {
   BatchSearchRequest,
   CreateReturnData,
+  FetchReturnOrderDetailsResponse,
   dispatch,
   getPrincipalWorkspaceDetails,
   getSearchKeyList,
@@ -38,21 +39,21 @@ import _, { sum } from 'lodash';
 
 interface ReturnDetails {
   id: number;
-  refNumber: string;
-  cfaId: string;
-  cfaName: string;
-  createdBy: string;
-  createdAt: string;
-  status: string;
-  customerId: string;
+  refNumber?: string;
+  cfaId?: string;
+  cfaName?: string;
+  createdBy?: string;
+  createdAt?: string;
+  status?: string;
+  customerId?: string;
 }
 interface ManualReturnScreenProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
   returnLines: CreateReturnData[];
   setReturnLines: (val: CreateReturnData[]) => void;
-  returnDetails?: ReturnDetails;
-  updateStatus?: (newStatus: string) => void;
+  returnDetails?: Partial<FetchReturnOrderDetailsResponse>;
+  updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
 }
 
 export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
@@ -61,7 +62,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   returnLines,
   setReturnLines,
   returnDetails,
-  updateStatus,
+  updateDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -156,10 +157,10 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             status: item.category === 'expired' ? 'APPROVED' : 'REJECTED',
           };
 
-          acc.push(newReturnData);
+          acc = [newReturnData, ...acc];
         }
 
-        const curr = acc[index];
+        const curr = acc[0];
 
         if (curr.deleted) {
           curr.deleted = false;
@@ -182,7 +183,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 : undefined;
           }
         }
-        acc[index] = curr;
+        acc[0] = curr;
         return acc;
       }, returnLines);
 
@@ -343,14 +344,14 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         goBack={goBack}
         cfaId={returnDetails?.cfaId || selectedCfa?.id}
         returnLines={returnLines}
-        refNumber={returnDetails?.refNumber}
+        refNumber={returnDetails?.refOrderNumber}
         setReturnLines={setReturnLines}
         customerId={returnDetails?.customerId}
-        updateStatus={updateStatus}
+        updateDetails={updateDetails}
       />
       <ReturnDetailsSummary
         status={returnDetails?.status || 'DRAFT'}
-        createdByName={returnDetails?.createdBy || 'You'}
+        createdByName={returnDetails?.createdByName || 'You'}
         createdAt={
           returnDetails?.createdAt
             ? moment(returnDetails?.createdAt).format('DD/MM/YYYY, hh:mm A')
@@ -428,7 +429,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           )}
         </View>
       </LinearGradientCard>
-       {!selectedPrincipal?.isCfa && (
+      {!selectedPrincipal?.isCfa && (
         <CfaDistributorSelectionModal
           open={openSelectionModal}
           onClose={() => setOpenSelectionModal(false)}

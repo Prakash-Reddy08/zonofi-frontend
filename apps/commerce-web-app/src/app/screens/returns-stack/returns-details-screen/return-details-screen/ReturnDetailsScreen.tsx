@@ -44,8 +44,11 @@ export const ReturnDetailScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const searchTerm = useAppSelector(getSearchKey);
 
-  const [allDetails, setAllDetails] =
-    useState<FetchReturnOrderDetailsResponse>();
+  const [returnDetails, setReturnDetails] = useState<
+    Partial<FetchReturnOrderDetailsResponse>
+  >({
+    id: 0,
+  });
   const [searchDetails, setSearchDetails] =
     useState<FetchReturnOrderDetailsResponse>();
   const [returnLines, setReturnLines] = useState<CreateReturnData[]>([]);
@@ -54,11 +57,11 @@ export const ReturnDetailScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('pts');
 
-  const updateStatus = (newStatus: string) => {
-    setAllDetails((prevState) => {
+  const updateDetails = (val: Partial<FetchReturnOrderDetailsResponse>) => {
+    setReturnDetails((prevState) => {
       return {
         ...prevState,
-        status: newStatus,
+        ...val,
       };
     });
   };
@@ -95,7 +98,7 @@ export const ReturnDetailScreen: React.FC = () => {
       if (eventType === 'searchTerm') {
         setSearchDetails(response?.data);
       } else {
-        setAllDetails(response?.data);
+        setReturnDetails(response?.data);
       }
       if (!_.isEmpty(response?.data?.lines)) {
         const temp: CreateReturnData[] = response?.data?.lines.map((x, i) => {
@@ -116,6 +119,8 @@ export const ReturnDetailScreen: React.FC = () => {
             },
             quantity: x.quantity,
             deleted: false,
+            returnType: x.returnType,
+            status: x.status,
           };
           if (
             x?.invoiceLineSummary?.invoiceLines &&
@@ -202,28 +207,15 @@ getGroupedData(returnLines);
       setIsEdit={setIsEdit}
       returnLines={returnLines}
       setReturnLines={updateLines}
-      updateStatus={updateStatus}
-      returnDetails={
-        !_.isNaN(returnId)
-          ? {
-              id: allDetails?.id,
-              refNumber: allDetails?.refOrderNumber,
-              cfaId: allDetails?.cfaId,
-              cfaName: allDetails?.cfaName,
-              createdBy: allDetails?.createdByName,
-              createdAt: allDetails?.createdAt,
-              status: allDetails?.status,
-              customerId: allDetails?.customerId,
-            }
-          : undefined
-      }
+      updateDetails={updateDetails}
+      returnDetails={returnDetails}
     />
   ) : (
     <OtherReturnDetailsScreen
       isEdit={isEdit}
       setIsEdit={setIsEdit}
       setEventType={setEventType}
-      returnDetails={allDetails}
+      returnDetails={returnDetails}
       isLoading={isLoading}
       searchData={searchDetails}
       sortDirection={sortDirection}
@@ -231,7 +223,7 @@ getGroupedData(returnLines);
       setSortBy={setSortBy}
       returnLines={returnLines}
       setReturnLines={updateLines}
-      updateStatus={updateStatus}
+      updateDetails={updateDetails}
     />
   );
 };

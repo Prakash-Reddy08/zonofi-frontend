@@ -1,19 +1,25 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { Modal, Strings, ThemeContext, getDocumentAsync } from '@zonofi/shared';
+import {
+  Button,
+  Modal,
+  Strings,
+  ThemeContext,
+  colors,
+  getDocumentAsync,
+} from '@zonofi/shared';
 import {
   dispatch,
+  getNavigateFunctions,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   updateHeaderVisible,
-  updateSelectedCustomerDetails,
   useAppSelector,
   useUploadOrderFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { UploadOrderScreen } from '../upload-order-screen/UploadOrderScreen';
 import { ProductsMappingScreen } from '../products-mapping-screen/ProductsMappingScreen';
 import { useNavigate } from 'react-router-dom';
-import { ROUTES } from '../../../navigation';
 import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -27,10 +33,10 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [redirectToMapping, setRedirectToMapping] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const isCfa = selectedPrincipal.isCfa;
   const [mappingProducts, setMappingProducts] = useState(true);
   const [uploadErrorModal, setUploadErrorModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState<any>('');
+  const [ticketCreated, setTicketCreated] = useState(false);
   const navigate = useNavigate();
 
   const openFileSelector = () => {
@@ -87,6 +93,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
           </Text>
         );
         setErrorMessage(msg);
+        setTicketCreated(true);
       }
       setRedirectToMapping(false);
       setUploadErrorModal(true);
@@ -107,30 +114,47 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     dispatch(updateHeaderVisible(false));
   }, []);
 
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+
+  const goToProductsPage = () => {
+    dispatch(updateHeaderVisible(false));
+    navigateFunctions.navigateToManualOrderFromCreateOrderDropdown();
+  };
+
   const renderUploadErrorModal = () => {
     return (
       <View>
         <View style={styles.warningModalContentSectionOne}>
           <View style={styles.warningModalIconContainer}>
-            <Image
-              source={{ uri: SVGS.WarningSymbol }}
-              style={{
-                height: 100,
-                width: 100,
-              }}
-            />
+            {ticketCreated ? (
+              <Image
+                source={{ uri: SVGS.Ticket }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            ) : (
+              <Image
+                source={{ uri: SVGS.WarningSymbol }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            )}
           </View>
           <View style={[styles.warningModalTitleContainer]}>
             <Text
               style={[
                 styles.warningModalTitle,
                 {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
                   color: theme.text.primary,
                 },
               ]}
             >
-              Warning!
+              {ticketCreated ? 'Ticket Created!' : 'Warning!'}
             </Text>
           </View>
           <View style={[styles.warningModalDescriptionContainer, {}]}>
@@ -160,43 +184,70 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
             ) : null}
           </View>
         </View>
-        <View style={styles.warningModalButtonContainer}>
-          <TouchableOpacity
-            style={[styles.warningModalReturnButton]}
-            onPress={() => {
-              cancelUpload();
-              setUploadErrorModal(false);
-            }}
-          >
-            <Text
-              style={[
-                styles.warningCancelButtonText,
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
+        <View
+          style={[
+            styles.warningModalButtonContainer,
+            { flexDirection: ticketCreated ? 'column' : 'row' },
+          ]}
+        >
+          {ticketCreated ? (
+            <>
+              <Button
+                variant={'gradient'}
+                text={'Search and Add Products'}
+                onPress={goToProductsPage}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  {
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    color: colors.white.color,
+                  },
+                  { ...styles.warningModalButton },
+                ]}
+                outerStyle={{ marginBottom: 10 }}
+              />
+              <TouchableOpacity
+                style={[
+                  styles.warningModalReturnButton,
+                  { width: ticketCreated ? '100%' : '80%' },
+                ]}
+                onPress={() => {
+                  cancelUpload();
+                  goBack();
+                }}
+              >
+                <Text
+                  style={[
+                    styles.warningCancelButtonText,
+                    {
+                      fontFamily: theme.fontConfig.medium.fontFamily,
+                    },
+                  ]}
+                >
+                  Go to Orders
+                </Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <TouchableOpacity
+              style={[styles.warningModalReturnButton]}
+              onPress={() => {
+                cancelUpload();
+                setUploadErrorModal(false);
+              }}
             >
-              Close
-            </Text>
-          </TouchableOpacity>
-          {/* <Button
-            variant={'gradient'}
-            text={'Proceed to Order'}
-            onPress={() => {
-              setUploadErrorModal(false);
-              goBack();
-            }}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              {
-                fontFamily: theme.fontConfig.medium.fontFamily,
-                color: colors.white.color,
-              },
-              { ...styles.warningModalButton },
-            ]}
-            outerStyle={styles.warningModalButtonOuterStyle}
-          /> */}
+              <Text
+                style={[
+                  styles.warningCancelButtonText,
+                  {
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  },
+                ]}
+              >
+                Close
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     );
@@ -232,7 +283,10 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
       )}
       <Modal
         open={uploadErrorModal}
-        onClickClose={() => setUploadErrorModal(false)}
+        onClickClose={() => {
+          cancelUpload();
+          setUploadErrorModal(false);
+        }}
         modalContent={renderUploadErrorModal()}
         customModalStyle={{
           width: '30%',
@@ -273,13 +327,11 @@ const styles = StyleSheet.create({
   warningModalButtonContainer: {
     marginVertical: '2%',
     fontSize: 15,
-    flexDirection: 'row',
     justifyContent: 'center',
   },
   warningModalReturnButton: {
-    width: '80%',
     marginRight: '1%',
-    paddingVertical: 12,
+    paddingVertical: 16,
     border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'center',
@@ -287,11 +339,9 @@ const styles = StyleSheet.create({
   warningModalButton: {
     fontSize: 15,
   },
-  warningModalButtonOuterStyle: {
-    width: '45%',
-  },
   warningCancelButtonText: {
     color: '#5281B0',
+    fontSize: 15,
   },
   ticketId: {
     textDecorationLine: 'underline',
