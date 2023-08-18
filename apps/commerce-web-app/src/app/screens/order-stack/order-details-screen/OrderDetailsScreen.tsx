@@ -337,10 +337,12 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onReorder = () => {
-    let lines = [];
+    const lines = [];
     if (response?.data?.lines?.length > 0) {
       selectedIds.forEach((id) => {
-        let selectedLine = response?.data?.lines.find((line) => line.id === id);
+        const selectedLine = response?.data?.lines.find(
+          (line) => line.id === id
+        );
         if (selectedLine) {
           lines.push({
             productVariantId: selectedLine?.productVariant?.id,
@@ -406,6 +408,7 @@ export const OrderDetailsScreen: React.FC = () => {
         description={`Your re-ordered items have been successfully added to your cart.
         Review and proceed with check out to place the order.`}
         buttonText={'Review Cart'}
+        showButton={true}
       />
       <OrderDetailsSummary
         summary={response?.data}
@@ -458,12 +461,7 @@ export const OrderDetailsScreen: React.FC = () => {
               }}
             />
             <AppliedSmartFilterView />
-            <View
-              style={
-                // {}
-                { zIndex: -1, flex: 1 }
-              }
-            >
+            <View style={{ zIndex: -1, flex: 1 }}>
               {response?.isLoading ? (
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />

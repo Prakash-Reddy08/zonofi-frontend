@@ -7,6 +7,8 @@ import {
   Strings,
   ThemeContext,
   getDocumentAsync,
+  Button,
+  colors,
 } from '@zonofi/shared';
 import {
   dispatch,
@@ -42,6 +44,8 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   const [uploadErrorModal, setUploadErrorModal] = useState(false);
   const selectedCfa = useAppSelector(getSelectedCfa);
   const [toast, setToast] = useState(false);
+  const [ticketCreated, setTicketCreated] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<any>('');
 
   const navigate = useNavigate();
 
@@ -119,7 +123,10 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!uploadFileResponse?.isLoading && uploadFileResponse?.status === "fulfilled") {
+    if (
+      !uploadFileResponse?.isLoading &&
+      uploadFileResponse?.status === 'fulfilled'
+    ) {
       setToast(true);
     }
   }, [uploadFileResponse?.isLoading]);
@@ -130,13 +137,38 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
     }
   }, [toast]);
 
+  useEffect(() => {
+    if (uploadFileResponse?.isSuccess) {
+      let errData = (uploadFileResponse?.error as any)?.data;
+      console.log(uploadFileResponse, 'return order error response');
+      if (uploadFileResponse?.data?.isTemplateError) {
+        // let msg = `${errData?.variables?.message}. \nA ticket has been created. <Text>Please do not upload the same file for the next 48hrs.</Text>`;
+        let msg = (
+          <Text>
+            {errData?.isTemplateError}. A ticket has been created.{' '}
+            <b>Please do not upload the same file for the next 48hrs.</b>
+          </Text>
+        );
+        setErrorMessage(msg);
+        setTicketCreated(true);
+        setRedirectToMapping(false);
+        setUploadErrorModal(true);
+      }
+    }
+  }, [uploadFileResponse]);
+
+  const goToProductsPage = () => {
+    dispatch(updateHeaderVisible(false));
+    //  navigateFunctions.navigateToManualOrderFromCreateOrderDropdown();
+  };
+
   const renderUploadErrorModal = () => {
     return (
       <View>
         <View style={styles.warningModalContentSectionOne}>
           <View style={styles.warningModalIconContainer}>
             <Image
-              source={{ uri: SVGS.WarningSymbol }}
+              source={{ uri: SVGS.Ticket }}
               style={{
                 height: 100,
                 width: 100,
@@ -153,7 +185,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
                 },
               ]}
             >
-              Warning!
+              Ticket Created!
             </Text>
           </View>
           <View style={[styles.warningModalDescriptionContainer, {}]}>
@@ -166,50 +198,51 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
                 },
               ]}
             >
-              {(uploadFileResponse?.error as any)?.data?.message ===
-              'PO File with same name already exists'
-                ? Strings.UPLOAD_ORDER_FILE_ALREADY_USED
-                : (uploadFileResponse?.error as any)?.data?.message}
+              <Text>
+                File not mapped - Template not found during parsing.. A ticket
+                has been created.{' '}
+                <b>Please do not upload the same file for the next 48hrs.</b>
+              </Text>
             </Text>
-          </View>
-        </View>
-        <View style={styles.warningModalButtonContainer}>
-          <TouchableOpacity
-            style={[styles.warningModalReturnButton]}
-            onPress={() => {
-              cancelUpload();
-              setUploadErrorModal(false);
-            }}
-          >
             <Text
               style={[
-                styles.warningCancelButtonText,
+                styles.warningModalDescription,
                 {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   color: theme.text.primary,
                 },
               ]}
             >
-              Close
+              Freshdesk Ticket-ID : undefined
             </Text>
-          </TouchableOpacity>
-          {/* <Button
-            variant={'gradient'}
-            text={'Proceed to Order'}
-            onPress={() => {
-              setUploadErrorModal(false);
-              goBack();
-            }}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              {
-                fontFamily: theme.fontConfig.medium.fontFamily,
-                color: colors.white.color,
-              },
-              { ...styles.warningModalButton },
-            ]}
-            outerStyle={styles.warningModalButtonOuterStyle}
-          /> */}
+          </View>
+        </View>
+        <View
+          style={[
+            styles.warningModalButtonContainer,
+            { flexDirection: 'column' },
+          ]}
+        >
+          <>
+            <TouchableOpacity
+              style={[styles.warningModalReturnButton, { width: '100%' }]}
+              onPress={() => {
+                cancelUpload();
+                goBack();
+              }}
+            >
+              <Text
+                style={[
+                  styles.warningCancelButtonText,
+                  {
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                  },
+                ]}
+              >
+                Go to Returns
+              </Text>
+            </TouchableOpacity>
+          </>
         </View>
       </View>
     );
@@ -288,18 +321,16 @@ const styles = StyleSheet.create({
   },
   warningModalDescription: {
     fontSize: 15,
-    marginBottom: '2%',
+    marginBottom: '3%',
   },
   warningModalButtonContainer: {
     marginVertical: '2%',
     fontSize: 15,
-    flexDirection: 'row',
     justifyContent: 'center',
   },
   warningModalReturnButton: {
-    width: '80%',
     marginRight: '1%',
-    paddingVertical: 12,
+    paddingVertical: 16,
     border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'center',
@@ -307,10 +338,11 @@ const styles = StyleSheet.create({
   warningModalButton: {
     fontSize: 15,
   },
-  warningModalButtonOuterStyle: {
-    width: '45%',
-  },
   warningCancelButtonText: {
     color: '#5281B0',
+    fontSize: 15,
+  },
+  ticketId: {
+    textDecorationLine: 'underline',
   },
 });

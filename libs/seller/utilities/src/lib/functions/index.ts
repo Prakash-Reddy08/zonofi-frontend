@@ -8,3 +8,4 @@ export * from './shift-cases';
 export * from './table-config-selector';
 export * from './get-logged-in-user-type';
 export * from './get-connected-pod';
+export * from './getGroupedReturnsData';

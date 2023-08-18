@@ -15,7 +15,7 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface ReturnCommentPopUpProps {
-  onSubmit: () => void;
+  onSubmit: (text: string) => void;
 }
 
 export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
@@ -54,7 +54,7 @@ export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
   };
 
   const handleKeyDown = (e: any) => {
-    e.native.key === 'Enter' && onSubmit();
+    e.native.key === 'Enter' && onSubmit(text);
   };
 
   return (
@@ -124,7 +124,12 @@ export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
               onChangeText={setText}
               ref={inputRef}
             />
-            <TouchableOpacity onPress={togglePopup}>
+            <TouchableOpacity
+              onPress={() => {
+                onSubmit(text);
+                togglePopup();
+              }}
+            >
               <Icon
                 type={'antdesign'}
                 name={'check'}

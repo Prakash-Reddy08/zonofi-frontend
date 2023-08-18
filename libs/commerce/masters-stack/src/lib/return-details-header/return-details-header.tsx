@@ -33,6 +33,7 @@ import SuccessModal from '../success-modal/success-modal';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { downloadReturnOrder } from '../download-return-order/download-return-order';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
@@ -48,6 +49,7 @@ export interface ReturnDetailsHeaderProps {
   setReturnLines?: (val: CreateReturnData[]) => void;
   customerId?: string;
   updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
+  updateLines?: (val: ReturnOrderLine[]) => void;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -63,6 +65,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   setReturnLines,
   customerId,
   updateDetails,
+  updateLines,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -98,30 +101,35 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     returnLines.some((x) => !x.deleted && x.quantity === 0);
 
   const onUpdate = (status: string) => {
-    const lines = returnLines?.map((item) => {
-      let temp: UpdateReturnLine = {
-        quantity: item?.quantity || 0,
-        returnType:
-          item?.returnType ||
-          (item.selectedBatch.category === 'expired' ? 'IP' : 'NS'),
-        status: ['APPROVED', 'REJECTED'].includes(item.status || '')
-          ? item.status || ''
-          : item.selectedBatch.category === 'expired'
-          ? 'APPROVED'
-          : 'REJECTED',
-        category:
-          item?.selectedBatch?.category === 'expired'
-            ? CategoryEnum.Expired
-            : CategoryEnum.NotExpired,
-        batchCode: item.selectedBatch?.batchCode,
-        productVariantId: item?.productVariant.id,
-        batchId: item.selectedBatch.id,
-      };
-      if (item.returnOrderLineId) {
-        temp = { ...temp, returnOrderLineId: item.returnOrderLineId };
-      }
-      return temp;
-    });
+    const lines = returnLines
+      ?.filter((currReturnLine) => !currReturnLine.isParent)
+      ?.map((item) => {
+        let temp: UpdateReturnLine = {
+          quantity: item?.quantity || 0,
+          returnType:
+            item?.returnType ||
+            (item.selectedBatch.category === 'expired' ? 'IP' : 'NS'),
+          status: ['APPROVED', 'REJECTED'].includes(item.status || '')
+            ? item.status || ''
+            : item.selectedBatch.category === 'expired'
+            ? 'APPROVED'
+            : 'REJECTED',
+          category:
+            item?.selectedBatch?.category === 'expired'
+              ? CategoryEnum.Expired
+              : CategoryEnum.NotExpired,
+          batchCode: item.selectedBatch?.batchCode,
+          productVariantId: item?.productVariant.id,
+          batchId: item.selectedBatch.id,
+        };
+        if (item.comments?.length) {
+          temp = { ...temp, comments: item.comments };
+        }
+        if (item.returnOrderLineId) {
+          temp = { ...temp, returnOrderLineId: item.returnOrderLineId };
+        }
+        return temp;
+      });
     updateReturn({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       customerId: customerId || selectedCustomer?.id,
@@ -132,27 +140,32 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onCreate = () => {
-    const lines = returnLines?.map((item) => {
-      let temp: CreateReturnLine = {
-        productVariantId: item?.productVariant.id,
-        invoiceId: item?.selectedInvoice?.invoiceId,
-        batchId: item?.selectedBatch?.id,
-        batchCode: item?.selectedBatch?.batchCode,
-        quantity: item?.quantity || 0,
-        invoiceNumber: item?.selectedInvoice?.invoiceNumber,
-        category:
-          item?.selectedBatch?.category === 'expired'
-            ? CategoryEnum.Expired
-            : CategoryEnum.NotExpired,
-      };
-      temp = item.returnOrderLineId
-        ? { ...temp, returnOrderLineId: item.returnOrderLineId }
-        : temp;
-      if (isCfa) {
-        temp = { ...temp, returnType: item.returnType, status: item.status };
-      }
-      return temp;
-    });
+    const lines = returnLines
+      ?.filter((item) => !item.isParent)
+      .map((item) => {
+        let temp: CreateReturnLine = {
+          productVariantId: item?.productVariant.id,
+          invoiceId: item?.selectedInvoice?.invoiceId,
+          batchId: item?.selectedBatch?.id,
+          batchCode: item?.selectedBatch?.batchCode,
+          quantity: item?.quantity || 0,
+          invoiceNumber: item?.selectedInvoice?.invoiceNumber,
+          category:
+            item?.selectedBatch?.category === 'expired'
+              ? CategoryEnum.Expired
+              : CategoryEnum.NotExpired,
+        };
+        temp = item.returnOrderLineId
+          ? { ...temp, returnOrderLineId: item.returnOrderLineId }
+          : temp;
+        if (item.comments?.length) {
+          temp = { ...temp, comments: item.comments };
+        }
+        if (isCfa) {
+          temp = { ...temp, returnType: item.returnType, status: item.status };
+        }
+        return temp;
+      });
     let payload: any = {
       sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
@@ -190,6 +203,15 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   };
 
+  const onDownload = () => {
+    downloadReturnOrder({
+      workspaceId: selectedPrincipal.sellerId,
+      returnOrderId: String(returnId),
+      customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
+      fileName: refOrderNumber,
+    });
+  };
+
   useEffect(() => {
     if (submitResponse.isSuccess && submitResponse.data) {
       setOpenSuccessModal(true);
@@ -220,73 +242,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   }, [deleteResponse]);
 
-  const updateLines = (lines?: ReturnOrderLine[]) => {
-    if (lines && setReturnLines) {
-      const temp = lines.map((x, i) => {
-        let obj: CreateReturnData;
-        const length = returnLines.length;
-        const reqLine = returnLines.find(
-          (line) => line.returnOrderLineId === x.id
-        );
-        if (reqLine) {
-          obj = {
-            ...reqLine,
-            selectedBatch: {
-              id: x.batchId,
-              batchCode: x.batchNumber,
-              expiryDate: x.expiryDate,
-              category: x.category,
-              listPrice: x.unitPrice,
-            },
-            quantity: x.quantity,
-            deleted: false,
-            returnType: x.returnType,
-            status: x.status,
-          };
-        } else {
-          obj = {
-            id: length + i,
-            returnOrderLineId: x.id,
-            selectedBatch: {
-              id: x.batchId,
-              batchCode: x.batchNumber,
-              expiryDate: x.expiryDate,
-              category: x.category,
-              listPrice: x.unitPrice,
-            },
-            productVariant: {
-              id: x.productVariantId,
-              sku: x.productVariant?.sku || '',
-              name: x.productVariant?.name || '',
-            },
-            quantity: x.quantity,
-            deleted: false,
-            returnType: x.returnType,
-            status: x.status,
-          };
-        }
-        if (
-          x?.invoiceLineSummary?.invoiceLines &&
-          !_.isEmpty(x?.invoiceLineSummary?.invoiceLines)
-        ) {
-          obj = {
-            ...obj,
-            selectedInvoice: x?.invoiceLineSummary?.invoiceLines[0],
-          };
-        }
-        return obj;
-      });
-      setReturnLines(
-        temp.sort(
-          (a, b) => (b?.returnOrderLineId || 0) - (a?.returnOrderLineId || 0)
-        )
-      );
-    }
-  };
-
   useEffect(() => {
     if (createResponse.isSuccess && createResponse.data) {
-      updateLines(createResponse.data?.returnOrder?.lines);
+      updateLines && updateLines(createResponse.data?.returnOrder?.lines);
       updateDetails && updateDetails(createResponse.data?.returnOrder);
       setIsEdit && setIsEdit(false);
     }
@@ -294,7 +252,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   useEffect(() => {
     if (updateResponse.isSuccess && updateResponse.data) {
-      updateLines(updateResponse.data?.returnOrder?.lines);
+      updateLines && updateLines(updateResponse.data?.returnOrder?.lines);
       updateDetails && updateDetails(updateResponse.data?.returnOrder);
       setIsEdit && setIsEdit(false);
     }
@@ -389,7 +347,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const rightButtons = () => {
     const defaultButtons = (
       <>
-        {hoverButton(0, 'Download', SVGS.Download)}
+        {hoverButton(0, 'Download', SVGS.Download, onDownload)}
         {hoverButton(1, 'Print', SVGS.CreateIcon)}
       </>
     );
@@ -431,7 +389,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               )
             ) : (
               <>
-                {hoverButton(0, 'Download', SVGS.Download)}
+                {hoverButton(0, 'Download', SVGS.Download, onDownload)}
                 {hoverButton(1, 'Print', SVGS.Download)}
                 {hoverButton(
                   2,
