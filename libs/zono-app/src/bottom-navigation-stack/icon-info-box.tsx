@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 
@@ -10,6 +10,7 @@ export interface IconInfoBoxProps {
   subText: string;
   subTextColor: string;
   Icon: React.ReactNode;
+  isLoading: boolean;
 }
 
 export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
@@ -17,6 +18,7 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
   Icon,
   subText,
   subTextColor,
+  isLoading,
 }) => {
   return (
     <View style={[globalStyles.flexColumn, styles.container]}>
@@ -32,16 +34,27 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
         </Text>
         {Icon}
       </View>
-      <Text
-        style={[
-          styles.subText,
-          {
-            color: subTextColor,
-          },
-        ]}
-      >
-        {subText}
-      </Text>
+      {isLoading ? (
+        <ActivityIndicator
+          color="#9295A5"
+          size={'large'}
+          style={{
+            height: 32,
+            alignItems: 'flex-start',
+          }}
+        />
+      ) : (
+        <Text
+          style={[
+            styles.subText,
+            {
+              color: subTextColor,
+            },
+          ]}
+        >
+          {subText}
+        </Text>
+      )}
     </View>
   );
 };

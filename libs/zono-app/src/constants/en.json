@@ -36,6 +36,7 @@
     "RETURN_X":"Return To X",
     "CREDIT_LIMIT": "Credit Limit",
     "TO_PAY": "To Pay",
+    "TO_RECEIVE": "To Receive",
     "OPEN_BALN": "Opening Balance",
     "CREDIT_AMT": "Credit Amount",
     "DEBIT_AMT": "Debit Amount",
