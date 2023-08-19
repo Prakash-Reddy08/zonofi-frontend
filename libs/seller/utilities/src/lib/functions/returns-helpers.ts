@@ -1,5 +1,5 @@
 import { CreateReturnData } from '@zonofi/seller-rtk-store';
-import { cloneDeep } from 'lodash';
+import { ExpiredReturnType, NotExpiredReturnType } from '@zonofi/shared';
 import { v4 as uuid } from 'uuid';
 
 const childStyle: React.CSSProperties = {
@@ -83,4 +83,27 @@ export const getGroupedReturnsData = (data: CreateReturnData[]) => {
   }
 
   return newReturnLines;
+};
+
+export const typeList = (category: string) => {
+  const list =
+    category === 'expired'
+      ? Object.entries(ExpiredReturnType)
+      : Object.entries(NotExpiredReturnType);
+  return list.map(([key, value]) => {
+    return {
+      id: value as string,
+      mainText: key.replace(/([a-z])([A-Z])/g, '$1 $2'),
+    };
+  });
+};
+
+export const getReturnType = (type: string) => {
+  const allTypes = [
+    ...Object.entries(ExpiredReturnType),
+    ...Object.entries(NotExpiredReturnType),
+  ];
+  const found = allTypes.find((x) => x[1] === type);
+  if (found) return found[0].replace(/([a-z])([A-Z])/g, '$1 $2');
+  return '-';
 };

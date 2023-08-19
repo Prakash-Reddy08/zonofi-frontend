@@ -385,6 +385,7 @@ export enum NotExpiredReturnType {
   Damaged = 'D',
   NearExpiry = 'NE',
 }
+
 export enum ExpiredReturnType {
   IncorrectProduct = 'IP',
   RejectedByPolicy = 'RBP',
@@ -392,6 +393,17 @@ export enum ExpiredReturnType {
   NotReceived = 'NR',
   Damaged = 'D',
   NonDamaged = 'ND',
+}
+
+export enum AllReturnTypes {
+  IncorrectProduct = 'IP',
+  RejectedByPolicy = 'RBP',
+  NotSold = 'NS',
+  NotReceived = 'NR',
+  Damaged = 'D',
+  NonDamaged = 'ND',
+  PurchaseReturn = 'PR',
+  NearExpiry = 'NE',
 }
 
 export enum ListInputItemOptions {

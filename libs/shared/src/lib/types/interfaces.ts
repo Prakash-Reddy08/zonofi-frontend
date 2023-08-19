@@ -389,11 +389,9 @@ export type TableKey =
   | 'principalReturns'
   | 'principalReturnDetails'
   | 'cfaReturnDetails'
-  | 'cfaReturnDetailsEdit'
   | 'cfaDraftReturn'
   | 'cfaManualReturn'
   | 'customerReturnDetails'
-  | 'customerReturnDetailsEdit'
   | 'customerDraftReturn'
   | 'customerManualReturn';
 

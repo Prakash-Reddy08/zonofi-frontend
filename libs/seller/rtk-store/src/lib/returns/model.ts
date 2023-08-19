@@ -221,6 +221,7 @@ export interface ReturnOrderLine {
   linePrice: number;
   id: number;
   productVariantId: number;
+  invoiceNumber?: string;
 }
 
 interface ProductVariant {

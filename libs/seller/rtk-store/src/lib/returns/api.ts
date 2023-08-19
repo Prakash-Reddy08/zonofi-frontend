@@ -16,6 +16,7 @@ import {
   DownloadReturnOrderBody,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
+import { AllReturnTypes, CategoryEnum } from '@zonofi/shared';
 
 export const returnsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -102,36 +103,44 @@ export const returnsApi = Api.injectEndpoints({
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
-          .then((response) => {
+          .then(() => {
             if (request?.dispatchFilters) {
-              const batchNumbersInputList =
-                response?.data?.batchNumberList?.map((x, i) => {
+              const categoryList = Object.entries(CategoryEnum).map(
+                ([k, v]) => {
                   return {
-                    id: i,
-                    value: x,
-                    selected: false,
-                  };
-                });
-              dispatch(
-                addListInputItems({
-                  inputItems: batchNumbersInputList,
-                  key: ListInputItemOptions.batchNumbers,
-                })
-              );
-
-              const allStatusInputItems = response?.data?.statusList?.map(
-                (x, i) => {
-                  return {
-                    id: i,
-                    value: x,
+                    id: v,
+                    value: k.replace(/([a-z])([A-Z])/g, '$1 $2'),
                     selected: false,
                   };
                 }
               );
+              const typeList = Object.entries(AllReturnTypes).map(([k, v]) => {
+                return {
+                  id: v,
+                  value: k.replace(/([a-z])([A-Z])/g, '$1 $2'),
+                  selected: false,
+                };
+              });
+              const statusList = [
+                { id: 'APPROVED', value: 'Accepted', selected: false },
+                { id: 'REJECTED', value: 'Rejected', selected: false },
+              ];
               dispatch(
                 addListInputItems({
-                  inputItems: allStatusInputItems,
-                  key: ListInputItemOptions.returnStatus,
+                  inputItems: categoryList,
+                  key: ListInputItemOptions.batchCategory,
+                })
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: typeList,
+                  key: ListInputItemOptions.returnType,
+                })
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: statusList,
+                  key: ListInputItemOptions.returnLineStatus,
                 })
               );
             }
