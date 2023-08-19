@@ -1,7 +1,14 @@
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { CreateReturnData } from '@zonofi/seller-rtk-store';
+import {
+  CreateReturnData,
+  ErrorVariants,
+  dispatch,
+  showToast,
+} from '@zonofi/seller-rtk-store';
 import { v4 as uuid } from 'uuid';
 import {
+  getReturnType,
+  typeList,
   useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
@@ -9,20 +16,17 @@ import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
-  ExpiredReturnType,
-  NotExpiredReturnType,
   ThemeContext,
   colors,
   getFormattedAmount,
 } from '@zonofi/shared';
-import _, { isFinite } from 'lodash';
+import _ from 'lodash';
 import moment from 'moment';
 import React, { useContext, useState } from 'react';
 import { Text, TouchableOpacity, Image, View } from 'react-native';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 import { Divider } from 'react-native-paper';
 import ReturnCommentPopUp from '../return-comment-pop-up/return-comment-pop-up';
-import { isNullOrUndefined } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface ReturnDraftListProps {
@@ -99,29 +103,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     },
   ];
 
-  const typeList = (category: string) => {
-    const list =
-      category === 'expired'
-        ? Object.entries(ExpiredReturnType)
-        : Object.entries(NotExpiredReturnType);
-    return list.map(([key, value]) => {
-      return {
-        id: value as string,
-        mainText: key.replace(/([a-z])([A-Z])/g, '$1 $2'),
-      };
-    });
-  };
-
-  const getReturnType = (type: string) => {
-    const allTypes = [
-      ...Object.entries(ExpiredReturnType),
-      ...Object.entries(NotExpiredReturnType),
-    ];
-    const found = allTypes.find((x) => x[1] === type);
-    if (found) return found[0].replace(/([a-z])([A-Z])/g, '$1 $2');
-    return '-';
-  };
-
   const columns = useReactTableCell(
     columnConfig,
     () => {},
@@ -167,7 +148,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     newData[parentIndex] = newParentData;
 
     // only send return orderId of first child
-    if(newParentData.childCount > 1) {
+    if (newParentData.childCount > 1) {
       newChildData.returnOrderLineId = undefined;
     }
     // append new child
@@ -197,6 +178,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     // @ts-ignore
     newData[parentIndex].childCount = newChildCount;
     // remove the current child
+    // newData[index] = { ...newData[index], quantity: 0, deleted: true };
     newData.splice(index, 1);
     setData(newData);
   };
@@ -235,11 +217,9 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     field: string
   ) => {
     const temp = data.map((x) => {
-      // @ts-ignore
-      const parentData = data?.[x?.parentIndex];
-
+      const parentData = x?.parentIndex ? data?.[x?.parentIndex] : undefined;
       const isChildCase =
-        !isNullOrUndefined(x.parentIndex) && parentData?.id === id;
+        x.parentIndex && !_.isNull(x.parentIndex) && parentData?.id === id;
       if (x.id === id || isChildCase) {
         switch (field) {
           case 'invoice':
@@ -262,7 +242,9 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               };
             }
             // child case
-            if (parentData?.batches?.find((batch: any) => batch.id === selectedId)) {
+            if (
+              parentData?.batches?.find((batch: any) => batch.id === selectedId)
+            ) {
               const batch = parentData?.batches?.find(
                 (batch: any) => batch.id === selectedId
               );
@@ -288,6 +270,22 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       return x;
     });
     setData(temp);
+  };
+
+  const deleteReturnLine = (id: string | number) => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        type: ErrorVariants.SUCCESS,
+        message: 'Return line deleted successfully',
+        responseStatus: 'SUCCESS',
+      })
+    );
+    setData(
+      data.map((x) => {
+        return x.id === id ? { ...x, deleted: true, quantity: 0 } : x;
+      })
+    );
   };
 
   const getRowDataMap = (data: CreateReturnData[]) => {
@@ -413,7 +411,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             : getReturnType(item?.returnType || ''),
           actions: (
             <TouchableOpacity
-              style={{ flexDirection: 'row', alignItems: 'center' }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+              }}
             >
               {!item.isParent ? (
                 <ReturnCommentPopUp
@@ -440,20 +442,17 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   />
                 )}
               </TouchableOpacity>
+              {!item.isParent && !item.isChild ? (
+                <TouchableOpacity onPress={() => deleteReturnLine(item.id)}>
+                  <Image
+                    source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }}
+                  />
+                </TouchableOpacity>
+              ) : null}
             </TouchableOpacity>
           ),
           delete: (
-            <TouchableOpacity
-              onPress={() =>
-                setData(
-                  data.map((x) => {
-                    return x.id === item.id
-                      ? { ...x, deleted: true, quantity: 0 }
-                      : x;
-                  })
-                )
-              }
-            >
+            <TouchableOpacity onPress={() => deleteReturnLine(item.id)}>
               <Image source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }} />
             </TouchableOpacity>
           ),

@@ -1,30 +1,49 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ManualReturnScreen } from '../manual-return-screen/ManualReturnScreen';
 import { OtherReturnDetailsScreen } from '../other-return-details/OtherReturnDetailsScreen';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   CreateReturnData,
   FetchReturnOrderDetailsResponse,
   ReturnOrderLine,
+  dispatch,
+  getAppliedFilters,
   getPrincipalWorkspaceDetails,
   getSearchKey,
+  updateHeaderVisible,
+  updateSearchActive,
+  updateSearchKeyList,
   useAppSelector,
   useGetReturnDetailsMutation,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { getGroupedReturnsData } from '@zonofi/seller-utilities';
+import {
+  getGroupedReturnsData,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
+import {
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
+  CFA_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  getSelectedFilterIds,
+} from '@zonofi/shared';
 
 export const ReturnDetailScreen: React.FC = () => {
+  const navigate = useNavigate();
   const location = useLocation();
   const pathname = location.pathname;
   const segments = pathname.split('/');
   const returnId = Number(segments[segments.length - 1]);
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
+  const loggedInUserType = useGetLoggedInUserType();
 
   const [fetch, response] = useGetReturnDetailsMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const searchTerm = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [returnDetails, setReturnDetails] = useState<
     Partial<FetchReturnOrderDetailsResponse>
@@ -49,7 +68,34 @@ export const ReturnDetailScreen: React.FC = () => {
   };
 
   const updateLines = (lines: ReturnOrderLine[]) => {
-    const temp: CreateReturnData[] = lines.map((x, i) => {
+    const selectedCategories = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.batchCategory
+    );
+    const selectedType = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.returnType
+    );
+    const selectedStatus = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.returnLineStatus
+    );
+
+    const filtered = lines.filter((line) => {
+      const categoryMatch =
+        selectedCategories.length === 0 ||
+        selectedCategories.includes(line.category);
+      const typeMatch =
+        selectedType.length === 0 ||
+        selectedType.includes(line.returnType || '');
+      const statusMatch =
+        selectedStatus.length === 0 ||
+        selectedStatus.includes(line.status || '');
+
+      return categoryMatch && typeMatch && statusMatch;
+    });
+    updateDetails({ lines: filtered });
+    const temp: CreateReturnData[] = filtered.map((x, i) => {
       const existingLine = returnLines?.find(
         (line) => line.returnOrderLineId === x.id
       );
@@ -72,21 +118,22 @@ export const ReturnDetailScreen: React.FC = () => {
         quantity: x?.quantity,
         deleted: false,
         returnType: x?.returnType,
-        status: x?.status,
+        status: x?.status === 'DRAFT' ? '' : x?.status,
         comments: x?.remarks,
       };
-      if (
-        x?.invoiceLineSummary?.invoiceLines &&
-        !_.isEmpty(x?.invoiceLineSummary?.invoiceLines)
-      ) {
+      if (x?.invoiceNumber && !_.isEmpty(x?.invoiceNumber)) {
         obj = {
           ...obj,
-          selectedInvoice: x?.invoiceLineSummary?.invoiceLines[0],
+          selectedInvoice: { invoiceNumber: x.invoiceNumber },
         };
       }
       return obj;
     });
-    setReturnLines(getGroupedReturnsData(temp));
+    setReturnLines(
+      getGroupedReturnsData(
+        temp.sort((a, b) => b.returnOrderLineId - a.returnOrderLineId)
+      )
+    );
   };
 
   const getReturnDetails = () => {
@@ -105,6 +152,7 @@ export const ReturnDetailScreen: React.FC = () => {
       fetch({
         workSpaceId: selectedPrincipal?.sellerId,
         body,
+        dispatchFilters: Object.keys(appliedFilters).length === 0,
       });
     }
   };
@@ -124,12 +172,37 @@ export const ReturnDetailScreen: React.FC = () => {
         updateLines(response?.data?.lines);
       }
     }
-  }, [response, eventType]);
+  }, [response, eventType, appliedFilters]);
 
   const isLoading = useMemo(
     () => (eventType !== 'searchTerm' && response?.isLoading) || false,
     [response?.isLoading, eventType]
   );
+
+  const goBack = () => {
+    dispatch(updateHeaderVisible(true));
+    dispatch(updateSearchKeyList([]));
+    dispatch(updateSearchActive(false));
+    if (loggedInUserType === 'principal') {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST, {
+        state: { ...location.state, parentPath: location.pathname },
+      });
+    } else if (!selectedPrincipal?.isCfa) {
+      const selectedPrincipalName = selectedPrincipal?.spaceName;
+      selectedPrincipalName &&
+        navigate(
+          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            ALL_ROUTES.RETURNS_LIST,
+          {
+            state: { ...location.state, parentPath: location.pathname },
+          }
+        );
+    } else {
+      navigate(CFA_COMMERCE_APP_ROUTES.RETURNS_LIST, {
+        state: { ...location.state, parentPath: location.pathname },
+      });
+    }
+  };
 
   return _.isNaN(returnId) || isEdit ? (
     <ManualReturnScreen
@@ -140,6 +213,7 @@ export const ReturnDetailScreen: React.FC = () => {
       updateDetails={updateDetails}
       updateLines={updateLines}
       returnDetails={returnDetails}
+      goBack={goBack}
     />
   ) : (
     <OtherReturnDetailsScreen
@@ -155,6 +229,7 @@ export const ReturnDetailScreen: React.FC = () => {
       returnLines={returnLines}
       updateLines={updateLines}
       updateDetails={updateDetails}
+      goBack={goBack}
     />
   );
 };

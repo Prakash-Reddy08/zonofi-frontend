@@ -29,5 +29,5 @@ export const cfaManualReturnConfig: Record<
   },
   type: { name: 'Type', field: 'dropdown', sortField: '' },
   status: { name: 'Status', field: 'dropdown' },
-  actions: { name: '' },
+  actions: { name: '', alignment: 'flex-end' },
 };

@@ -154,7 +154,7 @@ export const OrderDetailsScreen: React.FC = () => {
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
           ALL_ROUTES.ORDERS_LIST,
         {
-          // state: { selectedTab: selectedTab },
+          state: location.state,
         }
       );
     } else {

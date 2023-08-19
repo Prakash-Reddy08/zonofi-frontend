@@ -3,7 +3,7 @@ import { FilterInputs } from '../types';
 export const getSelectedFilterIds = (
   appliedFilters: FilterInputs,
   key: string
-) => {
+): string[] => {
   const listInputItem = appliedFilters?.listInputItem;
   const selectedFilters = listInputItem && Object.entries(listInputItem);
   const found = selectedFilters?.find(([k]) => k === key);

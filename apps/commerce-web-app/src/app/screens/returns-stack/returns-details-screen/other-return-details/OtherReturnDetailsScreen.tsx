@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ReturnDetailsHeader,
@@ -12,16 +11,11 @@ import {
   ThemeContext,
   highlight,
   getFormattedAmount,
-  ALL_ROUTES_VARIABLES,
-  ALL_ROUTES,
-  CFA_COMMERCE_APP_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
+  Strings,
+  colors,
 } from '@zonofi/shared';
 import {
-  getPrincipalWorkspaceDetails,
   useAppSelector,
-  dispatch,
-  updateHeaderVisible,
   ListInputItemOptions,
   getSearchKey,
   getAppliedFilters,
@@ -41,8 +35,8 @@ import moment from 'moment';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
-  useGetLoggedInUserType,
   UseTableConfigSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 
 interface OtherReturnDetailsScreenProps {
@@ -58,6 +52,7 @@ interface OtherReturnDetailsScreenProps {
   returnLines: CreateReturnData[];
   updateDetails?: (newStatus: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
+  goBack: () => void;
 }
 
 export const OtherReturnDetailsScreen: React.FC<
@@ -75,10 +70,8 @@ export const OtherReturnDetailsScreen: React.FC<
   returnLines,
   updateDetails,
   updateLines,
+  goBack,
 }) => {
-  const navigate = useNavigate();
-  const location = useLocation();
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -96,11 +89,8 @@ export const OtherReturnDetailsScreen: React.FC<
 
   //RTK Store
   const searchTerm = useAppSelector(getSearchKey);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const selectedPrincipalName = selectedPrincipal.spaceName;
 
   const columnConfig = UseTableConfigSelector('ReturnDetails');
-  const createColumnConfig = UseTableConfigSelector('ManualReturn');
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const handleKeyEnter = () => {
@@ -122,25 +112,6 @@ export const OtherReturnDetailsScreen: React.FC<
     }
     setIsSearchShow(false);
   }, [searchTerm]);
-
-  const goBack = () => {
-    dispatch(updateHeaderVisible(true));
-    if (loggedInUserType === 'principal') {
-      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST, {
-        state: { parentPath: location.pathname },
-      });
-    } else if (!selectedPrincipal?.isCfa) {
-      selectedPrincipalName &&
-        navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.RETURNS_LIST
-        );
-    } else {
-      navigate(CFA_COMMERCE_APP_ROUTES.RETURNS_LIST, {
-        state: { parentPath: location.pathname },
-      });
-    }
-  };
 
   const renderReturnDetailsSearchCard = (item: any, searchKey: string) => {
     return (
@@ -195,6 +166,7 @@ export const OtherReturnDetailsScreen: React.FC<
         cardStyle={{
           flex: 1,
           borderRadius: 4,
+          paddingBottom: 10,
         }}
       >
         {isLoading ? (
@@ -207,10 +179,10 @@ export const OtherReturnDetailsScreen: React.FC<
               heading={{ text: 'Return Details' }}
               filter={{
                 listInputItemOptions: [
-                  ListInputItemOptions.batchNumbers,
-                  ListInputItemOptions.returnStatus,
+                  ListInputItemOptions.batchCategory,
+                  ListInputItemOptions.returnType,
+                  ListInputItemOptions.returnLineStatus,
                 ],
-                stringInputItemOptions: [],
               }}
               search={{
                 renderSearchCard: renderReturnDetailsSearchCard,
@@ -229,6 +201,11 @@ export const OtherReturnDetailsScreen: React.FC<
             />
             <AppliedSmartFilterView />
             <View style={{ zIndex: -1, flex: 1 }}>
+              <View style={styles.banner}>
+                <Text style={[theme.fontConfig.regular, styles.bannerText]}>
+                  {Strings.DRAFT_RETURN_INFO}
+                </Text>
+              </View>
               {isLoading ? (
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />
@@ -236,7 +213,7 @@ export const OtherReturnDetailsScreen: React.FC<
               ) : !_.isEmpty(returnDetails?.lines) ? (
                 <ReturnsDetailsList
                   data={returnLines}
-                  isEdit={isEdit}
+                  isCfa={loggedInUserType === 'cfa'}
                   setSortBy={setSortBy}
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
@@ -262,3 +239,17 @@ export const OtherReturnDetailsScreen: React.FC<
     </LinearGradient>
   );
 };
+
+const styles = StyleSheet.create({
+  banner: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.antiqueWhite.opacity40,
+    height: 24,
+  },
+  bannerText: {
+    fontSize: 12,
+    color: colors.milkChocolate.color,
+    textAlign: 'center',
+  },
+});

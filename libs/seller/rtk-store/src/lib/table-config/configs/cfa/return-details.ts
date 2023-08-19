@@ -6,6 +6,7 @@ export const cfaReturnDetailsConfig: Record<
 > = {
   batchNumber: {
     name: 'Batch Number',
+    field: 'multiLine',
   },
   title: {
     name: 'Product Title & SKU Code',

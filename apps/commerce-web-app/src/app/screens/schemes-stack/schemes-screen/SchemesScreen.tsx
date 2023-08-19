@@ -183,8 +183,8 @@ export const SchemesScreen: React.FC = () => {
     const selectedSchemeType = getSelectedIds(ListInputItemOptions.schemeType);
 
     const filterResult = {
-      status: selectedStatus,
-      promotionType: selectedSchemeType,
+      status: selectedStatus.length ? selectedStatus[0] : '',
+      promotionType: selectedSchemeType.length ? selectedSchemeType[0] : '',
     };
     if (!listInputItem || (!stringInputItem && !appliedFilters?.['SKU Code'])) {
       getData(filterResult, [], [], true, startDate, endDate);
@@ -237,9 +237,8 @@ export const SchemesScreen: React.FC = () => {
         if (eventType === 'searchTerm') {
           await fetchSearchSchemes(params);
         } else {
-          const res = await fetchSearchEnter(params);
-          //@ts-ignore
-          if (res?.data?.promotions) {
+          const res = await fetchSearchEnter(params).unwrap();
+          if (res) {
             setIsSearchShow(true);
           }
         }
@@ -460,7 +459,6 @@ export const SchemesScreen: React.FC = () => {
               setSortBy={setSortBy}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
-              handleNavigate={() => {}}
             />
           ) : (
             <EmptyView
@@ -470,40 +468,6 @@ export const SchemesScreen: React.FC = () => {
             />
           )}
         </LinearGradientCard>
-        {selectedIds?.length > 0 && (
-          <CustomFooter
-            left={
-              <Text
-                style={{
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                }}
-              >{`${selectedIds.length} Products Selected`}</Text>
-            }
-            right={
-              <Button
-                variant={'gradient'}
-                text={'Add to Cart'}
-                onPress={() => {}}
-                gradientColors={Object.values(theme.gradientButton)}
-                textStyle={[
-                  styles.buttonText,
-                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
-                ]}
-                style={styles.button}
-                icon={
-                  <Icon
-                    type={'font-awesome'}
-                    name={'arrow-circle-right'}
-                    color={'white'}
-                    size={16}
-                    style={{ marginLeft: 8, marginTop: 3 }}
-                  />
-                }
-              />
-            }
-          />
-        )}
         {toast && (
           <CustomFooter
             left={

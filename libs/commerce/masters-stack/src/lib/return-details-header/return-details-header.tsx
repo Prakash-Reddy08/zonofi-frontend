@@ -214,6 +214,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   useEffect(() => {
     if (submitResponse.isSuccess && submitResponse.data) {
+      updateLines && updateLines(submitResponse.data?.returnOrder?.lines);
+      updateDetails && updateDetails(submitResponse.data?.returnOrder);
       setOpenSuccessModal(true);
     }
   }, [submitResponse]);

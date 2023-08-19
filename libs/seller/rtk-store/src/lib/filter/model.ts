@@ -23,8 +23,9 @@ export enum ListInputItemOptions {
   cfaCustomers = 'Customers',
   importSources = 'Import Sources',
   returnStatus = 'Order Status',
-  batchNumbers = 'Batch Numbers'
-  
+  batchCategory = 'Return Category',
+  returnType = 'Return Type',
+  returnLineStatus = 'Return Line Status',
 }
 
 export enum StringInputItemOptions {
@@ -66,7 +67,7 @@ export type BooleanInputItem = {
 };
 
 export type CalendarInputItem = {
-  [key : string]: string;
+  [key: string]: string;
 };
 
 export interface InputItem {
