@@ -207,7 +207,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     downloadReturnOrder({
       workspaceId: selectedPrincipal.sellerId,
       returnOrderId: String(returnId),
-      customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
+      customerId:  customerId || selectedCustomer?.id || selectedPrincipal?.inviteId,
       fileName: refOrderNumber,
     });
   };
