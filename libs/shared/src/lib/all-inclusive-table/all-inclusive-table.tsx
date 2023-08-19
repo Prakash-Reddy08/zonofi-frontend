@@ -91,10 +91,9 @@ export const AllInclusiveTable = (props: any) => {
   });
 
   const getRowStyle = (evenRow: boolean, row: any) => {
+
     const styleObj =  {
-      backgroundColor: row?.original?.isParent
-        ? 'rgba(68, 129, 180, 0.15)'
-        : evenRow
+      backgroundColor: evenRow
         ? 'transparent'
         : theme.table.secondRow,
       ...getStylesForExpdableRow({
@@ -105,12 +104,6 @@ export const AllInclusiveTable = (props: any) => {
       }),
       ...(row?.original?.style ? row?.original.style : {}),
     };
-    console.log(
-      'getRowStyle => ',
-      row?.original?.isParent,
-      row?.original?.style,
-      styleObj
-    );
     
     return styleObj;
   }
@@ -128,12 +121,6 @@ export const AllInclusiveTable = (props: any) => {
         ? theme.dropDown.background
         : theme.table.secondRow,
     };
-    // console.log(
-    //   'getCellStyle => ',
-    //   row?.original?.isParent,
-    //   row?.original?.style?.backgroundColor,
-    //   styleObj
-    // );
 
     return styleObj;
   };

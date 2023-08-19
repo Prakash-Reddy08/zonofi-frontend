@@ -19,14 +19,14 @@ export const downloadReturnOrder = async ({
     customerId,
     includeProduct: true,
     includeInvoice: true,
-    downloadContentType: '',
+    downloadContentType: 'csv',
   };
 
   fetch(`${baseUrl}claims/return-orders/download/${workspaceId}`, {
     method: 'post',
     body: JSON.stringify(body),
     headers: {
-      'Content-Type': 'text/csv',
+      'Content-Type': 'application/json',
       Authorization: `Bearer ${accessToken}`,
     },
   })
