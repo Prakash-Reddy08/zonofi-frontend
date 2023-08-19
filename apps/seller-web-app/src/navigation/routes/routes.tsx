@@ -707,10 +707,13 @@ const linking = (isPharma: boolean) => {
               path: 'addchannel',
             },
             teaminvites: {
-              path: 'teaminvites',
+              path: 'team',
               screens: {
                 sentTeamInvitesList: {
-                  path: 'sentTeamInvitesList',
+                  path: 'members',
+                  screens: {
+                    path: 'list',
+                  }
                 },
               },
             },
@@ -804,7 +807,7 @@ const linking = (isPharma: boolean) => {
         '/channels': '/admin/channels',
         '/chat': '/admin/channels/chat',
         '/admin/chat': '/admin/channels/chat',
-        '/admin/teaminvites/addTeams': '/admin/teaminvites/sentTeamInvitesList',
+        '/admin/teaminvites/addTeams': '/admin/team/members/list',
       };
       path = redirectPaths[path] ? redirectPaths[path] : path;
       path = getValidPath(path);

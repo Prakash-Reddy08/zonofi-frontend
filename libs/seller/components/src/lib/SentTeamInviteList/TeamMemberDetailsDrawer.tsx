@@ -19,10 +19,10 @@ import {
     ThemeContext,
   } from '@zonofi/shared';
   import _ from 'lodash';
-  import React, { useContext, useEffect, useState, Image } from 'react';
+  import React, { useContext, useEffect, useState} from 'react';
   import Drawer from 'react-modern-drawer';
   import 'react-modern-drawer/dist/index.css';
-  import { Modal, StyleSheet, Text, View } from 'react-native';
+  import { Modal, StyleSheet, Text, View, Image  } from 'react-native';
   import { Divider } from 'react-native-paper';
   
   /* eslint-disable-next-line */

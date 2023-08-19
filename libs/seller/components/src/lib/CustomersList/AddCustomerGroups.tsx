@@ -160,7 +160,7 @@ const AddCustomerGroups = (props) => {
       setLoading(false);
 
       if (isWeb()) {
-        linkTo('/admin/teaminvites/sentTeamInvitesList');
+        linkTo('/admin/team/members/list');
       } else {
         navigation.goBack();
         navigation.goBack();

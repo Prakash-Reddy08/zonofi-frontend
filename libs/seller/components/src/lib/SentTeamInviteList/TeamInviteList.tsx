@@ -1,5 +1,12 @@
 import React, { useContext, useState, useRef } from 'react';
-import { TouchableOpacity, View, Text, Modal, StyleSheet } from 'react-native';
+import {
+  TouchableOpacity,
+  View,
+  Text,
+  Modal,
+  StyleSheet,
+  Image,
+} from 'react-native';
 import {
   ThemeContext,
   Avatar,
@@ -14,21 +21,13 @@ import {
   CustomPopUp,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import LinearGradient from 'react-native-linear-gradient';
-import {
-  CustomerData,
-  dispatch,
-  updateSelectedCustomerDetails,
-  openCartModal,
-  useAppSelector,
-  getNavigateFunctions,
-} from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import TeamMemberDetailsDrawer from './TeamMemberDetailsDrawer';
+import {TeamMember} from '@zonofi/seller-rtk-store'
 
 interface TeamInvitesListProps {
-  teamInvitesList: any[];
+  teamInvitesList: TeamMember[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
 }
 
@@ -36,6 +35,11 @@ enum InviteStatus {
   ACCEPT = 'A',
   PENDING = 'P',
   NOT_INVITED = 'N',
+}
+enum ActionType {
+  SUSPEND_ACCESS = 'Suspend Access',
+  EDIT_DETAILS = 'Edit Details',
+  DELETE_USER = 'Delete User',
 }
 
 export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
@@ -45,52 +49,258 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [selectedDivisionId, setSelectedDivisionId] = useState('');
-  const [openOptions, setOpenOptions] = useState(false);
+  const [openOptionsId, setOpenOptionsId] = useState('');
   const optionsRef = useRef() as any;
-
+  const [actionType, setActionType] = useState<ActionType>();
+ 
   const renderStatus = (inviteStatus: InviteStatus) => {
     switch (inviteStatus) {
       case InviteStatus.ACCEPT:
-        return;
+        return (
+          <Image
+            source={{ uri: SVGS.Approval }}
+            style={{ height: 12, width: 12 }}
+          />
+        );
       case InviteStatus.PENDING:
-        return;
+        return (
+          <Image
+            source={{ uri: SVGS.SandTimer }}
+            style={{ height: 12, width: 12 }}
+          />
+        );
       case InviteStatus.NOT_INVITED:
-        return;
+        return (
+          <Image
+            source={{ uri: SVGS.PauseBotton }}
+            style={{ height: 12, width: 12 }}
+          />
+        );
       default:
         return null;
     }
   };
 
-  const backGrounds = [
-    colors.colorVarient.varientA,
-    colors.colorVarient.varientB,
-    colors.colorVarient.varientC,
-    colors.colorVarient.varientD,
-    colors.colorVarient.varientE,
-    colors.colorVarient.varientF,
-    colors.colorVarient.varientG,
-    colors.colorVarient.varientH,
-    colors.colorVarient.varientI,
-    colors.colorVarient.varientJ,
-    colors.colorVarient.varientK,
-  ];
+  const backGrounds = theme.enableEdit
+    ? [
+        colors.colorVarient.varientA,
+        colors.colorVarient.varientB,
+        colors.colorVarient.varientC,
+        colors.colorVarient.varientD,
+        colors.colorVarient.varientE,
+        colors.colorVarient.varientF,
+        colors.colorVarient.varientG,
+        colors.colorVarient.varientH,
+        colors.colorVarient.varientI,
+        colors.colorVarient.varientJ,
+        colors.colorVarient.varientK,
+      ]
+    : [
+        { background: '#DBD1F5', color: '#24118A' },
+        { background: '#EFFBDA', color: '#7AA049' },
+        { background: '#F6DDD4', color: '#A38E4E' },
+        { background: '#DEF0FC', color: '#862E29' },
+        { background: '#FDF6D6', color: '#5E9A75' },
+        { background: '#F9E9D4', color: '#8D532F' },
+        { background: '#F1D5D6', color: '#862E29' },
+        { background: '#F1EFE6', color: '#A38E4E' },
+        { background: '#DFFBEF', color: '#5E9A75' },
+      ];
 
-  const getTag = (mainText: string, truncate: number, styleType: number) => {
+  const getTag = (mainText: string, truncate: number) => {
     const bgColor = backGrounds[hash(mainText, backGrounds.length)];
-    const width = styleType === 0 ? 80 : 'auto';
-    c += 1;
     return (
       <View
         style={[
-          { backgroundColor: bgColor, borderColor: bgColor },
+          //@ts-ignore
+          {
+            //@ts-ignore
+            backgroundColor: theme?.enableEdit ? bgColor : bgColor.background,
+            borderColor: theme.enableEdit ? bgColor : 'transparent',
+          },
           styles.tagContainer,
-          { width },
+          { width: 'auto', height: 14 },
         ]}
       >
-        <Text style={styles.tagText}>{titleTruncate(mainText, truncate)}</Text>
+        <Text
+          style={[
+            styles.tagText,
+            //@ts-ignore
+            { color: theme.enableEdit ? colors.white.color : bgColor?.color },
+          ]}
+        >
+          {titleTruncate(mainText, truncate)}
+        </Text>
       </View>
     );
   };
+
+  const renderCustomPopup = (id) => (
+    <CustomPopUp
+      popupRef={optionsRef}
+      icon={
+        <View
+          style={[
+            {
+              marginHorizontal: 20,
+              borderRadius: 4,
+              height: 32,
+              width: 32,
+            },
+            openOptionsId === id && {
+              ...theme.filterButton.selected,
+              borderWidth: 1,
+            },
+          ]}
+        >
+          <View style={{ padding: 8 }}>
+            <Icon
+              type={'entypo'}
+              name={'dots-three-vertical'}
+              size={16}
+              color={
+                openOptionsId === id
+                  ? theme.filterButton.selected.borderColor
+                  : theme.filter.text
+              }
+            />
+          </View>
+        </View>
+      }
+      event="click"
+      open={openOptionsId === id}
+      onOpen={() => setOpenOptionsId(id)}
+      onClose={() => setOpenOptionsId('')}
+      arrow={false}
+      color={theme.primary}
+      position={['bottom left']}
+      content={
+        <View
+          style={[
+            styles.modalContainer,
+            {
+              backgroundColor: theme?.menu?.background,
+              borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+            },
+          ]}
+        >
+          <View style={[styles.subContainer, { paddingVertical: 8 }]}>
+            <Text
+              style={{
+                color: theme.enableEdit ? theme.input.label : '#1D1D22',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              Assign Divisions
+            </Text>
+          </View>
+          <View
+            style={{
+              width: '100%',
+              height: 1,
+              backgroundColor: theme.filter.divider,
+            }}
+          />
+          <TouchableOpacity
+            style={[
+              styles.subContainer,
+              {
+                backgroundColor:
+                  actionType === ActionType.SUSPEND_ACCESS
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41A'
+                    : 'transparent',
+              },
+            ]}
+            onPress={() => {
+              setActionType(ActionType.SUSPEND_ACCESS);
+              // setOpenModal(true);
+            }}
+          >
+            <Text
+              style={{
+                color:
+                  actionType === ActionType.SUSPEND_ACCESS
+                    ? theme.enableEdit
+                      ? '#fff'
+                      : '#4481B4'
+                    : theme.enableEdit
+                    ? theme.input.label
+                    : '#1D1D22',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              Suspend Access
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.subContainer,
+              {
+                backgroundColor:
+                  actionType === ActionType.EDIT_DETAILS
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41A'
+                    : 'transparent',
+              },
+            ]}
+            onPress={() => setActionType(ActionType.EDIT_DETAILS)}
+          >
+            <Text
+              style={{
+                color:
+                  actionType === ActionType.EDIT_DETAILS
+                    ? theme.enableEdit
+                      ? '#fff'
+                      : '#4481B4'
+                    : theme.enableEdit
+                    ? theme.input.label
+                    : '#1D1D22',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              Edit Details
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.subContainer,
+              {
+                backgroundColor:
+                  actionType === ActionType.DELETE_USER
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41A'
+                    : 'transparent',
+              },
+            ]}
+            onPress={() => {
+              setActionType(ActionType.DELETE_USER);
+              // setOpenModal(true);
+            }}
+          >
+            <Text
+              style={{
+                color:
+                  actionType === ActionType.DELETE_USER
+                    ? theme.enableEdit
+                      ? '#fff'
+                      : '#4481B4'
+                    : theme.enableEdit
+                    ? theme.input.label
+                    : '#1D1D22',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              Delete User
+            </Text>
+          </TouchableOpacity>
+        </View>
+      }
+    />
+  );
 
   const renderDivisions = (divisions, id) => {
     let maxLimit = 8;
@@ -102,7 +312,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         {divisions?.length > 0 ? (
           <View
             style={{
-              width: '5vw',
               flexDirection: 'row',
               alignItems: 'flex-start',
             }}
@@ -113,7 +322,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  width: 'auto',
+                  width: 640,
                 }}
               >
                 <View style={styles.container2}>
@@ -122,12 +331,13 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       flexDirection: 'row',
                       height: 'auto',
                       flexWrap: 'wrap',
-                      width: 387,
+                      width: 'auto',
+                      maxWidth: 440,
                     }}
                   >
                     {divisions
                       .slice(0, maxLimit)
-                      .map((item) => getTag(item.name, 11, 0))}
+                      .map((item) => getTag(item.name, 11))}
                   </View>
                   {divisions.length > 8 && (
                     <TouchableOpacity
@@ -142,21 +352,36 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                         <Icon
                           type={'antdesign'}
                           name={'caretup'}
-                          size={16}
-                          color={colors.manatee.color}
+                          size={14}
+                          color={theme.enableEdit ? colors.manatee.color : '#A7C7EC'}
+                          style={{ marginLeft: -18}}
                         />
                       ) : (
                         <View
                           style={[
                             {
-                              borderColor: colors.manatee.color,
+                              borderColor: theme.enableEdit
+                                ? colors.manatee.color
+                                : 'transparent',
                               borderStyle: 'solid',
                               borderWidth: 1,
                               borderRadius: 4,
+                              backgroundColor: theme.enableEdit
+                                ? 'rgb(33, 34, 43)'
+                                : '#4481B41A',
                             },
                           ]}
                         >
-                          <Text style={[styles.extraValue]}>
+                          <Text
+                            style={[
+                              styles.extraValue,
+                              {
+                                color: theme.enableEdit
+                                  ? colors.white.color
+                                  : '#4481B4',
+                              },
+                            ]}
+                          >
                             {`+ ${divisions.length - maxLimit}`}
                           </Text>
                         </View>
@@ -164,111 +389,54 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     </TouchableOpacity>
                   )}
                 </View>
-                <View>
-                  <CustomPopUp
-                    popupRef={optionsRef}
-                    icon={
-                      <View
-                        style={[
-                          {
-                            marginHorizontal: 20,
-                            borderRadius: 4,
-                            height: 40,
-                            width: 40,
-                          },
-                          openOptions && {
-                            ...theme.filterButton.selected,
-                            borderWidth: 1,
-                          },
-                        ]}
-                      >
-                        <View style={{ padding: 8 }}>
-                          <CustomSvg
-                            svg={SVGS.ThreeDotsHorizontal}
-                            colors={{
-                              fill: openOptions
-                                ? theme.filterButton.selected.borderColor
-                                : theme.filter.text,
-                            }}
-                          />
-                        </View>
-                      </View>
-                    }
-                    event="click"
-                    onOpen={() => setOpenOptions(true)}
-                    onClose={() => setOpenOptions(false)}
-                    arrow={false}
-                    color={theme.primary}
-                    position={['bottom right']}
-                    content={
-                      <TouchableOpacity
-                        style={{
-                          flexDirection: 'row',
-                          padding: 16,
-                          alignItems: 'center',
-                        }}
-                        onPress={() => {}}
-                      >
-                        <CustomSvg
-                          svg={SVGS.DeleteIcon}
-                          colors={{ fill: theme.text.primary }}
-                        />
-                        <Text
-                          style={[
-                            {
-                              color: theme.text.primary,
-                              ...theme.fontConfig.semiBold,
-                            },
-                            { fontSize: 16, lineHeight: 21, paddingLeft: 8 },
-                          ]}
-                        >
-                          Delete PO
-                        </Text>
-                      </TouchableOpacity>
-                    }
-                  />
-                </View>
+          
+                {renderCustomPopup(id)}
+   
               </View>
             )}
           </View>
         ) : (
-          <TouchableOpacity
-            style={[
-              styles.buttonStyle,
-              {
-                backgroundColor: theme.enableEdit
-                  ? 'rgb(33, 34, 43)'
-                  : '#4481B41A',
-                borderColor: theme.enableEdit ? '#474747' : '#4481B480',
-              },
-            ]}
-          >
-            <Text
-              style={{
-                color: theme.enableEdit ? theme.input.label : '#4481B4',
-                fontFamily: theme.fontConfig.medium.fontFamily,
-              }}
+          <View style={styles.container3}>
+            <TouchableOpacity
+              style={[
+                styles.buttonStyle,
+                {
+                  backgroundColor: theme.enableEdit
+                    ? 'rgb(33, 34, 43)'
+                    : '#4481B41A',
+                  borderColor: theme.enableEdit ? '#474747' : '#4481B480',
+                },
+              ]}
             >
-              + Assign Divisions
-            </Text>
-          </TouchableOpacity>
+              <Text
+                style={{
+                  color: theme.enableEdit ? theme.input.label : '#4481B4',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 16,
+                }}
+              >
+                + Assign Divisions
+              </Text>
+            </TouchableOpacity>
+            {renderCustomPopup(id)}
+          </View>
         )}
       </View>
     );
   };
 
-  const getRowCellDataMap = (teamInvitesList: any[]) => {
-    return teamInvitesList.map((item: any) => {
+  const getRowCellDataMap = (teamInvitesList: TeamMember[]) => {
+    return teamInvitesList.map((item: TeamMember) => {
       return {
         user: (
           <View style={styles.profileContainer}>
             <Avatar
               title={item?.name}
               cfa={true}
-              profileUrl={item?.profileUrl ?? undefined}
+              profileUrl={item?.profilePic}
               size={32}
             />
-            <View style={styles.flexColumn}>
+            <View style={[styles.flexColumn,{marginLeft: 4}]}>
               <View style={styles.flexRow}>
                 <Text
                   style={[
@@ -279,7 +447,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     },
                   ]}
                 >
-                  {item?.name ?? 'NA'}
+                  {titleTruncate(item?.name, 16) ?? 'NA'}
                 </Text>
                 {renderStatus(item?.inviteStatus)}
               </View>
@@ -293,7 +461,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     },
                   ]}
                 >
-                  {item?.mobile ?? ''}
+                  {item?.mobile ? `${item?.mobile} ` : '' }
                 </Text>
                 <Text
                   style={[
@@ -306,13 +474,13 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     },
                   ]}
                 >
-                  {` | ${item?.userType}` ?? ''}
+                  { item?.userType ?  `| ${item?.userType}` : ''}
                 </Text>
               </View>
             </View>
           </View>
         ),
-        role: item?.role,
+        role: item?.userRole,
         divisionsCFALocation:
           item.userType === 'CFA' ? (
             <Text
@@ -320,11 +488,11 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 styles.text2,
                 {
                   color: theme.text.primary,
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                 },
               ]}
             >
-              {item?.fulfillmentLocationCode}
+              {'efef'}
             </Text>
           ) : (
             renderDivisions(item.divisions, item.id)
@@ -362,6 +530,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 180,
   },
+  subContainer: {
+    flexDirection: 'row',
+    height: 35,
+    width: '100%',
+    alignItems: 'center',
+    paddingLeft: 10,
+  },
   tagContainer: {
     borderWidth: 0.5,
     borderRadius: 3,
@@ -375,9 +550,11 @@ const styles = StyleSheet.create({
   },
   flexColumn: {
     flexDirection: 'column',
+    alignItems: 'center'
   },
   flexRow: {
     flexDirection: 'row',
+    alignItems: 'center'
   },
   title: {
     marginRight: 4,
@@ -390,7 +567,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   tagText: {
-    fontSize: 12,
+    fontSize: 10,
     color: colors.white.color,
     lineHeight: 25,
     ...fontConfig.default.regular,
@@ -402,8 +579,13 @@ const styles = StyleSheet.create({
   },
   tagContainer2: {
     minWidth: 25,
-    marginLeft: -7,
     justifyContent: 'center',
+    alignItems: 'center',
+  },
+  container3: {
+    width: 640,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
   },
   extraValue: {
@@ -418,10 +600,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     height: 33,
-    width: 117,
+    width: 156,
     borderWidth: 1,
     borderRadius: 4,
     borderStyle: 'solid',
     marginRight: 20,
+  },
+  modalContainer: {
+    elevation: 3,
+    shadowColor: '#00000029',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    height: 144,
+    width: 191,
+    borderRadius: 4,
+    flexDirection: 'column',
   },
 });

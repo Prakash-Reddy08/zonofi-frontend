@@ -113,8 +113,8 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
               {
                 marginHorizontal: 20,
                 borderRadius: 4,
-                height: 40,
-                width: 40,
+                height: 35,
+                width: 35,
               },
               openOptions && {
                 ...theme.filterButton.selected,

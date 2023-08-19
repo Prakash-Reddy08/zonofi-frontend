@@ -179,7 +179,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
             Styles.titleStyles,
           ]}
         >
-          {!_.isUndefined(placeHolderText) ? placeHolderText : title}
+          {title}
         </Animated.Text>
       )}
       <View

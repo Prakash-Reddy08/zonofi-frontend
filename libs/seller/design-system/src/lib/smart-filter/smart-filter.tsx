@@ -104,7 +104,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             workspaceId && hierarchyRoutesList(workspaceId);
             break;
           case ListInputItemOptions.teamMembers:
-            workspaceId && teamMemberList(workspaceId);
+            workspaceId && teamMemberList({workspaceId});
             break;
           case ListInputItemOptions.status:
             dispatch(

@@ -79,6 +79,7 @@ export default (props) => {
                   {
                     color: theme.enableEdit ? theme.text.secondary : '#9295A5',
                     fontSize: 12,
+                    marginLeft: 10,
                   },
                 ]}
               >

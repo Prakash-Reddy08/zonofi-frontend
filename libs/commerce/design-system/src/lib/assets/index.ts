@@ -108,6 +108,9 @@ import AcceptTick from './svgs/accept_tick.svg';
 import RejectCross from './svgs/reject.svg';
 import AddCircle from './svgs/add_circle.svg';
 import Comment from './svgs/comment.svg';
+import Aprroval from './svgs/approval.svg';
+import PauseBotton from './svgs/pauseButton.svg';
+import SandTimer from './svgs/sandTimer.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -215,6 +218,9 @@ export const SVGS = {
   RejectCross: RejectCross,
   Comment: Comment,
   AddCircle: AddCircle,
+  Approval: Aprroval,
+  SandTimer: SandTimer,
+  PauseBotton: PauseBotton,
 };
 
 export const PNGS = {

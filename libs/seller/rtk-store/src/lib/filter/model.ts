@@ -131,14 +131,54 @@ export interface ProductsDivisions {
   createdDate: string;
   updatedDate: string;
 }
+enum UserType {
+  CFA = 'CFA',
+  SALES = 'Sales'
+}
+
+export interface TeamMemberRole {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  title: string;
+  slug: string;
+  isActive: boolean;
+  description: null;
+  code: string;
+}
+
+export interface Cfas {
+  id: string;
+    createdDate: string;
+    updatedDate: string;
+    isDefault: boolean;
+    supCode: any;
+    isActive: boolean;
+    startDate: any;
+    endDate: any;
+    workspaceId: string;
+    teamMemberId: string;
+    fulfillmentLocationId: string;
+}
+
+interface Divisions {
+  name: string;
+  id: string;
+}
+enum InviteStatus {
+  ACCEPT = 'A',
+  PENDING = 'P',
+  NOT_INVITED = 'N',
+}
 
 export interface TeamMember {
+  userType: UserType;
   mobile: string;
   name: string;
   userId: string;
   userRole: string;
   id: string;
-  inviteStatus: string;
+  inviteStatus: InviteStatus;
   cityName?: any;
   profilePic?: any;
   address?: any;
@@ -147,7 +187,16 @@ export interface TeamMember {
   customerGroups?: CustomerGroup[];
   createdDate: Date;
   updatedDate: Date;
-  senderWorkspace?: any;
+  senderWorkspace?: {
+    id: string;
+    spaceName: string;
+    userName: string;
+    profilePic: null | string;
+    companyName: string;
+  };
+  teamMemberRole: TeamMemberRole[];
+  cfas: Cfas[]
+  divisions: Divisions[]
 }
 
 interface CustomerGroup {
@@ -276,4 +325,8 @@ export interface TranslationsResponseData {
   description: string;
   id: number;
   parentId: number;
+}
+
+export interface TeamMembersRequest {
+  workspaceId: string;
 }

@@ -1,21 +1,10 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
-import { connect } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 
 import Header from './header';
 import TeamDetails from './TeamDetails';
 
-// removed seller store
-
-// import { userOperations, invitesOperations } from '@zonofi/seller-store';
-import { AlertMessage } from '../AlertMessage';
-
-// interface InviteTeamProps {
-//   sendTeamInvite: (arg1) => void;
-//   workspaceId: string;
-// }
 
 const AddTeamInviteContainer = (props) => {
   const navigation = useNavigation();
@@ -87,19 +76,4 @@ const AddTeamInviteContainer = (props) => {
   );
 };
 
-const mapStateToProps = () => {
-  // const user = userOperations.getUser();
-  // const workspaceId = user?.workspaceId ?? '';
-  // return {
-  //   workspaceId,
-  // };
-};
-
-const mapDispatchToProps = {
-  // sendTeamInvite: invitesOperations.sendTeamInvitesToServer,
-};
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(AddTeamInviteContainer);
+export default AddTeamInviteContainer;
