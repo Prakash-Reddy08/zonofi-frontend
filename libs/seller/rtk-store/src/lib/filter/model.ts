@@ -131,7 +131,7 @@ export interface ProductsDivisions {
   createdDate: string;
   updatedDate: string;
 }
-enum UserType {
+export enum UserType {
   CFA = 'CFA',
   SALES = 'Sales'
 }

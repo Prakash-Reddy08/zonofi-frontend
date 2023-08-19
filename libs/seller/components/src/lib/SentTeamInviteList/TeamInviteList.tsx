@@ -24,7 +24,7 @@ import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import TeamMemberDetailsDrawer from './TeamMemberDetailsDrawer';
-import {TeamMember} from '@zonofi/seller-rtk-store'
+import { TeamMember } from '@zonofi/seller-rtk-store';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -42,6 +42,62 @@ enum ActionType {
   DELETE_USER = 'Delete User',
 }
 
+const getBackgrounds = (enableEdit: boolean) => {
+ return enableEdit ?  [
+  colors.colorVarient.varientA,
+  colors.colorVarient.varientB,
+  colors.colorVarient.varientC,
+  colors.colorVarient.varientD,
+  colors.colorVarient.varientE,
+  colors.colorVarient.varientF,
+  colors.colorVarient.varientG,
+  colors.colorVarient.varientH,
+  colors.colorVarient.varientI,
+  colors.colorVarient.varientJ,
+  colors.colorVarient.varientK,
+]
+: [
+  { background: '#DBD1F5', color: '#24118A' },
+  { background: '#EFFBDA', color: '#7AA049' },
+  { background: '#F6DDD4', color: '#A38E4E' },
+  { background: '#DEF0FC', color: '#862E29' },
+  { background: '#FDF6D6', color: '#5E9A75' },
+  { background: '#F9E9D4', color: '#8D532F' },
+  { background: '#F1D5D6', color: '#862E29' },
+  { background: '#F1EFE6', color: '#A38E4E' },
+  { background: '#DFFBEF', color: '#5E9A75' },
+];
+}
+
+export const getTag = (mainText: string, truncate: number, enableEdit: boolean) => {
+  const backGrounds = getBackgrounds(enableEdit)
+    const bgColor = backGrounds[hash(mainText, backGrounds.length)];
+    return (
+      <View
+        style={[
+          //@ts-ignore
+          {
+            //@ts-ignore
+            backgroundColor: enableEdit? bgColor : bgColor.background,
+            borderColor: enableEdit ? bgColor : 'transparent',
+          },
+          styles.tagContainer,
+          { width: 'auto', height: 14 },
+        ]}
+      >
+        <Text
+          style={[
+            styles.tagText,
+            //@ts-ignore
+            { color: enableEdit ? colors.white.color : bgColor?.color },
+          ]}
+        >
+          {titleTruncate(mainText, truncate)}
+        </Text>
+      </View>
+    );
+  };
+
 export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
   columnConfig,
@@ -52,7 +108,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const [openOptionsId, setOpenOptionsId] = useState('');
   const optionsRef = useRef() as any;
   const [actionType, setActionType] = useState<ActionType>();
- 
+  const [modal, setModal] = useState(false);
+  const [selectedTeamMember, setSelectedMember] = useState<TeamMember>();
+
   const renderStatus = (inviteStatus: InviteStatus) => {
     switch (inviteStatus) {
       case InviteStatus.ACCEPT:
@@ -79,60 +137,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       default:
         return null;
     }
-  };
-
-  const backGrounds = theme.enableEdit
-    ? [
-        colors.colorVarient.varientA,
-        colors.colorVarient.varientB,
-        colors.colorVarient.varientC,
-        colors.colorVarient.varientD,
-        colors.colorVarient.varientE,
-        colors.colorVarient.varientF,
-        colors.colorVarient.varientG,
-        colors.colorVarient.varientH,
-        colors.colorVarient.varientI,
-        colors.colorVarient.varientJ,
-        colors.colorVarient.varientK,
-      ]
-    : [
-        { background: '#DBD1F5', color: '#24118A' },
-        { background: '#EFFBDA', color: '#7AA049' },
-        { background: '#F6DDD4', color: '#A38E4E' },
-        { background: '#DEF0FC', color: '#862E29' },
-        { background: '#FDF6D6', color: '#5E9A75' },
-        { background: '#F9E9D4', color: '#8D532F' },
-        { background: '#F1D5D6', color: '#862E29' },
-        { background: '#F1EFE6', color: '#A38E4E' },
-        { background: '#DFFBEF', color: '#5E9A75' },
-      ];
-
-  const getTag = (mainText: string, truncate: number) => {
-    const bgColor = backGrounds[hash(mainText, backGrounds.length)];
-    return (
-      <View
-        style={[
-          //@ts-ignore
-          {
-            //@ts-ignore
-            backgroundColor: theme?.enableEdit ? bgColor : bgColor.background,
-            borderColor: theme.enableEdit ? bgColor : 'transparent',
-          },
-          styles.tagContainer,
-          { width: 'auto', height: 14 },
-        ]}
-      >
-        <Text
-          style={[
-            styles.tagText,
-            //@ts-ignore
-            { color: theme.enableEdit ? colors.white.color : bgColor?.color },
-          ]}
-        >
-          {titleTruncate(mainText, truncate)}
-        </Text>
-      </View>
-    );
   };
 
   const renderCustomPopup = (id) => (
@@ -246,7 +250,13 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     : 'transparent',
               },
             ]}
-            onPress={() => setActionType(ActionType.EDIT_DETAILS)}
+            onPress={() => {
+              setActionType(ActionType.EDIT_DETAILS);
+              setSelectedMember(
+                teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+              );
+              setModal(true);
+            }}
           >
             <Text
               style={{
@@ -337,7 +347,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   >
                     {divisions
                       .slice(0, maxLimit)
-                      .map((item) => getTag(item.name, 11))}
+                      .map((item) => getTag(item.name, 12, theme?.enableEdit))}
                   </View>
                   {divisions.length > 8 && (
                     <TouchableOpacity
@@ -353,8 +363,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                           type={'antdesign'}
                           name={'caretup'}
                           size={14}
-                          color={theme.enableEdit ? colors.manatee.color : '#A7C7EC'}
-                          style={{ marginLeft: -18}}
+                          color={
+                            theme.enableEdit ? colors.manatee.color : '#A7C7EC'
+                          }
+                          style={{ marginLeft: -18 }}
                         />
                       ) : (
                         <View
@@ -389,9 +401,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     </TouchableOpacity>
                   )}
                 </View>
-          
                 {renderCustomPopup(id)}
-   
               </View>
             )}
           </View>
@@ -407,6 +417,12 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   borderColor: theme.enableEdit ? '#474747' : '#4481B480',
                 },
               ]}
+              onPress={() => {
+                setSelectedMember(
+                  teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+                );
+                setModal(true);
+              }}
             >
               <Text
                 style={{
@@ -436,7 +452,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               profileUrl={item?.profilePic}
               size={32}
             />
-            <View style={[styles.flexColumn,{marginLeft: 4}]}>
+            <View style={[styles.flexColumn, { marginLeft: 4 }]}>
               <View style={styles.flexRow}>
                 <Text
                   style={[
@@ -461,7 +477,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     },
                   ]}
                 >
-                  {item?.mobile ? `${item?.mobile} ` : '' }
+                  {item?.mobile ? `${item?.mobile} ` : ''}{' '}
                 </Text>
                 <Text
                   style={[
@@ -474,7 +490,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     },
                   ]}
                 >
-                  { item?.userType ?  `| ${item?.userType}` : ''}
+                  {item?.userType ? ` | ${item?.userType}` : ''}
                 </Text>
               </View>
             </View>
@@ -483,17 +499,20 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         role: item?.userRole,
         divisionsCFALocation:
           item.userType === 'CFA' ? (
-            <Text
-              style={[
-                styles.text2,
-                {
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-            >
-              {'efef'}
-            </Text>
+            <View style={styles.container3}>
+              <Text
+                style={[
+                  styles.text2,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                {'9483-CFA ARUN Mumbai'}
+              </Text>
+              {renderCustomPopup(item.id)}
+            </View>
           ) : (
             renderDivisions(item.divisions, item.id)
           ),
@@ -516,9 +535,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         data={getRowCellDataMap(teamInvitesList ?? []) ?? []}
       />
       <TeamMemberDetailsDrawer
-        open={false}
-        onClose={() => {}}
-        TeamMemberId={''}
+        open={modal}
+        onClose={() => setModal(false)}
+        teamMember={selectedTeamMember}
       />
     </>
   );
@@ -528,7 +547,7 @@ const styles = StyleSheet.create({
   profileContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: 180,
+    width: 185,
   },
   subContainer: {
     flexDirection: 'row',
@@ -550,11 +569,12 @@ const styles = StyleSheet.create({
   },
   flexColumn: {
     flexDirection: 'column',
-    alignItems: 'center'
+    justifyContent: 'flex-start',
   },
   flexRow: {
     flexDirection: 'row',
-    alignItems: 'center'
+    alignItems: 'center',
+    justifyContent: 'flex-start'
   },
   title: {
     marginRight: 4,

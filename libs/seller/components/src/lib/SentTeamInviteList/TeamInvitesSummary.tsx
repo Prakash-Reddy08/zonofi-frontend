@@ -126,7 +126,6 @@ export const TeamInvitesSummary: React.FC<TeamInvitesSummaryProps> = ({
         >
           Get started by entering the team details you want to create.
         </Text>
-        <View></View>
         <FloatingTextInput
           containerStyle={[
             styles.inputContainerStyle,

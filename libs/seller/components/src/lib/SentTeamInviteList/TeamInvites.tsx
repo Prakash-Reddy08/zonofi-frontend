@@ -9,132 +9,6 @@ import { TeamInvitesSummary } from './TeamInvitesSummary';
 import { TeamInvitesList } from './TeamInviteList';
 interface TeamInvitesProps {}
 
-const renderDivisions = () => [
-  {
-    id: '1',
-    name: 'Medicine',
-  },
-  {
-    id: '2',
-    name: 'Skin Care',
-  },
-  {
-    id: '3',
-    name: 'Treatments',
-  },
-  {
-    id: '4',
-    name: 'Fitness',
-  },
-  {
-    id: '5',
-    name: 'Surgical',
-  },
-  {
-    id: '6',
-    name: 'Covid',
-  },
-  {
-    id: '7',
-    name: 'Mom & Baby',
-  },
-  {
-    id: '8',
-    name: 'Ayurvedic',
-  },
-  {
-    id: '9',
-    name: 'Diabetes',
-  },
-  {
-    id: '10',
-    name: 'Eye Care',
-  },
-  {
-    id: '11',
-    name: 'Dental',
-  },
-];
-const teamInvitesList = [
-  {
-    name: 'Pranay Sannakki',
-    profileUrl: '',
-    inviteStatus: 'A',
-    mobile: '+91 9248384929',
-    userType: 'Sales',
-    role: 'Admin',
-    fulfillmentLocationCode: '',
-    divisions: renderDivisions(),
-    id: '1',
-  },
-  {
-    name: 'Abhijit Tadanki',
-    profileUrl: '',
-    inviteStatus: 'A',
-    mobile: '+91 9248384929',
-    userType: 'Sales',
-    role: 'Manager',
-    fulfillmentLocationCode: '',
-    divisions: renderDivisions(),
-    id: '2',
-  },
-  {
-    name: 'Loshith Hegde',
-    profileUrl: '',
-    inviteStatus: 'N',
-    mobile: '+91 9248384929',
-    userType: 'Sales',
-    role: 'Operator',
-    fulfillmentLocationCode: '',
-    divisions: [],
-    id: '3',
-  },
-  {
-    name: 'Karthikeyan Babu',
-    profileUrl: '',
-    inviteStatus: 'P',
-    mobile: '+91 9248384929',
-    userType: 'CFA',
-    role: 'Admin',
-    fulfillmentLocationCode: '7412-CFA AIL Hyderabad',
-    divisions: renderDivisions(),
-    id: '4',
-  },
-  {
-    name: 'Chandra Jakati',
-    profileUrl: '',
-    inviteStatus: 'N',
-    mobile: '+91 9248384929',
-    userType: '',
-    role: 'User',
-    fulfillmentLocationCode: '',
-    divisions: renderDivisions(),
-    id: '5',
-  },
-  {
-    name: 'Chandra Jakati',
-    profileUrl: '',
-    inviteStatus: 'A',
-    mobile: '+91 9248384929',
-    userType: 'Sales',
-    role: 'Operator',
-    fulfillmentLocationCode: '',
-    divisions: renderDivisions(),
-    id: '6',
-  },
-  {
-    name: 'Arun Chowdhry',
-    profileUrl: '',
-    inviteStatus: 'P',
-    mobile: '+91 9248384929',
-    userType: 'CFA',
-    role: 'Admin',
-    fulfillmentLocationCode: '9483-CFA ARUN Mumbai',
-    divisions: renderDivisions(),
-    id: '7',
-  },
-];
-
 export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const [searchInput, setSearchInput] = useState('');
   const currentTheme = useContext(ThemeContext);
@@ -147,7 +21,6 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     fetchTeamMembers({workspaceId})
   },[])
 
-  console.log('teamMembersResponse', teamMembersResponse?.data)
   const handleKeyDown = () => {};
 
   return (
@@ -183,7 +56,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
         <TeamInvitesSummary
           setSearchInput={setSearchInput}
           isAddedTeamMember={false}
-          userCount={5}
+          userCount={teamMembersResponse?.data?.length ?? 0}
           handleKeyDown={handleKeyDown}
         />
         <TeamInvitesList
