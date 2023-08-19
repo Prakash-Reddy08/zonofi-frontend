@@ -25,24 +25,29 @@ export const getGroupedReturnsData = (data: CreateReturnData[]) => {
   const groupedObj: any = {};
 
   data?.forEach((returnline: CreateReturnData) => {
-    const mappingKey = `${returnline.productVariant.id}-${returnline.selectedBatch.id}`;
+    let mappingKey = '';
+    if (!returnline.productVariant.id || !returnline.selectedBatch.id) {
+      mappingKey = uuid();
+    } else {
+      mappingKey = `${returnline.productVariant.id}-${returnline.selectedBatch.id}`;
+    }
+
+    const newChild = cloneDeep(returnline);
+    newChild.id = uuid();
+
     if (groupedObj[mappingKey]) {
-      const newChild = { ...returnline };
-      newChild.id = uuid();
       newChild.isChild = true;
       newChild.style = childStyle;
       groupedObj[mappingKey].subRows.splice(0, 0, newChild);
       groupedObj[mappingKey].data.quantity += returnline.quantity;
       groupedObj[mappingKey].data.childCount += 1;
     } else {
-      const newChild = { ...returnline };
-      newChild.id = uuid();
       newChild.isLastChild = true;
       newChild.isChild = true;
       newChild.style = lastChildStyle;
       groupedObj[mappingKey] = {};
       groupedObj[mappingKey].subRows = [newChild];
-      groupedObj[mappingKey].data = { ...returnline };
+      groupedObj[mappingKey].data = cloneDeep(returnline);
       groupedObj[mappingKey].data.childCount = 1;
       groupedObj[mappingKey].data.isParent = true;
       groupedObj[mappingKey].data.style = parentStyle;
@@ -50,20 +55,22 @@ export const getGroupedReturnsData = (data: CreateReturnData[]) => {
     }
   });
 
-  const newReturnLines = Object.values(groupedObj).flatMap((item: any) => {
-    if (item.data.childCount === 1) {
-      return [
-        {
-          ...item.subRows[0],
-          isChild: false,
-          parentIndex: null,
-          isLastChild: false,
-          style: null,
-        },
-      ];
+  const newReturnLines: CreateReturnData[] = Object.values(groupedObj).flatMap(
+    (item: any) => {
+      if (item.data.childCount === 1) {
+        return [
+          {
+            ...item.subRows[0],
+            isChild: false,
+            parentIndex: null,
+            isLastChild: false,
+            style: null,
+          },
+        ];
+      }
+      return [item.data, ...item.subRows];
     }
-    return [item.data, ...item.subRows];
-  });
+  );
 
   let currentParentIndex = 0;
 
