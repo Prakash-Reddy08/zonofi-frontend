@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-table';
 import { ThemeContext } from '../contexts/ThemeContext';
 import './styles.css';
+import _ from 'lodash';
 
 export interface RowData {
   subRows: any[];
@@ -15,7 +16,7 @@ export interface RowData {
   id: string;
   getcanExpand: () => boolean;
   depth: number;
-  getParentRow: () => any[];
+  getParentRow: () => any;
   toggleExpanded: () => void;
   getIsExpanded: () => boolean;
   original: any;
@@ -89,10 +90,86 @@ export const AllInclusiveTable = (props: any) => {
     autoResetExpanded: false,
   });
 
+  const getRowStyle = (evenRow: boolean, row: any) => {
+    const styleObj =  {
+      backgroundColor: row?.original?.isParent
+        ? 'rgba(68, 129, 180, 0.15)'
+        : evenRow
+        ? 'transparent'
+        : theme.table.secondRow,
+      ...getStylesForExpdableRow({
+        isExpandable,
+        rowDepth: row.depth,
+        currentRowIndex: row.index,
+        totalSubRowCounts: row.getParentRow()?.subRows.length || 0,
+      }),
+      ...(row?.original?.style ? row?.original.style : {}),
+    };
+    console.log(
+      'getRowStyle => ',
+      row?.original?.isParent,
+      row?.original?.style,
+      styleObj
+    );
+    
+    return styleObj;
+  }
+
+  const getCellStyle = (evenRow: boolean, isSelected: boolean, row: any) => {
+    const styleObj = {
+      textAlign: 'left',
+      paddingLeft: 12,
+      paddingRight: 12,
+      backgroundColor: row?.original?.isParent
+        ? 'rgba(68, 129, 180, 0.15)'
+        : isSelected
+        ? '#E1F9DC'
+        : evenRow
+        ? theme.dropDown.background
+        : theme.table.secondRow,
+    };
+    // console.log(
+    //   'getCellStyle => ',
+    //   row?.original?.isParent,
+    //   row?.original?.style?.backgroundColor,
+    //   styleObj
+    // );
+
+    return styleObj;
+  };
+
+  const getRowFooter = (
+    evenRow: boolean,
+    isSelected: boolean,
+    index: number,
+    row: any
+  ) => {
+    if (row.original.footer && !_.isEmpty(row.original.footer)) {
+      return (
+        <tr
+          key={`${row.id}_extra`}
+          style={getRowStyle(evenRow, row)}
+          ref={(ref) =>
+            listItemRefs ? (listItemRefs.current[index] = ref) : ref
+          }
+        >
+          <td
+            // @ts-ignore
+            style={getCellStyle(evenRow, isSelected, row)}
+            colSpan={row.getVisibleCells().length}
+          >
+            {row.original.footer}
+          </td>
+        </tr>
+      );
+    }
+    return null;
+  };
+
   return (
     <div
       style={{
-        height: data?.length ? '100%': 'auto',
+        height: data?.length ? '100%' : 'auto',
         width: isExpandable ? '96%' : '100%',
         marginLeft: isExpandable && '2%',
         overflow: 'auto',
@@ -105,7 +182,7 @@ export const AllInclusiveTable = (props: any) => {
         style={{
           borderSpacing: 0,
           width: '100%',
-          ...(isExpandable ? { borderCollapse: 'collapse' } : {}),
+          borderCollapse: 'collapse'
         }}
       >
         <thead
@@ -153,40 +230,29 @@ export const AllInclusiveTable = (props: any) => {
                 </td>
               </tr>
             ) : (
-              <tr
-                key={row.id}
-                style={{
-                  backgroundColor: evenRow
-                    ? 'transparent'
-                    : theme.table.secondRow,
-                  ...getStylesForExpdableRow({
-                    isExpandable,
-                    rowDepth: row.depth,
-                    currentRowIndex: row.index,
-                    totalSubRowCounts: row.getParentRow()?.subRows.length || 0,
-                  }),
-                }}
-                ref={(ref) => listItemRefs ? listItemRefs.current[index] = ref : ref}
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <td
-                    key={cell.id}
-                    style={{
-                      textAlign: 'left',
-                      paddingLeft: 12,
-                      paddingRight: 12,
-                      backgroundColor: isSelected
-                        ? '#E1F9DC'
-                        : evenRow
-                        ? theme.dropDown.background
-                        : theme.table.secondRow,
-                      borderColor: isSelected ? '#689C4980' : 'transparent',
-                    }}
-                  >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
-              </tr>
+              <>
+                <tr
+                  key={row.id}
+                  style={getRowStyle(evenRow, row)}
+                  ref={(ref) =>
+                    listItemRefs ? (listItemRefs.current[index] = ref) : ref
+                  }
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <td
+                      key={cell.id}
+                      // @ts-ignore
+                      style={getCellStyle(evenRow, isSelected, row)}
+                    >
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </td>
+                  ))}
+                </tr>
+                {getRowFooter(evenRow, isSelected, index, row)}
+              </>
             );
           })}
         </tbody>

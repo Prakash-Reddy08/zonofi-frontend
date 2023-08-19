@@ -8,8 +8,14 @@ import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
 import { getClaimType } from '../helpers';
 import { ClaimsVariants } from '../types/enum';
 import { useLazyGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, ThemeContext, currencyFormat, titleTruncate } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
+import {
+  ALL_ROUTES,
+  ThemeContext,
+  currencyFormat,
+  titleTruncate,
+  ALL_ROUTES_VARIABLES,
+} from '@zonofi/shared';
+import { createSearchParams, useNavigate } from 'react-router-dom';
 
 interface ClaimsProps {
   selectedPrincipal: any;
@@ -567,21 +573,22 @@ export const Claims: React.FC<ClaimsProps> = ({
       isLoading={response?.isLoading}
       isEmpty={getEmptyState()}
       isClaim={true}
-      navigateToDetails={() =>
-        {}
-        // navigate(ALL_ROUTES.CLAIMS_LIST)
-
-        // navigation.navigate('principal', {
-        //   screen: 'claims',
-        //   params: {
-        //     claimId: `${claimsState?.claim?.id}`,
-        //     inviteId: `${selectedPrincipal?.inviteId}`,
-        //     workspaceId: `${selectedPrincipal?.principalWorkspaceId}`,
-        //     appId: `CLMAPP01`,
-        //     mode: `new`,
-        //   },
-        // })
-      }
+      navigateToDetails={() => {
+        const params = {
+          claimId: `${claimsState?.claim?.id}`,
+          inviteId: `${selectedPrincipal?.inviteId}`,
+          workspaceId: `${selectedPrincipal?.principalWorkspaceId}`,
+          appId: `CLMAPP01`,
+          mode: `new`,
+        };
+        navigate({
+          pathname:
+            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+              selectedPrincipal.spaceName
+            ) + ALL_ROUTES.CLAIMS_LIST,
+          search: `?${createSearchParams(params)}`,
+        });
+      }}
     />
   );
 };

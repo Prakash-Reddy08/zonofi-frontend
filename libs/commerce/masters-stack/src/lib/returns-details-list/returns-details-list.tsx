@@ -7,6 +7,7 @@ import {
   ExpiredReturnType,
   NotExpiredReturnType,
   ThemeContext,
+  colors,
   getFormattedAmount,
 } from '@zonofi/shared';
 import { View, Text } from 'react-native';
@@ -15,6 +16,7 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import moment from 'moment';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
+import { Divider } from 'react-native-paper';
 
 /* eslint-disable-next-line */
 export interface ReturnsDetailsListProps {
@@ -76,7 +78,9 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           </Text>,
         ],
         quantity: item?.quantity,
-        expiryDate: '-',
+        expiryDate: moment(item?.selectedBatch?.expiryDate).format(
+          'DD/MM/YYYY'
+        ),
         invoiceNumber: item?.selectedInvoice?.invoiceNumber ?? '-',
         pts: getFormattedAmount(Number(item?.selectedBatch?.listPrice)),
         category:
@@ -85,8 +89,12 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           ) : (
             'Not Expired'
           ),
-        cfaType: !_.isEmpty(item?.cfaType) ? item?.cfaType : '-',
-        cfaRemarks: '-',
+        cfaType: item.isParent
+          ? ''
+          : !_.isEmpty(item?.cfaType)
+          ? item?.cfaType
+          : '-',
+        cfaRemarks: item.isParent ? '' : '-',
         categoryExpiry: [
           item?.selectedBatch?.category === 'expired' ? (
             <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
@@ -97,8 +105,38 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
           </Text>,
         ],
-        type: getReturnType(item?.returnType || ''),
-        status: item?.status,
+        type: item.isParent ? '' : getReturnType(item?.returnType || ''),
+        status: item.isParent ? '' : item?.status,
+
+        isParent: item.isParent,
+        childCount: item.childCount,
+        isChild: item.isChild,
+        isLastChild: item.isLastChild,
+        parentIndex: item.parentIndex,
+        style: item.style,
+        footer: item.comments?.length ? (
+          <View>
+            <Divider
+              style={{
+                height: 1,
+                backgroundColor: colors.gray.opacity10,
+                marginVertical: 2,
+              }}
+            />
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 10,
+                color: colors.gray.primary,
+              }}
+            >
+              {`CFA Comment: `}
+              <Text style={{ color: theme.text.primary }}>
+                {item.comments[0].comment}
+              </Text>
+            </Text>
+          </View>
+        ) : null,
       };
     });
   };

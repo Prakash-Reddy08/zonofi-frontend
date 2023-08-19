@@ -12,7 +12,7 @@ import {
   TaxCategoryResponse,
   AddDivisionsToProductResponse,
   RecommendedProductsResponse,
-  RecommendedProductsParams,
+  RecommendedProductsBody,
   UpdateRecommendedProductRequest,
   RecommendedProducts,
 } from './model';
@@ -184,18 +184,18 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
-    getRecommendedProducts: builder.query<
+    recommendedProducts: builder.mutation<
       RecommendedProductsResponse,
       {
         workspaceId: string;
-        params: RecommendedProductsParams;
+        body:  RecommendedProductsBody;
       }
     >({
       query: (args) => {
-        const queryParams = getQueryParams(args.params);
         return {
-          url: `commerce-v2/recommended-products/${args.workspaceId}?${queryParams}`,
-          method: 'GET',
+          url: `commerce-v2/recommended-products/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body
         };
       },
     }),
@@ -219,6 +219,6 @@ export const {
   useLazyGetTaxCategoryQuery,
   useAddDivisionsToProductMutation,
   useGetCfaProductsListMutation,
-  useLazyGetRecommendedProductsQuery,
+  useRecommendedProductsMutation,
   useUpdateRecommendedProductMutation,
 } = productsApi;

@@ -4,7 +4,7 @@ export const customerReturnsConfig: Record<
   CustomerReturnsAllColumnKey,
   ColumnConfig
 > = {
-  returnOrderNo: { name: 'Return Order No.' },
+  returnOrderNo: { name: 'Return Order No.', field: 'multiLine' },
   erpOrderNumber: { name: 'ERP Order No.' },
   date: {
     name: 'Date',
@@ -30,9 +30,5 @@ export const customerReturnsConfig: Record<
   },
   download: {
     name: '',
-    field: '',
-    isActionable: true,
-    isComponent: true,
-    isVisible: true,
   },
 };

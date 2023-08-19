@@ -27,6 +27,7 @@ import {
   getAppliedFilters,
   FetchReturnOrderDetailsResponse,
   CreateReturnData,
+  ReturnOrderLine,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -48,14 +49,15 @@ interface OtherReturnDetailsScreenProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
   setEventType: (val: string) => void;
-  returnDetails?: FetchReturnOrderDetailsResponse;
+  returnDetails?: Partial<FetchReturnOrderDetailsResponse>;
   isLoading?: boolean;
   searchData?: FetchReturnOrderDetailsResponse;
   sortDirection: string;
   setSortDirection: (val: string) => void;
   setSortBy: (val: string) => void;
   returnLines: CreateReturnData[];
-  setReturnLines: (val: CreateReturnData[]) => void;
+  updateDetails?: (newStatus: Partial<FetchReturnOrderDetailsResponse>) => void;
+  updateLines?: (val: ReturnOrderLine[]) => void;
 }
 
 export const OtherReturnDetailsScreen: React.FC<
@@ -71,7 +73,8 @@ export const OtherReturnDetailsScreen: React.FC<
   setSortDirection,
   setSortBy,
   returnLines,
-  setReturnLines,
+  updateDetails,
+  updateLines,
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -172,8 +175,9 @@ export const OtherReturnDetailsScreen: React.FC<
         goBack={goBack}
         cfaId={returnDetails?.cfaId}
         returnLines={returnLines}
-        setReturnLines={setReturnLines}
         customerId={returnDetails?.customerId}
+        updateDetails={updateDetails}
+        updateLines={updateLines}
       />
       <ReturnDetailsSummary
         status={'draft'}

@@ -14,6 +14,7 @@ export interface DownloadButtonProps {
   fromTable?: boolean;
   onSubmit?: () => void;
   invoices?: { id: string; invoiceNumber: string }[];
+  summaryText?: string;
 }
 
 export const DownloadButton: React.FC<DownloadButtonProps> = ({
@@ -21,6 +22,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
   fromTable = false,
   onSubmit,
   invoices,
+  summaryText = 'Order Summary'
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -117,7 +119,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
               }}
             >
-              Order Summary
+              {summaryText}
             </Text>
           </TouchableOpacity>
           {!isEmpty(invoices) && (

@@ -16,10 +16,10 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
-import DownloadButton from '../download-button/download-button';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
+import { ReturnOrderDownLoadComponent } from '../download-return-order/return-download-component';
 
 export interface ReturnsAllListProps {
   data: ReturnOrder[];
@@ -38,26 +38,9 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
   columnConfig,
   handleNavigate,
 }) => {
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const DownloadView = ({
-    orderId,
-    invoiceIds,
-  }: {
-    orderId: string;
-    invoiceIds?: string[];
-  }) => (
-    <TouchableOpacity>
-      <DownloadButton
-        // invoices={invoiceIds.map((x) => ({ id: x, invoiceNumber: '' }))}
-        fromTable={true}
-        onSubmit={() => {}}
-        id={0}
-      />
-    </TouchableOpacity>
-  );
 
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
@@ -75,7 +58,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
       return {
         id: item?.id,
         date: !_.isEmpty(item?.documentDate)
-          ? moment(item?.documentDate).format('DD/MM/YYYY')
+          ? moment(item?.documentDate).format('DD/MM/YYYY HH:mm:ss')
           : '-',
         status: (
           <OrderStatusTags
@@ -83,27 +66,24 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             inList={true}
           />
         ),
-        returnOrderNo: (
-          <View>
-            <Text
-              style={{
-                fontSize: 16,
-                color: theme.table.underline,
-                ...theme.fontConfig.regular,
-                padding: 0,
-                margin: 0,
-                marginBottom: 5,
-                textDecorationLine: 'underline',
-              }}
-              onPress={() => handleNavigate(item?.id, item?.customerId)}
-            >
-              {item?.refOrderNumber}
-            </Text>
-            {!_.isEmpty(item?.importSource) ? (
+        returnOrderNo: [
+          <Text
+            style={{
+              fontSize: 16,
+              color: theme.table.underline,
+              ...theme.fontConfig.regular,
+              textDecorationLine: 'underline',
+            }}
+            onPress={() => handleNavigate(item?.id, item?.customerId)}
+          >
+            {item?.refOrderNumber}
+          </Text>,
+          !_.isEmpty(item?.importSource) ? (
+            <View style={{ marginLeft: -4, marginTop: 5 }}>
               <OrderTypeTag type={item?.importSource} category="Return" />
-            ) : null}
-          </View>
-        ),
+            </View>
+          ) : null,
+        ],
         erpOrderNumber: item?.erpOrderNumber ?? '-',
         batchCount: item?.skucount,
         importSource: item?.importSource,
@@ -128,7 +108,11 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
           textOverflowLimit: 15,
         },
         download: (
-          <DownloadView orderId={item?.id?.toString()} invoiceIds={[]} />
+          <ReturnOrderDownLoadComponent
+            returnOrderId={String(item?.id)}
+            customerId={item?.customerId}
+            fileName={String(item?.refOrderNumber)}
+          />
         ),
       };
     });

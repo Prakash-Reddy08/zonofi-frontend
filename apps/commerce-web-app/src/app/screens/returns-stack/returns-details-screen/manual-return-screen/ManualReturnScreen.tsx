@@ -1,4 +1,5 @@
 import {
+  CfaDistributorSelectionModal,
   CreateReturnSearch,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
@@ -7,6 +8,8 @@ import {
 import {
   BatchSearchRequest,
   CreateReturnData,
+  FetchReturnOrderDetailsResponse,
+  ReturnOrderLine,
   dispatch,
   getPrincipalWorkspaceDetails,
   getSearchKeyList,
@@ -21,8 +24,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   Tag,
   ThemeContext,
   colors,
@@ -30,29 +31,21 @@ import {
   Strings,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { StyleSheet, Text, View } from 'react-native';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
 
-interface ReturnDetails {
-  id: number;
-  refNumber: string;
-  cfaId: string;
-  cfaName: string;
-  createdBy: string;
-  createdAt: string;
-  status: string;
-  customerId: string;
-}
 interface ManualReturnScreenProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
   returnLines: CreateReturnData[];
   setReturnLines: (val: CreateReturnData[]) => void;
-  returnDetails?: ReturnDetails;
+  returnDetails?: Partial<FetchReturnOrderDetailsResponse>;
+  updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
+  updateLines?: (val: ReturnOrderLine[]) => void;
 }
 
 export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
@@ -61,6 +54,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   returnLines,
   setReturnLines,
   returnDetails,
+  updateDetails,
+  updateLines,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -87,6 +82,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
+  const [openSelectionModal, setOpenSelectionModal] = useState(false);
 
   const customerId = useMemo(
     () =>
@@ -101,7 +97,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     batchCodes: [],
     productVariantIds: [],
     includeProduct: true,
-    includeInvoice: false,
+    includeInvoice: true,
     customerId: customerId,
     doPartialSearch: false,
   };
@@ -150,12 +146,15 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               invoiceLines && !_.isEmpty(invoiceLines)
                 ? invoiceLines[0]
                 : undefined,
+            returnType: item.category === 'expired' ? 'IP' : 'NS',
+            status: item.category === 'expired' ? 'APPROVED' : 'REJECTED',
           };
 
-          acc.push(newReturnData);
+          acc = [newReturnData, ...acc];
         }
 
-        const curr = acc[index];
+        const curr = acc[0];
+
         if (curr.deleted) {
           curr.deleted = false;
         }
@@ -177,7 +176,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 : undefined;
           }
         }
-        acc[index] = curr;
+        acc[0] = curr;
         return acc;
       }, returnLines);
 
@@ -213,10 +212,31 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
 
   useEffect(() => {
     if (isEdit) {
+      if (selectedPrincipal?.isCfa) {
+        const temp = returnLines.map((x) => {
+          return {
+            ...x,
+            returnType:
+              x.returnType || (x.selectedBatch.category === 'E' ? 'IP' : 'NS'),
+            status: ['APPROVED', 'REJECTED'].includes(x.status)
+              ? x.status
+              : x.selectedBatch.category === 'E'
+              ? 'APPROVED'
+              : 'REJECTED',
+          };
+        });
+        setReturnLines(temp);
+      }
       const pvIds = returnLines.map(({ productVariant }) => productVariant.id);
       batchSearch(pvIds);
     }
   }, [isEdit]);
+
+  useEffect(() => {
+    if (!selectedCfa?.id && returnDetails?.id === 0) {
+      setOpenSelectionModal(true);
+    }
+  }, [selectedCfa, returnDetails]);
 
   const handleSearchEnter = async () => {
     if (isEdit && !_.isEmpty(searchKeyList)) {
@@ -317,13 +337,15 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         goBack={goBack}
         cfaId={returnDetails?.cfaId || selectedCfa?.id}
         returnLines={returnLines}
-        refNumber={returnDetails?.refNumber}
+        refNumber={returnDetails?.refOrderNumber}
         setReturnLines={setReturnLines}
         customerId={returnDetails?.customerId}
+        updateDetails={updateDetails}
+        updateLines={updateLines}
       />
       <ReturnDetailsSummary
         status={returnDetails?.status || 'DRAFT'}
-        createdByName={returnDetails?.createdBy || 'You'}
+        createdByName={returnDetails?.createdByName || 'You'}
         createdAt={
           returnDetails?.createdAt
             ? moment(returnDetails?.createdAt).format('DD/MM/YYYY, hh:mm A')
@@ -331,7 +353,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         }
         source={'manual'}
         returnAmt={sum(
-          returnLines?.map(
+          returnLines?.filter(currLine => !currLine.isParent)?.map(
             (x) =>
               x?.selectedInvoice?.listPrice ||
               Number(x?.selectedBatch?.listPrice) * x.quantity
@@ -401,6 +423,15 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           )}
         </View>
       </LinearGradientCard>
+      {!selectedPrincipal?.isCfa && (
+        <CfaDistributorSelectionModal
+          open={openSelectionModal}
+          onClose={() => setOpenSelectionModal(false)}
+          onSubmit={() => {
+            setOpenSelectionModal(false);
+          }}
+        />
+      )}
     </View>
   );
 };

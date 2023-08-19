@@ -34,12 +34,13 @@ import { View, Text } from 'react-native';
 import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { StyleSheet } from 'react-native';
-import { isEmpty, isUndefined } from 'lodash';
+import { cloneDeep, isEmpty, isUndefined } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 interface Props {
   data: Products[];
   setData: Dispatch<SetStateAction<Products[]>>;
+  setSortBy: Dispatch<SetStateAction<string>>;
   isLoading: boolean;
   isError: boolean;
   isUninitialized: boolean;
@@ -49,6 +50,8 @@ interface Props {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   error: any;
   selectedCfa: DropDownOptions | undefined;
+  sortDirection:string;
+  setSortDirection:Dispatch<SetStateAction<string>>;
 }
 
 const getErrorMessage = (errorMessage: string | undefined) => {
@@ -124,12 +127,13 @@ export const RecommendedProductsList: React.FC<Props> = ({
   selectedCfa,
   selectedIds,
   setSelectedIds,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
 }) => {
-  const [sortBy, setSortBy] = useState('stock');
-  const [sortDirection, setSortDirection] = useState('ASC');
+
   const { theme } = useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
   const RecommendedQntyCell = ({
     type,
     product,
@@ -281,11 +285,31 @@ export const RecommendedProductsList: React.FC<Props> = ({
             />
           ),
         },
-        savings: getFormattedAmount(
-          Number(product?.adjustments?.[0]?.lineDiscount)
+        savings: product?.adjustments ? (
+          <View>
+            <Text style={{ color: '#4F9E52', textAlign: 'right' }}>
+              {getFormattedAmount(
+                Number(product?.adjustments?.[0]?.lineDiscount)
+              )}
+            </Text>
+            <Text
+              style={[
+                styles.notStrikedText,
+                {
+                  color: theme.details.subheader,
+                },
+              ]}
+            >
+              {product.adjustments?.[0]?.promotionType === 'product_discount'
+                ? `${product.adjustments?.[0]?.discountConfigured}% Discount`
+                : `${product.adjustments?.[0]?.minQty} + ${product.adjustments?.[0]?.freeQty} Free`}
+            </Text>
+          </View>
+        ) : (
+          getFormattedAmount(0)
         ),
         stock: product.currentStock ?? '-',
-        sales: getFormattedAmount(Number(product.linePrice)),
+        sales: product.sales ?? '-',
         ptr: getFormattedAmount(Number(product.unitSalePrice)),
         pts: getFormattedAmount(Number(product.unitPrice)),
         margin: product.marginValue ? (

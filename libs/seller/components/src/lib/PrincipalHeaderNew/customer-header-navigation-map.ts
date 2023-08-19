@@ -15,6 +15,13 @@ export const customerHeaderNavigationMap = [
     text: 'Orders',
     customerPath: ALL_ROUTES.ORDERS_LIST,
     disabled: false,
+    onlyPharma: true,
+  },
+  {
+    text: 'Orders',
+    customerPath: ALL_ROUTES.ORDER_LIST,
+    disabled: false,
+    onlyZono: true,
   },
   {
     text: 'Returns',
@@ -26,7 +33,7 @@ export const customerHeaderNavigationMap = [
     text: 'Claims',
     disabled: false,
     customerPath: ALL_ROUTES.CLAIMS_LIST,
-    onlyZono: true
+    onlyZono: true,
   },
   {
     text: 'Ledgers',
@@ -40,8 +47,8 @@ export const customerHeaderNavigationMap = [
   },
   {
     text: 'Cheque Book',
-    // customerPath: ALL_ROUTES.CHEQUE_BOOK,
+    customerPath: ALL_ROUTES.CHEQUE_BOOK,
     onlyZono: true,
-    disabled: true,
+    disabled: false,
   },
 ];

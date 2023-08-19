@@ -17,6 +17,7 @@ import {
   CfaScreen,
   ConfigCustomersScreen,
   ReturnDetailScreen,
+  UploadReturnBatchLookupScreen,
   WorkspaceScreen,
   CustomersGroupsScreen,
   DivisionScreen,
@@ -105,7 +106,7 @@ export const AppNavigator = () => {
         [
           CFA_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
           ALL_ROUTES.ORDERS_VIEW_DETAILS,
-          PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
         ].map((path) => ({
           path,
           element: <OrderDetailsScreen />,
@@ -143,6 +144,12 @@ export const AppNavigator = () => {
         ].map((path) => ({
           path,
           element: <ReturnDetailScreen />,
+        }))
+      )}
+      {useRoutes(
+        [ALL_ROUTES.UPLOAD_RETURN].map((path) => ({
+          path,
+          element: <UploadReturnBatchLookupScreen />,
         }))
       )}
       {useRoutes(

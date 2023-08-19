@@ -1,14 +1,25 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { Modal, Strings, ThemeContext, getDocumentAsync } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
+  Modal,
+  Strings,
+  ThemeContext,
+  getDocumentAsync,
+  Button,
+  colors,
+} from '@zonofi/shared';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
+  getSelectedCfa,
   getSelectedCustomerDetails,
   updateHeaderVisible,
+  updateSelectedCfa,
   updateSelectedCustomerDetails,
   useAppSelector,
-  useUploadOrderFileMutation,
+  useUploadReturnFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { UploadReturnScreen } from '../upload-return-screen/UploadReturnScreen';
 import { BatchNumberLookupScreen } from '../batch-number-lookup-screen/BatchNumberLookupScreen';
@@ -17,19 +28,25 @@ import { ROUTES } from '../../../navigation';
 import { UploadReturnHeader } from '@zonofi/commerce-order-stack';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { Toast } from '@zonofi/seller-design-system';
 
 export const UploadReturnBatchLookupScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const [uploadAPI, uploadFileResponse] = useUploadOrderFileMutation();
+  const [uploadAPI, uploadFileResponse] = useUploadReturnFileMutation();
   const [fileUploaded, setFileUploaded] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
-  const [redirectToMapping, setRedirectToMapping] = useState(true);
+  const [redirectToMapping, setRedirectToMapping] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = selectedPrincipal?.spaceName;
   const isCfa = selectedPrincipal.isCfa;
-  const [mappingProducts, setMappingProducts] = useState(true);
   const [uploadErrorModal, setUploadErrorModal] = useState(false);
+  const selectedCfa = useAppSelector(getSelectedCfa);
+  const [toast, setToast] = useState(false);
+  const [ticketCreated, setTicketCreated] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<any>('');
+
   const navigate = useNavigate();
 
   const openFileSelector = () => {
@@ -55,6 +72,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
         customerId: selectedPrincipal.inviteId || selectedCustomer?.id,
         importSource: 'upload',
         parserType: 'C2D_ORDER',
+        cfaId: selectedCfa?.id,
       },
       body: formData,
     });
@@ -66,38 +84,83 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (uploadFileResponse?.isLoading) {
-      setMappingProducts(true);
-    } else {
-      setMappingProducts(false);
-    }
-  }, [uploadFileResponse?.isLoading]);
-
-  useEffect(() => {
+    console.log(uploadFileResponse);
     if (uploadFileResponse?.isError) {
       setRedirectToMapping(false);
-      setUploadErrorModal(true);
+      // setUploadErrorModal(true);
     }
   }, [uploadFileResponse]);
 
   const goBack = () => {
     if (isCfa) {
+      // dispatch(
+      //   updateSelectedCustomerDetails({
+      //     id: '',
+      //     name: '',
+      //   })
+      // );
+      // navigate(ROUTES.CFA_ORDER_LIST);
+    } else {
+      dispatch(updateHeaderVisible(true));
       dispatch(
-        updateSelectedCustomerDetails({
+        updateSelectedCfa({
           id: '',
           name: '',
         })
       );
-      navigate(ROUTES.CFA_ORDER_LIST);
-    } else {
-      dispatch(updateHeaderVisible(true));
-      navigate(ROUTES.PRINCIPAL_RETURNS_SCREEN);
+      navigate(
+        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          ALL_ROUTES.RETURNS_LIST
+      );
     }
   };
 
   useEffect(() => {
     dispatch(updateHeaderVisible(false));
+    if (selectedCfa?.name === '') {
+      goBack();
+    }
   }, []);
+
+  useEffect(() => {
+    if (
+      !uploadFileResponse?.isLoading &&
+      uploadFileResponse?.status === 'fulfilled'
+    ) {
+      setToast(true);
+    }
+  }, [uploadFileResponse?.isLoading]);
+
+  useEffect(() => {
+    if (toast) {
+      setTimeout(() => setToast(false), 5000);
+    }
+  }, [toast]);
+
+  useEffect(() => {
+    if (uploadFileResponse?.isSuccess) {
+      let errData = (uploadFileResponse?.error as any)?.data;
+      console.log(uploadFileResponse, 'return order error response');
+      if (uploadFileResponse?.data?.isTemplateError) {
+        // let msg = `${errData?.variables?.message}. \nA ticket has been created. <Text>Please do not upload the same file for the next 48hrs.</Text>`;
+        let msg = (
+          <Text>
+            {errData?.isTemplateError}. A ticket has been created.{' '}
+            <b>Please do not upload the same file for the next 48hrs.</b>
+          </Text>
+        );
+        setErrorMessage(msg);
+        setTicketCreated(true);
+        setRedirectToMapping(false);
+        setUploadErrorModal(true);
+      }
+    }
+  }, [uploadFileResponse]);
+
+  const goToProductsPage = () => {
+    dispatch(updateHeaderVisible(false));
+    //  navigateFunctions.navigateToManualOrderFromCreateOrderDropdown();
+  };
 
   const renderUploadErrorModal = () => {
     return (
@@ -105,7 +168,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
         <View style={styles.warningModalContentSectionOne}>
           <View style={styles.warningModalIconContainer}>
             <Image
-              source={{ uri: SVGS.WarningSymbol }}
+              source={{ uri: SVGS.Ticket }}
               style={{
                 height: 100,
                 width: 100,
@@ -122,7 +185,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
                 },
               ]}
             >
-              Warning!
+              Ticket Created!
             </Text>
           </View>
           <View style={[styles.warningModalDescriptionContainer, {}]}>
@@ -135,50 +198,51 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
                 },
               ]}
             >
-              {(uploadFileResponse?.error as any)?.data?.message ===
-              'PO File with same name already exists'
-                ? Strings.UPLOAD_ORDER_FILE_ALREADY_USED
-                : (uploadFileResponse?.error as any)?.data?.message}
+              <Text>
+                File not mapped - Template not found during parsing.. A ticket
+                has been created.{' '}
+                <b>Please do not upload the same file for the next 48hrs.</b>
+              </Text>
             </Text>
-          </View>
-        </View>
-        <View style={styles.warningModalButtonContainer}>
-          <TouchableOpacity
-            style={[styles.warningModalReturnButton]}
-            onPress={() => {
-              cancelUpload();
-              setUploadErrorModal(false);
-            }}
-          >
             <Text
               style={[
-                styles.warningCancelButtonText,
+                styles.warningModalDescription,
                 {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   color: theme.text.primary,
                 },
               ]}
             >
-              Close
+              Freshdesk Ticket-ID : undefined
             </Text>
-          </TouchableOpacity>
-          {/* <Button
-            variant={'gradient'}
-            text={'Proceed to Order'}
-            onPress={() => {
-              setUploadErrorModal(false);
-              goBack();
-            }}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              {
-                fontFamily: theme.fontConfig.medium.fontFamily,
-                color: colors.white.color,
-              },
-              { ...styles.warningModalButton },
-            ]}
-            outerStyle={styles.warningModalButtonOuterStyle}
-          /> */}
+          </View>
+        </View>
+        <View
+          style={[
+            styles.warningModalButtonContainer,
+            { flexDirection: 'column' },
+          ]}
+        >
+          <>
+            <TouchableOpacity
+              style={[styles.warningModalReturnButton, { width: '100%' }]}
+              onPress={() => {
+                cancelUpload();
+                goBack();
+              }}
+            >
+              <Text
+                style={[
+                  styles.warningCancelButtonText,
+                  {
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                  },
+                ]}
+              >
+                Go to Returns
+              </Text>
+            </TouchableOpacity>
+          </>
         </View>
       </View>
     );
@@ -207,8 +271,8 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       )}
       {redirectToMapping && (
         <BatchNumberLookupScreen
-          mappingProducts={mappingProducts}
-          data={uploadFileResponse?.data}
+          mappingProducts={uploadFileResponse?.isLoading}
+          uploadFileResponse={uploadFileResponse?.data}
           goBack={goBack}
         />
       )}
@@ -223,6 +287,13 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
         customModalCloseButtonStyle={{
           color: '#9295A5',
         }}
+      />
+      <Toast
+        open={toast}
+        setToast={() => setToast(false)}
+        showButton={false}
+        title={'Return order created successfully'}
+        description={`The return order has been successfully and is currently in draft status. Please proceed to review the return order.`}
       />
     </LinearGradient>
   );
@@ -250,18 +321,16 @@ const styles = StyleSheet.create({
   },
   warningModalDescription: {
     fontSize: 15,
-    marginBottom: '2%',
+    marginBottom: '3%',
   },
   warningModalButtonContainer: {
     marginVertical: '2%',
     fontSize: 15,
-    flexDirection: 'row',
     justifyContent: 'center',
   },
   warningModalReturnButton: {
-    width: '80%',
     marginRight: '1%',
-    paddingVertical: 12,
+    paddingVertical: 16,
     border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'center',
@@ -269,10 +338,11 @@ const styles = StyleSheet.create({
   warningModalButton: {
     fontSize: 15,
   },
-  warningModalButtonOuterStyle: {
-    width: '45%',
-  },
   warningCancelButtonText: {
     color: '#5281B0',
+    fontSize: 15,
+  },
+  ticketId: {
+    textDecorationLine: 'underline',
   },
 });

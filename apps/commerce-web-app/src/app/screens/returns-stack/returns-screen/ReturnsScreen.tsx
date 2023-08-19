@@ -72,6 +72,7 @@ export const ReturnsScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('date');
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
+  const [postSelectionNavigateTo, setPostSelectionNavigateTo] = useState('');
 
   //RTK state Variables
   const searchTerm = useAppSelector(getSearchKey);
@@ -116,8 +117,13 @@ export const ReturnsScreen: React.FC = () => {
       if (cfaView) {
         navigateFunctions.navigateToCreateManualReturn();
       } else {
+        setPostSelectionNavigateTo('manual');
         setOpenSelectionModal(true);
       }
+    }
+    if (item.buttonName === 'Upload Returns') {
+      setPostSelectionNavigateTo('upload');
+      setOpenSelectionModal(true);
     }
   };
 
@@ -207,7 +213,7 @@ export const ReturnsScreen: React.FC = () => {
     },
     {
       buttonName: 'Upload Returns',
-      filePath: ROUTES.PRINCIPAL_UPLOAD_RETURN,
+      filePath: ALL_ROUTES.UPLOAD_RETURN,
       svg: SVGS.UploadIcon,
     },
   ];
@@ -434,7 +440,7 @@ export const ReturnsScreen: React.FC = () => {
                   isSearchShow
                     ? 'No matching Returns for the applied filter.'
                     : !filterEmpty
-                      ? 'Sorry, we couldn’t find any returns.'
+                      ? 'You are yet to submit any returns, to file returns please click on return order.'
                       : 'No matching returns for the applied filter.'
                 }
                 subHeader={''}
@@ -456,7 +462,7 @@ export const ReturnsScreen: React.FC = () => {
                 isSearchShow
                   ? 'No matching Drafts for the applied filter.'
                   : !filterEmptyDraft
-                    ? 'Sorry, we couldn’t find any drafts.'
+                    ? 'You are yet to submit any returns, to file returns please click on return order.'
                     : 'No matching drafts for the applied filter.'
               }
               subHeader={''}
@@ -468,7 +474,14 @@ export const ReturnsScreen: React.FC = () => {
         open={openSelectionModal}
         onClose={() => setOpenSelectionModal(false)}
         onSubmit={() => {
-          navigateFunctions.navigateToCreateManualReturn();
+          if (postSelectionNavigateTo === 'manual') {
+            navigateFunctions.navigateToCreateManualReturn();
+          } else {
+            navigate(
+              ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+                ALL_ROUTES.UPLOAD_RETURN
+            );
+          }
           dispatch(updateHeaderVisible(false));
           setOpenSelectionModal(false);
         }}

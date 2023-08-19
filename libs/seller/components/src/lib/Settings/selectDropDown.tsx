@@ -144,13 +144,17 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                 editable={false}
               />
             </View>
-            <Icon
-              type="antdesign"
-              name={showDropdown && !disabled ? 'caretup' : 'caretdown'}
-              size={15}
-              color={theme.dropDown.arrow}
-              style={styles.iconStyle}
-            />
+
+            {!disabled && (
+              <Icon
+                type="antdesign"
+                name={showDropdown && !disabled ? 'caretup' : 'caretdown'}
+                size={15}
+                color={theme.dropDown.arrow}
+                style={styles.iconStyle}
+              />
+            )}
+
             {/* <Icon name= {showDropdown ? "md-chevron-up-sharp" : "md-chevron-down-sharp"}  /> */}
           </View>
         }
