@@ -30,9 +30,5 @@ export const principalReturnsConfig: Record<
   },
   download: {
     name: '',
-    field: '',
-    isActionable: true,
-    isComponent: true,
-    isVisible: true,
   },
 };
