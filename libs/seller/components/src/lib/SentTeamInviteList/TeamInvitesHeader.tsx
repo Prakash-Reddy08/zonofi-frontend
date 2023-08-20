@@ -1,6 +1,6 @@
 import { ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TextInput } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
@@ -9,11 +9,13 @@ import FloatingTextInput from '../FloatingTextInput';
 import SelectDropDown from '../Settings/selectDropDown';
 import _ from 'lodash';
 import { useUpdateTeamMemberInviteMutation } from '@zonofi/seller-rtk-store';
-interface TeamInvitesSummaryProps {
+interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
   isAddedTeamMember: boolean;
   userCount: number;
   handleKeyDown: () => void;
+  handleSearchInput: () => void;
+  searchInput: string;
 }
 interface TeamDetails {
   fullName: string;
@@ -23,11 +25,13 @@ interface TeamDetails {
   type: string;
 }
 
-export const TeamInvitesSummary: React.FC<TeamInvitesSummaryProps> = ({
+export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   setSearchInput,
   handleKeyDown,
   isAddedTeamMember,
   userCount,
+  handleSearchInput,
+  searchInput
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -50,7 +54,8 @@ export const TeamInvitesSummary: React.FC<TeamInvitesSummaryProps> = ({
   const [popupActive, setPopupActive] = useState(true);
   const [updateTeamMember, updateTeamMemberResponse] =
     useUpdateTeamMemberInviteMutation();
-
+  
+    
   useEffect(() => {
     // Focus on the input field when the component mounts
     inputRef?.current?.focus();
@@ -295,6 +300,7 @@ export const TeamInvitesSummary: React.FC<TeamInvitesSummaryProps> = ({
               color: theme.text.primary,
               ...theme.fontConfig.semiBold,
             }}
+            value={searchInput}
             onKeyPress={(e) => e.nativeEvent.key === 'Enter' && handleKeyDown()}
             onChangeText={(text) => setSearchInput(text)}
             ref={inputRef}
@@ -303,6 +309,21 @@ export const TeamInvitesSummary: React.FC<TeamInvitesSummaryProps> = ({
               theme.enableEdit ? theme.input.placeHolder : '#BFC0C2'
             }
           />
+          {searchInput?.length > 2 && (
+             <TouchableOpacity
+             style={styles.circle}
+             onPress={() => {
+               handleSearchInput()
+             }}
+           >
+             <Icon
+               type="entypo"
+               name="cross"
+               size={14}
+               color={colors.white.color}
+             />
+           </TouchableOpacity>
+          )}
         </View>
         <Popup
           ref={popupRef}
@@ -428,5 +449,14 @@ const styles = StyleSheet.create({
     width: 298,
     borderColor: '#29346280',
     zIndex: 420000000,
+  },
+  circle: {
+    marginHorizontal: 5,
+    height: 15,
+    width: 15,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.manatee.color,
   },
 });

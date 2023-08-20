@@ -10,7 +10,7 @@ import {
   useLazyFilterTeamMembersListQuery,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { TeamInvitesSummary } from './TeamInvitesSummary';
+import { TeamInvitesHeader } from './TeamInvitesHeader';
 import { TeamInvitesList } from './TeamInviteList';
 interface TeamInvitesProps {}
 
@@ -22,12 +22,29 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyFilterTeamMembersListQuery();
+  const [filteredTeamMember, setFilteredTeamMembers] = useState([]);
 
   React.useEffect(() => {
     fetchTeamMembers({ workspaceId });
   }, []);
 
-  const handleKeyDown = () => {};
+  const handleKeyDown = () => {
+    const filteredList = teamMembersResponse?.data?.filter(
+      (x) =>
+        x.name
+          .toLowerCase()
+          .includes(searchInput.toLowerCase().replace(' ', '')) ||
+        x.mobile
+          .toLowerCase()
+          .includes(searchInput.toLowerCase().replace(' ', ''))
+    );
+    setFilteredTeamMembers(filteredList);
+  };
+
+  const teamsList =
+    filteredTeamMember?.length > 0
+      ? filteredTeamMember
+      : teamMembersResponse?.data;
 
   return (
     <LinearGradient
@@ -59,11 +76,16 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           marginTop: 20,
         }}
       >
-        <TeamInvitesSummary
+        <TeamInvitesHeader
           setSearchInput={setSearchInput}
           isAddedTeamMember={false}
           userCount={teamMembersResponse?.data?.length ?? 0}
           handleKeyDown={handleKeyDown}
+          handleSearchInput={() => {
+            setSearchInput('');
+            setFilteredTeamMembers([]);
+          }}
+          searchInput={searchInput}
         />
         {teamMembersResponse?.isLoading ? (
           <View style={{ flex: 1, height: '100vh' }}>
@@ -80,7 +102,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           </View>
         ) : (
           <TeamInvitesList
-            teamInvitesList={teamMembersResponse?.data ?? []}
+            teamInvitesList={teamsList ?? []}
             columnConfig={columnConfig}
           />
         )}
