@@ -36,7 +36,7 @@ interface SchemeListProps {
   setSortDirection: (value: string) => void;
   isFilterSelected: boolean;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigate: (id: number) => void;
+  handleNavigate?: (id: number) => void;
 }
 
 export const SchemesList: React.FC<SchemeListProps> = ({

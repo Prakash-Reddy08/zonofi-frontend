@@ -15,12 +15,11 @@ import {
   getSearchKeyList,
   getSelectedCfa,
   getSelectedCustomerDetails,
-  updateHeaderVisible,
-  updateSearchActive,
   updateSearchKeyList,
   useAppSelector,
   useBatchSearchMutation,
   useGetProductsListMutation,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
@@ -31,7 +30,6 @@ import {
   Strings,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { StyleSheet, Text, View } from 'react-native';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import moment from 'moment';
@@ -46,6 +44,7 @@ interface ManualReturnScreenProps {
   returnDetails?: Partial<FetchReturnOrderDetailsResponse>;
   updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
+  goBack: () => void;
 }
 
 export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
@@ -56,11 +55,10 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   returnDetails,
   updateDetails,
   updateLines,
+  goBack,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const navigate = useNavigate();
 
   const createColumnConfig = UseTableConfigSelector('ManualReturn');
   const submitColumnConfig = UseTableConfigSelector('DraftReturn');
@@ -320,13 +318,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     );
   };
 
-  const goBack = () => {
-    dispatch(updateHeaderVisible(true));
-    dispatch(updateSearchKeyList([]));
-    dispatch(updateSearchActive(false));
-    navigate(-1);
-  };
-
   return (
     <View style={styles.container}>
       <ReturnDetailsHeader
@@ -353,14 +344,18 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         }
         source={'manual'}
         returnAmt={sum(
-          returnLines?.filter(currLine => !currLine.isParent)?.map(
-            (x) =>
-              x?.selectedInvoice?.listPrice ||
-              Number(x?.selectedBatch?.listPrice) * x.quantity
-          )
+          returnLines
+            ?.filter((currLine) => !currLine?.deleted && !currLine.isParent)
+            ?.map(
+              (x) =>
+                x?.selectedInvoice?.listPrice ||
+                Number(x?.selectedBatch?.listPrice) * x.quantity
+            )
         )}
         skuCount={
-          returnLines?.length !== 0 ? returnLines?.length.toString() : '-'
+          returnLines?.filter((x) => !x.deleted)?.length !== 0
+            ? returnLines?.filter((x) => !x.deleted)?.length.toString()
+            : '-'
         }
         cfaName={
           selectedPrincipal?.isCfa ? selectedCustomer?.name : selectedCfa?.name
@@ -390,7 +385,13 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 />
               ),
             }}
-            // filter={{ listInputItemOptions: [] }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.batchCategory,
+                ListInputItemOptions.returnType,
+                ListInputItemOptions.returnLineStatus,
+              ],
+            }}
             // calendar={{
             //   open: openCalender,
             //   setOpen: setOpenCalender,
