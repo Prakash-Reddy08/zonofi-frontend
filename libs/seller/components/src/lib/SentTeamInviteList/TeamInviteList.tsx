@@ -3,7 +3,6 @@ import {
   TouchableOpacity,
   View,
   Text,
-  Modal,
   StyleSheet,
   Image,
 } from 'react-native';
@@ -14,7 +13,6 @@ import {
   ColumnKey,
   ColumnConfig,
   colors,
-  CustomSvg,
   titleTruncate,
   hash,
   fontConfig,
@@ -161,7 +159,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     }
   };
 
-  const renderCustomPopup = (id) => (
+  const renderCustomPopup = (id, isDivisions: boolean) => (
     <CustomPopUp
       popupRef={optionsRef}
       icon={
@@ -207,19 +205,23 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             {
               backgroundColor: theme?.menu?.background,
               borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+              height: isDivisions ? 144 : 111
             },
           ]}
         >
-          <View style={[styles.subContainer, { paddingVertical: 8 }]}>
-            <Text
-              style={{
-                color: theme.enableEdit ? theme.input.label : '#1D1D22',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              Assign Divisions
-            </Text>
-          </View>
+          {isDivisions && (
+            <View style={[styles.subContainer, { paddingVertical: 8 }]}>
+              <Text
+                style={{
+                  color: theme.enableEdit ? theme.input.label : '#1D1D22',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+              >
+                Assign Divisions
+              </Text>
+            </View>
+          )}
+
           <View
             style={{
               width: '100%',
@@ -423,7 +425,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     </TouchableOpacity>
                   )}
                 </View>
-                {renderCustomPopup(id)}
+                {renderCustomPopup(id, true)}
               </View>
             )}
           </View>
@@ -456,7 +458,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 + Assign Divisions
               </Text>
             </TouchableOpacity>
-            {renderCustomPopup(id)}
+            {renderCustomPopup(id, true)}
           </View>
         )}
       </View>
@@ -533,7 +535,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               >
                 {'9483-CFA ARUN Mumbai'}
               </Text>
-              {renderCustomPopup(item.id)}
+              {renderCustomPopup(item.id, false)}
             </View>
           ) : (
             renderDivisions(item.divisions, item.id)

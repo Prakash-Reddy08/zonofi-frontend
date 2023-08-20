@@ -75,6 +75,8 @@ export const TeamInvitesSummary: React.FC<TeamInvitesSummaryProps> = ({
     }
   }, [roleDropDownShown, typeDropDownShown]);
 
+  const saveChanges = () => {}
+
   const renderButton = (text: string, height: number, width: number) => {
     const gradientColor = saveActive
       ? ['#4481B4', '#22415A']
@@ -90,6 +92,7 @@ export const TeamInvitesSummary: React.FC<TeamInvitesSummaryProps> = ({
           uppercase={false}
           style={[styles.button, { height, width }]}
           disabled={saveActive}
+          onPress={() => saveChanges()}
         >
           <Text style={{ color: '#fff', letterSpacing: 0 }}>{text}</Text>
         </Button>
@@ -297,7 +300,7 @@ export const TeamInvitesSummary: React.FC<TeamInvitesSummaryProps> = ({
             ref={inputRef}
             placeholder={'Search by name and mobile number'}
             placeholderTextColor={
-              theme.enableEdit ? '#808285' : theme.input.placeHolder
+              theme.enableEdit ? theme.input.placeHolder : '#BFC0C2'
             }
           />
         </View>

@@ -1,10 +1,15 @@
 import React, { useContext, useState } from 'react';
 
 import LinearGradient from 'react-native-linear-gradient';
-
+import { ActivityIndicator, View } from 'react-native';
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 import Header from './Header';
-import { getConfigByTableKey, useAppSelector, useLazyFilterTeamMembersListQuery, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import {
+  getConfigByTableKey,
+  useAppSelector,
+  useLazyFilterTeamMembersListQuery,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 import { TeamInvitesSummary } from './TeamInvitesSummary';
 import { TeamInvitesList } from './TeamInviteList';
 interface TeamInvitesProps {}
@@ -14,12 +19,13 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columnConfig = useAppSelector(getConfigByTableKey('teamInvites'));
-  const workspaceId = useAppSelector(getWorkspaceId)
-  const [fetchTeamMembers, teamMembersResponse] = useLazyFilterTeamMembersListQuery()
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchTeamMembers, teamMembersResponse] =
+    useLazyFilterTeamMembersListQuery();
 
   React.useEffect(() => {
-    fetchTeamMembers({workspaceId})
-  },[])
+    fetchTeamMembers({ workspaceId });
+  }, []);
 
   const handleKeyDown = () => {};
 
@@ -59,10 +65,25 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           userCount={teamMembersResponse?.data?.length ?? 0}
           handleKeyDown={handleKeyDown}
         />
-        <TeamInvitesList
-          teamInvitesList={teamMembersResponse?.data ?? []}
-          columnConfig={columnConfig}
-        />
+        {teamMembersResponse?.isLoading ? (
+          <View style={{ flex: 1, height: '100vh' }}>
+            <ActivityIndicator
+              color={'#9295A5'}
+              animating
+              size={'large'}
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            />
+          </View>
+        ) : (
+          <TeamInvitesList
+            teamInvitesList={teamMembersResponse?.data ?? []}
+            columnConfig={columnConfig}
+          />
+        )}
       </LinearGradientCard>
     </LinearGradient>
   );

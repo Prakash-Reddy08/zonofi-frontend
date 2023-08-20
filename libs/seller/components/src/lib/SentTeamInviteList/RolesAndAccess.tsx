@@ -26,8 +26,18 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleId }) => {
   const [getRoles, rolesResponse] = useLazyGetRoleByIDsQuery();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [filteredAccessList, setFilteredAccessList] = useState<MemberRole[]>(
+    []
+  );
   const inputRef = useRef(null) as any;
   const [searchInput, setSearchInput] = useState('');
+
+  const accessList =
+    filteredAccessList?.length > 0
+      ? filteredAccessList
+      : rolesResponse?.data?.length > 0
+      ? rolesResponse?.data[0].permissions
+      : [];
 
   const handleKeyDown = () => {};
 
@@ -37,19 +47,36 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleId }) => {
       includePermissions: true,
     });
   }, []);
-  const fullAccess = rolesResponse?.data
-    ? rolesResponse?.data[0].permissions?.length
-    : 0;
-  const readAccess = rolesResponse?.data
-    ? rolesResponse?.data[0].permissions?.filter((x) =>
-        x?.slug?.includes('read')
-      )?.length
-    : 0;
-  const writeAccess = rolesResponse?.data
-    ? rolesResponse?.data[0].permissions?.filter((x) =>
-        x?.slug?.includes('write')
-      )?.length
-    : 0;
+
+  React.useEffect(() => {
+    if (rolesResponse?.data?.length > 0) {
+      const filteredList = rolesResponse?.data[0].permissions?.filter((x) =>
+        x.code
+          .toLowerCase()
+          .includes(searchInput?.toLowerCase().replace(' ', ''))
+      );
+      if (filteredList?.length > 0) {
+        setFilteredAccessList(filteredList);
+      }
+    }
+  }, [searchInput]);
+
+  const fullAccess =
+    rolesResponse?.data?.length > 0
+      ? rolesResponse?.data[0].permissions?.length
+      : 0;
+  const readAccess =
+    rolesResponse?.data?.length > 0
+      ? rolesResponse?.data[0].permissions?.filter((x) =>
+          x?.slug?.includes('read')
+        )?.length
+      : 0;
+  const writeAccess =
+    rolesResponse?.data?.length > 0
+      ? rolesResponse?.data[0].permissions?.filter((x) =>
+          x?.slug?.includes('write')
+        )?.length
+      : 0;
   const renderPermissionItem = (item: MemberRole) => {
     const readAccess = item?.slug?.includes('read');
     const writeAccess = item?.slug?.includes('write');
@@ -139,7 +166,7 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleId }) => {
           ref={inputRef}
           placeholder={'Search by role name'}
           placeholderTextColor={
-            theme.enableEdit ? '#808285' : theme.input.placeHolder
+            theme.enableEdit ? theme.input.placeHolder : '#BFC0C2'
           }
         />
       </View>
@@ -169,8 +196,8 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleId }) => {
         contentContainerStyle={[styles.container2]}
         scrollEnabled={true}
       >
-        {rolesResponse?.data &&
-          rolesResponse?.data[0].permissions?.map((item: MemberRole) =>
+        {rolesResponse?.data?.length > 0 &&
+          accessList?.map((item: MemberRole) =>
             renderPermissionItem(item)
           )}
       </ScrollView>
@@ -217,6 +244,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 38,
     marginRight: 20,
+    marginBottom: 10,
   },
   item: {
     flexDirection: 'row',
