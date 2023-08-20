@@ -5,6 +5,11 @@ import {
   sentTeamInvite,
   TeamInvitesRequest,
   UpdateRoleRequest,
+  UpdateTeamInvitesRequest,
+  UpdateTeamInviteResponse,
+  RolesAndPermissionsRequest,
+  RoleByIDsRequest,
+  RoleByIDsResponse,
 } from './model';
 
 export const sentTeamsInvitesApi = Api.injectEndpoints({
@@ -32,6 +37,18 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    updateTeamMemberInvite: builder.mutation<
+    UpdateTeamInviteResponse,
+    UpdateTeamInvitesRequest
+  >({
+    query(params) {
+      return {
+        url: `teamMember/create`,
+        method: 'POST',
+        body: params,
+      };
+    },
+  }),
     updateInviteStatus: builder.mutation<string, string>({
       query(id) {
         return {
@@ -72,6 +89,24 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    getRolesAndPermissions: builder.query<string, RolesAndPermissionsRequest>({
+      query(args) {
+        return {
+          url: 'workspaces/roles/permissions',
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
+    getRoleByIDs: builder.query<RoleByIDsResponse, RoleByIDsRequest>({
+      query(args) {
+        return {
+          url: 'workspaces/roles/details',
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -83,4 +118,8 @@ export const {
   useReinviteTeamMemberMutation,
   useRevokeTeamMemberMutation,
   useUpdateTeamMemberRoleMutation,
+  useUpdateTeamMemberInviteMutation,
+  useLazyGetRolesAndPermissionsQuery,
+  useLazyGetRoleByIDsQuery,
+  
 } = sentTeamsInvitesApi;

@@ -15,12 +15,13 @@ import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
-import { Modal, StyleSheet} from 'react-native';
+import { Modal, StyleSheet } from 'react-native';
 import { TeamMember } from '@zonofi/seller-rtk-store';
 import { TeamMembersDetails } from './TeamMemberDetails';
-import {Divisions} from './Divisions'
+import { Divisions } from './Divisions';
+import { RolesAndAccess } from './RolesAndAccess';
 
-const divisions =  [
+const divisions = [
   {
     id: '1',
     name: 'Medicine',
@@ -108,9 +109,7 @@ export const TeamMemberDetailsDrawer: React.FC<
           }
         />
       ),
-      tabView:
-        <Divisions divisions={divisions}/>
-       
+      tabView: <Divisions divisions={divisions} />,
     },
     {
       tabOption: (focus: boolean) => (
@@ -128,12 +127,9 @@ export const TeamMemberDetailsDrawer: React.FC<
           width={123}
         />
       ),
-      tabView:
-        //   <TeamMemberList
-        //     data={teamMemberData}
-        //     isLoading={TeamMemberTeamMember.isFetching}
-        //   />
-        null,
+      tabView: (
+        <RolesAndAccess roleId={teamMember?.teamMemberRole[0]?.id ?? ''} />
+      ),
     },
   ];
 
@@ -183,7 +179,6 @@ export const TeamMemberDetailsDrawer: React.FC<
           subHeader={''}
           onClose={closeDrawer}
         />
-
         <TabNavigator TabList={tabs} setSelectedTab={setSelectedTab} />
       </Drawer>
     </Modal>

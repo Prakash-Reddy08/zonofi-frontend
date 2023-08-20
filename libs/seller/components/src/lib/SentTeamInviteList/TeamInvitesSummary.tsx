@@ -8,7 +8,7 @@ import Popup from 'reactjs-popup';
 import FloatingTextInput from '../FloatingTextInput';
 import SelectDropDown from '../Settings/selectDropDown';
 import _ from 'lodash';
-
+import { useUpdateTeamMemberInviteMutation } from '@zonofi/seller-rtk-store';
 interface TeamInvitesSummaryProps {
   setSearchInput: (text: string) => void;
   isAddedTeamMember: boolean;
@@ -30,8 +30,8 @@ export const TeamInvitesSummary: React.FC<TeamInvitesSummaryProps> = ({
   userCount,
 }) => {
   const currentTheme = useContext(ThemeContext);
-  const theme2 = useTheme() as any;
   const { theme } = currentTheme;
+  const theme2 = useTheme() as any;
   const [openModal, setOpenModal] = useState(false);
   const [saveActive, setSaveActive] = useState(false);
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
@@ -47,7 +47,9 @@ export const TeamInvitesSummary: React.FC<TeamInvitesSummaryProps> = ({
   const [typeDropDownShown, setTypeDropDownShown] = useState(false);
   const inputRef = useRef(null) as any;
   const popupRef = useRef() as any;
-  const [popupActive, setPopupActive] = useState(true)
+  const [popupActive, setPopupActive] = useState(true);
+  const [updateTeamMember, updateTeamMemberResponse] =
+    useUpdateTeamMemberInviteMutation();
 
   useEffect(() => {
     // Focus on the input field when the component mounts
@@ -66,13 +68,12 @@ export const TeamInvitesSummary: React.FC<TeamInvitesSummaryProps> = ({
       setSaveActive(false);
     }
   }, [teamDetails]);
-  
 
   useEffect(() => {
-   if (!roleDropDownShown && !typeDropDownShown) {
-    setPopupActive(true)
-   }
-  },[roleDropDownShown, typeDropDownShown])
+    if (!roleDropDownShown && !typeDropDownShown) {
+      setPopupActive(true);
+    }
+  }, [roleDropDownShown, typeDropDownShown]);
 
   const renderButton = (text: string, height: number, width: number) => {
     const gradientColor = saveActive
@@ -295,7 +296,9 @@ export const TeamInvitesSummary: React.FC<TeamInvitesSummaryProps> = ({
             onChangeText={(text) => setSearchInput(text)}
             ref={inputRef}
             placeholder={'Search by name and mobile number'}
-            placeholderTextColor={'rgba(0,0,0,0.5)'}
+            placeholderTextColor={
+              theme.enableEdit ? '#808285' : theme.input.placeHolder
+            }
           />
         </View>
         <Popup

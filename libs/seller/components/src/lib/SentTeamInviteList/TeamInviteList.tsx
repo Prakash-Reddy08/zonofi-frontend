@@ -43,60 +43,82 @@ enum ActionType {
 }
 
 const getBackgrounds = (enableEdit: boolean) => {
- return enableEdit ?  [
-  colors.colorVarient.varientA,
-  colors.colorVarient.varientB,
-  colors.colorVarient.varientC,
-  colors.colorVarient.varientD,
-  colors.colorVarient.varientE,
-  colors.colorVarient.varientF,
-  colors.colorVarient.varientG,
-  colors.colorVarient.varientH,
-  colors.colorVarient.varientI,
-  colors.colorVarient.varientJ,
-  colors.colorVarient.varientK,
-]
-: [
-  { background: '#DBD1F5', color: '#24118A' },
-  { background: '#EFFBDA', color: '#7AA049' },
-  { background: '#F6DDD4', color: '#A38E4E' },
-  { background: '#DEF0FC', color: '#862E29' },
-  { background: '#FDF6D6', color: '#5E9A75' },
-  { background: '#F9E9D4', color: '#8D532F' },
-  { background: '#F1D5D6', color: '#862E29' },
-  { background: '#F1EFE6', color: '#A38E4E' },
-  { background: '#DFFBEF', color: '#5E9A75' },
-];
-}
+  return enableEdit
+    ? [
+        colors.colorVarient.varientA,
+        colors.colorVarient.varientB,
+        colors.colorVarient.varientC,
+        colors.colorVarient.varientD,
+        colors.colorVarient.varientE,
+        colors.colorVarient.varientF,
+        colors.colorVarient.varientG,
+        colors.colorVarient.varientH,
+        colors.colorVarient.varientI,
+        colors.colorVarient.varientJ,
+        colors.colorVarient.varientK,
+      ]
+    : [
+        { background: '#DBD1F5', color: '#24118A' },
+        { background: '#EFFBDA', color: '#7AA049' },
+        { background: '#F6DDD4', color: '#A38E4E' },
+        { background: '#DEF0FC', color: '#862E29' },
+        { background: '#FDF6D6', color: '#5E9A75' },
+        { background: '#F9E9D4', color: '#8D532F' },
+        { background: '#F1D5D6', color: '#862E29' },
+        { background: '#F1EFE6', color: '#A38E4E' },
+        { background: '#DFFBEF', color: '#5E9A75' },
+      ];
+};
 
-export const getTag = (mainText: string, truncate: number, enableEdit: boolean) => {
-  const backGrounds = getBackgrounds(enableEdit)
-    const bgColor = backGrounds[hash(mainText, backGrounds.length)];
-    return (
-      <View
-        style={[
+export const getTag = (
+  mainText: string,
+  truncate: number,
+  enableEdit: boolean,
+  isEdit?: boolean,
+  onDelete?: () => void
+) => {
+  const backGrounds = getBackgrounds(enableEdit);
+  const bgColor = backGrounds[hash(mainText, backGrounds.length)];
+  return (
+    <View
+      style={[
+        //@ts-ignore
+        {
           //@ts-ignore
-          {
-            //@ts-ignore
-            backgroundColor: enableEdit? bgColor : bgColor.background,
-            borderColor: enableEdit ? bgColor : 'transparent',
-          },
-          styles.tagContainer,
-          { width: 'auto', height: 14 },
+          backgroundColor: enableEdit ? bgColor : bgColor.background,
+          borderColor: enableEdit ? bgColor : 'transparent',
+        },
+        styles.tagContainer,
+        { width: 'auto', height: 14 },
+      ]}
+    >
+      <Text
+        style={[
+          styles.tagText,
+          //@ts-ignore
+          { color: enableEdit ? colors.white.color : bgColor?.color },
         ]}
       >
-        <Text
-          style={[
-            styles.tagText,
-            //@ts-ignore
-            { color: enableEdit ? colors.white.color : bgColor?.color },
-          ]}
+        {titleTruncate(mainText, truncate)}
+      </Text>
+      {isEdit && (
+        <TouchableOpacity
+          style={styles.circle}
+          onPress={() => {
+            onDelete();
+          }}
         >
-          {titleTruncate(mainText, truncate)}
-        </Text>
-      </View>
-    );
-  };
+          <Icon
+            type="entypo"
+            name="cross"
+            size={9}
+            color={colors.white.color}
+          />
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+};
 
 export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
@@ -574,7 +596,7 @@ const styles = StyleSheet.create({
   flexRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-start'
+    justifyContent: 'flex-start',
   },
   title: {
     marginRight: 4,
@@ -641,5 +663,14 @@ const styles = StyleSheet.create({
     width: 191,
     borderRadius: 4,
     flexDirection: 'column',
+  },
+  circle: {
+    marginHorizontal: 5,
+    height: 10,
+    width: 10,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.manatee.color,
   },
 });

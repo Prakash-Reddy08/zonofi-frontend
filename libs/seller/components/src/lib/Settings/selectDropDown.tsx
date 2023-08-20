@@ -36,6 +36,8 @@ interface selectDropDownProps {
   disabled?: boolean;
   labelStyles?: StyleProp<TextStyle>;
   textStyles?: StyleProp<TextStyle>;
+  isSearchDropdown?: boolean;
+  searchText?: (text: string) => void;
 }
 
 const SelectDropDown: React.FC<selectDropDownProps> = ({
@@ -51,6 +53,8 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   disabled = false,
   labelStyles,
   textStyles,
+  isSearchDropdown,
+  searchText,
   value,
 }) => {
   const theme2 = useTheme() as any;
@@ -138,14 +142,17 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   { color: theme.text.primary },
                   textStyles,
                 ]}
-                underlineColorAndroid="transparent"
+                onChangeText={(text) =>{
+                  console.log('search47', text)
+                   searchText(text)}}
+                // underlineColorAndroid="transparent"
                 onFocus={handleFocus}
                 onBlur={handleBlur}
-                editable={false}
+                editable={isSearchDropdown ? true : false}
               />
             </View>
 
-            {!disabled && (
+            {!disabled && !isSearchDropdown && (
               <Icon
                 type="antdesign"
                 name={showDropdown && !disabled ? 'caretup' : 'caretdown'}
@@ -295,7 +302,6 @@ const styles = EStyleSheet.create({
   selectedStyle: {
     fontSize: `${TEXT_FONT_SIZE}rem`,
     fontFamily: 'Avenir-Medium',
-    color: 'black',
     width: '100%',
     paddingLeft: '18rem',
     marginTop: -20,

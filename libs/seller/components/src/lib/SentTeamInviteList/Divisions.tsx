@@ -1,9 +1,13 @@
 import React, { useContext, useState } from 'react';
-import { TeamMember, UserType } from '@zonofi/seller-rtk-store';
-import { StyleSheet, View, Text, Image, TouchableOpacity } from 'react-native';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetDivisionsQuery,
+} from '@zonofi/seller-rtk-store';
+import { StyleSheet, View, Text } from 'react-native';
+import SelectDropDown from '../Settings/selectDropDown';
 import {
   ThemeContext,
-  imageTitle,
   Button,
   fontConfig,
   colors,
@@ -17,9 +21,33 @@ interface DivisionsProps {
 export const Divisions: React.FC<DivisionsProps> = ({ divisions }) => {
   const [isEdit, setIsEdit] = useState(false);
   const currentTheme = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = currentTheme;
+  const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
+  const [divisionsDropDownShown, setDivisionsDropDownShown] = useState(false);
+  const [selectedDivisionCodes, setSelectedDivisionCodes] = useState<string[]>(
+    []
+  );
+  const [selectedDivision, setSelectedDivision] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [divisionsList, setDivisionsList] = useState<string[]>([])
 
   const saveChanges = () => {};
+
+  React.useEffect(() => {
+    fetchDivisions({ workspaceId: workspaceId });
+  }, []);
+
+  React.useEffect(() => {
+    if (divisionsResponse?.data?.divisions) {
+      setDivisionsList(divisionsResponse?.data?.divisions?.map((y) => y.name))
+    }
+  },[divisionsResponse])
+
+  const onDeleteDivision = () => {
+    console.log('hfb', divisionsResponse?.data?.divisions);
+  };
+  console.log('searchInput', searchInput);
 
   return (
     <View style={styles.container}>
@@ -36,15 +64,67 @@ export const Divisions: React.FC<DivisionsProps> = ({ divisions }) => {
           Divisions
         </Text>
         <View
-          style={{
-            flexDirection: 'row',
-            height: 'auto',
-            flexWrap: 'wrap',
-            width: 'auto',
-            maxWidth: '100%',
-          }}
+          style={[
+            styles.border,
+            { borderColor: isEdit ? '#29346280' : 'transparent' },
+          ]}
         >
-          {divisions.map((item) => getTag(item.name, 12, theme?.enableEdit))}
+          <View
+            style={{
+              flexDirection: 'row',
+              height: 'auto',
+              flexWrap: 'wrap',
+              width: 'auto',
+              maxWidth: '100%',
+            }}
+          >
+            {divisions.map((item) =>
+              getTag(item.name, 12, theme?.enableEdit, isEdit, onDeleteDivision)
+            )}
+          </View>
+          {isEdit && (
+            <SelectDropDown
+              data={divisionsList ?? []}
+              title="Enter division name"
+              containerStyles={[
+                styles.selectContainerStyle,
+                { borderColor: 'transparent' },
+              ]}
+              disabled={!isEdit}
+              isSearchDropdown={true}
+              dropDownContainerStyles={[styles.dropDownContainerStyles]}
+              showDropdown={divisionsDropDownShown}
+              setShowDropdown={setDivisionsDropDownShown}
+              selectedValue={
+                searchInput?.length > 0 ? searchInput : selectedDivision
+                
+              }
+              searchText={(x: string) => {
+                setSearchInput(x);
+                setSelectedDivision(x);
+                const divisionsList = divisionsResponse?.data?.divisions
+                ?.filter((x) => x.name.toLowerCase().includes(searchInput.toLowerCase()))
+                .map((y) => y.name)
+                setDivisionsList(divisionsList)
+              }}
+              labelStyles={{
+                color: '#BFC0C2',
+                zIndex: -1,
+              }}
+              changeSelected={(v: string) => {
+                setSelectedDivision(v);
+                const divisionCode = divisionsResponse?.data?.divisions?.find(
+                  (x) => x.name === v
+                ).code;
+                setSelectedDivisionCodes([
+                  ...selectedDivisionCodes,
+                  divisionCode,
+                ]);
+                setSearchInput('');
+              }}
+              onOpen={() => {}}
+            />
+          )}
         </View>
       </View>
       <View style={styles.button}>
@@ -87,5 +167,27 @@ const styles = StyleSheet.create({
     color: colors.white.color,
     fontSize: 16,
     textAlign: 'center',
+  },
+  border: {
+    borderStyle: 'solid',
+    borderWidth: 1,
+    height: 'auto',
+    paddingHorizontal: 10,
+    paddingTop: 10,
+    borderRadius: 8,
+    width: '100%',
+  },
+  selectContainerStyle: {
+    height: 50,
+    width: 410,
+    marginTop: 20,
+    paddingRight: 6,
+    marginBottom: -25,
+    marginLeft: -14,
+  },
+  dropDownContainerStyles: {
+    width: 435,
+    borderColor: '#29346280',
+    zIndex: 420000000,
   },
 });

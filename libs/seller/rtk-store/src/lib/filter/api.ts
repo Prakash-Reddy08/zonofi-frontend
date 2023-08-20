@@ -31,6 +31,7 @@ export const filtersApi = Api.injectEndpoints({
         };
       },
     }),
+
     filterProductsList: builder.query<
       {
         facets: ProductsFacets[];

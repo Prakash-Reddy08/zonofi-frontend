@@ -23,8 +23,7 @@ export enum ListInputItemOptions {
   cfaCustomers = 'Customers',
   importSources = 'Import Sources',
   returnStatus = 'Order Status',
-  batchNumbers = 'Batch Numbers'
-  
+  batchNumbers = 'Batch Numbers',
 }
 
 export enum StringInputItemOptions {
@@ -66,7 +65,7 @@ export type BooleanInputItem = {
 };
 
 export type CalendarInputItem = {
-  [key : string]: string;
+  [key: string]: string;
 };
 
 export interface InputItem {
@@ -133,10 +132,10 @@ export interface ProductsDivisions {
 }
 export enum UserType {
   CFA = 'CFA',
-  SALES = 'Sales'
+  SALES = 'Sales',
 }
 
-export interface TeamMemberRole {
+export interface MemberRole {
   id: string;
   createdDate: string;
   updatedDate: string;
@@ -147,18 +146,30 @@ export interface TeamMemberRole {
   code: string;
 }
 
+export interface TeamMemberRole {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  title: string;
+  slug: string;
+  isActive: boolean;
+  description: string;
+  parentRoleId: any;
+  permissions: MemberRole[];
+}
+
 export interface Cfas {
   id: string;
-    createdDate: string;
-    updatedDate: string;
-    isDefault: boolean;
-    supCode: any;
-    isActive: boolean;
-    startDate: any;
-    endDate: any;
-    workspaceId: string;
-    teamMemberId: string;
-    fulfillmentLocationId: string;
+  createdDate: string;
+  updatedDate: string;
+  isDefault: boolean;
+  supCode: any;
+  isActive: boolean;
+  startDate: any;
+  endDate: any;
+  workspaceId: string;
+  teamMemberId: string;
+  fulfillmentLocationId: string;
 }
 
 interface Divisions {
@@ -195,8 +206,8 @@ export interface TeamMember {
     companyName: string;
   };
   teamMemberRole: TeamMemberRole[];
-  cfas: Cfas[]
-  divisions: Divisions[]
+  cfas: Cfas[];
+  divisions: Divisions[];
 }
 
 interface CustomerGroup {
