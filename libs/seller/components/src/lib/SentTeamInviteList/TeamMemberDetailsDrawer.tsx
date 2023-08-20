@@ -85,7 +85,7 @@ export const TeamMemberDetailsDrawer: React.FC<
     setSelectedTab(0);
     onClose();
   };
-  console.log('id47', teamMember?.teamMemberRole[0])
+  
   const tabs = [
     {
       tabOption: (focus: boolean) => (
