@@ -71,12 +71,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [fetchProducts] = useGetProductsListMutation();
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-
-  // const [openCalender, setOpenCalender] = useState(false);
-  // const [dateSelectionRange, setDateSelectionRange] = useState({
-  //   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-  //   endDate: new Date(moment().format('YYYY-MM-DD')),
-  // });
   const [showSearchCard, setShowSearchCard] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
@@ -156,7 +150,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           acc = [newReturnData, ...acc];
         }
 
-        const curr = acc[0];
+        const curr = index === -1 ? acc[0] : acc[index];
 
         if (curr.deleted) {
           curr.deleted = false;
@@ -167,19 +161,22 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             curr.batches = [];
           }
           curr.batches?.push(item);
-          if (
-            isSearch &&
-            selectedCategory === 'batch' &&
-            searchKeys.includes(batchCode.toLowerCase())
-          ) {
-            curr.selectedBatch = item;
-            curr.selectedInvoice =
-              invoiceLines && !_.isEmpty(invoiceLines)
-                ? invoiceLines[0]
-                : undefined;
-          }
         }
-        acc[0] = curr;
+        if (
+          batchCode === curr.selectedBatch.batchCode ||
+          searchKeys?.includes(batchCode.toLowerCase())
+        ) {
+          curr.selectedBatch = item;
+          curr.selectedInvoice =
+            invoiceLines && !_.isEmpty(invoiceLines)
+              ? invoiceLines[0]
+              : undefined;
+        }
+        if (index === -1) {
+          acc[0] = curr;
+        } else {
+          acc[index] = curr;
+        }
         return acc;
       }, returnLines);
 
@@ -219,13 +216,14 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         const temp = returnLines.map((x) => {
           return {
             ...x,
-            returnType:
-              x.returnType || (x.selectedBatch.category === 'E' ? 'IP' : 'NS'),
-            status: ['ACCEPTED', 'REJECTED'].includes(x.status)
+            returnType: x.returnType || AllReturnTypes.NotSold,
+            status: (
+              Object.values(ReturnOrderLineStatusEnum) as string[]
+            ).includes(x.status)
               ? x.status
               : x.selectedBatch.category === 'E'
-              ? 'ACCEPTED'
-              : 'REJECTED',
+              ? ReturnOrderLineStatusEnum.Accepted
+              : ReturnOrderLineStatusEnum.Rejected,
           };
         });
         setReturnLines(temp);
@@ -352,8 +350,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             ?.filter((currLine) => !currLine?.deleted && !currLine.isParent)
             ?.map(
               (x) =>
-                x?.selectedInvoice?.listPrice ||
-                Number(x?.selectedBatch?.listPrice) * x.quantity
+                (x?.selectedInvoice?.listPrice ||
+                  Number(x?.selectedBatch?.listPrice)) * x.quantity
             )
         )}
         skuCount={
@@ -396,12 +394,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 ListInputItemOptions.returnLineStatus,
               ],
             }}
-            // calendar={{
-            //   open: openCalender,
-            //   setOpen: setOpenCalender,
-            //   dateSelectionRange: dateSelectionRange,
-            //   setDateSelectionRange: setDateSelectionRange,
-            // }}
           />
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>

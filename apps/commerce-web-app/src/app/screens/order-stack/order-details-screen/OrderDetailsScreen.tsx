@@ -133,11 +133,10 @@ export const OrderDetailsScreen: React.FC = () => {
         pts={getFormattedAmount(Number(item?.unitPrice))}
         tax={`${getFormattedAmount(
           Number(item.linePriceWithTax) - Number(item.linePrice)
-        )} ${
-          item.taxLines && !_.isEmpty(item.taxLines)
-            ? `(${item.taxLines[0]?.taxCategory})`
-            : ''
-        }`}
+        )} ${item.taxLines && !_.isEmpty(item.taxLines)
+          ? `(${item.taxLines[0]?.taxCategory})`
+          : ''
+          }`}
         orderedAmt={getFormattedAmount(Number(item?.proratedLinePriceWithTax))}
         orderedQty={item?.quantity}
         invoicedItems={item?.invoiceLineSummary?.invoicedItem || 0}
@@ -152,7 +151,7 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateHeaderVisible(true));
       navigate(
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES.ORDERS_LIST,
+        ALL_ROUTES.ORDERS_LIST,
         {
           state: location.state,
         }
@@ -353,7 +352,10 @@ export const OrderDetailsScreen: React.FC = () => {
     }
     addToCartAPI({
       body: {
-        customerId: principalWorkspaceDetails?.inviteId || selectedCustomer?.id,
+        customerId: principalWorkspaceDetails?.inviteId ||
+          selectedCustomer?.id ||
+          response?.data?.customerId ||
+          ordersEnterlistResponse?.data?.customerId,
         sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
         lines: lines,
       },
