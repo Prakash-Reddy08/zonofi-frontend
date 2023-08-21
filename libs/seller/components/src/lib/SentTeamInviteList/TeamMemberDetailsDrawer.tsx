@@ -21,52 +21,6 @@ import { TeamMembersDetails } from './TeamMemberDetails';
 import { Divisions } from './Divisions';
 import { RolesAndAccess } from './RolesAndAccess';
 
-const divisions = [
-  {
-    id: '1',
-    name: 'Medicine',
-  },
-  {
-    id: '2',
-    name: 'Skin Care',
-  },
-  {
-    id: '3',
-    name: 'Treatments',
-  },
-  {
-    id: '4',
-    name: 'Fitness',
-  },
-  {
-    id: '5',
-    name: 'Surgical',
-  },
-  {
-    id: '6',
-    name: 'Covid',
-  },
-  {
-    id: '7',
-    name: 'Mom & Baby',
-  },
-  {
-    id: '8',
-    name: 'Ayurvedic',
-  },
-  {
-    id: '9',
-    name: 'Diabetes',
-  },
-  {
-    id: '10',
-    name: 'Eye Care',
-  },
-  {
-    id: '11',
-    name: 'Dental',
-  },
-];
 export interface TeamMemberDetailsDrawerProps {
   open: boolean;
   onClose: () => void;
@@ -85,7 +39,7 @@ export const TeamMemberDetailsDrawer: React.FC<
     setSelectedTab(0);
     onClose();
   };
-  
+
   const tabs = [
     {
       tabOption: (focus: boolean) => (
@@ -109,7 +63,12 @@ export const TeamMemberDetailsDrawer: React.FC<
           }
         />
       ),
-      tabView: <Divisions divisions={divisions} />,
+      tabView: (
+        <Divisions
+          divisions={teamMember?.divisions}
+          teamMemberId={teamMember?.id}
+        />
+      ),
     },
     {
       tabOption: (focus: boolean) => (
@@ -133,34 +92,7 @@ export const TeamMemberDetailsDrawer: React.FC<
     },
   ];
 
-  useEffect(() => {
-    //   if (createOrUpdateResponse?.isSuccess) {
-    //     dispatch(
-    //       showToast({
-    //         canDisplay: true,
-    //         message: !_.isEmpty(TeamMemberId)
-    //           ? 'TeamMember updated successfully'
-    //           : 'TeamMember created successfully',
-    //         responseStatus: 'SUCCESS',
-    //         type: ErrorVariants.SUCCESS,
-    //       })
-    //     );
-    //     closeDrawer();
-    //     setDetails(emptyState);
-    //   } else if (createOrUpdateResponse.isError) {
-    //     dispatch(
-    //       showToast({
-    //         canDisplay: true,
-    //         //@ts-ignore
-    //         message: !_.isEmpty(TeamMemberId)
-    //           ? 'Error updating TeamMember'
-    //           : 'Error creating TeamMember',
-    //         responseStatus: 'ERROR',
-    //         type: ErrorVariants.DANGER,
-    //       })
-    //     );
-    //   }
-  }, []);
+  const tabsList = teamMember?.userType === 'CFA' ? [tabs[0], tabs[2]] : tabs;
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -179,33 +111,10 @@ export const TeamMemberDetailsDrawer: React.FC<
           subHeader={''}
           onClose={closeDrawer}
         />
-        <TabNavigator TabList={tabs} setSelectedTab={setSelectedTab} />
+        <TabNavigator TabList={tabsList} setSelectedTab={setSelectedTab} />
       </Drawer>
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  drawer: {
-    width: '35%',
-    backgroundColor: colors.darkGunmetal.color,
-    borderColor: colors.onyx.color,
-  },
-  container: {
-    paddingHorizontal: '3%',
-    paddingVertical: '1%',
-    justifyContent: 'space-between',
-    height: '75%',
-  },
-  divider: {
-    backgroundColor: colors.davysGrey.primary,
-    height: 1,
-    marginVertical: 20,
-  },
-  image: {
-    height: 16,
-    width: 16,
-  },
-});
 
 export default TeamMemberDetailsDrawer;

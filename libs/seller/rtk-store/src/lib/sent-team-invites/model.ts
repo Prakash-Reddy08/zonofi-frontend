@@ -109,7 +109,7 @@ interface TeamMember {
 
 interface TeamMemberDetails {
   reportingManagerCode?: string;
-  employeeCode?: string;
+  employeeCode: string;
   employeeName: string;
   HQCode?: string;
   plantId?: string;
@@ -135,13 +135,31 @@ export interface UpdateTeamInviteResponse {
 }
 
 export interface RolesAndPermissionsRequest {
-  includePermissions: boolean;
+  includePermissions?: boolean;
 }
 
 export interface RoleByIDsRequest {
   roleIds: string;
 }
-
+export interface Slug {
+  id: string;
+  title: string;
+  slug: string;
+}
 
 export type RoleByIDsResponse = TeamMemberRole[];
+export interface Permission {
+  code: string;
+  slugs: Slug[]
+}
+export interface Roles {
+  id: string;
+    title: string;
+    slug: string;
+    description: string;
+    permissions: Permission[];
+} 
+export interface  RolesAndPermissionsResponse {
+  roles: Roles[]
+}
 

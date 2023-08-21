@@ -366,7 +366,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       height: 'auto',
                       flexWrap: 'wrap',
                       width: 'auto',
-                      maxWidth: 440,
+                      maxWidth: 460,
                     }}
                   >
                     {divisions
@@ -562,6 +562,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         open={modal}
         onClose={() => setModal(false)}
         teamMember={selectedTeamMember}
+        
       />
     </>
   );

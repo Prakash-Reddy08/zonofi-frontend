@@ -10,6 +10,7 @@ import {
   RolesAndPermissionsRequest,
   RoleByIDsRequest,
   RoleByIDsResponse,
+  RolesAndPermissionsResponse,
 } from './model';
 
 export const sentTeamsInvitesApi = Api.injectEndpoints({
@@ -89,7 +90,7 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
-    getRolesAndPermissions: builder.query<string, RolesAndPermissionsRequest>({
+    getRolesAndPermissions: builder.query<RolesAndPermissionsResponse, RolesAndPermissionsRequest>({
       query(args) {
         return {
           url: 'workspaces/roles/permissions',

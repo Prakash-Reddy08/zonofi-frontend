@@ -78,7 +78,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
       >
         <TeamInvitesHeader
           setSearchInput={setSearchInput}
-          isAddedTeamMember={false}
+          isAddedTeamMember={() => {}}
           userCount={teamMembersResponse?.data?.length ?? 0}
           handleKeyDown={handleKeyDown}
           handleSearchInput={() => {

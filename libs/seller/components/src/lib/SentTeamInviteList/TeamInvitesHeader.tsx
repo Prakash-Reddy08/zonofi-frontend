@@ -1,6 +1,12 @@
 import { ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
@@ -8,10 +14,15 @@ import Popup from 'reactjs-popup';
 import FloatingTextInput from '../FloatingTextInput';
 import SelectDropDown from '../Settings/selectDropDown';
 import _ from 'lodash';
-import { useUpdateTeamMemberInviteMutation } from '@zonofi/seller-rtk-store';
+import {
+  useLazyGetRolesAndPermissionsQuery,
+  useUpdateTeamMemberInviteMutation,
+  getWorkspaceId,
+  useAppSelector
+} from '@zonofi/seller-rtk-store';
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
-  isAddedTeamMember: boolean;
+  isAddedTeamMember: () => void;
   userCount: number;
   handleKeyDown: () => void;
   handleSearchInput: () => void;
@@ -23,6 +34,7 @@ interface TeamDetails {
   emailAdress: string;
   role: string;
   type: string;
+  employeeCode: string;
 }
 
 export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
@@ -31,40 +43,48 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   isAddedTeamMember,
   userCount,
   handleSearchInput,
-  searchInput
+  searchInput,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const theme2 = useTheme() as any;
   const [openModal, setOpenModal] = useState(false);
   const [saveActive, setSaveActive] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId)
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
     fullName: '',
     mobileNumber: '',
     emailAdress: '',
     role: '',
     type: '',
+    employeeCode: '',
   });
   const userTypeOptions = ['CFA', 'Sales'];
-  const userRoleOptions = ['Admin', 'Manager', 'Operator', 'User'];
+
   const [roleDropDownShown, setRoleDropDownShown] = useState(false);
   const [typeDropDownShown, setTypeDropDownShown] = useState(false);
   const inputRef = useRef(null) as any;
   const popupRef = useRef() as any;
   const [popupActive, setPopupActive] = useState(true);
   const [updateTeamMember, updateTeamMemberResponse] =
-    useUpdateTeamMemberInviteMutation();
-  
-    
+  useUpdateTeamMemberInviteMutation();
+  const [getRoles, rolesResponse] = useLazyGetRolesAndPermissionsQuery();
+  const [role, setRole] = useState('');
+
+  const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
+
   useEffect(() => {
     // Focus on the input field when the component mounts
     inputRef?.current?.focus();
+    getRoles({});
   }, []);
+
   useEffect(() => {
     if (
       teamDetails?.fullName?.length > 2 &&
       teamDetails.mobileNumber?.length === 10 &&
       teamDetails.emailAdress?.length > 5 &&
+      teamDetails?.employeeCode?.length > 3 &&
       !_.isEmpty(teamDetails?.role) &&
       !_.isEmpty(teamDetails?.type)
     ) {
@@ -79,8 +99,30 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       setPopupActive(true);
     }
   }, [roleDropDownShown, typeDropDownShown]);
+  console.log("saveActive", saveActive)
+  const saveChanges = () => {
+    console.log('hey27')
+    if (saveActive) {
+      updateTeamMember({
+        workspaceId,
+        email: teamDetails?.emailAdress,
+        phone: `09${teamDetails?.mobileNumber}`,
+        userType: teamDetails?.type,
+        teamMemberDetails: {
+          employeeName: teamDetails?.fullName,
+          employeeCode: teamDetails?.employeeCode,
+          roleIds: [role]
+        }
+      })
+    }
+  };
 
-  const saveChanges = () => {}
+  React.useEffect(() => {
+    if(updateTeamMemberResponse?.data?.status === 'updated') {
+      isAddedTeamMember()
+      setOpenModal(false)
+    }
+  },[updateTeamMemberResponse])
 
   const renderButton = (text: string, height: number, width: number) => {
     const gradientColor = saveActive
@@ -91,13 +133,12 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         colors={gradientColor}
         start={{ y: 0.0, x: 0.0 }}
         end={{ y: 0.0, x: 1.0 }}
-        style={[styles.linearGradient, { height, width }]}
+        style={[styles.linearGradient, { height, width, marginTop: -10,}]}
       >
         <Button
           uppercase={false}
           style={[styles.button, { height, width }]}
           disabled={saveActive}
-          onPress={() => saveChanges()}
         >
           <Text style={{ color: '#fff', letterSpacing: 0 }}>{text}</Text>
         </Button>
@@ -185,14 +226,21 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             { color: theme.text.primary },
           ]}
           // placeHolderText="Enter Mobile Number"
+          isMobileNumber
           title="Mobile Number"
           disabled={false}
+          countryCode={'+91 '}
           editable={true}
           keyboardType="numeric"
           value={teamDetails?.mobileNumber ?? ''}
-          onChangeText={(v) =>
-            setTeamDetails({ ...teamDetails, mobileNumber: v })
-          }
+          onChangeText={(v) => {
+            const phone = v.match(/\d+/g) || [];
+            let number = phone[0] || '';
+            if (number.length >= 10) {
+              number = number.substring(0, 10);
+            }
+            setTeamDetails({ ...teamDetails, mobileNumber: number });
+          }}
           titleActiveSize={14}
           titleInActiveSize={18}
         />
@@ -227,6 +275,37 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           titleActiveSize={14}
           titleInActiveSize={18}
         />
+        <FloatingTextInput
+          containerStyle={[
+            styles.inputContainerStyle,
+            {
+              borderColor: theme.input.border,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+          placeholderTextstyle={[
+            styles.placeholderTextstyle,
+            {
+              color: theme.input.placeHolder,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+          titleActiveColor="#9295a5"
+          titleInactiveColor="#9295a5"
+          textInputStyles={[
+            theme2.fonts.regular,
+            styles.textInputStyle,
+            { color: theme.text.primary },
+          ]}
+          // placeHolderText="Enter Email Address"
+          title="Employee Code"
+          value={teamDetails?.employeeCode ?? ''}
+          onChangeText={(v) =>
+            setTeamDetails({ ...teamDetails, employeeCode: v })
+          }
+          titleActiveSize={14}
+          titleInActiveSize={18}
+        />
         <SelectDropDown
           data={userRoleOptions}
           title="Role"
@@ -237,14 +316,16 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           setShowDropdown={setRoleDropDownShown}
           selectedValue={teamDetails?.role}
           changeSelected={(v) => {
+            const obj = rolesResponse?.data?.roles?.find((x) => x?.title === v);
             setTeamDetails({ ...teamDetails, role: v });
+            setRole(obj?.id);
           }}
           onOpen={() => setPopupActive(false)}
         />
         <SelectDropDown
           data={userTypeOptions}
           title="Type"
-          containerStyles={[styles.selectContainerStyle]}
+          containerStyles={[styles.selectContainerStyle, { marginBottom: 0 }]}
           disabled={false}
           dropDownContainerStyles={[styles.dropDownContainerStyles]}
           showDropdown={typeDropDownShown}
@@ -255,7 +336,12 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           }}
           onOpen={() => setPopupActive(false)}
         />
-        {renderButton('Create', 44, 298)}
+        <TouchableOpacity onPress={() => {
+          saveChanges()
+          console.log('ar27')
+          }}>
+           {renderButton('Create', 44, 298)}
+        </TouchableOpacity>
       </View>
     );
   };
@@ -310,19 +396,19 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             }
           />
           {searchInput?.length > 2 && (
-             <TouchableOpacity
-             style={styles.circle}
-             onPress={() => {
-               handleSearchInput()
-             }}
-           >
-             <Icon
-               type="entypo"
-               name="cross"
-               size={14}
-               color={colors.white.color}
-             />
-           </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.circle}
+              onPress={() => {
+                handleSearchInput();
+              }}
+            >
+              <Icon
+                type="entypo"
+                name="cross"
+                size={14}
+                color={colors.white.color}
+              />
+            </TouchableOpacity>
           )}
         </View>
         <Popup
@@ -392,9 +478,9 @@ const styles = StyleSheet.create({
   },
   linearGradient: {
     borderRadius: 6,
-    marginVertical: 8,
     justifyContent: 'center',
     alignItems: 'center',
+  
   },
   button: {
     height: 36,
@@ -419,7 +505,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     borderWidth: 1,
     borderStyle: 'solid',
-    height: 483,
+    height: 533,
     width: 330,
     borderRadius: 8,
     flexDirection: 'column',

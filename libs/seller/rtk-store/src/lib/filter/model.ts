@@ -175,9 +175,16 @@ export interface Cfas {
   fulfillmentLocationId: string;
 }
 
-interface Divisions {
+export interface Division_ {
   name: string;
+  headDivisionId: string;
   id: string;
+  createdDate: any;
+  updatedDate: any;
+  code: string;
+  stateId: null | any;
+  isDefault: boolean;
+  isActive: boolean;
 }
 enum InviteStatus {
   ACCEPT = 'A',
@@ -210,7 +217,7 @@ export interface TeamMember {
   };
   teamMemberRole: TeamMemberRole[];
   cfas: Cfas[];
-  divisions: Divisions[];
+  divisions: Division_[];
 }
 
 interface CustomerGroup {

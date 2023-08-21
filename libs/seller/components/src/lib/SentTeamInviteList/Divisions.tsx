@@ -3,6 +3,8 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetDivisionsQuery,
+  Division_,
+  useAssignTeamMemberToDivisionMutation
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
 import SelectDropDown from '../Settings/selectDropDown';
@@ -10,25 +12,32 @@ import { ThemeContext, Button, fontConfig, colors } from '@zonofi/shared';
 import { getTag } from './TeamInviteList';
 
 interface DivisionsProps {
-  divisions: any[];
+  divisions: Division_[];
+  teamMemberId: string;
 }
 
-export const Divisions: React.FC<DivisionsProps> = ({ divisions }) => {
+export const Divisions: React.FC<DivisionsProps> = ({ divisions, teamMemberId }) => {
   const [isEdit, setIsEdit] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = currentTheme;
   const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
   const [divisionsDropDownShown, setDivisionsDropDownShown] = useState(false);
-  const [selectedDivisionCodes, setSelectedDivisionCodes] = useState<string[]>(
+  const [selectedDivisions, setSelectedDivisions] = useState<string[]>(
     []
   );
+  const [assignTeamMember, assignTeamMemberResponse] =
+  useAssignTeamMemberToDivisionMutation();
   const [selectedDivision, setSelectedDivision] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [divisionsList, setDivisionsList] = useState<string[]>([]);
   const [divisions_, setDivisions] = useState([]);
 
-  const saveChanges = () => {};
+  const saveChanges = () => {
+    selectedDivisions.forEach((x)=> {
+      assignTeamMember({teamMemberId, divisionId: x})
+    })
+  };
 
   React.useEffect(() => {
     setDivisions(divisions);
@@ -102,9 +111,9 @@ export const Divisions: React.FC<DivisionsProps> = ({ divisions }) => {
                 setSelectedDivision(x);
                 const divisionsList = divisionsResponse?.data?.divisions
                   ?.filter((x) =>
-                    x.name.toLowerCase().includes(searchInput.toLowerCase())
+                    x?.name?.toLowerCase().includes(searchInput.toLowerCase())
                   )
-                  .map((y) => y.name);
+                  .map((y) => y?.name);
                 setDivisionsList(divisionsList);
               }}
               labelStyles={{
@@ -120,9 +129,9 @@ export const Divisions: React.FC<DivisionsProps> = ({ divisions }) => {
                 if (!isValueIncludes) {
                   setDivisions([...divisions_, { id: division?.id, name: v }]);
                 }
-                setSelectedDivisionCodes([
-                  ...selectedDivisionCodes,
-                  division?.code,
+                setSelectedDivisions([
+                  ...selectedDivisions,
+                  division.id,
                 ]);
                 setSearchInput('');
               }}
