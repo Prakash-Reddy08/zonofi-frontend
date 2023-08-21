@@ -25,6 +25,7 @@ export const cfaManualReturnConfig: Record<
   },
   invoiceNumber: {
     name: 'Invoice Number',
+    field: 'dropdownOrInput',
   },
   categoryExpiry: { name: 'Category & Expiry', field: 'multiLine' },
   quantity: {
