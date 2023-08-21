@@ -95,11 +95,12 @@ interface Props {
   pageSize?: number;
 }
 
-const PopupComponent = () => {
-  const [info, setInfo] = useState(false);
-  const title = 'title';
-  const details = 'Qty Multiplier field is mandatory';
+const QtyMultiplierPopup = () => {
   const { theme } = useContext(ThemeContext);
+  const [info, setInfo] = useState(false);
+  const title = 'QUANTITY MULTIPLIER';
+  const details =
+    'A factor to adjust inventory levels, considering factors like demand changes, supplier consistency, and seasonal trends.';
   return (
     <CustomPopUp
       icon={
@@ -123,7 +124,7 @@ const PopupComponent = () => {
             { backgroundColor: theme.primary },
             {
               padding: 10,
-              width: 200,
+              width: 250,
               shadowColor: colors.black.color,
               shadowOpacity: 0.08,
               shadowRadius: 12,
@@ -131,17 +132,17 @@ const PopupComponent = () => {
             },
           ]}
         >
-          {/* <Text
-          style={[
-            {
-              ...theme.fontConfig.bold,
-              color: theme.filter.text,
-            },
-            { letterSpacing: 1, fontSize: 10 },
-          ]}
-        >
-          {title}
-        </Text> */}
+          <Text
+            style={[
+              {
+                ...theme.fontConfig.bold,
+                color: theme.filter.text,
+              },
+              { letterSpacing: 1, fontSize: 10 },
+            ]}
+          >
+            {title}
+          </Text>
           <Text
             style={{
               ...theme.fontConfig.regular,
@@ -178,7 +179,7 @@ export const OrderGenerationForm = ({
     DropDownOptions | undefined
   >(salesDaysList[2]);
   const [qtyMultiplier, setQtyMultiplier] = useState('1.5');
- 
+
   useEffect(() => {
     getUserInfo({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -254,7 +255,7 @@ export const OrderGenerationForm = ({
             onChangeText={(text) => setQtyMultiplier(text)}
             inputHeight={38}
             isPadding={false}
-            IconComponent={<PopupComponent />}
+            IconComponent={<QtyMultiplierPopup />}
           />
         </View>
         <Divider
