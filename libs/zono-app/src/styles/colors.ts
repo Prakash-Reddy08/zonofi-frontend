@@ -23,6 +23,7 @@ export const colors = {
     grey: '#808285',
     grey25Opacity: '#DFE0E0',
     red: 'rgba(255, 0, 0, 1)',
+    grey75Opacity: '#9295A5',
     red10Opacity: 'rgba(255, 0, 0, 0.1)',
     steelBlue: '#4481B433',
     chineseWhite: 'rgba(223, 224, 224, 0.5)',
@@ -39,6 +40,6 @@ export const colors = {
     milkChocolate: '#8D532F',
     antiqueWhite: '#F9E9D4',
     palmLeaf: '#7AA049',
-    nyanza: '#EFFBDA'
+    nyanza: '#EFFBDA',
   },
 };

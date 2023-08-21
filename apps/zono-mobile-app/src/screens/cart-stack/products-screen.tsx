@@ -121,12 +121,11 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           <View style={{ width: ACTUAL_WIDTH }}>
             {productsResponse?.isLoading ? (
               <ActivityIndicator
-                color="#9295A5"
+                color={colors?.lightTheme?.grey75Opacity}
                 size={'large'}
                 style={[
-                  {
-                    height: '100%',
-                  },
+                  globalStyles.height32,
+                  globalStyles.flexColumnAlFlexStart,
                 ]}
               />
             ) : (
