@@ -16,6 +16,12 @@ export const cfaReturnDetailsConfig: Record<
     name: 'P. PTS',
     sortField: 'pts',
     alignment: 'flex-end',
+    headerExtra: {
+      type: 'info',
+      details:
+        'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
+      title: 'Potential PTS',
+    },
   },
   invoiceNumber: {
     name: 'Invoice Number',
