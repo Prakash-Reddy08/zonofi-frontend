@@ -184,12 +184,11 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             </TouchableOpacity>
           )}
 
-        {!isCfaView &&
-          renderReorderButton(
-            SVGS.ReOrder,
-            0,
-            'To enable reordering, simply select an item from the below.'
-          )}
+        {renderReorderButton(
+          SVGS.ReOrder,
+          0,
+          'To enable reordering, simply select an item from the below.'
+        )}
         {/* {highlightButton(SVGS.OrderHistory, 1)} */}
         {isDownloading && (
           <ActivityIndicator color={theme?.text.primary} size={20} />

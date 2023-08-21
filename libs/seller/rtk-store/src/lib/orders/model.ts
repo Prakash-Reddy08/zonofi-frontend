@@ -2,6 +2,7 @@ import { InvoiceSummary } from '@zonofi/zono-money-store';
 
 /* eslint-disable @typescript-eslint/no-empty-interface */
 export interface CreateOrderResponse {
+  customerId: string;
   id: number;
   documentDate: string;
   status: string;
