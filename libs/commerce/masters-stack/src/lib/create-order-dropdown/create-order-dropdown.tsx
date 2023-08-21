@@ -2,12 +2,24 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getNavigateFunctions,
+  getPrincipalWorkspaceDetails,
   updateHeaderVisible,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { CustomPopUp, CustomSvg, ThemeContext, colors } from '@zonofi/shared';
+import {
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
+import {
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
+  CustomPopUp,
+  CustomSvg,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useNavigate } from 'react-router-dom';
 
 export interface CreateOrderDropdownProps {
   isCfa?: boolean;
@@ -18,8 +30,12 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
 }) => {
   const themeContext = useContext(ThemeContext);
   const { theme } = themeContext;
-
+  const userType = useGetLoggedInUserType();
+  const navigate = useNavigate();
   const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const selectedPrincipalName = useAppSelector(
+    getPrincipalWorkspaceDetails
+  ).spaceName;
   const goToUploadOrder = () => {
     dispatch(updateHeaderVisible(false));
     navigateFunctions.navigateToUploadOrderFromCreateOrderDropdown();
@@ -27,6 +43,16 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
   const goToProductsPage = () => {
     dispatch(updateHeaderVisible(false));
     navigateFunctions.navigateToManualOrderFromCreateOrderDropdown();
+  };
+
+  const goToRecommendedProducts = () => {
+    navigate(
+      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+        ALL_ROUTES.PRODUCTS_LIST,
+      {
+        state: { selectedTab: 1 },
+      }
+    );
   };
 
   const [headerOpened, setHeaderOpened] = useState(false);
@@ -113,6 +139,27 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
               </Text>
             </View>
           </Pressable>
+          {userType === 'distributor' && (
+            <Pressable onPress={goToRecommendedProducts} style={[]}>
+              <View style={[styles.listItem]}>
+                <CustomSvg
+                  svg={SVGS.SearchLarge}
+                  colors={{ fill: theme.text.primary }}
+                />
+                <Text
+                  style={[
+                    styles.listText,
+                    {
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  Recommended Orders
+                </Text>
+              </View>
+            </Pressable>
+          )}
         </View>
       }
     />

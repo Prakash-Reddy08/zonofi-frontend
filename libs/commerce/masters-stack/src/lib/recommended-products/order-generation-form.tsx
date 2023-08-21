@@ -15,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
+  CustomPopUp,
   DropDownOptions,
   InputField,
   SelectDropDown,
@@ -22,6 +23,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
+import Icon from 'react-native-easy-icon';
 
 const salesDaysList = [
   {
@@ -92,6 +94,70 @@ interface Props {
   pageNo?: number;
   pageSize?: number;
 }
+
+const PopupComponent = () => {
+  const [info, setInfo] = useState(false);
+  const title = 'title';
+  const details = 'Qty Multiplier field is mandatory';
+  const { theme } = useContext(ThemeContext);
+  return (
+    <CustomPopUp
+      icon={
+        <Icon
+          type={'material'}
+          name={'info'}
+          color={info ? colors.steelBlue.color : colors.manatee.color}
+          style={{
+            fontSize: 20,
+          }}
+        />
+      }
+      event="hover"
+      arrow={true}
+      color={theme.primary}
+      onOpen={() => setInfo(true)}
+      onClose={() => setInfo(false)}
+      content={
+        <View
+          style={[
+            { backgroundColor: theme.primary },
+            {
+              padding: 10,
+              width: 200,
+              shadowColor: colors.black.color,
+              shadowOpacity: 0.08,
+              shadowRadius: 12,
+              shadowOffset: { height: 4, width: 0 },
+            },
+          ]}
+        >
+          {/* <Text
+          style={[
+            {
+              ...theme.fontConfig.bold,
+              color: theme.filter.text,
+            },
+            { letterSpacing: 1, fontSize: 10 },
+          ]}
+        >
+          {title}
+        </Text> */}
+          <Text
+            style={{
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
+              fontSize: 16,
+              paddingTop: 12,
+            }}
+          >
+            {details}
+          </Text>
+        </View>
+      }
+    />
+  );
+};
+
 export const OrderGenerationForm = ({
   getProducts,
   selectedCfa,
@@ -188,6 +254,7 @@ export const OrderGenerationForm = ({
             onChangeText={(text) => setQtyMultiplier(text)}
             inputHeight={38}
             isPadding={false}
+            IconComponent={<PopupComponent />}
           />
         </View>
         <Divider
@@ -229,7 +296,7 @@ export const OrderGenerationForm = ({
             inventoryDays: Number(selectedSalesDay?.id),
             multiplier: Number(qtyMultiplier),
             customerId: selectedPrincipal.inviteId,
-            divisionIds: selectedDivision?.id  ? [selectedDivision?.id] : [],
+            divisionIds: selectedDivision?.id ? [selectedDivision?.id] : [],
           });
         }}
         disabled={isDisableButton}
@@ -254,7 +321,8 @@ export const OrderGenerationForm = ({
         style={{
           alignItems: 'center',
           justifyContent: 'center',
-          height: 38,
+          height: 50,
+          width: 168,
           borderRadius: 6,
         }}
       />
