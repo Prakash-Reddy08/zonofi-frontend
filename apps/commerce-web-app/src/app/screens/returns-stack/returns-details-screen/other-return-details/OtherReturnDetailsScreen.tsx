@@ -151,7 +151,7 @@ export const OtherReturnDetailsScreen: React.FC<
         updateLines={updateLines}
       />
       <ReturnDetailsSummary
-        status={'draft'}
+        status={returnDetails?.status}
         erpOrderNumber={'-'}
         skuCount={returnDetails?.skucount?.toString()}
         cfaName={returnDetails?.cfaName ?? '-'}
@@ -213,6 +213,7 @@ export const OtherReturnDetailsScreen: React.FC<
               ) : !_.isEmpty(returnDetails?.lines) ? (
                 <ReturnsDetailsList
                   data={returnLines}
+                  status={returnDetails?.status}
                   isCfa={loggedInUserType === 'cfa'}
                   setSortBy={setSortBy}
                   sortDirection={sortDirection}
