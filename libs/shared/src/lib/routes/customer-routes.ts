@@ -25,7 +25,7 @@
 //   CLAIM_DETAILS_SCREEN: '/claim/details',
 //   ORDER_DETAILS_SCREEN: '/order/details',
 //   //SETTINGS
-//   TEAM_INVITES_LIST: '/admin/teaminvites/sentTeamInvitesList',
+//   TEAM_INVITES_LIST: '/admin/team/members/list',
 //   //HIERARCHY
 //   HIERARCHY_CREATE: '/admin/hierarchy/create',
 //   HIERARCHY_LIST: '/admin/hierarchy/list',

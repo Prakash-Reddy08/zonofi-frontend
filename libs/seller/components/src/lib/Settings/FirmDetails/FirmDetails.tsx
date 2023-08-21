@@ -7,6 +7,7 @@ import { useTheme, Button } from 'react-native-paper';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import SelectDropDown from '../selectDropDown';
 import UserProfile from '../UserProfile/Container';
+import {useUpdateUserMutation} from '@zonofi/seller-rtk-store'
 import {
   ThemeContext,
   fontConfig,
@@ -77,12 +78,11 @@ export default (props) => {
     workspaceData,
     setGst,
     userData,
-    updateUserToServer,
     setIsLoading,
     throwError,
     country,
   } = props;
-
+  const [updateUserToServer] = useUpdateUserMutation();
   const hiearachyData = hierarchyData?.length > 0;
   const [showCurrency, setShowCurrency] = useState(false);
   const [showTimeZone, setShowTimeZone] = useState(false);
@@ -102,17 +102,19 @@ export default (props) => {
 
   const saveUserProfile = async () => {
     setIsLoading(true);
-    if (!isValidName(username)) {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (username.length < 2) {
       AlertMessage('INVALID NAME', 'Please enter a valid name');
-    } else if (!isValidEmail(emailId)) {
+    } else if (!emailPattern.test(email)) {
       AlertMessage('INVALID EMAIL', 'Please enter a valid email');
     } else {
+
       const userObj: any = {
         email: emailId,
         firstName: username,
         contentType: contentType,
       };
-
+      console.log('triggered')
       const response = await updateUserToServer(userObj);
       if (response?.data?.isProfileUpdate !== true) {
         setUserProfileInitialValues();

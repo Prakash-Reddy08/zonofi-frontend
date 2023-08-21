@@ -1,0 +1,206 @@
+import React, { useContext, useState } from 'react';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetDivisionsQuery,
+  Division_,
+  useAssignTeamMemberToDivisionMutation
+} from '@zonofi/seller-rtk-store';
+import { StyleSheet, View, Text } from 'react-native';
+import SelectDropDown from '../Settings/selectDropDown';
+import { ThemeContext, Button, fontConfig, colors } from '@zonofi/shared';
+import { getTag } from './TeamInviteList';
+
+interface DivisionsProps {
+  divisions: Division_[];
+  teamMemberId: string;
+}
+
+export const Divisions: React.FC<DivisionsProps> = ({ divisions, teamMemberId }) => {
+  const [isEdit, setIsEdit] = useState(false);
+  const currentTheme = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const { theme } = currentTheme;
+  const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
+  const [divisionsDropDownShown, setDivisionsDropDownShown] = useState(false);
+  const [selectedDivisions, setSelectedDivisions] = useState<string[]>(
+    []
+  );
+  const [assignTeamMember, assignTeamMemberResponse] =
+  useAssignTeamMemberToDivisionMutation();
+  const [selectedDivision, setSelectedDivision] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [divisionsList, setDivisionsList] = useState<string[]>([]);
+  const [divisions_, setDivisions] = useState([]);
+
+  const saveChanges = () => {
+    selectedDivisions.forEach((x)=> {
+      assignTeamMember({teamMemberId, divisionId: x})
+    })
+  };
+
+  React.useEffect(() => {
+    setDivisions(divisions);
+    fetchDivisions({ workspaceId: workspaceId });
+  }, []);
+
+  React.useEffect(() => {
+    if (divisionsResponse?.data?.divisions) {
+      setDivisionsList(divisionsResponse?.data?.divisions?.map((y) => y.name));
+    }
+  }, [divisionsResponse]);
+
+  const onDeleteDivision = (id: string) => {
+    const divisionsList = divisions_.filter((x) => x?.id !== id);
+    setDivisions(divisionsList);
+  };
+
+  return (
+    <View style={styles.container}>
+      <View style={{ width: '100%' }}>
+        <Text
+          style={{
+            fontSize: 16,
+            marginTop: 12,
+            marginBottom: 3,
+            color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+          }}
+        >
+          Divisions
+        </Text>
+        <View
+          style={[
+            styles.border,
+            { borderColor: isEdit ? '#29346280' : 'transparent' },
+          ]}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              height: 'auto',
+              flexWrap: 'wrap',
+              width: 'auto',
+              maxWidth: '100%',
+            }}
+          >
+            {divisions_.map((item) =>
+              getTag(item.name, 12, theme?.enableEdit, isEdit, () =>
+                onDeleteDivision(item?.id)
+              )
+            )}
+          </View>
+          {isEdit && (
+            <SelectDropDown
+              data={divisionsList ?? []}
+              title="Enter division name"
+              containerStyles={[
+                styles.selectContainerStyle,
+                { borderColor: 'transparent' },
+              ]}
+              disabled={!isEdit}
+              isSearchDropdown={true}
+              dropDownContainerStyles={[styles.dropDownContainerStyles]}
+              showDropdown={divisionsDropDownShown}
+              setShowDropdown={setDivisionsDropDownShown}
+              selectedValue={
+                searchInput?.length > 0 ? searchInput : selectedDivision
+              }
+              searchText={(x: string) => {
+                setSearchInput(x);
+                setSelectedDivision(x);
+                const divisionsList = divisionsResponse?.data?.divisions
+                  ?.filter((x) =>
+                    x?.name?.toLowerCase().includes(searchInput.toLowerCase())
+                  )
+                  .map((y) => y?.name);
+                setDivisionsList(divisionsList);
+              }}
+              labelStyles={{
+                color: '#BFC0C2',
+                zIndex: -1,
+              }}
+              changeSelected={(v: string) => {
+                setSelectedDivision(v);
+                const division = divisionsResponse?.data?.divisions?.find(
+                  (x) => x.name === v
+                );
+                const isValueIncludes = divisions_.some((x) => x?.name === v);
+                if (!isValueIncludes) {
+                  setDivisions([...divisions_, { id: division?.id, name: v }]);
+                }
+                setSelectedDivisions([
+                  ...selectedDivisions,
+                  division.id,
+                ]);
+                setSearchInput('');
+              }}
+              onOpen={() => {}}
+            />
+          )}
+        </View>
+      </View>
+      <View style={styles.button}>
+        <Button
+          variant={'gradient'}
+          text={isEdit ? 'Save Changes' : 'Assign Divisions'}
+          onPress={() => {
+            !isEdit ? setIsEdit(true) : saveChanges();
+          }}
+          gradientColors={Object.values(theme.gradientButton)}
+          textStyle={[
+            styles.buttonText,
+            { fontFamily: theme.fontConfig.regular.fontFamily },
+          ]}
+        />
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    height: '83.5%',
+    width: '100%',
+    padding: 20,
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+  },
+  textInputStyle: {
+    fontSize: 16,
+  },
+  flexRow: {
+    flexDirection: 'row',
+    width: '100%',
+    alignItems: 'center',
+  },
+  button: { height: 56, width: '100%' },
+  buttonText: {
+    ...fontConfig.default.semiBold,
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  border: {
+    borderStyle: 'solid',
+    borderWidth: 1,
+    height: 'auto',
+    paddingHorizontal: 10,
+    paddingTop: 10,
+    borderRadius: 8,
+    width: '100%',
+  },
+  selectContainerStyle: {
+    height: 50,
+    width: 410,
+    marginTop: 20,
+    paddingRight: 6,
+    marginBottom: -25,
+    marginLeft: -14,
+  },
+  dropDownContainerStyles: {
+    width: 435,
+    borderColor: '#29346280',
+    zIndex: 420000000,
+  },
+});

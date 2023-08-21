@@ -32,6 +32,7 @@ import {
   cfaReturnsConfig,
   principalReturnsConfig,
   principalReturnDetailsConfig,
+  teamInvitesConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -72,6 +73,7 @@ export const initialTableConfigState: TableConfig = {
     customerReturnDetails: customerReturnDetailsConfig,
     customerDraftReturn: customerDraftReturnConfig,
     customerManualReturn: customerManualReturnConfig,
+    teamInvites: teamInvitesConfig,
   },
 };
 

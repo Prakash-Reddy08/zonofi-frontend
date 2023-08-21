@@ -22,7 +22,10 @@ export default (props) => {
       end={{ y: 0.0, x: 0.0 }}
     >
       <View
-        style={[styles.mainView, { backgroundColor: theme.header.primary, minHeight: 45 }]}
+        style={[
+          styles.mainView,
+          { backgroundColor: theme.header.primary, minHeight: 45 },
+        ]}
       >
         <StatusBar backgroundColor={theme.header.primary} />
         {!isWebPlatform ? (
@@ -58,16 +61,32 @@ export default (props) => {
                 } */}
           </Appbar.Header>
         ) : (
-          <Text
-            style={[
-              styles.headerTitle,
-              theme2.fonts.regular,
-              
-              { color: theme.text.secondary, fontWeight: 600 },
-            ]}
-          >
-            {headerTitle}
-          </Text>
+          <View>
+            <Text
+              style={[
+                styles.headerTitle,
+                theme2.fonts.regular,
+
+                { color: theme.text.secondary, fontWeight: 600 },
+              ]}
+            >
+              {headerTitle}
+            </Text>
+            {props?.titleDiscription && (
+              <Text
+                style={[
+                  theme2.fonts.regular,
+                  {
+                    color: theme.enableEdit ? theme.text.secondary : '#9295A5',
+                    fontSize: 12,
+                    marginLeft: 10,
+                  },
+                ]}
+              >
+                {props?.titleDiscription}
+              </Text>
+            )}
+          </View>
         )}
       </View>
     </LinearGradient>

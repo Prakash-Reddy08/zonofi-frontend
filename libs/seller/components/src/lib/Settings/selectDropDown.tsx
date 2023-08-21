@@ -36,6 +36,8 @@ interface selectDropDownProps {
   disabled?: boolean;
   labelStyles?: StyleProp<TextStyle>;
   textStyles?: StyleProp<TextStyle>;
+  isSearchDropdown?: boolean;
+  searchText?: (text: string) => void;
 }
 
 const SelectDropDown: React.FC<selectDropDownProps> = ({
@@ -51,6 +53,8 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   disabled = false,
   labelStyles,
   textStyles,
+  isSearchDropdown,
+  searchText,
   value,
 }) => {
   const theme2 = useTheme() as any;
@@ -58,6 +62,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const position = useRef(new Animated.Value(0)).current;
+  const popupRef = useRef() as any
   const [isFieldActive, setIsFieldActive] = useState<boolean>(false);
 
   const handleFocus = () => {
@@ -137,14 +142,17 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   { color: theme.text.primary },
                   textStyles,
                 ]}
-                underlineColorAndroid="transparent"
+                onChangeText={(text) =>{
+                  console.log('search47', text)
+                   searchText(text)}}
+                // underlineColorAndroid="transparent"
                 onFocus={handleFocus}
                 onBlur={handleBlur}
-                editable={false}
+                editable={isSearchDropdown ? true : false}
               />
             </View>
 
-            {!disabled && (
+            {!disabled && !isSearchDropdown && (
               <Icon
                 type="antdesign"
                 name={showDropdown && !disabled ? 'caretup' : 'caretdown'}
@@ -157,6 +165,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
             {/* <Icon name= {showDropdown ? "md-chevron-up-sharp" : "md-chevron-down-sharp"}  /> */}
           </View>
         }
+        ref={popupRef}
         onOpen={() => {
           !disabled && setShowDropdown(true);
           !disabled && onOpen();
@@ -165,7 +174,6 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
           setShowDropdown(false);
         }}
         on={['click']}
-        closeOnDocumentClick
         arrowStyle={{ color: theme.enableEdit ? '#808285' : 'transparent' }}
         position={['bottom left', 'bottom right', 'bottom center']}
         contentStyle={{ zIndex: 4250000 }}
@@ -196,6 +204,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   style={[styles.dropDownListStyle]}
                   onPress={() => {
                     changeSelected(label);
+                    setShowDropdown(false)
                   }}
                 >
                   <Text
@@ -293,7 +302,6 @@ const styles = EStyleSheet.create({
   selectedStyle: {
     fontSize: `${TEXT_FONT_SIZE}rem`,
     fontFamily: 'Avenir-Medium',
-    color: 'black',
     width: '100%',
     paddingLeft: '18rem',
     marginTop: -20,

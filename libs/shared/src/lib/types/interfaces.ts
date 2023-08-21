@@ -91,6 +91,11 @@ export type TrackPOColumnKey =
   | 'invoicedValue'
   | 'orderedBy';
 
+export type TeamInvitesColumnKey = 
+ | 'user'
+ | 'role'
+ | 'divisionsCFALocation'
+
 export type PrincipalOrdersColumnKey =
   | 'orderNo'
   | 'poNo'
@@ -393,7 +398,8 @@ export type TableKey =
   | 'cfaManualReturn'
   | 'customerReturnDetails'
   | 'customerDraftReturn'
-  | 'customerManualReturn';
+  | 'customerManualReturn'
+  | 'teamInvites';
 
 export type BankAccountColumnKey =
   | 'bankName'
