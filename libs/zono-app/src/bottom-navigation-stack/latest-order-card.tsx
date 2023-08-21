@@ -9,6 +9,10 @@ import { OrderData } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
 
+export enum LatestOrderCardEnum {
+  UPLOAD = 'UPLOAD',
+  MANUAL = 'MANUAL'
+}
 interface LatestOrderCardProps {
   orderItem: OrderData;
   isLatest: boolean;
@@ -36,11 +40,11 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
     let text = '';
     let textColor = '';
     switch (importSource?.toUpperCase()) {
-      case 'UPLOAD':
+      case LatestOrderCardEnum.UPLOAD:
         text = 'Upload';
         textColor = colors['lightTheme'].metallicSunburst;
         break;
-      case 'MANUAL':
+      case LatestOrderCardEnum.MANUAL:
         text = 'Manual';
         textColor = colors['lightTheme'].crayolaBlue;
         break;
@@ -48,11 +52,10 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
         text = importSource;
         textColor = colors['lightTheme'].crayolaBlue;
     }
-    return (
-      <Text style={[globalStyles.poppinMedium14, { color: textColor }]}>
-        {text}
-      </Text>
-    );
+    return {
+      color: textColor,
+      text: text,
+    };
   };
 
   return (
@@ -118,7 +121,8 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                   },
                 ]}
               >
-                {orderItem?.orderMetaData?.refOrderNumber || '<Not Available>'}
+                {orderItem?.orderMetaData?.refOrderNumber ||
+                  Strings.NOT_AVAILABLE}
               </Text>
             </View>
             <HeaderWithSub
@@ -140,19 +144,20 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
         >
           <HeaderWithSub
             header={Strings.INVOICE_NUMBER}
-            sub={String(
-              orderItem?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-'
-            )}
+            sub={
+              orderItem?.invoice?.invoiceLines?.[0]?.invoiceNumber?.toString() ??
+              '-'
+            }
             subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.SKU_COUNT}
-            sub={String(orderItem?.skucount)}
+            sub={orderItem?.skucount?.toString()}
             subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.ORDER_AMOUNT}
-            sub={String(Math.round(Number(orderItem?.totalWithTax)))}
+            sub={Math.round(Number(orderItem?.totalWithTax))?.toString()}
           />
         </View>
       }
@@ -161,7 +166,16 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
           style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
         >
           <View style={[globalStyles.flexRow]}>
-            {getImportSource(orderItem?.poFile?.importSource)}
+            <Text
+              style={[
+                globalStyles.poppinMedium14,
+                {
+                  color: getImportSource(orderItem?.poFile?.importSource).color,
+                },
+              ]}
+            >
+              {getImportSource(orderItem?.poFile?.importSource).text}
+            </Text>
             <Text
               style={[
                 globalStyles.poppinMedium14,

@@ -131,5 +131,6 @@
     "INVD_SKUS": "Invoiced SKU’s",
     "ORDER_BY": "Order by",
     "FILTERS_SORT": "Filter & Sort",
-    "CLEAR_ALL": "Clear All"
+    "CLEAR_ALL": "Clear All",
+    "NOT_AVAILABLE": "<Not Available>"
 }

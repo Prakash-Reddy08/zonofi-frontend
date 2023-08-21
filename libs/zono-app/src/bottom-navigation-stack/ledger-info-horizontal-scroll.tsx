@@ -10,11 +10,9 @@ import {
   getSelectedPrincipalAccount,
   useAppSelector,
   useLazyGetCustomerPartyAccountQuery,
-  useLazyGetPrincipalLedgerBalanceQuery,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import _ from 'lodash';
-import { currencyFormat } from '../helpers';
+import { currencyFormat, getCurrentFinancialYearDates } from '../helpers';
 /* eslint-disable-next-line */
 export interface LedgerInfoScrollProps {}
 
@@ -32,29 +30,6 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = ({}) => {
   const [fetchLedgerSummary, summaryResponse] =
     useLazyGetCustomerPartyAccountQuery();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
-  const getCurrentFinancialYearDates = (format: string) => {
-    let thisFiscalStart: string, thisFiscalEnd: string;
-    if (moment().quarter() >= 2) {
-      thisFiscalStart = moment().month('April').startOf('month').format(format);
-      thisFiscalEnd = moment()
-        .add(1, 'year')
-        .month('March')
-        .endOf('month')
-        .format(format);
-    } else {
-      thisFiscalStart = moment()
-        .subtract(1, 'year')
-        .month('April')
-        .startOf('month')
-        .format(format);
-      thisFiscalEnd = moment().month('March').endOf('month').format(format);
-    }
-    return {
-      thisFiscalStart,
-      thisFiscalEnd,
-    };
-  };
 
   useEffect(() => {
     fetchLedgerSummary({

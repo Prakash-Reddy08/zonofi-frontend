@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import {
+  ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
@@ -158,10 +159,6 @@ export const OrdersScreen: React.FC<
     });
   }, []);
 
-  useEffect(() => {
-    console.log('ordersResponse: ', ordersResponse);
-  }, [ordersResponse]);
-
   return (
     <SafeAreaView
       style={[
@@ -206,23 +203,35 @@ export const OrdersScreen: React.FC<
           }}
         >
           <View style={{ width: ACTUAL_WIDTH }}>
-            <FlatList
-              data={ordersResponse?.data?.order}
-              style={[globalStyles.mH12]}
-              showsVerticalScrollIndicator={false}
-              renderItem={({ item }) => (
-                <LatestOrderCard
-                  orderItem={item}
-                  onPress={() => {
-                    //@ts-ignore
-                    navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-                      screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-                    });
-                  }}
-                  isLatest={false}
-                />
-              )}
-            />
+            {ordersResponse?.isLoading ? (
+              <ActivityIndicator
+                color="#9295A5"
+                size={'large'}
+                style={[
+                  {
+                    height: '100%',
+                  },
+                ]}
+              />
+            ) : (
+              <FlatList
+                data={ordersResponse?.data?.order ?? []}
+                style={[globalStyles.mH12]}
+                showsVerticalScrollIndicator={false}
+                renderItem={({ item }) => (
+                  <LatestOrderCard
+                    orderItem={item}
+                    onPress={() => {
+                      //@ts-ignore
+                      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+                        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+                      });
+                    }}
+                    isLatest={false}
+                  />
+                )}
+              />
+            )}
           </View>
 
           <View style={{ width: ACTUAL_WIDTH }}>
