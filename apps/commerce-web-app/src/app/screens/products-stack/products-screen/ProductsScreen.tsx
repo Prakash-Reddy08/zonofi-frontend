@@ -43,7 +43,11 @@ import {
   RecommendedProducts,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
+import { useLocation } from 'react-router-dom';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -53,9 +57,10 @@ export const ProductsScreen: React.FC = () => {
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const location = useLocation();
   const salesView = selectedPrincipal?.type === 'S';
   const cfaView = selectedPrincipal.isCfa;
-
+  const userType = useGetLoggedInUserType();
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -77,8 +82,10 @@ export const ProductsScreen: React.FC = () => {
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const [selectedTab, setSelectedTab] = useState(0);
-  const tabs = cfaView ? ['All'] : ['All', 'Recommended'];
+  const [selectedTab, setSelectedTab] = useState(
+    location.state?.selectedTab ?? 0
+  );
+  const tabs = userType !== 'distributor' ? ['All'] : ['All', 'Recommended'];
   const columnConfig = UseTableConfigSelector('Products');
 
   //Recommended Products Variables
@@ -87,7 +94,7 @@ export const ProductsScreen: React.FC = () => {
   const [totalRecordsRecProducts, setTotalRecordsRecProducts] = useState(0);
   const [recPageNo, setRecPageNo] = useState(1);
   const [recPageSize, setRecPageSize] = useState(10);
-  
+
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     if (selectedTab === 0) {

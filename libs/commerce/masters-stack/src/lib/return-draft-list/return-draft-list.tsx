@@ -374,17 +374,44 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
             </Text>,
           ],
-          status: isEdit
-            ? {
-                hide: item.isParent,
-                list: statusList,
-                disable: true,
-                selectedValue:
-                  statusList.find((x) => x.id === item.status) || statusList[0],
-                onSelect: (id: number, selectedId: string) =>
-                  handleSelect(id, selectedId, 'status'),
-              }
-            : item?.status || '-',
+          status: isEdit ? (
+            {
+              hide: item.isParent,
+              list: statusList,
+              disable: true,
+              selectedValue:
+                statusList.find((x) => x.id === item.status) || statusList[0],
+              onSelect: (id: number, selectedId: string) =>
+                handleSelect(id, selectedId, 'status'),
+            }
+          ) : (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Image
+                source={{
+                  uri: getStatusIconStyle(
+                    statusList.find((x) => x.id === item.status)?.mainText ||
+                      statusList[0].mainText
+                  ).icon,
+                  height: 12,
+                  width: 12,
+                }}
+              />
+              <Text
+                style={{
+                  ...theme.fontConfig.bold,
+                  fontSize: 10,
+                  color: getStatusIconStyle(
+                    statusList.find((x) => x.id === item.status)?.mainText ||
+                      statusList[0].mainText
+                  ).color,
+                  lineHeight: 16,
+                }}
+              >
+                {statusList.find((x) => x.id === item.status)?.mainText ||
+                  statusList[0].mainText}
+              </Text>
+            </View>
+          ),
           type: isEdit
             ? {
                 hide: item.isParent,
