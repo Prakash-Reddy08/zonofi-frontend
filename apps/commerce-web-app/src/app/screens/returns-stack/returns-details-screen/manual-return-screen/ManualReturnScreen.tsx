@@ -124,7 +124,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       }).unwrap();
 
       temp = response.reduce<CreateReturnData[]>((acc, item) => {
-        const { productVariantId, batchCode, invoiceLines } = item;
+        const { productVariantId, batchCode, invoiceLines, category } = item;
         let index = acc.findIndex(
           (x) => x.productVariant.id === productVariantId
         );
@@ -148,7 +148,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 : undefined,
             returnType: AllReturnTypes.NotSold,
             status:
-              item.category === 'expired'
+              category === 'expired'
                 ? ReturnOrderLineStatusEnum.Accepted
                 : ReturnOrderLineStatusEnum.Rejected,
           };
