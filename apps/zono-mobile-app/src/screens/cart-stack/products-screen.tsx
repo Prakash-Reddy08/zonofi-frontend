@@ -125,7 +125,8 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
                 size={'large'}
                 style={[
                   globalStyles.height32,
-                  globalStyles.flexColumnAlFlexStart,
+                  globalStyles.flexColumnAlCenter,
+                  globalStyles.mT24,
                 ]}
               />
             ) : (
