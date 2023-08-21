@@ -152,7 +152,7 @@ export interface CreateReturnData {
   isLastChild?: boolean;
   parentIndex?: number;
   style?: React.CSSProperties;
-  childIndexArray?: [];
+  childIds?: string[];
 }
 
 export interface Comment {

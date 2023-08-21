@@ -24,3 +24,4 @@ export * from './text-highlight';
 export * from './formatted-strings';
 export * from './date-filter';
 export * from './get-selected-filter';
+export * from './is-null-or-undefined';

@@ -10,6 +10,7 @@ interface TextInputProps {
   handleChange?: any;
   alignment?: string;
   type?: string;
+  disable?: boolean;
 }
 
 export const TextInputComponent: React.FC<TextInputProps> = ({
@@ -19,12 +20,14 @@ export const TextInputComponent: React.FC<TextInputProps> = ({
   alignment,
   data,
   type,
+  disable = false
 }) => {
   const [text, setText] = useState(defaultValue);
   const [isEdit, setIsEdit] = useState(false);
   const { theme } = useContext(ThemeContext);
   return (
     <TextInput
+      editable={!disable}
       defaultValue={defaultValue}
       value={isEdit ? String(text) : defaultValue}
       placeholder={placeholder}

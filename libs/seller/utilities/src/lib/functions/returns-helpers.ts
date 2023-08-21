@@ -115,3 +115,37 @@ export const getReturnType = (type: string) => {
   if (found) return found[0].replace(/([a-z])([A-Z])/g, '$1 $2');
   return '-';
 };
+
+export const getChildQntySum = (
+  item: CreateReturnData,
+  data: CreateReturnData[]
+) => {
+  return (
+    item.childIds?.reduce((qntySum, id) => {
+      const currentChildData = data.find(
+        (returnline) => returnline.id === id
+      );
+
+      if (currentChildData?.quantity) {
+        qntySum += currentChildData?.quantity;
+      }
+
+      return qntySum;
+    }, 0) ?? 0
+  );
+};
+
+export const canAddChild = (item: CreateReturnData, data: CreateReturnData[]) => {
+  if (item.isChild || item.quantity <= 0) return false;
+
+  if (item.childIds && item.childIds.length > 0) {
+    for (let i = 0; i < item.childIds.length; i++) {
+      const currentChildData = data.find(
+        (returnline) => returnline.id === item?.childIds?.[i]
+      );
+      if (currentChildData && currentChildData.quantity <= 0) return false;
+    }
+  }
+
+  return true;
+};

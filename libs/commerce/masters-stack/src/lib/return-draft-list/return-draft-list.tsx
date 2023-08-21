@@ -7,6 +7,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuid } from 'uuid';
 import {
+  canAddChild,
+  getChildQntySum,
   getReturnType,
   typeList,
   useReactTableCell,
@@ -20,7 +22,7 @@ import {
   colors,
   getFormattedAmount,
 } from '@zonofi/shared';
-import _ from 'lodash';
+import _, { cloneDeep } from 'lodash';
 import moment from 'moment';
 import React, { useContext, useState } from 'react';
 import { Text, TouchableOpacity, Image, View } from 'react-native';
@@ -102,25 +104,32 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     () => {}
   );
 
-  const onAddChild = (parentIndex: number) => {
-    const newData = [...data];
-    const newParentData = { ...data[parentIndex] };
-
+  const onAddChild = (parentData: CreateReturnData, parentIndex: number) => {
+    const childId = uuid();
+    const newData = cloneDeep(data);
+    const newParentData = cloneDeep(data[parentIndex]);
     if (newParentData.childCount) {
       newParentData.childCount += 1;
+      newParentData.childIds && newParentData.childIds.push(childId);
     } else {
       newParentData.childCount = 1;
       newParentData.isParent = true;
       newParentData.style = parentStyle;
+      newParentData.childIds = [childId];
     }
 
+    const prevChildQntySum = getChildQntySum(parentData, data);
     const newChildData = {
       ...data[parentIndex],
-      id: uuid(),
-      quantity: 0,
+      id: childId,
+      quantity:
+        prevChildQntySum > parentData.quantity
+          ? 0
+          : parentData.quantity - prevChildQntySum,
       isParent: false,
       isChild: true,
       isLastChild: true,
+      childIds: undefined,
       parentIndex,
       style: lastChildStyle,
     };
@@ -147,9 +156,17 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     setData(newData);
   };
 
-  const onDeleteChild = (index: number) => {
+  const onDeleteChild = (item: CreateReturnData, index: number) => {
     const newData = [...data];
-    const parentIndex = newData[index].parentIndex;
+    const parentIndex = item.parentIndex;
+    const parentData = newData[item.parentIndex as number];
+
+    // remove child Ids from childIds array of Parents.
+    if (parentData.childIds) {
+      parentData.childIds = parentData.childIds.filter(
+        (id) => newData[index].id !== id
+      );
+    }
 
     // @ts-ignore
     const newChildCount = newData[parentIndex].childCount - 1;
@@ -167,18 +184,34 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
     // @ts-ignore
     newData[parentIndex].childCount = newChildCount;
+    // @ts-ignore
+    newData[parentIndex].quantity -= item.quantity;
     // remove the current child
     // newData[index] = { ...newData[index], quantity: 0, deleted: true };
     newData.splice(index, 1);
     setData(newData);
   };
 
+
+
   const handleChange = (txt: string, id: number | string, field: string) => {
     const temp = data.map((x) => {
-      if (x.id === id) {
+      const childId = x.childIds?.find((childId) => childId === id);
+      if (x.id === id || (x.isParent && childId)) {
         switch (field) {
-          case 'returnQty':
-            return { ...x, quantity: !_.isNaN(Number(txt)) ? Number(txt) : 0 };
+          case 'returnQty': {
+            const newQnty = !_.isNaN(Number(txt)) ? Number(txt) : 0;
+            const childData = data.find(
+              (returnLine) => returnLine.id === childId
+            );
+            if (childData) {
+              return {
+                ...x,
+                quantity: x.quantity - childData.quantity + newQnty,
+              };
+            }
+            return { ...x, quantity: newQnty };
+          }
           case 'invoice':
             return {
               ...x,
@@ -207,9 +240,15 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     field: string
   ) => {
     const temp = data.map((x) => {
-      const parentData = x?.parentIndex ? data?.[x?.parentIndex] : undefined;
+      const parentData =
+        !_.isUndefined(x.parentIndex) && !_.isNull(x.parentIndex)
+          ? data?.[x?.parentIndex]
+          : undefined;
       const isChildCase =
-        x.parentIndex && !_.isNull(x.parentIndex) && parentData?.id === id;
+        !_.isUndefined(x.parentIndex) &&
+        !_.isNull(x.parentIndex) &&
+        parentData?.id === id;
+
       if (x.id === id || isChildCase) {
         switch (field) {
           case 'invoice':
@@ -359,6 +398,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           quantity: isEdit
             ? {
                 default: item?.quantity ?? 0,
+                disable: item?.isParent,
                 handleChange: (text: string, id: number) =>
                   handleChange(text, id, 'returnQty'),
                 type: 'number',
@@ -438,26 +478,21 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   onSubmit={(txt) => handleChange(txt, item.id, 'comment')}
                 />
               ) : null}
-              <TouchableOpacity
-                onPress={async () => {
-                  if (item?.isChild) {
-                    onDeleteChild(index);
-                  } else {
-                    onAddChild(index);
-                  }
-                }}
-              >
-                {item?.isChild ? (
+              {item.isChild && (
+                <TouchableOpacity onPress={() => onDeleteChild(item, index)}>
                   <Image
                     source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }}
                   />
-                ) : (
+                </TouchableOpacity>
+              )}
+              {canAddChild(item, data) && (
+                <TouchableOpacity onPress={() => onAddChild(item, index)}>
                   <Image
                     source={{ uri: SVGS.AddCircle, height: 16, width: 16 }}
                     style={{ marginHorizontal: 3 }}
                   />
-                )}
-              </TouchableOpacity>
+                </TouchableOpacity>
+              )}
               {!item.isParent && !item.isChild ? (
                 <TouchableOpacity onPress={() => deleteReturnLine(item.id)}>
                   <Image
