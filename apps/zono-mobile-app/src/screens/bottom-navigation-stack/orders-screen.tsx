@@ -205,13 +205,9 @@ export const OrdersScreen: React.FC<
           <View style={{ width: ACTUAL_WIDTH }}>
             {ordersResponse?.isLoading ? (
               <ActivityIndicator
-                color="#9295A5"
+                color={colors?.lightTheme?.grey75Opacity}
                 size={'large'}
-                style={[
-                  {
-                    height: '100%',
-                  },
-                ]}
+                style={{ ...globalStyles?.height100 }}
               />
             ) : (
               <FlatList

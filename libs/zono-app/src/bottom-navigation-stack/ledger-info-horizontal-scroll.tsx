@@ -31,6 +31,12 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = ({}) => {
     useLazyGetCustomerPartyAccountQuery();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
+  const getFormattedString = (value: number) => {
+    return currencyFormat
+      .format(isNaN(Math.abs(value)) ? 0 : Math.abs(value))
+      .toString();
+  };
+
   useEffect(() => {
     fetchLedgerSummary({
       sellerWorkspaceId:
@@ -71,48 +77,28 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = ({}) => {
             ? Strings.TO_PAY
             : Strings.TO_RECEIVE
         }
-        subText={String(
-          currencyFormat.format(
-            isNaN(Math.abs(data?.closingBalance))
-              ? 0
-              : Math.abs(data?.closingBalance)
-          )
-        )}
+        subText={getFormattedString(data?.closingBalance)}
         subTextColor={colors['lightTheme'].cherryRed}
         isLoading={summaryResponse?.isLoading}
       />
       <IconInfoBox
         Icon={<SVGS.OpeningBalance />}
         headerText={Strings.OPEN_BALN}
-        subText={String(
-          currencyFormat.format(
-            isNaN(Math.abs(data?.openingBalance))
-              ? 0
-              : Math.abs(data?.openingBalance)
-          )
-        )}
+        subText={getFormattedString(data?.openingBalance)}
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={summaryResponse?.isLoading}
       />
       <IconInfoBox
         Icon={<SVGS.CreditCash />}
         headerText={Strings.CREDIT_AMT}
-        subText={String(
-          currencyFormat.format(
-            isNaN(data?.creditAmount) ? 0 : data?.creditAmount
-          )
-        )}
+        subText={getFormattedString(data?.creditAmount)}
         subTextColor={colors['lightTheme'].tangerine}
         isLoading={summaryResponse?.isLoading}
       />
       <IconInfoBox
         Icon={<SVGS.DebitCash />}
         headerText={Strings.DEBIT_AMT}
-        subText={String(
-          currencyFormat.format(
-            isNaN(data?.debitAmount) ? 0 : data?.debitAmount
-          )
-        )}
+        subText={getFormattedString(data?.debitAmount)}
         subTextColor={colors['lightTheme'].cashyGreen}
         isLoading={summaryResponse?.isLoading}
       />

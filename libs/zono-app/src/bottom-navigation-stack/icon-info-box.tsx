@@ -36,9 +36,9 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
       </View>
       {isLoading ? (
         <ActivityIndicator
-          color="#9295A5"
+          color={colors?.lightTheme?.grey75Opacity}
           size={'large'}
-          style={[globalStyles.height32, globalStyles.flexColumnAlFlexStart]}
+          style={globalStyles.flexColumnAlFlexStart}
         />
       ) : (
         <Text

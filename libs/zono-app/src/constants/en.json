@@ -132,5 +132,9 @@
     "ORDER_BY": "Order by",
     "FILTERS_SORT": "Filter & Sort",
     "CLEAR_ALL": "Clear All",
-    "NOT_AVAILABLE": "<Not Available>"
+    "NOT_AVAILABLE": "<Not Available>",
+    "SUBMITTED": "Submitted",
+    "APPROVED_BY_CFA": "Approved By CFA",
+    "UPLOAD": "Upload",
+    "MANUAL": "Manual"
 }

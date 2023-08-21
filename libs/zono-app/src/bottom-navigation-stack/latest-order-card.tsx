@@ -9,9 +9,14 @@ import { OrderData } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
 
+export enum OrderStatusEnum {
+  SUBMITTEDBYCUSTOMER = 'SUBMITTEDBYCUSTOMER',
+  APPROVED = 'APPROVED',
+}
+
 export enum LatestOrderCardEnum {
   UPLOAD = 'UPLOAD',
-  MANUAL = 'MANUAL'
+  MANUAL = 'MANUAL',
 }
 interface LatestOrderCardProps {
   orderItem: OrderData;
@@ -27,10 +32,10 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
 }) => {
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
-      case 'SUBMITTEDBYCUSTOMER':
-        return 'Submitted';
-      case 'APPROVED':
-        return 'Approved By CFA';
+      case OrderStatusEnum.SUBMITTEDBYCUSTOMER:
+        return Strings.SUBMITTED;
+      case OrderStatusEnum.APPROVED:
+        return Strings.APPROVED_BY_CFA;
       default:
         return status;
     }
@@ -41,11 +46,11 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
     let textColor = '';
     switch (importSource?.toUpperCase()) {
       case LatestOrderCardEnum.UPLOAD:
-        text = 'Upload';
+        text = Strings.UPLOAD;
         textColor = colors['lightTheme'].metallicSunburst;
         break;
       case LatestOrderCardEnum.MANUAL:
-        text = 'Manual';
+        text = Strings.MANUAL;
         textColor = colors['lightTheme'].crayolaBlue;
         break;
       default:
