@@ -25,11 +25,12 @@ export interface TeamMemberDetailsDrawerProps {
   open: boolean;
   onClose: () => void;
   teamMember: TeamMember;
+  fetchTeams: () => void;
 }
 
 export const TeamMemberDetailsDrawer: React.FC<
   TeamMemberDetailsDrawerProps
-> = ({ open, onClose, teamMember }) => {
+> = ({ open, onClose, teamMember, fetchTeams }) => {
   const [selectedTab, setSelectedTab] = useState(0);
 
   const currentTheme = useContext(ThemeContext);
@@ -50,7 +51,11 @@ export const TeamMemberDetailsDrawer: React.FC<
           icon={focus ? <img src={SVGS.FileGreen} /> : <SVGS.FileIcon />}
         />
       ),
-      tabView: <TeamMembersDetails teamMember={teamMember} />,
+      tabView: <TeamMembersDetails teamMember={teamMember} closeDrawer={() => {
+        fetchTeams()
+        closeDrawer()
+        
+      }} />,
     },
     {
       tabOption: (focus: boolean) => (
@@ -67,6 +72,10 @@ export const TeamMemberDetailsDrawer: React.FC<
         <Divisions
           divisions={teamMember?.divisions}
           teamMemberId={teamMember?.id}
+          closeDrawer={() => {
+            fetchTeams()
+            closeDrawer()
+          }}
         />
       ),
     },

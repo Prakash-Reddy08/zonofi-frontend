@@ -24,8 +24,12 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     useLazyFilterTeamMembersListQuery();
   const [filteredTeamMember, setFilteredTeamMembers] = useState([]);
 
-  React.useEffect(() => {
+  const fetchTeams = () => {
     fetchTeamMembers({ workspaceId });
+  }
+
+  React.useEffect(() => {
+    fetchTeams()
   }, []);
 
   const handleKeyDown = () => {
@@ -81,6 +85,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           isAddedTeamMember={() => {}}
           userCount={teamMembersResponse?.data?.length ?? 0}
           handleKeyDown={handleKeyDown}
+          fetchTeams={fetchTeams}
           handleSearchInput={() => {
             setSearchInput('');
             setFilteredTeamMembers([]);
@@ -104,6 +109,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           <TeamInvitesList
             teamInvitesList={teamsList ?? []}
             columnConfig={columnConfig}
+            fetchTeams={fetchTeams}
           />
         )}
       </LinearGradientCard>

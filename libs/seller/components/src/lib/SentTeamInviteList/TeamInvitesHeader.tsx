@@ -27,6 +27,7 @@ interface TeamInvitesHeaderProps {
   handleKeyDown: () => void;
   handleSearchInput: () => void;
   searchInput: string;
+  fetchTeams: () => void;
 }
 interface TeamDetails {
   fullName: string;
@@ -44,6 +45,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   userCount,
   handleSearchInput,
   searchInput,
+  fetchTeams
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
