@@ -457,3 +457,8 @@ export enum Operator {
   equal_to = 'eq',
   greater_than = 'gt',
 }
+
+export enum ReturnOrderLineStatusEnum {
+  Accepted = 'ACCEPTED',
+  Rejected = 'REJECTED',
+}

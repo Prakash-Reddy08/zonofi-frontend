@@ -16,7 +16,11 @@ import {
   DownloadReturnOrderBody,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
-import { AllReturnTypes, CategoryEnum } from '@zonofi/shared';
+import {
+  AllReturnTypes,
+  CategoryEnum,
+  ReturnOrderLineStatusEnum,
+} from '@zonofi/shared';
 
 export const returnsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -121,10 +125,15 @@ export const returnsApi = Api.injectEndpoints({
                   selected: false,
                 };
               });
-              const statusList = [
-                { id: 'APPROVED', value: 'Accepted', selected: false },
-                { id: 'REJECTED', value: 'Rejected', selected: false },
-              ];
+              const statusList = Object.entries(ReturnOrderLineStatusEnum).map(
+                ([k, v]) => {
+                  return {
+                    id: v,
+                    value: k,
+                    selected: false,
+                  };
+                }
+              );
               dispatch(
                 addListInputItems({
                   inputItems: categoryList,

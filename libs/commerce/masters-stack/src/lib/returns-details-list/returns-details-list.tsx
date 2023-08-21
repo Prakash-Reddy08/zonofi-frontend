@@ -4,6 +4,7 @@ import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
+  ReturnOrderLineStatusEnum,
   ThemeContext,
   colors,
   getFormattedAmount,
@@ -46,12 +47,12 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
       color = theme.text.primary,
       image = null;
     switch (status) {
-      case 'APPROVED':
+      case ReturnOrderLineStatusEnum.Accepted:
         text = 'Accepted';
         color = theme.status.success;
         image = SVGS.AcceptTick;
         break;
-      case 'REJECTED':
+      case ReturnOrderLineStatusEnum.Rejected:
         text = 'Rejected';
         color = theme.status.danger;
         image = SVGS.RejectCross;

@@ -59,13 +59,26 @@ export const ReturnsScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  //RTK state Variables
+  const searchTerm = useAppSelector(getSearchKey);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const principalView = selectedPrincipal.type === 'S';
+  const cfaView = selectedPrincipal.isCfa;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedPrincipalName = selectedPrincipal?.spaceName;
+  const [fetch, response] = useGetReturnsMutation();
+
   //State Variables
   const selectedOrderTab = location.state && location.state.selectedTab;
   const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);
   const [pageNo, setPageNo] = useState(location?.state?.pageNo ?? 1);
   const [pageSize, setPageSize] = useState(location?.state?.pageSize ?? 20);
   const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    startDate: new Date(
+      moment()
+        .subtract(selectedPrincipal?.isCfa ? 30 : 90, 'days')
+        .format('YYYY-MM-DD')
+    ),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [openCalender, setOpenCalender] = useState(false);
@@ -77,15 +90,6 @@ export const ReturnsScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('date');
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
   const [postSelectionNavigateTo, setPostSelectionNavigateTo] = useState('');
-
-  //RTK state Variables
-  const searchTerm = useAppSelector(getSearchKey);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const principalView = selectedPrincipal.type === 'S';
-  const cfaView = selectedPrincipal.isCfa;
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const selectedPrincipalName = selectedPrincipal?.spaceName;
-  const [fetch, response] = useGetReturnsMutation();
   const [allReturns, setAllReturns] = useState<FetchReturnOrdersResponse>();
   const [searchReturns, setSearchReturns] =
     useState<FetchReturnOrdersResponse>();
@@ -329,7 +333,11 @@ export const ReturnsScreen: React.FC = () => {
       : [];
     if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
-        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        startDate: new Date(
+          moment()
+            .subtract(selectedPrincipal?.isCfa ? 30 : 90, 'days')
+            .format('YYYY-MM-DD')
+        ),
         endDate: new Date(moment().format('YYYY-MM-DD')),
       });
     }
@@ -339,7 +347,11 @@ export const ReturnsScreen: React.FC = () => {
   useEffect(() => {
     dispatch(clearAppliedFilter());
     setDateSelectionRange({
-      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      startDate: new Date(
+        moment()
+          .subtract(selectedPrincipal?.isCfa ? 30 : 90, 'days')
+          .format('YYYY-MM-DD')
+      ),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     });
     return () => {
@@ -378,7 +390,11 @@ export const ReturnsScreen: React.FC = () => {
     return () => {
       dispatch(clearAppliedFilter());
       setDateSelectionRange({
-        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        startDate: new Date(
+          moment()
+            .subtract(selectedPrincipal?.isCfa ? 30 : 90, 'days')
+            .format('YYYY-MM-DD')
+        ),
         endDate: new Date(moment().format('YYYY-MM-DD')),
       });
     };
@@ -386,6 +402,7 @@ export const ReturnsScreen: React.FC = () => {
     location?.state?.dateSelectionRange,
     location?.state?.selectedTab,
     selectedTab,
+    selectedPrincipal,
   ]);
 
   return (
