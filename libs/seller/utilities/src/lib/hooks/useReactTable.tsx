@@ -350,11 +350,12 @@ export const useReactTableCell = (
               paddingVertical: 5,
               paddingHorizontal: 3,
               borderRadius: 4,
-              borderColor: theme.dropDown.borderColor,
+              borderColor: value?.disable ? 'transparent': theme.dropDown.borderColor,
               borderWidth: 1,
             }}
           >
             <TextInputComponent
+              disable={value?.disable}
               defaultValue={value?.default}
               placeholder={value?.placeHolder}
               placeholderTextColor={theme.input.placeHolder}
