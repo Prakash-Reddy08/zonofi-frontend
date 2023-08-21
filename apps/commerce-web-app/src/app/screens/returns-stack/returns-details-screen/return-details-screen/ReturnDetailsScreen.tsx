@@ -96,11 +96,10 @@ export const ReturnDetailScreen: React.FC = () => {
     });
     updateDetails({ lines: filtered });
     const temp: CreateReturnData[] = filtered.map((x, i) => {
-      const existingLine = returnLines?.find(
-        (line) => line.returnOrderLineId === x.id
-      );
-      const productVariant = {
-        ...existingLine?.productVariant,
+      const existingProduct = returnLines?.find(
+        (line) => line.productVariant.id === x.productVariantId
+      )?.productVariant;
+      const productVariant = existingProduct || {
         id: x?.productVariantId,
         ...x?.productVariant,
       };
@@ -118,7 +117,7 @@ export const ReturnDetailScreen: React.FC = () => {
         quantity: x?.quantity,
         deleted: false,
         returnType: x?.returnType,
-        status: x?.status === 'DRAFT' ? '' : x?.status,
+        status: x?.status,
         comments: x?.remarks,
       };
       if (x?.invoiceNumber && !_.isEmpty(x?.invoiceNumber)) {
@@ -129,11 +128,7 @@ export const ReturnDetailScreen: React.FC = () => {
       }
       return obj;
     });
-    setReturnLines(
-      getGroupedReturnsData(
-        temp.sort((a, b) => b.returnOrderLineId - a.returnOrderLineId)
-      )
-    );
+    setReturnLines(getGroupedReturnsData(temp));
   };
 
   const getReturnDetails = () => {
@@ -166,7 +161,7 @@ export const ReturnDetailScreen: React.FC = () => {
       if (eventType === 'searchTerm') {
         setSearchDetails(response?.data);
       } else {
-        setReturnDetails(response?.data);
+        updateDetails(response?.data);
       }
       if (!_.isEmpty(response?.data?.lines)) {
         updateLines(response?.data?.lines);

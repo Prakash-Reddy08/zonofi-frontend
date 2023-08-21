@@ -66,9 +66,9 @@ export const useReactTableCell = (
                 }}
               />
             }
-            iconStyles={{
-              width: 100,
-            }}
+            // iconStyles={{
+            //   width: 100,
+            // }}
             event="hover"
             arrow={true}
             color={theme.primary}
@@ -188,13 +188,13 @@ export const useReactTableCell = (
             </TouchableOpacity>
           )}
           {headerText}
+          {extraElement && <Text> {headerExtras(extraElement)}</Text>}
           {isSortable && (
             <TouchableOpacity onPress={handleSort}>
               <Image style={headerStyles.sortIcon} source={{ uri: sortIcon }} />
             </TouchableOpacity>
           )}
         </Text>
-        {extraElement && <Text> {headerExtras(extraElement)}</Text>}
       </View>
     );
   };

@@ -405,6 +405,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
         <TouchableOpacity style={styles.overlay} onPress={toggleDropdown}>
           <TouchableOpacity
             onPress={(e) => e.stopPropagation()}
+            activeOpacity={1}
             style={[
               styles.list,
               {

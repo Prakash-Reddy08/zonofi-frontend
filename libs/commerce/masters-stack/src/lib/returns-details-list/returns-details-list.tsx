@@ -4,6 +4,7 @@ import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
+  ReturnOrderLineStatusEnum,
   ThemeContext,
   colors,
   getFormattedAmount,
@@ -25,6 +26,7 @@ export interface ReturnsDetailsListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate?: (id: number) => void;
   isCfa?: boolean;
+  status?: string;
 }
 
 export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
@@ -35,6 +37,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
   columnConfig,
   handleNavigate,
   isCfa = false,
+  status,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -46,12 +49,12 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
       color = theme.text.primary,
       image = null;
     switch (status) {
-      case 'APPROVED':
+      case ReturnOrderLineStatusEnum.Accepted:
         text = 'Accepted';
         color = theme.status.success;
         image = SVGS.AcceptTick;
         break;
-      case 'REJECTED':
+      case ReturnOrderLineStatusEnum.Rejected:
         text = 'Rejected';
         color = theme.status.danger;
         image = SVGS.RejectCross;
@@ -82,7 +85,9 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     return returns.map((item) => {
       return {
         batchNumber:
-          isCfa || _.isEmpty(item?.status)
+          isCfa ||
+          ['DRAFT', 'SUBMITTED'].includes(status || '') ||
+          item.isParent
             ? [item?.selectedBatch?.batchCode]
             : [
                 item?.selectedBatch?.batchCode,
@@ -120,11 +125,6 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           ) : (
             'Not Expired'
           ),
-        cfaType: item.isParent
-          ? ''
-          : !_.isEmpty(item?.cfaType)
-          ? item?.cfaType
-          : '-',
         cfaRemarks: !item.isParent
           ? item?.comments?.length
             ? item?.comments[0]?.comment
@@ -140,8 +140,16 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
           </Text>,
         ],
-        type: !item.isParent ? getReturnType(item?.returnType || '') : null,
-        status: !item.isParent ? getLineStatus(item?.status || '') : null,
+        type: !item.isParent
+          ? !['DRAFT', 'SUBMITTED'].includes(status || '')
+            ? getReturnType(item?.returnType || '')
+            : '-'
+          : null,
+        status: !item.isParent
+          ? !['DRAFT', 'SUBMITTED'].includes(status || '')
+            ? getLineStatus(item?.status || '')
+            : '-'
+          : null,
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,

@@ -251,7 +251,8 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           justifyContent: 'space-between',
         },
         isRecommended && {
-          paddingHorizontal: 15,
+          paddingLeft: 10,
+          paddingRight: 25,
           backgroundColor: theme.table.linearGradient.primary,
         },
       ]}
