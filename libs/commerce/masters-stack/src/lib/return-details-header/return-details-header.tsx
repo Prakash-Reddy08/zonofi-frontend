@@ -46,7 +46,6 @@ export interface ReturnDetailsHeaderProps {
   refNumber?: string;
   cfaId?: string;
   returnLines?: CreateReturnData[];
-  setReturnLines?: (val: CreateReturnData[]) => void;
   customerId?: string;
   updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
@@ -62,7 +61,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   refNumber,
   cfaId = '',
   returnLines = [],
-  setReturnLines,
   customerId,
   updateDetails,
   updateLines,
@@ -109,10 +107,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           returnType:
             item?.returnType ||
             (item.selectedBatch.category === 'expired' ? 'IP' : 'NS'),
-          status: ['APPROVED', 'REJECTED'].includes(item.status || '')
+          status: ['ACCEPTED', 'REJECTED'].includes(item.status || '')
             ? item.status || ''
             : item.selectedBatch.category === 'expired'
-            ? 'APPROVED'
+            ? 'ACCEPTED'
             : 'REJECTED',
           category:
             item?.selectedBatch?.category === 'expired'
@@ -130,12 +128,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         }
         return temp;
       });
+    const newLines = lines.filter((x) => !x.returnOrderLineId).reverse();
+    const oldLines = lines.filter((x) => x.returnOrderLineId);
     updateReturn({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       customerId: customerId || selectedCustomer?.id,
       status: status,
       returnOrderId: returnId,
-      lines: lines,
+      lines: [...newLines, ...oldLines],
     });
   };
 
@@ -166,12 +166,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         }
         return temp;
       });
+    const newLines = lines.filter((x) => !x.returnOrderLineId).reverse();
+    const oldLines = lines.filter((x) => x.returnOrderLineId);
     let payload: any = {
       sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
       importSource: importSource,
       orderPlacedAt: moment().format('YYYY/MM/DD'),
-      lines: lines,
+      lines: [...newLines, ...oldLines],
     };
     if (selectedPrincipal?.type === 'P' && !isCfa) {
       payload = { ...payload, cfaId: cfaId };
@@ -207,7 +209,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     downloadReturnOrder({
       workspaceId: selectedPrincipal.sellerId,
       returnOrderId: String(returnId),
-      customerId:  customerId || selectedCustomer?.id || selectedPrincipal?.inviteId,
+      customerId:
+        customerId || selectedCustomer?.id || selectedPrincipal?.inviteId,
       fileName: refOrderNumber,
     });
   };

@@ -28,6 +28,8 @@ import {
   colors,
   LoadingSpinner,
   Strings,
+  AllReturnTypes,
+  ReturnOrderLineStatusEnum,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -144,8 +146,11 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               invoiceLines && !_.isEmpty(invoiceLines)
                 ? invoiceLines[0]
                 : undefined,
-            returnType: item.category === 'expired' ? 'IP' : 'NS',
-            status: item.category === 'expired' ? 'APPROVED' : 'REJECTED',
+            returnType: AllReturnTypes.NotSold,
+            status:
+              item.category === 'expired'
+                ? ReturnOrderLineStatusEnum.Accepted
+                : ReturnOrderLineStatusEnum.Rejected,
           };
 
           acc = [newReturnData, ...acc];
@@ -216,10 +221,10 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             ...x,
             returnType:
               x.returnType || (x.selectedBatch.category === 'E' ? 'IP' : 'NS'),
-            status: ['APPROVED', 'REJECTED'].includes(x.status)
+            status: ['ACCEPTED', 'REJECTED'].includes(x.status)
               ? x.status
               : x.selectedBatch.category === 'E'
-              ? 'APPROVED'
+              ? 'ACCEPTED'
               : 'REJECTED',
           };
         });
@@ -329,7 +334,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         cfaId={returnDetails?.cfaId || selectedCfa?.id}
         returnLines={returnLines}
         refNumber={returnDetails?.refOrderNumber}
-        setReturnLines={setReturnLines}
         customerId={returnDetails?.customerId}
         updateDetails={updateDetails}
         updateLines={updateLines}

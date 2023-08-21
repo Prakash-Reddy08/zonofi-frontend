@@ -9,13 +9,13 @@ import { v4 as uuid } from 'uuid';
 import {
   getReturnType,
   typeList,
-  useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
+  ReturnOrderLineStatusEnum,
   ThemeContext,
   colors,
   getFormattedAmount,
@@ -67,41 +67,31 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   const [openDrawer, setOpenDrawer] = useState(false);
   const [productId, setProductId] = useState(0);
 
-  const userType = useGetLoggedInUserType();
-  const isCfa = userType === 'cfa';
+  const getStatusIconStyle = (type: string) => {
+    if (type === ReturnOrderLineStatusEnum.Accepted) {
+      return { icon: SVGS.AcceptTick, color: theme.status.success };
+    } else {
+      return { icon: SVGS.RejectCross, color: theme.status.danger };
+    }
+  };
 
-  const statusList = [
-    {
-      id: 'APPROVED',
-      mainText: 'Accept',
-      icon: <Image source={{ uri: SVGS.AcceptTick, height: 12, width: 12 }} />,
-      textStyle: {
-        ...theme.fontConfig.bold,
-        fontSize: 10,
-        color: theme.status.success,
-        lineHeight: 16,
-      },
-    },
-    {
-      id: 'REJECTED',
-      mainText: 'Reject',
+  const statusList = Object.entries(ReturnOrderLineStatusEnum).map(([k, v]) => {
+    return {
+      id: v,
+      mainText: k,
       icon: (
         <Image
-          source={{
-            uri: SVGS.RejectCross,
-            height: 12,
-            width: 12,
-          }}
+          source={{ uri: getStatusIconStyle(v).icon, height: 12, width: 12 }}
         />
       ),
       textStyle: {
         ...theme.fontConfig.bold,
         fontSize: 10,
-        color: theme.status.danger,
+        color: getStatusIconStyle(v).color,
         lineHeight: 16,
       },
-    },
-  ];
+    };
+  });
 
   const columns = useReactTableCell(
     columnConfig,
@@ -342,25 +332,24 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             item?.selectedInvoice?.listPrice ||
               Number(item?.selectedBatch?.listPrice)
           ),
-          invoiceNumber:
-            !isCfa && isEdit
-              ? _.isEmpty(item.selectedBatch?.invoiceLines)
-                ? {
-                    default: item?.selectedInvoice?.invoiceNumber,
-                    handleChange: (text: string, id: number) =>
-                      handleChange(text, id, 'invoice'),
-                    placeHolder: 'Enter invoice no.',
-                  }
-                : {
-                    list: invoiceList,
-                    selectedValue: {
-                      id: item?.selectedInvoice?.invoiceId,
-                      mainText: item?.selectedInvoice?.invoiceNumber,
-                    },
-                    onSelect: (id: number, selectedId: string) =>
-                      handleSelect(id, selectedId, 'invoice'),
-                  }
-              : item?.selectedInvoice?.invoiceNumber || '-',
+          invoiceNumber: isEdit
+            ? _.isEmpty(item.selectedBatch?.invoiceLines)
+              ? {
+                  default: item?.selectedInvoice?.invoiceNumber,
+                  handleChange: (text: string, id: number) =>
+                    handleChange(text, id, 'invoice'),
+                  placeHolder: 'Enter invoice no.',
+                }
+              : {
+                  list: invoiceList,
+                  selectedValue: {
+                    id: item?.selectedInvoice?.invoiceId,
+                    mainText: item?.selectedInvoice?.invoiceNumber,
+                  },
+                  onSelect: (id: number, selectedId: string) =>
+                    handleSelect(id, selectedId, 'invoice'),
+                }
+            : item?.selectedInvoice?.invoiceNumber || '-',
           category:
             item?.selectedBatch?.category === 'expired' ? (
               <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
