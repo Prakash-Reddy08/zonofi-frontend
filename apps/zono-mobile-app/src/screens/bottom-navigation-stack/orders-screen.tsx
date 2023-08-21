@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import {
+  ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
@@ -32,6 +33,14 @@ import { FlatList } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { BlurView } from '@react-native-community/blur';
 import { Divider } from 'react-native-paper';
+import {
+  getPrincipalWorkspaceDetails,
+  getSearchKey,
+  getSelectedPrincipalAccount,
+  useAppSelector,
+  useListOrdersMutation,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 const SLIDER_MARGIN = 60;
 const SLIDER_HEIGHT = 32;
@@ -46,6 +55,19 @@ const RECENT_SEARCHES = [
 export const OrdersScreen: React.FC<
   BottomNavigationStackNavProps<'OrdersScreen'>
 > = ({ navigation }) => {
+  const [fetchOrders, ordersResponse] = useListOrdersMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const [sortBy, setSortBy] = useState('orderDate');
+  const [dateSelectionRange, setDateSelectionRange] = useState({
+    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
+  });
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [sortDirection, setSortDirection] = useState('DESC');
+  const searchTerm = useAppSelector(getSearchKey);
+
   const x = useSharedValue(0);
   const [swap, setSwap] = React.useState(true);
   const sliderRef = React.useRef(null);
@@ -96,6 +118,47 @@ export const OrdersScreen: React.FC<
       </TouchableOpacity>
     );
   };
+
+  useEffect(() => {
+    fetchOrders({
+      params: {
+        customerWorkspaceId:
+          selectedPrincipal.customerId ||
+          'c90529c5-09d1-4366-ba5f-77d38dd5c71b',
+        workspaceId:
+          selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
+      },
+      body: {
+        workspaceId:
+          selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
+        customerId:
+          selectedPrincipal.inviteId || '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
+        pageNo: pageNo,
+        pageSize: pageSize,
+        sortBy: sortBy,
+        sortDirection: sortDirection,
+        includeSummary: true,
+        includeInvoice: true,
+        includeProductInfo: true,
+        includeCFA: true,
+        includeDivision: true,
+
+        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        filterModel: {
+          divisionIds: [],
+          cfaIds: [],
+          status: [],
+        },
+        searchKeyword: searchTerm,
+      },
+    });
+  }, []);
+
   return (
     <SafeAreaView
       style={[
@@ -140,22 +203,31 @@ export const OrdersScreen: React.FC<
           }}
         >
           <View style={{ width: ACTUAL_WIDTH }}>
-            <FlatList
-              data={[1, 2, 3]}
-              style={[globalStyles.mH12]}
-              showsVerticalScrollIndicator={false}
-              renderItem={({ item }) => (
-                <LatestOrderCard
-                  onPress={() => {
-                    //@ts-ignore
-                    navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-                      screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-                    });
-                  }}
-                  isLatest={false}
-                />
-              )}
-            />
+            {ordersResponse?.isLoading ? (
+              <ActivityIndicator
+                color={colors?.lightTheme?.grey75Opacity}
+                size={'large'}
+                style={{ ...globalStyles?.height100 }}
+              />
+            ) : (
+              <FlatList
+                data={ordersResponse?.data?.order ?? []}
+                style={[globalStyles.mH12]}
+                showsVerticalScrollIndicator={false}
+                renderItem={({ item }) => (
+                  <LatestOrderCard
+                    orderItem={item}
+                    onPress={() => {
+                      //@ts-ignore
+                      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+                        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+                      });
+                    }}
+                    isLatest={false}
+                  />
+                )}
+              />
+            )}
           </View>
 
           <View style={{ width: ACTUAL_WIDTH }}>

@@ -36,6 +36,7 @@
     "RETURN_X":"Return To X",
     "CREDIT_LIMIT": "Credit Limit",
     "TO_PAY": "To Pay",
+    "TO_RECEIVE": "To Receive",
     "OPEN_BALN": "Opening Balance",
     "CREDIT_AMT": "Credit Amount",
     "DEBIT_AMT": "Debit Amount",
@@ -130,5 +131,10 @@
     "INVD_SKUS": "Invoiced SKU’s",
     "ORDER_BY": "Order by",
     "FILTERS_SORT": "Filter & Sort",
-    "CLEAR_ALL": "Clear All"
+    "CLEAR_ALL": "Clear All",
+    "NOT_AVAILABLE": "<Not Available>",
+    "SUBMITTED": "Submitted",
+    "APPROVED_BY_CFA": "Approved By CFA",
+    "UPLOAD": "Upload",
+    "MANUAL": "Manual"
 }
