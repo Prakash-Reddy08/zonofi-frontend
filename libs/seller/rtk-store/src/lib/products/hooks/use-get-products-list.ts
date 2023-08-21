@@ -9,13 +9,13 @@ import {
 } from '../../filter';
 import { getActivePOOrderLines, POLineData } from '../../orders';
 import { useAppSelector } from '../../root';
-import { useGetProductsListMutation } from '../api';
-import { Products, ProductVariants } from '../model';
+import { FetchProductsParams, Products, ProductVariants } from '../model';
 
 type useGetProductsListProps = {
-  // useFocusEffect: () => void,
+  fetchProducts: (options: FetchProductsParams) => void;
+  productsResponse: any;
 };
-export const useGetProductsList = () => {
+export const useGetProductsList = (props: useGetProductsListProps) => {
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
@@ -30,8 +30,7 @@ export const useGetProductsList = () => {
   const [sortBy, setSortBy] = useState('');
   const [activeResponse, setActiveResponse] = useState<Products>();
 
-  const [fetchProducts, productsResponse] = useGetProductsListMutation();
-
+  const { fetchProducts, productsResponse } = props;
   useFocusEffect(
     useCallback(
       () => {

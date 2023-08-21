@@ -171,6 +171,25 @@ export interface ProductsRequestBody {
   inviteId?: string;
 }
 
+export interface FetchProductsParams {
+  workspaceId: string;
+  params: {
+    pageNo: number;
+    pageSize: number | undefined;
+    customerId: string;
+  };
+  body: {
+    searchKey: string | undefined;
+    includeFacets: boolean;
+    includeDivisions: boolean;
+    includeCfas: boolean;
+    skuCode: string;
+    sortDirection: string;
+    sortBy: string;
+  };
+  dispatchFilter: boolean;
+}
+
 export interface ProductsRequestParams {
   pageNo?: number;
   pageSize?: number;

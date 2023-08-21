@@ -31,7 +31,6 @@ const baseQuery = fetchBaseQuery({
 
     const accessToken =
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiOTYwNGZlZGEtYWFmNi00MzVhLWIzNWEtYmVhMzQ0MDRiYzE2Iiwid29ya3NwYWNlSWQiOiI2MzEwYzBjZi1hYTRkLTQwZTktYjg4NC05NTE5NDk0OTkwYWEiLCJpc1ByaW5jaXBhbCI6dHJ1ZSwid29ya3NwYWNlUm9sZXMiOltdfSwiaWF0IjoxNjkyMzUyOTU0LCJleHAiOjE2OTQ3NzIxNTR9.TfjZwPrVslzM3JFrOlZeGyj7D85aZ5kERpDCYrrHZYc';
-    console.log(accessToken, 'accessToken');
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
