@@ -129,11 +129,7 @@ export const ReturnDetailScreen: React.FC = () => {
       }
       return obj;
     });
-    setReturnLines(
-      getGroupedReturnsData(
-        temp.sort((a, b) => b.returnOrderLineId - a.returnOrderLineId)
-      )
-    );
+    setReturnLines(getGroupedReturnsData(temp));
   };
 
   const getReturnDetails = () => {
