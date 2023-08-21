@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useContext } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
@@ -32,8 +32,9 @@ export interface InputFieldProps {
   inputHeight?: number | string;
   labelStyle?: {
     backgroundColor?: string;
-  }
+  };
   isPadding?: boolean;
+  IconComponent?: React.ReactNode;
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
@@ -56,7 +57,8 @@ export const InputField: React.FC<InputFieldProps> = ({
   onSubmitEditing,
   inputHeight,
   labelStyle = {},
-  isPadding = true
+  isPadding = true,
+  IconComponent,
 }) => {
   const [text, setText] = useState(initialValue);
   const [focus, setFocus] = useState(!_.isEmpty(prefix));
@@ -103,7 +105,7 @@ export const InputField: React.FC<InputFieldProps> = ({
                     ? colors.eerieBlack.teritiary
                     : colors.eerieBlack.opacity40,
               },
-             labelStyle
+              labelStyle,
             ]}
           >
             {label}
@@ -126,6 +128,13 @@ export const InputField: React.FC<InputFieldProps> = ({
             validate
           );
         }}
+        right={
+          IconComponent ? (
+            <TextInput.Icon
+              name={() =>IconComponent}
+            />
+          ) : null
+        }
         mode={editable ? 'outlined' : 'flat'}
         theme={{
           colors: {

@@ -3,6 +3,7 @@ import {
   clearAppliedFilter,
   dispatch,
   getActivePOOrderLines,
+  getPrincipalWorkspaceDetails,
   toggleCartModal,
   updateHeaderVisible,
   updatePaginationKey,
@@ -11,6 +12,8 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
   CustomPopUp,
   LoadingSpinner,
   ThemeContext,
@@ -22,6 +25,7 @@ import React, { MutableRefObject, useContext, useRef, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
+import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface CartButtonProps {
@@ -43,8 +47,11 @@ export const CartButton: React.FC<CartButtonProps> = ({
   const { theme } = currentTheme;
 
   const activePOFiles = useAppSelector(getActivePOOrderLines);
+  const selectedPrincipalName = useAppSelector(
+    getPrincipalWorkspaceDetails
+  ).spaceName;
   const cartCount = activePOFiles?.length;
-
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef(null) as any;
 
@@ -65,6 +72,17 @@ export const CartButton: React.FC<CartButtonProps> = ({
     dispatch(updateHeaderVisible(false));
     ref.current?.close();
     navigateToSearchAndOrderPath && navigateToSearchAndOrderPath();
+  };
+
+  const goToRecommendedProducts = () => {
+    ref.current?.close();
+    navigate(
+      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+        ALL_ROUTES.PRODUCTS_LIST,
+      {
+        state: { selectedTab: 1 },
+      }
+    );
   };
 
   const displayItem = (
@@ -108,7 +126,10 @@ export const CartButton: React.FC<CartButtonProps> = ({
         end={{ x: 1, y: 0 }}
         style={{
           height: 35,
-          width: navigateToSearchAndOrderPath && navigateToUploadOrderFilePath ? 85 : 65,
+          width:
+            navigateToSearchAndOrderPath && navigateToUploadOrderFilePath
+              ? 85
+              : 65,
           borderRadius: 19,
           flexDirection: 'row',
           alignItems: 'center',
@@ -232,104 +253,143 @@ export const CartButton: React.FC<CartButtonProps> = ({
             </View>
           }
         />
-        {navigateToSearchAndOrderPath && navigateToUploadOrderFilePath && <><View
-          style={{
-            backgroundColor: colors.white.color,
-            width: 1,
-            height: 33,
-          }} /><CustomPopUp
-            popupRef={ref}
-            icon={<View
-              style={[
-                {
-                  height: 33,
-                  width: 25,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  borderTopRightRadius: 19,
-                  borderBottomRightRadius: 19,
-                  justifyContent: 'center',
-                },
-                open && { backgroundColor: colors.steelBlue.color },
-              ]}
-            >
-              <Icon
-                type="antdesign"
-                name={open ? 'caretup' : 'caretdown'}
-                color={colors.white.color}
-                size={10} />
-            </View>}
-            event="click"
-            arrow={true}
-            onOpen={() => setOpen(true)}
-            onClose={() => setOpen(false)}
-            content={<View
+        {navigateToSearchAndOrderPath && navigateToUploadOrderFilePath && (
+          <>
+            <View
               style={{
-                backgroundColor: theme.dropDown.background,
-                borderWidth: 1,
-                borderColor: colors.chineseWhite.primary,
-                borderRadius: 6,
-                borderStyle: 'solid',
+                backgroundColor: colors.white.color,
+                width: 1,
+                height: 33,
               }}
-            >
-
-
-              <TouchableOpacity
-                onPress={goToProductsPage}
-                style={{
-                  paddingHorizontal: 14,
-                  paddingVertical: 10,
-                  // @ts-ignore
-                  cursor: 'pointer',
-                  alignItems: 'center',
-                  flexDirection: 'row',
-                }}
-              >
-                <Icon
-                  type="antdesign"
-                  name="search1"
-                  color={theme.text.primary}
-                  size={16} />
-                <Text
+            />
+            <CustomPopUp
+              popupRef={ref}
+              icon={
+                <View
+                  style={[
+                    {
+                      height: 33,
+                      width: 25,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      borderTopRightRadius: 19,
+                      borderBottomRightRadius: 19,
+                      justifyContent: 'center',
+                    },
+                    open && { backgroundColor: colors.steelBlue.color },
+                  ]}
+                >
+                  <Icon
+                    type="antdesign"
+                    name={open ? 'caretup' : 'caretdown'}
+                    color={colors.white.color}
+                    size={10}
+                  />
+                </View>
+              }
+              event="click"
+              arrow={true}
+              onOpen={() => setOpen(true)}
+              onClose={() => setOpen(false)}
+              content={
+                <View
                   style={{
-                    color: theme.text.primary,
-                    ...theme.fontConfig.regular,
-                    paddingLeft: 8,
-                    fontSize: 16,
+                    backgroundColor: theme.dropDown.background,
+                    borderWidth: 1,
+                    borderColor: colors.chineseWhite.primary,
+                    borderRadius: 6,
+                    borderStyle: 'solid',
                   }}
                 >
-                  Search and Add Products
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={goToUploadOrder}
-                style={{
-                  paddingHorizontal: 14,
-                  paddingVertical: 10,
-                  // @ts-ignore
-                  cursor: 'pointer',
-                  alignItems: 'center',
-                  flexDirection: 'row',
-                }}
-              >
-                <Icon
-                  type="antdesign"
-                  name="upload"
-                  color={theme.text.primary}
-                  size={16} />
-                <Text
-                  style={{
-                    color: theme.text.primary,
-                    ...theme.fontConfig.regular,
-                    paddingLeft: 8,
-                    fontSize: 16,
-                  }}
-                >
-                  Upload File
-                </Text>
-              </TouchableOpacity>
-
-            </View>} /></>}
+                  <TouchableOpacity
+                    onPress={goToProductsPage}
+                    style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                      // @ts-ignore
+                      cursor: 'pointer',
+                      alignItems: 'center',
+                      flexDirection: 'row',
+                    }}
+                  >
+                    <Icon
+                      type="antdesign"
+                      name="search1"
+                      color={theme.text.primary}
+                      size={16}
+                    />
+                    <Text
+                      style={{
+                        color: theme.text.primary,
+                        ...theme.fontConfig.regular,
+                        paddingLeft: 8,
+                        fontSize: 16,
+                      }}
+                    >
+                      Search and Add Products
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={goToUploadOrder}
+                    style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                      // @ts-ignore
+                      cursor: 'pointer',
+                      alignItems: 'center',
+                      flexDirection: 'row',
+                    }}
+                  >
+                    <Icon
+                      type="antdesign"
+                      name="upload"
+                      color={theme.text.primary}
+                      size={16}
+                    />
+                    <Text
+                      style={{
+                        color: theme.text.primary,
+                        ...theme.fontConfig.regular,
+                        paddingLeft: 8,
+                        fontSize: 16,
+                      }}
+                    >
+                      Upload File
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={goToRecommendedProducts}
+                    style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                      // @ts-ignore
+                      cursor: 'pointer',
+                      alignItems: 'center',
+                      flexDirection: 'row',
+                    }}
+                  >
+                    <Icon
+                      type="antdesign"
+                      name="search1"
+                      color={theme.text.primary}
+                      size={16}
+                    />
+                    <Text
+                      style={{
+                        color: theme.text.primary,
+                        ...theme.fontConfig.regular,
+                        paddingLeft: 8,
+                        fontSize: 16,
+                      }}
+                    >
+                      Recommended Orders
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              }
+            />
+          </>
+        )}
       </LinearGradient>
     </TouchableOpacity>
   );
