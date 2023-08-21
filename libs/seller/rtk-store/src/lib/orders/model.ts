@@ -343,6 +343,9 @@ export interface ProductVariant {
   currencyCode: string;
   languageCode: string;
   name: string;
+  stock: number;
+  packSize: number;
+  PTR?: number;
 }
 
 export interface ProductVariantPrice {

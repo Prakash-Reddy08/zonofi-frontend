@@ -1,3 +1,4 @@
+/* eslint-disable no-extra-boolean-cast */
 import { StyleSheet, Text, View } from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
@@ -6,7 +7,29 @@ import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import { Strings } from '../constants';
 import { ProductVariant } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
+const currencyFormat = Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 2,
+});
+const roundedCurrencyFormat = Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 0,
+});
+
+const getFormattedAmount = (amt?: number | null) => {
+  if (!_.isUndefined(amt) && !_.isNull(amt) && _.isFinite(amt)) {
+    if (!Number.isInteger(amt)) {
+      return currencyFormat.format(amt);
+    } else {
+      return roundedCurrencyFormat.format(amt);
+    }
+  }
+  return '₹ X'.replace('X', '0');
+};
 interface ProductsInfoCardProps {
   item: ProductVariant;
   onPress: () => void;
@@ -36,7 +59,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
               { color: colors['lightTheme'].crayolaBlue },
             ]}
           >
-            Johnson baby shampoo 100ml
+            {item.name}
           </Text>
         </View>
       }
@@ -61,7 +84,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              492
+              {item.stock}
             </Text>
           </View>
           <Icon name="dot-single" type="entypo" color="black" />
@@ -82,7 +105,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              10
+              {item.packSize}
             </Text>
           </View>
           <Icon name="dot-single" type="entypo" color="black" />
@@ -107,7 +130,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              ₹20
+              {getFormattedAmount((item?.PTR - item?.price) / 100)}
               <Text style={styles.percentText}>(5%)</Text>
             </Text>
           </View>
@@ -133,10 +156,10 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              ₹283
+              {getFormattedAmount((item.price ?? 0) / 100)}
             </Text>
           </View>
-          {item === 2 ? (
+          {Boolean(Math.round(Math.random())) ? (
             <View
               style={[
                 globalStyles.flexRowAlCenterJcSpaceAr,
