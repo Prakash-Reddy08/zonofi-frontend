@@ -5,14 +5,49 @@ import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import { Strings } from '../constants';
+import { Scheme } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import { useEffect } from 'react';
 
+export enum SchemeTypes {
+  BUYXGETY = 'buy_x_get_y_free',
+  PRODUCTDISCOUNT = 'products_percentage_discount',
+}
 interface SchemesInfoCardProps {
-  item: number;
+  schemeItem: Scheme;
 }
 
 const ICON_SIZE_TRASH = 20;
 const ICON_SIZE_PLUS = 22;
-export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
+export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
+  schemeItem,
+}) => {
+  const getStartEndDates = (scheme: Scheme) => {
+    const now = moment();
+    const startMoment = moment(scheme?.startsAt);
+    const endMoment = moment(scheme?.endsAt);
+
+    const isComingSoon = startMoment?.isAfter(now);
+    const isExpired = endMoment?.isBefore(now);
+    const title = isComingSoon
+      ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
+      : isExpired
+      ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
+      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
+          'Do MMMM YYYY'
+        )}`;
+
+    return title;
+  };
+
+  const promotionType = schemeItem.promotionType;
+
+  const isBuyXGetY =
+    promotionType === SchemeTypes.BUYXGETY || promotionType === 'buy_x_get_y';
+  const isProductDiscount =
+    promotionType === 'product_discount' ||
+    promotionType === SchemeTypes.PRODUCTDISCOUNT;
+
   return (
     <ThreeVerticalSectionsCard
       firstSection={
@@ -24,7 +59,11 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              TMNQPKJNCKSN
+              {isBuyXGetY
+                ? schemeItem.skusX
+                : isProductDiscount
+                ? schemeItem.sku
+                : '-'}
             </Text>
           </View>
           <Text
@@ -33,7 +72,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
               { color: colors['lightTheme'].crayolaBlue },
             ]}
           >
-            Johnson baby shampoo 100ml
+            {schemeItem?.title}
           </Text>
         </View>
       }
@@ -57,7 +96,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
                   { color: colors['lightTheme'].textPrimary },
                 ]}
               >
-                125834
+                {schemeItem?.id}
               </Text>
             </View>
             <Icon name="dot-single" type="entypo" color="black" />
@@ -78,7 +117,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
                   { color: colors['lightTheme'].textPrimary },
                 ]}
               >
-                60
+                {schemeItem?.minimumQty}
               </Text>
             </View>
           </View>
@@ -91,7 +130,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              3rd - 26th April 2023
+              {getStartEndDates(schemeItem)}
             </Text>
           </View>
         </View>
@@ -116,10 +155,12 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              ₹283
+              {schemeItem.pts
+                ? `₹${(Number(schemeItem.pts) / 100 ?? 0).toFixed(2)}`
+                : '-'}
             </Text>
           </View>
-          {item === 2 ? (
+          {/* {schemeItem === 2 ? (
             <View
               style={[
                 globalStyles.flexRowAlCenterJcSpaceAr,
@@ -195,7 +236,25 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({ item }) => {
                 {Strings.ADD_TO_CART}
               </Text>
             </TouchableOpacity>
-          )}
+          )} */}
+
+          <TouchableOpacity
+            style={[
+              globalStyles.pH12,
+              globalStyles.pV6,
+              globalStyles.borderRd4,
+              { backgroundColor: colors['lightTheme'].crayolaBlue },
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.poppinSemiBold14,
+                { color: colors['lightTheme'].textTertiary },
+              ]}
+            >
+              {Strings.ADD_TO_CART}
+            </Text>
+          </TouchableOpacity>
         </View>
       }
     />

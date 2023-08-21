@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { CartStackNavProps } from '../../navigation';
-import { View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   AnimatedSearchBar,
@@ -17,6 +17,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { FlatList } from 'react-native';
+import {
+  Scheme,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useGetAllSchemesMutation,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import _ from 'lodash';
 
 const SAFE_MARGINS = 120;
 const WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
@@ -34,6 +42,18 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   const [swap, setSwap] = React.useState(true);
   const [selectedTab, setSelectedTab] = React.useState(0);
   const sliderRef = React.useRef(null);
+  const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const [fetchData, setFetchData] = useState(true);
+
+  const [schemesData, setSchemesData] = useState<Scheme[]>([]);
+  const [pageNo, setPageNo] = useState(1);
+  const [pageDetails, setPageSize] = useState(20);
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('');
+  const [skuCode, setSkuCode] = useState('');
+
   const onNextClick = (index: number) => {
     sliderRef?.current?.scrollTo({
       x: ACTUAL_WIDTH * index,
@@ -55,6 +75,57 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   const setSwapTrue = () => {
     setSwap(true);
   };
+
+  const makeAPICall = () => {
+    const startDate = moment().subtract(30, 'days').toDate();
+    const endDate = moment().toDate();
+
+    if (fetchData) {
+      fetchSchemes({
+        principalWorkspaceId:
+          selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
+        params: {
+          pageNo: pageNo,
+          pageSize: pageDetails,
+          skuCode: skuCode,
+          sortDirection: sortBy ? sortDirection : '',
+          sortBy: sortBy,
+          startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
+          endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
+          dispatchFilters: Object.keys([])?.length === 0 ? true : false,
+          body: {
+            cfaFilter: [],
+            divisionFilter: [],
+          },
+        },
+      });
+      setFetchData(false);
+    }
+  };
+
+  const handleEndReached = () => {
+    if (!_.isEmpty(fetchSchemesResponse?.data)) {
+      setPageNo(pageNo + 1);
+      setFetchData(true);
+      makeAPICall();
+    } else {
+      setFetchData(false);
+    }
+  };
+
+  // ToDo API-Cleanup
+  useEffect(() => {
+    makeAPICall();
+  }, []);
+
+  useEffect(() => {
+    if (!fetchSchemesResponse?.isLoading && fetchSchemesResponse?.data) {
+      setSchemesData((prevData) => [
+        ...prevData,
+        ...fetchSchemesResponse?.data?.promotions,
+      ]);
+    }
+  }, [fetchSchemesResponse]);
 
   return (
     <SafeAreaView
@@ -121,12 +192,32 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           </View>
 
           <View style={{ width: ACTUAL_WIDTH }}>
-            <FlatList
-              data={[1, 2, 3]}
-              style={[globalStyles.mH12]}
-              showsVerticalScrollIndicator={false}
-              renderItem={({ item }) => <SchemesInfoCard item={item} />}
-            />
+            {schemesData?.length === 0 ? null : schemesData?.length === 0 &&
+              fetchSchemesResponse?.isLoading ? (
+              <ActivityIndicator
+                color={colors?.lightTheme?.grey75Opacity}
+                size={'large'}
+                style={{ ...globalStyles?.height100 }}
+              />
+            ) : (
+              <FlatList
+                data={schemesData}
+                style={[globalStyles.mH12]}
+                showsVerticalScrollIndicator={false}
+                renderItem={({ item }) => <SchemesInfoCard schemeItem={item} />}
+                onEndReached={handleEndReached}
+                onEndReachedThreshold={0.001}
+                ListFooterComponent={
+                  fetchSchemesResponse?.isLoading ? (
+                    <ActivityIndicator
+                      color={colors?.lightTheme?.grey75Opacity}
+                      size={'large'}
+                      style={{ ...globalStyles?.height32 }}
+                    />
+                  ) : null
+                }
+              />
+            )}
           </View>
         </ScrollCarousel>
       ) : (
