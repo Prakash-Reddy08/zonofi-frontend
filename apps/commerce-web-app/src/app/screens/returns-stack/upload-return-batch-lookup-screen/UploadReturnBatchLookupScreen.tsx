@@ -125,7 +125,10 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   useEffect(() => {
     if (
       !uploadFileResponse?.isLoading &&
-      uploadFileResponse?.status === 'fulfilled'
+
+      uploadFileResponse?.status === 'fulfilled' 
+      && 
+      !uploadFileResponse?.data?.isTemplateError
     ) {
       setToast(true);
     }

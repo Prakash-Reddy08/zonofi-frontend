@@ -1,17 +1,20 @@
 /* eslint-disable-next-line */
 import { View, StyleSheet, ScrollView, Text, Image } from 'react-native';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   colors,
   ThemeContext,
   titleTruncate,
   DetailsItem,
   getFormattedAmount,
+  CustomPopUp,
+  Strings
 } from '@zonofi/shared';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
+import Icon from 'react-native-easy-icon';
 export interface ProductDetailsProps {
   productDetails: ProductDetailsInputData;
   enableIcon: boolean;
@@ -23,6 +26,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [info, setInfo] = useState(false);
   console.log(productDetails?.MRP, 'productDetailsDivision');
   const getTag = (text: string, icon?: string, type?: boolean) => {
     return (
@@ -187,6 +191,90 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           </View>
         </View>
       )),
+      divider: true,
+    },
+    {
+      heading: 'ZINS',
+      value: (
+        <View style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+        }}>
+          <Text style={{
+            color: theme.status.danger,
+            fontWeight: theme.fontConfig.regular.fontWeight
+          }}
+          >
+            {productDetails?.ZINS ? 'Applied' : 'Not Applied'}
+          </Text>
+          {productDetails?.ZINS &&
+            <CustomPopUp
+              icon={
+                <Icon
+                  type={'material'}
+                  name={'info'}
+                  color={colors.steelBlue.color}
+                  style={{
+                    fontSize: 15,
+                  }}
+                />
+              }
+              iconStyles={{
+                width: 100,
+              }}
+              event="hover"
+              arrow={true}
+              color={theme.primary}
+              content={
+                <View
+                  style={[
+                    { backgroundColor: theme.primary },
+                    {
+                      padding: 16,
+                      width: 250,
+                      shadowColor: colors.black.color,
+                      shadowOpacity: 0.08,
+                      shadowRadius: 12,
+                      shadowOffset: { height: 4, width: 0 },
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      {
+                        ...theme.fontConfig.bold,
+                        color: theme.filter.text,
+                      },
+                      { letterSpacing: 1, fontSize: 10 },
+                    ]}
+                  >
+                    ZINS
+                  </Text>
+                  <Text style={{
+                    color: theme.status.danger,
+                    fontWeight: theme.fontConfig.regular.fontWeight,
+                    fontSize: 14,
+                    paddingTop: 12,
+                  }}
+                  >
+                    Applied:
+                  </Text>
+                  <Text
+                    style={{
+                      ...theme.fontConfig.regular,
+                      color: theme.text.primary,
+                      fontSize: 16,
+                      paddingTop: 5,
+                    }}
+                  >
+                    {Strings.ZINS_APPLIED_VALUE}
+                  </Text>
+                </View>
+              }
+            />
+          }
+        </View>
+      ),
       divider: false,
     },
   ];

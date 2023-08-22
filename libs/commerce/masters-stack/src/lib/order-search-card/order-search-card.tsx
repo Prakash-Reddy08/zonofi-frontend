@@ -134,6 +134,31 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
                 fontSize: 12,
               }}
             >
+              Re-Order
+            </Text>
+            <Icon
+              type={'material-community'}
+              name={'card-plus'}
+              color={colors.steelBlue.color}
+              size={14}
+              style={{ marginLeft: 8, marginTop: 3 }}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
+            onPress={() => {
+              handleNavigate(Number(id));
+              dispatch(updateSearchActive(false));
+              dispatch(updateSearchKey(''));
+            }}
+          >
+            <Text
+              style={{
+                color: colors.steelBlue.color,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                fontSize: 12,
+              }}
+            >
               View Details
             </Text>
             <Icon

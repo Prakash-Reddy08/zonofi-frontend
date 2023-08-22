@@ -97,7 +97,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
           onClick: () => {},
         },
         cfaName: {
-          companyName: !_.isEmpty(item?.cfaName) ? item?.cfaName : '-',
+          companyName: !_.isEmpty(item?.customerName) ? item?.customerName : '-',
           profilePic: '',
           status: '',
           onClick: () => {},

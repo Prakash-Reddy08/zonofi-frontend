@@ -376,14 +376,15 @@ export const CfaOrderScreen: React.FC = () => {
           }}
         />
         <AppliedSmartFilterView />
-        <View style={{ flex: 1 }}>
+
+        <View style={{ zIndex: -1, flex: 1 }}>
           {response?.isLoading ? (
             <LoadingSpinner size={'large'} />
           ) : (
-              isSearchShow
-                ? !_.isEmpty(ordersEnterlistResponse?.data?.order)
-                : !_.isEmpty(response?.data?.order)
-            ) ? (
+            isSearchShow
+              ? !_.isEmpty(ordersEnterlistResponse?.data?.order)
+              : !_.isEmpty(response?.data?.order)
+          ) ? (
             <OrdersList
               data={
                 isSearchShow
@@ -403,8 +404,8 @@ export const CfaOrderScreen: React.FC = () => {
                 isSearchShow
                   ? 'No matching orders for the applied filter.'
                   : filterEmpty
-                  ? 'Sorry, we couldn’t find any orders.'
-                  : 'No matching orders for the applied filter.'
+                    ? 'Sorry, we couldn’t find any orders.'
+                    : 'No matching orders for the applied filter.'
               }
               subHeader={''}
             />

@@ -198,6 +198,7 @@ export interface ReturnOrder {
   totalQuantity: number;
   importSource: string;
   lines: ReturnOrderLine[];
+  customerName:string;
 }
 
 export interface ReturnOrderLine {
@@ -275,6 +276,7 @@ export interface FetchReturnOrderDetailsResponse {
   invoiceLineSummary?: ReturnInvoiceLineSummary;
   batchNumberList: string[];
   statusList: string[];
+  customerName:string;
 }
 
 export interface ReturnInvoiceLineSummary {
