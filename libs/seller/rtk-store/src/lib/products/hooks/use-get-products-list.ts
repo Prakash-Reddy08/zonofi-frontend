@@ -11,10 +11,10 @@ import { getActivePOOrderLines, POLineData } from '../../orders';
 import { useAppSelector } from '../../root';
 import { FetchProductsParams, Products, ProductVariants } from '../model';
 
-type useGetProductsListProps = {
+interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
   productsResponse: any;
-};
+}
 export const useGetProductsList = (props: useGetProductsListProps) => {
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);

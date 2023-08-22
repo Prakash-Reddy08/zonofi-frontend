@@ -205,7 +205,7 @@ export const OrdersScreen: React.FC<
           <View style={{ width: ACTUAL_WIDTH }}>
             {ordersResponse?.isLoading ? (
               <ActivityIndicator
-                color={colors?.lightTheme?.grey75Opacity}
+                color={colors['lightTheme'].grey75Opacity}
                 size={'large'}
                 style={{ ...globalStyles.height100 }}
               />
