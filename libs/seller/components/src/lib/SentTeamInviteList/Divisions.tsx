@@ -45,12 +45,15 @@ export const Divisions: React.FC<DivisionsProps> = ({
   const [divisions_, setDivisions] = useState([]);
 
   const saveChanges = () => {
-    selectedDivisions.forEach((x) => {
-      assignTeamMember({ teamMemberId, divisionId: x });
+    assignTeamMember({
+      teamMemberId,
+      divisionIds: selectedDivisions,
+      workspaceId,
     });
   };
 
   React.useEffect(() => {
+    const props = Object.keys(assignTeamMemberResponse?.data ?? {});
     if (assignTeamMemberResponse?.isSuccess && assignTeamMemberResponse?.data) {
       dispatch(
         showToast({
@@ -61,19 +64,31 @@ export const Divisions: React.FC<DivisionsProps> = ({
         })
       );
       closeDrawer();
-    } else {
+    } else if (props?.includes('message')) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: assignTeamMemberResponse?.data?.message,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+      closeDrawer();
+    } else if (assignTeamMemberResponse?.isError) {
       showToast({
         canDisplay: true,
         message: 'Error assigning divisions',
         responseStatus: 'ERROR',
         type: ErrorVariants.DANGER,
       });
+      closeDrawer();
     }
   }, [assignTeamMemberResponse]);
 
   React.useEffect(() => {
     setDivisions(divisions);
     fetchDivisions({ workspaceId: workspaceId });
+    setSelectedDivisions(divisions?.map((x) => x.id));
   }, []);
 
   React.useEffect(() => {
@@ -85,6 +100,7 @@ export const Divisions: React.FC<DivisionsProps> = ({
   const onDeleteDivision = (id: string) => {
     const divisionsList = divisions_.filter((x) => x?.id !== id);
     setDivisions(divisionsList);
+    setSelectedDivisions(selectedDivisions?.filter((x) => x !== id));
   };
 
   return (
@@ -161,7 +177,11 @@ export const Divisions: React.FC<DivisionsProps> = ({
                 if (!isValueIncludes) {
                   setDivisions([...divisions_, { id: division?.id, name: v }]);
                 }
-                setSelectedDivisions([...selectedDivisions, division.id]);
+                setSelectedDivisions(
+                  [...selectedDivisions, division.id].filter(
+                    (each, index, array) => array.indexOf(each) === index
+                  )
+                );
                 setSearchInput('');
               }}
               onOpen={() => {}}
