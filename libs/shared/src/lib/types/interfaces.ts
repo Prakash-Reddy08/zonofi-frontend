@@ -28,13 +28,13 @@ export type ColumnKey =
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
   | 'title'
-  | 'quantity'
   | 'expiryDate'
   | 'invoiceNumber'
   | 'pts'
   | 'category'
-  | 'type'
-  | 'cfaRemarks';
+  | 'quantity';
+  // | 'type'
+  // | 'cfaRemarks';
 
 export type CfaReturnDetailsEditColumnKey =
   | 'batchNumber'

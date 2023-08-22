@@ -12,11 +12,6 @@ export const customerReturnDetailsConfig: Record<
     name: 'Product Title & SKU Code',
     field: 'multiLine',
   },
-  quantity: {
-    name: 'Qty',
-    alignment: 'flex-end',
-    sortField: 'qty',
-  },
   expiryDate: {
     name: 'Expiry Date',
     sortField: 'expiryDate',
@@ -30,17 +25,22 @@ export const customerReturnDetailsConfig: Record<
     headerExtra: {
       type: 'info',
       details:
-        'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
+      'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
       title: 'Potential PTS',
     },
   },
   category: {
     name: 'Category',
   },
-  type: {
-    name: 'Type',
+  quantity: {
+    name: 'Return Qty',
+    alignment: 'flex-end',
+    sortField: 'qty',
   },
-  cfaRemarks: {
-    name: 'CFA Remarks',
-  },
+  // type: {
+  //   name: 'Type',
+  // },
+  // cfaRemarks: {
+  //   name: 'CFA Remarks',
+  // },
 };
