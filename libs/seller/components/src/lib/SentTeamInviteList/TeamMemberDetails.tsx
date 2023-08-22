@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { TeamMember, UserType } from '@zonofi/seller-rtk-store';
+import { TeamMember, UserType, useLazyGetRolesAndPermissionsQuery } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text, Image, TouchableOpacity } from 'react-native';
 import { pickImagesWeb } from '@zonofi/seller-utilities';
 import {
@@ -14,6 +14,7 @@ import SelectDropDown from '../Settings/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';
 interface TeamMembersDetails {
   teamMember: TeamMember;
+  closeDrawer: () => void;
 }
 interface TeamDetails {
   fullName: string;
@@ -25,11 +26,13 @@ interface TeamDetails {
 
 export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   teamMember,
+  closeDrawer
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [roleDropDownShown, setRoleDropDownShown] = useState(false);
   const [typeDropDownShown, setTypeDropDownShown] = useState(false);
+  const [getRoles, rolesResponse] = useLazyGetRolesAndPermissionsQuery();
   const [isEdit, setIsEdit] = useState(false);
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
     fullName: teamMember.name,
@@ -39,7 +42,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     type: teamMember.userType,
   });
   const userTypeOptions = ['CFA', 'Sales'];
-  const userRoleOptions = ['Admin', 'Manager', 'Operator', 'User'];
+  const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
   const pickImage = async () => {
     const media = await pickImagesWeb();
     // if (setContentType) {
@@ -48,6 +51,10 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     // setImages(media);
     // onUpload(media);
   };
+
+  React.useEffect(() => {
+    getRoles({})
+  },[])
 
   const saveChanges = () => {};
 

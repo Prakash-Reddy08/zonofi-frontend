@@ -298,9 +298,9 @@ export const DivisionDetailsDrawer: React.FC<DivisionDetailsDrawerProps> = ({
 
   const onSubmit = (id: string) => {
     if (selectedTab === 1) {
-      assignCustomer({ divisionId: divisionId, inviteId: id });
+      assignCustomer({ divisionIds: [divisionId], inviteId: id , workspaceId});
     } else if (selectedTab === 2) {
-      assignTeamMember({ divisionId: divisionId, teamMemberId: id });
+      assignTeamMember({ divisionIds: [divisionId], teamMemberId: id, workspaceId });
     }
   };
 

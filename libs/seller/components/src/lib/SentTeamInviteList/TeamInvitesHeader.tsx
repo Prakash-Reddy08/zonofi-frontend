@@ -18,7 +18,7 @@ import {
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
   getWorkspaceId,
-  useAppSelector
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -27,6 +27,7 @@ interface TeamInvitesHeaderProps {
   handleKeyDown: () => void;
   handleSearchInput: () => void;
   searchInput: string;
+  fetchTeams: () => void;
 }
 interface TeamDetails {
   fullName: string;
@@ -44,13 +45,14 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   userCount,
   handleSearchInput,
   searchInput,
+  fetchTeams,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const theme2 = useTheme() as any;
   const [openModal, setOpenModal] = useState(false);
   const [saveActive, setSaveActive] = useState(false);
-  const workspaceId = useAppSelector(getWorkspaceId)
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
     fullName: '',
     mobileNumber: '',
@@ -67,7 +69,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const popupRef = useRef() as any;
   const [popupActive, setPopupActive] = useState(true);
   const [updateTeamMember, updateTeamMemberResponse] =
-  useUpdateTeamMemberInviteMutation();
+    useUpdateTeamMemberInviteMutation();
   const [getRoles, rolesResponse] = useLazyGetRolesAndPermissionsQuery();
   const [role, setRole] = useState('');
 
@@ -99,10 +101,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       setPopupActive(true);
     }
   }, [roleDropDownShown, typeDropDownShown]);
-  console.log("saveActive", saveActive)
   const saveChanges = () => {
-    console.log('hey27')
-    if (saveActive) {
       updateTeamMember({
         workspaceId,
         email: teamDetails?.emailAdress,
@@ -111,18 +110,17 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         teamMemberDetails: {
           employeeName: teamDetails?.fullName,
           employeeCode: teamDetails?.employeeCode,
-          roleIds: [role]
-        }
-      })
-    }
+          roleIds: [role],
+        },
+      });
   };
 
   React.useEffect(() => {
-    if(updateTeamMemberResponse?.data?.status === 'updated') {
-      isAddedTeamMember()
-      setOpenModal(false)
+    if (updateTeamMemberResponse?.data?.status === 'updated') {
+      isAddedTeamMember();
+      setOpenModal(false);
     }
-  },[updateTeamMemberResponse])
+  }, [updateTeamMemberResponse]);
 
   const renderButton = (text: string, height: number, width: number) => {
     const gradientColor = saveActive
@@ -133,12 +131,16 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         colors={gradientColor}
         start={{ y: 0.0, x: 0.0 }}
         end={{ y: 0.0, x: 1.0 }}
-        style={[styles.linearGradient, { height, width, marginTop: -10,}]}
+        style={[styles.linearGradient, { height, width, marginTop: -10 }]}
+        
       >
         <Button
           uppercase={false}
-          style={[styles.button, { height, width }]}
-          disabled={saveActive}
+          style={[styles.button, { height, width, zIndex: 420000 }]}
+          disabled={false}
+          onPress={() => {
+            saveChanges();
+          }}
         >
           <Text style={{ color: '#fff', letterSpacing: 0 }}>{text}</Text>
         </Button>
@@ -165,7 +167,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             },
           ]}
         >
-          Invite Team Member
+          Add Team Member
         </Text>
         <Text
           style={{
@@ -336,11 +338,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           }}
           onOpen={() => setPopupActive(false)}
         />
-        <TouchableOpacity onPress={() => {
-          saveChanges()
-          console.log('ar27')
-          }}>
-           {renderButton('Create', 44, 298)}
+        <TouchableOpacity
+          style={{height: 44, width: 298}}
+        >
+          {renderButton('Create', 44, 298)}
         </TouchableOpacity>
       </View>
     );
@@ -358,7 +359,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             },
           ]}
         >
-          + Invite Member
+          + Add Member
         </Text>
         <Text
           style={[
@@ -423,7 +424,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               >
                 <View style={[styles.button2]}>
                   <Text style={{ color: '#fff', letterSpacing: 0 }}>
-                    + Invite Member
+                    + Add Member
                   </Text>
                 </View>
               </LinearGradient>
@@ -480,7 +481,6 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     justifyContent: 'center',
     alignItems: 'center',
-  
   },
   button: {
     height: 36,

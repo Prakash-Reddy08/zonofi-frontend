@@ -28,6 +28,7 @@ export interface OrderDetailsListProps {
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate?: (id: number) => void;
+  defaultSelectOrderItems: boolean;
 }
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
@@ -41,6 +42,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   setSortDirection,
   columnConfig,
   handleNavigate,
+  defaultSelectOrderItems,
 }) => {
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const currentTheme = useContext(ThemeContext);
@@ -172,6 +174,21 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     });
   };
 
+  const selectAllRows = () => {
+    const temp = data?.map((x: any) => x?.id);
+    if (selectedIds?.length !== 0) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(temp);
+    }
+  }
+
+  useEffect(() => {
+    if(defaultSelectOrderItems){
+      selectAllRows()
+    }
+  }, [defaultSelectOrderItems])
+
   const checkboxData = {
     checkboxIcon:
       selectedIds?.length > 0
@@ -180,12 +197,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           : SVGS.Neutral
         : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
-      const temp = data?.map((x: any) => x?.id);
-      if (selectedIds?.length !== 0) {
-        setSelectedIds([]);
-      } else {
-        setSelectedIds(temp);
-      }
+      selectAllRows()
     },
   };
   const columns = useReactTableCell(

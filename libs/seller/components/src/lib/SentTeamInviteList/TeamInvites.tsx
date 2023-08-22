@@ -24,8 +24,12 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     useLazyFilterTeamMembersListQuery();
   const [filteredTeamMember, setFilteredTeamMembers] = useState([]);
 
-  React.useEffect(() => {
+  const fetchTeams = () => {
     fetchTeamMembers({ workspaceId });
+  }
+
+  React.useEffect(() => {
+    fetchTeams()
   }, []);
 
   const handleKeyDown = () => {
@@ -68,7 +72,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
       <LinearGradientCard
         cardStyle={{
           width: '99%',
-          height: '92%',
+          height: '87%',
           borderRadius: 4,
           marginHorizontal: 10,
           position: 'relative',
@@ -81,6 +85,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           isAddedTeamMember={() => {}}
           userCount={teamMembersResponse?.data?.length ?? 0}
           handleKeyDown={handleKeyDown}
+          fetchTeams={fetchTeams}
           handleSearchInput={() => {
             setSearchInput('');
             setFilteredTeamMembers([]);
@@ -101,10 +106,14 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
             />
           </View>
         ) : (
-          <TeamInvitesList
+          <View style={{height: '80vh'}}>
+               <TeamInvitesList
             teamInvitesList={teamsList ?? []}
             columnConfig={columnConfig}
+            fetchTeams={fetchTeams}
           />
+          </View>
+       
         )}
       </LinearGradientCard>
     </LinearGradient>

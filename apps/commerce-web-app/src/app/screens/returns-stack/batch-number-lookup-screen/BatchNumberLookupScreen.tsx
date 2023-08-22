@@ -15,7 +15,10 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { BatchNumberLookupList } from '@zonofi/commerce-masters-stack';
+import {
+  BatchNumberLookupList,
+  ProductDetailsDrawer,
+} from '@zonofi/commerce-masters-stack';
 import { useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
@@ -42,6 +45,19 @@ export const BatchNumberLookupScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedPrincipalName = selectedPrincipal?.spaceName;
+  const [productDetailsDrawerOpen, setProductDetailsDrawerOpen] =
+    useState(false);
+  const [selectedId, setSelectedId] = useState(0);
+
+  const onOpenDrawer = (id: number) => {
+    setProductDetailsDrawerOpen(true);
+    setSelectedId(id);
+  };
+
+  const onCloseDrawer = () => {
+    setProductDetailsDrawerOpen(false);
+    setSelectedId(0);
+  };
 
   const handleNavigate = (id: number, customerId?: string) => {
     if (loggedInUserType === 'distributor') {
@@ -156,11 +172,18 @@ export const BatchNumberLookupScreen: React.FC<
                 setUnMappedCount={setUnMappedCount}
                 columnConfig={batchNumberLookupConfig}
                 handleNavigate={handleNavigate}
+                onOpenDrawer={onOpenDrawer}
               />
             )}
           </View>
         </View>
       </View>
+      <ProductDetailsDrawer
+        open={productDetailsDrawerOpen}
+        closeDrawer={onCloseDrawer}
+        selectedId={selectedId}
+        showAddToCart={false}
+      />
     </LinearGradient>
   );
 };
