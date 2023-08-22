@@ -4,7 +4,7 @@ export const principalReturnsConfig: Record<
   CfaReturnsAllColumnKey,
   ColumnConfig
 > = {
-  returnOrderNo: { name: 'Return Order No.' },
+  returnOrderNo: { name: 'Return Order No.', field: 'multiLine' },
   erpOrderNumber: { name: 'ERP Order No.' },
   date: {
     name: 'Date',

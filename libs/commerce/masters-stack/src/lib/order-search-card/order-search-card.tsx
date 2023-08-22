@@ -12,6 +12,7 @@ import {
   updateSearchKey,
   useAppSelector,
   useLazyDownloadOrderDetailsQuery,
+  updateDefaultSelectOrderItems
 } from '@zonofi/seller-rtk-store';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import Parser from 'html-react-parser';
@@ -125,6 +126,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
               handleNavigate(Number(id));
               dispatch(updateSearchActive(false));
               dispatch(updateSearchKey(''));
+              dispatch(updateDefaultSelectOrderItems(true));
             }}
           >
             <Text

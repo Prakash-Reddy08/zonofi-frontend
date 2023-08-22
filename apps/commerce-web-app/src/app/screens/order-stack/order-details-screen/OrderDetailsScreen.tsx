@@ -33,6 +33,7 @@ import {
   getSelectedCustomerDetails,
   toggleCartModal,
   updateSelectedCustomerDetails,
+  getDefaultSelectOrderItems
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -102,6 +103,7 @@ export const OrderDetailsScreen: React.FC = () => {
     useUpdateActiveOrderItemMutation();
 
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const defaultSelectOrderItems = useAppSelector(getDefaultSelectOrderItems);
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
