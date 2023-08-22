@@ -20,7 +20,7 @@ export enum ListInputItemOptions {
   orderStatus = 'Order Status',
   invoice = 'Invoice',
   scheme = 'Scheme',
-  cfaCustomers = 'Customers'
+  cfaCustomers = 'Customers',
 }
 
 export enum StringInputItemOptions {
@@ -62,7 +62,7 @@ export type BooleanInputItem = {
 };
 
 export type CalendarInputItem = {
-  [key : string]: string;
+  [key: string]: string;
 };
 
 export interface InputItem {

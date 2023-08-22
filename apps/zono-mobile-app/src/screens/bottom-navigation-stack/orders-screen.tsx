@@ -15,6 +15,7 @@ import {
   CheckBoxItem,
   LatestOrderCard,
   OrdersScreenHeader,
+  RNSmartFilter,
   RadioButtonItem,
   ScrollCarousel,
   SearchBar,
@@ -88,37 +89,12 @@ export const OrdersScreen: React.FC<
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
-  // variables
-  const snapPoints = React.useMemo(() => ['50%', '90%'], []);
-
   // callbacks
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
-  const handleCloseModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.close();
-  }, []);
-  const handleSheetChanges = React.useCallback((index: number) => {
-    console.log('handleSheetChanges', index);
-  }, []);
 
-  const BlurBackground = () => {
-    return (
-      <TouchableOpacity
-        style={styles.absolute}
-        activeOpacity={1}
-        onPress={() => {}}
-      >
-        <BlurView
-          style={styles.absolute}
-          blurType="dark"
-          blurAmount={7}
-          reducedTransparencyFallbackColor="white"
-        />
-      </TouchableOpacity>
-    );
-  };
-
+  // ToDo API-Cleanup
   useEffect(() => {
     fetchOrders({
       params: {
@@ -251,135 +227,7 @@ export const OrdersScreen: React.FC<
       ) : (
         <SearchView recentSearches={RECENT_SEARCHES} />
       )}
-
-      <BottomSheetModal
-        ref={bottomSheetModalRef}
-        index={1}
-        snapPoints={snapPoints}
-        onChange={handleSheetChanges}
-        backdropComponent={BlurBackground}
-      >
-        <View style={[globalStyles.flexColumn]}>
-          <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mH16]}
-          >
-            <TouchableOpacity onPress={handleCloseModalPress}>
-              <Icon
-                type="feather"
-                name="x"
-                color={colors['lightTheme'].grey}
-                size={30}
-              />
-            </TouchableOpacity>
-
-            <Text
-              style={[
-                globalStyles.poppinSemiBold18,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-            >
-              {Strings.FILTERS_SORT}
-            </Text>
-            <TouchableOpacity>
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold14,
-                  { color: colors['lightTheme'].brandiesBlue },
-                ]}
-              >
-                {Strings.CLEAR_ALL}
-              </Text>
-            </TouchableOpacity>
-          </View>
-          <Divider style={[globalStyles.divider]} />
-          <View style={[globalStyles.flexRow]}>
-            <View style={[globalStyles.flexColumn, globalStyles.flex40Percent]}>
-              <TouchableOpacity
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.pV12,
-                  globalStyles.pH16,
-                  {
-                    backgroundColor:
-                      colors['lightTheme'].brandiesBlue10PercentOpacity,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.poppinSemiBold16,
-                    { color: colors['lightTheme'].grey },
-                  ]}
-                >
-                  Sort
-                </Text>
-                <Icon name="dot-single" type="entypo" color="red" size={32} />
-              </TouchableOpacity>
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold12,
-                  globalStyles.mT24,
-                  globalStyles.pH16,
-                  { color: colors['lightTheme'].grey },
-                ]}
-              >
-                Filters
-              </Text>
-              <TouchableOpacity
-                style={[
-                  globalStyles.flexRowAlCenterJcSpaceBetn,
-                  globalStyles.pV12,
-                  globalStyles.pH16,
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.poppinSemiBold16,
-                    { color: colors['lightTheme'].grey },
-                  ]}
-                >
-                  Sort
-                </Text>
-                <Icon name="dot-single" type="entypo" color="red" size={32} />
-              </TouchableOpacity>
-            </View>
-            <Divider style={[{ height: '300%', width: 1 }]} />
-            <View
-              style={[
-                globalStyles.flexColumn,
-                globalStyles.flex60Percent,
-                globalStyles.pH20,
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.poppinMedium14,
-                  globalStyles.mT20,
-                  { color: colors['lightTheme'].grey },
-                ]}
-              >
-                ORDER TYPE
-              </Text>
-              <CheckBoxItem text="All" />
-              <CheckBoxItem text="Upload Order" />
-              <CheckBoxItem text="Email Order" />
-              <CheckBoxItem text="ERP Order" />
-              <CheckBoxItem text="Recommended Order" />
-              {/* <Text
-                style={[
-                  globalStyles.poppinMedium14,
-                  globalStyles.mT20,
-                  { color: colors['lightTheme'].grey },
-                ]}
-              >
-                BY PTS
-              </Text>
-              <RadioButtonItem text="Low to High" />
-              <RadioButtonItem text="High to Low" /> */}
-            </View>
-          </View>
-        </View>
-      </BottomSheetModal>
+      <RNSmartFilter ref={bottomSheetModalRef} />
     </SafeAreaView>
   );
 };
