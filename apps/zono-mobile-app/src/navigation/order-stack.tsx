@@ -2,21 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { OrderStackParamList } from './stack-param-list';
 import React from 'react';
 import { OrderDetailsScreen, TrackPODetailsScreen } from '../screens';
-import {
-  Header,
-  Strings,
-  ZONOAPPROUTES,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
-import { Text, View } from 'react-native';
-import {
-  useSafeAreaFrame,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-import { getDefaultHeaderHeight } from '@react-navigation/elements';
-import { TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
+import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
 
 const Stack = createNativeStackNavigator<OrderStackParamList>();
 type OrderStackProps = {};

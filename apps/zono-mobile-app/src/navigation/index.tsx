@@ -3,12 +3,12 @@ import { NavigationContainer } from '@react-navigation/native';
 import { AuthStack } from './auth-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { PrincipalSideBarStack } from './principal-sidebar-stack';
-// import { navigationRef } from '@zonofi/zono-money-helpers';
 import { Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
+import { ReturnStack } from './returns-stack';
 
 const Stack = createNativeStackNavigator();
 
@@ -48,6 +48,11 @@ export const AppNavigator = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.ORDER_STACK}
         component={OrderStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.RETURNS_STACK}
+        component={ReturnStack}
         options={{ headerShown: false }}
       />
     </>
