@@ -32,6 +32,8 @@ import {
   useUpdateActiveOrderItemMutation,
   getSelectedCustomerDetails,
   toggleCartModal,
+  updateSelectedCustomerDetails,
+  getDefaultSelectOrderItems
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -101,6 +103,7 @@ export const OrderDetailsScreen: React.FC = () => {
     useUpdateActiveOrderItemMutation();
 
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const defaultSelectOrderItems = useAppSelector(getDefaultSelectOrderItems);
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -379,6 +382,15 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [toast]);
 
+  useEffect(() => {
+    dispatch(
+      updateSelectedCustomerDetails({
+        id: response?.data?.customerId || ordersEnterlistResponse?.data?.customerId,
+        name: response?.data?.createdByName || ordersEnterlistResponse?.data?.createdByName,
+      })
+    );
+  }, [response,ordersEnterlistResponse])
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -463,16 +475,16 @@ export const OrderDetailsScreen: React.FC = () => {
               }}
             />
             <AppliedSmartFilterView />
-            <View style={{ zIndex: -1, flex: 1 }}>
+            <View style={{ zIndex:0, flex: 1 }}>
               {response?.isLoading ? (
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : (
-                  isSearchShow
-                    ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
-                    : !_.isEmpty(response?.data?.lines)
-                ) ? (
+                isSearchShow
+                  ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
+                  : !_.isEmpty(response?.data?.lines)
+              ) ? (
                 <OrderDetailsList
                   data={
                     isSearchShow
@@ -495,8 +507,8 @@ export const OrderDetailsScreen: React.FC = () => {
                     isSearchShow
                       ? 'No matching orders for the applied filter.'
                       : filterEmpty
-                      ? 'Sorry, we couldn’t find any orders.'
-                      : 'No matching orders for the applied filter.'
+                        ? 'Sorry, we couldn’t find any orders.'
+                        : 'No matching orders for the applied filter.'
                   }
                   subHeader={''}
                 />
