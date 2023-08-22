@@ -72,7 +72,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
       <LinearGradientCard
         cardStyle={{
           width: '99%',
-          height: '92%',
+          height: '87%',
           borderRadius: 4,
           marginHorizontal: 10,
           position: 'relative',
@@ -106,11 +106,14 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
             />
           </View>
         ) : (
-          <TeamInvitesList
+          <View style={{height: '80vh'}}>
+               <TeamInvitesList
             teamInvitesList={teamsList ?? []}
             columnConfig={columnConfig}
             fetchTeams={fetchTeams}
           />
+          </View>
+       
         )}
       </LinearGradientCard>
     </LinearGradient>
