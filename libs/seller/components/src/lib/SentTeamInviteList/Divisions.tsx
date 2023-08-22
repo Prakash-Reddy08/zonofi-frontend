@@ -75,12 +75,15 @@ export const Divisions: React.FC<DivisionsProps> = ({
       );
       closeDrawer();
     } else if (assignTeamMemberResponse?.isError) {
-      showToast({
-        canDisplay: true,
-        message: 'Error assigning divisions',
-        responseStatus: 'ERROR',
-        type: ErrorVariants.DANGER,
-      });
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Error assigning divisions',
+          responseStatus: 'ERROR',
+          type: ErrorVariants.DANGER,
+        })
+      );
+
       closeDrawer();
     }
   }, [assignTeamMemberResponse]);

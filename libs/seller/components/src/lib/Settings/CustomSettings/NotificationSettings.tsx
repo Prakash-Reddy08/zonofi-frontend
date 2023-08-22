@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     marginTop: isWebPlatform ? 20 : 30,
     paddingHorizontal: 30,
     width: '120%',
-    height: '94%',
+    height: '96%',
     borderRadius: 5,
     marginHorizontal: 10,
     position: 'relative',

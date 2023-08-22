@@ -154,18 +154,19 @@ export default (props) => {
             placeholderTextstyle={[
               theme2.fonts.regular,
               styles.placeholderTextstyle,
-              { color: '#BFC0C2' },
+              { color: theme.input.placeHolder },
             ]}
             titleActiveColor="#9295a5"
             titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
               fontConfig.default.segoeRegular,
-              { color: '#BFC0C2' },
+              { color: theme.input.placeHolder },
             ]}
-            disabled={true}
+            disabled={false}
             title="GST Number"
             value={gstUsername}
+            
             onChangeText={(v) => onChangeText(v, setGSTUsername)}
           />
           <FloatingTextInput
@@ -184,9 +185,10 @@ export default (props) => {
             textInputStyles={[
               styles.textInputStyle,
               fontConfig.default.segoeRegular,
-              { color: theme.text.primary },
+              { color: theme.text.primary, marginLeft: -10 },
             ]}
             title="Password"
+            secureTextEntry={true}
             value={gstPassword}
             onChangeText={(v) => onChangeText(v, setGSTPassword)}
           />
@@ -242,7 +244,7 @@ const styles = EStyleSheet.create({
     marginTop: isWebPlatform ? 20 : 30,
     padding: 20,
     width: '99%',
-    height: '94%',
+    height: '96%',
     borderRadius: 4,
     marginHorizontal: 10,
     position: 'relative',
