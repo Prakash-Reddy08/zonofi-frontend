@@ -207,7 +207,7 @@ export const OrdersScreen: React.FC<
               <ActivityIndicator
                 color={colors?.lightTheme?.grey75Opacity}
                 size={'large'}
-                style={{ ...globalStyles?.height100 }}
+                style={{ ...globalStyles.height100 }}
               />
             ) : (
               <FlatList
