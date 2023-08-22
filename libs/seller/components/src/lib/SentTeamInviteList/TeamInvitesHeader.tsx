@@ -167,7 +167,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             },
           ]}
         >
-          Invite Team Member
+          Add Team Member
         </Text>
         <Text
           style={{
@@ -360,7 +360,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             },
           ]}
         >
-          + Invite Member
+          + Add Member
         </Text>
         <Text
           style={[
@@ -425,7 +425,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               >
                 <View style={[styles.button2]}>
                   <Text style={{ color: '#fff', letterSpacing: 0 }}>
-                    + Invite Member
+                    + Add Member
                   </Text>
                 </View>
               </LinearGradient>
