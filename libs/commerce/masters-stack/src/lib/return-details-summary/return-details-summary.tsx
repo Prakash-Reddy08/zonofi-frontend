@@ -13,6 +13,7 @@ import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsSummaryProps {
@@ -71,14 +72,18 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     {
       id: 'createdOn',
       heading: 'Return Created on',
-      value: createdAt ?? '',
+      value: moment(createdAt).format('DD/MM/YYYY, hh:mm A') ?? '',
     },
     {
       id: 'mode',
       heading: 'Mode of Return',
       value: (
         <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-          <OrderTypeTag type={source ?? 'manual'} category="Return" />
+          <OrderTypeTag
+            type={source ?? 'manual'}
+            category="Return"
+            fileDateTime={createdAt}
+          />
         </View>
       ),
     },
