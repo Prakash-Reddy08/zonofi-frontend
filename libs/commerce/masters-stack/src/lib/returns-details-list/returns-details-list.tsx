@@ -11,7 +11,7 @@ import {
 } from '@zonofi/shared';
 import { View, Text, Image } from 'react-native';
 import { CreateReturnData } from '@zonofi/seller-rtk-store';
-import { getReturnType, useReactTableCell } from '@zonofi/seller-utilities';
+import { getReturnRowStyle, getReturnType, useReactTableCell } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import moment from 'moment';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
@@ -140,22 +140,18 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
           </Text>,
         ],
-        type: !item.isParent
-          ? !['DRAFT', 'SUBMITTED'].includes(status || '')
+        type: !['DRAFT', 'SUBMITTED'].includes(status || '')
             ? getReturnType(item?.returnType || '')
-            : '-'
-          : null,
-        status: !item.isParent
-          ? !['DRAFT', 'SUBMITTED'].includes(status || '')
+            : '-',
+        status: !['DRAFT', 'SUBMITTED'].includes(status || '')
             ? getLineStatus(item?.status || '')
-            : '-'
-          : null,
+            : '-',
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,
         isLastChild: item.isLastChild,
         parentIndex: item.parentIndex,
-        style: item.style,
+        style: getReturnRowStyle(item),
         footer:
           isCfa && item.comments?.length ? (
             <View>

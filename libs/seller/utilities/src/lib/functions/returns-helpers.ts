@@ -3,56 +3,37 @@ import { ExpiredReturnType, NotExpiredReturnType } from '@zonofi/shared';
 import { cloneDeep } from 'lodash';
 import { v4 as uuid } from 'uuid';
 
-const childStyle: React.CSSProperties = {
-  borderLeft: '1px solid #BFC0C2',
-  borderRight: '1px solid #BFC0C2',
-  // borderRadius: '4px',
-};
-
-const lastChildStyle: React.CSSProperties = {
-  borderBottom: '1px solid #BFC0C2',
-  ...childStyle,
-  // borderRadius: '4px',
-};
-
-const parentStyle: React.CSSProperties = {
-  backgroundColor: 'rgba(68, 129, 180, 0.15)',
-  // borderRadius: '4px',
-  borderTop: '1px solid #BFC0C2',
-  ...childStyle,
-};
-
 export const getGroupedReturnsData = (data: CreateReturnData[]) => {
-  const groupedObj: any = {};
+  const groupedObj: Record<
+    string,
+    { data: CreateReturnData; subRows: CreateReturnData[] }
+  > = {};
 
   data?.forEach((returnline: CreateReturnData) => {
-    let mappingKey = '';
-    if (!returnline.productVariant.id || !returnline.selectedBatch.id) {
-      mappingKey = uuid();
-    } else {
-      mappingKey = `${returnline.productVariant.id}-${returnline.selectedBatch.id}`;
-    }
+    const mappingKey =
+      returnline.productVariant.id && returnline.selectedBatch.id
+        ? `${returnline.productVariant.id}-${returnline.selectedBatch.id}`
+        : uuid();
 
     const newChild = cloneDeep(returnline);
     newChild.id = uuid();
 
     if (groupedObj[mappingKey]) {
       newChild.isChild = true;
-      newChild.style = childStyle;
       groupedObj[mappingKey].subRows.splice(0, 0, newChild);
-      groupedObj[mappingKey].data.quantity += returnline.quantity;
-      groupedObj[mappingKey].data.childCount += 1;
+      groupedObj[mappingKey].data.childCount =
+        (groupedObj[mappingKey].data.childCount ?? 0) + 1;
+      groupedObj[mappingKey].data.childIds?.push(newChild.id);
     } else {
       newChild.isLastChild = true;
       newChild.isChild = true;
-      newChild.style = lastChildStyle;
-      groupedObj[mappingKey] = {};
-      groupedObj[mappingKey].subRows = [newChild];
-      groupedObj[mappingKey].data = cloneDeep(returnline);
+      groupedObj[mappingKey] = {
+        data: cloneDeep(returnline),
+        subRows: [newChild],
+      };
       groupedObj[mappingKey].data.childCount = 1;
       groupedObj[mappingKey].data.isParent = true;
-      groupedObj[mappingKey].data.style = parentStyle;
-      groupedObj[mappingKey].data.comment = [];
+      groupedObj[mappingKey].data.childIds = [newChild.id];
     }
   });
 
@@ -65,31 +46,31 @@ export const getGroupedReturnsData = (data: CreateReturnData[]) => {
             isChild: false,
             parentIndex: null,
             isLastChild: false,
-            style: null,
           },
         ];
       }
-      return [item.data, ...item.subRows];
+
+      item.subRows[0].isParent = true;
+      item.subRows[0].isChild = false;
+      item.subRows[0].parentIndex =  null;
+      item.subRows[0].isLastChild = false;
+      item.subRows[0].childCount = item.data.childCount - 1;
+      item.subRows[0].childIds = [
+        ...item.data.childIds.filter((id: string) => id !== item.subRows[0].id),
+      ];
+      return item.subRows;
     }
   );
 
   let currentParentIndex = 0;
 
-  for (let i = 0; i < newReturnLines.length; i++) {
-    if (newReturnLines[i].isParent) {
-      currentParentIndex = i;
-      if (i + 1 < newReturnLines.length && newReturnLines[i + 1].isParent) {
-        newReturnLines[i].isParent = false;
-        currentParentIndex = i + 1;
-      }
-      if (i === newReturnLines.length - 1) {
-        newReturnLines[i].isParent = false;
-      }
-    } else if (newReturnLines[i].isChild) {
-      newReturnLines[i].parentIndex = currentParentIndex;
+  newReturnLines.forEach((line, index) => {
+    if (line.isParent) {
+      currentParentIndex = index;
+    } else if (line.isChild) {
+      line.parentIndex = currentParentIndex;
     }
-  }
-
+  });
   return newReturnLines;
 };
 
@@ -122,9 +103,7 @@ export const getChildQntySum = (
 ) => {
   return (
     item.childIds?.reduce((qntySum, id) => {
-      const currentChildData = data.find(
-        (returnline) => returnline.id === id
-      );
+      const currentChildData = data.find((returnline) => returnline.id === id);
 
       if (currentChildData?.quantity) {
         qntySum += currentChildData?.quantity;
@@ -135,17 +114,83 @@ export const getChildQntySum = (
   );
 };
 
-export const canAddChild = (item: CreateReturnData, data: CreateReturnData[]) => {
-  if (item.isChild || item.quantity <= 0) return false;
-
-  if (item.childIds && item.childIds.length > 0) {
-    for (let i = 0; i < item.childIds.length; i++) {
-      const currentChildData = data.find(
-        (returnline) => returnline.id === item?.childIds?.[i]
-      );
-      if (currentChildData && currentChildData.quantity <= 0) return false;
-    }
+export const canAddChild = (
+  item: CreateReturnData,
+  data: CreateReturnData[]
+) => {
+  if (item.isChild || item.quantity <= 1) {
+    return false;
+  }
+  if (!item.childIds) {
+    return true;
   }
 
-  return true;
+  const dataLookup = new Set(data.map((returnline) => returnline.id));
+
+  return item.childIds.every((childId) => {
+    const currentChildData = dataLookup.has(childId)
+      ? data.find((returnline) => returnline.id === childId)
+      : null;
+    return currentChildData && currentChildData.quantity > 0;
+  });
+};
+
+export const getReturnRowStyle = (line: CreateReturnData) => {
+  const childStyle: React.CSSProperties = {
+    borderLeft: '1px solid #BFC0C2',
+    borderRight: '1px solid #BFC0C2',
+  };
+
+  const lastChildStyle: React.CSSProperties = {
+    borderBottom: '1px solid #BFC0C2',
+    ...childStyle,
+  };
+
+  const parentStyle: React.CSSProperties = {
+    backgroundColor: 'rgba(68, 129, 180, 0.15)',
+    borderTop: '1px solid #BFC0C2',
+    ...childStyle,
+  };
+
+  if (line.isParent) return parentStyle;
+  if (line.isLastChild) return lastChildStyle;
+  if (line.isChild) return childStyle;
+
+  return null;
+};
+
+export const getFilterReturnTypeList = (
+  item: CreateReturnData,
+  data: CreateReturnData[]
+) => {
+  if (!item.isChild && !item.isParent) {
+    return typeList(item?.selectedBatch?.category);
+  }
+  let allChildIds = [];
+  if (item.isParent) {
+    allChildIds = item.childIds ?? [];
+  } else {
+    allChildIds = data[item.parentIndex as number].childIds ?? [];
+  }
+  const childIndexArr =
+    allChildIds?.map((id) =>
+      data.findIndex((returnLine) => returnLine.id === id)
+    ) ?? [];
+  const selectedReturnTypesIds = childIndexArr.map(
+    (index) => data[index].returnType
+  );
+  const remainingReturnTypes: { id: string; mainText: string }[] = [];
+  typeList(item?.selectedBatch?.category).forEach((currentType) => {
+    if (!selectedReturnTypesIds.includes(currentType.id)) {
+      remainingReturnTypes.push(currentType);
+    }
+  });
+
+  if (item.isParent) {
+    return remainingReturnTypes;
+  }
+  return remainingReturnTypes.filter(
+    (returnTypes) =>
+      returnTypes.id !== data[item.parentIndex as number]?.returnType
+  );
 };
