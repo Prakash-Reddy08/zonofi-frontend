@@ -18,6 +18,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { FlatList } from 'react-native';
 import {
+  useGetProductsList,
+  useGetProductsListMutation,
+} from '@zonofi/seller-rtk-store';
+import {
   Scheme,
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -41,6 +45,13 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   const x = useSharedValue(0);
   const [swap, setSwap] = React.useState(true);
   const [selectedTab, setSelectedTab] = React.useState(0);
+  const [fetchProducts, productsResponse] = useGetProductsListMutation();
+
+  const { productsData } = useGetProductsList({
+    fetchProducts,
+    productsResponse,
+  });
+
   const sliderRef = React.useRef(null);
   const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -176,19 +187,27 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           }}
         >
           <View style={{ width: ACTUAL_WIDTH }}>
-            <FlatList
-              data={[1, 2, 3]}
-              style={[globalStyles.mH12]}
-              showsVerticalScrollIndicator={false}
-              renderItem={({ item }) => (
-                <ProductsInfoCard
-                  onPress={() => {
-                    navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN);
-                  }}
-                  item={item}
-                />
-              )}
-            />
+            {productsResponse?.isLoading ? (
+              <ActivityIndicator
+                color={colors?.lightTheme?.grey75Opacity}
+                size={'large'}
+                style={[globalStyles.flexColumnAlCenter, globalStyles.mT24]}
+              />
+            ) : (
+              <FlatList
+                data={productsData}
+                style={[globalStyles.mH12]}
+                showsVerticalScrollIndicator={false}
+                renderItem={({ item }) => (
+                  <ProductsInfoCard
+                    onPress={() => {
+                      navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN);
+                    }}
+                    item={item}
+                  />
+                )}
+              />
+            )}
           </View>
 
           <View style={{ width: ACTUAL_WIDTH }}>

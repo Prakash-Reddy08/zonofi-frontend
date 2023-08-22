@@ -409,7 +409,7 @@ export const globalStyles = StyleSheet.create({
   width2: {
     width: 2,
   },
-  height32:{
-    height: 32
-  }
+  height32: {
+    height: 32,
+  },
 });
