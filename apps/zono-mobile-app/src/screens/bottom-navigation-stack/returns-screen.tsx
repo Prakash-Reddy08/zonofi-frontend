@@ -52,10 +52,12 @@ export const ReturnsScreen: React.FC<
   const [stopFetching, setStopFetching] = useState(false);
 
   useEffect(() => {
-    setPage(1);
-    setList([]);
-    setStopFetching(true);
-  }, [selectedPrincipal, appliedFilters, dateSelectionRange]);
+    if (searchTerm.length > 2) {
+      setPage(1);
+      setList([]);
+      setStopFetching(true);
+    }
+  }, [selectedPrincipal, appliedFilters, dateSelectionRange, searchTerm]);
 
   useEffect(() => {
     const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
