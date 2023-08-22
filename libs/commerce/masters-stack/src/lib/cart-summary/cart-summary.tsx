@@ -26,6 +26,7 @@ export interface CartSummaryProps {
   orderData?: PoFile[];
   isRecommended?: boolean;
   selectedProducts?: RecommendedProducts[];
+  resetDataHandler?: () => void;
 }
 
 export const CartSummary: React.FC<CartSummaryProps> = ({
@@ -36,6 +37,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
   orderData,
   isRecommended,
   selectedProducts,
+  resetDataHandler
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -279,7 +281,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         />
       )}
       {isRecommended && (
-        <RecommondedCheckoutButton selectedProducts={selectedProducts ?? []} />
+        <RecommondedCheckoutButton resetDataHandler={resetDataHandler} selectedProducts={selectedProducts ?? []} />
       )}
     </View>
   );
