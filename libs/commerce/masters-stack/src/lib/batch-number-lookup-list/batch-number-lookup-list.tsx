@@ -28,6 +28,7 @@ export interface BatchNumberLookupListProps {
   unMappedCount: number;
   columnConfig: any;
   handleNavigate: (id: number, customerId: string) => void;
+  onOpenDrawer: (id: number) => void;
 }
 
 export interface BatchList {
@@ -41,6 +42,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   unMappedCount,
   columnConfig,
   handleNavigate,
+  onOpenDrawer,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -49,9 +51,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   const [selectedTab, setSelectedTab] = useState(0);
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
-  const [mappedResponse, setMappedResponse] = useState<ReturnOrderLine[]>(
-    []
-  );
+  const [mappedResponse, setMappedResponse] = useState<ReturnOrderLine[]>([]);
   const [unMappedData, setUnMappedData] = useState<ReturnOrderLine[]>([]);
   const [filteredData, setFilteredData] = useState<ReturnOrderLine[]>([]);
 
@@ -97,8 +97,6 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     }
   }, [mappedResponse, unMappedData, selectedTab]);
 
-
-
   const getRowCellDataMap = (filteredData: ReturnOrderLine[]) => {
     return filteredData.map((item) => {
       let isMapped = false;
@@ -117,36 +115,37 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         ),
         productTitle: isMapped
           ? [
-            item?.productVariant?.name,
-            <Text
-              style={{
-                ...theme.fontConfig.regular,
-                color: colors.steelBlue.color,
-                textDecorationLine: 'underline',
-                fontSize: 12,
-              }}
-              onPress={() => {
-                // setProductId(item?.productVariant?.id);
-                // setOpenDrawer(true);
-              }}
-            >
-              {item?.productVariant?.sku}
-            </Text>,
-          ]
+              item?.productVariant?.name,
+              <Text
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: colors.steelBlue.color,
+                  textDecorationLine: 'underline',
+                  fontSize: 12,
+                }}
+                onPress={() => {
+                  onOpenDrawer(Number(item?.productVariant?.id));
+                }}
+              >
+                {item?.productVariant?.sku}
+              </Text>,
+            ]
           : ['-'],
         pts: isMapped ? getFormattedAmount(Number(item?.unitPrice)) : '-',
         expiryDate: isMapped
           ? moment(item?.expiryDate).format('DD/MM/YYYY')
           : '-',
-        category:
-          (item?.category?.toLowerCase() === 'expired' || item?.category?.toLowerCase() === 'e') ? (
-            <Text style={{ color: colors.persianRed.color }}>
-              {'Expired'}
-            </Text>
+        category: isMapped ? (
+          item?.category?.toLowerCase() === 'expired' ||
+          item?.category?.toLowerCase() === 'e' ? (
+            <Text style={{ color: colors.persianRed.color }}>{'Expired'}</Text>
           ) : (
             ' Not Expired'
-          ),
-        returnQty: item?.quantity,
+          )
+        ) : (
+          '-'
+        ),
+        returnQty: isMapped ? item?.quantity : '-',
         status: isMapped ? (
           <>
             <Text
