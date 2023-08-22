@@ -488,8 +488,8 @@ const getClaimFeed = (
             <View>
               <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
-                  `Claim # ${addInfo?.claimCode ?? ''} - ${toTitleCase(
-                    getClaimType(addInfo?.status, null)
+                  `Claim # ${addInfo?.returnOrderNumber ?? ''} - ${toTitleCase(
+                    getClaimType(addInfo?.status ?? '', null) ?? ''
                   )}`,
                   45
                 )}
