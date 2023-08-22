@@ -151,7 +151,6 @@ export interface CreateReturnData {
   isChild?: boolean;
   isLastChild?: boolean;
   parentIndex?: number;
-  style?: React.CSSProperties;
   childIds?: string[];
 }
 

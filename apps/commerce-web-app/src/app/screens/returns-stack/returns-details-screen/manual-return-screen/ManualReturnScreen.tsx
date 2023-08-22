@@ -344,10 +344,10 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             ? moment(returnDetails?.createdAt).format('DD/MM/YYYY, hh:mm A')
             : moment().format('DD/MM/YYYY, hh:mm A')
         }
-        source={'manual'}
+        source={returnDetails?.importSource ?? 'manual'}
         returnAmt={sum(
           returnLines
-            ?.filter((currLine) => !currLine?.deleted && !currLine.isParent)
+            ?.filter((currLine) => !currLine?.deleted)
             ?.map(
               (x) =>
                 (x?.selectedInvoice?.listPrice ||

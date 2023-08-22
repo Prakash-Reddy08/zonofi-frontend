@@ -4,7 +4,6 @@ import React, {
   useEffect,
   Dispatch,
   SetStateAction,
-  useMemo,
 } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
@@ -24,75 +23,19 @@ import {
 } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-
-const salesDaysList = [
-  {
-    mainText: '10 Days',
-    id: '10',
-  },
-  {
-    mainText: '20 Days',
-    id: '20',
-  },
-  {
-    mainText: '30 Days',
-    id: '30',
-  },
-  {
-    mainText: '40 Days',
-    id: '40',
-  },
-  {
-    mainText: '50 Days',
-    id: '50',
-  },
-  {
-    mainText: '60 Days',
-    id: '60',
-  },
-  {
-    mainText: '70 Days',
-    id: '70',
-  },
-  {
-    mainText: '80 Days',
-    id: '80',
-  },
-  {
-    mainText: '90 Days',
-    id: '90',
-  },
-  {
-    mainText: '100 Days',
-    id: '100',
-  },
-  {
-    mainText: '110 Days',
-    id: '110',
-  },
-  {
-    mainText: '120 Days',
-    id: '120',
-  },
-  {
-    mainText: '130 Days',
-    id: '130',
-  },
-  {
-    mainText: '140 Days',
-    id: '140',
-  },
-  {
-    mainText: '150 Days',
-    id: '150',
-  },
-];
+import { salesDaysList } from './constant';
 interface Props {
-  getProducts: (params: RecommendedProductsBody) => void;
-  selectedCfa: DropDownOptions | undefined;
-  setSelectedCfa: Dispatch<SetStateAction<DropDownOptions | undefined>>;
   pageNo?: number;
   pageSize?: number;
+  getProducts: (params: RecommendedProductsBody) => void;
+  selectedSalesDay: DropDownOptions | undefined;
+  qtyMultiplier: string;
+  selectedCfa: DropDownOptions | undefined;
+  selectedDivision: DropDownOptions | undefined;
+  setSelectedSalesDay: Dispatch<SetStateAction<DropDownOptions | undefined>>;
+  setQtyMultiplier: Dispatch<SetStateAction<string>>;
+  setSelectedCfa: Dispatch<SetStateAction<DropDownOptions | undefined>>;
+  setSelectedDivision: Dispatch<SetStateAction<DropDownOptions | undefined>>;
 }
 
 const QtyMultiplierPopup = () => {
@@ -161,24 +104,22 @@ const QtyMultiplierPopup = () => {
 
 export const OrderGenerationForm = ({
   getProducts,
+  selectedSalesDay,
+  qtyMultiplier,
   selectedCfa,
+  selectedDivision,
+  setSelectedSalesDay,
+  setQtyMultiplier,
   setSelectedCfa,
+  setSelectedDivision,
 }: Props) => {
+  const { theme } = useContext(ThemeContext);
   const [getUserInfo, getUserInfoResponse] = useLazyGetUserQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [cfaList, setCfaList] = useState<DropDownOptions[]>([]);
   const [divisionList, setDivisionList] = useState<DropDownOptions[]>([]);
-  // const isDisableButton = useMemo(() => isEmpty(selectedCfa), [selectedCfa]);
-  const isDisableButton = false;
-  const { theme } = useContext(ThemeContext);
-  const [selectedDivision, setSelectedDivision] = useState<
-    DropDownOptions | undefined
-  >();
 
-  const [selectedSalesDay, setSelectedSalesDay] = useState<
-    DropDownOptions | undefined
-  >(salesDaysList[2]);
-  const [qtyMultiplier, setQtyMultiplier] = useState('1.5');
+  const isDisableButton = false;
 
   useEffect(() => {
     getUserInfo({
