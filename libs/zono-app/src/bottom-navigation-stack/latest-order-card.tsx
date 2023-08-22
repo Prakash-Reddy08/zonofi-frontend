@@ -5,20 +5,64 @@ import Icon from 'react-native-easy-icon';
 import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
+import { OrderData } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import _ from 'lodash';
 
+export enum OrderStatusEnum {
+  SUBMITTEDBYCUSTOMER = 'SUBMITTEDBYCUSTOMER',
+  APPROVED = 'APPROVED',
+}
+
+export enum LatestOrderCardEnum {
+  UPLOAD = 'UPLOAD',
+  MANUAL = 'MANUAL',
+}
 interface LatestOrderCardProps {
+  orderItem: OrderData;
   isLatest: boolean;
   onPress?: () => void;
 }
-const states = {
-  upload: 'Upload Return',
-  invoiced: 'Invoiced',
-};
+
 const ICON_SIZE = 12;
 export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
+  orderItem,
   isLatest = true,
   onPress,
 }) => {
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case OrderStatusEnum.SUBMITTEDBYCUSTOMER:
+        return Strings.SUBMITTED;
+      case OrderStatusEnum.APPROVED:
+        return Strings.APPROVED_BY_CFA;
+      default:
+        return status;
+    }
+  };
+
+  const getImportSource = (importSource: string) => {
+    let text = '';
+    let textColor = '';
+    switch (importSource?.toUpperCase()) {
+      case LatestOrderCardEnum.UPLOAD:
+        text = Strings.UPLOAD;
+        textColor = colors['lightTheme'].metallicSunburst;
+        break;
+      case LatestOrderCardEnum.MANUAL:
+        text = Strings.MANUAL;
+        textColor = colors['lightTheme'].crayolaBlue;
+        break;
+      default:
+        text = importSource;
+        textColor = colors['lightTheme'].crayolaBlue;
+    }
+    return {
+      color: textColor,
+      text: text,
+    };
+  };
+
   return (
     <ThreeVerticalSectionsCard
       onPress={onPress}
@@ -68,7 +112,10 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                   },
                 ]}
               >
-                {Strings.ORDER_DATE_X.replace('X', '27/04/2023')}
+                {Strings.ORDER_DATE_X.replace(
+                  'X',
+                  moment(orderItem?.createdAt).format('DD/MM/YYYY')
+                )}
               </Text>
               <Text
                 style={[
@@ -79,10 +126,20 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                   },
                 ]}
               >
-                #SDQTBY85
+                {orderItem?.orderMetaData?.refOrderNumber ||
+                  Strings.NOT_AVAILABLE}
               </Text>
             </View>
-            <HeaderWithSub header={Strings.PO_NUMBER} sub="TNQ9Y6M2NK" />
+            <HeaderWithSub
+              header={Strings.PO_NUMBER}
+              sub={
+                !_.isEmpty(orderItem?.poFile)
+                  ? orderItem?.poFile.poNumber
+                    ? orderItem?.poFile.poNumber
+                    : '-'
+                  : '-'
+              }
+            />
           </View>
         </>
       }
@@ -91,16 +148,22 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
         >
           <HeaderWithSub
-            header={Strings.ERP_NUMBER}
-            sub="R82WKJCR9P"
+            header={Strings.INVOICE_NUMBER}
+            sub={
+              orderItem?.invoice?.invoiceLines?.[0]?.invoiceNumber?.toString() ??
+              '-'
+            }
             subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.SKU_COUNT}
-            sub="65"
+            sub={orderItem?.skucount?.toString()}
             subPositionEnd={false}
           />
-          <HeaderWithSub header={Strings.ORDER_AMOUNT} sub="₹20,854" />
+          <HeaderWithSub
+            header={Strings.ORDER_AMOUNT}
+            sub={Math.round(Number(orderItem?.totalWithTax))?.toString()}
+          />
         </View>
       }
       thirdSection={
@@ -111,10 +174,12 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
             <Text
               style={[
                 globalStyles.poppinMedium14,
-                { color: colors['lightTheme'].metallicSunburst },
+                {
+                  color: getImportSource(orderItem?.poFile?.importSource).color,
+                },
               ]}
             >
-              {states.upload}
+              {getImportSource(orderItem?.poFile?.importSource).text}
             </Text>
             <Text
               style={[
@@ -123,7 +188,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                 globalStyles.mL12,
               ]}
             >
-              {states.invoiced}
+              {getStatus(orderItem?.status)}
             </Text>
           </View>
         </View>
