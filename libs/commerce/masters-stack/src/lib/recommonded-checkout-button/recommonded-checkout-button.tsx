@@ -44,7 +44,6 @@ export const RecommondedCheckoutButton = ({
   useEffect(() => {
     if (cartResponse.isSuccess) {
       setOpenSuccessModal(true);
-      resetDataHandler && resetDataHandler();
     } else if (cartResponse.isError) {
       dispatch(
         showToast({
@@ -119,6 +118,7 @@ export const RecommondedCheckoutButton = ({
         buttonText={'Go to Cart'}
         onButtonPress={() => {
           setOpenSuccessModal(false);
+          resetDataHandler && resetDataHandler();
           dispatch(openCartModal());
         }}
       />

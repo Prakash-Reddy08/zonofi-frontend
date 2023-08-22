@@ -97,10 +97,6 @@ export const RecommendedProducts = ({
   const doResetProducts = () => {
     setSelectedProductIds([]);
     setInputData([]);
-    setSelectedCfa(undefined);
-    setSelectedDivision(undefined);
-    setSelectedSalesDay(salesDaysList[2])
-    setQtyMultiplier('1.5');
     setIsProductReset(true);
   }
 
