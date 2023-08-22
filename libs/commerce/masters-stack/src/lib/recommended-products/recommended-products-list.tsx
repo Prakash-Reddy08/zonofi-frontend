@@ -44,6 +44,7 @@ interface Props {
   isLoading: boolean;
   isError: boolean;
   isUninitialized: boolean;
+  isProductsReset: boolean;
   selectedIds: number[];
   setSelectedIds: Dispatch<SetStateAction<number[]>>;
   onOpenDrawer: (productId: number) => void;
@@ -121,6 +122,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
   isLoading,
   isError,
   isUninitialized,
+  isProductsReset,
   onOpenDrawer,
   columnConfig,
   error,
@@ -376,7 +378,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
         data={getRowCellDataMap(data) ?? []}
         columns={columns}
       />
-      {!isError && !isLoading && !isUninitialized && isEmpty(data) && (
+      {!isError && !isLoading && !isUninitialized && !isProductsReset && isEmpty(data) && (
         <EmptyView
           image={SVGS.NoProducts}
           header={'No Recommended Products Found'}
@@ -400,13 +402,13 @@ export const RecommendedProductsList: React.FC<Props> = ({
           }}
         />
       )}
-      {isError && isEmpty(data) && (
+      {isError && isEmpty(data) && !isProductsReset && (
         <EmptyView
           image={SVGS.NoProducts}
           header={getErrorMessage(error?.data?.message)}
         />
       )}{' '}
-      {isUninitialized && (
+      {(isUninitialized || isProductsReset) && (
         <EmptyView
           image={SVGS.OtherNoProducts}
           header={Strings.RECOMMENDED_PRODUCTS_TEXT}

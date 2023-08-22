@@ -18,6 +18,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { DropDownOptions } from '@zonofi/shared';
 import { cloneDeep } from 'lodash';
+import { salesDaysList } from './constant';
 interface Props {
   onOpenDrawer: (id: number) => void;
   pageNo: number;
@@ -71,11 +72,20 @@ export const RecommendedProducts = ({
   );
   const [fetchProducts, productsResponse] = useRecommendedProductsMutation();
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
-  const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
   const [inputData, setInputData] = useState(productsResponse.data?.recommendedProducts ?? []);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [sortBy, setSortBy] = useState<string>('');
   const [sortDirection, setSortDirection] = useState<string>('ASC');
+  const [isProductsReset, setIsProductReset] = useState(false);
+  // order generation form related variables 
+  const [selectedSalesDay, setSelectedSalesDay] = useState<
+  DropDownOptions | undefined
+  >(salesDaysList[2]);
+  const [qtyMultiplier, setQtyMultiplier] = useState<string>('1.5');
+  const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
+  const [selectedDivision, setSelectedDivision] = useState<
+    DropDownOptions | undefined
+  >();
   
   const getProducts = (body: RecommendedProductsBody) => {
     fetchProducts({
@@ -83,6 +93,16 @@ export const RecommendedProducts = ({
       body,
     });
   };
+
+  const doResetProducts = () => {
+    setSelectedProductIds([]);
+    setInputData([]);
+    setSelectedCfa(undefined);
+    setSelectedDivision(undefined);
+    setSelectedSalesDay(salesDaysList[2])
+    setQtyMultiplier('1.5');
+    setIsProductReset(true);
+  }
 
   const isLoading = useMemo(
     () => productsResponse.isLoading,
@@ -155,6 +175,7 @@ export const RecommendedProducts = ({
     ) {
       setInputData([]);
     }
+    setIsProductReset(false);
   }, [productsResponse]);
 
   useEffect(() => {
@@ -167,13 +188,20 @@ export const RecommendedProducts = ({
         pageNo={pageNo}
         pageSize={pageSize}
         getProducts={getProducts}
+        selectedSalesDay={selectedSalesDay}
+        qtyMultiplier={qtyMultiplier}
         selectedCfa={selectedCfa}
+        selectedDivision={selectedDivision}
+        setSelectedSalesDay={setSelectedSalesDay}
+        setQtyMultiplier={setQtyMultiplier}
         setSelectedCfa={setSelectedCfa}
+        setSelectedDivision={setSelectedDivision}
       />
       <CartSummary
         summary={summaryData}
         isRecommended={true}
         selectedProducts={selectedProducts}
+        resetDataHandler={doResetProducts}
       />
       <RecommendedProductsList
         // @ts-ignore
@@ -188,6 +216,7 @@ export const RecommendedProducts = ({
         isLoading={isLoading}
         isError={productsResponse.isError}
         isUninitialized={productsResponse.isUninitialized}
+        isProductsReset={isProductsReset}
         onOpenDrawer={onOpenDrawer}
         error={productsResponse.error}
         selectedCfa={selectedCfa}
