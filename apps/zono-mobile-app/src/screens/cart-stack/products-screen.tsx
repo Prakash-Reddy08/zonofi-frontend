@@ -123,11 +123,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
               <ActivityIndicator
                 color={colors?.lightTheme?.grey75Opacity}
                 size={'large'}
-                style={[
-                  globalStyles.height32,
-                  globalStyles.flexColumnAlCenter,
-                  globalStyles.mT24,
-                ]}
+                style={[globalStyles.flexColumnAlCenter, globalStyles.mT24]}
               />
             ) : (
               <FlatList

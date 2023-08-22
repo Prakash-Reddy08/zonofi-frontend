@@ -32,20 +32,9 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
 
   const { fetchProducts, productsResponse } = props;
   useFocusEffect(
-    useCallback(
-      () => {
-        getProducts();
-      },
-      [
-        // selectedPrincipal,
-        // pageNo,
-        // appliedFilters,
-        // pageSize,
-        // skuCode,
-        // sortBy,
-        // sortDirection,
-      ]
-    )
+    useCallback(() => {
+      getProducts();
+    }, [])
   );
 
   useEffect(() => {
