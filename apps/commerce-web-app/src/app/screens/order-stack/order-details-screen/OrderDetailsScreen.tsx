@@ -33,7 +33,8 @@ import {
   getSelectedCustomerDetails,
   toggleCartModal,
   updateSelectedCustomerDetails,
-  getDefaultSelectOrderItems
+  getDefaultSelectOrderItems,
+  updateDefaultSelectOrderItems
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -164,6 +165,7 @@ export const OrderDetailsScreen: React.FC = () => {
         state: location.state,
       });
     }
+    dispatch(updateDefaultSelectOrderItems(false))
   };
 
   const fetchOrders = (eventType?: string) => {
@@ -364,6 +366,7 @@ export const OrderDetailsScreen: React.FC = () => {
       },
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
     });
+    dispatch(updateDefaultSelectOrderItems(false))
   };
 
   useEffect(() => {
@@ -389,7 +392,7 @@ export const OrderDetailsScreen: React.FC = () => {
         name: response?.data?.createdByName || ordersEnterlistResponse?.data?.createdByName,
       })
     );
-  }, [response,ordersEnterlistResponse])
+  }, [response, ordersEnterlistResponse])
 
   return (
     <LinearGradient
@@ -475,7 +478,7 @@ export const OrderDetailsScreen: React.FC = () => {
               }}
             />
             <AppliedSmartFilterView />
-            <View style={{ zIndex:0, flex: 1 }}>
+            <View style={{ zIndex: 0, flex: 1 }}>
               {response?.isLoading ? (
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />
@@ -499,6 +502,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={columnConfig}
+                  defaultSelectOrderItems={defaultSelectOrderItems}
                 />
               ) : (
                 <EmptyView

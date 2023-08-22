@@ -302,11 +302,14 @@ const Customers: React.FC = () => {
     );
   };
 
+  const trimMobileNum = (customerData) => (
+    customerData.map((customer) => ({ ...customer, phone: customer.phone?.slice(3, customer.phone.length) }))
+  )
   let listData = [];
   if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
-    listData = customerSearchEnterListRes?.data?.customers;
+    listData = trimMobileNum(customerSearchEnterListRes?.data?.customers);
   } else if (response.isSuccess) {
-    listData = response?.data?.customers;
+    listData = trimMobileNum(response?.data?.customers)
   }
 
   const handleNavigate = () => {
@@ -382,8 +385,8 @@ const Customers: React.FC = () => {
                 text: isCfaReturnsToManualReturnFlow
                   ? 'Find customer & create return'
                   : isCfaOrdersToManualOrderFlow
-                  ? 'Find Customer & add to cart'
-                  : 'Customers',
+                    ? 'Find Customer & add to cart'
+                    : 'Customers',
               }}
               pagination={{
                 startRecord: startRecord,
@@ -448,7 +451,7 @@ const Customers: React.FC = () => {
                       image={PNGS.People}
                       header={'No customers added'}
                       subHeader={' '}
-                      action={{ text: 'Add Customer', function: () => {} }}
+                      action={{ text: 'Add Customer', function: () => { } }}
                     />
                   )
                 ) : isEmptyView ? (
