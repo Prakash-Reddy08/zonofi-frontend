@@ -131,7 +131,7 @@ export const ReturnsScreen: React.FC = () => {
     }
     if (item.buttonName === 'Upload Returns') {
       if (cfaView) {
-        navigateFunctions.navigateToCreateManualReturn();
+        navigateFunctions.navigateToCreateUploadReturn();
       } else {
         setPostSelectionNavigateTo('upload');
         setOpenSelectionModal(true);
@@ -567,10 +567,7 @@ export const ReturnsScreen: React.FC = () => {
           if (postSelectionNavigateTo === 'manual') {
             navigateFunctions.navigateToCreateManualReturn();
           } else {
-            navigate(
-              ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-                ALL_ROUTES.UPLOAD_RETURN
-            );
+            navigateFunctions.navigateToCreateUploadReturn();
           }
           dispatch(updateHeaderVisible(false));
           setOpenSelectionModal(false);

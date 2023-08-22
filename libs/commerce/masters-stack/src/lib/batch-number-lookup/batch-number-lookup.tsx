@@ -30,17 +30,24 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
+export interface BatchFlatList {
+  id: string;
+  mainText: string;
+}
+
 export interface BatchNumberLookupProps {
+  initialBatchList: BatchFlatList[];
   onMappingSuccess: (ReturnOrderLine: ReturnOrderLine[]) => void;
   uploadReturnFileLine: ReturnOrderLine;
   disableSearch?: boolean;
   disabled?: boolean;
   initialValue?: DropDownOptions;
   cfaId?: string;
-  returnOrderId?: number
+  returnOrderId?: number;
 }
 
 export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
+  initialBatchList,
   onMappingSuccess,
   uploadReturnFileLine,
   disableSearch = false,
@@ -53,6 +60,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   const { theme } = currentTheme;
   const DropdownButton = useRef(undefined) as any;
 
+  const [batchList, setBatchList] = useState<BatchFlatList[]>(initialBatchList);
   const [focus, setFocus] = useState(false);
   const [dropdown, setDropdown] = useState({ top: 0, left: 0, width: 0 });
   const [searchKey, setSearchKey] = useState('');
@@ -153,7 +161,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
           productVariantId: selectedProduct?.productVariantId || 0,
           batchId: selectedBatchId,
           batchCode: selectedProduct?.batchCode,
-          returnOrderLineId: uploadReturnFileLine?.id
+          returnOrderLineId: uploadReturnFileLine?.id,
         },
       ],
     });
@@ -166,6 +174,8 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
         ...payload,
         batchCodes: [searchKey],
       });
+    } else {
+      setBatchList(initialBatchList);
     }
   }, [searchKey]);
 
@@ -177,8 +187,20 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
 
   useEffect(() => {
     if (updateReturnResponse?.isSuccess && updateReturnResponse?.data)
-      onMappingSuccess(updateReturnResponse?.data?.returnOrder.lines)
+      onMappingSuccess(updateReturnResponse?.data?.returnOrder.lines);
   }, [updateReturnResponse]);
+
+  useEffect(() => {
+    let temp = responseSearch?.data?.map((batchObj) => {
+      return {
+        id: batchObj?.id,
+        mainText: batchObj?.batchCode,
+      };
+    });
+    if (temp) {
+      setBatchList(temp);
+    }
+  }, [responseSearch]);
 
   const renderItem = (item: DropDownOptions) => {
     const textStyle = item.textStyle ?? {
@@ -297,12 +319,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
         }}
       >
         <FlatList
-          data={responseSearch?.data?.map((batchObj) => {
-            return {
-              id: batchObj?.id,
-              mainText: batchObj?.batchCode,
-            };
-          })}
+          data={batchList}
           renderItem={({ item }) => renderItem(item)}
           scrollEnabled={true}
           nestedScrollEnabled={true}
