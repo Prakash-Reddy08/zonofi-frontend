@@ -45,6 +45,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { principalHeaderNavigationMap } from './principal-header-navigation-map';
 import Popup from 'reactjs-popup';
+import ProtectedTouchableOpacity from '../ProtectedTouchableOpacity/protected-touchable-opacity';
 
 const PrincipalHeaderNew = ({ disable = false }) => {
   const theme1 = useTheme() as any;
@@ -93,11 +94,13 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     disabled,
     text,
     selectedColor = theme.highlight.text,
+    permissions
   }) => (
-    <TouchableOpacity
+    <ProtectedTouchableOpacity
       style={{ marginHorizontal: 20 }}
       disabled={disabled}
       onPress={onPress}
+      permissions={permissions}
     >
       <Text
         style={[
@@ -109,18 +112,18 @@ const PrincipalHeaderNew = ({ disable = false }) => {
           fonts.bold,
           selected
             ? [
-                {
-                  color: selectedColor,
-                  borderBottomWidth: 2,
-                  borderBottomColor: '#F39C26',
-                },
-              ]
+              {
+                color: selectedColor,
+                borderBottomWidth: 2,
+                borderBottomColor: '#F39C26',
+              },
+            ]
             : styles.tab,
         ]}
       >
         {text}
       </Text>
-    </TouchableOpacity>
+    </ProtectedTouchableOpacity>
   );
 
   const clearAllFilters = () => {
@@ -135,31 +138,20 @@ const PrincipalHeaderNew = ({ disable = false }) => {
   let navigationMap =
     loggedInUserType === 'distributor'
       ? customerHeaderNavigationMap.filter((item) => {
-          //@ts-ignore
-          if (item?.onlyZono === true) {
+        return !item?.onlyZono;
+      })
+      : principalHeaderNavigationMap;
+
+  if (!isPharma) {
+    navigationMap =
+      loggedInUserType === 'distributor'
+        ? customerHeaderNavigationMap.filter((item) => {
+          if (item?.onlyPharma === true) {
             return false;
           } else {
             return true;
           }
         })
-      : principalHeaderNavigationMap;
-  // .filter((item) => {
-  //   if (item?.onlyZono === true) {
-  //     return false;
-  //   } else {
-  //     return true;
-  //   }
-  // });
-  if (!isPharma) {
-    navigationMap =
-      loggedInUserType === 'distributor'
-        ? customerHeaderNavigationMap.filter((item) => {
-            if (item?.onlyPharma === true) {
-              return false;
-            } else {
-              return true;
-            }
-          })
         : principalHeaderNavigationMap;
     // .filter((item) => {
     //     if (item?.onlyPharma === true) {
@@ -207,7 +199,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
           <View style={styles.tabView}>
             {navigationMap.map((item) => {
               const mapValue = item;
-              const { customerPath, text, disabled } = mapValue;
+              const { customerPath, text } = mapValue;
               let path = '';
               if (loggedInUserType === 'distributor') {
                 path =
@@ -223,7 +215,8 @@ const PrincipalHeaderNew = ({ disable = false }) => {
                   onPress={() => navigateTo(path)}
                   selected={isSelected}
                   text={text}
-                  disabled={disabled}
+                  disabled={item.navigationProps.disabled || false}
+                  permissions={item.navigationProps.permissions}
                 />
               );
             })}
@@ -234,13 +227,13 @@ const PrincipalHeaderNew = ({ disable = false }) => {
             navigateToUploadOrderFilePath={() =>
               navigate(
                 ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
-                  ALL_ROUTES.UPLOAD_ORDER.path
+                ALL_ROUTES.UPLOAD_ORDER.path
               )
             }
             navigateToSearchAndOrderPath={() =>
               navigate(
                 ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
-                  ALL_ROUTES.MANUAL_ORDER.path
+                ALL_ROUTES.MANUAL_ORDER.path
               )
             }
             summary={response?.data?.summary}

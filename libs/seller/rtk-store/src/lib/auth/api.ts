@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { Api } from '../api/root-api';
 import {
   SendOTPRequest,
@@ -35,10 +36,10 @@ export const userApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
-            if (response?.data?.workspaceRoles) {
+            if (!_.isEmpty(response?.data?.workspaceRoles)) {
               dispatch(
                 userApi.endpoints.getUserPermissions.initiate({
-                  roleSlugs: response?.data?.workspaceRoles
+                  roleSlugs: response?.data?.workspaceRoles || ['cfa']
                 })
               );
             }

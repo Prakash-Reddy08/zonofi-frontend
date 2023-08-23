@@ -7,10 +7,10 @@ interface ProtectedTouchableOpacityProps {
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
-  permissions?: Permissions[];
+  permissions?: string[];
 }
 
-const ProtectedTouchableOpacity: FC<ProtectedTouchableOpacityProps> = ({
+export const ProtectedTouchableOpacity: FC<ProtectedTouchableOpacityProps> = ({
   disabled,
   onPress,
   style,
@@ -18,10 +18,8 @@ const ProtectedTouchableOpacity: FC<ProtectedTouchableOpacityProps> = ({
   permissions,
 }) => {
   const userPermissions = useAppSelector(getUserPermissions);
-  // we check the passed permissions are available in the userPermissions
-  // for the roles we get in the verify OTP we have permissions stored for the roles in client
-  //and validate
-  if (!permissions) {
+
+  if (!permissions.some(item => userPermissions.includes(item))) {
     return null;
   }
 

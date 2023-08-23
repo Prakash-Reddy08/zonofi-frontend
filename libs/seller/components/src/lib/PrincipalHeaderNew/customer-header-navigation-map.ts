@@ -3,52 +3,46 @@ import { ALL_ROUTES } from '@zonofi/shared';
 export const customerHeaderNavigationMap = [
   {
     text: 'Products',
-    customerPath: ALL_ROUTES.PRODUCTS_LIST.path,
-    disabled: false,
+    navigationProps: ALL_ROUTES.PRODUCTS_LIST
   },
   {
     text: 'Schemes',
-    customerPath: ALL_ROUTES.SCHEMES_LIST.path,
-    disabled: false,
+    navigationProps: ALL_ROUTES.SCHEMES_LIST
+
   },
   {
     text: 'Orders',
-    customerPath: ALL_ROUTES.ORDERS_LIST.path,
-    disabled: false,
     onlyPharma: true,
+    navigationProps: ALL_ROUTES.ORDERS_LIST
   },
   {
     text: 'Orders',
-    customerPath: ALL_ROUTES.ORDER_LIST.path,
-    disabled: false,
     onlyZono: true,
+    navigationProps: ALL_ROUTES.ORDER_LIST
   },
   {
     text: 'Returns',
-    customerPath: ALL_ROUTES.RETURNS_LIST.path,
-    disabled: false,
     onlyPharma: true,
+    navigationProps: ALL_ROUTES.RETURNS_LIST
   },
   {
     text: 'Claims',
-    disabled: false,
-    customerPath: ALL_ROUTES.CLAIMS_LIST.path,
     onlyZono: true,
+    navigationProps: ALL_ROUTES.CLAIMS_LIST
   },
   {
     text: 'Ledgers',
-    customerPath: ALL_ROUTES.LEDGERS_LIST.path,
-    disabled: false,
+    navigationProps: ALL_ROUTES.LEDGERS_LIST
   },
   {
     text: 'Cheque Book',
     disabled: true,
     onlyPharma: true,
+    navigationProps: ALL_ROUTES.SCHEMES_LIST
   },
   {
     text: 'Cheque Book',
-    customerPath: ALL_ROUTES.CHEQUE_BOOK.path,
     onlyZono: true,
-    disabled: false,
+    navigationProps: ALL_ROUTES.CHEQUE_BOOK
   },
 ];
