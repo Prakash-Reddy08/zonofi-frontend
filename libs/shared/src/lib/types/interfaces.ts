@@ -7,6 +7,7 @@ import {
 } from './enum';
 import { ValidationRule } from '../helpers/function-types';
 import { StyleProp, TextStyle } from 'react-native';
+import { allRoutesType } from '../routes';
 
 export interface ValidationResult {
   error?: string;
@@ -33,8 +34,8 @@ export type CustomerReturnDetailsColumnKey =
   | 'pts'
   | 'category'
   | 'quantity';
-  // | 'type'
-  // | 'cfaRemarks';
+// | 'type'
+// | 'cfaRemarks';
 
 export type CfaReturnDetailsEditColumnKey =
   | 'batchNumber'
@@ -91,10 +92,7 @@ export type TrackPOColumnKey =
   | 'invoicedValue'
   | 'orderedBy';
 
-export type TeamInvitesColumnKey = 
- | 'user'
- | 'role'
- | 'divisionsCFALocation'
+export type TeamInvitesColumnKey = 'user' | 'role' | 'divisionsCFALocation';
 
 export type PrincipalOrdersColumnKey =
   | 'orderNo'
@@ -441,6 +439,7 @@ export interface ColumnConfig {
     details: string;
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
   };
+  permissions?: Array<string>;
 }
 
 export interface InputValueResult {

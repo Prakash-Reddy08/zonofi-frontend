@@ -59,12 +59,12 @@ const AppNavigator: React.FC = () => {
   );
 
   const PermissionWrapper = ({ children, permissions }) => {
-    const hasPermission = permissions.some((item) =>
-      userPermissions.includes(item)
-    );
-    if (!hasPermission) {
-      return <Navigate to={'/admin/home'} />;
-    }
+    // const hasPermission = permissions.some((item) =>
+    //   userPermissions.includes(item)
+    // );
+    // if (!hasPermission) {
+    //   return <Navigate to={'/admin/home'} />;
+    // }
 
     return children;
   };
@@ -102,10 +102,11 @@ const AppNavigator: React.FC = () => {
                 key={route.value}
                 path={route.value}
                 element={
-                  <PermissionWrapper
-                    children={<route.element />}
-                    permissions={[]}
-                  />
+                  <route.element />
+                  // <PermissionWrapper
+                  //   children={<route.element />}
+                  //   permissions={[]}
+                  // />
                 }
               />
             ) : (
@@ -143,10 +144,11 @@ const AppNavigator: React.FC = () => {
                 <BaseLayout
                   header={shouldHeaderBeRendered}
                   component={
-                    <PermissionWrapper
-                      children={<CommerceWebApp />}
-                      permissions={[]}
-                    />
+                    <CommerceWebApp />
+                    // <PermissionWrapper
+                    //   children={<CommerceWebApp />}
+                    //   permissions={[]}
+                    // />
                   }
                 />
               }
@@ -193,20 +195,9 @@ const AppNavigator: React.FC = () => {
 const RequireAuth = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const location = useLocation();
-  const isAuthorizedVariable = dummyProtectedRouteData[location.pathname];
-
-  const authorizationData = { selectPrincialView: true };
-  let isAuthorized = true;
-  if (isAuthorizedVariable) {
-    isAuthorized = authorizationData[isAuthorizedVariable];
-  }
 
   if (!isAuthenticated) {
     return <Navigate to={'/login'} replace state={{ from: location }} />;
-  }
-
-  if (!isAuthorized) {
-    return <Navigate to={'/admin/home'} />;
   }
 
   return <Outlet />;

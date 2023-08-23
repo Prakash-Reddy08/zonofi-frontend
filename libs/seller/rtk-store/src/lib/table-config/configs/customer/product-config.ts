@@ -1,6 +1,13 @@
-import { ColumnConfig, CustomerProductColumnKey } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ColumnConfig,
+  CustomerProductColumnKey,
+} from '@zonofi/shared';
 
-export const customerProductConfig: Record<CustomerProductColumnKey, ColumnConfig> = {
+export const customerProductConfig: Record<
+  CustomerProductColumnKey,
+  ColumnConfig
+> = {
   skuCodeSelection: {
     name: 'SKU Code',
     field: 'checkboxNavigate',
@@ -18,5 +25,9 @@ export const customerProductConfig: Record<CustomerProductColumnKey, ColumnConfi
   margin: { name: 'Margin', alignment: 'flex-end' },
   packSize: { name: 'Pack Size', alignment: 'flex-end' },
   scheme: { name: 'Scheme', isVisible: false },
-  addToCart: { name: 'Action', field: 'addToCart' },
+  addToCart: {
+    name: 'Action',
+    field: 'addToCart',
+    permissions: ALL_ROUTES.MANUAL_ORDER.permissions,
+  },
 };
