@@ -13,6 +13,7 @@ import {
   Avatar,
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { colors, currencyFormat } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
@@ -101,7 +102,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.ORDERS_LIST.path
+              CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path
           );
         break;
       case 'Schemes':
@@ -109,7 +110,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.SCHEMES_LIST.path
+              CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.path
           );
         break;
       case 'Ledgers':
@@ -134,7 +135,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.RETURNS_LIST.path
+              CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.path
           );
         break;
       default:

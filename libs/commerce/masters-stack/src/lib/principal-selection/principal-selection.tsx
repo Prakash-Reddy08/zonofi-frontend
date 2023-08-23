@@ -5,7 +5,12 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import _ from 'lodash';
 import PrincipalCard from './principal-card/principal-card';
 import PendingInvite from './pending-invite/pending-invite';
-import { ALL_ROUTES, ALL_ROUTES_VARIABLES, ThemeContext } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  ThemeContext,
+} from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   CustomerSummaryResponse,

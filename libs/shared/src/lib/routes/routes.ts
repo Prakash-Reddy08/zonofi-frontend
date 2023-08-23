@@ -68,24 +68,7 @@ export const ALL_ROUTES: allRoutesType = {
   },
   COMMERCE_BASE_ROUTE: { path: '/admin/principal/:principal', permissions: [] },
 
-  //// COMMERCE
-  LEDGERS_LIST: { path: '/ledgers', permissions: [] },
-  PRODUCTS_LIST: { path: '/products', permissions: ['order_read'] },
-  SCHEMES_LIST: { path: '/schemes', permissions: ['order_read'] },
-  ORDERS_LIST: { path: '/orders', permissions: ['order_read'] },
   ORDER_LIST: { path: '/order', permissions: [] },
-  ORDERS_VIEW_DETAILS: { path: '/orders/:id', permissions: ['order_read'] },
-  TRACK_PO_LIST: { path: '/orders/track-po', permissions: ['po_read'] },
-  TRACK_PO_VIEW_DETAILS: {
-    path: '/orders/track-po/:id',
-    permissions: ['po_write'],
-  },
-  MANUAL_ORDER: { path: '/place-order/manual', permissions: ['order_write'] },
-  UPLOAD_ORDER: { path: '/place-order/upload', permissions: ['po_write'] },
-  RETURNS_LIST: { path: '/returns', permissions: ['order_read'] },
-  MANUAL_RETURN: { path: '/create-return/manual', permissions: [] },
-  UPLOAD_RETURN: { path: '/create-return/upload', permissions: [] },
-  RETURNS_VIEW_DETAILS: { path: '/returns/:id', permissions: [] },
   CLAIMS_LIST: { path: '/claims', permissions: [] },
 
   /// Commerce END
@@ -192,10 +175,6 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/principal/:principal/orders',
     permissions: [],
   },
-  ORDER_LIST: {
-    path: '/admin/principal/:principal/order',
-    permissions: [],
-  },
   ORDERS_VIEW_DETAILS: {
     path: '/admin/principal/:principal/orders/:id',
     permissions: [],
@@ -226,10 +205,6 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
   },
   RETURNS_VIEW_DETAILS: {
     path: '/admin/principal/:principal/returns/:id',
-    permissions: [],
-  },
-  CLAIMS_LIST: {
-    path: '/admin/principal/:principal/claims',
     permissions: [],
   },
   UPLOAD_RETURN: {

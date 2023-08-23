@@ -19,6 +19,7 @@ import {
   getSelectedFilterIds,
   getSelectedFilterValues,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -223,12 +224,12 @@ export const ReturnsScreen: React.FC = () => {
   const btnsDropDownList = [
     {
       buttonName: 'Manual Returns',
-      filePath: ALL_ROUTES.MANUAL_RETURN.path,
+      filePath: CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.path,
       svg: SVGS.SearchLarge,
     },
     {
       buttonName: 'Upload Returns',
-      filePath: ALL_ROUTES.UPLOAD_RETURN.path,
+      filePath: CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.path,
       svg: SVGS.UploadIcon,
     },
   ];
@@ -569,7 +570,7 @@ export const ReturnsScreen: React.FC = () => {
           } else {
             navigate(
               ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-                ALL_ROUTES.UPLOAD_RETURN.path
+                CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.path
             );
           }
           dispatch(updateHeaderVisible(false));

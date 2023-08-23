@@ -10,6 +10,7 @@ import {
   ALL_ROUTES_VARIABLES,
   ALL_ROUTES,
   getSelectedFilterIds,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -34,7 +35,7 @@ import {
   toggleCartModal,
   updateSelectedCustomerDetails,
   getDefaultSelectOrderItems,
-  updateDefaultSelectOrderItems
+  updateDefaultSelectOrderItems,
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -156,7 +157,7 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateHeaderVisible(true));
       navigate(
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES.ORDERS_LIST.path,
+          CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path,
         {
           state: location.state,
         }
@@ -166,7 +167,7 @@ export const OrderDetailsScreen: React.FC = () => {
         state: location.state,
       });
     }
-    dispatch(updateDefaultSelectOrderItems(false))
+    dispatch(updateDefaultSelectOrderItems(false));
   };
 
   const fetchOrders = (eventType?: string) => {
@@ -368,7 +369,7 @@ export const OrderDetailsScreen: React.FC = () => {
       },
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
     });
-    dispatch(updateDefaultSelectOrderItems(false))
+    dispatch(updateDefaultSelectOrderItems(false));
   };
 
   useEffect(() => {
@@ -390,11 +391,15 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     dispatch(
       updateSelectedCustomerDetails({
-        id: response?.data?.customerId || ordersEnterlistResponse?.data?.customerId,
-        name: response?.data?.createdByName || ordersEnterlistResponse?.data?.createdByName,
+        id:
+          response?.data?.customerId ||
+          ordersEnterlistResponse?.data?.customerId,
+        name:
+          response?.data?.createdByName ||
+          ordersEnterlistResponse?.data?.createdByName,
       })
     );
-  }, [response, ordersEnterlistResponse])
+  }, [response, ordersEnterlistResponse]);
 
   return (
     <LinearGradient
@@ -486,10 +491,10 @@ export const OrderDetailsScreen: React.FC = () => {
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : (
-                isSearchShow
-                  ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
-                  : !_.isEmpty(response?.data?.lines)
-              ) ? (
+                  isSearchShow
+                    ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
+                    : !_.isEmpty(response?.data?.lines)
+                ) ? (
                 <OrderDetailsList
                   data={
                     isSearchShow
@@ -513,8 +518,8 @@ export const OrderDetailsScreen: React.FC = () => {
                     isSearchShow
                       ? 'No matching orders for the applied filter.'
                       : filterEmpty
-                        ? 'Sorry, we couldn’t find any orders.'
-                        : 'No matching orders for the applied filter.'
+                      ? 'Sorry, we couldn’t find any orders.'
+                      : 'No matching orders for the applied filter.'
                   }
                   subHeader={''}
                 />

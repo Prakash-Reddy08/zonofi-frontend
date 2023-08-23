@@ -2,6 +2,7 @@ import {
   ALL_ROUTES,
   ColumnConfig,
   CustomerProductColumnKey,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 
 export const customerProductConfig: Record<
@@ -28,6 +29,6 @@ export const customerProductConfig: Record<
   addToCart: {
     name: 'Action',
     field: 'addToCart',
-    permissions: ALL_ROUTES.MANUAL_ORDER.permissions,
+    permissions: CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
   },
 };

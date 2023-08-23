@@ -8,6 +8,7 @@ import {
   ThemeContext,
   getSelectedFilterIds,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -76,7 +77,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     dispatch(updateHeaderVisible(true));
     navigate(
       ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        ALL_ROUTES.ORDERS_LIST.path,
+        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path,
       {
         state: { selectedTab: selectedTab },
       }

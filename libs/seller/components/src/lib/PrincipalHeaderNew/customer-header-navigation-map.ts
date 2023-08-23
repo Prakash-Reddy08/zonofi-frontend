@@ -1,4 +1,4 @@
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, CUSTOMER_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 export const customerHeaderNavigationMap = (connectedPOD) => [
   {
@@ -7,13 +7,13 @@ export const customerHeaderNavigationMap = (connectedPOD) => [
   },
   {
     text: 'Schemes',
-    navigationProps: ALL_ROUTES.SCHEMES_LIST,
+    navigationProps: CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST,
   },
   {
     text: 'Orders',
     navigationProps:
       connectedPOD === 'pharmConnect'
-        ? ALL_ROUTES.ORDERS_LIST
+        ? CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST
         : ALL_ROUTES.ORDER_LIST,
   },
   {
@@ -24,7 +24,7 @@ export const customerHeaderNavigationMap = (connectedPOD) => [
     text: connectedPOD === 'pharmConnect' ? 'Returns' : 'Claims',
     navigationProps:
       connectedPOD === 'pharmConnect'
-        ? ALL_ROUTES.RETURNS_LIST
+        ? CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST
         : ALL_ROUTES.CLAIMS_LIST,
   },
   {

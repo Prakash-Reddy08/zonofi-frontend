@@ -9,6 +9,7 @@ import {
   getDocumentAsync,
   Button,
   colors,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   dispatch,
@@ -110,7 +111,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       );
       navigate(
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES.RETURNS_LIST.path
+          CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.path
       );
     }
   };
@@ -125,9 +126,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   useEffect(() => {
     if (
       !uploadFileResponse?.isLoading &&
-
-      uploadFileResponse?.status === 'fulfilled' 
-      && 
+      uploadFileResponse?.status === 'fulfilled' &&
       !uploadFileResponse?.data?.isTemplateError
     ) {
       setToast(true);

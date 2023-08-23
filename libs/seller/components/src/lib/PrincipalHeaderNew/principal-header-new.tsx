@@ -24,6 +24,7 @@ import {
   ThemeContext,
   ALL_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
@@ -197,14 +198,14 @@ const PrincipalHeaderNew = ({ disable = false }) => {
               navigate(
                 ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
                   selectedPrincipalName
-                ) + ALL_ROUTES.UPLOAD_ORDER.path
+                ) + CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.path
               )
             }
             navigateToSearchAndOrderPath={() =>
               navigate(
                 ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
                   selectedPrincipalName
-                ) + ALL_ROUTES.MANUAL_ORDER.path
+                ) + CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.path
               )
             }
             summary={response?.data?.summary}
