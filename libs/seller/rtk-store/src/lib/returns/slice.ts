@@ -8,10 +8,12 @@ interface ReturnsState {
     id: string;
     name: string;
   };
+  createReturnFromHome: boolean
 }
 
 const initialReturnState: ReturnsState = {
   selectedCfa: { id: '', name: '' },
+  createReturnFromHome: false
 };
 
 export const returnsSlice = createSlice({
@@ -24,12 +26,15 @@ export const returnsSlice = createSlice({
     ) {
       state.selectedCfa = action.payload;
     },
+    updateCreateReturnFromHome(state, action: PayloadAction<boolean>) {
+      state.createReturnFromHome = action.payload;
+    }
   },
 });
 
 export const returnsReducer = returnsSlice.reducer;
 
-export const { updateSelectedCfa } = returnsSlice.actions;
+export const { updateSelectedCfa, updateCreateReturnFromHome } = returnsSlice.actions;
 
 export const getReturnsSliceState = (rootState: RootState): ReturnsState =>
   rootState[RETURNS_FEATURE_KEY];
@@ -37,4 +42,9 @@ export const getReturnsSliceState = (rootState: RootState): ReturnsState =>
 export const getSelectedCfa = createSelector(
   getReturnsSliceState,
   (state) => state.selectedCfa
+);
+
+export const getCreateReturnFromHome = createSelector(
+  getReturnsSliceState,
+  (state) => state.createReturnFromHome
 );
