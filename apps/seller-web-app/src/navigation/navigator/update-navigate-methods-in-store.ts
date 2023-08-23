@@ -34,6 +34,17 @@ export const useUpdateNavigateMethodsInStore = () => {
         return navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST);
       }
     },
+
+    navigateToTrackPO: () => {
+      if (userType === 'distributor') {
+        return navigate(
+          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            ALL_ROUTES.TRACK_PO_LIST.path
+        );
+      } else {
+        return navigate(PRINCIPAL_COMMERCE_APP_ROUTES.TRACK_PO_LIST);
+      }
+    },
     navigateToUploadOrderFromCreateOrderDropdown: () => {
       if (userType === 'distributor') {
         return navigate(

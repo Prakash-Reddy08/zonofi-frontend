@@ -25,6 +25,7 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
   getZonoMoneyRoute,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './baseLayout';
 
@@ -59,12 +60,12 @@ const AppNavigator: React.FC = () => {
   );
 
   const PermissionWrapper = ({ children, permissions }) => {
-    // const hasPermission = permissions.some((item) =>
-    //   userPermissions.includes(item)
-    // );
-    // if (!hasPermission) {
-    //   return <Navigate to={'/admin/home'} />;
-    // }
+    const hasPermission = permissions.some((item) =>
+      userPermissions.includes(item)
+    );
+    if (!hasPermission) {
+      return <Navigate to={'/admin/home'} />;
+    }
 
     return children;
   };
@@ -138,7 +139,7 @@ const AppNavigator: React.FC = () => {
               />
             ))}
 
-            <Route
+            {/* <Route
               path={ALL_ROUTES.COMMERCE_BASE_ROUTE.path + '/*'}
               element={
                 <BaseLayout
@@ -152,7 +153,7 @@ const AppNavigator: React.FC = () => {
                   }
                 />
               }
-            />
+            /> */}
 
             {/* ZONO APP CASES */}
             <Route
@@ -213,9 +214,12 @@ function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
       ? Object.values(PRINCIPAL_COMMERCE_APP_ROUTES).map((item) => ({
           path: item,
         }))
-      : [];
+      : Object.values(CUSTOMER_COMMERCE_APP_ROUTES).map((item) => ({
+          path: item.path,
+        }));
 
-  const matches = matchRoutes(allRoutes, location);
+  const matches = matchRoutes(allRoutes, location.pathname);
+  console.log(matches);
 
   return !_.isEmpty(matches);
 }

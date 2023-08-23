@@ -67,15 +67,17 @@ export const ALL_ROUTES: allRoutesType = {
     permissions: [],
   },
   COMMERCE_BASE_ROUTE: { path: '/admin/principal/:principal', permissions: [] },
+
+  //// COMMERCE
   LEDGERS_LIST: { path: '/ledgers', permissions: [] },
   PRODUCTS_LIST: { path: '/products', permissions: ['order_read'] },
   SCHEMES_LIST: { path: '/schemes', permissions: ['order_read'] },
   ORDERS_LIST: { path: '/orders', permissions: ['order_read'] },
   ORDER_LIST: { path: '/order', permissions: [] },
   ORDERS_VIEW_DETAILS: { path: '/orders/:id', permissions: ['order_read'] },
-  TRACK_PO_LIST: { path: '/orders/poFiles', permissions: ['po_read'] },
+  TRACK_PO_LIST: { path: '/orders/track-po', permissions: ['po_read'] },
   TRACK_PO_VIEW_DETAILS: {
-    path: '/orders/poFiles/:id',
+    path: '/orders/track-po/:id',
     permissions: ['po_write'],
   },
   MANUAL_ORDER: { path: '/place-order/manual', permissions: ['order_write'] },
@@ -85,6 +87,8 @@ export const ALL_ROUTES: allRoutesType = {
   UPLOAD_RETURN: { path: '/create-return/upload', permissions: [] },
   RETURNS_VIEW_DETAILS: { path: '/returns/:id', permissions: [] },
   CLAIMS_LIST: { path: '/claims', permissions: [] },
+
+  /// Commerce END
   COMMUNICATION_BASE_ROUTE: { path: '/admin/communication', permissions: [] },
   CONVERSATION_SCREEN: { path: '/channels', permissions: [] },
   CHANNELS_DETAILS_SCREEN: {
@@ -172,20 +176,66 @@ export const ALL_ROUTES: allRoutesType = {
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
-  LEDGERS_LIST: '/admin/principal/:principal/ledgers',
-  PRODUCTS_LIST: '/admin/principal/:principal/products',
-  SCHEMES_LIST: '/admin/principal/:principal/schemes',
-  ORDERS_LIST: '/admin/principal/:principal/orders',
-  ORDER_LIST: '/admin/principal/:principal/order',
-  ORDERS_VIEW_DETAILS: '/admin/principal/:principal/orders/:id',
-  TRACK_PO_LIST: '/admin/principal/:principal/orders/poFiles',
-  TRACK_PO_VIEW_DETAILS: '/admin/principal/:principal/orders/poFiles/:id',
-  MANUAL_ORDER: '/admin/principal/:principal/place-order/manual',
-  UPLOAD_ORDER: '/admin/principal/:principal/place-order/upload',
-  RETURNS_LIST: '/admin/principal/:principal/returns',
-  MANUAL_RETURN: '/admin/principal/:principal/create-return/manual',
-  RETURNS_VIEW_DETAILS: '/admin/principal/:principal/returns/:id',
-  CLAIMS_LIST: '/admin/principal/:principal/claims',
+  LEDGERS_LIST: {
+    path: '/admin/principal/:principal/ledgers',
+    permissions: [],
+  },
+  PRODUCTS_LIST: {
+    path: '/admin/principal/:principal/products',
+    permissions: [],
+  },
+  SCHEMES_LIST: {
+    path: '/admin/principal/:principal/schemes',
+    permissions: [],
+  },
+  ORDERS_LIST: {
+    path: '/admin/principal/:principal/orders',
+    permissions: [],
+  },
+  ORDER_LIST: {
+    path: '/admin/principal/:principal/order',
+    permissions: [],
+  },
+  ORDERS_VIEW_DETAILS: {
+    path: '/admin/principal/:principal/orders/:id',
+    permissions: [],
+  },
+  TRACK_PO_LIST: {
+    path: '/admin/principal/:principal/orders/trak-po',
+    permissions: [],
+  },
+  TRACK_PO_VIEW_DETAILS: {
+    path: '/admin/principal/:principal/orders/poFiles/:id',
+    permissions: [],
+  },
+  MANUAL_ORDER: {
+    path: '/admin/principal/:principal/place-order/manual',
+    permissions: [],
+  },
+  UPLOAD_ORDER: {
+    path: '/admin/principal/:principal/place-order/upload',
+    permissions: [],
+  },
+  RETURNS_LIST: {
+    path: '/admin/principal/:principal/returns',
+    permissions: [],
+  },
+  MANUAL_RETURN: {
+    path: '/admin/principal/:principal/create-return/manual',
+    permissions: [],
+  },
+  RETURNS_VIEW_DETAILS: {
+    path: '/admin/principal/:principal/returns/:id',
+    permissions: [],
+  },
+  CLAIMS_LIST: {
+    path: '/admin/principal/:principal/claims',
+    permissions: [],
+  },
+  UPLOAD_RETURN: {
+    path: '/admin/principal/:principal/create-return/upload',
+    permissions: [],
+  },
 };
 
 export const ALL_ROUTES_VARIABLES = {
@@ -204,24 +254,6 @@ export const ALL_ROUTES_VARIABLES = {
   }) =>
     `/admin/hierarchy/creategroups?id=${data.itemId}&name=${data.groupsName}&parentGroupId=${data.parentGroupId}`,
 };
-
-// export const ALL_ROUTES_VARIABLES = {
-//   COMMERCE_BASE_ROUTE: (principalName: string) =>
-//     `/admin/principal/${principalName.split(' ').join('-')}`,
-//   ORDERS_VIEW_DETAILS: (principalName: string, id: number) =>
-//     `/admin/principal/${principalName.split(' ').join('-')}/orders/${id}`,
-//   RETURNS_VIEW_DETAILS: (id: number) => `/returns/${id}`,
-//   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,
-//   HIERARCHY_GROUP: (id: string) => `/admin/hierarchy/group?id=${id}`,
-//   HIERARCHY_SEGMENTATION: (name: string) =>
-//     `/admin/hierarchy/segmentation?name=${name}`,
-//   HIERARCHY_GROUP_CREATE: (data: {
-//     itemId: string;
-//     groupsName: string;
-//     parentGroupId: string;
-//   }) =>
-//     `/admin/hierarchy/creategroups?id=${data.itemId}&name=${data.groupsName}&parentGroupId=${data.parentGroupId}`,
-// };
 
 export const getZonoMoneyRoute = (r1: string, r2?: string) => {
   let path = ALL_ROUTES['ZONO_MONEY_BASE_ROUTE'].path;

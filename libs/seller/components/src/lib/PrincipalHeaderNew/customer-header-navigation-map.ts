@@ -3,7 +3,7 @@ import { ALL_ROUTES } from '@zonofi/shared';
 export const customerHeaderNavigationMap = (connectedPOD) => [
   {
     text: 'Products',
-    navigationProps: ALL_ROUTES.PRODUCTS_LIST,
+    navigationProps: CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
   },
   {
     text: 'Schemes',
@@ -33,7 +33,7 @@ export const customerHeaderNavigationMap = (connectedPOD) => [
   },
   {
     text: 'Ledgers',
-    navigationProps: ALL_ROUTES.LEDGERS_LIST,
+    navigationProps: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST,
   },
   {
     text: 'Cheque Book',

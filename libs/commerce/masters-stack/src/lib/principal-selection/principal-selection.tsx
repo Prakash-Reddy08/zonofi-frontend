@@ -5,11 +5,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import _ from 'lodash';
 import PrincipalCard from './principal-card/principal-card';
 import PendingInvite from './pending-invite/pending-invite';
-import {
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
-  ThemeContext,
-} from '@zonofi/shared';
+import { ALL_ROUTES, ALL_ROUTES_VARIABLES, ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   CustomerSummaryResponse,
@@ -83,7 +79,7 @@ export const PrincipalSelectionScreen = () => {
       navigate(
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
           selectedPrincialName.split(' ').join('-')
-        ) + ALL_ROUTES.LEDGERS_LIST.path
+        ) + CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.path
       );
   };
 
@@ -101,7 +97,7 @@ export const PrincipalSelectionScreen = () => {
           styles['header'],
           {
             backgroundColor: theme.principalHeader.background,
-            justifyContent: 'space-between'
+            justifyContent: 'space-between',
           },
         ]}
       >
@@ -128,10 +124,12 @@ export const PrincipalSelectionScreen = () => {
         </View>
 
         <Image
-          source={{ uri: connectedPOD.pod === 'pharmConnect' ? SVGS.PharmConnectIcon : "" }}
+          source={{
+            uri:
+              connectedPOD.pod === 'pharmConnect' ? SVGS.PharmConnectIcon : '',
+          }}
           style={styles['imageStyle']}
         />
-
       </View>
       <View
         style={[

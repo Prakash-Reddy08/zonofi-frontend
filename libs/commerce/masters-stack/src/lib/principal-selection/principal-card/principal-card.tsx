@@ -116,14 +116,14 @@ export const PrincipalCard = (props: principalCardProps) => {
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.LEDGERS_LIST.path
+              CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.path
           );
         break;
       case 'Products':
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.PRODUCTS_LIST.path
+              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.path
           );
         break;
       case 'Claims':
@@ -330,8 +330,11 @@ export const PrincipalCard = (props: principalCardProps) => {
           {renderCard('Schemes', true, principal.spaceName)}
         </View>
         <View style={{ width: '32%' }}>
-
-          {renderCard(connectedPod.pod === 'pharmConnect' ? 'Returns' : 'Claims', true, principal.spaceName)}
+          {renderCard(
+            connectedPod.pod === 'pharmConnect' ? 'Returns' : 'Claims',
+            true,
+            principal.spaceName
+          )}
           {renderCard('Campaigns')}
         </View>
       </View>

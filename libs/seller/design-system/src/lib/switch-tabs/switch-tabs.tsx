@@ -1,6 +1,7 @@
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
+import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface SwitchTabsProps {
@@ -16,7 +17,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const navigate = useNavigate();
   return (
     <>
       {tabs.map((tab, index) => (

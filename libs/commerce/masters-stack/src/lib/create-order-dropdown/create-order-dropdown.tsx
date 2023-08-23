@@ -46,7 +46,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
   const goToRecommendedProducts = () => {
     navigate(
       ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        ALL_ROUTES.PRODUCTS_LIST.path,
+        CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.path,
       {
         state: { selectedTab: 1 },
       }
