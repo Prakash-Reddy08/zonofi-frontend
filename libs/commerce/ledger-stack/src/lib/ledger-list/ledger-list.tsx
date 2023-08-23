@@ -1,34 +1,45 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { PartyAccountBook } from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
+  AllInclusiveTable,
   colors,
-  fontConfig,
-  ReactTable,
-  Strings,
+  ColumnConfig,
+  ColumnKey,
+  getFormattedAmount,
   ThemeContext,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
-import { View } from 'react-native';
+import { Text } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LedgerListProps {
   ledgers: any;
-  navigateToPaymentDetails: (id: string) => void;
   isSales: boolean;
+  // navigate: (path?: string) => void;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  handleNavigate: (value: string) => void;
 }
 
 export const LedgerList: React.FC<LedgerListProps> = ({
   ledgers,
-  navigateToPaymentDetails,
   isSales,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  columnConfig,
+  handleNavigate,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const getDocType = (type: string) => {
     switch (type) {
       case 'INV':
-        return 'Invoice';
+        return 'Purchase Invoice';
       case 'PYMNT':
         return 'Payment Transaction';
       case 'CN':
@@ -43,244 +54,61 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         return '';
     }
   };
-
-  const tableHeader = (headerText: string) => {
-    const renderWidth = () => {
-      switch (headerText) {
-        case 'Date':
-          return '12vw';
-        case 'Document No':
-          return '12vw';
-        case 'Doc Type':
-          return '12vw';
-        case 'Narration':
-          return '12vw';
-        case 'Credit':
-          return '12vw';
-        case 'Debit':
-          return '12vw';
-        case 'Balance':
-          return '12vw';
-        default:
-          return '4vw';
-      }
-    };
-    const paddingLeft = headerText === 'Date' ? 10 : 0;
-
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: 'flex-start',
-          width: renderWidth(),
-          paddingLeft,
-        }}
-      >
-        <p
-          style={{
-            fontSize: 12,
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-        >
-          {headerText}
-        </p>
-      </div>
-    );
+  const textStyle = {
+    fontSize: 16,
+    fontFamily: theme.fontConfig.regular.fontFamily,
   };
 
-  const columns = [
-    {
-      id: 'date',
-      Header: () => tableHeader('Date'),
-      accessor: (data: PartyAccountBook) => {
-        return (
-          <div style={{ width: '12vw', paddingLeft: 10 }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                color: theme.text.primary,
-              }}
-            >
-              {moment(data?.transactionDate).format('Do MMMM, YYYY')}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'docNo',
-      Header: () => tableHeader('Document No'),
-      accessor: (data: PartyAccountBook) => {
-        return (
-          <div style={{ width: '12vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                color: theme.text.primary,
-              }}
-            >
-              {data?.docNumber}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'docType',
-      Header: () => tableHeader('Doc Type'),
-      accessor: (data: PartyAccountBook) => {
-        return (
-          <div style={{ width: '12vw' }}>
-            <div
-              style={{
-                // backgroundColor: colors.gunMetal.teritiary,
-                backgroundColor: theme.table.tag,
-                padding: 6,
-                borderRadius: 4,
-                width: 'fit-content',
-              }}
-            >
-              <div
-                style={{
-                  ...fontConfig.default.semiBold,
-                  fontSize: 10,
-                  color: colors.manatee.color,
-                  letterSpacing: 1,
-                  textTransform: 'uppercase',
-                }}
-              >
-                {getDocType(data?.transactionType)}
-              </div>
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'narration',
-      Header: () => tableHeader('Narration'),
-      accessor: (data: PartyAccountBook) => {
-        return (
-          <div style={{ width: '12vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                color: theme.text.primary,
-              }}
-            >
-              {data?.narration}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'credit',
-      Header: () => tableHeader('Credit'),
-      accessor: (data: PartyAccountBook) => {
-        const amt = isSales ? data?.debitAmount : data?.creditAmount;
-        return (
-          <div style={{ width: '12vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                color: theme.principalCard.danger,
-              }}
-            >
-              {amt !== 0
-                ? Strings.AMOUNT_RUPPES.replace('X', amt?.toLocaleString())
-                : '-'}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'debit',
-      Header: () => tableHeader('Debit'),
-      accessor: (data: PartyAccountBook) => {
-        const amt = isSales ? data?.creditAmount : data?.debitAmount;
-        return (
-          <div style={{ width: '12vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                color: theme.principalCard.success,
-              }}
-            >
-              {amt !== 0
-                ? Strings.AMOUNT_RUPPES.replace('X', amt?.toLocaleString())
-                : '-'}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'balance',
-      Header: () => tableHeader('Balance'),
-      accessor: (data: PartyAccountBook) => {
-        return (
-          <div style={{ width: '12vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                color: theme.text.primary,
-              }}
-            >
-              {data?.balance
-                ? Strings.AMOUNT_RUPPES.replace(
-                  'X',
-                  data?.balance.toLocaleString()
-                )
-                : '-'}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'navigate',
-      Header: () => tableHeader(''),
-      accessor: (data: PartyAccountBook) => {
-        return (
-          <div
+  const getRowCellDataMap = (ledgers: PartyAccountBook[]) => {
+    return ledgers?.map((ledger) => {
+      return {
+        documentNumber: ledger?.docNumber ?? '-',
+        date: ledger?.transactionDate
+          ? moment(ledger?.transactionDate).format('DD/MM/YYYY')
+          : '-',
+        documentType: getDocType(ledger?.transactionType),
+        credited: (
+          <Text style={{ color: colors.middleGreen.color, ...textStyle }}>
+            {' '}
+            {getFormattedAmount(
+              isSales ? ledger?.debitAmount : ledger?.creditAmount
+            )}
+          </Text>
+        ),
+        debited: (
+          <Text
             style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '4vw',
+              color: theme.orderStatusTags.cancelled.text,
+              ...textStyle,
             }}
           >
-            {data?.paymentId && (
-              <img
-                src={SVGS.rightArrowCircleIconActive}
-                onClick={() => navigateToPaymentDetails(data?.paymentId ?? '')}
-              />
+            {getFormattedAmount(
+              isSales ? ledger?.creditAmount : ledger?.debitAmount
             )}
-          </div>
-        );
-      },
-    },
-  ];
+          </Text>
+        ),
+        balance: (
+          <Text style={{ color: theme.text.primary, ...textStyle }}>
+            {getFormattedAmount(ledger.balance)}
+          </Text>
+        ),
+      };
+    });
+  };
+  const newColumns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.SortIcon,
+    handleNavigate
+  );
 
   return (
-      <ReactTable
-        columns={columns}
-        data={ledgers ?? []}
-        isCustomer={false}
-        rowBorder={false}
-        navigation={() => { }}
-        padding={4}
-      />
+    <AllInclusiveTable
+      data={getRowCellDataMap(ledgers) ?? []}
+      columns={newColumns}
+    />
   );
 };
 
