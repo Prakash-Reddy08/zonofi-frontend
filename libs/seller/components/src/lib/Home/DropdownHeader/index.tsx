@@ -24,6 +24,7 @@ import {
   ALL_ROUTES_VARIABLES,
   ThemeContext,
   imageTitle,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { CartButton } from '@zonofi/seller-design-system';
@@ -143,15 +144,17 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
             navigateToUploadOrderFilePath={() =>
               selectedPrincialName &&
               navigate(
-                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
-                  CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.path
+                CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
+                  selectedPrincialName
+                )
               )
             }
             navigateToSearchAndOrderPath={() =>
               selectedPrincialName &&
               navigate(
-                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
-                  CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.path
+                CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
+                  selectedPrincialName
+                )
               )
             }
             summary={response?.data?.summary}

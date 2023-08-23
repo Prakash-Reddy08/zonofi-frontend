@@ -29,6 +29,7 @@ import {
   ALL_ROUTES_VARIABLES,
   useComponentDidUpdate,
   getSelectedFilterIds,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -92,8 +93,10 @@ export const OrderScreen: React.FC = () => {
 
   const handleNavigate = (id: number) => {
     navigate(
-      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id),
+      CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
+        id,
+        selectedPrincipalName
+      ),
       {
         state: { selectedTab, pageNo, pageSize, appliedFilters },
       }
@@ -106,8 +109,10 @@ export const OrderScreen: React.FC = () => {
 
   const handleNavigatePo = (id: string) => {
     navigate(
-      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        ALL_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(id),
+      CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.method(
+        Number(id),
+        selectedPrincipalName
+      ),
       {
         state: { selectedTab, poPageNo, poPageSize, appliedFilters },
       }

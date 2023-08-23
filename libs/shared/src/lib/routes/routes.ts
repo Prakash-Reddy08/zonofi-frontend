@@ -161,54 +161,90 @@ export const ALL_ROUTES: allRoutesType = {
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
   LEDGERS_LIST: {
     path: '/admin/principal/:principal/ledgers',
-    permissions: [],
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/ledgers`,
+    permissions: ['order_read'],
   },
   PRODUCTS_LIST: {
     path: '/admin/principal/:principal/products',
-    permissions: [],
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/products`,
+    permissions: ['order_write'],
   },
   SCHEMES_LIST: {
     path: '/admin/principal/:principal/schemes',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/schemes`,
     permissions: [],
   },
   ORDERS_LIST: {
     path: '/admin/principal/:principal/orders',
-    permissions: [],
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/orders`,
+    permissions: ['order_read'],
   },
   ORDERS_VIEW_DETAILS: {
     path: '/admin/principal/:principal/orders/:id',
+    method: (id: number, principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/orders/${id}`,
     permissions: [],
   },
   TRACK_PO_LIST: {
     path: '/admin/principal/:principal/orders/trak-po',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/track-po`,
     permissions: [],
   },
   TRACK_PO_VIEW_DETAILS: {
-    path: '/admin/principal/:principal/orders/poFiles/:id',
+    path: '/admin/principal/:principal/orders/track-po/:id',
+    method: (id: number, principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/orders/track-po/${id}`,
     permissions: [],
   },
   MANUAL_ORDER: {
     path: '/admin/principal/:principal/place-order/manual',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/place-order/manual`,
     permissions: [],
   },
   UPLOAD_ORDER: {
     path: '/admin/principal/:principal/place-order/upload',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/place-order/upload`,
     permissions: [],
   },
   RETURNS_LIST: {
     path: '/admin/principal/:principal/returns',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/returns`,
     permissions: [],
   },
   MANUAL_RETURN: {
     path: '/admin/principal/:principal/create-return/manual',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/create-return/manual`,
     permissions: [],
   },
   RETURNS_VIEW_DETAILS: {
     path: '/admin/principal/:principal/returns/:id',
+    method: (id: number, principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/returns/${id}`,
     permissions: [],
   },
   UPLOAD_RETURN: {
     path: '/admin/principal/:principal/create-return/upload',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/create-return/upload`,
     permissions: [],
   },
 };

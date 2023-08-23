@@ -187,8 +187,9 @@ export const ReturnDetailScreen: React.FC = () => {
       const selectedPrincipalName = selectedPrincipal?.spaceName;
       selectedPrincipalName &&
         navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.path,
+          CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(
+            selectedPrincipalName
+          ),
           {
             state: { ...location.state, parentPath: location.pathname },
           }

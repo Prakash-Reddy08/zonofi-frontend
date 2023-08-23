@@ -143,8 +143,10 @@ export const ReturnsScreen: React.FC = () => {
   const handleNavigate = (id: number, customerId?: string) => {
     if (loggedInUserType === 'distributor') {
       navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id),
+        CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS.method(
+          id,
+          selectedPrincipalName
+        ),
         {
           state: { selectedTab, pageNo, pageSize, appliedFilters },
         }
@@ -569,8 +571,9 @@ export const ReturnsScreen: React.FC = () => {
             navigateFunctions.navigateToCreateManualReturn();
           } else {
             navigate(
-              ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-                CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.path
+              CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.method(
+                selectedPrincipalName
+              )
             );
           }
           dispatch(updateHeaderVisible(false));

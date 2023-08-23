@@ -76,8 +76,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
     navigate(
-      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path,
+      CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(selectedPrincipalName),
       {
         state: { selectedTab: selectedTab },
       }
@@ -156,8 +155,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const handleNavigate = (id: number) => {
     if (loggedInUserType === 'distributor') {
       navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id),
+        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
+          id,
+          selectedPrincipalName
+        ),
         { state: location.state }
       );
     } else if (loggedInUserType === 'principal') {

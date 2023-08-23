@@ -26,8 +26,7 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToOrders: () => {
       if (userType === 'distributor') {
         return navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path
+          CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(selectedPrincipalName)
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
@@ -39,8 +38,9 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToTrackPO: () => {
       if (userType === 'distributor') {
         return navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_LIST.path
+          CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_LIST.method(
+            selectedPrincipalName
+          )
         );
       } else {
         return navigate(PRINCIPAL_COMMERCE_APP_ROUTES.TRACK_PO_LIST);
@@ -49,8 +49,9 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToUploadOrderFromCreateOrderDropdown: () => {
       if (userType === 'distributor') {
         return navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.path
+          CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
+            selectedPrincipalName
+          )
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER, {
@@ -61,8 +62,9 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToManualOrderFromCreateOrderDropdown: () => {
       if (userType === 'distributor') {
         return navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.path
+          CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
+            selectedPrincipalName
+          )
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER, {
@@ -79,8 +81,9 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToCreateManualReturn: () => {
       if (userType === 'distributor') {
         return navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.path
+          CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.method(
+            selectedPrincipalName
+          )
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER, {

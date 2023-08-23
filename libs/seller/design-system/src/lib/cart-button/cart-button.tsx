@@ -78,8 +78,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
   const goToRecommendedProducts = () => {
     ref.current?.close();
     navigate(
-      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.path,
+      CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(selectedPrincipalName),
       {
         state: { selectedTab: 1 },
       }

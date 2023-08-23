@@ -82,9 +82,7 @@ export const PrincipalSelectionScreen = () => {
     const selectedPrincialName = customerName;
     selectedPrincialName &&
       navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-          selectedPrincialName.split(' ').join('-')
-        ) + CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.path
+        CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.method(selectedPrincialName)
       );
   };
 

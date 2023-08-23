@@ -101,30 +101,26 @@ export const PrincipalCard = (props: principalCardProps) => {
       case 'Orders':
         navigate &&
           navigate(
-            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path
+            CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(principalName)
           );
         break;
       case 'Schemes':
         //  navigate && navigate(PHARM)
         navigate &&
           navigate(
-            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.path
+            CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.method(principalName)
           );
         break;
       case 'Ledgers':
         navigate &&
           navigate(
-            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.path
+            CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.method(principalName)
           );
         break;
       case 'Products':
         navigate &&
           navigate(
-            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.path
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(principalName)
           );
         break;
       case 'Claims':
@@ -134,8 +130,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         console.log('principalName', principalName);
         navigate &&
           navigate(
-            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.path
+            CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(principalName)
           );
         break;
       default:

@@ -171,11 +171,11 @@ const PrincipalHeaderNew = ({ disable = false }) => {
               const mapValue = item;
               const { navigationProps, text } = mapValue;
               let path = '';
-              if (loggedInUserType === 'distributor') {
-                path =
-                  ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-                    selectedPrincipal.spaceName
-                  ) + navigationProps.path;
+              if (
+                loggedInUserType === 'distributor' &&
+                navigationProps.method
+              ) {
+                path = navigationProps.method(selectedPrincipal.spaceName);
               } else {
                 path = navigationProps.path;
               }
@@ -196,16 +196,16 @@ const PrincipalHeaderNew = ({ disable = false }) => {
           <CartButton
             navigateToUploadOrderFilePath={() =>
               navigate(
-                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+                CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
                   selectedPrincipalName
-                ) + CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.path
+                )
               )
             }
             navigateToSearchAndOrderPath={() =>
               navigate(
-                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+                CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
                   selectedPrincipalName
-                ) + CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.path
+                )
               )
             }
             summary={response?.data?.summary}

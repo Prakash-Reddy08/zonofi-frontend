@@ -110,8 +110,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
         })
       );
       navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.path
+        CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(selectedPrincipalName)
       );
     }
   };

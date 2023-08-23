@@ -156,8 +156,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (!cfaView) {
       dispatch(updateHeaderVisible(true));
       navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path,
+        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(selectedPrincipalName),
         {
           state: location.state,
         }

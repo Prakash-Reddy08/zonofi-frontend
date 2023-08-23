@@ -1,5 +1,12 @@
 import React from 'react';
-import { Route, Routes, useRoutes } from 'react-router-dom';
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useRoutes,
+} from 'react-router-dom';
 import {
   OrderScreen,
   OrderDetailsScreen,
@@ -26,9 +33,32 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
 } from '@zonofi/shared';
+import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const AppNavigator = () => {
+  const PermissionWrapper = ({ children, permissions }) => {
+    const location = useLocation();
+    const navigate = useNavigate();
+    const userPermissions = useAppSelector(getUserPermissions);
+    const hasPermission = permissions.some((item) =>
+      userPermissions.includes(item)
+    );
+    console.log(
+      hasPermission,
+      'hasPermission',
+      userPermissions,
+      permissions,
+      location.pathname
+    );
+    if (!hasPermission) {
+      return <Navigate to={'/admin/home'} replace state={{ from: location }} />;
+    }
+
+    return children;
+  };
+
   return (
     <>
       <Routes>
@@ -45,7 +75,17 @@ export const AppNavigator = () => {
         [
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.path,
-        ].map((path) => ({ path, element: <LedgerScreen /> }))
+        ].map((path) => ({
+          path,
+          element: (
+            <PermissionWrapper
+              permissions={
+                CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions
+              }
+              children={<LedgerScreen />}
+            />
+          ),
+        }))
       )}
 
       {useRoutes(
@@ -53,7 +93,17 @@ export const AppNavigator = () => {
           CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
           CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.path,
           PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
-        ].map((path) => ({ path, element: <ProductsScreen /> }))
+        ].map((path) => ({
+          path,
+          element: (
+            <PermissionWrapper
+              permissions={
+                CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions
+              }
+              children={<ProductsScreen />}
+            />
+          ),
+        }))
       )}
       {useRoutes(
         [
