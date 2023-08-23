@@ -15,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import ProtectedTouchableOpacity from './ProtectedTouchableOpacity/protected-touchable-opacity';
 export interface MenuProps {
   disabled?: boolean;
 }
@@ -40,6 +41,43 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
     }
   }, [workspaceData]);
 
+  const getBackgroundColor = (hovered, theme) => hovered ? (theme.enableEdit ? theme.input.label : '#4481B41F') : 'transparent';
+
+  const getTextColor = (hovered, theme, colors) => hovered ? (theme.enableEdit ? colors.white.color : colors.steelBlue.color) : theme.text.primary;
+
+  const TabItem = ({ iconName, iconType, text, onPress, disabled, permissions = [] }) => (
+    <Hoverable>
+      {({ hovered }) => (
+        <ProtectedTouchableOpacity
+          permissions={permissions}
+          onPress={() => !disabled && onPress()}
+          style={[
+            styles.tabStyles,
+            { backgroundColor: getBackgroundColor(hovered, theme) },
+          ]}
+        >
+          <Icon
+            type={iconType}
+            name={iconName}
+            color={getTextColor(hovered, theme, colors)}
+            size={iconType === 'font-awesome5' ? 13 : 20}
+            style={styles['iconStyle']}
+          />
+          <Text
+            style={[
+              fonts.regular,
+              fontSize.p1,
+              styles.textStyle,
+              { color: getTextColor(hovered, theme, colors) },
+            ]}
+          >
+            {text}
+          </Text>
+        </ProtectedTouchableOpacity>
+      )}
+    </Hoverable>
+  );
+
   return (
     <View style={styles['mainView']}>
       <View
@@ -47,7 +85,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
           styles.container,
           {
             backgroundColor: theme?.menu?.background,
-            elevation: 3, // Android elevation
+            elevation: 3,
             shadowColor: '#00000029',
             shadowOffset: {
               width: 0,
@@ -55,7 +93,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
             },
             shadowOpacity: 0.6,
             shadowRadius: 6,
-            // borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
+
           },
         ]}
       >
@@ -91,210 +129,41 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
             },
           ]}
         />
-        <Hoverable>
-          {({ hovered }) => (
-            <TouchableOpacity
-              onPress={() => navigate(ALL_ROUTES.FIRM_DETAILS.path)}
-              style={[
-                styles.tabStyles,
-                {
-                  backgroundColor: hovered
-                    ? theme.enableEdit
-                      ? theme.input.label
-                      : '#4481B41F'
-                    : 'transparent',
-                },
-              ]}
-            >
-              <Icon
-                type="font-awesome5"
-                name="user-alt"
-                color={
-                  hovered
-                    ? theme.enableEdit
-                      ? theme.text.primary
-                      : theme.secondary
-                    : theme.text.primary
-                }
-                size={13}
-                style={styles['iconStyle']}
-              />
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  styles.textStyle,
-                  {
-                    color: hovered
-                      ? theme.enableEdit
-                        ? colors.white.color
-                        : colors.steelBlue.color
-                      : theme.text.primary,
-                  },
-                ]}
-              >
-                My Account
-              </Text>
-            </TouchableOpacity>
-          )}
-        </Hoverable>
-        <Hoverable>
-          {({ hovered }) => (
-            <TouchableOpacity
-              onPress={() =>
-                !disabled && navigate(ALL_ROUTES.TEAM_INVITES_LIST.path)
-              }
-              style={[
-                styles.tabStyles,
-                {
-                  backgroundColor: hovered
-                    ? theme.enableEdit
-                      ? theme.input.label
-                      : '#4481B41F'
-                    : 'transparent',
-                },
-              ]}
-            >
-              <Icon
-                type="material"
-                name="person-add-alt-1"
-                color={
-                  hovered
-                    ? theme.enableEdit
-                      ? theme.text.primary
-                      : theme.secondary
-                    : theme.text.primary
-                }
-                size={20}
-                style={styles['iconStyle']}
-              />
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  styles.textStyle,
-                  {
-                    color: hovered
-                      ? theme.enableEdit
-                        ? colors.white.color
-                        : colors.steelBlue.color
-                      : theme.text.primary,
-                  },
-                ]}
-              >
-                Manage Teams
-              </Text>
-            </TouchableOpacity>
-          )}
-        </Hoverable>
-        <>
-          <Hoverable>
-            {({ hovered }) => (
-              <TouchableOpacity
-                onPress={() => {
-                  if (!disabled) {
-                    if (hierarchyList.length > 0) {
-                      navigate(ALL_ROUTES.HIERARCHY_LIST.path);
-                    } else {
-                      navigate(ALL_ROUTES.HIERARCHY_CREATE.path);
-                    }
-                  }
-                }}
-                style={[
-                  styles.tabStyles,
-                  {
-                    backgroundColor: hovered
-                      ? theme.enableEdit
-                        ? theme.input.label
-                        : '#4481B41F'
-                      : 'transparent',
-                  },
-                ]}
-              >
-                <Icon
-                  type="ionicon"
-                  name="md-settings"
-                  color={
-                    hovered
-                      ? theme.enableEdit
-                        ? theme.text.primary
-                        : theme.secondary
-                      : theme.text.primary
-                  }
-                  size={18}
-                  style={styles['iconStyle']}
-                />
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    styles.textStyle,
-                    {
-                      color: hovered
-                        ? theme.enableEdit
-                          ? colors.white.color
-                          : colors.steelBlue.color
-                        : theme.text.primary,
-                    },
-                  ]}
-                >
-                  Customers Hierarchy
-                </Text>
-              </TouchableOpacity>
-            )}
-          </Hoverable>
-          <Hoverable>
-            {({ hovered }) => (
-              <TouchableOpacity
-                onPress={() => {
-                  if (!disabled) {
-                    navigate(ALL_ROUTES.IMPORTS.path);
-                  }
-                }}
-                style={[
-                  styles.tabStyles,
-                  {
-                    backgroundColor: hovered
-                      ? theme.enableEdit
-                        ? theme.input.label
-                        : '#4481B41F'
-                      : 'transparent',
-                  },
-                ]}
-              >
-                <Icon
-                  type="material-community"
-                  name="file-search"
-                  color={
-                    hovered
-                      ? theme.enableEdit
-                        ? theme.text.primary
-                        : theme.secondary
-                      : theme.text.primary
-                  }
-                  size={18}
-                  style={styles['iconStyle']}
-                />
-                <Text
-                  style={[
-                    fonts.regular,
-                    fontSize.p1,
-                    styles.textStyle,
-                    {
-                      color: hovered
-                        ? theme.enableEdit
-                          ? colors.white.color
-                          : colors.steelBlue.color
-                        : theme.text.primary,
-                    },
-                  ]}
-                >
-                  Imports
-                </Text>
-              </TouchableOpacity>
-            )}
-          </Hoverable>
-        </>
+        <TabItem
+          iconName="user-alt"
+          iconType="font-awesome5"
+          text="My Account"
+          onPress={() => navigate(ALL_ROUTES.FIRM_DETAILS.path)} disabled={undefined} />
+
+        <TabItem
+          iconName="person-add-alt-1"
+          iconType="material"
+          text="Manage Teams"
+          onPress={() => navigate(ALL_ROUTES.TEAM_INVITES_LIST.path)}
+          disabled={disabled}
+        />
+
+        <TabItem
+          iconName="md-settings"
+          iconType="ionicon"
+          text="Customers Hierarchy"
+          onPress={() => {
+            if (hierarchyList.length > 0) {
+              navigate(ALL_ROUTES.HIERARCHY_LIST.path);
+            } else {
+              navigate(ALL_ROUTES.HIERARCHY_CREATE.path);
+            }
+          }}
+          disabled={disabled}
+        />
+
+        <TabItem
+          iconName="file-search"
+          iconType="material-community"
+          text="Imports"
+          onPress={() => navigate(ALL_ROUTES.IMPORTS.path)}
+          disabled={disabled}
+        />
 
         {userRole === 'support' && (
           <Hoverable>
@@ -357,187 +226,29 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
             },
           ]}
         />
-        <Hoverable>
-          {({ hovered }) => (
-            <TouchableOpacity
-              onPress={() => toggleTheme()}
-              style={[
-                styles.tabStyles,
-                {
-                  backgroundColor: hovered
-                    ? theme.enableEdit
-                      ? theme.input.label
-                      : '#4481B41F'
-                    : 'transparent',
-                },
-              ]}
-            >
-              {theme.enableEdit ? (
-                <>
-                  <Icon
-                    type="ionicon"
-                    name="sunny"
-                    color={
-                      hovered
-                        ? theme.enableEdit
-                          ? theme.text.primary
-                          : theme.secondary
-                        : theme.text.primary
-                    }
-                    size={15}
-                    style={styles['iconStyle']}
-                  />
-                  <Text
-                    style={[
-                      fonts.regular,
-                      fontSize.p1,
-                      styles.textStyle,
-                      {
-                        color: hovered
-                          ? theme.enableEdit
-                            ? colors.white.color
-                            : colors.steelBlue.color
-                          : theme.text.primary,
-                      },
-                    ]}
-                  >
-                    Light Theme
-                  </Text>
-                </>
-              ) : (
-                <>
-                  <Icon
-                    type="ionicon"
-                    name="moon"
-                    color={
-                      hovered
-                        ? theme.enableEdit
-                          ? theme.text.primary
-                          : theme.secondary
-                        : theme.text.primary
-                    }
-                    size={15}
-                    style={styles['iconStyle']}
-                  />
-                  <Text
-                    style={[
-                      fonts.regular,
-                      fontSize.p1,
-                      styles.textStyle,
-                      {
-                        color: hovered
-                          ? theme.enableEdit
-                            ? colors.white.color
-                            : colors.steelBlue.color
-                          : theme.text.primary,
-                      },
-                    ]}
-                  >
-                    Dark Theme
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
-          )}
-        </Hoverable>
-        <Hoverable>
-          {({ hovered }) => (
-            <TouchableOpacity
-              // onPress={() => linkTo('/admin/help')}
-              style={[
-                styles.tabStyles,
-                {
-                  backgroundColor: hovered
-                    ? theme.enableEdit
-                      ? theme.input.label
-                      : '#4481B41F'
-                    : 'transparent',
-                },
-              ]}
-            >
-              <Icon
-                type="entypo"
-                name="help-with-circle" // Placeholder Icon Only
-                color={
-                  hovered
-                    ? theme.enableEdit
-                      ? theme.text.primary
-                      : theme.secondary
-                    : theme.text.primary
-                }
-                size={15}
-                style={styles['iconStyle']}
-              />
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  styles.textStyle,
-                  {
-                    color: hovered
-                      ? theme.enableEdit
-                        ? colors.white.color
-                        : colors.steelBlue.color
-                      : theme.text.primary,
-                  },
-                ]}
-              >
-                Help
-              </Text>
-            </TouchableOpacity>
-          )}
-        </Hoverable>
-        <Hoverable>
-          {({ hovered }) => (
-            <TouchableOpacity
-              onPress={() => {
-                // logout();
-                dispatch(logOut());
-                navigate('/login');
-              }}
-              style={[
-                styles.tabStyles,
-                {
-                  backgroundColor: hovered
-                    ? theme.enableEdit
-                      ? theme.input.label
-                      : '#4481B41F'
-                    : 'transparent',
-                },
-              ]}
-            >
-              <Icon
-                type="material-community"
-                name="logout-variant" // Placeholder Icon Only
-                color={
-                  hovered
-                    ? theme.enableEdit
-                      ? theme.text.primary
-                      : theme.secondary
-                    : theme.text.primary
-                }
-                size={15}
-                style={styles['iconStyle']}
-              />
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  styles.textStyle,
-                  {
-                    color: hovered
-                      ? theme.enableEdit
-                        ? colors.white.color
-                        : colors.steelBlue.color
-                      : theme.text.primary,
-                  },
-                ]}
-              >
-                Logout
-              </Text>
-            </TouchableOpacity>
-          )}
-        </Hoverable>
+        <TabItem
+          iconName={theme.enableEdit ? "sunny" : "moon"}
+          iconType="ionicon"
+          text={theme.enableEdit ? "Light Theme" : "Dark Theme"}
+          onPress={() => toggleTheme()} disabled={disabled} />
+
+        <TabItem
+          iconName="help-with-circle"
+          iconType="entypo"
+          text="Help"
+          onPress={() => ({})}
+          disabled={disabled} />
+
+        <TabItem
+          iconName="logout-variant"
+          iconType="material-community"
+          text="Logout"
+          onPress={() => {
+            dispatch(logOut());
+            navigate('/login');
+          }}
+          disabled={disabled} />
+
       </View>
       <View
         style={[
