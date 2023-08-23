@@ -178,6 +178,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         upc: data?.upcCode ?? '-',
         PTR: data?.PTR ?? 0,
         stock: data?.stock,
+        ZINS: data?.ZINS
       });
     }
   }, [submitResponse?.data?.products]);

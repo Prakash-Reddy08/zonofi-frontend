@@ -122,7 +122,7 @@ export const AppNavigator = () => {
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST].map((path) => ({
           path,
-          element: <DivisionsScreen />,
+          element: <DivisionScreen />,
         }))
       )}
       {useRoutes(

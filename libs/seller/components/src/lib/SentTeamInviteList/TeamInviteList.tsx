@@ -27,6 +27,7 @@ import { TeamMember } from '@zonofi/seller-rtk-store';
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
+  fetchTeams: () => void;
 }
 
 enum InviteStatus {
@@ -121,6 +122,7 @@ export const getTag = (
 export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
   columnConfig,
+  fetchTeams
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -562,7 +564,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         open={modal}
         onClose={() => setModal(false)}
         teamMember={selectedTeamMember}
-        
+        fetchTeams={fetchTeams}
       />
     </>
   );

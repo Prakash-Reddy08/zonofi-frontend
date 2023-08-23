@@ -52,7 +52,9 @@ export const DivisionList: React.FC<DivisionListProps> = ({
       "Division Name",
       "Division Code",
       "State",
-      "Pin Code"
+      "Pin Code",
+      'No. of Head Divisions',
+      'No. of Customers'
     ]
     const numberList = ['No. of Head Divisions', 'No. of Customers'];
     let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
@@ -73,7 +75,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
             fontFamily: theme.fontConfig.bold.fontFamily,
             display: 'flex',
             flexDirection: 'row',
-            alignItems:"center"
+            alignItems: "center"
           }}
         >
           {sortByList.includes(headerText) ? (
@@ -89,6 +91,10 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                     setSortBy('state')
                   } else if (headerText === 'Pin Code') {
                     setSortBy('postalCode');
+                  } else if (headerText === "No. of Head Divisions") {
+                    setSortBy('');
+                  } else if (headerText === 'No. of Customers') {
+                    setSortBy('');
                   } else {
                     setSortBy('');
                   }

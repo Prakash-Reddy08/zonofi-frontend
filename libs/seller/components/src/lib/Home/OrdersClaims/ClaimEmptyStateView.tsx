@@ -2,32 +2,40 @@ import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import { PNGS } from '../../Assets';
-import { ALL_ROUTES, ALL_ROUTES_VARIABLES, colors } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
+import { colors } from '@zonofi/shared';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
-  getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+} from '@zonofi/shared';
+import {
   useAppSelector,
+  getPrincipalWorkspaceDetails,
+  dispatch,
+  updateCreateReturnFromHome,
 } from '@zonofi/seller-rtk-store';
-
+import { useNavigate } from 'react-router-dom';
 export const ClaimEmptyState = () => {
-  const principalDetails = useAppSelector(getSelectedPrincipal);
-  const workspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
-  const selectedPrincipal = principalDetails?.spaceName;
-  const isCfa = workspaceDetails?.isCfa;
-  console.log(workspaceDetails)
   const navigate = useNavigate();
-
-  const navigateToReturns = () => {
-    if (isCfa) {
-      navigate('/admin' + ALL_ROUTES.RETURNS_LIST);
+  const loggedInUserType = useGetLoggedInUserType();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = selectedPrincipal?.spaceName;
+  const handleNavigate = (customerId?: string) => {
+    if (loggedInUserType === 'distributor') {
+      navigate(ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) + ALL_ROUTES.RETURNS_LIST);
+    } else if (loggedInUserType === 'principal') {
+      navigate(
+        `${PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST}`,
+      )
     } else {
       navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal) +
-          ALL_ROUTES.RETURNS_LIST
+        `${CFA_COMMERCE_APP_ROUTES.RETURNS_LIST}`,
       );
     }
-  };
+    dispatch(updateCreateReturnFromHome(true))
+  }
 
   return (
     <View style={styles.container}>
@@ -52,7 +60,7 @@ export const ClaimEmptyState = () => {
               width: '100%',
               height: '100%',
             }}
-            onPress={navigateToReturns}
+            onPress={() => { handleNavigate(selectedPrincipal?.inviteId) }}
           >
             <Text
               style={{

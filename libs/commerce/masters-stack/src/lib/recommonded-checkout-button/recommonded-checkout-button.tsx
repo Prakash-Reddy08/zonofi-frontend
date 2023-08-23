@@ -1,10 +1,5 @@
 import React, { useContext, useState, useEffect } from 'react';
-import {
-  Button,
-  ErrorVariants,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { Button, ErrorVariants, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import SuccessModal from '../success-modal/success-modal';
 import {
@@ -20,9 +15,13 @@ import {
 import { Text } from 'react-native';
 interface Props {
   selectedProducts: RecommendedProducts[];
+  resetDataHandler?: () => void;
 }
 
-export const RecommondedCheckoutButton = ({ selectedProducts }: Props) => {
+export const RecommondedCheckoutButton = ({
+  selectedProducts,
+  resetDataHandler,
+}: Props) => {
   const { theme } = useContext(ThemeContext);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
@@ -36,7 +35,7 @@ export const RecommondedCheckoutButton = ({ selectedProducts }: Props) => {
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         lines: selectedProducts.map((product) => ({
           productVariantId: product.productVariantId,
-          quantity: product.recommendedQty
+          quantity: product.recommendedQty,
         })),
       },
     });
@@ -119,7 +118,8 @@ export const RecommondedCheckoutButton = ({ selectedProducts }: Props) => {
         buttonText={'Go to Cart'}
         onButtonPress={() => {
           setOpenSuccessModal(false);
-          dispatch(openCartModal())
+          resetDataHandler && resetDataHandler();
+          dispatch(openCartModal());
         }}
       />
     </>

@@ -10,7 +10,7 @@ import {
 import { v4 as uuid } from 'uuid';
 import {
   canAddChild,
-  getChildQntySum,
+  getReturnRowStyle,
   getReturnType,
   typeList,
   useReactTableCell,
@@ -42,25 +42,6 @@ export interface ReturnDraftListProps {
   setData: (val: CreateReturnData[]) => void;
   isEdit?: boolean;
 }
-
-const childStyle: React.CSSProperties = {
-  borderLeft: '1px solid #BFC0C2',
-  borderRight: '1px solid #BFC0C2',
-  // borderRadius: '4px',
-};
-
-const lastChildStyle: React.CSSProperties = {
-  borderBottom: '1px solid #BFC0C2',
-  ...childStyle,
-  // borderRadius: '4px',
-};
-
-const parentStyle: React.CSSProperties = {
-  backgroundColor: 'rgba(68, 129, 180, 0.15)',
-  // borderRadius: '4px',
-  borderTop: '1px solid #BFC0C2',
-  ...childStyle,
-};
 
 export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   columnConfig,
@@ -119,24 +100,19 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     } else {
       newParentData.childCount = 1;
       newParentData.isParent = true;
-      newParentData.style = parentStyle;
       newParentData.childIds = [childId];
     }
 
-    const prevChildQntySum = getChildQntySum(parentData, data);
     const newChildData = {
       ...data[parentIndex],
       id: childId,
-      quantity:
-        prevChildQntySum > parentData.quantity
-          ? 0
-          : parentData.quantity - prevChildQntySum,
+      quantity: 0,
       isParent: false,
       isChild: true,
       isLastChild: true,
       childIds: undefined,
       parentIndex,
-      style: lastChildStyle,
+      returnOrderLineId: undefined,
     };
 
     const prevLastChildIndex =
@@ -144,17 +120,12 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
     //  updated prev lastChild;
     if (prevLastChildIndex !== parentIndex) {
-      newData[prevLastChildIndex].style = childStyle;
       newData[prevLastChildIndex].isLastChild = false;
     }
 
     // update the parent
     newData[parentIndex] = newParentData;
 
-    // only send return orderId of first child
-    if (newParentData.childCount > 1) {
-      newChildData.returnOrderLineId = undefined;
-    }
     // append new child
     newData.splice(parentIndex + newParentData.childCount, 0, newChildData);
 
@@ -163,34 +134,29 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
   const onDeleteChild = (item: CreateReturnData, index: number) => {
     const newData = [...data];
-    const parentIndex = item.parentIndex;
     const parentData = newData[item.parentIndex as number];
 
-    // remove child Ids from childIds array of Parents.
+    // remove child Id from childIds array of Parents.
     if (parentData.childIds) {
       parentData.childIds = parentData.childIds.filter(
         (id) => newData[index].id !== id
       );
     }
 
-    // @ts-ignore
-    const newChildCount = newData[parentIndex].childCount - 1;
+    const parentIndex = item.parentIndex as number;
+    const newChildCount = (newData[parentIndex].childCount as number) - 1;
 
     if (newChildCount <= 0) {
-      // @ts-ignore
       newData[parentIndex].isParent = false;
-      // @ts-ignore
-      newData[parentIndex].style = undefined;
-      // @ts-ignore
-    } else if (index === parentIndex + newData[parentIndex].childCount) {
+    } else if (
+      index ===
+      parentIndex + (newData[parentIndex].childCount as number)
+    ) {
       newData[index - 1].isLastChild = true;
-      newData[index - 1].style = lastChildStyle;
     }
 
-    // @ts-ignore
     newData[parentIndex].childCount = newChildCount;
-    // @ts-ignore
-    newData[parentIndex].quantity -= item.quantity;
+    // newData[parentIndex].quantity -= item.quantity;
     // remove the current child
     // newData[index] = { ...newData[index], quantity: 0, deleted: true };
     newData.splice(index, 1);
@@ -199,20 +165,10 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
   const handleChange = (txt: string, id: number | string, field: string) => {
     const temp = data.map((x) => {
-      const childId = x.childIds?.find((childId) => childId === id);
-      if (x.id === id || (x.isParent && childId)) {
+      if (x.id === id) {
         switch (field) {
           case 'returnQty': {
             const newQnty = !_.isNaN(Number(txt)) ? Number(txt) : 0;
-            const childData = data.find(
-              (returnLine) => returnLine.id === childId
-            );
-            if (childData) {
-              return {
-                ...x,
-                quantity: x.quantity - childData.quantity + newQnty,
-              };
-            }
             return { ...x, quantity: newQnty };
           }
           case 'invoice':
@@ -252,7 +208,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
         !_.isUndefined(x.parentIndex) &&
         !_.isNull(x.parentIndex) &&
         parentData?.id === id;
-      if (x.id === id || isChildCase) {
+
+      if (x.id === id || (isChildCase && field === 'batch')) {
         switch (field) {
           case 'invoice':
             return {
@@ -423,7 +380,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           quantity: isEdit
             ? {
                 default: item?.quantity ?? 0,
-                disable: item?.isParent,
                 handleChange: (text: string, id: number) =>
                   handleChange(text, id, 'returnQty'),
                 type: 'number',
@@ -441,7 +397,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           ],
           status: isEdit ? (
             {
-              hide: item.isParent,
               list: statusList,
               disable: true,
               selectedValue:
@@ -479,7 +434,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           ),
           type: isEdit
             ? {
-                hide: item.isParent,
                 list: typeList(item?.selectedBatch?.category),
                 disable: true,
                 selectedValue:
@@ -537,7 +491,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           isChild: item.isChild,
           isLastChild: item.isLastChild,
           parentIndex: item.parentIndex,
-          style: item.style,
+          style: getReturnRowStyle(item),
           footer: item.comments?.length ? (
             <View>
               <Divider

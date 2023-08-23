@@ -18,6 +18,7 @@ export const SettingsLayout = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{
         flex: 1,
+        maxHeight: '90vh',
       }}
     >
       <Container />

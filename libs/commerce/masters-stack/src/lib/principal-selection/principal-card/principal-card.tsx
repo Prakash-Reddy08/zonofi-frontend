@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 
 import { StyleSheet, Text, View, Image } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -7,8 +7,6 @@ import {
   updateSelectedPrincipal,
   Principal,
   CustomerSummaryResponse,
-  useAppSelector,
-  getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
@@ -31,7 +29,7 @@ interface principalCardProps {
 export const PrincipalCard = (props: principalCardProps) => {
   const { navigateTo, principal, summary, navigate } = props;
   const [prinicalUpdating, setPrincipalUpdating] = useState(false);
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
+  const connectedPod = useGetConnectedPOD();
 
   const imageChar = (name: string) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
@@ -103,7 +101,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.ORDERS_LIST
+            ALL_ROUTES.ORDERS_LIST
           );
         break;
       case 'Schemes':
@@ -111,21 +109,21 @@ export const PrincipalCard = (props: principalCardProps) => {
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.SCHEMES_LIST
+            ALL_ROUTES.SCHEMES_LIST
           );
         break;
       case 'Ledgers':
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.LEDGERS_LIST
+            ALL_ROUTES.LEDGERS_LIST
           );
         break;
       case 'Products':
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.PRODUCTS_LIST
+            ALL_ROUTES.PRODUCTS_LIST
           );
         break;
       case 'Claims':
@@ -136,7 +134,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.RETURNS_LIST
+            ALL_ROUTES.RETURNS_LIST
           );
         break;
       default:
@@ -165,8 +163,8 @@ export const PrincipalCard = (props: principalCardProps) => {
                   ? 'rgb(52, 183, 241)'
                   : colors.manatee.color
                 : isActive
-                ? theme.secondary
-                : colors.manatee.color,
+                  ? theme.secondary
+                  : colors.manatee.color,
               fontFamily: theme.fontConfig.bold.fontFamily,
               textDecorationLine: 'underline',
               textDecorationColor: theme.enableEdit
@@ -174,8 +172,8 @@ export const PrincipalCard = (props: principalCardProps) => {
                   ? 'rgb(52, 183, 241)'
                   : colors.manatee.color
                 : isActive
-                ? theme.secondary
-                : colors.manatee.color,
+                  ? theme.secondary
+                  : colors.manatee.color,
             },
             styles.cardText,
           ]}
@@ -332,9 +330,8 @@ export const PrincipalCard = (props: principalCardProps) => {
           {renderCard('Schemes', true, principal.spaceName)}
         </View>
         <View style={{ width: '32%' }}>
-          {isPharma
-            ? renderCard('Returns', true, principal.spaceName)
-            : renderCard('Claims', true, principal.spaceName)}
+
+          {renderCard(connectedPod.pod === 'pharmConnect' ? 'Returns' : 'Claims', true, principal.spaceName)}
           {renderCard('Campaigns')}
         </View>
       </View>

@@ -89,8 +89,8 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
         importSource: item?.importSource,
         returnAmt: getFormattedAmount(Number(item?.grossTotal)),
         customerName: {
-          companyName: !_.isEmpty(item?.createdByName)
-            ? item?.createdByName
+          companyName: !_.isEmpty(item?.customerName)
+            ? item?.customerName
             : '-',
           profilePic: '',
           status: '',

@@ -95,7 +95,7 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
           onClick: () => {},
         },
         cfaName: {
-          companyName: !_.isEmpty(item?.cfaName) ? item?.cfaName : '-',
+          companyName: !_.isEmpty(item?.customerName) ? item?.customerName : '-',
           profilePic: '',
           status: '',
           onClick: () => {},

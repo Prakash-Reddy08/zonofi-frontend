@@ -17,6 +17,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import {
+  dispatch,
   getAppliedFilters,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
@@ -29,6 +30,7 @@ import {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetFilterDivisionsQuery,
+  updateCreateReturnFromHome
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
@@ -302,11 +304,14 @@ const Customers: React.FC = () => {
     );
   };
 
+  const trimMobileNum = (customerData) => (
+    customerData.map((customer) => ({ ...customer, phone: customer.phone?.slice(3, customer.phone.length) }))
+  )
   let listData = [];
   if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
-    listData = customerSearchEnterListRes?.data?.customers;
+    listData = trimMobileNum(customerSearchEnterListRes?.data?.customers);
   } else if (response.isSuccess) {
-    listData = response?.data?.customers;
+    listData = trimMobileNum(response?.data?.customers)
   }
 
   const handleNavigate = () => {

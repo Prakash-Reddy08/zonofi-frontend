@@ -155,6 +155,7 @@ export const OtherReturnDetailsScreen: React.FC<
         erpOrderNumber={'-'}
         skuCount={returnDetails?.skucount?.toString()}
         cfaName={returnDetails?.cfaName ?? '-'}
+        customerName={returnDetails?.customerName ?? '-'}
         createdAt={returnDetails?.createdAt}
         createdByName={returnDetails?.createdByName ?? '-'}
         returnAmt={returnDetails?.grossTotal ?? 0}
