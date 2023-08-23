@@ -58,7 +58,7 @@ export const TeamMemberDetailsDrawer: React.FC<
           closeDrawer={() => {
             fetchTeams();
             closeDrawer();
-          }}
+  }}
         />
       ),
     },

@@ -29,7 +29,7 @@ interface principalCardProps {
 export const PrincipalCard = (props: principalCardProps) => {
   const { navigateTo, principal, summary, navigate } = props;
   const [prinicalUpdating, setPrincipalUpdating] = useState(false);
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
+  const connectedPod = useGetConnectedPOD();
 
   const imageChar = (name: string) => {
     return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
@@ -330,9 +330,8 @@ export const PrincipalCard = (props: principalCardProps) => {
           {renderCard('Schemes', true, principal.spaceName)}
         </View>
         <View style={{ width: '32%' }}>
-          {isPharma
-            ? renderCard('Returns', true, principal.spaceName)
-            : renderCard('Claims', true, principal.spaceName)}
+
+          {renderCard(connectedPod.pod === 'pharmConnect' ? 'Returns' : 'Claims', true, principal.spaceName)}
           {renderCard('Campaigns')}
         </View>
       </View>

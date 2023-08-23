@@ -37,6 +37,8 @@ import {
   clearAppliedFilter,
   updateCalendarInputItem,
   updateAppliedFilters,
+  getCreateReturnFromHome,
+  updateCreateReturnFromHome
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -97,6 +99,7 @@ export const ReturnsScreen: React.FC = () => {
 
   const returnsAllColumnConfig = UseTableConfigSelector('Returns');
   const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const createReturnFromHome = useAppSelector(getCreateReturnFromHome)
   const isLoading = useMemo(
     () => (eventType !== 'searchTerm' && response?.isLoading) || false,
     [response?.isLoading, eventType]
@@ -409,6 +412,15 @@ export const ReturnsScreen: React.FC = () => {
     selectedPrincipal,
   ]);
 
+  useEffect(() => {
+    if (createReturnFromHome) {
+      const item = {
+        buttonName: 'Manual Returns'
+      }
+      navigatePage(item)
+    }
+  }, [createReturnFromHome])
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       {!cfaView ? (
@@ -562,7 +574,7 @@ export const ReturnsScreen: React.FC = () => {
       </LinearGradientCard>
       <CfaDistributorSelectionModal
         open={openSelectionModal}
-        onClose={() => setOpenSelectionModal(false)}
+        onClose={() => [setOpenSelectionModal(false), dispatch(updateCreateReturnFromHome(false))]}
         onSubmit={() => {
           if (postSelectionNavigateTo === 'manual') {
             navigateFunctions.navigateToCreateManualReturn();
