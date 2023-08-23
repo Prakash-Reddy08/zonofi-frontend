@@ -1,9 +1,7 @@
-//@ts-nocheck
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import React, { ReactChild, useContext } from 'react';
 import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import { ThemeContext, colors } from '@zonofi/shared';
@@ -72,8 +70,8 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const connectedPOD = useGetConnectedPOD();
 
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   const renderHeader = (type) => {
     let headerLeft = '';
@@ -85,7 +83,7 @@ export const Card: React.FC<CardProps> = ({
         headerRight = 'Order Number';
       }
     } else if (type === CardVariants.CLAIMS) {
-      headerLeft = isPharma ? 'Latest Return' : 'Latest Claim';
+      headerLeft = connectedPOD.pod === 'pharmConnect' ? 'Latest Return' : 'Latest Claim';
       if (!isEmpty) {
         headerRight = 'Claims Number';
       }
@@ -177,7 +175,6 @@ export const Card: React.FC<CardProps> = ({
     value: string | ReactChild,
     taxIncluded = false
   ) => {
-    const currentTheme = useContext(ThemeContext);
     const { theme } = currentTheme;
     return (
       <View style={styles.infoContainer}>
@@ -253,7 +250,6 @@ export const Card: React.FC<CardProps> = ({
   };
 
   const renderFooter = (type: FooterVariants) => {
-    const currentTheme = useContext(ThemeContext);
     const { theme } = currentTheme;
     if (!_.isEmpty(footer)) {
       return (
@@ -394,6 +390,7 @@ export const Card: React.FC<CardProps> = ({
         </View>
       );
     }
+    return null;
   };
 
   return (
@@ -422,7 +419,7 @@ export const Card: React.FC<CardProps> = ({
               style={[
                 styles.bannerText,
                 {
-                  
+
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 },
               ]}
