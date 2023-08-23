@@ -48,7 +48,8 @@ interface CustomerListProps {
   isCfaOrdersToManualOrderFlow?: boolean;
   setIsCustomerDetailsDrawerOpen?: (value: boolean) => void;
   setSelectedId?: (value: string) => void;
-  isCfaReturnsToManualReturnFlow?: boolean;
+  isCfaReturnsToManualOrUploadReturnFlow?: boolean;
+  createReturnType?: string;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -56,10 +57,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   buildData,
   pageNo,
   columns,
-  isCfaReturnsToManualReturnFlow,
+  isCfaReturnsToManualOrUploadReturnFlow,
   isCfaOrdersToManualOrderFlow,
   setIsCustomerDetailsDrawerOpen,
   setSelectedId,
+  createReturnType
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
@@ -466,9 +468,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           },
         ],
         placeOrder: {
-          title: isCfaReturnsToManualReturnFlow
-            ? 'Manual Return'
-            : 'Place Order',
+          title: 'Place Order',
           image: (
             <Icon
               type="font-awesome5"
@@ -485,10 +485,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 name: item.name ?? '',
               })
             );
-            if (isCfaReturnsToManualReturnFlow) {
+            if (createReturnType === 'manual') {
               navigateFunctions.navigateToCustomerCreateManualReturn();
             } else if (isCfaOrdersToManualOrderFlow) {
               navigateFunctions.navigateToCustomersManualOrder();
+            } else if (createReturnType === 'upload') {
+              navigateFunctions.navigateToCustomerCreateUploadReturn();
             } else {
               navigateFunctions.navigateToCustomersUploadOrder();
             }

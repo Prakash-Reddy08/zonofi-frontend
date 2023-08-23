@@ -136,7 +136,9 @@ export interface CreateReturnData {
   returnOrderLineId?: number;
   batches?: BatchSearchResponse[];
   selectedBatch: BatchSearchResponse;
-  productVariant: { id: number; sku: string; name: string };
+  productVariant: {
+    listPrice?: any; id: number; sku: string; name: string 
+};
   selectedInvoice?: InvoiceLine;
   quantity: number;
   deleted: boolean;

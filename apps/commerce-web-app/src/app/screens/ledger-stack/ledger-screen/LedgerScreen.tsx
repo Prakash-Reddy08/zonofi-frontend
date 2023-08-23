@@ -1,5 +1,7 @@
 import {
   checkRouteType,
+  colors,
+  getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
@@ -27,10 +29,19 @@ import {
   useLazyGetPrincipalLedgerBalanceQuery,
   getLedgerSearchKey,
   getSelectedPrincipalAccount,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import LinearGradient from 'react-native-linear-gradient';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import {
+  useGetConnectedPOD,
+  UseTableConfigSelector,
+} from '@zonofi/seller-utilities';
+import { View } from 'react-native';
+import { SummaryCardHeader } from '@zonofi/commerce-masters-stack';
+import { SummaryDetailCard } from './ledgerSummaryDetailCard';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import { LedgerActionHeader } from './LedgerActionHeader';
 
 export const LedgerScreen: React.FC = () => {
   // const navigate = useNavigate();
@@ -65,9 +76,11 @@ export const LedgerScreen: React.FC = () => {
   const [fetchLedgerBalance, ledgerBalanceResponse] =
     useLazyGetPrincipalLedgerBalanceQuery();
 
-  const pageSize = 20;
+  const [pageSize, setPageSize] = useState(20);
   const [pageNo, setPageNo] = useState(1);
-
+  const [sortBy, setSortBy] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const ledgerColumnConfig = useAppSelector(getConfigByTableKey('ledger'));
   const navigateToPaymentDetails = (id: string) => {
     // navigate(
     //   `/admin/${checkRouteType(
@@ -75,6 +88,11 @@ export const LedgerScreen: React.FC = () => {
     //   )}/ledger/details?paymentId=${id}`
     // );
   };
+
+  const ledgerSummaryData = useMemo(
+    () => ledgerBalanceResponse?.data || summaryData,
+    [ledgerBalanceResponse, summaryData]
+  );
 
   const fetchV1Ledger = () => {
     fetchLedgerTransaction({
@@ -225,91 +243,158 @@ export const LedgerScreen: React.FC = () => {
     }
   }, [summaryResponse]);
 
+  const cards = [
+    {
+      heading: 'Opening Balance',
+      value: getFormattedAmount(ledgerSummaryData?.openingBalance ?? 0),
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Debited',
+      value: getFormattedAmount(ledgerSummaryData?.debitAmount ?? 0),
+      color: colors.mariGold.color,
+    },
+    {
+      heading: 'Credited',
+      value: getFormattedAmount(ledgerSummaryData?.creditAmount ?? 0),
+      color: colors.middleGreen.color,
+    },
+  ];
+
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{
-        flex: 1,
-        padding: 8,
-        paddingTop: 0,
-        overflow: 'hidden',
-      }}
-    >
+    <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
+      <LedgerActionHeader
+        dateSelectionRange={dateSelectionRange}
+        setDateSelectionRange={setDateSelectionRange}
+      />
+      <SummaryCardHeader
+        heading={'Ledger'}
+        extraCard={
+          <SummaryDetailCard
+            toPay={ledgerSummaryData?.closingBalance ?? 0}
+            totalCreditLimit={
+              (ledgerSummaryData?.closingBalance ?? 0) +
+              (ledgerSummaryData?.creditAmount ?? 0)
+            }
+          />
+        }
+        cards={cards}
+      />
       <LinearGradientCard
         cardStyle={{
+          marginTop: 0,
           borderRadius: 4,
-          overflow: 'hidden',
-          height: '100%',
+          flex: 1,
         }}
       >
+        <CustomHeader
+          heading={{ text: 'Transactions' }}
+          left={['heading']}
+          right={['search', 'pagination']}
+          pagination={{
+            startRecord: isZonoIndiaV1
+              ? ledgerTransactionResponse?.data?.startRecord ?? 0
+              : response?.data?.startRecord ?? 0,
+            endRecord: isZonoIndiaV1
+              ? ledgerTransactionResponse?.data?.endRecord ?? 0
+              : response?.data?.endRecord ?? 0,
+            totalRecords: isZonoIndiaV1
+              ? ledgerTransactionResponse?.data?.totalCount ?? 0
+              : response?.data?.totalPartyAccountBook ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              isZonoIndiaV1
+                ? ledgerTransactionResponse?.data?.totalCount
+                : response?.data?.totalPartyAccountBook / pageSize
+            ),
+            pageSize: pageSize,
+            setPageSize: setPageSize,
+          }}
+        />
+        {/* <LinearGradientCard
+          cardStyle={{
+            borderRadius: 4,
+            overflow: 'hidden',
+            height: '100%',
+          }}
+        >
+          {customersResponse.isFetching ||
+          ledgerTransactionResponse.isFetching ? (
+            <LoadingSpinner size={'large'} />
+          ) : _.isEmpty(customersResponse.data?.customers) &&
+            _.isEmpty(principalWorkspaceDetails?.customerId) ? (
+            <LedgerEmptyElement setOpenModal={setOpenModal} />
+          ) : (
+            <>
+              <LedgerHeader
+                setOpenModal={setOpenModal}
+                selectedCustomer={selectedCustomer}
+                dateSelectionRange={dateSelectionRange}
+                setDateSelectionRange={setDateSelectionRange}
+                startRecord={
+                  isZonoIndiaV1
+                    ? ledgerTransactionResponse?.data?.startRecord ?? 0
+                    : response?.data?.startRecord ?? 0
+                }
+                endRecord={
+                  isZonoIndiaV1
+                    ? ledgerTransactionResponse?.data?.endRecord ?? 0
+                    : response?.data?.endRecord ?? 0
+                }
+                totalRecords={
+                  isZonoIndiaV1
+                    ? ledgerTransactionResponse?.data?.totalCount ?? 0
+                    : response?.data?.totalPartyAccountBook ?? 0
+                }
+                pageNo={pageNo}
+                lastPage={Math.ceil(
+                  isZonoIndiaV1
+                    ? ledgerTransactionResponse?.data?.totalCount
+                    : response?.data?.totalPartyAccountBook / pageSize
+                )}
+                setPageNo={setPageNo}
+                voucherTypes={
+                  ledgerTransactionResponse?.data?.voucherTypes ?? []
+                }
+                summaryData={ledgerBalanceResponse?.data || summaryData}
+                setSelectedFilter={setSelectedFilter}
+                selectedFilter={selectedFilter}
+              /> */}
         {customersResponse.isFetching ||
           ledgerTransactionResponse.isFetching ? (
           <LoadingSpinner size={'large'} />
-        ) : _.isEmpty(customersResponse.data?.customers) &&
-          _.isEmpty(principalWorkspaceDetails?.customerId) ? (
-          <LedgerEmptyElement setOpenModal={setOpenModal} />
         ) : (
-          <>
-            <LedgerHeader
-              setOpenModal={setOpenModal}
-              selectedCustomer={selectedCustomer}
-              dateSelectionRange={dateSelectionRange}
-              setDateSelectionRange={setDateSelectionRange}
-              startRecord={
-                isZonoIndiaV1
-                  ? ledgerTransactionResponse?.data?.startRecord ?? 0
-                  : response?.data?.startRecord ?? 0
-              }
-              endRecord={
-                isZonoIndiaV1
-                  ? ledgerTransactionResponse?.data?.endRecord ?? 0
-                  : response?.data?.endRecord ?? 0
-              }
-              totalRecords={
-                isZonoIndiaV1
-                  ? ledgerTransactionResponse?.data?.totalCount ?? 0
-                  : response?.data?.totalPartyAccountBook ?? 0
-              }
-              pageNo={pageNo}
-              lastPage={Math.ceil(
-                isZonoIndiaV1
-                  ? ledgerTransactionResponse?.data?.totalCount
-                  : response?.data?.totalPartyAccountBook / pageSize
-              )}
-              setPageNo={setPageNo}
-              voucherTypes={ledgerTransactionResponse?.data?.voucherTypes ?? []}
-              summaryData={ledgerBalanceResponse?.data || summaryData}
-              setSelectedFilter={setSelectedFilter}
-              selectedFilter={selectedFilter}
-            />
-            {response.isLoading ? (
-              <LoadingSpinner size={'large'} />
-            ) : (
-              <LedgerList
-                ledgers={
-                  response.data?.partyAccountBook ||
-                  ledgerTransactionResponse?.data?.records
-                }
-                navigateToPaymentDetails={navigateToPaymentDetails}
-                isSales={
-                  checkRouteType(principalWorkspaceDetails?.type) === 'sales'
-                }
-              />
-            )}
-          </>
-        )}
-        {selectedCustomer?.id && (
-          <SearchCustomerModal
-            openModal={openModal}
-            onClose={() => setOpenModal(false)}
-            initialSelectedCustomerId={selectedCustomer.id}
-            customerList={customersResponse.data?.customers}
-            onSelectCustomer={onSelectCustomer}
-            searchKey={searchKey}
-            setSearchKey={setSearchKey}
+          <LedgerList
+            ledgers={
+              response.data?.partyAccountBook ||
+              ledgerTransactionResponse?.data?.records
+            }
+            isSales={
+              checkRouteType(principalWorkspaceDetails?.type) === 'sales'
+            }
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            columnConfig={ledgerColumnConfig}
+            handleNavigate={navigateToPaymentDetails}
           />
         )}
+        {/* </>
+          )} */}
+        {/* {selectedCustomer?.id && (
+            <SearchCustomerModal
+              openModal={openModal}
+              onClose={() => setOpenModal(false)}
+              initialSelectedCustomerId={selectedCustomer.id}
+              customerList={customersResponse.data?.customers}
+              onSelectCustomer={onSelectCustomer}
+              searchKey={searchKey}
+              setSearchKey={setSearchKey}
+            />
+          )}
+        </LinearGradientCard> */}
       </LinearGradientCard>
-    </LinearGradient>
+    </View>
   );
 };
