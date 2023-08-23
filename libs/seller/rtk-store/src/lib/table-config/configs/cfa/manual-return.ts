@@ -6,7 +6,7 @@ export const cfaManualReturnConfig: Record<
 > = {
   batchNumber: {
     name: 'Batch Number',
-    field: 'dropdown',
+    field: 'component',
   },
   title: {
     name: 'Product Title & SKU Code',

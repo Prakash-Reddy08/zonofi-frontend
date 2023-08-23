@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     minHeight: 200,
-    padding: 20
+    padding: 20,
   },
   imgContainer: {
     width: '50%',

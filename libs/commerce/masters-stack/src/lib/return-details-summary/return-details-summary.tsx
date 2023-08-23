@@ -25,6 +25,7 @@ export interface ReturnDetailsSummaryProps {
   returnAmt?: number;
   skuCount?: string;
   cfaName?: string;
+  customerName?: string;
 }
 
 interface Summary {
@@ -44,6 +45,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   returnAmt,
   skuCount,
   cfaName,
+  customerName,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -57,6 +59,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   };
   const user = useGetLoggedInUserType();
   const isCfa = user === 'cfa';
+  const isPrincipal = user === 'principal';
 
   const summaryData: Summary[] = [
     {
@@ -159,8 +162,8 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     },
     {
       id: 'cfa',
-      heading: isCfa ? 'DT Name' : 'CFA Name',
-      value: cfaName || '-',
+      heading: isCfa || isPrincipal ? 'DT Name' : 'CFA Name',
+      value: isCfa || isPrincipal ? customerName || '-' : cfaName || '-',
       underline: !_.isUndefined(cfaName),
       color: colors.steelBlue.color,
     },
