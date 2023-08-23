@@ -208,6 +208,7 @@ export interface TeamMember {
   customerGroups?: CustomerGroup[];
   createdDate: Date;
   updatedDate: Date;
+  employeeCode: string;
   senderWorkspace?: {
     id: string;
     spaceName: string;
