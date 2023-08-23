@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { TeamMember, UserType, useLazyGetRolesAndPermissionsQuery } from '@zonofi/seller-rtk-store';
+import { TeamMember, UserType, getWorkspaceId, useAppSelector, useLazyGetRolesAndPermissionsQuery, useUpdateTeamMemberInviteMutation } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text, Image, TouchableOpacity } from 'react-native';
 import { pickImagesWeb } from '@zonofi/seller-utilities';
 import {
@@ -12,6 +12,7 @@ import {
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import SelectDropDown from '../Settings/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';
+import _ from 'lodash';
 interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
@@ -34,6 +35,11 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const [typeDropDownShown, setTypeDropDownShown] = useState(false);
   const [getRoles, rolesResponse] = useLazyGetRolesAndPermissionsQuery();
   const [isEdit, setIsEdit] = useState(false);
+  const [saveActive, setSaveActive] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [role, setRole] = useState('');
+  const [updateTeamMember, updateTeamMemberResponse] =
+  useUpdateTeamMemberInviteMutation();
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
     fullName: teamMember.name,
     mobileNumber: teamMember.mobile,
@@ -53,10 +59,37 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   };
 
   React.useEffect(() => {
+    if (
+      teamDetails?.fullName?.length > 2 &&
+      teamDetails.mobileNumber?.length === 10 &&
+      teamDetails.emailAdress?.length > 5 &&
+      !_.isEmpty(teamDetails?.role) &&
+      !_.isEmpty(teamDetails?.type)
+    ) {
+      setSaveActive(true);
+    } else {
+      setSaveActive(false);
+    }
+  }, [teamDetails]);
+
+  React.useEffect(() => {
     getRoles({})
   },[])
 
-  const saveChanges = () => {};
+  const saveChanges = () => {
+    if (saveActive) {
+      updateTeamMember({
+        workspaceId,
+        email: teamDetails?.emailAdress,
+        phone: `091${teamDetails?.mobileNumber}`,
+        userType: teamDetails?.type,
+        roleIds: [role],
+        teamMemberDetails: {
+          employeeName: teamDetails?.fullName,
+        },
+      });
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -170,7 +203,10 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               color: isEdit ? theme.input.placeHolder : '#808285',
             }}
             changeSelected={(v) => {
+              const obj = rolesResponse?.data?.roles?.find((x) => x?.title === v);
               setTeamDetails({ ...teamDetails, role: v });
+              setRole(obj?.id);
+
             }}
             onOpen={() => {}}
           />

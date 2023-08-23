@@ -109,14 +109,13 @@ interface TeamMember {
 
 interface TeamMemberDetails {
   reportingManagerCode?: string;
-  employeeCode: string;
+  employeeCode?: string;
   employeeName: string;
   HQCode?: string;
   plantId?: string;
   MISCode?: string;
   MISDescription?: string;
   Designation?: string;
-  roleIds?: string[];
   divisionCodes?: string[];
 }
 
@@ -125,6 +124,7 @@ export interface UpdateTeamInvitesRequest {
   phone: string;
   workspaceId: string;
   userType: string;
+  roleIds?: string[];
   teamMemberDetails: TeamMemberDetails;
 }
 

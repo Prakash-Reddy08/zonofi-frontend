@@ -16,6 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 export interface MenuProps {
   disabled?: boolean;
 }
@@ -37,6 +38,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
   const hierarchyList = getHierarchyItems();
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const [logout] = useLogoutMutation();
+  const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   React.useEffect(() => {
     if (workspaceData) {
@@ -78,9 +80,17 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
           <Text style={[fonts.regular, fontSize.p0, { color: '#a1a3b4' }]}>
             +{mobile?.slice(1)}
           </Text>
-          <Text style={[fonts.regular, fontSize.p0, { color: '#a1a3b4' }]}>
-            zonoapp.com/{title}
-          </Text>
+          {isPharma ? (
+            <View style={styles.tag}>
+              <Text style={[fonts.regular, { color: '#5E9A75', fontSize: 10 }]}>
+                Admin
+              </Text>
+            </View>
+          ) : (
+            <Text style={[fonts.regular, fontSize.p0, { color: '#a1a3b4' }]}>
+              zonoapp.com/{title}
+            </Text>
+          )}
         </View>
         <View
           style={[
@@ -188,113 +198,116 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
             </TouchableOpacity>
           )}
         </Hoverable>
-
-        <Hoverable>
-          {({ hovered }) => (
-            <TouchableOpacity
-              onPress={() => {
-                if (!disabled) {
-                  if (hierarchyList.length > 0) {
-                    navigate(ALL_ROUTES.HIERARCHY_LIST.path);
-                  } else {
-                    navigate(ALL_ROUTES.HIERARCHY_CREATE.path);
-                  }
-                }
-              }}
-              style={[
-                styles.tabStyles,
-                {
-                  backgroundColor: hovered
-                    ? theme.enableEdit
-                      ? theme.input.label
-                      : '#4481B41F'
-                    : 'transparent',
-                },
-              ]}
-            >
-              <Icon
-                type="ionicon"
-                name="md-settings"
-                color={
-                  hovered
-                    ? theme.enableEdit
-                      ? theme.text.primary
-                      : theme.secondary
-                    : theme.text.primary
-                }
-                size={18}
-                style={styles['iconStyle']}
-              />
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  styles.textStyle,
-                  {
-                    color: hovered
-                      ? theme.enableEdit
-                        ? colors.white.color
-                        : colors.steelBlue.color
-                      : theme.text.primary,
-                  },
-                ]}
-              >
-                Customers Hierarchy
-              </Text>
-            </TouchableOpacity>
-          )}
-        </Hoverable>
-        <Hoverable>
-          {({ hovered }) => (
-            <TouchableOpacity
-              onPress={() => {
-                if (!disabled) {
-                  navigate(ALL_ROUTES.IMPORTS.path);
-                }
-              }}
-              style={[
-                styles.tabStyles,
-                {
-                  backgroundColor: hovered
-                    ? theme.enableEdit
-                      ? theme.input.label
-                      : '#4481B41F'
-                    : 'transparent',
-                },
-              ]}
-            >
-              <Icon
-                type="material-community"
-                name="file-search"
-                color={
-                  hovered
-                    ? theme.enableEdit
-                      ? theme.text.primary
-                      : theme.secondary
-                    : theme.text.primary
-                }
-                size={18}
-                style={styles['iconStyle']}
-              />
-              <Text
-                style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  styles.textStyle,
-                  {
-                    color: hovered
-                      ? theme.enableEdit
-                        ? colors.white.color
-                        : colors.steelBlue.color
-                      : theme.text.primary,
-                  },
-                ]}
-              >
-                Imports
-              </Text>
-            </TouchableOpacity>
-          )}
-        </Hoverable>
+        {!isPharma && (
+          <>
+            <Hoverable>
+              {({ hovered }) => (
+                <TouchableOpacity
+                  onPress={() => {
+                    if (!disabled) {
+                      if (hierarchyList.length > 0) {
+                        navigate(ALL_ROUTES.HIERARCHY_LIST);
+                      } else {
+                        navigate(ALL_ROUTES.HIERARCHY_CREATE);
+                      }
+                    }
+                  }}
+                  style={[
+                    styles.tabStyles,
+                    {
+                      backgroundColor: hovered
+                        ? theme.enableEdit
+                          ? theme.input.label
+                          : '#4481B41F'
+                        : 'transparent',
+                    },
+                  ]}
+                >
+                  <Icon
+                    type="ionicon"
+                    name="md-settings"
+                    color={
+                      hovered
+                        ? theme.enableEdit
+                          ? theme.text.primary
+                          : theme.secondary
+                        : theme.text.primary
+                    }
+                    size={18}
+                    style={styles['iconStyle']}
+                  />
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+                      styles.textStyle,
+                      {
+                        color: hovered
+                          ? theme.enableEdit
+                            ? colors.white.color
+                            : colors.steelBlue.color
+                          : theme.text.primary,
+                      },
+                    ]}
+                  >
+                    Customers Hierarchy
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </Hoverable>
+            <Hoverable>
+              {({ hovered }) => (
+                <TouchableOpacity
+                  onPress={() => {
+                    if (!disabled) {
+                      navigate(ALL_ROUTES.IMPORTS);
+                    }
+                  }}
+                  style={[
+                    styles.tabStyles,
+                    {
+                      backgroundColor: hovered
+                        ? theme.enableEdit
+                          ? theme.input.label
+                          : '#4481B41F'
+                        : 'transparent',
+                    },
+                  ]}
+                >
+                  <Icon
+                    type="material-community"
+                    name="file-search"
+                    color={
+                      hovered
+                        ? theme.enableEdit
+                          ? theme.text.primary
+                          : theme.secondary
+                        : theme.text.primary
+                    }
+                    size={18}
+                    style={styles['iconStyle']}
+                  />
+                  <Text
+                    style={[
+                      fonts.regular,
+                      fontSize.p1,
+                      styles.textStyle,
+                      {
+                        color: hovered
+                          ? theme.enableEdit
+                            ? colors.white.color
+                            : colors.steelBlue.color
+                          : theme.text.primary,
+                      },
+                    ]}
+                  >
+                    Imports
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </Hoverable>
+          </>
+        )}
 
         {userRole === 'support' && (
           <Hoverable>
@@ -593,6 +606,15 @@ const styles = EStyleSheet.create({
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
     transform: [{ rotate: '180deg' }],
+  },
+  tag: {
+    height: 22,
+    width: 47,
+    borderRadius: 6,
+    backgroundColor: '#DFFBEF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'row',
   },
 });
 

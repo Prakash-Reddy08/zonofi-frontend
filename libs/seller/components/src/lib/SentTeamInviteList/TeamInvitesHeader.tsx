@@ -22,7 +22,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
-  isAddedTeamMember: () => void;
   userCount: number;
   handleKeyDown: () => void;
   handleSearchInput: () => void;
@@ -41,7 +40,6 @@ interface TeamDetails {
 export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   setSearchInput,
   handleKeyDown,
-  isAddedTeamMember,
   userCount,
   handleSearchInput,
   searchInput,
@@ -101,23 +99,34 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       setPopupActive(true);
     }
   }, [roleDropDownShown, typeDropDownShown]);
+  
   const saveChanges = () => {
+    if (saveActive) {
       updateTeamMember({
         workspaceId,
         email: teamDetails?.emailAdress,
-        phone: `09${teamDetails?.mobileNumber}`,
+        phone: `091${teamDetails?.mobileNumber}`,
         userType: teamDetails?.type,
+        roleIds: [role],
         teamMemberDetails: {
           employeeName: teamDetails?.fullName,
           employeeCode: teamDetails?.employeeCode,
-          roleIds: [role],
         },
       });
+    }
   };
 
   React.useEffect(() => {
-    if (updateTeamMemberResponse?.data?.status === 'updated') {
-      isAddedTeamMember();
+    if (updateTeamMemberResponse?.data?.status === 'created') {
+      fetchTeams();
+      setTeamDetails({
+        fullName: '',
+        mobileNumber: '',
+        emailAdress: '',
+        role: '',
+        type: '',
+        employeeCode: '',
+      })
       setOpenModal(false);
     }
   }, [updateTeamMemberResponse]);
@@ -132,7 +141,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         start={{ y: 0.0, x: 0.0 }}
         end={{ y: 0.0, x: 1.0 }}
         style={[styles.linearGradient, { height, width, marginTop: -10 }]}
-        
       >
         <Button
           uppercase={false}
@@ -338,9 +346,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           }}
           onOpen={() => setPopupActive(false)}
         />
-        <TouchableOpacity
-          style={{height: 44, width: 298}}
-        >
+        <TouchableOpacity style={{ height: 44, width: 298 }}>
           {renderButton('Create', 44, 298)}
         </TouchableOpacity>
       </View>

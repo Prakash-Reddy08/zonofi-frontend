@@ -99,16 +99,18 @@ export default (props) => {
     setShowState(false);
     setShowTimeZone(false);
   };
+  React.useEffect(() => {
+    setIsSaveActive(true)
+  },[username, emailId])
 
   const saveUserProfile = async () => {
     setIsLoading(true);
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (username.length < 2) {
       AlertMessage('INVALID NAME', 'Please enter a valid name');
-    } else if (!emailPattern.test(email)) {
+    } else if (!emailPattern.test(emailId)) {
       AlertMessage('INVALID EMAIL', 'Please enter a valid email');
     } else {
-
       const userObj: any = {
         email: emailId,
         firstName: username,
@@ -599,7 +601,7 @@ export default (props) => {
                 fontConfig.default.segoeRegular,
                 { color: theme.text.primary },
               ]}
-              title="GST Document"
+              title="DL Document"
               value={`drug_license_valid_till_${''}.pdf`}
               editable={false}
               isFileDownload={true}
@@ -738,9 +740,9 @@ const styles = EStyleSheet.create({
     paddingTop: 10,
     paddingHorizontal: 20,
     width: '83.5%',
-    height: '94%',
+    height: '96%',
     borderRadius: 4,
-    marginHorizontal: 10,
+    // marginHorizontal: 10,
     position: 'relative',
     zIndex: 0,
   },
