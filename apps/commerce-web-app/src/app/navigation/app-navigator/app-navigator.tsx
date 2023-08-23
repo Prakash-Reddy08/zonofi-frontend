@@ -110,7 +110,17 @@ export const AppNavigator = () => {
           CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
           CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.path,
           PRINCIPAL_COMMERCE_APP_ROUTES.SCHEMES_LIST,
-        ].map((path) => ({ path, element: <SchemesScreen /> }))
+        ].map((path) => ({
+          path,
+          element: (
+            <PermissionWrapper
+              permissions={
+                CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.permissions
+              }
+              children={<SchemesScreen />}
+            />
+          ),
+        }))
       )}
       {useRoutes(
         [
@@ -121,7 +131,15 @@ export const AppNavigator = () => {
           CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER,
         ].map((path) => ({
           path,
-          element: <CustomersScreen />,
+          element: (
+            <PermissionWrapper
+              permissions={
+                // CUSTOMER_COMMERCE_APP_ROUTES.CUSTOMER.permissions
+                []
+              }
+              children={<CustomersScreen />}
+            />
+          ),
         }))
       )}
       {useRoutes(
@@ -130,7 +148,12 @@ export const AppNavigator = () => {
           PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
         ].map((path) => ({
           path,
-          element: <OrderScreen />,
+          element: (
+            <PermissionWrapper
+              permissions={CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions}
+              children={<OrderScreen />}
+            />
+          ),
         }))
       )}
       {useRoutes(
@@ -151,7 +174,14 @@ export const AppNavigator = () => {
           CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.path,
         ].map((path) => ({
           path,
-          element: <UploadOrderProductsMappingScreen />,
+          element: (
+            <PermissionWrapper
+              permissions={
+                CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.permissions
+              }
+              children={<UploadOrderProductsMappingScreen />}
+            />
+          ),
         }))
       )}
       {useRoutes(
@@ -161,7 +191,14 @@ export const AppNavigator = () => {
           PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
         ].map((path) => ({
           path,
-          element: <OrderDetailsScreen />,
+          element: (
+            <PermissionWrapper
+              permissions={
+                CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.permissions
+              }
+              children={<OrderDetailsScreen />}
+            />
+          ),
         }))
       )}
       {useRoutes(
@@ -183,7 +220,14 @@ export const AppNavigator = () => {
           PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST,
         ].map((path) => ({
           path,
-          element: <ReturnsScreen />,
+          element: (
+            <PermissionWrapper
+              permissions={
+                CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.permissions
+              }
+              children={<ReturnsScreen />}
+            />
+          ),
         }))
       )}
       {useRoutes(
@@ -195,7 +239,14 @@ export const AppNavigator = () => {
           PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
         ].map((path) => ({
           path,
-          element: <ReturnDetailScreen />,
+          element: (
+            <PermissionWrapper
+              permissions={
+                CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS.permissions
+              }
+              children={<ReturnDetailScreen />}
+            />
+          ),
         }))
       )}
       {useRoutes(
@@ -204,7 +255,14 @@ export const AppNavigator = () => {
           CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN,
         ].map((path) => ({
           path,
-          element: <UploadReturnBatchLookupScreen />,
+          element: (
+            <PermissionWrapper
+              permissions={
+                CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.permissions
+              }
+              children={<UploadReturnBatchLookupScreen />}
+            />
+          ),
         }))
       )}
       {useRoutes(
