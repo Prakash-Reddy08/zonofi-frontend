@@ -37,13 +37,16 @@ export interface BatchFlatList {
 
 export interface BatchNumberLookupProps {
   initialBatchList: BatchFlatList[];
-  onMappingSuccess: (ReturnOrderLine: ReturnOrderLine[]) => void;
-  uploadReturnFileLine: ReturnOrderLine;
+  isMappingPage: boolean;
+  onMappingSuccess?: (ReturnOrderLine: ReturnOrderLine[]) => void;
+  uploadReturnFileLine?: ReturnOrderLine;
   disableSearch?: boolean;
   disabled?: boolean;
   initialValue?: DropDownOptions;
   cfaId?: string;
   returnOrderId?: number;
+  updateReturnLine?: (itemRowId: string | number, selectedBatchId: string, selectedBatch: any) => void;
+  itemRowId?: string | number;
 }
 
 export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
@@ -55,6 +58,9 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   initialValue,
   cfaId,
   returnOrderId,
+  isMappingPage,
+  updateReturnLine,
+  itemRowId = -1,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -138,42 +144,58 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
       id: selectedBatchId,
       mainText: selectedBatchNumber,
     });
-    const selectedProduct = responseSearch?.data?.find(
+    const selectedBatch = responseSearch?.data?.find(
       (x) => x.batchCode === selectedBatchNumber
     );
 
-    updateReturn({
-      sellerWorkspace: selectedPrincipal?.sellerId,
-      customerId: customerId,
-      returnOrderId: returnOrderId,
-      cfaId: cfaId,
-      importSource: 'upload',
-      orderPlacedAt: moment(uploadReturnFileLine.createdAt).format(
-        'YYYY/MM/DD'
-      ),
-      lines: [
-        {
-          category:
-            selectedProduct?.category === 'expired'
-              ? CategoryEnum.Expired
-              : CategoryEnum.NotExpired,
-          quantity: uploadReturnFileLine?.quantity,
-          productVariantId: selectedProduct?.productVariantId || 0,
-          batchId: selectedBatchId,
-          batchCode: selectedProduct?.batchCode,
-          returnOrderLineId: uploadReturnFileLine?.id,
-        },
-      ],
-    });
+    if (isMappingPage && uploadReturnFileLine) {
+      updateReturn({
+        sellerWorkspace: selectedPrincipal?.sellerId,
+        customerId: customerId,
+        returnOrderId: returnOrderId,
+        cfaId: cfaId,
+        importSource: 'upload',
+        orderPlacedAt: moment(uploadReturnFileLine.createdAt).format(
+          'YYYY/MM/DD'
+        ),
+        lines: [
+          {
+            category:
+              selectedBatch?.category === 'expired'
+                ? CategoryEnum.Expired
+                : CategoryEnum.NotExpired,
+            quantity: uploadReturnFileLine?.quantity,
+            productVariantId: selectedBatch?.productVariantId || 0,
+            batchId: selectedBatchId,
+            batchCode: selectedBatch?.batchCode,
+            returnOrderLineId: uploadReturnFileLine?.id,
+            returnType: uploadReturnFileLine?.returnType,
+            status: uploadReturnFileLine?.status,
+          },
+        ],
+      });
+    } else {
+      updateReturnLine &&
+        updateReturnLine(itemRowId, selectedBatchId, selectedBatch);
+    }
     toggleDropdown();
   };
 
   useEffect(() => {
     if (searchKey !== '') {
-      search({
-        ...payload,
-        batchCodes: [searchKey],
-      });
+      let temp: BatchFlatList[];
+      temp = batchList.filter((x) =>
+        x.mainText.toLowerCase().includes(searchKey.toLowerCase())
+      );
+      if (temp.length === 0) {
+        setBatchList([]);
+        search({
+          ...payload,
+          batchCodes: [searchKey],
+        });
+      } else {
+        setBatchList(temp);
+      }
     } else {
       setBatchList(initialBatchList);
     }
@@ -187,7 +209,8 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
 
   useEffect(() => {
     if (updateReturnResponse?.isSuccess && updateReturnResponse?.data)
-      onMappingSuccess(updateReturnResponse?.data?.returnOrder.lines);
+      onMappingSuccess &&
+        onMappingSuccess(updateReturnResponse?.data?.returnOrder.lines);
   }, [updateReturnResponse]);
 
   useEffect(() => {
@@ -222,6 +245,8 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
           borderRadius: 6,
           flexDirection: 'row',
           alignItems: 'center',
+          marginLeft: 5,
+          marginRight: 5,
         }}
         onMouseEnter={() => setHoverId(item.id)}
         onMouseLeave={() => setHoverId('')}
@@ -357,6 +382,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
                     ...theme.fontConfig.regular,
                     paddingVertical: 5,
                   }}
+                  autoFocus
                 />
               </View>
             ) : null

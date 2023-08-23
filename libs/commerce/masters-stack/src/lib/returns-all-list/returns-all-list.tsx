@@ -72,11 +72,11 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
               fontSize: 16,
               color: theme.table.underline,
               ...theme.fontConfig.regular,
-              textDecorationLine: item?.refOrderNumber ? 'underline' : 'none',
+              textDecorationLine: 'underline',
             }}
             onPress={() => handleNavigate(item?.id, item?.customerId)}
           >
-            {item?.refOrderNumber ? item?.refOrderNumber : '-'}
+            {item?.refOrderNumber ? item?.refOrderNumber : '<Not Available>'}
           </Text>,
           !_.isEmpty(item?.importSource) ? (
             <View style={{ marginLeft: -4, marginTop: 5 }}>

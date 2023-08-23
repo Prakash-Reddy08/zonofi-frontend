@@ -1,7 +1,9 @@
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
+  BatchSearchResponse,
   CreateReturnData,
   ErrorVariants,
+  ReturnOrderLine,
   dispatch,
   showToast,
 } from '@zonofi/seller-rtk-store';
@@ -29,6 +31,9 @@ import { Text, TouchableOpacity, Image, View } from 'react-native';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 import { Divider } from 'react-native-paper';
 import ReturnCommentPopUp from '../return-comment-pop-up/return-comment-pop-up';
+import BatchNumberLookup, {
+  BatchFlatList,
+} from '../batch-number-lookup/batch-number-lookup';
 
 /* eslint-disable-next-line */
 export interface ReturnDraftListProps {
@@ -192,8 +197,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     setData(newData);
   };
 
-
-
   const handleChange = (txt: string, id: number | string, field: string) => {
     const temp = data.map((x) => {
       const childId = x.childIds?.find((childId) => childId === id);
@@ -237,7 +240,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   const handleSelect = (
     id: number | string,
     selectedId: string,
-    field: string
+    field: string,
+    searchResponseBatchItem?: BatchSearchResponse
   ) => {
     const temp = data.map((x) => {
       const parentData =
@@ -248,7 +252,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
         !_.isUndefined(x.parentIndex) &&
         !_.isNull(x.parentIndex) &&
         parentData?.id === id;
-
       if (x.id === id || isChildCase) {
         switch (field) {
           case 'invoice':
@@ -286,6 +289,19 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     : undefined,
               };
             }
+            if (searchResponseBatchItem?.id === selectedId) {
+              return {
+                ...x,
+                productVariant: {
+                  id: searchResponseBatchItem?.productVariant?.id ?? 0,
+                  sku: searchResponseBatchItem?.productVariant?.sku ?? '',
+                  listPrice: x?.productVariant?.listPrice || '',
+                  name: searchResponseBatchItem?.productVariant?.skuName || '',
+                },
+                selectedBatch: searchResponseBatchItem || x.selectedBatch,
+                selectedInvoice: undefined, // need to work
+              };
+            }
             return x;
           }
           case 'type':
@@ -317,6 +333,14 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     );
   };
 
+  const updateReturnLine = (
+    itemRowId: string | number,
+    selectedBatchId: string,
+    selectedBatch: BatchSearchResponse
+  ) => {
+    handleSelect(itemRowId, selectedBatchId, 'batch', selectedBatch);
+  };
+
   const getRowDataMap = (data: CreateReturnData[]) => {
     return data
       .filter((x) => !x.deleted)
@@ -334,19 +358,20 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
         });
         return {
           id: item?.id,
-          batchNumber: isEdit
-            ? {
-                list: batchList,
-                borderless: item?.isChild,
-                disabledClick: item?.isChild,
-                selectedValue: {
-                  id: item?.selectedBatch?.id,
-                  mainText: item?.selectedBatch?.batchCode,
-                },
-                onSelect: (id: number, selectedId: string) =>
-                  handleSelect(id, selectedId, 'batch'),
-              }
-            : item?.selectedBatch.batchCode,
+          batchNumber: isEdit ? (
+            <BatchNumberLookup
+              initialBatchList={batchList}
+              updateReturnLine={updateReturnLine}
+              initialValue={{
+                id: item?.selectedBatch?.id,
+                mainText: item?.selectedBatch?.batchCode,
+              }}
+              isMappingPage={false}
+              itemRowId={item.id}
+            />
+          ) : (
+            item?.selectedBatch.batchCode
+          ),
           title: [
             item?.productVariant?.name,
             <Text

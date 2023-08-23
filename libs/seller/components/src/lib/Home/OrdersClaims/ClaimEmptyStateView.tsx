@@ -2,9 +2,33 @@ import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import { PNGS } from '../../Assets';
-import { colors } from '@zonofi/shared';
+import { ALL_ROUTES, ALL_ROUTES_VARIABLES, colors } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
+import {
+  getPrincipalWorkspaceDetails,
+  getSelectedPrincipal,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const ClaimEmptyState = () => {
+  const principalDetails = useAppSelector(getSelectedPrincipal);
+  const workspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = principalDetails?.spaceName;
+  const isCfa = workspaceDetails?.isCfa;
+  console.log(workspaceDetails)
+  const navigate = useNavigate();
+
+  const navigateToReturns = () => {
+    if (isCfa) {
+      navigate('/admin' + ALL_ROUTES.RETURNS_LIST);
+    } else {
+      navigate(
+        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal) +
+          ALL_ROUTES.RETURNS_LIST
+      );
+    }
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.imgContainer}>
@@ -28,6 +52,7 @@ export const ClaimEmptyState = () => {
               width: '100%',
               height: '100%',
             }}
+            onPress={navigateToReturns}
           >
             <Text
               style={{
@@ -53,7 +78,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     minHeight: 200,
-    padding: 20
+    padding: 20,
   },
   imgContainer: {
     width: '50%',
