@@ -1,6 +1,7 @@
 import React, { FC, ReactNode } from 'react';
 import { TouchableOpacity, StyleProp, ViewStyle } from 'react-native';
 import { useAppSelector, getUserPermissions } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 interface ProtectedTouchableOpacityProps {
   disabled?: boolean;
@@ -19,7 +20,10 @@ export const ProtectedTouchableOpacity: FC<ProtectedTouchableOpacityProps> = ({
 }) => {
   const userPermissions = useAppSelector(getUserPermissions);
 
-  if (!permissions.some(item => userPermissions.includes(item))) {
+  if (permissions &&
+    !_.isEmpty(permissions) &&
+    !permissions.some(item => userPermissions?.includes(item))) {
+
     return null;
   }
 
