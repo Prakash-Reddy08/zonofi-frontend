@@ -1,13 +1,13 @@
 import React, { FC, ReactNode } from 'react';
 import { TouchableOpacity, StyleProp, ViewStyle } from 'react-native';
-
+import { useAppSelector, getUserPermissions } from '@zonofi/seller-rtk-store';
 
 interface ProtectedTouchableOpacityProps {
   disabled?: boolean;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
-  permissions?: Permissions[]
+  permissions?: Permissions[];
 }
 
 const ProtectedTouchableOpacity: FC<ProtectedTouchableOpacityProps> = ({
@@ -15,8 +15,9 @@ const ProtectedTouchableOpacity: FC<ProtectedTouchableOpacityProps> = ({
   onPress,
   style,
   children,
-  permissions
+  permissions,
 }) => {
+  const userPermissions = useAppSelector(getUserPermissions);
   // we check the passed permissions are available in the userPermissions
   // for the roles we get in the verify OTP we have permissions stored for the roles in client
   //and validate
