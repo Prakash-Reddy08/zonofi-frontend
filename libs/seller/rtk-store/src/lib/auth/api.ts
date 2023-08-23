@@ -42,6 +42,13 @@ export const userApi = Api.injectEndpoints({
                 })
               );
             }
+            else {
+              dispatch(
+                userApi.endpoints.getUserPermissions.initiate({
+                  roleSlugs: ['cfa']
+                })
+              );
+            }
           })
           .catch((x) => {
             console.error(x);
