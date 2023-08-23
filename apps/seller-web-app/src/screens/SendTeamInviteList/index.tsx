@@ -7,10 +7,9 @@ import {
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 export const SentTeamInviteListLayout = (props) => {
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
   return (
     <View style={{ flex: 1 }}>
-      {isPharma ? <TeamInvites /> : <SentTeamInviteListContainer {...props} />}
+      {useGetConnectedPOD().pod === 'pharmConnect' ? <TeamInvites /> : <SentTeamInviteListContainer {...props} />}
     </View>
   );
 };

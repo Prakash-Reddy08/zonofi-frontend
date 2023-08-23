@@ -87,7 +87,7 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
 
   useEffect(() => {
     if (linkedWorkspaceID && selectedPrincipal) {
-      if (connectedPOD === 'zonoIndiaV1') {
+      if (connectedPOD.pod === 'Zono' && connectedPOD.version === 1) {
         getBalance();
       } else {
         getNewLedger();
@@ -173,19 +173,19 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
               style={[
                 data?.openingBalance >= 0
                   ? [
-                      styles.creditAmount,
-                      {
-                        color: theme.principalCard.default,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
-                      },
-                    ]
+                    styles.creditAmount,
+                    {
+                      color: theme.principalCard.default,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                    },
+                  ]
                   : [
-                      styles.debitAmount,
-                      {
-                        color: theme.principalCard.success,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
-                      },
-                    ],
+                    styles.debitAmount,
+                    {
+                      color: theme.principalCard.success,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                    },
+                  ],
               ]}
             >
               {currencyFormat.format(
@@ -291,19 +291,19 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
               style={[
                 data?.creditAmount > data?.debitAmount
                   ? [
-                      styles.creditAmount,
-                      {
-                        color: theme.principalCard.danger,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
-                      },
-                    ]
+                    styles.creditAmount,
+                    {
+                      color: theme.principalCard.danger,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                    },
+                  ]
                   : [
-                      styles.debitAmount,
-                      {
-                        color: theme.principalCard.success,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
-                      },
-                    ],
+                    styles.debitAmount,
+                    {
+                      color: theme.principalCard.success,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                    },
+                  ],
               ]}
             >
               {currencyFormat.format(

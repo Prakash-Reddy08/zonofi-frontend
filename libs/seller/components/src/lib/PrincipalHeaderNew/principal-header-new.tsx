@@ -56,6 +56,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
   );
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useLazyListCartQuery();
+  const connectedPOD = useGetConnectedPOD();
 
   useEffect(() => {
     if (!_.isEmpty(principalWorkspaceDetails?.inviteId)) {
@@ -123,24 +124,12 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     dispatch(updatePaginationKey(20));
     dispatch(clearAppliedFilter());
   };
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
   const loggedInUserType = useGetLoggedInUserType();
 
-  let navigationMap =
+  const navigationMap =
     loggedInUserType === 'distributor'
-      ? customerHeaderNavigationMap.filter((item) => {
-          return !item?.onlyZono;
-        })
+      ? customerHeaderNavigationMap(connectedPOD.pod)
       : principalHeaderNavigationMap;
-
-  if (!isPharma) {
-    navigationMap =
-      loggedInUserType === 'distributor'
-        ? customerHeaderNavigationMap.filter((item) => {
-            return !item?.onlyPharma;
-          })
-        : principalHeaderNavigationMap;
-  }
 
   const ref = useRef();
   return (

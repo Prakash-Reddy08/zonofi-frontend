@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import React from 'react';
 import {
   Route,
@@ -16,7 +15,11 @@ import {
   ClaimsAppWebView,
   LoginLayout,
 } from '../../screens';
-import { getIsAuthenticated, getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getIsAuthenticated,
+  getUserPermissions,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -50,23 +53,21 @@ const AppNavigator: React.FC = () => {
   );
   const userPermissions = useAppSelector(getUserPermissions);
 
-
   const shouldHeaderBeRendered = determineShouldHeaderBeRendered(
     location,
     loggedInUserType
   );
 
   const PermissionWrapper = ({ children, permissions }) => {
-
-    const hasPermission = permissions.some(item => userPermissions.includes(item))
+    const hasPermission = permissions.some((item) =>
+      userPermissions.includes(item)
+    );
     if (!hasPermission) {
       return <Navigate to={'/admin/home'} />;
     }
 
     return children;
   };
-
-
 
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
@@ -76,14 +77,10 @@ const AppNavigator: React.FC = () => {
 
   useUpdateNavigateMethodsInStore();
 
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
-
   return (
     <>
-      <FavIcon connectedPOD={connectedPOD} />
+      <FavIcon connectedPOD={connectedPOD.pod} />
       {shouldCommerceAppBeRendered ? (
-        /// CASE FOR RENDERING COMMERCE APP FOR PRINCIPAL AND CFA
-        /// ADD THE RELVANT ROUTE IN CFA_COMMERCE_APP_ROUTES OR PRINCIPAL_COMMERCE_APP_ROUTES
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
           settingsHeader={shouldSettingsHeaderBeRendered}
@@ -93,21 +90,23 @@ const AppNavigator: React.FC = () => {
             PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS,
             PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS,
           ].includes(location.pathname)}
-
           component={<CommerceWebApp />}
         />
       ) : shouldCommunicationAppBeRendered ? (
-        /// ALL COMMUNICATION APP ROUTES ARE RENDERED HERE
         <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
       ) : (
         <Routes>
           {onboardingRoutes.map((route) =>
-            isPharma ? (
+            connectedPOD.pod === 'pharmConnect' ? (
               <Route
                 key={route.value}
                 path={route.value}
-
-                element={<PermissionWrapper children={<route.element />} permissions={[]} />}
+                element={
+                  <PermissionWrapper
+                    children={<route.element />}
+                    permissions={[]}
+                  />
+                }
               />
             ) : (
               <Route path={'/login'} element={<LoginLayout />} />
@@ -143,7 +142,12 @@ const AppNavigator: React.FC = () => {
               element={
                 <BaseLayout
                   header={shouldHeaderBeRendered}
-                  component={<PermissionWrapper children={<CommerceWebApp />} permissions={[]} />}
+                  component={
+                    <PermissionWrapper
+                      children={<CommerceWebApp />}
+                      permissions={[]}
+                    />
+                  }
                 />
               }
             />
@@ -208,21 +212,17 @@ const RequireAuth = () => {
   return <Outlet />;
 };
 
-// Helper function to determine if the CommerceApp should be rendered
 function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =
     loggedInUserType === 'cfa'
       ? Object.values(CFA_COMMERCE_APP_ROUTES).map((item) => ({
-        path: item,
-      }))
-      : loggedInUserType === 'principal'
-        ? Object.values(PRINCIPAL_COMMERCE_APP_ROUTES).map((item) => ({
           path: item,
         }))
-        : [];
-  // : Object.values(CUSTOMER_COMMERCE_APP_ROUTES).map((item) => ({
-  //     path: item,
-  //   }));
+      : loggedInUserType === 'principal'
+      ? Object.values(PRINCIPAL_COMMERCE_APP_ROUTES).map((item) => ({
+          path: item,
+        }))
+      : [];
 
   const matches = matchRoutes(allRoutes, location);
 
