@@ -42,11 +42,11 @@ const PaymentRecordsHeader: React.FC<PaymentRecordsHeaderProps> = ({
     if (id) {
       navigate(
         `${getZonoMoneyRoute(
-          ALL_ROUTES.PAYMENT_DETAILS
+          ALL_ROUTES.PAYMENT_DETAILS.path
         )}?id=${id}&inviteId=${inviteId}`
       );
     } else {
-      navigate(getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS));
+      navigate(getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS.path));
     }
   };
   return (

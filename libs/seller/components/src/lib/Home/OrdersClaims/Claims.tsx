@@ -585,7 +585,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           pathname:
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
               selectedPrincipal.spaceName
-            ) + ALL_ROUTES.CLAIMS_LIST,
+            ) + ALL_ROUTES.CLAIMS_LIST.path,
           search: `?${createSearchParams(params)}`,
         });
       }}

@@ -144,14 +144,14 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
               selectedPrincialName &&
               navigate(
                 ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
-                  ALL_ROUTES.UPLOAD_ORDER
+                  ALL_ROUTES.UPLOAD_ORDER.path
               )
             }
             navigateToSearchAndOrderPath={() =>
               selectedPrincialName &&
               navigate(
                 ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
-                  ALL_ROUTES.MANUAL_ORDER
+                  ALL_ROUTES.MANUAL_ORDER.path
               )
             }
             summary={response?.data?.summary}

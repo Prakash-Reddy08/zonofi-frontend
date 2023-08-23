@@ -12,47 +12,47 @@ import {
 
 const settingsRoutes = [
   {
-    path: ALL_ROUTES.FIRM_DETAILS,
+    value: ALL_ROUTES.FIRM_DETAILS.path,
     element: SettingsLayout,
   },
   {
-    path: ALL_ROUTES.CREDENTIALS,
+    value: ALL_ROUTES.CREDENTIALS.path,
     element: SettingsLayout,
   },
   {
-    path: ALL_ROUTES.PAYMENTS,
+    value: ALL_ROUTES.PAYMENTS.path,
     element: SettingsLayout,
   },
   {
-    path: ALL_ROUTES.NOTIFICATIONS,
+    value: ALL_ROUTES.NOTIFICATIONS.path,
     element: SettingsLayout,
   },
   {
-    path: ALL_ROUTES.TEAM_INVITES_LIST,
+    value: ALL_ROUTES.TEAM_INVITES_LIST.path,
     element: SentTeamInviteListLayout,
   },
   {
-    path: ALL_ROUTES.IMPORTS,
+    value: ALL_ROUTES.IMPORTS.path,
     element: ImportLayout,
   },
   {
-    path: ALL_ROUTES.HIERARCHY_CREATE,
+    value: ALL_ROUTES.HIERARCHY_CREATE.path,
     element: CreateHierarchyLayout,
   },
   {
-    path: ALL_ROUTES.HIERARCHY_LIST,
+    value: ALL_ROUTES.HIERARCHY_LIST.path,
     element: HierarchyListLayout,
   },
   {
-    path: ALL_ROUTES.HIERARCHY_GROUP,
+    value: ALL_ROUTES.HIERARCHY_GROUP.path,
     element: HierarchyGroupLayout,
   },
   {
-    path: ALL_ROUTES.HIERARCHY_GROUP_CREATE,
+    value: ALL_ROUTES.HIERARCHY_GROUP_CREATE.path,
     element: CreateGroupsLayout,
   },
   {
-    path: ALL_ROUTES.HIERARCHY_SEGMENTATION,
+    value: ALL_ROUTES.HIERARCHY_SEGMENTATION.path,
     element: HierarchySegmentationLayout,
   },
 ];

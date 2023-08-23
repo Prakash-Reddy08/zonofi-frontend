@@ -103,7 +103,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.ORDERS_LIST
+              ALL_ROUTES.ORDERS_LIST.path
           );
         break;
       case 'Schemes':
@@ -111,21 +111,21 @@ export const PrincipalCard = (props: principalCardProps) => {
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.SCHEMES_LIST
+              ALL_ROUTES.SCHEMES_LIST.path
           );
         break;
       case 'Ledgers':
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.LEDGERS_LIST
+              ALL_ROUTES.LEDGERS_LIST.path
           );
         break;
       case 'Products':
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.PRODUCTS_LIST
+              ALL_ROUTES.PRODUCTS_LIST.path
           );
         break;
       case 'Claims':
@@ -136,7 +136,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         navigate &&
           navigate(
             ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-              ALL_ROUTES.RETURNS_LIST
+              ALL_ROUTES.RETURNS_LIST.path
           );
         break;
       default:

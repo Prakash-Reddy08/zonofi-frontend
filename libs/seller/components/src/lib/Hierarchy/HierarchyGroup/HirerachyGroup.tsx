@@ -260,7 +260,7 @@ const HirerachyGroup = () => {
 
   const goBack = () => {
     if (isWeb()) {
-      navigate(ALL_ROUTES.HIERARCHY_LIST);
+      navigate(ALL_ROUTES.HIERARCHY_LIST.path);
     } else {
       navigate(-1);
     }

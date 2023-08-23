@@ -58,7 +58,7 @@ export default (props) => {
             ]}
             onPress={() => {
               setActiveTab(FIRM_DETAILS);
-              navigate(ALL_ROUTES.FIRM_DETAILS);
+              navigate(ALL_ROUTES.FIRM_DETAILS.path);
               AnalyticsService.logEvent({
                 category: 'Setting',
                 action: 'firm_details',
@@ -100,7 +100,7 @@ export default (props) => {
             ]}
             onPress={() => {
               setActiveTab(GSTPROFILE);
-              navigate(ALL_ROUTES.CREDENTIALS);
+              navigate(ALL_ROUTES.CREDENTIALS.path);
             }}
           >
             <View
@@ -126,7 +126,7 @@ export default (props) => {
         {({ hovered }) => (
           <TouchableOpacity
             onPress={() => {
-              navigate(ALL_ROUTES.PAYMENTS);
+              navigate(ALL_ROUTES.PAYMENTS.path);
               setActiveTab(PAYMENTS);
             }}
             style={[
@@ -176,7 +176,7 @@ export default (props) => {
             ]}
             onPress={() => {
               setActiveTab(NOTIFICATION_SETTINGS);
-              navigate(ALL_ROUTES.NOTIFICATIONS);
+              navigate(ALL_ROUTES.NOTIFICATIONS.path);
               AnalyticsService.logEvent({
                 category: 'Setting',
                 action: 'settings',

@@ -288,9 +288,9 @@ export const Columns = (
                     onClick={(event) => {
                       event.stopPropagation();
                       navigate(
-                        `${getZonoMoneyRoute(ALL_ROUTES.PAYMENT_DETAILS)}?id=${
-                          data.id
-                        }&inviteId=${data.inviteId}`
+                        `${getZonoMoneyRoute(
+                          ALL_ROUTES.PAYMENT_DETAILS.path
+                        )}?id=${data.id}&inviteId=${data.inviteId}`
                       );
                     }}
                   >

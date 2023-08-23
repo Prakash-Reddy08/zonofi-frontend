@@ -108,7 +108,7 @@ const HierarchyList = (props) => {
         />
         <TouchableOpacity
           style={styles.iconView}
-          onPress={() => navigate(ALL_ROUTES.HIERARCHY_CREATE)}
+          onPress={() => navigate(ALL_ROUTES.HIERARCHY_CREATE.path)}
         >
           <Icon
             type="ionicon"

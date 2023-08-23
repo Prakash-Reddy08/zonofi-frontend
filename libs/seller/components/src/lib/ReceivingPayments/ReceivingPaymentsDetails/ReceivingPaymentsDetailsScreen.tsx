@@ -58,7 +58,7 @@ const ReceivingPaymentsDetailsScreen: React.FC = () => {
     updateSelectedTeamMember(data?.summary);
     navigate(
       `${getZonoMoneyRoute(
-        ALL_ROUTES.RECORD_RECEIVING_PAYMENTS
+        ALL_ROUTES.RECORD_RECEIVING_PAYMENTS.path
       )}?receivedId=${paymentReceivedId}`
     );
   };

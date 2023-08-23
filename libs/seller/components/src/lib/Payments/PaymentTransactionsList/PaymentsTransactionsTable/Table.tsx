@@ -34,7 +34,7 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
   const navigateRecordDetailPage = (id: string, inviteId: string) => {
     navigate(
       `${getZonoMoneyRoute(
-        ALL_ROUTES.PAYMENT_DETAILS
+        ALL_ROUTES.PAYMENT_DETAILS.path
       )}?id=${id}&inviteId=${inviteId}`
     );
   };

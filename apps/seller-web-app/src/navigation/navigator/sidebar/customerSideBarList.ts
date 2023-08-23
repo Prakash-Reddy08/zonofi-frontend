@@ -4,20 +4,20 @@ import { HomeLayout } from '../../../screens';
 
 export const customerSideBarList = (connectedPOD: string) => [
   {
-    path: ALL_ROUTES.HOME_PAGE,
+    path: ALL_ROUTES.HOME_PAGE.path,
     name: 'Home',
     icon: SVGS.HomeIcon,
     component: HomeLayout,
   },
   {
-    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE,
+    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
     name: 'Channels',
     icon: SVGS.ChannelsIcon,
-    sideHighlightPathKey: ALL_ROUTES.COMMUNICATION_BASE_ROUTE,
+    sideHighlightPathKey: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
     disable: false,
   },
   {
-    path: ALL_ROUTES.SELECT_PRINCIPAL_PAGE,
+    path: ALL_ROUTES.SELECT_PRINCIPAL_PAGE.path,
     name: 'Principal',
     icon: SVGS.PrincipalTabIcon,
     sideHighlightPathKey: '/admin/principal',
@@ -30,8 +30,8 @@ export const customerSideBarList = (connectedPOD: string) => [
   },
   {
     path: getZonoMoneyRoute(
-      ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-      ALL_ROUTES.DAYBOOK_DETAILS
+      ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+      ALL_ROUTES.DAYBOOK_DETAILS.path
     ),
     name: connectedPOD === 'pharmConnect' ? 'Payments' : 'ZONO Money',
     icon:
@@ -40,7 +40,7 @@ export const customerSideBarList = (connectedPOD: string) => [
         : SVGS.ZonoMoneyIcon,
   },
   {
-    path: ALL_ROUTES.REPORTS_PAGE,
+    path: ALL_ROUTES.REPORTS_PAGE.path,
     name: 'Reports',
     icon: SVGS.ReportsIcon,
   },

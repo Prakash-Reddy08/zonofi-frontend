@@ -219,12 +219,12 @@ export const ReturnsScreen: React.FC = () => {
   const btnsDropDownList = [
     {
       buttonName: 'Manual Returns',
-      filePath: ALL_ROUTES.MANUAL_RETURN,
+      filePath: ALL_ROUTES.MANUAL_RETURN.path,
       svg: SVGS.SearchLarge,
     },
     {
       buttonName: 'Upload Returns',
-      filePath: ALL_ROUTES.UPLOAD_RETURN,
+      filePath: ALL_ROUTES.UPLOAD_RETURN.path,
       svg: SVGS.UploadIcon,
     },
   ];
@@ -565,7 +565,7 @@ export const ReturnsScreen: React.FC = () => {
           } else {
             navigate(
               ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-                ALL_ROUTES.UPLOAD_RETURN
+                ALL_ROUTES.UPLOAD_RETURN.path
             );
           }
           dispatch(updateHeaderVisible(false));

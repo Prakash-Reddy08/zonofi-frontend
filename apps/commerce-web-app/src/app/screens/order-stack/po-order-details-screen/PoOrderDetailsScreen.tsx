@@ -76,7 +76,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     dispatch(updateHeaderVisible(true));
     navigate(
       ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        ALL_ROUTES.ORDERS_LIST,
+        ALL_ROUTES.ORDERS_LIST.path,
       {
         state: { selectedTab: selectedTab },
       }

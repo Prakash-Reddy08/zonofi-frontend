@@ -87,7 +87,7 @@ export const PrincipalSelectionScreen = () => {
       navigate(
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
           selectedPrincialName.split(' ').join('-')
-        ) + ALL_ROUTES.LEDGERS_LIST
+        ) + ALL_ROUTES.LEDGERS_LIST.path
       );
   };
 

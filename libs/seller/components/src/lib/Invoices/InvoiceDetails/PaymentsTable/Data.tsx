@@ -54,7 +54,7 @@ export const Columns = (inviteId?: string, theme?: Theme) => [
         <Pressable
           onPress={() => {
             navigate(
-              `${getZonoMoneyRoute(ALL_ROUTES.PAYMENT_DETAILS)}?id=${
+              `${getZonoMoneyRoute(ALL_ROUTES.PAYMENT_DETAILS.path)}?id=${
                 data.id
               }&inviteId=${inviteId}`
             );

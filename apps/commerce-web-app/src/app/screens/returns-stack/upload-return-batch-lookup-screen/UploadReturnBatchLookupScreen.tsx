@@ -110,7 +110,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       );
       navigate(
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES.RETURNS_LIST
+          ALL_ROUTES.RETURNS_LIST.path
       );
     }
   };

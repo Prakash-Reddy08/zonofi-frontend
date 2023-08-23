@@ -107,12 +107,12 @@ const ReceivingPaymentsScreen: React.FC = () => {
 
   const navigateToRecordReceivePayments = () => {
     setShowTeamMembersModal(false);
-    navigate(getZonoMoneyRoute(ALL_ROUTES.RECORD_RECEIVING_PAYMENTS));
+    navigate(getZonoMoneyRoute(ALL_ROUTES.RECORD_RECEIVING_PAYMENTS.path));
   };
   const navigateToDetails = (id) => {
     navigate(
       `${getZonoMoneyRoute(
-        ALL_ROUTES.RECEIVING_PAYMENT_DETAILS
+        ALL_ROUTES.RECEIVING_PAYMENT_DETAILS.path
       )}?receivedId=${id}`
     );
   };

@@ -153,9 +153,9 @@ export const Columns = (handleCheckBoxSelection, theme) => {
                   <Pressable
                     onPress={() => {
                       navigate(
-                        `${getZonoMoneyRoute(ALL_ROUTES.PAYMENT_DETAILS)}?id=${
-                          data.id
-                        }&inviteId=${data.inviteId}`
+                        `${getZonoMoneyRoute(
+                          ALL_ROUTES.PAYMENT_DETAILS.path
+                        )}?id=${data.id}&inviteId=${data.inviteId}`
                       );
                     }}
                   >

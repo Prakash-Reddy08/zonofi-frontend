@@ -89,8 +89,8 @@ const AppNavigator: React.FC = () => {
           {onboardingRoutes.map((route) =>
             isPharma ? (
               <Route
-                key={route.path}
-                path={route.path}
+                key={route.value}
+                path={route.value}
                 element={<route.element />}
               />
             ) : (
@@ -100,22 +100,22 @@ const AppNavigator: React.FC = () => {
           <Route element={<RequireAuth />}>
             {settingsRoutes.map((route) => (
               <Route
-                key={route.path}
-                path={route.path}
+                key={route.value}
+                path={route.value}
                 element={<BaseLayout component={<route.element />} />}
               />
             ))}
             {miscSellerAppRoutes.map((route) => (
               <Route
-                key={route.path}
-                path={route.path}
+                key={route.value}
+                path={route.value}
                 element={<BaseLayout component={<route.element />} />}
               />
             ))}
             {zonoMoneyRoutes.map((route) => (
               <Route
-                key={route.path[0]}
-                path={getZonoMoneyRoute(route.path[0], route.path[1])}
+                key={route.value[0]}
+                path={getZonoMoneyRoute(route.value[0], route.value[1])}
                 element={
                   <BaseLayout header={false} component={<route.element />} />
                 }
@@ -123,7 +123,7 @@ const AppNavigator: React.FC = () => {
             ))}
 
             <Route
-              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
+              path={ALL_ROUTES.COMMERCE_BASE_ROUTE.path + '/*'}
               element={
                 <BaseLayout
                   header={shouldHeaderBeRendered}
@@ -134,13 +134,19 @@ const AppNavigator: React.FC = () => {
 
             {/* ZONO APP CASES */}
             <Route
-              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.CLAIMS_LIST}
+              path={
+                ALL_ROUTES.COMMERCE_BASE_ROUTE.path +
+                ALL_ROUTES.CLAIMS_LIST.path
+              }
               element={
                 <BaseLayout header={true} component={<ClaimsAppWebView />} />
               }
             />
             <Route
-              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.CHEQUE_BOOK}
+              path={
+                ALL_ROUTES.COMMERCE_BASE_ROUTE.path +
+                ALL_ROUTES.CHEQUE_BOOK.path
+              }
               element={
                 <BaseLayout
                   header={true}
@@ -149,7 +155,9 @@ const AppNavigator: React.FC = () => {
               }
             />
             <Route
-              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.ORDER_LIST}
+              path={
+                ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.ORDER_LIST.path
+              }
               element={
                 <BaseLayout header={true} component={<OrdersAppWebView />} />
               }

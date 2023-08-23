@@ -78,7 +78,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
     ref.current?.close();
     navigate(
       ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        ALL_ROUTES.PRODUCTS_LIST,
+        ALL_ROUTES.PRODUCTS_LIST.path,
       {
         state: { selectedTab: 1 },
       }

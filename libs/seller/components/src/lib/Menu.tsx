@@ -95,7 +95,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
         <Hoverable>
           {({ hovered }) => (
             <TouchableOpacity
-              onPress={() => navigate(ALL_ROUTES.FIRM_DETAILS)}
+              onPress={() => navigate(ALL_ROUTES.FIRM_DETAILS.path)}
               style={[
                 styles.tabStyles,
                 {
@@ -143,7 +143,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
           {({ hovered }) => (
             <TouchableOpacity
               onPress={() =>
-                !disabled && navigate(ALL_ROUTES.TEAM_INVITES_LIST)
+                !disabled && navigate(ALL_ROUTES.TEAM_INVITES_LIST.path)
               }
               style={[
                 styles.tabStyles,
@@ -195,9 +195,9 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
               onPress={() => {
                 if (!disabled) {
                   if (hierarchyList.length > 0) {
-                    navigate(ALL_ROUTES.HIERARCHY_LIST);
+                    navigate(ALL_ROUTES.HIERARCHY_LIST.path);
                   } else {
-                    navigate(ALL_ROUTES.HIERARCHY_CREATE);
+                    navigate(ALL_ROUTES.HIERARCHY_CREATE.path);
                   }
                 }
               }}
@@ -249,7 +249,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
             <TouchableOpacity
               onPress={() => {
                 if (!disabled) {
-                  navigate(ALL_ROUTES.IMPORTS);
+                  navigate(ALL_ROUTES.IMPORTS.path);
                 }
               }}
               style={[

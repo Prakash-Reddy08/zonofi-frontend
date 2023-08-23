@@ -26,7 +26,7 @@ export const useUpdateNavigateMethodsInStore = () => {
       if (userType === 'distributor') {
         return navigate(
           ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.ORDERS_LIST
+            ALL_ROUTES.ORDERS_LIST.path
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
@@ -38,7 +38,7 @@ export const useUpdateNavigateMethodsInStore = () => {
       if (userType === 'distributor') {
         return navigate(
           ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.UPLOAD_ORDER
+            ALL_ROUTES.UPLOAD_ORDER.path
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER, {
@@ -50,7 +50,7 @@ export const useUpdateNavigateMethodsInStore = () => {
       if (userType === 'distributor') {
         return navigate(
           ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.MANUAL_ORDER
+            ALL_ROUTES.MANUAL_ORDER.path
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER, {
@@ -68,7 +68,7 @@ export const useUpdateNavigateMethodsInStore = () => {
       if (userType === 'distributor') {
         return navigate(
           ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.MANUAL_RETURN
+            ALL_ROUTES.MANUAL_RETURN.path
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER, {

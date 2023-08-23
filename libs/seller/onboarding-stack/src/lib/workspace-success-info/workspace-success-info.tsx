@@ -66,7 +66,7 @@ export const WorkspaceSuccessInfo: React.FC<WorkspaceSuccessInfoProps> = ({
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate(ALL_ROUTES.HOME_PAGE);
+      navigate(ALL_ROUTES.HOME_PAGE.path);
     }
   }, [isAuthenticated]);
 

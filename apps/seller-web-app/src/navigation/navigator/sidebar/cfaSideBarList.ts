@@ -8,16 +8,16 @@ import { HomeLayout } from '../../../screens';
 
 export const cfaSideBarList = [
   {
-    path: ALL_ROUTES.HOME_PAGE,
+    path: ALL_ROUTES.HOME_PAGE.path,
     name: 'Home',
     icon: SVGS.HomeIcon,
     layout: '/admin',
   },
   {
-    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE,
+    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
     name: 'Channels',
     icon: SVGS.ChannelsIcon,
-    sideHighlightPathKey: ALL_ROUTES.COMMUNICATION_BASE_ROUTE,
+    sideHighlightPathKey: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
     disable: false,
   },
   {

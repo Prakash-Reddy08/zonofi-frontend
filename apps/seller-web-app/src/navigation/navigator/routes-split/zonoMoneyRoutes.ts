@@ -29,116 +29,154 @@ import {
 
 const zonoMoneyRoutes = [
   {
-    path: [ALL_ROUTES.DAYBOOK_BASE_ROUTE, ALL_ROUTES.DAYBOOK_DETAILS],
+    value: [
+      ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+      ALL_ROUTES.DAYBOOK_DETAILS.path,
+    ],
     element: DaybookLayout,
   },
-  ...[ALL_ROUTES.COLLECTION, ALL_ROUTES.DUE, ALL_ROUTES.DEPOSITED].map(
-    (path) => ({
-      path: [ALL_ROUTES.DAYBOOK_BASE_ROUTE, path],
-      element: DaybookViewAllLayout,
-    })
-  ),
+  ...[
+    ALL_ROUTES.COLLECTION.path,
+    ALL_ROUTES.DUE.path,
+    ALL_ROUTES.DEPOSITED.path,
+  ].map((value) => ({
+    value: [ALL_ROUTES.DAYBOOK_BASE_ROUTE.path, value],
+    element: DaybookViewAllLayout,
+  })),
   {
-    path: [ALL_ROUTES.DAYBOOK_BASE_ROUTE, ALL_ROUTES.TEAM_COLLECTION],
+    value: [
+      ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+      ALL_ROUTES.TEAM_COLLECTION.path,
+    ],
     element: DaybookViewAllCollection,
   },
   {
-    path: [ALL_ROUTES.DAYBOOK_BASE_ROUTE, ALL_ROUTES.TEAM_COLLECTION_SUMMARY],
+    value: [
+      ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+      ALL_ROUTES.TEAM_COLLECTION.path,
+    ],
     element: DaybookCollectionSummary,
   },
   {
-    path: [
-      ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-      ALL_ROUTES.TEAM_MEMBER_OUTSTANDING_SUMMARY,
+    value: [
+      ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+      ALL_ROUTES.TEAM_MEMBER_OUTSTANDING_SUMMARY.path,
     ],
     element: DaybookOutStandingTeamMemberSummary,
   },
   {
-    path: [ALL_ROUTES.DAYBOOK_BASE_ROUTE, ALL_ROUTES.DUE_BY_CUSTOMER],
+    value: [
+      ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+      ALL_ROUTES.DUE_BY_CUSTOMER.path,
+    ],
     element: DaybookViewAllDueByCustomer,
   },
   {
-    path: [ALL_ROUTES.DAYBOOK_BASE_ROUTE, ALL_ROUTES.DUE_BY_ROUTE],
+    value: [ALL_ROUTES.DAYBOOK_BASE_ROUTE.path, ALL_ROUTES.DUE_BY_ROUTE.path],
     element: DaybookViewAllDueByRoute,
   },
   {
-    path: [ALL_ROUTES.DAYBOOK_BASE_ROUTE, ALL_ROUTES.CUSTOMER_LEDGER_SUMMARY],
+    value: [
+      ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+      ALL_ROUTES.CUSTOMER_LEDGER_SUMMARY.path,
+    ],
     element: DaybookCustomerLedgerSummary,
   },
   {
-    path: [ALL_ROUTES.DAYBOOK_BASE_ROUTE, ALL_ROUTES.OUTSTANDING_BY_ROUTE],
+    value: [
+      ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+      ALL_ROUTES.OUTSTANDING_BY_ROUTE.path,
+    ],
     element: DaybookOutStandingByRoute,
   },
   {
-    path: [
-      ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-      ALL_ROUTES.OUTSTANDING_BY_TEAM_MEMBER,
+    value: [
+      ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+      ALL_ROUTES.OUTSTANDING_BY_TEAM_MEMBER.path,
     ],
     element: DaybookTeamMemberOutstanding,
   },
   {
-    path: [ALL_ROUTES.CUSTOMER_BASE_ROUTE, ALL_ROUTES.CUSTOMER_LIST],
+    value: [ALL_ROUTES.CUSTOMER_BASE_ROUTE.path, ALL_ROUTES.CUSTOMER_LIST.path],
     element: ZonoMoneyCustomersLayout,
   },
   {
-    path: [ALL_ROUTES.CUSTOMER_BASE_ROUTE, ALL_ROUTES.CUSTOMER_PROFILE],
+    value: [
+      ALL_ROUTES.CUSTOMER_BASE_ROUTE.path,
+      ALL_ROUTES.CUSTOMER_PROFILE.path,
+    ],
     element: CustomerProfileLayout,
   },
   {
-    path: [ALL_ROUTES.CUSTOMER_BASE_ROUTE, ALL_ROUTES.CUSTOMER_LEDGER],
+    value: [
+      ALL_ROUTES.CUSTOMER_BASE_ROUTE.path,
+      ALL_ROUTES.CUSTOMER_LEDGER.path,
+    ],
     element: CustomerLedgerLayout,
   },
   {
-    path: [ALL_ROUTES.CUSTOMER_BASE_ROUTE, ALL_ROUTES.CUSTOMER_INVOICE],
+    value: [
+      ALL_ROUTES.CUSTOMER_BASE_ROUTE.path,
+      ALL_ROUTES.CUSTOMER_INVOICE.path,
+    ],
     element: CustomerInvoiceLayout,
   },
   {
-    path: [ALL_ROUTES.CUSTOMER_BASE_ROUTE, ALL_ROUTES.CUSTOMER_TRANSACTION],
+    value: [
+      ALL_ROUTES.CUSTOMER_BASE_ROUTE.path,
+      ALL_ROUTES.CUSTOMER_TRANSACTION.path,
+    ],
     element: CustomerTransactionLayout,
   },
   {
-    path: [ALL_ROUTES.CUSTOMER_BASE_ROUTE, ALL_ROUTES.CUSTOMER_ACCOUNT_DETAILS],
+    value: [
+      ALL_ROUTES.CUSTOMER_BASE_ROUTE.path,
+      ALL_ROUTES.CUSTOMER_ACCOUNT_DETAILS.path,
+    ],
     element: CustomerAccountLayout,
   },
   ...[
-    ALL_ROUTES.ALL_INVOICES,
-    ALL_ROUTES.OVERDUE_INVOICES,
-    ALL_ROUTES.UNPAID_INVOICES,
-    ALL_ROUTES.PAID_INVOICES,
-  ].map((path) => ({
-    path: [ALL_ROUTES.INVOICE_BASE_ROUTE, path],
+    ALL_ROUTES.ALL_INVOICES.path,
+    ALL_ROUTES.OVERDUE_INVOICES.path,
+    ALL_ROUTES.UNPAID_INVOICES.path,
+    ALL_ROUTES.PAID_INVOICES.path,
+  ].map((value) => ({
+    value: [ALL_ROUTES.INVOICE_BASE_ROUTE.path, value],
     element: InvoiceLayout,
   })),
   {
-    path: [ALL_ROUTES.INVOICE_BASE_ROUTE, ALL_ROUTES.INVOICE_DETAILS],
+    value: [
+      ALL_ROUTES.INVOICE_BASE_ROUTE.path,
+      ALL_ROUTES.INVOICE_DETAILS.path,
+    ],
     element: InvoiceDetailsLayout,
   },
   {
-    path: [ALL_ROUTES.TRANSACTIONS],
+    value: [ALL_ROUTES.TRANSACTIONS.path],
     element: PaymentsLayout,
   },
   {
-    path: [ALL_ROUTES.RECEIVING_PAYMENTS],
+    value: [ALL_ROUTES.RECEIVING_PAYMENTS.path],
     element: ReceivingPaymentsLayout,
   },
   {
-    path: [ALL_ROUTES.SETTLEMENTS],
+    value: [ALL_ROUTES.SETTLEMENTS.path],
     element: SettlementHomeLayout,
   },
   {
-    path: [ALL_ROUTES.RECORD_RECEIVING_PAYMENTS],
+    value: [ALL_ROUTES.RECORD_RECEIVING_PAYMENTS.path],
     element: RecordReceivingPaymentsLayout,
   },
   {
-    path: [ALL_ROUTES.RECEIVING_PAYMENT_DETAILS],
+    value: [ALL_ROUTES.RECEIVING_PAYMENT_DETAILS.path],
     element: ReceivingPaymentsDetailsLayout,
   },
   {
-    path: [ALL_ROUTES.RECORD_PAYMENT],
+    value: [ALL_ROUTES.RECORD_PAYMENT.path],
     element: PaymentsRecordsLayout,
   },
   {
-    path: [ALL_ROUTES.PAYMENT_DETAILS],
+    value: [ALL_ROUTES.PAYMENT_DETAILS.path],
     element: PaymentsDetailsLayout,
   },
 ];

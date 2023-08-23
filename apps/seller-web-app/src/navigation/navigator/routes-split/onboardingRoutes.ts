@@ -9,27 +9,27 @@ import {
 
 const onboardingRoutes = [
   {
-    path: '/onboarding',
+    value: '/onboarding',
     element: InviteLoadingScreen,
   },
   {
-    path: '/login',
+    value: '/login',
     element: LoginScreen,
   },
   {
-    path: '/otp',
+    value: '/otp',
     element: OtpScreen,
   },
   {
-    path: '/addMobile',
+    value: '/addMobile',
     element: AddMobileScreen,
   },
   {
-    path: '/firmDetails',
+    value: '/firmDetails',
     element: FirmDetailsScreen,
   },
   {
-    path: '/workspaceSuccess',
+    value: '/workspaceSuccess',
     element: WorkspaceSuccessScreen,
   },
 ];
