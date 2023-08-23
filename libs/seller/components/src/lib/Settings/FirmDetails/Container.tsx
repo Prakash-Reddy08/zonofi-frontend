@@ -1,5 +1,6 @@
 import { AlertMessage } from '../../AlertMessage';
 import {
+  ErrorVariants,
   isValidEmail,
   isValidName,
   isValidPostcode,
@@ -8,8 +9,10 @@ import {
 import React, { useState, useEffect } from 'react';
 import FirmDetails from './FirmDetails';
 import {
+  dispatch,
   getHierarchyItems,
   getWorkspace,
+  showToast,
   useAppSelector,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
@@ -141,6 +144,14 @@ const Container = (props) => {
 
       if (response?.data?.id !== null) {
         fetchWorkspace();
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Details updated successfully',
+            responseStatus: 'SUCCESS',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
       } else {
         setFirmDetailsIntialValues();
         throwError();

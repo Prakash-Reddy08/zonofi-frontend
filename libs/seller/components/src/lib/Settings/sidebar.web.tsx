@@ -209,7 +209,7 @@ export default (props) => {
 const styles = EStyleSheet.create({
   wrapper: {
     width: 206,
-    height: '89.3%',
+    height: '96%',
     borderRadius: 5,
     marginTop: 20,
     marginLeft: 10,
