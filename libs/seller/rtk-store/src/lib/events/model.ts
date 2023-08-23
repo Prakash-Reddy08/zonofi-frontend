@@ -126,6 +126,7 @@ export interface SettlementAddInfo {
 }
 
 export interface ClaimAddInfo {
+  returnOrderNumber: string;
   claimCode: string;
   claimLockTime: string;
   inviteId: string;

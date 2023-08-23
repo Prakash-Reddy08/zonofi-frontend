@@ -2,7 +2,6 @@ import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../Assets';
 import moment from 'moment';
-// import { useLinkTo, useNavigation } from '@react-navigation/native';
 import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
 import { AlertMessage } from '../../AlertMessage';
 import { OrderStatus, OrderVariants } from '../types/enum';
@@ -17,15 +16,21 @@ import {
   SettlementAddInfo,
   Event,
   getChannelById,
+  useAppSelector,
+  getLinkedWorkspaces,
+  updateSelectedPrincipal,
+  Principal,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
   titleTruncate,
   currencyFormat,
   Theme,
+  ALL_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import { useDispatch } from 'react-redux';
 
 interface PaymentTimelineItemProps {
   item: Event;
@@ -36,11 +41,12 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
   item,
   selectedPrincipal,
 }) => {
-  // const linkTo = useLinkTo();
-  // const navigation = useNavigation();
+  const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const isPharma = useGetConnectedPOD() === 'pharmConnect';
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const dispatch = useDispatch();
 
   switch (item.entity) {
     case EntityType.Payment:
@@ -55,8 +61,10 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
         theme,
         isPharma,
         item,
-        item.addInfo as OrderAddInfo
-        // navigation
+        item.addInfo as OrderAddInfo,
+        navigate,
+        linkedWorkSpaces?.find((x) => x.principalWorkspaceId === (item.addInfo as OrderAddInfo).principalWorkspaceId),
+        dispatch
       );
     case EntityType.Customer:
       return getCustomerFeed(theme, item, item.addInfo as CustomerAddInfo);
@@ -162,19 +170,30 @@ const getOrderFeed = (
   isPharma: boolean,
   item: Event,
   addInfo: OrderAddInfo,
-  navigation?: any
+  navigate?: (route) => void,
+  selectedPrincipal?: Principal,
+  dispatch?: any
 ) => {
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
       onPress={() => {
         if (isPharma) {
-          // navigation.navigate('principal', {
-          //   screen: 'orderDetails',
-          //   params: {
-          //     oid: `${addInfo?.orderId}`,
-          //   },
-          // });
+          dispatch(
+            updateSelectedPrincipal({
+              customerName: selectedPrincipal.spaceName,
+              id: selectedPrincipal.id,
+              inviteId: selectedPrincipal.inviteId,
+              principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
+              spaceName: selectedPrincipal.spaceName,
+              workspaceId: selectedPrincipal?.clientWorkspaceId,
+            })
+          );
+          navigate(
+            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) +
+            ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(addInfo.orderId)
+
+          );
         } else {
           const channelObj = getChannelById(addInfo?.channelId);
           if (channelObj) {
@@ -219,13 +238,12 @@ const getOrderFeed = (
             <View>
               <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
-                  `Order #${
-                    addInfo?.erpOrderNumber ||
+                  `Order #${addInfo?.erpOrderNumber ||
                     addInfo?.refOrderNumber ||
                     addInfo?.billingRefNumber
-                  } - ${toTitleCase(
-                    getOrderVariant(addInfo?.status || 'Billed')
-                  )}`.trim(),
+                    } - ${toTitleCase(
+                      getOrderVariant(addInfo?.status || 'Billed')
+                    )}`.trim(),
                   45
                 )}
               </Text>
@@ -290,11 +308,11 @@ const getLedgerFeed = (
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-      // onPress={() => {
-      //   linkTo(
-      //     `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
-      //   );
-      // }}
+    // onPress={() => {
+    //   linkTo(
+    //     `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
+    //   );
+    // }}
     >
       <View
         style={[
@@ -322,9 +340,8 @@ const getLedgerFeed = (
             <View>
               <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
-                  `${
-                    selectedPrincipal ?? ''
-                  } New Ledger Transactions - Uploaded`.trim(),
+                  `${selectedPrincipal ?? ''
+                    } New Ledger Transactions - Uploaded`.trim(),
                   40
                 )}
               </Text>
@@ -345,9 +362,9 @@ const getSettlementFeed = (
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-      // onPress={() => {
-      //   linkTo(`/admin/payments/settlements`);
-      // }}
+    // onPress={() => {
+    //   linkTo(`/admin/payments/settlements`);
+    // }}
     >
       <View
         style={[
@@ -449,18 +466,18 @@ const getClaimFeed = (
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-      // onPress={() => {
-      //   navigation.navigate('principal', {
-      //     screen: 'claims',
-      //     params: {
-      //       claimId: `${addInfo?.claimId}`,
-      //       inviteId: `${addInfo?.inviteId}`,
-      //       workspaceId: `${addInfo?.principalWorkspaceId}`,
-      //       appId: `CLMAPP01`,
-      //       mode: `new`,
-      //     },
-      //   });
-      // }}
+    // onPress={() => {
+    //   navigation.navigate('principal', {
+    //     screen: 'claims',
+    //     params: {
+    //       claimId: `${addInfo?.claimId}`,
+    //       inviteId: `${addInfo?.inviteId}`,
+    //       workspaceId: `${addInfo?.principalWorkspaceId}`,
+    //       appId: `CLMAPP01`,
+    //       mode: `new`,
+    //     },
+    //   });
+    // }}
     >
       <View
         style={[
@@ -488,8 +505,8 @@ const getClaimFeed = (
             <View>
               <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
-                  `Claim # ${addInfo?.claimCode ?? ''} - ${toTitleCase(
-                    getClaimType(addInfo?.status, null)
+                  `Claim # ${addInfo?.returnOrderNumber ?? ''} - ${toTitleCase(
+                    getClaimType(addInfo?.status ?? '', null) ?? ''
                   )}`,
                   45
                 )}

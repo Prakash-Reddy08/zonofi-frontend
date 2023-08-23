@@ -73,12 +73,14 @@ export interface DivisionTeamMember {
   workspaceId: string;
   phone: string;
   userType: string;
+  message: string;
 }
 
 export interface AssignDivisionRequest {
   inviteId?: string;
   teamMemberId?: string;
-  divisionId: string;
+  divisionIds: string[];
+  workspaceId: string;
 }
 
 export interface DivisionTeamMemberResponse {

@@ -30,6 +30,7 @@ interface OrderData {
     name: string;
   };
   deletePOFileId: string | null;
+  defaultSelectOrderItems:boolean;
 }
 
 export const initialOrderState: OrderData = {
@@ -54,6 +55,7 @@ export const initialOrderState: OrderData = {
     name: '',
   },
   deletePOFileId: null,
+  defaultSelectOrderItems:false
 };
 
 export const ordersSlice = createSlice({
@@ -96,6 +98,9 @@ export const ordersSlice = createSlice({
     },
     updateDeletePOFileId(state, action: PayloadAction<string | null>) {
       state.deletePOFileId = action.payload;
+    },
+    updateDefaultSelectOrderItems(state, action: PayloadAction<boolean>) {
+      state.defaultSelectOrderItems = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -144,6 +149,7 @@ export const {
   updateCurrentOrderId,
   updateSelectedCustomerDetails,
   updateDeletePOFileId,
+  updateDefaultSelectOrderItems
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -184,7 +190,10 @@ export const getActivePOOrderLines = createSelector(
   getOrdersSliceState,
   (state) => _.flatMap(state?.activePOOrder?.files, 'lines')
 );
-
+export const getDefaultSelectOrderItems = createSelector(
+  getOrdersSliceState,
+  (state) => state?.defaultSelectOrderItems
+)
 export const getOrder = createSelector(
   [getOrdersSliceState, (filter) => filter],
   (state, id: number) => {

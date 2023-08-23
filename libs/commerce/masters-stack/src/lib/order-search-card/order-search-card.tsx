@@ -12,6 +12,7 @@ import {
   updateSearchKey,
   useAppSelector,
   useLazyDownloadOrderDetailsQuery,
+  updateDefaultSelectOrderItems
 } from '@zonofi/seller-rtk-store';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import Parser from 'html-react-parser';
@@ -119,6 +120,32 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
       }
       right={
         <View style={styles.right}>
+          <TouchableOpacity
+            style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
+            onPress={() => {
+              handleNavigate(Number(id));
+              dispatch(updateSearchActive(false));
+              dispatch(updateSearchKey(''));
+              dispatch(updateDefaultSelectOrderItems(true));
+            }}
+          >
+            <Text
+              style={{
+                color: colors.steelBlue.color,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                fontSize: 12,
+              }}
+            >
+              Re-Order
+            </Text>
+            <Icon
+              type={'material-community'}
+              name={'card-plus'}
+              color={colors.steelBlue.color}
+              size={14}
+              style={{ marginLeft: 8, marginTop: 3 }}
+            />
+          </TouchableOpacity>
           <TouchableOpacity
             style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
             onPress={() => {

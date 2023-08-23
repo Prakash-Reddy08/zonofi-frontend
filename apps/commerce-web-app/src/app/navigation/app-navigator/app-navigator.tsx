@@ -68,6 +68,7 @@ export const AppNavigator = () => {
           CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER,
           PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
           CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER,
+          CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER,
         ].map((path) => ({
           path,
           element: <CustomersScreen />,
@@ -122,7 +123,7 @@ export const AppNavigator = () => {
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST].map((path) => ({
           path,
-          element: <DivisionsScreen />,
+          element: <DivisionScreen />,
         }))
       )}
       {useRoutes(
@@ -148,7 +149,10 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
-        [ALL_ROUTES.UPLOAD_RETURN.path].map((path) => ({
+        [
+          ALL_ROUTES.UPLOAD_RETURN.path,
+          CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN,
+        ].map((path) => ({
           path,
           element: <UploadReturnBatchLookupScreen />,
         }))

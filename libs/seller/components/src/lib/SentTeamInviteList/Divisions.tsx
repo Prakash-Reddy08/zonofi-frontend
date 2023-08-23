@@ -4,44 +4,91 @@ import {
   useAppSelector,
   useLazyGetDivisionsQuery,
   Division_,
-  useAssignTeamMemberToDivisionMutation
+  useAssignTeamMemberToDivisionMutation,
+  dispatch,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
 import SelectDropDown from '../Settings/selectDropDown';
-import { ThemeContext, Button, fontConfig, colors } from '@zonofi/shared';
+import {
+  ThemeContext,
+  Button,
+  fontConfig,
+  colors,
+  ErrorVariants,
+} from '@zonofi/shared';
 import { getTag } from './TeamInviteList';
 
 interface DivisionsProps {
   divisions: Division_[];
   teamMemberId: string;
+  closeDrawer: () => void;
 }
 
-export const Divisions: React.FC<DivisionsProps> = ({ divisions, teamMemberId }) => {
+export const Divisions: React.FC<DivisionsProps> = ({
+  divisions,
+  teamMemberId,
+  closeDrawer,
+}) => {
   const [isEdit, setIsEdit] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = currentTheme;
   const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
   const [divisionsDropDownShown, setDivisionsDropDownShown] = useState(false);
-  const [selectedDivisions, setSelectedDivisions] = useState<string[]>(
-    []
-  );
+  const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [assignTeamMember, assignTeamMemberResponse] =
-  useAssignTeamMemberToDivisionMutation();
+    useAssignTeamMemberToDivisionMutation();
   const [selectedDivision, setSelectedDivision] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [divisionsList, setDivisionsList] = useState<string[]>([]);
   const [divisions_, setDivisions] = useState([]);
 
   const saveChanges = () => {
-    selectedDivisions.forEach((x)=> {
-      assignTeamMember({teamMemberId, divisionId: x})
-    })
+    assignTeamMember({
+      teamMemberId,
+      divisionIds: selectedDivisions,
+      workspaceId,
+    });
   };
+
+  React.useEffect(() => {
+    const props = Object.keys(assignTeamMemberResponse?.data ?? {});
+    if (assignTeamMemberResponse?.isSuccess && assignTeamMemberResponse?.data) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Divisions assigned successfully',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      closeDrawer();
+    } else if (props?.includes('message')) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: assignTeamMemberResponse?.data?.message,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+      closeDrawer();
+    } else if (assignTeamMemberResponse?.isError) {
+      showToast({
+        canDisplay: true,
+        message: 'Error assigning divisions',
+        responseStatus: 'ERROR',
+        type: ErrorVariants.DANGER,
+      });
+      closeDrawer();
+    }
+  }, [assignTeamMemberResponse]);
 
   React.useEffect(() => {
     setDivisions(divisions);
     fetchDivisions({ workspaceId: workspaceId });
+    setSelectedDivisions(divisions?.map((x) => x.id));
   }, []);
 
   React.useEffect(() => {
@@ -53,6 +100,7 @@ export const Divisions: React.FC<DivisionsProps> = ({ divisions, teamMemberId })
   const onDeleteDivision = (id: string) => {
     const divisionsList = divisions_.filter((x) => x?.id !== id);
     setDivisions(divisionsList);
+    setSelectedDivisions(selectedDivisions?.filter((x) => x !== id));
   };
 
   return (
@@ -129,10 +177,11 @@ export const Divisions: React.FC<DivisionsProps> = ({ divisions, teamMemberId })
                 if (!isValueIncludes) {
                   setDivisions([...divisions_, { id: division?.id, name: v }]);
                 }
-                setSelectedDivisions([
-                  ...selectedDivisions,
-                  division.id,
-                ]);
+                setSelectedDivisions(
+                  [...selectedDivisions, division.id].filter(
+                    (each, index, array) => array.indexOf(each) === index
+                  )
+                );
                 setSearchInput('');
               }}
               onOpen={() => {}}

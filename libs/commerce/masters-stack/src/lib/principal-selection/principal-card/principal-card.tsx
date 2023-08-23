@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 
 import { StyleSheet, Text, View, Image } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -7,8 +7,6 @@ import {
   updateSelectedPrincipal,
   Principal,
   CustomerSummaryResponse,
-  useAppSelector,
-  getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,

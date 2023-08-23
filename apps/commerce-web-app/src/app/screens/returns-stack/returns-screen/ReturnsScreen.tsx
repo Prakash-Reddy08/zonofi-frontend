@@ -130,8 +130,12 @@ export const ReturnsScreen: React.FC = () => {
       }
     }
     if (item.buttonName === 'Upload Returns') {
-      setPostSelectionNavigateTo('upload');
-      setOpenSelectionModal(true);
+      if (cfaView) {
+        navigateFunctions.navigateToCreateManualReturn();
+      } else {
+        setPostSelectionNavigateTo('upload');
+        setOpenSelectionModal(true);
+      }
     }
   };
 

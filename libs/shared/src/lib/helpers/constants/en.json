@@ -724,5 +724,6 @@
   "BATCH_NUMBER_LOOKUP_DESC": "Please wait, we are looking for batch numbers",
   "RETURN_GOODS_VALUE": "Return Goods Value shown here are subject to change based on GST exemption, actual selling price and principal discretion. This value are exclusive of tax.",
   "DRAFT_RETURN_INFO": "PTS and Values shown here are subject to change based on GST exemption, actual selling price and principal discretion. All values are exclusive of tax.",
-  "RECOMMENDED_PRODUCTS_TEXT": "Please provide the necessary information for Sales days and Qty multiplier,\n   then select \"Generate Order\" to view the list of products."
+  "RECOMMENDED_PRODUCTS_TEXT": "Please provide the necessary information for Sales days and Qty multiplier,\n   then select \"Generate Order\" to view the list of products.",
+  "ZINS_APPLIED_VALUE": "This product may have multiple units in 1 box, please check the total amount and confirm the"
 }
