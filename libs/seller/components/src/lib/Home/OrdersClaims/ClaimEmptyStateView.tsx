@@ -3,8 +3,40 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import { PNGS } from '../../Assets';
 import { colors } from '@zonofi/shared';
-
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+} from '@zonofi/shared';
+import {
+  useAppSelector,
+  getPrincipalWorkspaceDetails,
+  dispatch,
+  updateCreateReturnFromHome,
+} from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
 export const ClaimEmptyState = () => {
+  const navigate = useNavigate();
+  const loggedInUserType = useGetLoggedInUserType();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = selectedPrincipal?.spaceName;
+  const handleNavigate = (customerId?: string) => {
+    if (loggedInUserType === 'distributor') {
+      navigate(ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) + ALL_ROUTES.RETURNS_LIST);
+    } else if (loggedInUserType === 'principal') {
+      navigate(
+        `${PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST}`,
+      )
+    } else {
+      navigate(
+        `${CFA_COMMERCE_APP_ROUTES.RETURNS_LIST}`,
+      );
+    }
+    dispatch(updateCreateReturnFromHome(true))
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.imgContainer}>
@@ -28,6 +60,7 @@ export const ClaimEmptyState = () => {
               width: '100%',
               height: '100%',
             }}
+            onPress={() => { handleNavigate(selectedPrincipal?.inviteId) }}
           >
             <Text
               style={{

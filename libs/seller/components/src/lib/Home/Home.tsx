@@ -60,6 +60,7 @@ const Home = () => {
   const [fetchTeamInvites, teamInvitesResponse] = useLazyGetTeamInviteQuery();
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
+  const connectedPOD = useGetConnectedPOD();
 
   const events = useAppSelector(getEvents);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
@@ -76,7 +77,6 @@ const Home = () => {
     TeamInvite[] | PrincipalInvite[]
   >([]);
   const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   const renderTooltipContent = (title: string, description: string) => {
     return (
@@ -116,11 +116,9 @@ const Home = () => {
     if (!response?.isUninitialized) {
       if (response?.isSuccess) {
         !_.isEmpty(linkedWorkSpaces) &&
-        !response?.data?.id &&
-        !response?.isError &&
-        isPharma
-          ? setRunTour(true)
-          : setRunTour(false);
+          !response?.data?.id &&
+          !response?.isError &&
+          setRunTour(true)
       }
     }
   }, [response, linkedWorkSpaces]);
@@ -253,7 +251,7 @@ const Home = () => {
       customerId: selectedLinkedWorkSpace?.inviteId,
       requestedTotalItems: 1,
     };
-    isPharma ? fetch(payload) : fetchLatestOrder(payload);
+    connectedPOD.pod === 'pharmConnect' ? fetch(payload) : fetchLatestOrder(payload);
   };
   useEffect(() => {
     if (teamInvitesResponse?.isSuccess && teamInvitesResponse?.data) {
@@ -344,10 +342,10 @@ const Home = () => {
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-        endDate: moment().format('DD/MM/YYYY'),
-        startDate: moment().format('DD/MM/YYYY'),
-        type: 'Today',
-      };
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    };
 
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
@@ -398,11 +396,11 @@ const Home = () => {
               primaryColor: '#22415A',
             },
           }}
-          // callback={(data) => {
-          //   if (data.action === 'reset') {
-          //     dispatch(updateRunTour(false));
-          //   }
-          // }}
+        // callback={(data) => {
+        //   if (data.action === 'reset') {
+        //     dispatch(updateRunTour(false));
+        //   }
+        // }}
         />
       ) : null}
       <View style={styles.container}>
@@ -483,10 +481,10 @@ const Home = () => {
               </View>
 
               {!_.isEmpty(linkedWorkSpaces) &&
-              !response?.isLoading &&
-              !response?.data?.id &&
-              !response?.isError &&
-              isPharma ? (
+                !response?.isLoading &&
+                !response?.data?.id &&
+                !response?.isError &&
+                connectedPOD.pod === 'pharmConnect' ? (
                 <View>
                   <DistributorDashboard tourRef={tour4} />
                 </View>
@@ -494,7 +492,7 @@ const Home = () => {
                 <View style={styles.OrdersClaims}>
                   <Orders
                     latestOrderResponse={
-                      isPharma ? response : latestOrderResponse
+                      connectedPOD.pod === 'pharmConnect' ? response : latestOrderResponse
                     }
                     workspaceId={workspace.id}
                     selectedPrincipal={selectedLinkedWorkSpace}
@@ -502,7 +500,7 @@ const Home = () => {
                   <Claims
                     selectedPrincipal={selectedLinkedWorkSpace}
                     workspaceId={workspace?.id}
-                  />  
+                  />
                 </View>
               )}
 
@@ -568,7 +566,7 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {isPharma && (
+            {(
               <View
                 style={[
                   styles.videoContainer,
@@ -598,7 +596,7 @@ const Home = () => {
               lastRefreshedDateTime={lastRefreshedDateTime}
               selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
               workspaceObject={workspaceObject}
-              height={!response?.data?.id && isPharma ? '56vh' : '88vh'}
+              height={!response?.data?.id ? '56vh' : '88vh'}
             />
           </View>
         </View>
@@ -633,8 +631,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-        ? '98%'
-        : '99.5%',
+          ? '98%'
+          : '99.5%',
   },
   flexRow: {
     display: 'flex',

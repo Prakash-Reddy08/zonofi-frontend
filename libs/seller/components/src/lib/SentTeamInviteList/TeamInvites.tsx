@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 
 import LinearGradient from 'react-native-linear-gradient';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, View, Text } from 'react-native';
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 import Header from './Header';
 import {
@@ -23,13 +23,14 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyFilterTeamMembersListQuery();
   const [filteredTeamMember, setFilteredTeamMembers] = useState([]);
+  const [isSearchEnter, setIsSearchEnter] = useState(false);
 
   const fetchTeams = () => {
     fetchTeamMembers({ workspaceId });
-  }
+  };
 
   React.useEffect(() => {
-    fetchTeams()
+    fetchTeams();
   }, []);
 
   const handleKeyDown = () => {
@@ -43,12 +44,12 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           .includes(searchInput.toLowerCase().replace(' ', ''))
     );
     setFilteredTeamMembers(filteredList);
+    setIsSearchEnter(true);
   };
 
-  const teamsList =
-    filteredTeamMember?.length > 0
-      ? filteredTeamMember
-      : teamMembersResponse?.data;
+  const teamsList = isSearchEnter
+    ? filteredTeamMember
+    : teamMembersResponse?.data;
 
   return (
     <LinearGradient
@@ -82,13 +83,13 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
       >
         <TeamInvitesHeader
           setSearchInput={setSearchInput}
-          isAddedTeamMember={() => {}}
           userCount={teamMembersResponse?.data?.length ?? 0}
           handleKeyDown={handleKeyDown}
           fetchTeams={fetchTeams}
           handleSearchInput={() => {
             setSearchInput('');
             setFilteredTeamMembers([]);
+            setIsSearchEnter(false);
           }}
           searchInput={searchInput}
         />
@@ -106,14 +107,35 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
             />
           </View>
         ) : (
-          <View style={{height: '80vh'}}>
-               <TeamInvitesList
-            teamInvitesList={teamsList ?? []}
-            columnConfig={columnConfig}
-            fetchTeams={fetchTeams}
-          />
+          <View>
+            {isSearchEnter && filteredTeamMember?.length === 0 ? (
+              <View
+                style={{
+                  height: '80vh',
+                  width: '100%',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  }}
+                >
+                  No Search Results Found.
+                </Text>
+              </View>
+            ) : (
+              <View style={{ height: '80vh' }}>
+                <TeamInvitesList
+                  teamInvitesList={teamsList ?? []}
+                  columnConfig={columnConfig}
+                  fetchTeams={fetchTeams}
+                />
+              </View>
+            )}
           </View>
-       
         )}
       </LinearGradientCard>
     </LinearGradient>

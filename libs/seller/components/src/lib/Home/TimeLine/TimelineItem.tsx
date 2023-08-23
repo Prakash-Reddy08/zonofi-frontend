@@ -3,7 +3,6 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../Assets';
 import moment from 'moment';
 import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
-import { AlertMessage } from '../../AlertMessage';
 import { OrderStatus, OrderVariants } from '../types/enum';
 import {
   ClaimAddInfo,
@@ -15,7 +14,6 @@ import {
   PaymentAddInfo,
   SettlementAddInfo,
   Event,
-  getChannelById,
   useAppSelector,
   getLinkedWorkspaces,
   updateSelectedPrincipal,
@@ -29,7 +27,6 @@ import {
   ALL_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
 
 interface PaymentTimelineItemProps {
@@ -44,7 +41,6 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const dispatch = useDispatch();
 
@@ -59,7 +55,6 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
     case EntityType.Order:
       return getOrderFeed(
         theme,
-        isPharma,
         item,
         item.addInfo as OrderAddInfo,
         navigate,
@@ -167,7 +162,6 @@ const getPaymentFeed = (
 };
 const getOrderFeed = (
   theme: Theme,
-  isPharma: boolean,
   item: Event,
   addInfo: OrderAddInfo,
   navigate?: (route) => void,
@@ -178,38 +172,23 @@ const getOrderFeed = (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
       onPress={() => {
-        if (isPharma) {
-          dispatch(
-            updateSelectedPrincipal({
-              customerName: selectedPrincipal.spaceName,
-              id: selectedPrincipal.id,
-              inviteId: selectedPrincipal.inviteId,
-              principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
-              spaceName: selectedPrincipal.spaceName,
-              workspaceId: selectedPrincipal?.clientWorkspaceId,
-            })
-          );
-          navigate(
-            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) +
-            ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(addInfo.orderId)
+        dispatch(
+          updateSelectedPrincipal({
+            customerName: selectedPrincipal.spaceName,
+            id: selectedPrincipal.id,
+            inviteId: selectedPrincipal.inviteId,
+            principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
+            spaceName: selectedPrincipal.spaceName,
+            workspaceId: selectedPrincipal?.clientWorkspaceId,
+          })
+        );
+        navigate(
+          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) +
+          ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(addInfo.orderId)
 
-          );
-        } else {
-          const channelObj = getChannelById(addInfo?.channelId);
-          if (channelObj) {
-            // navigation.navigate('principal', {
-            //   screen: 'order',
-            //   params: {
-            //     id: `${addInfo?.channelId}`,
-            //     orderId: `${addInfo?.orderId}`,
-            //     appId: 'ORDAPP01',
-            //     mode: 'new',
-            //   },
-            // });
-          } else {
-            AlertMessage('Error', 'You are not authorized to view the order');
-          }
-        }
+        );
+
+
       }}
     >
       <View

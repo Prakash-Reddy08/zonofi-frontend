@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 
 import GSTProfile from './GSTProfile';
+import { useUpdateWorkspaceCredentialsMutation } from '@zonofi/seller-rtk-store';
 
 const Container = (props) => {
   const [gstUsername, setGSTUsername] = useState('');
   const [gstPassword, setGSTPassword] = useState('');
   const [isSaveActive, setIsSaveActive] = useState(false);
   const [isSandBox, setIsSandBox] = useState();
+  const [updateWorkspaceCredentials, response] = useUpdateWorkspaceCredentialsMutation();
 
   const { workspaceData, workspaceId, getWorkspace, throwError, setIsLoading } =
     props;
@@ -26,20 +28,22 @@ const Container = (props) => {
 
   const saveGSTProfile = async () => {
     setIsLoading(true);
-    const response = await props.updateWorkspaceCredentials({
+    updateWorkspaceCredentials({
       workspaceId,
       gstPortalUserName: gstUsername,
       gstPortalPassword: gstPassword,
       isSandBox: isSandBox,
     });
+  };
 
-    if (response?.status === 200) {
+  useEffect(() => {
+    if  (response?.isSuccess && response?.data) {
       getWorkspace();
-    } else {
+    } else if (response?.isError){
       setGSTProfileInitialValues();
       throwError();
     }
-  };
+  },[response])
 
   return (
     <GSTProfile

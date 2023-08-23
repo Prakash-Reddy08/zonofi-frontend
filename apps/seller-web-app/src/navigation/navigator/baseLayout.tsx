@@ -6,7 +6,6 @@ import {
   getAllWorkspaces,
   getBrowseProductsStatus,
   getCurrentWorkspaceId,
-  getHeaderVisibleState,
   getLinkedWorkspaces,
   getUser,
   removeEvents,
@@ -33,7 +32,6 @@ import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
-import { FavIcon } from '../../favIcon';
 
 export interface BaseLayoutProps {
   component: any;
@@ -94,20 +92,15 @@ const RenderAppSidebar = (navigate) => {
   const loggedInUser = useGetLoggedInUserType();
   const connectedPOD = useGetConnectedPOD();
 
-  const screensList = sideBar(loggedInUser, connectedPOD);
+  const screensList = sideBar(loggedInUser, connectedPOD.pod);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  //   let currPath = !_.isUndefined(route?.params?.screen)
-  //     ? route?.params?.screen
-  //     : window.location.pathname;
+
   let currPath = window.location.pathname;
   if (currPath === '/login' || !!_.isUndefined(currPath)) {
     currPath = 'home';
   }
-  const hideFromLeftWhenIsInZonoMoney = ['invites'];
-  //   screens = isInZonoMoney
-  //     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
-  //     : screens;
+
 
   const [currentPath, setCurrentPath] = useState(currPath);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
@@ -142,7 +135,7 @@ const RenderAppSidebar = (navigate) => {
               width: isCfa ? 60 : 60,
               backgroundColor:
                 currentPath.includes(path) ||
-                currentPath.includes(sideHighlightPathKey)
+                  currentPath.includes(sideHighlightPathKey)
                   ? theme.sideBar.foreground
                   : 'transparent',
               justifyContent: 'center',
@@ -239,12 +232,9 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   configSettingsHeader,
 }) => {
   const currentTheme = useContext(ThemeContext);
-  const user = getUser();
   const navigate = useNavigate();
 
   const { theme } = currentTheme;
-  const isCfa = user?.inviteUserType === 'CFA';
-  const headerState = useAppSelector(getHeaderVisibleState);
 
   return (
     <LinearGradient

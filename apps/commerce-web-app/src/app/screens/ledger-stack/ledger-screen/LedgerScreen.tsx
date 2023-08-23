@@ -107,8 +107,8 @@ export const LedgerScreen: React.FC = () => {
         filter:
           selectedFilter.size > 0
             ? JSON.stringify({
-                voucherType: Array.from(selectedFilter.keys()),
-              })
+              voucherType: Array.from(selectedFilter.keys()),
+            })
             : '',
       },
     });
@@ -174,7 +174,7 @@ export const LedgerScreen: React.FC = () => {
   const connectedPOD = useGetConnectedPOD();
 
   const isZonoIndiaV1 = useMemo(
-    () => connectedPOD === 'zonoIndiaV1',
+    () => connectedPOD.pod === 'Zono' && connectedPOD.version === 1,
     [connectedPOD]
   );
 
@@ -361,7 +361,8 @@ export const LedgerScreen: React.FC = () => {
                 setSelectedFilter={setSelectedFilter}
                 selectedFilter={selectedFilter}
               /> */}
-        {response.isLoading ? (
+        {customersResponse.isFetching ||
+          ledgerTransactionResponse.isFetching ? (
           <LoadingSpinner size={'large'} />
         ) : (
           <LedgerList

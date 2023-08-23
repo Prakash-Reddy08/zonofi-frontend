@@ -76,7 +76,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             }}
             onPress={() => handleNavigate(item?.id, item?.customerId)}
           >
-            {item?.refOrderNumber ? item?.refOrderNumber : '-'}
+            {item?.refOrderNumber ? item?.refOrderNumber : '<--NA-->'}
           </Text>,
           !_.isEmpty(item?.importSource) ? (
             <View style={{ marginLeft: -4, marginTop: 5 }}>

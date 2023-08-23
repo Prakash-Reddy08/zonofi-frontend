@@ -17,6 +17,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import {
+  dispatch,
   getAppliedFilters,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
@@ -29,6 +30,7 @@ import {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetFilterDivisionsQuery,
+  updateCreateReturnFromHome
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
@@ -350,7 +352,7 @@ const Customers: React.FC = () => {
         />
       ) : isCfaReturnsToManualReturnFlow ? (
         <SearchAndAddProductsHeader
-          goBack={() => navigate(-1)}
+          goBack={() => [navigate(-1),dispatch(updateCreateReturnFromHome(false))]}
           goBackText={'Create Manual Return'}
         />
       ) : null}
