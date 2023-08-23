@@ -16,6 +16,7 @@ import _ from 'lodash';
 interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
+  fetchTeams: () => void;
 }
 interface TeamDetails {
   fullName: string;
@@ -27,7 +28,8 @@ interface TeamDetails {
 
 export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   teamMember,
-  closeDrawer
+  closeDrawer,
+  fetchTeams
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -417,3 +419,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+

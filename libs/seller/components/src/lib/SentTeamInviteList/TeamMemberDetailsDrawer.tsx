@@ -51,11 +51,16 @@ export const TeamMemberDetailsDrawer: React.FC<
           icon={focus ? <img src={SVGS.FileGreen} /> : <SVGS.FileIcon />}
         />
       ),
-      tabView: <TeamMembersDetails teamMember={teamMember} closeDrawer={() => {
-        fetchTeams()
-        closeDrawer()
-        
-      }} />,
+      tabView: (
+        <TeamMembersDetails
+          fetchTeams={fetchTeams}
+          teamMember={teamMember}
+          closeDrawer={() => {
+            fetchTeams();
+            closeDrawer();
+          }}
+        />
+      ),
     },
     {
       tabOption: (focus: boolean) => (
@@ -73,8 +78,8 @@ export const TeamMemberDetailsDrawer: React.FC<
           divisions={teamMember?.divisions}
           teamMemberId={teamMember?.id}
           closeDrawer={() => {
-            fetchTeams()
-            closeDrawer()
+            fetchTeams();
+            closeDrawer();
           }}
         />
       ),
@@ -127,3 +132,4 @@ export const TeamMemberDetailsDrawer: React.FC<
 };
 
 export default TeamMemberDetailsDrawer;
+
