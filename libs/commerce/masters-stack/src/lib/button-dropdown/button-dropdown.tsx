@@ -63,6 +63,7 @@ export const CommonHeaderButtonDropdown: React.FC<CommonHeaderButtonDropdown> = 
       }}
       event="click"
       arrow={false}
+      open={headerOpened}
       onOpen={() => setHeaderOpened(true)}
       onClose={() => setHeaderOpened(false)}
       position={['bottom left', 'bottom right']}
@@ -77,7 +78,7 @@ export const CommonHeaderButtonDropdown: React.FC<CommonHeaderButtonDropdown> = 
           }}
         >
           {data && data?.map((item) => (
-            <Pressable onPress={() => navigatePage(item)} style={[]}>
+            <Pressable onPress={() => [setHeaderOpened(false),navigatePage(item)]} style={[]}>
               <View style={[styles.listItem]}>
                 <CustomSvg
                   svg={item.svg}

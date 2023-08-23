@@ -114,9 +114,9 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           </Text>,
         ],
         quantity: item?.quantity,
-        expiryDate: moment(item?.selectedBatch?.expiryDate).format(
+        expiryDate: item?.selectedBatch?.expiryDate ? moment(item?.selectedBatch?.expiryDate).format(
           'DD/MM/YYYY'
-        ),
+        ) : '-',
         invoiceNumber: item?.selectedInvoice?.invoiceNumber ?? '-',
         pts: getFormattedAmount(Number(item?.selectedBatch?.listPrice)),
         category:
