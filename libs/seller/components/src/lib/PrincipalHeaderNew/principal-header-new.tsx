@@ -1,20 +1,16 @@
 import React, { useState, useContext, useEffect, useRef } from 'react';
-import { TouchableOpacity, View, Text, Pressable } from 'react-native';
+import { TouchableOpacity, View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
-// import { useNavigation, useRoute } from '@react-navigation/native';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
-// import PrincipalDropDown from './PrincipalDropdown';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   dispatch,
   getSelectedPrincipalAccount,
   updateSearchKey,
-  updateSelectedPrincipal,
   useAppSelector,
-  getWorkspace,
   getLinkedWorkspaces,
   updateChannelNavigation,
   updateSearchActive,
@@ -22,13 +18,8 @@ import {
   clearAppliedFilter,
   getPrincipalWorkspaceDetails,
   useLazyListCartQuery,
-  getUserData,
-  updatePrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import {
-  colors,
-  Environment,
-  getConfigValue,
   ALL_ROUTES_VARIABLES,
   ThemeContext,
   ALL_ROUTES,
@@ -63,7 +54,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const selectedPrincialName = principalWorkspaceDetails.spaceName;
+  const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useLazyListCartQuery();
 
   useEffect(() => {
@@ -146,22 +137,11 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     navigationMap =
       loggedInUserType === 'distributor'
         ? customerHeaderNavigationMap.filter((item) => {
-            if (item?.onlyPharma === true) {
-              return false;
-            } else {
-              return true;
-            }
+            return !item?.onlyPharma;
           })
         : principalHeaderNavigationMap;
-    // .filter((item) => {
-    //     if (item?.onlyPharma === true) {
-    //       return false;
-    //     } else {
-    //       return true;
-    //     }
-    //   });
   }
-  console.log('navigation map', navigationMap);
+
   const ref = useRef();
   return (
     <LinearGradient
@@ -185,7 +165,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
         ]}
       >
         <View style={[{ flexDirection: 'row', marginRight: 20 }]}>
-          {useGetLoggedInUserType() === 'distributor' && (
+          {loggedInUserType === 'distributor' && (
             <View style={{ marginRight: 12, zIndex: 999 }}>
               <PrincipalDropDown
                 selectedLinkedWorkSpace={selectedPrincipal}
@@ -222,18 +202,20 @@ const PrincipalHeaderNew = ({ disable = false }) => {
             })}
           </View>
         </View>
-        {useGetLoggedInUserType() === 'distributor' && (
+        {loggedInUserType === 'distributor' && (
           <CartButton
             navigateToUploadOrderFilePath={() =>
               navigate(
-                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
-                  ALL_ROUTES.UPLOAD_ORDER.path
+                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+                  selectedPrincipalName
+                ) + ALL_ROUTES.UPLOAD_ORDER.path
               )
             }
             navigateToSearchAndOrderPath={() =>
               navigate(
-                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
-                  ALL_ROUTES.MANUAL_ORDER.path
+                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+                  selectedPrincipalName
+                ) + ALL_ROUTES.MANUAL_ORDER.path
               )
             }
             summary={response?.data?.summary}
@@ -241,7 +223,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
           />
         )}
 
-        {useGetLoggedInUserType() === 'principal' && (
+        {loggedInUserType === 'principal' && (
           <Popup
             ref={ref}
             trigger={
