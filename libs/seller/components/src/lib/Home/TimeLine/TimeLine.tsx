@@ -56,9 +56,9 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       const notifications = applyReadNotification(
         !_.isUndefined(entityTypes)
           ? eventValues?.filter(
-              (x) =>
-                entityTypes.includes(x.entity) && x.workspaceId === workSpaceId
-            )
+            (x) =>
+              entityTypes.includes(x.entity) && x.workspaceId === workSpaceId
+          )
           : eventValues
       );
       setData(notifications);
@@ -82,7 +82,6 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   }, [response]);
 
   const applyReadNotification = (data: any) => {
-    console.log('events47', data);
     return data?.map((item) => ({
       ...item,
       isRead: moment(lastRefreshedDateTime).diff(item?.date) < 0,

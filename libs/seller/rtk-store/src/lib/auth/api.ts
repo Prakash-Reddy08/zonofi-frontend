@@ -9,6 +9,8 @@ import {
   loginOnBehalfRequest,
   UserTokens,
   UserSendOtpRequest,
+  UserPermissionsResponse,
+  UserPermissionsRequest,
 } from './model';
 
 export const userApi = Api.injectEndpoints({
@@ -30,6 +32,21 @@ export const userApi = Api.injectEndpoints({
           method: 'POST',
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (response?.data?.workspaceRoles) {
+              dispatch(
+                userApi.endpoints.getUserPermissions.initiate({
+                  roleSlugs: response?.data?.workspaceRoles
+                })
+              );
+            }
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      }
     }),
     getUser: build.query<User, any>({
       query: (args) => {
@@ -39,6 +56,16 @@ export const userApi = Api.injectEndpoints({
           params: args,
         };
       },
+    }),
+    getUserPermissions: build.mutation<UserPermissionsResponse[], UserPermissionsRequest>({
+      query: (UserPermissionsRequest) => {
+        return {
+          url: 'workspaces/roles/details',
+          body: UserPermissionsRequest,
+          method: 'POST',
+        };
+      },
+
     }),
     updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
       query: (FCMTokenRequest) => {
@@ -108,4 +135,5 @@ export const {
   useRegenerateTokenMutation,
   useUserSendOtpMutation,
   useLogoutMutation,
+  useGetUserPermissionsMutation
 } = userApi;
