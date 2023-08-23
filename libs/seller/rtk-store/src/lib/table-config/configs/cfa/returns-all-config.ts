@@ -2,7 +2,7 @@ import { ColumnConfig, CfaReturnsAllColumnKey } from '@zonofi/shared';
 
 export const cfaReturnsConfig: Record<CfaReturnsAllColumnKey, ColumnConfig> = {
   returnOrderNo: { name: 'Return Order No.', field: 'multiLine' },
-  erpOrderNumber: { name: 'ERP Order No.' },
+  erpOrderNumber: { name: 'Return CO No.' },
   date: {
     name: 'Date',
     sortField: 'date',
