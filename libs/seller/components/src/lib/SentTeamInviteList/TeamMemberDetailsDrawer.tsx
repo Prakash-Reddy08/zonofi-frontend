@@ -54,7 +54,7 @@ export const TeamMemberDetailsDrawer: React.FC<
       tabView: <TeamMembersDetails teamMember={teamMember} closeDrawer={() => {
         fetchTeams()
         closeDrawer()
-        
+
       }} />,
     },
     {

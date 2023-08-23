@@ -1,4 +1,3 @@
-export * from './AppScreens';
 export * from './ChildTabNavigators';
 export * from './CreateLoginStackNavigator';
 export * from './CreateOnBoardingStackNavigator';
