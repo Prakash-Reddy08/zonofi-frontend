@@ -22,10 +22,6 @@ export const customerHeaderNavigationMap = (connectedPOD) => [
 
   },
   {
-    text: 'Claims',
-    customerPath: ALL_ROUTES.CLAIMS_LIST,
-  },
-  {
     text: 'Ledgers',
     customerPath: ALL_ROUTES.LEDGERS_LIST,
   },
