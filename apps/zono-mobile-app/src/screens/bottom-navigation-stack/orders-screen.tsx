@@ -1,26 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
-  AnimatedCheckbox,
   AnimatedSearchBar,
-  CheckBoxItem,
   LatestOrderCard,
   OrdersScreenHeader,
   RNSmartFilter,
-  RadioButtonItem,
   ScrollCarousel,
-  SearchBar,
   SearchView,
-  SectionSlider,
   Strings,
   TrackPOCard,
   ZONOAPPROUTES,
@@ -29,15 +17,11 @@ import {
 } from '@zonofi/zono-app';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
-import Icon from 'react-native-easy-icon';
 import { FlatList } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { BlurView } from '@react-native-community/blur';
-import { Divider } from 'react-native-paper';
 import {
   getPrincipalWorkspaceDetails,
   getSearchKey,
-  getSelectedPrincipalAccount,
   useAppSelector,
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';

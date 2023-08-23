@@ -1,25 +1,54 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { HeaderWithSub } from './header-with-sub';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
+import moment from 'moment';
+import { ReturnOrder } from '@zonofi/seller-rtk-store';
+import {
+  FileTypeEnum,
+  getFormattedAmount,
+  getImportSource,
+  titleTruncate,
+} from '../helpers';
+import { Avatar, DownloadButton } from '../common';
+import { ReturnStatusEnum } from '../types';
 
 interface LatestReturnCardProps {
   isLatest?: boolean;
+  item?: ReturnOrder;
+  onPress: (id: number) => void;
 }
-const states = {
-  upload: 'Upload Return',
-  invoiced: 'Invoiced',
-};
+
+const ICON_SIZE = 12;
 
 export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
   isLatest = true,
+  item,
+  onPress,
 }) => {
+  const getReturnStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case ReturnStatusEnum.SUBMITTED:
+        return Strings.SUBMITTED;
+      case ReturnStatusEnum.APPROVED:
+        return Strings.APPROVED_BY_CFA;
+      case ReturnStatusEnum.INREVIEW:
+        return Strings.INREVIEW;
+      case ReturnStatusEnum.DRAFT:
+        return Strings.DRAFT;
+      default:
+        return status;
+    }
+  };
+
+  const importSource = getImportSource(item?.importSource, FileTypeEnum.RETURN);
+
   return (
     <ThreeVerticalSectionsCard
+      onPress={() => onPress(item.id)}
       firstSection={
         <>
           {isLatest && (
@@ -66,7 +95,12 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
                   },
                 ]}
               >
-                {Strings.RETURN_DATE_X.replace('X', '27/04/2023')}
+                {Strings.RETURN_DATE_X.replace(
+                  'X',
+                  item?.documentDate
+                    ? moment(item?.documentDate).format('DD/MM/YYYY')
+                    : '-'
+                )}
               </Text>
               <Text
                 style={[
@@ -77,10 +111,13 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
                   },
                 ]}
               >
-                #X98BO3P
+                {item?.refOrderNumber}
               </Text>
             </View>
-            <HeaderWithSub header={Strings.BATCH_CNT} sub="50" />
+            <HeaderWithSub
+              header={Strings.BATCH_CNT}
+              sub={item?.skucount.toString()}
+            />
           </View>
         </>
       }
@@ -89,46 +126,61 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
         >
           <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-            <Avatar.Image
-              source={{
-                uri: `https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8cmFuZG9tJTIwcGVvcGxlfGVufDB8fDB8fHww&w=1000&q=80`,
-              }}
-              size={40}
-              style={[globalStyles.mH12]}
-            />
+            <Avatar title={item?.cfaName || ''} />
             <HeaderWithSub
               header={Strings.RETURN_X.replace('X', 'CFA')}
-              sub="Yaditasri Haldar"
+              sub={titleTruncate(item?.cfaName, 20)}
               subPositionEnd={false}
             />
           </View>
 
-          <HeaderWithSub header={Strings.INVOICE_AMOUNT} sub="₹20,854" />
+          <HeaderWithSub
+            header={Strings.RETURN_AMOUNT}
+            sub={getFormattedAmount(item?.grossTotal)}
+          />
         </View>
       }
       thirdSection={
         <View
           style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
         >
-          <View style={[globalStyles.flexRow]}>
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Icon
+              size={ICON_SIZE}
+              type="font-awesome"
+              name="circle"
+              color={importSource.color}
+              style={globalStyles.mR4}
+            />
             <Text
               style={[
                 globalStyles.poppinMedium14,
-                { color: colors['lightTheme'].metallicSunburst },
+                {
+                  color: importSource.color,
+                },
               ]}
             >
-              {states.upload}
+              {importSource.text}
             </Text>
+            <Icon
+              size={ICON_SIZE}
+              type="font-awesome"
+              name="circle"
+              color={colors['lightTheme'].persianIndigo}
+              style={[globalStyles.mR4, globalStyles.mL12]}
+            />
             <Text
               style={[
                 globalStyles.poppinMedium14,
                 { color: colors['lightTheme'].persianIndigo },
-                globalStyles.mL12,
               ]}
             >
-              {states.invoiced}
+              {getReturnStatus(item?.status)}
             </Text>
           </View>
+          {item?.status !== ReturnStatusEnum.DRAFT && (
+            <DownloadButton onPressDownload={() => {}} />
+          )}
         </View>
       }
     />

@@ -1,6 +1,7 @@
 import { TextInput, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 
 interface SearchBarProps {
   placeholder: string;
@@ -33,9 +34,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           type="evilicon"
           name="search"
           size={25}
-          // style={[globalStyles.mH8]}
+          style={[globalStyles.mH8]}
         />
-        <TextInput placeholder={placeholder} style={placeHolderStyle} />
+        <TextInput
+          placeholder={placeholder}
+          style={placeHolderStyle}
+          onChangeText={(text) => dispatch(updateSearchKey(text))}
+        />
       </View>
       {crossIcon && (
         <TouchableOpacity onPress={onCrossIconPress}>
