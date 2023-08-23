@@ -1,23 +1,27 @@
 import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-rtk-store';
 import { Environment, getConfigValue } from '@zonofi/shared';
 
-type connectedPOD = 'zonoIndiaV1' | 'pharmConnect' | 'zonoIndiaV2';
 
-export const useGetConnectedPOD = (): connectedPOD => {
+type ConnectedPOD = {
+  pod: 'pharmConnect' | 'Zono',
+  version: 1 | 2,
+
+};
+
+export const useGetConnectedPOD = (): ConnectedPOD => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const jnjPrincipalWorkspaceIds: string[] =
-    getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',') || [];
+
   const env = getConfigValue('ENV');
 
   if (env === Environment.PHARM_CONNECT) {
-    return 'pharmConnect';
+    return { pod: 'pharmConnect', version: 2 };
   }
 
-  const isZonoIndiaV1 =
-    env !== Environment.PHARM_CONNECT &&
-    jnjPrincipalWorkspaceIds?.includes(
-      selectedPrincipal?.principalWorkspaceId || ''
-    );
+  const zonoV1PrincipalWorkspaceIds = (getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',') || []);
 
-  return isZonoIndiaV1 ? 'zonoIndiaV1' : 'zonoIndiaV2';
+  if (zonoV1PrincipalWorkspaceIds?.includes(selectedPrincipal?.principalWorkspaceId ?? '')) {
+    return { pod: 'Zono', version: 1 };
+  }
+
+  return { pod: 'Zono', version: 2 };
 };
