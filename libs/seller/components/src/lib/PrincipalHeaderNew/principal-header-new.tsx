@@ -94,7 +94,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     disabled,
     text,
     selectedColor = theme.highlight.text,
-    permissions
+    permissions,
   }) => (
     <ProtectedTouchableOpacity
       style={{ marginHorizontal: 20 }}
@@ -112,12 +112,12 @@ const PrincipalHeaderNew = ({ disable = false }) => {
           fonts.bold,
           selected
             ? [
-              {
-                color: selectedColor,
-                borderBottomWidth: 2,
-                borderBottomColor: '#F39C26',
-              },
-            ]
+                {
+                  color: selectedColor,
+                  borderBottomWidth: 2,
+                  borderBottomColor: '#F39C26',
+                },
+              ]
             : styles.tab,
         ]}
       >
@@ -138,20 +138,20 @@ const PrincipalHeaderNew = ({ disable = false }) => {
   let navigationMap =
     loggedInUserType === 'distributor'
       ? customerHeaderNavigationMap.filter((item) => {
-        return !item?.onlyZono;
-      })
+          return !item?.onlyZono;
+        })
       : principalHeaderNavigationMap;
 
   if (!isPharma) {
     navigationMap =
       loggedInUserType === 'distributor'
         ? customerHeaderNavigationMap.filter((item) => {
-          if (item?.onlyPharma === true) {
-            return false;
-          } else {
-            return true;
-          }
-        })
+            if (item?.onlyPharma === true) {
+              return false;
+            } else {
+              return true;
+            }
+          })
         : principalHeaderNavigationMap;
     // .filter((item) => {
     //     if (item?.onlyPharma === true) {
@@ -199,15 +199,15 @@ const PrincipalHeaderNew = ({ disable = false }) => {
           <View style={styles.tabView}>
             {navigationMap.map((item) => {
               const mapValue = item;
-              const { customerPath, text } = mapValue;
+              const { navigationProps, text } = mapValue;
               let path = '';
               if (loggedInUserType === 'distributor') {
                 path =
                   ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
                     selectedPrincipal.spaceName
-                  ) + customerPath;
+                  ) + navigationProps.path;
               } else {
-                path = customerPath;
+                path = navigationProps.path;
               }
               const isSelected = location.pathname === path;
               return (
@@ -215,8 +215,8 @@ const PrincipalHeaderNew = ({ disable = false }) => {
                   onPress={() => navigateTo(path)}
                   selected={isSelected}
                   text={text}
-                  disabled={item.navigationProps.disabled || false}
-                  permissions={item.navigationProps.permissions}
+                  disabled={navigationProps.disabled || false}
+                  permissions={navigationProps.permissions}
                 />
               );
             })}
@@ -227,13 +227,13 @@ const PrincipalHeaderNew = ({ disable = false }) => {
             navigateToUploadOrderFilePath={() =>
               navigate(
                 ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
-                ALL_ROUTES.UPLOAD_ORDER.path
+                  ALL_ROUTES.UPLOAD_ORDER.path
               )
             }
             navigateToSearchAndOrderPath={() =>
               navigate(
                 ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
-                ALL_ROUTES.MANUAL_ORDER.path
+                  ALL_ROUTES.MANUAL_ORDER.path
               )
             }
             summary={response?.data?.summary}
