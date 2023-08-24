@@ -5,13 +5,14 @@ import Icon from 'react-native-easy-icon';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
+import { DownloadButton } from '../common';
 
 interface LatestInvoiceCardProps {}
 const states = {
   upload: 'Upload Return',
   invoiced: 'Invoiced',
 };
-const ICON_SIZE = 15;
+
 export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
   return (
     <ThreeVerticalSectionsCard
@@ -113,23 +114,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
               {states.invoiced}
             </Text>
           </View>
-          <TouchableOpacity
-            style={[
-              globalStyles.p5,
-              globalStyles.borderRd15,
-              {
-                backgroundColor:
-                  colors['lightTheme'].brandiesBlue10PercentOpacity,
-              },
-            ]}
-          >
-            <Icon
-              name="download"
-              type="feather"
-              color={colors['lightTheme'].brandiesBlue}
-              size={ICON_SIZE}
-            />
-          </TouchableOpacity>
+          <DownloadButton onPressDownload={() => {}} />
         </View>
       }
     />

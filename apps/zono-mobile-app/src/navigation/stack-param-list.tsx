@@ -243,3 +243,12 @@ export type OrderStackNavProps<T extends keyof OrderStackParamList> = {
   navigation: NativeStackNavigationProp<OrderStackParamList, T>;
   route: RouteProp<OrderStackParamList, T>;
 };
+
+export type ReturnStackParamList = {
+  ReturnDetailsScreen: undefined;
+};
+
+export type ReturnStackNavProps<T extends keyof ReturnStackParamList> = {
+  navigation: NativeStackNavigationProp<ReturnStackParamList, T>;
+  route: RouteProp<ReturnStackParamList, T>;
+};

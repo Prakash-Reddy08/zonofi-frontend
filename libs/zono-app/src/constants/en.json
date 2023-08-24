@@ -143,5 +143,12 @@
     "SORT": "Sort",
     "BY_PTS": "BY PTS",
     "LW_TO_HGH": "Low to High",
-    "HGH_TO_LW": "High to Low"
+    "HGH_TO_LW": "High to Low",
+    "DRAFT": "Draft",
+    "INREVIEW": "In Review",
+    "EMAIL": "Email",
+    "NO_RETURNS": "You are yet to submit any returns",
+    "AMOUNT_RUPPES": "₹ X",
+    "RETURN_AMOUNT": "Return Amount",
+    "RETURN_DETAILS": "Return Details"
 }

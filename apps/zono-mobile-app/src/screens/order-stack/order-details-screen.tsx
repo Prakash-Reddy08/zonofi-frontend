@@ -8,12 +8,9 @@ import {
 } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import {
-  HeaderWithSub,
   IconButtonGroup,
   OrderInformationDetailsCard,
-  OrderLedgerAccordion,
   OrderedProductsListItem,
-  SVGS,
   Strings,
   SvgStepperElement,
   colors,

@@ -5,6 +5,7 @@ export const ZONOAPPROUTES = {
   QUICK_LINKS_STACK: 'QuickLinksStack',
   CART_STACK: 'CartStack',
   ORDER_STACK: 'OrderStack',
+  RETURNS_STACK: 'ReturnsStack',
   LOGIN_SCREEN: 'LoginScreen',
   OTP_SCREEN: 'OtpScreen',
   HOME_SCREEN: 'HomeScreen',
@@ -19,4 +20,5 @@ export const ZONOAPPROUTES = {
   LEDGER_SCREEN: 'LedgerScreen',
   CHANNELS_SCREEN: 'ChannelsScreen',
   ZONO_MONEY_SCREEN: 'ZonoMoneyScreen',
+  RETURN_DETAILS_SCREEN: 'ReturnDetailsScreen',
 } as const;

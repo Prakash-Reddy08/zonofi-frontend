@@ -8,16 +8,9 @@ import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { OrderData } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
+import { OrderStatusEnum } from '../types';
+import { FileTypeEnum, getImportSource } from '../helpers';
 
-export enum OrderStatusEnum {
-  SUBMITTEDBYCUSTOMER = 'SUBMITTEDBYCUSTOMER',
-  APPROVED = 'APPROVED',
-}
-
-export enum LatestOrderCardEnum {
-  UPLOAD = 'UPLOAD',
-  MANUAL = 'MANUAL',
-}
 interface LatestOrderCardProps {
   orderItem: OrderData;
   isLatest: boolean;
@@ -30,7 +23,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
   isLatest = true,
   onPress,
 }) => {
-  const getStatus = (status: string) => {
+  const getOrderStatus = (status: string) => {
     switch (status?.toUpperCase()) {
       case OrderStatusEnum.SUBMITTEDBYCUSTOMER:
         return Strings.SUBMITTED;
@@ -41,27 +34,10 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
     }
   };
 
-  const getImportSource = (importSource: string) => {
-    let text = '';
-    let textColor = '';
-    switch (importSource?.toUpperCase()) {
-      case LatestOrderCardEnum.UPLOAD:
-        text = Strings.UPLOAD;
-        textColor = colors['lightTheme'].metallicSunburst;
-        break;
-      case LatestOrderCardEnum.MANUAL:
-        text = Strings.MANUAL;
-        textColor = colors['lightTheme'].crayolaBlue;
-        break;
-      default:
-        text = importSource;
-        textColor = colors['lightTheme'].crayolaBlue;
-    }
-    return {
-      color: textColor,
-      text: text,
-    };
-  };
+  const importSource = getImportSource(
+    orderItem?.poFile?.importSource,
+    FileTypeEnum.ORDER
+  );
 
   return (
     <ThreeVerticalSectionsCard
@@ -170,25 +146,38 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
         <View
           style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
         >
-          <View style={[globalStyles.flexRow]}>
+          <View style={[globalStyles.flexRowAlCenter]}>
             <Text
               style={[
                 globalStyles.poppinMedium14,
                 {
-                  color: getImportSource(orderItem?.poFile?.importSource).color,
+                  color: importSource.color,
                 },
               ]}
             >
-              {getImportSource(orderItem?.poFile?.importSource).text}
+              <Icon
+                size={ICON_SIZE}
+                type="font-awesome"
+                name="circle"
+                color={importSource.color}
+                style={globalStyles.mR4}
+              />
+              {importSource.text}
             </Text>
+            <Icon
+              size={ICON_SIZE}
+              type="font-awesome"
+              name="circle"
+              color={colors['lightTheme'].persianIndigo}
+              style={[globalStyles.mR4, globalStyles.mL12]}
+            />
             <Text
               style={[
                 globalStyles.poppinMedium14,
                 { color: colors['lightTheme'].persianIndigo },
-                globalStyles.mL12,
               ]}
             >
-              {getStatus(orderItem?.status)}
+              {getOrderStatus(orderItem?.status)}
             </Text>
           </View>
         </View>
