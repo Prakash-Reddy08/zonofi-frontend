@@ -1,7 +1,5 @@
 import React, { useContext, useState, useRef } from 'react';
 import {
-  useLazyGetRolesAndPermissionsQuery,
-  useLazyGetRoleByIDsQuery,
   MemberRole,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -21,9 +19,6 @@ interface RolesAndAccessProps {
 }
 
 export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ permissions}) => {
-  const [getRolesAndPermisions, RolesAndPermisionsResponse] =
-    useLazyGetRolesAndPermissionsQuery();
-  const [getRoles, rolesResponse] = useLazyGetRoleByIDsQuery();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [filteredAccessList, setFilteredAccessList] = useState<MemberRole[]>(
@@ -38,15 +33,6 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ permissions}) =>
       : permissions?.length > 0
       ? permissions
       : [];
-
-  const handleKeyDown = () => {};
-
-  // React.useEffect(() => {
-  //   getRoles({ roleIds: roleId });
-  //   getRolesAndPermisions({
-  //     includePermissions: true,
-  //   });
-  // }, []);
 
   React.useEffect(() => {
     if (permissions?.length > 0) {
