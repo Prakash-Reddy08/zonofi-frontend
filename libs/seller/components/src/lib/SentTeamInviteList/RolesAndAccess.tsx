@@ -147,7 +147,6 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ permissions}) =>
             color: theme.text.primary,
             ...theme.fontConfig.semiBold,
           }}
-          onKeyPress={(e) => e.nativeEvent.key === 'Enter' && handleKeyDown()}
           onChangeText={(text) => setSearchInput(text)}
           ref={inputRef}
           placeholder={'Search by role name'}
