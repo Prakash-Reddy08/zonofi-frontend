@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Navigate,
   Route,
@@ -38,9 +38,9 @@ import {
 import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const AppNavigator = () => {
+  const location = useLocation();
+
   const PermissionWrapper = ({ children, permissions }) => {
-    const location = useLocation();
-    const navigate = useNavigate();
     const userPermissions = useAppSelector(getUserPermissions);
     const hasPermission = permissions.some((item) =>
       userPermissions.includes(item)
@@ -58,6 +58,10 @@ export const AppNavigator = () => {
 
     return children;
   };
+
+  useEffect(() => {
+    console.log(location.pathname, 'location.pathname', location);
+  }, [location]);
 
   return (
     <>

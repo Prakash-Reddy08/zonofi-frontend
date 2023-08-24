@@ -169,13 +169,13 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/principal/:principal/products',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/products`,
-    permissions: ['order_write'],
+    permissions: ['order_read'],
   },
   SCHEMES_LIST: {
     path: '/admin/principal/:principal/schemes',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/schemes`,
-    permissions: ['promotion_read'],
+    permissions: ['order_read'],
   },
   ORDERS_LIST: {
     path: '/admin/principal/:principal/orders',
