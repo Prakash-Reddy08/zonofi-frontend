@@ -100,32 +100,32 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const onUpdate = (status: string) => {
     const lines = returnLines?.map((item) => {
-        let temp: UpdateReturnLine = {
-          quantity: item?.quantity || 0,
-          returnType:
-            item?.returnType ||
-            (item.selectedBatch.category === 'expired' ? 'IP' : 'NS'),
-          status: ['ACCEPTED', 'REJECTED'].includes(item.status || '')
-            ? item.status || ''
-            : item.selectedBatch.category === 'expired'
+      let temp: UpdateReturnLine = {
+        quantity: item?.quantity || 0,
+        returnType:
+          item?.returnType ||
+          (item.selectedBatch.category === 'expired' ? 'IP' : 'NS'),
+        status: ['ACCEPTED', 'REJECTED'].includes(item.status || '')
+          ? item.status || ''
+          : item.selectedBatch.category === 'expired'
             ? 'ACCEPTED'
             : 'REJECTED',
-          category:
-            item?.selectedBatch?.category === 'expired'
-              ? CategoryEnum.Expired
-              : CategoryEnum.NotExpired,
-          batchCode: item.selectedBatch?.batchCode,
-          productVariantId: item?.productVariant.id,
-          batchId: item.selectedBatch.id,
-        };
-        if (item.comments?.length) {
-          temp = { ...temp, comments: item.comments };
-        }
-        if (item.returnOrderLineId) {
-          temp = { ...temp, returnOrderLineId: item.returnOrderLineId };
-        }
-        return temp;
-      });
+        category:
+          item?.selectedBatch?.category === 'expired'
+            ? CategoryEnum.Expired
+            : CategoryEnum.NotExpired,
+        batchCode: item.selectedBatch?.batchCode,
+        productVariantId: item?.productVariant.id,
+        batchId: item.selectedBatch.id,
+      };
+      if (item.comments?.length) {
+        temp = { ...temp, comments: item.comments };
+      }
+      if (item.returnOrderLineId) {
+        temp = { ...temp, returnOrderLineId: item.returnOrderLineId };
+      }
+      return temp;
+    });
     const newLines = lines.filter((x) => !x.returnOrderLineId).reverse();
     const oldLines = lines.filter((x) => x.returnOrderLineId);
     updateReturn({
@@ -139,29 +139,29 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const onCreate = () => {
     const lines = returnLines?.map((item) => {
-        let temp: CreateReturnLine = {
-          productVariantId: item?.productVariant.id,
-          invoiceId: item?.selectedInvoice?.invoiceId,
-          batchId: item?.selectedBatch?.id,
-          batchCode: item?.selectedBatch?.batchCode,
-          quantity: item?.quantity || 0,
-          invoiceNumber: item?.selectedInvoice?.invoiceNumber,
-          category:
-            item?.selectedBatch?.category === 'expired'
-              ? CategoryEnum.Expired
-              : CategoryEnum.NotExpired,
-        };
-        temp = item.returnOrderLineId
-          ? { ...temp, returnOrderLineId: item.returnOrderLineId }
-          : temp;
-        if (item.comments?.length) {
-          temp = { ...temp, comments: item.comments };
-        }
-        if (isCfa) {
-          temp = { ...temp, returnType: item.returnType, status: item.status };
-        }
-        return temp;
-      });
+      let temp: CreateReturnLine = {
+        productVariantId: item?.productVariant.id,
+        invoiceId: item?.selectedInvoice?.invoiceId,
+        batchId: item?.selectedBatch?.id,
+        batchCode: item?.selectedBatch?.batchCode,
+        quantity: item?.quantity || 0,
+        invoiceNumber: item?.selectedInvoice?.invoiceNumber,
+        category:
+          item?.selectedBatch?.category === 'expired'
+            ? CategoryEnum.Expired
+            : CategoryEnum.NotExpired,
+      };
+      temp = item.returnOrderLineId
+        ? { ...temp, returnOrderLineId: item.returnOrderLineId }
+        : temp;
+      if (item.comments?.length) {
+        temp = { ...temp, comments: item.comments };
+      }
+      if (isCfa) {
+        temp = { ...temp, returnType: item.returnType, status: item.status };
+      }
+      return temp;
+    });
     const newLines = lines.filter((x) => !x.returnOrderLineId).reverse();
     const oldLines = lines.filter((x) => x.returnOrderLineId);
     let payload: any = {
@@ -367,18 +367,18 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           case 'SUBMITTED':
             return isEdit
               ? actionButton(
-                  'Save Changes',
-                  colors.steelBlue.color,
-                  disableButton,
-                  () => onUpdate('IN_REVIEW'),
-                  updateResponse?.isLoading
-                )
+                'Save Changes',
+                colors.steelBlue.color,
+                disableButton,
+                () => onUpdate('IN_REVIEW'),
+                updateResponse?.isLoading
+              )
               : hoverButton(
-                  0,
-                  'Edit',
-                  SVGS.CreateIcon,
-                  () => setIsEdit && setIsEdit(true)
-                );
+                0,
+                'Edit',
+                SVGS.CreateIcon,
+                () => setIsEdit && setIsEdit(true)
+              );
           case 'IN_REVIEW':
             return isEdit ? (
               actionButton(
@@ -459,7 +459,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onBackPress = () => {
-    if (returnId === 0 && !_.isEmpty(returnLines)) {
+    if (returnId === 0 && !_.isEmpty(returnLines) && !returnLines?.some((x) => x?.quantity === 0)) {
       setOpenConfirmationModal(true);
     } else {
       goBack();
