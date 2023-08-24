@@ -10,6 +10,7 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
+  getUserPermissions,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -37,6 +38,19 @@ export interface CartButtonProps {
   tourRef?: MutableRefObject<any>;
 }
 
+const useGetIsUserPermitted = (permissions: any) => {
+  const userPermissions = useAppSelector(getUserPermissions);
+
+  if (
+    !permissions.some((item: any) => userPermissions.includes(item)) &&
+    permissions.length !== 0
+  ) {
+    return false;
+  }
+
+  return true;
+};
+
 export const CartButton: React.FC<CartButtonProps> = ({
   navigateToUploadOrderFilePath,
   navigateToSearchAndOrderPath,
@@ -45,6 +59,9 @@ export const CartButton: React.FC<CartButtonProps> = ({
   tourRef,
 }) => {
   const currentTheme = useContext(ThemeContext);
+  const isUserPermitted = useGetIsUserPermitted(
+    CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
+  );
   const { theme } = currentTheme;
 
   const activePOFiles = useAppSelector(getActivePOOrderLines);
@@ -117,7 +134,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
       </View>
     );
   };
-
+  if (!isUserPermitted) return null;
   return (
     <TouchableOpacity onPress={onPress} ref={tourRef}>
       <LinearGradient

@@ -50,6 +50,7 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
+  useGetIsUserPermitted,
   useGetLoggedInUserType,
   UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
@@ -70,6 +71,9 @@ export const ReturnsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedPrincipalName = selectedPrincipal?.spaceName;
   const [fetch, response] = useGetReturnsMutation();
+  const isUserPermittedToCreateReturn = useGetIsUserPermitted(
+    CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.permissions
+  );
 
   //State Variables
   const selectedOrderTab = location.state && location.state.selectedTab;
@@ -502,7 +506,9 @@ export const ReturnsScreen: React.FC = () => {
             setOpen: setOpenCalender,
           }}
           extraJSXElements={
-            !cfaView && selectedPrincipal.type === 'P'
+            !cfaView &&
+            selectedPrincipal.type === 'P' &&
+            !isUserPermittedToCreateReturn
               ? [
                   <CommonHeaderButtonDropdown
                     title="Create Return"

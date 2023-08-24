@@ -9,8 +9,6 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { useLocation, useNavigate } from 'react-router-dom';

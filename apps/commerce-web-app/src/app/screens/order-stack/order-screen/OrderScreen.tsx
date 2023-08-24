@@ -38,6 +38,7 @@ import {
 import {
   UseTableConfigSelector,
   useGetLoggedInUserType,
+  useGetIsUserPermitted,
 } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -56,6 +57,9 @@ export const OrderScreen: React.FC = () => {
   const location = useLocation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const isUserPermittedToCreateOrder = useGetIsUserPermitted(
+    CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
+  );
 
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -640,7 +644,8 @@ export const OrderScreen: React.FC = () => {
               'Search by Order Number, PO Number and Company Order Number',
           }}
           extraJSXElements={
-            useGetLoggedInUserType() === 'distributor'
+            useGetLoggedInUserType() === 'distributor' &&
+            isUserPermittedToCreateOrder
               ? [<CreateOrderDropdown />]
               : null
           }
