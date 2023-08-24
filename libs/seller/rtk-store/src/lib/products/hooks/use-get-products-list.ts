@@ -7,15 +7,21 @@ import {
   getSearchKey,
   StringInputItemOptions,
 } from '../../filter';
-import { getActivePOOrderLines, POLineData } from '../../orders';
+import {
+  getActivePOOrderLines,
+  getPrincipalWorkspaceDetails,
+  POLineData,
+} from '../../orders';
 import { useAppSelector } from '../../root';
 import { FetchProductsParams, Products, ProductVariants } from '../model';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
-  productsResponse: any;
+  fetchProductsResponse: any;
 }
 export const useGetProductsList = (props: useGetProductsListProps) => {
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
@@ -30,7 +36,7 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
   const [sortBy, setSortBy] = useState('');
   const [activeResponse, setActiveResponse] = useState<Products>();
 
-  const { fetchProducts, productsResponse } = props;
+  const { fetchProducts, fetchProductsResponse } = props;
   useFocusEffect(
     useCallback(() => {
       getProducts();
@@ -38,8 +44,8 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
   );
 
   useEffect(() => {
-    setResponse(productsResponse);
-  }, [productsResponse]);
+    setResponse(fetchProductsResponse);
+  }, [fetchProductsResponse]);
 
   const getData = (
     filter: {
@@ -58,11 +64,14 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
       composition == '';
     if (checkNewFilters) {
       fetchProducts({
-        workspaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
+        workspaceId:
+          selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
         params: {
           pageNo: pageNo,
           pageSize: pageSize,
-          customerId: '974389d7-e744-4945-bd6b-e758ae4e2bf6',
+          customerId:
+            selectedPrincipal.inviteId ||
+            '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
         },
         body: {
           searchKey: searchKey,

@@ -1,14 +1,56 @@
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { Strings } from '../constants';
 import { FlatList } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
 interface SearchViewProps {
   recentSearches: string[];
+  searchedResponseItems: any[];
+  searchListElement?: (item: any) => JSX.Element;
+  isLoading?: boolean;
 }
-export const SearchView: React.FC<SearchViewProps> = ({ recentSearches }) => {
+export const SearchView: React.FC<SearchViewProps> = ({
+  recentSearches,
+  searchedResponseItems,
+  searchListElement,
+  isLoading,
+}) => {
+  const getFlatListData = () => {
+    return searchedResponseItems && searchedResponseItems?.length !== 0
+      ? searchedResponseItems
+      : recentSearches;
+  };
+
+  const renderFlatListItem = () => {
+    if (
+      searchListElement &&
+      searchedResponseItems &&
+      searchedResponseItems?.length !== 0
+    ) {
+      return searchListElement;
+    }
+    return ({ item }) => (
+      <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
+        <Icon
+          name="back-in-time"
+          type="entypo"
+          color={colors['lightTheme'].grey}
+          size={16}
+        />
+        <Text
+          style={[
+            globalStyles.poppinMedium16,
+            globalStyles.mL8,
+            { color: colors['lightTheme'].grey },
+          ]}
+        >
+          {item}
+        </Text>
+      </View>
+    );
+  };
   return (
     <Animated.View
       entering={SlideInDown.duration(300)}
@@ -24,37 +66,29 @@ export const SearchView: React.FC<SearchViewProps> = ({ recentSearches }) => {
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
-        <Text
-          style={[
-            globalStyles.poppinMedium10,
-            { color: colors['lightTheme'].grey },
-          ]}
-        >
-          {Strings.RECENT_SEARCH}
-        </Text>
-        <FlatList
-          data={recentSearches}
-          showsVerticalScrollIndicator={false}
-          renderItem={({ item }) => (
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
-              <Icon
-                name="back-in-time"
-                type="entypo"
-                color={colors['lightTheme'].grey}
-                size={16}
-              />
-              <Text
-                style={[
-                  globalStyles.poppinMedium16,
-                  globalStyles.mL8,
-                  { color: colors['lightTheme'].grey },
-                ]}
-              >
-                {item}
-              </Text>
-            </View>
-          )}
-        />
+        {searchedResponseItems?.length === 0 && (
+          <Text
+            style={[
+              globalStyles.poppinMedium10,
+              { color: colors['lightTheme'].grey },
+            ]}
+          >
+            {Strings.RECENT_SEARCH}
+          </Text>
+        )}
+        {isLoading ? (
+          <ActivityIndicator
+            color={colors?.lightTheme?.grey75Opacity}
+            size={'large'}
+            style={{ ...globalStyles?.height32 }}
+          />
+        ) : (
+          <FlatList
+            data={getFlatListData()}
+            showsVerticalScrollIndicator={false}
+            renderItem={renderFlatListItem()}
+          />
+        )}
       </View>
     </Animated.View>
   );
