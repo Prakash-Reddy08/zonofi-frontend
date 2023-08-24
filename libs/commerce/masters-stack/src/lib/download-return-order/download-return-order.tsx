@@ -20,6 +20,7 @@ export const downloadReturnOrder = async ({
     includeProduct: true,
     includeInvoice: true,
     downloadContentType: 'csv',
+    includeComments: true,
   };
 
   fetch(`${baseUrl}claims/return-orders/download/${workspaceId}`, {
