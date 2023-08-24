@@ -101,7 +101,7 @@ export const TeamMemberDetailsDrawer: React.FC<
         />
       ),
       tabView: (
-        <RolesAndAccess roleId={teamMember?.teamMemberRole[0]?.id ?? ''} />
+        <RolesAndAccess permissions={teamMember?.teamMemberRole[0]?.permissions} />
       ),
     },
   ];
