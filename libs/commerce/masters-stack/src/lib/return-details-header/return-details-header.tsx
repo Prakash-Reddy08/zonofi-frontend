@@ -349,7 +349,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     const defaultButtons = (
       <>
         {hoverButton(0, 'Download', SVGS.Download, onDownload)}
-        {hoverButton(1, 'Print', SVGS.CreateIcon)}
+        {/* {hoverButton(1, 'Print', SVGS.CreateIcon)} */}
       </>
     );
 
@@ -391,7 +391,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             ) : (
               <>
                 {hoverButton(0, 'Download', SVGS.Download, onDownload)}
-                {hoverButton(1, 'Print', SVGS.Download)}
+                {/* {hoverButton(1, 'Print', SVGS.Download)} */}
                 {hoverButton(
                   2,
                   'Edit',

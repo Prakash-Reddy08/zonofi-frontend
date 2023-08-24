@@ -25,4 +25,5 @@ export const cfaDraftReturnConfig: Record<
   },
   type: { name: 'Type', sortField: '' },
   status: { name: 'Status' },
+  cfaRemarks: { name: 'CFA Remarks' },
 };
