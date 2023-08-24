@@ -97,8 +97,9 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToCreateUploadReturn: () => {
       if (userType === 'distributor') {
         return navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.UPLOAD_RETURN
+          CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.method(
+            selectedPrincipalName
+          )
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER, {
