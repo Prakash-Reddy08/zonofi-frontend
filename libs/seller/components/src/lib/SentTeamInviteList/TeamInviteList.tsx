@@ -194,7 +194,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         </View>
       }
       event="click"
-      open={openOptionsId === id}
+      open={openOptionsId === id }
       onOpen={() => setOpenOptionsId(id)}
       onClose={() => setOpenOptionsId('')}
       arrow={false}
@@ -281,6 +281,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               setSelectedMember(
                 teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
               );
+              setOpenOptionsId('')
               setModal(true);
             }}
           >
