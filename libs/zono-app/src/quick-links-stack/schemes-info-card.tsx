@@ -7,18 +7,12 @@ import { TouchableOpacity } from 'react-native';
 import { Strings } from '../constants';
 import { Scheme } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { useEffect } from 'react';
+import { SchemeTypes } from '../types';
 
-export enum SchemeTypes {
-  BUYXGETY = 'buy_x_get_y_free',
-  PRODUCTDISCOUNT = 'products_percentage_discount',
-}
 interface SchemesInfoCardProps {
   schemeItem: Scheme;
 }
 
-const ICON_SIZE_TRASH = 20;
-const ICON_SIZE_PLUS = 22;
 export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
   schemeItem,
 }) => {

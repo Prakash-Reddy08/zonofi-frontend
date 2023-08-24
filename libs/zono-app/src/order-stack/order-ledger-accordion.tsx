@@ -1,8 +1,7 @@
 import { Text, View } from 'react-native';
-import { AccordionT, AccordionTouchable } from '../common';
+import { AccordionT, AccordionTouchable, Tag } from '../common';
 import { OrderLedgerDetails } from './order-ledger-details';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
 import Animated, {
   Easing,
   useAnimatedRef,
@@ -15,9 +14,25 @@ import Animated, {
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import { mix } from '@shopify/react-native-skia';
+import { FileTypeEnum, getImportSource, getOrderStatus } from '../helpers';
 
-interface OrderLedgerAccordionProps {}
-export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = () => {
+interface OrderLedgerAccordionProps {
+  legderData: {
+    totalOrderValue: number;
+    schemeSavings: number;
+    grossOrderValue: number;
+    netOrderValue: number;
+    tax: number;
+  };
+  source?: string;
+  status?: string;
+}
+
+export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
+  legderData,
+  source,
+  status,
+}) => {
   const animatedRef = useAnimatedRef<View>();
   const open = useSharedValue(false);
   const [more, setMore] = React.useState(true);
@@ -36,54 +51,28 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = () => {
     }),
   };
 
+  const importSource = getImportSource(source, FileTypeEnum.ORDER);
+
   return (
     <>
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
-        <OrderLedgerDetails />
+        <OrderLedgerDetails legderData={legderData} />
       </AccordionT>
       <View
         style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT10]}
       >
         <View style={[globalStyles.flexRowAlCenter]}>
-          <View
-            style={[
-              globalStyles.p4,
-              globalStyles.borderRd8,
-              { backgroundColor: colors['lightTheme'].azureishWhite },
-            ]}
-          >
-            <Text
-              style={[
-                globalStyles.poppinMedium14,
-
-                {
-                  color: colors['lightTheme'].crayolaBlue,
-                },
-              ]}
-            >
-              {Strings.MAN_ORR}
-            </Text>
-          </View>
-          <View
-            style={[
-              globalStyles.p4,
-              globalStyles.borderRd8,
-              globalStyles.mL4,
-              { backgroundColor: colors['lightTheme'].paleLavender },
-            ]}
-          >
-            <Text
-              style={[
-                globalStyles.poppinMedium14,
-
-                {
-                  color: colors['lightTheme'].persianIndigo,
-                },
-              ]}
-            >
-              {Strings.STATUS_INV}
-            </Text>
-          </View>
+          <Tag
+            backgroundColor={importSource.backgroundColor}
+            textColor={importSource.color}
+            text={importSource.text}
+          />
+          <View style={[globalStyles.mL4]} />
+          <Tag
+            backgroundColor={colors['lightTheme'].paleLavender}
+            textColor={colors['lightTheme'].persianIndigo}
+            text={getOrderStatus(status)}
+          />
         </View>
         <AccordionTouchable
           animatedRef={animatedRef}

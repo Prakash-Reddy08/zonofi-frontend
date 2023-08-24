@@ -65,7 +65,8 @@
   "PTR": "PTR",
   "MRP": "MRP",
   "SCHEMES": "Schemes",
-  "BUY_X_GET_Y": "Buy X Qty, Y% off",
+  "BUY_X_GET_Y_PERCENT_OFF": "Buy X Qty, Y% off",
+  "BUY_X_GET_Y_FREE": "X + Y FREE",
   "ACTV": "Active",
   "SCHEME_AUTO_APPLIED": "Scheme is auto applied based on the quantity you buy.",
   "BASE_UNIT_PACK_SIZE": "Base Unit and Pack Size",
@@ -141,7 +142,12 @@
   "MANUAL": "Manual",
   "EMAIL": "Email",
   "NO_RETURNS": "You are yet to submit any returns",
-  "AMOUNT_RUPPES": "₹ X",
   "RETURN_AMOUNT": "Return Amount",
-  "RETURN_DETAILS": "Return Details"
+  "RETURN_DETAILS": "Return Details",
+  "CUSTOMER": "Customer",
+  "SALES": "Sales",
+  "TO_BE_ADDED": "To Be Added",
+  "UNMAPPED_PRODUCTS": "Unmapped Products",
+  "DIVISION": "Division",
+  "ORDER_DATE": "Order Date X"
 }

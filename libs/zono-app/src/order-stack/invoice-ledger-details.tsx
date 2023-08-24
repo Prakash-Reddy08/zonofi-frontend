@@ -3,9 +3,21 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { LedgerEntry } from './ledger-entry';
 import { Divider } from 'react-native-paper';
+import { getFormattedAmount } from '../helpers';
 
-interface InvoiceLedgerDetailsProps {}
-export const InvoiceLedgerDetails: React.FC<InvoiceLedgerDetailsProps> = () => {
+interface InvoiceLedgerDetailsProps {
+  legderData: {
+    totalValue: number;
+    schemeSavings: number;
+    grossValue: number;
+    netValue: number;
+    tax: number;
+  };
+}
+
+export const InvoiceLedgerDetails: React.FC<InvoiceLedgerDetailsProps> = ({
+  legderData,
+}) => {
   return (
     <View>
       <Text
@@ -19,11 +31,11 @@ export const InvoiceLedgerDetails: React.FC<InvoiceLedgerDetailsProps> = () => {
         {Strings.INVD_SUMM}
       </Text>
       <LedgerEntry
-        amount={Strings.RUPEE_X.replace('X', '4,44,500')}
+        amount={getFormattedAmount(legderData?.totalValue)}
         entry={Strings.TOTAL_INVD_VAL}
       />
       <LedgerEntry
-        amount={Strings.RUPEE_X.replace('X', '10,000')}
+        amount={getFormattedAmount(legderData?.schemeSavings)}
         entry={Strings.SCHEME_SAV}
         credit={true}
       />
@@ -31,18 +43,18 @@ export const InvoiceLedgerDetails: React.FC<InvoiceLedgerDetailsProps> = () => {
         style={[globalStyles.divider, globalStyles.mT8, globalStyles.mB8]}
       />
       <LedgerEntry
-        amount={Strings.RUPEE_X.replace('X', '4,34,500')}
+        amount={getFormattedAmount(legderData?.grossValue)}
         entry={Strings.GROSS_INVD_VAL}
       />
       <LedgerEntry
-        amount={Strings.RUPEE_X.replace('X', '34,500')}
+        amount={getFormattedAmount(legderData?.tax)}
         entry={Strings.TAX}
       />
       <Divider
         style={[globalStyles.divider, globalStyles.mT8, globalStyles.mB8]}
       />
       <LedgerEntry
-        amount={Strings.RUPEE_X.replace('X', '4,34,500')}
+        amount={getFormattedAmount(legderData?.netValue)}
         entry={Strings.NET_INVD_VAL}
       />
       <Divider

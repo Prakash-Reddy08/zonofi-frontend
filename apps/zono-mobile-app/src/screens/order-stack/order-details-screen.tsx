@@ -9,63 +9,29 @@ import {
 import { OrderStackNavProps } from '../../navigation';
 import {
   IconButtonGroup,
+  ListInputItemOptions,
   OrderInformationDetailsCard,
   OrderedProductsListItem,
   Strings,
   SvgStepperElement,
   colors,
+  getSelectedFilterIds,
   globalStyles,
+  titleTruncate,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { BlurView } from '@react-native-community/blur';
-
-const DATA = [
-  {
-    name: 'Johnson baby shampoo 100ml',
-    code: 'TMNQPKJNCKSN',
-    tag: 'Medicine',
-    promotionType: 'free',
-    promotion: '9 + 1 FREE',
-    freeQty: 5,
-    promotionPrice: 1415,
-    invoicedItems: 45,
-    invoicedAmt: 15027,
-    pts: 283,
-    qty: 50,
-    gstPercent: 12,
-    gstPrice: 2992,
-  },
-  {
-    name: 'Johnson baby shampoo 100ml',
-    code: 'TMNQPKJNCKSN',
-    tag: 'Medicine',
-    promotionType: 'buy_x',
-    promotion: Strings.BUY_X_GET_Y.replace('X', '60').replace('Y', '5'),
-    discount: 5,
-    promotionPrice: 215,
-    invoicedItems: 45,
-    invoicedAmt: 15027,
-    pts: 283,
-    qty: 50,
-    gstPercent: 12,
-    gstPrice: 2992,
-  },
-  {
-    name: 'Johnson baby shampoo 100ml',
-    code: 'TMNQPKJNCKSN',
-    tag: 'Medicine',
-    invoicedItems: 45,
-    invoicedAmt: 15027,
-    pts: 283,
-    qty: 50,
-    gstPercent: 12,
-    gstPrice: 2992,
-  },
-];
+import {
+  getAppliedFilters,
+  getPrincipalWorkspaceDetails,
+  getSearchKey,
+  useAppSelector,
+  useGetOrderDetailsMutation,
+} from '@zonofi/seller-rtk-store';
 
 const svgPaths = [
   {
@@ -116,7 +82,9 @@ const svgPaths = [
 ];
 export const OrderDetailsScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
-> = () => {
+> = ({ route }) => {
+  const orderId = route?.params?.id;
+
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -152,11 +120,63 @@ export const OrderDetailsScreen: React.FC<
       </TouchableOpacity>
     );
   };
+
   const handleCheckboxPress = () => {
     setChecked((prev) => {
       return !prev;
     });
   };
+
+  const [fetch, response] = useGetOrderDetailsMutation();
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const searchTerm = useAppSelector(getSearchKey);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = selectedPrincipal?.sellerId;
+  const cfaView = selectedPrincipal.isCfa;
+
+  const [sortBy, setSortBy] = useState('pts');
+  const [sortDirection, setSortDirection] = useState('DESC');
+
+  useEffect(() => {
+    const selectedScheme = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.scheme
+    )[0];
+    const selectedInvoice = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.invoice
+    )[0];
+    const divisionIds = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.divisions
+    );
+
+    const filter = {
+      ...(selectedScheme ? { scheme: selectedScheme } : {}),
+      ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
+      divisionIds,
+    };
+
+    const body = {
+      filter,
+      searchKey: searchTerm,
+      includeInvoice: true,
+      includeTax: true,
+      ...(cfaView ? { includeCustomer: true } : {}),
+      includePromotions: true,
+      sortBy,
+      sortDirection,
+    };
+
+    fetch({
+      workspaceId,
+      // workspaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
+      orderId,
+      dispatchFilters: Object.keys(appliedFilters).length === 0,
+      body,
+    });
+  }, [selectedPrincipal, appliedFilters, searchTerm, orderId]);
+
   return (
     <ScrollView
       style={[
@@ -164,7 +184,7 @@ export const OrderDetailsScreen: React.FC<
         { backgroundColor: colors['lightTheme'].brightGray },
       ]}
     >
-      <OrderInformationDetailsCard />
+      <OrderInformationDetailsCard summary={response?.data} />
       <IconButtonGroup onFirstItemPress={handlePresentModalPress} />
       {
         <View
@@ -201,21 +221,27 @@ export const OrderDetailsScreen: React.FC<
             </View>
           </View>
           <Divider style={[globalStyles.divider]} />
-          {DATA.map((val) => (
+          {response?.data?.lines?.map((item) => (
             <OrderedProductsListItem
-              code={val.code}
-              gstPercent={val.gstPercent}
-              gstPrice={val.gstPrice}
-              invoicedAmt={val.invoicedAmt}
-              name={val.name}
-              pts={val.pts}
-              qty={val.qty}
-              tag={val.tag}
-              discount={val.discount}
-              freeQty={val.freeQty}
-              promotion={val.promotion}
-              promotionPrice={val.promotionPrice}
-              promotionType={val.promotionType}
+              code={item.productVariant?.sku}
+              gstPercent={
+                item.taxLines && !_.isEmpty(item.taxLines)
+                  ? Number(item.taxLines[0]?.taxCategory.split('-')[1])
+                  : 0
+              }
+              gstPrice={Number(item.linePriceWithTax) - Number(item.linePrice)}
+              orderedAmt={Number(item.proratedLinePriceWithTax)}
+              invoicedAmt={Number(item?.invoiceLineSummary?.totalAmount)}
+              name={titleTruncate(
+                item?.productVariant?.translations[0]?.name ?? '-',
+                20
+              )}
+              pts={Number(item.unitPrice)}
+              qty={item.quantity}
+              tag={item.divisionName}
+              promotionId={item.promotionIds}
+              promotionPrice={Number(item.discountedLinePrice)}
+              invoicedItems={item?.invoiceLineSummary?.totalQty}
             />
           ))}
         </View>

@@ -1,112 +1,92 @@
-import {
-  Dimensions,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
-  CfaDivisionListItem,
   HeaderWithSub,
   IconButtonGroup,
   InvoiceLedgerAccordion,
-  OrderLedgerAccordion,
+  ListInputItemOptions,
   OrderLedgerDetails,
-  OrderedProductsListItem,
-  SVGS,
+  PoLinesList,
   SearchBar,
   Strings,
   colors,
+  getSelectedFilterIds,
   globalStyles,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import React from 'react';
-import _ from 'lodash';
+import React, { useEffect, useState } from 'react';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-
-const DATA = [
-  {
-    name: 'Johnson baby shampoo 100ml',
-    code: 'TMNQPKJNCKSN',
-    tag: 'Medicine',
-    promotionType: 'free',
-    promotion: '9 + 1 FREE',
-    freeQty: 5,
-    promotionPrice: 1415,
-    invoicedItems: 45,
-    invoicedAmt: 15027,
-    pts: 283,
-    qty: 50,
-    gstPercent: 12,
-    gstPrice: 2992,
-  },
-  {
-    name: 'Johnson baby shampoo 100ml',
-    code: 'TMNQPKJNCKSN',
-    tag: 'Medicine',
-    promotionType: 'buy_x',
-    promotion: Strings.BUY_X_GET_Y.replace('X', '60').replace('Y', '5'),
-    discount: 5,
-    promotionPrice: 215,
-    invoicedItems: 45,
-    invoicedAmt: 15027,
-    pts: 283,
-    qty: 50,
-    gstPercent: 12,
-    gstPrice: 2992,
-  },
-  {
-    name: 'Johnson baby shampoo 100ml',
-    code: 'TMNQPKJNCKSN',
-    tag: 'Medicine',
-    invoicedItems: 45,
-    invoicedAmt: 15027,
-    pts: 283,
-    qty: 50,
-    gstPercent: 12,
-    gstPrice: 2992,
-  },
-];
-
-const CFAS = [
-  {
-    name: 'Aditi Khanapur',
-    skus: 3,
-    orderId: '#4IXIYFH',
-    status: 'Submitted',
-  },
-  {
-    name: 'Harman Agrawal',
-    skus: 1,
-    orderId: '#4IXIYFH',
-    status: 'Acknowledged By CFA',
-  },
-  {
-    name: 'Hirsha Nair',
-    skus: 2,
-    orderId: '#4IXIYFH',
-    status: 'Invoiced',
-  },
-  {
-    name: 'Vaibhav Koppad',
-    skus: 4,
-    orderId: '#WF738RZ',
-    status: 'Billed',
-  },
-];
+  getAppliedFilters,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useGetTrackPODetailsMutation,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 export const TrackPODetailsScreen: React.FC<
   OrderStackNavProps<'TrackPODetailsScreen'>
-> = () => {
+> = ({ route }) => {
+  const poFileId = route?.params?.id;
   const [searchMode, setSearchMode] = React.useState(false);
+  const [fetch, response] = useGetTrackPODetailsMutation();
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const principalWorkspaceDetails = useAppSelector(
+    getPrincipalWorkspaceDetails
+  );
+  const workspaceId = principalWorkspaceDetails?.sellerId;
+  const [sortDirection, setSortDirection] = useState('DESC');
+  const [sortBy, setSortBy] = useState('pts');
+
+  useEffect(() => {
+    if (workspaceId && poFileId) {
+      fetch({
+        workspaceId,
+        // workspaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
+        body: {
+          pofileId: poFileId,
+          includeInvoice: true,
+          includePromotion: true,
+          includeTax: true,
+          filter: {
+            divisionIds: getSelectedFilterIds(
+              appliedFilters,
+              ListInputItemOptions.divisions
+            ),
+            status: getSelectedFilterIds(
+              appliedFilters,
+              ListInputItemOptions.orderStatus
+            ),
+            scheme:
+              getSelectedFilterIds(
+                appliedFilters,
+                ListInputItemOptions.scheme
+              )?.[0] ?? '',
+            invoice:
+              getSelectedFilterIds(
+                appliedFilters,
+                ListInputItemOptions.invoice
+              )?.[0] ?? '',
+          },
+          searchKey: '',
+          sortBy,
+          sortDirection,
+        },
+        dispatchFilters: Object.keys(appliedFilters)?.length === 0,
+      });
+    }
+  }, [
+    workspaceId,
+    poFileId,
+    sortDirection,
+    sortBy,
+    appliedFilters,
+    sortDirection,
+  ]);
+
   return (
     <View style={[globalStyles.flex1]}>
       <ScrollView
@@ -129,8 +109,13 @@ export const TrackPODetailsScreen: React.FC<
           <View style={[globalStyles.flexRowAlCenter]}>
             <View style={[globalStyles.flex1]}>
               <HeaderWithSub
-                header="Order Date 27/04/2023"
-                sub="#4IXIYFH"
+                header={Strings.ORDER_DATE_X.replace(
+                  'X',
+                  response?.data?.uploadedDate
+                    ? moment(response?.data?.uploadedDate).format('DD/MM/YYYY')
+                    : '-'
+                )}
+                sub={response?.data?.poNumber || '-'}
                 subColor={colors['lightTheme'].crayolaBlue}
                 subFontStyle={globalStyles.poppinSemiBold16}
                 subPositionEnd={false}
@@ -142,7 +127,7 @@ export const TrackPODetailsScreen: React.FC<
                     { color: colors['lightTheme'].grey },
                   ]}
                 >
-                  Order by
+                  {Strings.ORDER_BY}
                 </Text>
 
                 <TouchableOpacity
@@ -154,7 +139,7 @@ export const TrackPODetailsScreen: React.FC<
                       { color: colors['lightTheme'].brandiesBlue },
                     ]}
                   >
-                    Ojaswini Kurabar
+                    {response?.data?.userName || '-'}
                   </Text>
                   <Icon
                     name="right"
@@ -169,7 +154,7 @@ export const TrackPODetailsScreen: React.FC<
             <View style={[globalStyles.flex1]}>
               <HeaderWithSub
                 header={Strings.NO_OF_ORDERS}
-                sub="10"
+                sub={response?.data?.skuCount}
                 subFontStyle={globalStyles.poppinMedium16}
                 subPositionEnd={false}
               />
@@ -196,8 +181,36 @@ export const TrackPODetailsScreen: React.FC<
           <Divider
             style={[globalStyles.divider, globalStyles.mT20, globalStyles.mB20]}
           />
-          <OrderLedgerDetails />
-          <InvoiceLedgerAccordion />
+          <OrderLedgerDetails
+            legderData={{
+              totalOrderValue:
+                Number(response?.data?.totalWithTax) -
+                Number(response?.data?.tax) +
+                Number(response?.data?.discount),
+              schemeSavings: Number(response?.data?.discount),
+              grossOrderValue:
+                Number(response?.data?.totalWithTax) -
+                Number(response?.data?.tax),
+              netOrderValue: Number(response?.data?.totalWithTax),
+              tax: Number(response?.data?.tax),
+            }}
+          />
+          <InvoiceLedgerAccordion
+            legderData={{
+              totalOrderValue:
+                Number(response?.data?.invoiceSummary?.totalAmount) +
+                Number(response?.data?.invoiceSummary?.discount),
+              schemeSavings: Number(response?.data?.invoiceSummary?.discount),
+              grossOrderValue: Number(
+                response?.data?.invoiceSummary?.totalAmount
+              ),
+              netOrderValue:
+                Number(response?.data?.invoiceSummary?.totalAmount) +
+                Number(response?.data?.invoiceSummary?.taxAmount),
+              tax: Number(response?.data?.invoiceSummary?.taxAmount),
+            }}
+            source={response?.data?.importSource}
+          />
         </View>
         <IconButtonGroup />
         <View
@@ -239,33 +252,7 @@ export const TrackPODetailsScreen: React.FC<
             </View>
           </View>
           <Divider style={[globalStyles.divider]} />
-          {CFAS.map((val) => {
-            return (
-              <CfaDivisionListItem
-                list={DATA.map((val) => (
-                  <OrderedProductsListItem
-                    code={val.code}
-                    gstPercent={val.gstPercent}
-                    gstPrice={val.gstPrice}
-                    invoicedAmt={val.invoicedAmt}
-                    name={val.name}
-                    pts={val.pts}
-                    qty={val.qty}
-                    tag={val.tag}
-                    discount={val.discount}
-                    freeQty={val.freeQty}
-                    promotion={val.promotion}
-                    promotionPrice={val.promotionPrice}
-                    promotionType={val.promotionType}
-                  />
-                ))}
-                name={val.name}
-                orderId={val.orderId}
-                skuCount={val.skus}
-                status={val.status}
-              />
-            );
-          })}
+          <PoLinesList data={response?.data?.lines} />
         </View>
       </ScrollView>
       {searchMode && (
@@ -331,33 +318,7 @@ export const TrackPODetailsScreen: React.FC<
                 ]}
               />
               <View style={[globalStyles.mH8]}>
-                {CFAS.map((val) => {
-                  return (
-                    <CfaDivisionListItem
-                      list={DATA.map((val) => (
-                        <OrderedProductsListItem
-                          code={val.code}
-                          gstPercent={val.gstPercent}
-                          gstPrice={val.gstPrice}
-                          invoicedAmt={val.invoicedAmt}
-                          name={val.name}
-                          pts={val.pts}
-                          qty={val.qty}
-                          tag={val.tag}
-                          discount={val.discount}
-                          freeQty={val.freeQty}
-                          promotion={val.promotion}
-                          promotionPrice={val.promotionPrice}
-                          promotionType={val.promotionType}
-                        />
-                      ))}
-                      name={val.name}
-                      orderId={val.orderId}
-                      skuCount={val.skus}
-                      status={val.status}
-                    />
-                  );
-                })}
+                <PoLinesList data={response?.data?.lines} />
               </View>
             </View>
           </ScrollView>

@@ -33,7 +33,7 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.BUY_X_GET_Y.replace('X', qty.toString()).replace(
+          {Strings.BUY_X_GET_Y_PERCENT_OFF.replace('X', qty.toString()).replace(
             'Y',
             discount.toString()
           )}

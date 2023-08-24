@@ -985,7 +985,8 @@ export interface PoFile {
   status: string;
   invoice: InvoiceData;
   lines?: POLineData[];
-  // orderLines?: POLineData[];
+  orderState?: string;
+  createdBy?: string;
 }
 
 export interface InvoiceData {

@@ -8,13 +8,17 @@ import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { OrderData } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
-import { OrderStatusEnum } from '../types';
-import { FileTypeEnum, getImportSource } from '../helpers';
+import {
+  FileTypeEnum,
+  getFormattedAmount,
+  getImportSource,
+  getOrderStatus,
+} from '../helpers';
 
 interface LatestOrderCardProps {
   orderItem: OrderData;
   isLatest: boolean;
-  onPress?: () => void;
+  onPress?: (id) => void;
 }
 
 const ICON_SIZE = 12;
@@ -23,17 +27,6 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
   isLatest = true,
   onPress,
 }) => {
-  const getOrderStatus = (status: string) => {
-    switch (status?.toUpperCase()) {
-      case OrderStatusEnum.SUBMITTEDBYCUSTOMER:
-        return Strings.SUBMITTED;
-      case OrderStatusEnum.APPROVED:
-        return Strings.APPROVED_BY_CFA;
-      default:
-        return status;
-    }
-  };
-
   const importSource = getImportSource(
     orderItem?.poFile?.importSource,
     FileTypeEnum.ORDER
@@ -41,7 +34,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
 
   return (
     <ThreeVerticalSectionsCard
-      onPress={onPress}
+      onPress={() => onPress(orderItem?.id)}
       firstSection={
         <>
           {isLatest && (
@@ -138,7 +131,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
           />
           <HeaderWithSub
             header={Strings.ORDER_AMOUNT}
-            sub={Math.round(Number(orderItem?.totalWithTax))?.toString()}
+            sub={getFormattedAmount(Number(orderItem?.totalWithTax || '0'))}
           />
         </View>
       }
@@ -147,6 +140,13 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
           style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
         >
           <View style={[globalStyles.flexRowAlCenter]}>
+            <Icon
+              size={ICON_SIZE}
+              type="font-awesome"
+              name="circle"
+              color={importSource.color}
+              style={globalStyles.mR4}
+            />
             <Text
               style={[
                 globalStyles.poppinMedium14,
@@ -155,13 +155,6 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                 },
               ]}
             >
-              <Icon
-                size={ICON_SIZE}
-                type="font-awesome"
-                name="circle"
-                color={importSource.color}
-                style={globalStyles.mR4}
-              />
               {importSource.text}
             </Text>
             <Icon

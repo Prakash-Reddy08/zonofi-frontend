@@ -67,3 +67,8 @@ export enum ReturnStatusEnum {
   DRAFT = 'DRAFT',
   INREVIEW = 'IN_REVIEW',
 }
+
+export enum SchemeTypes {
+  BUYXGETY = 'buy_x_get_y_free',
+  PRODUCTDISCOUNT = 'products_percentage_discount',
+}
