@@ -8,11 +8,16 @@ interface Props {
   toPay: number;
   totalCreditLimit: number;
 }
-export const SummaryDetailCard: React.FC<Props> = ({toPay, totalCreditLimit}) => {
+
+export const SummaryDetailCard: React.FC<Props> = ({
+  toPay,
+  totalCreditLimit,
+}) => {
   const { theme } = useContext(ThemeContext);
-//   const totalCreditLimit = 100000;
-//   const toPay = 40500;
-  const creditLimitUsedPercentage = `${(toPay / totalCreditLimit) * 100}%`;
+  const creditLimitUsedPercentage =
+    totalCreditLimit === 0
+      ? '0%'
+      : `${((toPay / totalCreditLimit) * 100).toFixed(2)}%`;
   return (
     <View
       style={{
