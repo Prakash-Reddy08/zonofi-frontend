@@ -1,7 +1,5 @@
 import React, { useContext, useState, useRef } from 'react';
 import {
-  useLazyGetRolesAndPermissionsQuery,
-  useLazyGetRoleByIDsQuery,
   MemberRole,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -12,18 +10,15 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import { ThemeContext, Button, fontConfig, colors } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../Assets';
 
 interface RolesAndAccessProps {
-  roleId: string;
+  permissions: MemberRole[];
 }
 
-export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleId }) => {
-  const [getRolesAndPermisions, RolesAndPermisionsResponse] =
-    useLazyGetRolesAndPermissionsQuery();
-  const [getRoles, rolesResponse] = useLazyGetRoleByIDsQuery();
+export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ permissions}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [filteredAccessList, setFilteredAccessList] = useState<MemberRole[]>(
@@ -35,22 +30,13 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleId }) => {
   const accessList =
     filteredAccessList?.length > 0
       ? filteredAccessList
-      : rolesResponse?.data?.length > 0
-      ? rolesResponse?.data[0].permissions
+      : permissions?.length > 0
+      ? permissions
       : [];
 
-  const handleKeyDown = () => {};
-
   React.useEffect(() => {
-    getRoles({ roleIds: roleId });
-    getRolesAndPermisions({
-      includePermissions: true,
-    });
-  }, []);
-
-  React.useEffect(() => {
-    if (rolesResponse?.data?.length > 0) {
-      const filteredList = rolesResponse?.data[0].permissions?.filter((x) =>
+    if (permissions?.length > 0) {
+      const filteredList = permissions?.filter((x) =>
         x.code
           .toLowerCase()
           .includes(searchInput?.toLowerCase().replace(' ', ''))
@@ -62,18 +48,18 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleId }) => {
   }, [searchInput]);
 
   const fullAccess =
-    rolesResponse?.data?.length > 0
-      ? rolesResponse?.data[0].permissions?.length
+  permissions?.length > 0
+      ? permissions?.length
       : 0;
   const readAccess =
-    rolesResponse?.data?.length > 0
-      ? rolesResponse?.data[0].permissions?.filter((x) =>
+  permissions?.length > 0
+      ? permissions?.filter((x) =>
           x?.slug?.includes('read')
         )?.length
       : 0;
   const writeAccess =
-    rolesResponse?.data?.length > 0
-      ? rolesResponse?.data[0].permissions?.filter((x) =>
+  permissions?.length > 0
+      ? permissions?.filter((x) =>
           x?.slug?.includes('write')
         )?.length
       : 0;
@@ -161,7 +147,6 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleId }) => {
             color: theme.text.primary,
             ...theme.fontConfig.semiBold,
           }}
-          onKeyPress={(e) => e.nativeEvent.key === 'Enter' && handleKeyDown()}
           onChangeText={(text) => setSearchInput(text)}
           ref={inputRef}
           placeholder={'Search by role name'}
@@ -196,7 +181,7 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleId }) => {
         contentContainerStyle={[styles.container2]}
         scrollEnabled={true}
       >
-        {rolesResponse?.data?.length > 0 &&
+        {permissions?.length > 0 &&
           accessList?.map((item: MemberRole) =>
             renderPermissionItem(item)
           )}
