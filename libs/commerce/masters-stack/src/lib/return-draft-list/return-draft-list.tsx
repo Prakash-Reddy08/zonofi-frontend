@@ -17,9 +17,11 @@ import {
 } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
+  CategoryEnum,
   ColumnConfig,
   ColumnKey,
   ReturnOrderLineStatusEnum,
+  ReturnTypeEnum,
   ThemeContext,
   colors,
   getFormattedAmount,
@@ -56,7 +58,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   const [productId, setProductId] = useState(0);
 
   const getStatusIconStyle = (type: string) => {
-    if (type === ReturnOrderLineStatusEnum.Accepted) {
+
+    if (type?.toLowerCase() === ReturnOrderLineStatusEnum.Accepted?.toLowerCase()) {
       return { icon: SVGS.AcceptTick, color: theme.status.success };
     } else {
       return { icon: SVGS.RejectCross, color: theme.status.danger };
@@ -83,11 +86,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
   const columns = useReactTableCell(
     columnConfig,
-    () => {},
+    () => ({}),
     '',
-    () => {},
+    () => ({}),
     '',
-    () => {}
+    () => ({})
   );
 
   const onAddChild = (parentData: CreateReturnData, parentIndex: number) => {
@@ -262,7 +265,10 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             return x;
           }
           case 'type':
-            return { ...x, returnType: selectedId };
+            {
+              const categoryEnum = findEnumKeyIgnoreCase(CategoryEnum, x.selectedBatch.category);
+              return { ...x, returnType: selectedId, status: statusLookupTable[categoryEnum]?.[selectedId as ReturnTypeEnum] || ReturnOrderLineStatusEnum.Accepted };
+            }
           case 'status':
             return { ...x, status: selectedId };
           default:
@@ -272,6 +278,31 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       return x;
     });
     setData(temp);
+  };
+  function findEnumKeyIgnoreCase<T extends object>(enumObject: T, target: string): T[keyof T] {
+    const keys = Object.keys(enumObject) as (keyof T)[];
+    const foundKey = keys.find((key) => String(key).toLowerCase() === target.toLowerCase());
+    return foundKey === undefined ? enumObject[keys[0]] : enumObject[foundKey];
+  }
+
+  const statusLookupTable: Record<CategoryEnum, Partial<Record<ReturnTypeEnum, string>>> = {
+    [CategoryEnum.NotExpired]: {
+      [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
+      [ReturnTypeEnum.IncorrectProduct]: ReturnOrderLineStatusEnum.Rejected,
+      [ReturnTypeEnum.RejectedByPolicy]: ReturnOrderLineStatusEnum.Rejected,
+      [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
+      [ReturnTypeEnum.NotReceived]: ReturnOrderLineStatusEnum.Rejected,
+      [ReturnTypeEnum.NonDamaged]: ReturnOrderLineStatusEnum.Accepted,
+    },
+    [CategoryEnum.Expired]: {
+      [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
+      [ReturnTypeEnum.PurchaseReturn]: ReturnOrderLineStatusEnum.Accepted,
+      [ReturnTypeEnum.RejectedByPolicy]: ReturnOrderLineStatusEnum.Rejected,
+      [ReturnTypeEnum.NearExpiry]: ReturnOrderLineStatusEnum.Accepted,
+      [ReturnTypeEnum.IncorrectProduct]: ReturnOrderLineStatusEnum.Rejected,
+      [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
+      [ReturnTypeEnum.NotReceived]: ReturnOrderLineStatusEnum.Rejected,
+    },
   };
 
   const deleteReturnLine = (id: string | number) => {
@@ -305,11 +336,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
         const batchList = item?.batches?.map((x) => {
           return { id: x.id, mainText: x.batchCode };
         }) || [
-          {
-            id: item?.selectedBatch?.id,
-            mainText: item?.selectedBatch?.batchCode,
-          },
-        ];
+            {
+              id: item?.selectedBatch?.id,
+              mainText: item?.selectedBatch?.batchCode,
+            },
+          ];
         const invoiceList = item.selectedBatch?.invoiceLines?.map((x) => {
           return { id: x.invoiceId, mainText: x.invoiceNumber };
         });
@@ -351,25 +382,25 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           ),
           pts: getFormattedAmount(
             item?.selectedInvoice?.listPrice ||
-              Number(item?.selectedBatch?.listPrice)
+            Number(item?.selectedBatch?.listPrice)
           ),
           invoiceNumber: isEdit
             ? _.isEmpty(item.selectedBatch?.invoiceLines)
               ? {
-                  default: item?.selectedInvoice?.invoiceNumber,
-                  handleChange: (text: string, id: number) =>
-                    handleChange(text, id, 'invoice'),
-                  placeHolder: 'Enter invoice no.',
-                }
+                default: item?.selectedInvoice?.invoiceNumber,
+                handleChange: (text: string, id: number) =>
+                  handleChange(text, id, 'invoice'),
+                placeHolder: 'Enter invoice no.',
+              }
               : {
-                  list: invoiceList,
-                  selectedValue: {
-                    id: item?.selectedInvoice?.invoiceId,
-                    mainText: item?.selectedInvoice?.invoiceNumber,
-                  },
-                  onSelect: (id: number, selectedId: string) =>
-                    handleSelect(id, selectedId, 'invoice'),
-                }
+                list: invoiceList,
+                selectedValue: {
+                  id: item?.selectedInvoice?.invoiceId,
+                  mainText: item?.selectedInvoice?.invoiceNumber,
+                },
+                onSelect: (id: number, selectedId: string) =>
+                  handleSelect(id, selectedId, 'invoice'),
+              }
             : item?.selectedInvoice?.invoiceNumber || '-',
           category:
             item?.selectedBatch?.category === 'expired' ? (
@@ -379,11 +410,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             ),
           quantity: isEdit
             ? {
-                default: item?.quantity ?? 0,
-                handleChange: (text: string, id: number) =>
-                  handleChange(text, id, 'returnQty'),
-                type: 'number',
-              }
+              default: item?.quantity ?? 0,
+              handleChange: (text: string, id: number) =>
+                handleChange(text, id, 'returnQty'),
+              type: 'number',
+            }
             : item?.quantity ?? 0,
           categoryExpiry: [
             item?.selectedBatch?.category === 'expired' ? (
@@ -410,7 +441,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 source={{
                   uri: getStatusIconStyle(
                     statusList.find((x) => x.id === item.status)?.mainText ||
-                      statusList[0].mainText
+                    statusList[0].mainText
                   ).icon,
                   height: 12,
                   width: 12,
@@ -422,7 +453,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   fontSize: 10,
                   color: getStatusIconStyle(
                     statusList.find((x) => x.id === item.status)?.mainText ||
-                      statusList[0].mainText
+                    statusList[0].mainText
                   ).color,
                   lineHeight: 16,
                 }}
@@ -434,15 +465,15 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           ),
           type: isEdit
             ? {
-                list: typeList(item?.selectedBatch?.category),
-                disable: true,
-                selectedValue:
-                  typeList(item?.selectedBatch?.category).find(
-                    (x) => x.id === item.returnType
-                  ) || typeList(item?.selectedBatch?.category)[0],
-                onSelect: (id: number, selectedId: string) =>
-                  handleSelect(id, selectedId, 'type'),
-              }
+              list: typeList(item?.selectedBatch?.category),
+              disable: true,
+              selectedValue:
+                typeList(item?.selectedBatch?.category).find(
+                  (x) => x.id === item.returnType
+                ) || typeList(item?.selectedBatch?.category)[0],
+              onSelect: (id: number, selectedId: string) =>
+                handleSelect(id, selectedId, 'type'),
+            }
             : getReturnType(item?.returnType || ''),
           actions: (
             <TouchableOpacity
