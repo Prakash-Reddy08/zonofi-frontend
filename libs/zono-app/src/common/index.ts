@@ -9,5 +9,4 @@ export * from './icon-button-group';
 export * from './checkbox';
 export * from './checkbox-item';
 export * from './radio-button-item';
-export * from './smart-filter';
 export * from './blur-background';
