@@ -156,6 +156,13 @@ export const returnsApi = Api.injectEndpoints({
           })
           .catch((error) => console.log(error));
       },
+      transformResponse: (response: FetchReturnOrderDetailsResponse) => {
+        const sortedLines = [...(response.lines || [])].sort((a, b) => b.id - a.id);
+        return {
+          ...response,
+          lines: sortedLines
+        };
+      }
     }),
     batchSearch: builder.mutation<BatchSearchResponse[], BatchSearchRequest>({
       query(arg) {

@@ -119,12 +119,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
 
       temp = response.reduce<CreateReturnData[]>((acc, item) => {
         const { productVariantId, batchCode, invoiceLines, category } = item;
-        let index = acc.findIndex(
+        const index = acc.findIndex(
           (x) => x.productVariant.id === productVariantId
         );
 
         if (index === -1) {
-          index = acc.length;
+          //index = acc.length;
           const newReturnData: CreateReturnData = {
             id: index,
             batches: [],
@@ -222,8 +222,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             ).includes(x.status)
               ? x.status
               : x.selectedBatch.category === 'E'
-              ? ReturnOrderLineStatusEnum.Accepted
-              : ReturnOrderLineStatusEnum.Rejected,
+                ? ReturnOrderLineStatusEnum.Accepted
+                : ReturnOrderLineStatusEnum.Rejected,
           };
         });
         setReturnLines(temp);
@@ -299,9 +299,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               color: theme.status.danger,
             }}
           >
-            {`These ${
-              selectedCategory === 'batch' ? 'batches' : 'products'
-            } are not found:`}
+            {`These ${selectedCategory === 'batch' ? 'batches' : 'products'
+              } are not found:`}
           </Text>
           {remainingSearchKeys?.map((item: string) => (
             <Tag style={theme.searchKeyTags} label={item} />
