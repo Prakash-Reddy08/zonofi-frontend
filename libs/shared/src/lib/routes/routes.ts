@@ -175,7 +175,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/principal/:principal/schemes',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/schemes`,
-    permissions: [],
+    permissions: ['promotion_read'],
   },
   ORDERS_LIST: {
     path: '/admin/principal/:principal/orders',
@@ -187,13 +187,13 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/principal/:principal/orders/:id',
     method: (id: number, principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/orders/${id}`,
-    permissions: [],
+    permissions: ['order_read'],
   },
   TRACK_PO_LIST: {
     path: '/admin/principal/:principal/orders/trak-po',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/track-po`,
-    permissions: [],
+    permissions: ['po_read'],
   },
   TRACK_PO_VIEW_DETAILS: {
     path: '/admin/principal/:principal/orders/track-po/:id',
@@ -201,7 +201,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/orders/track-po/${id}`,
-    permissions: [],
+    permissions: ['po_read'],
   },
   MANUAL_ORDER: {
     path: '/admin/principal/:principal/place-order/manual',
@@ -209,7 +209,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/place-order/manual`,
-    permissions: [],
+    permissions: ['order_write'],
   },
   UPLOAD_ORDER: {
     path: '/admin/principal/:principal/place-order/upload',
@@ -217,13 +217,13 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/place-order/upload`,
-    permissions: [],
+    permissions: ['order_write'],
   },
   RETURNS_LIST: {
     path: '/admin/principal/:principal/returns',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/returns`,
-    permissions: [],
+    permissions: ['claim_read'],
   },
   MANUAL_RETURN: {
     path: '/admin/principal/:principal/create-return/manual',
@@ -231,13 +231,13 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/create-return/manual`,
-    permissions: [],
+    permissions: ['return_write'],
   },
   RETURNS_VIEW_DETAILS: {
     path: '/admin/principal/:principal/returns/:id',
     method: (id: number, principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/returns/${id}`,
-    permissions: [],
+    permissions: ['return_read'],
   },
   UPLOAD_RETURN: {
     path: '/admin/principal/:principal/create-return/upload',
@@ -245,7 +245,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/create-return/upload`,
-    permissions: [],
+    permissions: ['return_write'],
   },
 };
 
