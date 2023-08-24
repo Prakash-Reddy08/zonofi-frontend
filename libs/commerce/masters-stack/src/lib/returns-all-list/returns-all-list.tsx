@@ -72,11 +72,11 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
               fontSize: 16,
               color: theme.table.underline,
               ...theme.fontConfig.regular,
-              textDecorationLine: item?.refOrderNumber ? 'underline' : 'none',
+              textDecorationLine: 'underline',
             }}
             onPress={() => handleNavigate(item?.id, item?.customerId)}
           >
-            {item?.refOrderNumber ? item?.refOrderNumber : '-'}
+            {item?.refOrderNumber ? item?.refOrderNumber : '<Not Available>'}
           </Text>,
           !_.isEmpty(item?.importSource) ? (
             <View style={{ marginLeft: -4, marginTop: 5 }}>
@@ -89,15 +89,15 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
         importSource: item?.importSource,
         returnAmt: getFormattedAmount(Number(item?.grossTotal)),
         customerName: {
-          companyName: !_.isEmpty(item?.createdByName)
-            ? item?.createdByName
+          companyName: !_.isEmpty(item?.customerName)
+            ? item?.customerName
             : '-',
           profilePic: '',
           status: '',
           onClick: () => {},
         },
         cfaName: {
-          companyName: !_.isEmpty(item?.customerName) ? item?.customerName : '-',
+          companyName: !_.isEmpty(item?.cfaName) ? item?.cfaName : '-',
           profilePic: '',
           status: '',
           onClick: () => {},

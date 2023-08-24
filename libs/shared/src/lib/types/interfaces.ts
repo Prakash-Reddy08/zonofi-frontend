@@ -366,6 +366,14 @@ export type CustomerDraftReturnColumnKey =
   | 'category'
   | 'quantity';
 
+export type LedgerColumnKey =
+  | 'documentNumber'
+  | 'date'
+  | 'documentType'
+  | 'credited'
+  | 'debited'
+  | 'balance';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -397,7 +405,8 @@ export type TableKey =
   | 'customerReturnDetails'
   | 'customerDraftReturn'
   | 'customerManualReturn'
-  | 'teamInvites';
+  | 'teamInvites'
+  | 'ledger';
 
 export type BankAccountColumnKey =
   | 'bankName'

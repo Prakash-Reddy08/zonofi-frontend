@@ -11,12 +11,14 @@ interface Cards{
 }
 export interface SummaryCardHeaderProps {
   heading: string;
-  cards:Cards[]
+  cards:Cards[];
+  extraCard?: React.ReactNode;
 }
 
 export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
   heading,
-  cards
+  cards,
+  extraCard
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -35,6 +37,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
         {heading}
       </Text>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        {extraCard && extraCard}
         {cards.map((x, index) => (
           <View style={{ marginLeft: index === cards.length - 1 ? 10 : 15 }} key={index}>
             <SummaryCard

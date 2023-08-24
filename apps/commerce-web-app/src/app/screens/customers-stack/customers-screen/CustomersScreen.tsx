@@ -17,6 +17,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import {
+  dispatch,
   getAppliedFilters,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
@@ -29,6 +30,7 @@ import {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetFilterDivisionsQuery,
+  updateCreateReturnFromHome
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
@@ -319,13 +321,17 @@ const Customers: React.FC = () => {
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
-  const isCfaReturnsToManualReturnFlow =
+  const isCfaReturnsToManualOrUploadReturnFlow =
     parentPath && parentPath === '/admin/returns';
+
+  const createReturnType = location.pathname.includes('manual')
+    ? 'manual'
+    : 'upload';
 
   let selectedConfig = columnConfig;
   if (
     cfaView &&
-    (isCfaOrdersToManualOrderFlow || isCfaReturnsToManualReturnFlow)
+    (isCfaOrdersToManualOrderFlow || isCfaReturnsToManualOrUploadReturnFlow)
   ) {
     selectedConfig = cfaSelectCustomerConfig;
   } else if (cfaView) {
@@ -348,10 +354,10 @@ const Customers: React.FC = () => {
           goBack={() => navigate(-1)}
           goBackText={'Search and Add Products'}
         />
-      ) : isCfaReturnsToManualReturnFlow ? (
+      ) : isCfaReturnsToManualOrUploadReturnFlow ? (
         <SearchAndAddProductsHeader
           goBack={() => navigate(-1)}
-          goBackText={'Create Manual Return'}
+          goBackText={'Create Return'}
         />
       ) : null}
 
@@ -365,127 +371,120 @@ const Customers: React.FC = () => {
         style={{
           flex: 1,
           height: '100%',
+          margin: 10,
+          marginTop: 8,
+          borderRadius: 4,
         }}
       >
-        <LinearGradientCard
-          cardStyle={[
-            {
-              margin: 8,
-              marginTop: 0,
-              borderRadius: 4,
-              flex: 1,
-            },
-          ]}
-        >
-          <View style={{ height: '8%' }}>
-            <CustomHeader
-              left={['heading']}
-              right={['search', 'filter', 'break', 'pagination']}
-              heading={{
-                text: isCfaReturnsToManualReturnFlow
-                  ? 'Find customer & create return'
-                  : isCfaOrdersToManualOrderFlow
-                    ? 'Find Customer & add to cart'
-                    : 'Customers',
-              }}
-              pagination={{
-                startRecord: startRecord,
-                endRecord: endRecord,
-                totalRecords: totalCount,
-                setPageNo: setPageNo,
-                pageNo: pageNo,
-                lastPage: Math.ceil(totalCount / pageSize),
-                pageSize: pageSize,
-                setPageSize: onSelectPage,
-              }}
-              filter={{
-                listInputItemOptions: [
-                  ListInputItemOptions.divisions,
-                  ListInputItemOptions.groups,
-                  ListInputItemOptions.customerStatus,
-                  ListInputItemOptions.onboardingStatus,
-                ],
-                stringInputItemOptions: [
-                  StringInputItemOptions.customerCode,
-                  StringInputItemOptions.mobileNumber,
-                ],
-                sales: editIcon,
-              }}
-              search={{
-                handleKeyEnter: handleKeyEnter,
-                renderSearchCard: renderSearchCard,
-                searchData: customerSearchListRes?.data?.customers ?? [],
-                showSearchCard: showSearchCard,
-                isLoading: customerSearchListRes?.isLoading,
-                placeholderText:
-                  'Search by Customer Name, Customer Code, Mobile Number',
-              }}
-            />
-          </View>
-          <View style={{ height: '92%', zIndex: -1 }}>
-            <AppliedSmartFilterView />
-            {response?.isFetching ? (
-              <View style={{ flex: 1, height: '100vh' }}>
-                <ActivityIndicator
-                  color={'#9295A5'}
-                  animating
-                  size={'large'}
-                  style={{
-                    flex: 1,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}
-                />
-              </View>
-            ) : (
-              <View
+        <View style={{ height: '8%' }}>
+          <CustomHeader
+            left={['heading']}
+            right={['search', 'filter', 'break', 'pagination']}
+            heading={{
+              text: isCfaReturnsToManualOrUploadReturnFlow
+                ? 'Find customer & create return'
+                : isCfaOrdersToManualOrderFlow
+                ? 'Find Customer & add to cart'
+                : 'Customers',
+            }}
+            pagination={{
+              startRecord: startRecord,
+              endRecord: endRecord,
+              totalRecords: totalCount,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(totalCount / pageSize),
+              pageSize: pageSize,
+              setPageSize: onSelectPage,
+            }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.groups,
+                ListInputItemOptions.customerStatus,
+                ListInputItemOptions.onboardingStatus,
+              ],
+              stringInputItemOptions: [
+                StringInputItemOptions.customerCode,
+                StringInputItemOptions.mobileNumber,
+              ],
+              sales: editIcon,
+            }}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: renderSearchCard,
+              searchData: customerSearchListRes?.data?.customers ?? [],
+              showSearchCard: showSearchCard,
+              isLoading: customerSearchListRes?.isLoading,
+              placeholderText:
+                'Search by Customer Name, Customer Code, Mobile Number',
+            }}
+          />
+        </View>
+        <View style={{ height: '92%', zIndex: -1 }}>
+          <AppliedSmartFilterView />
+          {response?.isFetching ? (
+            <View style={{ flex: 1, height: '100vh' }}>
+              <ActivityIndicator
+                color={'#9295A5'}
+                animating
+                size={'large'}
                 style={{
-                  display: 'flex',
-                  width: '100%',
-                  height: '100%',
+                  flex: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
                 }}
-              >
-                {response?.data?.customers?.length === 0 && !isEmptyView ? (
-                  response?.isSuccess && (
-                    <EmptyView
-                      image={PNGS.People}
-                      header={'No customers added'}
-                      subHeader={' '}
-                      action={{ text: 'Add Customer', function: () => { } }}
-                    />
-                  )
-                ) : isEmptyView ? (
+              />
+            </View>
+          ) : (
+            <View
+              style={{
+                display: 'flex',
+                width: '100%',
+                height: '100%',
+              }}
+            >
+              {response?.data?.customers?.length === 0 && !isEmptyView ? (
+                response?.isSuccess && (
                   <EmptyView
-                    image={SVGS.NoSearchResults}
-                    header={'No Search Results Found.'}
+                    image={PNGS.People}
+                    header={'No customers added'}
                     subHeader={' '}
+                    action={{ text: 'Add Customer', function: () => {} }}
                   />
-                ) : (
-                  <CustomersData
-                    customersList={listData}
-                    buildData={buildData}
-                    pageNo={pageNo}
-                    columns={columns}
-                    setSortBy={setSortBy}
-                    sortDirection={sortDirection}
-                    setSortDirection={setSortDirection}
-                    columnConfig={columnConfig}
-                    setColumnConfig={updateIsAdditional}
-                    navigate={navigate}
-                    isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
-                    isCfaReturnsToManualReturnFlow={
-                      isCfaReturnsToManualReturnFlow
-                    }
-                    setSelectedId={setSelectedId}
-                    setIsCustomerDetailsDrawerOpen={(val) =>
-                      setIsCustomerDetailsDrawerOpen(true)
-                    }
-                  />
-                )}
-              </View>
-            )}
-          </View>
-        </LinearGradientCard>
+                )
+              ) : isEmptyView ? (
+                <EmptyView
+                  image={SVGS.NoSearchResults}
+                  header={'No Search Results Found.'}
+                  subHeader={' '}
+                />
+              ) : (
+                <CustomersData
+                  customersList={listData}
+                  buildData={buildData}
+                  pageNo={pageNo}
+                  columns={columns}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  columnConfig={columnConfig}
+                  setColumnConfig={updateIsAdditional}
+                  navigate={navigate}
+                  isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
+                  isCfaReturnsToManualOrUploadReturnFlow={
+                    isCfaReturnsToManualOrUploadReturnFlow
+                  }
+                  createReturnType={createReturnType}
+                  setSelectedId={setSelectedId}
+                  setIsCustomerDetailsDrawerOpen={(val) =>
+                    setIsCustomerDetailsDrawerOpen(true)
+                  }
+                />
+              )}
+            </View>
+          )}
+        </View>
       </LinearGradient>
       <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}

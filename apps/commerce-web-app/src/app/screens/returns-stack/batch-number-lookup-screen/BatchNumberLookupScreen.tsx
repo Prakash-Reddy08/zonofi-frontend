@@ -78,16 +78,14 @@ export const BatchNumberLookupScreen: React.FC<
     //       state: { selectedTab, pageNo },
     //     }
     //   );
-    // } else {
-    //   navigate(
-    //     `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
-    //       id
-    //     )}?customerId=${customerId}`,
-    //     {
-    //       state: { selectedTab, pageNo },
-    //     }
-    //   );
     // }
+    else {
+      navigate(
+        `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+          id
+        )}?customerId=${customerId}`
+      );
+    }
   };
   return (
     <LinearGradient

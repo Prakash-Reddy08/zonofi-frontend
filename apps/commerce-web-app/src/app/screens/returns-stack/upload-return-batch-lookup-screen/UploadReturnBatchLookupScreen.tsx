@@ -4,12 +4,12 @@ import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
   Modal,
-  Strings,
   ThemeContext,
   getDocumentAsync,
   Button,
   colors,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   dispatch,
@@ -25,7 +25,6 @@ import {
 import { UploadReturnScreen } from '../upload-return-screen/UploadReturnScreen';
 import { BatchNumberLookupScreen } from '../batch-number-lookup-screen/BatchNumberLookupScreen';
 import { useNavigate } from 'react-router-dom';
-import { ROUTES } from '../../../navigation';
 import { UploadReturnHeader } from '@zonofi/commerce-order-stack';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -48,6 +47,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   const [ticketCreated, setTicketCreated] = useState(false);
   const [errorMessage, setErrorMessage] = useState<any>('');
 
+  console.log('selectedPrincipal: ', selectedPrincipal);
   const navigate = useNavigate();
 
   const openFileSelector = () => {
@@ -67,14 +67,15 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
     setRedirectToMapping(true);
     const formData = new FormData();
     formData.append('file', uploadedFileDetails);
+    let params = {
+      customerId: selectedPrincipal.inviteId || selectedCustomer?.id,
+      importSource: 'upload',
+      parserType: 'C2D_ORDER',
+      cfaId: isCfa ? '' : selectedCfa?.id,
+    };
     uploadAPI({
       principalWorkspaceId: selectedPrincipal.sellerId,
-      params: {
-        customerId: selectedPrincipal.inviteId || selectedCustomer?.id,
-        importSource: 'upload',
-        parserType: 'C2D_ORDER',
-        cfaId: selectedCfa?.id,
-      },
+      params: params,
       body: formData,
     });
   };
@@ -94,13 +95,13 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
 
   const goBack = () => {
     if (isCfa) {
-      // dispatch(
-      //   updateSelectedCustomerDetails({
-      //     id: '',
-      //     name: '',
-      //   })
-      // );
-      // navigate(ROUTES.CFA_ORDER_LIST);
+      dispatch(
+        updateSelectedCustomerDetails({
+          id: '',
+          name: '',
+        })
+      );
+      navigate(CFA_COMMERCE_APP_ROUTES.RETURNS_LIST);
     } else {
       dispatch(updateHeaderVisible(true));
       dispatch(
@@ -117,8 +118,14 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
 
   useEffect(() => {
     dispatch(updateHeaderVisible(false));
-    if (selectedCfa?.name === '') {
-      goBack();
+    if (isCfa) {
+      if (selectedCustomer?.name === '') {
+        goBack();
+      }
+    } else {
+      if (selectedCfa?.name === '') {
+        goBack();
+      }
     }
   }, []);
 

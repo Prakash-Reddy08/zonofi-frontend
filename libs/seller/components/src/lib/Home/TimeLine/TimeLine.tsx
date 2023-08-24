@@ -76,7 +76,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   };
 
   useEffect(() => {
-    if (_.isEmpty(response.data)) {
+    if ( response.isSuccess && (_.isEmpty(response.data))) {
       setStopFetching(true);
     }
   }, [response]);

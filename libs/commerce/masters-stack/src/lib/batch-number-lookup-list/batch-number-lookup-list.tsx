@@ -10,16 +10,24 @@ import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  BatchSearchRequest,
+  BatchSearchResponse,
   MappingData,
   ReturnOrderLine,
   UploadReturnFileResponse,
+  getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
+  useAppSelector,
+  useBatchSearchMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
-import BatchNumberLookup from '../batch-number-lookup/batch-number-lookup';
+import BatchNumberLookup, {
+  BatchFlatList,
+} from '../batch-number-lookup/batch-number-lookup';
 
 export interface BatchNumberLookupListProps {
   uploadFileResponse: UploadReturnFileResponse;
@@ -49,21 +57,18 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
 
   useState<MappingData>();
   const [selectedTab, setSelectedTab] = useState(0);
-  const [addToCartAPI, addToCartAPIResponse] =
-    useUpdateActiveOrderItemMutation();
   const [mappedResponse, setMappedResponse] = useState<ReturnOrderLine[]>([]);
+  const [mappedData, setMappedData] = useState<ReturnOrderLine[]>([]);
   const [unMappedData, setUnMappedData] = useState<ReturnOrderLine[]>([]);
   const [filteredData, setFilteredData] = useState<ReturnOrderLine[]>([]);
+  const [searchBatchAPI, searchBatchAPIResponse] = useBatchSearchMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const [allMappedProductsBatches, setAllMappedProductsBatches] = useState<
+    BatchSearchResponse[]
+  >([]);
 
   const [sortBy, setSortBy] = useState('');
-
-  const mappedProducts = useMemo(
-    () =>
-      mappedResponse?.filter(
-        (item) => item?.productVariantId !== 0 && item?.batchId !== ''
-      ),
-    [mappedResponse]
-  );
 
   useEffect(() => {
     if (uploadFileResponse?.lines) {
@@ -71,11 +76,46 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     }
   }, [uploadFileResponse]);
 
+  const customerId = useMemo(
+    () => selectedCustomer?.id || selectedPrincipal?.inviteId,
+    [selectedCustomer, selectedPrincipal?.inviteId]
+  );
+
+  const payload: BatchSearchRequest = {
+    sellerWorkspace: selectedPrincipal?.sellerId,
+    batchCodes: [],
+    productVariantIds: [],
+    includeProduct: true,
+    includeInvoice: true,
+    customerId: customerId,
+    doPartialSearch: false,
+  };
+
+  const getAllBatchNumbers = async (pvIds: number[]) => {
+    let response: BatchSearchResponse[] = [];
+    if (pvIds.length !== 0) {
+      response = await searchBatchAPI({
+        ...payload,
+        productVariantIds: pvIds,
+      }).unwrap();
+      setAllMappedProductsBatches(response);
+    }
+  };
+
   useEffect(() => {
     if (mappedResponse) {
-      const unmapped = mappedResponse?.filter(
-        (x) => x.productVariantId === 0 && x.batchNumber !== ''
-      );
+      let mappedItems = mappedResponse?.filter((x) => x.productVariantId !== 0);
+      let pvIds: number[] = [];
+      mappedItems?.forEach((item) => {
+        pvIds.push(item?.productVariantId);
+      });
+
+      getAllBatchNumbers(pvIds);
+
+      const mapped = mappedResponse?.filter((x) => x.productVariantId !== 0);
+      setMappedData(mapped)
+      
+      const unmapped = mappedResponse?.filter((x) => x.productVariantId === 0);
       setUnMappedCount(unmapped?.length);
       setUnMappedData(unmapped);
     }
@@ -83,19 +123,19 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
 
   const tabs = [
     `All (${mappedResponse?.length ?? 0})`,
-    `Mapped (${mappedProducts.length})`,
-    `Unmapped (${unMappedCount})`,
+    `Mapped (${mappedData.length})`,
+    `Unmapped (${unMappedData.length})`,
   ];
 
   useEffect(() => {
     if (selectedTab === 0) {
       setFilteredData(mappedResponse);
     } else if (selectedTab === 1) {
-      setFilteredData(mappedProducts);
+      setFilteredData(mappedData);
     } else {
       setFilteredData(unMappedData);
     }
-  }, [mappedResponse, unMappedData, selectedTab]);
+  }, [mappedResponse, mappedData, unMappedData, selectedTab]);
 
   const getRowCellDataMap = (filteredData: ReturnOrderLine[]) => {
     return filteredData.map((item) => {
@@ -103,14 +143,29 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
       if (item?.productVariantId !== 0 && item?.batchNumber !== '') {
         isMapped = true;
       }
+      let itemBatchList: BatchFlatList[] = [];
+
+      if (isMapped) {
+        allMappedProductsBatches?.forEach((batchObj) => {
+          if (item?.productVariantId === batchObj?.productVariantId) {
+            itemBatchList.push({
+              id: batchObj?.id,
+              mainText: batchObj?.batchCode,
+            });
+          }
+        });
+      }
+
       return {
-        batchNumber: (
+        batchNumber: ( 
           <BatchNumberLookup
+            initialBatchList={itemBatchList}
             uploadReturnFileLine={item}
             initialValue={{ id: item?.batchId, mainText: item?.batchNumber }}
             onMappingSuccess={setMappedResponse}
             cfaId={uploadFileResponse?.cfaId}
             returnOrderId={uploadFileResponse?.id}
+            isMappingPage={true}
           />
         ),
         productTitle: isMapped
@@ -276,11 +331,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
       <View style={[styles.buttons]}>
         <Button
           variant={'gradient'}
-          text={
-            addToCartAPIResponse?.isLoading
-              ? 'Please wait...'
-              : 'Proceed to Review'
-          }
+          text={'Proceed to Review'}
           onPress={() =>
             handleNavigate(
               uploadFileResponse?.id,

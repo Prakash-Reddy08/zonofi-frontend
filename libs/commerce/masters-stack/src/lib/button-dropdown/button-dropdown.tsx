@@ -3,7 +3,7 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
 import { CustomPopUp, CustomSvg, ThemeContext, colors } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -31,11 +31,17 @@ export const CommonHeaderButtonDropdown: React.FC<CommonHeaderButtonDropdown> = 
   const { theme } = themeContext;
 
   const [headerOpened, setHeaderOpened] = useState(false);
+
+  const onSelectItem = (item: Buttons) => {
+    setHeaderOpened(false);
+    navigatePage(item);
+  }
+
   return (
     <CustomPopUp
       icon={
         <>
-          {title} &nbsp;&nbsp;
+          {title} &nbsp;
           <CustomSvg
             svg={SVGS.DropDown}
             colors={{
@@ -63,6 +69,7 @@ export const CommonHeaderButtonDropdown: React.FC<CommonHeaderButtonDropdown> = 
       }}
       event="click"
       arrow={false}
+      open={headerOpened}
       onOpen={() => setHeaderOpened(true)}
       onClose={() => setHeaderOpened(false)}
       position={['bottom left', 'bottom right']}
@@ -77,7 +84,7 @@ export const CommonHeaderButtonDropdown: React.FC<CommonHeaderButtonDropdown> = 
           }}
         >
           {data && data?.map((item) => (
-            <Pressable onPress={() => navigatePage(item)} style={[]}>
+            <Pressable onPress={() => onSelectItem(item)} style={[]}>
               <View style={[styles.listItem]}>
                 <CustomSvg
                   svg={item.svg}

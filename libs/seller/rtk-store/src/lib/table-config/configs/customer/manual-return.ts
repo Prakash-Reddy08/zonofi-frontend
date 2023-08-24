@@ -4,7 +4,7 @@ export const customerManualReturnConfig: Record<
   CustomerManualReturnColumnKey,
   ColumnConfig
 > = {
-  batchNumber: { name: 'Batch Number', field: 'dropdown' },
+  batchNumber: { name: 'Batch Number', field: 'component' },
   title: { name: 'Product Title & SKU Code', field: 'multiLine' },
   expiryDate: { name: 'Expiry Date' },
   pts: {

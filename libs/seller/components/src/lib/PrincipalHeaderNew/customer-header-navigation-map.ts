@@ -17,19 +17,11 @@ export const customerHeaderNavigationMap = (connectedPOD) => [
         : ALL_ROUTES.ORDER_LIST,
   },
   {
-    text: 'Orders',
-    navigationProps: ALL_ROUTES.ORDER_LIST,
-  },
-  {
     text: connectedPOD === 'pharmConnect' ? 'Returns' : 'Claims',
     navigationProps:
       connectedPOD === 'pharmConnect'
         ? CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST
         : ALL_ROUTES.CLAIMS_LIST,
-  },
-  {
-    text: 'Claims',
-    navigationProps: ALL_ROUTES.CLAIMS_LIST,
   },
   {
     text: 'Ledgers',

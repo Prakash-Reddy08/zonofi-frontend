@@ -154,10 +154,9 @@ export const OtherReturnDetailsScreen: React.FC<
         status={returnDetails?.status}
         erpOrderNumber={'-'}
         skuCount={returnDetails?.skucount?.toString()}
-        cfaName={returnDetails?.customerName ?? '-'}
-        createdAt={moment(returnDetails?.createdAt).format(
-          'DD/MM/YYYY, hh:mm A'
-        )}
+        cfaName={returnDetails?.cfaName ?? '-'}
+        customerName={returnDetails?.customerName ?? '-'}
+        createdAt={returnDetails?.createdAt}
         createdByName={returnDetails?.createdByName ?? '-'}
         returnAmt={returnDetails?.grossTotal ?? 0}
         source={returnDetails?.importSource ?? '-'}
