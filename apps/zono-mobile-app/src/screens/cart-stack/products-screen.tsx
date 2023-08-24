@@ -163,13 +163,11 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
 
   const extractProductVariants = (APIResponse) => {
     if (!APIResponse?.data?.isLoading) {
-      console.log('extracting');
       let temp: ProductVariants[] = [];
       APIResponse?.data?.products?.map((item: any) => {
         temp = [...temp, ...item.productVariants];
       });
       const productVariantData = temp;
-      console.log('APIResponse?.data?.products: ', APIResponse?.data?.products);
 
       const stateList = _.isArray(APIResponse?.data?.products)
         ? productVariantData

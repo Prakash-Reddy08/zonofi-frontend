@@ -4,6 +4,8 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { Strings } from '../constants';
 import { FlatList } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import { SearchEmptyView } from './search-empty-view';
 
 interface SearchViewProps {
   recentSearches: string[];
@@ -17,14 +19,19 @@ export const SearchView: React.FC<SearchViewProps> = ({
   searchListElement,
   isLoading,
 }) => {
+  const searchedKey = useAppSelector(getSearchKey);
+
   const getFlatListData = () => {
-    return searchedResponseItems && searchedResponseItems?.length !== 0
+    return searchedKey !== '' &&
+      searchedResponseItems &&
+      searchedResponseItems?.length !== 0
       ? searchedResponseItems
       : recentSearches;
   };
 
   const renderFlatListItem = () => {
     if (
+      searchedKey !== '' &&
       searchListElement &&
       searchedResponseItems &&
       searchedResponseItems?.length !== 0
@@ -66,7 +73,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
-        {searchedResponseItems?.length === 0 && (
+        {searchedKey === '' && (
           <Text
             style={[
               globalStyles.poppinMedium10,
@@ -82,6 +89,8 @@ export const SearchView: React.FC<SearchViewProps> = ({
             size={'large'}
             style={{ ...globalStyles?.height32 }}
           />
+        ) : searchedKey !== '' && searchedResponseItems?.length === 0 ? (
+          <SearchEmptyView />
         ) : (
           <FlatList
             data={getFlatListData()}

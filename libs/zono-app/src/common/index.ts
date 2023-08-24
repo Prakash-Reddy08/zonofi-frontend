@@ -13,3 +13,4 @@ export * from './smart-filter';
 export * from './blur-background';
 export * from './avatar';
 export * from './download-button';
+export * from './search-empty-view';
