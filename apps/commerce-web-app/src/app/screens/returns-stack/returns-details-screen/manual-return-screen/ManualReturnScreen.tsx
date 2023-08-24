@@ -319,7 +319,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       </View>
     );
   };
-
+console.log("returnDetails",returnDetails);
   return (
     <View style={styles.container}>
       <ReturnDetailsHeader
@@ -338,11 +338,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       <ReturnDetailsSummary
         status={returnDetails?.status || 'DRAFT'}
         createdByName={returnDetails?.createdByName || 'You'}
-        createdAt={
-          returnDetails?.createdAt
-            ? moment(returnDetails?.createdAt).format('DD/MM/YYYY, hh:mm A')
-            : moment().format('DD/MM/YYYY, hh:mm A')
-        }
+        createdAt={returnDetails?.createdAt ?? ''}
         source={returnDetails?.importSource ?? 'manual'}
         returnAmt={sum(
           returnLines

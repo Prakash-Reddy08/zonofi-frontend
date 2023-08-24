@@ -26,6 +26,7 @@ export interface ReturnsDetailsListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate?: (id: number) => void;
   isCfa?: boolean;
+  isPrincipal?: boolean;
   status?: string;
 }
 
@@ -37,6 +38,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
   columnConfig,
   handleNavigate,
   isCfa = false,
+  isPrincipal = false,
   status,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -85,14 +87,14 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     return returns.map((item) => {
       return {
         batchNumber:
-          isCfa ||
-          ['DRAFT', 'SUBMITTED'].includes(status || '') ||
-          item.isParent
+          isCfa || isPrincipal ||
+            ['DRAFT', 'SUBMITTED'].includes(status || '') ||
+            item.isParent
             ? [item?.selectedBatch?.batchCode]
             : [
-                item?.selectedBatch?.batchCode,
-                getLineStatus(item?.status || ''),
-              ],
+              item?.selectedBatch?.batchCode,
+              getLineStatus(item?.status || ''),
+            ],
         title: [
           item?.productVariant?.name,
           <Text
@@ -103,12 +105,12 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
               padding: 0,
               margin: 0,
               marginBottom: 3,
-              textDecorationLine: 'underline',
+              // textDecorationLine: 'underline',
             }}
-            onPress={() => {
-              setProductId(item?.productVariant?.id || 0);
-              setOpenDrawer(true);
-            }}
+          // onPress={() => {
+          //   setProductId(item?.productVariant?.id || 0);
+          //   setOpenDrawer(true);
+          // }}
           >
             {item?.productVariant?.sku}
           </Text>,
@@ -141,11 +143,11 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           </Text>,
         ],
         type: !['DRAFT', 'SUBMITTED'].includes(status || '')
-            ? getReturnType(item?.returnType || '')
-            : '-',
+          ? getReturnType(item?.returnType || '')
+          : '-',
         status: !['DRAFT', 'SUBMITTED'].includes(status || '')
-            ? getLineStatus(item?.status || '')
-            : '-',
+          ? getLineStatus(item?.status || '')
+          : '-',
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,
