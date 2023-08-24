@@ -21,6 +21,12 @@ export enum ListInputItemOptions {
   invoice = 'Invoice',
   scheme = 'Scheme',
   cfaCustomers = 'Customers',
+  importSources = 'Import Sources',
+  returnStatus = 'Order Status',
+  batchNumbers = 'Batch Numbers',
+  batchCategory = 'Return Category',
+  returnType = 'Return Type',
+  returnLineStatus = 'Return Line Status',
 }
 
 export enum StringInputItemOptions {
