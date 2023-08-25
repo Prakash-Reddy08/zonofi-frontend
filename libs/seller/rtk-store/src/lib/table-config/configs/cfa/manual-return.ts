@@ -14,7 +14,6 @@ export const cfaManualReturnConfig: Record<
   },
   pts: {
     name: 'P. PTS',
-    sortField: 'pts',
     alignment: 'flex-end',
     headerExtra: {
       type: 'info',
@@ -31,7 +30,6 @@ export const cfaManualReturnConfig: Record<
   quantity: {
     name: 'Qty',
     alignment: 'flex-end',
-    sortField: 'qty',
     field: 'textinput',
   },
   type: { name: 'Type', field: 'dropdown', sortField: '' },

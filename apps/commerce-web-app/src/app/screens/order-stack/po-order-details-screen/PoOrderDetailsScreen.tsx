@@ -297,6 +297,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           })
         )}
         onDownload={onDownload}
+        showReOrderIcon={false}
       />
       <PoOrderDetailsSummary summary={response?.data} onDownload={onDownload} />
       <LinearGradientCard

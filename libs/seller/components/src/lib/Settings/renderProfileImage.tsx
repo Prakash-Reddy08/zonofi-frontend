@@ -9,8 +9,10 @@ import { ActionSheetForMobile } from '../Chats';
 import { ThemeContext, imageTitle, isWeb } from '@zonofi/shared';
 import { pickImagesWeb } from '@zonofi/seller-utilities';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { useUpdateUserMutation, useUploadWorkspaceDocumentsMutation } from '@zonofi/seller-rtk-store';
 
 export default (props) => {
+  const [upload] = useUploadWorkspaceDocumentsMutation()
   const { username, setIsSaveActive, setContentType, userData, throwError } =
     props;
   const theme2 = useTheme() as any;
@@ -18,6 +20,7 @@ export default (props) => {
   const [images, setImages] = useState([]);
   const [isActionSheet, setIsActionSheet] = useState(false);
   const currentTheme = useContext(ThemeContext);
+  const [updateUserToServer, response] = useUpdateUserMutation();
   const { theme } = currentTheme;
   const pickImage = async () => {
     console.log('in pick image', 1);
@@ -31,6 +34,12 @@ export default (props) => {
     setImages(media);
     onUpload(media);
   };
+
+  React.useEffect(() =>{
+    if (response?.isError) {
+      throwError();
+    }
+  },[response])
 
   const onUpload = async (media) => {
     console.log('onUpload', media);
@@ -58,15 +67,13 @@ export default (props) => {
     if (contentType) {
       userObj.contentType = contentType;
     }
-    const response = await props.updateUserToServer({
+    const response = await updateUserToServer({
       userObj: userObj,
     });
     console.log('response', response);
-
-    if (response?.status !== 200) {
-      throwError();
-    }
   };
+
+
   return (
     <View>
       {images.length ? (

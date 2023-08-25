@@ -33,6 +33,7 @@ export interface OrderDetailsHeaderProps {
   selectedIds?: number[];
   onReorder?: () => void;
   isReordering?: boolean;
+  showReOrderIcon?: boolean;
 }
 
 export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
@@ -48,6 +49,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   selectedIds,
   onReorder,
   isReordering,
+  showReOrderIcon = true,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -183,9 +185,10 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
               />
             </TouchableOpacity>
           )}
-
-        {renderReorderButton(
-          SVGS.ReOrder,
+      
+        {showReOrderIcon && 
+          renderReorderButton(
+            SVGS.ReOrder,
           0,
           'To enable reordering, simply select an item from the below.'
         )}

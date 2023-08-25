@@ -422,6 +422,7 @@ export const OrderDetailsScreen: React.FC = () => {
         selectedIds={selectedIds}
         onReorder={onReorder}
         isReordering={addToCartAPIResponse?.isLoading}
+        showReOrderIcon={true}
       />
       <Toast
         open={toast}

@@ -37,10 +37,10 @@ export const customerReturnDetailsConfig: Record<
     alignment: 'flex-end',
     sortField: 'qty',
   },
-  // type: {
-  //   name: 'Type',
-  // },
-  // cfaRemarks: {
-  //   name: 'CFA Remarks',
-  // },
+  type: {
+    name: 'Type',
+  },
+  cfaRemarks: {
+    name: 'CFA Remarks',
+  },
 };

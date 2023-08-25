@@ -20,11 +20,14 @@ export const principalReturnDetailsConfig: Record<
     name: 'Invoice Number',
   },
   categoryExpiry: { name: 'Category & Expiry', field: 'multiLine' },
+  type: { name: 'Type', sortField: '' },
   quantity: {
     name: 'Qty',
     alignment: 'flex-end',
     sortField: 'qty',
   },
-  type: { name: 'Type', sortField: '' },
   status: { name: 'Status' },
+  cfaRemarks: {
+    name: 'CFA Remarks',
+  },
 };

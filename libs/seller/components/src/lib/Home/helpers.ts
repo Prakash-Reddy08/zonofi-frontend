@@ -85,6 +85,7 @@ export const getClaimType = (type: string, irn: string) => {
     case ClaimStatus.DRAFT:
       return ClaimsVariants.DRAFT;
     case ClaimStatus.SUBMITTED:
+    case ClaimStatus.SubmittedByCustomer:
       return ClaimsVariants.SUBMITTED;
     case ClaimStatus.ABI_APPROVED:
       return !_.isNull(irn)
@@ -101,7 +102,7 @@ export const getClaimType = (type: string, irn: string) => {
     case ClaimStatus.RE_FINAILIZED:
       return ClaimsVariants.RE_FINAILIZED;
     default:
-      return null;
+      return ClaimsVariants.SUBMITTED;
   }
 };
 
@@ -111,11 +112,11 @@ export const getPaymentMode = (paymentMode: string) => {
   );
   return keys.length > 0
     ? keys[0]
-        ?.split('_')
-        .map((x) => {
-          return `${x.charAt(0).toUpperCase()}${x.slice(1).toLowerCase()}`;
-        })
-        .join(' ')
+      ?.split('_')
+      .map((x) => {
+        return `${x.charAt(0).toUpperCase()}${x.slice(1).toLowerCase()}`;
+      })
+      .join(' ')
     : null;
 };
 export const toTitleCase = (text: string) => {

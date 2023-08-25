@@ -33,9 +33,9 @@ export type CustomerReturnDetailsColumnKey =
   | 'invoiceNumber'
   | 'pts'
   | 'category'
-  | 'quantity';
-// | 'type'
-// | 'cfaRemarks';
+  | 'type'
+  | 'quantity'
+  | 'cfaRemarks';
 
 export type CfaReturnDetailsEditColumnKey =
   | 'batchNumber'
@@ -56,8 +56,8 @@ export type CfaReturnDetailsColumnKey =
   | 'pts'
   | 'categoryExpiry'
   | 'type'
-  | 'status';
-
+  | 'status'
+  | 'cfaRemarks';
 export type CustomerReturnsAllColumnKey =
   | 'returnOrderNo'
   | 'erpOrderNumber'
@@ -429,12 +429,12 @@ export interface ColumnConfig {
   isAdditional?: boolean;
   isActionable?: boolean;
   alignment?:
-    | 'flex-start'
-    | 'flex-end'
-    | 'center'
-    | 'space-between'
-    | 'space-around'
-    | 'space-evenly';
+  | 'flex-start'
+  | 'flex-end'
+  | 'center'
+  | 'space-between'
+  | 'space-around'
+  | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
   isCheckboxField?: boolean;
@@ -465,17 +465,17 @@ export interface SharedContext {
 export interface Font {
   fontFamily: string;
   fontWeight:
-    | 'normal'
-    | 'bold'
-    | '100'
-    | '200'
-    | '300'
-    | '400'
-    | '500'
-    | '600'
-    | '700'
-    | '800'
-    | '900';
+  | 'normal'
+  | 'bold'
+  | '100'
+  | '200'
+  | '300'
+  | '400'
+  | '500'
+  | '600'
+  | '700'
+  | '800'
+  | '900';
 }
 
 export interface PaymentErrorBottomSheetModalRef {
