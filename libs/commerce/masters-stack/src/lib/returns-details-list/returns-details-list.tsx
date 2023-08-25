@@ -11,7 +11,11 @@ import {
 } from '@zonofi/shared';
 import { View, Text, Image } from 'react-native';
 import { CreateReturnData } from '@zonofi/seller-rtk-store';
-import { getReturnRowStyle, getReturnType, useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  getReturnRowStyle,
+  getReturnType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import moment from 'moment';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
@@ -87,18 +91,18 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     return returns.map((item) => {
       return {
         batchNumber:
-          isCfa || isPrincipal ||
-            ['DRAFT', 'SUBMITTED'].includes(status || '') ||
-            item.isParent
+          isCfa ||
+          isPrincipal ||
+          ['DRAFT', 'SUBMITTED'].includes(status || '') ||
+          item.isParent
             ? [
-              item?.selectedBatch?.batchCode,
-              getLineStatus(item?.status || '')
-            ]
-
+                item?.selectedBatch?.batchCode,
+                item?.selectedBatch?.id !== '' ? getLineStatus(item?.status || '') : '',
+              ]
             : [
-              item?.selectedBatch?.batchCode,
-              getLineStatus(item?.status || ''),
-            ],
+                item?.selectedBatch?.batchCode,
+                item?.selectedBatch?.id !== '' ? getLineStatus(item?.status || '') : '',
+              ],
         title: [
           item?.productVariant?.name,
           <Text
@@ -111,47 +115,65 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
               marginBottom: 3,
               // textDecorationLine: 'underline',
             }}
-          // onPress={() => {
-          //   setProductId(item?.productVariant?.id || 0);
-          //   setOpenDrawer(true);
-          // }}
+            // onPress={() => {
+            //   setProductId(item?.productVariant?.id || 0);
+            //   setOpenDrawer(true);
+            // }}
           >
             {item?.productVariant?.sku}
           </Text>,
         ],
-        quantity: item?.quantity,
-        expiryDate: item?.selectedBatch?.expiryDate ? moment(item?.selectedBatch?.expiryDate).format(
-          'DD/MM/YYYY'
-        ) : '-',
+        quantity: item?.selectedBatch?.id !== '' ? item?.quantity : '-',
+        expiryDate: item?.selectedBatch?.expiryDate
+          ? moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')
+          : '-',
         invoiceNumber: item?.selectedInvoice?.invoiceNumber ?? '-',
-        pts: getFormattedAmount(Number(item?.selectedBatch?.listPrice)),
+        pts:
+          item?.selectedBatch?.id !== ''
+            ? getFormattedAmount(Number(item?.selectedBatch?.listPrice))
+            : '-',
         category:
-          item?.selectedBatch.category === 'expired' ? (
-            <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+          item?.selectedBatch?.id !== '' ? (
+            item?.selectedBatch.category === 'expired' ? (
+              <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+            ) : (
+              'Not Expired'
+            )
           ) : (
-            'Not Expired'
+            '-'
           ),
-        cfaRemarks: !item.isParent
-          ? item?.comments?.length
-            ? item?.comments[0]?.comment
-            : '-'
-          : null,
+        cfaRemarks:
+          item?.selectedBatch?.id !== ''
+            ? !item.isParent
+              ? item?.comments?.length
+                ? item?.comments[0]?.comment
+                : '-'
+              : null
+            : '-',
         categoryExpiry: [
-          item?.selectedBatch?.category === 'expired' ? (
-            <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+          item?.selectedBatch?.id !== '' ? (
+            item?.selectedBatch?.category === 'expired' ? (
+              <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+            ) : (
+              'Not Expired'
+            )
           ) : (
-            'Not Expired'
+            '-'
           ),
-          <Text style={{ fontSize: 12 }}>
-            {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
-          </Text>,
+          item?.selectedBatch?.id !== '' ? (
+            <Text style={{ fontSize: 12 }}>
+              {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
+            </Text>
+          ) : (
+            ''
+          ),
         ],
-        type: !['DRAFT', 'SUBMITTED'].includes(status || '')
+        type: item?.selectedBatch?.id !== '' ? !['DRAFT', 'SUBMITTED'].includes(status || '')
           ? getReturnType(item?.returnType || '')
-          : '-',
-        status: !['DRAFT', 'SUBMITTED'].includes(status || '')
+          : '-' : '-',
+        status: item?.selectedBatch?.id !== '' ? !['DRAFT', 'SUBMITTED'].includes(status || '')
           ? getLineStatus(item?.status || '')
-          : '-',
+          : '-' : '-',
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,
