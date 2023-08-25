@@ -475,9 +475,10 @@ const getClaimFeed = (
           })
         );
         navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
+          CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS.method(
+            addInfo.returnOrderId,
             selectedPrincipal.spaceName
-          ) + ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(addInfo.returnOrderId)
+          )
         );
       }}
     >
