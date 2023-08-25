@@ -10,6 +10,7 @@ import {
 import { getActivePOOrderLines, POLineData } from '../../orders';
 import { useAppSelector } from '../../root';
 import { FetchProductsParams, Products, ProductVariants } from '../model';
+import { SortDirection } from '../../helpers';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
@@ -26,20 +27,25 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
-  const [sortDirection, setSortDirection] = useState('ASC');
-  const [sortBy, setSortBy] = useState('');
+  const [sortDirection, setSortDirection] = useState<SortDirection>(
+    SortDirection.ASCENDING
+  );
+  const [sortBy, setSortBy] = useState('price');
   const [activeResponse, setActiveResponse] = useState<Products>();
 
   const { fetchProducts, productsResponse } = props;
-  useFocusEffect(
-    useCallback(() => {
-      getProducts();
-    }, [])
-  );
 
   useEffect(() => {
     setResponse(productsResponse);
   }, [productsResponse]);
+
+  useEffect(() => {
+    getProducts();
+  }, [appliedFilters, sortDirection]);
+
+  const toggleSort = (sortDirection: SortDirection) => {
+    setSortDirection(sortDirection);
+  };
 
   const getData = (
     filter: {
@@ -56,30 +62,26 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
       filter?.inventoryFilter === '' &&
       filter?.stockFilter === '' &&
       composition == '';
-    if (checkNewFilters) {
-      fetchProducts({
-        workspaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
-        params: {
-          pageNo: pageNo,
-          pageSize: pageSize,
-          customerId: '974389d7-e744-4945-bd6b-e758ae4e2bf6',
-        },
-        body: {
-          searchKey: searchKey,
-          includeFacets: true,
-          includeDivisions: true,
-          includeCfas: true,
-          skuCode: skuCode,
-          sortDirection: sortDirection,
-          sortBy: sortBy,
-          ...filter,
-        },
-        dispatchFilter:
-          _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
-      });
-    } else {
-      setProductsData([]);
-    }
+    fetchProducts({
+      workspaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
+      params: {
+        pageNo: pageNo,
+        pageSize: pageSize,
+        customerId: '974389d7-e744-4945-bd6b-e758ae4e2bf6',
+      },
+      body: {
+        searchKey: searchKey,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        skuCode: skuCode,
+        sortDirection: sortDirection,
+        sortBy: sortBy,
+        ...filter,
+      },
+      dispatchFilter:
+        _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
+    });
   };
 
   const getProducts = () => {
@@ -209,5 +211,5 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
     }
   };
 
-  return { productsData };
+  return { productsData, toggleSort, sortDirection };
 };

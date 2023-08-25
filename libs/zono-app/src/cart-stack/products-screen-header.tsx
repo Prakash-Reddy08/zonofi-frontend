@@ -14,6 +14,7 @@ interface ProductsScreenHeaderProps {
   x: SharedValue<number>;
   onNextClick: (index: number) => void;
   onPressSearchBar: () => void;
+  onPressFilter: () => void;
 }
 const ICON_SIZE = 25;
 const ICON_SIZE_1 = 28;
@@ -23,6 +24,7 @@ export const ProductsScreenHeader: React.FC<ProductsScreenHeaderProps> = ({
   goBack,
   onNextClick,
   onPressSearchBar,
+  onPressFilter,
 }) => {
   return (
     <Animated.View
@@ -78,13 +80,15 @@ export const ProductsScreenHeader: React.FC<ProductsScreenHeaderProps> = ({
             {Strings.SEARCH_PRODUCTS}
           </Text>
         </TouchableOpacity>
-        <Icon
-          name="sliders"
-          type="font-awesome"
-          size={ICON_SIZE_1}
-          color={colors['lightTheme'].secondary}
-          style={[globalStyles.mH12]}
-        />
+        <TouchableOpacity onPress={onPressFilter}>
+          <Icon
+            name="sliders"
+            type="font-awesome"
+            size={ICON_SIZE_1}
+            color={colors['lightTheme'].secondary}
+            style={[globalStyles.mH12]}
+          />
+        </TouchableOpacity>
       </View>
     </Animated.View>
   );
