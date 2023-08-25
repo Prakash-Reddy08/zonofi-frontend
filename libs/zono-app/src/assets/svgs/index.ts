@@ -18,6 +18,9 @@ import Orders from './orders.svg';
 import Returns from './returns.svg';
 import MoreOptions from './more-options.svg';
 import FreeItem from './free-item.svg';
+import AcceptTick from './accept_tick.svg';
+import RejectCross from './reject.svg';
+import Comment from './comment.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -40,4 +43,7 @@ export const SVGS = {
   Returns: Returns,
   MoreOptions: MoreOptions,
   FreeItem: FreeItem,
+  AcceptTick: AcceptTick,
+  RejectCross: RejectCross,
+  Comment: Comment,
 };

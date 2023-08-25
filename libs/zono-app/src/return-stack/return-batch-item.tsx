@@ -1,0 +1,113 @@
+import { ReturnOrderLine } from '@zonofi/seller-rtk-store';
+import React from 'react';
+import { View, Text } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { Strings } from '../constants';
+import { ReturnOrderLineStatusEnum } from '../types';
+import { SVGS } from '../assets';
+import _ from 'lodash';
+import { Divider } from 'react-native-paper';
+import { DetailsItem } from '../common';
+import { ReturnLineDetails } from './return-line-details';
+
+interface ReturnBatchItemProps {
+  item?: ReturnOrderLine;
+}
+
+export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({ item }) => {
+  return (
+    <View style={[globalStyles.pV16]}>
+      <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
+        <DetailsItem
+          value={item?.sku}
+          valueStyle={globalStyles.poppinMedium10}
+        />
+        <Text
+          style={[
+            globalStyles.poppinMedium10,
+            globalStyles.pH7,
+            {
+              color: colors['lightTheme'].textSecondary,
+            },
+          ]}
+        >
+          {Strings.LINE_SEPARATOR}
+        </Text>
+        <DetailsItem
+          value={item?.batchNumber}
+          valueColor={colors['lightTheme'].textPrimary}
+        />{' '}
+        <Text
+          style={[
+            globalStyles.poppinMedium10,
+            globalStyles.pH7,
+            {
+              color: colors['lightTheme'].textSecondary,
+            },
+          ]}
+        >
+          {Strings.LINE_SEPARATOR}
+        </Text>
+        {item?.status === ReturnOrderLineStatusEnum.Accepted ? (
+          <SVGS.AcceptTick />
+        ) : (
+          <SVGS.RejectCross />
+        )}
+        <DetailsItem
+          value={
+            Object.entries(ReturnOrderLineStatusEnum).find(
+              (x) => x[1] === item?.status
+            )[0]
+          }
+          valueColor={
+            item?.status === ReturnOrderLineStatusEnum.Accepted
+              ? colors['lightTheme'].cashyGreen
+              : colors['lightTheme'].cherryRed
+          }
+        />
+      </View>
+      <Text
+        style={[
+          globalStyles.poppinSemiBold16,
+          globalStyles.mV5,
+          { color: colors['lightTheme'].crayolaBlue },
+        ]}
+      >
+        {item?.productVariant?.name}
+      </Text>
+      <ReturnLineDetails
+        pts={Number(item?.unitPrice)}
+        quantity={item?.quantity}
+        expiryDate={item?.expiryDate}
+        category={item?.category}
+        returnType={item?.returnType}
+        invoiceNumber={item?.invoiceNumber}
+      />
+      {!_.isEmpty(item?.remarks) && (
+        <View
+          style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mT12]}
+        >
+          <SVGS.Comment />
+          <Text
+            style={[
+              globalStyles.poppinSemiBold10,
+              globalStyles.mL4,
+              { color: colors['lightTheme'].burntUmber },
+            ]}
+          >
+            {Strings.CFA_COMMENT}
+          </Text>
+          <Text
+            style={[
+              globalStyles.poppinMedium10,
+              { color: colors['lightTheme'].burntUmber },
+            ]}
+          >
+            {item?.remarks[0]?.comment}
+          </Text>
+        </View>
+      )}
+      <Divider style={[globalStyles.divider]} />
+    </View>
+  );
+};
