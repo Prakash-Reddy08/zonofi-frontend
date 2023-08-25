@@ -7,8 +7,6 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import {
-  getPrincipalWorkspaceDetails,
-  useAppSelector,
   ReturnOrder,
 } from '@zonofi/seller-rtk-store';
 import React, { useContext } from 'react';
@@ -46,8 +44,6 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
     switch (status?.toUpperCase()) {
       case 'SUBMITTEDBYCUSTOMER':
         return 'SUBMITTED';
-      case 'APPROVED':
-        return 'APPROVED BY CFA';
       default:
         return status;
     }
@@ -100,13 +96,13 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             : '-',
           profilePic: '',
           status: '',
-          onClick: () => { },
+          onClick: () => ({}),
         },
         cfaName: {
           companyName: !_.isEmpty(item?.cfaName) ? item?.cfaName : '-',
           profilePic: '',
           status: '',
-          onClick: () => { },
+          onClick: () => ({}),
           textStyle: {
             textDecoration: 'none',
             color: theme.text.primary,
