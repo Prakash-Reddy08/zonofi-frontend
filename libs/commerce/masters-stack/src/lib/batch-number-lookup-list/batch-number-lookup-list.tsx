@@ -175,12 +175,12 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
                 style={{
                   ...theme.fontConfig.regular,
                   color: colors.steelBlue.color,
-                  textDecorationLine: 'underline',
+                  // textDecorationLine: 'underline',
                   fontSize: 12,
                 }}
-                onPress={() => {
-                  onOpenDrawer(Number(item?.productVariant?.id));
-                }}
+                // onPress={() => {
+                //   onOpenDrawer(Number(item?.productVariant?.id));
+                // }}
               >
                 {item?.productVariant?.sku}
               </Text>,

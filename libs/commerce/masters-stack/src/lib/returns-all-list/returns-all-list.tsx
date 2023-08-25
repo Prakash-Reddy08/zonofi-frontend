@@ -38,7 +38,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
   columnConfig,
   handleNavigate,
 }) => {
-  
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -79,12 +79,17 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             {item?.refOrderNumber ? item?.refOrderNumber : '<Not Available>'}
           </Text>,
           !_.isEmpty(item?.importSource) ? (
-            <View style={{ marginLeft: -4, marginTop: 5 }}>
-              <OrderTypeTag type={item?.importSource} category="Return" />
+            <View style={{ marginLeft: -4, marginTop: 5, alignItems: 'flex-start' }}>
+              <OrderTypeTag
+                type={item?.importSource ?? 'manual'}
+                category="Return"
+                fileDateTime={item?.createdAt}
+              />
             </View>
           ) : null,
         ],
         erpOrderNumber: item?.erpOrderNumber ?? '-',
+        returnCoNo:'-',
         batchCount: item?.skucount,
         importSource: item?.importSource,
         returnAmt: getFormattedAmount(Number(item?.grossTotal)),
@@ -94,13 +99,13 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             : '-',
           profilePic: '',
           status: '',
-          onClick: () => {},
+          onClick: () => { },
         },
         cfaName: {
           companyName: !_.isEmpty(item?.cfaName) ? item?.cfaName : '-',
           profilePic: '',
           status: '',
-          onClick: () => {},
+          onClick: () => { },
           textStyle: {
             textDecoration: 'none',
             color: theme.text.primary,

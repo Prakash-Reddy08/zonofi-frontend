@@ -96,7 +96,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
               getLineStatus(item?.status || ''),
             ],
         title: [
-          item?.productVariant?.name,
+          item?.productVariant?.name ?? '-',
           <Text
             style={{
               fontSize: 14,
@@ -112,7 +112,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           //   setOpenDrawer(true);
           // }}
           >
-            {item?.productVariant?.sku}
+            {item?.productVariant?.sku ?? "-"}
           </Text>,
         ],
         quantity: item?.quantity,
