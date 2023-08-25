@@ -1,12 +1,14 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, StyleProp, TextStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 
 export interface DetailsItemProps {
-  header: string;
+  header?: string;
   value: string;
   headerColor?: string;
   valueColor?: string;
+  headerStyle?: StyleProp<TextStyle>;
+  valueStyle?: StyleProp<TextStyle>;
 }
 
 export const DetailsItem: React.FC<DetailsItemProps> = ({
@@ -14,23 +16,27 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   value,
   headerColor = colors['lightTheme'].textPrimary,
   valueColor = colors['lightTheme'].textSecondary,
+  headerStyle = globalStyles.poppinMedium10,
+  valueStyle = globalStyles.poppinSemiBold10,
 }) => {
   return (
     <View style={[globalStyles.flexRowAlCenter]}>
+      {header && (
+        <Text
+          style={[
+            globalStyles.pR4,
+            headerStyle,
+            {
+              color: headerColor,
+            },
+          ]}
+        >
+          {header}
+        </Text>
+      )}
       <Text
         style={[
-          globalStyles.poppinMedium10,
-          globalStyles.pR4,
-          {
-            color: headerColor,
-          },
-        ]}
-      >
-        {header}
-      </Text>
-      <Text
-        style={[
-          globalStyles.poppinSemiBold10,
+          valueStyle,
           {
             color: valueColor,
           },

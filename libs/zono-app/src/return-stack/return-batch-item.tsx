@@ -3,105 +3,68 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
-import {
-  AllReturnTypes,
-  CategoryEnum,
-  ReturnOrderLineStatusEnum,
-} from '../types';
+import { ReturnOrderLineStatusEnum } from '../types';
 import { SVGS } from '../assets';
-import moment from 'moment';
-import { getFormattedAmount } from '../helpers';
 import _ from 'lodash';
 import { Divider } from 'react-native-paper';
-import { DetailsItemList } from '../common';
+import { DetailsItem } from '../common';
+import { ReturnLineDetails } from './return-line-details';
 
 interface ReturnBatchItemProps {
   item?: ReturnOrderLine;
 }
 
 export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({ item }) => {
-  const batchDetailsList = [
-    {
-      text: item?.sku,
-      style: {
-        color: colors['lightTheme'].textSecondary,
-        ...globalStyles.poppinMedium10,
-      },
-    },
-    {
-      text: item?.batchNumber,
-      style: {
-        color: colors['lightTheme'].textPrimary,
-        ...globalStyles.poppinSemiBold10,
-      },
-    },
-    {
-      text: Object.entries(ReturnOrderLineStatusEnum).find(
-        (x) => x[1] === item?.status
-      )[0],
-      icon:
-        item?.status === ReturnOrderLineStatusEnum.Accepted ? (
-          <SVGS.AcceptTick />
-        ) : (
-          <SVGS.RejectCross />
-        ),
-      style: {
-        color:
-          item?.status === ReturnOrderLineStatusEnum.Accepted
-            ? colors['lightTheme'].cashyGreen
-            : colors['lightTheme'].cherryRed,
-        ...globalStyles.poppinSemiBold10,
-      },
-    },
-  ];
-  const lineDetailsList = [
-    { header: Strings.PTS, value: getFormattedAmount(Number(item?.unitPrice)) },
-    { header: Strings.RETURN_QTY, value: item?.quantity.toString() },
-    {
-      header: Strings.EXPIRY_DATE,
-      value: moment(item?.expiryDate).format('DD/MM/YYYY'),
-    },
-    {
-      header: Strings.CATEGORY,
-      value: Object.entries(CategoryEnum)
-        .find((x) => x[1] === item?.category)[0]
-        .replace(/([a-z])([A-Z])/g, '$1 $2'),
-      valueColor:
-        item?.category === CategoryEnum.Expired
-          ? colors['lightTheme'].cherryRed
-          : colors['lightTheme'].textSecondary,
-    },
-    {
-      header: Strings.CFA_TYPE,
-      value: Object.entries(AllReturnTypes)
-        .find((x) => x[1] === item?.returnType)[0]
-        .replace(/([a-z])([A-Z])/g, '$1 $2'),
-    },
-    { header: Strings.INVOICE_NUMBER, value: item?.invoiceNumber || '-' },
-  ];
-
   return (
     <View style={[globalStyles.pV16]}>
       <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
-        {batchDetailsList.map((x, i) => (
-          <>
-            {x.icon}
-            <Text style={x.style}>{x.text}</Text>
-            {i !== batchDetailsList.length - 1 && (
-              <Text
-                style={[
-                  globalStyles.poppinMedium10,
-                  globalStyles.pH7,
-                  {
-                    color: colors['lightTheme'].textSecondary,
-                  },
-                ]}
-              >
-                {Strings.LINE_SEPARATOR}
-              </Text>
-            )}
-          </>
-        ))}
+        <DetailsItem
+          value={item?.sku}
+          valueStyle={globalStyles.poppinMedium10}
+        />
+        <Text
+          style={[
+            globalStyles.poppinMedium10,
+            globalStyles.pH7,
+            {
+              color: colors['lightTheme'].textSecondary,
+            },
+          ]}
+        >
+          {Strings.LINE_SEPARATOR}
+        </Text>
+        <DetailsItem
+          value={item?.batchNumber}
+          valueColor={colors['lightTheme'].textPrimary}
+        />{' '}
+        <Text
+          style={[
+            globalStyles.poppinMedium10,
+            globalStyles.pH7,
+            {
+              color: colors['lightTheme'].textSecondary,
+            },
+          ]}
+        >
+          {Strings.LINE_SEPARATOR}
+        </Text>
+        {item?.status === ReturnOrderLineStatusEnum.Accepted ? (
+          <SVGS.AcceptTick />
+        ) : (
+          <SVGS.RejectCross />
+        )}
+        <DetailsItem
+          value={
+            Object.entries(ReturnOrderLineStatusEnum).find(
+              (x) => x[1] === item?.status
+            )[0]
+          }
+          valueColor={
+            item?.status === ReturnOrderLineStatusEnum.Accepted
+              ? colors['lightTheme'].cashyGreen
+              : colors['lightTheme'].cherryRed
+          }
+        />
       </View>
       <Text
         style={[
@@ -112,19 +75,13 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({ item }) => {
       >
         {item?.productVariant?.name}
       </Text>
-      <DetailsItemList
-        list={lineDetailsList.slice(0, 3)}
-        separator={Strings.DOT_SEPARATOR}
-        showAtLast={true}
-      />
-      <DetailsItemList
-        list={lineDetailsList.slice(3, 5)}
-        separator={Strings.DOT_SEPARATOR}
-        showAtLast={true}
-      />
-      <DetailsItemList
-        list={lineDetailsList.slice(5, 6)}
-        separator={Strings.DOT_SEPARATOR}
+      <ReturnLineDetails
+        pts={Number(item?.unitPrice)}
+        quantity={item?.quantity}
+        expiryDate={item?.expiryDate}
+        category={item?.category}
+        returnType={item?.returnType}
+        invoiceNumber={item?.invoiceNumber}
       />
       {!_.isEmpty(item?.remarks) && (
         <View

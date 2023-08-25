@@ -50,30 +50,30 @@ export const ReturnDetailsScreen: React.FC<
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('pts');
 
-  useEffect(() => {
-    const getReturnDetails = () => {
-      if (selectedPrincipal) {
-        let body: any = {
-          returnOrderId: returnId.toString(),
-          includeProduct: true,
-          customerId: selectedPrincipal.inviteId,
-          // customerId: '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
-          sortBy: sortBy,
-          sortDirection: sortDirection,
-          includeComments: true,
-        };
-        if (searchTerm && searchTerm.length > 2) {
-          body = { ...body, searchKeyword: searchTerm };
-        }
-        fetch({
-          workSpaceId: selectedPrincipal?.sellerId,
-          // workSpaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
-          body,
-          dispatchFilters: Object.keys(appliedFilters).length === 0,
-        });
+  const getReturnDetails = () => {
+    if (selectedPrincipal) {
+      let body: any = {
+        returnOrderId: returnId.toString(),
+        includeProduct: true,
+        customerId: selectedPrincipal.inviteId,
+        // customerId: '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
+        sortBy: sortBy,
+        sortDirection: sortDirection,
+        includeComments: true,
+      };
+      if (searchTerm && searchTerm.length > 2) {
+        body = { ...body, searchKeyword: searchTerm };
       }
-    };
+      fetch({
+        workSpaceId: selectedPrincipal?.sellerId,
+        // workSpaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
+        body,
+        dispatchFilters: Object.keys(appliedFilters).length === 0,
+      });
+    }
+  };
 
+  useEffect(() => {
     getReturnDetails();
   }, [selectedPrincipal, returnId, sortBy, sortDirection]);
 
