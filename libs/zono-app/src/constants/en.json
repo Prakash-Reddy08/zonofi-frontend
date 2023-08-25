@@ -149,5 +149,12 @@
   "TO_BE_ADDED": "To Be Added",
   "UNMAPPED_PRODUCTS": "Unmapped Products",
   "DIVISION": "Division",
-  "ORDER_DATE": "Order Date X"
+  "ORDER_DATE": "Order Date X",
+  "INTIAL_CHARACTER_INPUT_PROMPT_X": "Please input the initial 5 characters of the X to filter X s with matching serial numbers.",
+  "APPLY_FILTER": "Apply Filter",
+  "FILTERS": "Filters",
+  "SORT": "Sort",
+  "BY_PTS": "BY PTS",
+  "LW_TO_HGH": "Low to High",
+  "HGH_TO_LW": "High to Low"
 }

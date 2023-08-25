@@ -6,6 +6,7 @@ import {
   AnimatedSearchBar,
   ProductsInfoCard,
   ProductsScreenHeader,
+  RNSmartFilter,
   SchemesInfoCard,
   ScrollCarousel,
   SearchView,
@@ -18,6 +19,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { FlatList } from 'react-native';
 import {
+  ListInputItemOptions,
+  StringInputItemOptions,
   useGetProductsList,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
@@ -29,6 +32,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 const SAFE_MARGINS = 120;
 const WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
@@ -47,7 +51,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   const [selectedTab, setSelectedTab] = React.useState(0);
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
 
-  const { productsData } = useGetProductsList({
+  const { productsData, toggleSort, sortDirection } = useGetProductsList({
     fetchProducts,
     productsResponse,
   });
@@ -61,7 +65,6 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   const [schemesData, setSchemesData] = useState<Scheme[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const [pageDetails, setPageSize] = useState(20);
-  const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [skuCode, setSkuCode] = useState('');
 
@@ -87,6 +90,14 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
     setSwap(true);
   };
 
+  // ref
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+
+  // callbacks
+  const handlePresentModalPress = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+
   const makeAPICall = () => {
     const startDate = moment().subtract(30, 'days').toDate();
     const endDate = moment().toDate();
@@ -99,7 +110,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           pageNo: pageNo,
           pageSize: pageDetails,
           skuCode: skuCode,
-          sortDirection: sortBy ? sortDirection : '',
+          sortDirection: sortBy ? 'ASC' : '',
           sortBy: sortBy,
           startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
           endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
@@ -168,6 +179,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
             onNextClick={onNextClick}
             onPressSearchBar={setSwapFalse}
             x={x}
+            onPressFilter={handlePresentModalPress}
           />
         )}
       </View>
@@ -242,6 +254,21 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
       ) : (
         <SearchView recentSearches={RECENT_SEARCHES} />
       )}
+      <RNSmartFilter
+        ref={bottomSheetModalRef}
+        stringInputItemOptions={[StringInputItemOptions.skuCode]}
+        listInputItemOptions={[
+          ListInputItemOptions.status,
+          ListInputItemOptions.divisions,
+          ListInputItemOptions.collections,
+          ListInputItemOptions.cfaInventory,
+          ListInputItemOptions.stockLevel,
+          ListInputItemOptions.cfa,
+          ListInputItemOptions.schemeType,
+        ]}
+        sortDirection={sortDirection}
+        toggleSort={toggleSort}
+      />
     </SafeAreaView>
   );
 };
