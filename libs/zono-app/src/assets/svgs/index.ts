@@ -18,6 +18,7 @@ import Orders from './orders.svg';
 import Returns from './returns.svg';
 import MoreOptions from './more-options.svg';
 import FreeItem from './free-item.svg';
+import NoProduct from './no-product.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -40,4 +41,5 @@ export const SVGS = {
   Returns: Returns,
   MoreOptions: MoreOptions,
   FreeItem: FreeItem,
+  NoProduct: NoProduct,
 };

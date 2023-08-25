@@ -8,6 +8,7 @@ import {
   ACTUAL_HEIGHT,
   SelectedFilterInput,
   SortDirection,
+  SortFilter,
   Strings,
 } from '../constants';
 import { Divider } from 'react-native-paper';
@@ -36,6 +37,8 @@ interface RNSmartFilterProps {
   salesPage?: boolean;
   sortDirection?: SortDirection;
   toggleSort?: (sortDirection: string) => void;
+  setSortBy?: any;
+  sortFilters?: SortFilter[]
 }
 
 export const RNSmartFilter = forwardRef(
@@ -50,7 +53,9 @@ export const RNSmartFilter = forwardRef(
       arithmeticInputItemOptions,
       salesPage = false,
       sortDirection,
+      sortFilters,
       toggleSort,
+      setSortBy,
     } = props;
     const { initalizeAllFilterOptions } = useSmartFilter();
     const [selectedListInput, setSelectedListInput] =
@@ -135,9 +140,11 @@ export const RNSmartFilter = forwardRef(
             />
             <Divider style={[{ height: ACTUAL_HEIGHT * 0.9, width: 1 }]} />
             <FilterView
+  setSortBy={setSortBy}
               selectedInput={selectedListInput}
               sortDirection={sortDirection}
               toggleSort={toggleSort}
+              sortFilters={sortFilters}
             />
           </View>
           <View
