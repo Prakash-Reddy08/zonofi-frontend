@@ -113,13 +113,7 @@ const RenderAppSidebar = (navigate) => {
   ) => {
     if (path === 'sales' && !_.isEmpty(linkedWorkSpaces)) return null;
     if (path === 'principal' && _.isEmpty(linkedWorkSpaces)) return null;
-    console.log(
-      currentPath.includes(sideHighlightPathKey),
-      sideHighlightPathKey,
-      currentPath,
-      path,
-      'side bar highlight debug'
-    );
+    
     return (
       <View
         style={{

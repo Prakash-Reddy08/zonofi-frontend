@@ -85,6 +85,7 @@ export interface CustomHeaderProps {
     placeholderText?: string;
     multipleKeys?: boolean;
     custom?: React.ReactChild;
+    searchKeyboardHandler?: boolean
   };
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
@@ -296,6 +297,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             onCancelSearch={search.onCancelSearch}
             isLoading={search?.isLoading}
             multipleKeys={search?.multipleKeys}
+            searchKeyboardHandler={search?.searchKeyboardHandler}
           />
         ) : (
           left?.map((x, i) => {

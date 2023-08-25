@@ -44,7 +44,6 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   const [ticketCreated, setTicketCreated] = useState(false);
   const [errorMessage, setErrorMessage] = useState<any>('');
 
-  console.log('selectedPrincipal: ', selectedPrincipal);
   const navigate = useNavigate();
 
   const openFileSelector = () => {
