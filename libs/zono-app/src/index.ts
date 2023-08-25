@@ -7,6 +7,7 @@ export * from './constants';
 export * from './principal-side-bar-stack';
 export * from './cart-stack';
 export * from './order-stack';
+export * from './smart-filter';
 export * from './helpers';
 export * from './types';
 export * from './return-stack';

@@ -336,7 +336,7 @@ export enum OrderStatusEnum {
   SUBMITTED = 'SUBMITTED',
   ORDER_CREATED = 'ORDER_CREATED',
   ORDER_SUBMITTED = 'ORDER_SUBMITTED',
-  APPROVED = 'Approved' ,
+  APPROVED = 'Approved',
   APPROVED_BY_CFA = 'APPROVED BY CFA',
   REJECTED_BY_CFA = 'REJECTED_BY_CFA',
   PRODUCT_NOT_Found = 'PRODUCT_NOT_FOUND',
@@ -362,4 +362,9 @@ export enum FilterType {
   THIS_FINANCIAL_YEAR = 'This Year',
   SELECT_DATE_RANGE = 'Date Range',
   SELECT_DATE = 'Select Date',
+}
+
+export enum SortDirection {
+  ASCENDING = 'ASC',
+  DESCENDING = 'DESC',
 }

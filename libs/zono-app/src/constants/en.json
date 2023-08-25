@@ -162,5 +162,12 @@
   "EXPIRY_DATE": "Expiry Date",
   "CATEGORY": "Category",
   "CFA_TYPE": "CFA Type",
-  "CFA_COMMENT": "CFA Comment: "
+  "CFA_COMMENT": "CFA Comment: ",
+  "INTIAL_CHARACTER_INPUT_PROMPT_X": "Please input the initial 5 characters of the X to filter X s with matching serial numbers.",
+  "APPLY_FILTER": "Apply Filter",
+  "FILTERS": "Filters",
+  "SORT": "Sort",
+  "BY_PTS": "BY PTS",
+  "LW_TO_HGH": "Low to High",
+  "HGH_TO_LW": "High to Low"
 }

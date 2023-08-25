@@ -2,18 +2,33 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { AnimatedCheckbox } from './checkbox';
+import _ from 'lodash';
 
 interface CheckBoxItemProps {
   text: string;
+  onPress?: (checked: boolean) => void;
+  isSelected: boolean;
 }
-export const CheckBoxItem: React.FC<CheckBoxItemProps> = ({ text }) => {
+export const CheckBoxItem: React.FC<CheckBoxItemProps> = ({
+  text,
+  onPress,
+  isSelected,
+}) => {
   const [checked, setChecked] = React.useState<boolean>(false);
 
   const handleCheckboxPress = () => {
     setChecked((prev) => {
       return !prev;
     });
+
+    if (!_.isUndefined(onPress)) {
+      onPress(checked);
+    }
   };
+
+  React.useEffect(() => {
+    setChecked(isSelected);
+  }, [isSelected]);
 
   return (
     <Pressable
