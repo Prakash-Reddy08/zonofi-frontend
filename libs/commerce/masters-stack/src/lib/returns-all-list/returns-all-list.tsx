@@ -84,6 +84,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
                 type={item?.importSource ?? 'manual'}
                 category="Return"
                 fileDateTime={item?.createdAt}
+                showInfo={false}
               />
             </View>
           ) : null,
