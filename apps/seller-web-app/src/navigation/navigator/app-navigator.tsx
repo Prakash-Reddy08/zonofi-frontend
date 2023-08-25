@@ -15,11 +15,7 @@ import {
   ClaimsAppWebView,
   LoginLayout,
 } from '../../screens';
-import {
-  getIsAuthenticated,
-  getUserPermissions,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -51,23 +47,11 @@ const AppNavigator: React.FC = () => {
     loggedInUserType,
     location
   );
-  const userPermissions = useAppSelector(getUserPermissions);
 
   const shouldHeaderBeRendered = determineShouldHeaderBeRendered(
     location,
     loggedInUserType
   );
-
-  const PermissionWrapper = ({ children, permissions }) => {
-    const hasPermission = permissions.some((item) =>
-      userPermissions.includes(item)
-    );
-    if (!hasPermission) {
-      return <Navigate to={'/admin/home'} />;
-    }
-
-    return children;
-  };
 
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
@@ -101,13 +85,7 @@ const AppNavigator: React.FC = () => {
               <Route
                 key={route.value}
                 path={route.value}
-                element={
-                  <route.element />
-                  // <PermissionWrapper
-                  //   children={<route.element />}
-                  //   permissions={[]}
-                  // />
-                }
+                element={<route.element />}
               />
             ) : (
               <Route path={'/login'} element={<LoginLayout />} />
@@ -137,22 +115,6 @@ const AppNavigator: React.FC = () => {
                 }
               />
             ))}
-
-            {/* <Route
-              path={ALL_ROUTES.COMMERCE_BASE_ROUTE.path + '/*'}
-              element={
-                <BaseLayout
-                  header={shouldHeaderBeRendered}
-                  component={
-                    <CommerceWebApp />
-                    // <PermissionWrapper
-                    //   children={<CommerceWebApp />}
-                    //   permissions={[]}
-                    // />
-                  }
-                />
-              }
-            /> */}
 
             {/* ZONO APP CASES */}
             <Route

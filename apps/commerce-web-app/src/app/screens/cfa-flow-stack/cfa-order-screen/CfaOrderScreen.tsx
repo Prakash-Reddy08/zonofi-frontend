@@ -11,6 +11,7 @@ import {
   highlight,
   useComponentDidUpdate,
   getSelectedFilterIds,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect } from 'react';
 import { View, Text } from 'react-native';
@@ -28,7 +29,10 @@ import {
   updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  UseTableConfigSelector,
+} from '@zonofi/seller-utilities';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -287,6 +291,11 @@ export const CfaOrderScreen: React.FC = () => {
     setPageNo(1);
   };
 
+  const isUserPermitted = useGetIsUserPermitted([
+    ...CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
+    ...CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.permissions,
+  ]);
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <View
@@ -306,7 +315,7 @@ export const CfaOrderScreen: React.FC = () => {
         >
           Orders
         </Text>
-        <CreateOrderDropdown isCfa={true} />
+        {isUserPermitted && <CreateOrderDropdown isCfa={true} />}
       </View>
       <LinearGradientCard
         cardStyle={{
@@ -381,10 +390,10 @@ export const CfaOrderScreen: React.FC = () => {
           {response?.isLoading ? (
             <LoadingSpinner size={'large'} />
           ) : (
-            isSearchShow
-              ? !_.isEmpty(ordersEnterlistResponse?.data?.order)
-              : !_.isEmpty(response?.data?.order)
-          ) ? (
+              isSearchShow
+                ? !_.isEmpty(ordersEnterlistResponse?.data?.order)
+                : !_.isEmpty(response?.data?.order)
+            ) ? (
             <OrdersList
               data={
                 isSearchShow
@@ -404,8 +413,8 @@ export const CfaOrderScreen: React.FC = () => {
                 isSearchShow
                   ? 'No matching orders for the applied filter.'
                   : filterEmpty
-                    ? 'Sorry, we couldn’t find any orders.'
-                    : 'No matching orders for the applied filter.'
+                  ? 'Sorry, we couldn’t find any orders.'
+                  : 'No matching orders for the applied filter.'
               }
               subHeader={''}
             />

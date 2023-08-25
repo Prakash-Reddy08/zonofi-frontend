@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { ReactNode, useEffect } from 'react';
 import {
   Navigate,
   Route,
@@ -34,8 +34,10 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
+  PERMISSIONS_LIST,
 } from '@zonofi/shared';
 import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 export const AppNavigator = () => {
   const location = useLocation();
@@ -58,10 +60,28 @@ export const AppNavigator = () => {
 
     return children;
   };
+  const userPermissions = useAppSelector(getUserPermissions);
 
-  useEffect(() => {
-    console.log(location.pathname, 'location.pathname', location);
-  }, [location]);
+  const permissionWrapper = (
+    permissions: Array<string>,
+    Children: React.FC
+  ) => {
+    const hasPermission = permissions.some((item) =>
+      userPermissions.includes(item)
+    );
+    console.log(
+      hasPermission,
+      'hasPermission',
+      userPermissions,
+      permissions,
+      location.pathname
+    );
+    if (!_.isEmpty(permissions) && !hasPermission) {
+      return <Navigate to={'/admin/home'} replace state={{ from: location }} />;
+    }
+
+    return <Children />;
+  };
 
   return (
     <>
@@ -81,13 +101,9 @@ export const AppNavigator = () => {
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.path,
         ].map((path) => ({
           path,
-          element: (
-            <PermissionWrapper
-              permissions={
-                CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions
-              }
-              children={<LedgerScreen />}
-            />
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
+            LedgerScreen
           ),
         }))
       )}
@@ -99,13 +115,9 @@ export const AppNavigator = () => {
           PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
         ].map((path) => ({
           path,
-          element: (
-            <PermissionWrapper
-              permissions={
-                CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions
-              }
-              children={<ProductsScreen />}
-            />
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+            ProductsScreen
           ),
         }))
       )}
@@ -116,13 +128,9 @@ export const AppNavigator = () => {
           PRINCIPAL_COMMERCE_APP_ROUTES.SCHEMES_LIST,
         ].map((path) => ({
           path,
-          element: (
-            <PermissionWrapper
-              permissions={
-                CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.permissions
-              }
-              children={<SchemesScreen />}
-            />
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.permissions,
+            SchemesScreen
           ),
         }))
       )}
@@ -135,14 +143,9 @@ export const AppNavigator = () => {
           CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER,
         ].map((path) => ({
           path,
-          element: (
-            <PermissionWrapper
-              permissions={
-                // CUSTOMER_COMMERCE_APP_ROUTES.CUSTOMER.permissions
-                []
-              }
-              children={<CustomersScreen />}
-            />
+          element: permissionWrapper(
+            PERMISSIONS_LIST.CUSTOMERS_LIST.permissions,
+            CustomersScreen
           ),
         }))
       )}
@@ -152,18 +155,19 @@ export const AppNavigator = () => {
           PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
         ].map((path) => ({
           path,
-          element: (
-            <PermissionWrapper
-              permissions={CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions}
-              children={<OrderScreen />}
-            />
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
+            OrderScreen
           ),
         }))
       )}
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.ORDERS_LIST].map((path) => ({
           path,
-          element: <CfaOrderScreen />,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
+            CfaOrderScreen
+          ),
         }))
       )}
       {useRoutes(
@@ -178,13 +182,9 @@ export const AppNavigator = () => {
           CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.path,
         ].map((path) => ({
           path,
-          element: (
-            <PermissionWrapper
-              permissions={
-                CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.permissions
-              }
-              children={<UploadOrderProductsMappingScreen />}
-            />
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.permissions,
+            UploadOrderProductsMappingScreen
           ),
         }))
       )}
@@ -195,13 +195,9 @@ export const AppNavigator = () => {
           PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
         ].map((path) => ({
           path,
-          element: (
-            <PermissionWrapper
-              permissions={
-                CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.permissions
-              }
-              children={<OrderDetailsScreen />}
-            />
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.permissions,
+            OrderDetailsScreen
           ),
         }))
       )}
@@ -214,7 +210,10 @@ export const AppNavigator = () => {
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST].map((path) => ({
           path,
-          element: <DivisionScreen />,
+          element: permissionWrapper(
+            PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
+            DivisionsScreen
+          ),
         }))
       )}
       {useRoutes(
@@ -224,13 +223,9 @@ export const AppNavigator = () => {
           PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST,
         ].map((path) => ({
           path,
-          element: (
-            <PermissionWrapper
-              permissions={
-                CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.permissions
-              }
-              children={<ReturnsScreen />}
-            />
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.permissions,
+            ReturnsScreen
           ),
         }))
       )}
@@ -243,13 +238,9 @@ export const AppNavigator = () => {
           PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
         ].map((path) => ({
           path,
-          element: (
-            <PermissionWrapper
-              permissions={
-                CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS.permissions
-              }
-              children={<ReturnDetailScreen />}
-            />
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS.permissions,
+            ReturnDetailScreen
           ),
         }))
       )}
@@ -259,13 +250,9 @@ export const AppNavigator = () => {
           CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN,
         ].map((path) => ({
           path,
-          element: (
-            <PermissionWrapper
-              permissions={
-                CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.permissions
-              }
-              children={<UploadReturnBatchLookupScreen />}
-            />
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.permissions,
+            UploadReturnBatchLookupScreen
           ),
         }))
       )}

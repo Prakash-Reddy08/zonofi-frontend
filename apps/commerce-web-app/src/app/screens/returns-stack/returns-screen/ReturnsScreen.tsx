@@ -428,6 +428,11 @@ export const ReturnsScreen: React.FC = () => {
     }
   }, [createReturnFromHome]);
 
+  const isUserPermitted = useGetIsUserPermitted([
+    ...CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.permissions,
+    ...CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.permissions,
+  ]);
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       {!cfaView ? (
@@ -450,12 +455,14 @@ export const ReturnsScreen: React.FC = () => {
           >
             Returns
           </Text>
-          <CommonHeaderButtonDropdown
-            title="Create Return"
-            data={btnsDropDownList}
-            navigatePage={navigatePage}
-            isCfa={true}
-          />
+          {isUserPermitted && (
+            <CommonHeaderButtonDropdown
+              title="Create Return"
+              data={btnsDropDownList}
+              navigatePage={navigatePage}
+              isCfa={true}
+            />
+          )}
         </View>
       )}
       <LinearGradientCard

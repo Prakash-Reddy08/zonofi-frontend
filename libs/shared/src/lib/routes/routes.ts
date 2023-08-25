@@ -163,19 +163,19 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/principal/:principal/ledgers',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/ledgers`,
-    permissions: ['order_read'],
+    permissions: ['ledger_read'],
   },
   PRODUCTS_LIST: {
     path: '/admin/principal/:principal/products',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/products`,
-    permissions: ['order_read'],
+    permissions: ['product_read'],
   },
   SCHEMES_LIST: {
     path: '/admin/principal/:principal/schemes',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/schemes`,
-    permissions: ['order_read'],
+    permissions: ['promotion_read'],
   },
   ORDERS_LIST: {
     path: '/admin/principal/:principal/orders',
@@ -231,13 +231,13 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/create-return/manual`,
-    permissions: ['return_write'],
+    permissions: ['claim_write'],
   },
   RETURNS_VIEW_DETAILS: {
     path: '/admin/principal/:principal/returns/:id',
     method: (id: number, principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/returns/${id}`,
-    permissions: ['return_read'],
+    permissions: ['claim_read'],
   },
   UPLOAD_RETURN: {
     path: '/admin/principal/:principal/create-return/upload',
@@ -246,6 +246,26 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
         .split(' ')
         .join('-')}/create-return/upload`,
     permissions: ['return_write'],
+  },
+
+  // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
+};
+
+export const PERMISSIONS_LIST = {
+  CUSTOMERS_LIST: {
+    permissions: ['customer_read'],
+  },
+  DIVISIONS_LIST: {
+    permissions: ['division_read'],
+  },
+  INVOICES_LIST: {
+    permissions: ['invoice_read'],
+  },
+  REPORTS_LIST: {
+    permissions: ['report_read'],
+  },
+  CHANNELS: {
+    permissions: ['channel_read'],
   },
 };
 
