@@ -13,6 +13,7 @@ import moment from 'moment';
 import { getFormattedAmount } from '../helpers';
 import _ from 'lodash';
 import { Divider } from 'react-native-paper';
+import { DetailsItemList } from '../common';
 
 interface ReturnBatchItemProps {
   item?: ReturnOrderLine;
@@ -54,78 +55,30 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({ item }) => {
     },
   ];
   const lineDetailsList = [
-    { key: Strings.PTS, value: getFormattedAmount(Number(item?.unitPrice)) },
-    { key: Strings.RETURN_QTY, value: item?.quantity },
+    { header: Strings.PTS, value: getFormattedAmount(Number(item?.unitPrice)) },
+    { header: Strings.RETURN_QTY, value: item?.quantity.toString() },
     {
-      key: Strings.EXPIRY_DATE,
+      header: Strings.EXPIRY_DATE,
       value: moment(item?.expiryDate).format('DD/MM/YYYY'),
     },
     {
-      key: Strings.CATEGORY,
+      header: Strings.CATEGORY,
       value: Object.entries(CategoryEnum)
         .find((x) => x[1] === item?.category)[0]
         .replace(/([a-z])([A-Z])/g, '$1 $2'),
+      valueColor:
+        item?.category === CategoryEnum.Expired
+          ? colors['lightTheme'].cherryRed
+          : colors['lightTheme'].textSecondary,
     },
     {
-      key: Strings.CFA_TYPE,
+      header: Strings.CFA_TYPE,
       value: Object.entries(AllReturnTypes)
         .find((x) => x[1] === item?.returnType)[0]
         .replace(/([a-z])([A-Z])/g, '$1 $2'),
     },
-    { key: Strings.INVOICE_NUMBER, value: item?.invoiceNumber || '-' },
+    { header: Strings.INVOICE_NUMBER, value: item?.invoiceNumber || '-' },
   ];
-
-  const getLineDetails = (
-    list: { key: string; value: string | number }[],
-    isLast: boolean
-  ) => {
-    return (
-      <View style={[globalStyles.flexRowAlCenter, globalStyles.width100]}>
-        {list.map((x, i) => (
-          <>
-            <Text
-              style={[
-                globalStyles.poppinMedium10,
-                globalStyles.pR4,
-                {
-                  color: colors['lightTheme'].textPrimary,
-                },
-              ]}
-            >
-              {x.key}
-            </Text>
-            <Text
-              style={[
-                globalStyles.poppinSemiBold10,
-                {
-                  color:
-                    x.key === Strings.CATEGORY &&
-                    item?.category === CategoryEnum.Expired
-                      ? colors['lightTheme'].cherryRed
-                      : colors['lightTheme'].textSecondary,
-                },
-              ]}
-            >
-              {x.value}
-            </Text>
-            {!isLast && (
-              <Text
-                style={[
-                  globalStyles.poppinBold10,
-                  globalStyles.pH8,
-                  {
-                    color: colors['lightTheme'].textPrimary,
-                  },
-                ]}
-              >
-                {Strings.DOT_SEPARATOR}
-              </Text>
-            )}
-          </>
-        ))}
-      </View>
-    );
-  };
 
   return (
     <View style={[globalStyles.pV16]}>
@@ -159,9 +112,20 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({ item }) => {
       >
         {item?.productVariant?.name}
       </Text>
-      {getLineDetails(lineDetailsList.slice(0, 3), false)}
-      {getLineDetails(lineDetailsList.slice(3, 5), false)}
-      {getLineDetails(lineDetailsList.slice(5, 6), true)}
+      <DetailsItemList
+        list={lineDetailsList.slice(0, 3)}
+        separator={Strings.DOT_SEPARATOR}
+        showAtLast={true}
+      />
+      <DetailsItemList
+        list={lineDetailsList.slice(3, 5)}
+        separator={Strings.DOT_SEPARATOR}
+        showAtLast={true}
+      />
+      <DetailsItemList
+        list={lineDetailsList.slice(5, 6)}
+        separator={Strings.DOT_SEPARATOR}
+      />
       {!_.isEmpty(item?.remarks) && (
         <View
           style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mT12]}
