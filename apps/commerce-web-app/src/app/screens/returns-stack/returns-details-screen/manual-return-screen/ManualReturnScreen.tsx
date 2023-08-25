@@ -319,7 +319,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       </View>
     );
   };
-console.log("returnDetails",returnDetails);
+
   return (
     <View style={styles.container}>
       <ReturnDetailsHeader
@@ -357,6 +357,7 @@ console.log("returnDetails",returnDetails);
         cfaName={
           selectedPrincipal?.isCfa ? selectedCustomer?.name : selectedCfa?.name
         }
+        customerName={returnDetails?.customerName ?? '-'}
       />
       <LinearGradientCard cardStyle={styles.cardContainer}>
         <View style={{ paddingHorizontal: 20 }}>
@@ -411,6 +412,7 @@ console.log("returnDetails",returnDetails);
               }
               setData={setReturnLines}
               isEdit={isEdit}
+              customerId={customerId}
             />
           )}
         </View>

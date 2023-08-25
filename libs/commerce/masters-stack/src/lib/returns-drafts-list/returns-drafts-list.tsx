@@ -74,7 +74,7 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
             }}
             onPress={() => handleNavigate(item?.id, item?.customerId)}
           >
-            {item?.refOrderNumber}
+            {item?.refOrderNumber ? item?.refOrderNumber : '<Not Available>'}
           </Text>,
           !_.isEmpty(item?.importSource) ? (
             <OrderTypeTag type={item?.importSource} category="Return" />
