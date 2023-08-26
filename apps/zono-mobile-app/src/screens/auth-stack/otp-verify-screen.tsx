@@ -1,6 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { AuthStackNavProps } from '../../navigation';
-import { SVGS, Strings, colors, globalStyles } from '@zonofi/zono-app';
+import {
+  OtpLockMessage,
+  SVGS,
+  Strings,
+  ZONOAPPROUTES,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
 import React from 'react';
 import _ from 'lodash';
 import {
@@ -41,8 +48,6 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
     resendCode: false,
     locked: { time: 0, uom: 'minutes' },
   });
-  const [paddingTopForCode, setPaddingTopForCode] = React.useState(0);
-  const [post, response] = useSendOTPMutation();
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
@@ -74,7 +79,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
     } else {
       setError({
         ...error,
-        errorString: 'Please complete all the fields',
+        errorString: Strings.OTP_VALIDATION,
         disabled: true,
       });
     }
@@ -139,7 +144,9 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
         setOtp('');
       } else {
         if (!isMobile && !customerInvite?.isMobile) {
-          // navigateToAddMobile && navigateToAddMobile(value);
+          navigation.navigate(ZONOAPPROUTES.CUSTOMER_MOBILE_ONBOARDING_SCREEN, {
+            email: inputValue,
+          });
         } else {
           fetchWorkspaces();
         }
@@ -275,12 +282,6 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
                 },
                 { marginLeft: index === 0 ? 0 : 10 },
               ]}
-              onLayout={(event) => {
-                getCellOnLayoutHandler(index);
-                console.log(event.nativeEvent.layout.height, 'lopp');
-                const pT = 50 / 2 - event.nativeEvent.layout.height;
-                setPaddingTopForCode(pT);
-              }}
             >
               {symbol || (isFocused ? <Cursor /> : null)}
             </Text>
@@ -394,21 +395,30 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
       </TouchableOpacity>
 
       <View>
-        {error.errorString && error.disabled ? (
-          // <OtpLockMessage
-          //   timeLeft={response.data?.timeLeft}
-          //   uom={response.data?.uom}
-          //   error={error.errorString}
-          //   onFinish={() => {
-          //     setError({
-          //       errorString: '',
-          //       disabled: false,
-          //     });
-          //   }}
-          // />
-          <View></View>
+        {error.errorString ? (
+          error.disabled && (
+            <OtpLockMessage
+              timeLeft={verifyUserResponse.data?.timeLeft}
+              uom={verifyUser.data?.uom}
+              error={error.errorString}
+              onFinish={() => {
+                setError({
+                  ...error,
+                  errorString: '',
+                  disabled: false,
+                });
+              }}
+            />
+          )
         ) : (
-          <Text>{error.errorString}</Text>
+          <Text
+            style={[
+              globalStyles.poppinSemiBold10,
+              { color: colors['lightTheme'].darkRed },
+            ]}
+          >
+            {error.errorString}
+          </Text>
         )}
       </View>
     </View>

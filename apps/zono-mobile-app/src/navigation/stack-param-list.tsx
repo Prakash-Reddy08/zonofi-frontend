@@ -15,6 +15,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 export type AuthStackParamList = {
   LoginScreen: undefined;
   OtpScreen: { inputValue: string; isMobile: boolean };
+  CustomerMobileOnboardingScreen: { email: string };
 };
 
 /**

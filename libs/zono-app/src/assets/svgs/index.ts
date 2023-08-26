@@ -24,6 +24,7 @@ import Comment from './comment.svg';
 import PharmarackLogo from './pharmarackLogo.svg';
 import PharmarackHorizontal from './pharmarackHorizontal.svg';
 import PharmarackVertical from './pharmarackVertical.svg';
+import Verified from './verified.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -52,4 +53,5 @@ export const SVGS = {
   PharmarackLogo: PharmarackLogo,
   PharmarackHorizontal: PharmarackHorizontal,
   PharmarackVertical: PharmarackVertical,
+  Verified: Verified,
 };

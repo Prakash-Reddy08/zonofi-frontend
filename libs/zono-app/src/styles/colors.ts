@@ -42,6 +42,7 @@ export const colors = {
     palmLeaf: '#7AA049',
     nyanza: '#EFFBDA',
     darkRed: '#C93532',
+    japaneseIndigo: '#22415A',
     avatarRandomColors: [
       '#244091',
       '#492999',

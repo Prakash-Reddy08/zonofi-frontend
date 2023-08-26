@@ -4,6 +4,7 @@ import {
   AnimatedTextInput,
   AnimatedTextInputRef,
   InputKeyboardType,
+  OtpLockMessage,
   SVGS,
   Strings,
   ZONOAPPROUTES,
@@ -20,8 +21,9 @@ import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
 import CountDown from 'react-native-countdown-component';
-import { err } from 'react-native-svg/lib/typescript/xml';
 
+const MASK_NUM = '9999999999';
+const MAX_LEN = 10;
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
 }) => {
@@ -46,19 +48,15 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         });
       } else if (response.data?.message) {
         setError({
-          ...{
-            errorString: response.data?.message,
-            disabled: true,
-          },
+          errorString: response.data?.message,
+          disabled: true,
         });
       }
     } else if (response.isError && response.error) {
       setError({
-        ...{
-          //@ts-ignore
-          errorString: response.error?.data?.message,
-          disabled: true,
-        },
+        //@ts-ignore
+        errorString: response.error?.data?.message,
+        disabled: true,
       });
     }
   }, [response]);
@@ -70,7 +68,6 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         disabled: false,
       });
     } else {
-      console.log('3e3');
       setError({
         errorString: '',
         disabled: false,
@@ -79,7 +76,6 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   }, [internetState]);
 
   const onSubmit = () => {
-    console.log(inputRef.current.getTextValue(), 'POP');
     if (inputRef.current.getTextValue()) {
       inputIsMobileNumber
         ? post({
@@ -99,7 +95,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         globalStyles.flex1,
         globalStyles.flexColAlCenterJcSpaceArnd,
         globalStyles.pH16,
-        { backgroundColor: 'white' },
+        { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
       <View style={[globalStyles.flexColAlCenterJcCenter]}>
@@ -121,7 +117,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {'Log In'}
+          {Strings.LOG_IN}
         </Text>
         <Text
           style={[
@@ -131,17 +127,12 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
             { color: colors['lightTheme'].grey },
           ]}
         >
-          {'To access your PharmaConnect 2.0 account'}
+          {Strings.ACCESS_PHARMA_CONNECT}
         </Text>
         <AnimatedTextInput
           ref={inputRef}
-          label="Mobile Number / Email Id"
+          label={Strings.MOBILE_NUM_EMAILID}
           onChangeText={(text) => {
-            console.log(
-              _.isFinite(Number(text[0])),
-              inputIsMobileNumber,
-              'TESR'
-            );
             if (inputIsMobileNumber !== _.isFinite(Number(text[0]))) {
               setInputIsMobileNumber(_.isFinite(Number(text[0])));
             }
@@ -156,10 +147,10 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
             inputIsMobileNumber ? mobileNumberValidate : emailValidate,
           ]}
           mask={{
-            mask: '9999999999',
+            mask: MASK_NUM,
           }}
-          maxLength={10}
-          prefix={inputIsMobileNumber ? '+91' : ''}
+          maxLength={MAX_LEN}
+          prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
           containerStyle={[globalStyles.width100]}
           keyboardType={
             inputIsMobileNumber
@@ -174,7 +165,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
             { color: colors['lightTheme'].grey },
           ]}
         >
-          {'A 4 digit code will be sent'}
+          {Strings.FOUR_DIGIT_CODE}
         </Text>
       </View>
 
@@ -184,7 +175,10 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         style={[globalStyles.alignSelfStretch, { opacity: isValid ? 1 : 0.6 }]}
       >
         <LinearGradient
-          colors={['#4481B4', '#22415A']}
+          colors={[
+            colors['lightTheme'].steelBlue,
+            colors['lightTheme'].japaneseIndigo,
+          ]}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 1 }}
           style={[
@@ -205,69 +199,38 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
                 { color: colors['lightTheme'].textTertiary },
               ]}
             >
-              {'Generate OTP'}
+              {Strings.GEN_OTP}
             </Text>
           )}
         </LinearGradient>
       </TouchableOpacity>
 
       <View>
-        {error.errorString && error.disabled ? (
-          <OtpLockMessage
-            timeLeft={response.data?.timeLeft}
-            uom={response.data?.uom}
-            error={error.errorString}
-            onFinish={() => {
-              setError({
-                errorString: '',
-                disabled: false,
-              });
-            }}
-          />
+        {error.errorString ? (
+          error.disabled && (
+            <OtpLockMessage
+              timeLeft={response.data?.timeLeft}
+              uom={response.data?.uom}
+              error={error.errorString}
+              onFinish={() => {
+                setError({
+                  errorString: '',
+                  disabled: false,
+                });
+              }}
+            />
+          )
         ) : (
-          <Text>{error.errorString}</Text>
+          <Text
+            style={[
+              globalStyles.poppinSemiBold10,
+              { color: colors['lightTheme'].darkRed },
+            ]}
+          >
+            {error.errorString}
+          </Text>
         )}
       </View>
-    </View>
-  );
-};
-
-/* eslint-disable-next-line */
-export interface OtpLockMessageProps {
-  error: string;
-  onFinish: () => void;
-  timeLeft?: number;
-  uom?: string;
-}
-
-export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
-  error,
-  onFinish,
-  timeLeft = 0,
-  uom = 'minutes',
-}) => {
-  const index = error.indexOf(timeLeft.toString());
-  const reqTime = uom === 'minutes' ? timeLeft * 60 : timeLeft;
-  return (
-    <View style={{ flexDirection: 'row' }}>
-      <Text>
-        {error.slice(0, index)}
-        <CountDown
-          until={reqTime}
-          digitStyle={{
-            backgroundColor: 'transparent',
-            width: 'auto',
-            height: 16,
-          }}
-          // digitTxtStyle={styles.error}
-          onFinish={onFinish}
-          // separatorStyle={styles.error}
-          timeToShow={['M', 'S']}
-          showSeparator
-          timeLabels={{ m: '', s: '' }}
-        />
-        {` minutes.`}
-      </Text>
     </View>
   );
 };
