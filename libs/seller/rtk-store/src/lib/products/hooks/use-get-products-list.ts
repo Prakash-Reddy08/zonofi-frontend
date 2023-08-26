@@ -7,7 +7,11 @@ import {
   getSearchKey,
   StringInputItemOptions,
 } from '../../filter';
-import { getActivePOOrderLines, POLineData } from '../../orders';
+import {
+  getActivePOOrderLines,
+  getPrincipalWorkspaceDetails,
+  POLineData,
+} from '../../orders';
 import { useAppSelector } from '../../root';
 import { FetchProductsParams, Products, ProductVariants } from '../model';
 import { SortDirection } from '../../helpers';
@@ -32,6 +36,7 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
   );
   const [sortBy, setSortBy] = useState('price');
   const [activeResponse, setActiveResponse] = useState<Products>();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const { fetchProducts, productsResponse } = props;
 
@@ -62,12 +67,13 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
       filter?.inventoryFilter === '' &&
       filter?.stockFilter === '' &&
       composition == '';
+
     fetchProducts({
-      workspaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
+      workspaceId: selectedPrincipal?.sellerId,
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
-        customerId: '974389d7-e744-4945-bd6b-e758ae4e2bf6',
+        customerId: selectedPrincipal?.customerId,
       },
       body: {
         searchKey: searchKey,

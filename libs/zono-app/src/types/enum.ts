@@ -93,3 +93,17 @@ export enum CategoryEnum {
   NotExpired = 'NE',
   Expired = 'E',
 }
+
+export enum InputKeyboardType {
+  TEXT = 'default',
+  NUMBER = 'numeric',
+  EMAIL = 'email-address',
+  PHONE = 'phone-pad',
+}
+
+export enum InputErrorType {
+  ONLY_DIGITS_ALLOWED = 'ONLY_DIGITS_ALLOWED',
+  NO_SPECIAL_CHARACTERS = 'NO_SPECIAL_CHARACTERS',
+  VALID_MOBILE_NUMBER = 'VALID_MOBILE_NUMBER',
+  VALUE_REQUIRED = 'VALUE_REQUIRED',
+}

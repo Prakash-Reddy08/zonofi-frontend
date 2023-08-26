@@ -25,7 +25,8 @@ interface RefreshTokenResponse {
 export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: getConfigValue('API_ENDPOINT'),
+  // baseUrl: getConfigValue('API_ENDPOINT'),
+  baseUrl: 'https://api-qa.beta.pharmconnect.com/',
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
     console.log(accessToken, 'accessToken');

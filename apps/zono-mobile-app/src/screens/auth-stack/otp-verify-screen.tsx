@@ -1,6 +1,427 @@
-import { View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { AuthStackNavProps } from '../../navigation';
+import { SVGS, Strings, colors, globalStyles } from '@zonofi/zono-app';
+import React from 'react';
+import _ from 'lodash';
+import {
+  CodeField,
+  Cursor,
+  useBlurOnFulfill,
+  useClearByFocusCell,
+} from 'react-native-confirmation-code-field';
+import {
+  authenticate,
+  dispatch,
+  getCustomerInvite,
+  getOtp,
+  getUser,
+  useAppSelector,
+  useLazyGetWorkspaceQuery,
+  useSendOTPMutation,
+  useUserSendOtpMutation,
+  useVerifyOTPMutation,
+} from '@zonofi/seller-rtk-store';
+import { TouchableOpacity } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { ActivityIndicator } from 'react-native-paper';
+import CountDown from 'react-native-countdown-component';
+import Icon from 'react-native-easy-icon';
+const CELL_COUNT = 4;
+export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
+  navigation,
+  route,
+}) => {
+  const { inputValue, isMobile } = route?.params;
+  const [otp, setOtp] = React.useState('');
+  const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
+  const storeOTP = useAppSelector(getOtp);
+  const [error, setError] = React.useState({
+    errorString: '',
+    disabled: false,
+    resendCode: false,
+    locked: { time: 0, uom: 'minutes' },
+  });
+  const [paddingTopForCode, setPaddingTopForCode] = React.useState(0);
+  const [post, response] = useSendOTPMutation();
+  const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
+  const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
+  const [sendOtp, sendOTPResponse] = useSendOTPMutation();
+  const [sendUserOtp, sendUserOTPResponse] = useUserSendOtpMutation();
+  const userId = useAppSelector(getUser).id;
+  const customerInvite = useAppSelector(getCustomerInvite);
 
-export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = () => {
-  return <View></View>;
+  const numberRegexCheck = (otpCode: string) => {
+    const numbers = otpCode.match(/\d+/g);
+    const validCode = Array.isArray(numbers) ? numbers.join('') : '';
+    return validCode;
+  };
+
+  const [props, getCellOnLayoutHandler] = useClearByFocusCell({
+    value: otp,
+    setValue: (text) => {
+      setOtp(text);
+    },
+  });
+
+  React.useEffect(() => {
+    const codearr = otp?.split('');
+    if (codearr.length === 4) {
+      setError({
+        ...error,
+        errorString: '',
+        disabled: false,
+      });
+    } else {
+      setError({
+        ...error,
+        errorString: 'Please complete all the fields',
+        disabled: true,
+      });
+    }
+  }, [otp]);
+
+  React.useEffect(() => {
+    if (storeOTP) {
+      setOtp(storeOTP);
+    }
+  }, [storeOTP]);
+
+  const onSubmit = () => {
+    isMobile === true
+      ? verifyUser({
+          authChannel: 'mobile',
+          mobile: `091${inputValue}`,
+          otp: otp,
+        })
+      : verifyUser({ authChannel: 'email', email: inputValue, otp: otp });
+  };
+
+  const resendOTPInput = () => {
+    isMobile
+      ? customerInvite?.isMobile
+        ? sendOtp({ authChannel: 'mobile', mobile: `091${inputValue}` })
+        : sendUserOtp({
+            authChannel: 'mobile',
+            mobile: `091${inputValue}`,
+            userId: userId,
+          })
+      : sendOtp({ authChannel: 'email', email: inputValue });
+    setOtp('');
+  };
+
+  React.useEffect(() => {
+    if (verifyUserResponse.isSuccess && verifyUserResponse.data) {
+      const attemptsLeft = verifyUserResponse.data.attemptsLeft;
+      const message = verifyUserResponse.data.message;
+      const timeLeft = verifyUserResponse.data.timeLeft;
+      const alertMessage = verifyUserResponse.data.alertMessage;
+      const uom = verifyUserResponse.data.uom ?? 'minutes';
+      if (message) {
+        setError({
+          ...error,
+          disabled: false,
+          errorString: `${message}\n${verifyUserResponse.data.loginAttemptsLeftmessage}`,
+        });
+        if (attemptsLeft === 0 && timeLeft) {
+          setOtp('');
+          setError({
+            disabled: true,
+            errorString: 'Otp is locked',
+            resendCode: false,
+            locked: { time: timeLeft, uom: uom },
+          });
+        }
+      } else if (alertMessage) {
+        setError({
+          ...error,
+          errorString: alertMessage,
+        });
+        setOtp('');
+      } else {
+        if (!isMobile && !customerInvite?.isMobile) {
+          // navigateToAddMobile && navigateToAddMobile(value);
+        } else {
+          fetchWorkspaces();
+        }
+      }
+    } else if (verifyUserResponse.isError && verifyUserResponse.error) {
+      setError({
+        ...error,
+        disabled: false,
+        // @ts-ignore
+        errorString: verifyUserResponse.error?.data?.message,
+      });
+    }
+  }, [verifyUserResponse]);
+
+  React.useEffect(() => {
+    const response = isMobile
+      ? customerInvite?.isMobile
+        ? sendOTPResponse
+        : sendUserOTPResponse
+      : sendOTPResponse;
+    if (response.isSuccess && response.data) {
+      if (response.data.sendOtp) {
+        setError({
+          errorString: response.data.message,
+          disabled: false,
+          ...error,
+        });
+      } else {
+        const resendAttemptsLeft = response.data.resendAttemptsLeft;
+        const message = response.data.message;
+        const timeLeft = response.data.timeLeft;
+        const uom = response.data.uom;
+        if (message) {
+          setError({
+            errorString: message,
+            disabled: false,
+            ...error,
+          });
+          if (resendAttemptsLeft === 0 && timeLeft) {
+            setOtp('');
+            setError({
+              disabled: true,
+              errorString: 'Otp is locked',
+              resendCode: false,
+              locked: { time: timeLeft, uom: uom },
+            });
+          }
+        }
+      }
+    } else if (response.isError) {
+      setError({
+        ...error,
+        disabled: false,
+        // @ts-ignore
+        errorString: verifyUserResponse.error?.data?.message,
+      });
+    }
+  }, [sendOTPResponse, sendUserOTPResponse]);
+
+  React.useEffect(() => {
+    if (workspaces.isSuccess && workspaces.data) {
+      if (!_.isEmpty(workspaces.data)) {
+        dispatch(authenticate());
+      }
+    }
+  }, [workspaces]);
+
+  return (
+    <View
+      style={[
+        globalStyles.flex1,
+        globalStyles.flexColAlCenterJcSpaceArnd,
+        globalStyles.pH16,
+        { backgroundColor: 'white' },
+      ]}
+    >
+      <View style={[globalStyles.flexColAlCenterJcCenter]}>
+        <SVGS.PharmarackVertical />
+        <Text
+          style={[
+            globalStyles.poppinRegular12,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {Strings.REAL_TIME_INFO}
+        </Text>
+      </View>
+
+      <View style={[globalStyles.flexColAlCenterJcCenter]}>
+        <Text
+          style={[
+            globalStyles.poppinBold20,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {'We sent a 4 digit code on'}
+        </Text>
+        <Text
+          style={[
+            globalStyles.poppinMedium12,
+            globalStyles.mT4,
+            globalStyles.mB24,
+            { color: colors['lightTheme'].grey },
+          ]}
+        >
+          {isMobile ? `+91 ${inputValue}` : inputValue}
+        </Text>
+        <CodeField
+          {...props}
+          ref={ref}
+          value={otp}
+          onChangeText={(code: string) => {
+            setOtp(numberRegexCheck(code));
+          }}
+          cellCount={CELL_COUNT}
+          rootStyle={[globalStyles.mT2, globalStyles.pH30]}
+          keyboardType="number-pad"
+          textContentType="oneTimeCode"
+          renderCell={({ index, symbol, isFocused }) => (
+            <Text
+              key={index}
+              style={[
+                globalStyles.poppinRegular24,
+                globalStyles.borderRd8,
+                {
+                  color: colors['lightTheme'].textPrimary,
+                  paddingTop: 25,
+                },
+                styles.cell,
+                isFocused && { borderColor: colors['lightTheme'].black },
+                error.disabled && {
+                  borderColor: colors['lightTheme'].darkRed,
+                },
+                { marginLeft: index === 0 ? 0 : 10 },
+              ]}
+              onLayout={(event) => {
+                getCellOnLayoutHandler(index);
+                console.log(event.nativeEvent.layout.height, 'lopp');
+                const pT = 50 / 2 - event.nativeEvent.layout.height;
+                setPaddingTopForCode(pT);
+              }}
+            >
+              {symbol || (isFocused ? <Cursor /> : null)}
+            </Text>
+          )}
+        />
+        <View style={[globalStyles.flexRowAlCenter]}>
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Text
+              style={[
+                globalStyles.poppinRegular12,
+                { color: colors['lightTheme'].grey },
+              ]}
+            >
+              {'Resend OTP in'}
+            </Text>
+            <CountDown
+              until={30}
+              digitStyle={{
+                backgroundColor: 'transparent',
+                width: 'auto',
+                height: 'auto',
+              }}
+              digitTxtStyle={[
+                globalStyles.poppinRegular12,
+                { color: colors['lightTheme'].grey },
+              ]}
+              onFinish={() => {
+                console.log('sdfsdf');
+                if (!error.disabled) {
+                  setError({
+                    ...error,
+                    resendCode: true,
+                  });
+                }
+                setOtp('');
+              }}
+              separatorStyle={{
+                color: colors['lightTheme'].grey,
+                marginTop: -4,
+              }}
+              timeToShow={['M', 'S']}
+              showSeparator
+              timeLabels={{ m: '', s: '' }}
+            />
+          </View>
+
+          <TouchableOpacity
+            style={[globalStyles.flexRowAlCenter]}
+            onPress={resendOTPInput}
+          >
+            <Text
+              style={[
+                globalStyles.poppinSemiBold12,
+                {
+                  color: error.resendCode
+                    ? colors['lightTheme'].cashyGreen
+                    : colors['lightTheme'].grey,
+                },
+              ]}
+            >
+              Resend Code
+            </Text>
+            <Icon
+              name="reload"
+              color={
+                error.resendCode
+                  ? colors['lightTheme'].cashyGreen
+                  : colors['lightTheme'].grey
+              }
+              size={18}
+              type="material-community"
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <TouchableOpacity
+        onPress={onSubmit}
+        disabled={error.disabled}
+        style={[
+          globalStyles.alignSelfStretch,
+          { opacity: error.disabled ? 1 : 0.6 },
+        ]}
+      >
+        <LinearGradient
+          colors={['#4481B4', '#22415A']}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 1 }}
+          style={[
+            globalStyles.alignItemsCenter,
+            globalStyles.borderRd8,
+            globalStyles.pV16,
+          ]}
+        >
+          {response.isLoading ? (
+            <ActivityIndicator
+              size={'small'}
+              color={colors['lightTheme'].white}
+            />
+          ) : (
+            <Text
+              style={[
+                globalStyles.poppinBold16,
+                { color: colors['lightTheme'].textTertiary },
+              ]}
+            >
+              {'Verify OTP'}
+            </Text>
+          )}
+        </LinearGradient>
+      </TouchableOpacity>
+
+      <View>
+        {error.errorString && error.disabled ? (
+          // <OtpLockMessage
+          //   timeLeft={response.data?.timeLeft}
+          //   uom={response.data?.uom}
+          //   error={error.errorString}
+          //   onFinish={() => {
+          //     setError({
+          //       errorString: '',
+          //       disabled: false,
+          //     });
+          //   }}
+          // />
+          <View></View>
+        ) : (
+          <Text>{error.errorString}</Text>
+        )}
+      </View>
+    </View>
+  );
 };
+
+const styles = StyleSheet.create({
+  cell: {
+    borderWidth: 1,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    height: 50,
+    flex: 1,
+    borderColor: colors['lightTheme'].grey75Opacity,
+  },
+});

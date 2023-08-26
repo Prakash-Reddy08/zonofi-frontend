@@ -41,6 +41,7 @@ export const colors = {
     antiqueWhite: '#F9E9D4',
     palmLeaf: '#7AA049',
     nyanza: '#EFFBDA',
+    darkRed: '#C93532',
     avatarRandomColors: [
       '#244091',
       '#492999',

@@ -169,5 +169,7 @@
   "SORT": "Sort",
   "BY_PTS": "BY PTS",
   "LW_TO_HGH": "Low to High",
-  "HGH_TO_LW": "High to Low"
+  "HGH_TO_LW": "High to Low",
+  "REAL_TIME_INFO": "Get real time Information on orders",
+  "CONNECTION_ERROR_OTP_FAILED": "Check your connection, and try generating OTP."
 }
