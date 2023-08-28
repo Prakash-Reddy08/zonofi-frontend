@@ -45,7 +45,7 @@ export const useGetProductsList = ({
   useFocusEffect(
     useCallback(() => {
       getProducts();
-    }, [pageNo])
+    }, [pageNo, searchKey])
   );
 
   useEffect(() => {
@@ -225,5 +225,5 @@ export const useGetProductsList = ({
     }
   };
 
-  return productsData;
+  return { productsData };
 };

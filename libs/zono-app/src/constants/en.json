@@ -143,5 +143,7 @@
   "NO_RETURNS": "You are yet to submit any returns",
   "AMOUNT_RUPPES": "₹ X",
   "RETURN_AMOUNT": "Return Amount",
-  "RETURN_DETAILS": "Return Details"
+  "RETURN_DETAILS": "Return Details",
+  "NO_RESULTS": "No Results",
+  "SEARCH_USING_DIFF_KEYWORD": "Please try using different keyword"
 }

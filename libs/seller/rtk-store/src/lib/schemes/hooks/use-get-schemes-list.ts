@@ -100,5 +100,5 @@ export const useGetSchemesList = ({
     }
   }, [fetchSchemesResponse]);
 
-  return schemesData;
+  return { schemesData };
 };

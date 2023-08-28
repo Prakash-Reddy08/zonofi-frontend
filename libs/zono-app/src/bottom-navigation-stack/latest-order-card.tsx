@@ -10,7 +10,11 @@ import moment from 'moment';
 import _ from 'lodash';
 import { OrderStatusEnum } from '../types';
 import { FileTypeEnum, currencyFormat, getImportSource } from '../helpers';
-import { LatestOrderDetailsData, OrderData, OrderResponse } from '@zonofi/seller-rtk-store';
+import {
+  LatestOrderDetailsData,
+  OrderData,
+  OrderResponse,
+} from '@zonofi/seller-rtk-store';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
@@ -43,6 +47,15 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
     orderItem?.poFile?.importSource,
     FileTypeEnum.ORDER
   );
+
+  const formatCurrency = (value) => {
+    if (_.isUndefined(value)) {
+      return '0';
+    }
+    return currencyFormat
+      .format(Math.abs(Number(value)) ? 0 : Math.abs(Number(value)))
+      .toString();
+  };
 
   return isLoading ? (
     <View
@@ -167,20 +180,8 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
             header={Strings.ORDER_AMOUNT}
             sub={
               isLatest
-                ? currencyFormat
-                    .format(
-                      isNaN(Math.abs(Number(latestOrderItem?.totalWithTax)))
-                        ? 0
-                        : Math.abs(Number(latestOrderItem?.totalWithTax))
-                    )
-                    .toString()
-                : currencyFormat
-                    .format(
-                      isNaN(Math.abs(Number(orderItem?.totalWithTax)))
-                        ? 0
-                        : Math.abs(Number(orderItem?.totalWithTax))
-                    )
-                    .toString()
+                ? formatCurrency(latestOrderItem?.totalWithTax)
+                : formatCurrency(orderItem?.totalWithTax)
             }
           />
         </View>

@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { Strings } from '../constants';
 
 export interface SearchEmptyViewProps {}
 
@@ -29,7 +30,7 @@ export const SearchEmptyView: React.FC<SearchEmptyViewProps> = () => {
           { color: colors['lightTheme'].black },
         ]}
       >
-        No Results
+        {Strings.NO_RESULTS}
       </Text>
       <Text
         style={[
@@ -39,7 +40,7 @@ export const SearchEmptyView: React.FC<SearchEmptyViewProps> = () => {
           },
         ]}
       >
-        Please try using different keyword
+        {Strings.SEARCH_USING_DIFF_KEYWORD}
       </Text>
     </View>
   );

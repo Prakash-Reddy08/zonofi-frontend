@@ -38,6 +38,11 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 
+enum ListTypeEnum {
+  PRODUCTS = 'PRODUCTS',
+  SCHEMES = 'SCHEMES',
+}
+
 const SAFE_MARGINS = 120;
 const WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
 const RECENT_SEARCHES = [
@@ -60,8 +65,10 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   const sliderRef = React.useRef(null);
   const [schemesList, setSchemesList] = useState<Scheme[]>([]);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
-  const [productsPageNo, setProductsPageNo] = useState(1);
-  const [schemesPageNo, setSchemesPageNo] = useState(1);
+  const [pageNo, setPageNo] = useState({
+    products: 1,
+    schemes: 1,
+  });
 
   const onNextClick = (index: number) => {
     sliderRef?.current?.scrollTo({
@@ -85,26 +92,30 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
     setSwap(true);
   };
 
-  let productsData = useGetProductsList({
+  const { productsData } = useGetProductsList({
     fetchProducts,
     fetchProductsResponse,
-    pageNo: productsPageNo,
+    pageNo: pageNo.products,
   });
 
-  let schemesData = useGetSchemesList({
+  const { schemesData } = useGetSchemesList({
     fetchSchemes,
     fetchSchemesResponse,
-    pageNo: schemesPageNo,
+    pageNo: pageNo.schemes,
   });
 
   const handleEndReached = (listType: string) => {
-    if (listType === 'products') {
+    if (listType === ListTypeEnum.PRODUCTS) {
       if (!_.isEmpty(fetchProductsResponse?.data)) {
-        setProductsPageNo(productsPageNo + 1);
+        setPageNo((prevState) => {
+          return { ...prevState, products: pageNo.products + 1 };
+        });
       }
-    } else if (listType === 'schemes') {
+    } else if (listType === ListTypeEnum.SCHEMES) {
       if (!_.isEmpty(fetchSchemesResponse?.data)) {
-        setSchemesPageNo(schemesPageNo + 1);
+        setPageNo((prevState) => {
+          return { ...prevState, schemes: pageNo.schemes + 1 };
+        });
       }
     }
   };
@@ -116,7 +127,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
 
   useEffect(() => {
     if (!fetchProductsResponse?.isLoading && fetchProductsResponse?.data) {
-      if (searchKey !== '') {
+      if (searchKey !== '' || pageNo.products === 1) {
         setProductsList(productsData);
       } else {
         setProductsList((prevData) => [...prevData, ...productsData]);
@@ -126,7 +137,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
 
   useEffect(() => {
     if (!fetchSchemesResponse?.isLoading && fetchSchemesResponse?.data) {
-      if (searchKey !== '') {
+      if (searchKey !== '' || pageNo.schemes === 1) {
         setSchemesList(schemesData);
       } else {
         setSchemesList((prevData) => [...prevData, ...schemesData]);
@@ -154,8 +165,10 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           <AnimatedSearchBar
             onPress={() => {
               dispatch(updateSearchKey(''));
-              setProductsPageNo(0);
-              setSchemesPageNo(0);
+              setPageNo({
+                products: 1,
+                schemes: 1,
+              });
               setSwap(true);
             }}
             placeholder={Strings.SEARCH_BY_SKU_OR_PRODUCT}
@@ -206,7 +219,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
                     item={item}
                   />
                 )}
-                onEndReached={() => handleEndReached('products')}
+                onEndReached={() => handleEndReached(ListTypeEnum.PRODUCTS)}
                 onEndReachedThreshold={0.0001}
                 ListFooterComponent={
                   fetchProductsResponse?.isLoading ? (
@@ -233,7 +246,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
                 style={[globalStyles.mH12]}
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => <SchemesInfoCard schemeItem={item} />}
-                onEndReached={() => handleEndReached('schemes')}
+                onEndReached={() => handleEndReached(ListTypeEnum.SCHEMES)}
                 onEndReachedThreshold={0.0001}
                 ListFooterComponent={
                   fetchSchemesResponse?.isLoading ? (

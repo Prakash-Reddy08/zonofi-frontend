@@ -6,6 +6,7 @@ import { FlatList } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import { SearchEmptyView } from './search-empty-view';
+import SearchListItem from './search-list-item';
 
 interface SearchViewProps {
   recentSearches: string[];
@@ -29,35 +30,6 @@ export const SearchView: React.FC<SearchViewProps> = ({
       : recentSearches;
   };
 
-  const renderFlatListItem = () => {
-    if (
-      searchedKey !== '' &&
-      searchListElement &&
-      searchedResponseItems &&
-      searchedResponseItems?.length !== 0
-    ) {
-      return searchListElement;
-    }
-    return ({ item }) => (
-      <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
-        <Icon
-          name="back-in-time"
-          type="entypo"
-          color={colors['lightTheme'].grey}
-          size={16}
-        />
-        <Text
-          style={[
-            globalStyles.poppinMedium16,
-            globalStyles.mL8,
-            { color: colors['lightTheme'].grey },
-          ]}
-        >
-          {item}
-        </Text>
-      </View>
-    );
-  };
   return (
     <Animated.View
       entering={SlideInDown.duration(300)}
@@ -95,7 +67,11 @@ export const SearchView: React.FC<SearchViewProps> = ({
           <FlatList
             data={getFlatListData()}
             showsVerticalScrollIndicator={false}
-            renderItem={renderFlatListItem()}
+            renderItem={SearchListItem({
+              searchedKey,
+              searchListElement,
+              searchedResponseItems,
+            })}
           />
         )}
       </View>
