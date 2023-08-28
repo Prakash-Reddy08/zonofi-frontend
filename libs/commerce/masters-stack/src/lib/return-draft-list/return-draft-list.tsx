@@ -36,6 +36,7 @@ import ProductDetailsDrawer from '../product-details-drawer/product-details-draw
 import { Divider } from 'react-native-paper';
 import ReturnCommentPopUp from '../return-comment-pop-up/return-comment-pop-up';
 import BatchNumberLookup from '../batch-number-lookup/batch-number-lookup';
+import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
 /* eslint-disable-next-line */
 export interface ReturnDraftListProps {
@@ -59,7 +60,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
   const [openDrawer, setOpenDrawer] = useState(false);
   const [productId, setProductId] = useState(0);
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [deleteLineId, setDeleteLineId] = useState<string | number>('');
+
   const [searchBatchAPI] = useBatchSearchMutation();
+
   const getStatusIconStyle = (type: string) => {
     if (
       type?.toLowerCase() === ReturnOrderLineStatusEnum.Accepted?.toLowerCase()
@@ -371,6 +376,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     );
   };
 
+  const deletePress = (id: string | number) => {
+    setOpenWarningModal(true);
+    setDeleteLineId(id);
+  };
+
   const updateReturnLine = (
     itemRowId: string | number,
     selectedBatchId: string,
@@ -578,7 +588,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 </TouchableOpacity>
               )}
               {!item.isParent && !item.isChild ? (
-                <TouchableOpacity onPress={() => deleteReturnLine(item.id)}>
+                <TouchableOpacity onPress={() => deletePress(item.id)}>
                   <Image
                     source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }}
                   />
@@ -587,7 +597,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             </TouchableOpacity>
           ),
           delete: (
-            <TouchableOpacity onPress={() => deleteReturnLine(item.id)}>
+            <TouchableOpacity onPress={() => deletePress(item.id)}>
               <Image source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }} />
             </TouchableOpacity>
           ),
@@ -641,6 +651,21 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           setProductId(0);
         }}
         selectedId={productId}
+      />
+      <DeleteWarningModal
+        open={openWarningModal}
+        warningMessage={
+          <Text>Are you sure you want to delete this batch?</Text>
+        }
+        onClose={() => {
+          setOpenWarningModal(false);
+          setDeleteLineId('');
+        }}
+        deleteHandler={() => {
+          setOpenWarningModal(false);
+          deleteReturnLine(deleteLineId);
+          setDeleteLineId('');
+        }}
       />
     </>
   );

@@ -116,6 +116,16 @@ import NetBankingIcon from './svgs/netBankingIcon.svg';
 import CreditCardIcon from './svgs/creditCardIcon.svg';
 import DebitCardIcon from './svgs/debitCardIcon.svg';
 
+import Aprroval from './svgs/approval.svg';
+import PauseBotton from './svgs/pauseButton.svg';
+import SandTimer from './svgs/sandTimer.svg';
+import FileIcon from './svgs/File';
+import UserAccessIcon from './svgs/useAccess';
+import DivisionsIcon from './svgs/divisions';
+import DivisionActive from './svgs/divisionsActive.svg';
+import UserAccessActive from './svgs/userAccessActive.svg';
+import FileGreen from './svgs/FileGreen.svg'
+
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
   ZonoMoneyIconActive: Zono_Money_Icon_Active,
@@ -233,6 +243,15 @@ export const Z_SVGS = {
   CreditCardIcon: CreditCardIcon,
   DebitCardIcon: DebitCardIcon,
   NetBankingIcon: NetBankingIcon,
+  Approval: Aprroval,
+  SandTimer: SandTimer,
+  PauseBotton: PauseBotton,
+  FileIcon: FileIcon,
+  UserAccessIcon: UserAccessIcon,
+  DivisionsIcon: DivisionsIcon,
+  DivisionActive: DivisionActive,
+  UserAccessActive: UserAccessActive,
+  FileGreen: FileGreen
 };
 
 export const Z_PNGS = {

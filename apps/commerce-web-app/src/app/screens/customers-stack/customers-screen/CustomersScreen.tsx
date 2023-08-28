@@ -17,7 +17,6 @@ import {
 } from '@zonofi/seller-utilities';
 import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import {
-  dispatch,
   getAppliedFilters,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
@@ -30,9 +29,8 @@ import {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetFilterDivisionsQuery,
-  updateCreateReturnFromHome
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
@@ -304,14 +302,16 @@ const Customers: React.FC = () => {
     );
   };
 
-  const trimMobileNum = (customerData) => (
-    customerData.map((customer) => ({ ...customer, phone: customer.phone?.slice(3, customer.phone.length) }))
-  )
+  const trimMobileNum = (customerData) =>
+    customerData.map((customer) => ({
+      ...customer,
+      phone: customer.phone?.slice(3, customer.phone.length),
+    }));
   let listData = [];
   if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
     listData = trimMobileNum(customerSearchEnterListRes?.data?.customers);
   } else if (response.isSuccess) {
-    listData = trimMobileNum(response?.data?.customers)
+    listData = trimMobileNum(response?.data?.customers);
   }
 
   const handleNavigate = () => {
@@ -324,9 +324,11 @@ const Customers: React.FC = () => {
   const isCfaReturnsToManualOrUploadReturnFlow =
     parentPath && parentPath === '/admin/returns';
 
-  const createReturnType = location.pathname.includes('manual')
-    ? 'manual'
-    : 'upload';
+  const createReturnType = isCfaReturnsToManualOrUploadReturnFlow
+    ? location.pathname.includes('manual')
+      ? 'manual'
+      : 'upload'
+    : '';
 
   let selectedConfig = columnConfig;
   if (
@@ -472,9 +474,6 @@ const Customers: React.FC = () => {
                   setColumnConfig={updateIsAdditional}
                   navigate={navigate}
                   isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
-                  isCfaReturnsToManualOrUploadReturnFlow={
-                    isCfaReturnsToManualOrUploadReturnFlow
-                  }
                   createReturnType={createReturnType}
                   setSelectedId={setSelectedId}
                   setIsCustomerDetailsDrawerOpen={(val) =>

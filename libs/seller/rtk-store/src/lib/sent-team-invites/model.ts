@@ -110,7 +110,7 @@ interface TeamMember {
 interface TeamMemberDetails {
   reportingManagerCode?: string;
   employeeCode?: string;
-  employeeName: string;
+  employeeName?: string;
   HQCode?: string;
   plantId?: string;
   MISCode?: string;
@@ -120,11 +120,13 @@ interface TeamMemberDetails {
 }
 
 export interface UpdateTeamInvitesRequest {
-  email: string;
-  phone: string;
+  email?: string;
+  phone?: string;
   workspaceId: string;
-  userType: string;
+  userType?: string;
   roleIds?: string[];
+  isArchive?: boolean;
+  isActive?: boolean;
   teamMemberDetails: TeamMemberDetails;
 }
 

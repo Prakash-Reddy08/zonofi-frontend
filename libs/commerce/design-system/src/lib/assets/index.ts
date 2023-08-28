@@ -230,7 +230,8 @@ export const SVGS = {
   UserAccessIcon: UserAccessIcon,
   DivisionsIcon: DivisionsIcon,
   DivisionActive: DivisionActive,
-  UserAccessActive: UserAccessActive
+  UserAccessActive: UserAccessActive,
+
 };
 
 export const PNGS = {
