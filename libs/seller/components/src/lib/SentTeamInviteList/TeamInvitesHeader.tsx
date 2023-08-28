@@ -20,6 +20,7 @@ import {
   getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { Toast } from '@zonofi/seller-design-system';
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
   userCount: number;
@@ -59,6 +60,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     type: '',
     employeeCode: '',
   });
+  const [toast, setToast] = useState(false);
   const userTypeOptions = ['CFA', 'Sales'];
 
   const [roleDropDownShown, setRoleDropDownShown] = useState(false);
@@ -78,6 +80,12 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     inputRef?.current?.focus();
     getRoles({});
   }, []);
+
+  React.useEffect(() => {
+    if (toast) {
+      setTimeout(() => setToast(false), 5000);
+    }
+  }, [toast]);
 
   useEffect(() => {
     if (
@@ -99,7 +107,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       setPopupActive(true);
     }
   }, [roleDropDownShown, typeDropDownShown]);
-  
+
   const saveChanges = () => {
     if (saveActive) {
       updateTeamMember({
@@ -118,8 +126,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   React.useEffect(() => {
     if (updateTeamMemberResponse?.data?.status === 'created') {
-
       fetchTeams();
+      setPopupActive(true)
       setTeamDetails({
         fullName: '',
         mobileNumber: '',
@@ -127,7 +135,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         role: '',
         type: '',
         employeeCode: '',
-      })
+      });
       setOpenModal(false);
     }
   }, [updateTeamMemberResponse]);
@@ -447,6 +455,13 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           {renderTeamInvitesPopup()}
         </Popup>
       </View>
+      <Toast
+        open={toast}
+        setToast={() => setToast(false)}
+        showButton={false}
+        title={'SUCESS'}
+        description={'Created memeber successfully'}
+      />
     </View>
   );
 };
