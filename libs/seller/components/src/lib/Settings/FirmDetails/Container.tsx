@@ -70,7 +70,7 @@ const Container = (props) => {
     setSpaceName(workspaceData?.spaceName ?? '');
     setFirmEmail(userData?.email
       ?? '');
-    setGst(userData?.gstNumber ?? '');
+    setGst(workspaceData?.businessDetails?.gstin ?? '');
   };
 
   useEffect(() => {
