@@ -118,7 +118,7 @@ export const OtherReturnDetailsScreen: React.FC<
       <ReturndetailsSearchCard
         id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
         title={highlight(
-          item?.productVariant?.name.toString() ?? '',
+          item?.productVariant?.name?.toString() ?? '',
           searchKey
         )}
         batchNumber={item?.batchNumber ?? '-'}

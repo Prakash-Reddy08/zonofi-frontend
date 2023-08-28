@@ -60,7 +60,6 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   const user = useGetLoggedInUserType();
   const isCfa = user === 'cfa';
   const isPrincipal = user === 'principal';
-  
   const summaryData: Summary[] = [
     {
       id: 'erpReturnNo',
