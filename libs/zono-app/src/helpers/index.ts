@@ -6,3 +6,6 @@ export * from './title-truncate';
 export * from './hash';
 export * from './get-order-status';
 export * from './get-return-status';
+export * from './function-type';
+export * from './use-input';
+export * from './validation-rultes';

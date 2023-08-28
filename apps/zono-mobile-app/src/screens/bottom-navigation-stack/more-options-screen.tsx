@@ -1,6 +1,7 @@
 import React from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import { Text, View } from 'react-native';
+import { Button, Text, View } from 'react-native';
+import { dispatch, logOut } from '@zonofi/seller-rtk-store';
 
 export const MoreOptionsScreen: React.FC<
   BottomNavigationStackNavProps<'MoreOptionsScreen'>
@@ -8,6 +9,12 @@ export const MoreOptionsScreen: React.FC<
   return (
     <View>
       <Text>moreoptionsSCREEN</Text>
+      <Button
+        title="LOG OUT"
+        onPress={() => {
+          dispatch(logOut());
+        }}
+      />
     </View>
   );
 };

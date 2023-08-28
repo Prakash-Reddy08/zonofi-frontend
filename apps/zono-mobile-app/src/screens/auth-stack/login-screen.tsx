@@ -1,6 +1,269 @@
-import { View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { AuthStackNavProps } from '../../navigation';
+import {
+  AnimatedTextInput,
+  AnimatedTextInputRef,
+  InputKeyboardType,
+  OtpLockMessage,
+  SVGS,
+  Strings,
+  ZONOAPPROUTES,
+  colors,
+  emailValidate,
+  globalStyles,
+  mobileNumberValidate,
+  valueRequired,
+} from '@zonofi/zono-app';
+import React from 'react';
+import _ from 'lodash';
+import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
+import LinearGradient from 'react-native-linear-gradient';
+import { ActivityIndicator } from 'react-native-paper';
+import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
 
-export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = () => {
-  return <View></View>;
+const MASK_NUM = '9999999999';
+const MAX_LEN = 10;
+const errorInitialState = {
+  errorString: '',
+  disabled: false,
+  locked: { timeLeft: 0, uom: 'minutes' },
+};
+export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
+  navigation,
+}) => {
+  const [inputIsMobileNumber, setInputIsMobileNumber] = React.useState(false);
+  const [error, setError] = React.useState(errorInitialState);
+  const [isValid, setIsValid] = React.useState(false);
+  const [post, response] = useSendOTPMutation();
+
+  const inputRef = React.useRef<AnimatedTextInputRef>();
+
+  const internetState: NetInfoState = useNetInfo();
+
+  React.useEffect(() => {
+    if (response.isSuccess && response.data) {
+      if (response.data.sendOtp) {
+        navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
+          inputValue: inputRef.current.getTextValue(),
+          isMobile: inputIsMobileNumber,
+        });
+      } else if (response.data?.message) {
+        if (response.data.attemptsLeft === 0 && response.data.timeLeft) {
+          setError({
+            locked: {
+              timeLeft: response.data.timeLeft,
+              uom: response.data.uom,
+            },
+            errorString: response.data?.message,
+            disabled: true,
+          });
+        } else {
+          setError({
+            locked: { timeLeft: 0, uom: 'minutes' },
+            errorString: response.data?.message,
+            disabled: true,
+          });
+        }
+      }
+    } else if (response.isError && response.error) {
+      setError({
+        ...error,
+        //@ts-ignore
+        errorString: response.error?.data?.message,
+        disabled: true,
+      });
+    }
+  }, [response]);
+
+  React.useEffect(() => {
+    if (_.isNil(internetState.isConnected)) {
+      setError({
+        ...error,
+        errorString: Strings.CONNECTION_ERROR_OTP_FAILED,
+        disabled: true,
+      });
+    } else {
+      setError({
+        ...error,
+        errorString: '',
+        disabled: false,
+      });
+    }
+  }, [internetState]);
+
+  const onSubmit = () => {
+    if (inputRef.current.getTextValue()) {
+      inputIsMobileNumber
+        ? post({
+            authChannel: 'mobile',
+            mobile: `091${inputRef.current.getTextValue().toString()}`,
+          })
+        : post({
+            authChannel: 'email',
+            email: inputRef.current.getTextValue(),
+          });
+    }
+  };
+
+  return (
+    <View
+      style={[
+        globalStyles.flex1,
+        globalStyles.flexColAlCenterJcSpaceArnd,
+        globalStyles.pH16,
+        { backgroundColor: colors['lightTheme'].secondary },
+      ]}
+    >
+      <View style={[globalStyles.flexColAlCenterJcCenter]}>
+        <SVGS.PharmarackVertical />
+        <Text
+          style={[
+            globalStyles.poppinRegular12,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {Strings.REAL_TIME_INFO}
+        </Text>
+      </View>
+
+      <View style={[globalStyles.flexColAlCenterJcCenter]}>
+        <Text
+          style={[
+            globalStyles.poppinBold20,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {Strings.LOG_IN}
+        </Text>
+        <Text
+          style={[
+            globalStyles.poppinMedium12,
+            globalStyles.mT4,
+            globalStyles.mB24,
+            { color: colors['lightTheme'].grey },
+          ]}
+        >
+          {Strings.ACCESS_PHARMA_CONNECT}
+        </Text>
+        <AnimatedTextInput
+          ref={inputRef}
+          label={Strings.MOBILE_NUM_EMAILID}
+          onChangeText={(text) => {
+            if (inputIsMobileNumber !== _.isFinite(Number(text[0]))) {
+              setInputIsMobileNumber(_.isFinite(Number(text[0])));
+            }
+          }}
+          onValidate={(valid) => {
+            if (isValid !== valid) {
+              setIsValid(valid);
+            }
+          }}
+          validationRules={[
+            valueRequired,
+            inputIsMobileNumber ? mobileNumberValidate : emailValidate,
+          ]}
+          mask={inputIsMobileNumber ? { mask: MASK_NUM } : undefined}
+          maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
+          prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
+          containerStyle={[globalStyles.width100]}
+          keyboardType={
+            inputIsMobileNumber
+              ? InputKeyboardType.PHONE
+              : InputKeyboardType.EMAIL
+          }
+        />
+        <Text
+          style={[
+            globalStyles.poppinMedium12,
+            globalStyles.pT10,
+            { color: colors['lightTheme'].grey },
+          ]}
+        >
+          {Strings.FOUR_DIGIT_CODE}
+        </Text>
+      </View>
+
+      <TouchableOpacity
+        onPress={onSubmit}
+        disabled={!isValid || error.disabled}
+        style={[
+          globalStyles.alignSelfStretch,
+          { opacity: !isValid || error?.disabled ? 0.6 : 1 },
+        ]}
+      >
+        <LinearGradient
+          colors={[
+            colors['lightTheme'].steelBlue1,
+            colors['lightTheme'].japaneseIndigo,
+          ]}
+          start={{ x: 0, y: 1 }}
+          end={{ x: 1, y: 1 }}
+          style={[
+            globalStyles.alignItemsCenter,
+            globalStyles.borderRd8,
+            globalStyles.pV16,
+          ]}
+        >
+          {response.isLoading ? (
+            <ActivityIndicator
+              size={'small'}
+              color={colors['lightTheme'].white}
+            />
+          ) : (
+            <Text
+              style={[
+                globalStyles.poppinBold16,
+                { color: colors['lightTheme'].textTertiary },
+              ]}
+            >
+              {Strings.GEN_OTP}
+            </Text>
+          )}
+        </LinearGradient>
+      </TouchableOpacity>
+
+      <View>
+        {error.errorString &&
+          (error.locked.timeLeft ? (
+            <OtpLockMessage
+              timeLeft={response.data?.timeLeft}
+              uom={response.data?.uom}
+              error={error.errorString}
+              onFinish={() => {
+                setError({
+                  ...error,
+                  errorString: '',
+                  disabled: false,
+                });
+              }}
+            />
+          ) : (
+            <View style={[globalStyles.flexColAlCenterJcCenter]}>
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold14,
+                  { color: colors['lightTheme'].darkRed },
+                ]}
+              >
+                {error.errorString}
+              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setError(errorInitialState);
+                }}
+              >
+                <Text
+                  style={[
+                    globalStyles.poppinBold14,
+                    { color: colors['lightTheme'].textPrimary },
+                  ]}
+                >
+                  {Strings.DISMISS}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ))}
+      </View>
+    </View>
+  );
 };
