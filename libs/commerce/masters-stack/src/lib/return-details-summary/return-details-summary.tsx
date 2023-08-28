@@ -74,7 +74,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     {
       id: 'createdOn',
       heading: 'Return Created on',
-      value: createdAt ? moment(createdAt).format('DD/MM/YYYY, hh:mm A') :'-',
+      value: createdAt ? moment(createdAt).format('DD/MM/YYYY, hh:mm A') : '-',
     },
     {
       id: 'mode',
@@ -161,8 +161,8 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     },
     {
       id: 'cfa',
-      heading: isCfa || isPrincipal ? 'DT Name' : 'CFA Name',
-      value: isCfa || isPrincipal ? customerName || '-' : cfaName || '-',
+      heading: (isCfa || isPrincipal) ? 'DT Name' : 'CFA Name',
+      value: (isCfa || isPrincipal) ? customerName || '-' : cfaName || '-',
       underline: !_.isUndefined(cfaName),
       color: colors.steelBlue.color,
     },

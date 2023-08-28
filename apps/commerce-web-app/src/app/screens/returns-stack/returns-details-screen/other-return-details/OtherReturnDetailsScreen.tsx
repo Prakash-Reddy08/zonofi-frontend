@@ -76,7 +76,6 @@ export const OtherReturnDetailsScreen: React.FC<
   const { theme } = currentTheme;
 
   const loggedInUserType = useGetLoggedInUserType();
-  console.log("logged in user type",loggedInUserType);
 
   //State Variables
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -132,7 +131,7 @@ export const OtherReturnDetailsScreen: React.FC<
       />
     );
   };
-
+console.log("returnDetails",returnDetails,returnDetails?.customerName,returnDetails?.cfaName)
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}

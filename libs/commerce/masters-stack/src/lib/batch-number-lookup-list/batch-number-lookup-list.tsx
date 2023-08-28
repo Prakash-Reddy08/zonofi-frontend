@@ -212,7 +212,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
                 style={{
                   ...theme.fontConfig.regular,
                   color: colors.steelBlue.color,
-                  textDecorationLine: 'underline',
+                  // textDecorationLine: 'underline',
                   fontSize: 12,
                 }}
                 // onPress={() => {

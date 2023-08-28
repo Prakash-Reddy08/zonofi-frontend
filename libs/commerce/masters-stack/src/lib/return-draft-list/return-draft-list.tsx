@@ -175,8 +175,9 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   };
 
   const handleChange = (txt: string, id: number | string, field: string) => {
-    const temp = data.map((x) => {
-      if (x.id === id) {
+    console.log("handleChange", txt, id, field)
+    const temp = data.map((x,index) => {
+      if (index === id) {
         switch (field) {
           case 'returnQty': {
             const newQnty = !_.isNaN(Number(txt)) ? Number(txt) : 0;
@@ -419,13 +420,13 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               style={{
                 ...theme.fontConfig.regular,
                 color: colors.steelBlue.color,
-                textDecorationLine: 'underline',
+                // textDecorationLine: 'underline',
                 fontSize: 12,
               }}
-              // onPress={() => {
-              //   setProductId(item?.productVariant?.id);
-              //   setOpenDrawer(true);
-              // }}
+            // onPress={() => {
+            //   setProductId(item?.productVariant?.id);
+            //   setOpenDrawer(true);
+            // }}
             >
               {item?.productVariant?.sku}
             </Text>,
@@ -552,7 +553,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             >
               {!item.isParent ? (
                 <ReturnCommentPopUp
-                  onSubmit={(txt) => handleChange(txt, item.id, 'comment')}
+                  onSubmit={(txt) => handleChange(txt, index, 'comment')}
                 />
               ) : null}
               {item.isChild && (

@@ -60,6 +60,7 @@ export type CfaReturnDetailsColumnKey =
 export type CustomerReturnsAllColumnKey =
   | 'returnOrderNo'
   | 'erpOrderNumber'
+  | 'returnCoNo'
   | 'date'
   | 'status'
   | 'returnAmt'
@@ -70,6 +71,7 @@ export type CustomerReturnsAllColumnKey =
 export type CfaReturnsAllColumnKey =
   | 'returnOrderNo'
   | 'erpOrderNumber'
+  | 'returnCoNo'
   | 'date'
   | 'status'
   | 'returnAmt'
