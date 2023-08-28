@@ -7,37 +7,19 @@ import { Strings } from '../constants';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { SalesTag } from './sales-tag';
 import { Divider } from 'react-native-paper';
+import { ProductVariants } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount } from '../helpers';
+import _ from 'lodash';
 import { SchemesListItem } from './schemes-list-item';
+import { PromotionTag } from './promotion-tag';
 
-interface ProductDetailsTabProps {}
-const DATA = [
-  {
-    x: 60,
-    y: 5,
-    status: 'active',
-    dateRange: '24 July 2023 - 23 Sep 2023',
-    text: 'Buy minimum 60 pices to avail 5% Discount. Max purchase quantity is 200 pices.',
-    schemecode: 'J2CBLT',
-  },
-  {
-    x: 120,
-    y: 10,
-    status: 'active',
-    dateRange: '24 July 2023 - 23 Sep 2023',
-    schemecode: '23SDCT',
-    text: 'Buy minimum 120 pices to avail 8% Discount. Max purchase quantity is 400 pices.',
-  },
-  {
-    x: 100,
-    y: 12,
-    status: 'active',
-    dateRange: '24 July 2023 - 23 Sep 2023',
-    schemecode: 'W2CBLT',
-    text: 'Buy minimum 120 pices to avail 8% Discount. Max purchase quantity is 400 pices.',
-  },
-];
+interface ProductDetailsTabProps {
+  productDetails?: ProductVariants;
+}
 
-export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = () => {
+export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
+  productDetails,
+}) => {
   return (
     <ScrollView style={[globalStyles.mH12]}>
       <View
@@ -53,32 +35,20 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = () => {
           <Text
             style={[
               globalStyles.poppinMedium10,
+              globalStyles.mR4,
               { color: colors['lightTheme'].grey },
             ]}
           >
-            TMNQPKJNCKSN
+            {productDetails?.sku}
           </Text>
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcCenter,
-              globalStyles.p4,
-              globalStyles.borderRd4,
-              {
-                backgroundColor: colors['lightTheme'].magentaViolet10Opacity,
-              },
-            ]}
-          >
-            <Icon name="pricetag-outline" type="ionicon" size={8} />
-            <Text
-              style={[
-                globalStyles.poppinSemiBold10,
-                globalStyles.mL4,
-                { color: colors['lightTheme'].magentaViolet },
-              ]}
-            >
-              NEW
-            </Text>
-          </View>
+          {productDetails?.promotions?.map((item) => (
+            <PromotionTag
+              promotionType={item?.promotionType}
+              baseQty={item?.minQtyASC}
+              freeQty={item?.freeQtyASC}
+              discount={Number(item?.discount)}
+            />
+          ))}
         </View>
         <Text
           style={[
@@ -87,25 +57,37 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = () => {
             { color: colors['lightTheme'].crayolaBlue },
           ]}
         >
-          Johnson baby shampoo 100ml
+          {productDetails?.name}
         </Text>
         <View
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT25]}
         >
           <HeaderWithInfo
-            amount={65}
+            amount={productDetails?.price / 100}
             firstSub={Strings.PTS}
-            secondSub={'18% GST is applicable'}
+            secondSub={Strings.X_GST_APPLICABLE.replace(
+              'X',
+              productDetails?.taxCategory.name?.includes('-')
+                ? `${productDetails?.taxCategory.name.split('-')[1]}%`
+                : ''
+            )}
           />
           <HeaderWithInfo
-            amount={10}
+            amount={
+              productDetails?.PTR
+                ? (productDetails?.PTR - productDetails?.price) / 100
+                : 0
+            }
             firstSub={Strings.YOUR_MARGIN}
-            secondSub={Strings.X_PERCENT.replace('X', '12')}
+            secondSub={Strings.X_PERCENT.replace('X', productDetails?.margin)}
           />
           <HeaderWithInfo
-            amount={490}
+            amount={productDetails?.stock}
             firstSub={Strings.CRR_STOCK}
-            secondSub={Strings.PACK_SIZE_X.replace('X', '10')}
+            secondSub={Strings.PACK_SIZE_X.replace(
+              'X',
+              productDetails?.packSize?.toString()
+            )}
             stock={true}
           />
         </View>
@@ -127,62 +109,72 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = () => {
           {Strings.PROD_IDF_PRICN}
         </Text>
         <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT16]}
+          style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mT16]}
         >
-          <HeaderWithSub
-            header={Strings.UPC}
-            sub={'S001-M002'}
-            headerFontStyle={globalStyles.poppinMedium10}
-            subFontStyle={globalStyles.poppinRegular14}
-          />
-          <HeaderWithSub
-            header={Strings.HSN_CODE}
-            sub={'283'}
-            headerFontStyle={globalStyles.poppinMedium10}
-            subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
-          />
-          <HeaderWithSub
-            header={Strings.DIVSN}
-            sub={'Skin Care'}
-            headerFontStyle={globalStyles.poppinMedium10}
-            subFontStyle={globalStyles.poppinRegular14}
-          />
-        </View>
-        <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
-          <HeaderWithSub
-            header={Strings.UPC}
-            sub={'S001-M002'}
-            headerFontStyle={globalStyles.poppinMedium10}
-            subFontStyle={globalStyles.poppinRegular14}
-          />
-
-          <View style={[globalStyles.mL60]}>
-            <Text
-              style={[
-                globalStyles.poppinMedium10,
-                { color: colors['lightTheme'].grey },
-              ]}
-            >
-              {Strings.COLL}
-            </Text>
-            <View style={[globalStyles.flexRowAlCenter]}>
-              <SalesTag text={Strings.SUMMR_SALE} />
-              <SalesTag text={Strings.END_SEASON_SALE} />
+          <View style={[globalStyles.flexColumnAlFlexStart]}>
+            <HeaderWithSub
+              header={Strings.UPC}
+              sub={productDetails?.upcCode || '-'}
+              headerFontStyle={globalStyles.poppinMedium10}
+              subFontStyle={globalStyles.poppinRegular14}
+              subPositionEnd={false}
+            />
+            <HeaderWithSub
+              header={Strings.CATEGORY}
+              sub={'-'}
+              headerFontStyle={globalStyles.poppinMedium10}
+              subFontStyle={globalStyles.poppinRegular14}
+              subPositionEnd={false}
+            />
+          </View>
+          <View style={[globalStyles.flexColumnAlFlexStart]}>
+            <HeaderWithSub
+              header={Strings.HSN_CODE}
+              sub={productDetails?.hsnCode || '-'}
+              headerFontStyle={globalStyles.poppinMedium10}
+              subFontStyle={globalStyles.poppinRegular14}
+              subPositionEnd={false}
+            />
+            <View>
+              <Text
+                style={[
+                  globalStyles.poppinMedium10,
+                  { color: colors['lightTheme'].grey },
+                ]}
+              >
+                {Strings.COLL}
+              </Text>
+              <View style={[globalStyles.flexRowAlCenter]}>
+                {productDetails?.collections?.map((x) => (
+                  <SalesTag text={x} />
+                ))}
+              </View>
             </View>
+          </View>
+          <View style={[globalStyles.flexColumnAlFlexStart]}>
+            <HeaderWithSub
+              header={Strings.DIVSN}
+              sub={
+                !_.isEmpty(productDetails?.division)
+                  ? productDetails?.division[0]?.name
+                  : '-'
+              }
+              headerFontStyle={globalStyles.poppinMedium10}
+              subFontStyle={globalStyles.poppinRegular14}
+            />
           </View>
         </View>
         <Divider style={[globalStyles.divider, globalStyles.mT12]} />
         <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
           <HeaderWithSub
             header={Strings.PTR}
-            sub={Strings.RUPEE_X.replace('X', '75.00')}
+            sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
           />
           <HeaderWithSub
             header={Strings.MRP}
-            sub={Strings.RUPEE_X.replace('X', '82.00')}
+            sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}
@@ -190,59 +182,57 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = () => {
           />
         </View>
       </View>
-      <View
-        style={[
-          globalStyles.borderRd8,
-          globalStyles.mT12,
-          { backgroundColor: colors['lightTheme'].secondary },
-        ]}
-      >
-        <Text
-          style={[
-            globalStyles.poppinSemiBold16,
-            globalStyles.p12,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          {Strings.SCHEMES}
-        </Text>
-        <View style={[globalStyles.p12]}>
-          {DATA.map((item, index) => (
-            <SchemesListItem
-              qty={item.x}
-              schemeCode={item.schemecode}
-              dataLength={DATA.length}
-              dateRange={item.dateRange}
-              discount={item.y}
-              index={index}
-              infoText={item.text}
-            />
-          ))}
-        </View>
+      {!_.isEmpty(productDetails?.promotions) && (
         <View
           style={[
-            globalStyles.flexRowAlCenter,
-            globalStyles.p8,
-            { backgroundColor: colors['lightTheme'].lightGoldernRod },
+            globalStyles.borderRd8,
+            globalStyles.mT12,
+            { backgroundColor: colors['lightTheme'].secondary },
           ]}
         >
-          <Icon
-            type="foundation"
-            name="info"
-            color={colors['lightTheme'].metallicSunburst}
-            size={14}
-          />
           <Text
             style={[
-              globalStyles.poppinMedium10,
-              globalStyles.mL8,
-              { color: colors['lightTheme'].metallicSunburst },
+              globalStyles.poppinSemiBold16,
+              globalStyles.p12,
+              { color: colors['lightTheme'].textPrimary },
             ]}
           >
-            {Strings.SCHEME_AUTO_APPLIED}
+            {Strings.SCHEMES}
           </Text>
+          <View style={[globalStyles.p12]}>
+            {productDetails?.promotions?.map((item, index) => (
+              <SchemesListItem
+                item={item}
+                dataLength={productDetails?.promotions.length}
+                index={index}
+              />
+            ))}
+          </View>
+          <View
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.p8,
+              { backgroundColor: colors['lightTheme'].lightGoldernRod },
+            ]}
+          >
+            <Icon
+              type="foundation"
+              name="info"
+              color={colors['lightTheme'].metallicSunburst}
+              size={14}
+            />
+            <Text
+              style={[
+                globalStyles.poppinMedium10,
+                globalStyles.mL8,
+                { color: colors['lightTheme'].metallicSunburst },
+              ]}
+            >
+              {Strings.SCHEME_AUTO_APPLIED}
+            </Text>
+          </View>
         </View>
-      </View>
+      )}
 
       <View
         style={[
@@ -261,24 +251,33 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = () => {
           {Strings.BASE_UNIT_PACK_SIZE}
         </Text>
 
-        <View style={[globalStyles.flexRowAlCenterJcSpaceAr, globalStyles.p12]}>
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.p12]}
+        >
           <HeaderWithSub
             header={Strings.BASE_UOM}
-            sub={Strings.BOX}
+            sub={productDetails?.baseUom || '-'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.PACK_SIZE.replace(':', '')}
-            sub={Strings.PCS_X.replace('X', '10')}
+            sub={Strings.PCS_X.replace(
+              'X',
+              productDetails?.packSize?.toString()
+            )}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.BOX_QTY}
-            sub={Strings.BOX_X.replace('X', '1')}
+            sub={
+              productDetails?.packingInfo
+                ? Strings.BOX_X.replace('X', productDetails?.packingInfo)
+                : '-'
+            }
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}

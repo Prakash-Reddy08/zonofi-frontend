@@ -143,7 +143,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
     if (!fetchSchemesResponse?.isLoading && fetchSchemesResponse?.data) {
       setSchemesData((prevData) => [
         ...prevData,
-        ...fetchSchemesResponse?.data?.promotions,
+        ...(fetchSchemesResponse?.data?.promotions || []),
       ]);
     }
   }, [fetchSchemesResponse]);
@@ -211,8 +211,12 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => (
                   <ProductsInfoCard
-                    onPress={() => {
-                      navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN);
+                    onPress={(id) => {
+                      // @ts-ignore
+                      navigation.navigate(
+                        ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+                        { id: id }
+                      );
                     }}
                     item={item}
                   />

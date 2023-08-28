@@ -1,11 +1,9 @@
 import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import _ from 'lodash';
-import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
-import { getFormattedAmount, getPromotionDetails } from '../helpers';
-import { Tag } from '../common';
+import { getFormattedAmount } from '../helpers';
 import { SchemeTypes } from '../types';
 import {
   Scheme,
@@ -14,6 +12,7 @@ import {
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect } from 'react';
+import { PromotionTag } from '../cart-stack';
 
 interface OrderedProductsListItemProps {
   code: string;
@@ -58,49 +57,6 @@ export const OrderedProductsListItem: React.FC<
       });
     }
   }, [promotionId, sellerWorkspaceId]);
-
-  const getPromotion = (scheme: Scheme) => {
-    if (scheme) {
-      const { promotionType, qtyX, qtyY, discountPercentage } = scheme;
-      const offer =
-        promotionType === SchemeTypes.BUYXGETY
-          ? Number(qtyY)
-          : Number(discountPercentage);
-      const text = getPromotionDetails(promotionType, Number(qtyX), offer);
-      let backgroundColor = '';
-      let textColor = '';
-      let icon = undefined;
-      switch (promotionType) {
-        case SchemeTypes.BUYXGETY:
-          backgroundColor = colors['lightTheme'].classicRose;
-          textColor = colors['lightTheme'].boysenBerry;
-          icon = <SVGS.FreeItem />;
-          break;
-        case SchemeTypes.PRODUCTDISCOUNT:
-          backgroundColor = colors['lightTheme'].champagnePink;
-          textColor = colors['lightTheme'].burntUmber;
-          icon = (
-            <Icon
-              name="sale"
-              type="material-community"
-              color={colors['lightTheme'].burntUmber}
-            />
-          );
-          break;
-        default:
-          break;
-      }
-      return (
-        <Tag
-          backgroundColor={backgroundColor}
-          textColor={textColor}
-          text={text}
-          iconLeft={icon}
-        />
-      );
-    }
-    return null;
-  };
 
   const getPromotionText = (scheme: Scheme) => {
     let content: string[] = [];
@@ -187,7 +143,14 @@ export const OrderedProductsListItem: React.FC<
             </Text>
           </View>
         )}
-        {schemeResponse?.data && getPromotion(schemeResponse?.data)}
+        {schemeResponse?.data && (
+          <PromotionTag
+            promotionType={schemeResponse?.data?.promotionType}
+            baseQty={Number(schemeResponse?.data?.qtyX)}
+            freeQty={Number(schemeResponse?.data?.qtyY)}
+            discount={Number(schemeResponse?.data?.discountPercentage)}
+          />
+        )}
       </View>
       <Text
         style={[

@@ -8,6 +8,7 @@ interface TagProps {
   text: string;
   iconLeft?: JSX.Element;
   iconRight?: JSX.Element;
+  variant?: 'small' | 'default';
 }
 
 export const Tag: React.FC<TagProps> = ({
@@ -16,6 +17,7 @@ export const Tag: React.FC<TagProps> = ({
   text,
   iconLeft,
   iconRight,
+  variant = 'default',
 }) => {
   return (
     <View
@@ -29,7 +31,9 @@ export const Tag: React.FC<TagProps> = ({
       {iconLeft}
       <Text
         style={[
-          globalStyles.poppinMedium14,
+          variant === 'small'
+            ? globalStyles.poppinMedium10
+            : globalStyles.poppinMedium14,
           {
             color: textColor,
           },

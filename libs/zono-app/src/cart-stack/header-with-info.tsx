@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
+import { getFormattedAmount } from '../helpers';
 
 interface HeaderWithInfoProps {
   amount: number;
@@ -15,6 +16,7 @@ export const HeaderWithInfo: React.FC<HeaderWithInfoProps> = ({
   secondSub,
   stock = false,
 }) => {
+  const amountText = getFormattedAmount(amount).split('.');
   return (
     <View style={[globalStyles.flexColumn]}>
       <Text
@@ -28,9 +30,11 @@ export const HeaderWithInfo: React.FC<HeaderWithInfoProps> = ({
           },
         ]}
       >
-        {Strings.RUPEE_X.replace('X', amount.toString())}
+        {stock ? amount : amountText[0]}
         {!stock && (
-          <Text style={[globalStyles.poppinSemiBold12]}>{Strings.DECIMAL}</Text>
+          <Text style={[globalStyles.poppinSemiBold12]}>
+            {amountText[1] ? `.${amountText[1]}` : Strings.DECIMAL}
+          </Text>
         )}
       </Text>
       <Text

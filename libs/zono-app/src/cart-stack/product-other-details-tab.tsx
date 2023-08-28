@@ -1,19 +1,17 @@
 import { ScrollView, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { HeaderWithInfo } from './header-with-info';
 import { Strings } from '../constants';
 import { HeaderWithSub } from '../bottom-navigation-stack';
-import { SalesTag } from './sales-tag';
-import { Divider } from 'react-native-paper';
-import { SchemesListItem } from './schemes-list-item';
+import { ProductVariants } from '@zonofi/seller-rtk-store';
 
-interface ProductOtherDetailsTabProps {}
+interface ProductOtherDetailsTabProps {
+  productDetails?: ProductVariants;
+}
 
-export const ProductOtherDetailsTab: React.FC<
-  ProductOtherDetailsTabProps
-> = () => {
+export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
+  productDetails,
+}) => {
   return (
     <ScrollView style={[globalStyles.mH12]}>
       <View
@@ -37,7 +35,7 @@ export const ProductOtherDetailsTab: React.FC<
         >
           <HeaderWithSub
             header={Strings.CRR_STOCK}
-            sub={'400'}
+            sub={productDetails?.stock?.toString() || '-'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subColor={colors['lightTheme'].cashyGreen}
@@ -45,14 +43,14 @@ export const ProductOtherDetailsTab: React.FC<
           />
           <HeaderWithSub
             header={Strings.SALES_30_DAYS}
-            sub={'1000'}
+            sub={productDetails?.sales?.toString() ?? '-'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.INV_DAYS}
-            sub={'20'}
+            sub={'-'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}
@@ -61,7 +59,7 @@ export const ProductOtherDetailsTab: React.FC<
         <View style={[globalStyles.mT16]}>
           <HeaderWithSub
             header={Strings.CFA_STOCK}
-            sub={'High'}
+            sub={'-'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subColor={colors['lightTheme'].cashyGreen}
@@ -88,7 +86,7 @@ export const ProductOtherDetailsTab: React.FC<
         <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
           <HeaderWithSub
             header={Strings.SRT_ORDR}
-            sub={'3'}
+            sub={productDetails?.sortOrder.toString()}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}
@@ -96,7 +94,10 @@ export const ProductOtherDetailsTab: React.FC<
           />
           <HeaderWithSub
             header={Strings.MIN_ORDR_QTY}
-            sub={Strings.PCS_X.replace('X', '50')}
+            sub={Strings.PCS_X.replace(
+              'X',
+              productDetails?.minOrderQty.toString()
+            )}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}
@@ -104,7 +105,10 @@ export const ProductOtherDetailsTab: React.FC<
           />
           <HeaderWithSub
             header={Strings.MAX_ORDR_QTY}
-            sub={Strings.PCS_X.replace('X', '50')}
+            sub={Strings.PCS_X.replace(
+              'X',
+              productDetails?.maxOrderQty.toString()
+            )}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}
@@ -114,7 +118,7 @@ export const ProductOtherDetailsTab: React.FC<
         <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
           <HeaderWithSub
             header={Strings.QTY_MULTI}
-            sub={'1'}
+            sub={productDetails?.qtyMultiplier.toString()}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}
@@ -130,7 +134,7 @@ export const ProductOtherDetailsTab: React.FC<
           />
           <HeaderWithSub
             header={Strings.ZINS}
-            sub={'20'}
+            sub={productDetails?.ZINS?.toString()}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}
@@ -161,13 +165,16 @@ export const ProductOtherDetailsTab: React.FC<
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.BASE_UNIT_PACK_SIZE}
+          {Strings.SHIPPING_AND_SIZE}
         </Text>
 
         <View style={[globalStyles.flexRowAlCenterJcSpaceAr, globalStyles.p12]}>
           <HeaderWithSub
             header={Strings.GROSS_WGHT}
-            sub={Strings.X_KG.replace('X', '2')}
+            sub={Strings.X_KG.replace(
+              'X',
+              productDetails?.grossWeight?.toString()
+            )}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}
@@ -175,7 +182,10 @@ export const ProductOtherDetailsTab: React.FC<
           />
           <HeaderWithSub
             header={Strings.NET_WGHT}
-            sub={Strings.X_KG.replace('X', '2.5')}
+            sub={Strings.X_KG.replace(
+              'X',
+              productDetails?.netWeight?.toString()
+            )}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}
@@ -183,7 +193,7 @@ export const ProductOtherDetailsTab: React.FC<
           />
           <HeaderWithSub
             header={Strings.VOL}
-            sub={'10'}
+            sub={productDetails?.volume?.toString()}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}

@@ -3,26 +3,36 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
+import { Promotion } from '@zonofi/seller-rtk-store';
+import { SchemeTypes } from '../types';
+import { getPromotionDetails, getSchemeStartEndDates } from '../helpers';
 
 interface SchemesListItemProps {
-  qty: number;
-  discount: number;
-  dateRange: string;
-  schemeCode: string;
-  infoText: string;
+  item: Promotion;
   index: number;
   dataLength: number;
 }
 
 export const SchemesListItem: React.FC<SchemesListItemProps> = ({
-  dateRange,
-  discount,
-  infoText,
-  qty,
-  schemeCode,
+  item,
   index,
   dataLength,
 }) => {
+  const offer =
+    item?.promotionType === SchemeTypes.BUYXGETY
+      ? item?.freeQtyASC
+      : Number(item?.discount);
+  const { text } = getPromotionDetails(
+    item?.promotionType,
+    item?.minQtyASC,
+    offer
+  );
+
+  const { dates, color, status } = getSchemeStartEndDates(
+    item?.startsAt,
+    item?.endsAt
+  );
+
   return (
     <View>
       <View style={[globalStyles.flexRowAlCenter]}>
@@ -33,10 +43,7 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.BUY_X_GET_Y_PERCENT_OFF.replace('X', qty.toString()).replace(
-            'Y',
-            discount.toString()
-          )}
+          {text}
         </Text>
         <Icon
           type="material-community"
@@ -46,18 +53,13 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({
         />
       </View>
       <View style={[globalStyles.flexRowAlCenter, globalStyles.mV5]}>
-        <Text
-          style={[
-            globalStyles.poppinBold10,
-            { color: colors['lightTheme'].cashyGreen },
-          ]}
-        >
-          {Strings.ACTV}
+        <Text style={[globalStyles.poppinBold10, { color: color }]}>
+          {status}
         </Text>
         <Icon
           name="dot-single"
           type="entypo"
-          color={colors['lightTheme'].black}
+          color={colors['lightTheme'].textPrimary}
         />
         <Text
           style={[
@@ -65,12 +67,12 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {dateRange}
+          {dates}
         </Text>
         <Icon
           name="dot-single"
           type="entypo"
-          color={colors['lightTheme'].black}
+          color={colors['lightTheme'].textPrimary}
         />
         <Text
           style={[
@@ -78,7 +80,7 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {`${Strings.SCHEME_CODE} ${schemeCode}`}
+          {`${Strings.SCHEME_CODE} ${item?.promotionCode}`}
         </Text>
       </View>
       <Text
@@ -87,7 +89,7 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({
           { color: colors['lightTheme'].grey },
         ]}
       >
-        {infoText}
+        {''}
       </Text>
       {!(index === dataLength - 1) && (
         <Divider
