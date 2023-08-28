@@ -7,12 +7,14 @@ import { useTheme, Button } from 'react-native-paper';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import SelectDropDown from '../selectDropDown';
 import UserProfile from '../UserProfile/Container';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   useUpdateUserMutation,
   getWorkspaceId,
   useAppSelector,
   useUploadWorkspaceDocumentsMutation,
   useLazyGetDocumentsQuery,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
@@ -56,6 +58,7 @@ export default (props) => {
   const theme2 = useTheme() as any;
   const { colors, fonts, fontSize } = theme2;
   const currentTheme = useContext(ThemeContext);
+  const userType = useGetLoggedInUserType();
   const { theme } = currentTheme;
   const {
     gst,
@@ -103,7 +106,8 @@ export default (props) => {
     [DocumentSubType.DRUG_LICENSE]: false,
     [DocumentSubType.GST]: false,
   });
-
+  const workspaceData = useAppSelector(getWorkspace);
+  console.log('workspaceData', workspaceData);
   useEffect(() => {
     const payload = {
       documentType: 'customer',
@@ -556,89 +560,100 @@ export default (props) => {
             </View>
           </View>
         </View>
-        <View>
-          <Text
-            style={{
-              fontSize: 16,
-              color: theme.enableEdit ? theme.input.label : '#808285',
-              marginVertical: 20,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            }}
-          >
-            {FIRM_LICENSE_DETAILS}
-          </Text>
-          <View style={styles.container2}>
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                theme2.fonts.regular,
-                { borderColor: theme.input.border, maxWidth: 192.5 },
-              ]}
-              placeholderTextstyle={[
-                theme2.fonts.regular,
-                styles.placeholderTextstyle,
-                { color: '#BFC0C2' },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                fontConfig.default.segoeRegular,
-                { color: '#BFC0C2' },
-              ]}
-              editable={false}
-              disabled={true}
-              title="DL Number"
-              value={''}
-            />
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                theme2.fonts.regular,
-                { borderColor: theme.input.border, maxWidth: 192.5 },
-              ]}
-              placeholderTextstyle={[
-                theme2.fonts.regular,
-                styles.placeholderTextstyle,
-                { color: '#BFC0C2' },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                fontConfig.default.segoeRegular,
-                { color: '#BFC0C2' },
-              ]}
-              editable={false}
-              disabled={true}
-              title="Expiry Date"
-              value={''}
-            />
-            <UploadOption
-              label={'DL Document'}
-              getPresignedUrl={(mimeType: string) =>
-                onUpload(
-                  DocumentSubType.DRUG_LICENSE,
-                  `${DocumentSubType.DRUG_LICENSE}-${workspaceId}`,
-                  mimeType
-                )
-              }
-              docIcon={Z_SVGS.Document}
-              isFileUploded={fileUploaded.drugLicense}
-              checkUpload={(value) =>
-                setFileUploaded({
-                  ...fileUploaded,
-                  [DocumentSubType.DRUG_LICENSE]: value,
-                })
-              }
-              docType={'drug_license.pdf'}
-              input={true}
-              onDownload={() =>
-                onDownload(DocumentSubType.DRUG_LICENSE, dlDocument)
-              }
-            />
+        {userType === 'distributor' && (
+          <View>
+            <Text
+              style={{
+                fontSize: 16,
+                color: theme.enableEdit ? theme.input.label : '#808285',
+                marginVertical: 20,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              }}
+            >
+              {FIRM_LICENSE_DETAILS}
+            </Text>
+            <View style={styles.container2}>
+              <FloatingTextInput
+                containerStyle={[
+                  styles.inputContainerStyle,
+                  theme2.fonts.regular,
+                  { borderColor: theme.input.border, maxWidth: 192.5 },
+                ]}
+                placeholderTextstyle={[
+                  theme2.fonts.regular,
+                  styles.placeholderTextstyle,
+                  { color: '#BFC0C2' },
+                ]}
+                titleActiveColor="#9295a5"
+                titleInactiveColor="#9295a5"
+                textInputStyles={[
+                  styles.textInputStyle,
+                  fontConfig.default.segoeRegular,
+                  { color: '#BFC0C2' },
+                ]}
+                editable={false}
+                disabled={true}
+                title="DL Number"
+                value={
+                  workspaceData?.principal?.length > 0
+                    ? workspaceData?.principal[0]?.dlNumber
+                    : ''
+                }
+              />
+              <FloatingTextInput
+                containerStyle={[
+                  styles.inputContainerStyle,
+                  theme2.fonts.regular,
+                  { borderColor: theme.input.border, maxWidth: 192.5 },
+                ]}
+                placeholderTextstyle={[
+                  theme2.fonts.regular,
+                  styles.placeholderTextstyle,
+                  { color: '#BFC0C2' },
+                ]}
+                titleActiveColor="#9295a5"
+                titleInactiveColor="#9295a5"
+                textInputStyles={[
+                  styles.textInputStyle,
+                  fontConfig.default.segoeRegular,
+                  { color: '#BFC0C2' },
+                ]}
+                editable={false}
+                disabled={true}
+                title="Expiry Date"
+                value={
+                  workspaceData?.principal?.length > 0
+                    ? workspaceData?.principal[0]?.dlExpiry
+                    : ''
+                }
+              />
+              <UploadOption
+                label={'DL Document'}
+                getPresignedUrl={(mimeType: string) =>
+                  onUpload(
+                    DocumentSubType.DRUG_LICENSE,
+                    `${DocumentSubType.DRUG_LICENSE}-${workspaceId}`,
+                    mimeType
+                  )
+                }
+                docIcon={Z_SVGS.Document}
+                isFileUploded={fileUploaded.drugLicense}
+                checkUpload={(value) =>
+                  setFileUploaded({
+                    ...fileUploaded,
+                    [DocumentSubType.DRUG_LICENSE]: value,
+                  })
+                }
+                docType={'drug_license.pdf'}
+                input={true}
+                onDownload={() =>
+                  onDownload(DocumentSubType.DRUG_LICENSE, dlDocument)
+                }
+              />
+            </View>
           </View>
-        </View>
+        )}
+
         <View
           style={{
             width: '100%',
