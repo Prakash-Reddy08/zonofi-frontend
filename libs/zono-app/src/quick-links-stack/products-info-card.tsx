@@ -6,7 +6,7 @@ import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import { Strings } from '../constants';
-import { ProductVariant } from '@zonofi/seller-rtk-store';
+import { ProductVariants } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
 const currencyFormat = Intl.NumberFormat('en-IN', {
@@ -31,8 +31,8 @@ const getFormattedAmount = (amt?: number | null) => {
   return '₹ X'.replace('X', '0');
 };
 interface ProductsInfoCardProps {
-  item: ProductVariant;
-  onPress: () => void;
+  item: ProductVariants;
+  onPress: (id: number) => void;
 }
 export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -40,7 +40,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
 }) => {
   return (
     <ThreeVerticalSectionsCard
-      onPress={onPress}
+      onPress={() => onPress(item.id)}
       firstSection={
         <View style={[globalStyles.flexColumn]}>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>

@@ -22,7 +22,11 @@ export enum ListInputItemOptions {
   scheme = 'Scheme',
   cfaCustomers = 'Customers',
   returnType = 'Order Type',
-  returnStatus = 'Order Status'
+  returnStatus = 'Order Status',
+  importSources = 'Import Sources',
+  batchNumbers = 'Batch Numbers',
+  batchCategory = 'Return Category',
+  returnLineStatus = 'Return Line Status',
 }
 
 export enum StringInputItemOptions {
