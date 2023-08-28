@@ -177,7 +177,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
               ) {
                 path = navigationProps.method(selectedPrincipal.spaceName);
               } else {
-                path = navigationProps.path;
+                path = navigationProps?.path;
               }
               const isSelected = location.pathname === path;
               return (

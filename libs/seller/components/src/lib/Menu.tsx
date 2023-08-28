@@ -41,11 +41,28 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
     }
   }, [workspaceData]);
 
-  const getBackgroundColor = (hovered, theme) => hovered ? (theme.enableEdit ? theme.input.label : '#4481B41F') : 'transparent';
+  const getBackgroundColor = (hovered, theme) =>
+    hovered
+      ? theme.enableEdit
+        ? theme.input.label
+        : '#4481B41F'
+      : 'transparent';
 
-  const getTextColor = (hovered, theme, colors) => hovered ? (theme.enableEdit ? colors.white.color : colors.steelBlue.color) : theme.text.primary;
+  const getTextColor = (hovered, theme, colors) =>
+    hovered
+      ? theme.enableEdit
+        ? colors.white.color
+        : colors.steelBlue.color
+      : theme.text.primary;
 
-  const TabItem = ({ iconName, iconType, text, onPress, disabled, permissions = [] }) => (
+  const TabItem = ({
+    iconName,
+    iconType,
+    text,
+    onPress,
+    disabled,
+    permissions = [],
+  }) => (
     <Hoverable>
       {({ hovered }) => (
         <ProtectedTouchableOpacity
@@ -93,7 +110,6 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
             },
             shadowOpacity: 0.6,
             shadowRadius: 6,
-
           },
         ]}
       >
@@ -133,7 +149,9 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
           iconName="user-alt"
           iconType="font-awesome5"
           text="My Account"
-          onPress={() => navigate(ALL_ROUTES.FIRM_DETAILS.path)} disabled={undefined} />
+          onPress={() => navigate(ALL_ROUTES.FIRM_DETAILS.path)}
+          disabled={undefined}
+        />
 
         <TabItem
           iconName="person-add-alt-1"
@@ -227,17 +245,20 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
           ]}
         />
         <TabItem
-          iconName={theme.enableEdit ? "sunny" : "moon"}
+          iconName={theme.enableEdit ? 'sunny' : 'moon'}
           iconType="ionicon"
-          text={theme.enableEdit ? "Light Theme" : "Dark Theme"}
-          onPress={() => toggleTheme()} disabled={disabled} />
+          text={theme.enableEdit ? 'Light Theme' : 'Dark Theme'}
+          onPress={() => toggleTheme()}
+          disabled={disabled}
+        />
 
         <TabItem
           iconName="help-with-circle"
           iconType="entypo"
           text="Help"
           onPress={() => ({})}
-          disabled={disabled} />
+          disabled={disabled}
+        />
 
         <TabItem
           iconName="logout-variant"
@@ -247,8 +268,8 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
             dispatch(logOut());
             navigate('/login');
           }}
-          disabled={disabled} />
-
+          disabled={false}
+        />
       </View>
       <View
         style={[

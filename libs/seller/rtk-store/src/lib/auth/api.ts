@@ -39,14 +39,13 @@ export const userApi = Api.injectEndpoints({
             if (!_.isEmpty(response?.data?.workspaceRoles)) {
               dispatch(
                 userApi.endpoints.getUserPermissions.initiate({
-                  roleSlugs: response?.data?.workspaceRoles || ['cfa']
+                  roleSlugs: response?.data?.workspaceRoles || ['cfa'],
                 })
               );
-            }
-            else {
+            } else {
               dispatch(
                 userApi.endpoints.getUserPermissions.initiate({
-                  roleSlugs: ['cfa']
+                  roleSlugs: ['cfa'],
                 })
               );
             }
@@ -54,7 +53,7 @@ export const userApi = Api.injectEndpoints({
           .catch((x) => {
             console.error(x);
           });
-      }
+      },
     }),
     getUser: build.query<User, any>({
       query: (args) => {
@@ -65,7 +64,10 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
-    getUserPermissions: build.mutation<UserPermissionsResponse[], UserPermissionsRequest>({
+    getUserPermissions: build.mutation<
+      UserPermissionsResponse[],
+      UserPermissionsRequest
+    >({
       query: (UserPermissionsRequest) => {
         return {
           url: 'workspaces/roles/details',
@@ -73,7 +75,6 @@ export const userApi = Api.injectEndpoints({
           method: 'POST',
         };
       },
-
     }),
     updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
       query: (FCMTokenRequest) => {
@@ -143,5 +144,5 @@ export const {
   useRegenerateTokenMutation,
   useUserSendOtpMutation,
   useLogoutMutation,
-  useGetUserPermissionsMutation
+  useGetUserPermissionsMutation,
 } = userApi;

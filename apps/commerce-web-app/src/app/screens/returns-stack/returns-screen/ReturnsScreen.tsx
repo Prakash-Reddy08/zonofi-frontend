@@ -515,7 +515,7 @@ export const ReturnsScreen: React.FC = () => {
           extraJSXElements={
             !cfaView &&
             selectedPrincipal.type === 'P' &&
-            !isUserPermittedToCreateReturn
+            isUserPermittedToCreateReturn
               ? [
                   <CommonHeaderButtonDropdown
                     title="Create Return"

@@ -245,7 +245,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/create-return/upload`,
-    permissions: ['return_write'],
+    permissions: ['claim_write'],
   },
 
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
@@ -267,6 +267,8 @@ export const PERMISSIONS_LIST = {
   CHANNELS: {
     permissions: ['channel_read'],
   },
+
+  // PRINCIPAL SETTINGS CASES
 };
 
 export const ALL_ROUTES_VARIABLES = {

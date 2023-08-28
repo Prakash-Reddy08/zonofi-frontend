@@ -2,7 +2,12 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import moment from 'moment';
 import { userApi } from './api';
-import { SendOTPResponse, UserTokens, User, UserPermissionsResponse } from './model';
+import {
+  SendOTPResponse,
+  UserTokens,
+  User,
+  UserPermissionsResponse,
+} from './model';
 import { RootState } from '../root';
 import { CreateUserResponse } from '../onboarding';
 
@@ -41,7 +46,7 @@ export const initialUserAuthState: UserAuthState = {
   lastMessageTimeToken: 0,
   fcmToken: '',
   isInvite: false,
-  userPermissions: []
+  userPermissions: [],
 };
 
 export const userSlice = createSlice({
@@ -102,8 +107,19 @@ export const userSlice = createSlice({
     updateIsInvite(state, action: PayloadAction<boolean>) {
       state.isInvite = action.payload;
     },
-    updateUserPermissions(state, action: PayloadAction<UserPermissionsResponse[]>) {
-      state.userPermissions = action?.payload?.flatMap(item => item?.permissions?.map(permission => permission.slug));
+    updateUserPermissions(
+      state,
+      action: PayloadAction<UserPermissionsResponse[]>
+    ) {
+      state.userPermissions = [
+        'customer_read',
+        'order_read',
+        'claim_write',
+        'claim_read',
+      ];
+      // action?.payload?.flatMap((item) =>
+      //   item?.permissions?.map((permission) => permission.slug)
+      // );
     },
   },
   extraReducers: (builder) => {
