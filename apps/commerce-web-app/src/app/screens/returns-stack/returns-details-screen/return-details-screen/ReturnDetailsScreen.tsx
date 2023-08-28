@@ -187,7 +187,7 @@ export const ReturnDetailScreen: React.FC = () => {
       selectedPrincipalName &&
         navigate(
           ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES.RETURNS_LIST,
+            ALL_ROUTES.RETURNS_LIST,
           {
             state: { ...location.state, parentPath: location.pathname },
           }
@@ -198,6 +198,27 @@ export const ReturnDetailScreen: React.FC = () => {
       });
     }
   };
+
+  React.useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      if (_.isNaN(returnId)) {
+        localStorage.setItem('refreshing', 'true');
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    const refreshing = localStorage.getItem('refreshing');
+    if (refreshing) {
+      localStorage.removeItem('refreshing');
+      goBack();
+    }
+  }, [location]);
 
   return _.isNaN(returnId) || isEdit ? (
     <ManualReturnScreen
