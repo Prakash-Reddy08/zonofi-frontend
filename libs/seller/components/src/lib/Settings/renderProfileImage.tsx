@@ -6,24 +6,34 @@ import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';
 import { ActionSheetForMobile } from '../Chats';
-import { ThemeContext, imageTitle, isWeb } from '@zonofi/shared';
+import { ThemeContext, UploadToS3, imageTitle, isWeb } from '@zonofi/shared';
 import { pickImagesWeb } from '@zonofi/seller-utilities';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  useUpdateUserMutation,
+  useUploadWorkspaceDocumentsMutation,
+  getWorkspaceId,
+  useAppSelector,
+  getUserData,
+  useLazyGetDocumentsQuery,
+} from '@zonofi/seller-rtk-store';
 
 export default (props) => {
+  const [upload] = useUploadWorkspaceDocumentsMutation();
   const { username, setIsSaveActive, setContentType, userData, throwError } =
     props;
   const theme2 = useTheme() as any;
   const { fonts } = theme2;
+  const [getProfile, profileResponse] = useLazyGetDocumentsQuery();
   const [images, setImages] = useState([]);
   const [isActionSheet, setIsActionSheet] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [percentCompleted, setPercentCompleted] = useState(0);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const userId = useAppSelector(getUserData).id;
+
   const pickImage = async () => {
-    console.log('in pick image', 1);
-
-    // removed seller store
-
     const media = await pickImagesWeb();
     if (setContentType) {
       setContentType(`${media[0]?.mime}`);
@@ -32,41 +42,45 @@ export default (props) => {
     onUpload(media);
   };
 
-  const onUpload = async (media) => {
-    console.log('onUpload', media);
-    let mediaItem = {
-      contentUrl: `${userData.id}.${media[0].mime.split('/')[1]}`,
-      userId: userData.id,
-      mimeType: media[0]?.mime,
-      localPath: media[0]?.path,
-      destination: 'users',
-    };
-    const isUploaded = isWeb();
-    // ? await mediaService.uploadMediaWeb(mediaItem)
-    // : await mediaService.uploadMedia(mediaItem);
+  React.useEffect(() => {
+    getProfile({
+      sequenceNo: '1',
+      subType: 'passport_photo',
+      entityId: userId,
+      workspaceId,
+      documentType: 'customer',
+    });
+  }, []);
 
-    console.log('isUploaded', isUploaded);
+  const onUploadProgress = (e: any) => {
+    setPercentCompleted(Math.round((e.loaded * 100) / e.total));
+  };
+
+  const onUpload = async (media) => {
+    const response = await upload({
+      documentType: 'customer',
+      entityId: userId,
+      mimeType: media[0]?.mime,
+      subType: 'passport_photo',
+      sequenceNo: '1',
+      workspaceId,
+    }).unwrap();
+
+    console.log('isUploaded', response?.presignedUrl);
     if (setIsSaveActive) {
       setIsSaveActive(false);
     }
-    saveUserProfilePic(media[0]?.mime);
+    saveUserProfilePic(response?.presignedUrl, media);
   };
 
-  const saveUserProfilePic = async (contentType) => {
-    const userObj: any = {};
-
-    if (contentType) {
-      userObj.contentType = contentType;
-    }
-    const response = await props.updateUserToServer({
-      userObj: userObj,
-    });
-    console.log('response', response);
-
-    if (response?.status !== 200) {
-      throwError();
-    }
+  const saveUserProfilePic = async (presignedUrl, media) => {
+    const mediaItem = {
+      uri: media[0]?.path,
+      type: media[0]?.mime,
+    };
+    await UploadToS3(presignedUrl, { ...mediaItem }, onUploadProgress);
   };
+
   return (
     <View>
       {images.length ? (
@@ -103,7 +117,11 @@ export default (props) => {
         </TouchableOpacity>
       ) : (
         <View>
-          {_isEmpty(userData?.avatar) ? (
+          {(
+            profileResponse?.data
+              ? profileResponse?.data[0]?.url.length > 0
+              : false
+          ) ? (
             <TouchableOpacity
               style={[isWeb() ? styles.imageStyle : styles.imageMobileStyle]}
               onPress={() => {
@@ -114,18 +132,20 @@ export default (props) => {
                 }
               }}
             >
-              <View
+              <Image
                 style={[
                   styles.imageView,
                   {
                     backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
                   },
                 ]}
-              >
-                <Text style={[fonts.regular, { color: '#000', fontSize: 40 }]}>
-                  {imageTitle(userData?.firstName, 2)}
-                </Text>
-              </View>
+                source={{
+                  uri: profileResponse?.data
+                    ? profileResponse?.data[0]?.url
+                    : '',
+                }}
+                resizeMode="cover"
+              />
               <View
                 style={[
                   styles.addImageStyle,
@@ -146,18 +166,26 @@ export default (props) => {
                 }
               }}
             >
-              <CustomAvatar
+              <View
                 style={[
                   styles.imageView,
                   {
                     backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
                   },
                 ]}
-                userName={username}
-                source={userData?.avatar}
-                title={imageTitle(username)}
-              />
-              <View style={styles.addImageStyle}>
+              >
+                <Text style={[fonts.regular, { color: '#000', fontSize: 40 }]}>
+                  {userData?.firstName
+                    ? imageTitle(userData?.firstName, 2)
+                    : 'NA'}
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.addImageStyle,
+                  { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
+                ]}
+              >
                 <Z_SVGS.PencilIcon />
               </View>
             </TouchableOpacity>
@@ -169,28 +197,9 @@ export default (props) => {
           isModalVisible={isActionSheet}
           onPressGallery={() => {
             setIsActionSheet(false);
-            // ImagePicker.openPicker({
-            //   multiple: true,
-            //   mediaType: 'photo',
-            // }).then(async (image) => {
-            //   const resizedPics = await ResizeImages(image);
-            //   setImages(resizedPics);
-            //   onUpload(resizedPics);
-            //   setIsActionSheet(false);
-            // });
           }}
           onPressCamera={() => {
             setIsActionSheet(false);
-            // ImagePicker.openCamera({
-            //   useFrontCamera: true,
-            // })
-            //   .then(async (image) => {
-            //     const resizedPics = await ResizeImages(image);
-            //     setImages(resizedPics);
-            //     onUpload(resizedPics);
-            //     setIsActionSheet(false);
-            //   })
-            //   .catch((e) => console.log(e));
           }}
           onModalClose={() => setIsActionSheet(false)}
         />
@@ -209,6 +218,14 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
     backgroundColor: '#E0D2F1',
     marginBottom: 5,
+    elevation: 3, // Android elevation
+    shadowColor: '#00000029',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
   },
   imageStyle: {
     width: 100,
@@ -216,6 +233,7 @@ const styles = EStyleSheet.create({
     // alignSelf: 'center',
     marginBottom: 10,
     marginTop: 5,
+
   },
   imageMobileStyle: {
     width: '102rem',

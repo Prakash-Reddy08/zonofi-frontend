@@ -373,8 +373,8 @@ export enum FilterType {
 }
 
 export enum CategoryEnum {
-  NotExpired = 'NotExpired',
-  Expired = 'Expired',
+  NotExpired = 'NE',
+  Expired = 'E',
 }
 
 export enum NotExpiredReturnType {
@@ -385,6 +385,18 @@ export enum NotExpiredReturnType {
   Damaged = 'D',
   NearExpiry = 'NE',
 }
+
+export enum ReturnTypeEnum {
+  PurchaseReturn = 'PR',
+  NearExpiry = 'NE',
+  IncorrectProduct = 'IP',
+  RejectedByPolicy = 'RBP',
+  NotSold = 'NS',
+  NotReceived = 'NR',
+  Damaged = 'D',
+  NonDamaged = 'ND',
+}
+
 export enum ExpiredReturnType {
   IncorrectProduct = 'IP',
   RejectedByPolicy = 'RBP',
@@ -392,6 +404,17 @@ export enum ExpiredReturnType {
   NotReceived = 'NR',
   Damaged = 'D',
   NonDamaged = 'ND',
+}
+
+export enum AllReturnTypes {
+  IncorrectProduct = 'IP',
+  RejectedByPolicy = 'RBP',
+  NotSold = 'NS',
+  NotReceived = 'NR',
+  Damaged = 'D',
+  NonDamaged = 'ND',
+  PurchaseReturn = 'PR',
+  NearExpiry = 'NE',
 }
 
 export enum ListInputItemOptions {
@@ -444,4 +467,9 @@ export enum Operator {
   less_than = 'lt',
   equal_to = 'eq',
   greater_than = 'gt',
+}
+
+export enum ReturnOrderLineStatusEnum {
+  Accepted = 'ACCEPTED',
+  Rejected = 'REJECTED',
 }

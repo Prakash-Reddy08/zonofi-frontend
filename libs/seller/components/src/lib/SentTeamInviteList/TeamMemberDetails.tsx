@@ -1,0 +1,455 @@
+import React, { useContext, useState } from 'react';
+import {
+  TeamMember,
+  UserType,
+  dispatch,
+  getWorkspaceId,
+  showToast,
+  useAppSelector,
+  useLazyGetRolesAndPermissionsQuery,
+  useUpdateTeamMemberInviteMutation,
+} from '@zonofi/seller-rtk-store';
+import { StyleSheet, View, Text, Image, TouchableOpacity } from 'react-native';
+import { pickImagesWeb } from '@zonofi/seller-utilities';
+import {
+  ThemeContext,
+  imageTitle,
+  Button,
+  fontConfig,
+  colors,
+  ErrorVariants,
+} from '@zonofi/shared';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import SelectDropDown from '../Settings/selectDropDown';
+import FloatingTextInput from '../FloatingTextInput';
+import _ from 'lodash';
+interface TeamMembersDetails {
+  teamMember: TeamMember;
+  closeDrawer: () => void;
+  fetchTeams: () => void;
+}
+interface TeamDetails {
+  fullName: string;
+  mobileNumber: string;
+  emailAdress: string;
+  role: string;
+  type: UserType;
+}
+
+export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
+  teamMember,
+  closeDrawer,
+  fetchTeams,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const [roleDropDownShown, setRoleDropDownShown] = useState(false);
+  const [typeDropDownShown, setTypeDropDownShown] = useState(false);
+  const [getRoles, rolesResponse] = useLazyGetRolesAndPermissionsQuery();
+  const [isEdit, setIsEdit] = useState(false);
+  const [saveActive, setSaveActive] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [role, setRole] = useState('');
+  const [updateTeamMember, updateTeamMemberResponse] =
+    useUpdateTeamMemberInviteMutation();
+  const [teamDetails, setTeamDetails] = useState<TeamDetails>({
+    fullName: teamMember.name,
+    mobileNumber: teamMember.mobile,
+    emailAdress: teamMember.email,
+    role: teamMember.userRole,
+    type: teamMember.userType,
+  });
+  const userTypeOptions = ['CFA', 'Sales'];
+  const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
+  const pickImage = async () => {
+    const media = await pickImagesWeb();
+    // if (setContentType) {
+    //   setContentType(`${media[0]?.mime}`);
+    // }
+    // setImages(media);
+    // onUpload(media);
+  };
+
+  React.useEffect(() => {
+    const obj = rolesResponse?.data?.roles?.find(
+      (x) => x?.title?.toLowerCase() === teamMember?.userRole?.toLowerCase()
+    );
+    setRole(obj?.id);
+  }, [rolesResponse]);
+
+  React.useEffect(() => {
+    if (
+      teamDetails?.fullName?.length > 2 &&
+      teamDetails.mobileNumber?.length >= 10 &&
+      teamDetails.emailAdress?.length > 5 &&
+      !_.isEmpty(teamDetails?.role) &&
+      !_.isEmpty(teamDetails?.type)
+    ) {
+      setSaveActive(true);
+    } else {
+      setSaveActive(false);
+    }
+  }, [teamDetails]);
+
+  React.useEffect(() => {
+    getRoles({});
+  }, []);
+
+  const saveChanges = () => {
+    if (saveActive) {
+      updateTeamMember({
+        workspaceId,
+        email: teamDetails?.emailAdress,
+        phone: `091${teamDetails?.mobileNumber}`,
+        userType: teamDetails?.type,
+        roleIds: [role],
+        teamMemberDetails: {
+          employeeName: teamDetails?.fullName,
+          employeeCode: teamMember?.employeeCode,
+        },
+      });
+    }
+  };
+
+  React.useEffect(() => {
+    if (updateTeamMemberResponse?.data?.status === 'updated') {
+      fetchTeams();
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Team updated successfully',
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+      closeDrawer();
+    }
+  }, [updateTeamMemberResponse]);
+
+  return (
+    <View style={styles.container}>
+      <View style={{ width: '100%' }}>
+        <TouchableOpacity
+          style={styles.imageStyle}
+          onPress={() => {
+            pickImage();
+          }}
+        >
+          {teamMember?.profilePic ? (
+            <Image
+              style={[
+                styles.imageView,
+                {
+                  backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
+                },
+              ]}
+              source={{
+                uri: teamMember?.profilePic,
+              }}
+              resizeMode="cover"
+            />
+          ) : (
+            <View
+              style={[
+                styles.imageView,
+                {
+                  backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
+                },
+              ]}
+            >
+              <Text
+                style={{
+                  color: '#000',
+                  fontSize: 40,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+              >
+                {imageTitle(teamMember.name, 2)}
+              </Text>
+            </View>
+          )}
+
+          <View
+            style={[
+              styles.addImageStyle,
+              { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
+            ]}
+          >
+            <Z_SVGS.PencilIcon />
+          </View>
+        </TouchableOpacity>
+        <Text
+          style={{
+            fontSize: 16,
+            marginTop: 12,
+            marginBottom: 3,
+            color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+          }}
+        >
+          Details
+        </Text>
+        <FloatingTextInput
+          containerStyle={[
+            styles.inputContainerStyle,
+            {
+              borderColor: isEdit ? theme.input.border : 'transparent',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+          placeholderTextstyle={[
+            styles.placeholderTextstyle,
+            {
+              color: isEdit ? theme.input.placeHolder : '#808285',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+          ]}
+          titleActiveColor="#9295a5"
+          titleInactiveColor="#9295a5"
+          textInputStyles={[
+            styles.textInputStyle,
+            { color: theme.text.primary },
+          ]}
+          // placeHolderText="Enter Full Name"
+          title="Full Name"
+          value={teamDetails?.fullName ?? ''}
+          onChangeText={(v) => setTeamDetails({ ...teamDetails, fullName: v })}
+          titleActiveSize={14}
+          titleInActiveSize={18}
+          disabled={!isEdit}
+        />
+        <View style={styles.flexRow}>
+          <SelectDropDown
+            data={userRoleOptions}
+            title="Role"
+            containerStyles={[
+              styles.selectContainerStyle,
+              {
+                marginRight: 10,
+                borderColor: isEdit ? theme.input.border : 'transparent',
+              },
+            ]}
+            disabled={!isEdit}
+            dropDownContainerStyles={[styles.dropDownContainerStyles]}
+            showDropdown={roleDropDownShown}
+            setShowDropdown={setRoleDropDownShown}
+            selectedValue={teamDetails?.role}
+            labelStyles={{
+              color: isEdit ? theme.input.placeHolder : '#808285',
+            }}
+            changeSelected={(v) => {
+              const obj = rolesResponse?.data?.roles?.find(
+                (x) => x?.title === v
+              );
+              setTeamDetails({ ...teamDetails, role: v });
+              setRole(obj?.id);
+            }}
+            onOpen={() => {}}
+          />
+          <SelectDropDown
+            data={userTypeOptions}
+            title="Type"
+            containerStyles={[
+              styles.selectContainerStyle,
+              { borderColor: isEdit ? theme.input.border : 'transparent' },
+            ]}
+            disabled={!isEdit}
+            dropDownContainerStyles={[styles.dropDownContainerStyles]}
+            showDropdown={typeDropDownShown}
+            setShowDropdown={setTypeDropDownShown}
+            selectedValue={teamDetails?.type}
+            labelStyles={{
+              color: isEdit ? theme.input.placeHolder : '#808285',
+            }}
+            changeSelected={(v: UserType) => {
+              setTeamDetails({ ...teamDetails, type: v });
+            }}
+            onOpen={() => {}}
+          />
+        </View>
+        <View
+          style={{
+            width: '100%',
+            height: 1,
+            backgroundColor: theme.filter.divider,
+            marginVertical: 10,
+          }}
+        />
+        <Text
+          style={{
+            fontSize: 16,
+            marginTop: 12,
+            marginBottom: 3,
+            color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+          }}
+        >
+          User Login ID
+        </Text>
+        <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
+          <FloatingTextInput
+            containerStyle={[
+              styles.inputContainerStyle,
+              {
+                width: '90%',
+                borderColor: isEdit ? theme.input.border : 'transparent',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+            placeholderTextstyle={[
+              styles.placeholderTextstyle,
+              {
+                color: isEdit ? theme.input.placeHolder : '#808285',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+            titleActiveColor="#9295a5"
+            titleInactiveColor="#9295a5"
+            textInputStyles={[
+              styles.textInputStyle,
+              { color: theme.text.primary },
+            ]}
+            // placeHolderText="Enter Mobile Number"
+            title="Mobile Number"
+            disabled={!isEdit}
+            editable={true}
+            keyboardType="numeric"
+            value={teamDetails?.mobileNumber ?? ''}
+            onChangeText={(v) =>
+              setTeamDetails({ ...teamDetails, mobileNumber: v })
+            }
+            titleActiveSize={14}
+            titleInActiveSize={18}
+          />
+          <Z_SVGS.PencilIcon />
+        </View>
+        <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
+          <FloatingTextInput
+            containerStyle={[
+              styles.inputContainerStyle,
+              {
+                width: '90%',
+                borderColor: isEdit ? theme.input.border : 'transparent',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+            placeholderTextstyle={[
+              styles.placeholderTextstyle,
+              {
+                color: isEdit ? theme.input.placeHolder : '#808285',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+            titleActiveColor="#9295a5"
+            titleInactiveColor="#9295a5"
+            textInputStyles={[
+              styles.textInputStyle,
+              { color: theme.text.primary },
+            ]}
+            // placeHolderText="Enter Email Address"
+            title="Email Address"
+            value={teamDetails?.emailAdress ?? ''}
+            disabled={!isEdit}
+            onChangeText={(v) =>
+              setTeamDetails({ ...teamDetails, emailAdress: v })
+            }
+            titleActiveSize={14}
+            titleInActiveSize={18}
+          />
+          <Z_SVGS.PencilIcon />
+        </View>
+      </View>
+      <View style={styles.button}>
+        <Button
+          variant={'gradient'}
+          text={isEdit ? 'Save Changes' : 'Edit Details'}
+          onPress={() => {
+            !isEdit ? setIsEdit(true) : saveChanges();
+          }}
+          gradientColors={Object.values(theme.gradientButton)}
+          textStyle={[
+            styles.buttonText,
+            { fontFamily: theme.fontConfig.regular.fontFamily },
+          ]}
+        />
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    height: '83.5%',
+    width: '100%',
+    padding: 20,
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+  },
+  imageStyle: {
+    width: 100,
+    height: 100,
+    marginBottom: 10,
+    marginTop: 5,
+  },
+  imageView: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    backgroundColor: '#E0D2F1',
+    marginBottom: 5,
+  },
+  inputContainerStyle: {
+    borderColor: '#29346280',
+    borderWidth: 1,
+    height: 50,
+    borderRadius: 8,
+    marginTop: 12,
+    width: '100%',
+    zIndex: 0,
+  },
+  addImageStyle: {
+    position: 'absolute',
+    bottom: 4,
+    right: -4,
+    backgroundColor: '#DFE0E0',
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderStyle: 'solid',
+  },
+  textInputStyle: {
+    fontSize: 16,
+  },
+  placeholderTextstyle: {
+    marginTop: -5,
+  },
+  selectContainerStyle: {
+    height: 50,
+    width: 215,
+    marginTop: 20,
+    paddingRight: 6,
+  },
+  dropDownContainerStyles: {
+    width: 215,
+    borderColor: '#29346280',
+    zIndex: 420000000,
+  },
+  flexRow: {
+    flexDirection: 'row',
+    width: '100%',
+    alignItems: 'center',
+  },
+  button: { height: 56, width: '100%' },
+  buttonText: {
+    ...fontConfig.default.semiBold,
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+});

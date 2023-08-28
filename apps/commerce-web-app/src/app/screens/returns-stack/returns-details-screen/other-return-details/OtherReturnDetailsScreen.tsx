@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ReturnDetailsHeader,
@@ -12,19 +11,17 @@ import {
   ThemeContext,
   highlight,
   getFormattedAmount,
-  ALL_ROUTES_VARIABLES,
-  ALL_ROUTES,
-  CFA_COMMERCE_APP_ROUTES,
+  Strings,
+  colors,
 } from '@zonofi/shared';
 import {
-  getPrincipalWorkspaceDetails,
   useAppSelector,
-  dispatch,
-  updateHeaderVisible,
   ListInputItemOptions,
   getSearchKey,
   getAppliedFilters,
   FetchReturnOrderDetailsResponse,
+  CreateReturnData,
+  ReturnOrderLine,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -37,18 +34,25 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 
 interface OtherReturnDetailsScreenProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
   setEventType: (val: string) => void;
-  returnDetails?: FetchReturnOrderDetailsResponse;
+  returnDetails?: Partial<FetchReturnOrderDetailsResponse>;
   isLoading?: boolean;
-  searchData?: FetchReturnOrderDetailsResponse;
+  searchData?: Partial<FetchReturnOrderDetailsResponse>;
   sortDirection: string;
   setSortDirection: (val: string) => void;
   setSortBy: (val: string) => void;
+  returnLines: CreateReturnData[];
+  updateDetails?: (newStatus: Partial<FetchReturnOrderDetailsResponse>) => void;
+  updateLines?: (val: ReturnOrderLine[]) => void;
+  goBack: () => void;
 }
 
 export const OtherReturnDetailsScreen: React.FC<
@@ -63,12 +67,15 @@ export const OtherReturnDetailsScreen: React.FC<
   sortDirection,
   setSortDirection,
   setSortBy,
+  returnLines,
+  updateDetails,
+  updateLines,
+  goBack,
 }) => {
-  const navigate = useNavigate();
-  const location = useLocation();
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const loggedInUserType = useGetLoggedInUserType();
 
   //State Variables
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -82,11 +89,8 @@ export const OtherReturnDetailsScreen: React.FC<
 
   //RTK Store
   const searchTerm = useAppSelector(getSearchKey);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const selectedPrincipalName = selectedPrincipal.spaceName;
 
   const columnConfig = UseTableConfigSelector('ReturnDetails');
-
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const handleKeyEnter = () => {
@@ -109,27 +113,12 @@ export const OtherReturnDetailsScreen: React.FC<
     setIsSearchShow(false);
   }, [searchTerm]);
 
-  const goBack = () => {
-    dispatch(updateHeaderVisible(true));
-    if (!selectedPrincipal?.isCfa) {
-      selectedPrincipalName &&
-        navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.RETURNS_LIST
-        );
-    } else {
-      navigate(CFA_COMMERCE_APP_ROUTES.RETURNS_LIST, {
-        state: { parentPath: location.pathname },
-      });
-    }
-  };
-
   const renderReturnDetailsSearchCard = (item: any, searchKey: string) => {
     return (
       <ReturndetailsSearchCard
         id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
         title={highlight(
-          item?.productVariant?.name.toString() ?? '',
+          item?.productVariant?.name?.toString() ?? '',
           searchKey
         )}
         batchNumber={item?.batchNumber ?? '-'}
@@ -142,7 +131,12 @@ export const OtherReturnDetailsScreen: React.FC<
       />
     );
   };
-
+  console.log(
+    'returnDetails',
+    returnDetails,
+    returnDetails?.customerName,
+    returnDetails?.cfaName
+  );
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -150,23 +144,24 @@ export const OtherReturnDetailsScreen: React.FC<
     >
       <ReturnDetailsHeader
         id={returnDetails?.id}
-        isNew={false}
-        isEmpty={false}
         isEdit={isEdit}
         setIsEdit={setIsEdit}
         refNumber={returnDetails?.refOrderNumber}
         status={returnDetails?.status}
         goBack={goBack}
         cfaId={returnDetails?.cfaId}
+        returnLines={returnLines}
+        customerId={returnDetails?.customerId}
+        updateDetails={updateDetails}
+        updateLines={updateLines}
       />
       <ReturnDetailsSummary
-        status={'draft'}
-        refOrderNumber={returnDetails?.refOrderNumber ?? '-'}
+        status={returnDetails?.status}
+        erpOrderNumber={'-'}
         skuCount={returnDetails?.skucount?.toString()}
         cfaName={returnDetails?.cfaName ?? '-'}
-        createdAt={moment(returnDetails?.createdAt).format(
-          'DD/MM/YYYY, hh:mm A'
-        )}
+        customerName={returnDetails?.customerName ?? '-'}
+        createdAt={returnDetails?.createdAt}
         createdByName={returnDetails?.createdByName ?? '-'}
         returnAmt={returnDetails?.grossTotal ?? 0}
         source={returnDetails?.importSource ?? '-'}
@@ -175,6 +170,7 @@ export const OtherReturnDetailsScreen: React.FC<
         cardStyle={{
           flex: 1,
           borderRadius: 4,
+          paddingBottom: 10,
         }}
       >
         {isLoading ? (
@@ -187,11 +183,10 @@ export const OtherReturnDetailsScreen: React.FC<
               heading={{ text: 'Return Details' }}
               filter={{
                 listInputItemOptions: [
-                  ListInputItemOptions.invoice,
-                  ListInputItemOptions.scheme,
-                  ListInputItemOptions.divisions,
+                  ListInputItemOptions.batchCategory,
+                  ListInputItemOptions.returnType,
+                  ListInputItemOptions.returnLineStatus,
                 ],
-                stringInputItemOptions: [],
               }}
               search={{
                 renderSearchCard: renderReturnDetailsSearchCard,
@@ -210,14 +205,21 @@ export const OtherReturnDetailsScreen: React.FC<
             />
             <AppliedSmartFilterView />
             <View style={{ zIndex: -1, flex: 1 }}>
+              <View style={styles.banner}>
+                <Text style={[theme.fontConfig.regular, styles.bannerText]}>
+                  {Strings.DRAFT_RETURN_INFO}
+                </Text>
+              </View>
               {isLoading ? (
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : !_.isEmpty(returnDetails?.lines) ? (
                 <ReturnsDetailsList
-                  data={returnDetails?.lines}
-                  isEdit={isEdit}
+                  data={returnLines}
+                  status={returnDetails?.status}
+                  isCfa={loggedInUserType === 'cfa'}
+                  isPrincipal={loggedInUserType === 'principal'}
                   setSortBy={setSortBy}
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
@@ -243,3 +245,17 @@ export const OtherReturnDetailsScreen: React.FC<
     </LinearGradient>
   );
 };
+
+const styles = StyleSheet.create({
+  banner: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.antiqueWhite.opacity40,
+    height: 24,
+  },
+  bannerText: {
+    fontSize: 12,
+    color: colors.milkChocolate.color,
+    textAlign: 'center',
+  },
+});

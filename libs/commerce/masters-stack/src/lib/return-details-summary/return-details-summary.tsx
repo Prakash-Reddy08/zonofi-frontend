@@ -13,17 +13,19 @@ import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsSummaryProps {
   status: string;
-  refOrderNumber?: string;
+  erpOrderNumber?: string;
   createdByName?: string;
   createdAt?: string;
   source?: string;
   returnAmt?: number;
   skuCount?: string;
   cfaName?: string;
+  customerName?: string;
 }
 
 interface Summary {
@@ -36,13 +38,14 @@ interface Summary {
 
 export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   status,
-  refOrderNumber,
+  erpOrderNumber,
   createdByName,
   createdAt,
   source = 'manual',
   returnAmt,
   skuCount,
   cfaName,
+  customerName,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -56,12 +59,12 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   };
   const user = useGetLoggedInUserType();
   const isCfa = user === 'cfa';
-
+  const isPrincipal = user === 'principal';
   const summaryData: Summary[] = [
     {
       id: 'erpReturnNo',
       heading: 'ERP Return Number',
-      value: refOrderNumber ?? '',
+      value: erpOrderNumber ?? '',
     },
     {
       id: 'createdBy',
@@ -71,14 +74,18 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     {
       id: 'createdOn',
       heading: 'Return Created on',
-      value: createdAt ?? '',
+      value: createdAt ? moment(createdAt).format('DD/MM/YYYY, hh:mm A') : '-',
     },
     {
       id: 'mode',
       heading: 'Mode of Return',
       value: (
         <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-          <OrderTypeTag type={source ?? 'manual'} category="Return" />
+          <OrderTypeTag
+            type={source ?? 'manual'}
+            category="Return"
+            fileDateTime={createdAt}
+          />
         </View>
       ),
     },
@@ -154,9 +161,9 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     },
     {
       id: 'cfa',
-      heading: isCfa ? 'DT Name' : 'CFA Name',
-      value: cfaName ?? '-',
-      underline: !_.isUndefined(cfaName),
+      heading: isCfa || isPrincipal ? 'DT Name' : 'CFA Name',
+      value: isCfa || isPrincipal ? customerName || '-' : cfaName || '-',
+      underline: !_.isUndefined(cfaName) || !_.isUndefined(customerName),
       color: colors.steelBlue.color,
     },
   ];

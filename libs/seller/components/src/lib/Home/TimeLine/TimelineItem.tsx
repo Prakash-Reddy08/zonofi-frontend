@@ -2,9 +2,7 @@ import React, { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../Assets';
 import moment from 'moment';
-// import { useLinkTo, useNavigation } from '@react-navigation/native';
 import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
-import { AlertMessage } from '../../AlertMessage';
 import { OrderStatus, OrderVariants } from '../types/enum';
 import {
   ClaimAddInfo,
@@ -16,15 +14,20 @@ import {
   PaymentAddInfo,
   SettlementAddInfo,
   Event,
-  getChannelById,
+  useAppSelector,
+  getLinkedWorkspaces,
+  updateSelectedPrincipal,
+  Principal,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
   titleTruncate,
   currencyFormat,
   Theme,
+  ALL_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 interface PaymentTimelineItemProps {
@@ -36,11 +39,12 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
   item,
   selectedPrincipal,
 }) => {
-  // const linkTo = useLinkTo();
-  // const navigation = useNavigation();
+  const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const dispatch = useDispatch();
+  const connectedPOD = useGetConnectedPOD();
 
   switch (item.entity) {
     case EntityType.Payment:
@@ -50,40 +54,44 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
         item.addInfo as PaymentAddInfo
         // linkTo
       );
-    // case EntityType.Order:
-    //   return getOrderFeed(
-    //     theme,
-    //     isPharma,
-    //     item,
-    //     item.addInfo as OrderAddInfo,
-    //     navigation
-    //   );
-    // case EntityType.Customer:
-    //   return getCustomerFeed(theme, item, item.addInfo as CustomerAddInfo);
-    // case EntityType.Invoice:
-    //   return getInvoiceFeed(theme, item, item.addInfo as InvoiceAddInfo);
-    // case EntityType.Settlement:
-    //   return getSettlementFeed(
-    //     theme,
-    //     item,
-    //     item.addInfo as SettlementAddInfo,
-    //     linkTo
-    //   );
-    // case EntityType.Claim:
-    //   return getClaimFeed(
-    //     theme,
-    //     item,
-    //     item.addInfo as ClaimAddInfo,
-    //     navigation
-    //   );
-    // case EntityType.Ledger:
-    //   return getLedgerFeed(
-    //     theme,
-    //     item,
-    //     item.addInfo as LedgerAddInfo,
-    //     selectedPrincipal
-    //     // linkTo
-    //   );
+    case EntityType.Order:
+      return getOrderFeed(
+        theme,
+        item,
+        item.addInfo as OrderAddInfo,
+        navigate,
+        linkedWorkSpaces?.find((x) => x.principalWorkspaceId === (item.addInfo as OrderAddInfo).principalWorkspaceId),
+        dispatch
+      );
+    case EntityType.Customer:
+      return getCustomerFeed(theme, item, item.addInfo as CustomerAddInfo);
+    case EntityType.Invoice:
+      return getInvoiceFeed(theme, item, item.addInfo as InvoiceAddInfo);
+    case EntityType.Settlement:
+      return getSettlementFeed(
+        theme,
+        item,
+        item.addInfo as SettlementAddInfo
+        // linkTo
+      );
+    case EntityType.Claim:
+      return getClaimFeed(
+        theme,
+        item,
+        item.addInfo as ClaimAddInfo,
+        navigate,
+        linkedWorkSpaces?.find((x) => x.principalWorkspaceId === (item.addInfo as OrderAddInfo).principalWorkspaceId),
+        dispatch,
+        connectedPOD.pod
+      );
+    case EntityType.Ledger:
+      return getLedgerFeed(
+        theme,
+        item,
+        item.addInfo as LedgerAddInfo,
+        selectedPrincipal
+        // linkTo
+      );
     default:
       return null;
   }
@@ -159,38 +167,31 @@ const getPaymentFeed = (
 };
 const getOrderFeed = (
   theme: Theme,
-  isPharma: boolean,
   item: Event,
   addInfo: OrderAddInfo,
-  navigation: any
+  navigate?: (route) => void,
+  selectedPrincipal?: Principal,
+  dispatch?: any
 ) => {
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
       onPress={() => {
-        if (isPharma) {
-          // navigation.navigate('principal', {
-          //   screen: 'orderDetails',
-          //   params: {
-          //     oid: `${addInfo?.orderId}`,
-          //   },
-          // });
-        } else {
-          const channelObj = getChannelById(addInfo?.channelId);
-          if (channelObj) {
-            // navigation.navigate('principal', {
-            //   screen: 'order',
-            //   params: {
-            //     id: `${addInfo?.channelId}`,
-            //     orderId: `${addInfo?.orderId}`,
-            //     appId: 'ORDAPP01',
-            //     mode: 'new',
-            //   },
-            // });
-          } else {
-            AlertMessage('Error', 'You are not authorized to view the order');
-          }
-        }
+        dispatch(
+          updateSelectedPrincipal({
+            customerName: selectedPrincipal.spaceName,
+            id: selectedPrincipal.id,
+            inviteId: selectedPrincipal.inviteId,
+            principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
+            spaceName: selectedPrincipal.spaceName,
+            workspaceId: selectedPrincipal?.clientWorkspaceId,
+          })
+        );
+        navigate(
+          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) +
+          ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(addInfo.orderId)
+
+        );
       }}
     >
       <View
@@ -219,13 +220,12 @@ const getOrderFeed = (
             <View>
               <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
-                  `Order #${
-                    addInfo?.erpOrderNumber ||
+                  `Order #${addInfo?.erpOrderNumber ||
                     addInfo?.refOrderNumber ||
                     addInfo?.billingRefNumber
-                  } - ${toTitleCase(
-                    getOrderVariant(addInfo?.status || 'Billed')
-                  )}`.trim(),
+                    } - ${toTitleCase(
+                      getOrderVariant(addInfo?.status || 'Billed')
+                    )}`.trim(),
                   45
                 )}
               </Text>
@@ -290,11 +290,11 @@ const getLedgerFeed = (
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-      // onPress={() => {
-      //   linkTo(
-      //     `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
-      //   );
-      // }}
+    // onPress={() => {
+    //   linkTo(
+    //     `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
+    //   );
+    // }}
     >
       <View
         style={[
@@ -322,9 +322,8 @@ const getLedgerFeed = (
             <View>
               <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
-                  `${
-                    selectedPrincipal ?? ''
-                  } New Ledger Transactions - Uploaded`.trim(),
+                  `${selectedPrincipal ?? ''
+                    } New Ledger Transactions - Uploaded`.trim(),
                   40
                 )}
               </Text>
@@ -345,9 +344,9 @@ const getSettlementFeed = (
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-      // onPress={() => {
-      //   linkTo(`/admin/payments/settlements`);
-      // }}
+    // onPress={() => {
+    //   linkTo(`/admin/payments/settlements`);
+    // }}
     >
       <View
         style={[
@@ -444,23 +443,33 @@ const getClaimFeed = (
   theme: Theme,
   item: Event,
   addInfo: ClaimAddInfo,
-  navigation: any
+  navigate?: (route) => void,
+  selectedPrincipal?: Principal,
+  dispatch?: any,
+  connectedPOD?: string
 ) => {
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-      // onPress={() => {
-      //   navigation.navigate('principal', {
-      //     screen: 'claims',
-      //     params: {
-      //       claimId: `${addInfo?.claimId}`,
-      //       inviteId: `${addInfo?.inviteId}`,
-      //       workspaceId: `${addInfo?.principalWorkspaceId}`,
-      //       appId: `CLMAPP01`,
-      //       mode: `new`,
-      //     },
-      //   });
-      // }}
+      onPress={() => {
+        dispatch(
+          updateSelectedPrincipal({
+            customerName: selectedPrincipal.spaceName,
+            id: selectedPrincipal.id,
+            inviteId: selectedPrincipal.inviteId,
+            principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
+            spaceName: selectedPrincipal.spaceName,
+            workspaceId: selectedPrincipal?.clientWorkspaceId,
+          })
+        );
+        navigate(
+          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) +
+          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(addInfo.returnOrderId)
+
+        );
+
+
+      }}
     >
       <View
         style={[
@@ -488,14 +497,14 @@ const getClaimFeed = (
             <View>
               <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
-                  `Claim # ${addInfo?.claimCode ?? ''} - ${toTitleCase(
-                    getClaimType(addInfo?.status, null)
+                  ` ${connectedPOD === 'pharmConnect' ? 'Return # ' : 'Claim #'}${addInfo?.returnOrderNumber ?? ''} - ${toTitleCase(
+                    getClaimType(addInfo?.status ?? '', null) ?? ''
                   )}`,
                   45
                 )}
               </Text>
             </View>
-            {getTag(theme, item?.entity.toLocaleUpperCase())}
+            {getTag(theme, connectedPOD === 'pharmConnect' ? 'Return' : 'Claim')}
           </View>
         </View>
       </View>
@@ -548,6 +557,9 @@ const getTag = (theme: Theme, text: string) => {
       color = '#bfad3b';
       break;
     case EntityType.Claim:
+      color = '#3b72bf';
+      break;
+    case EntityType.Return:
       color = '#3b72bf';
       break;
   }

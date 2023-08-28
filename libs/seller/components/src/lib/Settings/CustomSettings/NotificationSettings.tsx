@@ -29,7 +29,6 @@ const isWebPlatform = isWeb();
 export const NotificationSettings: React.FC = () => {
   const userData = useAppSelector(getUserPreferencesState);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [appIds, setAppIds] = useState<string[]>([]);
   const [getNotifications, notificationsResponse] =
     useLazyGetNotificationsQuery();
   const [updateNotifications] = useUpdateNotificationsMutation();
@@ -38,25 +37,24 @@ export const NotificationSettings: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [isSaveActive, setIsSaveActive] = useState(false);
 
-  const n_types = [
+  const APP_IDS = [
     NotificationType.SELECT_ALL_UPDATES,
     AppId.order,
-    // NotificationType.ACCOUNT_UPDATES, Av
-    // NotificationType.ORDER_UPDATES,
-    // NotificationType.RETURNS_UPDATES,
-    // NotificationType.TICKETS_UPDATES,
+    AppId.claim,
   ];
   const getNotificationType = (item: NotificationType | AppId) => {
     switch (item) {
       case AppId.order:
         return NotificationType.ORDER_UPDATES;
+      case AppId.claim:
+        return NotificationType.RETURNS_UPDATES;  
       default:
         return item;
     }
   };
 
 
-  const notifications_ = n_types.map((appId) => ({
+  const notifications_ = APP_IDS.map((appId) => ({
     notificationType: getNotificationType(appId),
     appId: appId,
     isSelected: true,
@@ -75,17 +73,17 @@ export const NotificationSettings: React.FC = () => {
   React.useEffect(() => {
     getNotifications({ workspaceId });
   }, []);
-  
 
   const updateNotification = (
     items: Notification_[],
-    setNotifications: React.Dispatch<React.SetStateAction<Notification_[]>>
+    setNotifications: React.Dispatch<React.SetStateAction<Notification_[]>>,
+    partyType: PartyType,
   ) => {
     const notificationList = items?.map((x) => {
       let obj: Notification_;
       if (!x?.isDisabled) {
         notificationsResponse?.data?.NotificationPreferences?.forEach((y) => {
-          if (y?.appId === x?.appId) {
+          if (y?.appId === x?.appId && y?.partyType === partyType ) {
               obj = {
                 ...x,
                 emailSelected: y?.isEmail,
@@ -95,21 +93,21 @@ export const NotificationSettings: React.FC = () => {
               };
           }
         });
-        return !_.isUndefined(obj) ? obj : x;
-      } else {
+        return !_.isUndefined(obj) ? obj : x.appId === NotificationType.SELECT_ALL_UPDATES ? x : null
+      } else  {
         return x;
       }
     });
-    setNotifications(notificationList);
+    setNotifications(notificationList.filter(x => x !== null));
   };
 
   React.useEffect(() => {
     if (notificationsResponse?.data?.NotificationPreferences) {
       notificationsResponse?.data?.NotificationPreferences?.forEach((x) => {
         if (x.partyType === PartyType.BUYER) {
-          updateNotification(buyerNotifications, setBuyerNotifications);
+          updateNotification(buyerNotifications, setBuyerNotifications, PartyType.BUYER);
         } else if (x.partyType === PartyType.SELLER) {
-          updateNotification(sellerNotifications, setSellerNotifications);
+          updateNotification(sellerNotifications, setSellerNotifications, PartyType.SELLER);
         }
       });
     }
@@ -160,7 +158,7 @@ export const NotificationSettings: React.FC = () => {
           if (!x?.isDisabled) {
             // @ts-ignore
             response?.data?.NotificationPreferences?.forEach((y) => {
-              if (y?.appId === x?.appId) {
+              if (y?.appId === x?.appId && y?.partyType === partyType) {
                 obj = {
                   ...x,
                   emailSelected: y?.isEmail,
@@ -209,7 +207,7 @@ export const NotificationSettings: React.FC = () => {
               },
             ]}
           >
-            Save Changes
+            Save Changes 
           </Text>
         </Button>
       </LinearGradient>
@@ -266,19 +264,19 @@ export const NotificationSettings: React.FC = () => {
                   borderColor: theme.enableEdit
                     ? theme.input.border
                     : '#DFE0E0',
-                  height: 72.8 * n_types?.length,
+                  height: 72.8 * sellerNotifications?.length,
                 },
               ]}
             >
-              {n_types?.map((item: AppId | NotificationType) => (
+              {sellerNotifications?.map((item: Notification_) => (
                 <NotificationItem
                   notificationList={sellerNotifications}
-                  notificationType={getNotificationType(item)}
+                  notificationType={getNotificationType(item.appId)}
                   setNotification={(item) => {
                     setIsSaveActive(true);
                     updateNotificationsList(
                       item,
-                      PartyType.BUYER,
+                      PartyType.SELLER,
                       setSellerNotifications
                     );
                   }}
@@ -309,14 +307,14 @@ export const NotificationSettings: React.FC = () => {
                   borderColor: theme.enableEdit
                     ? theme.input.border
                     : '#DFE0E0',
-                  height: 72.8 * n_types?.length,
+                  height: 72.8 * buyerNotifications?.length,
                 },
               ]}
             >
-              {n_types?.map((item: AppId | NotificationType) => (
+              {buyerNotifications?.map((item : Notification_) => (
                 <NotificationItem
                   notificationList={buyerNotifications}
-                  notificationType={getNotificationType(item)}
+                  notificationType={getNotificationType(item.appId)}
                   setNotification={(item) => {
                     setIsSaveActive(true);
                     updateNotificationsList(
@@ -342,7 +340,7 @@ const styles = StyleSheet.create({
     marginTop: isWebPlatform ? 20 : 30,
     paddingHorizontal: 30,
     width: '120%',
-    height: '94%',
+    height: '96%',
     borderRadius: 5,
     marginHorizontal: 10,
     position: 'relative',

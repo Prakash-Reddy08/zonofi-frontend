@@ -9,13 +9,13 @@ export interface Event {
   workspaceId?: string;
   isRead?: boolean;
   addInfo:
-    | PaymentAddInfo
-    | OrderAddInfo
-    | CustomerAddInfo
-    | InvoiceAddInfo
-    | LedgerAddInfo
-    | SettlementAddInfo
-    | ClaimAddInfo;
+  | PaymentAddInfo
+  | OrderAddInfo
+  | CustomerAddInfo
+  | InvoiceAddInfo
+  | LedgerAddInfo
+  | SettlementAddInfo
+  | ClaimAddInfo;
 }
 export interface Seller {
   workspaceId: string;
@@ -126,6 +126,8 @@ export interface SettlementAddInfo {
 }
 
 export interface ClaimAddInfo {
+  returnOrderNumber: string;
+  returnOrderId?: number;
   claimCode: string;
   claimLockTime: string;
   inviteId: string;
@@ -189,6 +191,7 @@ export enum EntityType {
   Claim = 'claim',
   Ledger = 'ledger',
   Settlement = 'settlement',
+  Return = 'return',
 }
 
 export interface EventRequestParams {

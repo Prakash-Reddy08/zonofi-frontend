@@ -19,6 +19,7 @@ export interface OrderTypeTagProps {
   category: 'Order' | 'Return';
   fileDateTime?: string;
   downloadFile?: () => void;
+  showInfo?: boolean
 }
 
 interface OrderTypeConfig {
@@ -35,6 +36,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
   category,
   fileDateTime,
   downloadFile,
+  showInfo = true,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -43,6 +45,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
     [OrderImportSourceEnum.MANUAL]: {
       label: `Manual ${category}`,
       svg: SVGS.SearchProperty,
+      svgRight: SVGS.Info,
       theme: theme.orderTypeTags.manual,
     },
     [OrderImportSourceEnum.UPLOAD]: {
@@ -72,8 +75,8 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
       style={theming}
       iconLeft={<CustomSvg svg={config.svg} colors={{ fill: theming?.text }} />}
       iconRight={
-        config.svgRight ? (
-          type !== OrderImportSourceEnum.MANUAL && fileDateTime ? (
+        config.svgRight && showInfo ? (
+          fileDateTime ? (
             <CustomPopUp
               icon={
                 <CustomSvg

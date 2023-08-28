@@ -1,5 +1,4 @@
 import { Api } from '../api/root-api';
-import _ from 'lodash';
 import {
   FetchReturnOrdersResponse,
   GetReturnsRequest,
@@ -11,9 +10,17 @@ import {
   ReturnOrder,
   SubmitReturnRequest,
   DeleteReturnRequest,
-  ApproveReturnRequest,
+  UpdateReturnRequest,
+  UploadReturnFileRequest,
+  UploadReturnFileResponse,
+  DownloadReturnOrderBody,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
+import {
+  AllReturnTypes,
+  CategoryEnum,
+  ReturnOrderLineStatusEnum,
+} from '@zonofi/shared';
 
 export const returnsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -87,13 +94,75 @@ export const returnsApi = Api.injectEndpoints({
     }),
     getReturnDetails: builder.mutation<
       FetchReturnOrderDetailsResponse,
-      { body: GetReturnOrderRequest; workSpaceId: string }
+      {
+        body: GetReturnOrderRequest;
+        workSpaceId: string;
+        dispatchFilters?: boolean;
+      }
     >({
       query: (args) => ({
         url: `claims/return-orders/details/${args.workSpaceId}`,
         method: 'POST',
         body: args.body,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            if (request?.dispatchFilters) {
+              const categoryList = Object.entries(CategoryEnum).map(
+                ([k, v]) => {
+                  return {
+                    id: v,
+                    value: k.replace(/([a-z])([A-Z])/g, '$1 $2'),
+                    selected: false,
+                  };
+                }
+              );
+              const typeList = Object.entries(AllReturnTypes).map(([k, v]) => {
+                return {
+                  id: v,
+                  value: k.replace(/([a-z])([A-Z])/g, '$1 $2'),
+                  selected: false,
+                };
+              });
+              const statusList = Object.entries(ReturnOrderLineStatusEnum).map(
+                ([k, v]) => {
+                  return {
+                    id: v,
+                    value: k,
+                    selected: false,
+                  };
+                }
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: categoryList,
+                  key: ListInputItemOptions.batchCategory,
+                })
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: typeList,
+                  key: ListInputItemOptions.returnType,
+                })
+              );
+              dispatch(
+                addListInputItems({
+                  inputItems: statusList,
+                  key: ListInputItemOptions.returnLineStatus,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log(error));
+      },
+      transformResponse: (response: FetchReturnOrderDetailsResponse) => {
+        const sortedLines = [...(response.lines || [])].sort((a, b) => response?.importSource === 'upload' ? (a.id - b.id) : (b.id - a.id));
+        return {
+          ...response,
+          lines: sortedLines
+        };
+      }
     }),
     batchSearch: builder.mutation<BatchSearchResponse[], BatchSearchRequest>({
       query(arg) {
@@ -106,7 +175,7 @@ export const returnsApi = Api.injectEndpoints({
       },
     }),
     createReturn: builder.mutation<
-      { returnOrder: ReturnOrder; errors: [] },
+      { returnOrder: ReturnOrder; errors: any[] },
       CreateReturnRequest
     >({
       query(arg) {
@@ -118,7 +187,10 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
-    submitReturnByCustomer: builder.mutation<ReturnOrder, SubmitReturnRequest>({
+    submitReturnByCustomer: builder.mutation<
+      { returnOrder: ReturnOrder; errors: any[] },
+      SubmitReturnRequest
+    >({
       query(arg) {
         const { sellerWorkspace, ...body } = arg;
         return {
@@ -138,41 +210,53 @@ export const returnsApi = Api.injectEndpoints({
         };
       },
     }),
-    getManualReturns: builder.mutation<
-      FetchReturnOrdersResponse,
-      {
-        sellerWorkspaceId: string;
-        customerId: string;
-        userType: string;
-      }
+    updateReturn: builder.mutation<
+      { returnOrder: FetchReturnOrderDetailsResponse; errors: any[] },
+      UpdateReturnRequest
     >({
-      query(arg) {
-        const { sellerWorkspaceId, ...params } = arg;
-        const body = {
-          ...params,
-          filters: {
-            importSources: ['manual'],
-            status: ['DRAFT'],
-          },
-          pageNo: 1,
-          pageSize: 10,
-        };
+      query(args) {
+        const { sellerWorkspaceId, ...body } = args;
         return {
-          url: `claims/return-orders/list/${sellerWorkspaceId}`,
+          url: `claims/return-orders/update/${sellerWorkspaceId}`,
           method: 'POST',
           body: body,
         };
       },
     }),
-    approveReturn: builder.mutation<any, ApproveReturnRequest>({
-      query(args) {
-        const { sellerWorkspaceId, ...body } = args;
+    uploadReturnFile: builder.mutation<
+      UploadReturnFileResponse,
+      {
+        principalWorkspaceId: string;
+        params: UploadReturnFileRequest;
+        body: FormData;
+      }
+    >({
+      query: (args) => ({
+        url: `/claims/return-orders/upload/${args.principalWorkspaceId}`,
+        method: 'POST',
+        params: args.params,
+        body: args.body,
+      }),
+      transformResponse: (response: UploadReturnFileResponse) => {
+        const sortedLines = [...(response.lines || [])].sort((a, b) => a.id - b.id);
         return {
-          url: `claims/return-orders/update/return-order/${sellerWorkspaceId}`,
-          method: 'POST',
-          body: body,
+          ...response,
+          lines: sortedLines
         };
-      },
+      }
+    }),
+    downloadReturnOrder: builder.mutation<
+      any,
+      {
+        principalWorkspaceId: string;
+        body: DownloadReturnOrderBody;
+      }
+    >({
+      query: (args) => ({
+        url: `/claims/return-orders/download/${args.principalWorkspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
     }),
   }),
 });
@@ -184,6 +268,7 @@ export const {
   useGetReturnDetailsMutation,
   useSubmitReturnByCustomerMutation,
   useDeleteReturnMutation,
-  useGetManualReturnsMutation,
-  useApproveReturnMutation,
+  useUpdateReturnMutation,
+  useUploadReturnFileMutation,
+  useDownloadReturnOrderMutation,
 } = returnsApi;

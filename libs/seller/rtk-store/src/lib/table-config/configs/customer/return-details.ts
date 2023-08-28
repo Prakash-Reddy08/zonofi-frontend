@@ -6,15 +6,11 @@ export const customerReturnDetailsConfig: Record<
 > = {
   batchNumber: {
     name: 'Batch Number',
+    field: 'multiLine',
   },
   title: {
     name: 'Product Title & SKU Code',
     field: 'multiLine',
-  },
-  quantity: {
-    name: 'Qty',
-    alignment: 'flex-end',
-    sortField: 'qty',
   },
   expiryDate: {
     name: 'Expiry Date',
@@ -28,15 +24,21 @@ export const customerReturnDetailsConfig: Record<
     sortField: 'pts',
     headerExtra: {
       type: 'info',
-      details: 'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
-      title: 'Potential PTS'
-    }
+      details:
+      'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
+      title: 'Potential PTS',
+    },
   },
   category: {
     name: 'Category',
   },
-  cfaType: {
-    name: 'CFA Type',
+  quantity: {
+    name: 'Return Qty',
+    alignment: 'flex-end',
+    sortField: 'qty',
+  },
+  type: {
+    name: 'Type',
   },
   cfaRemarks: {
     name: 'CFA Remarks',

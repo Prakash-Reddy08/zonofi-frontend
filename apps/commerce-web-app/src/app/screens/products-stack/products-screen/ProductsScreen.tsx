@@ -27,7 +27,7 @@ import {
   getSelectedCustomerDetails,
   Products,
   updateSearchActive,
-  useLazyGetRecommendedProductsQuery,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet } from 'react-native';
@@ -43,7 +43,11 @@ import {
   RecommendedProducts,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
+import { useLocation } from 'react-router-dom';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -53,9 +57,10 @@ export const ProductsScreen: React.FC = () => {
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const location = useLocation();
   const salesView = selectedPrincipal?.type === 'S';
   const cfaView = selectedPrincipal.isCfa;
-
+  const userType = useGetLoggedInUserType();
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -77,14 +82,28 @@ export const ProductsScreen: React.FC = () => {
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const [selectedTab, setSelectedTab] = useState(0);
-  const tabs = cfaView ? ['All'] : ['All', 'Recommended'];
+  const [selectedTab, setSelectedTab] = useState(
+    location.state?.selectedTab ?? 0
+  );
+  const tabs = userType !== 'distributor' ? ['All'] : ['All', 'Recommended'];
   const columnConfig = UseTableConfigSelector('Products');
+
+  //Recommended Products Variables
+  const [endRecordRecProducts, setEndRecordRecProducts] = useState(0);
+  const [startRecordRecProducts, setStartRecordRecProducts] = useState(0);
+  const [totalRecordsRecProducts, setTotalRecordsRecProducts] = useState(0);
+  const [recPageNo, setRecPageNo] = useState(1);
+  const [recPageSize, setRecPageSize] = useState(10);
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
-    setPageSize(pageSize);
-    setPageNo(1);
+    if (selectedTab === 0) {
+      setPageSize(pageSize);
+      setPageNo(1);
+    } else {
+      setRecPageSize(pageSize);
+      setRecPageNo(1);
+    }
   };
 
   const postAddToCartItems = () => {
@@ -407,6 +426,12 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [cartResponse]);
 
+  useEffect(() => {
+    if (selectedTab === 1) {
+      dispatch(clearAppliedFilter());
+    }
+  }, [selectedTab]);
+
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -476,14 +501,26 @@ export const ProductsScreen: React.FC = () => {
             right={headerRight}
             heading={{ text: 'Products' }}
             pagination={{
-              startRecord: activeResponse?.startRecord ?? 0,
-              endRecord: activeResponse?.endRecord ?? 0,
-              totalRecords: activeResponse?.total ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(activeResponse?.total / pageSize),
+              startRecord:
+                selectedTab === 0
+                  ? activeResponse?.startRecord ?? 0
+                  : startRecordRecProducts,
+              endRecord:
+                selectedTab === 0
+                  ? activeResponse?.endRecord ?? 0
+                  : endRecordRecProducts,
+              totalRecords:
+                selectedTab === 0
+                  ? activeResponse?.total ?? 0
+                  : totalRecordsRecProducts,
+              setPageNo: selectedTab === 0 ? setPageNo : setRecPageNo,
+              pageNo: selectedTab === 0 ? pageNo : recPageNo,
+              lastPage:
+                selectedTab === 0
+                  ? Math.ceil(activeResponse?.total / pageSize)
+                  : Math.ceil(totalRecordsRecProducts / recPageSize),
               setPageSize: onSelectPage,
-              pageSize: pageSize,
+              pageSize: selectedTab === 0 ? pageSize : recPageSize,
             }}
             tabs={{
               setSelectedTab: setSelectedTab,
@@ -570,10 +607,17 @@ export const ProductsScreen: React.FC = () => {
               />
             )
           ) : (
-            <RecommendedProducts onOpenDrawer={onOpenDrawer} />
+            <RecommendedProducts
+              pageNo={recPageNo}
+              pageSize={recPageSize}
+              setEndRecord={setEndRecordRecProducts}
+              setStartRecord={setStartRecordRecProducts}
+              setTotalRecord={setTotalRecordsRecProducts}
+              onOpenDrawer={onOpenDrawer}
+            />
           )}
         </LinearGradientCard>
-        {toast && (
+        {selectedTab === 0 && toast && (
           <CustomFooter
             left={
               <Text

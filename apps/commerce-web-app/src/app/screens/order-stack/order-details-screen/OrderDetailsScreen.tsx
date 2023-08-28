@@ -32,6 +32,9 @@ import {
   useUpdateActiveOrderItemMutation,
   getSelectedCustomerDetails,
   toggleCartModal,
+  updateSelectedCustomerDetails,
+  getDefaultSelectOrderItems,
+  updateDefaultSelectOrderItems
 } from '@zonofi/seller-rtk-store';
 import { ROUTES } from '../../../navigation';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -101,6 +104,7 @@ export const OrderDetailsScreen: React.FC = () => {
     useUpdateActiveOrderItemMutation();
 
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const defaultSelectOrderItems = useAppSelector(getDefaultSelectOrderItems);
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -133,11 +137,10 @@ export const OrderDetailsScreen: React.FC = () => {
         pts={getFormattedAmount(Number(item?.unitPrice))}
         tax={`${getFormattedAmount(
           Number(item.linePriceWithTax) - Number(item.linePrice)
-        )} ${
-          item.taxLines && !_.isEmpty(item.taxLines)
-            ? `(${item.taxLines[0]?.taxCategory})`
-            : ''
-        }`}
+        )} ${item.taxLines && !_.isEmpty(item.taxLines)
+          ? `(${item.taxLines[0]?.taxCategory})`
+          : ''
+          }`}
         orderedAmt={getFormattedAmount(Number(item?.proratedLinePriceWithTax))}
         orderedQty={item?.quantity}
         invoicedItems={item?.invoiceLineSummary?.invoicedItem || 0}
@@ -152,9 +155,9 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateHeaderVisible(true));
       navigate(
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES.ORDERS_LIST,
+        ALL_ROUTES.ORDERS_LIST,
         {
-          // state: { selectedTab: selectedTab },
+          state: location.state,
         }
       );
     } else {
@@ -162,6 +165,7 @@ export const OrderDetailsScreen: React.FC = () => {
         state: location.state,
       });
     }
+    dispatch(updateDefaultSelectOrderItems(false))
   };
 
   const fetchOrders = (eventType?: string) => {
@@ -337,10 +341,12 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onReorder = () => {
-    let lines = [];
+    const lines = [];
     if (response?.data?.lines?.length > 0) {
       selectedIds.forEach((id) => {
-        let selectedLine = response?.data?.lines.find((line) => line.id === id);
+        const selectedLine = response?.data?.lines.find(
+          (line) => line.id === id
+        );
         if (selectedLine) {
           lines.push({
             productVariantId: selectedLine?.productVariant?.id,
@@ -351,12 +357,16 @@ export const OrderDetailsScreen: React.FC = () => {
     }
     addToCartAPI({
       body: {
-        customerId: principalWorkspaceDetails?.inviteId || selectedCustomer?.id,
+        customerId: principalWorkspaceDetails?.inviteId ||
+          selectedCustomer?.id ||
+          response?.data?.customerId ||
+          ordersEnterlistResponse?.data?.customerId,
         sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
         lines: lines,
       },
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
     });
+    dispatch(updateDefaultSelectOrderItems(false))
   };
 
   useEffect(() => {
@@ -374,6 +384,15 @@ export const OrderDetailsScreen: React.FC = () => {
       setTimeout(() => setToast(false), 5000);
     }
   }, [toast]);
+
+  useEffect(() => {
+    dispatch(
+      updateSelectedCustomerDetails({
+        id: response?.data?.customerId || ordersEnterlistResponse?.data?.customerId,
+        name: response?.data?.createdByName || ordersEnterlistResponse?.data?.createdByName,
+      })
+    );
+  }, [response, ordersEnterlistResponse])
 
   return (
     <LinearGradient
@@ -397,6 +416,7 @@ export const OrderDetailsScreen: React.FC = () => {
         selectedIds={selectedIds}
         onReorder={onReorder}
         isReordering={addToCartAPIResponse?.isLoading}
+        showReOrderIcon={true}
       />
       <Toast
         open={toast}
@@ -406,6 +426,7 @@ export const OrderDetailsScreen: React.FC = () => {
         description={`Your re-ordered items have been successfully added to your cart.
         Review and proceed with check out to place the order.`}
         buttonText={'Review Cart'}
+        showButton={true}
       />
       <OrderDetailsSummary
         summary={response?.data}
@@ -458,21 +479,16 @@ export const OrderDetailsScreen: React.FC = () => {
               }}
             />
             <AppliedSmartFilterView />
-            <View
-              style={
-                // {}
-                { zIndex: -1, flex: 1 }
-              }
-            >
+            <View style={{ zIndex: 0, flex: 1 }}>
               {response?.isLoading ? (
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : (
-                  isSearchShow
-                    ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
-                    : !_.isEmpty(response?.data?.lines)
-                ) ? (
+                isSearchShow
+                  ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
+                  : !_.isEmpty(response?.data?.lines)
+              ) ? (
                 <OrderDetailsList
                   data={
                     isSearchShow
@@ -487,6 +503,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
                   columnConfig={columnConfig}
+                  defaultSelectOrderItems={defaultSelectOrderItems}
                 />
               ) : (
                 <EmptyView
@@ -495,8 +512,8 @@ export const OrderDetailsScreen: React.FC = () => {
                     isSearchShow
                       ? 'No matching orders for the applied filter.'
                       : filterEmpty
-                      ? 'Sorry, we couldn’t find any orders.'
-                      : 'No matching orders for the applied filter.'
+                        ? 'Sorry, we couldn’t find any orders.'
+                        : 'No matching orders for the applied filter.'
                   }
                   subHeader={''}
                 />

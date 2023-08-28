@@ -8,7 +8,7 @@ import {
   ColumnKey,
   ColumnConfig,
   colors,
-  CFA_COMMERCE_APP_ROUTES,
+  CustomSvg,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -22,7 +22,6 @@ import {
   useAppSelector,
   getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate } from 'react-router-dom';
 import { SVGS } from '@zonofi/commerce-design-system';
 
 interface SortBy {
@@ -49,6 +48,7 @@ interface CustomerListProps {
   isCfaOrdersToManualOrderFlow?: boolean;
   setIsCustomerDetailsDrawerOpen?: (value: boolean) => void;
   setSelectedId?: (value: string) => void;
+  createReturnType?: string;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -56,16 +56,16 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   buildData,
   pageNo,
   columns,
-  showPlaceOrderColumn,
   isCfaOrdersToManualOrderFlow,
   setIsCustomerDetailsDrawerOpen,
   setSelectedId,
+  createReturnType,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
   const [data, setData] = useState<CustomerData>();
   const [editGroupModal, setEditGroupModal] = useState(false);
-  const navigate = useNavigate();
+
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
   React.useEffect(() => {
@@ -76,8 +76,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       }, 2500);
     }
   }, [inviteResponse?.data]);
+
   const currentTheme = useContext(ThemeContext);
-  //@ts-ignore
   const { theme } = currentTheme;
 
   const showPopupUser = (item: CustomerData) => {
@@ -409,28 +409,62 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           setEditGroupModal: (val: any) => setEditGroupModal(val),
           setData: (val: any) => setData(val),
         },
-        cfaAction: {
-          navigate: () => {
-            dispatch(
-              updateSelectedCustomerDetails({
-                id: item.id,
-                name: item.name ?? '',
-              })
-            );
-            navigateFunctions.navigateToCustomersManualOrder();
+        cfaAction: [
+          {
+            icon: (
+              <CustomSvg
+                svg={SVGS.SearchLarge}
+                colors={{ fill: theme.text.primary }}
+              />
+            ),
+            text: 'Search and Add Products',
+            action: () => {
+              dispatch(
+                updateSelectedCustomerDetails({
+                  id: item.id,
+                  name: item.name ?? '',
+                })
+              );
+              navigateFunctions.navigateToCustomersManualOrder();
+            },
           },
-          searchLargeIcon: SVGS.SearchLarge,
-          uploadIcon: SVGS.UploadIcon,
-          onClickUploadFile: () => {
-            dispatch(
-              updateSelectedCustomerDetails({
-                id: item.id,
-                name: item.name ?? '',
-              })
-            );
-            navigateFunctions.navigateToCustomersUploadOrder();
+          {
+            icon: (
+              <CustomSvg
+                svg={SVGS.UploadIcon}
+                colors={{ fill: theme.text.primary }}
+              />
+            ),
+            text: 'Upload File',
+            action: () => {
+              dispatch(
+                updateSelectedCustomerDetails({
+                  id: item.id,
+                  name: item.name ?? '',
+                })
+              );
+              navigateFunctions.navigateToCustomersUploadOrder();
+            },
           },
-        },
+          {
+            icon: (
+              <CustomSvg
+                svg={SVGS.SearchLarge}
+                colors={{ fill: theme.text.primary }}
+              />
+            ),
+            text: 'Manual Return',
+            action: () => {
+              dispatch(
+                updateSelectedCustomerDetails({
+                  id: item.id,
+                  name: item.name ?? '',
+                })
+              );
+              navigateFunctions.navigateToCustomerCreateManualReturn();
+            },
+          },
+        ],
         placeOrder: {
           title: 'Place Order',
           image: (
@@ -449,8 +483,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 name: item.name ?? '',
               })
             );
-            if (isCfaOrdersToManualOrderFlow) {
+            if (createReturnType === 'manual') {
+              navigateFunctions.navigateToCustomerCreateManualReturn();
+            } else if (isCfaOrdersToManualOrderFlow) {
               navigateFunctions.navigateToCustomersManualOrder();
+            } else if (createReturnType === 'upload') {
+              navigateFunctions.navigateToCustomerCreateUploadReturn();
             } else {
               navigateFunctions.navigateToCustomersUploadOrder();
             }

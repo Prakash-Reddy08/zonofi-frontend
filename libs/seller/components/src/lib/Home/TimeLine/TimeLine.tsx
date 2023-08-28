@@ -12,6 +12,7 @@ import { useLazyGetEventsQuery, EntityType } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '../../Assets';
+import { TimelineItem } from './TimelineItem';
 
 export interface TimeLineProps {
   getEvents?: any;
@@ -75,7 +76,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   };
 
   useEffect(() => {
-    if (_.isEmpty(response.data)) {
+    if ( response.isSuccess && (_.isEmpty(response.data))) {
       setStopFetching(true);
     }
   }, [response]);
@@ -117,8 +118,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
         <FlatList
           data={data}
           renderItem={({ item }) => (
-            <></>
-            // <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
+            <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
           )}
           onEndReached={onFetchNewData}
           extraData={data}

@@ -25,6 +25,7 @@ export interface CustomPopUpProps {
   onClose?: () => void;
   popupRef?: any;
   position?: PopupPosition | PopupPosition[];
+  open?: boolean;
 }
 
 export const CustomPopUp: React.FC<CustomPopUpProps> = ({
@@ -42,6 +43,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   onClose,
   popupRef,
   position,
+  open,
 }) => {
   return (
     <View>
@@ -52,13 +54,14 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
         position={position ?? ['bottom center', 'bottom right', 'bottom left']}
         closeOnDocumentClick
         contentStyle={{
-          zIndex: 1500,
+          zIndex: 99999,
           boxShadow: '0px 2px 4px #00000014',
         }}
         arrowStyle={{
           color: color,
         }}
         arrow={arrow}
+        open={open}
         onOpen={onOpen}
         onClose={() => {
           onClose && onClose();

@@ -1,5 +1,6 @@
 import { AlertMessage } from '../../AlertMessage';
 import {
+  ErrorVariants,
   isValidEmail,
   isValidName,
   isValidPostcode,
@@ -8,8 +9,10 @@ import {
 import React, { useState, useEffect } from 'react';
 import FirmDetails from './FirmDetails';
 import {
+  dispatch,
   getHierarchyItems,
   getWorkspace,
+  showToast,
   useAppSelector,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
@@ -67,7 +70,7 @@ const Container = (props) => {
     setSpaceName(workspaceData?.spaceName ?? '');
     setFirmEmail(userData?.email
       ?? '');
-    setGst(userData?.gstNumber ?? '');
+    setGst(workspaceData?.businessDetails?.gstin ?? '');
   };
 
   useEffect(() => {
@@ -117,12 +120,6 @@ const Container = (props) => {
       AlertMessage('INVALID NAME', 'Please enter a valid name');
     } else if (!isValidEmail(firmEmail)) {
       AlertMessage('INVALID EMAIL', 'Please enter a valid email');
-    } else if (!isValidName(apartment)) {
-      AlertMessage('INVALID APARTMENT', 'Please enter a valid apartment name');
-    } else if (!isValidName(neighborhood)) {
-      AlertMessage('INVALID STREET', 'Please enter a valid street name');
-    } else if (!isValidName(suburb)) {
-      AlertMessage('INVALID AREA', 'Please enter a valid area name');
     } else if (!isValidName(city)) {
       AlertMessage('INVALID CITY', 'Please enter a valid city name');
     } else if (!isValidState(state)) {
@@ -147,6 +144,14 @@ const Container = (props) => {
 
       if (response?.data?.id !== null) {
         fetchWorkspace();
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Details updated successfully',
+            responseStatus: 'SUCCESS',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
       } else {
         setFirmDetailsIntialValues();
         throwError();

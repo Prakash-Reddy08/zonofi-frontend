@@ -51,6 +51,7 @@ export interface CustomSearchBarProps {
   isLoading?: boolean;
   multipleKeys?: boolean;
   borderless?: boolean;
+  searchKeyboardHandler?: boolean;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -65,6 +66,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   isLoading,
   multipleKeys = false,
   borderless = false,
+  searchKeyboardHandler = true,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -121,7 +123,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       } else if (
         e.code === 'Backspace' &&
         searchList &&
-        !_.isEmpty(searchList)
+        !_.isEmpty(searchList) &&
+        _.isEmpty(searchText)
       ) {
         e.nativeEvent.preventDefault();
         const updatedSearchList = [...searchList];
@@ -214,7 +217,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   };
 
   useEffect(() => {
-    dispatch(updateActiveKeyboardHandler(handleKeyEvents));
+    if (searchKeyboardHandler) {
+      dispatch(updateActiveKeyboardHandler(handleKeyEvents));
+    }
   }, [data, keyboardItemMetaData, currentActiveIndex]);
 
   const keyboardCallback = (selectedIndex: number, keyCombination?: string) => {

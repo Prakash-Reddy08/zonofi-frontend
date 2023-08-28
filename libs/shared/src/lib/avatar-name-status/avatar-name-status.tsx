@@ -91,7 +91,7 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
           maxWidth: '85%',
         }}
       >
-        {props.companyName.length < (props.textOverflowLimit ?? 12) ? (
+        {props?.companyName?.length < (props?.textOverflowLimit ?? 12) ? (
           <span
             style={{
               fontFamily: theme.fontConfig.regular.fontFamily,

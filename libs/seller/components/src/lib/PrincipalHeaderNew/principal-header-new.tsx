@@ -1,20 +1,16 @@
-import React, { useState, useContext, useEffect } from 'react';
-import { TouchableOpacity, View, Text, Pressable } from 'react-native';
+import React, { useState, useContext, useEffect, useRef } from 'react';
+import { TouchableOpacity, View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
-// import { useNavigation, useRoute } from '@react-navigation/native';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
-// import PrincipalDropDown from './PrincipalDropdown';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   dispatch,
   getSelectedPrincipalAccount,
   updateSearchKey,
-  updateSelectedPrincipal,
   useAppSelector,
-  getWorkspace,
   getLinkedWorkspaces,
   updateChannelNavigation,
   updateSearchActive,
@@ -22,16 +18,12 @@ import {
   clearAppliedFilter,
   getPrincipalWorkspaceDetails,
   useLazyListCartQuery,
-  getUserData,
-  updatePrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import {
-  colors,
-  Environment,
-  getConfigValue,
   ALL_ROUTES_VARIABLES,
   ThemeContext,
   ALL_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
@@ -43,6 +35,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { principalHeaderNavigationMap } from './principal-header-navigation-map';
+import Popup from 'reactjs-popup';
 
 const PrincipalHeaderNew = ({ disable = false }) => {
   const theme1 = useTheme() as any;
@@ -60,8 +53,9 @@ const PrincipalHeaderNew = ({ disable = false }) => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const selectedPrincialName = principalWorkspaceDetails.spaceName;
+  const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useLazyListCartQuery();
+  const connectedPOD = useGetConnectedPOD();
 
   useEffect(() => {
     if (!_.isEmpty(principalWorkspaceDetails?.inviteId)) {
@@ -107,12 +101,12 @@ const PrincipalHeaderNew = ({ disable = false }) => {
           fonts.bold,
           selected
             ? [
-                {
-                  color: selectedColor,
-                  borderBottomWidth: 2,
-                  borderBottomColor: '#F39C26',
-                },
-              ]
+              {
+                color: selectedColor,
+                borderBottomWidth: 2,
+                borderBottomColor: '#F39C26',
+              },
+            ]
             : styles.tab,
         ]}
       >
@@ -127,47 +121,15 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     dispatch(updatePaginationKey(20));
     dispatch(clearAppliedFilter());
   };
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
   const loggedInUserType = useGetLoggedInUserType();
 
-  let navigationMap =
+  const navigationMap =
     loggedInUserType === 'distributor'
-      ? customerHeaderNavigationMap.filter((item) => {
-          //@ts-ignore
-          if (item?.onlyZono === true) {
-            return false;
-          } else {
-            return true;
-          }
-        })
+      ? customerHeaderNavigationMap(connectedPOD.pod)
       : principalHeaderNavigationMap;
-  // .filter((item) => {
-  //   if (item?.onlyZono === true) {
-  //     return false;
-  //   } else {
-  //     return true;
-  //   }
-  // });
-  if (!isPharma) {
-    navigationMap =
-      loggedInUserType === 'distributor'
-        ? customerHeaderNavigationMap.filter((item) => {
-            if (item?.onlyPharma === true) {
-              return false;
-            } else {
-              return true;
-            }
-          })
-        : principalHeaderNavigationMap;
-    // .filter((item) => {
-    //     if (item?.onlyPharma === true) {
-    //       return false;
-    //     } else {
-    //       return true;
-    //     }
-    //   });
-  }
-  console.log('navigation map', navigationMap);
+
+
+  const ref = useRef();
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -190,7 +152,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
         ]}
       >
         <View style={[{ flexDirection: 'row', marginRight: 20 }]}>
-          {useGetLoggedInUserType() === 'distributor' && (
+          {loggedInUserType === 'distributor' && (
             <View style={{ marginRight: 12, zIndex: 999 }}>
               <PrincipalDropDown
                 selectedLinkedWorkSpace={selectedPrincipal}
@@ -226,23 +188,70 @@ const PrincipalHeaderNew = ({ disable = false }) => {
             })}
           </View>
         </View>
-        {useGetLoggedInUserType() === 'distributor' && (
+        {loggedInUserType === 'distributor' && (
           <CartButton
             navigateToUploadOrderFilePath={() =>
               navigate(
-                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
-                  ALL_ROUTES.UPLOAD_ORDER
+                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+                ALL_ROUTES.UPLOAD_ORDER
               )
             }
             navigateToSearchAndOrderPath={() =>
               navigate(
-                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincialName) +
-                  ALL_ROUTES.MANUAL_ORDER
+                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+                ALL_ROUTES.MANUAL_ORDER
               )
             }
             summary={response?.data?.summary}
             isLoading={response?.isFetching}
           />
+        )}
+
+        {loggedInUserType === 'principal' && (
+          <Popup
+            ref={ref}
+            trigger={
+              <View style={styles.optionsButton}>
+                <Icon
+                  type={'entypo'}
+                  name={'dots-three-vertical'}
+                  color={'#9295A5'}
+                  size={18}
+                />
+              </View>
+            }
+            on={['click']}
+            position={['bottom center', 'top center']}
+            closeOnDocumentClick
+            arrowStyle={{ color: theme.highlight.secondary }}
+            closeOnEscape
+          >
+            <View
+              style={{
+                backgroundColor: theme.highlight.secondary,
+                paddingHorizontal: 20,
+                paddingVertical: 10,
+              }}
+            >
+              <TouchableOpacity
+                onPress={() => {
+                  navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS);
+                  //@ts-ignore
+                  ref.current && ref?.current?.close();
+                }}
+              >
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontSize: 14,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                >
+                  Settings
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </Popup>
         )}
       </View>
     </LinearGradient>

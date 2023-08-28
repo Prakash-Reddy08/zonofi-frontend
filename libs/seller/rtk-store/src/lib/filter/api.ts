@@ -7,6 +7,7 @@ import {
   Routes,
   TeamMember,
   TranslationsResponseData,
+  TeamMembersRequest,
 } from './model';
 
 export const filtersApi = Api.injectEndpoints({
@@ -30,6 +31,7 @@ export const filtersApi = Api.injectEndpoints({
         };
       },
     }),
+
     filterProductsList: builder.query<
       {
         facets: ProductsFacets[];
@@ -72,9 +74,9 @@ export const filtersApi = Api.injectEndpoints({
         };
       },
     }),
-    filterTeamMembersList: builder.query<TeamMember[], string>({
+    filterTeamMembersList: builder.query<TeamMember[], TeamMembersRequest>({
       query: (args) => ({
-        url: `teams/list/${args}?includeCustomerGroups=${true}&&includePendingInvites=${true}`,
+        url: `teams/list/${args.workspaceId}?includeCustomerGroups=${true}&&includePendingInvites=${true}`,
         method: 'GET',
       }),
     }),

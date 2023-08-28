@@ -1,5 +1,5 @@
 import { SenderWorkspace } from '../events';
-
+import { TeamMemberRole } from '../filter';
 export interface SentTeamInvitesModel {
   id: string;
   phone: string;
@@ -88,3 +88,80 @@ export interface UpdateRoleRequest {
   userRole: string;
   id?: string;
 }
+
+interface TeamMember {
+  id: string;
+  inviteId: string;
+  workspaceId: string;
+  employeeCode: string;
+  employeeName: string;
+  HQCode: string;
+  divisionId: null;
+  plantId: string;
+  MISCode: string;
+  MISDescription: string;
+  Designation: string;
+  reportingManagerId: null;
+  createdDate: string;
+  updatedDate: string;
+  email: string;
+}
+
+interface TeamMemberDetails {
+  reportingManagerCode?: string;
+  employeeCode?: string;
+  employeeName?: string;
+  HQCode?: string;
+  plantId?: string;
+  MISCode?: string;
+  MISDescription?: string;
+  Designation?: string;
+  divisionCodes?: string[];
+}
+
+export interface UpdateTeamInvitesRequest {
+  email?: string;
+  phone?: string;
+  workspaceId: string;
+  userType?: string;
+  roleIds?: string[];
+  isArchive?: boolean;
+  isActive?: boolean;
+  teamMemberDetails: TeamMemberDetails;
+}
+
+export interface UpdateTeamInviteResponse {
+  teamMember: TeamMember;
+  status: string;
+  statusCode: number;
+}
+
+export interface RolesAndPermissionsRequest {
+  includePermissions?: boolean;
+}
+
+export interface RoleByIDsRequest {
+  roleIds: string;
+}
+export interface Slug {
+  id: string;
+  title: string;
+  slug: string;
+}
+
+export type RoleByIDsResponse = TeamMemberRole[];
+export interface Permission {
+  code: string;
+  slugs: Slug[]
+}
+export interface Roles {
+  id: string;
+    title: string;
+    slug: string;
+    description: string;
+    permissions: Permission[];
+} 
+export interface  RolesAndPermissionsResponse {
+  roles: Roles[]
+}
+

@@ -14,7 +14,13 @@ import {
   SearchAndAddProductsScreen,
   CfaUploadOrderSelectCustomerScreen,
   ReturnsScreen,
+  CfaScreen,
+  ConfigCustomersScreen,
   ReturnDetailScreen,
+  UploadReturnBatchLookupScreen,
+  WorkspaceScreen,
+  CustomersGroupsScreen,
+  DivisionScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -61,6 +67,8 @@ export const AppNavigator = () => {
           CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
           CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER,
           PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+          CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER,
+          CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER
         ].map((path) => ({
           path,
           element: <CustomersScreen />,
@@ -99,7 +107,7 @@ export const AppNavigator = () => {
         [
           CFA_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
           ALL_ROUTES.ORDERS_VIEW_DETAILS,
-          PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
         ].map((path) => ({
           path,
           element: <OrderDetailsScreen />,
@@ -114,7 +122,7 @@ export const AppNavigator = () => {
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST].map((path) => ({
           path,
-          element: <DivisionsScreen />,
+          element: <DivisionScreen />,
         }))
       )}
       {useRoutes(
@@ -138,6 +146,50 @@ export const AppNavigator = () => {
           path,
           element: <ReturnDetailScreen />,
         }))
+      )}
+      {useRoutes(
+        [ALL_ROUTES.UPLOAD_RETURN, CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN].map((path) => ({
+          path,
+          element: <UploadReturnBatchLookupScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS].map((path) => ({
+          path,
+          element: <CfaScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_SETTINGS].map((path) => ({
+          path,
+          element: <DivisionScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS].map((path) => ({
+          path,
+          element: <ConfigCustomersScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS].map((path) => ({
+          path,
+          element: <WorkspaceScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS].map((path) => ({
+          path,
+          element: <CustomersGroupsScreen />,
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS].map(
+          (path) => ({
+            path,
+            element: <DivisionsScreen />,
+          })
+        )
       )}
     </>
   );

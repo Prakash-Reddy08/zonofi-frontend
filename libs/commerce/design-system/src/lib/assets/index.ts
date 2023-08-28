@@ -101,13 +101,21 @@ import InfoIcon from './svgs/infoIcon.svg';
 import Tick from './svgs/tick.svg';
 import Share from './svgs/share.svg';
 import DownloadIcon from './svgs/download';
-import PharmaIcon from './svgs/pharma.svg';
+import PharmConnectIcon from './svgs/pharma.svg';
 import SearchView from './svgs/searchView.svg';
 import Edit from './svgs/edit.svg';
 import AcceptTick from './svgs/accept_tick.svg';
 import RejectCross from './svgs/reject.svg';
 import AddCircle from './svgs/add_circle.svg';
 import Comment from './svgs/comment.svg';
+import Aprroval from './svgs/approval.svg';
+import PauseBotton from './svgs/pauseButton.svg';
+import SandTimer from './svgs/sandTimer.svg';
+import FileIcon from './svgs/File';
+import UserAccessIcon from './svgs/useAccess';
+import DivisionsIcon from './svgs/divisions';
+import DivisionActive from './svgs/divisionsActive.svg';
+import UserAccessActive from './svgs/userAccessActive.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -142,6 +150,7 @@ export const SVGS = {
   AtSign: AtSign,
   AtSignGreen: AtSignGreen,
   File: File,
+  FileIcon: FileIcon,
   FileGreen: FileGreen,
   UserOutline: UserOutline,
   UserOutlineGreen: UserOutlineGreen,
@@ -167,7 +176,7 @@ export const SVGS = {
   Folder: Folder,
   Filters: Filters,
   NoProducts: NoProducts,
-  OtherNoProducts:OtherNoProducts,
+  OtherNoProducts: OtherNoProducts,
   FilterBlue: FilterBlue,
   NoCFA: NoCFA,
   Free: Free,
@@ -208,13 +217,21 @@ export const SVGS = {
   SearchLarge: SearchLarge,
   InfoIcon: InfoIcon,
   Tick: Tick,
-  PharmaIcon: PharmaIcon,
+  PharmConnectIcon: PharmConnectIcon,
   SearchView: SearchView,
   Edit: Edit,
   AcceptTick: AcceptTick,
   RejectCross: RejectCross,
   Comment: Comment,
   AddCircle: AddCircle,
+  Approval: Aprroval,
+  SandTimer: SandTimer,
+  PauseBotton: PauseBotton,
+  UserAccessIcon: UserAccessIcon,
+  DivisionsIcon: DivisionsIcon,
+  DivisionActive: DivisionActive,
+  UserAccessActive: UserAccessActive,
+
 };
 
 export const PNGS = {

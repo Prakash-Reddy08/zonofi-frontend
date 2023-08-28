@@ -46,6 +46,8 @@ interface FloatingTextInputProps {
   isFileDownload?: boolean;
   downloadFile?: () => void;
   deleteFile?: () => void;
+  placeHolderText?: string;
+  secureTextEntry?: boolean;
 }
 
 export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
@@ -75,6 +77,8 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   isFileDownload,
   downloadFile,
   deleteFile,
+  placeHolderText,
+  secureTextEntry,
 }) => {
   const position = useRef(
     new Animated.Value(value || isMobileNumber ? 1 : 0)
@@ -82,6 +86,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   const [isFieldActive, setIsFieldActive] = useState<boolean>(isMobileNumber);
   const [isOptionsVisible, setIsOptionsVisible] = useState<boolean>(false);
   const [inputString, setInputString] = useState<string>('');
+  const [isShowPassword, setIsShowPassword] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -165,7 +170,11 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
         Styles.container,
         containerStyle,
         {
-          backgroundColor: !_.isUndefined(isFileDownload) ? theme.enableEdit ? 'transparent' : '#F7F9FD' : 'transparent'
+          backgroundColor: !_.isUndefined(isFileDownload)
+            ? theme.enableEdit
+              ? 'transparent'
+              : '#F7F9FD'
+            : 'transparent',
         },
       ]}
     >
@@ -175,6 +184,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
             _returnAnimatedTitleStyles(),
             placeholderTextstyle,
             Styles.titleStyles,
+            {marginLeft: secureTextEntry ? 18 : 10}
           ]}
         >
           {title}
@@ -199,6 +209,19 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
               marginRight: -9,
             }}
           />
+        )}
+        {secureTextEntry && (
+          <View style={{ marginLeft: 4, marginTop: -4 }}>
+            {isShowPassword ? (
+              <TouchableOpacity onPress={() => setIsShowPassword(false)}>
+                <Icon type={'entypo'} name={'eye-with-line'} size={16} />
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity onPress={() => setIsShowPassword(true)}>
+                <Icon type={'entypo'} name={'eye'} size={16} />
+              </TouchableOpacity>
+            )}
+          </View>
         )}
         {type === 'text' && (
           <>
@@ -258,10 +281,17 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                 maxLength={maxLength}
                 disabled={disabled}
                 value={value}
-                style={[Styles.textInput, textInputStyles]}
+                style={[
+                  Styles.textInput,
+                  textInputStyles,
+                  {
+                    fontSize: secureTextEntry ? (isShowPassword ? 16 : 22) : 16,
+                  },
+                ]}
                 underlineColorAndroid="transparent"
                 onFocus={handleFocus}
                 onBlur={handleBlur}
+                secureTextEntry={secureTextEntry ? !isShowPassword : false}
                 onChangeText={_onChangeText}
                 //@ts-ignore
                 keyboardType={keyboardType}

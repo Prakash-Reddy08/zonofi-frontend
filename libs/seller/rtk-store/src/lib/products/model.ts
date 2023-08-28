@@ -463,7 +463,7 @@ export interface CfaState {
   updatedDate: string;
 }
 
-export interface RecommendedProductsResponse {
+export interface RecommendedProducts {
   productVariantId: number;
   skuCode: string;
   productTitle: string;
@@ -482,6 +482,12 @@ export interface RecommendedProductsResponse {
   adjustments?: Adjustment[];
   sales: number;
 }
+export interface RecommendedProductsResponse {
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  recommendedProducts: RecommendedProducts[];
+}
 
 export interface Adjustment {
   promotionId: number;
@@ -492,10 +498,11 @@ export interface Adjustment {
   freeQty: number;
   discountConfigured: string;
 }
-export interface RecommendedProductsParams {
-  inventoryDays?: string;
-  multiplier?: string;
-  fulFillmentLocationId: string;
+export interface RecommendedProductsBody {
+  inventoryDays?: number;
+  multiplier?: number;
+  fulFillmentLocationId?: string;
+  divisionIds?: string[];
   customerId: string;
 }
 

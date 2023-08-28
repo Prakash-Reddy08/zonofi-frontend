@@ -12,9 +12,11 @@ import {
   TaxCategoryResponse,
   AddDivisionsToProductResponse,
   RecommendedProductsResponse,
-  RecommendedProductsParams,
+  RecommendedProductsBody,
   UpdateRecommendedProductRequest,
+  RecommendedProducts,
 } from './model';
+import { getQueryParams } from '@zonofi/shared';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -182,21 +184,23 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
-    getRecommendedProducts: builder.query<
-      RecommendedProductsResponse[],
+    recommendedProducts: builder.mutation<
+      RecommendedProductsResponse,
       {
         workspaceId: string;
-        params: RecommendedProductsParams;
+        body:  RecommendedProductsBody;
       }
     >({
-      query: (args) => ({
-        url: `commerce-v2/recommended-products/${args.workspaceId}`,
-        method: 'GET',
-        params: args.params,
-      }),
+      query: (args) => {
+        return {
+          url: `commerce-v2/recommended-products/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body
+        };
+      },
     }),
     updateRecommendedProduct: builder.mutation<
-      RecommendedProductsResponse,
+      RecommendedProducts,
       UpdateRecommendedProductRequest
     >({
       query: (args) => ({
@@ -215,6 +219,6 @@ export const {
   useLazyGetTaxCategoryQuery,
   useAddDivisionsToProductMutation,
   useGetCfaProductsListMutation,
-  useLazyGetRecommendedProductsQuery,
+  useRecommendedProductsMutation,
   useUpdateRecommendedProductMutation,
 } = productsApi;

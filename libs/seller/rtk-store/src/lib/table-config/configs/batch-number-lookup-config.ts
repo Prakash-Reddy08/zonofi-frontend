@@ -6,13 +6,14 @@ export const batchNumberLookupConfig: Record<
 > = {
   batchNumber: {
     name: 'Batch Number',
+    field: 'component'
   },
   productTitle: {
     name: 'Product Title & SKU Code',
     field: 'multiLine',
   },
   pts: {
-    name: 'pts',
+    name: 'PTS',
   },
   expiryDate: {
     name: 'Expiry Date',

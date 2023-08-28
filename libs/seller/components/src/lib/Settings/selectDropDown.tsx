@@ -36,6 +36,8 @@ interface selectDropDownProps {
   disabled?: boolean;
   labelStyles?: StyleProp<TextStyle>;
   textStyles?: StyleProp<TextStyle>;
+  isSearchDropdown?: boolean;
+  searchText?: (text: string) => void;
 }
 
 const SelectDropDown: React.FC<selectDropDownProps> = ({
@@ -51,6 +53,8 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   disabled = false,
   labelStyles,
   textStyles,
+  isSearchDropdown,
+  searchText,
   value,
 }) => {
   const theme2 = useTheme() as any;
@@ -58,6 +62,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const position = useRef(new Animated.Value(0)).current;
+  const popupRef = useRef() as any
   const [isFieldActive, setIsFieldActive] = useState<boolean>(false);
 
   const handleFocus = () => {
@@ -137,22 +142,29 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   { color: theme.text.primary },
                   textStyles,
                 ]}
-                underlineColorAndroid="transparent"
+                onChangeText={(text) =>{
+                   searchText(text)}}
+                // underlineColorAndroid="transparent"
                 onFocus={handleFocus}
                 onBlur={handleBlur}
-                editable={false}
+                editable={isSearchDropdown ? true : false}
               />
             </View>
-            <Icon
-              type="antdesign"
-              name={showDropdown && !disabled ? 'caretup' : 'caretdown'}
-              size={15}
-              color={theme.dropDown.arrow}
-              style={styles.iconStyle}
-            />
+
+            {!disabled && !isSearchDropdown && (
+              <Icon
+                type="antdesign"
+                name={showDropdown && !disabled ? 'caretup' : 'caretdown'}
+                size={15}
+                color={theme.dropDown.arrow}
+                style={styles.iconStyle}
+              />
+            )}
+
             {/* <Icon name= {showDropdown ? "md-chevron-up-sharp" : "md-chevron-down-sharp"}  /> */}
           </View>
         }
+        ref={popupRef}
         onOpen={() => {
           !disabled && setShowDropdown(true);
           !disabled && onOpen();
@@ -161,10 +173,9 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
           setShowDropdown(false);
         }}
         on={['click']}
-        closeOnDocumentClick
         arrowStyle={{ color: theme.enableEdit ? '#808285' : 'transparent' }}
         position={['bottom left', 'bottom right', 'bottom center']}
-        contentStyle={{ zIndex: 1500 }}
+        contentStyle={{ zIndex: 4250000 }}
       >
         {showDropdown && !disabled && (
           <ScrollView
@@ -192,6 +203,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   style={[styles.dropDownListStyle]}
                   onPress={() => {
                     changeSelected(label);
+                    setShowDropdown(false)
                   }}
                 >
                   <Text
@@ -244,6 +256,7 @@ const styles = EStyleSheet.create({
     borderStyle: 'solid',
     paddingTop: '20rem',
     position: 'relative',
+    zIndex: 420000,
   },
   iconStyle: {
     color: '#9295a5',
@@ -288,7 +301,6 @@ const styles = EStyleSheet.create({
   selectedStyle: {
     fontSize: `${TEXT_FONT_SIZE}rem`,
     fontFamily: 'Avenir-Medium',
-    color: 'black',
     width: '100%',
     paddingLeft: '18rem',
     marginTop: -20,

@@ -13,7 +13,7 @@ export interface workspaceState {
   workspace: Workspace;
   workspaces: Workspace[];
   selectedPrincipal: Principal | undefined;
-  browseProducts: Boolean;
+  browseProducts: boolean;
 }
 export const initialWorkspaceState: workspaceState = {
   workspace: {
@@ -47,6 +47,8 @@ export const initialWorkspaceState: workspaceState = {
     updatedDate: '',
     channels: [],
     inviteId: '',
+    dlNumber: '',
+    dlExpiry: '',
   },
   browseProducts: false,
 };

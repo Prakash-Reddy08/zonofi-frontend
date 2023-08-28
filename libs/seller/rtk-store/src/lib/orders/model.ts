@@ -2,6 +2,7 @@ import { InvoiceSummary } from '@zonofi/zono-money-store';
 
 /* eslint-disable @typescript-eslint/no-empty-interface */
 export interface CreateOrderResponse {
+  customerId: string;
   id: number;
   documentDate: string;
   status: string;
@@ -1048,6 +1049,7 @@ export interface PoSummary {
   totalOrderValue: number;
   totalDiscount: number;
   totalTax: number;
+  totalFreeItems?: number;
   grossOrderNumber?: number;
   grossOrderValue?: number;
   totalItemsCount?: number;

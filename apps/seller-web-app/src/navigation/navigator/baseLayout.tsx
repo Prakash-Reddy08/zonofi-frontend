@@ -6,7 +6,6 @@ import {
   getAllWorkspaces,
   getBrowseProductsStatus,
   getCurrentWorkspaceId,
-  getHeaderVisibleState,
   getLinkedWorkspaces,
   getUser,
   removeEvents,
@@ -22,17 +21,23 @@ import LinearGradient from 'react-native-linear-gradient';
 import { sideBar } from './sidebar/sideBar';
 import _ from 'lodash';
 import {
+  ConfigSettingsHeader,
   CustomAvatar,
   PrincipalHeaderNew,
+  SalesSettingsHeader,
   Tooltip,
 } from '@zonofi/seller-components';
 import { useNavigate } from 'react-router-dom';
-import { useGetConnectedPOD, useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { FavIcon } from '../../favIcon';
+import {
+  useGetConnectedPOD,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 
 export interface BaseLayoutProps {
   component: any;
   header?: boolean;
+  settingsHeader?: boolean;
+  configSettingsHeader?: boolean;
 }
 
 const WorkspaceList = () => {
@@ -87,21 +92,15 @@ const RenderAppSidebar = (navigate) => {
   const loggedInUser = useGetLoggedInUserType();
   const connectedPOD = useGetConnectedPOD();
 
-
-  const screensList = sideBar(loggedInUser, connectedPOD);
+  const screensList = sideBar(loggedInUser, connectedPOD.pod);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  //   let currPath = !_.isUndefined(route?.params?.screen)
-  //     ? route?.params?.screen
-  //     : window.location.pathname;
+
   let currPath = window.location.pathname;
   if (currPath === '/login' || !!_.isUndefined(currPath)) {
     currPath = 'home';
   }
-  const hideFromLeftWhenIsInZonoMoney = ['invites'];
-  //   screens = isInZonoMoney
-  //     ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
-  //     : screens;
+
 
   const [currentPath, setCurrentPath] = useState(currPath);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
@@ -114,13 +113,7 @@ const RenderAppSidebar = (navigate) => {
   ) => {
     if (path === 'sales' && !_.isEmpty(linkedWorkSpaces)) return null;
     if (path === 'principal' && _.isEmpty(linkedWorkSpaces)) return null;
-    console.log(
-      currentPath.includes(sideHighlightPathKey),
-      sideHighlightPathKey,
-      currentPath,
-      path,
-      'side bar highlight debug'
-    );
+    
     return (
       <View
         style={{
@@ -136,7 +129,7 @@ const RenderAppSidebar = (navigate) => {
               width: isCfa ? 60 : 60,
               backgroundColor:
                 currentPath.includes(path) ||
-                currentPath.includes(sideHighlightPathKey)
+                  currentPath.includes(sideHighlightPathKey)
                   ? theme.sideBar.foreground
                   : 'transparent',
               justifyContent: 'center',
@@ -226,14 +219,16 @@ const RenderAppSidebar = (navigate) => {
   });
 };
 
-const BaseLayout: React.FC<BaseLayoutProps> = ({ component, header }) => {
+const BaseLayout: React.FC<BaseLayoutProps> = ({
+  component,
+  header,
+  settingsHeader,
+  configSettingsHeader,
+}) => {
   const currentTheme = useContext(ThemeContext);
-  const user = getUser();
   const navigate = useNavigate();
 
   const { theme } = currentTheme;
-  const isCfa = user?.inviteUserType === 'CFA';
-  const headerState = useAppSelector(getHeaderVisibleState);
 
   return (
     <LinearGradient
@@ -257,7 +252,9 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({ component, header }) => {
         </View>
       </View>
       <View style={{ flex: 1 }}>
-        {header && <PrincipalHeaderNew />}
+        {header && !configSettingsHeader && <PrincipalHeaderNew />}
+        {settingsHeader && !configSettingsHeader && <SalesSettingsHeader />}
+        {configSettingsHeader && <ConfigSettingsHeader />}
         {component}
       </View>
     </LinearGradient>

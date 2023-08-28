@@ -18,6 +18,7 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   getSelectedFilterIds,
   getSelectedFilterValues,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -33,8 +34,11 @@ import {
   updatePaginationKey,
   getNavigateFunctions,
   FetchReturnOrdersResponse,
-  useGetManualReturnsMutation,
   clearAppliedFilter,
+  updateCalendarInputItem,
+  updateAppliedFilters,
+  getCreateReturnFromHome,
+  updateCreateReturnFromHome
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -43,24 +47,40 @@ import {
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
-import { ROUTES } from '../../../navigation';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  UseTableConfigSelector,
+} from '@zonofi/seller-utilities';
 
 export const ReturnsScreen: React.FC = () => {
   //Constant Variables
   const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
   const navigate = useNavigate();
   const location = useLocation();
-  const { theme } = currentTheme;
-  const tabs = ['All', 'Drafts'];
+
+  //RTK state Variables
+  const searchTerm = useAppSelector(getSearchKey);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const principalView = selectedPrincipal.type === 'S';
+  const cfaView = selectedPrincipal.isCfa;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedPrincipalName = selectedPrincipal?.spaceName;
+  const [fetch, response] = useGetReturnsMutation();
 
   //State Variables
-  const [selectedTab, setSelectedTab] = useState(0);
-  const [pageNo, setPageNo] = useState(1);
-  const [pageDetails, setPageSize] = useState(20);
+  const selectedOrderTab = location.state && location.state.selectedTab;
+  const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);
+  const [pageNo, setPageNo] = useState(location?.state?.pageNo ?? 1);
+  const [pageSize, setPageSize] = useState(location?.state?.pageSize ?? 20);
   const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    startDate: new Date(
+      moment()
+        .subtract(selectedPrincipal?.isCfa ? 30 : 90, 'days')
+        .format('YYYY-MM-DD')
+    ),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [openCalender, setOpenCalender] = useState(false);
@@ -71,26 +91,22 @@ export const ReturnsScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('date');
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
-
-  //RTK state Variables
-  const searchTerm = useAppSelector(getSearchKey);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const cfaView = selectedPrincipal.isCfa;
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const selectedPrincipalName = selectedPrincipal?.spaceName;
-  const [fetch, response] = useGetReturnsMutation();
+  const [postSelectionNavigateTo, setPostSelectionNavigateTo] = useState('');
   const [allReturns, setAllReturns] = useState<FetchReturnOrdersResponse>();
   const [searchReturns, setSearchReturns] =
     useState<FetchReturnOrdersResponse>();
   const [eventType, setEventType] = useState('');
-  const [fetchManualReturn, manualReturn] = useGetManualReturnsMutation();
 
   const returnsAllColumnConfig = UseTableConfigSelector('Returns');
   const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const createReturnFromHome = useAppSelector(getCreateReturnFromHome)
   const isLoading = useMemo(
     () => (eventType !== 'searchTerm' && response?.isLoading) || false,
     [response?.isLoading, eventType]
   );
+
+  const loggedInUserType = useGetLoggedInUserType();
+  const tabs = cfaView ? ['All', 'Pending for Approval'] : ['All', 'Drafts'];
 
   //State Variables Functions
   const onSelectPage = (pageSize: number) => {
@@ -109,28 +125,40 @@ export const ReturnsScreen: React.FC = () => {
 
   const navigatePage = (item) => {
     if (item.buttonName === 'Manual Returns') {
-      if (!_.isEmpty(manualReturn?.data?.returnOrders)) {
-        const temp = manualReturn?.data?.returnOrders[0];
-        handleNavigate(temp?.id);
+      if (cfaView) {
+        navigateFunctions.navigateToCreateManualReturn();
       } else {
+        setPostSelectionNavigateTo('manual');
+        setOpenSelectionModal(true);
+      }
+    }
+    if (item.buttonName === 'Upload Returns') {
+      if (cfaView) {
+        navigateFunctions.navigateToCreateUploadReturn();
+      } else {
+        setPostSelectionNavigateTo('upload');
         setOpenSelectionModal(true);
       }
     }
   };
 
-  useEffect(() => {
-    fetchManualReturn({
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
-      customerId: selectedPrincipal?.inviteId,
-      userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
-    });
-  }, [selectedPrincipal]);
-
   const handleNavigate = (id: number, customerId?: string) => {
-    if (!cfaView) {
+    if (loggedInUserType === 'distributor') {
       navigate(
         ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)
+          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id),
+        {
+          state: { selectedTab, pageNo, pageSize, appliedFilters },
+        }
+      );
+    } else if (loggedInUserType === 'principal') {
+      navigate(
+        `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+          id
+        )}?customerId=${customerId}`,
+        {
+          state: { selectedTab, pageNo, pageSize, appliedFilters },
+        }
       );
     } else {
       navigate(
@@ -138,7 +166,7 @@ export const ReturnsScreen: React.FC = () => {
           id
         )}?customerId=${customerId}`,
         {
-          state: { selectedTab, pageNo },
+          state: { selectedTab, pageNo, pageSize, appliedFilters },
         }
       );
     }
@@ -203,7 +231,7 @@ export const ReturnsScreen: React.FC = () => {
     },
     {
       buttonName: 'Upload Returns',
-      filePath: ROUTES.PRINCIPAL_UPLOAD_RETURN,
+      filePath: ALL_ROUTES.UPLOAD_RETURN,
       svg: SVGS.UploadIcon,
     },
   ];
@@ -239,10 +267,9 @@ export const ReturnsScreen: React.FC = () => {
       getSelectedFilterValues(appliedFilters, key);
 
     const handleSearchAndReturns = () => {
-      if (!selectedPrincipal.sellerId || !pageNo || !pageDetails) {
+      if (!selectedPrincipal.sellerId || !pageNo || !pageSize) {
         return;
       }
-      const cfaView = selectedPrincipal.isCfa;
       const selectedImportSources = getSelectedValues(
         ListInputItemOptions.importSources
       );
@@ -252,7 +279,11 @@ export const ReturnsScreen: React.FC = () => {
       );
 
       const filters = {
-        ...(selectedTab === 1 ? { status: ['DRAFT'] } : {}),
+        ...(selectedTab === 1
+          ? {
+              status: cfaView ? ['SUBMITTED', 'IN_REVIEW'] : ['DRAFT'],
+            }
+          : {}),
         ...(selectedImportSources.length > 0
           ? { importSources: selectedImportSources }
           : {}),
@@ -267,13 +298,19 @@ export const ReturnsScreen: React.FC = () => {
         includeStatus: true,
         includecfaIds: true,
         pageNo: pageNo,
-        pageSize: pageDetails,
+        pageSize: pageSize,
         searchKeyword: searchTerm,
         sortBy: sortBy,
         sortDirection: sortDirection,
         customerId: selectedPrincipal.inviteId,
         userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
         filters: filters,
+        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
       };
       if (searchTerm.length === 0 || searchTerm.length > 2) {
         fetch({
@@ -290,19 +327,99 @@ export const ReturnsScreen: React.FC = () => {
     sortDirection,
     selectedTab,
     pageNo,
-    pageDetails,
+    pageSize,
     appliedFilters,
     searchTerm,
     selectedPrincipal,
+    dateSelectionRange,
   ]);
-  
+
+  useEffect(() => {
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+      : [];
+    if (_.isEmpty(selectedDateFilters)) {
+      setDateSelectionRange({
+        startDate: new Date(
+          moment()
+            .subtract(selectedPrincipal?.isCfa ? 30 : 90, 'days')
+            .format('YYYY-MM-DD')
+        ),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    }
+  }, [appliedFilters?.calendarInputItem]);
+
   //clear the applied filters on tab-change & unmount
-   useEffect(() => {
+  useEffect(() => {
     dispatch(clearAppliedFilter());
+    setDateSelectionRange({
+      startDate: new Date(
+        moment()
+          .subtract(selectedPrincipal?.isCfa ? 30 : 90, 'days')
+          .format('YYYY-MM-DD')
+      ),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    });
     return () => {
       dispatch(clearAppliedFilter());
     };
   }, [selectedTab]);
+
+  useEffect(() => {
+    if (
+      location?.state?.appliedFilters &&
+      location?.state?.appliedFilters?.calendarInputItem &&
+      selectedTab === location?.state?.selectedTab
+    ) {
+      const selectedDateFilters = location?.state?.appliedFilters
+        ?.calendarInputItem
+        ? (Object.entries(
+            location?.state?.appliedFilters?.calendarInputItem
+          ).flat(1)[0] as string)
+        : '';
+      if (!_.isEmpty(selectedDateFilters)) {
+        const temp = selectedDateFilters.split('-');
+        const selectionRange = {
+          startDate: new Date(moment(temp[0], 'DD MMMM YYYY').toISOString()),
+          endDate: new Date(moment(temp[1], 'DD MMMM YYYY').toISOString()),
+        };
+        setDateSelectionRange(selectionRange);
+        dispatch(
+          updateCalendarInputItem({
+            key: selectedDateFilters,
+            value: 'Applied Date',
+          })
+        );
+        dispatch(updateAppliedFilters());
+      }
+    }
+    return () => {
+      dispatch(clearAppliedFilter());
+      setDateSelectionRange({
+        startDate: new Date(
+          moment()
+            .subtract(selectedPrincipal?.isCfa ? 30 : 90, 'days')
+            .format('YYYY-MM-DD')
+        ),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    };
+  }, [
+    location?.state?.dateSelectionRange,
+    location?.state?.selectedTab,
+    selectedTab,
+    selectedPrincipal,
+  ]);
+
+  useEffect(() => {
+    if (createReturnFromHome) {
+      const item = {
+        buttonName: 'Manual Returns'
+      }
+      navigatePage(item)
+    }
+  }, [createReturnFromHome])
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -342,7 +459,7 @@ export const ReturnsScreen: React.FC = () => {
         }}
       >
         <CustomHeader
-          left={['tabs']}
+          left={principalView ? [] : ['tabs']}
           right={[
             'search',
             'filter',
@@ -366,10 +483,8 @@ export const ReturnsScreen: React.FC = () => {
             totalRecords: response?.data?.totalRecords ?? 0,
             setPageNo: setPageNo,
             pageNo: pageNo,
-            lastPage: Math.ceil(
-              response?.data?.totalRecords / pageDetails ?? 0
-            ),
-            pageSize: pageDetails,
+            lastPage: Math.ceil(response?.data?.totalRecords / pageSize ?? 0),
+            pageSize: pageSize,
             setPageSize: onSelectPage,
           }}
           tabs={{
@@ -384,7 +499,7 @@ export const ReturnsScreen: React.FC = () => {
             setOpen: setOpenCalender,
           }}
           extraJSXElements={
-            !cfaView
+            !cfaView && selectedPrincipal.type === 'P'
               ? [
                   <CommonHeaderButtonDropdown
                     title="Create Return"
@@ -427,7 +542,7 @@ export const ReturnsScreen: React.FC = () => {
                   isSearchShow
                     ? 'No matching Returns for the applied filter.'
                     : !filterEmpty
-                    ? 'Sorry, we couldn’t find any returns.'
+                    ? 'You are yet to submit any returns, to file returns please click on return order.'
                     : 'No matching returns for the applied filter.'
                 }
                 subHeader={''}
@@ -449,7 +564,7 @@ export const ReturnsScreen: React.FC = () => {
                 isSearchShow
                   ? 'No matching Drafts for the applied filter.'
                   : !filterEmptyDraft
-                  ? 'Sorry, we couldn’t find any drafts.'
+                  ? 'You are yet to submit any returns, to file returns please click on return order.'
                   : 'No matching drafts for the applied filter.'
               }
               subHeader={''}
@@ -459,9 +574,13 @@ export const ReturnsScreen: React.FC = () => {
       </LinearGradientCard>
       <CfaDistributorSelectionModal
         open={openSelectionModal}
-        onClose={() => setOpenSelectionModal(false)}
+        onClose={() => [setOpenSelectionModal(false), dispatch(updateCreateReturnFromHome(false))]}
         onSubmit={() => {
-          navigateFunctions.navigateToCreateManualReturn();
+          if (postSelectionNavigateTo === 'manual') {
+            navigateFunctions.navigateToCreateManualReturn();
+          } else {
+            navigateFunctions.navigateToCreateUploadReturn();
+          }
           dispatch(updateHeaderVisible(false));
           setOpenSelectionModal(false);
         }}

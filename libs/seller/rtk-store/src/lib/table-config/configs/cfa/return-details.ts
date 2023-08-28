@@ -6,7 +6,7 @@ export const cfaReturnDetailsConfig: Record<
 > = {
   batchNumber: {
     name: 'Batch Number',
-    field: 'dropdown',
+    field: 'multiLine',
   },
   title: {
     name: 'Product Title & SKU Code',
@@ -16,6 +16,12 @@ export const cfaReturnDetailsConfig: Record<
     name: 'P. PTS',
     sortField: 'pts',
     alignment: 'flex-end',
+    headerExtra: {
+      type: 'info',
+      details:
+        'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
+      title: 'Potential PTS',
+    },
   },
   invoiceNumber: {
     name: 'Invoice Number',
@@ -28,4 +34,5 @@ export const cfaReturnDetailsConfig: Record<
   },
   type: { name: 'Type', sortField: '' },
   status: { name: 'Status' },
+  cfaRemarks: { name: 'CFA Remarks' }
 };

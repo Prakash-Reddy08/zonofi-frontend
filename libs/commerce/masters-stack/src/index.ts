@@ -1,3 +1,4 @@
+export * from './lib/return-comment-pop-up/return-comment-pop-up';
 export * from './lib/return-draft-list/return-draft-list';
 export * from './lib/recommonded-checkout-button/recommonded-checkout-button';
 export * from './lib/returndetails-search-card/returndetails-search-card';
@@ -82,3 +83,5 @@ export * from './lib/returns-all-list/returns-all-list';
 export * from './lib/batch-number-lookup-list/batch-number-lookup-list';
 export * from './lib/returnorder-search-card/returnorder-search-card';
 export * from './lib/returndetails-search-card/returndetails-search-card';
+export * from './lib/batch-number-lookup/batch-number-lookup';
+export * from './lib/download-return-order/return-download-component';

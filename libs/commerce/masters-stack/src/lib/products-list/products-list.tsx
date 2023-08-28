@@ -187,6 +187,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const orderLines = useAppSelector(getActivePOOrderLines);
 
   const getRowCellDataMap = (data: ProductVariants[]) => {
+  
     return data.map((product, index) => {
       const productInACart =
         orderLines.find(
@@ -372,7 +373,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     >
                       {additionalOffers.map((item, index) => {
                         if (_.isString(item)) {
-                          return getTag(item, item === 'New' ? SVGS.New : SVGS.Folder, index);
+                          return getTag(
+                            item,
+                            item === 'New' ? SVGS.New : SVGS.Folder,
+                            index
+                          );
                         } else {
                           return (
                             <OfferTooltip
@@ -471,6 +476,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         addToCart: {
           ...product,
           keyboardItemMetaData: keyboardItemMetaData[index],
+          defaultMOQ: product?.promotions?.[0]?.minQtyASC,
         },
       };
     });
@@ -528,7 +534,7 @@ const styles = StyleSheet.create({
   ptsWrapper: {
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'flex-start',
+    alignItems: 'flex-end',
     justifyContent: 'flex-start',
     padding: 0,
   },
@@ -536,12 +542,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textDecorationLine: 'line-through',
     opacity: 0.7,
+    textAlign:'right'
   },
   notStrikedText: {
     fontSize: 12,
     // textDecorationLine: 'line-through',
     marginLeft: 3,
     opacity: 0.7,
+    textAlign:'right',
   },
   marginWrapper: {
     color: '#24118A',

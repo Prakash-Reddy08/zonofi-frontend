@@ -211,7 +211,6 @@ export default (props) => {
           )}
         </View>
       </View>
-      {/* {isWebPlatform && <View style={{ flexDirection }}>{renderButton()}</View>} */}
       {!isWebPlatform && renderButton()}
     </View>
   );

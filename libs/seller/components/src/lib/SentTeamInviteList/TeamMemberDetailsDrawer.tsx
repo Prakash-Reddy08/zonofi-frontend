@@ -1,0 +1,135 @@
+import {
+  DrawerHeader,
+  DrawerTab,
+  TabNavigator,
+} from '@zonofi/commerce-design-system';
+import {
+  colors,
+  ErrorVariants,
+  fontConfig,
+  Strings,
+  ThemeContext,
+} from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useContext, useEffect, useState } from 'react';
+import Drawer from 'react-modern-drawer';
+import 'react-modern-drawer/dist/index.css';
+import { Modal, StyleSheet } from 'react-native';
+import { TeamMember } from '@zonofi/seller-rtk-store';
+import { TeamMembersDetails } from './TeamMemberDetails';
+import { Divisions } from './Divisions';
+import { RolesAndAccess } from './RolesAndAccess';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+
+export interface TeamMemberDetailsDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  teamMember: TeamMember;
+  fetchTeams: () => void;
+}
+
+export const TeamMemberDetailsDrawer: React.FC<
+  TeamMemberDetailsDrawerProps
+> = ({ open, onClose, teamMember, fetchTeams }) => {
+  const [selectedTab, setSelectedTab] = useState(0);
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  const closeDrawer = () => {
+    setSelectedTab(0);
+    onClose();
+  };
+
+  const tabs = [
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Details"
+          width={45}
+          icon={focus ? <img src={Z_SVGS.FileGreen} /> : <Z_SVGS.FileIcon />}
+        />
+      ),
+      tabView: (
+        <TeamMembersDetails
+          fetchTeams={fetchTeams}
+          teamMember={teamMember}
+          closeDrawer={() => {
+            fetchTeams();
+            closeDrawer();
+  }}
+        />
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Divisions"
+          width={62}
+          icon={
+            focus ? <img src={Z_SVGS.DivisionActive} /> : <Z_SVGS.DivisionsIcon />
+          }
+        />
+      ),
+      tabView: (
+        <Divisions
+          divisions={teamMember?.divisions}
+          teamMemberId={teamMember?.id}
+          closeDrawer={() => {
+            fetchTeams();
+            closeDrawer();
+          }}
+        />
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Roles and Access"
+          marginLeft={-24}
+          icon={
+            focus ? (
+              <img src={Z_SVGS.UserAccessActive} />
+            ) : (
+              <Z_SVGS.UserAccessIcon />
+            )
+          }
+          width={123}
+        />
+      ),
+      tabView: (
+        <RolesAndAccess permissions={teamMember?.teamMemberRole[0]?.permissions} />
+      ),
+    },
+  ];
+
+  const tabsList = teamMember?.userType === 'CFA' ? [tabs[0], tabs[2]] : tabs;
+
+  return (
+    <Modal visible={open} transparent animationType="fade">
+      <Drawer
+        open={open}
+        onClose={closeDrawer}
+        direction="right"
+        style={{
+          width: '35%',
+          backgroundColor: theme.drawer.background,
+          borderColor: theme.drawer.border,
+        }}
+      >
+        <DrawerHeader
+          header={Strings.TEAM_MEMBER_DETAILS}
+          subHeader={''}
+          onClose={closeDrawer}
+        />
+        <TabNavigator TabList={tabsList} setSelectedTab={setSelectedTab} />
+      </Drawer>
+    </Modal>
+  );
+};
+
+export default TeamMemberDetailsDrawer;
+

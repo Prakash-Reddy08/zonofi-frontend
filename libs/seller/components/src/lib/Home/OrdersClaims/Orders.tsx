@@ -5,16 +5,12 @@ import React from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
-import { useNavigation, useLinkTo } from '@react-navigation/native';
 import {
   OrderGenerationTypeEnum,
   OrderStatus,
   OrderVariants,
 } from '../types/enum';
-import { getAllChannels } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, ALL_ROUTES_VARIABLES, currencyFormat, getConfigValue } from '@zonofi/shared';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import { useNavigate } from 'react-router-dom';
+import { currencyFormat } from '@zonofi/shared';
 
 interface OrdersProps {
   latestOrderResponse: any;
@@ -27,23 +23,8 @@ export const Orders: React.FC<OrdersProps> = ({
   workspaceId,
   selectedPrincipal,
 }) => {
-  // const navigation = useNavigation();
-  // const linkTo = useLinkTo();
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
-  const env = getConfigValue('ENV');
 
-  const channelID = getAllChannels()?.find(
-    (x) => x?.appId === 'ORDAPP01' && x?.workspaceId === workspaceId
-  )?.id;
-
-
-  const order = latestOrderResponse?.data
-    ? isPharma
-      ? latestOrderResponse?.data
-      : latestOrderResponse?.data[0]
-    : undefined;
-
-
+  const order = (latestOrderResponse?.data || latestOrderResponse?.data?.[0]) || undefined
 
   const getOrderVariant = (type: string) => {
     switch (type) {
@@ -136,9 +117,9 @@ export const Orders: React.FC<OrdersProps> = ({
       case OrderVariants.MODIFIED:
         return !_.isEmpty(order?.orderConfirmationETA)
           ? {
-              variant: BannerVariants.SUCCESS,
-              textLeft: `TIME LEFT. ${order?.orderConfirmationETA}`,
-            }
+            variant: BannerVariants.SUCCESS,
+            textLeft: `TIME LEFT. ${order?.orderConfirmationETA}`,
+          }
           : undefined;
       default:
         return undefined;
@@ -226,13 +207,13 @@ export const Orders: React.FC<OrdersProps> = ({
       type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
         ? { heading: 'ERP Order Number', value: order?.erpOrderNumber }
         : type === OrderVariants.BILLED
-        ? {
+          ? {
             heading: 'BILL NO',
             value: !_.isEmpty(order?.getBilledOrderLineCountByNumber)
               ? order?.getBilledOrderLineCountByNumber[0].billingRefNumber
               : '-',
           }
-        : {
+          : {
             heading: 'OFFER ITEMS',
             value:
               order?.lineCountBySkuType
@@ -241,59 +222,58 @@ export const Orders: React.FC<OrdersProps> = ({
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
         ? {
-            heading: 'MODIFIED ITEMS',
-            value: (
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={styles.valueText}>{order?.lineCount?.total}</Text>
-                <Icon
-                  type="antdesign"
-                  name="arrowright"
-                  color={'#FFFFFF'}
-                  size={14}
-                  style={{ paddingHorizontal: '2%' }}
-                />
-                <Text style={styles.valueText}>{order?.lineCount?.edited}</Text>
-              </View>
-            ),
-          }
+          heading: 'MODIFIED ITEMS',
+          value: (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={styles.valueText}>{order?.lineCount?.total}</Text>
+              <Icon
+                type="antdesign"
+                name="arrowright"
+                color={'#FFFFFF'}
+                size={14}
+                style={{ paddingHorizontal: '2%' }}
+              />
+              <Text style={styles.valueText}>{order?.lineCount?.edited}</Text>
+            </View>
+          ),
+        }
         : {
-            heading: 'ORDERED ITEMS',
-            value: order?.lineCount?.total?.toString(),
-          },
+          heading: 'ORDERED ITEMS',
+          value: order?.lineCount?.total?.toString(),
+        },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
         ? {
-            heading: 'ALLOCATION ITEMS',
-            value: !_.isUndefined(
-              order?.lineCountBySkuType.find((x) => x.skuType === 'XM')
-            )
-              ? `${(
-                  order?.lineCount?.opted +
-                    order?.lineCountBySkuType?.find((x) => x.skuType === 'XM')
-                      .totalLines ?? '0'
-                ).toString()} (Bought ${order?.lineCount.opted.toString()}, Free ${
-                  order?.lineCountBySkuType
-                    .find((x) => x.skuType === 'XM')
-                    .totalLines?.toString() ?? '0'
-                })`
-              : order?.lineCount?.opted?.toString(),
-          }
+          heading: 'ALLOCATION ITEMS',
+          value: !_.isUndefined(
+            order?.lineCountBySkuType.find((x) => x.skuType === 'XM')
+          )
+            ? `${(
+              order?.lineCount?.opted +
+              order?.lineCountBySkuType?.find((x) => x.skuType === 'XM')
+                .totalLines ?? '0'
+            ).toString()} (Bought ${order?.lineCount.opted.toString()}, Free ${order?.lineCountBySkuType
+              .find((x) => x.skuType === 'XM')
+              .totalLines?.toString() ?? '0'
+            })`
+            : order?.lineCount?.opted?.toString(),
+        }
         : type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
-        ? {
+          ? {
             heading: 'Total Items',
             value: order?.lineCount.edited.toString(),
           }
-        : type === OrderVariants.BILLED
-        ? {
-            heading: 'BILLED ITEMS',
-            value: !_.isEmpty(order.getBilledOrderLineCountByNumber)
-              ? order?.getBilledOrderLineCountByNumber[0]?.totalLines.toString() ??
+          : type === OrderVariants.BILLED
+            ? {
+              heading: 'BILLED ITEMS',
+              value: !_.isEmpty(order.getBilledOrderLineCountByNumber)
+                ? order?.getBilledOrderLineCountByNumber[0]?.totalLines.toString() ??
                 '0'
-              : '-',
-          }
-        : {
-            heading: 'ALLOCATION ITEMS',
-            value: order?.lineCount?.opted.toString(),
-          },
+                : '-',
+            }
+            : {
+              heading: 'ALLOCATION ITEMS',
+              value: order?.lineCount?.opted.toString(),
+            },
     ];
   };
 
@@ -390,7 +370,6 @@ export const Orders: React.FC<OrdersProps> = ({
     } else if (latestOrderResponse?.isLoading) {
       return false;
     }
-    //@ts-ignore
     else if (latestOrderResponse?.data?.error) {
       return true;
     } else {
@@ -400,10 +379,7 @@ export const Orders: React.FC<OrdersProps> = ({
       );
     }
   };
-  const NewAppPrincipalIds: string[] = getConfigValue(
-    'NEW_COMMERCE_APP_PIDs'
-  )?.split(',');
-  const navigate = useNavigate();
+
 
   return (
     <Card
@@ -418,13 +394,8 @@ export const Orders: React.FC<OrdersProps> = ({
       footerVariant={getFooterVariant(OrderType)}
       isLoading={latestOrderResponse?.isLoading}
       isEmpty={getEmptyState()}
-      navigateToDetails={() =>
-        {}
-        // !isPharma
-        //   ? 
-        //   navigate( ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) + `/orders/${order.id}?id=${channelID}&appId=ORDAPP01&mode=new`)
-        //   : navigate( ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) + `/orders/${order.id}`)
-      }
+      navigateToDetails={undefined}
+
     />
   );
 };

@@ -25,13 +25,15 @@ import {
   upiIdConfig,
   customerManualReturnConfig,
   customerDraftReturnConfig,
-  customerReturnDetailsEditConfig,
   cfaDraftReturnConfig,
   cfaManualReturnConfig,
   cfaReturnDetailsConfig,
-  cfaReturnDetailsEditConfig,
   customerReturnDetailsConfig,
   cfaReturnsConfig,
+  principalReturnsConfig,
+  principalReturnDetailsConfig,
+  teamInvitesConfig,
+  ledgerConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -64,14 +66,16 @@ export const initialTableConfigState: TableConfig = {
     upiIds: upiIdConfig,
     customerReturns: customerReturnsConfig,
     cfaReturns: cfaReturnsConfig,
+    principalReturns: principalReturnsConfig,
     cfaReturnDetails: cfaReturnDetailsConfig,
-    cfaReturnDetailsEdit: cfaReturnDetailsEditConfig,
+    principalReturnDetails: principalReturnDetailsConfig,
     cfaDraftReturn: cfaDraftReturnConfig,
     cfaManualReturn: cfaManualReturnConfig,
     customerReturnDetails: customerReturnDetailsConfig,
-    customerReturnDetailsEdit: customerReturnDetailsEditConfig,
     customerDraftReturn: customerDraftReturnConfig,
     customerManualReturn: customerManualReturnConfig,
+    teamInvites: teamInvitesConfig,
+    ledger: ledgerConfig,
   },
 };
 

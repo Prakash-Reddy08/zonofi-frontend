@@ -16,6 +16,7 @@ import {
   CustomSvg,
   ProductDeletePopUp,
   SearchDropDown,
+  TextInputComponent,
 } from '@zonofi/shared';
 import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
@@ -65,9 +66,9 @@ export const useReactTableCell = (
                 }}
               />
             }
-            iconStyles={{
-              width: 100,
-            }}
+            // iconStyles={{
+            //   width: 100,
+            // }}
             event="hover"
             arrow={true}
             color={theme.primary}
@@ -187,13 +188,13 @@ export const useReactTableCell = (
             </TouchableOpacity>
           )}
           {headerText}
+          {extraElement && <Text> {headerExtras(extraElement)}</Text>}
           {isSortable && (
             <TouchableOpacity onPress={handleSort}>
               <Image style={headerStyles.sortIcon} source={{ uri: sortIcon }} />
             </TouchableOpacity>
           )}
         </Text>
-        {extraElement && <Text> {headerExtras(extraElement)}</Text>}
       </View>
     );
   };
@@ -257,14 +258,7 @@ export const useReactTableCell = (
           />
         );
       case 'cfaCustomersListOptions':
-        return (
-          <CfaCustomersListOptions
-            uploadIcon={value.uploadIcon}
-            searchLargeIcon={value.searchLargeIcon}
-            navigate={value.navigate}
-            onClickUploadFile={value.onClickUploadFile}
-          />
-        );
+        return <CfaCustomersListOptions options={value} />;
       case 'customerListActions':
         return (
           <CustomerListActions
@@ -317,6 +311,7 @@ export const useReactTableCell = (
             <AddToCart
               selectedOrder={value}
               keyboardItemMetaData={value?.keyboardItemMetaData}
+              defaultMOQ={value?.defaultMOQ}
             />
           </View>
         ) : null;
@@ -338,11 +333,14 @@ export const useReactTableCell = (
           </View>
         );
       case 'dropdown':
-        return value.list ? (
+        return value.list && (!value.hide) ? (
           <SearchDropDown
             optionList={value.list}
+            borderless={value.borderless}
             initialValue={value.selectedValue || value.list[0]}
             disableSearch={value?.disable}
+            disabled={value?.disabledClick}
+            onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
           />
         ) : null;
       case 'textinput':
@@ -352,25 +350,19 @@ export const useReactTableCell = (
               paddingVertical: 5,
               paddingHorizontal: 3,
               borderRadius: 4,
-              borderColor: theme.dropDown.borderColor,
+              borderColor: value?.disable ? 'transparent': theme.dropDown.borderColor,
               borderWidth: 1,
             }}
           >
-            <TextInput
+            <TextInputComponent
+              disable={value?.disable}
               defaultValue={value?.default}
               placeholder={value?.placeHolder}
               placeholderTextColor={theme.input.placeHolder}
-              style={{
-                width: '100%',
-                color: theme.text.primary,
-                fontSize: 16,
-                ...theme.fontConfig.regular,
-                textAlign: alignment === 'flex-end' ? 'right' : 'left',
-              }}
-              onBlur={(e) =>
-                value.handleChange &&
-                value.handleChange(e.nativeEvent.text, data?.row.original?.id)
-              }
+              handleChange={value?.handleChange}
+              data={data}
+              type={value?.type}
+              alignment={alignment}
             />
           </View>
         );
@@ -380,6 +372,7 @@ export const useReactTableCell = (
             optionList={value.list}
             initialValue={value.selectedValue || value.list[0]}
             onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
+            disableSearch={value?.disable}
           />
         ) : (
           <View

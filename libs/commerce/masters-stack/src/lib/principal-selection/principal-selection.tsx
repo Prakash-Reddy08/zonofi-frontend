@@ -9,18 +9,14 @@ import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
   ThemeContext,
-  getConfigValue,
-  Environment,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   CustomerSummaryResponse,
   PrincipalInvite,
-  dispatch,
   getLinkedWorkspaces,
   getSelectedPrincipal,
   getWorkspaceId,
-  updateSelectedPrincipal,
   useAppSelector,
   useLazyGetCustomerSummaryQuery,
   useLazyGetPrincipalInviteQuery,
@@ -37,7 +33,6 @@ export const PrincipalSelectionScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
-  const isPharma = useGetConnectedPOD() === 'pharmConnect';
 
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
@@ -60,6 +55,7 @@ export const PrincipalSelectionScreen = () => {
   }, [fetchPrincipalInvitesResponse]);
 
   const currentTheme = useContext(ThemeContext);
+  const connectedPOD = useGetConnectedPOD();
   const { theme } = currentTheme;
   React.useEffect(() => {
     const getPrincipal = async () => {
@@ -105,7 +101,7 @@ export const PrincipalSelectionScreen = () => {
           styles['header'],
           {
             backgroundColor: theme.principalHeader.background,
-            justifyContent: isPharma ? 'space-between' : 'flex-start',
+            justifyContent: 'space-between'
           },
         ]}
       >
@@ -130,12 +126,12 @@ export const PrincipalSelectionScreen = () => {
             View transaction details for individual principal
           </Text>
         </View>
-        {isPharma && (
-          <Image
-            source={{ uri: SVGS.PharmaIcon }}
-            style={styles['imageStyle']}
-          />
-        )}
+
+        <Image
+          source={{ uri: connectedPOD.pod === 'pharmConnect' ? SVGS.PharmConnectIcon : "" }}
+          style={styles['imageStyle']}
+        />
+
       </View>
       <View
         style={[

@@ -1,15 +1,15 @@
-import { ColumnConfig, CfaReturnDetailsEditColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CfaReturnDetailsColumnKey } from '@zonofi/shared';
 
-export const cfaReturnDetailsEditConfig: Record<
-  CfaReturnDetailsEditColumnKey,
+export const principalReturnDetailsConfig: Record<
+  CfaReturnDetailsColumnKey,
   ColumnConfig
 > = {
   batchNumber: {
     name: 'Batch Number',
-    field: 'dropdown',
   },
   title: {
     name: 'Product Title & SKU Code',
+    field: 'multiLine',
   },
   pts: {
     name: 'P. PTS',
@@ -20,13 +20,14 @@ export const cfaReturnDetailsEditConfig: Record<
     name: 'Invoice Number',
   },
   categoryExpiry: { name: 'Category & Expiry', field: 'multiLine' },
+  type: { name: 'Type', sortField: '' },
   quantity: {
     name: 'Qty',
     alignment: 'flex-end',
     sortField: 'qty',
-    field: 'textinput',
   },
-  type: { name: 'Type', field: 'dropdown', sortField: '' },
-  status: { name: 'Status', field: 'dropdown' },
-  actions: { name: '' },
+  status: { name: 'Status' },
+  cfaRemarks: {
+    name: 'CFA Remarks',
+  },
 };

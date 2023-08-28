@@ -124,25 +124,47 @@ interface ProductVariant {
 export interface CreateReturnRequest {
   sellerWorkspace: string;
   customerId: string;
-  cfaId: string;
+  cfaId?: string;
   importSource: string;
   orderPlacedAt: string;
+  returnOrderId?: number;
   lines: CreateReturnLine[];
 }
 
 export interface CreateReturnData {
-  id: string;
+  id: number | string;
+  returnOrderLineId?: number;
   batches?: BatchSearchResponse[];
   selectedBatch: BatchSearchResponse;
-  productVariant: { id: number; sku: string; name: string };
+  productVariant: {
+    listPrice?: any; id: number; sku: string; name: string 
+};
   selectedInvoice?: InvoiceLine;
   quantity: number;
   deleted: boolean;
-  type?: string;
+  returnType?: string;
   status?: string;
+  cfaType?: string;
+  comments?: Comment[];
+
+  // for splitting
+  isParent?: boolean; // can be removed
+  childCount?: number;
+  isChild?: boolean;
+  isLastChild?: boolean;
+  parentIndex?: number;
+  childIds?: string[];
+}
+
+export interface Comment {
+  commentId?: string;
+  comment: string;
+  userId?: string;
+  userType?: string;
 }
 
 export interface CreateReturnLine {
+  returnOrderLineId?: number;
   productVariantId: number;
   sku?: string;
   invoiceId?: string;
@@ -151,11 +173,14 @@ export interface CreateReturnLine {
   quantity: number;
   invoiceNumber?: string;
   category: string;
+  returnType?: string;
+  status?: string;
+  comments?: Comment[];
 }
 
 export interface ReturnOrder {
   id: number;
-  documentDate: null;
+  documentDate?: string;
   customerId: string;
   status: string;
   createdBy: string;
@@ -174,13 +199,14 @@ export interface ReturnOrder {
   totalQuantity: number;
   importSource: string;
   lines: ReturnOrderLine[];
+  customerName:string;
 }
 
 export interface ReturnOrderLine {
   batchNumber: string;
   batchId: string;
   cfaType: string | null;
-  remarks: string[];
+  remarks: Comment[];
   expiryDate: string;
   category: string;
   createdAt: string;
@@ -188,28 +214,16 @@ export interface ReturnOrderLine {
   quantity: number;
   erpOrderNumber: string;
   sku: string;
-  lines: ReturnLine[];
   productVariant?: ProductVariant;
   unitPrice: string;
   invoiceLineSummary: invoiceLineSummary;
-}
-
-export interface ReturnLine {
-  batchId: string;
-  cfaType: null;
-  category: string;
-  createdAt: Date;
-  updatedAt: Date;
-  quantity: number;
-  erpOrderNumber: null;
-  sku: null;
-  status: string;
+  returnType?: string;
+  status?: string;
   returnOrderId: number;
-  unitPrice: number;
   linePrice: number;
   id: number;
   productVariantId: number;
-  productVariant: ProductVariant;
+  invoiceNumber?: string;
 }
 
 interface ProductVariant {
@@ -237,6 +251,7 @@ export interface FetchReturnOrdersResponse {
 export interface GetReturnOrderRequest {
   returnOrderId: string;
   includeProduct: boolean;
+  includeComments: boolean;
 }
 
 export interface FetchReturnOrderDetailsResponse {
@@ -258,8 +273,11 @@ export interface FetchReturnOrderDetailsResponse {
   taxAmount: number;
   totalQuantity: number;
   importSource: string;
-  lines?: ReturnOrderLine[];
+  lines: ReturnOrderLine[];
   invoiceLineSummary?: ReturnInvoiceLineSummary;
+  batchNumberList: string[];
+  statusList: string[];
+  customerName:string;
 }
 
 export interface ReturnInvoiceLineSummary {
@@ -282,17 +300,96 @@ export interface DeleteReturnRequest {
   returnOrderId: number;
 }
 
-export interface ApproveReturnRequest {
+export interface UpdateReturnRequest {
   sellerWorkspaceId: string;
   customerId: string;
   status: string;
   returnOrderId: number;
-  lines: ApproveReturnLine[];
+  lines: UpdateReturnLine[];
 }
 
-export interface ApproveReturnLine {
-  productVariantId: number;
+export interface UpdateReturnLine {
+  batchCode?: string;
+  category: string;
+  productVariantId?: number;
   quantity: number;
   returnType: string;
   status: string;
+  returnOrderLineId?: number;
+  batchId?: string;
+  comments?: Comment[];
+}
+
+export interface UploadReturnFileRequest {
+  customerId: string;
+  importSource: string;
+  parserType: string;
+  cfaId: string;
+}
+
+export interface UploadReturnFileResponse {
+  id: number;
+  documentDate: string;
+  customerId: string;
+  status: string;
+  createdBy: string;
+  createdByName: string;
+  userType: string;
+  subTotal: number;
+  grossTotal: number;
+  cfaId: string;
+  cfaName: string;
+  refOrderNumber: string;
+  createdAt: string;
+  updatedAt: string;
+  skucount: number;
+  taxAmount: number;
+  totalQuantity: number;
+  importSource: string;
+  lines: ReturnOrderLine[];
+  isTemplateError: boolean;
+}
+
+export interface UploadReturnFileLine {
+  batchNumber: string;
+  batchId: string;
+  cfaType: any;
+  expiryDate?: any;
+  category: any;
+  returnType: any;
+  createdAt: string;
+  updatedAt: string;
+  quantity: number;
+  erpOrderNumber: any;
+  sku: any;
+  status: string;
+  returnOrderId: number;
+  unitPrice: number;
+  linePrice: number;
+  id: number;
+  productVariantId: number;
+  productVariant: UploadReturnFileProductVariant;
+  invoiceLineSummary: InvoiceLineSummary;
+}
+
+export interface UploadReturnFileProductVariant {
+  id?: number;
+  sku?: string;
+  listPrice: number;
+  name?: string;
+}
+
+export interface InvoiceLineSummary {
+  totalQty: number;
+  totalAmount: string;
+  invoicedItem: number;
+  invoiceLines: any[];
+}
+
+export interface DownloadReturnOrderBody {
+  returnOrderId: string;
+  customerId: string;
+  includeProduct: string;
+  includeInvoice: string;
+  downloadContentType: string;
 }

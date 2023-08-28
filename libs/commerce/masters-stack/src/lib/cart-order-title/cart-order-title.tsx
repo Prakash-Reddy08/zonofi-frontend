@@ -113,8 +113,8 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
               {
                 marginHorizontal: 20,
                 borderRadius: 4,
-                height: 40,
-                width: 40,
+                height: 35,
+                width: 35,
               },
               openOptions && {
                 ...theme.filterButton.selected,
@@ -198,12 +198,20 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
       >
         {(item?.status === 'PARSING_FAILED' ||
           item?.status === 'TEMPLATE_NOT_AVAILABLE') && (
-          <Tag
-            style={theme.orderStatusTags.cancelled}
-            label={'TEMPLATE NOT FOUND'}
-            letterSpacing={true}
-            borderless={true}
-          />
+          <>
+            <Tag
+              style={theme.orderStatusTags.cancelled}
+              label={'TEMPLATE NOT FOUND'}
+              letterSpacing={true}
+              borderless={true}
+            />
+            <Tag
+              style={theme.orderStatusTags.waiting}
+              label={'TICKET CREATED'}
+              letterSpacing={true}
+              borderless={true}
+            />
+          </>
         )}
       </View>
     );

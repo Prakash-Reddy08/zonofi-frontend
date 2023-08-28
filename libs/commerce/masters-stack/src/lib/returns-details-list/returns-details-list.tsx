@@ -4,49 +4,107 @@ import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
-  ExpiredReturnType,
-  NotExpiredReturnType,
+  ReturnOrderLineStatusEnum,
   ThemeContext,
+  colors,
   getFormattedAmount,
 } from '@zonofi/shared';
-import { View, Text, StyleSheet, Image } from 'react-native';
-import { ReturnOrderLine } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { View, Text, Image } from 'react-native';
+import { CreateReturnData } from '@zonofi/seller-rtk-store';
+import {
+  getReturnRowStyle,
+  getReturnType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import moment from 'moment';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
+import { Divider } from 'react-native-paper';
 
 /* eslint-disable-next-line */
 export interface ReturnsDetailsListProps {
-  data: ReturnOrderLine[];
-  isEdit: boolean;
+  data: CreateReturnData[];
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate?: (id: number) => void;
+  isCfa?: boolean;
+  isPrincipal?: boolean;
+  status?: string;
 }
 
 export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
   data,
-  isEdit,
   setSortBy,
   sortDirection,
   setSortDirection,
   columnConfig,
   handleNavigate,
+  isCfa = false,
+  isPrincipal = false,
+  status,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [openDrawer, setOpenDrawer] = useState(false);
   const [productId, setProductId] = useState(0);
 
-  const getRowCellDataMap = (returns: ReturnOrderLine[]) => {
+  const getLineStatus = (status: string) => {
+    let text = isCfa ? '-' : '',
+      color = theme.text.primary,
+      image = null;
+    switch (status) {
+      case ReturnOrderLineStatusEnum.Accepted:
+        text = 'Accepted';
+        color = theme.status.success;
+        image = SVGS.AcceptTick;
+        break;
+      case ReturnOrderLineStatusEnum.Rejected:
+        text = 'Rejected';
+        color = theme.status.danger;
+        image = SVGS.RejectCross;
+        break;
+      default:
+        break;
+    }
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {!_.isNull(image) ? (
+          <Image source={{ uri: image, height: 12, width: 12 }} />
+        ) : null}
+        <Text
+          style={{
+            ...theme.fontConfig.bold,
+            fontSize: 10,
+            color: color,
+            lineHeight: 16,
+          }}
+        >
+          {text}
+        </Text>
+      </View>
+    );
+  };
+
+  const getRowCellDataMap = (returns: CreateReturnData[]) => {
     return returns.map((item) => {
       return {
-        batchNumber: item?.batchNumber,
+        batchNumber:
+          isCfa ||
+          isPrincipal ||
+          ['DRAFT', 'SUBMITTED'].includes(status || '') ||
+          item.isParent
+            ? [
+                item?.selectedBatch?.batchCode,
+                item?.selectedBatch?.id !== '' ? getLineStatus(item?.status || '') : '',
+              ]
+            : [
+                item?.selectedBatch?.batchCode,
+                item?.selectedBatch?.id !== '' ? getLineStatus(item?.status || '') : '',
+              ],
         title: [
-          item?.productVariant?.name,
+          item?.productVariant?.name ?? '-',
           <Text
             style={{
               fontSize: 14,
@@ -55,39 +113,97 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
               padding: 0,
               margin: 0,
               marginBottom: 3,
-              textDecorationLine: 'underline',
+              // textDecorationLine: 'underline',
             }}
-            onPress={() => {
-              setProductId(item?.productVariant?.id || 0);
-              setOpenDrawer(true);
-            }}
+            // onPress={() => {
+            //   setProductId(item?.productVariant?.id || 0);
+            //   setOpenDrawer(true);
+            // }}
           >
-            {item?.productVariant?.sku}
+            {item?.productVariant?.sku ?? "-"}
           </Text>,
         ],
-        quantity: item?.quantity,
-        expiryDate: '-',
-        invoiceNumber:
-          item?.invoiceLineSummary?.invoiceLines?.[0]?.invoiceNumber ?? '-',
-        pts: getFormattedAmount(Number(item?.unitPrice)),
+        quantity: item?.selectedBatch?.id !== '' ? item?.quantity : '-',
+        expiryDate: item?.selectedBatch?.expiryDate
+          ? moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')
+          : '-',
+        invoiceNumber: item?.selectedInvoice?.invoiceNumber ?? '-',
+        pts:
+          item?.selectedBatch?.id !== ''
+            ? getFormattedAmount(Number(item?.selectedBatch?.listPrice))
+            : '-',
         category:
-          item?.category === 'expired' ? (
-            <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+          item?.selectedBatch?.id !== '' ? (
+            item?.selectedBatch.category === 'expired' ? (
+              <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+            ) : (
+              'Not Expired'
+            )
           ) : (
-            'Not Expired'
+            '-'
           ),
-        cfaType: !_.isEmpty(item?.cfaType) ? item?.cfaType : '-',
-        cfaRemarks: '-',
+        cfaRemarks:
+          item?.selectedBatch?.id !== ''
+            ? !item.isParent
+              ? item?.comments?.length
+                ? item?.comments[0]?.comment
+                : '-'
+              : null
+            : '-',
         categoryExpiry: [
-          item?.category === 'expired' ? (
-            <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+          item?.selectedBatch?.id !== '' ? (
+            item?.selectedBatch?.category === 'expired' ? (
+              <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+            ) : (
+              'Not Expired'
+            )
           ) : (
-            'Not Expired'
+            '-'
           ),
-          <Text style={{ fontSize: 12 }}>
-            {moment(item?.expiryDate).format('DD/MM/YYYY')}
-          </Text>,
+          item?.selectedBatch?.id !== '' ? (
+            <Text style={{ fontSize: 12 }}>
+              {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
+            </Text>
+          ) : (
+            ''
+          ),
         ],
+        type: item?.selectedBatch?.id !== '' ? !['DRAFT', 'SUBMITTED'].includes(status || '')
+          ? getReturnType(item?.returnType || '')
+          : '-' : '-',
+        status: item?.selectedBatch?.id !== '' ? !['DRAFT', 'SUBMITTED'].includes(status || '')
+          ? getLineStatus(item?.status || '')
+          : '-' : '-',
+        isParent: item.isParent,
+        childCount: item.childCount,
+        isChild: item.isChild,
+        isLastChild: item.isLastChild,
+        parentIndex: item.parentIndex,
+        style: getReturnRowStyle(item),
+        footer:
+          isCfa && item.comments?.length ? (
+            <View>
+              <Divider
+                style={{
+                  height: 1,
+                  backgroundColor: colors.gray.opacity10,
+                  marginVertical: 2,
+                }}
+              />
+              <Text
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: 10,
+                  color: colors.gray.primary,
+                }}
+              >
+                {`CFA Comment: `}
+                <Text style={{ color: theme.text.primary }}>
+                  {item.comments[0].comment}
+                </Text>
+              </Text>
+            </View>
+          ) : null,
       };
     });
   };
@@ -100,6 +216,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     SVGS.SortIcon,
     handleNavigate
   );
+
   return (
     <View style={{ flex: 1, height: '90vh' }}>
       <AllInclusiveTable
@@ -118,12 +235,4 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     </View>
   );
 };
-const styles = StyleSheet.create({
-  textWrapper: {
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'flex-start',
-    alignItems: 'flex-start',
-  },
-});
 export default ReturnsDetailsList;

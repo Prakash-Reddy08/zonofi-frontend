@@ -28,12 +28,12 @@ export type ColumnKey =
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
   | 'title'
-  | 'quantity'
   | 'expiryDate'
   | 'invoiceNumber'
   | 'pts'
   | 'category'
-  | 'cfaType'
+  | 'type'
+  | 'quantity'
   | 'cfaRemarks';
 
 export type CfaReturnDetailsEditColumnKey =
@@ -55,11 +55,12 @@ export type CfaReturnDetailsColumnKey =
   | 'pts'
   | 'categoryExpiry'
   | 'type'
-  | 'status';
-
+  | 'status'
+  | 'cfaRemarks';
 export type CustomerReturnsAllColumnKey =
   | 'returnOrderNo'
   | 'erpOrderNumber'
+  | 'returnCoNo'
   | 'date'
   | 'status'
   | 'returnAmt'
@@ -70,6 +71,7 @@ export type CustomerReturnsAllColumnKey =
 export type CfaReturnsAllColumnKey =
   | 'returnOrderNo'
   | 'erpOrderNumber'
+  | 'returnCoNo'
   | 'date'
   | 'status'
   | 'returnAmt'
@@ -90,6 +92,8 @@ export type TrackPOColumnKey =
   | 'invoicedItems'
   | 'invoicedValue'
   | 'orderedBy';
+
+export type TeamInvitesColumnKey = 'user' | 'role' | 'divisionsCFALocation';
 
 export type PrincipalOrdersColumnKey =
   | 'orderNo'
@@ -363,6 +367,14 @@ export type CustomerDraftReturnColumnKey =
   | 'category'
   | 'quantity';
 
+export type LedgerColumnKey =
+  | 'documentNumber'
+  | 'date'
+  | 'documentType'
+  | 'credited'
+  | 'debited'
+  | 'balance';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -386,14 +398,16 @@ export type TableKey =
   | 'upiIds'
   | 'customerReturns'
   | 'cfaReturns'
+  | 'principalReturns'
+  | 'principalReturnDetails'
   | 'cfaReturnDetails'
-  | 'cfaReturnDetailsEdit'
   | 'cfaDraftReturn'
   | 'cfaManualReturn'
   | 'customerReturnDetails'
-  | 'customerReturnDetailsEdit'
   | 'customerDraftReturn'
-  | 'customerManualReturn';
+  | 'customerManualReturn'
+  | 'teamInvites'
+  | 'ledger';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -416,12 +430,12 @@ export interface ColumnConfig {
   isAdditional?: boolean;
   isActionable?: boolean;
   alignment?:
-    | 'flex-start'
-    | 'flex-end'
-    | 'center'
-    | 'space-between'
-    | 'space-around'
-    | 'space-evenly';
+  | 'flex-start'
+  | 'flex-end'
+  | 'center'
+  | 'space-between'
+  | 'space-around'
+  | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
   isCheckboxField?: boolean;
@@ -451,17 +465,17 @@ export interface SharedContext {
 export interface Font {
   fontFamily: string;
   fontWeight:
-    | 'normal'
-    | 'bold'
-    | '100'
-    | '200'
-    | '300'
-    | '400'
-    | '500'
-    | '600'
-    | '700'
-    | '800'
-    | '900';
+  | 'normal'
+  | 'bold'
+  | '100'
+  | '200'
+  | '300'
+  | '400'
+  | '500'
+  | '600'
+  | '700'
+  | '800'
+  | '900';
 }
 
 export interface PaymentErrorBottomSheetModalRef {

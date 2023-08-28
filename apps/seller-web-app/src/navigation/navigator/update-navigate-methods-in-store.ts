@@ -71,10 +71,28 @@ export const useUpdateNavigateMethodsInStore = () => {
             ALL_ROUTES.MANUAL_RETURN
         );
       } else if (userType === 'cfa') {
-        return navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN, {
+        return navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER, {
           state: { parentPath: location.pathname },
         });
       }
+    },
+    navigateToCustomerCreateManualReturn: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN);
+    },
+    navigateToCreateUploadReturn: () => {
+      if (userType === 'distributor') {
+        return navigate(
+          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+            ALL_ROUTES.UPLOAD_RETURN
+        );
+      } else if (userType === 'cfa') {
+        return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER, {
+          state: { parentPath: location.pathname },
+        });
+      }
+    },
+    navigateToCustomerCreateUploadReturn: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN);
     },
   };
 

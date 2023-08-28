@@ -178,6 +178,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         upc: data?.upcCode ?? '-',
         PTR: data?.PTR ?? 0,
         stock: data?.stock,
+        ZINS: data?.ZINS
       });
     }
   }, [submitResponse?.data?.products]);
@@ -384,6 +385,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                       selectedOrder={
                         submitResponse.data.products[0].productVariants[0]
                       }
+                      defaultMOQ={submitResponse?.data?.products?.[0]?.productVariants?.[0]?.promotions?.[0]?.minQtyASC}
                     />
                   </View>
                 </View>
