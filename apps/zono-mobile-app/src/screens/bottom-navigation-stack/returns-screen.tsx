@@ -91,9 +91,6 @@ export const ReturnsScreen: React.FC<
       getSelectedFilterValues(appliedFilters, key);
 
     const handleSearchAndReturns = () => {
-      // if (!selectedPrincipal.sellerId || !page) {
-      //   return;
-      // }
       const selectedImportSources = getSelectedValues(
         ListInputItemOptions.returnType
       );
@@ -121,10 +118,8 @@ export const ReturnsScreen: React.FC<
         searchKeyword: searchTerm,
         sortBy: sortField?.field,
         sortDirection: sortField?.direction,
-        customerId: '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
-        userType: 'C',
-        // customerId: selectedPrincipal.inviteId,
-        // userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
+        customerId: selectedPrincipal.inviteId,
+        userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
         filters: filters,
         startDate: moment(dateSelectionRange?.startDate?.toString()).format(
           'YYYY-MM-DD'
@@ -135,8 +130,7 @@ export const ReturnsScreen: React.FC<
       };
       if (searchTerm.length === 0 || searchTerm.length > 2) {
         fetch({
-          workSpaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
-          // workSpaceId: selectedPrincipal.sellerId,
+          workSpaceId: selectedPrincipal.sellerId,
           body: body,
           dispatchFilters: Object.keys(appliedFilters)?.length === 0,
         });
@@ -170,13 +164,6 @@ export const ReturnsScreen: React.FC<
     }
   };
 
-  console.log(
-    'response => ',
-    response.data?.returnOrders,
-    response.isLoading,
-    response.isError,
-    searchTerm
-  );
   
   return (
     <SafeAreaView
@@ -257,7 +244,6 @@ export const ReturnsScreen: React.FC<
               }}
             />
           )}
-          // ListEmptyComponent={onEmptyList}
           onEndReachedThreshold={0.001}
           onEndReached={onListEnd}
         />
