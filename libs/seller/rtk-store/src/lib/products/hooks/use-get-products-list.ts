@@ -14,6 +14,7 @@ import {
 } from '../../orders';
 import { useAppSelector } from '../../root';
 import { FetchProductsParams, Products, ProductVariants } from '../model';
+import { SortDirection } from '../../helpers';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
@@ -38,8 +39,10 @@ export const useGetProductsList = ({
   const [skuCode, setSkuCode] = useState('');
   const [pageSize, setPageSize] = useState(pagination);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
-  const [sortDirection, setSortDirection] = useState('ASC');
-  const [sortBy, setSortBy] = useState('');
+  const [sortDirection, setSortDirection] = useState<SortDirection>(
+    SortDirection.ASCENDING
+  );
+  const [sortBy, setSortBy] = useState('price');
   const [activeResponse, setActiveResponse] = useState<Products>();
 
   useFocusEffect(
@@ -51,6 +54,14 @@ export const useGetProductsList = ({
   useEffect(() => {
     setResponse(fetchProductsResponse);
   }, [fetchProductsResponse]);
+
+  useEffect(() => {
+    getProducts();
+  }, [appliedFilters, sortDirection]);
+
+  const toggleSort = (sortDirection: SortDirection) => {
+    setSortDirection(sortDirection);
+  };
 
   const getData = (
     filter: {
@@ -225,5 +236,5 @@ export const useGetProductsList = ({
     }
   };
 
-  return { productsData };
+  return { productsData, toggleSort, sortDirection };
 };

@@ -1,0 +1,143 @@
+import React from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import Icon from 'react-native-easy-icon';
+import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import { SelectedFilterInput, Strings } from '../constants';
+
+interface FilterSelectionSideViewProps {
+  listInputItemOptions?: ListInputItemOptions[];
+  stringInputItemOptions?: StringInputItemOptions[];
+  selectedListInput: SelectedFilterInput;
+  updateSelectedListInput: (val: SelectedFilterInput) => void;
+}
+export const FilterSelectionSideView: React.FC<
+  FilterSelectionSideViewProps
+> = ({
+  listInputItemOptions,
+  stringInputItemOptions,
+  selectedListInput,
+  updateSelectedListInput,
+}) => {
+  const totalFilterOptions = [
+    ...stringInputItemOptions,
+    ...listInputItemOptions,
+  ];
+
+  React.useEffect(() => {
+    const temp = [...viewedFilters];
+    if (!temp.includes(selectedListInput.list))
+      temp.push(selectedListInput.list);
+    if (!temp.includes(selectedListInput.string))
+      temp.push(selectedListInput.string);
+    setViewedFilters(temp);
+  }, [selectedListInput]);
+
+  const [viewedFilters, setViewedFilters] = React.useState<
+    (ListInputItemOptions | StringInputItemOptions)[]
+  >([]);
+
+  return (
+    <View style={[globalStyles.flexColumn, globalStyles.flex40Percent]}>
+      <TouchableOpacity
+        style={[
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pV12,
+          globalStyles.pH16,
+          {
+            backgroundColor: selectedListInput.sort
+              ? colors['lightTheme'].brandiesBlue10PercentOpacity
+              : 'transparent',
+          },
+        ]}
+        onPress={() => {
+          updateSelectedListInput({
+            list: undefined,
+            string: undefined,
+            sort: true,
+          });
+        }}
+      >
+        <Text
+          style={[
+            globalStyles.poppinSemiBold16,
+            { color: colors['lightTheme'].grey },
+          ]}
+        >
+          {Strings.SORT}
+        </Text>
+        <Icon name="dot-single" type="entypo" color="red" size={32} />
+      </TouchableOpacity>
+      <Text
+        style={[
+          globalStyles.poppinSemiBold12,
+          globalStyles.mT24,
+          globalStyles.pH16,
+          { color: colors['lightTheme'].grey },
+        ]}
+      >
+        {Strings.FILTERS}
+      </Text>
+
+      {
+        //@ts-ignore
+        <BottomSheetFlatList
+          data={totalFilterOptions}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              onPress={() => {
+                //@ts-ignore
+                if (stringInputItemOptions.includes(item)) {
+                  const stringItem = item as StringInputItemOptions;
+                  updateSelectedListInput({
+                    list: undefined,
+                    string: stringItem,
+                    sort: false,
+                  });
+                } else {
+                  const listItem = item as ListInputItemOptions;
+                  updateSelectedListInput({
+                    string: undefined,
+                    list: listItem,
+                    sort: false,
+                  });
+                }
+              }}
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.pV12,
+                globalStyles.pL16,
+                {
+                  backgroundColor: (
+                    _.isUndefined(selectedListInput.string)
+                      ? item === selectedListInput.list
+                      : item === selectedListInput.string
+                  )
+                    ? colors['lightTheme'].brandiesBlue10PercentOpacity
+                    : 'transparent',
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold16,
+                  { color: colors['lightTheme'].grey },
+                ]}
+              >
+                {item}
+              </Text>
+              {viewedFilters.includes(item) && (
+                <Icon name="dot-single" type="entypo" color="red" size={32} />
+              )}
+            </TouchableOpacity>
+          )}
+        />
+      }
+    </View>
+  );
+};

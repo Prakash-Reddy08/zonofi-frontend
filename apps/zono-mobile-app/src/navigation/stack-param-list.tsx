@@ -14,7 +14,8 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
  */
 export type AuthStackParamList = {
   LoginScreen: undefined;
-  OtpScreen: { mobileNumber: string };
+  OtpScreen: { inputValue: string; isMobile: boolean };
+  CustomerMobileOnboardingScreen: { email: string };
 };
 
 /**
@@ -245,7 +246,7 @@ export type OrderStackNavProps<T extends keyof OrderStackParamList> = {
 };
 
 export type ReturnStackParamList = {
-  ReturnDetailsScreen: undefined;
+  ReturnDetailsScreen: { id: number };
 };
 
 export type ReturnStackNavProps<T extends keyof ReturnStackParamList> = {

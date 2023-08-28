@@ -49,3 +49,18 @@ export interface FilterInputs {
   stringInputItem?: StringInputItem | object;
   calendarInputItem?: StringInputItem | object;
 }
+
+export interface ValidationResult {
+  error?: string;
+  success: boolean;
+}
+
+export interface InputValueResult {
+  isValid: boolean;
+  result: ValidationResult[];
+  value: string;
+}
+
+export interface AnimatedTextInputRef {
+  getTextValue: () => string;
+}

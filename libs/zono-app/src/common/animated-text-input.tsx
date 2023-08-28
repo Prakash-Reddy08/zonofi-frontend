@@ -1,0 +1,241 @@
+import React, { Ref, forwardRef } from 'react';
+import {
+  Pressable,
+  StyleProp,
+  Text,
+  TextInput,
+  View,
+  ViewStyle,
+  TextProps,
+} from 'react-native';
+import Animated, {
+  Easing,
+  interpolate,
+  useAnimatedProps,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { colors, globalStyles } from '../styles';
+import { ValidationRule, useInput } from '../helpers';
+import { AnimatedTextInputRef, InputKeyboardType } from '../types';
+import { TextInputMaskOptionProp } from 'react-native-masked-text';
+import _ from 'lodash';
+
+interface AnimatedTextInputProps {
+  label: string;
+  value?: string;
+  validationRules?: ValidationRule[];
+  prefix?: string;
+  maxLength?: number;
+  keyboardType?: InputKeyboardType;
+  disabled?: boolean;
+  pasteDisabled?: boolean;
+  onChangeText?: (text: string) => void;
+  onValidate?: (isValid: boolean, text: string) => void;
+  mask?: TextInputMaskOptionProp;
+  maskType?: string;
+  editable?: boolean;
+  autofocus?: boolean;
+  width?: number;
+  displayError?: boolean;
+  onSubmitEditing?: () => void;
+  containerStyle?: StyleProp<ViewStyle>[];
+}
+
+export const AnimatedTextInput = forwardRef(
+  (props: AnimatedTextInputProps, ref: Ref<AnimatedTextInputRef>) => {
+    const {
+      label,
+      value = '',
+      prefix = '',
+      maxLength,
+      keyboardType,
+      pasteDisabled = false,
+      onChangeText,
+      mask,
+      maskType,
+      validationRules = [],
+      onValidate,
+      disabled = false,
+      editable = true,
+      autofocus = false,
+      width,
+      displayError = true,
+      onSubmitEditing,
+      containerStyle = [],
+    } = props;
+
+    const animatedShared = useSharedValue(0);
+
+    const [heights, setHeights] = React.useState({
+      containerHeight: 0,
+      labelHeight: 0,
+    });
+
+    const onFocus = () => {
+      animatedShared.value = withTiming(1, {
+        duration: 250,
+        easing: Easing.linear,
+      });
+      textRef.current.focus();
+    };
+
+    const onBlur = () => {
+      animatedShared.value = withTiming(0, {
+        duration: 250,
+        easing: Easing.linear,
+      });
+      textRef.current.blur();
+    };
+
+    const animatedStyle = {
+      animatedText: useAnimatedStyle(() => {
+        let topVal = heights.containerHeight / 2 - heights.labelHeight / 2 + 12;
+        return {
+          top: interpolate(animatedShared.value, [0, 1], [topVal, -6]),
+          fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
+          fontFamily:
+            animatedShared.value === 0
+              ? globalStyles.poppinRegular16.fontFamily
+              : globalStyles.poppinBold10.fontFamily,
+          fontWeight:
+            animatedShared.value === 0
+              ? globalStyles.poppinRegular16.fontWeight
+              : globalStyles.poppinBold10.fontWeight,
+        };
+      }),
+    };
+
+    const [text, setText] = React.useState(value);
+    const [focus, setFocus] = React.useState(!_.isEmpty(prefix));
+    const { checkValue } = useInput();
+    const [errors, setErrors] = React.useState('');
+    const validate = (isValid: boolean, text: string) => {
+      if (!_.isUndefined(onValidate)) {
+        onValidate(isValid, text);
+      }
+    };
+
+    const textRef = React.useRef<TextInput>(null);
+
+    React.useEffect(() => {
+      if (autofocus) {
+        onFocus();
+      }
+    }, [autofocus]);
+
+    const getTextValue = () => {
+      return text;
+    };
+
+    React.useImperativeHandle(ref, () => ({ getTextValue }));
+    return (
+      <View
+        onLayout={(event) => {
+          setHeights({
+            containerHeight: event.nativeEvent.layout.height,
+            ...heights,
+          });
+        }}
+        style={[...containerStyle, globalStyles.mT2]}
+      >
+        <View
+          style={[
+            globalStyles.flexRowAlCenter,
+            globalStyles.width100,
+            globalStyles.p12,
+            globalStyles.borderSolid,
+            globalStyles.borderRd8,
+            {
+              borderColor:
+                errors.length > 0
+                  ? colors['lightTheme'].darkRed
+                  : colors['lightTheme'].black,
+            },
+          ]}
+        >
+          {prefix && textRef?.current?.isFocused() && (
+            <Text
+              style={[
+                globalStyles.poppinRegular16,
+                globalStyles.mR8,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {prefix}
+            </Text>
+          )}
+          <TextInput
+            ref={textRef}
+            onSubmitEditing={onSubmitEditing}
+            value={text}
+            onChangeText={(text) => {
+              if (!_.isUndefined(onChangeText)) {
+                onChangeText(text);
+              }
+              checkValue(
+                text,
+                mask,
+                maskType,
+                setText,
+                undefined,
+                validationRules,
+                [],
+                setErrors,
+                validate
+              );
+            }}
+            style={[
+              globalStyles.poppinRegular16,
+              globalStyles.flex1,
+              {
+                color: colors['lightTheme'].textPrimary,
+              },
+            ]}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            maxLength={maxLength}
+            keyboardType={keyboardType}
+            editable={editable}
+          />
+        </View>
+        {displayError && errors.length > 0 && (
+          <Text
+            style={[
+              globalStyles.poppinRegular12,
+              globalStyles.alignSelfCenter,
+              globalStyles.mT8,
+              { color: colors['lightTheme'].red },
+            ]}
+          >
+            {errors}
+          </Text>
+        )}
+        <Pressable onPress={onFocus} style={{ position: 'absolute' }}>
+          <Animated.Text
+            style={[
+              animatedStyle.animatedText,
+              {
+                backgroundColor: 'white',
+                left: 12,
+                color:
+                  errors.length > 0
+                    ? colors['lightTheme'].darkRed
+                    : colors['lightTheme'].textPrimary,
+              },
+            ]}
+            onLayout={(event) => {
+              setHeights({
+                labelHeight: event.nativeEvent.layout.height,
+                ...heights,
+              });
+            }}
+          >
+            {label}
+          </Animated.Text>
+        </Pressable>
+      </View>
+    );
+  }
+);

@@ -6,6 +6,7 @@ import {
   AnimatedSearchBar,
   ProductsInfoCard,
   ProductsScreenHeader,
+  RNSmartFilter,
   SchemesInfoCard,
   ScrollCarousel,
   SearchView,
@@ -25,6 +26,8 @@ import {
   getActivePOOrderLines,
   getSearchKey,
   updateSearchKey,
+  ListInputItemOptions,
+  StringInputItemOptions,
   useGetProductsList,
   useGetProductsListMutation,
   useGetSchemesList,
@@ -37,6 +40,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 enum ListTypeEnum {
   PRODUCTS = 'PRODUCTS',
@@ -58,6 +62,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   const x = useSharedValue(0);
   const [swap, setSwap] = React.useState(true);
   const [selectedTab, setSelectedTab] = React.useState(0);
+
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
   const searchKey = useAppSelector(getSearchKey);
@@ -92,7 +97,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
     setSwap(true);
   };
 
-  const { productsData } = useGetProductsList({
+  const { productsData, toggleSort, sortDirection } = useGetProductsList({
     fetchProducts,
     fetchProductsResponse,
     pageNo: pageNo.products,
@@ -103,6 +108,13 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
     fetchSchemesResponse,
     pageNo: pageNo.schemes,
   });
+  // ref
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+
+  // callbacks
+  const handlePresentModalPress = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
 
   const handleEndReached = (listType: string) => {
     if (listType === ListTypeEnum.PRODUCTS) {
@@ -180,6 +192,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
             onNextClick={onNextClick}
             onPressSearchBar={setSwapFalse}
             x={x}
+            onPressFilter={handlePresentModalPress}
           />
         )}
       </View>
@@ -284,6 +297,21 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           }
         />
       )}
+      <RNSmartFilter
+        ref={bottomSheetModalRef}
+        stringInputItemOptions={[StringInputItemOptions.skuCode]}
+        listInputItemOptions={[
+          ListInputItemOptions.status,
+          ListInputItemOptions.divisions,
+          ListInputItemOptions.collections,
+          ListInputItemOptions.cfaInventory,
+          ListInputItemOptions.stockLevel,
+          ListInputItemOptions.cfa,
+          ListInputItemOptions.schemeType,
+        ]}
+        sortDirection={sortDirection}
+        toggleSort={toggleSort}
+      />
     </SafeAreaView>
   );
 };

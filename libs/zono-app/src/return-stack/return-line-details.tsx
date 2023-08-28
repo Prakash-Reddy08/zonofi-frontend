@@ -1,0 +1,70 @@
+import React from 'react';
+import { DetailsItemList } from '../common';
+import { Strings } from '../constants';
+import { getFormattedAmount } from '../helpers';
+import moment from 'moment';
+import { AllReturnTypes, CategoryEnum } from '../types';
+import { colors } from '../styles';
+
+interface ReturnLineDetailsProps {
+  pts: number;
+  quantity: number;
+  expiryDate: string;
+  category: string;
+  returnType: string;
+  invoiceNumber: string;
+}
+
+export const ReturnLineDetails: React.FC<ReturnLineDetailsProps> = ({
+  pts,
+  quantity,
+  expiryDate,
+  category,
+  returnType,
+  invoiceNumber,
+}) => {
+  const detailsLine1 = [
+    { header: Strings.PTS, value: getFormattedAmount(pts) },
+    { header: Strings.RETURN_QTY, value: quantity.toString() },
+    {
+      header: Strings.EXPIRY_DATE,
+      value: moment(expiryDate).format('DD/MM/YYYY'),
+    },
+  ];
+  const detailsLine2 = [
+    {
+      header: Strings.CATEGORY,
+      value: Object.entries(CategoryEnum)
+        .find((x) => x[1] === category)[0]
+        .replace(/([a-z])([A-Z])/g, '$1 $2'),
+      valueColor:
+        category === CategoryEnum.Expired
+          ? colors['lightTheme'].cherryRed
+          : colors['lightTheme'].textSecondary,
+    },
+    {
+      header: Strings.CFA_TYPE,
+      value: Object.entries(AllReturnTypes)
+        .find((x) => x[1] === returnType)[0]
+        .replace(/([a-z])([A-Z])/g, '$1 $2'),
+    },
+  ];
+  const detailsLine3 = [
+    { header: Strings.INVOICE_NUMBER, value: invoiceNumber || '-' },
+  ];
+  return (
+    <>
+      <DetailsItemList
+        list={detailsLine1}
+        separator={Strings.DOT_SEPARATOR}
+        showAtLast={true}
+      />
+      <DetailsItemList
+        list={detailsLine2}
+        separator={Strings.DOT_SEPARATOR}
+        showAtLast={true}
+      />
+      <DetailsItemList list={detailsLine3} separator={Strings.DOT_SEPARATOR} />
+    </>
+  );
+};

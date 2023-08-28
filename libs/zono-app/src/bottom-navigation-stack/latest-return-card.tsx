@@ -11,6 +11,7 @@ import {
   FileTypeEnum,
   getFormattedAmount,
   getImportSource,
+  getReturnStatus,
   titleTruncate,
 } from '../helpers';
 import { Avatar, DownloadButton } from '../common';
@@ -29,21 +30,6 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
   item,
   onPress,
 }) => {
-  const getReturnStatus = (status: string) => {
-    switch (status?.toUpperCase()) {
-      case ReturnStatusEnum.SUBMITTED:
-        return Strings.SUBMITTED;
-      case ReturnStatusEnum.APPROVED:
-        return Strings.APPROVED_BY_CFA;
-      case ReturnStatusEnum.INREVIEW:
-        return Strings.INREVIEW;
-      case ReturnStatusEnum.DRAFT:
-        return Strings.DRAFT;
-      default:
-        return status;
-    }
-  };
-
   const importSource = getImportSource(item?.importSource, FileTypeEnum.RETURN);
 
   return (

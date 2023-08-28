@@ -67,3 +67,43 @@ export enum ReturnStatusEnum {
   DRAFT = 'DRAFT',
   INREVIEW = 'IN_REVIEW',
 }
+
+export enum SchemeTypes {
+  BUYXGETY = 'buy_x_get_y_free',
+  PRODUCTDISCOUNT = 'products_percentage_discount',
+}
+
+export enum AllReturnTypes {
+  IncorrectProduct = 'IP',
+  RejectedByPolicy = 'RBP',
+  NotSold = 'NS',
+  NotReceived = 'NR',
+  Damaged = 'D',
+  NonDamaged = 'ND',
+  PurchaseReturn = 'PR',
+  NearExpiry = 'NE',
+}
+
+export enum ReturnOrderLineStatusEnum {
+  Accepted = 'ACCEPTED',
+  Rejected = 'REJECTED',
+}
+
+export enum CategoryEnum {
+  NotExpired = 'NE',
+  Expired = 'E',
+}
+
+export enum InputKeyboardType {
+  TEXT = 'default',
+  NUMBER = 'numeric',
+  EMAIL = 'email-address',
+  PHONE = 'phone-pad',
+}
+
+export enum InputErrorType {
+  ONLY_DIGITS_ALLOWED = 'ONLY_DIGITS_ALLOWED',
+  NO_SPECIAL_CHARACTERS = 'NO_SPECIAL_CHARACTERS',
+  VALID_MOBILE_NUMBER = 'VALID_MOBILE_NUMBER',
+  VALUE_REQUIRED = 'VALUE_REQUIRED',
+}

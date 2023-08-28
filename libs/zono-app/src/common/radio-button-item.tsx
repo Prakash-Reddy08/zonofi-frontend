@@ -6,15 +6,26 @@ import { AnimatedRadioButton } from './animated-radio-button';
 
 interface RadioButtonItemProps {
   text: string;
+  onPress: () => void;
+  isSelected: boolean;
 }
-export const RadioButtonItem: React.FC<RadioButtonItemProps> = ({ text }) => {
+export const RadioButtonItem: React.FC<RadioButtonItemProps> = ({
+  text,
+  onPress,
+  isSelected,
+}) => {
   const [checked, setChecked] = React.useState<boolean>(false);
 
   const handleCheckboxPress = () => {
     setChecked((prev) => {
       return !prev;
     });
+    onPress();
   };
+
+  React.useEffect(() => {
+    setChecked(isSelected);
+  }, [isSelected]);
 
   return (
     <Pressable
