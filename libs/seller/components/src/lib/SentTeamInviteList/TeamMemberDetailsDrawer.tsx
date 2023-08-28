@@ -1,7 +1,6 @@
 import {
   DrawerHeader,
   DrawerTab,
-  SVGS,
   TabNavigator,
 } from '@zonofi/commerce-design-system';
 import {
@@ -20,6 +19,7 @@ import { TeamMember } from '@zonofi/seller-rtk-store';
 import { TeamMembersDetails } from './TeamMemberDetails';
 import { Divisions } from './Divisions';
 import { RolesAndAccess } from './RolesAndAccess';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 export interface TeamMemberDetailsDrawerProps {
   open: boolean;
@@ -48,7 +48,7 @@ export const TeamMemberDetailsDrawer: React.FC<
           focused={focus}
           text="Details"
           width={45}
-          icon={focus ? <img src={SVGS.FileGreen} /> : <SVGS.FileIcon />}
+          icon={focus ? <img src={Z_SVGS.FileGreen} /> : <Z_SVGS.FileIcon />}
         />
       ),
       tabView: (
@@ -69,7 +69,7 @@ export const TeamMemberDetailsDrawer: React.FC<
           text="Divisions"
           width={62}
           icon={
-            focus ? <img src={SVGS.DivisionActive} /> : <SVGS.DivisionsIcon />
+            focus ? <img src={Z_SVGS.DivisionActive} /> : <Z_SVGS.DivisionsIcon />
           }
         />
       ),
@@ -92,9 +92,9 @@ export const TeamMemberDetailsDrawer: React.FC<
           marginLeft={-24}
           icon={
             focus ? (
-              <img src={SVGS.UserAccessActive} />
+              <img src={Z_SVGS.UserAccessActive} />
             ) : (
-              <SVGS.UserAccessIcon />
+              <Z_SVGS.UserAccessIcon />
             )
           }
           width={123}
