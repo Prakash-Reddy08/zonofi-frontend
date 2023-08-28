@@ -22,6 +22,10 @@ import NoProduct from './no-product.svg';
 import AcceptTick from './accept_tick.svg';
 import RejectCross from './reject.svg';
 import Comment from './comment.svg';
+import PharmarackLogo from './pharmarackLogo.svg';
+import PharmarackHorizontal from './pharmarackHorizontal.svg';
+import PharmarackVertical from './pharmarackVertical.svg';
+import Verified from './verified.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -48,4 +52,8 @@ export const SVGS = {
   AcceptTick: AcceptTick,
   RejectCross: RejectCross,
   Comment: Comment,
+  PharmarackLogo: PharmarackLogo,
+  PharmarackHorizontal: PharmarackHorizontal,
+  PharmarackVertical: PharmarackVertical,
+  Verified: Verified,
 };

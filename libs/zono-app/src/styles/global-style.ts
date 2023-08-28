@@ -63,7 +63,21 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-
+  flexColAlCenterJcSpaceBetn: {
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  flexColAlCenterJcSpaceEve: {
+    flexDirection: 'column',
+    justifyContent: 'space-evenly',
+    alignItems: 'center',
+  },
+  flexColAlCenterJcSpaceArnd: {
+    flexDirection: 'column',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
   flexColAlCenterJcFlexStart: {
     flexDirection: 'column',
     justifyContent: 'flex-start',
@@ -97,6 +111,12 @@ export const globalStyles = StyleSheet.create({
   alignSelfCenter: {
     alignSelf: 'center',
   },
+  alignSelfStretch: {
+    alignSelf: 'stretch',
+  },
+  alignItemsCenter: {
+    alignItems: 'center',
+  },
   /*  ---  Margins --- */
   mB18: {
     marginBottom: 18,
@@ -121,6 +141,9 @@ export const globalStyles = StyleSheet.create({
   },
   mB20: {
     marginBottom: 20,
+  },
+  mB24: {
+    marginBottom: 24,
   },
   m8: {
     margin: 8,
@@ -169,6 +192,7 @@ export const globalStyles = StyleSheet.create({
   mT16: { marginTop: 16 },
   mT20: { marginTop: 20 },
   mT24: { marginTop: 24 },
+  mT40: { marginTop: 40 },
   mT2: { marginTop: 2 },
   mT8: {
     marginTop: 8,
@@ -270,6 +294,9 @@ export const globalStyles = StyleSheet.create({
   pH24: {
     paddingHorizontal: 24,
   },
+  pH30: {
+    paddingHorizontal: 30,
+  },
   pV7: {
     paddingVertical: 7,
   },
@@ -351,6 +378,10 @@ export const globalStyles = StyleSheet.create({
     ...fonts.poppinsRegular,
     fontSize: 16,
   },
+  poppinRegular24: {
+    ...fonts.poppinsRegular,
+    fontSize: 24,
+  },
   poppinMedium8: {
     ...fonts.poppinsMedium,
     fontSize: 8,
@@ -409,6 +440,10 @@ export const globalStyles = StyleSheet.create({
   },
   poppinBold16: {
     fontSize: 16,
+    ...fonts.poppinsBold,
+  },
+  poppinBold20: {
+    fontSize: 20,
     ...fonts.poppinsBold,
   },
   /* --- Divider --- */

@@ -26,6 +26,7 @@ export const colors = {
     red: 'rgba(255, 0, 0, 1)',
     red10Opacity: 'rgba(255, 0, 0, 0.1)',
     steelBlue: '#4481B433',
+    steelBlue1: '#4481B4',
     chineseWhite: 'rgba(223, 224, 224, 0.5)',
     magentaViolet: '#492999',
     magentaViolet10Opacity: 'rgba(224, 210, 241, 1)',
@@ -41,6 +42,8 @@ export const colors = {
     antiqueWhite: '#F9E9D4',
     palmLeaf: '#7AA049',
     nyanza: '#EFFBDA',
+    darkRed: '#C93532',
+    japaneseIndigo: '#22415A',
     avatarRandomColors: [
       '#244091',
       '#492999',
