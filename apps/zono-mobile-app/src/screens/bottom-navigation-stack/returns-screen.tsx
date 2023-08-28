@@ -2,10 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import { Text, TouchableOpacity, View } from 'react-native';
 import {
+  EmptyStateView,
   LatestReturnCard,
   RNSmartFilter,
+  SVGS,
   SearchBar,
   SortDirection,
+  SortField,
   Strings,
   ZONOAPPROUTES,
   batchCountFilter,
@@ -44,10 +47,14 @@ export const ReturnsScreen: React.FC<
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [page, setPage] = useState(1);
-  const [sortBy, setSortBy] = useState('date');
-  const [sortDirection, setSortDirection] = useState<SortDirection>(
-    SortDirection.DESCENDING
-  );
+  const [sortField, setSortField] = useState<{
+    field: string;
+    direction: SortDirection;
+  }>({
+    field: 'date',
+    direction: SortDirection.ASCENDING,
+  });
+
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(
       moment()
@@ -58,7 +65,6 @@ export const ReturnsScreen: React.FC<
   });
   const [list, setList] = useState<ReturnOrder[]>([]);
   const [stopFetching, setStopFetching] = useState(false);
-
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -67,12 +73,8 @@ export const ReturnsScreen: React.FC<
     bottomSheetModalRef.current?.present();
   }, []);
 
-  const toggleSort = () => {
-    if (sortDirection === SortDirection.ASCENDING)
-      setSortDirection(SortDirection.DESCENDING);
-    else {
-      setSortDirection(SortDirection.ASCENDING);
-    }
+  const toggleSort = (sortField: SortField) => {
+    setSortField(sortField);
   };
 
   useEffect(() => {
@@ -117,8 +119,8 @@ export const ReturnsScreen: React.FC<
         pageNo: page,
         pageSize: 20,
         searchKeyword: searchTerm,
-        sortBy: sortBy,
-        sortDirection: sortDirection,
+        sortBy: sortField?.field,
+        sortDirection: sortField?.direction,
         customerId: '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
         userType: 'C',
         // customerId: selectedPrincipal.inviteId,
@@ -145,8 +147,7 @@ export const ReturnsScreen: React.FC<
       handleSearchAndReturns();
     }
   }, [
-    sortBy,
-    sortDirection,
+    sortField,
     page,
     searchTerm,
     selectedPrincipal,
@@ -169,20 +170,14 @@ export const ReturnsScreen: React.FC<
     }
   };
 
-  const onEmptyList = () => {
-    return (
-      <View style={globalStyles.flexColAlCenterJcCenter}>
-        {response.isLoading ? (
-          <ActivityIndicator size={'large'} />
-        ) : (
-          <Text style={{ color: colors.lightTheme.black }}>
-            {Strings.NO_RETURNS}
-          </Text>
-        )}
-      </View>
-    );
-  };
-
+  console.log(
+    'response => ',
+    response.data?.returnOrders,
+    response.isLoading,
+    response.isError,
+    searchTerm
+  );
+  
   return (
     <SafeAreaView
       style={[
@@ -241,6 +236,9 @@ export const ReturnsScreen: React.FC<
           color={colors['lightTheme'].grey75Opacity}
           style={globalStyles.height100}
         />
+      ) : response.data?.returnOrders &&
+        response.data.returnOrders.length === 0 ? (
+          <EmptyStateView icon={<SVGS.NoProduct />} headerText="No Returns Found" />
       ) : (
         <FlatList
           data={list}
@@ -259,7 +257,7 @@ export const ReturnsScreen: React.FC<
               }}
             />
           )}
-          ListEmptyComponent={onEmptyList}
+          // ListEmptyComponent={onEmptyList}
           onEndReachedThreshold={0.001}
           onEndReached={onListEnd}
         />
@@ -270,9 +268,8 @@ export const ReturnsScreen: React.FC<
           ListInputItemOptions.returnStatus,
           ListInputItemOptions.returnType,
         ]}
-        sortDirection={sortDirection}
         toggleSort={toggleSort}
-        setSortBy={setSortBy}
+        sortField={sortField}
         sortFilters={[dateFilter, batchCountFilter, returnAmountFilter]}
       />
     </SafeAreaView>

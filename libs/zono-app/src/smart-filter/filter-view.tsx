@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
   SelectedFilterInput,
-  SortDirection,
+  SortField,
   SortFilter,
   Strings,
 } from '../constants';
@@ -13,18 +13,16 @@ import { FilterSort } from './filter-sort';
 
 interface FilterViewProps {
   selectedInput: SelectedFilterInput;
-  toggleSort: (sortDirection: SortDirection) => void;
-  sortDirection: SortDirection;
-  setSortBy: any;
+  toggleSort: (field: SortField) => void;
   sortFilters: SortFilter[];
+  sortField: SortField;
 }
 
 export const FilterView: React.FC<FilterViewProps> = ({
   selectedInput,
-  sortDirection,
   toggleSort,
-  setSortBy,
   sortFilters,
+  sortField,
 }) => {
   const filterInputs = useAppSelector(getFilters);
 
@@ -40,9 +38,8 @@ export const FilterView: React.FC<FilterViewProps> = ({
       return (
         <FilterSort
           sortFilters={sortFilters}
-          sortDirection={sortDirection}
-          setSortBy={setSortBy}
           toggleSort={toggleSort}
+          sortField={sortField}
         />
       );
     } else {

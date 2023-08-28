@@ -2,24 +2,18 @@ import { Text } from 'react-native';
 import { RadioButtonItem } from '../common';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { SortDirection, SortFilter, Strings } from '../constants';
-import { useState } from 'react';
+import { SortDirection, SortField, SortFilter } from '../constants';
 
 interface FilterSortProps {
-  toggleSort: (sortDirection: SortDirection) => void;
-  sortDirection: SortDirection;
-  setSortBy: any;
+  toggleSort: (field: SortField) => void;
   sortFilters: SortFilter[];
+  sortField: SortField;
 }
 export const FilterSort: React.FC<FilterSortProps> = ({
-  sortDirection,
   toggleSort,
-  setSortBy,
   sortFilters,
+  sortField
 }) => {
-  const [selectedSortField, setSelectedSortField] = useState(
-    sortFilters?.[0]?.sortField ?? []
-  );
 
   return (
     <View>
@@ -36,25 +30,27 @@ export const FilterSort: React.FC<FilterSortProps> = ({
           </Text>
           <RadioButtonItem
             isSelected={
-              selectedSortField === filter.sortField &&
-              sortDirection === SortDirection.ASCENDING
+              sortField.field === filter.sortField &&
+              sortField.direction === SortDirection.ASCENDING
             }
             onPress={() => {
-              toggleSort(SortDirection.ASCENDING);
-              setSortBy(filter.sortField);
-              setSelectedSortField(filter.sortField);
+              toggleSort({
+                field: filter.sortField,
+                direction: SortDirection.ASCENDING,
+              });
             }}
             text={filter.ascText}
           />
           <RadioButtonItem
             isSelected={
-              selectedSortField === filter.sortField &&
-              sortDirection === SortDirection.DESCENDING
+              sortField.field === filter.sortField &&
+              sortField.direction === SortDirection.DESCENDING
             }
             onPress={() => {
-              toggleSort(SortDirection.DESCENDING);
-              setSortBy(filter.sortField);
-              setSelectedSortField(filter.sortField);
+              toggleSort({
+                field: filter.sortField,
+                direction: SortDirection.DESCENDING,
+              });
             }}
             text={filter.descText}
           />
