@@ -181,9 +181,10 @@
   "FOUR_DIGIT_CODE": "A 4 digit code will be sent",
   "GEN_OTP": "Generate OTP",
   "OTP_VALIDATION": "Please fill all four fields",
-  "WE_SENT_FOUR_DIGIT": "'We sent a 4 digit code on'",
+  "WE_SENT_FOUR_DIGIT": "We sent a 4 digit code on",
   "RESENT_OTP_IN": "Resend OTP in",
   "RESEND_CODE": " Resend Code",
   "VERIFY_OTP": "Verify OTP",
-  "ENTER_YOUR_MOBILE_NUM": "Enter your mobile number"
+  "ENTER_YOUR_MOBILE_NUM": "Enter your mobile number",
+  "DISMISS": "Dismiss"
 }

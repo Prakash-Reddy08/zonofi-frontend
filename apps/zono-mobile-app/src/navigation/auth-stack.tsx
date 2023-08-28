@@ -14,14 +14,20 @@ type AuthStackProps = {};
 export const AuthStack: React.FC<AuthStackProps> = () => {
   return (
     <Stack.Navigator>
-      <Stack.Screen name={ZONOAPPROUTES.LOGIN_SCREEN} component={LoginScreen} />
+      <Stack.Screen
+        name={ZONOAPPROUTES.LOGIN_SCREEN}
+        component={LoginScreen}
+        options={{ headerShown: false, gestureEnabled: false }}
+      />
       <Stack.Screen
         name={ZONOAPPROUTES.OTP_SCREEN}
         component={OtpVerifyScreen}
+        options={{ headerShown: false, gestureEnabled: false }}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.CUSTOMER_MOBILE_ONBOARDING_SCREEN}
         component={CustomerMobileOnboardingScreen}
+        options={{ headerShown: false, gestureEnabled: false }}
       />
     </Stack.Navigator>
   );

@@ -20,18 +20,19 @@ import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
-import CountDown from 'react-native-countdown-component';
 
 const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
+const errorInitialState = {
+  errorString: '',
+  disabled: false,
+  locked: { timeLeft: 0, uom: 'minutes' },
+};
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
 }) => {
   const [inputIsMobileNumber, setInputIsMobileNumber] = React.useState(false);
-  const [error, setError] = React.useState({
-    errorString: '',
-    disabled: false,
-  });
+  const [error, setError] = React.useState(errorInitialState);
   const [isValid, setIsValid] = React.useState(false);
   const [post, response] = useSendOTPMutation();
 
@@ -47,13 +48,26 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
           isMobile: inputIsMobileNumber,
         });
       } else if (response.data?.message) {
-        setError({
-          errorString: response.data?.message,
-          disabled: true,
-        });
+        if (response.data.attemptsLeft === 0 && response.data.timeLeft) {
+          setError({
+            locked: {
+              timeLeft: response.data.timeLeft,
+              uom: response.data.uom,
+            },
+            errorString: response.data?.message,
+            disabled: true,
+          });
+        } else {
+          setError({
+            locked: { timeLeft: 0, uom: 'minutes' },
+            errorString: response.data?.message,
+            disabled: true,
+          });
+        }
       }
     } else if (response.isError && response.error) {
       setError({
+        ...error,
         //@ts-ignore
         errorString: response.error?.data?.message,
         disabled: true,
@@ -64,11 +78,13 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   React.useEffect(() => {
     if (_.isNil(internetState.isConnected)) {
       setError({
+        ...error,
         errorString: Strings.CONNECTION_ERROR_OTP_FAILED,
         disabled: true,
       });
     } else {
       setError({
+        ...error,
         errorString: '',
         disabled: false,
       });
@@ -146,10 +162,8 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
             valueRequired,
             inputIsMobileNumber ? mobileNumberValidate : emailValidate,
           ]}
-          mask={{
-            mask: MASK_NUM,
-          }}
-          maxLength={MAX_LEN}
+          mask={inputIsMobileNumber ? { mask: MASK_NUM } : undefined}
+          maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
           prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
           containerStyle={[globalStyles.width100]}
           keyboardType={
@@ -171,8 +185,11 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
 
       <TouchableOpacity
         onPress={onSubmit}
-        disabled={!isValid && error.disabled}
-        style={[globalStyles.alignSelfStretch, { opacity: isValid ? 1 : 0.6 }]}
+        disabled={!isValid || error.disabled}
+        style={[
+          globalStyles.alignSelfStretch,
+          { opacity: !isValid || error?.disabled ? 0.6 : 1 },
+        ]}
       >
         <LinearGradient
           colors={[
@@ -206,30 +223,46 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       </TouchableOpacity>
 
       <View>
-        {error.errorString ? (
-          error.disabled && (
+        {error.errorString &&
+          (error.locked.timeLeft ? (
             <OtpLockMessage
               timeLeft={response.data?.timeLeft}
               uom={response.data?.uom}
               error={error.errorString}
               onFinish={() => {
                 setError({
+                  ...error,
                   errorString: '',
                   disabled: false,
                 });
               }}
             />
-          )
-        ) : (
-          <Text
-            style={[
-              globalStyles.poppinSemiBold10,
-              { color: colors['lightTheme'].darkRed },
-            ]}
-          >
-            {error.errorString}
-          </Text>
-        )}
+          ) : (
+            <View style={[globalStyles.flexColAlCenterJcCenter]}>
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold14,
+                  { color: colors['lightTheme'].darkRed },
+                ]}
+              >
+                {error.errorString}
+              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setError(errorInitialState);
+                }}
+              >
+                <Text
+                  style={[
+                    globalStyles.poppinBold14,
+                    { color: colors['lightTheme'].textPrimary },
+                  ]}
+                >
+                  {Strings.DISMISS}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ))}
       </View>
     </View>
   );

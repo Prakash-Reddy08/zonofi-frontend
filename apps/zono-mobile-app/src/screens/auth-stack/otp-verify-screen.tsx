@@ -56,6 +56,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   const [sendUserOtp, sendUserOTPResponse] = useUserSendOtpMutation();
   const userId = useAppSelector(getUser).id;
   const customerInvite = useAppSelector(getCustomerInvite);
+  const customerInviteIsMobile = customerInvite?.isMobile ?? true;
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -94,7 +95,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   }, [storeOTP]);
 
   const onSubmit = () => {
-    isMobile === true
+    isMobile
       ? verifyUser({
           authChannel: 'mobile',
           mobile: `091${inputValue}`,
@@ -105,7 +106,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
 
   const resendOTPInput = () => {
     isMobile
-      ? customerInvite?.isMobile
+      ? customerInviteIsMobile
         ? sendOtp({ authChannel: 'mobile', mobile: `091${inputValue}` })
         : sendUserOtp({
             authChannel: 'mobile',
@@ -113,7 +114,6 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
             userId: userId,
           })
       : sendOtp({ authChannel: 'email', email: inputValue });
-    setOtp('');
   };
 
   React.useEffect(() => {
@@ -145,7 +145,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
         });
         setOtp('');
       } else {
-        if (!isMobile && !customerInvite?.isMobile) {
+        if (!isMobile && !customerInviteIsMobile) {
           navigation.navigate(ZONOAPPROUTES.CUSTOMER_MOBILE_ONBOARDING_SCREEN, {
             email: inputValue,
           });
@@ -165,7 +165,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
 
   React.useEffect(() => {
     const response = isMobile
-      ? customerInvite?.isMobile
+      ? customerInviteIsMobile
         ? sendOTPResponse
         : sendUserOTPResponse
       : sendOTPResponse;
@@ -244,7 +244,6 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
       }
     }
   }, [workspaces]);
-
   return (
     <View
       style={[
@@ -318,7 +317,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
             </Text>
           )}
         />
-        <View style={[globalStyles.flexRowAlCenter]}>
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.mT24]}>
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text
               style={[
@@ -332,6 +331,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
             {
               //@ts-ignore
               <CountDown
+                key={storeOTP}
                 until={error.locked.time ? 0 : 30}
                 digitStyle={styles.digitStyle}
                 digitTxtStyle={[
@@ -359,7 +359,8 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
           </View>
 
           <TouchableOpacity
-            style={[globalStyles.flexRowAlCenter]}
+            style={[globalStyles.flexRowAlCenter, globalStyles.mL40]}
+            disabled={!error.resendCode}
             onPress={resendOTPInput}
           >
             <Text
@@ -387,7 +388,33 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
           </TouchableOpacity>
         </View>
       </View>
+      <View>
+        {error.errorString &&
+          (error.locked.time ? (
+            <OtpLockMessage
+              timeLeft={error.locked.time}
+              uom={error.locked.uom}
+              error={error.errorString}
+              onFinish={() => {
+                setError({
+                  ...error,
+                  errorString: '',
+                  disabled: false,
+                });
+              }}
+            />
+          ) : (
+            <Text
+              style={[
+                globalStyles.poppinSemiBold14,
 
+                { color: colors['lightTheme'].darkRed },
+              ]}
+            >
+              {error.errorString}
+            </Text>
+          ))}
+      </View>
       <TouchableOpacity
         onPress={onSubmit}
         disabled={error.disabled}
@@ -426,33 +453,6 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
           )}
         </LinearGradient>
       </TouchableOpacity>
-
-      <View>
-        {error.errorString &&
-          (error.locked.time ? (
-            <OtpLockMessage
-              timeLeft={error.locked.time}
-              uom={error.locked.uom}
-              error={error.errorString}
-              onFinish={() => {
-                setError({
-                  ...error,
-                  errorString: '',
-                  disabled: false,
-                });
-              }}
-            />
-          ) : (
-            <Text
-              style={[
-                globalStyles.poppinSemiBold10,
-                { color: colors['lightTheme'].darkRed },
-              ]}
-            >
-              {error.errorString}
-            </Text>
-          ))}
-      </View>
     </View>
   );
 };
