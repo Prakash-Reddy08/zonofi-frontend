@@ -131,6 +131,37 @@ export const ReturnDetailScreen: React.FC = () => {
     setReturnLines(getGroupedReturnsData(temp));
   };
 
+  const updateSearchDetails = (
+    val: Partial<FetchReturnOrderDetailsResponse>
+  ) => {
+    const searchKey = searchTerm?.toLowerCase();
+    if (searchKey?.length > 2) {
+      const searchResults = val?.lines?.filter((item) => {
+        const { batchNumber, productVariant, invoiceNumber } = item;
+        let isMatch = false;
+        isMatch = isMatch || batchNumber?.toLowerCase()?.includes(searchKey);
+        if (productVariant) {
+          isMatch =
+            isMatch ||
+            productVariant?.sku?.toLowerCase()?.includes(searchKey) ||
+            productVariant?.name?.toLowerCase()?.includes(searchKey);
+        }
+        if (invoiceNumber) {
+          isMatch =
+            isMatch || invoiceNumber?.toLowerCase()?.includes(searchKey);
+        }
+        return isMatch;
+      });
+      setSearchDetails((prevState) => {
+        return {
+          ...prevState,
+          ...val,
+          lines: searchResults,
+        };
+      });
+    }
+  };
+
   const getReturnDetails = () => {
     if (selectedPrincipal && !_.isNaN(returnId)) {
       let body: any = {
@@ -168,6 +199,10 @@ export const ReturnDetailScreen: React.FC = () => {
       }
     }
   }, [response, eventType, appliedFilters]);
+
+  useEffect(() => {
+    updateSearchDetails(searchDetails);
+  }, [searchTerm]);
 
   const isLoading = useMemo(
     () => (eventType !== 'searchTerm' && response?.isLoading) || false,
