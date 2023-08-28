@@ -1,5 +1,4 @@
 import {
-  CfaDistributorSelectionModal,
   CreateReturnSearch,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
@@ -34,7 +33,6 @@ import {
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import moment from 'moment';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
 
@@ -231,12 +229,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     }
   }, [isEdit]);
 
-  useEffect(() => {
-    if (!selectedCfa?.id && returnDetails?.id === 0) {
-      setOpenSelectionModal(true);
-    }
-  }, [selectedCfa, returnDetails]);
-
   const handleSearchEnter = async () => {
     if (isEdit && !_.isEmpty(searchKeyList)) {
       let pvIds: number[] = [];
@@ -416,15 +408,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           )}
         </View>
       </LinearGradientCard>
-      {!selectedPrincipal?.isCfa && (
-        <CfaDistributorSelectionModal
-          open={openSelectionModal}
-          onClose={() => setOpenSelectionModal(false)}
-          onSubmit={() => {
-            setOpenSelectionModal(false);
-          }}
-        />
-      )}
     </View>
   );
 };
