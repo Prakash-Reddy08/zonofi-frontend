@@ -382,7 +382,7 @@ export const PaymentSettingsWeb: React.FC = () => {
                     Add Bank Account
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                   style={[
                     styles.subContainer,
                     {
@@ -411,7 +411,7 @@ export const PaymentSettingsWeb: React.FC = () => {
                   >
                     Add UPI ID
                   </Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
               </View>
             </Popup>
           </View>

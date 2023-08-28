@@ -3,7 +3,6 @@ import {
   useAppSelector,
   useUpdateBankDetailsMutation } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
-import SelectDropDown from '../selectDropDown';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
 import React, { useEffect, useState, useContext } from 'react';
@@ -40,8 +39,7 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({
     IFSCCode: '',
     bankName: '',
   }); 
-  const [showbankAccounts, setShowbankAccounts] = useState(false)
-  const bankAccountOptions = ['HDFC Bannk', 'Kotak Bank']
+
 
   const addBankAccount = () => {
     updateBankAccount({
@@ -183,17 +181,23 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({
                 setAccountDetails({ ...accountDetails, IFSCCode: v })
               }
             />
-            <SelectDropDown
-              data={bankAccountOptions}
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                { borderColor: theme.input.border },
+              ]}
+              placeholderTextstyle={[{ color: theme.input.placeHolder }]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                fontConfig.default.segoeRegular,
+                { color: theme.text.primary, fontSize: 16 },
+              ]}
               title="Bank Name*"
-              showDropdown={showbankAccounts}
-              setShowDropdown={setShowbankAccounts}
-              containerStyles={[styles.selectContainerStyle]}
-              dropDownContainerStyles={styles.dropDownContainerStyles}
-              selectedValue={accountDetails.bankName}
-              changeSelected={(v) =>
-                setAccountDetails({ ...accountDetails, bankName: v })}
-              onOpen={() => {}}
+              value={accountDetails.bankName}
+              onChangeText={(v) =>
+                setAccountDetails({ ...accountDetails, bankName: v })
+              }
             />
             <TouchableOpacity onPress={() => addBankAccount()} disabled={false}>
               <LinearGradient
