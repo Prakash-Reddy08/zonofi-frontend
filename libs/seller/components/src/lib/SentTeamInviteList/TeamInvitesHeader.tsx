@@ -118,6 +118,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   React.useEffect(() => {
     if (updateTeamMemberResponse?.data?.status === 'created') {
+
       fetchTeams();
       setTeamDetails({
         fullName: '',

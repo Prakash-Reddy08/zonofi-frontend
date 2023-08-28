@@ -159,7 +159,15 @@ export interface UploadWorkspaceDocumentRequest {
   workspaceId: string;
   documentType: string;
   entityId: string;
-  mimeType: string;
+  mimeType?: string;
   subType: string;
   sequenceNo: string;
 }
+
+export interface DocumentResponse {
+  url: string;
+  sequenceNo: string;
+  subType: string;
+}
+
+export type DocumentRequest = UploadWorkspaceDocumentRequest

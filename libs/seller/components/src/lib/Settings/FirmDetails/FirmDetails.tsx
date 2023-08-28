@@ -1,5 +1,5 @@
 //@ts-nocheck
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import { View, ScrollView, Text, Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
@@ -7,12 +7,21 @@ import { useTheme, Button } from 'react-native-paper';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import SelectDropDown from '../selectDropDown';
 import UserProfile from '../UserProfile/Container';
-import {useUpdateUserMutation} from '@zonofi/seller-rtk-store'
+import {
+  useUpdateUserMutation,
+  getWorkspaceId,
+  useAppSelector,
+  useUploadWorkspaceDocumentsMutation,
+  useLazyGetDocumentsQuery,
+} from '@zonofi/seller-rtk-store';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ThemeContext,
   fontConfig,
   LinearGradientCard,
   isWeb,
+  UploadOption,
+  downloadFile,
 } from '@zonofi/shared';
 import {
   stateOptions,
@@ -27,15 +36,20 @@ import {
   FIRM_LICENSE_DETAILS,
   OTHER_DETAILS,
 } from '../constants';
-import WorkSpaceProfileImage from '../renderWorkSpaceProfileImage';
-import { useUpdateWorkspaceDetailsMutation } from '@zonofi/seller-rtk-store';
 
 const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWebPlatform ? 12 : 16;
 const TEXT_INPUT_SIZE = 16;
 
+enum DocumentSubType {
+  GST = 'gst',
+  DRUG_LICENSE = 'drugLicense',
+}
+
 export default (props) => {
-  const [updateWorkspaceDetails] = useUpdateWorkspaceDetailsMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [gstDocument, gstDocumentRes] = useLazyGetDocumentsQuery();
+  const [dlDocument, dlDocumentRes] = useLazyGetDocumentsQuery();
   const [username, setUsername] = useState('');
   const [emailId, setEmailId] = useState('');
   const [contentType, setContentType] = useState('');
@@ -47,8 +61,6 @@ export default (props) => {
     gst,
     name,
     spaceName,
-    neighborhood,
-    suburb,
     apartment,
     city,
     state,
@@ -58,8 +70,6 @@ export default (props) => {
     hierarchyName,
     setName,
     setSpaceName,
-    setNeighborhood,
-    setSubUrb,
     setApartment,
     setCity,
     setState,
@@ -75,7 +85,6 @@ export default (props) => {
     setFirmEmail,
     routesHierarchyName,
     setRoutesHieararchyName,
-    workspaceData,
     setGst,
     userData,
     setIsLoading,
@@ -89,6 +98,47 @@ export default (props) => {
   const [showHierarchy, setShowHierarchy] = useState(false);
   const [showRoutesHierarchy, setShowRoutesHierarchy] = useState(false);
   const [showState, setShowState] = useState(false);
+  const [upload] = useUploadWorkspaceDocumentsMutation();
+  const [fileUploaded, setFileUploaded] = useState({
+    [DocumentSubType.DRUG_LICENSE]: false,
+    [DocumentSubType.GST]: false,
+  });
+
+  useEffect(() => {
+    const payload = {
+      documentType: 'customer',
+      sequenceNo: '1',
+      workspaceId,
+    };
+    gstDocument({
+      ...payload,
+      subType: DocumentSubType.GST,
+      entityId: `${DocumentSubType.GST}-${workspaceId}`,
+    });
+    dlDocument({
+      ...payload,
+      subType: DocumentSubType.DRUG_LICENSE,
+      entityId: `${DocumentSubType.DRUG_LICENSE}-${workspaceId}`,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (dlDocumentRes?.data?.length > 0) {
+      setFileUploaded({
+        ...fileUploaded,
+        [DocumentSubType.DRUG_LICENSE]: true,
+      });
+    }
+  }, [dlDocumentRes]);
+
+  useEffect(() => {
+    if (gstDocumentRes?.data?.length > 0) {
+      setFileUploaded({ ...fileUploaded, [DocumentSubType.GST]: true });
+    }
+  }, [gstDocumentRes]);
+
+  console.log('fileUploaded', fileUploaded, gstDocumentRes?.data?.length > 0);
+
   const onChangeText = (v, callBack) => {
     console.log(v, '#####');
     setIsSaveActive(true);
@@ -100,8 +150,39 @@ export default (props) => {
     setShowTimeZone(false);
   };
   React.useEffect(() => {
-    setIsSaveActive(true)
-  },[username, emailId])
+    setIsSaveActive(true);
+  }, [username, emailId]);
+
+  const onUpload = async (
+    type: DocumentSubType,
+    entityId: string,
+    mimeType: string
+  ) => {
+    const response = await upload({
+      workspaceId: workspaceId,
+      documentType: 'customer',
+      entityId: entityId,
+      mimeType: mimeType,
+      subType: type,
+      sequenceNo: '1',
+    }).unwrap();
+    return response.presignedUrl;
+  };
+
+  const onDownload = async (type: DocumentSubType, getDocument) => {
+    const response = await getDocument({
+      documentType: 'customer',
+      sequenceNo: '1',
+      workspaceId,
+      subType: type,
+      entityId: `${type}-${workspaceId}`,
+    });
+
+    const url = response?.data ? response?.data[0].url : '';
+    if (url.length > 0) {
+      downloadFile(url, `${type}-document.pdf`);
+    }
+  };
 
   const saveUserProfile = async () => {
     setIsLoading(true);
@@ -116,14 +197,12 @@ export default (props) => {
         firstName: username,
         contentType: contentType,
       };
-      console.log('triggered')
       const response = await updateUserToServer(userObj);
       if (response?.data?.isProfileUpdate !== true) {
         setUserProfileInitialValues();
         throwError();
       }
     }
-
     setIsLoading(false);
   };
 
@@ -224,7 +303,7 @@ export default (props) => {
           <Text
             style={{
               fontSize: 16,
-              color: theme.enableEdit ? '#9295A5'  : theme.text.primary,
+              color: theme.enableEdit ? '#9295A5' : theme.text.primary,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               marginBottom: 20,
             }}
@@ -325,30 +404,26 @@ export default (props) => {
               value={spaceName}
               onChangeText={(v) => onChangeText(v, setSpaceName)}
             />
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                theme2.fonts.regular,
-                { borderColor: theme.input.border },
-              ]}
-              placeholderTextstyle={[
-                theme2.fonts.regular,
-                styles.placeholderTextstyle,
-                { color: theme.input.placeHolder },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                fontConfig.default.segoeRegular,
-                { color: theme.text.primary },
-              ]}
-              title="GST Document"
-              value={'GST_doc.pdf'}
-              editable={false}
-              isFileDownload={true}
-              deleteFile={() => {}}
-              downloadFile={() => {}}
+            <UploadOption
+              label={'GST Document'}
+              getPresignedUrl={(mimeType: string) =>
+                onUpload(
+                  DocumentSubType.GST,
+                  `${DocumentSubType.GST}-${workspaceId}`,
+                  mimeType
+                )
+              }
+              docIcon={Z_SVGS.Document}
+              isFileUploded={fileUploaded.gst}
+              checkUpload={(value) =>
+                setFileUploaded({
+                  ...fileUploaded,
+                  [DocumentSubType.GST]: value,
+                })
+              }
+              docType={'GST_doc.pdf'}
+              input={true}
+              onDownload={() => onDownload(DocumentSubType.GST, gstDocument)}
             />
           </View>
         </View>
@@ -432,50 +507,6 @@ export default (props) => {
               onChangeText={(v) => onChangeText(v, setCity)}
             />
 
-            {/* <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                theme2.fonts.regular,
-                { borderColor: theme.input.border },
-              ]}
-              placeholderTextstyle={[
-                theme2.fonts.regular,
-                styles.placeholderTextstyle,
-                { color: theme.input.placeHolder },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                fontConfig.default.segoeRegular,
-                { color: theme.text.primary },
-              ]}
-              title="Street"
-              value={neighborhood}
-              onChangeText={(v) => onChangeText(v, setNeighborhood)}
-            />
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                theme2.fonts.regular,
-                { borderColor: theme.input.border },
-              ]}
-              placeholderTextstyle={[
-                theme2.fonts.regular,
-                styles.placeholderTextstyle,
-                { color: theme.input.placeHolder },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                fontConfig.default.segoeRegular,
-                { color: theme.text.primary },
-              ]}
-              title="Area"
-              value={suburb}
-              onChangeText={(v) => onChangeText(v, setSubUrb)}
-            /> */}
             <View style={{ flexDirection: 'row', width: '400rem' }}>
               <SelectDropDown
                 data={stateOptions}
@@ -583,30 +614,28 @@ export default (props) => {
               title="Expiry Date"
               value={''}
             />
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                theme2.fonts.regular,
-                { borderColor: theme.input.border },
-              ]}
-              placeholderTextstyle={[
-                theme2.fonts.regular,
-                styles.placeholderTextstyle,
-                { color: theme.input.placeHolder },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                fontConfig.default.segoeRegular,
-                { color: theme.text.primary },
-              ]}
-              title="DL Document"
-              value={`drug_license_valid_till_${''}.pdf`}
-              editable={false}
-              isFileDownload={true}
-              deleteFile={() => {}}
-              downloadFile={() => {}}
+            <UploadOption
+              label={'DL Document'}
+              getPresignedUrl={(mimeType: string) =>
+                onUpload(
+                  DocumentSubType.DRUG_LICENSE,
+                  `${DocumentSubType.DRUG_LICENSE}-${workspaceId}`,
+                  mimeType
+                )
+              }
+              docIcon={Z_SVGS.Document}
+              isFileUploded={fileUploaded.drugLicense}
+              checkUpload={(value) =>
+                setFileUploaded({
+                  ...fileUploaded,
+                  [DocumentSubType.DRUG_LICENSE]: value,
+                })
+              }
+              docType={'drug_license.pdf'}
+              input={true}
+              onDownload={() =>
+                onDownload(DocumentSubType.DRUG_LICENSE, dlDocument)
+              }
             />
           </View>
         </View>
@@ -623,7 +652,7 @@ export default (props) => {
           <Text
             style={{
               fontSize: 16,
-              color: theme.enableEdit ?'#9295A5' : theme.text.primary,
+              color: theme.enableEdit ? '#9295A5' : theme.text.primary,
               marginTop: 10,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
             }}
