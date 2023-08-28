@@ -167,10 +167,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           searchKeys?.includes(batchCode.toLowerCase())
         ) {
           curr.selectedBatch = item;
-          curr.selectedInvoice =
-            invoiceLines && !_.isEmpty(invoiceLines)
-              ? invoiceLines[0]
-              : undefined;
+          if (invoiceLines && !_.isEmpty(invoiceLines) && !curr.selectedInvoice)
+            curr.selectedInvoice = invoiceLines[0];
         }
         if (index === -1) {
           acc[0] = curr;
@@ -222,8 +220,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             ).includes(x.status)
               ? x.status
               : x.selectedBatch.category === 'E'
-                ? ReturnOrderLineStatusEnum.Accepted
-                : ReturnOrderLineStatusEnum.Rejected,
+              ? ReturnOrderLineStatusEnum.Accepted
+              : ReturnOrderLineStatusEnum.Rejected,
           };
         });
         setReturnLines(temp);
@@ -299,8 +297,9 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               color: theme.status.danger,
             }}
           >
-            {`These ${selectedCategory === 'batch' ? 'batches' : 'products'
-              } are not found:`}
+            {`These ${
+              selectedCategory === 'batch' ? 'batches' : 'products'
+            } are not found:`}
           </Text>
           {remainingSearchKeys?.map((item: string) => (
             <Tag style={theme.searchKeyTags} label={item} />
@@ -354,10 +353,10 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             ? returnLines?.filter((x) => !x.deleted)?.length.toString()
             : '-'
         }
-        cfaName={
-          selectedPrincipal?.isCfa ? selectedCustomer?.name : selectedCfa?.name
+        cfaName={returnDetails?.cfaName || selectedCfa?.name || '-'}
+        customerName={
+          returnDetails?.customerName || selectedCustomer?.name || '-'
         }
-        customerName={returnDetails?.customerName ?? '-'}
       />
       <LinearGradientCard cardStyle={styles.cardContainer}>
         <View style={{ paddingHorizontal: 20 }}>
