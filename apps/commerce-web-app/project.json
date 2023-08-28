@@ -17,7 +17,7 @@
         "polyfills": "apps/commerce-web-app/src/polyfills.ts",
         "tsConfig": "apps/commerce-web-app/tsconfig.app.json",
         "assets": [
-          "apps/commerce-web-app/src/favicon.ico",
+          // "apps/commerce-web-app/src/favicon.ico",
           "apps/commerce-web-app/src/assets"
         ],
         "styles": [],
