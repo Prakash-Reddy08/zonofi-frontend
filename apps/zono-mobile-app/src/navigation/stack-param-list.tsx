@@ -245,7 +245,7 @@ export type OrderStackNavProps<T extends keyof OrderStackParamList> = {
 };
 
 export type ReturnStackParamList = {
-  ReturnDetailsScreen: undefined;
+  ReturnDetailsScreen: { id: number };
 };
 
 export type ReturnStackNavProps<T extends keyof ReturnStackParamList> = {

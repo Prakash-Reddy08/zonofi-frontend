@@ -6,9 +6,11 @@ import { IconWithTextButton } from './icon-with-text-button';
 
 interface IconButtonGroupProps {
   onFirstItemPress?: () => void;
+  isReturn?: boolean;
 }
 export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
   onFirstItemPress,
+  isReturn = false,
 }) => {
   return (
     <View
@@ -37,11 +39,11 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
       />
       <IconWithTextButton
         textColor={colors['lightTheme'].crayolaBlue}
-        text={Strings.VIEW_INV}
+        text={isReturn ? Strings.PRINT_RETURN : Strings.VIEW_INV}
         icon={
           <Icon
-            type="ionicon"
-            name="eye-outline"
+            type={isReturn ? 'feather' : 'ionicon'}
+            name={isReturn ? 'printer' : 'eye-outline'}
             color={colors['lightTheme'].crayolaBlue}
             size={20}
           />
@@ -53,8 +55,8 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
         text={Strings.SAVE_INV}
         icon={
           <Icon
-            type="ionicon"
-            name="document-text-outline"
+            type="antdesign"
+            name="download"
             color={colors['lightTheme'].palmLeaf}
             size={20}
           />

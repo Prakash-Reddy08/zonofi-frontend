@@ -1,0 +1,44 @@
+import React from 'react';
+import { DetailsItem, DetailsItemProps } from './details-item';
+import { View, Text } from 'react-native';
+import { globalStyles } from '../styles';
+
+interface DetailsItemListProps {
+  list: DetailsItemProps[];
+  separator: string;
+  showAtLast?: boolean;
+}
+
+export const DetailsItemList: React.FC<DetailsItemListProps> = ({
+  list,
+  separator,
+  showAtLast = false,
+}) => {
+  return (
+    <View style={[globalStyles.flexRowAlCenter]}>
+      {list.map(({ header, value, headerColor, valueColor }, index) => (
+        <>
+          <DetailsItem
+            header={header}
+            value={value}
+            headerColor={headerColor}
+            valueColor={valueColor}
+          />
+          {(!showAtLast || index !== list.length - 1) && (
+            <Text
+              style={[
+                globalStyles.poppinBold10,
+                globalStyles.pH8,
+                {
+                  color: valueColor,
+                },
+              ]}
+            >
+              {separator}
+            </Text>
+          )}
+        </>
+      ))}
+    </View>
+  );
+};
