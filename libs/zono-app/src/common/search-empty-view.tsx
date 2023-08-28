@@ -3,8 +3,10 @@ import { colors, globalStyles } from '../styles';
 import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
+export interface SearchEmptyViewProps {}
+
 const ICON_SIZE = 70;
-export const SearchEmptyView: React.FC = ({}) => {
+export const SearchEmptyView: React.FC<SearchEmptyViewProps> = () => {
   return (
     <View
       style={[
@@ -29,7 +31,16 @@ export const SearchEmptyView: React.FC = ({}) => {
       >
         No Results
       </Text>
-      <Text>Please try using different keyword</Text>
+      <Text
+        style={[
+          globalStyles.poppinMedium12,
+          {
+            color: colors['lightTheme'].textSecondary,
+          },
+        ]}
+      >
+        Please try using different keyword
+      </Text>
     </View>
   );
 };

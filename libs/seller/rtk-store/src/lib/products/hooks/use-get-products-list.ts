@@ -18,8 +18,15 @@ import { FetchProductsParams, Products, ProductVariants } from '../model';
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
   fetchProductsResponse: any;
+  pageNo: number;
+  optionalArgs?: any;
 }
-export const useGetProductsList = (props: useGetProductsListProps) => {
+export const useGetProductsList = ({
+  fetchProducts,
+  fetchProductsResponse,
+  pageNo,
+  optionalArgs,
+}: useGetProductsListProps) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const searchKey = useAppSelector(getSearchKey);
@@ -29,18 +36,16 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
 
   const [compositionKey, setCompositionKey] = useState('');
   const [skuCode, setSkuCode] = useState('');
-  const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
   const [activeResponse, setActiveResponse] = useState<Products>();
 
-  const { fetchProducts, fetchProductsResponse } = props;
   useFocusEffect(
     useCallback(() => {
       getProducts();
-    }, [])
+    }, [pageNo])
   );
 
   useEffect(() => {
@@ -145,14 +150,16 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
         )
         ?.map((x) => (temp = [...temp, ...x[1]]));
       const collections = selectedCollections
-        ?.filter((x) => x.selected)
-        ?.map((x) => x.id);
-      const finalCollections = collections?.map((x) => x?.toString());
+        ?.filter((x: { selected: any }) => x.selected)
+        ?.map((x: { id: any }) => x.id);
+      const finalCollections = collections?.map((x: { toString: () => any }) =>
+        x?.toString()
+      );
 
       const filterResult = {
         statusFilter: selectedStatus
-          ?.filter((x) => x.selected)
-          .map((x) => x.id)
+          ?.filter((x: { selected: any }) => x.selected)
+          .map((x: { id: any }) => x.id)
           .toString(),
         inventoryFilter: selectedInventories
           ?.filter((x) => x.selected)
@@ -218,5 +225,5 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
     }
   };
 
-  return { productsData };
+  return productsData;
 };

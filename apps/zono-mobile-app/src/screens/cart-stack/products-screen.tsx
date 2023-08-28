@@ -27,6 +27,7 @@ import {
   updateSearchKey,
   useGetProductsList,
   useGetProductsListMutation,
+  useGetSchemesList,
 } from '@zonofi/seller-rtk-store';
 import {
   Scheme,
@@ -49,31 +50,18 @@ const RECENT_SEARCHES = [
 export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   navigation,
 }) => {
-  let x = useSharedValue(0);
+  const x = useSharedValue(0);
   const [swap, setSwap] = React.useState(true);
   const [selectedTab, setSelectedTab] = React.useState(0);
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
-  const [fetchSearchProducts, fetchSearchProductsResponse] =
-    useGetProductsListMutation();
   const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
-  const [fetchSearchSchemes, fetchSearchSchemesResponse] =
-    useGetAllSchemesMutation();
-  const orderLines = useAppSelector(getActivePOOrderLines);
-
-  const searchedKey = useAppSelector(getSearchKey);
+  const searchKey = useAppSelector(getSearchKey);
 
   const sliderRef = React.useRef(null);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
-  const [fetchData, setFetchData] = useState(true);
-
-  const [schemesData, setSchemesData] = useState<Scheme[]>([]);
-  const [productsData, setProductsData] = useState<ProductVariants[]>([]);
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const [sortDirection, setSortDirection] = useState('ASC');
-  const [sortBy, setSortBy] = useState('');
-  const [skuCode, setSkuCode] = useState('');
+  const [schemesList, setSchemesList] = useState<Scheme[]>([]);
+  const [productsList, setProductsList] = useState<ProductVariants[]>([]);
+  const [productsPageNo, setProductsPageNo] = useState(1);
+  const [schemesPageNo, setSchemesPageNo] = useState(1);
 
   const onNextClick = (index: number) => {
     sliderRef?.current?.scrollTo({
@@ -97,147 +85,54 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
     setSwap(true);
   };
 
-  const makeAPICall = () => {
-    if (selectedTab === 0) {
-      fetchProducts({
-        workspaceId:
-          selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
-        params: {
-          pageNo: pageNo,
-          pageSize: pageSize,
-          customerId:
-            selectedPrincipal.inviteId ||
-            '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
-        },
-        body: {
-          includeFacets: true,
-          includeDivisions: true,
-          includeCfas: true,
-          skuCode: skuCode,
-          sortDirection: sortDirection,
-          sortBy: sortBy,
-        },
-      });
-    } else {
-      const startDate = moment().subtract(30, 'days').toDate();
-      const endDate = moment().toDate();
+  let productsData = useGetProductsList({
+    fetchProducts,
+    fetchProductsResponse,
+    pageNo: productsPageNo,
+  });
 
-      // Todo - API-Cleanup
-      if (fetchData) {
-        fetchSchemes({
-          principalWorkspaceId:
-            selectedPrincipal.sellerId ||
-            '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
-          params: {
-            pageNo: pageNo,
-            pageSize: pageSize,
-            skuCode: skuCode,
-            sortDirection: sortBy ? sortDirection : '',
-            sortBy: sortBy,
-            startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
-            endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
-            dispatchFilters: Object.keys([])?.length === 0 ? true : false,
-            body: {
-              cfaFilter: [],
-              divisionFilter: [],
-            },
-          },
-        });
-        setFetchData(false);
+  let schemesData = useGetSchemesList({
+    fetchSchemes,
+    fetchSchemesResponse,
+    pageNo: schemesPageNo,
+  });
+
+  const handleEndReached = (listType: string) => {
+    if (listType === 'products') {
+      if (!_.isEmpty(fetchProductsResponse?.data)) {
+        setProductsPageNo(productsPageNo + 1);
+      }
+    } else if (listType === 'schemes') {
+      if (!_.isEmpty(fetchSchemesResponse?.data)) {
+        setSchemesPageNo(schemesPageNo + 1);
       }
     }
   };
 
-  const handleEndReached = () => {
-    if (
-      !_.isEmpty(fetchSchemesResponse?.data) ||
-      !_.isEmpty(fetchProductsResponse?.data)
-    ) {
-      setPageNo(pageNo + 1);
-      setFetchData(true);
-      makeAPICall();
-    } else {
-      setFetchData(false);
-    }
-  };
-
-  const extractProductVariants = (APIResponse) => {
-    if (!APIResponse?.data?.isLoading) {
-      let temp: ProductVariants[] = [];
-      APIResponse?.data?.products?.map((item: any) => {
-        temp = [...temp, ...item.productVariants];
-      });
-      const productVariantData = temp;
-
-      const stateList = _.isArray(APIResponse?.data?.products)
-        ? productVariantData
-        : [];
-
-      const data = stateList?.map((object) => {
-        const productInCart =
-          orderLines.find(
-            (x: POLineData) =>
-              x?.productVariantId === (object?.id || object?.productVariantId)
-          )?.quantity || 0;
-        return { ...object, id: object.id, productInCart };
-      });
-      return data;
-    }
-    return [];
-  };
-
   // ToDo API-Cleanup
   useEffect(() => {
-    makeAPICall();
+    dispatch(updateSearchKey(''));
   }, [selectedTab, swap]);
 
   useEffect(() => {
     if (!fetchProductsResponse?.isLoading && fetchProductsResponse?.data) {
-      let data = extractProductVariants(fetchProductsResponse);
-      setProductsData((prevData) => [...prevData, ...data]);
+      if (searchKey !== '') {
+        setProductsList(productsData);
+      } else {
+        setProductsList((prevData) => [...prevData, ...productsData]);
+      }
     }
-  }, [fetchProductsResponse]);
+  }, [productsData]);
 
   useEffect(() => {
     if (!fetchSchemesResponse?.isLoading && fetchSchemesResponse?.data) {
-      setSchemesData((prevData) => [
-        ...prevData,
-        ...fetchSchemesResponse?.data?.promotions,
-      ]);
+      if (searchKey !== '') {
+        setSchemesList(schemesData);
+      } else {
+        setSchemesList((prevData) => [...prevData, ...schemesData]);
+      }
     }
-  }, [fetchSchemesResponse]);
-
-  useEffect(() => {
-    if (selectedTab === 0 && searchedKey !== '') {
-      fetchSearchProducts({
-        workspaceId:
-          selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
-        params: {
-          pageNo: 1,
-          pageSize: 20,
-          customerId:
-            selectedPrincipal.inviteId ||
-            '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
-        },
-        body: {
-          searchKey: searchedKey,
-          includeFacets: true,
-          includeDivisions: true,
-          includeCollections: true,
-        },
-      });
-    } else if (selectedTab === 1 && searchedKey !== '') {
-      fetchSearchSchemes({
-        principalWorkspaceId:
-          selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
-        params: {
-          pageNo: 1,
-          pageSize: 20,
-          searchKey: searchedKey,
-        },
-      });
-    }
-  }, [searchedKey]);
+  }, [schemesData]);
 
   return (
     <SafeAreaView
@@ -258,8 +153,9 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
         {!swap && (
           <AnimatedSearchBar
             onPress={() => {
-              x.value = selectedTab;
               dispatch(updateSearchKey(''));
+              setProductsPageNo(0);
+              setSchemesPageNo(0);
               setSwap(true);
             }}
             placeholder={Strings.SEARCH_BY_SKU_OR_PRODUCT}
@@ -290,7 +186,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           }}
         >
           <View style={{ width: ACTUAL_WIDTH }}>
-            {productsData?.length === 0 && fetchProductsResponse?.isLoading ? (
+            {productsList?.length === 0 && fetchProductsResponse?.isLoading ? (
               <ActivityIndicator
                 color={colors?.lightTheme?.grey75Opacity}
                 size={'large'}
@@ -298,7 +194,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
               />
             ) : (
               <FlatList
-                data={productsData}
+                data={productsList}
                 style={[globalStyles.mH12]}
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => (
@@ -306,17 +202,17 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
                     onPress={() => {
                       navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN);
                     }}
+                    //@ts-ignore
                     item={item}
                   />
                 )}
-                onEndReached={handleEndReached}
+                onEndReached={() => handleEndReached('products')}
                 onEndReachedThreshold={0.0001}
                 ListFooterComponent={
                   fetchProductsResponse?.isLoading ? (
                     <ActivityIndicator
                       color={colors?.lightTheme?.grey75Opacity}
                       size={'large'}
-                      style={{ ...globalStyles?.height32 }}
                     />
                   ) : null
                 }
@@ -325,7 +221,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           </View>
 
           <View style={{ width: ACTUAL_WIDTH }}>
-            {schemesData?.length === 0 && fetchSchemesResponse?.isLoading ? (
+            {schemesList?.length === 0 && fetchSchemesResponse?.isLoading ? (
               <ActivityIndicator
                 color={colors?.lightTheme?.grey75Opacity}
                 size={'large'}
@@ -333,11 +229,11 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
               />
             ) : (
               <FlatList
-                data={schemesData}
+                data={schemesList}
                 style={[globalStyles.mH12]}
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => <SchemesInfoCard schemeItem={item} />}
-                onEndReached={handleEndReached}
+                onEndReached={() => handleEndReached('schemes')}
                 onEndReachedThreshold={0.0001}
                 ListFooterComponent={
                   fetchSchemesResponse?.isLoading ? (
@@ -355,15 +251,11 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
       ) : (
         <SearchView
           recentSearches={RECENT_SEARCHES}
-          searchedResponseItems={
-            selectedTab === 0
-              ? extractProductVariants(fetchSearchProductsResponse)
-              : fetchSearchSchemesResponse?.data?.promotions
-          }
+          searchedResponseItems={selectedTab === 0 ? productsList : schemesList}
           isLoading={
             selectedTab === 0
-              ? fetchSearchProductsResponse?.isLoading
-              : fetchSearchSchemesResponse?.isLoading
+              ? fetchProductsResponse?.isLoading
+              : fetchSchemesResponse?.isLoading
           }
           searchListElement={
             selectedTab === 0
