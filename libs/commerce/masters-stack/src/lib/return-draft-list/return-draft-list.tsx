@@ -3,10 +3,8 @@ import {
   BatchSearchResponse,
   CreateReturnData,
   ErrorVariants,
-  ReturnOrderLine,
   dispatch,
   getPrincipalWorkspaceDetails,
-  getSelectedCustomerDetails,
   showToast,
   useAppSelector,
   useBatchSearchMutation,
@@ -32,14 +30,12 @@ import {
 } from '@zonofi/shared';
 import _, { cloneDeep } from 'lodash';
 import moment from 'moment';
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Text, TouchableOpacity, Image, View } from 'react-native';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 import { Divider } from 'react-native-paper';
 import ReturnCommentPopUp from '../return-comment-pop-up/return-comment-pop-up';
-import BatchNumberLookup, {
-  BatchFlatList,
-} from '../batch-number-lookup/batch-number-lookup';
+import BatchNumberLookup from '../batch-number-lookup/batch-number-lookup';
 
 /* eslint-disable-next-line */
 export interface ReturnDraftListProps {
@@ -175,9 +171,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   };
 
   const handleChange = (txt: string, id: number | string, field: string) => {
-    console.log("handleChange", txt, id, field)
-    const temp = data.map((x,index) => {
-      if (index === id) {
+    const temp = data.map((x) => {
+      if (x.id === id) {
         switch (field) {
           case 'returnQty': {
             const newQnty = !_.isNaN(Number(txt)) ? Number(txt) : 0;
@@ -267,7 +262,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               }
               if (searchResponseBatchItem?.id === selectedId) {
                 if (searchResponseBatchItem?.productVariant && customerId) {
-                  let productBatches = await searchBatchAPI({
+                  const productBatches = await searchBatchAPI({
                     sellerWorkspace: selectedPrincipal?.sellerId,
                     batchCodes: [],
                     productVariantIds: [
@@ -325,6 +320,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     );
     setData(temp);
   };
+
   function findEnumKeyIgnoreCase<T extends object>(
     enumObject: T,
     target: string
@@ -423,10 +419,10 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 // textDecorationLine: 'underline',
                 fontSize: 12,
               }}
-            // onPress={() => {
-            //   setProductId(item?.productVariant?.id);
-            //   setOpenDrawer(true);
-            // }}
+              // onPress={() => {
+              //   setProductId(item?.productVariant?.id);
+              //   setOpenDrawer(true);
+              // }}
             >
               {item?.productVariant?.sku}
             </Text>,
@@ -494,55 +490,64 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               '-'
             ),
           ],
-          status: item?.selectedBatch?.id !== '' ?  isEdit ? (
-            {
-              list: statusList,
-              disable: true,
-              selectedValue:
-                statusList.find((x) => x.id === item.status) || statusList[0],
-              onSelect: (id: number, selectedId: string) =>
-                handleSelect(id, selectedId, 'status'),
-            }
-          ) : (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Image
-                source={{
-                  uri: getStatusIconStyle(
-                    statusList.find((x) => x.id === item.status)?.mainText ||
-                      statusList[0].mainText
-                  ).icon,
-                  height: 12,
-                  width: 12,
-                }}
-              />
-              <Text
-                style={{
-                  ...theme.fontConfig.bold,
-                  fontSize: 10,
-                  color: getStatusIconStyle(
-                    statusList.find((x) => x.id === item.status)?.mainText ||
-                      statusList[0].mainText
-                  ).color,
-                  lineHeight: 16,
-                }}
-              >
-                {statusList.find((x) => x.id === item.status)?.mainText ||
-                  statusList[0].mainText}
-              </Text>
-            </View>
-          ) : '-',
-          type: item?.selectedBatch?.id !== '' ? isEdit
-            ? {
-                list: typeList(item?.selectedBatch?.category),
-                disable: true,
-                selectedValue:
-                  typeList(item?.selectedBatch?.category).find(
-                    (x) => x.id === item.returnType
-                  ) || typeList(item?.selectedBatch?.category)[0],
-                onSelect: (id: number, selectedId: string) =>
-                  handleSelect(id, selectedId, 'type'),
-              }
-            : getReturnType(item?.returnType || '') : '-',
+          status:
+            item?.selectedBatch?.id !== '' ? (
+              isEdit ? (
+                {
+                  list: statusList,
+                  disable: true,
+                  selectedValue:
+                    statusList.find((x) => x.id === item.status) ||
+                    statusList[0],
+                  onSelect: (id: number, selectedId: string) =>
+                    handleSelect(id, selectedId, 'status'),
+                }
+              ) : (
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Image
+                    source={{
+                      uri: getStatusIconStyle(
+                        statusList.find((x) => x.id === item.status)
+                          ?.mainText || statusList[0].mainText
+                      ).icon,
+                      height: 12,
+                      width: 12,
+                    }}
+                  />
+                  <Text
+                    style={{
+                      ...theme.fontConfig.bold,
+                      fontSize: 10,
+                      color: getStatusIconStyle(
+                        statusList.find((x) => x.id === item.status)
+                          ?.mainText || statusList[0].mainText
+                      ).color,
+                      lineHeight: 16,
+                    }}
+                  >
+                    {statusList.find((x) => x.id === item.status)?.mainText ||
+                      statusList[0].mainText}
+                  </Text>
+                </View>
+              )
+            ) : (
+              '-'
+            ),
+          type:
+            item?.selectedBatch?.id !== ''
+              ? isEdit
+                ? {
+                    list: typeList(item?.selectedBatch?.category),
+                    disable: true,
+                    selectedValue:
+                      typeList(item?.selectedBatch?.category).find(
+                        (x) => x.id === item.returnType
+                      ) || typeList(item?.selectedBatch?.category)[0],
+                    onSelect: (id: number, selectedId: string) =>
+                      handleSelect(id, selectedId, 'type'),
+                  }
+                : getReturnType(item?.returnType || '')
+              : '-',
           actions: (
             <TouchableOpacity
               style={{
