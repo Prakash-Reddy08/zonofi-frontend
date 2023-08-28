@@ -3,43 +3,26 @@ import {
   DrawerContentScrollView,
 } from '@react-navigation/drawer';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Avatar } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Strings } from '../constants';
+import {
+  dispatch,
+  getLinkedWorkspaces,
+  getSelectedPrincipalAccount,
+  updateSelectedPrincipal,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { Avatar } from '../common';
+import _ from 'lodash';
 
 interface SideDrawerProps {
   props: DrawerContentComponentProps;
 }
 
-const WORKSPACES = [
-  {
-    img: 'https://picsum.photos/200',
-    header: 'Sun Pharma',
-    sub: 'C0ZNNKH0DO',
-  },
-  {
-    img: 'https://picsum.photos/200',
-    header: 'Abbott Laboratorie',
-    sub: 'C0ZNNKH0DO',
-  },
-  {
-    img: 'https://picsum.photos/200',
-    header: 'Mankind Pharma',
-    sub: 'C0ZNNKH0DO',
-  },
-  {
-    img: 'https://picsum.photos/200',
-    header: 'AstraZeneca',
-    sub: 'C0ZNNKH0DO',
-  },
-  {
-    img: 'https://picsum.photos/200',
-    header: 'Alkem Laboratories Ltd',
-    sub: 'C0ZNNKH0DO',
-  },
-];
 export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   return (
     <SafeAreaView style={[globalStyles.flex1]}>
       <DrawerContentScrollView {...props} stickyHeaderIndices={[0]}>
@@ -59,18 +42,38 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
             {Strings.PRINCIPALS}
           </Text>
         </View>
-        {WORKSPACES.map((workspace, index) => (
+        {linkedWorkSpaces?.map((workspace, index) => (
           <TouchableOpacity
             key={index}
-            style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}
-            onPress={() => {}}
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.mV12,
+              globalStyles.pV12,
+              {
+                backgroundColor:
+                  workspace?.id === selectedPrincipalAccount?.id
+                    ? colors['lightTheme'].brandiesBlue10PercentOpacity
+                    : colors['lightTheme'].white,
+              },
+            ]}
+            onPress={() => {
+              if (workspace?.id !== selectedPrincipalAccount?.id) {
+                dispatch(
+                  updateSelectedPrincipal({
+                    customerName: workspace?.spaceName,
+                    id: workspace?.id,
+                    inviteId: workspace?.inviteId,
+                    principalWorkspaceId: workspace?.principalWorkspaceId,
+                    spaceName: workspace?.spaceName,
+                    workspaceId: workspace?.clientWorkspaceId,
+                  })
+                );
+              }
+            }}
           >
-            <Avatar.Image
-              source={{
-                uri: workspace.img,
-              }}
-              size={40}
-              style={[globalStyles.mH12]}
+            <Avatar
+              profileUrl={workspace?.profilePic}
+              title={workspace?.spaceName}
             />
             <View style={[globalStyles.flexColumn]}>
               <Text
@@ -79,15 +82,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
                   { color: colors['lightTheme'].textPrimary },
                 ]}
               >
-                {workspace.header}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.poppinMedium12,
-                  { color: colors['lightTheme'].grey },
-                ]}
-              >
-                {workspace.sub}
+                {_.startCase(workspace.spaceName)}
               </Text>
             </View>
           </TouchableOpacity>

@@ -1,7 +1,11 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AuthStackParamList } from './stack-param-list';
 import React from 'react';
-import { LoginScreen, OtpVerifyScreen } from '../screens';
+import {
+  CustomerMobileOnboardingScreen,
+  LoginScreen,
+  OtpVerifyScreen,
+} from '../screens';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
@@ -14,6 +18,10 @@ export const AuthStack: React.FC<AuthStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.OTP_SCREEN}
         component={OtpVerifyScreen}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.CUSTOMER_MOBILE_ONBOARDING_SCREEN}
+        component={CustomerMobileOnboardingScreen}
       />
     </Stack.Navigator>
   );

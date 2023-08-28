@@ -8,7 +8,6 @@ import {
   Strings,
   ZONOAPPROUTES,
   colors,
-  emailValidate,
   globalStyles,
   mobileNumberValidate,
   valueRequired,
@@ -18,15 +17,13 @@ import _ from 'lodash';
 import {
   getUser,
   useAppSelector,
-  useSendOTPMutation,
   useUserSendOtpMutation,
 } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
-import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
-import CountDown from 'react-native-countdown-component';
-import { err } from 'react-native-svg/lib/typescript/xml';
 
+const MASK_NUM = '9999999999';
+const MAX_LEN = 10;
 export const CustomerMobileOnboardingScreen: React.FC<
   AuthStackNavProps<'CustomerMobileOnboardingScreen'>
 > = ({ navigation, route }) => {
@@ -76,7 +73,7 @@ export const CustomerMobileOnboardingScreen: React.FC<
         globalStyles.flex1,
         globalStyles.flexColAlCenterJcSpaceArnd,
         globalStyles.pH16,
-        { backgroundColor: 'white' },
+        { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
       <View style={[globalStyles.flexColAlCenterJcCenter]}>
@@ -126,11 +123,11 @@ export const CustomerMobileOnboardingScreen: React.FC<
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {'Enter your mobile number'}
+          {Strings.ENTER_YOUR_MOBILE_NUM}
         </Text>
         <AnimatedTextInput
           ref={inputRef}
-          label="Mobile Number"
+          label={Strings.MOBILE_NUM}
           onValidate={(valid) => {
             if (isValid !== valid) {
               setIsValid(valid);
@@ -138,10 +135,10 @@ export const CustomerMobileOnboardingScreen: React.FC<
           }}
           validationRules={[valueRequired, mobileNumberValidate]}
           mask={{
-            mask: '9999999999',
+            mask: MASK_NUM,
           }}
-          maxLength={10}
-          prefix={'+91'}
+          maxLength={MAX_LEN}
+          prefix={Strings.MOBILE_NUM_PREFIX}
           containerStyle={[globalStyles.width100]}
           keyboardType={InputKeyboardType.PHONE}
         />
@@ -152,7 +149,7 @@ export const CustomerMobileOnboardingScreen: React.FC<
             { color: colors['lightTheme'].grey },
           ]}
         >
-          {'A 4 digit code will be sent'}
+          {Strings.FOUR_DIGIT_CODE}
         </Text>
       </View>
 
@@ -162,7 +159,10 @@ export const CustomerMobileOnboardingScreen: React.FC<
         style={[globalStyles.alignSelfStretch, { opacity: isValid ? 1 : 0.6 }]}
       >
         <LinearGradient
-          colors={['#4481B4', '#22415A']}
+          colors={[
+            colors['lightTheme'].steelBlue,
+            colors['lightTheme'].japaneseIndigo,
+          ]}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 1 }}
           style={[
@@ -183,7 +183,7 @@ export const CustomerMobileOnboardingScreen: React.FC<
                 { color: colors['lightTheme'].textTertiary },
               ]}
             >
-              {'Generate OTP'}
+              {Strings.GEN_OTP}
             </Text>
           )}
         </LinearGradient>

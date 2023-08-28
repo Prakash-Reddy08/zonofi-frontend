@@ -65,7 +65,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
     if (_.isNil(internetState.isConnected)) {
       setError({
         errorString: Strings.CONNECTION_ERROR_OTP_FAILED,
-        disabled: false,
+        disabled: true,
       });
     } else {
       setError({
@@ -176,10 +176,10 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       >
         <LinearGradient
           colors={[
-            colors['lightTheme'].steelBlue,
+            colors['lightTheme'].steelBlue1,
             colors['lightTheme'].japaneseIndigo,
           ]}
-          start={{ x: 0, y: 0.5 }}
+          start={{ x: 0, y: 1 }}
           end={{ x: 1, y: 1 }}
           style={[
             globalStyles.alignItemsCenter,

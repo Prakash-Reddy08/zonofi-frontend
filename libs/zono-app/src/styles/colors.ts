@@ -26,6 +26,7 @@ export const colors = {
     red: 'rgba(255, 0, 0, 1)',
     red10Opacity: 'rgba(255, 0, 0, 0.1)',
     steelBlue: '#4481B433',
+    steelBlue1: '#4481B4',
     chineseWhite: 'rgba(223, 224, 224, 0.5)',
     magentaViolet: '#492999',
     magentaViolet10Opacity: 'rgba(224, 210, 241, 1)',

@@ -22,6 +22,8 @@ import {
   getCustomerInvite,
   getOtp,
   getUser,
+  updatePrincipalWorkspaceDetails,
+  updateSelectedPrincipal,
   useAppSelector,
   useLazyGetWorkspaceQuery,
   useSendOTPMutation,
@@ -131,7 +133,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
           setOtp('');
           setError({
             disabled: true,
-            errorString: 'Otp is locked',
+            errorString: message,
             resendCode: false,
             locked: { time: timeLeft, uom: uom },
           });
@@ -189,7 +191,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
             setOtp('');
             setError({
               disabled: true,
-              errorString: 'Otp is locked',
+              errorString: message,
               resendCode: false,
               locked: { time: timeLeft, uom: uom },
             });
@@ -209,6 +211,35 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   React.useEffect(() => {
     if (workspaces.isSuccess && workspaces.data) {
       if (!_.isEmpty(workspaces.data)) {
+        const workspace = workspaces.data[0];
+        const linkedWorkSpaces = workspace?.principal?.filter(
+          (x) => x.clientWorkspaceId === workspace.id
+        );
+        const isCfa = verifyUserResponse.data.inviteUserType === 'CFA';
+
+        if (!_.isEmpty(linkedWorkSpaces)) {
+          dispatch(
+            updateSelectedPrincipal({
+              customerName: linkedWorkSpaces[0].spaceName,
+              id: linkedWorkSpaces[0].id,
+              inviteId: linkedWorkSpaces[0].inviteId,
+              principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
+              spaceName: linkedWorkSpaces[0].spaceName,
+              workspaceId: linkedWorkSpaces[0].clientWorkspaceId,
+              referenceNumber: 0,
+            })
+          );
+          dispatch(
+            updatePrincipalWorkspaceDetails({
+              sellerId: linkedWorkSpaces[0].principalWorkspaceId,
+              customerId: linkedWorkSpaces[0].clientWorkspaceId,
+              type: '',
+              inviteId: linkedWorkSpaces[0].inviteId,
+              id: linkedWorkSpaces[0].id,
+              isCfa: isCfa,
+            })
+          );
+        }
         dispatch(authenticate());
       }
     }
@@ -242,7 +273,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {'We sent a 4 digit code on'}
+          {Strings.WE_SENT_FOUR_DIGIT}
         </Text>
         <Text
           style={[
@@ -252,7 +283,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
             { color: colors['lightTheme'].grey },
           ]}
         >
-          {isMobile ? `+91 ${inputValue}` : inputValue}
+          {isMobile ? `${Strings.MOBILE_NUM_PREFIX} ${inputValue}` : inputValue}
         </Text>
         <CodeField
           {...props}
@@ -268,12 +299,12 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
           renderCell={({ index, symbol, isFocused }) => (
             <Text
               key={index}
+              onLayout={getCellOnLayoutHandler(index)}
               style={[
                 globalStyles.poppinRegular24,
                 globalStyles.borderRd8,
                 {
                   color: colors['lightTheme'].textPrimary,
-                  paddingTop: 25,
                 },
                 styles.cell,
                 isFocused && { borderColor: colors['lightTheme'].black },
@@ -295,37 +326,36 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              {'Resend OTP in'}
+              {Strings.RESENT_OTP_IN}
             </Text>
-            <CountDown
-              until={30}
-              digitStyle={{
-                backgroundColor: 'transparent',
-                width: 'auto',
-                height: 'auto',
-              }}
-              digitTxtStyle={[
-                globalStyles.poppinRegular12,
-                { color: colors['lightTheme'].grey },
-              ]}
-              onFinish={() => {
-                console.log('sdfsdf');
-                if (!error.disabled) {
-                  setError({
-                    ...error,
-                    resendCode: true,
-                  });
-                }
-                setOtp('');
-              }}
-              separatorStyle={{
-                color: colors['lightTheme'].grey,
-                marginTop: -4,
-              }}
-              timeToShow={['M', 'S']}
-              showSeparator
-              timeLabels={{ m: '', s: '' }}
-            />
+
+            {
+              //@ts-ignore
+              <CountDown
+                until={error.locked.time ? 0 : 30}
+                digitStyle={styles.digitStyle}
+                digitTxtStyle={[
+                  globalStyles.poppinRegular12,
+                  { color: colors['lightTheme'].grey },
+                ]}
+                onFinish={() => {
+                  if (!error.disabled && !error.locked.time) {
+                    setError({
+                      ...error,
+                      resendCode: true,
+                    });
+                  }
+                  setOtp('');
+                }}
+                separatorStyle={{
+                  color: colors['lightTheme'].grey,
+                  marginTop: -4,
+                }}
+                timeToShow={['M', 'S']}
+                showSeparator
+                timeLabels={{ m: '', s: '' }}
+              />
+            }
           </View>
 
           <TouchableOpacity
@@ -342,7 +372,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
                 },
               ]}
             >
-              Resend Code
+              {Strings.RESEND_CODE}
             </Text>
             <Icon
               name="reload"
@@ -363,11 +393,14 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
         disabled={error.disabled}
         style={[
           globalStyles.alignSelfStretch,
-          { opacity: error.disabled ? 1 : 0.6 },
+          { opacity: error.disabled ? 0.6 : 1 },
         ]}
       >
         <LinearGradient
-          colors={['#4481B4', '#22415A']}
+          colors={[
+            colors['lightTheme'].steelBlue1,
+            colors['lightTheme'].japaneseIndigo,
+          ]}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 1 }}
           style={[
@@ -376,7 +409,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
             globalStyles.pV16,
           ]}
         >
-          {response.isLoading ? (
+          {verifyUserResponse.isLoading ? (
             <ActivityIndicator
               size={'small'}
               color={colors['lightTheme'].white}
@@ -388,18 +421,18 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
                 { color: colors['lightTheme'].textTertiary },
               ]}
             >
-              {'Verify OTP'}
+              {Strings.VERIFY_OTP}
             </Text>
           )}
         </LinearGradient>
       </TouchableOpacity>
 
       <View>
-        {error.errorString ? (
-          error.disabled && (
+        {error.errorString &&
+          (error.locked.time ? (
             <OtpLockMessage
-              timeLeft={verifyUserResponse.data?.timeLeft}
-              uom={verifyUser.data?.uom}
+              timeLeft={error.locked.time}
+              uom={error.locked.uom}
               error={error.errorString}
               onFinish={() => {
                 setError({
@@ -409,17 +442,16 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
                 });
               }}
             />
-          )
-        ) : (
-          <Text
-            style={[
-              globalStyles.poppinSemiBold10,
-              { color: colors['lightTheme'].darkRed },
-            ]}
-          >
-            {error.errorString}
-          </Text>
-        )}
+          ) : (
+            <Text
+              style={[
+                globalStyles.poppinSemiBold10,
+                { color: colors['lightTheme'].darkRed },
+              ]}
+            >
+              {error.errorString}
+            </Text>
+          ))}
       </View>
     </View>
   );
@@ -433,5 +465,10 @@ const styles = StyleSheet.create({
     height: 50,
     flex: 1,
     borderColor: colors['lightTheme'].grey75Opacity,
+  },
+  digitStyle: {
+    backgroundColor: 'transparent',
+    width: 'auto',
+    height: 'auto',
   },
 });
