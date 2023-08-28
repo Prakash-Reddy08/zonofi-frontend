@@ -176,8 +176,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   };
 
   const handleChange = (txt: string, id: number | string, field: string) => {
-    const temp = data.map((x) => {
-      if (x.id === id) {
+    const temp = data.map((x,index) => {
+      if (index === id) {
         switch (field) {
           case 'returnQty': {
             const newQnty = !_.isNaN(Number(txt)) ? Number(txt) : 0;
@@ -454,7 +454,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   ? {
                       default: item?.selectedInvoice?.invoiceNumber,
                       handleChange: (text: string, id: number) =>
-                        handleChange(text, id, 'invoice'),
+                        handleChange(text, index, 'invoice'),
                       placeHolder: 'Enter invoice no.',
                     }
                   : {
@@ -478,7 +478,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             ? {
                 default: item?.quantity ?? 0,
                 handleChange: (text: string, id: number) =>
-                  handleChange(text, id, 'returnQty'),
+                  handleChange(text, index, 'returnQty'),
                 type: 'number',
               }
             : item?.quantity ?? 0,
@@ -569,6 +569,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               {!item.isParent ? (
                 <ReturnCommentPopUp
                   onSubmit={(txt) => handleChange(txt, index, 'comment')}
+                  comment={!_.isUndefined(item?.comments) ? item?.comments[0]?.comment : ''}
                 />
               ) : null}
               {item.isChild && (
