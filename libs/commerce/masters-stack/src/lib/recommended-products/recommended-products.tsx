@@ -138,11 +138,11 @@ export const RecommendedProducts = ({
           0
         ) ?? 0,
       totalDiscount:
-        selectedProducts?.reduce(
+        (selectedProducts?.reduce(
           (discount, product) =>
             discount + Number(product?.adjustments?.[0]?.lineDiscount ?? 0),
           0
-        ) ?? 0,
+        ) / 100) ?? 0,
       totalTax:
         selectedProducts?.reduce(
           (tax, product) => tax + Number(product.taxApplied),

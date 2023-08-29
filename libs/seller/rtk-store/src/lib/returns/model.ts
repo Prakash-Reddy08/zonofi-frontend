@@ -290,9 +290,9 @@ export interface FetchReturnOrderDetailsResponse {
   batchNumberList: string[];
   statusList: string[];
   customerName: string;
-  headDivisionCode?: null;
-  headDivisionId?: null;
-  headDivisionName?: null;
+  headDivisionCode?: string;
+  headDivisionId?: string;
+  headDivisionName?: string;
 }
 
 export interface ReturnInvoiceLineSummary {

@@ -220,8 +220,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             ).includes(x.status)
               ? x.status
               : x.selectedBatch.category === 'E'
-              ? ReturnOrderLineStatusEnum.Accepted
-              : ReturnOrderLineStatusEnum.Rejected,
+                ? ReturnOrderLineStatusEnum.Accepted
+                : ReturnOrderLineStatusEnum.Rejected,
           };
         });
         setReturnLines(temp);
@@ -291,9 +291,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               color: theme.status.danger,
             }}
           >
-            {`These ${
-              selectedCategory === 'batch' ? 'batches' : 'products'
-            } are not found:`}
+            {`These ${selectedCategory === 'batch' ? 'batches' : 'products'
+              } are not found:`}
           </Text>
           {remainingSearchKeys?.map((item: string) => (
             <Tag style={theme.searchKeyTags} label={item} />
@@ -355,6 +354,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         customerName={
           returnDetails?.customerName || selectedCustomer?.name || '-'
         }
+        headDivisionName={returnDetails?.headDivisionName ?? '-'}
       />
       <LinearGradientCard cardStyle={styles.cardContainer}>
         <View style={{ paddingHorizontal: 20 }}>

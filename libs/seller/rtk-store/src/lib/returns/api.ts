@@ -58,9 +58,10 @@ export const returnsApi = Api.injectEndpoints({
 
               const allStatusInputItems = response?.data?.allStatus?.map(
                 (x, i) => {
+                  const status = x.status === 'APPROVED' ? 'ACKNOWLEDGED BY CFA' : x.status
                   return {
                     id: i,
-                    value: x.status,
+                    value: status,
                     selected: false,
                   };
                 }

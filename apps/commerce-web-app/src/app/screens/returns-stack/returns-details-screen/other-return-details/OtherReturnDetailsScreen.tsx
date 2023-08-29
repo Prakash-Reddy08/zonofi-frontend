@@ -131,12 +131,7 @@ export const OtherReturnDetailsScreen: React.FC<
       />
     );
   };
-  console.log(
-    'returnDetails',
-    returnDetails,
-    returnDetails?.customerName,
-    returnDetails?.cfaName
-  );
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -166,6 +161,7 @@ export const OtherReturnDetailsScreen: React.FC<
         createdByName={returnDetails?.createdByName ?? '-'}
         returnAmt={returnDetails?.grossTotal ?? 0}
         source={returnDetails?.importSource ?? '-'}
+        headDivisionName={returnDetails?.headDivisionName ?? '-'}
       />
       <LinearGradientCard
         cardStyle={{
@@ -197,12 +193,6 @@ export const OtherReturnDetailsScreen: React.FC<
                 placeholderText:
                   'Search by Batch Number, Product Title, SKU Code and Invoice Number',
               }}
-              // calendar={{
-              //   dateSelectionRange: dateSelectionRange,
-              //   setDateSelectionRange: setDateSelectionRange,
-              //   open: openCalender,
-              //   setOpen: setOpenCalender,
-              // }}
             />
             <AppliedSmartFilterView />
             <View style={{ zIndex: -1, flex: 1 }}>

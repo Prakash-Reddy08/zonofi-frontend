@@ -34,6 +34,5 @@ export const cfaManualReturnConfig: Record<
   },
   type: { name: 'Type', field: 'dropdown', sortField: '' },
   status: { name: 'Status', field: 'dropdown' },
-  headDivisionName:{name: 'Head Division'},
   actions: { name: '', alignment: 'flex-end' },
 };

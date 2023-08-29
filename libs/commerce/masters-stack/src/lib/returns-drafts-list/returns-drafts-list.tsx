@@ -16,6 +16,7 @@ import OrderStatusTags from '../order-status-tags/order-status-tags';
 import { Text } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import { ReturnOrderDownLoadComponent } from '../download-return-order/return-download-component';
+import HeaddivisionsTags from '../headdivisions-tags/headdivisions-tags';
 
 export interface ReturnsDraftsListProps {
   data: ReturnOrder[];
@@ -105,6 +106,12 @@ export const ReturnsDraftsList: React.FC<ReturnsDraftsListProps> = ({
             returnOrderId={String(item?.id)}
             customerId={item?.customerId}
             fileName={String(item?.refOrderNumber)}
+          />
+        ),
+        headDivisionName: (
+          <HeaddivisionsTags
+            headDivisionName={item?.headDivisionName ?? '-'}
+            inList={true}
           />
         ),
       };
