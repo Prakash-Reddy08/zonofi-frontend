@@ -86,3 +86,4 @@ export * from './lib/returnorder-search-card/returnorder-search-card';
 export * from './lib/returndetails-search-card/returndetails-search-card';
 export * from './lib/batch-number-lookup/batch-number-lookup';
 export * from './lib/download-return-order/return-download-component';
+export * from './lib/headdivisions-tags/headdivisions-tags';

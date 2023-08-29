@@ -18,6 +18,7 @@ import OrderStatusTags from '../order-status-tags/order-status-tags';
 import { Text, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import { ReturnOrderDownLoadComponent } from '../download-return-order/return-download-component';
+import HeaddivisionsTags from '../headdivisions-tags/headdivisions-tags';
 
 export interface ReturnsAllListProps {
   data: ReturnOrder[];
@@ -64,7 +65,12 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             inList={true}
           />
         ),
-        headDivisionName: item?.headDivisionName ?? '-',
+        headDivisionName: (
+          <HeaddivisionsTags
+            headDivisionName={item?.headDivisionName ?? '-'}
+            inList={true}
+          />
+        ),
         returnOrderNo: [
           <Text
             style={{

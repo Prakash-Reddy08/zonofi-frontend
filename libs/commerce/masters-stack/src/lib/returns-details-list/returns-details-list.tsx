@@ -20,6 +20,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 import { Divider } from 'react-native-paper';
+import HeaddivisionsTags from '../headdivisions-tags/headdivisions-tags';
 
 /* eslint-disable-next-line */
 export interface ReturnsDetailsListProps {
@@ -173,7 +174,12 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         status: item?.selectedBatch?.id !== '' ? !['DRAFT', 'SUBMITTED'].includes(status || '')
           ? getLineStatus(item?.status || '')
           : '-' : '-',
-        headDivisionName: item?.headDivisionName ?? '-',
+        headDivisionName: (
+          <HeaddivisionsTags
+            headDivisionName={item?.headDivisionName ?? '-'}
+            inList={true}
+          />
+        ),
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,
