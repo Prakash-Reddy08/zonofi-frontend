@@ -543,6 +543,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             ) : (
               '-'
             ),
+          headDivisionName:item?.headDivisionName ?? '-',
           type:
             item?.selectedBatch?.id !== ''
               ? isEdit

@@ -44,6 +44,8 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
     switch (status?.toUpperCase()) {
       case 'SUBMITTEDBYCUSTOMER':
         return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
       default:
         return status;
     }
@@ -62,6 +64,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             inList={true}
           />
         ),
+        headDivisionName: item?.headDivisionName ?? '-',
         returnOrderNo: [
           <Text
             style={{
@@ -86,7 +89,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
           ) : null,
         ],
         erpOrderNumber: item?.erpOrderNumber ?? '-',
-        returnCoNo:'-',
+        returnCoNo: '-',
         batchCount: item?.skucount,
         importSource: item?.importSource,
         returnAmt: getFormattedAmount(Number(item?.grossTotal)),

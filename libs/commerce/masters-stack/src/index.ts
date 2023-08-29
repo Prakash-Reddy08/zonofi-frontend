@@ -1,3 +1,4 @@
+export * from './lib/headdivisions-tags/headdivisions-tags';
 export * from './lib/return-comment-pop-up/return-comment-pop-up';
 export * from './lib/return-draft-list/return-draft-list';
 export * from './lib/recommonded-checkout-button/recommonded-checkout-button';

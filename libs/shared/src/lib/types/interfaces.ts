@@ -34,7 +34,8 @@ export type CustomerReturnDetailsColumnKey =
   | 'category'
   | 'type'
   | 'quantity'
-  | 'cfaRemarks';
+  | 'cfaRemarks'
+  | 'headDivisionName';
 
 export type CfaReturnDetailsEditColumnKey =
   | 'batchNumber'
@@ -45,6 +46,7 @@ export type CfaReturnDetailsEditColumnKey =
   | 'categoryExpiry'
   | 'type'
   | 'status'
+  | 'headDivisionName'
   | 'actions';
 
 export type CfaReturnDetailsColumnKey =
@@ -56,6 +58,7 @@ export type CfaReturnDetailsColumnKey =
   | 'categoryExpiry'
   | 'type'
   | 'status'
+  | 'headDivisionName'
   | 'cfaRemarks';
 export type CustomerReturnsAllColumnKey =
   | 'returnOrderNo'
@@ -66,6 +69,7 @@ export type CustomerReturnsAllColumnKey =
   | 'returnAmt'
   | 'batchCount'
   | 'cfaName'
+  | 'headDivisionName'
   | 'download';
 
 export type CfaReturnsAllColumnKey =
@@ -77,6 +81,7 @@ export type CfaReturnsAllColumnKey =
   | 'returnAmt'
   | 'batchCount'
   | 'customerName'
+  | 'headDivisionName'
   | 'download';
 
 export type TrackPOColumnKey =

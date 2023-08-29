@@ -137,8 +137,8 @@ export interface CreateReturnData {
   batches?: BatchSearchResponse[];
   selectedBatch: BatchSearchResponse;
   productVariant: {
-    listPrice?: any; id: number; sku: string; name: string 
-};
+    listPrice?: any; id: number; sku: string; name: string
+  };
   selectedInvoice?: InvoiceLine;
   quantity: number;
   deleted: boolean;
@@ -154,6 +154,7 @@ export interface CreateReturnData {
   isLastChild?: boolean;
   parentIndex?: number;
   childIds?: string[];
+  headDivisionName?: string;
 }
 
 export interface Comment {
@@ -199,7 +200,10 @@ export interface ReturnOrder {
   totalQuantity: number;
   importSource: string;
   lines: ReturnOrderLine[];
-  customerName:string;
+  customerName: string;
+  headDivisionCode?: null;
+  headDivisionId?: null;
+  headDivisionName?: null;
 }
 
 export interface ReturnOrderLine {
@@ -224,6 +228,9 @@ export interface ReturnOrderLine {
   id: number;
   productVariantId: number;
   invoiceNumber?: string;
+  headDivisionCode?: null;
+  headDivisionId?: null;
+  headDivisionName?: null;
 }
 
 interface ProductVariant {
@@ -277,7 +284,7 @@ export interface FetchReturnOrderDetailsResponse {
   invoiceLineSummary?: ReturnInvoiceLineSummary;
   batchNumberList: string[];
   statusList: string[];
-  customerName:string;
+  customerName: string;
 }
 
 export interface ReturnInvoiceLineSummary {

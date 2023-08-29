@@ -26,6 +26,9 @@ export const cfaReturnsConfig: Record<CfaReturnsAllColumnKey, ColumnConfig> = {
     name: 'DT Name',
     field: 'avatarNameStatus',
   },
+  headDivisionName:{
+    name:'Head Division',
+  },
   download: {
     name: '',
   },

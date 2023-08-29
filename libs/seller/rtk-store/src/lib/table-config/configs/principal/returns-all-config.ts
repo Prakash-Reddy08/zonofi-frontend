@@ -29,6 +29,9 @@ export const principalReturnsConfig: Record<
     name: 'DT Name',
     field: 'avatarNameStatus',
   },
+  headDivisionName:{
+    name:'Head Division',
+  },
   download: {
     name: '',
   },

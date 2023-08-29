@@ -92,17 +92,16 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
       return {
         batchNumber:
           isCfa ||
-          isPrincipal ||
-          ['DRAFT', 'SUBMITTED'].includes(status || '') ||
-          item.isParent
+            isPrincipal ||
+            ['DRAFT', 'SUBMITTED'].includes(status || '') ||
+            item.isParent
             ? [
-                item?.selectedBatch?.batchCode,
-                item?.selectedBatch?.id !== '' ? getLineStatus(item?.status || '') : '',
-              ]
+              item?.selectedBatch?.batchCode,
+            ]
             : [
-                item?.selectedBatch?.batchCode,
-                item?.selectedBatch?.id !== '' ? getLineStatus(item?.status || '') : '',
-              ],
+              item?.selectedBatch?.batchCode,
+              item?.selectedBatch?.id !== '' ? getLineStatus(item?.status || '') : '',
+            ],
         title: [
           item?.productVariant?.name ?? '-',
           <Text
@@ -115,10 +114,10 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
               marginBottom: 3,
               // textDecorationLine: 'underline',
             }}
-            // onPress={() => {
-            //   setProductId(item?.productVariant?.id || 0);
-            //   setOpenDrawer(true);
-            // }}
+          // onPress={() => {
+          //   setProductId(item?.productVariant?.id || 0);
+          //   setOpenDrawer(true);
+          // }}
           >
             {item?.productVariant?.sku ?? "-"}
           </Text>,
@@ -174,6 +173,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         status: item?.selectedBatch?.id !== '' ? !['DRAFT', 'SUBMITTED'].includes(status || '')
           ? getLineStatus(item?.status || '')
           : '-' : '-',
+        headDivisionName: item?.headDivisionName ?? '-',
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,
