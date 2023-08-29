@@ -163,14 +163,14 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/principal/:principal/ledgers/:paymentId',
     method: (id: any, principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/ledgers/${id}`,
-    permissions: ['ledger_read'],
+    permissions: ['ledger_write'],
   },
 
   LEDGERS_LIST: {
     path: '/admin/principal/:principal/ledgers',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/ledgers`,
-    permissions: ['ledger_read'],
+    permissions: ['ledger_write'],
   },
   PRODUCTS_LIST: {
     path: '/admin/principal/:principal/products',
@@ -230,7 +230,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/principal/:principal/returns',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/returns`,
-    permissions: ['claim_read'],
+    permissions: ['claims_read'],
   },
   MANUAL_RETURN: {
     path: '/admin/principal/:principal/create-return/manual',
@@ -238,13 +238,13 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/create-return/manual`,
-    permissions: ['claim_write'],
+    permissions: ['claims_write'],
   },
   RETURNS_VIEW_DETAILS: {
     path: '/admin/principal/:principal/returns/:id',
     method: (id: number, principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/returns/${id}`,
-    permissions: ['claim_read'],
+    permissions: ['claims_read'],
   },
   UPLOAD_RETURN: {
     path: '/admin/principal/:principal/create-return/upload',
@@ -252,7 +252,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/create-return/upload`,
-    permissions: ['claim_write'],
+    permissions: ['claims_write'],
   },
 
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE

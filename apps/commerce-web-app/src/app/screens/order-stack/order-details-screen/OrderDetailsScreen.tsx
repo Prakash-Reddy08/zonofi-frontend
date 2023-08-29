@@ -7,8 +7,6 @@ import {
   ThemeContext,
   highlight,
   getFormattedAmount,
-  ALL_ROUTES_VARIABLES,
-  ALL_ROUTES,
   getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
