@@ -6,6 +6,7 @@ import {
   ALL_ROUTES_VARIABLES,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -62,8 +63,10 @@ export const BatchNumberLookupScreen: React.FC<
   const handleNavigate = (id: number, customerId?: string) => {
     if (loggedInUserType === 'distributor') {
       navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id)
+        CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS.method(
+          id,
+          selectedPrincipalName
+        )
       );
     }
     // else if (loggedInUserType === 'principal') {

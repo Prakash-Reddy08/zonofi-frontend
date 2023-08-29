@@ -47,8 +47,8 @@ export const Collection: React.FC<CollectionProps> = ({ workSpaceId }) => {
     updateDaybookFilterInfo();
     navigate(
       `${getZonoMoneyRoute(
-        ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-        ALL_ROUTES.TEAM_COLLECTION
+        ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+        ALL_ROUTES.TEAM_COLLECTION.path
       )}?isDaybook=true`
     );
   };

@@ -53,8 +53,8 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
   const navigateViewAllCustomer = () => {
     navigate(
       `${getZonoMoneyRoute(
-        ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-        ALL_ROUTES.DUE_BY_CUSTOMER
+        ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+        ALL_ROUTES.DUE_BY_CUSTOMER.path
       )}?isDaybook=true`
     );
   };

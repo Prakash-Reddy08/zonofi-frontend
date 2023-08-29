@@ -1,125 +1,281 @@
 import _ from 'lodash';
 
-export const ALL_ROUTES = {
-  // HOME
-  HOME_PAGE: '/admin/home',
-  // REPORTS
-  REPORTS_PAGE: '/admin/reports',
-  // COMMERCE APP
-  SELECT_PRINCIPAL_PAGE: '/admin/principal/select-principal',
-  COMMERCE_BASE_ROUTE: '/admin/principal/:principal',
-  LEDGERS_LIST: '/ledgers',
-  LEDGERS_PAYMENT_DETAILS: 'ledgers/:paymentId',
-  PRODUCTS_LIST: '/products',
-  SCHEMES_LIST: '/schemes',
-  ORDERS_LIST: '/orders',
-  ORDER_LIST: '/order',
-  ORDERS_VIEW_DETAILS: '/orders/:id',
-  TRACK_PO_LIST: '/orders/poFiles',
-  TRACK_PO_VIEW_DETAILS: '/orders/poFiles/:id',
-  MANUAL_ORDER: '/place-order/manual',
-  UPLOAD_ORDER: '/place-order/upload',
-  RETURNS_LIST: '/returns',
-  MANUAL_RETURN: '/create-return/manual',
-  UPLOAD_RETURN: '/create-return/upload',
-  RETURNS_VIEW_DETAILS: '/returns/:id',
-  CLAIMS_LIST: '/claims',
-  // LEDGERS_LIST: '/admin/principal/:principal/ledgers',
-  // PRODUCTS_LIST: '/admin/principal/:principal/products',
-  // SCHEMES_LIST: '/admin/principal/:principal/schemes',
-  // ORDERS_LIST: '/admin/principal/:principal/orders',
-  // ORDER_LIST: '/admin/principal/:principal/order',
-  // ORDERS_VIEW_DETAILS: '/admin/principal/:principal/orders/:id',
-  // TRACK_PO_LIST: '/admin/principal/:principal/orders/poFiles',
-  // TRACK_PO_VIEW_DETAILS: '/admin/principal/:principal/orders/poFiles/:id',
-  // MANUAL_ORDER: '/admin/principal/:principal/place-order/manual',
-  // UPLOAD_ORDER: '/admin/principal/:principal/place-order/upload',
-  // RETURNS_LIST: '/admin/principal/:principal/returns',
-  // MANUAL_RETURN: '/admin/principal/:principal/create-return/manual',
-  // RETURNS_VIEW_DETAILS: '/admin/principal/:principal/returns/:id',
-  // CLAIMS_LIST: '/admin/principal/:principal/claims',
+export type allRoutesType = {
+  [key: string]: { path: string; permissions: Array<permissions> };
+};
 
-  // COMMUNICATION APP
-  COMMUNICATION_BASE_ROUTE: '/admin/communication',
-  CONVERSATION_SCREEN: '/channels',
-  CHANNELS_DETAILS_SCREEN: '/channels/channelDetails',
-  THREAD_DETAILS_SCREEN: '/threads/threadDetails',
-  THREADS_SCREEN: '/threads',
-  CREATE_CHANNEL_SCREEN: '/create-channel',
-  CLAIM_DETAILS_SCREEN: '/claim/details',
-  ORDER_DETAILS_SCREEN: '/order/details',
-  //SETTINGS
-  TEAM_INVITES_LIST: '/admin/team/members/list',
-  //HIERARCHY
-  HIERARCHY_CREATE: '/admin/hierarchy/create',
-  HIERARCHY_LIST: '/admin/hierarchy/list',
-  HIERARCHY_GROUP: '/admin/hierarchy/group',
-  HIERARCHY_GROUP_CREATE: '/admin/hierarchy/creategroups',
-  HIERARCHY_SEGMENTATION: '/admin/hierarchy/segmentation',
-  SETTINGS: '/admin/settings',
-  IMPORTS: '/admin/imports',
-  FIRM_DETAILS: '/admin/myAccount/firmDetails',
-  CREDENTIALS: '/admin/myAccount/credentials',
-  PAYMENTS: '/admin/myAccount/payments',
-  NOTIFICATIONS: '/admin/myAccount/notifications',
-  // ZONO MONEY
-  ZONO_MONEY_BASE_ROUTE: '/admin/payments',
-  DAYBOOK_BASE_ROUTE: 'daybook',
-  DAYBOOK_DETAILS: 'details',
-  COLLECTION: 'collection',
-  DUE: 'due',
-  DEPOSITED: 'deposited',
-  TEAM_COLLECTION: 'teamCollection',
-  TEAM_COLLECTION_SUMMARY: 'teamCollectionSummary',
-  TEAM_MEMBER_OUTSTANDING_SUMMARY: 'teamMemberOutstandingSummary',
-  DUE_BY_CUSTOMER: 'dueByCustomerReport',
-  DUE_BY_ROUTE: 'dueByRoute',
-  CHEQUE_BOOK: '/cheque-book',
-  CUSTOMER_LEDGER_SUMMARY: 'customerLedgerSummary',
-  OUTSTANDING_BY_ROUTE: 'outstandingByRoute',
-  OUTSTANDING_BY_TEAM_MEMBER: 'outstandingByTeamMember',
-  CUSTOMER_BASE_ROUTE: 'customers',
-  CUSTOMER_LIST: 'list',
-  CUSTOMER_PROFILE: 'profile',
-  CUSTOMER_LEDGER: 'ledger',
-  CUSTOMER_INVOICE: 'invoice',
-  CUSTOMER_TRANSACTION: 'transaction',
-  CUSTOMER_ACCOUNT_DETAILS: 'accountDetails',
-  INVOICE_BASE_ROUTE: 'invoices',
-  ALL_INVOICES: 'all',
-  OVERDUE_INVOICES: 'overDue',
-  UNPAID_INVOICES: 'unPaid',
-  PAID_INVOICES: 'paid',
-  INVOICE_DETAILS: 'details',
-  TRANSACTIONS: 'transactions',
-  RECEIVING_PAYMENTS: 'receivingPayments',
-  SETTLEMENTS: 'settlements',
-  RECORD_RECEIVING_PAYMENTS: 'recordReceivingPayments',
-  RECEIVING_PAYMENT_DETAILS: 'receivingPaymentsDetails',
-  RECORD_PAYMENT: 'records',
-  PAYMENT_DETAILS: 'details',
-  CUSTOMER_HELP: '/admin/invites/helpCustomer',
-  ADD_CUSTOMERS: '/admin/invites/addcustomers',
-  SELECTION_HIERARCHY: '/admin/invites/selectionhiearachy',
-  INVOICE_HELP: '/admin/payments/invoiceHelp',
-  EKYC_DETAILS: '/admin/payments/ekyc/ekycDetails',
+export type permissions =
+  | 'collection_report_write'
+  | 'role_assignment_write'
+  | 'outstanding_report_read'
+  | 'outstanding_report_write'
+  | 'events_write'
+  | 'scheduler_task_read'
+  | 'document_read'
+  | 'scheduler_task_write'
+  | 'promotion_read'
+  | 'invoice_write'
+  | 'order_read'
+  | 'team_member_assignment_read'
+  | 'settlements_write'
+  | 'promotion_write'
+  | 'order_write'
+  | 'customer_groups_read'
+  | 'einvoice_read'
+  | 'division_read'
+  | 'customer_groups_write'
+  | 'tax_read'
+  | 'division_write'
+  | 'einvoice_write'
+  | 'customer_hierarchy_read'
+  | 'product_read'
+  | 'cfa_read'
+  | 'role_assignment_read'
+  | 'customer_hierarchy_write'
+  | 'cfa_write'
+  | 'channel_read'
+  | 'hierarchy_dimensions_read'
+  | 'product_write'
+  | 'collection_write'
+  | 'settings_read'
+  | 'country_read'
+  | 'hierarchy_dimensions_write'
+  | 'customer_assignment_read'
+  | 'party_account_book_read'
+  | 'workspace_read'
+  | 'settings_write'
+  | 'party_account_book_write'
+  | 'events_read'
+  | 'payment_read'
+  | 'team_member_read'
+  | 'workspace_write'
+  | 'payments_write'
+  | 'subscriptions_read'
+  | 'recevied_payments_read'
+  | 'subscriptions_write'
+  | 'reminders_read'
+  | 'po_read'
+  | 'team_member_assignment_write'
+  | 'po_write'
+  | '';
+
+export const ALL_ROUTES: allRoutesType = {
+  HOME_PAGE: { path: '/admin/home', permissions: ['po_write'] },
+  REPORTS_PAGE: { path: '/admin/reports', permissions: [] },
+  SELECT_PRINCIPAL_PAGE: {
+    path: '/admin/principal/select-principal',
+    permissions: [],
+  },
+  COMMERCE_BASE_ROUTE: { path: '/admin/principal/:principal', permissions: [] },
+
+  ORDER_LIST: { path: '/order', permissions: [] },
+  CLAIMS_LIST: { path: '/claims', permissions: [] },
+
+  /// Commerce END
+  COMMUNICATION_BASE_ROUTE: { path: '/admin/communication', permissions: [] },
+  CONVERSATION_SCREEN: { path: '/channels', permissions: [] },
+  CHANNELS_DETAILS_SCREEN: {
+    path: '/channels/channelDetails',
+    permissions: [],
+  },
+  THREAD_DETAILS_SCREEN: { path: '/threads/threadDetails', permissions: [] },
+  THREADS_SCREEN: { path: '/threads', permissions: [] },
+  CREATE_CHANNEL_SCREEN: { path: '/create-channel', permissions: [] },
+  CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: [] },
+  ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: [] },
+  TEAM_INVITES_LIST: { path: '/admin/team/members/list', permissions: [] },
+  HIERARCHY_CREATE: { path: '/admin/hierarchy/create', permissions: [] },
+  HIERARCHY_LIST: { path: '/admin/hierarchy/list', permissions: [] },
+  HIERARCHY_GROUP: { path: '/admin/hierarchy/group', permissions: [] },
+  HIERARCHY_GROUP_CREATE: {
+    path: '/admin/hierarchy/creategroups',
+    permissions: [],
+  },
+  HIERARCHY_SEGMENTATION: {
+    path: '/admin/hierarchy/segmentation',
+    permissions: [],
+  },
+  SETTINGS: { path: '/admin/settings', permissions: [] },
+  IMPORTS: { path: '/admin/imports', permissions: [] },
+  FIRM_DETAILS: { path: '/admin/myAccount/firmDetails', permissions: [] },
+  CREDENTIALS: { path: '/admin/myAccount/credentials', permissions: [] },
+  PAYMENTS: { path: '/admin/myAccount/payments', permissions: [] },
+  NOTIFICATIONS: { path: '/admin/myAccount/notifications', permissions: [] },
+  ZONO_MONEY_BASE_ROUTE: { path: '/admin/payments', permissions: [] },
+  DAYBOOK_BASE_ROUTE: { path: 'daybook', permissions: [] },
+  DAYBOOK_DETAILS: { path: 'details', permissions: [] },
+  COLLECTION: { path: 'collection', permissions: [] },
+  DUE: { path: 'due', permissions: [] },
+  DEPOSITED: { path: 'deposited', permissions: [] },
+  TEAM_COLLECTION: { path: 'teamCollection', permissions: [] },
+  TEAM_COLLECTION_SUMMARY: { path: 'teamCollectionSummary', permissions: [] },
+  TEAM_MEMBER_OUTSTANDING_SUMMARY: {
+    path: 'teamMemberOutstandingSummary',
+    permissions: [],
+  },
+  DUE_BY_CUSTOMER: { path: 'dueByCustomerReport', permissions: [] },
+  DUE_BY_ROUTE: { path: 'dueByRoute', permissions: [] },
+  CHEQUE_BOOK: { path: '/cheque-book', permissions: [] },
+  CUSTOMER_LEDGER_SUMMARY: { path: 'customerLedgerSummary', permissions: [] },
+  OUTSTANDING_BY_ROUTE: { path: 'outstandingByRoute', permissions: [] },
+  OUTSTANDING_BY_TEAM_MEMBER: {
+    path: 'outstandingByTeamMember',
+    permissions: [],
+  },
+  CUSTOMER_BASE_ROUTE: { path: 'customers', permissions: [] },
+  CUSTOMER_LIST: { path: 'list', permissions: [] },
+  CUSTOMER_PROFILE: { path: 'profile', permissions: [] },
+  CUSTOMER_LEDGER: { path: 'ledger', permissions: [] },
+  CUSTOMER_INVOICE: { path: 'invoice', permissions: [] },
+  CUSTOMER_TRANSACTION: { path: 'transaction', permissions: [] },
+  CUSTOMER_ACCOUNT_DETAILS: { path: 'accountDetails', permissions: [] },
+  INVOICE_BASE_ROUTE: { path: 'invoices', permissions: [] },
+  ALL_INVOICES: { path: 'all', permissions: [] },
+  OVERDUE_INVOICES: { path: 'overDue', permissions: [] },
+  UNPAID_INVOICES: { path: 'unPaid', permissions: [] },
+  PAID_INVOICES: { path: 'paid', permissions: [] },
+  INVOICE_DETAILS: { path: 'details', permissions: [] },
+  TRANSACTIONS: { path: 'transactions', permissions: [] },
+  RECEIVING_PAYMENTS: { path: 'receivingPayments', permissions: [] },
+  SETTLEMENTS: { path: 'settlements', permissions: [] },
+  RECORD_RECEIVING_PAYMENTS: {
+    path: 'recordReceivingPayments',
+    permissions: [],
+  },
+  RECEIVING_PAYMENT_DETAILS: {
+    path: 'receivingPaymentsDetails',
+    permissions: [],
+  },
+  RECORD_PAYMENT: { path: 'records', permissions: [] },
+  PAYMENT_DETAILS: { path: 'details', permissions: [] },
+  CUSTOMER_HELP: { path: '/admin/invites/helpCustomer', permissions: [] },
+  ADD_CUSTOMERS: { path: '/admin/invites/addcustomers', permissions: [] },
+  SELECTION_HIERARCHY: {
+    path: '/admin/invites/selectionhiearachy',
+    permissions: [],
+  },
+  INVOICE_HELP: { path: '/admin/payments/invoiceHelp', permissions: [] },
+  EKYC_DETAILS: { path: '/admin/payments/ekyc/ekycDetails', permissions: [] },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
-  LEDGERS_LIST: '/admin/principal/:principal/ledgers',
-  PRODUCTS_LIST: '/admin/principal/:principal/products',
-  SCHEMES_LIST: '/admin/principal/:principal/schemes',
-  ORDERS_LIST: '/admin/principal/:principal/orders',
-  ORDER_LIST: '/admin/principal/:principal/order',
-  ORDERS_VIEW_DETAILS: '/admin/principal/:principal/orders/:id',
-  TRACK_PO_LIST: '/admin/principal/:principal/orders/poFiles',
-  TRACK_PO_VIEW_DETAILS: '/admin/principal/:principal/orders/poFiles/:id',
-  MANUAL_ORDER: '/admin/principal/:principal/place-order/manual',
-  UPLOAD_ORDER: '/admin/principal/:principal/place-order/upload',
-  RETURNS_LIST: '/admin/principal/:principal/returns',
-  MANUAL_RETURN: '/admin/principal/:principal/create-return/manual',
-  RETURNS_VIEW_DETAILS: '/admin/principal/:principal/returns/:id',
-  CLAIMS_LIST: '/admin/principal/:principal/claims',
+  LEDGERS_PAYMENT_DETAILS: {
+    path: '/admin/principal/:principal/ledgers/:paymentId',
+    method: (id: any, principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/ledgers/${id}`,
+    permissions: ['ledger_write'],
+  },
+
+  LEDGERS_LIST: {
+    path: '/admin/principal/:principal/ledgers',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/ledgers`,
+    permissions: ['ledger_write'],
+  },
+  PRODUCTS_LIST: {
+    path: '/admin/principal/:principal/products',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/products`,
+    permissions: ['product_read'],
+  },
+  SCHEMES_LIST: {
+    path: '/admin/principal/:principal/schemes',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/schemes`,
+    permissions: ['promotion_read'],
+  },
+  ORDERS_LIST: {
+    path: '/admin/principal/:principal/orders',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/orders`,
+    permissions: ['order_read'],
+  },
+  ORDERS_VIEW_DETAILS: {
+    path: '/admin/principal/:principal/orders/:id',
+    method: (id: number, principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/orders/${id}`,
+    permissions: ['order_read'],
+  },
+  TRACK_PO_LIST: {
+    path: '/admin/principal/:principal/orders/trak-po',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/track-po`,
+    permissions: ['po_read'],
+  },
+  TRACK_PO_VIEW_DETAILS: {
+    path: '/admin/principal/:principal/orders/track-po/:id',
+    method: (id: number, principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/orders/track-po/${id}`,
+    permissions: ['po_read'],
+  },
+  MANUAL_ORDER: {
+    path: '/admin/principal/:principal/place-order/manual',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/place-order/manual`,
+    permissions: ['order_write'],
+  },
+  UPLOAD_ORDER: {
+    path: '/admin/principal/:principal/place-order/upload',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/place-order/upload`,
+    permissions: ['order_write'],
+  },
+  RETURNS_LIST: {
+    path: '/admin/principal/:principal/returns',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/returns`,
+    permissions: ['claim_read'],
+  },
+  MANUAL_RETURN: {
+    path: '/admin/principal/:principal/create-return/manual',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/create-return/manual`,
+    permissions: ['claim_write'],
+  },
+  RETURNS_VIEW_DETAILS: {
+    path: '/admin/principal/:principal/returns/:id',
+    method: (id: number, principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/returns/${id}`,
+    permissions: ['claim_read'],
+  },
+  UPLOAD_RETURN: {
+    path: '/admin/principal/:principal/create-return/upload',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/create-return/upload`,
+    permissions: ['claim_write'],
+  },
+
+  // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
+};
+
+export const PERMISSIONS_LIST = {
+  CUSTOMERS_LIST: {
+    permissions: ['customer_read'],
+  },
+  DIVISIONS_LIST: {
+    permissions: ['division_read'],
+  },
+  INVOICES_LIST: {
+    permissions: ['invoice_read'],
+  },
+  REPORTS_LIST: {
+    permissions: ['report_read'],
+  },
+  CHANNELS: {
+    permissions: ['channel_read'],
+  },
+
+  // PRINCIPAL SETTINGS CASES
 };
 
 export const ALL_ROUTES_VARIABLES = {
@@ -140,26 +296,8 @@ export const ALL_ROUTES_VARIABLES = {
     `/admin/hierarchy/creategroups?id=${data.itemId}&name=${data.groupsName}&parentGroupId=${data.parentGroupId}`,
 };
 
-// export const ALL_ROUTES_VARIABLES = {
-//   COMMERCE_BASE_ROUTE: (principalName: string) =>
-//     `/admin/principal/${principalName.split(' ').join('-')}`,
-//   ORDERS_VIEW_DETAILS: (principalName: string, id: number) =>
-//     `/admin/principal/${principalName.split(' ').join('-')}/orders/${id}`,
-//   RETURNS_VIEW_DETAILS: (id: number) => `/returns/${id}`,
-//   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,
-//   HIERARCHY_GROUP: (id: string) => `/admin/hierarchy/group?id=${id}`,
-//   HIERARCHY_SEGMENTATION: (name: string) =>
-//     `/admin/hierarchy/segmentation?name=${name}`,
-//   HIERARCHY_GROUP_CREATE: (data: {
-//     itemId: string;
-//     groupsName: string;
-//     parentGroupId: string;
-//   }) =>
-//     `/admin/hierarchy/creategroups?id=${data.itemId}&name=${data.groupsName}&parentGroupId=${data.parentGroupId}`,
-// };
-
 export const getZonoMoneyRoute = (r1: string, r2?: string) => {
-  let path = ALL_ROUTES.ZONO_MONEY_BASE_ROUTE;
+  let path = ALL_ROUTES['ZONO_MONEY_BASE_ROUTE'].path;
   if (!_.isEmpty(r1)) {
     path = `${path}/${r1}`;
     if (r2) {

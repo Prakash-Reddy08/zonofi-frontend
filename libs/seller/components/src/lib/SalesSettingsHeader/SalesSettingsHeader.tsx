@@ -46,7 +46,7 @@ const SalesSettingsHeader = () => {
   };
 
   const goBack = () => {
-    navigate(ALL_ROUTES.HOME_PAGE);
+    navigate(ALL_ROUTES.HOME_PAGE.path);
   };
 
   const tab = (title, selected, onPress, disabled = false) => {

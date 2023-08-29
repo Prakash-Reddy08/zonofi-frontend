@@ -1,5 +1,5 @@
 import { createEntityAdapter } from '@reduxjs/toolkit';
-import { RootState, store } from '@zonofi/seller-rtk-store';
+import { RootState, store } from '../root';
 import { User } from './model';
 
 export const userAdapter = createEntityAdapter<User>({
@@ -23,4 +23,7 @@ export const getAllTokens = (rootState: RootState) => {
 
     workspaceId: rootState?.workspace?.workspace?.id,
   };
+};
+export const getUserPermissions = (rootState: RootState) => {
+  return rootState?.userAuth?.userPermissions;
 };

@@ -6,6 +6,9 @@ import {
   Modal,
   ThemeContext,
   getDocumentAsync,
+  Button,
+  colors,
+  CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
@@ -67,7 +70,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       customerId: selectedPrincipal.inviteId || selectedCustomer?.id,
       importSource: 'upload',
       parserType: 'C2D_ORDER',
-      cfaId: isCfa ? '' : selectedCfa?.id
+      cfaId: isCfa ? '' : selectedCfa?.id,
     };
     uploadAPI({
       principalWorkspaceId: selectedPrincipal.sellerId,
@@ -107,8 +110,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
         })
       );
       navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES.RETURNS_LIST
+        CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(selectedPrincipalName)
       );
     }
   };
@@ -129,9 +131,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   useEffect(() => {
     if (
       !uploadFileResponse?.isLoading &&
-
-      uploadFileResponse?.status === 'fulfilled' 
-      && 
+      uploadFileResponse?.status === 'fulfilled' &&
       !uploadFileResponse?.data?.isTemplateError
     ) {
       setToast(true);

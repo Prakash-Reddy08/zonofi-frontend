@@ -14,7 +14,7 @@ const TransactionsScreen = (props) => {
   const navigateDetailPage = (id) => {
     navigate(
       `${getZonoMoneyRoute(
-        ALL_ROUTES.PAYMENT_DETAILS
+        ALL_ROUTES.PAYMENT_DETAILS.path
       )}?id=${id}&inviteId=${inviteId}`
     );
   };

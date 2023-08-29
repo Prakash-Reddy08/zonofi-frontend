@@ -329,7 +329,7 @@ const PaymentsDetailsScreen = () => {
       } catch (error) {
         console.error(error);
       }
-      navigate(getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS));
+      navigate(getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS.path));
     }
   };
 

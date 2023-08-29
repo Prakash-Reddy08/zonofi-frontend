@@ -4,16 +4,16 @@ import { HomeLayout } from '../../../screens';
 
 export const principalSideBarList = [
   {
-    path: ALL_ROUTES.HOME_PAGE,
+    path: ALL_ROUTES.HOME_PAGE.path,
     name: 'Home',
     icon: SVGS.HomeIcon,
     component: HomeLayout,
   },
   {
-    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE,
+    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
     name: 'Channels',
     icon: SVGS.ChannelsIcon,
-    sideHighlightPathKey: ALL_ROUTES.COMMUNICATION_BASE_ROUTE,
+    sideHighlightPathKey: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
     disable: false,
   },
   {
@@ -29,7 +29,7 @@ export const principalSideBarList = [
     disable: true,
   },
   {
-    path: ALL_ROUTES.REPORTS_PAGE,
+    path: ALL_ROUTES.REPORTS_PAGE.path,
     name: 'Reports',
     icon: SVGS.ReportsIcon,
   },

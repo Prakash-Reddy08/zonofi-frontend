@@ -19,6 +19,7 @@ import {
   getSelectedFilterIds,
   getSelectedFilterValues,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -38,7 +39,7 @@ import {
   updateCalendarInputItem,
   updateAppliedFilters,
   getCreateReturnFromHome,
-  updateCreateReturnFromHome
+  updateCreateReturnFromHome,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -49,6 +50,7 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
+  useGetIsUserPermitted,
   useGetLoggedInUserType,
   UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
@@ -69,6 +71,9 @@ export const ReturnsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedPrincipalName = selectedPrincipal?.spaceName;
   const [fetch, response] = useGetReturnsMutation();
+  const isUserPermittedToCreateReturn = useGetIsUserPermitted(
+    CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.permissions
+  );
 
   //State Variables
   const selectedOrderTab = location.state && location.state.selectedTab;
@@ -99,7 +104,7 @@ export const ReturnsScreen: React.FC = () => {
 
   const returnsAllColumnConfig = UseTableConfigSelector('Returns');
   const navigateFunctions = useAppSelector(getNavigateFunctions);
-  const createReturnFromHome = useAppSelector(getCreateReturnFromHome)
+  const createReturnFromHome = useAppSelector(getCreateReturnFromHome);
   const isLoading = useMemo(
     () => (eventType !== 'searchTerm' && response?.isLoading) || false,
     [response?.isLoading, eventType]
@@ -145,8 +150,10 @@ export const ReturnsScreen: React.FC = () => {
   const handleNavigate = (id: number, customerId?: string) => {
     if (loggedInUserType === 'distributor') {
       navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id),
+        CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS.method(
+          id,
+          selectedPrincipalName
+        ),
         {
           state: { selectedTab, pageNo, pageSize, appliedFilters },
         }
@@ -226,12 +233,12 @@ export const ReturnsScreen: React.FC = () => {
   const btnsDropDownList = [
     {
       buttonName: 'Manual Returns',
-      filePath: ALL_ROUTES.MANUAL_RETURN,
+      filePath: CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.path,
       svg: SVGS.SearchLarge,
     },
     {
       buttonName: 'Upload Returns',
-      filePath: ALL_ROUTES.UPLOAD_RETURN,
+      filePath: CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.path,
       svg: SVGS.UploadIcon,
     },
   ];
@@ -415,11 +422,16 @@ export const ReturnsScreen: React.FC = () => {
   useEffect(() => {
     if (createReturnFromHome) {
       const item = {
-        buttonName: 'Manual Returns'
-      }
-      navigatePage(item)
+        buttonName: 'Manual Returns',
+      };
+      navigatePage(item);
     }
-  }, [createReturnFromHome])
+  }, [createReturnFromHome]);
+
+  const isUserPermitted = useGetIsUserPermitted([
+    ...CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.permissions,
+    ...CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.permissions,
+  ]);
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -443,12 +455,14 @@ export const ReturnsScreen: React.FC = () => {
           >
             Returns
           </Text>
-          <CommonHeaderButtonDropdown
-            title="Create Return"
-            data={btnsDropDownList}
-            navigatePage={navigatePage}
-            isCfa={true}
-          />
+          {isUserPermitted && (
+            <CommonHeaderButtonDropdown
+              title="Create Return"
+              data={btnsDropDownList}
+              navigatePage={navigatePage}
+              isCfa={true}
+            />
+          )}
         </View>
       )}
       <LinearGradientCard
@@ -499,7 +513,9 @@ export const ReturnsScreen: React.FC = () => {
             setOpen: setOpenCalender,
           }}
           extraJSXElements={
-            !cfaView && selectedPrincipal.type === 'P'
+            !cfaView &&
+            selectedPrincipal.type === 'P' &&
+            isUserPermittedToCreateReturn
               ? [
                   <CommonHeaderButtonDropdown
                     title="Create Return"
@@ -574,7 +590,10 @@ export const ReturnsScreen: React.FC = () => {
       </LinearGradientCard>
       <CfaDistributorSelectionModal
         open={openSelectionModal}
-        onClose={() => [setOpenSelectionModal(false), dispatch(updateCreateReturnFromHome(false))]}
+        onClose={() => [
+          setOpenSelectionModal(false),
+          dispatch(updateCreateReturnFromHome(false)),
+        ]}
         onSubmit={() => {
           if (postSelectionNavigateTo === 'manual') {
             navigateFunctions.navigateToCreateManualReturn();

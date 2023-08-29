@@ -1,4 +1,8 @@
-import { CfaCustomersColumnKey, ColumnConfig } from '@zonofi/shared';
+import {
+  CfaCustomersColumnKey,
+  ColumnConfig,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+} from '@zonofi/shared';
 
 export const cfaCustomerConfig: Record<CfaCustomersColumnKey, ColumnConfig> = {
   customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
@@ -21,5 +25,12 @@ export const cfaCustomerConfig: Record<CfaCustomersColumnKey, ColumnConfig> = {
     field: 'textWithImage',
     isVisible: true,
   },
-  cfaAction: { name: '', field: 'cfaCustomersListOptions' },
+  cfaAction: {
+    name: '',
+    field: 'cfaCustomersListOptions',
+    permissions: [
+      ...CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
+      ...CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.permissions,
+    ],
+  },
 };

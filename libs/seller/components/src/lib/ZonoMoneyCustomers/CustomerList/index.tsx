@@ -55,34 +55,34 @@ const CustomerList = (props: any) => {
   const [data, setData] = useState();
 
   const navigateTo = (screen: string) => {
-    navigate(getZonoMoneyRoute(ALL_ROUTES.CUSTOMER_BASE_ROUTE, screen));
+    navigate(getZonoMoneyRoute(ALL_ROUTES.CUSTOMER_BASE_ROUTE.path, screen));
   };
 
   const viewLedger = (event, id) => {
     dispatch(updateInviteId(id));
     event.stopPropagation();
     props.getCustomer(id);
-    navigateTo(ALL_ROUTES.CUSTOMER_LEDGER);
+    navigateTo(ALL_ROUTES.CUSTOMER_LEDGER.path);
   };
   const editCustomer = (event, id) => {
     event.stopPropagation();
-    navigate(`${ALL_ROUTES.ADD_CUSTOMERS}?id=${id}&from=zonomoney`);
+    navigate(`${ALL_ROUTES.ADD_CUSTOMERS.path}?id=${id}&from=zonomoney`);
   };
   const viewProfile = (event, id) => {
     event.stopPropagation();
     props.getCustomer(id);
-    navigateTo(ALL_ROUTES.CUSTOMER_PROFILE);
+    navigateTo(ALL_ROUTES.CUSTOMER_PROFILE.path);
   };
   const onNavigationToGroup = (item) => {
     navigate(
-      `${ALL_ROUTES.SELECTION_HIERARCHY}?id=${item?.id}&senderWorkspaceId=${item.senderWorkspaceId}&clientWorkspaceId=${item?.invitedWorkspaceId}&from=zonomoney`
+      `${ALL_ROUTES.SELECTION_HIERARCHY.path}?id=${item?.id}&senderWorkspaceId=${item.senderWorkspaceId}&clientWorkspaceId=${item?.invitedWorkspaceId}&from=zonomoney`
     );
   };
 
   const navigateDetailPage = (id) => {
     dispatch(updateInviteId(id));
     props.getCustomer(id);
-    navigateTo(ALL_ROUTES.CUSTOMER_PROFILE);
+    navigateTo(ALL_ROUTES.CUSTOMER_PROFILE.path);
     const obj = {
       startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
       endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),

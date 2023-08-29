@@ -1,5 +1,4 @@
 import { Api } from '../api/root-api';
-import { ListInputItemOptions, addListInputItems } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import {
   CreateOrderRequest,
@@ -30,12 +29,12 @@ import {
   DeletePoFileRequest,
   DeletePoFileResponse,
   DownloadOrderInvoiceRequest,
-  PoOrderDetailsRequest,
   TrackPODetailsRequest,
   DownloadOrderRequest,
   CreateTicketRequest,
   CreateTicketResponse,
 } from './model';
+import { ListInputItemOptions, addListInputItems } from '../filter';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({

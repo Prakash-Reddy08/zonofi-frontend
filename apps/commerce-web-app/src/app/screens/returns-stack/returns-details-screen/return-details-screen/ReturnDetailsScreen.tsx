@@ -28,6 +28,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   getSelectedFilterIds,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 
 export const ReturnDetailScreen: React.FC = () => {
@@ -221,8 +222,9 @@ export const ReturnDetailScreen: React.FC = () => {
       const selectedPrincipalName = selectedPrincipal?.spaceName;
       selectedPrincipalName &&
         navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.RETURNS_LIST,
+          CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(
+            selectedPrincipalName
+          ),
           {
             state: { ...location.state, parentPath: location.pathname },
           }

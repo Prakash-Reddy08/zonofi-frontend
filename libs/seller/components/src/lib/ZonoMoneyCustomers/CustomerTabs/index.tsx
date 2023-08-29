@@ -45,7 +45,7 @@ const CustomerTabs = (props) => {
   } = props;
   const navigate = useNavigate();
   const navigateTo = (screen: string) => {
-    navigate(getZonoMoneyRoute(ALL_ROUTES.CUSTOMER_BASE_ROUTE, screen));
+    navigate(getZonoMoneyRoute(ALL_ROUTES.CUSTOMER_BASE_ROUTE.path, screen));
   };
 
   const location = useLocation();

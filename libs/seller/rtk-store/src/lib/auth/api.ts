@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { Api } from '../api/root-api';
 import {
   SendOTPRequest,
@@ -9,6 +10,8 @@ import {
   loginOnBehalfRequest,
   UserTokens,
   UserSendOtpRequest,
+  UserPermissionsResponse,
+  UserPermissionsRequest,
 } from './model';
 
 export const userApi = Api.injectEndpoints({
@@ -30,6 +33,29 @@ export const userApi = Api.injectEndpoints({
           method: 'POST',
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            setTimeout(() => {
+              if (!_.isEmpty(response?.data?.workspaceRoles)) {
+                dispatch(
+                  userApi.endpoints.getUserPermissions.initiate({
+                    roleSlugs: response?.data?.workspaceRoles || [],
+                  })
+                );
+              } else {
+                dispatch(
+                  userApi.endpoints.getUserPermissions.initiate({
+                    roleSlugs: response?.data?.workspaceRoles || [],
+                  })
+                );
+              }
+            }, 0);
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
     }),
     getUser: build.query<User, any>({
       query: (args) => {
@@ -37,6 +63,18 @@ export const userApi = Api.injectEndpoints({
           url: 'users/me',
           method: 'GET',
           params: args,
+        };
+      },
+    }),
+    getUserPermissions: build.mutation<
+      UserPermissionsResponse[],
+      UserPermissionsRequest
+    >({
+      query: (UserPermissionsRequest) => {
+        return {
+          url: 'workspaces/roles/details',
+          body: UserPermissionsRequest,
+          method: 'POST',
         };
       },
     }),
@@ -108,4 +146,5 @@ export const {
   useRegenerateTokenMutation,
   useUserSendOtpMutation,
   useLogoutMutation,
+  useGetUserPermissionsMutation,
 } = userApi;

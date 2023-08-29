@@ -51,8 +51,8 @@ const ZonoMoneyHeader: React.FC = () => {
           <View style={styles.tabView}>
             <Tab
               path={getZonoMoneyRoute(
-                ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-                ALL_ROUTES.DAYBOOK_DETAILS
+                ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+                ALL_ROUTES.DAYBOOK_DETAILS.path
               )}
               selected={['details', 'collection', 'due', 'deposited'].includes(
                 routeName
@@ -61,8 +61,8 @@ const ZonoMoneyHeader: React.FC = () => {
             />
             <Tab
               path={getZonoMoneyRoute(
-                ALL_ROUTES.CUSTOMER_BASE_ROUTE,
-                ALL_ROUTES.CUSTOMER_LIST
+                ALL_ROUTES.CUSTOMER_BASE_ROUTE.path,
+                ALL_ROUTES.CUSTOMER_LIST.path
               )}
               selected={[
                 'list',
@@ -76,8 +76,8 @@ const ZonoMoneyHeader: React.FC = () => {
             />
             <Tab
               path={getZonoMoneyRoute(
-                ALL_ROUTES.INVOICE_BASE_ROUTE,
-                ALL_ROUTES.ALL_INVOICES
+                ALL_ROUTES.INVOICE_BASE_ROUTE.path,
+                ALL_ROUTES.ALL_INVOICES.path
               )}
               selected={['all', 'paid', 'unPaid', 'overDue'].includes(
                 routeName
@@ -85,17 +85,17 @@ const ZonoMoneyHeader: React.FC = () => {
               text={'Invoices'}
             />
             <Tab
-              path={getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS)}
+              path={getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS.path)}
               selected={['transactions'].includes(routeName)}
               text={'Payments'}
             />
             <Tab
-              path={getZonoMoneyRoute(ALL_ROUTES.SETTLEMENTS)}
+              path={getZonoMoneyRoute(ALL_ROUTES.SETTLEMENTS.path)}
               selected={['settlements'].includes(routeName)}
               text={'Settlements'}
             />
             <Tab
-              path={getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS)}
+              path={getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS.path)}
               selected={['receivingPayments'].includes(routeName)}
               text={'Received'}
             />

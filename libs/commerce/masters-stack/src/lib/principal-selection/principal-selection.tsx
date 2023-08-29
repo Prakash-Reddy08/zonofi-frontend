@@ -8,6 +8,7 @@ import PendingInvite from './pending-invite/pending-invite';
 import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
   ThemeContext,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -81,9 +82,7 @@ export const PrincipalSelectionScreen = () => {
     const selectedPrincialName = customerName;
     selectedPrincialName &&
       navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-          selectedPrincialName.split(' ').join('-')
-        ) + ALL_ROUTES.LEDGERS_LIST
+        CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.method(selectedPrincialName)
       );
   };
 
@@ -101,7 +100,7 @@ export const PrincipalSelectionScreen = () => {
           styles['header'],
           {
             backgroundColor: theme.principalHeader.background,
-            justifyContent: 'space-between'
+            justifyContent: 'space-between',
           },
         ]}
       >
@@ -128,10 +127,12 @@ export const PrincipalSelectionScreen = () => {
         </View>
 
         <Image
-          source={{ uri: connectedPOD.pod === 'pharmConnect' ? SVGS.PharmConnectIcon : "" }}
+          source={{
+            uri:
+              connectedPOD.pod === 'pharmConnect' ? SVGS.PharmConnectIcon : '',
+          }}
           style={styles['imageStyle']}
         />
-
       </View>
       <View
         style={[

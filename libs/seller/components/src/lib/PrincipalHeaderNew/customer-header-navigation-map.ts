@@ -1,34 +1,35 @@
-import { ALL_ROUTES } from '@zonofi/shared';
-
+import { ALL_ROUTES, CUSTOMER_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 export const customerHeaderNavigationMap = (connectedPOD) => [
-
   {
     text: 'Products',
-    customerPath: ALL_ROUTES.PRODUCTS_LIST,
-    disabled: false,
+    navigationProps: CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
   },
   {
     text: 'Schemes',
-    customerPath: ALL_ROUTES.SCHEMES_LIST,
+    navigationProps: CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST,
   },
   {
     text: 'Orders',
-    customerPath: connectedPOD === 'pharmConnect' ? ALL_ROUTES.ORDERS_LIST : ALL_ROUTES.ORDER_LIST,
+    navigationProps:
+      connectedPOD === 'pharmConnect'
+        ? CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST
+        : ALL_ROUTES.ORDER_LIST,
   },
   {
     text: connectedPOD === 'pharmConnect' ? 'Returns' : 'Claims',
-    customerPath: connectedPOD === 'pharmConnect' ? ALL_ROUTES.RETURNS_LIST : ALL_ROUTES.CLAIMS_LIST,
-
+    navigationProps:
+      connectedPOD === 'pharmConnect'
+        ? CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST
+        : ALL_ROUTES.CLAIMS_LIST,
   },
   {
     text: 'Ledgers',
-    customerPath: ALL_ROUTES.LEDGERS_LIST,
+    navigationProps: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST,
   },
   {
     text: 'Cheque Book',
-    customerPath: ALL_ROUTES.CHEQUE_BOOK,
+    navigationProps: ALL_ROUTES.CHEQUE_BOOK,
     disabled: connectedPOD === 'pharmConnect',
   },
-
 ];

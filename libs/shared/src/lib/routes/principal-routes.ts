@@ -8,6 +8,8 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   PRODUCTS_LIST: '/admin/sales/products',
   SCHEMES_LIST: '/admin/sales/schemes',
   ORDERS_LIST: '/admin/sales/orders',
+  TRACK_PO_LIST: '/admin/sales/track-po',
+
   ORDERS_VIEW_DETAILS: '/admin/sales/orders/:id',
   RETURNS_LIST: '/admin/sales/returns',
   RETURNS_VIEW_DETAILS: '/admin/sales/returns/:id',

@@ -24,6 +24,7 @@ import {
   ConfigSettingsHeader,
   CustomAvatar,
   PrincipalHeaderNew,
+  ProtectedTouchableOpacity,
   SalesSettingsHeader,
   Tooltip,
 } from '@zonofi/seller-components';
@@ -101,7 +102,6 @@ const RenderAppSidebar = (navigate) => {
     currPath = 'home';
   }
 
-
   const [currentPath, setCurrentPath] = useState(currPath);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
 
@@ -129,7 +129,7 @@ const RenderAppSidebar = (navigate) => {
               width: isCfa ? 60 : 60,
               backgroundColor:
                 currentPath.includes(path) ||
-                  currentPath.includes(sideHighlightPathKey)
+                currentPath.includes(sideHighlightPathKey)
                   ? theme.sideBar.foreground
                   : 'transparent',
               justifyContent: 'center',
@@ -203,18 +203,18 @@ const RenderAppSidebar = (navigate) => {
 
   return screensList.map((prop, key) => {
     return (
-      <TouchableOpacity
+      <ProtectedTouchableOpacity
         key={key}
         style={{ marginTop: 8 }}
         onPress={() => handleSideBarEntityClick(prop)}
-      >
-        {renderSideBarButton(
+        children={renderSideBarButton(
           prop.path,
           prop.name,
           prop.icon,
           prop.sideHighlightPathKey
         )}
-      </TouchableOpacity>
+        permissions={prop.permissions}
+      ></ProtectedTouchableOpacity>
     );
   });
 };
