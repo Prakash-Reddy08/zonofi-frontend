@@ -39,11 +39,8 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = ({}) => {
 
   useEffect(() => {
     fetchLedgerSummary({
-      sellerWorkspaceId:
-        selectedPrincipal.principalWorkspaceId ||
-        '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
-      inviteId:
-        selectedPrincipal.inviteId || '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
+      sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
+      inviteId: selectedPrincipal.inviteId,
       startDate: getCurrentFinancialYearDates('YYYY-MM-DD')?.thisFiscalStart,
       endDate: getCurrentFinancialYearDates('YYYY-MM-DD')?.thisFiscalEnd,
     });

@@ -74,37 +74,26 @@ export const useGetProductsList = ({
     },
     composition: string
   ) => {
-    const checkNewFilters =
-      filter?.inventoryFilter === '' &&
-      filter?.stockFilter === '' &&
-      composition == '';
-    if (checkNewFilters) {
-      fetchProducts({
-        workspaceId:
-          selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
-        params: {
-          pageNo: pageNo,
-          pageSize: pageSize,
-          customerId:
-            selectedPrincipal.inviteId ||
-            '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
-        },
-        body: {
-          searchKey: searchKey,
-          includeFacets: true,
-          includeDivisions: true,
-          includeCfas: true,
-          skuCode: skuCode,
-          sortDirection: sortDirection,
-          sortBy: sortBy,
-          ...filter,
-        },
-        dispatchFilter:
-          _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
-      });
-    } else {
-      setProductsData([]);
-    }
+    fetchProducts({
+      workspaceId: selectedPrincipal.sellerId,
+      params: {
+        pageNo: pageNo,
+        pageSize: pageSize,
+        customerId: selectedPrincipal.inviteId,
+      },
+      body: {
+        searchKey: searchKey,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        skuCode: skuCode,
+        sortDirection: sortDirection,
+        sortBy: sortBy,
+        ...filter,
+      },
+      dispatchFilter:
+        _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
+    });
   };
 
   const getProducts = () => {

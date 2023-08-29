@@ -56,7 +56,6 @@ export const ReturnDetailsScreen: React.FC<
         returnOrderId: returnId.toString(),
         includeProduct: true,
         customerId: selectedPrincipal.inviteId,
-        // customerId: '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
         sortBy: sortBy,
         sortDirection: sortDirection,
         includeComments: true,
@@ -66,7 +65,6 @@ export const ReturnDetailsScreen: React.FC<
       }
       fetch({
         workSpaceId: selectedPrincipal?.sellerId,
-        // workSpaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
         body,
         dispatchFilters: Object.keys(appliedFilters).length === 0,
       });

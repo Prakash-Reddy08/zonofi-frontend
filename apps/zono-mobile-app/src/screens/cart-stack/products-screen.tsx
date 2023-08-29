@@ -228,7 +228,6 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
                     onPress={() => {
                       navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN);
                     }}
-                    //@ts-ignore
                     item={item}
                   />
                 )}

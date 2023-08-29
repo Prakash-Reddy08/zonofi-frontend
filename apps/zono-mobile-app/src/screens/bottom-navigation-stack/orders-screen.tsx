@@ -82,17 +82,12 @@ export const OrdersScreen: React.FC<
   useEffect(() => {
     fetchOrders({
       params: {
-        customerWorkspaceId:
-          selectedPrincipal.customerId ||
-          'c90529c5-09d1-4366-ba5f-77d38dd5c71b',
-        workspaceId:
-          selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
+        customerWorkspaceId: selectedPrincipal.customerId,
+        workspaceId: selectedPrincipal.sellerId,
       },
       body: {
-        workspaceId:
-          selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
-        customerId:
-          selectedPrincipal.inviteId || '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
+        workspaceId: selectedPrincipal.sellerId,
+        customerId: selectedPrincipal.inviteId,
         pageNo: pageNo,
         pageSize: pageSize,
         sortBy: sortBy,
@@ -209,7 +204,7 @@ export const OrdersScreen: React.FC<
           </View>
         </ScrollCarousel>
       ) : (
-        <SearchView recentSearches={RECENT_SEARCHES} />
+        <SearchView recentSearches={RECENT_SEARCHES} searchedResponseItems={[]} />
       )}
       <RNSmartFilter ref={bottomSheetModalRef} />
     </SafeAreaView>

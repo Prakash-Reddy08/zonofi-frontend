@@ -51,8 +51,7 @@ export const useGetSchemesList = ({
     const startDate = moment().subtract(30, 'days').toDate();
     const endDate = moment().toDate();
     fetchSchemes({
-      principalWorkspaceId:
-        selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
+      principalWorkspaceId: selectedPrincipal.sellerId,
       params: {
         pageNo: pageNo,
         pageSize: pageSize || 0,
@@ -72,8 +71,7 @@ export const useGetSchemesList = ({
 
   const getSearchedSchemes = () => {
     fetchSchemes({
-      principalWorkspaceId:
-        selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
+      principalWorkspaceId: selectedPrincipal.sellerId,
       params: {
         pageNo: pageNo,
         pageSize: 20,
