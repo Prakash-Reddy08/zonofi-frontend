@@ -94,3 +94,14 @@ export interface DivisionCustomerResponse {
   divisionId: string;
   inviteId: string;
 }
+
+export interface HeadDivision {
+  id: string;
+  createdDate: string | null;
+  updatedDate: string | null;
+  name: string;
+  code: string;
+  workspaceId: string;
+  isDefault: boolean | null;
+  isActive: boolean;
+}

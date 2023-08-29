@@ -1,7 +1,7 @@
 import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { View, Text } from 'react-native';
 import {
-  CfaDistributorSelectionModal,
+  CfaSelectionModal,
   CommonHeaderButtonDropdown,
   ReturnsAllList,
   ReturnsDraftsList,
@@ -13,8 +13,6 @@ import {
   LoadingSpinner,
   ThemeContext,
   getFormattedAmount,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   getSelectedFilterIds,
   getSelectedFilterValues,
@@ -588,7 +586,7 @@ export const ReturnsScreen: React.FC = () => {
           )}
         </View>
       </LinearGradientCard>
-      <CfaDistributorSelectionModal
+      <CfaSelectionModal
         open={openSelectionModal}
         onClose={() => [
           setOpenSelectionModal(false),
