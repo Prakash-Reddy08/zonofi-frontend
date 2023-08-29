@@ -167,6 +167,8 @@ export const OrderDetailsScreen: React.FC = () => {
     dispatch(updateDefaultSelectOrderItems(false));
   };
 
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
   const fetchOrders = (eventType?: string) => {
     const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
     const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
@@ -187,6 +189,7 @@ export const OrderDetailsScreen: React.FC = () => {
       includePromotions: true,
       sortBy,
       sortDirection,
+      customerId: selectedPrincipal?.inviteId,
     };
 
     const fetchOptions = {
