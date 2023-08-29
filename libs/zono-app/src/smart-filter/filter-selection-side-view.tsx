@@ -92,7 +92,7 @@ export const FilterSelectionSideView: React.FC<
             <TouchableOpacity
               onPress={() => {
                 //@ts-ignore
-                if (stringInputItemOptions && stringInputItemOptions.includes(item)) {
+                if (stringInputItemOptions?.includes(item)) {
                   const stringItem = item as StringInputItemOptions;
                   updateSelectedListInput({
                     list: undefined,
