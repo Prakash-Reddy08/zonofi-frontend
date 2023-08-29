@@ -191,5 +191,6 @@
   "SHIPPING_AND_SIZE": "Shipping and Size",
   "COMING_SOON": "Coming Soon",
   "ACTIVE": "Active",
-  "EXPIRED": "Expired"
+  "EXPIRED": "Expired",
+  "MANUAL_ORDER": "<Manual Order>"
 }

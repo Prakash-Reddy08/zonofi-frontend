@@ -59,58 +59,41 @@ export const OrderedProductsListItem: React.FC<
   }, [promotionId, sellerWorkspaceId]);
 
   const getPromotionText = (scheme: Scheme) => {
-    let content: string[] = [];
+    let promotion = { offer: '', order: '', savings: '' };
     if (scheme) {
       const { promotionType, qtyY, discountPercentage } = scheme;
       switch (promotionType) {
         case SchemeTypes.BUYXGETY:
-          content = [
-            Strings.X_FREE.replace('X', qtyY.toString()),
-            Strings.PRODUCTS_EARNED_WRTH,
-            Strings.RUPEE_X.replace('X', promotionPrice.toLocaleString()),
-          ];
+          promotion = {
+            offer: Strings.X_FREE.replace('X', qtyY.toString()),
+            order: Strings.PRODUCTS_EARNED_WRTH,
+            savings: Strings.RUPEE_X.replace(
+              'X',
+              promotionPrice.toLocaleString()
+            ),
+          };
           break;
         case SchemeTypes.PRODUCTDISCOUNT:
-          content = [
-            Strings.X_PERCENT_DISC.replace('X', discountPercentage.toString()),
-            Strings.EARNED_ON_ORDER_WRTH,
-            Strings.RUPEE_X.replace('X', promotionPrice.toLocaleString()),
-          ];
+          promotion = {
+            offer: Strings.X_PERCENT_DISC.replace(
+              'X',
+              discountPercentage.toString()
+            ),
+            order: Strings.EARNED_ON_ORDER_WRTH,
+            savings: Strings.RUPEE_X.replace(
+              'X',
+              promotionPrice.toLocaleString()
+            ),
+          };
           break;
         default:
           break;
       }
     }
-    return !_.isEmpty(content) ? (
-      <>
-        <Text
-          style={[
-            globalStyles.poppinSemiBold10,
-            { color: colors['lightTheme'].middleGreen },
-          ]}
-        >
-          {content[0]}
-        </Text>
-        <Text
-          style={[
-            globalStyles.poppinMedium10,
-            globalStyles.mH4,
-            { color: colors['lightTheme'].grey },
-          ]}
-        >
-          {content[1]}
-        </Text>
-        <Text
-          style={[
-            globalStyles.poppinSemiBold10,
-            { color: colors['lightTheme'].middleGreen },
-          ]}
-        >
-          {content[2]}
-        </Text>
-      </>
-    ) : null;
+    return promotion;
   };
+
+  const promotion = getPromotionText(schemeResponse?.data);
 
   return (
     <View style={[globalStyles.pV16]}>
@@ -166,7 +149,31 @@ export const OrderedProductsListItem: React.FC<
           {promotionId && !_.isEmpty(promotionId) && (
             <View style={[globalStyles.flexRowAlCenter]}>
               <Icon name="dot-single" type="entypo" color="black" />
-              {getPromotionText(schemeResponse?.data)}
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold10,
+                  { color: colors['lightTheme'].middleGreen },
+                ]}
+              >
+                {promotion?.offer}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.poppinMedium10,
+                  globalStyles.mH4,
+                  { color: colors['lightTheme'].grey },
+                ]}
+              >
+                {promotion?.order}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold10,
+                  { color: colors['lightTheme'].middleGreen },
+                ]}
+              >
+                {promotion?.savings}
+              </Text>
             </View>
           )}
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>

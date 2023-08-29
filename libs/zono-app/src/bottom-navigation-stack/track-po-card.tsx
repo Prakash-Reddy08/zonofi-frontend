@@ -27,8 +27,8 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({ onPress, item }) => {
     ? `PO ${item.number}`
     : item.importSource === ImportSourceEnum.UPLOAD ||
       item.importSource === ImportSourceEnum.EMAIL
-    ? '<not available>'
-    : '<manual order>';
+    ? Strings.NOT_AVAILABLE
+    : Strings.MANUAL_ORDER;
 
   const importSource = getImportSource(item?.importSource, FileTypeEnum.ORDER);
 

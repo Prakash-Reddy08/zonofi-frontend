@@ -49,7 +49,6 @@ export const ProductDetailsScreen: React.FC<
   useEffect(() => {
     fetch({
       workspaceId: selectedPrincipal.sellerId,
-      // workspaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
       body: {
         includeFacets: true,
         includeDivisions: true,
@@ -60,7 +59,6 @@ export const ProductDetailsScreen: React.FC<
         pageNo: 1,
         pageSize: 1,
         customerId: selectedPrincipal?.inviteId,
-        // customerId: '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
       },
     });
   }, [selectedPrincipal]);
