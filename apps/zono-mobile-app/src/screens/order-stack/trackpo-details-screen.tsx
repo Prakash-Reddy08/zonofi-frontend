@@ -45,7 +45,6 @@ export const TrackPODetailsScreen: React.FC<
     if (workspaceId && poFileId) {
       fetch({
         workspaceId,
-        // workspaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
         body: {
           pofileId: poFileId,
           includeInvoice: true,

@@ -162,7 +162,7 @@ export const OrderDetailsScreen: React.FC<
       searchKey: searchTerm,
       includeInvoice: true,
       includeTax: true,
-      ...(cfaView ? { includeCustomer: true } : {}),
+      includeCustomer: cfaView,
       includePromotions: true,
       sortBy,
       sortDirection,
@@ -170,7 +170,6 @@ export const OrderDetailsScreen: React.FC<
 
     fetch({
       workspaceId,
-      // workspaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
       orderId,
       dispatchFilters: Object.keys(appliedFilters).length === 0,
       body,

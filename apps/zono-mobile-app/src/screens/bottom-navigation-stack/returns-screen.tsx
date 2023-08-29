@@ -95,8 +95,6 @@ export const ReturnsScreen: React.FC<
         searchKeyword: searchTerm,
         sortBy: sortBy,
         sortDirection: sortDirection,
-        // customerId: '63c8a2b7-3f35-4192-98b3-c1dbe5cf72a8',
-        // userType: 'C',
         customerId: selectedPrincipal.inviteId,
         userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
         filters: filters,
@@ -109,7 +107,6 @@ export const ReturnsScreen: React.FC<
       };
       if (searchTerm.length === 0 || searchTerm.length > 2) {
         fetch({
-          // workSpaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
           workSpaceId: selectedPrincipal.sellerId,
           body: body,
           dispatchFilters: Object.keys(appliedFilters)?.length === 0,

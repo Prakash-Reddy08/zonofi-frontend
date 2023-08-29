@@ -104,8 +104,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
 
     if (fetchData) {
       fetchSchemes({
-        principalWorkspaceId:
-          selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
+        principalWorkspaceId: selectedPrincipal.sellerId,
         params: {
           pageNo: pageNo,
           pageSize: pageDetails,

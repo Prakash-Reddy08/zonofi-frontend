@@ -73,7 +73,7 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
-        customerId: selectedPrincipal?.customerId,
+        customerId: selectedPrincipal?.inviteId,
       },
       body: {
         searchKey: searchKey,

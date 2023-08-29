@@ -13,6 +13,7 @@ import {
   getOrderStatus,
 } from '../helpers';
 import Icon from 'react-native-easy-icon';
+import { ImportSourceEnum } from '../types';
 
 interface TrackPOCardProps {
   onPress?: (id: string) => void;
@@ -24,7 +25,8 @@ const ICON_SIZE = 12;
 export const TrackPOCard: React.FC<TrackPOCardProps> = ({ onPress, item }) => {
   const poNumber = item.number
     ? `PO ${item.number}`
-    : item.importSource === 'upload' || item.importSource === 'e-mail'
+    : item.importSource === ImportSourceEnum.UPLOAD ||
+      item.importSource === ImportSourceEnum.EMAIL
     ? '<not available>'
     : '<manual order>';
 

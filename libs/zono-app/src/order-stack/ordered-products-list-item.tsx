@@ -54,7 +54,6 @@ export const OrderedProductsListItem: React.FC<
     if (promotionId && !_.isEmpty(promotionId)) {
       fetchScheme({
         principalWorkspaceId: sellerWorkspaceId,
-        // principalWorkspaceId: '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
         id: Number(promotionId[0]),
       });
     }
