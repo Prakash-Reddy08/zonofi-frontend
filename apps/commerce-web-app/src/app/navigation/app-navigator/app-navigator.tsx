@@ -45,6 +45,7 @@ export const AppNavigator = () => {
       {useRoutes(
         [
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
+          CFA_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           ALL_ROUTES.LEDGERS_LIST,
         ].map((path) => ({ path, element: <LedgerScreen /> }))
       )}
