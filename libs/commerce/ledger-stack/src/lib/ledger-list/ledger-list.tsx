@@ -1,3 +1,4 @@
+import { TouchableOpacity } from '@gorhom/bottom-sheet';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { PartyAccountBook } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -11,7 +12,7 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
-import { Text } from 'react-native';
+import { Image, Text, View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LedgerListProps {
@@ -92,6 +93,17 @@ export const LedgerList: React.FC<LedgerListProps> = ({
             {getFormattedAmount(ledger.balance)}
           </Text>
         ),
+        action: ledger.paymentId  ? <TouchableOpacity
+        onPress={() => handleNavigate(ledger.paymentId ?? '' )}>
+          <Image
+              resizeMode="contain"
+              source={{ uri: SVGS.RightArrowCircleIcon }}
+              style={{
+                width: 16,
+                height: 16,
+              }}
+            />
+        </TouchableOpacity>:''
       };
     });
   };

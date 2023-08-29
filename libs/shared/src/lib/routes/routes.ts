@@ -9,6 +9,7 @@ export const ALL_ROUTES = {
   SELECT_PRINCIPAL_PAGE: '/admin/principal/select-principal',
   COMMERCE_BASE_ROUTE: '/admin/principal/:principal',
   LEDGERS_LIST: '/ledgers',
+  LEDGERS_PAYMENT_DETAILS: 'ledgers/:paymentId',
   PRODUCTS_LIST: '/products',
   SCHEMES_LIST: '/schemes',
   ORDERS_LIST: '/orders',
@@ -127,6 +128,7 @@ export const ALL_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: number) => `/orders/${id}`,
   RETURNS_VIEW_DETAILS: (id: number) => `/returns/${id}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,
+  LEDGERS_PAYMENT_DETAILS: (paymentId: string) => `/ledgers/${paymentId}`,
   HIERARCHY_GROUP: (id: string) => `/admin/hierarchy/group?id=${id}`,
   HIERARCHY_SEGMENTATION: (name: string) =>
     `/admin/hierarchy/segmentation?name=${name}`,

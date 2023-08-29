@@ -49,6 +49,7 @@ export interface ReturnDetailsHeaderProps {
   customerId?: string;
   updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
+  userType?: string;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -64,6 +65,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   customerId,
   updateDetails,
   updateLines,
+  userType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -71,7 +73,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const isCfa = selectedPrincipal.isCfa;
-  const userType = useGetLoggedInUserType();
+  const user = useGetLoggedInUserType();
 
   const [hoverId, setHoverId] = useState(-1);
   const [deleteWarning, setDeleteWarning] = useState(false);
@@ -108,8 +110,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         status: ['ACCEPTED', 'REJECTED'].includes(item.status || '')
           ? item.status || ''
           : item.selectedBatch.category === 'expired'
-            ? 'ACCEPTED'
-            : 'REJECTED',
+          ? 'ACCEPTED'
+          : 'REJECTED',
         category:
           item?.selectedBatch?.category === 'expired'
             ? CategoryEnum.Expired
@@ -353,7 +355,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       </>
     );
 
-    switch (userType) {
+    switch (user) {
       case 'cfa':
         switch (status) {
           case 'DRAFT':
@@ -367,18 +369,18 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           case 'SUBMITTED':
             return isEdit
               ? actionButton(
-                'Save Changes',
-                colors.steelBlue.color,
-                disableButton,
-                () => onUpdate('IN_REVIEW'),
-                updateResponse?.isLoading
-              )
+                  'Save Changes',
+                  colors.steelBlue.color,
+                  disableButton,
+                  () => onUpdate('IN_REVIEW'),
+                  updateResponse?.isLoading
+                )
               : hoverButton(
-                0,
-                'Edit',
-                SVGS.CreateIcon,
-                () => setIsEdit && setIsEdit(true)
-              );
+                  0,
+                  'Edit',
+                  SVGS.CreateIcon,
+                  () => setIsEdit && setIsEdit(true)
+                );
           case 'IN_REVIEW':
             return isEdit ? (
               actionButton(
@@ -392,6 +394,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               <>
                 {hoverButton(0, 'Download', SVGS.Download, onDownload)}
                 {/* {hoverButton(1, 'Print', SVGS.Download)} */}
+                {userType === 'CFA' ? (
+                  <>
+                    {hoverButton(1, 'Delete', SVGS.DeleteIcon, () =>
+                      setDeleteWarning(true)
+                    )}
+                    <View style={styles.vDivider} />
+                  </>
+                ) : null}
                 {hoverButton(
                   2,
                   'Edit',
@@ -459,7 +469,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onBackPress = () => {
-    if (returnId === 0 && !_.isEmpty(returnLines) && !returnLines?.some((x) => x?.quantity === 0)) {
+    if (
+      returnId === 0 &&
+      !_.isEmpty(returnLines) &&
+      !returnLines?.some((x) => x?.quantity === 0)
+    ) {
       setOpenConfirmationModal(true);
     } else {
       goBack();

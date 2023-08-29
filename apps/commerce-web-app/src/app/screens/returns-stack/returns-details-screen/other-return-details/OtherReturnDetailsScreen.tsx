@@ -45,7 +45,7 @@ interface OtherReturnDetailsScreenProps {
   setEventType: (val: string) => void;
   returnDetails?: Partial<FetchReturnOrderDetailsResponse>;
   isLoading?: boolean;
-  searchData?: FetchReturnOrderDetailsResponse;
+  searchData?: Partial<FetchReturnOrderDetailsResponse>;
   sortDirection: string;
   setSortDirection: (val: string) => void;
   setSortBy: (val: string) => void;
@@ -131,7 +131,12 @@ export const OtherReturnDetailsScreen: React.FC<
       />
     );
   };
-console.log("returnDetails",returnDetails,returnDetails?.customerName,returnDetails?.cfaName)
+  console.log(
+    'returnDetails',
+    returnDetails,
+    returnDetails?.customerName,
+    returnDetails?.cfaName
+  );
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -149,6 +154,7 @@ console.log("returnDetails",returnDetails,returnDetails?.customerName,returnDeta
         customerId={returnDetails?.customerId}
         updateDetails={updateDetails}
         updateLines={updateLines}
+        userType={returnDetails?.userType}
       />
       <ReturnDetailsSummary
         status={returnDetails?.status}
@@ -214,7 +220,7 @@ console.log("returnDetails",returnDetails,returnDetails?.customerName,returnDeta
                   data={returnLines}
                   status={returnDetails?.status}
                   isCfa={loggedInUserType === 'cfa'}
-                  isPrincipal = {loggedInUserType === 'principal'}
+                  isPrincipal={loggedInUserType === 'principal'}
                   setSortBy={setSortBy}
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}

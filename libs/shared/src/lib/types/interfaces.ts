@@ -378,7 +378,8 @@ export type LedgerColumnKey =
   | 'documentType'
   | 'credited'
   | 'debited'
-  | 'balance';
+  | 'balance'
+  | 'action';
 
 export type TableKey =
   | 'trackPO'
@@ -435,12 +436,12 @@ export interface ColumnConfig {
   isAdditional?: boolean;
   isActionable?: boolean;
   alignment?:
-  | 'flex-start'
-  | 'flex-end'
-  | 'center'
-  | 'space-between'
-  | 'space-around'
-  | 'space-evenly';
+    | 'flex-start'
+    | 'flex-end'
+    | 'center'
+    | 'space-between'
+    | 'space-around'
+    | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
   isCheckboxField?: boolean;
@@ -470,17 +471,17 @@ export interface SharedContext {
 export interface Font {
   fontFamily: string;
   fontWeight:
-  | 'normal'
-  | 'bold'
-  | '100'
-  | '200'
-  | '300'
-  | '400'
-  | '500'
-  | '600'
-  | '700'
-  | '800'
-  | '900';
+    | 'normal'
+    | 'bold'
+    | '100'
+    | '200'
+    | '300'
+    | '400'
+    | '500'
+    | '600'
+    | '700'
+    | '800'
+    | '900';
 }
 
 export interface PaymentErrorBottomSheetModalRef {

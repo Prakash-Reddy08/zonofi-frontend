@@ -27,6 +27,7 @@ export enum ListInputItemOptions {
   batchCategory = 'Return Category',
   returnType = 'Return Type',
   returnLineStatus = 'Return Line Status',
+  ledgerTransactionType = 'Transaction Type',
 }
 
 export enum StringInputItemOptions {

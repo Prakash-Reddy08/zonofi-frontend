@@ -22,4 +22,8 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
     name: 'Balance',
     alignment: 'flex-end',
   },
+  action: {
+    name: '',
+    alignment: 'center'
+  }
 };

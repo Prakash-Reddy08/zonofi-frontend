@@ -131,7 +131,7 @@ export const RecommendedProducts = ({
         ) ?? 0,
       totalOrderValue:
         selectedProducts?.reduce(
-          (orderValue, product) => orderValue + Number(product.linePrice),
+          (orderValue, product) => orderValue + (Number(product?.unitPrice ?? 0) * Number(product?.recommendedQty ?? 0)),
           0
         ) ?? 0,
       totalDiscount:
