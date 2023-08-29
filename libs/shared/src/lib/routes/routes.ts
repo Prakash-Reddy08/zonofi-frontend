@@ -230,7 +230,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/principal/:principal/returns',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/returns`,
-    permissions: ['claims_read'],
+    permissions: ['claim_read'],
   },
   MANUAL_RETURN: {
     path: '/admin/principal/:principal/create-return/manual',
@@ -238,13 +238,13 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/create-return/manual`,
-    permissions: ['claims_write'],
+    permissions: ['claim_write'],
   },
   RETURNS_VIEW_DETAILS: {
     path: '/admin/principal/:principal/returns/:id',
     method: (id: number, principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/returns/${id}`,
-    permissions: ['claims_read'],
+    permissions: ['claim_read'],
   },
   UPLOAD_RETURN: {
     path: '/admin/principal/:principal/create-return/upload',
@@ -252,7 +252,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/create-return/upload`,
-    permissions: ['claims_write'],
+    permissions: ['claim_write'],
   },
 
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
