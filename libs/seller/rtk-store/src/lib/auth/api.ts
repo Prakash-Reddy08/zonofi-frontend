@@ -36,19 +36,21 @@ export const userApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
-            if (!_.isEmpty(response?.data?.workspaceRoles)) {
-              dispatch(
-                userApi.endpoints.getUserPermissions.initiate({
-                  roleSlugs: response?.data?.workspaceRoles || ['cfa'],
-                })
-              );
-            } else {
-              dispatch(
-                userApi.endpoints.getUserPermissions.initiate({
-                  roleSlugs: ['cfa'],
-                })
-              );
-            }
+            setTimeout(() => {
+              if (!_.isEmpty(response?.data?.workspaceRoles)) {
+                dispatch(
+                  userApi.endpoints.getUserPermissions.initiate({
+                    roleSlugs: response?.data?.workspaceRoles || [],
+                  })
+                );
+              } else {
+                dispatch(
+                  userApi.endpoints.getUserPermissions.initiate({
+                    roleSlugs: response?.data?.workspaceRoles || [],
+                  })
+                );
+              }
+            }, 0);
           })
           .catch((x) => {
             console.error(x);

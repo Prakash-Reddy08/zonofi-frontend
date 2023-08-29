@@ -111,12 +111,9 @@ export const userSlice = createSlice({
       state,
       action: PayloadAction<UserPermissionsResponse[]>
     ) {
-      state.userPermissions = [
-        'customer_read',
-        'order_read',
-        'claim_write',
-        'claim_read',
-      ];
+      state.userPermissions = action?.payload?.flatMap((item) =>
+        item?.permissions?.map((permission) => permission.slug)
+      );
       // action?.payload?.flatMap((item) =>
       //   item?.permissions?.map((permission) => permission.slug)
       // );

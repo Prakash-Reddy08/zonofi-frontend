@@ -19,7 +19,12 @@ export const ProtectedTouchableOpacity: FC<ProtectedTouchableOpacityProps> = ({
   permissions,
 }) => {
   const userPermissions = useAppSelector(getUserPermissions);
-  console.log(permissions, 'this is a test');
+  console.log(
+    permissions,
+    'this is a test 1',
+    permissions && permissions.some((item) => userPermissions?.includes(item)),
+    userPermissions
+  );
   if (
     permissions &&
     !_.isEmpty(permissions) &&
