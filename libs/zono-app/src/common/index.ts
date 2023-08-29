@@ -15,3 +15,4 @@ export * from './download-button';
 export * from './tag';
 export * from './details-item';
 export * from './details-item-list';
+export * from './animated-text-input';

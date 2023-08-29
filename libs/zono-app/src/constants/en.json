@@ -169,5 +169,22 @@
   "SORT": "Sort",
   "BY_PTS": "BY PTS",
   "LW_TO_HGH": "Low to High",
-  "HGH_TO_LW": "High to Low"
+  "HGH_TO_LW": "High to Low",
+  "REAL_TIME_INFO": "Get real time Information on orders",
+  "CONNECTION_ERROR_OTP_FAILED": "Check your connection, and try generating OTP.",
+  "VERIFY_MOBILE_SEAMLESS_LOGIN": "For a seamless login experience and to stay updated, kindly verify your mobile number.",
+  "LOG_IN": "Log In",
+  "ACCESS_PHARMA_CONNECT": "To access your PharmaConnect 2.0 account",
+  "MOBILE_NUM": "Mobile Number",
+  "MOBILE_NUM_EMAILID": "Mobile Number / Email Id",
+  "MOBILE_NUM_PREFIX": "+91",
+  "FOUR_DIGIT_CODE": "A 4 digit code will be sent",
+  "GEN_OTP": "Generate OTP",
+  "OTP_VALIDATION": "Please fill all four fields",
+  "WE_SENT_FOUR_DIGIT": "We sent a 4 digit code on",
+  "RESENT_OTP_IN": "Resend OTP in",
+  "RESEND_CODE": " Resend Code",
+  "VERIFY_OTP": "Verify OTP",
+  "ENTER_YOUR_MOBILE_NUM": "Enter your mobile number",
+  "DISMISS": "Dismiss"
 }

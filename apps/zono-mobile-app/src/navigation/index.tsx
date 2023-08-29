@@ -9,6 +9,7 @@ import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
 import { ReturnStack } from './returns-stack';
+import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 
 const Stack = createNativeStackNavigator();
 
@@ -59,12 +60,16 @@ export const AppNavigator = () => {
   );
 };
 export const RootNavigator = () => {
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
+
   return (
     <NavigationContainer
       // ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
     >
-      <Stack.Navigator>{AppNavigator()}</Stack.Navigator>
+      <Stack.Navigator>
+        {isAuthenticated ? AppNavigator() : AuthNavigator()}
+      </Stack.Navigator>
     </NavigationContainer>
   );
 };

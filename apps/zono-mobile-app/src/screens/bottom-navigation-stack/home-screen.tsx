@@ -1,6 +1,6 @@
 import React from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   IconTextBox,

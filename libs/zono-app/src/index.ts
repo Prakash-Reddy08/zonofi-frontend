@@ -11,3 +11,4 @@ export * from './smart-filter';
 export * from './helpers';
 export * from './types';
 export * from './return-stack';
+export * from './auth-stack';
