@@ -456,6 +456,18 @@ export const globalStyles = StyleSheet.create({
   posAbsolute: {
     position: 'absolute',
   },
+  posTop0: {
+    top: 0,
+  },
+  posLeft0: {
+    left: 0,
+  },
+  posBottom0: {
+    bottom: 0,
+  },
+  posRight0: {
+    right: 0,
+  },
   width100: {
     width: '100%',
   },
@@ -468,8 +480,12 @@ export const globalStyles = StyleSheet.create({
   height32: {
     height: 32,
   },
+  /* --- Background --- */
+  transparentBG: {
+    backgroundColor: 'rgba(0, 0, 0, 0.1)',
+  },
   /* --- Text Alignment -- */
   textAlignCenter: {
-    textAlign: 'center'
-  }
+    textAlign: 'center',
+  },
 });

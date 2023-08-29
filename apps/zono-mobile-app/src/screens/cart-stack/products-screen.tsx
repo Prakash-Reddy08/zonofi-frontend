@@ -10,20 +10,23 @@ import {
   SchemesInfoCard,
   ScrollCarousel,
   SearchView,
+  SortDirection,
+  SortField,
   Strings,
   ZONOAPPROUTES,
   colors,
+  discountSchemesFilter,
+  freeQtySchemesFilter,
   globalStyles,
+  ptsProductsFilter,
+  ptsSchemesFilter,
 } from '@zonofi/zono-app';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { FlatList } from 'react-native';
 import {
-  POLineData,
   ProductVariants,
-  Products,
   dispatch,
-  getActivePOOrderLines,
   getSearchKey,
   updateSearchKey,
   ListInputItemOptions,
@@ -31,14 +34,14 @@ import {
   useGetProductsList,
   useGetProductsListMutation,
   useGetSchemesList,
+  clearAppliedFilter,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import {
   Scheme,
-  getPrincipalWorkspaceDetails,
   useAppSelector,
   useGetAllSchemesMutation,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -67,6 +70,15 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
   const searchKey = useAppSelector(getSearchKey);
 
+  const [sortField, setSortField] = useState<{
+    field: string;
+    direction: SortDirection;
+  }>({
+    field: '',
+    direction: SortDirection.ASCENDING,
+  });
+
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const sliderRef = React.useRef(null);
   const [schemesList, setSchemesList] = useState<Scheme[]>([]);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
@@ -97,16 +109,24 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
     setSwap(true);
   };
 
-  const { productsData, toggleSort, sortDirection } = useGetProductsList({
+  const toggleSort = (sortField: SortField) => {
+    setSortField(sortField);
+  };
+
+  const { productsData } = useGetProductsList({
     fetchProducts,
     fetchProductsResponse,
     pageNo: pageNo.products,
+    sortBy: sortField.field,
+    sortDirection: sortField.direction,
   });
 
   const { schemesData } = useGetSchemesList({
     fetchSchemes,
     fetchSchemesResponse,
     pageNo: pageNo.schemes,
+    sortBy: sortField.field,
+    sortDirection: sortField.direction,
   });
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -118,13 +138,21 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
 
   const handleEndReached = (listType: string) => {
     if (listType === ListTypeEnum.PRODUCTS) {
-      if (!_.isEmpty(fetchProductsResponse?.data)) {
+      if (
+        !_.isEmpty(fetchProductsResponse?.data) &&
+        searchKey === '' &&
+        Object.keys(appliedFilters)?.length === 0
+      ) {
         setPageNo((prevState) => {
           return { ...prevState, products: pageNo.products + 1 };
         });
       }
     } else if (listType === ListTypeEnum.SCHEMES) {
-      if (!_.isEmpty(fetchSchemesResponse?.data)) {
+      if (
+        !_.isEmpty(fetchSchemesResponse?.data) &&
+        searchKey === '' &&
+        Object.keys(appliedFilters)?.length === 0
+      ) {
         setPageNo((prevState) => {
           return { ...prevState, schemes: pageNo.schemes + 1 };
         });
@@ -135,11 +163,20 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   // ToDo API-Cleanup
   useEffect(() => {
     dispatch(updateSearchKey(''));
+    dispatch(clearAppliedFilter());
+    setSortField({
+      field: '',
+      direction: SortDirection.ASCENDING,
+    });
   }, [selectedTab, swap]);
 
   useEffect(() => {
     if (!fetchProductsResponse?.isLoading && fetchProductsResponse?.data) {
-      if (searchKey !== '' || pageNo.products === 1) {
+      if (
+        searchKey !== '' ||
+        pageNo.products === 1 ||
+        Object.keys(appliedFilters)?.length !== 0
+      ) {
         setProductsList(productsData);
       } else {
         setProductsList((prevData) => [...prevData, ...productsData]);
@@ -149,7 +186,11 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
 
   useEffect(() => {
     if (!fetchSchemesResponse?.isLoading && fetchSchemesResponse?.data) {
-      if (searchKey !== '' || pageNo.schemes === 1) {
+      if (
+        searchKey !== '' ||
+        pageNo.schemes === 1 ||
+        Object.keys(appliedFilters)?.length !== 0
+      ) {
         setSchemesList(schemesData);
       } else {
         setSchemesList((prevData) => [...prevData, ...schemesData]);
@@ -212,65 +253,68 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           }}
         >
           <View style={{ width: ACTUAL_WIDTH }}>
-            {productsList?.length === 0 && fetchProductsResponse?.isLoading ? (
+            <FlatList
+              data={productsList}
+              style={[globalStyles.mH12]}
+              showsVerticalScrollIndicator={false}
+              renderItem={({ item }) => (
+                <ProductsInfoCard
+                  onPress={() => {
+                    navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN);
+                  }}
+                  item={item}
+                />
+              )}
+              onEndReached={() => handleEndReached(ListTypeEnum.PRODUCTS)}
+              onEndReachedThreshold={0.0001}
+            />
+            {fetchProductsResponse?.isLoading ? (
               <ActivityIndicator
                 color={colors?.lightTheme?.grey75Opacity}
                 size={'large'}
-                style={[globalStyles.flexColumnAlCenter, globalStyles.mT24]}
+                style={[
+                  globalStyles.flexColumnAlCenter,
+                  globalStyles.posAbsolute,
+                  globalStyles.posTop0,
+                  globalStyles.posBottom0,
+                  globalStyles.posLeft0,
+                  globalStyles.posRight0,
+                  globalStyles.transparentBG,
+                  {
+                    zIndex: 9999,
+                  },
+                ]}
               />
-            ) : (
-              <FlatList
-                data={productsList}
-                style={[globalStyles.mH12]}
-                showsVerticalScrollIndicator={false}
-                renderItem={({ item }) => (
-                  <ProductsInfoCard
-                    onPress={() => {
-                      navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN);
-                    }}
-                    item={item}
-                  />
-                )}
-                onEndReached={() => handleEndReached(ListTypeEnum.PRODUCTS)}
-                onEndReachedThreshold={0.0001}
-                ListFooterComponent={
-                  fetchProductsResponse?.isLoading ? (
-                    <ActivityIndicator
-                      color={colors?.lightTheme?.grey75Opacity}
-                      size={'large'}
-                    />
-                  ) : null
-                }
-              />
-            )}
+            ) : null}
           </View>
 
           <View style={{ width: ACTUAL_WIDTH }}>
-            {schemesList?.length === 0 && fetchSchemesResponse?.isLoading ? (
+            <FlatList
+              data={schemesList}
+              style={[globalStyles.mH12]}
+              showsVerticalScrollIndicator={false}
+              renderItem={({ item }) => <SchemesInfoCard schemeItem={item} />}
+              onEndReached={() => handleEndReached(ListTypeEnum.SCHEMES)}
+              onEndReachedThreshold={0.0001}
+            />
+            {fetchSchemesResponse?.isLoading ? (
               <ActivityIndicator
                 color={colors?.lightTheme?.grey75Opacity}
                 size={'large'}
-                style={{ ...globalStyles?.height100 }}
+                style={[
+                  globalStyles.flexColumnAlCenter,
+                  globalStyles.posAbsolute,
+                  globalStyles.posTop0,
+                  globalStyles.posBottom0,
+                  globalStyles.posLeft0,
+                  globalStyles.posRight0,
+                  globalStyles.transparentBG,
+                  {
+                    zIndex: 9999,
+                  },
+                ]}
               />
-            ) : (
-              <FlatList
-                data={schemesList}
-                style={[globalStyles.mH12]}
-                showsVerticalScrollIndicator={false}
-                renderItem={({ item }) => <SchemesInfoCard schemeItem={item} />}
-                onEndReached={() => handleEndReached(ListTypeEnum.SCHEMES)}
-                onEndReachedThreshold={0.0001}
-                ListFooterComponent={
-                  fetchSchemesResponse?.isLoading ? (
-                    <ActivityIndicator
-                      color={colors?.lightTheme?.grey75Opacity}
-                      size={'large'}
-                      style={{ ...globalStyles?.height32 }}
-                    />
-                  ) : null
-                }
-              />
-            )}
+            ) : null}
           </View>
         </ScrollCarousel>
       ) : (
@@ -299,16 +343,28 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
       <RNSmartFilter
         ref={bottomSheetModalRef}
         stringInputItemOptions={[StringInputItemOptions.skuCode]}
-        listInputItemOptions={[
-          ListInputItemOptions.status,
-          ListInputItemOptions.divisions,
-          ListInputItemOptions.collections,
-          ListInputItemOptions.cfaInventory,
-          ListInputItemOptions.stockLevel,
-          ListInputItemOptions.cfa,
-          ListInputItemOptions.schemeType,
-        ]}
-        sortDirection={sortDirection}
+        listInputItemOptions={
+          selectedTab === 0
+            ? [
+                ListInputItemOptions.status,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.collections,
+                ListInputItemOptions.cfaInventory,
+                ListInputItemOptions.stockLevel,
+                ListInputItemOptions.cfa,
+                ListInputItemOptions.schemeType,
+              ]
+            : [
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.cfaInventory,
+                ListInputItemOptions.schemeType,
+              ]
+        }
+        sortFilters={
+          selectedTab === 0
+            ? [ptsProductsFilter]
+            : [ptsSchemesFilter, discountSchemesFilter, freeQtySchemesFilter]
+        }
         toggleSort={toggleSort}
       />
     </SafeAreaView>

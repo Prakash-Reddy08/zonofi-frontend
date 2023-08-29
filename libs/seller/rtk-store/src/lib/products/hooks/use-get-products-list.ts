@@ -20,13 +20,15 @@ interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
   fetchProductsResponse: any;
   pageNo: number;
-  optionalArgs?: any;
+  sortBy: string;
+  sortDirection: string;
 }
 export const useGetProductsList = ({
   fetchProducts,
   fetchProductsResponse,
   pageNo,
-  optionalArgs,
+  sortBy,
+  sortDirection,
 }: useGetProductsListProps) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
@@ -39,29 +41,7 @@ export const useGetProductsList = ({
   const [skuCode, setSkuCode] = useState('');
   const [pageSize, setPageSize] = useState(pagination);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
-  const [sortDirection, setSortDirection] = useState<SortDirection>(
-    SortDirection.ASCENDING
-  );
-  const [sortBy, setSortBy] = useState('price');
   const [activeResponse, setActiveResponse] = useState<Products>();
-
-  useFocusEffect(
-    useCallback(() => {
-      getProducts();
-    }, [pageNo, searchKey])
-  );
-
-  useEffect(() => {
-    setResponse(fetchProductsResponse);
-  }, [fetchProductsResponse]);
-
-  useEffect(() => {
-    getProducts();
-  }, [appliedFilters, sortDirection]);
-
-  const toggleSort = (sortDirection: SortDirection) => {
-    setSortDirection(sortDirection);
-  };
 
   const getData = (
     filter: {
@@ -225,5 +205,29 @@ export const useGetProductsList = ({
     }
   };
 
-  return { productsData, toggleSort, sortDirection };
+  useFocusEffect(
+    useCallback(() => {
+      getProducts();
+    }, [
+      pageNo,
+      appliedFilters,
+      appliedFilters.listInputItem,
+      appliedFilters.stringInputItem,
+      appliedFilters.searchInputItem,
+      sortBy,
+      sortDirection,
+    ])
+  );
+
+  useEffect(() => {
+    if (searchKey !== '') {
+      getProducts();
+    }
+  }, [searchKey]);
+
+  useEffect(() => {
+    setResponse(fetchProductsResponse);
+  }, [fetchProductsResponse]);
+
+  return { productsData };
 };
