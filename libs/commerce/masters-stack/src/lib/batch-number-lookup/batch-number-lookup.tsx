@@ -109,7 +109,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
     batchCodes: [],
     productVariantIds: [],
     includeProduct: true,
-    includeInvoice: false,
+    includeInvoice: true,
     customerId: customerId,
     doPartialSearch: true,
   };

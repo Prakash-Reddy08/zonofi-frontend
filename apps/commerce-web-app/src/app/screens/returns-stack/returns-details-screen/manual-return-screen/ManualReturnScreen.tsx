@@ -19,6 +19,7 @@ import {
   useBatchSearchMutation,
   useGetProductsListMutation,
   ListInputItemOptions,
+  getSelectedHeadDivision,
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
@@ -68,13 +69,13 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [search] = useBatchSearchMutation();
   const [fetchProducts] = useGetProductsListMutation();
   const selectedCfa = useAppSelector(getSelectedCfa);
+  const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [showSearchCard, setShowSearchCard] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
-  const [openSelectionModal, setOpenSelectionModal] = useState(false);
 
   const customerId = useMemo(
     () =>
@@ -92,6 +93,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     includeInvoice: true,
     customerId: customerId,
     doPartialSearch: false,
+    headDivisionId: selectedHeadDivison?.id,
   };
 
   const batchSearch = async (pvIds: number[]) => {
@@ -124,7 +126,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         if (index === -1) {
           //index = acc.length;
           const newReturnData: CreateReturnData = {
-            id: index,
+            id: acc.length,
             batches: [],
             selectedBatch: item,
             productVariant: {
@@ -320,6 +322,9 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         setIsEdit={setIsEdit}
         goBack={goBack}
         cfaId={returnDetails?.cfaId || selectedCfa?.id}
+        headDivisionId={
+          returnDetails?.headDivisionId || selectedHeadDivison?.id
+        }
         returnLines={returnLines}
         refNumber={returnDetails?.refOrderNumber}
         customerId={returnDetails?.customerId}

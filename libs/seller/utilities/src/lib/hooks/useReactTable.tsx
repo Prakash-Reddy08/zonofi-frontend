@@ -370,7 +370,9 @@ export const useReactTableCell = (
           </View>
         );
       case 'dropdownOrInput':
-        return value.list ? (
+        return _.isString(value) ? (
+          value
+        ) : value?.list ? (
           <SearchDropDown
             optionList={value.list}
             initialValue={value.selectedValue || value.list[0]}

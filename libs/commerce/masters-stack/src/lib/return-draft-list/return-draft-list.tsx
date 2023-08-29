@@ -178,8 +178,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   };
 
   const handleChange = (txt: string, id: number | string, field: string) => {
-    const temp = data.map((x, index) => {
-      if (index === id) {
+    const temp = data.map((x) => {
+      if (x.id === id) {
         switch (field) {
           case 'returnQty': {
             const newQnty = !_.isNaN(Number(txt)) ? Number(txt) : 0;
@@ -196,8 +196,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               comments: x.comments?.length
                 ? [{ ...x.comments[0], comment: txt }]
                 : txt?.length !== 0
-                  ? [{ comment: txt }]
-                  : [],
+                ? [{ comment: txt }]
+                : [],
             };
           default:
             return x;
@@ -312,7 +312,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 returnType: selectedId,
                 status:
                   statusLookupTable[categoryEnum]?.[
-                  selectedId as ReturnTypeEnum
+                    selectedId as ReturnTypeEnum
                   ] || ReturnOrderLineStatusEnum.Accepted,
               };
             }
@@ -398,11 +398,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
         const batchList = item?.batches?.map((x) => {
           return { id: x.id, mainText: x.batchCode };
         }) || [
-            {
-              id: item?.selectedBatch?.id,
-              mainText: item?.selectedBatch?.batchCode,
-            },
-          ];
+          {
+            id: item?.selectedBatch?.id,
+            mainText: item?.selectedBatch?.batchCode,
+          },
+        ];
         const invoiceList = item.selectedBatch?.invoiceLines?.map((x) => {
           return { id: x.invoiceId, mainText: x.invoiceNumber };
         });
@@ -431,58 +431,62 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 // textDecorationLine: 'underline',
                 fontSize: 12,
               }}
-            // onPress={() => {
-            //   setProductId(item?.productVariant?.id);
-            //   setOpenDrawer(true);
-            // }}
+              // onPress={() => {
+              //   setProductId(item?.productVariant?.id);
+              //   setOpenDrawer(true);
+              // }}
             >
               {item?.productVariant?.sku}
             </Text>,
           ],
-          expiryDate: moment(item?.selectedBatch?.expiryDate).format(
-            'DD/MM/YYYY'
-          ),
+          expiryDate: item?.selectedBatch?.expiryDate
+            ? moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')
+            : '-',
           pts:
             item?.selectedBatch?.id !== ''
               ? getFormattedAmount(
-                item?.selectedInvoice?.listPrice ||
-                Number(item?.selectedBatch?.listPrice)
-              )
+                  item?.selectedInvoice?.listPrice ||
+                    Number(item?.selectedBatch?.listPrice)
+                )
               : '-',
           invoiceNumber:
             item?.selectedBatch?.id !== ''
               ? isEdit
                 ? _.isEmpty(item.selectedBatch?.invoiceLines)
                   ? {
-                    default: item?.selectedInvoice?.invoiceNumber,
-                    handleChange: (text: string, id: number) =>
-                      handleChange(text, index, 'invoice'),
-                    placeHolder: 'Enter invoice no.',
-                  }
+                      default: item?.selectedInvoice?.invoiceNumber || '',
+                      handleChange: (text: string, id: number) =>
+                        handleChange(text, id, 'invoice'),
+                      placeHolder: 'Enter invoice no.',
+                    }
                   : {
-                    list: invoiceList,
-                    selectedValue: {
-                      id: item?.selectedInvoice?.invoiceId,
-                      mainText: item?.selectedInvoice?.invoiceNumber,
-                    },
-                    onSelect: (id: number, selectedId: string) =>
-                      handleSelect(id, selectedId, 'invoice'),
-                  }
+                      list: invoiceList,
+                      selectedValue: {
+                        id: item?.selectedInvoice?.invoiceId,
+                        mainText: item?.selectedInvoice?.invoiceNumber,
+                      },
+                      onSelect: (id: number, selectedId: string) =>
+                        handleSelect(id, selectedId, 'invoice'),
+                    }
                 : item?.selectedInvoice?.invoiceNumber || '-'
               : '-',
           category:
-            item?.selectedBatch?.category === 'expired' ? (
-              <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+            item?.selectedBatch?.id !== '' ? (
+              item?.selectedBatch?.category === 'expired' ? (
+                <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+              ) : (
+                'Not Expired'
+              )
             ) : (
-              'Not Expired'
+              '-'
             ),
           quantity: isEdit
             ? {
-              default: item?.quantity ?? 0,
-              handleChange: (text: string, id: number) =>
-                handleChange(text, index, 'returnQty'),
-              type: 'number',
-            }
+                default: item?.quantity ?? 0,
+                handleChange: (text: string, id: number) =>
+                  handleChange(text, index, 'returnQty'),
+                type: 'number',
+              }
             : item?.quantity ?? 0,
           categoryExpiry: [
             item?.selectedBatch?.id !== '' ? (
@@ -555,15 +559,15 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             item?.selectedBatch?.id !== ''
               ? isEdit
                 ? {
-                  list: typeList(item?.selectedBatch?.category),
-                  disable: true,
-                  selectedValue:
-                    typeList(item?.selectedBatch?.category).find(
-                      (x) => x.id === item.returnType
-                    ) || typeList(item?.selectedBatch?.category)[0],
-                  onSelect: (id: number, selectedId: string) =>
-                    handleSelect(id, selectedId, 'type'),
-                }
+                    list: typeList(item?.selectedBatch?.category),
+                    disable: true,
+                    selectedValue:
+                      typeList(item?.selectedBatch?.category).find(
+                        (x) => x.id === item.returnType
+                      ) || typeList(item?.selectedBatch?.category)[0],
+                    onSelect: (id: number, selectedId: string) =>
+                      handleSelect(id, selectedId, 'type'),
+                  }
                 : getReturnType(item?.returnType || '')
               : '-',
           actions: (
