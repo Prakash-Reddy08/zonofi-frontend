@@ -25,12 +25,12 @@ export const EmptyStateView: React.FC<EmptyStateProps> = ({
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
-     {icon}
+      {icon}
       <Text
         style={[
           globalStyles.poppinSemiBold16,
-          { color: colors['lightTheme'].black, textAlign: 'center' },
-
+          globalStyles.textAlignCenter,
+          { color: colors['lightTheme'].black },
         ]}
       >
         {headerText}
