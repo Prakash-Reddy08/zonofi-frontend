@@ -42,9 +42,10 @@ const useGetIsUserPermitted = (permissions: any) => {
   const userPermissions = useAppSelector(getUserPermissions);
 
   if (
-    permissions &&  permissions.length !== 0 &&
-    !permissions.some((item: any) => userPermissions.includes(item)) &&
-   
+    userPermissions &&
+    permissions &&
+    !_.isEmpty(permissions) &&
+    !permissions.some((item: any) => userPermissions.includes(item))
   ) {
     return false;
   }

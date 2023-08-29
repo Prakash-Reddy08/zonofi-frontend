@@ -67,9 +67,9 @@ export const AppNavigator = () => {
     permissions: Array<string>,
     Children: React.FC
   ) => {
-    const hasPermission = permissions.some((item) =>
-      userPermissions.includes(item)
-    );
+    const hasPermission =
+      userPermissions &&
+      permissions.some((item) => userPermissions.includes(item));
     console.log(
       hasPermission,
       'hasPermission',

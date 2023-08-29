@@ -9,6 +9,7 @@ export const useGetIsUserPermitted = (
   const userPermissions = useAppSelector(getUserPermissions);
 
   if (
+    userPermissions &&
     !permissions.some((item) => userPermissions.includes(item)) &&
     permissions.length !== 0
   ) {
