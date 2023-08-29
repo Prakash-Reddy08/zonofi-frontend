@@ -27,9 +27,6 @@ export const principalReturnDetailsConfig: Record<
     sortField: 'qty',
   },
   status: { name: 'Status' },
-  headDivisionName:{
-    name:'Head Division'
-  },
   cfaRemarks: {
     name: 'CFA Remarks',
   },

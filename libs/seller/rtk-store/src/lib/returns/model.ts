@@ -285,6 +285,7 @@ export interface FetchReturnOrderDetailsResponse {
   batchNumberList: string[];
   statusList: string[];
   customerName: string;
+  headDivisionName: string;
 }
 
 export interface ReturnInvoiceLineSummary {

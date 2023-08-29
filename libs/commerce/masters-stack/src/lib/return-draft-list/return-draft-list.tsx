@@ -476,14 +476,16 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             ) : (
               'Not Expired'
             ),
-          quantity: isEdit
-            ? {
-              default: item?.quantity ?? 0,
-              handleChange: (text: string, id: number) =>
-                handleChange(text, index, 'returnQty'),
-              type: 'number',
-            }
-            : item?.quantity ?? 0,
+          quantity: item?.selectedBatch?.id !== '' ?
+            isEdit
+              ? {
+                default: item?.quantity ?? 0,
+                handleChange: (text: string, id: number) =>
+                  handleChange(text, index, 'returnQty'),
+                type: 'number',
+              }
+              : item?.quantity ?? 0
+            : '-',
           categoryExpiry: [
             item?.selectedBatch?.id !== '' ? (
               item?.selectedBatch?.category === 'expired' ? (
@@ -545,12 +547,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             ) : (
               '-'
             ),
-          headDivisionName: (
-            <HeaddivisionsTags
-              headDivisionName={item?.headDivisionName ?? '-'}
-              inList={true}
-            />
-          ),
           type:
             item?.selectedBatch?.id !== ''
               ? isEdit

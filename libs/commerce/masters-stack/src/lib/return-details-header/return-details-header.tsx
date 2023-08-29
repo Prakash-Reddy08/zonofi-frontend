@@ -221,6 +221,29 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   }, [submitResponse]);
 
+    useEffect(() => {
+    if (updateResponse.isSuccess) {
+      dispatch(
+        showToast({
+          message: `Return ${updateResponse?.data?.returnOrder?.refOrderNumber?.toString()} Approved successfully...`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      goBack();
+    } else if (updateResponse.isError) {
+      dispatch(
+        showToast({
+          message: (updateResponse.error as any)?.data?.message,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [updateResponse]);
+
   useEffect(() => {
     if (deleteResponse?.data?.success) {
       goBack();

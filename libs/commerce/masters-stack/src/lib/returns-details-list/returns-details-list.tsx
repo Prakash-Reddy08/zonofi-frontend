@@ -174,12 +174,6 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         status: item?.selectedBatch?.id !== '' ? !['DRAFT', 'SUBMITTED'].includes(status || '')
           ? getLineStatus(item?.status || '')
           : '-' : '-',
-        headDivisionName: (
-          <HeaddivisionsTags
-            headDivisionName={item?.headDivisionName ?? '-'}
-            inList={true}
-          />
-        ),
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,
