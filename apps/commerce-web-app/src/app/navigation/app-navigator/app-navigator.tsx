@@ -21,6 +21,7 @@ import {
   WorkspaceScreen,
   CustomersGroupsScreen,
   DivisionScreen,
+  PaymentDetailsScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -50,6 +51,13 @@ export const AppNavigator = () => {
 
       {useRoutes(
         [
+          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS,
+          ALL_ROUTES.LEDGERS_PAYMENT_DETAILS,
+        ].map((path) => ({ path, element: <PaymentDetailsScreen /> }))
+      )}
+
+      {useRoutes(
+        [
           CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
           ALL_ROUTES.PRODUCTS_LIST,
           PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
@@ -68,7 +76,7 @@ export const AppNavigator = () => {
           CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER,
           PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
           CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER,
-          CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER
+          CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER,
         ].map((path) => ({
           path,
           element: <CustomersScreen />,
@@ -148,10 +156,12 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
-        [ALL_ROUTES.UPLOAD_RETURN, CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN].map((path) => ({
-          path,
-          element: <UploadReturnBatchLookupScreen />,
-        }))
+        [ALL_ROUTES.UPLOAD_RETURN, CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN].map(
+          (path) => ({
+            path,
+            element: <UploadReturnBatchLookupScreen />,
+          })
+        )
       )}
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS].map((path) => ({
