@@ -34,8 +34,7 @@ export type CustomerReturnDetailsColumnKey =
   | 'category'
   | 'type'
   | 'quantity'
-  | 'cfaRemarks'
-  | 'headDivisionName';
+  | 'cfaRemarks';
 
 export type CfaReturnDetailsEditColumnKey =
   | 'batchNumber'
@@ -46,7 +45,6 @@ export type CfaReturnDetailsEditColumnKey =
   | 'categoryExpiry'
   | 'type'
   | 'status'
-  | 'headDivisionName'
   | 'actions';
 
 export type CfaReturnDetailsColumnKey =
@@ -58,7 +56,6 @@ export type CfaReturnDetailsColumnKey =
   | 'categoryExpiry'
   | 'type'
   | 'status'
-  | 'headDivisionName'
   | 'cfaRemarks';
 export type CustomerReturnsAllColumnKey =
   | 'returnOrderNo'

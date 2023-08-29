@@ -106,6 +106,14 @@ export const CfaDistributorSelectionModal: React.FC<
         dispatch(updateSelectedCfa(selected));
       }
     }
+    if (_.isUndefined(temp)) {
+      const emptySelctedValue = { id: '', name: ''}
+      if (isCfa) {
+        dispatch(updateSelectedCustomerDetails(emptySelctedValue));
+      } else {
+        dispatch(updateSelectedCfa(emptySelctedValue));
+      }
+    }
   };
 
   const header = isCfa ? 'Distributor Selection' : 'CFA Selection';
@@ -165,12 +173,12 @@ export const CfaDistributorSelectionModal: React.FC<
               initialValue={
                 !_.isEmpty(selectedValue.id)
                   ? [
-                      {
-                        id: selectedValue.id,
-                        mainText: selectedValue.name,
-                        icon: getIcon(selectedValue.name),
-                      },
-                    ]
+                    {
+                      id: selectedValue.id,
+                      mainText: selectedValue.name,
+                      icon: getIcon(selectedValue.name),
+                    },
+                  ]
                   : undefined
               }
             />

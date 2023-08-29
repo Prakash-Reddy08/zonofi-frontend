@@ -79,14 +79,14 @@ export const RecommendedProducts = ({
   const [isProductsReset, setIsProductReset] = useState(false);
   // order generation form related variables 
   const [selectedSalesDay, setSelectedSalesDay] = useState<
-  DropDownOptions | undefined
+    DropDownOptions | undefined
   >(salesDaysList[2]);
   const [qtyMultiplier, setQtyMultiplier] = useState<string>('1.5');
   const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
   const [selectedDivision, setSelectedDivision] = useState<
     DropDownOptions | undefined
   >();
-  
+
   const getProducts = (body: RecommendedProductsBody) => {
     fetchProducts({
       workspaceId: selectedPrincipal?.sellerId,
@@ -135,11 +135,11 @@ export const RecommendedProducts = ({
           0
         ) ?? 0,
       totalDiscount:
-        selectedProducts?.reduce(
+        (selectedProducts?.reduce(
           (discount, product) =>
             discount + Number(product?.adjustments?.[0]?.lineDiscount ?? 0),
           0
-        ) ?? 0,
+        ) / 100) ?? 0,
       totalTax:
         selectedProducts?.reduce(
           (tax, product) => tax + Number(product.taxApplied),
@@ -208,7 +208,7 @@ export const RecommendedProducts = ({
         setSortDirection={setSortDirection}
         setData={setInputData}
         setSelectedIds={setSelectedProductIds}
-        selectedIds={selectedProductIds} 
+        selectedIds={selectedProductIds}
         isLoading={isLoading}
         isError={productsResponse.isError}
         isUninitialized={productsResponse.isUninitialized}

@@ -14,6 +14,7 @@ import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
+import HeaddivisionsTags from '../headdivisions-tags/headdivisions-tags';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsSummaryProps {
@@ -26,6 +27,7 @@ export interface ReturnDetailsSummaryProps {
   skuCount?: string;
   cfaName?: string;
   customerName?: string;
+  headDivisionName: string;
 }
 
 interface Summary {
@@ -46,6 +48,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   skuCount,
   cfaName,
   customerName,
+  headDivisionName,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -90,6 +93,16 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       ),
     },
     { id: 'skuCount', heading: 'SKU Count', value: skuCount ?? '-' },
+    {
+      id: 'headDivisionName', heading: 'Head Division', value: (
+        <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
+          <HeaddivisionsTags
+            headDivisionName={headDivisionName ?? '-'}
+            inList={true}
+          />
+        </View>
+      )
+    },
     {
       id: 'returnAmount',
       heading: 'Return Goods Value',
@@ -198,11 +211,12 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 4,
         marginVertical: 10,
-        height: 71,
+        height: 76,
         paddingVertical: 17,
         paddingHorizontal: 10,
         flexDirection: 'row',
         alignItems: 'center',
+        overflow: 'scroll',
       }}
     >
       {width === 0 ? (
