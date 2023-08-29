@@ -21,11 +21,11 @@ export enum ListInputItemOptions {
   invoice = 'Invoice',
   scheme = 'Scheme',
   cfaCustomers = 'Customers',
-  importSources = 'Import Sources',
+  returnType = 'Order Type',
   returnStatus = 'Order Status',
+  importSources = 'Import Sources',
   batchNumbers = 'Batch Numbers',
   batchCategory = 'Return Category',
-  returnType = 'Return Type',
   returnLineStatus = 'Return Line Status',
 }
 

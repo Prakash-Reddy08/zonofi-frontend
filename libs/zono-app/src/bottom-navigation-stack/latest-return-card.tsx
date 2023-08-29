@@ -34,7 +34,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
 
   return (
     <ThreeVerticalSectionsCard
-      onPress={() => onPress(item.id)}
+      onPress={() => onPress(item?.id)}
       firstSection={
         <>
           {isLatest && (

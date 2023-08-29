@@ -12,6 +12,7 @@ export * from './radio-button-item';
 export * from './blur-background';
 export * from './avatar';
 export * from './download-button';
+export * from './empty-state-view';
 export * from './details-item';
 export * from './details-item-list';
 export * from './animated-text-input';

@@ -20,13 +20,13 @@ export const FilterSelectionSideView: React.FC<
   FilterSelectionSideViewProps
 > = ({
   listInputItemOptions,
-  stringInputItemOptions,
+  stringInputItemOptions = [],
   selectedListInput,
   updateSelectedListInput,
 }) => {
   const totalFilterOptions = [
-    ...stringInputItemOptions,
-    ...listInputItemOptions,
+    ...(stringInputItemOptions ?? []),
+    ...(listInputItemOptions ?? []),
   ];
 
   React.useEffect(() => {
@@ -92,7 +92,7 @@ export const FilterSelectionSideView: React.FC<
             <TouchableOpacity
               onPress={() => {
                 //@ts-ignore
-                if (stringInputItemOptions.includes(item)) {
+                if (stringInputItemOptions?.includes(item)) {
                   const stringItem = item as StringInputItemOptions;
                   updateSelectedListInput({
                     list: undefined,
