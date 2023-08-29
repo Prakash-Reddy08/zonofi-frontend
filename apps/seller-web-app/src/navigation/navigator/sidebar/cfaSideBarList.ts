@@ -6,7 +6,6 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   PERMISSIONS_LIST,
 } from '@zonofi/shared';
-import { HomeLayout } from '../../../screens';
 
 export const cfaSideBarList = [
   {
@@ -60,6 +59,7 @@ export const cfaSideBarList = [
     permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
   },
   {
+    path: CFA_COMMERCE_APP_ROUTES.LEDGERS_LIST,
     name: 'Ledger',
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
     icon: SVGS.LedgerTabIcon,

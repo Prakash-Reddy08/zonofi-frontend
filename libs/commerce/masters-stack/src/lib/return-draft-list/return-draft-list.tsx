@@ -125,6 +125,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       childIds: undefined,
       parentIndex,
       returnOrderLineId: undefined,
+      comments: undefined,
     };
 
     const prevLastChildIndex =
@@ -176,7 +177,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   };
 
   const handleChange = (txt: string, id: number | string, field: string) => {
-    const temp = data.map((x,index) => {
+    const temp = data.map((x, index) => {
       if (index === id) {
         switch (field) {
           case 'returnQty': {
@@ -569,7 +570,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               {!item.isParent ? (
                 <ReturnCommentPopUp
                   onSubmit={(txt) => handleChange(txt, index, 'comment')}
-                  comment={!_.isUndefined(item?.comments) ? item?.comments[0]?.comment : ''}
+                  comment={
+                    !_.isUndefined(item?.comments)
+                      ? item?.comments[0]?.comment
+                      : ''
+                  }
                 />
               ) : null}
               {item.isChild && (
