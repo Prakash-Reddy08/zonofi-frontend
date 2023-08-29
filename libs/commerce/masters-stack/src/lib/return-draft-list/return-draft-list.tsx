@@ -484,7 +484,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             ? {
                 default: item?.quantity ?? 0,
                 handleChange: (text: string, id: number) =>
-                  handleChange(text, index, 'returnQty'),
+                  handleChange(text, id, 'returnQty'),
                 type: 'number',
               }
             : item?.quantity ?? 0,
