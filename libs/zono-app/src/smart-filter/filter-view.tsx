@@ -3,19 +3,26 @@ import { FilterString } from './filter-string';
 import { FilterList } from './filter-list';
 import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { SelectedFilterInput, SortDirection, Strings } from '../constants';
+import {
+  SelectedFilterInput,
+  SortField,
+  SortFilter,
+  Strings,
+} from '../constants';
 import { FilterSort } from './filter-sort';
 
 interface FilterViewProps {
   selectedInput: SelectedFilterInput;
-  toggleSort: (sortDirection: SortDirection) => void;
-  sortDirection: SortDirection;
+  toggleSort: (field: SortField) => void;
+  sortFilters: SortFilter[];
+  sortField: SortField;
 }
 
 export const FilterView: React.FC<FilterViewProps> = ({
   selectedInput,
-  sortDirection,
   toggleSort,
+  sortFilters,
+  sortField,
 }) => {
   const filterInputs = useAppSelector(getFilters);
 
@@ -29,7 +36,11 @@ export const FilterView: React.FC<FilterViewProps> = ({
       );
     } else if (selectedInput.sort) {
       return (
-        <FilterSort sortDirection={sortDirection} toggleSort={toggleSort} />
+        <FilterSort
+          sortFilters={sortFilters}
+          toggleSort={toggleSort}
+          sortField={sortField}
+        />
       );
     } else {
       return (

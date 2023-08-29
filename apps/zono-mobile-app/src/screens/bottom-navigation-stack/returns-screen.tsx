@@ -1,21 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import {
+  EmptyStateView,
   LatestReturnCard,
-  ListInputItemOptions,
+  RNSmartFilter,
+  SVGS,
   SearchBar,
+  SortDirection,
+  SortField,
   Strings,
   ZONOAPPROUTES,
+  batchCountFilter,
   colors,
+  dateFilter,
   getSelectedFilterIds,
   getSelectedFilterValues,
   globalStyles,
+  returnAmountFilter,
 } from '@zonofi/zono-app';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-easy-icon';
 import { FlatList } from 'react-native';
 import {
+  ListInputItemOptions,
   ReturnOrder,
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
@@ -26,6 +34,7 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 const ICON_SIZE = 28;
 export const ReturnsScreen: React.FC<
@@ -38,8 +47,14 @@ export const ReturnsScreen: React.FC<
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [page, setPage] = useState(1);
-  const [sortBy, setSortBy] = useState('date');
-  const [sortDirection, setSortDirection] = useState('DESC');
+  const [sortField, setSortField] = useState<{
+    field: string;
+    direction: SortDirection;
+  }>({
+    field: 'date',
+    direction: SortDirection.ASCENDING,
+  });
+
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(
       moment()
@@ -50,6 +65,17 @@ export const ReturnsScreen: React.FC<
   });
   const [list, setList] = useState<ReturnOrder[]>([]);
   const [stopFetching, setStopFetching] = useState(false);
+  // ref
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+
+  // callbacks
+  const handlePresentModalPress = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+
+  const toggleSort = (sortField: SortField) => {
+    setSortField(sortField);
+  };
 
   useEffect(() => {
     if (searchTerm.length > 2) {
@@ -65,11 +91,8 @@ export const ReturnsScreen: React.FC<
       getSelectedFilterValues(appliedFilters, key);
 
     const handleSearchAndReturns = () => {
-      if (!selectedPrincipal.sellerId || !page) {
-        return;
-      }
       const selectedImportSources = getSelectedValues(
-        ListInputItemOptions.importSources
+        ListInputItemOptions.returnType
       );
       const selectedCfa = getSelectedIds(ListInputItemOptions.cfa);
       const selectedStatus = getSelectedValues(
@@ -93,8 +116,8 @@ export const ReturnsScreen: React.FC<
         pageNo: page,
         pageSize: 20,
         searchKeyword: searchTerm,
-        sortBy: sortBy,
-        sortDirection: sortDirection,
+        sortBy: sortField?.field,
+        sortDirection: sortField?.direction,
         customerId: selectedPrincipal.inviteId,
         userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
         filters: filters,
@@ -118,8 +141,7 @@ export const ReturnsScreen: React.FC<
       handleSearchAndReturns();
     }
   }, [
-    sortBy,
-    sortDirection,
+    sortField,
     page,
     searchTerm,
     selectedPrincipal,
@@ -140,20 +162,6 @@ export const ReturnsScreen: React.FC<
     if (!stopFetching) {
       setPage(page + 1);
     }
-  };
-
-  const onEmptyList = () => {
-    return (
-      <View style={globalStyles.flexColAlCenterJcCenter}>
-        {response.isLoading ? (
-          <ActivityIndicator size={'large'} />
-        ) : (
-          <Text style={{ color: colors.lightTheme.black }}>
-            {Strings.NO_RETURNS}
-          </Text>
-        )}
-      </View>
-    );
   };
 
   return (
@@ -187,13 +195,15 @@ export const ReturnsScreen: React.FC<
           >
             {Strings.RETURNS}
           </Text>
-          <Icon
-            name="sliders"
-            type="font-awesome"
-            size={ICON_SIZE}
-            color={colors['lightTheme'].secondary}
-            style={[globalStyles.mH12]}
-          />
+          <TouchableOpacity onPress={handlePresentModalPress}>
+            <Icon
+              name="sliders"
+              type="font-awesome"
+              size={ICON_SIZE}
+              color={colors['lightTheme'].secondary}
+              style={[globalStyles.mH12]}
+            />
+          </TouchableOpacity>
         </View>
         <View
           style={[
@@ -211,6 +221,12 @@ export const ReturnsScreen: React.FC<
           size={'large'}
           color={colors['lightTheme'].grey75Opacity}
           style={globalStyles.height100}
+        />
+      ) : response.data?.returnOrders &&
+        response.data.returnOrders.length === 0 ? (
+        <EmptyStateView
+          icon={<SVGS.NoProduct />}
+          headerText="No Returns Found"
         />
       ) : (
         <FlatList
@@ -230,11 +246,20 @@ export const ReturnsScreen: React.FC<
               }}
             />
           )}
-          ListEmptyComponent={onEmptyList}
           onEndReachedThreshold={0.001}
           onEndReached={onListEnd}
         />
       )}
+      <RNSmartFilter
+        ref={bottomSheetModalRef}
+        listInputItemOptions={[
+          ListInputItemOptions.returnStatus,
+          ListInputItemOptions.returnType,
+        ]}
+        toggleSort={toggleSort}
+        sortField={sortField}
+        sortFilters={[dateFilter, batchCountFilter, returnAmountFilter]}
+      />
     </SafeAreaView>
   );
 };

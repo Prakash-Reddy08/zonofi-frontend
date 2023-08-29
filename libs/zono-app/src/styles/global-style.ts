@@ -468,4 +468,8 @@ export const globalStyles = StyleSheet.create({
   height32: {
     height: 32,
   },
+  /* --- Text Alignment -- */
+  textAlignCenter: {
+    textAlign: 'center'
+  }
 });

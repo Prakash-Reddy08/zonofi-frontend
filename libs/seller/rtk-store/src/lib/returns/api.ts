@@ -39,18 +39,28 @@ export const returnsApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             if (request?.dispatchFilters) {
+              const convertToTitleCase = (inputString: string) => {
+                return inputString
+                  .split('_')
+                  .map(
+                    (word) =>
+                      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+                  )
+                  .join(' ');
+              };
+
               const importSourcesInputItems =
                 response?.data?.importSources?.map((x, i) => {
                   return {
                     id: i,
-                    value: x.importSource,
+                    value: convertToTitleCase(x.importSource),
                     selected: false,
                   };
                 });
               dispatch(
                 addListInputItems({
                   inputItems: importSourcesInputItems,
-                  key: ListInputItemOptions.importSources,
+                  key: ListInputItemOptions.returnType,
                 })
               );
 
@@ -58,7 +68,7 @@ export const returnsApi = Api.injectEndpoints({
                 (x, i) => {
                   return {
                     id: i,
-                    value: x.status,
+                    value: convertToTitleCase(x.status),
                     selected: false,
                   };
                 }
@@ -75,7 +85,7 @@ export const returnsApi = Api.injectEndpoints({
                 ?.map((x, i) => {
                   return {
                     id: x.cfaId,
-                    value: x.cfaName,
+                    value: convertToTitleCase(x.cfaName || ''),
                     selected: false,
                   };
                 });
