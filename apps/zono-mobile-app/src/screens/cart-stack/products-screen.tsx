@@ -4,9 +4,11 @@ import { ActivityIndicator, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   AnimatedSearchBar,
+  EmptyStateView,
   ProductsInfoCard,
   ProductsScreenHeader,
   RNSmartFilter,
+  SVGS,
   SchemesInfoCard,
   ScrollCarousel,
   SearchView,
@@ -253,21 +255,28 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           }}
         >
           <View style={{ width: ACTUAL_WIDTH }}>
-            <FlatList
-              data={productsList}
-              style={[globalStyles.mH12]}
-              showsVerticalScrollIndicator={false}
-              renderItem={({ item }) => (
-                <ProductsInfoCard
-                  onPress={() => {
-                    navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN);
-                  }}
-                  item={item}
-                />
-              )}
-              onEndReached={() => handleEndReached(ListTypeEnum.PRODUCTS)}
-              onEndReachedThreshold={0.0001}
-            />
+            {productsList?.length === 0 && fetchProductsResponse?.isLoading ? (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={"Sorry! We coundn't find any product"}
+              />
+            ) : (
+              <FlatList
+                data={productsList}
+                style={[globalStyles.mH12]}
+                showsVerticalScrollIndicator={false}
+                renderItem={({ item }) => (
+                  <ProductsInfoCard
+                    onPress={() => {
+                      navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN);
+                    }}
+                    item={item}
+                  />
+                )}
+                onEndReached={() => handleEndReached(ListTypeEnum.PRODUCTS)}
+                onEndReachedThreshold={0.0001}
+              />
+            )}
             {fetchProductsResponse?.isLoading ? (
               <ActivityIndicator
                 color={colors?.lightTheme?.grey75Opacity}
@@ -289,14 +298,21 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           </View>
 
           <View style={{ width: ACTUAL_WIDTH }}>
-            <FlatList
-              data={schemesList}
-              style={[globalStyles.mH12]}
-              showsVerticalScrollIndicator={false}
-              renderItem={({ item }) => <SchemesInfoCard schemeItem={item} />}
-              onEndReached={() => handleEndReached(ListTypeEnum.SCHEMES)}
-              onEndReachedThreshold={0.0001}
-            />
+            {schemesList?.length === 0 && !fetchSchemesResponse?.isLoading ? (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={"Sorry! We coundn't find any schemes"}
+              />
+            ) : (
+              <FlatList
+                data={schemesList}
+                style={[globalStyles.mH12]}
+                showsVerticalScrollIndicator={false}
+                renderItem={({ item }) => <SchemesInfoCard schemeItem={item} />}
+                onEndReached={() => handleEndReached(ListTypeEnum.SCHEMES)}
+                onEndReachedThreshold={0.0001}
+              />
+            )}
             {fetchSchemesResponse?.isLoading ? (
               <ActivityIndicator
                 color={colors?.lightTheme?.grey75Opacity}
