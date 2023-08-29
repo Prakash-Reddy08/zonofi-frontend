@@ -40,6 +40,9 @@ export const customerReturnDetailsConfig: Record<
   type: {
     name: 'Type',
   },
+  headDivisionName:{
+    name: 'Head Division',
+  },
   cfaRemarks: {
     name: 'CFA Remarks',
   },

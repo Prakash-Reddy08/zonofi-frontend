@@ -18,6 +18,7 @@ import OrderStatusTags from '../order-status-tags/order-status-tags';
 import { Text, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import { ReturnOrderDownLoadComponent } from '../download-return-order/return-download-component';
+import HeaddivisionsTags from '../headdivisions-tags/headdivisions-tags';
 
 export interface ReturnsAllListProps {
   data: ReturnOrder[];
@@ -44,6 +45,8 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
     switch (status?.toUpperCase()) {
       case 'SUBMITTEDBYCUSTOMER':
         return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
       default:
         return status;
     }
@@ -59,6 +62,12 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
         status: (
           <OrderStatusTags
             orderStatus={getStatus(item?.status)}
+            inList={true}
+          />
+        ),
+        headDivisionName: (
+          <HeaddivisionsTags
+            headDivisionName={item?.headDivisionName ?? '-'}
             inList={true}
           />
         ),
@@ -86,7 +95,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
           ) : null,
         ],
         erpOrderNumber: item?.erpOrderNumber ?? '-',
-        returnCoNo:'-',
+        returnCoNo: '-',
         batchCount: item?.skucount,
         importSource: item?.importSource,
         returnAmt: getFormattedAmount(Number(item?.grossTotal)),
