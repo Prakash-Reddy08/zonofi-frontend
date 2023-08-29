@@ -42,6 +42,8 @@ export const ReturnDetailScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
 
   const [fetch, response] = useGetReturnDetailsMutation();
+  const [searchFetch, searchFetchResponse] = useGetReturnDetailsMutation();
+  const [enterFetch, enterFetchResponse] = useGetReturnDetailsMutation()
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -58,6 +60,8 @@ export const ReturnDetailScreen: React.FC = () => {
   const [isEdit, setIsEdit] = useState(_.isNaN(returnId));
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('pts');
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [showSearchCard, setShowSearchCard] = useState(true);
 
   const updateDetails = (val: Partial<FetchReturnOrderDetailsResponse>) => {
     setReturnDetails((prevState) => {
@@ -163,7 +167,7 @@ export const ReturnDetailScreen: React.FC = () => {
     }
   };
 
-  const getReturnDetails = () => {
+  const getReturnDetails = (event?: string) => {
     if (selectedPrincipal && !_.isNaN(returnId)) {
       let body: any = {
         returnOrderId: returnId.toString(),
@@ -176,13 +180,35 @@ export const ReturnDetailScreen: React.FC = () => {
       if (searchTerm && searchTerm.length > 2) {
         body = { ...body, searchKeyword: searchTerm };
       }
-      fetch({
-        workSpaceId: selectedPrincipal?.sellerId,
-        body,
-        dispatchFilters: Object.keys(appliedFilters).length === 0,
-      });
+      if (event === 'searchTerm') {
+        searchFetch({
+          workSpaceId: selectedPrincipal?.sellerId,
+          body,
+          dispatchFilters: Object.keys(appliedFilters).length === 0,
+        })
+      } else if (event === 'enterKey') {
+        enterFetch({
+          workSpaceId: selectedPrincipal?.sellerId,
+          body,
+          dispatchFilters: Object.keys(appliedFilters).length === 0,
+        })
+      } else {
+        console.log("event...", event)
+        fetch({
+          workSpaceId: selectedPrincipal?.sellerId,
+          body,
+          dispatchFilters: Object.keys(appliedFilters).length === 0,
+        });
+      }
     }
   };
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    getReturnDetails('keyEnter')
+    setIsSearchShow(true);
+  };
+
 
   useEffect(() => {
     getReturnDetails();
@@ -191,7 +217,7 @@ export const ReturnDetailScreen: React.FC = () => {
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
       if (eventType === 'searchTerm') {
-        setSearchDetails(response?.data);
+        // setSearchDetails(response?.data);
       } else {
         updateDetails(response?.data);
       }
@@ -202,12 +228,44 @@ export const ReturnDetailScreen: React.FC = () => {
   }, [response, eventType, appliedFilters]);
 
   useEffect(() => {
-    updateSearchDetails(searchDetails);
+    if (enterFetchResponse?.isSuccess && enterFetchResponse?.data) {
+      if (eventType === 'searchTerm') {
+        // setSearchDetails(response?.data);
+      } else {
+        updateDetails(enterFetchResponse?.data);
+      }
+      if (!_.isEmpty(enterFetchResponse?.data?.lines)) {
+        updateLines(enterFetchResponse?.data?.lines);
+      }
+    }
+  }, [enterFetchResponse, appliedFilters])
+
+  useEffect(() => {
+    if (searchTerm.length === 0) {
+      setShowSearchCard(false);
+      setIsSearchShow(false);
+      getReturnDetails()
+    }
+  }, [appliedFilters, searchTerm]);
+
+
+  useEffect(() => {
+    if (eventType === 'keyEnter') {
+      handleKeyEnter()
+    }
+  }, [eventType])
+
+  useEffect(() => {
+    setShowSearchCard(true);
+    if (searchTerm) {
+      getReturnDetails('searchTerm')
+    }
+    setIsSearchShow(false);
   }, [searchTerm]);
 
   const isLoading = useMemo(
-    () => (eventType !== 'searchTerm' && response?.isLoading) || false,
-    [response?.isLoading, eventType]
+    () => (eventType !== 'searchTerm' && response?.isLoading && searchFetchResponse?.isLoading) || false,
+    [response?.isLoading, eventType,searchFetchResponse]
   );
 
   const goBack = () => {
@@ -275,7 +333,7 @@ export const ReturnDetailScreen: React.FC = () => {
       setEventType={setEventType}
       returnDetails={returnDetails}
       isLoading={isLoading}
-      searchData={searchDetails}
+      searchData={searchFetchResponse?.data}
       sortDirection={sortDirection}
       setSortDirection={setSortDirection}
       setSortBy={setSortBy}
