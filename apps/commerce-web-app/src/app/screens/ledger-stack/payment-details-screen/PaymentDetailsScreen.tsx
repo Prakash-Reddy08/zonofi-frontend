@@ -15,7 +15,7 @@ import {
   useAppSelector,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Header } from '@zonofi/commerce-design-system';
 import { ROUTES } from '../../../navigation';
 import LinearGradient from 'react-native-linear-gradient';
@@ -25,6 +25,7 @@ export const PaymentDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const [fetch, response] = useLazyGetIndividualPaymentsQuery();
   const navigate = useNavigate();
+  const location = useLocation();
   const params = useParams();
   const paymentId = params.paymentId ?? '';
   const principalWorkspaceDetails = useAppSelector(
@@ -65,7 +66,9 @@ export const PaymentDetailsScreen: React.FC = () => {
               navigate(
                 ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
                   principalWorkspaceDetails.spaceName
-                ) + ALL_ROUTES.LEDGERS_LIST
+                ) + ALL_ROUTES.LEDGERS_LIST, {
+                  state: location.state
+                }
               );
             } else {
               navigate(ROUTES.CFA_LEDGER_SCREEN);
