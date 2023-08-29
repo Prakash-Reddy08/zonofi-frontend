@@ -2,7 +2,7 @@ export const CFA_ROUTES = {
   // HOME
   HOME_PAGE: '/admin/home',
   // REPORTS
-  REPORTS_PAGE: '/admin/reports',
+  REPORTS_PAGE: { path: '/admin/reports', permissions: '' },
 
   LEDGERS_LIST: '/catalog/ledgers',
 

@@ -7,6 +7,7 @@ import {
 } from './enum';
 import { ValidationRule } from '../helpers/function-types';
 import { StyleProp, TextStyle } from 'react-native';
+import { allRoutesType } from '../routes';
 
 export interface ValidationResult {
   error?: string;
@@ -452,6 +453,7 @@ export interface ColumnConfig {
     details: string;
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
   };
+  permissions?: Array<string>;
 }
 
 export interface InputValueResult {

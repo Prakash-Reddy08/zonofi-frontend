@@ -60,8 +60,8 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({ workspaceID }) => {
   const navigateViewAllCollection = () => {
     navigate(
       `${getZonoMoneyRoute(
-        ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-        ALL_ROUTES.DUE_BY_ROUTE
+        ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+        ALL_ROUTES.DUE_BY_ROUTE.path
       )}?isDaybook=true`
     );
   };

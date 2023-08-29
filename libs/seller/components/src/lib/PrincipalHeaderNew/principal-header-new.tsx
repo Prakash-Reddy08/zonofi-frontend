@@ -24,6 +24,7 @@ import {
   ThemeContext,
   ALL_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
@@ -36,6 +37,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { principalHeaderNavigationMap } from './principal-header-navigation-map';
 import Popup from 'reactjs-popup';
+import ProtectedTouchableOpacity from '../ProtectedTouchableOpacity/protected-touchable-opacity';
 
 const PrincipalHeaderNew = ({ disable = false }) => {
   const theme1 = useTheme() as any;
@@ -85,11 +87,13 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     disabled,
     text,
     selectedColor = theme.highlight.text,
+    permissions,
   }) => (
-    <TouchableOpacity
+    <ProtectedTouchableOpacity
       style={{ marginHorizontal: 20 }}
       disabled={disabled}
       onPress={onPress}
+      permissions={permissions}
     >
       <Text
         style={[
@@ -101,18 +105,18 @@ const PrincipalHeaderNew = ({ disable = false }) => {
           fonts.bold,
           selected
             ? [
-              {
-                color: selectedColor,
-                borderBottomWidth: 2,
-                borderBottomColor: '#F39C26',
-              },
-            ]
+                {
+                  color: selectedColor,
+                  borderBottomWidth: 2,
+                  borderBottomColor: '#F39C26',
+                },
+              ]
             : styles.tab,
         ]}
       >
         {text}
       </Text>
-    </TouchableOpacity>
+    </ProtectedTouchableOpacity>
   );
 
   const clearAllFilters = () => {
@@ -127,7 +131,6 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     loggedInUserType === 'distributor'
       ? customerHeaderNavigationMap(connectedPOD.pod)
       : principalHeaderNavigationMap;
-
 
   const ref = useRef();
   return (
@@ -166,15 +169,15 @@ const PrincipalHeaderNew = ({ disable = false }) => {
           <View style={styles.tabView}>
             {navigationMap.map((item) => {
               const mapValue = item;
-              const { customerPath, text, disabled } = mapValue;
+              const { navigationProps, text } = mapValue;
               let path = '';
-              if (loggedInUserType === 'distributor') {
-                path =
-                  ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-                    selectedPrincipal.spaceName
-                  ) + customerPath;
+              if (
+                loggedInUserType === 'distributor' &&
+                navigationProps.method
+              ) {
+                path = navigationProps.method(selectedPrincipal.spaceName);
               } else {
-                path = customerPath;
+                path = navigationProps?.path;
               }
               const isSelected = location.pathname === path;
               return (
@@ -182,7 +185,8 @@ const PrincipalHeaderNew = ({ disable = false }) => {
                   onPress={() => navigateTo(path)}
                   selected={isSelected}
                   text={text}
-                  disabled={disabled}
+                  disabled={navigationProps.disabled || false}
+                  permissions={navigationProps.permissions}
                 />
               );
             })}
@@ -192,14 +196,16 @@ const PrincipalHeaderNew = ({ disable = false }) => {
           <CartButton
             navigateToUploadOrderFilePath={() =>
               navigate(
-                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-                ALL_ROUTES.UPLOAD_ORDER
+                CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
+                  selectedPrincipalName
+                )
               )
             }
             navigateToSearchAndOrderPath={() =>
               navigate(
-                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-                ALL_ROUTES.MANUAL_ORDER
+                CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
+                  selectedPrincipalName
+                )
               )
             }
             summary={response?.data?.summary}

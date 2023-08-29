@@ -25,6 +25,7 @@ import {
   currencyFormat,
   Theme,
   ALL_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -60,7 +61,11 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
         item,
         item.addInfo as OrderAddInfo,
         navigate,
-        linkedWorkSpaces?.find((x) => x.principalWorkspaceId === (item.addInfo as OrderAddInfo).principalWorkspaceId),
+        linkedWorkSpaces?.find(
+          (x) =>
+            x.principalWorkspaceId ===
+            (item.addInfo as OrderAddInfo).principalWorkspaceId
+        ),
         dispatch
       );
     case EntityType.Customer:
@@ -80,7 +85,11 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
         item,
         item.addInfo as ClaimAddInfo,
         navigate,
-        linkedWorkSpaces?.find((x) => x.principalWorkspaceId === (item.addInfo as OrderAddInfo).principalWorkspaceId),
+        linkedWorkSpaces?.find(
+          (x) =>
+            x.principalWorkspaceId ===
+            (item.addInfo as OrderAddInfo).principalWorkspaceId
+        ),
         dispatch,
         connectedPOD.pod
       );
@@ -188,9 +197,10 @@ const getOrderFeed = (
           })
         );
         navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) +
-          ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(addInfo.orderId)
-
+          CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
+            addInfo.orderId,
+            selectedPrincipal.spaceName
+          )
         );
       }}
     >
@@ -220,12 +230,13 @@ const getOrderFeed = (
             <View>
               <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
-                  `Order #${addInfo?.erpOrderNumber ||
+                  `Order #${
+                    addInfo?.erpOrderNumber ||
                     addInfo?.refOrderNumber ||
                     addInfo?.billingRefNumber
-                    } - ${toTitleCase(
-                      getOrderVariant(addInfo?.status || 'Billed')
-                    )}`.trim(),
+                  } - ${toTitleCase(
+                    getOrderVariant(addInfo?.status || 'Billed')
+                  )}`.trim(),
                   45
                 )}
               </Text>
@@ -290,11 +301,11 @@ const getLedgerFeed = (
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-    // onPress={() => {
-    //   linkTo(
-    //     `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
-    //   );
-    // }}
+      // onPress={() => {
+      //   linkTo(
+      //     `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
+      //   );
+      // }}
     >
       <View
         style={[
@@ -322,8 +333,9 @@ const getLedgerFeed = (
             <View>
               <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
-                  `${selectedPrincipal ?? ''
-                    } New Ledger Transactions - Uploaded`.trim(),
+                  `${
+                    selectedPrincipal ?? ''
+                  } New Ledger Transactions - Uploaded`.trim(),
                   40
                 )}
               </Text>
@@ -344,9 +356,9 @@ const getSettlementFeed = (
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-    // onPress={() => {
-    //   linkTo(`/admin/payments/settlements`);
-    // }}
+      // onPress={() => {
+      //   linkTo(`/admin/payments/settlements`);
+      // }}
     >
       <View
         style={[
@@ -463,12 +475,11 @@ const getClaimFeed = (
           })
         );
         navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) +
-          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(addInfo.returnOrderId)
-
+          CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS.method(
+            addInfo.returnOrderId,
+            selectedPrincipal.spaceName
+          )
         );
-
-
       }}
     >
       <View
@@ -497,14 +508,19 @@ const getClaimFeed = (
             <View>
               <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
-                  ` ${connectedPOD === 'pharmConnect' ? 'Return # ' : 'Claim #'}${addInfo?.returnOrderNumber ?? ''} - ${toTitleCase(
+                  ` ${
+                    connectedPOD === 'pharmConnect' ? 'Return # ' : 'Claim #'
+                  }${addInfo?.returnOrderNumber ?? ''} - ${toTitleCase(
                     getClaimType(addInfo?.status ?? '', null) ?? ''
                   )}`,
                   45
                 )}
               </Text>
             </View>
-            {getTag(theme, connectedPOD === 'pharmConnect' ? 'Return' : 'Claim')}
+            {getTag(
+              theme,
+              connectedPOD === 'pharmConnect' ? 'Return' : 'Claim'
+            )}
           </View>
         </View>
       </View>

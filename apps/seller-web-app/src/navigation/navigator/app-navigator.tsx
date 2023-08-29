@@ -21,6 +21,7 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
   getZonoMoneyRoute,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './baseLayout';
 
@@ -37,7 +38,6 @@ import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
-import dummyProtectedRouteData from './dummy-protected-route-data';
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -61,12 +61,10 @@ const AppNavigator: React.FC = () => {
 
   useUpdateNavigateMethodsInStore();
 
-
   return (
     <>
       <FavIcon connectedPOD={connectedPOD.pod} />
       {shouldCommerceAppBeRendered ? (
-
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
           settingsHeader={shouldSettingsHeaderBeRendered}
@@ -85,8 +83,8 @@ const AppNavigator: React.FC = () => {
           {onboardingRoutes.map((route) =>
             connectedPOD.pod === 'pharmConnect' ? (
               <Route
-                key={route.path}
-                path={route.path}
+                key={route.value}
+                path={route.value}
                 element={<route.element />}
               />
             ) : (
@@ -96,47 +94,43 @@ const AppNavigator: React.FC = () => {
           <Route element={<RequireAuth />}>
             {settingsRoutes.map((route) => (
               <Route
-                key={route.path}
-                path={route.path}
+                key={route.value}
+                path={route.value}
                 element={<BaseLayout component={<route.element />} />}
               />
             ))}
             {miscSellerAppRoutes.map((route) => (
               <Route
-                key={route.path}
-                path={route.path}
+                key={route.value}
+                path={route.value}
                 element={<BaseLayout component={<route.element />} />}
               />
             ))}
             {zonoMoneyRoutes.map((route) => (
               <Route
-                key={route.path[0]}
-                path={getZonoMoneyRoute(route.path[0], route.path[1])}
+                key={route.value[0]}
+                path={getZonoMoneyRoute(route.value[0], route.value[1])}
                 element={
                   <BaseLayout header={false} component={<route.element />} />
                 }
               />
             ))}
 
-            <Route
-              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + '/*'}
-              element={
-                <BaseLayout
-                  header={shouldHeaderBeRendered}
-                  component={<CommerceWebApp />}
-                />
-              }
-            />
-
             {/* ZONO APP CASES */}
             <Route
-              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.CLAIMS_LIST}
+              path={
+                ALL_ROUTES.COMMERCE_BASE_ROUTE.path +
+                ALL_ROUTES.CLAIMS_LIST.path
+              }
               element={
                 <BaseLayout header={true} component={<ClaimsAppWebView />} />
               }
             />
             <Route
-              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.CHEQUE_BOOK}
+              path={
+                ALL_ROUTES.COMMERCE_BASE_ROUTE.path +
+                ALL_ROUTES.CHEQUE_BOOK.path
+              }
               element={
                 <BaseLayout
                   header={true}
@@ -145,7 +139,9 @@ const AppNavigator: React.FC = () => {
               }
             />
             <Route
-              path={ALL_ROUTES.COMMERCE_BASE_ROUTE + ALL_ROUTES.ORDER_LIST}
+              path={
+                ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.ORDER_LIST.path
+              }
               element={
                 <BaseLayout header={true} component={<OrdersAppWebView />} />
               }
@@ -161,20 +157,9 @@ const AppNavigator: React.FC = () => {
 const RequireAuth = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const location = useLocation();
-  const isAuthorizedVariable = dummyProtectedRouteData[location.pathname];
-
-  const authorizationData = { selectPrincialView: true };
-  let isAuthorized = true;
-  if (isAuthorizedVariable) {
-    isAuthorized = authorizationData[isAuthorizedVariable];
-  }
 
   if (!isAuthenticated) {
     return <Navigate to={'/login'} replace state={{ from: location }} />;
-  }
-
-  if (!isAuthorized) {
-    return <Navigate to={'/admin/home'} />;
   }
 
   return <Outlet />;
@@ -184,15 +169,18 @@ function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =
     loggedInUserType === 'cfa'
       ? Object.values(CFA_COMMERCE_APP_ROUTES).map((item) => ({
-        path: item,
-      }))
-      : loggedInUserType === 'principal'
-        ? Object.values(PRINCIPAL_COMMERCE_APP_ROUTES).map((item) => ({
           path: item,
         }))
-        : [];
+      : loggedInUserType === 'principal'
+      ? Object.values(PRINCIPAL_COMMERCE_APP_ROUTES).map((item) => ({
+          path: item,
+        }))
+      : Object.values(CUSTOMER_COMMERCE_APP_ROUTES).map((item) => ({
+          path: item.path,
+        }));
 
-  const matches = matchRoutes(allRoutes, location);
+  const matches = matchRoutes(allRoutes, location.pathname);
+  console.log(matches);
 
   return !_.isEmpty(matches);
 }

@@ -16,9 +16,10 @@ import {
   useRecommendedProductsMutation,
   RecommendedProducts as Products,
 } from '@zonofi/seller-rtk-store';
-import { DropDownOptions } from '@zonofi/shared';
+import { ALL_ROUTES, DropDownOptions } from '@zonofi/shared';
 import { cloneDeep } from 'lodash';
 import { salesDaysList } from './constant';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 interface Props {
   onOpenDrawer: (id: number) => void;
   pageNo: number;
@@ -72,12 +73,14 @@ export const RecommendedProducts = ({
   );
   const [fetchProducts, productsResponse] = useRecommendedProductsMutation();
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
-  const [inputData, setInputData] = useState(productsResponse.data?.recommendedProducts ?? []);
+  const [inputData, setInputData] = useState(
+    productsResponse.data?.recommendedProducts ?? []
+  );
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [sortBy, setSortBy] = useState<string>('');
   const [sortDirection, setSortDirection] = useState<string>('ASC');
   const [isProductsReset, setIsProductReset] = useState(false);
-  // order generation form related variables 
+  // order generation form related variables
   const [selectedSalesDay, setSelectedSalesDay] = useState<
     DropDownOptions | undefined
   >(salesDaysList[2]);
@@ -98,7 +101,7 @@ export const RecommendedProducts = ({
     setSelectedProductIds([]);
     setInputData([]);
     setIsProductReset(true);
-  }
+  };
 
   const isLoading = useMemo(
     () => productsResponse.isLoading,
@@ -178,6 +181,10 @@ export const RecommendedProducts = ({
     sortProductsData(sortBy, sortDirection, inputData, setInputData);
   }, [sortBy, sortDirection]);
 
+  const isUserPermitted = useGetIsUserPermitted(
+    ALL_ROUTES['MANUAL_ORDER'].permissions
+  );
+
   return (
     <>
       <OrderGenerationForm
@@ -198,6 +205,7 @@ export const RecommendedProducts = ({
         isRecommended={true}
         selectedProducts={selectedProducts}
         resetDataHandler={doResetProducts}
+        isUserPermitted={isUserPermitted}
       />
       <RecommendedProductsList
         // @ts-ignore

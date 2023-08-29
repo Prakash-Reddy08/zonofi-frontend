@@ -9,8 +9,7 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -25,8 +24,7 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToOrders: () => {
       if (userType === 'distributor') {
         return navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.ORDERS_LIST
+          CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(selectedPrincipalName)
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
@@ -34,11 +32,24 @@ export const useUpdateNavigateMethodsInStore = () => {
         return navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST);
       }
     },
+
+    navigateToTrackPO: () => {
+      if (userType === 'distributor') {
+        return navigate(
+          CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_LIST.method(
+            selectedPrincipalName
+          )
+        );
+      } else {
+        return navigate(PRINCIPAL_COMMERCE_APP_ROUTES.TRACK_PO_LIST);
+      }
+    },
     navigateToUploadOrderFromCreateOrderDropdown: () => {
       if (userType === 'distributor') {
         return navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.UPLOAD_ORDER
+          CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
+            selectedPrincipalName
+          )
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER, {
@@ -49,8 +60,9 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToManualOrderFromCreateOrderDropdown: () => {
       if (userType === 'distributor') {
         return navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.MANUAL_ORDER
+          CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
+            selectedPrincipalName
+          )
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER, {
@@ -67,8 +79,9 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToCreateManualReturn: () => {
       if (userType === 'distributor') {
         return navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.MANUAL_RETURN
+          CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.method(
+            selectedPrincipalName
+          )
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER, {
@@ -82,8 +95,9 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToCreateUploadReturn: () => {
       if (userType === 'distributor') {
         return navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.UPLOAD_RETURN
+          CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.method(
+            selectedPrincipalName
+          )
         );
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER, {

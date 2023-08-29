@@ -157,8 +157,8 @@ const OutStandingByRoute = () => {
 
     navigate(
       getZonoMoneyRoute(
-        ALL_ROUTES.CUSTOMER_BASE_ROUTE,
-        ALL_ROUTES.CUSTOMER_PROFILE
+        ALL_ROUTES.CUSTOMER_BASE_ROUTE.path,
+        ALL_ROUTES.CUSTOMER_PROFILE.path
       )
     );
   };
@@ -289,8 +289,8 @@ const OutStandingByRoute = () => {
                 onClick={() => {
                   navigate(
                     `${getZonoMoneyRoute(
-                      ALL_ROUTES.INVOICE_BASE_ROUTE,
-                      ALL_ROUTES.INVOICE_DETAILS
+                      ALL_ROUTES.INVOICE_BASE_ROUTE.path,
+                      ALL_ROUTES.INVOICE_DETAILS.path
                     )}?id=${data.id}&inviteId=${data.inviteId}`
                   );
                 }}

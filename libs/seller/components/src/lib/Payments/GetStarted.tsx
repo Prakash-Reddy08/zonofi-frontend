@@ -21,7 +21,7 @@ const GetStarted = () => {
   const navigate = useNavigate();
 
   const handleClick = () => {
-    navigate(ALL_ROUTES.EKYC_DETAILS);
+    navigate(ALL_ROUTES.EKYC_DETAILS.path);
   };
 
   const getStartedButton = () => {

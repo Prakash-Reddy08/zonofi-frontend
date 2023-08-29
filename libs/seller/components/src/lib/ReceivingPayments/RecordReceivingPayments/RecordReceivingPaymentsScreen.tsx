@@ -86,7 +86,7 @@ const RecordReceivingPaymentsScreen: React.FC = () => {
   const [selectAllCheckBoxState, setSelectAllCheckBoxState] = useState(true);
 
   const navigateToReceivedPayments = () => {
-    navigate(getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS));
+    navigate(getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS.path));
   };
 
   useEffect(() => {

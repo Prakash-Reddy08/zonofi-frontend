@@ -271,15 +271,15 @@ const Customers = () => {
   };
 
   const navigateToCustomerImports = () => {
-    navigate(`${ALL_ROUTES.IMPORTS}?tasktype=DistributorMaster`);
+    navigate(`${ALL_ROUTES.IMPORTS.path}?tasktype=DistributorMaster`);
   };
 
   const navigateToCustomerHelpSection = () => {
-    navigate(ALL_ROUTES.CUSTOMER_HELP);
+    navigate(ALL_ROUTES.CUSTOMER_HELP.path);
   };
 
   const onAddCustomerClick = () => {
-    navigate(`${ALL_ROUTES.ADD_CUSTOMERS}?pageNo=${pageNo}`);
+    navigate(`${ALL_ROUTES.ADD_CUSTOMERS.path}?pageNo=${pageNo}`);
   };
 
   const handleCustomerUpload = async () => {

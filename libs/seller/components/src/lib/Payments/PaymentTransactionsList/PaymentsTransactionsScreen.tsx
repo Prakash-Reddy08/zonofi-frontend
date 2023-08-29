@@ -639,7 +639,7 @@ const PaymentsTransactionsScreen: React.FC = () => {
                       setShowCustomersModal(false);
                       navigate(
                         `${getZonoMoneyRoute(
-                          ALL_ROUTES.RECORD_PAYMENT
+                          ALL_ROUTES.RECORD_PAYMENT.path
                         )}?inviteId=${selectedCustomer?.id}`
                       );
                     }}
@@ -660,7 +660,7 @@ const PaymentsTransactionsScreen: React.FC = () => {
   };
 
   const navigateToPaymentImports = () => {
-    navigate(`${ALL_ROUTES.IMPORTS}?taskType=PaymentMaster`);
+    navigate(`${ALL_ROUTES.IMPORTS.path}?taskType=PaymentMaster`);
   };
 
   const filterPayments = (filters: FilterInputs) => {

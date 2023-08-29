@@ -19,7 +19,7 @@ const Details = () => {
   const customer = customerState?.customers[selectedId];
 
   const editProfile = () => {
-    navigate(`${ALL_ROUTES.ADD_CUSTOMERS}?id=${selectedId}`);
+    navigate(`${ALL_ROUTES.ADD_CUSTOMERS.path}?id=${selectedId}`);
   };
   const address = customer?.physicalAddress
     ? JSON.parse(customer?.physicalAddress)

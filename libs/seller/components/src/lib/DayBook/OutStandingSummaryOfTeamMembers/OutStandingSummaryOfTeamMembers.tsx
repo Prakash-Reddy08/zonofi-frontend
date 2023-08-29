@@ -67,8 +67,8 @@ const OutStandingSummaryOfTeamMembers = (props) => {
     updateDaybookFilterInfo();
     navigate(
       `${getZonoMoneyRoute(
-        ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-        ALL_ROUTES.OUTSTANDING_BY_TEAM_MEMBER
+        ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+        ALL_ROUTES.OUTSTANDING_BY_TEAM_MEMBER.path
       )}?teamMemberId=${teamMemberId}`
     );
   };

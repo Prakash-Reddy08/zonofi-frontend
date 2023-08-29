@@ -89,7 +89,10 @@ const EKycSummary = ({ setDetailsCompleted, setCurrentStep }) => {
 
   const successHandler = async () => {
     navigate(
-      getZonoMoneyRoute(ALL_ROUTES.INVOICE_BASE_ROUTE, ALL_ROUTES.ALL_INVOICES)
+      getZonoMoneyRoute(
+        ALL_ROUTES.INVOICE_BASE_ROUTE.path,
+        ALL_ROUTES.ALL_INVOICES.path
+      )
     );
   };
 

@@ -196,7 +196,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigateToFunc(ALL_ROUTES.HOME_PAGE);
+      navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
     }
   }, [isAuthenticated]);
 

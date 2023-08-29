@@ -230,8 +230,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   const navigateDetailPage = (id: any, inviteId: string) => {
     navigate(
       `${getZonoMoneyRoute(
-        ALL_ROUTES.INVOICE_BASE_ROUTE,
-        ALL_ROUTES.INVOICE_DETAILS
+        ALL_ROUTES.INVOICE_BASE_ROUTE.path,
+        ALL_ROUTES.INVOICE_DETAILS.path
       )}?id=${id}&inviteId=${inviteId}`
     );
   };

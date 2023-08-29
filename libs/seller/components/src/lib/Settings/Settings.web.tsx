@@ -55,7 +55,7 @@ export default (props) => {
       />
       <View style={{ flexDirection: 'row', height: '100%' }}>
         <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} />
-        {path?.pathname === ALL_ROUTES.FIRM_DETAILS && (
+        {path?.pathname === ALL_ROUTES.FIRM_DETAILS.path && (
           <FirmDetails
             setIsLoading={setIsLoading}
             workspaceData={workspaceData}
@@ -68,8 +68,8 @@ export default (props) => {
             updateUserToServer={updateUserToServer}
           />
         )}
-        {path?.pathname === ALL_ROUTES.PAYMENTS && <PaymentSettingsWeb />}
-        {path?.pathname === ALL_ROUTES.CREDENTIALS && (
+        {path?.pathname === ALL_ROUTES.PAYMENTS.path && <PaymentSettingsWeb />}
+        {path?.pathname === ALL_ROUTES.CREDENTIALS.path && (
           <GSTProfile
             workspaceId={workspaceId}
             setIsLoading={setIsLoading}
@@ -79,7 +79,7 @@ export default (props) => {
             updateWorkspaceCredentials={updateWorkspaceCredentials}
           />
         )}
-        {path?.pathname === ALL_ROUTES.NOTIFICATIONS && (
+        {path?.pathname === ALL_ROUTES.NOTIFICATIONS.path && (
           <NotificationSettings setIsLoading={setIsLoading} />
         )}
         {isLoading && <LoadingOverlay />}
