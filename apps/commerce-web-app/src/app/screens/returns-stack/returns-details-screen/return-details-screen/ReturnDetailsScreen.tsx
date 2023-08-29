@@ -264,7 +264,7 @@ export const ReturnDetailScreen: React.FC = () => {
   }, [searchTerm]);
 
   const isLoading = useMemo(
-    () => (eventType !== 'searchTerm' && response?.isLoading && searchFetchResponse?.isLoading) || false,
+    () => (eventType !== 'searchTerm' && response?.isLoading ) || searchFetchResponse?.isLoading || false,
     [response?.isLoading, eventType,searchFetchResponse]
   );
 

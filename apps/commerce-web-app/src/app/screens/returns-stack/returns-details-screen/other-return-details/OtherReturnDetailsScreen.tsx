@@ -115,7 +115,6 @@ export const OtherReturnDetailsScreen: React.FC<
     }, [searchTerm]);
 
     const renderReturnDetailsSearchCard = (item: any, searchKey: string) => {
-      console.log("pts", getFormattedAmount(Number(item?.listPrice)), item)
       return (
         <ReturndetailsSearchCard
           id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
