@@ -102,7 +102,7 @@ export default (props) => {
               ]}
               onPress={() => {
                 setActiveTab(GSTPROFILE);
-                navigate(ALL_ROUTES.CREDENTIALS);
+                navigate(ALL_ROUTES.CREDENTIALS.path);
               }}
             >
               <View
@@ -130,7 +130,7 @@ export default (props) => {
           {({ hovered }) => (
             <TouchableOpacity
               onPress={() => {
-                navigate(ALL_ROUTES.PAYMENTS);
+                navigate(ALL_ROUTES.PAYMENTS.path);
                 setActiveTab(PAYMENTS);
               }}
               style={[
