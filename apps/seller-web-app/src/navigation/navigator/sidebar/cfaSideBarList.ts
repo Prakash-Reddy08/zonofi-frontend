@@ -4,7 +4,6 @@ import {
   CFA_ROUTES,
   ALL_ROUTES,
 } from '@zonofi/shared';
-import { HomeLayout } from '../../../screens';
 
 export const cfaSideBarList = [
   {
@@ -50,6 +49,7 @@ export const cfaSideBarList = [
     icon: SVGS.InvoiceTabIcon,
   },
   {
+    path: CFA_COMMERCE_APP_ROUTES.LEDGERS_LIST,
     name: 'Ledger',
     icon: SVGS.LedgerTabIcon,
   },

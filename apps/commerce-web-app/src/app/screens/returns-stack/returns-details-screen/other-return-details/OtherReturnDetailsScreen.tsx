@@ -154,6 +154,7 @@ export const OtherReturnDetailsScreen: React.FC<
         customerId={returnDetails?.customerId}
         updateDetails={updateDetails}
         updateLines={updateLines}
+        userType={returnDetails?.userType}
       />
       <ReturnDetailsSummary
         status={returnDetails?.status}
