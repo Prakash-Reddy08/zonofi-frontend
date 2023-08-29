@@ -58,12 +58,17 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { LedgerActionHeader } from './LedgerActionHeader';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 
+const defaultDateRange = {
+  startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+  endDate: new Date(moment().format('YYYY-MM-DD')),
+};
+
 export const LedgerScreen: React.FC = () => {
-  const navigate = useNavigate();
-  const [openModal, setOpenModal] = useState(false);
+  const { theme } = useContext(ThemeContext);
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchLedgerTransaction, ledgerTransactionResponse] =
     useLazyGetLedgerTransactionsQuery();
@@ -74,17 +79,12 @@ export const LedgerScreen: React.FC = () => {
   );
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   const [selectedCustomer, setSelectedCustomer] =
     useState<CustomerRecordsEntity>();
   const [fetch, response] = useGetCustomerLedgerMutation();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const [summaryData, setSummaryData] = useState<PrincipalLedgerResponse>();
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-  });
+
   const [selectedFilter, setSelectedFilter] = React.useState<
     Map<string, string>
   >(new Map());
@@ -93,15 +93,24 @@ export const LedgerScreen: React.FC = () => {
   const [fetchLedgerBalance, ledgerBalanceResponse] =
     useLazyGetPrincipalLedgerBalanceQuery();
 
-  const [pageSize, setPageSize] = useState(20);
-  const [pageNo, setPageNo] = useState(1);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [openModal, setOpenModal] = useState(false);
+  const [pageSize, setPageSize] = useState(location.state?.pageSize ?? 20);
+  const [pageNo, setPageNo] = useState(location.state?.pageNo ?? 1);
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
+  const [dateSelectionRange, setDateSelectionRange] = useState(location.state?.dateSelectionRange ?? defaultDateRange);
+
   const ledgerColumnConfig = useAppSelector(getConfigByTableKey('ledger'));
+
   const navigateToPaymentDetails = (id: string) => {
     navigate(
       ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) +
-        ALL_ROUTES_VARIABLES.LEDGERS_PAYMENT_DETAILS(id)
+        ALL_ROUTES_VARIABLES.LEDGERS_PAYMENT_DETAILS(id),
+      {
+        state: { pageNo, pageSize, dateSelectionRange },
+      }
     );
   };
 
@@ -114,6 +123,27 @@ export const LedgerScreen: React.FC = () => {
     setPageSize(pageSize);
     setPageNo(1);
   };
+
+  const handleKeyEnter = () => {
+    setPageNo(1);
+    getLedgerData('keyEnter');
+  };
+
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+
+  const onSelectCustomer = (id: string) => {
+    setSelectedCustomer(
+      customersResponse.data?.customers?.find((x) => x.id === id)
+    );
+    setOpenModal(false);
+  };
+
+  const connectedPOD = useGetConnectedPOD();
+
+  const isZonoIndiaV1 = useMemo(
+    () => connectedPOD.pod === 'Zono' && connectedPOD.version === 1,
+    [connectedPOD]
+  );
 
   const fetchV1Ledger = () => {
     fetchLedgerTransaction({
@@ -184,27 +214,6 @@ export const LedgerScreen: React.FC = () => {
       setSelectedCustomer(customersResponse.data.customers[0]);
     }
   }, [customersResponse]);
-
-  const onSelectCustomer = (id: string) => {
-    setSelectedCustomer(
-      customersResponse.data?.customers?.find((x) => x.id === id)
-    );
-    setOpenModal(false);
-  };
-
-  const connectedPOD = useGetConnectedPOD();
-
-  const isZonoIndiaV1 = useMemo(
-    () => connectedPOD.pod === 'Zono' && connectedPOD.version === 1,
-    [connectedPOD]
-  );
-
-  const handleKeyEnter = () => {
-    setPageNo(1);
-    getLedgerData('keyEnter');
-  };
-
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const getLedgerData = useCallback(
     (eventType: string) => {
@@ -323,7 +332,7 @@ export const LedgerScreen: React.FC = () => {
 
   const cards = [
     {
-      heading: ledgerSummaryData?.closingBalance < 0 ? 'To Recieved' : 'To Pay',
+      heading: ledgerSummaryData?.closingBalance < 0 ? 'To Receive' : 'To Pay',
       value: getFormattedAmount(
         Math.abs(ledgerSummaryData?.closingBalance ?? 0)
       ),
@@ -406,7 +415,7 @@ export const LedgerScreen: React.FC = () => {
             searchData: response?.data?.partyAccountBook,
             handleKeyEnter: handleKeyEnter,
             isLoading: response?.isLoading,
-            placeholderText: 'Search by paymentRefCode, docNumber',
+            placeholderText: 'Search by Document Number',
             onCancelSearch: () => {
               setPageNo(1);
               getLedgerData('onCancel');

@@ -3,10 +3,9 @@ import { DateRangeCalendar } from '@zonofi/seller-design-system';
 import { CustomPopUp, ThemeContext, colors } from '@zonofi/shared';
 import moment from 'moment';
 import React, { Dispatch, SetStateAction, useContext, useState } from 'react';
-import { Text } from 'react-native';
+import { Text, TouchableOpacity } from 'react-native';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 
 interface Props {
   dateSelectionRange: {
@@ -107,9 +106,9 @@ export const LedgerActionHeader: React.FC<Props> = ({
           />
         </TouchableOpacity>
       </View>
-      <View style={{ justifyContent: 'center'}}>
+      <TouchableOpacity style={{ justifyContent: 'center'}}>
         <DownloadButton id={0} summaryText="Ledger Summary" fromTable />
-      </View>
+      </TouchableOpacity>
     </View>
   );
 };
