@@ -48,7 +48,6 @@ interface CustomerListProps {
   isCfaOrdersToManualOrderFlow?: boolean;
   setIsCustomerDetailsDrawerOpen?: (value: boolean) => void;
   setSelectedId?: (value: string) => void;
-  isCfaReturnsToManualOrUploadReturnFlow?: boolean;
   createReturnType?: string;
 }
 
@@ -57,11 +56,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   buildData,
   pageNo,
   columns,
-  isCfaReturnsToManualOrUploadReturnFlow,
   isCfaOrdersToManualOrderFlow,
   setIsCustomerDetailsDrawerOpen,
   setSelectedId,
-  createReturnType
+  createReturnType,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);

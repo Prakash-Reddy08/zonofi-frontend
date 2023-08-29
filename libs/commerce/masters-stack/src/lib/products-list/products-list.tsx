@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
   ptsWrapper: {
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'flex-start',
+    alignItems: 'flex-end',
     justifyContent: 'flex-start',
     padding: 0,
   },
@@ -542,12 +542,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textDecorationLine: 'line-through',
     opacity: 0.7,
+    textAlign:'right'
   },
   notStrikedText: {
     fontSize: 12,
     // textDecorationLine: 'line-through',
     marginLeft: 3,
     opacity: 0.7,
+    textAlign:'right',
   },
   marginWrapper: {
     color: '#24118A',

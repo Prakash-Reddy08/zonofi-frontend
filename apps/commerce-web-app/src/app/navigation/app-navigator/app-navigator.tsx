@@ -28,6 +28,7 @@ import {
   WorkspaceScreen,
   CustomersGroupsScreen,
   DivisionScreen,
+  PaymentDetailsScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -106,6 +107,13 @@ export const AppNavigator = () => {
             LedgerScreen
           ),
         }))
+      )}
+
+      {useRoutes(
+        [
+          CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS.path,
+          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS,
+        ].map((path) => ({ path, element: <PaymentDetailsScreen /> }))
       )}
 
       {useRoutes(

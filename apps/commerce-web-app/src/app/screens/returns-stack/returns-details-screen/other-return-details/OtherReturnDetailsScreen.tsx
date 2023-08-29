@@ -45,7 +45,7 @@ interface OtherReturnDetailsScreenProps {
   setEventType: (val: string) => void;
   returnDetails?: Partial<FetchReturnOrderDetailsResponse>;
   isLoading?: boolean;
-  searchData?: FetchReturnOrderDetailsResponse;
+  searchData?: Partial<FetchReturnOrderDetailsResponse>;
   sortDirection: string;
   setSortDirection: (val: string) => void;
   setSortBy: (val: string) => void;
@@ -76,7 +76,6 @@ export const OtherReturnDetailsScreen: React.FC<
   const { theme } = currentTheme;
 
   const loggedInUserType = useGetLoggedInUserType();
-  console.log("logged in user type",loggedInUserType);
 
   //State Variables
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -119,7 +118,7 @@ export const OtherReturnDetailsScreen: React.FC<
       <ReturndetailsSearchCard
         id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
         title={highlight(
-          item?.productVariant?.name.toString() ?? '',
+          item?.productVariant?.name?.toString() ?? '',
           searchKey
         )}
         batchNumber={item?.batchNumber ?? '-'}
@@ -132,7 +131,12 @@ export const OtherReturnDetailsScreen: React.FC<
       />
     );
   };
-
+  console.log(
+    'returnDetails',
+    returnDetails,
+    returnDetails?.customerName,
+    returnDetails?.cfaName
+  );
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -215,7 +219,7 @@ export const OtherReturnDetailsScreen: React.FC<
                   data={returnLines}
                   status={returnDetails?.status}
                   isCfa={loggedInUserType === 'cfa'}
-                  isPrincipal = {loggedInUserType === 'principal'}
+                  isPrincipal={loggedInUserType === 'principal'}
                   setSortBy={setSortBy}
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}

@@ -132,6 +132,37 @@ export const ReturnDetailScreen: React.FC = () => {
     setReturnLines(getGroupedReturnsData(temp));
   };
 
+  const updateSearchDetails = (
+    val: Partial<FetchReturnOrderDetailsResponse>
+  ) => {
+    const searchKey = searchTerm?.toLowerCase();
+    if (searchKey?.length > 2) {
+      const searchResults = val?.lines?.filter((item) => {
+        const { batchNumber, productVariant, invoiceNumber } = item;
+        let isMatch = false;
+        isMatch = isMatch || batchNumber?.toLowerCase()?.includes(searchKey);
+        if (productVariant) {
+          isMatch =
+            isMatch ||
+            productVariant?.sku?.toLowerCase()?.includes(searchKey) ||
+            productVariant?.name?.toLowerCase()?.includes(searchKey);
+        }
+        if (invoiceNumber) {
+          isMatch =
+            isMatch || invoiceNumber?.toLowerCase()?.includes(searchKey);
+        }
+        return isMatch;
+      });
+      setSearchDetails((prevState) => {
+        return {
+          ...prevState,
+          ...val,
+          lines: searchResults,
+        };
+      });
+    }
+  };
+
   const getReturnDetails = () => {
     if (selectedPrincipal && !_.isNaN(returnId)) {
       let body: any = {
@@ -170,6 +201,10 @@ export const ReturnDetailScreen: React.FC = () => {
     }
   }, [response, eventType, appliedFilters]);
 
+  useEffect(() => {
+    updateSearchDetails(searchDetails);
+  }, [searchTerm]);
+
   const isLoading = useMemo(
     () => (eventType !== 'searchTerm' && response?.isLoading) || false,
     [response?.isLoading, eventType]
@@ -200,6 +235,27 @@ export const ReturnDetailScreen: React.FC = () => {
       });
     }
   };
+
+  React.useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      if (_.isNaN(returnId)) {
+        localStorage.setItem('refreshing', 'true');
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    const refreshing = localStorage.getItem('refreshing');
+    if (refreshing) {
+      localStorage.removeItem('refreshing');
+      goBack();
+    }
+  }, [location]);
 
   return _.isNaN(returnId) || isEdit ? (
     <ManualReturnScreen

@@ -4,6 +4,7 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   // COMMERCE APP
   CUSTOMERS_LIST: '/admin/sales/customers',
   LEDGERS_LIST: '/admin/sales/ledgers',
+  LEDGERS_PAYMENT_DETAILS: '/admin/sales/ledgers/:paymentId',
   PRODUCTS_LIST: '/admin/sales/products',
   SCHEMES_LIST: '/admin/sales/schemes',
   ORDERS_LIST: '/admin/sales/orders',
@@ -24,4 +25,6 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
 export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/sales/orders/${id}`,
   RETURNS_VIEW_DETAILS: (id: any) => `/admin/sales/returns/${id}`,
+  LEDGERS_PAYMENT_DETAILS: (paymentId: any) =>
+    `/admin/sales/ledgers/${paymentId}`,
 };

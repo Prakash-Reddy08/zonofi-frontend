@@ -60,7 +60,6 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   const user = useGetLoggedInUserType();
   const isCfa = user === 'cfa';
   const isPrincipal = user === 'principal';
-console.log(createdAt,"createdAt")
   const summaryData: Summary[] = [
     {
       id: 'erpReturnNo',
@@ -75,7 +74,7 @@ console.log(createdAt,"createdAt")
     {
       id: 'createdOn',
       heading: 'Return Created on',
-      value: createdAt ? moment(createdAt).format('DD/MM/YYYY, hh:mm A') :'-',
+      value: createdAt ? moment(createdAt).format('DD/MM/YYYY, hh:mm A') : '-',
     },
     {
       id: 'mode',
@@ -164,7 +163,7 @@ console.log(createdAt,"createdAt")
       id: 'cfa',
       heading: isCfa || isPrincipal ? 'DT Name' : 'CFA Name',
       value: isCfa || isPrincipal ? customerName || '-' : cfaName || '-',
-      underline: !_.isUndefined(cfaName),
+      underline: !_.isUndefined(cfaName) || !_.isUndefined(customerName),
       color: colors.steelBlue.color,
     },
   ];

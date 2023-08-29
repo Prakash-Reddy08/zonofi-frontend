@@ -143,7 +143,6 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   textStyles,
                 ]}
                 onChangeText={(text) =>{
-                  console.log('search47', text)
                    searchText(text)}}
                 // underlineColorAndroid="transparent"
                 onFocus={handleFocus}

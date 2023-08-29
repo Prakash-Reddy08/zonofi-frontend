@@ -13,6 +13,7 @@ import {
 import { AnalyticsService } from '@zonofi/seller-utilities';
 import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
 import { Hoverable } from 'react-native-web-hover';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export default (props) => {
   const theme2 = useTheme() as any;
@@ -21,7 +22,7 @@ export default (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const navigate = useNavigate();
-
+  const userType = useGetLoggedInUserType();
   const isFirmDetailsActive = activeTab === FIRM_DETAILS;
   const isPaymentActive = activeTab === PAYMENTS;
   const isGSTProfileActive = activeTab === GSTPROFILE;
@@ -84,82 +85,87 @@ export default (props) => {
           </TouchableOpacity>
         )}
       </Hoverable>
-      <Hoverable>
-        {({ hovered }) => (
-          <TouchableOpacity
-            style={[
-              styles.button,
-              {
-                backgroundColor:
-                  hovered || isGSTProfileActive
-                    ? theme.enableEdit
-                      ? '#1A1B23'
-                      : theme.linearGradient.secondary
-                    : '',
-              },
-            ]}
-            onPress={() => {
-              setActiveTab(GSTPROFILE);
-              navigate(ALL_ROUTES.CREDENTIALS.path);
-            }}
-          >
-            <View
-              style={{
-                width: '100%',
-                padding: 5,
+      {userType === 'distributor' && (
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
+              style={[
+                styles.button,
+                {
+                  backgroundColor:
+                    hovered || isGSTProfileActive
+                      ? theme.enableEdit
+                        ? '#1A1B23'
+                        : theme.linearGradient.secondary
+                      : '',
+                },
+              ]}
+              onPress={() => {
+                setActiveTab(GSTPROFILE);
+                navigate(ALL_ROUTES.CREDENTIALS);
               }}
             >
-              <Text
-                style={[
-                  styles.title,
-                  GSTProfileFont,
-                  { color: theme.text.primary },
-                ]}
+              <View
+                style={{
+                  width: '100%',
+                  padding: 5,
+                }}
               >
-                GST Portal Credentials
-              </Text>
-            </View>
-          </TouchableOpacity>
-        )}
-      </Hoverable>
-      <Hoverable>
-        {({ hovered }) => (
-          <TouchableOpacity
-            onPress={() => {
-              navigate(ALL_ROUTES.PAYMENTS.path);
-              setActiveTab(PAYMENTS);
-            }}
-            style={[
-              styles.button,
-              {
-                backgroundColor:
-                  hovered || isPaymentActive
-                    ? theme.enableEdit
-                      ? '#1A1B23'
-                      : theme.linearGradient.secondary
-                    : '',
-              },
-            ]}
-          >
-            <View
-              style={{
-                width: '100%',
-                padding: 5,
+                <Text
+                  style={[
+                    styles.title,
+                    GSTProfileFont,
+                    { color: theme.text.primary },
+                  ]}
+                >
+                  GST Portal Credentials
+                </Text>
+              </View>
+            </TouchableOpacity>
+          )}
+        </Hoverable>
+      )}
+      {userType !== 'cfa' && (
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
+              onPress={() => {
+                navigate(ALL_ROUTES.PAYMENTS);
+                setActiveTab(PAYMENTS);
               }}
+              style={[
+                styles.button,
+                {
+                  backgroundColor:
+                    hovered || isPaymentActive
+                      ? theme.enableEdit
+                        ? '#1A1B23'
+                        : theme.linearGradient.secondary
+                      : '',
+                },
+              ]}
             >
-              <Text
-                style={[
-                  styles.title,
-                  userprofileFont,
-                  { color: theme.text.primary },
-                ]}
+              <View
+                style={{
+                  width: '100%',
+                  padding: 5,
+                }}
               >
-                Payment Settings
-              </Text>
-            </View>
-          </TouchableOpacity>
-        )}
-      </Hoverable>
+                <Text
+                  style={[
+                    styles.title,
+                    userprofileFont,
+                    { color: theme.text.primary },
+                  ]}
+                >
+                  Payment Settings
+                </Text>
+              </View>
+            </TouchableOpacity>
+          )}
+        </Hoverable>
+      )}
+
       <Hoverable>
         {({ hovered }) => (
           <TouchableOpacity

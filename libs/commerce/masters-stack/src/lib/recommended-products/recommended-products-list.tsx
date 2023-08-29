@@ -290,9 +290,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
         savings: product?.adjustments ? (
           <View>
             <Text style={{ color: '#4F9E52', textAlign: 'right' }}>
-              {getFormattedAmount(
-                Number(product?.adjustments?.[0]?.lineDiscount)
-              )}
+              {getFormattedAmount(Number(product?.adjustments?.[0]?.lineDiscount)/100)}
             </Text>
             <Text
               style={[
@@ -424,7 +422,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     textAlign: 'center',
-    width: 48,
+    width: 60,
     height: 30,
     backgroundColor: '#FFFFFF',
     borderColor: '#29346240',

@@ -16,10 +16,12 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 /* eslint-disable-next-line */
 export interface ReturnCommentPopUpProps {
   onSubmit: (text: string) => void;
+  comment:string;
 }
 
 export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
   onSubmit,
+  comment = '',
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -29,7 +31,7 @@ export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
 
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0, width: 0 });
-  const [text, setText] = useState('');
+  const [text, setText] = useState(comment);
 
   const togglePopup = (): void => {
     open ? setOpen(false) : openPopup();

@@ -1,8 +1,11 @@
 import { Api } from '../api/root-api';
+import { addWorkspace, updateLinkedWorkspaces } from '@zonofi/seller-rtk-store';
 import {
   UploadWorkspaceDocumentRequest,
   Workspace,
   WorkspacePostRequest,
+  DocumentResponse,
+  DocumentRequest,
 } from './model';
 import { updateChannels } from '../channels';
 import _ from 'lodash';
@@ -86,6 +89,16 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    getDocuments: builder.query<DocumentResponse[], DocumentRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `workspaces/documents/${workspaceId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
   }),
 });
 
@@ -95,5 +108,6 @@ export const {
   useUpdateWorkspaceCredentialsMutation,
   useUpdateWorkspaceDetailsMutation,
   useUploadWorkspaceDocumentsMutation,
-
+  useLazyGetDocumentsQuery,
+  useGetDocumentsQuery,
 } = workspaceApi;

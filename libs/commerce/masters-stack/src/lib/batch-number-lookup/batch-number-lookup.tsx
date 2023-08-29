@@ -1,4 +1,11 @@
-import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  MutableRefObject,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   TouchableOpacity,
   StyleSheet,
@@ -21,6 +28,7 @@ import {
 import { isWeb } from '@zonofi/seller-utilities';
 import {
   BatchSearchRequest,
+  BatchSearchResponse,
   ReturnOrderLine,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
@@ -45,8 +53,13 @@ export interface BatchNumberLookupProps {
   initialValue?: DropDownOptions;
   cfaId?: string;
   returnOrderId?: number;
-  updateReturnLine?: (itemRowId: string | number, selectedBatchId: string, selectedBatch: any) => void;
+  updateReturnLine?: (
+    itemRowId: string | number,
+    selectedBatchId: string,
+    selectedBatch: any
+  ) => void;
   itemRowId?: string | number;
+  allMappedProductsBatches?: BatchSearchResponse[];
 }
 
 export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
@@ -61,10 +74,13 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   isMappingPage,
   updateReturnLine,
   itemRowId = -1,
+  allMappedProductsBatches,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const DropdownButton = useRef(undefined) as any;
+
+  const modalRef = useRef(null);
 
   const [batchList, setBatchList] = useState<BatchFlatList[]>(initialBatchList);
   const [focus, setFocus] = useState(false);
@@ -144,9 +160,14 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
       id: selectedBatchId,
       mainText: selectedBatchNumber,
     });
-    const selectedBatch = responseSearch?.data?.find(
+    let selectedBatch = responseSearch?.data?.find(
       (x) => x.batchCode === selectedBatchNumber
     );
+    if (!selectedBatch) {
+      selectedBatch = allMappedProductsBatches?.find(
+        (x) => x.batchCode === selectedBatchNumber
+      );
+    }
 
     if (isMappingPage && uploadReturnFileLine) {
       updateReturn({
@@ -225,8 +246,8 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
     }
   }, [responseSearch]);
 
-  const renderItem = (item: DropDownOptions) => {
-    const textStyle = item.textStyle ?? {
+  const renderItem = (item: BatchFlatList) => {
+    const textStyle = {
       ...theme.fontConfig.regular,
       fontSize: 16,
       color: theme.text.primary,
@@ -252,7 +273,6 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
         onMouseLeave={() => setHoverId('')}
         onClick={() => onItemPress(item.id, item.mainText)}
       >
-        {item?.icon}
         <Text style={textStyle}>{item.mainText}</Text>
       </div>
     ) : (
@@ -266,11 +286,28 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
           flexDirection: 'row',
         }}
       >
-        {item?.icon}
         <Text style={textStyle}>{item.mainText}</Text>
       </TouchableOpacity>
     );
   };
+
+  function useOutsideAlerter(modalRef: MutableRefObject<any>) {
+    useEffect(() => {
+      function handleClickOutside(event: MouseEvent) {
+        if (modalRef.current) {
+          if (!modalRef.current?.dialog?.contains(event.target)) {
+            setFocus(false);
+          }
+        }
+      }
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
+    }, [modalRef]);
+  }
+
+  useOutsideAlerter(modalRef);
 
   return (
     <View>
@@ -328,6 +365,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
         ) : null}
       </TouchableOpacity>
       <Modal
+        ref={modalRef}
         show={focus}
         onHide={toggleDropdown}
         style={{
@@ -338,7 +376,6 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
           maxHeight: listHeight,
           position: 'absolute',
           borderRadius: 6,
-          borderTopLeftRadius: 0,
           boxShadow: '0px 0px 10px #00000040',
           zIndex: 9999,
         }}
@@ -358,6 +395,8 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
                   height: '100%',
                 }}
               />
+            ) : batchList.length === 0 ? (
+              <Text style={styles.searchContainer}>No batches found</Text>
             ) : null
           }
           ListHeaderComponent={

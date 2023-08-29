@@ -159,6 +159,13 @@ export const ALL_ROUTES: allRoutesType = {
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
+  LEDGERS_PAYMENT_DETAILS: {
+    path: '/admin/principal/:principal/ledgers/:paymentId',
+    method: (id: any, principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/ledgers/${id}`,
+    permissions: ['ledger_read'],
+  },
+
   LEDGERS_LIST: {
     path: '/admin/principal/:principal/ledgers',
     method: (principalName: string) =>
@@ -277,6 +284,7 @@ export const ALL_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: number) => `/orders/${id}`,
   RETURNS_VIEW_DETAILS: (id: number) => `/returns/${id}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,
+  LEDGERS_PAYMENT_DETAILS: (paymentId: string) => `/ledgers/${paymentId}`,
   HIERARCHY_GROUP: (id: string) => `/admin/hierarchy/group?id=${id}`,
   HIERARCHY_SEGMENTATION: (name: string) =>
     `/admin/hierarchy/segmentation?name=${name}`,

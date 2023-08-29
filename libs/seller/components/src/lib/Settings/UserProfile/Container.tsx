@@ -1,14 +1,14 @@
-import { AlertMessage } from '../../AlertMessage';
-import { isValidEmail, isValidName } from '@zonofi/seller-utilities';
+
 import React, { useState, useEffect } from 'react';
 import UserProfile from './UserProfile';
+import { getUserData, useAppSelector, useLazyGetUserQuery, getPrincipalWorkspaceDetails } from '@zonofi/seller-rtk-store';
 
 const Container = (props) => {
   const [isSaveActive, setIsSaveActive] = useState(false);
-
+  const userData = useAppSelector(getUserData);
+  const [fetchUser] = useLazyGetUserQuery();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const {
-    userData,
-    throwError,
     setIsLoading,
     updateUserToServer,
     username,
@@ -19,11 +19,18 @@ const Container = (props) => {
     setContentType,
   } = props;
 
+
+  React.useEffect(() => {
+    fetchUser({
+      includeCFA: true,
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
+    });
+  },[])
+
+
   const setUserProfileInitialValues = () => {
     setUsername(userData?.firstName ?? '');
     setEmailId(userData?.email ?? '');
-    
-    setContentType(userData?.avatar?.mimeType ?? '');
   };
 
   useEffect(() => {

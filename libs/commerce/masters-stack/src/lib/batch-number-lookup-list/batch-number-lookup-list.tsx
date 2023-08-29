@@ -12,14 +12,13 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   BatchSearchRequest,
   BatchSearchResponse,
-  MappingData,
   ReturnOrderLine,
   UploadReturnFileResponse,
   getPrincipalWorkspaceDetails,
+  getSearchKey,
   getSelectedCustomerDetails,
   useAppSelector,
   useBatchSearchMutation,
-  useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import _ from 'lodash';
@@ -55,7 +54,6 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  useState<MappingData>();
   const [selectedTab, setSelectedTab] = useState(0);
   const [mappedResponse, setMappedResponse] = useState<ReturnOrderLine[]>([]);
   const [mappedData, setMappedData] = useState<ReturnOrderLine[]>([]);
@@ -67,6 +65,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   const [allMappedProductsBatches, setAllMappedProductsBatches] = useState<
     BatchSearchResponse[]
   >([]);
+  const searchTerm = useAppSelector(getSearchKey);
 
   const [sortBy, setSortBy] = useState('');
 
@@ -81,21 +80,16 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     [selectedCustomer, selectedPrincipal?.inviteId]
   );
 
-  const payload: BatchSearchRequest = {
-    sellerWorkspace: selectedPrincipal?.sellerId,
-    batchCodes: [],
-    productVariantIds: [],
-    includeProduct: true,
-    includeInvoice: true,
-    customerId: customerId,
-    doPartialSearch: false,
-  };
-
   const getAllBatchNumbers = async (pvIds: number[]) => {
     let response: BatchSearchResponse[] = [];
     if (pvIds.length !== 0) {
       response = await searchBatchAPI({
-        ...payload,
+        sellerWorkspace: selectedPrincipal?.sellerId,
+        batchCodes: [],
+        includeProduct: true,
+        includeInvoice: true,
+        customerId: customerId,
+        doPartialSearch: false,
         productVariantIds: pvIds,
       }).unwrap();
       setAllMappedProductsBatches(response);
@@ -113,13 +107,55 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
       getAllBatchNumbers(pvIds);
 
       const mapped = mappedResponse?.filter((x) => x.productVariantId !== 0);
-      setMappedData(mapped)
-      
+      setMappedData(mapped);
+
       const unmapped = mappedResponse?.filter((x) => x.productVariantId === 0);
       setUnMappedCount(unmapped?.length);
       setUnMappedData(unmapped);
     }
   }, [mappedResponse]);
+
+  useEffect(() => {
+    const searchterm: string = searchTerm?.toLowerCase() ?? '';
+    if (searchterm !== '') {
+      if (selectedTab === 0) {
+        setFilteredData(
+          mappedResponse.filter((item) => {
+            return (
+              item.batchNumber?.includes(searchterm) ||
+              item?.productVariant?.name?.toLowerCase()?.includes(searchterm)
+            );
+          })
+        );
+      } else if (selectedTab === 1) {
+        setFilteredData(
+          mappedData.filter((item) => {
+            return (
+              item.batchNumber?.includes(searchterm) ||
+              item?.productVariant?.name?.toLowerCase()?.includes(searchterm)
+            );
+          })
+        );
+      } else {
+        setFilteredData(
+          unMappedData.filter((item) => {
+            return (
+              item.batchNumber?.includes(searchterm) ||
+              item?.productVariant?.name?.toLowerCase()?.includes(searchterm)
+            );
+          })
+        );
+      }
+    } else {
+      if (selectedTab === 0) {
+        setFilteredData(mappedResponse);
+      } else if (selectedTab === 1) {
+        setFilteredData(mappedData);
+      } else {
+        setFilteredData(unMappedData);
+      }
+    }
+  }, [searchTerm]);
 
   const tabs = [
     `All (${mappedResponse?.length ?? 0})`,
@@ -157,7 +193,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
       }
 
       return {
-        batchNumber: ( 
+        batchNumber: (
           <BatchNumberLookup
             initialBatchList={itemBatchList}
             uploadReturnFileLine={item}
@@ -166,6 +202,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
             cfaId={uploadFileResponse?.cfaId}
             returnOrderId={uploadFileResponse?.id}
             isMappingPage={true}
+            allMappedProductsBatches={allMappedProductsBatches}
           />
         ),
         productTitle: isMapped
@@ -175,12 +212,12 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
                 style={{
                   ...theme.fontConfig.regular,
                   color: colors.steelBlue.color,
-                  textDecorationLine: 'underline',
+                  // textDecorationLine: 'underline',
                   fontSize: 12,
                 }}
-                onPress={() => {
-                  onOpenDrawer(Number(item?.productVariant?.id));
-                }}
+                // onPress={() => {
+                //   onOpenDrawer(Number(item?.productVariant?.id));
+                // }}
               >
                 {item?.productVariant?.sku}
               </Text>,
@@ -263,9 +300,10 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         }}
         search={{
           searchData: [],
-          handleKeyEnter: () => ({}),
+          handleKeyEnter: () => {},
           showSearchCard: false,
-          onCancelSearch: () => ({}),
+          onCancelSearch: () => {},
+          searchKeyboardHandler: false,
         }}
         extraJSXElements={[
           unMappedCount > 0 ? (

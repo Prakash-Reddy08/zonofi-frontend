@@ -43,7 +43,6 @@ export const Divisions: React.FC<DivisionsProps> = ({
   const [searchInput, setSearchInput] = useState('');
   const [divisionsList, setDivisionsList] = useState<string[]>([]);
   const [divisions_, setDivisions] = useState([]);
-
   const saveChanges = () => {
     assignTeamMember({
       teamMemberId,

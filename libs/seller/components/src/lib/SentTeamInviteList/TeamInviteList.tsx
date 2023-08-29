@@ -1,11 +1,5 @@
 import React, { useContext, useState, useRef } from 'react';
-import {
-  TouchableOpacity,
-  View,
-  Text,
-  StyleSheet,
-  Image,
-} from 'react-native';
+import { TouchableOpacity, View, Text, StyleSheet, Image } from 'react-native';
 import {
   ThemeContext,
   Avatar,
@@ -19,10 +13,15 @@ import {
   CustomPopUp,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { Toast, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import TeamMemberDetailsDrawer from './TeamMemberDetailsDrawer';
-import { TeamMember } from '@zonofi/seller-rtk-store';
+import {
+  TeamMember,
+  getWorkspaceId,
+  useAppSelector,
+  useUpdateTeamMemberInviteMutation,
+} from '@zonofi/seller-rtk-store';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -122,7 +121,7 @@ export const getTag = (
 export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
   columnConfig,
-  fetchTeams
+  fetchTeams,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -132,27 +131,55 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const [actionType, setActionType] = useState<ActionType>();
   const [modal, setModal] = useState(false);
   const [selectedTeamMember, setSelectedMember] = useState<TeamMember>();
+  const [updateTeam, updateTeamResponse] = useUpdateTeamMemberInviteMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [toast, setToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  React.useEffect(() => {
+    if (toast) {
+      setTimeout(() => setToast(false), 5000);
+    }
+  }, [toast]);
+
+  React.useEffect(() => {
+    if (
+      updateTeamResponse?.data &&
+      updateTeamResponse?.isSuccess &&
+      updateTeamResponse?.data?.status === 'updated'
+    ) {
+      setOpenOptionsId('');
+      if (actionType === ActionType.DELETE_USER) {
+        setToastMessage('Removed member successfully');
+        setToast(true);
+        fetchTeams();
+      } else if (actionType === ActionType.SUSPEND_ACCESS) {
+        setToastMessage('Suspended member successfully');
+        setToast(true);
+        fetchTeams();
+      }
+    }
+  }, [updateTeamResponse]);
 
   const renderStatus = (inviteStatus: InviteStatus) => {
     switch (inviteStatus) {
       case InviteStatus.ACCEPT:
         return (
           <Image
-            source={{ uri: SVGS.Approval }}
+            source={{ uri: Z_SVGS.Approval }}
             style={{ height: 12, width: 12 }}
           />
         );
       case InviteStatus.PENDING:
         return (
           <Image
-            source={{ uri: SVGS.SandTimer }}
+            source={{ uri: Z_SVGS.SandTimer }}
             style={{ height: 12, width: 12 }}
           />
         );
       case InviteStatus.NOT_INVITED:
         return (
           <Image
-            source={{ uri: SVGS.PauseBotton }}
+            source={{ uri: Z_SVGS.PauseBotton }}
             style={{ height: 12, width: 12 }}
           />
         );
@@ -161,7 +188,32 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     }
   };
 
-  const renderCustomPopup = (id, isDivisions: boolean) => (
+  const updateTeamMember = (actionType: ActionType, teamMember: TeamMember) => {
+    switch (actionType) {
+      case ActionType.DELETE_USER:
+        updateTeam({
+          workspaceId,
+          teamMemberDetails: {
+            employeeCode: teamMember?.employeeCode,
+          },
+          isArchive: true,
+        });
+        break;
+      case ActionType.SUSPEND_ACCESS:
+        updateTeam({
+          workspaceId,
+          teamMemberDetails: {
+            employeeCode: teamMember?.employeeCode,
+          },
+          isActive: false,
+        });
+        break;
+      default:
+        break;
+    }
+  };
+
+  const renderCustomPopup = (id: string, isDivisions: boolean) => (
     <CustomPopUp
       popupRef={optionsRef}
       icon={
@@ -194,7 +246,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         </View>
       }
       event="click"
-      open={openOptionsId === id }
+      open={openOptionsId === id}
       onOpen={() => setOpenOptionsId(id)}
       onClose={() => setOpenOptionsId('')}
       arrow={false}
@@ -207,7 +259,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             {
               backgroundColor: theme?.menu?.background,
               borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-              height: isDivisions ? 144 : 111
+              height: isDivisions ? 144 : 111,
             },
           ]}
         >
@@ -244,8 +296,12 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               },
             ]}
             onPress={() => {
+              console.log('teamMember', id, teamInvitesList);
+              updateTeamMember(
+                ActionType.SUSPEND_ACCESS,
+                teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+              );
               setActionType(ActionType.SUSPEND_ACCESS);
-              // setOpenModal(true);
             }}
           >
             <Text
@@ -281,7 +337,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               setSelectedMember(
                 teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
               );
-              setOpenOptionsId('')
+              setOpenOptionsId('');
               setModal(true);
             }}
           >
@@ -314,8 +370,11 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               },
             ]}
             onPress={() => {
+              updateTeamMember(
+                ActionType.DELETE_USER,
+                teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+              );
               setActionType(ActionType.DELETE_USER);
-              // setOpenModal(true);
             }}
           >
             <Text
@@ -566,6 +625,13 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         onClose={() => setModal(false)}
         teamMember={selectedTeamMember}
         fetchTeams={fetchTeams}
+      />
+      <Toast
+        open={toast}
+        setToast={() => setToast(false)}
+        showButton={false}
+        title={'SUCESS'}
+        description={toastMessage}
       />
     </>
   );

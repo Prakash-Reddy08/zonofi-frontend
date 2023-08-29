@@ -264,7 +264,8 @@ export const OrderGenerationForm = ({
           alignItems: 'center',
           justifyContent: 'center',
           height: 50,
-          width: 168,
+          marginRight:10,
+          // width: 168,
           borderRadius: 6,
         }}
       />
