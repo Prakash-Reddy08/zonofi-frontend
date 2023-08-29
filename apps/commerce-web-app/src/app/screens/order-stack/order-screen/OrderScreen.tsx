@@ -114,7 +114,7 @@ export const OrderScreen: React.FC = () => {
   const handleNavigatePo = (id: string) => {
     navigate(
       CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.method(
-        Number(id),
+        id,
         selectedPrincipalName
       ),
       {

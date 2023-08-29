@@ -89,6 +89,7 @@ export interface BatchSearchRequest {
   productVariantIds: number[];
   customerId: string;
   doPartialSearch: boolean;
+  headDivisionId?: string;
 }
 
 export interface BatchSearchResponse {
@@ -128,6 +129,7 @@ export interface CreateReturnRequest {
   importSource: string;
   orderPlacedAt: string;
   returnOrderId?: number;
+  headDivisionId?: string;
   lines: CreateReturnLine[];
 }
 
@@ -137,7 +139,10 @@ export interface CreateReturnData {
   batches?: BatchSearchResponse[];
   selectedBatch: BatchSearchResponse;
   productVariant: {
-    listPrice?: any; id: number; sku: string; name: string
+    listPrice?: any;
+    id: number;
+    sku: string;
+    name: string;
   };
   selectedInvoice?: InvoiceLine;
   quantity: number;
@@ -285,7 +290,9 @@ export interface FetchReturnOrderDetailsResponse {
   batchNumberList: string[];
   statusList: string[];
   customerName: string;
-  headDivisionName: string;
+  headDivisionCode?: string;
+  headDivisionId?: string;
+  headDivisionName?: string;
 }
 
 export interface ReturnInvoiceLineSummary {

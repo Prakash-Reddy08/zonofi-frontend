@@ -45,6 +45,7 @@ export interface ReturnDetailsHeaderProps {
   importSource?: string;
   refNumber?: string;
   cfaId?: string;
+  headDivisionId?: string;
   returnLines?: CreateReturnData[];
   customerId?: string;
   updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
@@ -61,6 +62,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   importSource = 'manual',
   refNumber,
   cfaId = '',
+  headDivisionId = '',
   returnLines = [],
   customerId,
   updateDetails,
@@ -172,6 +174,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       importSource: importSource,
       orderPlacedAt: moment().format('YYYY/MM/DD'),
       lines: [...newLines, ...oldLines],
+      headDivisionId: headDivisionId,
     };
     if (selectedPrincipal?.type === 'P' && !isCfa) {
       payload = { ...payload, cfaId: cfaId };

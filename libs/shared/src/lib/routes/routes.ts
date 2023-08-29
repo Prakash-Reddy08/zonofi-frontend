@@ -204,7 +204,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
   },
   TRACK_PO_VIEW_DETAILS: {
     path: '/admin/principal/:principal/orders/track-po/:id',
-    method: (id: number, principalName: string) =>
+    method: (id: string, principalName: string) =>
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/orders/track-po/${id}`,

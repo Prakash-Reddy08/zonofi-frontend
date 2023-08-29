@@ -1,3 +1,5 @@
+export * from './lib/head-division-drop-down/head-division-drop-down';
+export * from './lib/cfa-drop-down/cfa-drop-down';
 export * from './lib/headdivisions-tags/headdivisions-tags';
 export * from './lib/return-comment-pop-up/return-comment-pop-up';
 export * from './lib/return-draft-list/return-draft-list';
@@ -12,7 +14,7 @@ export * from './lib/returns-drafts-list/returns-drafts-list';
 export * from './lib/returns-all-list/returns-all-list';
 export * from './lib/button-dropdown/button-dropdown';
 export * from './lib/return-details-header/return-details-header';
-export * from './lib/cfa-distributor-selection-modal/cfa-distributor-selection-modal';
+export * from './lib/cfa-selection-modal/cfa-selection-modal';
 export * from './lib/return-details-summary/return-details-summary';
 export * from './lib/orders-details-search-card/orders-details-search-card';
 export * from './lib/find-and-map-product/find-and-map-product';

@@ -36,6 +36,7 @@ interface Summary {
   value: string | JSX.Element;
   underline?: boolean;
   color?: string;
+  size?: number;
 }
 
 export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
@@ -70,39 +71,16 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       value: erpOrderNumber ?? '',
     },
     {
-      id: 'createdBy',
-      heading: 'Return Created By',
-      value: createdByName ?? 'You',
-    },
-    {
       id: 'createdOn',
       heading: 'Return Created on',
       value: createdAt ? moment(createdAt).format('DD/MM/YYYY, hh:mm A') : '-',
     },
     {
-      id: 'mode',
-      heading: 'Mode of Return',
-      value: (
-        <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-          <OrderTypeTag
-            type={source ?? 'manual'}
-            category="Return"
-            fileDateTime={createdAt}
-          />
-        </View>
-      ),
+      id: 'createdBy',
+      heading: 'Return Created By',
+      value: createdByName ?? 'You',
     },
     { id: 'skuCount', heading: 'SKU Count', value: skuCount ?? '-' },
-    {
-      id: 'headDivisionName', heading: 'Head Division', value: (
-        <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-          <HeaddivisionsTags
-            headDivisionName={headDivisionName ?? '-'}
-            inList={true}
-          />
-        </View>
-      )
-    },
     {
       id: 'returnAmount',
       heading: 'Return Goods Value',
@@ -113,7 +91,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             alignItems: 'center',
           }}
         >
-          {getFormattedAmount(returnAmt)}{' '}
+          {getFormattedAmount(returnAmt)}
           <CustomPopUp
             icon={
               <Icon
@@ -174,10 +152,27 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     },
     {
       id: 'cfa',
-      heading: isCfa || isPrincipal ? 'DT Name' : 'CFA Name',
-      value: isCfa || isPrincipal ? customerName || '-' : cfaName || '-',
+      heading: isCfa || isPrincipal ? 'DT Name' : 'CFA Name & Head Division',
+      value:
+        isCfa || isPrincipal
+          ? customerName || '-'
+          : `${cfaName} & ${headDivisionName}` || '-',
       underline: !_.isUndefined(cfaName) || !_.isUndefined(customerName),
       color: colors.steelBlue.color,
+      size: 1.5,
+    },
+    {
+      id: 'mode',
+      heading: 'Mode of Return',
+      value: (
+        <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
+          <OrderTypeTag
+            type={source ?? 'manual'}
+            category="Return"
+            fileDateTime={createdAt}
+          />
+        </View>
+      ),
     },
   ];
 
@@ -211,12 +206,11 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 4,
         marginVertical: 10,
-        height: 76,
-        paddingVertical: 17,
+        minHeight: 76,
+        paddingVertical: 7,
         paddingHorizontal: 10,
         flexDirection: 'row',
         alignItems: 'center',
-        overflow: 'scroll',
       }}
     >
       {width === 0 ? (
@@ -225,11 +219,15 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         summaryData
           .slice(1)
           .map((item) => (
-            <View style={{ width: itemWidth }}>{displayData(item)}</View>
+            <View style={{ width: itemWidth * (item.size || 1) }}>
+              {displayData(item)}
+            </View>
           ))
       ) : (
         summaryData.map((item) => (
-          <View style={{ width: itemWidth }}>{displayData(item)}</View>
+          <View style={{ width: itemWidth * (item.size || 1) }}>
+            {displayData(item)}
+          </View>
         ))
       )}
     </View>
