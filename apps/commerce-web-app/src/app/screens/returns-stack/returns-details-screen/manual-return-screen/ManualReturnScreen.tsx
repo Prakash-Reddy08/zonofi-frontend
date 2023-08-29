@@ -93,7 +93,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     includeInvoice: true,
     customerId: customerId,
     doPartialSearch: false,
-    headDivisionId: selectedHeadDivison?.id,
+    headDivisionId: returnDetails?.headDivisionId || selectedHeadDivison?.id,
   };
 
   const batchSearch = async (pvIds: number[]) => {
