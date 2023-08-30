@@ -26,6 +26,7 @@ export const PaymentDetailsScreen: React.FC = () => {
   const [fetch, response] = useLazyGetIndividualPaymentsQuery();
   const navigate = useNavigate();
   const location = useLocation();
+  const goBackPath = location.pathname?.split('/').slice(0, -2).join('/');
   const params = useParams();
   const paymentId = params.paymentId ?? '';
   const principalWorkspaceDetails = useAppSelector(
@@ -62,17 +63,7 @@ export const PaymentDetailsScreen: React.FC = () => {
         <Header
           title={Strings.PAYMENT_DETAIL}
           navBack={() => {
-            if (userType !== 'cfa') {
-              navigate(
-                ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-                  principalWorkspaceDetails.spaceName
-                ) + ALL_ROUTES.LEDGERS_LIST, {
-                  state: location.state
-                }
-              );
-            } else {
-              navigate(ROUTES.CFA_LEDGER_SCREEN);
-            }
+              navigate(goBackPath);
           }}
           totalRecords={response?.data?.paymentInvoiceMap?.length ?? 0}
           allowDateFilter={false}

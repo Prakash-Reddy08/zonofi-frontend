@@ -18,6 +18,7 @@ import {
 import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
+  clearAppliedFilter,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -29,6 +30,7 @@ import {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetFilterDivisionsQuery,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
@@ -44,7 +46,7 @@ const Customers: React.FC = () => {
   const location = useLocation();
   const parentPath = location.state && location.state.parentPath;
   const navigate = useNavigate();
-
+ console.log('location => ', location); 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
@@ -121,7 +123,12 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     getCustDivisions();
+    
+    return () => {
+     dispatch(clearAppliedFilter())
+    }
   }, []);
+
 
   const buildData = async (sortBy?: SortBy) => {
     setIsLoading(true);
@@ -330,10 +337,14 @@ const Customers: React.FC = () => {
       : 'upload'
     : '';
 
+  const isLedgerFlow = location.pathname === '/admin/ledgers/customers' ||  location.pathname === '/admin/sales/ledgers/customers' ;
+
   let selectedConfig = columnConfig;
   if (
-    cfaView &&
-    (isCfaOrdersToManualOrderFlow || isCfaReturnsToManualOrUploadReturnFlow)
+    (cfaView || isLedgerFlow) &&
+    (isCfaOrdersToManualOrderFlow ||
+      isCfaReturnsToManualOrUploadReturnFlow ||
+      isLedgerFlow)
   ) {
     selectedConfig = cfaSelectCustomerConfig;
   } else if (cfaView) {
@@ -387,6 +398,8 @@ const Customers: React.FC = () => {
                 ? 'Find customer & create return'
                 : isCfaOrdersToManualOrderFlow
                 ? 'Find Customer & add to cart'
+                : isLedgerFlow
+                ? 'Select Cutomer & Go to Ledger'
                 : 'Customers',
             }}
             pagination={{
@@ -474,6 +487,7 @@ const Customers: React.FC = () => {
                   setColumnConfig={updateIsAdditional}
                   navigate={navigate}
                   isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
+                  isLedgerFlow={isLedgerFlow}
                   createReturnType={createReturnType}
                   setSelectedId={setSelectedId}
                   setIsCustomerDetailsDrawerOpen={(val) =>

@@ -16,8 +16,8 @@ export const principalHeaderNavigationMap = [
   {
     text: 'Ledgers',
     navigationProps: {
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
-      permissions: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
+      permissions: PERMISSIONS_LIST.CUSTOMERS_LIST.permissions,
       method: () => {},
     },
   },
