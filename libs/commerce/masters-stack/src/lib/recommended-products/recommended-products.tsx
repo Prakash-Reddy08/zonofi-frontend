@@ -16,7 +16,11 @@ import {
   useRecommendedProductsMutation,
   RecommendedProducts as Products,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, DropDownOptions } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  DropDownOptions,
+} from '@zonofi/shared';
 import { cloneDeep } from 'lodash';
 import { salesDaysList } from './constant';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
@@ -134,15 +138,18 @@ export const RecommendedProducts = ({
         ) ?? 0,
       totalOrderValue:
         selectedProducts?.reduce(
-          (orderValue, product) => orderValue + (Number(product?.unitPrice ?? 0) * Number(product?.recommendedQty ?? 0)),
+          (orderValue, product) =>
+            orderValue +
+            Number(product?.unitPrice ?? 0) *
+              Number(product?.recommendedQty ?? 0),
           0
         ) ?? 0,
       totalDiscount:
-        (selectedProducts?.reduce(
+        selectedProducts?.reduce(
           (discount, product) =>
             discount + Number(product?.adjustments?.[0]?.lineDiscount ?? 0),
           0
-        ) / 100) ?? 0,
+        ) / 100 ?? 0,
       totalTax:
         selectedProducts?.reduce(
           (tax, product) => tax + Number(product.taxApplied),
@@ -182,7 +189,7 @@ export const RecommendedProducts = ({
   }, [sortBy, sortDirection]);
 
   const isUserPermitted = useGetIsUserPermitted(
-    ALL_ROUTES['MANUAL_ORDER'].permissions
+    CUSTOMER_COMMERCE_APP_ROUTES['MANUAL_ORDER'].permissions
   );
 
   return (
