@@ -11,7 +11,7 @@ import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 
 /* eslint-disable-next-line */
-export interface HeadDivisionDropDownProps {}
+export interface HeadDivisionDropDownProps { }
 
 export const HeadDivisionDropDown: React.FC<HeadDivisionDropDownProps> = () => {
   const [fetch, response] = useLazyGetHeadDivisionsQuery();
@@ -45,6 +45,10 @@ export const HeadDivisionDropDown: React.FC<HeadDivisionDropDownProps> = () => {
       const selected = { id: temp.id, name: temp.mainText };
       dispatch(updateSelectedHeadDivision(selected));
     }
+    console.log("temp", temp)
+    if (_.isUndefined(temp)) {
+      dispatch(updateSelectedHeadDivision({ id: '', name: '' }));
+    }
   };
 
   return (
@@ -56,11 +60,11 @@ export const HeadDivisionDropDown: React.FC<HeadDivisionDropDownProps> = () => {
       initialValue={
         !_.isEmpty(selectedHeadDivision.id)
           ? [
-              {
-                id: selectedHeadDivision.id,
-                mainText: selectedHeadDivision.name,
-              },
-            ]
+            {
+              id: selectedHeadDivision.id,
+              mainText: selectedHeadDivision.name,
+            },
+          ]
           : undefined
       }
     />

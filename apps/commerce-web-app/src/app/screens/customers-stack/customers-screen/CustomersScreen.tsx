@@ -316,7 +316,7 @@ const Customers: React.FC = () => {
   const trimMobileNum = (customerData) =>
     customerData.map((customer) => ({
       ...customer,
-      phone: customer.phone?.slice(3, customer.phone.length),
+      phone: '+91 ' + customer.phone?.slice(3, customer.phone.length),
     }));
   let listData = [];
   if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
@@ -470,7 +470,7 @@ const Customers: React.FC = () => {
                     image={PNGS.People}
                     header={'No customers added'}
                     subHeader={' '}
-                    action={{ text: 'Add Customer', function: () => {} }}
+                    action={{ text: 'Add Customer', function: () => { } }}
                   />
                 )
               ) : isEmptyView ? (
