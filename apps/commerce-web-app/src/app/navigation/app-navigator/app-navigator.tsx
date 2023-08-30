@@ -99,7 +99,6 @@ export const AppNavigator = () => {
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.LEDGERS_LIST,
-
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.path,
         ].map((path) => ({
@@ -115,6 +114,7 @@ export const AppNavigator = () => {
         [
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS.path,
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS,
+          CFA_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS,
         ].map((path) => ({ path, element: <PaymentDetailsScreen /> }))
       )}
 
@@ -151,6 +151,8 @@ export const AppNavigator = () => {
           PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
           CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER,
           CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER,
+          CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
         ].map((path) => ({
           path,
           element: permissionWrapper(
