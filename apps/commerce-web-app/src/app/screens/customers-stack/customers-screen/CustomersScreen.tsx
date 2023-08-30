@@ -46,7 +46,6 @@ const Customers: React.FC = () => {
   const location = useLocation();
   const parentPath = location.state && location.state.parentPath;
   const navigate = useNavigate();
- console.log('location => ', location); 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
