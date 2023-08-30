@@ -3,12 +3,11 @@ import {
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   ThemeContext,
   getSelectedFilterIds,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -74,13 +73,15 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const poFileId = location?.pathname?.split('/')[6];
 
   const goBack = () => {
-    dispatch(updateHeaderVisible(true));
-    navigate(
-      CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(selectedPrincipalName),
-      {
-        state: { selectedTab: selectedTab },
-      }
-    );
+    if (loggedInUserType === 'distributor') {
+      navigate(CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path, {
+        state: location.state,
+      });
+    } else if (loggedInUserType === 'principal') {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST, {
+        state: location.state,
+      });
+    }
   };
 
   const currentTheme = useContext(ThemeContext);

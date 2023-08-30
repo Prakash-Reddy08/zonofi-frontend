@@ -218,12 +218,12 @@ export const ReturnsScreen: React.FC = () => {
     },
     {
       heading: 'Pending To Receive',
-      value: getFormattedAmount(response?.data?.pendingToReceive || 0),
+      value: getFormattedAmount(response?.data?.pendingToRecieve || 0),
       color: '#4481B4',
     },
     {
       heading: 'Credit Received',
-      value: getFormattedAmount(response?.data?.creditReceived || 0),
+      value: getFormattedAmount(response?.data?.creditRecieved || 0),
       color: '#4F9E52',
     },
   ];

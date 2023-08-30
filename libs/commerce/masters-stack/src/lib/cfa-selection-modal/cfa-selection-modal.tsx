@@ -31,7 +31,7 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
 
   const isCfa = useGetLoggedInUserType() === 'cfa';
 
-  const header = 'CFA Selection';
+  const header = isCfa ? 'Head Division Selection' : 'CFA Selection';
 
   const subheader =
     'Find and choose the CFA with whom you wish to place the returns order.';
@@ -63,18 +63,20 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
             >
               {header}
             </Text>
-            <Text
-              style={{
-                ...theme.fontConfig.regular,
-                color: theme.text.primary,
-                fontSize: 16,
-                lineHeight: 19,
-                marginVertical: 10,
-                textAlign: 'center',
-              }}
-            >
-              {subheader}
-            </Text>
+            {!isCfa && (
+              <Text
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: theme.text.primary,
+                  fontSize: 16,
+                  lineHeight: 19,
+                  marginVertical: 10,
+                  textAlign: 'center',
+                }}
+              >
+                {subheader}
+              </Text>
+            )}
           </View>
           {!isCfa && (
             <View style={{ marginVertical: 20 }}>
@@ -86,10 +88,12 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
           </View>
           <Button
             disabled={
-              _.isEmpty(selectedCfa.id) && _.isEmpty(selectedHeadDivision.id)
+              (!isCfa || _.isEmpty(selectedCfa.id)) &&
+              _.isEmpty(selectedHeadDivision.id)
             }
             variant={
-              !_.isEmpty(selectedCfa.id) && !_.isEmpty(selectedHeadDivision.id)
+              (isCfa || !_.isEmpty(selectedCfa.id)) &&
+              !_.isEmpty(selectedHeadDivision.id)
                 ? 'gradient'
                 : 'plain'
             }
@@ -100,7 +104,7 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
               ...theme.fontConfig.bold,
               fontSize: 16,
               color:
-                !_.isEmpty(selectedCfa.id) &&
+                (isCfa || !_.isEmpty(selectedCfa.id)) &&
                 !_.isEmpty(selectedHeadDivision.id)
                   ? colors.white.color
                   : theme.disabledButton.text,

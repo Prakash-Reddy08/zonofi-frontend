@@ -81,6 +81,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [deleteWarning, setDeleteWarning] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [confirmation, setConfirmation] = useState<{
+    message: string;
+    function: () => void;
+  }>({ message: '', function: () => setOpenConfirmationModal(false) });
 
   const [createReturn, createResponse] = useCreateReturnMutation();
   const [deleteReturn, deleteResponse] = useDeleteReturnMutation();
@@ -224,8 +228,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   }, [submitResponse]);
 
-    useEffect(() => {
-    if (updateResponse.isSuccess) {
+  useEffect(() => {
+    if (
+      updateResponse.isSuccess &&
+      updateResponse?.data?.returnOrder?.status === 'APPROVED'
+    ) {
       dispatch(
         showToast({
           message: `Return ${updateResponse?.data?.returnOrder?.refOrderNumber?.toString()} Approved successfully...`,
@@ -438,7 +445,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                   'Approve Return',
                   colors.middleGreen.color,
                   false,
-                  () => onUpdate('APPROVED'),
+                  () => onConfirmation('approve'),
                   updateResponse?.isLoading
                 )}
               </>
@@ -481,7 +488,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                   'Submit Return',
                   colors.apple.color,
                   false,
-                  onSubmit,
+                  () => onConfirmation('submit'),
                   submitResponse?.isLoading
                 )}
               </>
@@ -494,19 +501,43 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   };
 
+  const onConfirmation = (type: string) => {
+    switch (type) {
+      case 'goBack':
+        setConfirmation({
+          message: `Return order will not be saved as draft. Are you sure you want to go back?`,
+          function: goBack,
+        });
+        break;
+      case 'submit':
+        setConfirmation({
+          message: `Do you want to create a RO for products with mapped batch?`,
+          function: onSubmit,
+        });
+        break;
+      case 'approve':
+        setConfirmation({
+          message: `Do you want to approve the RO #${refOrderNumber}?`,
+          function: () => onUpdate('APPROVED'),
+        });
+        break;
+      default:
+        break;
+    }
+    setOpenConfirmationModal(true);
+  };
+
   const onBackPress = () => {
     if (
       returnId === 0 &&
       !_.isEmpty(returnLines) &&
       !returnLines?.some((x) => x?.quantity === 0)
     ) {
-      setOpenConfirmationModal(true);
+      onConfirmation('goBack');
     } else {
       goBack();
     }
   };
-
-  const confirmMessage = `Return order will be not be saved as draft. Are you sure you want to go back?`;
 
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
@@ -557,9 +588,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       <ConfirmationModal
         open={openConfirmationModal}
         onClose={() => setOpenConfirmationModal(false)}
-        onCheckout={goBack}
+        onCheckout={confirmation?.function}
         isLoading={false}
-        confirmMessage={<Text>{confirmMessage}</Text>}
+        confirmMessage={<Text>{confirmation?.message}</Text>}
       />
       <DeleteWarningModal
         open={deleteWarning}
