@@ -293,6 +293,7 @@ export interface FetchReturnOrderDetailsResponse {
   headDivisionCode?: string;
   headDivisionId?: string;
   headDivisionName?: string;
+  erpOrderNumber?: string;
 }
 
 export interface ReturnInvoiceLineSummary {

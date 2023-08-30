@@ -72,7 +72,6 @@ export const OtherReturnDetailsScreen: React.FC<
   updateLines,
   goBack,
 }) => {
-    console.log("searchData", searchData)
     const currentTheme = useContext(ThemeContext);
     const { theme } = currentTheme;
 
@@ -154,7 +153,7 @@ export const OtherReturnDetailsScreen: React.FC<
         />
         <ReturnDetailsSummary
           status={returnDetails?.status}
-          erpOrderNumber={'-'}
+          erpOrderNumber={returnDetails?.erpOrderNumber ?? '-'}
           skuCount={returnDetails?.skucount?.toString()}
           cfaName={returnDetails?.cfaName ?? '-'}
           customerName={returnDetails?.customerName ?? '-'}
