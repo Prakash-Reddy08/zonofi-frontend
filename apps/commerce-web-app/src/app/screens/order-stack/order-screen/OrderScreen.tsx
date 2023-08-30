@@ -26,10 +26,10 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
-  ALL_ROUTES_VARIABLES,
   useComponentDidUpdate,
   getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -57,6 +57,9 @@ export const OrderScreen: React.FC = () => {
   const location = useLocation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const loggedInUserType = useGetLoggedInUserType();
+
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(
     CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
   );
@@ -95,16 +98,27 @@ export const OrderScreen: React.FC = () => {
   const orderColumnConfig = UseTableConfigSelector('Orders');
   const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
 
-  const handleNavigate = (id: number) => {
-    navigate(
-      CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
-        id,
-        selectedPrincipalName
-      ),
-      {
-        state: { selectedTab, pageNo, pageSize, appliedFilters },
-      }
-    );
+  const handleNavigate = (id: number, customerId?: string) => {
+    if (loggedInUserType === 'distributor') {
+      navigate(
+        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
+          id,
+          selectedPrincipalName
+        ),
+        {
+          state: { selectedTab, pageNo, pageSize, appliedFilters },
+        }
+      );
+    } else if (loggedInUserType === 'principal') {
+      navigate(
+        `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
+          id
+        )}?customerId=${customerId}`,
+        {
+          state: { selectedTab, pageNo, pageSize, appliedFilters },
+        }
+      );
+    }
 
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
@@ -112,15 +126,21 @@ export const OrderScreen: React.FC = () => {
   };
 
   const handleNavigatePo = (id: string) => {
-    navigate(
-      CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.method(
-        id,
-        selectedPrincipalName
-      ),
-      {
-        state: { selectedTab, poPageNo, poPageSize, appliedFilters },
-      }
-    );
+    if (loggedInUserType === 'distributor') {
+      navigate(
+        CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.method(
+          id,
+          selectedPrincipalName
+        ),
+        {
+          state: { selectedTab, pageNo, pageSize, appliedFilters },
+        }
+      );
+    } else if (loggedInUserType === 'principal') {
+      navigate(PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(id), {
+        state: { selectedTab, pageNo, pageSize, appliedFilters },
+      });
+    }
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
@@ -372,7 +392,9 @@ export const OrderScreen: React.FC = () => {
         invoiceNo={item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-'}
         invoiceAmt={item?.invoice?.totalAmount}
         enableDivider={true}
-        handleNavigate={() => handleNavigate(item?.id?.toString())}
+        handleNavigate={() =>
+          handleNavigate(item?.id?.toString(), item?.customerId)
+        }
         orderId={item?.id}
       />
     );
