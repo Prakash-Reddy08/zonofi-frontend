@@ -30,7 +30,6 @@ export const useGetProductsList = ({
   sortBy,
   sortDirection,
 }: useGetProductsListProps) => {
-
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);

@@ -4,7 +4,7 @@ import { Strings } from '../constants';
 import { getFormattedAmount } from '../helpers';
 
 interface HeaderWithInfoProps {
-  amount: number;
+  amount: number | string;
   firstSub: string;
   secondSub: string;
   stock?: boolean;

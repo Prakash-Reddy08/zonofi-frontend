@@ -189,6 +189,7 @@ export type QuickLinksStackNavProps<T extends keyof QuickLinksStackParamList> =
 export type CartStackParamList = {
   ProductsScreen: undefined;
   ProductDetailsScreen: { id: number };
+  SchemeDetailsScreen: { id: number };
 };
 
 /**

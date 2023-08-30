@@ -11,10 +11,12 @@ import { getSchemeStartEndDates } from '../helpers';
 
 interface SchemesInfoCardProps {
   schemeItem: Scheme;
+  onPress: (id: number) => void;
 }
 
 export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
   schemeItem,
+  onPress,
 }) => {
   const { dates } = getSchemeStartEndDates(
     schemeItem?.startsAt,
@@ -31,6 +33,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
 
   return (
     <ThreeVerticalSectionsCard
+    onPress={() => onPress(schemeItem?.id)}
       firstSection={
         <View style={[globalStyles.flexColumn]}>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>

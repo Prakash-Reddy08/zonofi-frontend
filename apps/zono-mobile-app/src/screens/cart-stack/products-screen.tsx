@@ -255,7 +255,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           }}
         >
           <View style={{ width: ACTUAL_WIDTH }}>
-            {productsList?.length === 0 && fetchProductsResponse?.isLoading ? (
+            {productsList?.length === 0 && !fetchProductsResponse?.isLoading ? (
               <EmptyStateView
                 icon={<SVGS.NoProduct />}
                 headerText={"Sorry! We coundn't find any product"}
@@ -268,7 +268,6 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
                 renderItem={({ item }) => (
                   <ProductsInfoCard
                     onPress={(id) => {
-                      // @ts-ignore
                       navigation.navigate(
                         ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
                         { id: id }
@@ -312,7 +311,16 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
                 data={schemesList}
                 style={[globalStyles.mH12]}
                 showsVerticalScrollIndicator={false}
-                renderItem={({ item }) => <SchemesInfoCard schemeItem={item} />}
+                renderItem={({ item }) => (
+                  <SchemesInfoCard
+                    onPress={(id) => {
+                      navigation.navigate(ZONOAPPROUTES.SCHEME_DETAILS_SCREEN, {
+                        id: id,
+                      });
+                    }}
+                    schemeItem={item}
+                  />
+                )}
                 onEndReached={() => handleEndReached(ListTypeEnum.SCHEMES)}
                 onEndReachedThreshold={0.0001}
               />
@@ -350,13 +358,23 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
             selectedTab === 0
               ? ({ item }) => (
                   <ProductsInfoCard
-                    onPress={() => {
-                      navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN);
+                    onPress={(id) => {
+                      navigation.navigate(
+                        ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+                        { id: id }
+                      );
                     }}
                     item={item}
                   />
                 )
-              : ({ item }) => <SchemesInfoCard schemeItem={item} />
+              : ({ item }) => (
+                  <SchemesInfoCard
+                    onPress={(id) => {
+                      navigation.navigate(ZONOAPPROUTES.SCHEME_DETAILS_SCREEN);
+                    }}
+                    schemeItem={item}
+                  />
+                )
           }
         />
       )}

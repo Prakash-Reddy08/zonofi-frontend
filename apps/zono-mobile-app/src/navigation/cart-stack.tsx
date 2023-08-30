@@ -1,8 +1,8 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { CartStackParamList } from './stack-param-list';
 import React from 'react';
-import { ProductDetailsScreen, ProductsScreen } from '../screens';
 import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
+import { ProductDetailsScreen, ProductsScreen, SchemeDetailsScreen } from '../screens';
 
 const Stack = createNativeStackNavigator<CartStackParamList>();
 type CartStackProps = {};
@@ -29,6 +29,10 @@ export const CartStack: React.FC<CartStackProps> = () => {
             />
           ),
         }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.SCHEME_DETAILS_SCREEN}
+        component={SchemeDetailsScreen}
       />
     </Stack.Navigator>
   );
