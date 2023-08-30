@@ -49,7 +49,7 @@ export const HeadDivisionDropDown: React.FC<HeadDivisionDropDownProps> = () => {
 
   return (
     <SelectDropDown
-      title={`Head Division*`}
+      title={`Header Division*`}
       optionList={requiredList}
       inlineView={true}
       onSelect={onSelect}

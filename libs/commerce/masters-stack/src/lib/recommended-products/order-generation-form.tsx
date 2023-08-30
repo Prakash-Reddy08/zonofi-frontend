@@ -190,6 +190,9 @@ export const OrderGenerationForm = ({
           <InputField
             labelStyle={{
               backgroundColor: '#F1EFE6',
+              fontSize: 16,
+              ...theme.fontConfig.bold,
+              color: colors.eerieBlack.teritiary
             }}
             label="Qty Multiplier*"
             initialValue={qtyMultiplier}
@@ -197,6 +200,9 @@ export const OrderGenerationForm = ({
             inputHeight={38}
             isPadding={false}
             IconComponent={<QtyMultiplierPopup />}
+            textStyle={{
+              fontSize: 16
+            }}
           />
         </View>
         <Divider
@@ -264,7 +270,7 @@ export const OrderGenerationForm = ({
           alignItems: 'center',
           justifyContent: 'center',
           height: 50,
-          marginRight:10,
+          marginRight: 10,
           // width: 168,
           borderRadius: 6,
         }}

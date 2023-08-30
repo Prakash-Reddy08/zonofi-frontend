@@ -64,11 +64,12 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
       header: Strings.TOTAL_ORDER_VALUE,
       value: getFormattedAmount(summary?.totalOrderValue),
       marked: cartType === 'unified' ? 'left' : undefined,
+      bold: true
     },
     {
       id: 'schemeSavings',
       header:
-        cartType === 'unified'
+        cartType === 'unified' || isRecommended
           ? Strings.SCHEME_SAVINGS
           : Strings.SCHEME_SAVINGS.slice(4),
       value: getFormattedAmount(summary?.totalDiscount),
@@ -83,16 +84,18 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           ? summary?.totalOrderValue - summary?.totalDiscount
           : 0
       ),
+      bold: true
     },
     {
       id: 'taxAdded',
-      header: cartType === 'unified' ? Strings.TAX_ADDED : 'Tax (GST)',
+      header: cartType === 'unified' || isRecommended ? Strings.TAX_ADDED : 'Tax (GST)',
       value: getFormattedAmount(summary?.totalTax),
+      bold: true
     },
     {
       id: 'netOrderValue',
       header:
-        cartType === 'unified'
+        cartType === 'unified' || isRecommended
           ? Strings.NET_ORDER_VALUE_EQUALS
           : Strings.NET_ORDER_VALUE_EQUALS.slice(4),
       value: getFormattedAmount(
