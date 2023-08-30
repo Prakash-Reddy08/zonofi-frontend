@@ -36,7 +36,6 @@ interface Summary {
   value: string | JSX.Element;
   underline?: boolean;
   color?: string;
-  size?: number;
 }
 
 export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
@@ -155,11 +154,10 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       heading: isCfa || isPrincipal ? 'DT Name' : 'CFA Name & Head Division',
       value:
         isCfa || isPrincipal
-          ? customerName || '-'
+          ? `${customerName} & ${headDivisionName}` || '-'
           : `${cfaName} & ${headDivisionName}` || '-',
       underline: !_.isUndefined(cfaName) || !_.isUndefined(customerName),
       color: colors.steelBlue.color,
-      size: 1.5,
     },
     {
       id: 'mode',
@@ -196,8 +194,6 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     );
   };
 
-  const itemWidth = width / 7;
-
   return (
     <View
       ref={ref}
@@ -211,24 +207,15 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         paddingHorizontal: 10,
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'space-between',
       }}
     >
       {width === 0 ? (
         <LoadingSpinner size={'large'} />
       ) : status === 'DRAFT' && source === 'manual' ? (
-        summaryData
-          .slice(1)
-          .map((item) => (
-            <View style={{ width: itemWidth * (item.size || 1) }}>
-              {displayData(item)}
-            </View>
-          ))
+        summaryData.slice(1).map((item) => <View>{displayData(item)}</View>)
       ) : (
-        summaryData.map((item) => (
-          <View style={{ width: itemWidth * (item.size || 1) }}>
-            {displayData(item)}
-          </View>
-        ))
+        summaryData.map((item) => <View>{displayData(item)}</View>)
       )}
     </View>
   );

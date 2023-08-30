@@ -8,9 +8,8 @@ import {
 } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
-  BatchSearchRequest,
   BatchSearchResponse,
   ReturnOrderLine,
   UploadReturnFileResponse,
@@ -359,11 +358,19 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         ]}
       />
       <View style={[styles.table]}>
-        <AllInclusiveTable
-          wrapperClassName="fixActionColumn"
-          columns={columns}
-          data={getRowCellDataMap(filteredData ?? [])}
-        />
+        {!_.isEmpty(filteredData) ? (
+          <AllInclusiveTable
+            wrapperClassName="fixActionColumn"
+            columns={columns}
+            data={getRowCellDataMap(filteredData ?? [])}
+          />
+        ) : (
+          <EmptyView
+            image={SVGS.NoProducts}
+            header={'No matching results are available.'}
+            subHeader={''}
+          />
+        )}
       </View>
 
       <View style={[styles.buttons]}>

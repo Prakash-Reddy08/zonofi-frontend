@@ -486,7 +486,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 ? {
                     default: item?.quantity ?? 0,
                     handleChange: (text: string, id: number) =>
-                      handleChange(text, index, 'returnQty'),
+                      handleChange(text, id, 'returnQty'),
                     type: 'number',
                   }
                 : item?.quantity ?? 0
@@ -575,16 +575,14 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 justifyContent: 'flex-end',
               }}
             >
-              {!item.isParent ? (
-                <ReturnCommentPopUp
-                  onSubmit={(txt) => handleChange(txt, index, 'comment')}
-                  comment={
-                    !_.isUndefined(item?.comments)
-                      ? item?.comments[0]?.comment
-                      : ''
-                  }
-                />
-              ) : null}
+              <ReturnCommentPopUp
+                onSubmit={(txt) => handleChange(txt, item?.id, 'comment')}
+                comment={
+                  !_.isUndefined(item?.comments)
+                    ? item?.comments[0]?.comment
+                    : ''
+                }
+              />
               {item.isChild && (
                 <TouchableOpacity onPress={() => onDeleteChild(item, index)}>
                   <Image
