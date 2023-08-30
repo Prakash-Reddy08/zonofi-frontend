@@ -206,9 +206,9 @@ export interface ReturnOrder {
   importSource: string;
   lines: ReturnOrderLine[];
   customerName: string;
-  headDivisionCode?: null;
-  headDivisionId?: null;
-  headDivisionName?: null;
+  headDivisionCode?: string;
+  headDivisionId?: string;
+  headDivisionName?: string;
 }
 
 export interface ReturnOrderLine {
@@ -248,8 +248,8 @@ interface ProductVariant {
 export interface FetchReturnOrdersResponse {
   totalSubmitted: number;
   pendingForApproval: number;
-  pendingToReceive: number;
-  creditReceived: number;
+  pendingToRecieve: number;
+  creditRecieved: number;
   returnOrders: ReturnOrder[];
   totalRecords: number;
   startRecord: number;

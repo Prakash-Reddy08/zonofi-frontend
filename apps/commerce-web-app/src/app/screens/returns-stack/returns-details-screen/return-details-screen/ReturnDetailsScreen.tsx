@@ -42,8 +42,6 @@ export const ReturnDetailScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
 
   const [fetch, response] = useGetReturnDetailsMutation();
-  const [searchFetch, searchFetchResponse] = useGetReturnDetailsMutation();
-  const [enterFetch, enterFetchResponse] = useGetReturnDetailsMutation()
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -136,38 +134,7 @@ export const ReturnDetailScreen: React.FC = () => {
     setReturnLines(getGroupedReturnsData(temp));
   };
 
-  const updateSearchDetails = (
-    val: Partial<FetchReturnOrderDetailsResponse>
-  ) => {
-    const searchKey = searchTerm?.toLowerCase();
-    if (searchKey?.length > 2) {
-      const searchResults = val?.lines?.filter((item) => {
-        const { batchNumber, productVariant, invoiceNumber } = item;
-        let isMatch = false;
-        isMatch = isMatch || batchNumber?.toLowerCase()?.includes(searchKey);
-        if (productVariant) {
-          isMatch =
-            isMatch ||
-            productVariant?.sku?.toLowerCase()?.includes(searchKey) ||
-            productVariant?.name?.toLowerCase()?.includes(searchKey);
-        }
-        if (invoiceNumber) {
-          isMatch =
-            isMatch || invoiceNumber?.toLowerCase()?.includes(searchKey);
-        }
-        return isMatch;
-      });
-      setSearchDetails((prevState) => {
-        return {
-          ...prevState,
-          ...val,
-          lines: searchResults,
-        };
-      });
-    }
-  };
-
-  const getReturnDetails = (event?: string) => {
+  const getReturnDetails = () => {
     if (selectedPrincipal && !_.isNaN(returnId)) {
       let body: any = {
         returnOrderId: returnId.toString(),
@@ -180,35 +147,13 @@ export const ReturnDetailScreen: React.FC = () => {
       if (searchTerm && searchTerm.length > 2) {
         body = { ...body, searchKeyword: searchTerm };
       }
-      if (event === 'searchTerm') {
-        searchFetch({
-          workSpaceId: selectedPrincipal?.sellerId,
-          body,
-          dispatchFilters: Object.keys(appliedFilters).length === 0,
-        })
-      } else if (event === 'enterKey') {
-        enterFetch({
-          workSpaceId: selectedPrincipal?.sellerId,
-          body,
-          dispatchFilters: Object.keys(appliedFilters).length === 0,
-        })
-      } else {
-        console.log("event...", event)
-        fetch({
-          workSpaceId: selectedPrincipal?.sellerId,
-          body,
-          dispatchFilters: Object.keys(appliedFilters).length === 0,
-        });
-      }
+      fetch({
+        workSpaceId: selectedPrincipal?.sellerId,
+        body,
+        dispatchFilters: Object.keys(appliedFilters).length === 0,
+      });
     }
   };
-
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    getReturnDetails('keyEnter')
-    setIsSearchShow(true);
-  };
-
 
   useEffect(() => {
     getReturnDetails();
@@ -217,7 +162,7 @@ export const ReturnDetailScreen: React.FC = () => {
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
       if (eventType === 'searchTerm') {
-        // setSearchDetails(response?.data);
+        setSearchDetails(response?.data);
       } else {
         updateDetails(response?.data);
       }
@@ -227,45 +172,9 @@ export const ReturnDetailScreen: React.FC = () => {
     }
   }, [response, eventType, appliedFilters]);
 
-  useEffect(() => {
-    if (enterFetchResponse?.isSuccess && enterFetchResponse?.data) {
-      if (eventType === 'searchTerm') {
-        // setSearchDetails(response?.data);
-      } else {
-        updateDetails(enterFetchResponse?.data);
-      }
-      if (!_.isEmpty(enterFetchResponse?.data?.lines)) {
-        updateLines(enterFetchResponse?.data?.lines);
-      }
-    }
-  }, [enterFetchResponse, appliedFilters])
-
-  useEffect(() => {
-    if (searchTerm.length === 0) {
-      setShowSearchCard(false);
-      setIsSearchShow(false);
-      getReturnDetails()
-    }
-  }, [appliedFilters, searchTerm]);
-
-
-  useEffect(() => {
-    if (eventType === 'keyEnter') {
-      handleKeyEnter()
-    }
-  }, [eventType])
-
-  useEffect(() => {
-    setShowSearchCard(true);
-    if (searchTerm) {
-      getReturnDetails('searchTerm')
-    }
-    setIsSearchShow(false);
-  }, [searchTerm]);
-
   const isLoading = useMemo(
-    () => (eventType !== 'searchTerm' && response?.isLoading ) || searchFetchResponse?.isLoading || false,
-    [response?.isLoading, eventType,searchFetchResponse]
+    () => (eventType !== 'searchTerm' && response?.isLoading) || false,
+    [response?.isLoading, eventType]
   );
 
   const goBack = () => {
@@ -333,7 +242,7 @@ export const ReturnDetailScreen: React.FC = () => {
       setEventType={setEventType}
       returnDetails={returnDetails}
       isLoading={isLoading}
-      searchData={searchFetchResponse?.data}
+      searchData={searchDetails}
       sortDirection={sortDirection}
       setSortDirection={setSortDirection}
       setSortBy={setSortBy}

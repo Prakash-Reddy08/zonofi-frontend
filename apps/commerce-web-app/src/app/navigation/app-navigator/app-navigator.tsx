@@ -43,24 +43,6 @@ import _ from 'lodash';
 export const AppNavigator = () => {
   const location = useLocation();
 
-  const PermissionWrapper = ({ children, permissions }) => {
-    const userPermissions = useAppSelector(getUserPermissions);
-    const hasPermission = permissions.some((item) =>
-      userPermissions.includes(item)
-    );
-    console.log(
-      hasPermission,
-      'hasPermission',
-      userPermissions,
-      permissions,
-      location.pathname
-    );
-    if (!hasPermission) {
-      return <Navigate to={'/admin/home'} replace state={{ from: location }} />;
-    }
-
-    return children;
-  };
   const userPermissions = useAppSelector(getUserPermissions);
 
   const permissionWrapper = (
@@ -73,7 +55,7 @@ export const AppNavigator = () => {
     console.log(
       hasPermission,
       'hasPermission',
-      userPermissions,
+      // userPermissions,
       permissions,
       location.pathname
     );

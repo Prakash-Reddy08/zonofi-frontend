@@ -9,13 +9,14 @@ import {
   getFormattedAmount,
   getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useGetOrderDetailsMutation,
   dispatch,
-  updateHeaderVisible,
   useUpdateOrderMutation,
   showToast,
   getConfigByTableKey,
@@ -35,8 +36,7 @@ import {
   getDefaultSelectOrderItems,
   updateDefaultSelectOrderItems,
 } from '@zonofi/seller-rtk-store';
-import { ROUTES } from '../../../navigation';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
@@ -63,6 +63,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const navigate = useNavigate();
 
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
+
   const searchTerm = useAppSelector(getSearchKey);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -75,22 +78,14 @@ export const OrderDetailsScreen: React.FC = () => {
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
     useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
+  const loggedInUserType = useGetLoggedInUserType();
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
   const [toast, setToast] = useState(false);
-  let orderId;
-  const loggedInUserType = useGetLoggedInUserType();
-  if (loggedInUserType === 'distributor') {
-    orderId =
-      location?.pathname?.split('/')[5] &&
-      Number(location?.pathname?.split('/')[5]);
-  } else if (loggedInUserType === 'cfa') {
-    orderId =
-      location?.pathname?.split('/')[3] &&
-      Number(location?.pathname?.split('/')[3]);
-  }
+  const path = location?.pathname?.split('/');
+  const orderId = Number(path[path.length - 1]);
 
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -151,18 +146,16 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const goBack = () => {
-    if (!cfaView) {
-      dispatch(updateHeaderVisible(true));
-      navigate(
-        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(selectedPrincipalName),
-        {
-          state: location.state,
-        }
-      );
-    } else {
-      navigate(ROUTES.CFA_ORDER_LIST, {
+    if (loggedInUserType === 'distributor') {
+      navigate(CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path, {
         state: location.state,
       });
+    } else if (loggedInUserType === 'principal') {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST, {
+        state: location.state,
+      });
+    } else {
+      navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, { state: location.state });
     }
     dispatch(updateDefaultSelectOrderItems(false));
   };
@@ -189,7 +182,7 @@ export const OrderDetailsScreen: React.FC = () => {
       includePromotions: true,
       sortBy,
       sortDirection,
-      customerId: selectedPrincipal?.inviteId,
+      customerId: customerId || selectedPrincipal?.inviteId,
     };
 
     const fetchOptions = {

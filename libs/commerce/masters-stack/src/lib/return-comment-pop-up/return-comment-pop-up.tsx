@@ -16,7 +16,7 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 /* eslint-disable-next-line */
 export interface ReturnCommentPopUpProps {
   onSubmit: (text: string) => void;
-  comment:string;
+  comment: string;
 }
 
 export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
@@ -128,7 +128,7 @@ export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
             />
             <TouchableOpacity
               onPress={() => {
-                onSubmit(text);
+                onSubmit(text.trim());
                 togglePopup();
               }}
             >

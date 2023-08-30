@@ -74,12 +74,17 @@ export const CfaOrderScreen: React.FC = () => {
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-  const handleNavigate = (id: number) => {
+  const handleNavigate = (id: number, customerId?: string) => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
-    navigate(CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
-      state: { selectedTab, pageNo, pageSize },
-    });
+    navigate(
+      `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
+        id
+      )}?customerId=${customerId}`,
+      {
+        state: { selectedTab, pageNo, pageSize },
+      }
+    );
   };
 
   React.useEffect(() => {
@@ -224,7 +229,9 @@ export const CfaOrderScreen: React.FC = () => {
         invoiceNo={'-'}
         invoiceAmt={'0'}
         enableDivider={true}
-        handleNavigate={() => handleNavigate(item?.id?.toString())}
+        handleNavigate={() =>
+          handleNavigate(item?.id?.toString(), item?.customerId)
+        }
         orderId={item?.id}
       />
     );

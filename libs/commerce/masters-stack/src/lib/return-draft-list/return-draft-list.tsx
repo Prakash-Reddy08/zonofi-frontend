@@ -146,9 +146,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     setData(newData);
   };
 
-  const onDeleteChild = (item: CreateReturnData, index: number) => {
+  const onDeleteChild = (item: CreateReturnData) => {
     const newData = [...data];
-    const parentData = newData[item.parentIndex as number];
+    const index = newData.findIndex((x) => x.id === item.id);
+    const parentIndex = item.parentIndex as number;
+    const parentData = newData[parentIndex];
 
     // remove child Id from childIds array of Parents.
     if (parentData.childIds) {
@@ -157,7 +159,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       );
     }
 
-    const parentIndex = item.parentIndex as number;
     const newChildCount = (newData[parentIndex].childCount as number) - 1;
 
     if (newChildCount <= 0) {
@@ -172,8 +173,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     newData[parentIndex].childCount = newChildCount;
     // newData[parentIndex].quantity -= item.quantity;
     // remove the current child
-    // newData[index] = { ...newData[index], quantity: 0, deleted: true };
-    newData.splice(index, 1);
+    newData[index] = { ...newData[index], quantity: 0, deleted: true };
+    // newData.splice(index, 1);
     setData(newData);
   };
 
@@ -486,7 +487,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 ? {
                     default: item?.quantity ?? 0,
                     handleChange: (text: string, id: number) =>
-                      handleChange(text, index, 'returnQty'),
+                      handleChange(text, id, 'returnQty'),
                     type: 'number',
                   }
                 : item?.quantity ?? 0
@@ -575,18 +576,16 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 justifyContent: 'flex-end',
               }}
             >
-              {!item.isParent ? (
-                <ReturnCommentPopUp
-                  onSubmit={(txt) => handleChange(txt, index, 'comment')}
-                  comment={
-                    !_.isUndefined(item?.comments)
-                      ? item?.comments[0]?.comment
-                      : ''
-                  }
-                />
-              ) : null}
+              <ReturnCommentPopUp
+                onSubmit={(txt) => handleChange(txt, item?.id, 'comment')}
+                comment={
+                  !_.isUndefined(item?.comments)
+                    ? item?.comments[0]?.comment
+                    : ''
+                }
+              />
               {item.isChild && (
-                <TouchableOpacity onPress={() => onDeleteChild(item, index)}>
+                <TouchableOpacity onPress={() => onDeleteChild(item)}>
                   <Image
                     source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }}
                   />
@@ -620,29 +619,30 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           isLastChild: item.isLastChild,
           parentIndex: item.parentIndex,
           style: getReturnRowStyle(item),
-          footer: item.comments?.length ? (
-            <View>
-              <Divider
-                style={{
-                  height: 1,
-                  backgroundColor: colors.gray.opacity10,
-                  marginVertical: 2,
-                }}
-              />
-              <Text
-                style={{
-                  ...theme.fontConfig.regular,
-                  fontSize: 10,
-                  color: colors.gray.primary,
-                }}
-              >
-                {`CFA Comment: `}
-                <Text style={{ color: theme.text.primary }}>
-                  {item.comments[0].comment}
+          footer:
+            item.comments?.length && item.comments[0].comment?.trim().length ? (
+              <View>
+                <Divider
+                  style={{
+                    height: 1,
+                    backgroundColor: colors.gray.opacity10,
+                    marginVertical: 2,
+                  }}
+                />
+                <Text
+                  style={{
+                    ...theme.fontConfig.regular,
+                    fontSize: 10,
+                    color: colors.gray.primary,
+                  }}
+                >
+                  {`CFA Comment: `}
+                  <Text style={{ color: theme.text.primary }}>
+                    {item.comments[0].comment.trim()}
+                  </Text>
                 </Text>
-              </Text>
-            </View>
-          ) : null,
+              </View>
+            ) : null,
         };
       });
   };
