@@ -19,11 +19,13 @@ import {
 export interface ProductCfaListProps {
   data: Cfa[];
   isLoading: boolean;
+  type: string;
 }
 
 export const ProductCfaList: React.FC<ProductCfaListProps> = ({
   data,
   isLoading,
+  type,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -227,7 +229,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
             >
               <EmptyView
                 image={SVGS.NoCFA}
-                header={'No CFAs are linked to the Product'}
+                header={`No CFAs are linked to the ${type}`}
                 subHeader={''}
                 action={{ text: 'Clear search', function: () => {} }}
               />

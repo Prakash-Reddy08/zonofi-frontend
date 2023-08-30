@@ -259,6 +259,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               productDetails && productDetails?.cfa ? productDetails?.cfa : []
             }
             isLoading={false}
+            type={"Product"}
           />
         </View>
       ),
