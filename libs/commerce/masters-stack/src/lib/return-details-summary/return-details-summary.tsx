@@ -14,7 +14,6 @@ import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
-import HeaddivisionsTags from '../headdivisions-tags/headdivisions-tags';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsSummaryProps {
