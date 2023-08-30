@@ -13,7 +13,8 @@ export const CFA_COMMERCE_APP_ROUTES = {
   // COMMERCE APP
   LEDGERS_LIST: '/admin/ledgers/customers/:id',
   LEDGERS_CUSTOMERS_LIST: '/admin/ledgers/customers',
-  LEDGERS_PAYMENT_DETAILS: '/admin/ledgers/customers/:id/paymentDetails/:paymentId',
+  LEDGERS_PAYMENT_DETAILS:
+    '/admin/ledgers/customers/:id/paymentDetails/:paymentId',
   PRODUCTS_LIST: '/admin/catalog/products',
   SCHEMES_LIST: '/admin/catalog/schemes',
   ORDERS_LIST: '/admin/orders',

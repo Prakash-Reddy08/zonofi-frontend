@@ -114,7 +114,7 @@ export const AppNavigator = () => {
         [
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS.path,
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS,
-          CFA_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS
+          CFA_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS,
         ].map((path) => ({ path, element: <PaymentDetailsScreen /> }))
       )}
 
@@ -224,7 +224,7 @@ export const AppNavigator = () => {
           path,
           element: permissionWrapper(
             PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
-            DivisionsScreen
+            DivisionScreen
           ),
         }))
       )}
