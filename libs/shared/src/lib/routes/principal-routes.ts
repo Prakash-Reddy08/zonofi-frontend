@@ -3,8 +3,9 @@ export const PRINCIPAL_ROUTES = {};
 export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   // COMMERCE APP
   CUSTOMERS_LIST: '/admin/sales/customers',
-  LEDGERS_LIST: '/admin/sales/ledgers',
-  LEDGERS_PAYMENT_DETAILS: '/admin/sales/ledgers/:paymentId',
+  LEDGERS_LIST: '/admin/sales/ledgers/customers/:id',
+  LEDGERS_CUSTOMER_LIST: '/admin/sales/ledgers/customers',
+  LEDGERS_PAYMENT_DETAILS: '/admin/sales/ledgers/customers/:id/paymentDetails/:paymentId',
   PRODUCTS_LIST: '/admin/sales/products',
   SCHEMES_LIST: '/admin/sales/schemes',
   ORDERS_LIST: '/admin/sales/orders',

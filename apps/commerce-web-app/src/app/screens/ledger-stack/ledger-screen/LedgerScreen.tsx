@@ -43,11 +43,13 @@ import {
   addListInputItems,
   getAppliedFilters,
   clearAppliedFilter,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   useGetConnectedPOD,
+  useGetLoggedInUserType,
   UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
@@ -58,7 +60,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { LedgerActionHeader } from './LedgerActionHeader';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 
 const defaultDateRange = {
@@ -78,6 +80,7 @@ export const LedgerScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
   const searchKey = useAppSelector(getSearchKey);
+  const [newSearchKey, setNewSearchKey] = useState(searchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [selectedCustomer, setSelectedCustomer] =
     useState<CustomerRecordsEntity>();
@@ -95,23 +98,20 @@ export const LedgerScreen: React.FC = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const params = useParams();
+  const userType = useGetLoggedInUserType();
   const [openModal, setOpenModal] = useState(false);
   const [pageSize, setPageSize] = useState(location.state?.pageSize ?? 20);
   const [pageNo, setPageNo] = useState(location.state?.pageNo ?? 1);
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [dateSelectionRange, setDateSelectionRange] = useState(location.state?.dateSelectionRange ?? defaultDateRange);
-
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const ledgerColumnConfig = useAppSelector(getConfigByTableKey('ledger'));
 
+
   const navigateToPaymentDetails = (id: string) => {
-    navigate(
-      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) +
-        ALL_ROUTES_VARIABLES.LEDGERS_PAYMENT_DETAILS(id),
-      {
-        state: { pageNo, pageSize, dateSelectionRange },
-      }
-    );
+    navigate(`${location.pathname}/paymentDetails/${id}`)
   };
 
   const ledgerSummaryData = useMemo(
@@ -224,7 +224,7 @@ export const LedgerScreen: React.FC = () => {
         'YYYY-MM-DD'
       );
       const inviteId =
-        selectedCustomer?.id || principalWorkspaceDetails?.inviteId;
+      params.id || selectedCustomerDetails.id || selectedCustomer?.id || principalWorkspaceDetails?.inviteId;
       const sellerWorkspaceId = principalWorkspaceDetails?.sellerId;
 
       const commonPayload = {
@@ -500,18 +500,18 @@ export const LedgerScreen: React.FC = () => {
         )}
         {/* </>
           )} */}
-        {/* {selectedCustomer?.id && (
+         {/* {selectedCustomer?.id && (
             <SearchCustomerModal
               openModal={openModal}
               onClose={() => setOpenModal(false)}
               initialSelectedCustomerId={selectedCustomer.id}
               customerList={customersResponse.data?.customers}
               onSelectCustomer={onSelectCustomer}
-              searchKey={searchKey}
-              setSearchKey={setSearchKey}
+              searchKey={newSearchKey}
+              setSearchKey={setNewSearchKey}
             />
-          )}
-        </LinearGradientCard> */}
+          )} */}
+        {/* </LinearGradientCard> */}
       </LinearGradientCard>
     </View>
   );
