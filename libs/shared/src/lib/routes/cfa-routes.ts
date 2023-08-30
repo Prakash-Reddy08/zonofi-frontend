@@ -11,7 +11,7 @@ export const CFA_ROUTES = {
 
 export const CFA_COMMERCE_APP_ROUTES = {
   // COMMERCE APP
-  LEDGERS_LIST: 'admin/catalog/ledgers',
+  LEDGERS_LIST: '/admin/catalog/ledgers',
   PRODUCTS_LIST: '/admin/catalog/products',
   SCHEMES_LIST: '/admin/catalog/schemes',
   ORDERS_LIST: '/admin/orders',

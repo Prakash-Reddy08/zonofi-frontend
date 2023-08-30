@@ -98,6 +98,8 @@ export const AppNavigator = () => {
       </Routes>
       {useRoutes(
         [
+          CFA_COMMERCE_APP_ROUTES.LEDGERS_LIST,
+
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.path,
         ].map((path) => ({
@@ -220,7 +222,7 @@ export const AppNavigator = () => {
           path,
           element: permissionWrapper(
             PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
-            DivisionsScreen
+            DivisionScreen
           ),
         }))
       )}
