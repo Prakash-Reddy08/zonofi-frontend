@@ -252,45 +252,52 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
                 >
                   ZINS
                 </Text>
-                <Text
-                  style={{
-                    color: theme.status.danger,
-                    fontWeight: theme.fontConfig.bold.fontWeight,
-                    fontSize: 14,
-                    paddingTop: 12,
-                  }}
-                >
-                  Applied:
-                </Text>
-                <Text
-                  style={{
-                    ...theme.fontConfig.regular,
-                    color: theme.text.primary,
-                    fontSize: 16,
-                    paddingTop: 5,
-                  }}
-                >
-                  {Strings.ZINS_APPLIED_VALUE}
-                </Text>
-                <Text
-                  style={{
-                    fontWeight: theme.fontConfig.bold.fontWeight,
-                    fontSize: 14,
-                    paddingTop: 12,
-                  }}
-                >
-                  Not Applied:
-                </Text>
-                <Text
-                  style={{
-                    ...theme.fontConfig.regular,
-                    color: theme.text.primary,
-                    fontSize: 16,
-                    paddingTop: 5,
-                  }}
-                >
-                  {Strings.ZINS_NOT_APPLIED_VALUE}
-                </Text>
+                {productDetails?.ZINS ? (
+                  <>
+                    <Text
+                      style={{
+                        color: theme.status.danger,
+                        fontWeight: theme.fontConfig.bold.fontWeight,
+                        fontSize: 14,
+                        paddingTop: 12,
+                      }}
+                    >
+                      Applied:
+                    </Text>
+                    <Text
+                      style={{
+                        ...theme.fontConfig.regular,
+                        color: theme.text.primary,
+                        fontSize: 16,
+                        paddingTop: 5,
+                      }}
+                    >
+                      {Strings.ZINS_APPLIED_VALUE}
+                    </Text>
+                  </>
+                ) : (
+                  <>
+                    <Text
+                      style={{
+                        fontWeight: theme.fontConfig.bold.fontWeight,
+                        fontSize: 14,
+                        paddingTop: 12,
+                      }}
+                    >
+                      Not Applied:
+                    </Text>
+                    <Text
+                      style={{
+                        ...theme.fontConfig.regular,
+                        color: theme.text.primary,
+                        fontSize: 16,
+                        paddingTop: 5,
+                      }}
+                    >
+                      {Strings.ZINS_NOT_APPLIED_VALUE}
+                    </Text>
+                  </>
+                )}
               </View>
             }
           />
