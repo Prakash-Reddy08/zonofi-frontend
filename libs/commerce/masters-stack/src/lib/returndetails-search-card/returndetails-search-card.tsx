@@ -49,7 +49,7 @@ export const ReturndetailsSearchCard: React.FC<
                   color: theme.text.primary,
                 }}
               >
-                {Parser(`Title: ${title} | Product SKU :${productSku} |  `)}
+                {Parser(`${batchNumber} | ${title} | ${productSku} |  `)}
                 <OrderStatusTags orderStatus={category} inList={true} />
               </Text>
             </View>
