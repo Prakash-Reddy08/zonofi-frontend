@@ -160,9 +160,9 @@ export const ALL_ROUTES: allRoutesType = {
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
   LEDGERS_PAYMENT_DETAILS: {
-    path: '/admin/principal/:principal/ledgers/:paymentId',
+    path: '/admin/principal/:principal/ledgers/paymentDetails/:paymentId',
     method: (id: any, principalName: string) =>
-      `/admin/principal/${principalName.split(' ').join('-')}/ledgers/${id}`,
+      `/admin/principal/${principalName.split(' ').join('-')}/ledgers/paymentDetails/${id}`,
     permissions: ['ledger_write'],
   },
 
