@@ -54,15 +54,12 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const isNullOrUndefined = (value: string | number | undefined) =>
     _.isNull(value) || _.isUndefined(value);
 
-  const warningMessage = useMemo(
-    () => (
-      <Text>
-        Are you sure you want to delete this{' '}
-        <strong>{item.number ? `PO#${item.number}` : 'PO#-'}</strong> Order,
-        containing <strong>{`${item?.skuCount}`} SKUs.</strong>
-      </Text>
-    ),
-    [item]
+  const warningMessage = (
+    <Text>
+      Are you sure you want to delete this{' '}
+      <strong>{item?.number ? `PO#${item.number}` : 'PO#-'}</strong> Order,
+      containing <strong>{`${item?.skuCount}`} SKUs.</strong>
+    </Text>
   );
 
   const renderArrow = (id: number, disabled: boolean) => {

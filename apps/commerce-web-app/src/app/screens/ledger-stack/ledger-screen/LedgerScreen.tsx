@@ -103,15 +103,16 @@ export const LedgerScreen: React.FC = () => {
   const [openModal, setOpenModal] = useState(false);
   const [pageSize, setPageSize] = useState(location.state?.pageSize ?? 20);
   const [pageNo, setPageNo] = useState(location.state?.pageNo ?? 1);
-  const [sortBy, setSortBy] = useState('');
+  const [sortBy, setSortBy] = useState('transactionDate');
   const [sortDirection, setSortDirection] = useState('ASC');
-  const [dateSelectionRange, setDateSelectionRange] = useState(location.state?.dateSelectionRange ?? defaultDateRange);
+  const [dateSelectionRange, setDateSelectionRange] = useState(
+    location.state?.dateSelectionRange ?? defaultDateRange
+  );
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const ledgerColumnConfig = useAppSelector(getConfigByTableKey('ledger'));
 
-
   const navigateToPaymentDetails = (id: string) => {
-    navigate(`${location.pathname}/paymentDetails/${id}`)
+    navigate(`${location.pathname}/paymentDetails/${id}`);
   };
 
   const ledgerSummaryData = useMemo(
@@ -224,7 +225,10 @@ export const LedgerScreen: React.FC = () => {
         'YYYY-MM-DD'
       );
       const inviteId =
-      params.id || selectedCustomerDetails.id || selectedCustomer?.id || principalWorkspaceDetails?.inviteId;
+        params.id ||
+        selectedCustomerDetails.id ||
+        selectedCustomer?.id ||
+        principalWorkspaceDetails?.inviteId;
       const sellerWorkspaceId = principalWorkspaceDetails?.sellerId;
 
       const commonPayload = {
@@ -247,6 +251,8 @@ export const LedgerScreen: React.FC = () => {
         pageNo,
         inviteId,
         searchKey: eventType !== 'onCancel' ? searchKey : '',
+        sortBy: sortBy,
+        sortDirection: sortDirection,
       };
 
       const summaryPayload = {
@@ -271,7 +277,7 @@ export const LedgerScreen: React.FC = () => {
         fetchSummary(summaryPayload);
       }
     },
-    [searchKey, pageNo, pageSize, appliedFilters]
+    [searchKey, pageNo, pageSize, appliedFilters, sortBy, sortDirection]
   );
 
   useEffect(() => {
@@ -284,6 +290,8 @@ export const LedgerScreen: React.FC = () => {
     selectedFilter,
     pageSize,
     appliedFilters,
+    sortBy,
+    sortDirection,
   ]);
 
   useEffect(() => {
@@ -500,7 +508,7 @@ export const LedgerScreen: React.FC = () => {
         )}
         {/* </>
           )} */}
-         {/* {selectedCustomer?.id && (
+        {/* {selectedCustomer?.id && (
             <SearchCustomerModal
               openModal={openModal}
               onClose={() => setOpenModal(false)}

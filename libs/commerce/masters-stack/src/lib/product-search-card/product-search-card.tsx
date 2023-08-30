@@ -365,7 +365,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
               <AddToCart
                 selectedOrder={data}
                 keyboardItemMetaData={keyboardItemMetaData}
-                defaultMOQ={data?.productVariants?.[0]?.promotions?.[0]?.minQtyASC}
+                defaultMOQ={data?.promotions?.[0]?.minQtyASC}
               />
             </View>
           ) : (
