@@ -164,7 +164,6 @@ export const ReturnsScreen: React.FC<
     }
   };
 
-  
   return (
     <SafeAreaView
       style={[
@@ -225,7 +224,10 @@ export const ReturnsScreen: React.FC<
         />
       ) : response.data?.returnOrders &&
         response.data.returnOrders.length === 0 ? (
-          <EmptyStateView icon={<SVGS.NoProduct />} headerText="No Returns Found" />
+        <EmptyStateView
+          icon={<SVGS.NoProduct />}
+          headerText="No Returns Found"
+        />
       ) : (
         <FlatList
           data={list}

@@ -6,36 +6,20 @@ import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import { Strings } from '../constants';
 import { Scheme } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
-import { useEffect } from 'react';
 import { SchemeTypes } from '../types';
+import { getSchemeStartEndDates } from '../helpers';
 
 interface SchemesInfoCardProps {
   schemeItem: Scheme;
 }
 
-const ICON_SIZE_TRASH = 20;
-const ICON_SIZE_PLUS = 22;
 export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
   schemeItem,
 }) => {
-  const getStartEndDates = (scheme: Scheme) => {
-    const now = moment();
-    const startMoment = moment(scheme?.startsAt);
-    const endMoment = moment(scheme?.endsAt);
-
-    const isComingSoon = startMoment?.isAfter(now);
-    const isExpired = endMoment?.isBefore(now);
-    const title = isComingSoon
-      ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
-      : isExpired
-      ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-      : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
-          'Do MMMM YYYY'
-        )}`;
-
-    return title;
-  };
+  const { dates } = getSchemeStartEndDates(
+    schemeItem?.startsAt,
+    schemeItem?.endsAt
+  );
 
   const promotionType = schemeItem.promotionType;
 
@@ -127,7 +111,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              {getStartEndDates(schemeItem)}
+              {dates}
             </Text>
           </View>
         </View>

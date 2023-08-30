@@ -1,24 +1,32 @@
 import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import _ from 'lodash';
-import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
+import { getFormattedAmount } from '../helpers';
+import { SchemeTypes } from '../types';
+import {
+  Scheme,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useLazyGetSchemeQuery,
+} from '@zonofi/seller-rtk-store';
+import { useEffect } from 'react';
+import { PromotionTag } from '../cart-stack';
 
 interface OrderedProductsListItemProps {
   code: string;
   tag: string;
-  promotionType?: string;
-  promotion?: string;
+  promotionId?: string[];
   name: string;
-  freeQty?: number;
   promotionPrice?: number;
-  discount?: number;
   invoicedAmt: number;
   pts: number;
   qty: number;
   gstPercent: number;
   gstPrice: number;
+  invoicedItems?: number;
+  orderedAmt?: number;
 }
 
 export const OrderedProductsListItem: React.FC<
@@ -26,18 +34,67 @@ export const OrderedProductsListItem: React.FC<
 > = ({
   code,
   tag,
-  promotionType,
-  promotion,
   name,
-  freeQty,
   promotionPrice,
-  discount,
   invoicedAmt,
   pts,
   qty,
   gstPercent,
   gstPrice,
+  promotionId,
+  invoicedItems,
+  orderedAmt,
 }) => {
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const sellerWorkspaceId = selectedPrincipal?.sellerId;
+  const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
+
+  useEffect(() => {
+    if (promotionId && !_.isEmpty(promotionId)) {
+      fetchScheme({
+        principalWorkspaceId: sellerWorkspaceId,
+        id: Number(promotionId[0]),
+      });
+    }
+  }, [promotionId, sellerWorkspaceId]);
+
+  const getPromotionText = (scheme: Scheme) => {
+    let promotion = { offer: '', order: '', savings: '' };
+    if (scheme) {
+      const { promotionType, qtyY, discountPercentage } = scheme;
+      switch (promotionType) {
+        case SchemeTypes.BUYXGETY:
+          promotion = {
+            offer: Strings.X_FREE.replace('X', qtyY.toString()),
+            order: Strings.PRODUCTS_EARNED_WRTH,
+            savings: Strings.RUPEE_X.replace(
+              'X',
+              promotionPrice.toLocaleString()
+            ),
+          };
+          break;
+        case SchemeTypes.PRODUCTDISCOUNT:
+          promotion = {
+            offer: Strings.X_PERCENT_DISC.replace(
+              'X',
+              discountPercentage.toString()
+            ),
+            order: Strings.EARNED_ON_ORDER_WRTH,
+            savings: Strings.RUPEE_X.replace(
+              'X',
+              promotionPrice.toLocaleString()
+            ),
+          };
+          break;
+        default:
+          break;
+      }
+    }
+    return promotion;
+  };
+
+  const promotion = getPromotionText(schemeResponse?.data);
+
   return (
     <View style={[globalStyles.pV16]}>
       <View style={[globalStyles.flexRowAlCenter]}>
@@ -49,71 +106,33 @@ export const OrderedProductsListItem: React.FC<
         >
           {code}
         </Text>
-        <View
-          style={[
-            globalStyles.pH4,
-            globalStyles.pV1,
-            globalStyles.borderRd4,
-            globalStyles.mL4,
-            { backgroundColor: colors['lightTheme'].paleLavender },
-          ]}
-        >
-          <Text
-            style={[
-              globalStyles.poppinSemiBold10,
-              { color: colors['lightTheme'].persianIndigo },
-            ]}
-          >
-            {tag}
-          </Text>
-        </View>
-        {!_.isUndefined(promotionType) && promotionType === 'free' && (
+        {tag && (
           <View
             style={[
               globalStyles.pH4,
               globalStyles.pV1,
-              globalStyles.mL4,
               globalStyles.borderRd4,
-              globalStyles.flexRowAlCenter,
-              { backgroundColor: colors['lightTheme'].classicRose },
+              globalStyles.mL4,
+              { backgroundColor: colors['lightTheme'].paleLavender },
             ]}
           >
-            <SVGS.FreeItem />
             <Text
               style={[
                 globalStyles.poppinSemiBold10,
-                { color: colors['lightTheme'].boysenBerry },
+                { color: colors['lightTheme'].persianIndigo },
               ]}
             >
-              {promotion}
+              {tag}
             </Text>
           </View>
         )}
-        {!_.isUndefined(promotionType) && promotionType === 'buy_x' && (
-          <View
-            style={[
-              globalStyles.pH4,
-              globalStyles.pV1,
-              globalStyles.mL4,
-              globalStyles.borderRd4,
-              globalStyles.flexRowAlCenter,
-              { backgroundColor: colors['lightTheme'].champagnePink },
-            ]}
-          >
-            <Icon
-              name="sale"
-              type="material-community"
-              color={colors['lightTheme'].burntUmber}
-            />
-            <Text
-              style={[
-                globalStyles.poppinSemiBold10,
-                { color: colors['lightTheme'].burntUmber },
-              ]}
-            >
-              {promotion}
-            </Text>
-          </View>
+        {schemeResponse?.data && (
+          <PromotionTag
+            promotionType={schemeResponse?.data?.promotionType}
+            baseQty={Number(schemeResponse?.data?.qtyX)}
+            freeQty={Number(schemeResponse?.data?.qtyY)}
+            discount={Number(schemeResponse?.data?.discountPercentage)}
+          />
         )}
       </View>
       <Text
@@ -127,7 +146,7 @@ export const OrderedProductsListItem: React.FC<
       </Text>
       <View style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mT4]}>
         <View style={[globalStyles.flexColumn]}>
-          {promotionType === 'free' && (
+          {promotionId && !_.isEmpty(promotionId) && (
             <View style={[globalStyles.flexRowAlCenter]}>
               <Icon name="dot-single" type="entypo" color="black" />
               <Text
@@ -136,7 +155,7 @@ export const OrderedProductsListItem: React.FC<
                   { color: colors['lightTheme'].middleGreen },
                 ]}
               >
-                {Strings.X_FREE.replace('X', freeQty.toString())}
+                {promotion?.offer}
               </Text>
               <Text
                 style={[
@@ -145,7 +164,7 @@ export const OrderedProductsListItem: React.FC<
                   { color: colors['lightTheme'].grey },
                 ]}
               >
-                {Strings.PRODUCTS_EARNED_WRTH}
+                {promotion?.order}
               </Text>
               <Text
                 style={[
@@ -153,37 +172,7 @@ export const OrderedProductsListItem: React.FC<
                   { color: colors['lightTheme'].middleGreen },
                 ]}
               >
-                {Strings.RUPEE_X.replace('X', promotionPrice.toLocaleString())}
-              </Text>
-            </View>
-          )}
-          {promotionType === 'buy_x' && (
-            <View style={[globalStyles.flexRowAlCenter]}>
-              <Icon name="dot-single" type="entypo" color="black" />
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold10,
-                  { color: colors['lightTheme'].middleGreen },
-                ]}
-              >
-                {Strings.X_PERCENT_DISC.replace('X', discount.toString())}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.poppinMedium10,
-                  globalStyles.mH4,
-                  { color: colors['lightTheme'].grey },
-                ]}
-              >
-                {Strings.EARNED_ON_ORDER_WRTH}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold10,
-                  { color: colors['lightTheme'].middleGreen },
-                ]}
-              >
-                {Strings.RUPEE_X.replace('X', promotionPrice.toLocaleString())}
+                {promotion?.savings}
               </Text>
             </View>
           )}
@@ -192,19 +181,16 @@ export const OrderedProductsListItem: React.FC<
             <Text style={[globalStyles.poppinMedium10]}>
               {Strings.INVD_ITEMS}
               <Text style={[{ color: colors['lightTheme'].grey }]}>
-                {` 45`}
+                {` ${invoicedItems}`}
               </Text>
             </Text>
           </View>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
             <Icon name="dot-single" type="entypo" color="black" />
             <Text style={[globalStyles.poppinMedium10]}>
-              {Strings.INVD_ITEMS}
+              {Strings.INVD_AMT}
               <Text style={[{ color: colors['lightTheme'].grey }]}>
-                {` ${Strings.RUPEE_X.replace(
-                  'X',
-                  invoicedAmt.toLocaleString()
-                )}`}
+                {` ${getFormattedAmount(invoicedAmt)}`}
               </Text>
             </Text>
           </View>
@@ -226,7 +212,7 @@ export const OrderedProductsListItem: React.FC<
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              {Strings.RUPEE_X.replace('X', pts.toString())}
+              {getFormattedAmount(pts)}
             </Text>
             <Text
               style={[
@@ -249,7 +235,7 @@ export const OrderedProductsListItem: React.FC<
           <Text
             style={[globalStyles.poppinSemiBold16, { alignSelf: 'flex-end' }]}
           >
-            {Strings.RUPEE_X.replace('X', invoicedAmt.toLocaleString())}
+            {getFormattedAmount(orderedAmt)}
           </Text>
           <Text
             style={[
@@ -264,6 +250,7 @@ export const OrderedProductsListItem: React.FC<
           </Text>
         </View>
       </View>
+      <View style={[globalStyles.divider]} />
     </View>
   );
 };

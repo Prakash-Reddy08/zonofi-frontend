@@ -13,6 +13,7 @@ export * from './blur-background';
 export * from './avatar';
 export * from './download-button';
 export * from './search-empty-view';
+export * from './tag';
 export * from './empty-state-view';
 export * from './details-item';
 export * from './details-item-list';

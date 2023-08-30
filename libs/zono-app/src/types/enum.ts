@@ -108,3 +108,9 @@ export enum InputErrorType {
   VALID_MOBILE_NUMBER = 'VALID_MOBILE_NUMBER',
   VALUE_REQUIRED = 'VALUE_REQUIRED',
 }
+
+export enum ImportSourceEnum {
+  UPLOAD = `upload`,
+  EMAIL = 'e-mail',
+  MANUAL = 'manual',
+}

@@ -20,5 +20,5 @@ export const getFormattedAmount = (amt?: number | null) => {
       return roundedCurrencyFormat.format(amt);
     }
   }
-  return Strings.AMOUNT_RUPPES.replace('X', '0');
+  return Strings.RUPEE_X.replace('X', '0');
 };

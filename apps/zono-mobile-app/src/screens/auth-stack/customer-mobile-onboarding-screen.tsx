@@ -160,7 +160,7 @@ export const CustomerMobileOnboardingScreen: React.FC<
       >
         <LinearGradient
           colors={[
-            colors['lightTheme'].steelBlue,
+            colors['lightTheme'].steelBlueOpacity20,
             colors['lightTheme'].japaneseIndigo,
           ]}
           start={{ x: 0, y: 0.5 }}

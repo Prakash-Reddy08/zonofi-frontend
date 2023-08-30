@@ -193,7 +193,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       >
         <LinearGradient
           colors={[
-            colors['lightTheme'].steelBlue1,
+            colors['lightTheme'].steelBlue,
             colors['lightTheme'].japaneseIndigo,
           ]}
           start={{ x: 0, y: 1 }}

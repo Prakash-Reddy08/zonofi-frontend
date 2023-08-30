@@ -1,4 +1,3 @@
-import { useFocusEffect } from '@react-navigation/native';
 import _ from 'lodash';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -15,6 +14,7 @@ import {
 import { useAppSelector } from '../../root';
 import { FetchProductsParams, Products, ProductVariants } from '../model';
 import { SortDirection } from '../../helpers';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
@@ -30,13 +30,12 @@ export const useGetProductsList = ({
   sortBy,
   sortDirection,
 }: useGetProductsListProps) => {
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
   const orderLines = useAppSelector(getActivePOOrderLines);
-
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [compositionKey, setCompositionKey] = useState('');
   const [skuCode, setSkuCode] = useState('');
   const [pageSize, setPageSize] = useState(pagination);

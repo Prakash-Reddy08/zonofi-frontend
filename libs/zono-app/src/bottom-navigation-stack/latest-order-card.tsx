@@ -9,18 +9,22 @@ import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import moment from 'moment';
 import _ from 'lodash';
 import { OrderStatusEnum } from '../types';
-import { FileTypeEnum, currencyFormat, getImportSource } from '../helpers';
 import {
-  LatestOrderDetailsData,
   OrderData,
   OrderResponse,
 } from '@zonofi/seller-rtk-store';
+import {
+  FileTypeEnum,
+  currencyFormat,
+  getImportSource,
+  getOrderStatus,
+} from '../helpers';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
   latestOrderItem?: OrderResponse;
   isLatest: boolean;
-  onPress?: () => void;
+  onPress?: (id: number) => void;
   isLoading?: boolean;
 }
 
@@ -32,17 +36,6 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
   onPress,
   isLoading,
 }) => {
-  const getOrderStatus = (status: string) => {
-    switch (status?.toUpperCase()) {
-      case OrderStatusEnum.SUBMITTEDBYCUSTOMER:
-        return Strings.SUBMITTED;
-      case OrderStatusEnum.APPROVED:
-        return Strings.APPROVED_BY_CFA;
-      default:
-        return status;
-    }
-  };
-
   const importSource = getImportSource(
     orderItem?.poFile?.importSource,
     FileTypeEnum.ORDER
@@ -73,7 +66,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
     </View>
   ) : (
     <ThreeVerticalSectionsCard
-      onPress={onPress}
+      onPress={() => onPress(orderItem?.id)}
       firstSection={
         <>
           {isLatest && (

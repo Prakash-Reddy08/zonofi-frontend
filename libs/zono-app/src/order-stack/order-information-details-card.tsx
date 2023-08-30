@@ -5,11 +5,23 @@ import { Divider } from 'react-native-paper';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { Strings } from '../constants';
 import { OrderLedgerAccordion } from './order-ledger-accordion';
+import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import _ from 'lodash';
+import { getFormattedAmount } from '../helpers';
 
-interface OrderInformationDetailsCardProps {}
+interface OrderInformationDetailsCardProps {
+  summary?: CreateOrderResponse;
+}
 export const OrderInformationDetailsCard: React.FC<
   OrderInformationDetailsCardProps
-> = () => {
+> = ({ summary }) => {
+  const orderedUserTypeLookup: { [key: string]: string } = {
+    C: Strings.CUSTOMER,
+    CFA: Strings.CFA,
+    Sales: Strings.SALES,
+  };
+
   return (
     <View
       style={[
@@ -24,8 +36,13 @@ export const OrderInformationDetailsCard: React.FC<
       <View style={[globalStyles.flexRowAlCenter]}>
         <View style={[globalStyles.flex1]}>
           <HeaderWithSub
-            header={Strings.ORDER_DATE_X.replace('X', '27/04/2023')}
-            sub="#4IXIYFH"
+            header={Strings.ORDER_DATE_X.replace(
+              'X',
+              summary?.documentDate
+                ? moment(summary?.documentDate).format('DD/MM/YYYY')
+                : '-'
+            )}
+            sub={summary?.refOrderNumber}
             subColor={colors['lightTheme'].crayolaBlue}
             subFontStyle={globalStyles.poppinSemiBold16}
             subPositionEnd={false}
@@ -49,7 +66,9 @@ export const OrderInformationDetailsCard: React.FC<
                   { color: colors['lightTheme'].brandiesBlue },
                 ]}
               >
-                Ojaswini Kurabar
+                {summary?.createdByName ||
+                  orderedUserTypeLookup[summary?.userType || ''] ||
+                  '-'}
               </Text>
               <Icon
                 name="right"
@@ -64,7 +83,11 @@ export const OrderInformationDetailsCard: React.FC<
         <View style={[globalStyles.flex1]}>
           <HeaderWithSub
             header={Strings.PO_NUMBER}
-            sub="TNQ9Y6M2NK"
+            sub={
+              summary?.poFile && !_.isEmpty(summary?.poFile)
+                ? summary?.poFile.poNumber
+                : '-'
+            }
             subFontStyle={globalStyles.poppinMedium16}
             subPositionEnd={false}
           />
@@ -91,48 +114,69 @@ export const OrderInformationDetailsCard: React.FC<
       <Divider
         style={[globalStyles.divider, globalStyles.mT20, globalStyles.mB20]}
       />
-      <View style={[globalStyles.flexRowAlCenterJcSpaceEve]}>
-        <HeaderWithSub
-          header={Strings.CO_NUM}
-          sub="0HURVS0J0J"
-          subFontStyle={globalStyles.poppinMedium16}
-          subPositionEnd={false}
-        />
-        <HeaderWithSub
-          header={Strings.SKU_COUNT}
-          sub="65"
-          subFontStyle={globalStyles.poppinMedium16}
-          subPositionEnd={false}
-        />
-        <HeaderWithSub
-          header={Strings.NET_ORDER_AMT}
-          sub="₹4,59,000"
-          subFontStyle={globalStyles.poppinMedium16}
-          subPositionEnd={false}
-        />
-      </View>
-      <View style={[globalStyles.flexRowAlCenterJcSpaceEve, globalStyles.mT20]}>
-        <HeaderWithSub
-          header={Strings.INVOICE_NUMBER}
-          sub="0HURVS0J0J"
-          subFontStyle={globalStyles.poppinMedium16}
-          subPositionEnd={false}
-        />
-        <HeaderWithSub
-          header={Strings.INVD_SKUS}
-          sub="65"
-          subFontStyle={globalStyles.poppinMedium16}
-          subPositionEnd={false}
-        />
-        <HeaderWithSub
-          header={Strings.INVD_AMT}
-          sub="₹4,59,000"
-          subFontStyle={globalStyles.poppinMedium16}
-          subPositionEnd={false}
-        />
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        <View style={[globalStyles.flexColumnAlFlexStart]}>
+          <HeaderWithSub
+            header={Strings.CO_NUM}
+            sub="-"
+            subFontStyle={globalStyles.poppinMedium16}
+            subPositionEnd={false}
+          />
+          <HeaderWithSub
+            header={Strings.INVOICE_NUMBER}
+            sub={
+              !_.isEmpty(summary?.invoiceSummary?.invoices)
+                ? summary?.invoiceSummary?.invoices[0]?.invoiceNumber || '-'
+                : '-'
+            }
+            subFontStyle={globalStyles.poppinMedium16}
+            subPositionEnd={false}
+          />
+        </View>
+        <View style={[globalStyles.flexColumnAlFlexStart]}>
+          <HeaderWithSub
+            header={Strings.SKU_COUNT}
+            sub={summary?.skucount?.toString() || '-'}
+            subFontStyle={globalStyles.poppinMedium16}
+            subPositionEnd={false}
+          />
+          <HeaderWithSub
+            header={Strings.INVD_SKUS}
+            sub={summary?.invoiceSummary?.invoicedItem.toString() || '0'}
+            subFontStyle={globalStyles.poppinMedium16}
+            subPositionEnd={false}
+          />
+        </View>
+        <View style={[globalStyles.flexColumnAlFlexStart]}>
+          <HeaderWithSub
+            header={Strings.NET_ORDER_AMT}
+            sub={getFormattedAmount(Number(summary?.subTotalWithTax))}
+            subFontStyle={globalStyles.poppinMedium16}
+            subPositionEnd={false}
+          />
+          <HeaderWithSub
+            header={Strings.INVD_AMT}
+            sub={getFormattedAmount(
+              Number(summary?.invoiceSummary?.totalAmount)
+            )}
+            subFontStyle={globalStyles.poppinMedium16}
+            subPositionEnd={false}
+          />
+        </View>
       </View>
       <Divider style={[globalStyles.divider, globalStyles.mT20]} />
-      <OrderLedgerAccordion />
+      <OrderLedgerAccordion
+        legderData={{
+          totalOrderValue:
+            Number(summary?.subTotal) + Number(summary?.discount),
+          schemeSavings: Number(summary?.discount),
+          grossOrderValue: Number(summary?.subTotal),
+          netOrderValue: Number(summary?.subTotalWithTax),
+          tax: Number(summary?.taxAmount),
+        }}
+        source={summary?.poFile?.importSource}
+        status={summary?.status}
+      />
     </View>
   );
 };

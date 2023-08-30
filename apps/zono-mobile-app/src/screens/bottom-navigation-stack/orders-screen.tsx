@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   AnimatedSearchBar,
   LatestOrderCard,
+  ListInputItemOptions,
   OrdersScreenHeader,
   RNSmartFilter,
   ScrollCarousel,
@@ -13,6 +14,7 @@ import {
   TrackPOCard,
   ZONOAPPROUTES,
   colors,
+  getSelectedFilterIds,
   globalStyles,
 } from '@zonofi/zono-app';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,10 +22,12 @@ import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { FlatList } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  getAppliedFilters,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   useAppSelector,
   useListOrdersMutation,
+  useListPoOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
@@ -37,11 +41,14 @@ const RECENT_SEARCHES = [
   'Sun Screen Lotion SPF 50',
   'Ensure Diabetes Care Flavour Vanilla',
 ];
+
 export const OrdersScreen: React.FC<
   BottomNavigationStackNavProps<'OrdersScreen'>
 > = ({ navigation }) => {
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
+  const [fetchPo, poResponse] = useListPoOrdersMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [sortBy, setSortBy] = useState('orderDate');
   const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -49,9 +56,10 @@ export const OrdersScreen: React.FC<
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const pageSize = 20;
   const [sortDirection, setSortDirection] = useState('DESC');
   const searchTerm = useAppSelector(getSearchKey);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const x = useSharedValue(0);
   const [swap, setSwap] = React.useState(true);
@@ -80,39 +88,72 @@ export const OrdersScreen: React.FC<
 
   // ToDo API-Cleanup
   useEffect(() => {
-    fetchOrders({
-      params: {
-        customerWorkspaceId: selectedPrincipal.customerId,
-        workspaceId: selectedPrincipal.sellerId,
-      },
-      body: {
-        workspaceId: selectedPrincipal.sellerId,
-        customerId: selectedPrincipal.inviteId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        sortBy: sortBy,
-        sortDirection: sortDirection,
-        includeSummary: true,
-        includeInvoice: true,
-        includeProductInfo: true,
-        includeCFA: true,
-        includeDivision: true,
-
-        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        filterModel: {
-          divisionIds: [],
-          cfaIds: [],
-          status: [],
+    if (selectedTab === 0) {
+      fetchOrders({
+        params: {
+          customerWorkspaceId: selectedPrincipal.customerId,
+          workspaceId: selectedPrincipal.sellerId,
         },
-        searchKeyword: searchTerm,
-      },
-    });
-  }, []);
+        body: {
+          workspaceId: selectedPrincipal.sellerId,
+          customerId: selectedPrincipal.inviteId,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          sortBy: sortBy,
+          sortDirection: sortDirection,
+          includeSummary: true,
+          includeInvoice: true,
+          includeProductInfo: true,
+          includeCFA: true,
+          includeDivision: true,
+          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          filterModel: {
+            divisionIds: [],
+            cfaIds: [],
+            status: [],
+          },
+          searchKeyword: searchTerm,
+        },
+      });
+    } else {
+      fetchPo({
+        workspaceId: selectedPrincipal?.sellerId,
+        body: {
+          customerId: selectedPrincipal?.inviteId,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          sortDirection: sortDirection,
+          sortBy: sortBy,
+          includeSummary: true,
+          searchKey: searchTerm,
+          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          orderStates: getSelectedFilterIds(
+            appliedFilters,
+            ListInputItemOptions.orderStatus
+          ),
+          filterParams: [
+            ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
+            ...getSelectedFilterIds(
+              appliedFilters,
+              ListInputItemOptions.divisions
+            ),
+          ],
+        },
+        dispatchFilters:
+          Object.keys(appliedFilters)?.length === 0 ? true : false,
+      });
+    }
+  }, [selectedTab, appliedFilters, selectedPrincipal, pageNo, searchTerm]);
 
   return (
     <SafeAreaView
@@ -150,6 +191,7 @@ export const OrdersScreen: React.FC<
         <ScrollCarousel
           ref={sliderRef}
           onScroll={(index) => {
+            setSelectedTab(index);
             if (index === 0) {
               x.value = withSpring(0);
             } else {
@@ -158,11 +200,11 @@ export const OrdersScreen: React.FC<
           }}
         >
           <View style={{ width: ACTUAL_WIDTH }}>
-            {ordersResponse?.isLoading ? (
+            {pageNo === 1 && ordersResponse?.isLoading ? (
               <ActivityIndicator
                 color={colors['lightTheme'].grey75Opacity}
                 size={'large'}
-                style={{ ...globalStyles.height100 }}
+                style={[globalStyles.height100]}
               />
             ) : (
               <FlatList
@@ -172,10 +214,11 @@ export const OrdersScreen: React.FC<
                 renderItem={({ item }) => (
                   <LatestOrderCard
                     orderItem={item}
-                    onPress={() => {
+                    onPress={(id) => {
                       //@ts-ignore
                       navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
                         screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+                        params: { id: id },
                       });
                     }}
                     isLatest={false}
@@ -186,21 +229,31 @@ export const OrdersScreen: React.FC<
           </View>
 
           <View style={{ width: ACTUAL_WIDTH }}>
-            <FlatList
-              data={[1, 2, 3]}
-              style={[globalStyles.mH12]}
-              showsVerticalScrollIndicator={false}
-              renderItem={({ item }) => (
-                <TrackPOCard
-                  onPress={() => {
-                    //@ts-ignore
-                    navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-                      screen: ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN,
-                    });
-                  }}
-                />
-              )}
-            />
+            {pageNo === 1 && poResponse?.isLoading ? (
+              <ActivityIndicator
+                color={colors['lightTheme'].grey75Opacity}
+                size={'large'}
+                style={[globalStyles.height100]}
+              />
+            ) : (
+              <FlatList
+                data={poResponse?.data?.files}
+                style={[globalStyles.mH12]}
+                showsVerticalScrollIndicator={false}
+                renderItem={({ item }) => (
+                  <TrackPOCard
+                    onPress={(id) => {
+                      //@ts-ignore
+                      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+                        screen: ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN,
+                        params: { id: id },
+                      });
+                    }}
+                    item={item}
+                  />
+                )}
+              />
+            )}
           </View>
         </ScrollCarousel>
       ) : (
@@ -210,23 +263,3 @@ export const OrdersScreen: React.FC<
     </SafeAreaView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 24,
-    justifyContent: 'center',
-    backgroundColor: 'grey',
-  },
-  contentContainer: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  absolute: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    right: 0,
-  },
-});

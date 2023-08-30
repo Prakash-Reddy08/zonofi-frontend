@@ -1,6 +1,5 @@
 import { Text, View } from 'react-native';
 import { AccordionT, AccordionTouchable } from '../common';
-import { OrderLedgerDetails } from './order-ledger-details';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import Animated, {
@@ -15,7 +14,6 @@ import Animated, {
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import { mix } from '@shopify/react-native-skia';
-import { InvoiceLedgerDetails } from './invoice-ledger-details';
 
 interface CfaDivisionListItemProps {
   list: any;
@@ -23,6 +21,7 @@ interface CfaDivisionListItemProps {
   skuCount: number;
   orderId: string;
   status: string;
+  splitId: string;
 }
 export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
   list,
@@ -30,6 +29,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
   orderId,
   skuCount,
   status,
+  splitId,
 }) => {
   const animatedRef = useAnimatedRef<View>();
   const open = useSharedValue(false);
@@ -49,6 +49,8 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
     }),
   };
 
+  const isUnmapped = splitId === 'TBD';
+
   return (
     <>
       <AccordionTouchable
@@ -65,18 +67,27 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
       >
         <View style={[globalStyles.flexColAlFlexStartJcCenter]}>
           <View style={[globalStyles.flexRow]}>
-            <Text style={[globalStyles.poppinSemiBold14]}>{Strings.CFA}</Text>
             <Text
               style={[
                 globalStyles.poppinSemiBold14,
-                {
-                  color: colors['lightTheme'].brandiesBlue,
-                  textDecorationLine: 'underline',
-                },
+                { color: colors['lightTheme'].black },
               ]}
             >
-              {name}
+              {isUnmapped ? Strings.UNMAPPED_PRODUCTS : `${splitId}: `}
             </Text>
+            {!isUnmapped && (
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold14,
+                  {
+                    color: colors['lightTheme'].brandiesBlue,
+                    textDecorationLine: 'underline',
+                  },
+                ]}
+              >
+                {name}
+              </Text>
+            )}
           </View>
           <View style={[globalStyles.flexRow, globalStyles.mV4]}>
             <Text
@@ -89,45 +100,51 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
             >
               {Strings.X_SKUS.replace('X', skuCount.toString())}
             </Text>
+            {!isUnmapped && (
+              <>
+                <View
+                  style={[
+                    globalStyles.width2,
+                    globalStyles.mH8,
+                    globalStyles.mV2,
+                    { backgroundColor: colors['lightTheme'].grey },
+                  ]}
+                />
+                <Text
+                  style={[
+                    globalStyles.poppinMedium12,
+                    {
+                      color: colors['lightTheme'].grey,
+                    },
+                  ]}
+                >
+                  {Strings.ORDER_X.replace('X', orderId)}
+                </Text>
+              </>
+            )}
+          </View>
+          {!isUnmapped && (
             <View
               style={[
-                globalStyles.width2,
-                globalStyles.mH8,
-                globalStyles.mV2,
-                { backgroundColor: colors['lightTheme'].grey },
-              ]}
-            />
-            <Text
-              style={[
-                globalStyles.poppinMedium12,
-                {
-                  color: colors['lightTheme'].grey,
-                },
+                globalStyles.pV2,
+                globalStyles.pH4,
+                globalStyles.borderRd8,
+                { backgroundColor: colors['lightTheme'].paleLavender },
               ]}
             >
-              {Strings.ORDER_X.replace('X', orderId)}
-            </Text>
-          </View>
-          <View
-            style={[
-              globalStyles.pV2,
-              globalStyles.pH4,
-              globalStyles.borderRd8,
-              { backgroundColor: colors['lightTheme'].paleLavender },
-            ]}
-          >
-            <Text
-              style={[
-                globalStyles.poppinMedium14,
+              <Text
+                style={[
+                  globalStyles.poppinMedium14,
 
-                {
-                  color: colors['lightTheme'].persianIndigo,
-                },
-              ]}
-            >
-              {Strings.STATUS_INV}
-            </Text>
-          </View>
+                  {
+                    color: colors['lightTheme'].persianIndigo,
+                  },
+                ]}
+              >
+                {Strings.STATUS_INV}
+              </Text>
+            </View>
+          )}
         </View>
         <Animated.View style={[animatedStyle.icon]}>
           <Icon

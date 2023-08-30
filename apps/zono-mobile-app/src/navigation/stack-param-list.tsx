@@ -188,7 +188,7 @@ export type QuickLinksStackNavProps<T extends keyof QuickLinksStackParamList> =
  */
 export type CartStackParamList = {
   ProductsScreen: undefined;
-  ProductDetailsScreen: undefined;
+  ProductDetailsScreen: { id: number };
 };
 
 /**
@@ -225,8 +225,8 @@ export type CartStackNavProps<T extends keyof CartStackParamList> = {
  * @docsCategory StackParamList
  */
 export type OrderStackParamList = {
-  OrderDetailsScreen: undefined;
-  TrackPODetailsScreen: undefined;
+  OrderDetailsScreen: { id: number };
+  TrackPODetailsScreen: { id: string };
 };
 
 /**
