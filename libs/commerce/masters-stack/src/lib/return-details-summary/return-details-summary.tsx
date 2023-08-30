@@ -211,6 +211,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         paddingHorizontal: 10,
         flexDirection: 'row',
         alignItems: 'center',
+        overflow:'scroll',
       }}
     >
       {width === 0 ? (

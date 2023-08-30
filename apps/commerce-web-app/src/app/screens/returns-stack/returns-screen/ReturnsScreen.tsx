@@ -283,6 +283,13 @@ export const ReturnsScreen: React.FC = () => {
         ListInputItemOptions.returnStatus
       );
 
+      const selectedStatusNew = selectedStatus.map((element, index) => {
+        if (element === 'ACKNOWLEDGED BY CFA') {
+            return 'APPROVED';
+        } else {
+            return element;
+        }
+    });
       const filters = {
         ...(selectedTab === 1
           ? {
@@ -293,7 +300,7 @@ export const ReturnsScreen: React.FC = () => {
           ? { importSources: selectedImportSources }
           : {}),
         ...(selectedCfa.length > 0 ? { cfaIds: selectedCfa } : {}),
-        ...(selectedStatus.length > 0 ? { status: selectedStatus } : {}),
+        ...(selectedStatusNew.length > 0 ? { status: selectedStatusNew } : {}),
       };
 
       const body = {
