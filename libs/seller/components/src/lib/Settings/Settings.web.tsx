@@ -2,7 +2,6 @@ import React from 'react';
 import { Image, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LoadingOverlay from '../LoadingOverlay';
-import React 
 import { PNGS } from '../Assets';
 import FirmDetails from './FirmDetails/Container';
 import GSTProfile from './GSTProfile/Container';
@@ -10,10 +9,7 @@ import NotificationSettings from './CustomSettings/Container';
 import { PaymentSettingsWeb } from './CustomSettings/PaymentSettingsWeb';
 import { useLocation } from 'react-router-dom';
 import {
-  FIRM_DETAILS,
-  GSTPROFILE,
   NOTIFICATION_SETTINGS,
-  PAYMENTS,
 } from './constants';
 import SidebarWeb from './sidebar.web';
 import { SettingHeaderWeb } from './header.web';
