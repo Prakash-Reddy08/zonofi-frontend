@@ -53,10 +53,10 @@ export const DivisionList: React.FC<DivisionListProps> = ({
       "Division Code",
       "State",
       "Pin Code",
-      'Head Division',
+      'Header Division',
       'No. of Customers'
     ]
-    const numberList = ['Head Division', 'No. of Customers'];
+    const numberList = ['Header Division', 'No. of Customers'];
     let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
       <div
@@ -91,7 +91,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                     setSortBy('state')
                   } else if (headerText === 'Pin Code') {
                     setSortBy('postalCode');
-                  } else if (headerText === "Head Division") {
+                  } else if (headerText === "Header Division") {
                     setSortBy('');
                   } else if (headerText === 'No. of Customers') {
                     setSortBy('');
@@ -206,7 +206,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
     },
     {
       id: 'headDivisions',
-      Header: () => tableHeader('Head Division'),
+      Header: () => tableHeader('Header Division'),
       accessor: (data: Division) => {
         return (
           <div
