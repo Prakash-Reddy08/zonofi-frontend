@@ -26,12 +26,14 @@ export interface TeamMemberDetailsDrawerProps {
   onClose: () => void;
   teamMember: TeamMember;
   fetchTeams: () => void;
+  selectedTab: number;
+  setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
 }
 
 export const TeamMemberDetailsDrawer: React.FC<
   TeamMemberDetailsDrawerProps
-> = ({ open, onClose, teamMember, fetchTeams }) => {
-  const [selectedTab, setSelectedTab] = useState(0);
+> = ({ open, onClose, teamMember, fetchTeams, selectedTab, setSelectedTab}) => {
+
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -58,7 +60,7 @@ export const TeamMemberDetailsDrawer: React.FC<
           closeDrawer={() => {
             fetchTeams();
             closeDrawer();
-  }}
+          }}
         />
       ),
     },
@@ -69,7 +71,11 @@ export const TeamMemberDetailsDrawer: React.FC<
           text="Divisions"
           width={62}
           icon={
-            focus ? <img src={Z_SVGS.DivisionActive} /> : <Z_SVGS.DivisionsIcon />
+            focus ? (
+              <img src={Z_SVGS.DivisionActive} />
+            ) : (
+              <Z_SVGS.DivisionsIcon />
+            )
           }
         />
       ),
@@ -101,7 +107,9 @@ export const TeamMemberDetailsDrawer: React.FC<
         />
       ),
       tabView: (
-        <RolesAndAccess permissions={teamMember?.teamMemberRole[0]?.permissions} />
+        <RolesAndAccess
+          permissions={teamMember?.teamMemberRole[0]?.permissions}
+        />
       ),
     },
   ];
@@ -125,11 +133,14 @@ export const TeamMemberDetailsDrawer: React.FC<
           subHeader={''}
           onClose={closeDrawer}
         />
-        <TabNavigator TabList={tabsList} setSelectedTab={setSelectedTab} />
+        <TabNavigator
+          TabList={tabsList}
+          setSelectedTab={setSelectedTab}
+          selectedTab={selectedTab}
+        />
       </Drawer>
     </Modal>
   );
 };
 
 export default TeamMemberDetailsDrawer;
-

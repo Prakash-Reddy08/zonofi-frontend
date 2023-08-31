@@ -1,14 +1,23 @@
-import React, { useContext, useState } from 'react';
-import { Text, View, TouchableOpacity, Image } from 'react-native';
+import React, { useContext, useRef, useState } from 'react';
+import { Text, View, TouchableOpacity, Image, Linking } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';
 import { ActionSheetForMobile } from '../Chats';
-import { ThemeContext, UploadToS3, imageTitle, isWeb } from '@zonofi/shared';
+import {
+  CustomPopUp,
+  ThemeContext,
+  UploadToS3,
+  RemoveFromS3,
+  imageTitle,
+  isWeb,
+  CustomSvg,
+} from '@zonofi/shared';
 import { pickImagesWeb } from '@zonofi/seller-utilities';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { WarningModal } from './warningModal';
 import {
   useUpdateUserMutation,
   useUploadWorkspaceDocumentsMutation,
@@ -16,10 +25,20 @@ import {
   useAppSelector,
   getUserData,
   useLazyGetDocumentsQuery,
+  useLazyDeleteDocumentQuery,
 } from '@zonofi/seller-rtk-store';
+
+enum ActionType {
+  UPDATE = 'UPDATE',
+  DELETE = 'DELETE',
+}
 
 export default (props) => {
   const [upload] = useUploadWorkspaceDocumentsMutation();
+  const [deleteProfile, deleteProfileResponse] = useLazyDeleteDocumentQuery();
+  const deleteRef = useRef();
+  const [actionType, setActionType] = useState<ActionType>();
+  const [profileModal, setProfileModal] = useState(false);
   const { username, setIsSaveActive, setContentType, userData, throwError } =
     props;
   const theme2 = useTheme() as any;
@@ -32,6 +51,8 @@ export default (props) => {
   const [percentCompleted, setPercentCompleted] = useState(0);
   const workspaceId = useAppSelector(getWorkspaceId);
   const userId = useAppSelector(getUserData).id;
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [warningMessage, setWarningMessage] = useState('');
 
   const pickImage = async () => {
     const media = await pickImagesWeb();
@@ -56,6 +77,146 @@ export default (props) => {
     setPercentCompleted(Math.round((e.loaded * 100) / e.total));
   };
 
+  const onDelete = async () => {
+    deleteProfile({
+      documentType: 'customer',
+      entityId: userId,
+      subType: 'passport_photo',
+      sequenceNo: '1',
+      workspaceId,
+    });
+  };
+
+  const handleDeleteProfile = () => {
+    if (deleteProfileResponse?.data?.length > 0) {
+      deleteProfileResponse?.data?.forEach((x) => {
+        RemoveFromS3(x?.url);
+      });
+    }
+  };
+
+  const renderWarningMessage = (
+    <Text>
+      <strong>{warningMessage}</strong>
+    </Text>
+  );
+
+  const renderAlterPopup = (icon) => (
+    <CustomPopUp
+      popupRef={deleteRef}
+      icon={icon}
+      event="click"
+      arrow={false}
+      color={theme.primary}
+      position={['bottom left']}
+      open={profileModal}
+      onOpen={() => {
+        props?.setModal(true);
+        setProfileModal(true);
+      }}
+      onClose={() => {
+        props?.setModal(false);
+        setProfileModal(false);
+      }}
+      content={
+        <View
+          style={[
+            styles.modalContainer,
+            {
+              backgroundColor: theme?.menu?.background,
+              borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+              height: profileResponse?.data?.length > 0 ? 78 : 45,
+            },
+          ]}
+        >
+          <View
+            style={{
+              width: '100%',
+              height: 1,
+              backgroundColor: theme.filter.divider,
+            }}
+          />
+          {profileResponse?.data?.length > 0 && (
+            <TouchableOpacity
+              style={[
+                styles.subContainer,
+                {
+                  backgroundColor:
+                    actionType === ActionType.DELETE
+                      ? theme.enableEdit
+                        ? theme.input.label
+                        : '#4481B41A'
+                      : 'transparent',
+                },
+              ]}
+              onPress={async () => {
+                setWarningMessage('Are you sure, want to delete profile');
+                setActionType(ActionType.DELETE);
+                await onDelete();
+                setProfileModal(false);
+                setOpenWarningModal(true);
+              }}
+            >
+              <Text
+                style={{
+                  color:
+                    actionType === ActionType.DELETE
+                      ? theme.enableEdit
+                        ? '#fff'
+                        : '#4481B4'
+                      : theme.enableEdit
+                      ? theme.input.label
+                      : '#1D1D22',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+              >
+                Delete Profile
+              </Text>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity
+            style={[
+              styles.subContainer,
+              {
+                backgroundColor:
+                  actionType === ActionType.UPDATE
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41A'
+                    : 'transparent',
+              },
+            ]}
+            onPress={() => {
+              setActionType(ActionType.UPDATE);
+              if (!isWeb()) {
+                setIsActionSheet(true);
+              }
+              setWarningMessage('Are you sure, want to update profile');
+              setProfileModal(false);
+              setOpenWarningModal(true);
+            }}
+          >
+            <Text
+              style={{
+                color:
+                  actionType === ActionType.UPDATE
+                    ? theme.enableEdit
+                      ? '#fff'
+                      : '#4481B4'
+                    : theme.enableEdit
+                    ? theme.input.label
+                    : '#1D1D22',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              Update Profile
+            </Text>
+          </TouchableOpacity>
+        </View>
+      }
+    />
+  );
+
   const onUpload = async (media) => {
     const response = await upload({
       documentType: 'customer',
@@ -66,7 +227,6 @@ export default (props) => {
       workspaceId,
     }).unwrap();
 
-    console.log('isUploaded', response?.presignedUrl);
     if (setIsSaveActive) {
       setIsSaveActive(false);
     }
@@ -83,115 +243,97 @@ export default (props) => {
 
   return (
     <View>
-      {images.length ? (
-        <TouchableOpacity
-          style={[isWeb() ? styles.imageStyle : styles.imageMobileStyle]}
-          onPress={() => {
-            if (isWeb()) {
-              pickImage();
-            } else {
-              setIsActionSheet(true);
-            }
-          }}
-        >
-          <Image
-            style={[
-              styles.imageView,
-              {
-                backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
-              },
-            ]}
-            source={{
-              uri: images[0]?.path ?? images[0]?.uri,
-            }}
-            resizeMode="cover"
-          />
-          <View
-            style={[
-              styles.addImageStyle,
-              { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
-            ]}
-          >
-            <Z_SVGS.PencilIcon />
+      {renderAlterPopup(
+        images.length ? (
+          <View style={[isWeb() ? styles.imageStyle : styles.imageMobileStyle]}>
+            <Image
+              style={[
+                styles.imageView,
+                {
+                  backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
+                },
+              ]}
+              source={{
+                uri: images[0]?.path ?? images[0]?.uri,
+              }}
+              resizeMode="cover"
+            />
+            <View
+              style={[
+                styles.addImageStyle,
+                { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
+              ]}
+            >
+              <Z_SVGS.PencilIcon />
+            </View>
           </View>
-        </TouchableOpacity>
-      ) : (
-        <View>
-          {(
-            profileResponse?.data
-              ? profileResponse?.data[0]?.url.length > 0
-              : false
-          ) ? (
-            <TouchableOpacity
-              style={[isWeb() ? styles.imageStyle : styles.imageMobileStyle]}
-              onPress={() => {
-                if (isWeb()) {
-                  pickImage();
-                } else {
-                  setIsActionSheet(true);
-                }
-              }}
-            >
-              <Image
-                style={[
-                  styles.imageView,
-                  {
-                    backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
-                  },
-                ]}
-                source={{
-                  uri: profileResponse?.data
-                    ? profileResponse?.data[0]?.url
-                    : '',
-                }}
-                resizeMode="cover"
-              />
+        ) : (
+          <View>
+            {(
+              profileResponse?.data
+                ? profileResponse?.data[0]?.url.length > 0
+                : false
+            ) ? (
               <View
-                style={[
-                  styles.addImageStyle,
-                  { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
-                ]}
+                style={[isWeb() ? styles.imageStyle : styles.imageMobileStyle]}
               >
-                <Z_SVGS.PencilIcon />
+                <Image
+                  style={[
+                    styles.imageView,
+                    {
+                      backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
+                    },
+                  ]}
+                  source={{
+                    uri: profileResponse?.data
+                      ? profileResponse?.data[0]?.url
+                      : '',
+                  }}
+                  resizeMode="cover"
+                />
+                <View
+                  style={[
+                    styles.addImageStyle,
+                    { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
+                  ]}
+                >
+                  <Z_SVGS.PencilIcon />
+                </View>
               </View>
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              style={[isWeb() ? styles.imageStyle : styles.imageMobileStyle]}
-              onPress={() => {
-                if (isWeb()) {
-                  pickImage();
-                } else {
-                  setIsActionSheet(true);
-                }
-              }}
-            >
+            ) : (
               <View
-                style={[
-                  styles.imageView,
-                  {
-                    backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
-                  },
-                ]}
+                style={[isWeb() ? styles.imageStyle : styles.imageMobileStyle]}
               >
-                <Text style={[fonts.regular, { color: '#000', fontSize: 40 }]}>
-                  {userData?.firstName
-                    ? imageTitle(userData?.firstName, 2)
-                    : 'NA'}
-                </Text>
+                <View
+                  style={[
+                    styles.imageView,
+                    {
+                      backgroundColor: theme.enableEdit ? '#34353e' : '#E0D2F1',
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[fonts.regular, { color: '#000', fontSize: 40 }]}
+                  >
+                    {userData?.firstName
+                      ? imageTitle(userData?.firstName, 2)
+                      : 'NA'}
+                  </Text>
+                </View>
+                <View
+                  style={[
+                    styles.addImageStyle,
+                    { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
+                  ]}
+                >
+                  <Z_SVGS.PencilIcon />
+                </View>
               </View>
-              <View
-                style={[
-                  styles.addImageStyle,
-                  { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
-                ]}
-              >
-                <Z_SVGS.PencilIcon />
-              </View>
-            </TouchableOpacity>
-          )}
-        </View>
+            )}
+          </View>
+        )
       )}
+
       {isActionSheet && (
         <ActionSheetForMobile
           isModalVisible={isActionSheet}
@@ -204,6 +346,17 @@ export default (props) => {
           onModalClose={() => setIsActionSheet(false)}
         />
       )}
+      <WarningModal
+        open={openWarningModal}
+        warningText={actionType === ActionType.UPDATE ? '' : undefined}
+        warningMessage={renderWarningMessage}
+        buttonText={profileResponse?.data?.length > 0 ? 'change profile' : 'upload'}
+        onClose={() => setOpenWarningModal(false)}
+        deleteHandler={() => {
+          handleDeleteProfile();
+          actionType !== ActionType.DELETE && pickImage();
+        }}
+      />
     </View>
   );
 };
@@ -233,7 +386,6 @@ const styles = EStyleSheet.create({
     // alignSelf: 'center',
     marginBottom: 10,
     marginTop: 5,
-
   },
   imageMobileStyle: {
     width: '102rem',
@@ -262,5 +414,30 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
     marginLeft: '2rem',
     marginTop: '2rem',
+  },
+  modalContainer: {
+    elevation: 3,
+    shadowColor: '#00000029',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    height: 144,
+    width: 191,
+    borderRadius: 4,
+    marginLeft: 80,
+    marginTop: -14,
+    flexDirection: 'column',
+  },
+  subContainer: {
+    flexDirection: 'row',
+    height: 35,
+    width: '100%',
+    alignItems: 'center',
+    paddingLeft: 10,
   },
 });

@@ -576,7 +576,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         open={toast}
         setToast={() => setToast(false)}
         showButton={false}
-        title={'SUCESS'}
+        title={'SUCCESS'}
         description={'Created memeber successfully'}
       />
     </View>

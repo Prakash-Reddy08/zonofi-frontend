@@ -52,6 +52,7 @@ const Container = (props) => {
       profilePic={userData?.profilePic ?? ''}
       updateUserToServer={updateUserToServer}
       userData={userData}
+      setModal={props.setModal}
     />
   );
 };
