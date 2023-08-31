@@ -247,7 +247,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
       >
         <View>{RenderAppSidebar(navigate)}</View>
         <View style={styles.sideBarBottom}>
-          <Tooltip disabled={useGetLoggedInUserType() === 'cfa'} />
+          <Tooltip disabled={false} />
           <WorkspaceList />
         </View>
       </View>
