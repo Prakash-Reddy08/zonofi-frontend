@@ -98,6 +98,16 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    deleteDocument: builder.query<DocumentResponse[], DocumentRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `workspaces/documents/delete/${workspaceId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
   }),
 });
 
@@ -109,4 +119,5 @@ export const {
   useUploadWorkspaceDocumentsMutation,
   useLazyGetDocumentsQuery,
   useGetDocumentsQuery,
+  useLazyDeleteDocumentQuery,
 } = workspaceApi;

@@ -296,7 +296,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               },
             ]}
             onPress={() => {
-              console.log('teamMember', id, teamInvitesList);
               updateTeamMember(
                 ActionType.SUSPEND_ACCESS,
                 teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
