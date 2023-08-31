@@ -118,10 +118,7 @@ const AppNavigator: React.FC = () => {
 
             {/* ZONO APP CASES */}
             <Route
-              path={
-                ALL_ROUTES.COMMERCE_BASE_ROUTE.path +
-                ALL_ROUTES.CLAIMS_LIST.path
-              }
+              path={ALL_ROUTES.CLAIMS_LIST.path}
               element={
                 <BaseLayout header={true} component={<ClaimsAppWebView />} />
               }
@@ -139,9 +136,7 @@ const AppNavigator: React.FC = () => {
               }
             />
             <Route
-              path={
-                ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.ORDER_LIST.path
-              }
+              path={ALL_ROUTES.ORDER_LIST.path}
               element={
                 <BaseLayout header={true} component={<OrdersAppWebView />} />
               }
