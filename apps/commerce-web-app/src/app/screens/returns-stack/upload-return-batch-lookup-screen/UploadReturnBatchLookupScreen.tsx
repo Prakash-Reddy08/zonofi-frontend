@@ -12,10 +12,12 @@ import {
   CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
+  UploadReturnFileRequest,
   dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedCfa,
   getSelectedCustomerDetails,
+  getSelectedHeadDivision,
   updateHeaderVisible,
   updateSelectedCfa,
   updateSelectedCustomerDetails,
@@ -46,6 +48,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   const [toast, setToast] = useState(false);
   const [ticketCreated, setTicketCreated] = useState(false);
   const [errorMessage, setErrorMessage] = useState<any>('');
+  const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
 
   const navigate = useNavigate();
 
@@ -66,11 +69,12 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
     setRedirectToMapping(true);
     const formData = new FormData();
     formData.append('file', uploadedFileDetails);
-    const params = {
+    const params: UploadReturnFileRequest = {
       customerId: selectedPrincipal.inviteId || selectedCustomer?.id,
       importSource: 'upload',
       parserType: 'C2D_ORDER',
       cfaId: isCfa ? '' : selectedCfa?.id,
+      headDivisionId: isCfa ? '' : selectedHeadDivison?.id
     };
     uploadAPI({
       principalWorkspaceId: selectedPrincipal.sellerId,
@@ -122,7 +126,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
         goBack();
       }
     } else {
-      if (selectedCfa?.name === '') {
+      if (selectedCfa?.name === '' || selectedHeadDivison?.id === '') {
         goBack();
       }
     }

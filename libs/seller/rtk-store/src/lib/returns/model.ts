@@ -343,6 +343,7 @@ export interface UploadReturnFileRequest {
   importSource: string;
   parserType: string;
   cfaId: string;
+  headDivisionId?: string;
 }
 
 export interface UploadReturnFileResponse {

@@ -1,6 +1,7 @@
 import {
   OrderData,
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -39,6 +40,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   handleNavigate,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const DownloadView = ({
     orderId,
@@ -61,6 +63,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             workspaceId: selectedPrincipal?.sellerId,
             orderId,
             fileName: refOrderNumber,
+            customerId: selectedCustomer?.id
           });
         }}
         id={0}

@@ -366,8 +366,16 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             )
         )}
         skuCount={
-          returnLines?.filter((x) => !x.deleted)?.length !== 0
-            ? returnLines?.filter((x) => !x.deleted)?.length.toString()
+          new Set(
+            returnLines
+              ?.filter((x) => !x.deleted)
+              ?.map((product) => product.productVariant.id)
+          ).size !== 0
+            ? new Set(
+                returnLines
+                  ?.filter((x) => !x.deleted)
+                  ?.map((product) => product.productVariant.id)
+              ).size.toString()
             : '-'
         }
         cfaName={returnDetails?.cfaName || selectedCfa?.name || '-'}

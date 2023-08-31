@@ -158,7 +158,7 @@ export const ReturnDetailScreen: React.FC = () => {
 
   useEffect(() => {
     getReturnDetails();
-  }, [selectedPrincipal, returnId, sortBy, sortDirection, customerId, searchTerm, eventType]);
+  }, [selectedPrincipal, returnId, sortBy, sortDirection, customerId]);
 
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
@@ -172,16 +172,11 @@ export const ReturnDetailScreen: React.FC = () => {
         updateLines(response?.data?.lines);
       }
     }
-  }, [response, eventType, appliedFilters]);
+  }, [response, appliedFilters]);
 
   const isLoading = useMemo(
-    () => (eventType !== 'searchTerm' && response?.isLoading) || false,
-    [response?.isLoading, eventType]
-  );
-
-  const searchIsLoading = useMemo(
-    () => (eventType === 'searchTerm' && response?.isLoading) || false,
-    [response?.isLoading, eventType]
+    () => response?.isLoading || false,
+    [response?.isLoading]
   );
 
   const goBack = () => {
@@ -244,7 +239,6 @@ export const ReturnDetailScreen: React.FC = () => {
       updateLines={updateLines}
       updateDetails={updateDetails}
       goBack={goBack}
-      searchIsLoading={searchIsLoading}
     />
   );
 };
