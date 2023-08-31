@@ -104,7 +104,7 @@ export const LedgerScreen: React.FC = () => {
   const [pageSize, setPageSize] = useState(location.state?.pageSize ?? 20);
   const [pageNo, setPageNo] = useState(location.state?.pageNo ?? 1);
   const [sortBy, setSortBy] = useState('transactionDate');
-  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortDirection, setSortDirection] = useState('DESC');
   const [dateSelectionRange, setDateSelectionRange] = useState(
     location.state?.dateSelectionRange ?? defaultDateRange
   );
@@ -112,7 +112,13 @@ export const LedgerScreen: React.FC = () => {
   const ledgerColumnConfig = useAppSelector(getConfigByTableKey('ledger'));
 
   const navigateToPaymentDetails = (id: string) => {
-    navigate(`${location.pathname}/paymentDetails/${id}`);
+    navigate(`${location.pathname}/paymentDetails/${id}`, {
+      state: {
+        pageSize, 
+        pageNo,
+        dateSelectionRange
+      }
+    });
   };
 
   const ledgerSummaryData = useMemo(
@@ -277,7 +283,7 @@ export const LedgerScreen: React.FC = () => {
         fetchSummary(summaryPayload);
       }
     },
-    [searchKey, pageNo, pageSize, appliedFilters, sortBy, sortDirection]
+    [searchKey, pageNo, pageSize, appliedFilters, sortBy, sortDirection, dateSelectionRange]
   );
 
   useEffect(() => {

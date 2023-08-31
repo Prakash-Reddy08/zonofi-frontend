@@ -63,7 +63,7 @@ export const PaymentDetailsScreen: React.FC = () => {
         <Header
           title={Strings.PAYMENT_DETAIL}
           navBack={() => {
-              navigate(goBackPath);
+            navigate(goBackPath, { state: location.state });
           }}
           totalRecords={response?.data?.paymentInvoiceMap?.length ?? 0}
           allowDateFilter={false}
