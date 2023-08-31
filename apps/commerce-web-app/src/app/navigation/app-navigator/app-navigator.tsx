@@ -52,13 +52,7 @@ export const AppNavigator = () => {
     const hasPermission =
       userPermissions &&
       permissions.some((item) => userPermissions.includes(item));
-    console.log(
-      hasPermission,
-      'hasPermission',
-      // userPermissions,
-      permissions,
-      location.pathname
-    );
+
     if (!_.isEmpty(permissions) && !hasPermission) {
       return <Navigate to={'/admin/home'} replace state={{ from: location }} />;
     }

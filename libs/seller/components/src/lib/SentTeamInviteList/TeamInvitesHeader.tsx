@@ -6,7 +6,10 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
+  Image,
+  Alert 
 } from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
@@ -14,6 +17,7 @@ import Popup from 'reactjs-popup';
 import FloatingTextInput from '../FloatingTextInput';
 import SelectDropDown from '../Settings/selectDropDown';
 import _ from 'lodash';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
@@ -72,6 +76,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     useUpdateTeamMemberInviteMutation();
   const [getRoles, rolesResponse] = useLazyGetRolesAndPermissionsQuery();
   const [role, setRole] = useState('');
+  const [isCreated, setIsCreated] = useState(false);
 
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
 
@@ -87,11 +92,26 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     }
   }, [toast]);
 
+  const validateEmail = (email) => {
+    const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
+    return emailPattern.test(email);
+  };
+ 
+    
+  const handleEmailValidation = () => {
+    if (validateEmail(teamDetails.emailAdress)) {
+      return true
+    } else {
+      Alert.alert('Invalid Email', 'Please enter a valid email.');
+      return false
+    }
+  }
+
   useEffect(() => {
     if (
       teamDetails?.fullName?.length > 2 &&
       teamDetails.mobileNumber?.length === 10 &&
-      teamDetails.emailAdress?.length > 5 &&
+      handleEmailValidation() &&
       teamDetails?.employeeCode?.length > 3 &&
       !_.isEmpty(teamDetails?.role) &&
       !_.isEmpty(teamDetails?.type)
@@ -124,21 +144,105 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     }
   };
 
+  const handleCopy = async (text: string) => {
+    Clipboard.setString(text);
+  };
+
   React.useEffect(() => {
     if (updateTeamMemberResponse?.data?.status === 'created') {
-      fetchTeams();
-      setPopupActive(true)
-      setTeamDetails({
-        fullName: '',
-        mobileNumber: '',
-        emailAdress: '',
-        role: '',
-        type: '',
-        employeeCode: '',
-      });
-      setOpenModal(false);
+      // fetchTeams();
+      setPopupActive(true);
+      setIsCreated(true);
+      // setOpenModal(false);
     }
   }, [updateTeamMemberResponse]);
+
+  const renderContent = (header: string, text: string, isIcon: boolean) => {
+    return (
+      <View style={[styles.flexColumn, { marginTop: 13 }]}>
+        <Text
+          style={[
+            {
+              fontSize: 16,
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            },
+          ]}
+        >
+          {header}
+        </Text>
+        <View style={[styles.flexRow]}>
+          <Text
+            style={{
+              color: theme.enableEdit ? theme.text.primary : '#808285',
+              fontSize: 12,
+              marginTop: 2,
+              marginRight: 6,
+            }}
+          >
+            {text}
+          </Text>
+          <TouchableOpacity
+            onPress={() => handleCopy(text)}
+            style={{ height: 20, width: 20, marginTop: 5 }}
+          >
+            {isIcon && (
+              <Image source={{ uri: Z_SVGS.Copy }} style={styles.iconStyles} />
+            )}
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
+  const inviteSuccessPopup = () => {
+    return (
+      <View
+        style={[
+          styles.modalContainer,
+          {
+            backgroundColor: theme?.menu?.background,
+            borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+            height: 330,
+          },
+        ]}
+      >
+        <Text
+          style={[
+            {
+              fontSize: 16,
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            },
+          ]}
+        >
+          You have successfully created member
+        </Text>
+        <Text
+          style={{
+            color: theme.enableEdit ? theme.text.primary : '#808285',
+            fontSize: 12,
+            marginTop: 2,
+          }}
+        >
+          Share the below credentials with your team member to access the
+          PharmConnect.
+        </Text>
+        {renderContent('Login URL', 'https://app.pharmconnect.com', true)}
+        {renderContent(
+          'Mobile Number (Login Id)',
+          teamDetails.mobileNumber,
+          true
+        )}
+        {renderContent(
+          'Email Address (Login Id)',
+          teamDetails.emailAdress,
+          true
+        )}
+        {renderContent('Role', teamDetails.role, false)}
+      </View>
+    );
+  };
 
   const renderButton = (text: string, height: number, width: number) => {
     const gradientColor = saveActive
@@ -447,12 +551,25 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           }
           open={openModal}
           onOpen={() => setOpenModal(true)}
-          onClose={() => setOpenModal(false)}
+          onClose={() => {
+            setOpenModal(false);
+            if (isCreated) {
+              setIsCreated(false);
+              setTeamDetails({
+                fullName: '',
+                mobileNumber: '',
+                emailAdress: '',
+                role: '',
+                type: '',
+                employeeCode: '',
+              });
+            }
+          }}
           closeOnDocumentClick={popupActive}
           position={['bottom right', 'bottom left', 'top center']}
           contentStyle={{ zIndex: 420000 }}
         >
-          {renderTeamInvitesPopup()}
+          {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
         </Popup>
       </View>
       <Toast
@@ -566,5 +683,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.manatee.color,
+  },
+  iconStyles: {
+    width: 13,
+    height: 16,
   },
 });

@@ -582,10 +582,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           mode: `new`,
         };
         navigate({
-          pathname:
-            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(
-              selectedPrincipal.spaceName
-            ) + ALL_ROUTES.CLAIMS_LIST.path,
+          pathname: ALL_ROUTES.CLAIMS_LIST.method(selectedPrincipal.spaceName),
           search: `?${createSearchParams(params)}`,
         });
       }}

@@ -30,6 +30,6 @@ export const customerHeaderNavigationMap = (connectedPOD) => [
   {
     text: 'Cheque Book',
     navigationProps: ALL_ROUTES.CHEQUE_BOOK,
-    disabled: connectedPOD === 'pharmConnect',
+    disabled: true,
   },
 ];
