@@ -90,7 +90,7 @@ const SkuCodeAndProductTitleCell = ({
           <Text
             style={{
               color: theme.table.underline,
-              textDecorationLine: 'underline',
+              // textDecorationLine: 'underline',
             }}
           >
             {skuCode}
@@ -282,7 +282,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
               productTitle={product.productTitle}
               adjustments={product.adjustments}
               navigate={() => {
-                onOpenDrawer(product.productVariantId);
+                // onOpenDrawer(product.productVariantId);
               }}
             />
           ),
