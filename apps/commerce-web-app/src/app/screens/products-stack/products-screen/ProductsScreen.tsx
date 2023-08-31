@@ -471,7 +471,7 @@ export const ProductsScreen: React.FC = () => {
 
   const headerRight: HeaderFeatures[] =
     selectedTab === 1
-      ? []
+      ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
       : ['search', 'filter', 'break', 'pagination'];
@@ -544,12 +544,14 @@ export const ProductsScreen: React.FC = () => {
               sales: salesView || cfaView,
             }}
             search={{
-              searchData: productSearchResponse?.data?.products,
-              handleKeyEnter: handleKeyEnter,
+              searchData:
+                selectedTab === 0 ? productSearchResponse?.data?.products : [],
+              handleKeyEnter: selectedTab === 0 ? handleKeyEnter : () => {},
               renderSearchCard: renderSearchCard,
-              showSearchCard: showSearchCard,
+              showSearchCard: selectedTab === 0 ? showSearchCard : false,
               isLoading: productSearchResponse?.isLoading,
               placeholderText: 'Search by Product Name, SKU Code',
+              searchKeyboardHandler: false,
             }}
             iconViewColor={theme.table.linearGradient.primary}
           />
