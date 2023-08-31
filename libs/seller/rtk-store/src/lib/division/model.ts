@@ -19,6 +19,7 @@ export interface Division {
   stateId: any;
   numberOfCustomer: number;
   state?: DivisionState;
+  headDivision: { name: string; code: string };
 }
 
 export interface DivisionState {
