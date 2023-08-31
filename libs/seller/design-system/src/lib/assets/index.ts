@@ -94,7 +94,7 @@ import InvoiceGreen from './svgs/invoicegreen.svg';
 import Team from './svgs/team.svg';
 import TeamGrey from './svgs/teamGrey.svg';
 import Warning from './svgs/warningSymbol.svg';
-
+import Delete from './svgs/Delete.svg'
 import PharmarackLogo from './svgs/pharmarackLogo.svg';
 import PharmarackHorizontal from './svgs/pharmarackHorizontal.svg';
 import PharmarackVertical from './svgs/pharmarackVertical.svg';
@@ -111,6 +111,7 @@ import Free from './svgs/Free.svg';
 import Offer from './svgs/offer.svg';
 import PencilIcon from './svgs-module/pencil';
 import DeleteIcon from './svgs/deleteicon.svg';
+import DeleteIcon_ from './svgs/deleteicon1.svg';
 import WalletIcon from './svgs/walletIcon.svg';
 import NetBankingIcon from './svgs/netBankingIcon.svg';
 import CreditCardIcon from './svgs/creditCardIcon.svg';
@@ -251,7 +252,9 @@ export const Z_SVGS = {
   DivisionsIcon: DivisionsIcon,
   DivisionActive: DivisionActive,
   UserAccessActive: UserAccessActive,
-  FileGreen: FileGreen
+  FileGreen: FileGreen,
+  Delete: Delete,
+  DeleteIcon_: DeleteIcon_
 };
 
 export const Z_PNGS = {
