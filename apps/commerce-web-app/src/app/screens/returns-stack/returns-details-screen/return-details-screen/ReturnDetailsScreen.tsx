@@ -186,7 +186,7 @@ export const ReturnDetailScreen: React.FC = () => {
     dispatch(updateSearchActive(false));
 
 
-    const navigationData = navigateByUserType(loggedInUserType, selectedPrincipal.spaceName, location, 'RETURNS_LIST');
+    const navigationData = navigateByUserType(loggedInUserType, [selectedPrincipal.spaceName], location, 'RETURNS_LIST');
 
     if (navigationData) {
       navigate(navigationData.route, { state: navigationData.state });
