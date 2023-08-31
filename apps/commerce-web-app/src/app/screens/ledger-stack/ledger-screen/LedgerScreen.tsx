@@ -385,7 +385,7 @@ export const LedgerScreen: React.FC = () => {
       heading: 'Debited',
       value: getFormattedAmount(
         (isCfaOrPrincipalView
-          ? ledgerSummaryData.creditAmount
+          ? ledgerSummaryData?.creditAmount
           : ledgerSummaryData?.debitAmount) ?? 0
       ),
       color: colors.mariGold.color,
@@ -394,7 +394,7 @@ export const LedgerScreen: React.FC = () => {
       heading: 'Credited',
       value: getFormattedAmount(
         (isCfaOrPrincipalView
-          ? ledgerSummaryData.debitAmount
+          ? ledgerSummaryData?.debitAmount
           : ledgerSummaryData?.creditAmount) ?? 0
       ),
       color: colors.middleGreen.color,
