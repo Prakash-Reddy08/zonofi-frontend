@@ -99,7 +99,6 @@ export const LedgerScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const params = useParams();
-  const userType = useGetLoggedInUserType();
   const [openModal, setOpenModal] = useState(false);
   const [pageSize, setPageSize] = useState(location.state?.pageSize ?? 20);
   const [pageNo, setPageNo] = useState(location.state?.pageNo ?? 1);
@@ -110,14 +109,14 @@ export const LedgerScreen: React.FC = () => {
   );
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const ledgerColumnConfig = useAppSelector(getConfigByTableKey('ledger'));
-
+  const isCfaOrPrincipalView = useGetLoggedInUserType() !== 'distributor';
   const navigateToPaymentDetails = (id: string) => {
     navigate(`${location.pathname}/paymentDetails/${id}`, {
       state: {
-        pageSize, 
+        pageSize,
         pageNo,
-        dateSelectionRange
-      }
+        dateSelectionRange,
+      },
     });
   };
 
@@ -283,7 +282,15 @@ export const LedgerScreen: React.FC = () => {
         fetchSummary(summaryPayload);
       }
     },
-    [searchKey, pageNo, pageSize, appliedFilters, sortBy, sortDirection, dateSelectionRange]
+    [
+      searchKey,
+      pageNo,
+      pageSize,
+      appliedFilters,
+      sortBy,
+      sortDirection,
+      dateSelectionRange,
+    ]
   );
 
   useEffect(() => {
@@ -344,17 +351,31 @@ export const LedgerScreen: React.FC = () => {
     }
   }, [summaryResponse]);
 
-  const cards = [
-    {
-      heading: ledgerSummaryData?.closingBalance < 0 ? 'To Receive' : 'To Pay',
+  const firstCardConfig = useMemo(() => {
+    const heading = isCfaOrPrincipalView
+      ? ledgerSummaryData?.closingBalance > 0
+        ? 'To Receive'
+        : 'To Pay'
+      : ledgerSummaryData?.closingBalance < 0
+      ? 'To Receive'
+      : 'To Pay';
+
+    const color =
+      heading === 'To Receive'
+        ? colors.middleGreen.color
+        : theme.orderStatusTags.cancelled.text;
+
+    return {
+      heading,
       value: getFormattedAmount(
         Math.abs(ledgerSummaryData?.closingBalance ?? 0)
       ),
-      color:
-        ledgerSummaryData?.closingBalance < 0
-          ? colors.middleGreen.color
-          : theme.orderStatusTags.cancelled.text,
-    },
+      color,
+    };
+  }, [ledgerSummaryData, isCfaOrPrincipalView, theme]);
+
+  const cards = [
+    firstCardConfig,
     {
       heading: 'Opening Balance',
       value: getFormattedAmount(ledgerSummaryData?.openingBalance ?? 0),
@@ -362,12 +383,20 @@ export const LedgerScreen: React.FC = () => {
     },
     {
       heading: 'Debited',
-      value: getFormattedAmount(ledgerSummaryData?.debitAmount ?? 0),
+      value: getFormattedAmount(
+        (isCfaOrPrincipalView
+          ? ledgerSummaryData.creditAmount
+          : ledgerSummaryData?.debitAmount) ?? 0
+      ),
       color: colors.mariGold.color,
     },
     {
       heading: 'Credited',
-      value: getFormattedAmount(ledgerSummaryData?.creditAmount ?? 0),
+      value: getFormattedAmount(
+        (isCfaOrPrincipalView
+          ? ledgerSummaryData.debitAmount
+          : ledgerSummaryData?.creditAmount) ?? 0
+      ),
       color: colors.middleGreen.color,
     },
   ];
@@ -496,9 +525,7 @@ export const LedgerScreen: React.FC = () => {
               response.data?.partyAccountBook ||
               ledgerTransactionResponse?.data?.records
             }
-            isSales={
-              checkRouteType(principalWorkspaceDetails?.type) === 'sales'
-            }
+            isSales={isCfaOrPrincipalView}
             setSortBy={setSortBy}
             sortDirection={sortDirection}
             setSortDirection={setSortDirection}
