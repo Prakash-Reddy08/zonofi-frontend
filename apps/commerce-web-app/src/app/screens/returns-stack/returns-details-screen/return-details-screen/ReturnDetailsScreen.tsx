@@ -146,10 +146,8 @@ export const ReturnDetailScreen: React.FC = () => {
         sortBy: sortBy,
         sortDirection: sortDirection,
         includeComments: true,
+        searchKeyword: searchTerm
       };
-      if (searchTerm && searchTerm.length > 2) {
-        body = { ...body, searchKeyword: searchTerm };
-      }
       fetch({
         workSpaceId: selectedPrincipal?.sellerId,
         body,
@@ -160,12 +158,13 @@ export const ReturnDetailScreen: React.FC = () => {
 
   useEffect(() => {
     getReturnDetails();
-  }, [selectedPrincipal, returnId, sortBy, sortDirection, customerId]);
+  }, [selectedPrincipal, returnId, sortBy, sortDirection, customerId, searchTerm, eventType]);
 
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
       if (eventType === 'searchTerm') {
         setSearchDetails(response?.data);
+        return
       } else {
         updateDetails(response?.data);
       }
@@ -177,6 +176,11 @@ export const ReturnDetailScreen: React.FC = () => {
 
   const isLoading = useMemo(
     () => (eventType !== 'searchTerm' && response?.isLoading) || false,
+    [response?.isLoading, eventType]
+  );
+
+  const searchIsLoading = useMemo(
+    () => (eventType === 'searchTerm' && response?.isLoading) || false,
     [response?.isLoading, eventType]
   );
 
@@ -214,7 +218,7 @@ export const ReturnDetailScreen: React.FC = () => {
     }
   }, [location]);
 
-  return _.isNaN(returnId) || isEdit ? (
+  return isEdit ? (
     <ManualReturnScreen
       isEdit={isEdit}
       setIsEdit={setIsEdit}
@@ -240,6 +244,7 @@ export const ReturnDetailScreen: React.FC = () => {
       updateLines={updateLines}
       updateDetails={updateDetails}
       goBack={goBack}
+      searchIsLoading={searchIsLoading}
     />
   );
 };

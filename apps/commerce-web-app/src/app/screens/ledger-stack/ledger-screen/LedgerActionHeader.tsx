@@ -128,6 +128,7 @@ export const LedgerActionHeader: React.FC<Props> = ({
                     startDate={dateSelectionRange?.startDate}
                     endDate={dateSelectionRange?.endDate}
                     setDateSelectionRange={setDateSelectionRange}
+                    isGlobal={false}
                   />
                 )
               }

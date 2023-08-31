@@ -59,7 +59,7 @@ export type permissions =
   | 'po_write'
   | '';
 
-export const ALL_ROUTES: allRoutesType = {
+export const ALL_ROUTES: any = {
   HOME_PAGE: { path: '/admin/home', permissions: ['po_write'] },
   REPORTS_PAGE: { path: '/admin/reports', permissions: [] },
   SELECT_PRINCIPAL_PAGE: {
@@ -67,9 +67,6 @@ export const ALL_ROUTES: allRoutesType = {
     permissions: [],
   },
   COMMERCE_BASE_ROUTE: { path: '/admin/principal/:principal', permissions: [] },
-
-  ORDER_LIST: { path: '/order', permissions: [] },
-  CLAIMS_LIST: { path: '/claims', permissions: [] },
 
   /// Commerce END
   COMMUNICATION_BASE_ROUTE: { path: '/admin/communication', permissions: [] },
@@ -156,13 +153,27 @@ export const ALL_ROUTES: allRoutesType = {
   },
   INVOICE_HELP: { path: '/admin/payments/invoiceHelp', permissions: [] },
   EKYC_DETAILS: { path: '/admin/payments/ekyc/ekycDetails', permissions: [] },
+  ORDER_LIST: {
+    path: '/admin/principal/:principal/order',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/order`,
+    permissions: ['order_read'],
+  },
+  CLAIMS_LIST: {
+    path: '/admin/principal/:principal/claims',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/claims`,
+    permissions: ['claim_read'],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
   LEDGERS_PAYMENT_DETAILS: {
     path: '/admin/principal/:principal/ledgers/paymentDetails/:paymentId',
     method: (id: any, principalName: string) =>
-      `/admin/principal/${principalName.split(' ').join('-')}/ledgers/paymentDetails/${id}`,
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/ledgers/paymentDetails/${id}`,
     permissions: ['ledger_write'],
   },
 
@@ -190,6 +201,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName.split(' ').join('-')}/orders`,
     permissions: ['order_read'],
   },
+
   ORDERS_VIEW_DETAILS: {
     path: '/admin/principal/:principal/orders/:id',
     method: (id: number, principalName: string) =>
