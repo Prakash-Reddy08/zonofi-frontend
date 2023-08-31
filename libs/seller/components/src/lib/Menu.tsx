@@ -131,7 +131,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
 
           <View style={styles.tag}>
             <Text style={[fonts.regular, { color: '#5E9A75', fontSize: 10 }]}>
-              {user?.workspaceRoles?.length > 0 ? user.workspaceRoles[0] : ''}
+              {user?.workspaceRoles?.length > 0 ? user.workspaceRoles[0] === 'adm' ? 'Admin' : user.workspaceRoles[0] : ''}
             </Text>
           </View>
         </View>
