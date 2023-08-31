@@ -332,6 +332,7 @@ export const OrderDetailsScreen: React.FC = () => {
     downloadOrderDetails({
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
+      customerId: selectedCustomer?.id
     });
   };
 

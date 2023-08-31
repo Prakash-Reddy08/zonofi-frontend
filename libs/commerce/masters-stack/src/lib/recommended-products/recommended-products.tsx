@@ -195,15 +195,20 @@ export const RecommendedProducts = ({
   );
 
   useEffect(() => {
-    console.log('searching products')
-    if (searchTerm && searchTerm?.length > 1 && inputData?.length !== 0) {
-      let tempData = cloneDeep(inputData);
-      tempData?.filter(
-        (item) =>
-          item?.skuCode?.includes(searchTerm) ||
-          item?.productTitle?.includes(searchTerm)
+    if (
+      searchTerm &&
+      searchTerm?.length > 1 &&
+      productsResponse.data?.recommendedProducts?.length !== 0
+    ) {
+      setInputData(
+        productsResponse.data?.recommendedProducts?.filter(
+          (item) =>
+            item?.skuCode?.toLowerCase()?.includes(searchTerm) ||
+            item?.productTitle?.toLowerCase()?.includes(searchTerm)
+        ) ?? []
       );
-      setInputData(tempData);
+    } else if (searchTerm?.length === 0) {
+      setInputData(productsResponse.data?.recommendedProducts ?? []);
     }
   }, [searchTerm]);
 

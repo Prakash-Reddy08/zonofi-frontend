@@ -54,7 +54,6 @@ interface OtherReturnDetailsScreenProps {
   updateDetails?: (newStatus: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
   goBack: () => void;
-  searchIsLoading: boolean;
 }
 
 export const OtherReturnDetailsScreen: React.FC<
@@ -72,8 +71,7 @@ export const OtherReturnDetailsScreen: React.FC<
   returnLines,
   updateDetails,
   updateLines,
-  goBack,
-  searchIsLoading
+  goBack
 }) => {
     const currentTheme = useContext(ThemeContext);
     const { theme } = currentTheme;
@@ -92,6 +90,7 @@ export const OtherReturnDetailsScreen: React.FC<
 
     //RTK Store
     const searchTerm = useAppSelector(getSearchKey);
+    const [filteredData, setFilteredData] = useState<CreateReturnData[]>(returnLines);
 
     const columnConfig = UseTableConfigSelector('ReturnDetails');
     const appliedFilters = useAppSelector(getAppliedFilters);
@@ -103,18 +102,24 @@ export const OtherReturnDetailsScreen: React.FC<
     };
 
     useEffect(() => {
-      if (searchTerm.length === 0) {
-        setShowSearchCard(false);
+      if (searchTerm && searchTerm?.length > 0 && returnLines?.length !== 0) {
+        setFilteredData(
+          returnLines?.filter(
+            (item) =>
+            item?.productVariant?.name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+            item?.productVariant?.sku?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+            item?.selectedBatch?.batchCode?.toLowerCase()?.includes(searchTerm?.toString()) ||
+            item?.selectedInvoice?.invoiceNumber?.toLowerCase()?.includes(searchTerm?.toString()) 
+          )
+        );
+      } else if (searchTerm?.length === 0) {
+        setFilteredData(returnLines);
       }
-    }, [appliedFilters, searchTerm]);
+    }, [searchTerm]);
 
     useEffect(() => {
-      setShowSearchCard(true);
-      if (searchTerm) {
-        setEventType('searchTerm');
-      }
-      setIsSearchShow(false);
-    }, [searchTerm]);
+      setFilteredData(returnLines);
+    }, [returnLines]);
 
     const renderReturnDetailsSearchCard = (item: any, searchKey: string) => {
       return (
@@ -128,7 +133,11 @@ export const OtherReturnDetailsScreen: React.FC<
           productSku={item?.productVariant?.sku ?? '-'}
           expiryDate={moment(item?.expiryDate).format('DD/MM/YYYY')}
           pts={getFormattedAmount(Number(item?.unitPrice))}
-          category={(item?.category === 'E' || item?.category === 'expired' ? 'Expired' : 'Not Expired') ?? '-'}
+          category={
+            (item?.category === 'E' || item?.category === 'expired'
+              ? 'Expired'
+              : 'Not Expired') ?? '-'
+          }
           orderedQty={item?.quantity}
           enableDivider={true}
         />
@@ -189,15 +198,14 @@ export const OtherReturnDetailsScreen: React.FC<
                   ],
                 }}
                 search={{
-                  renderSearchCard: renderReturnDetailsSearchCard,
-                  searchData: searchData?.lines,
-                  handleKeyEnter: handleKeyEnter,
-                  showSearchCard: showSearchCard,
-                  isLoading: searchIsLoading,
-                  onCancelSearch: () => setEventType(''),
+                  renderSearchCard: null,
+                  searchData: [],
+                  handleKeyEnter: () => {},
+                  showSearchCard: false,
+                  onCancelSearch: () => {},
                   placeholderText:
                     'Search by Batch Number, Product Title, SKU Code and Invoice Number',
-
+                  searchKeyboardHandler: false
                 }}
               />
               <AppliedSmartFilterView />
@@ -213,7 +221,7 @@ export const OtherReturnDetailsScreen: React.FC<
                   </View>
                 ) : !_.isEmpty(returnDetails?.lines) ? (
                   <ReturnsDetailsList
-                    data={returnLines}
+                    data={filteredData}
                     status={returnDetails?.status}
                     isCfa={loggedInUserType === 'cfa'}
                     isPrincipal={loggedInUserType === 'principal'}
