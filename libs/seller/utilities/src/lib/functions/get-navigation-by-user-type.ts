@@ -7,7 +7,7 @@ export const useNavigateByUserType = () => {
   const navigateByUserType = useCallback(
     (
       loggedInUserType: 'principal' | 'distributor' | 'cfa',
-      selectedPrincipal: string,
+      params: any[],
       location: any,
       routeKey: string
     ): any => {
@@ -24,8 +24,8 @@ export const useNavigateByUserType = () => {
       if (loggedInUserType === 'distributor') {
         const routeMethod = routeObj[routeKey]?.method;
         if (!routeMethod) return null;
-
-        route = selectedPrincipal ? routeMethod(selectedPrincipal) : routeMethod();
+        const cleanedParams = params?.filter(param => param !== undefined && param !== '');
+        route = routeMethod(...cleanedParams);
       }
 
       if (!route) return null;
