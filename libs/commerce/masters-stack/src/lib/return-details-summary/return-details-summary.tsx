@@ -167,6 +167,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             type={source ?? 'manual'}
             category="Return"
             fileDateTime={createdAt}
+            showInfo={!_.isEmpty(createdAt)}
           />
         </View>
       ),
