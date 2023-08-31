@@ -22,6 +22,7 @@ import {
   FetchReturnOrderDetailsResponse,
   CreateReturnData,
   ReturnOrderLine,
+  getSearchActive,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -53,6 +54,7 @@ interface OtherReturnDetailsScreenProps {
   updateDetails?: (newStatus: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
   goBack: () => void;
+  searchIsLoading: boolean;
 }
 
 export const OtherReturnDetailsScreen: React.FC<
@@ -71,6 +73,7 @@ export const OtherReturnDetailsScreen: React.FC<
   updateDetails,
   updateLines,
   goBack,
+  searchIsLoading
 }) => {
     const currentTheme = useContext(ThemeContext);
     const { theme } = currentTheme;
@@ -125,7 +128,7 @@ export const OtherReturnDetailsScreen: React.FC<
           productSku={item?.productVariant?.sku ?? '-'}
           expiryDate={moment(item?.expiryDate).format('DD/MM/YYYY')}
           pts={getFormattedAmount(Number(item?.unitPrice))}
-          category={(item?.category === 'expired' ? 'Expired' : 'Not Expired') ?? '-'}
+          category={(item?.category === 'E' || item?.category === 'expired' ? 'Expired' : 'Not Expired') ?? '-'}
           orderedQty={item?.quantity}
           enableDivider={true}
         />
@@ -190,7 +193,8 @@ export const OtherReturnDetailsScreen: React.FC<
                   searchData: searchData?.lines,
                   handleKeyEnter: handleKeyEnter,
                   showSearchCard: showSearchCard,
-                  isLoading: isLoading,
+                  isLoading: searchIsLoading,
+                  onCancelSearch: () => setEventType(''),
                   placeholderText:
                     'Search by Batch Number, Product Title, SKU Code and Invoice Number',
 

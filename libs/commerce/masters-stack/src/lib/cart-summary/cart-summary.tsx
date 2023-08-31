@@ -267,7 +267,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         },
         isRecommended && {
           paddingLeft: 10,
-          paddingRight: 25,
+          paddingRight: 15,
           backgroundColor: theme.table.linearGradient.primary,
         },
       ]}

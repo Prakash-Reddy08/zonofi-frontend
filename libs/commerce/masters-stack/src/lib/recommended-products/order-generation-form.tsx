@@ -264,14 +264,14 @@ export const OrderGenerationForm = ({
           },
         ]}
         outerStyle={{
-          width: '10%',
+          // width: 200,
         }}
         style={{
           alignItems: 'center',
           justifyContent: 'center',
           height: 50,
-          marginRight: 10,
-          // width: 168,
+          // marginRight: 10,
+          width: 170,
           borderRadius: 6,
         }}
       />
