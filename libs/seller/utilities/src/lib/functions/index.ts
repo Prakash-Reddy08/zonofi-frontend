@@ -10,3 +10,4 @@ export * from './get-logged-in-user-type';
 export * from './get-connected-pod';
 export * from './returns-helpers';
 export * from './get-is-user-permitted';
+export * from './get-navigation-by-user-type';

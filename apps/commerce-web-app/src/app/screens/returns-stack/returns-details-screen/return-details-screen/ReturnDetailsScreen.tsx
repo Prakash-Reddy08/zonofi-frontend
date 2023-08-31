@@ -21,6 +21,7 @@ import _ from 'lodash';
 import {
   getGroupedReturnsData,
   useGetLoggedInUserType,
+  useNavigateByUserType,
 } from '@zonofi/seller-utilities';
 import {
   ALL_ROUTES,
@@ -40,6 +41,8 @@ export const ReturnDetailScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
   const loggedInUserType = useGetLoggedInUserType();
+  const navigateByUserType = useNavigateByUserType();
+
 
   const [fetch, response] = useGetReturnDetailsMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -181,25 +184,12 @@ export const ReturnDetailScreen: React.FC = () => {
     dispatch(updateHeaderVisible(true));
     dispatch(updateSearchKeyList([]));
     dispatch(updateSearchActive(false));
-    if (loggedInUserType === 'principal') {
-      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST, {
-        state: { ...location.state, parentPath: location.pathname },
-      });
-    } else if (!selectedPrincipal?.isCfa) {
-      const selectedPrincipalName = selectedPrincipal?.spaceName;
-      selectedPrincipalName &&
-        navigate(
-          CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(
-            selectedPrincipalName
-          ),
-          {
-            state: { ...location.state, parentPath: location.pathname },
-          }
-        );
-    } else {
-      navigate(CFA_COMMERCE_APP_ROUTES.RETURNS_LIST, {
-        state: { ...location.state, parentPath: location.pathname },
-      });
+
+
+    const navigationData = navigateByUserType(loggedInUserType, [selectedPrincipal.spaceName], location, 'RETURNS_LIST');
+
+    if (navigationData) {
+      navigate(navigationData.route, { state: navigationData.state });
     }
   };
 
