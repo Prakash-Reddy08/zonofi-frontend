@@ -606,7 +606,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       <ConfirmationModal
         open={openConfirmationModal}
         onClose={() => setOpenConfirmationModal(false)}
-        onCheckout={confirmation?.function}
+        onCheckout={() => {
+          setOpenConfirmationModal(false);
+          confirmation?.function();
+        }}
         isLoading={false}
         confirmMessage={<Text>{confirmation?.message}</Text>}
       />
