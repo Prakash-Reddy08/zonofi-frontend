@@ -123,6 +123,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   columnConfig,
   fetchTeams,
 }) => {
+  const [selectedTab, setSelectedTab] = useState(0);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [selectedDivisionId, setSelectedDivisionId] = useState('');
@@ -264,16 +265,27 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           ]}
         >
           {isDivisions && (
-            <View style={[styles.subContainer, { paddingVertical: 8 }]}>
-              <Text
-                style={{
-                  color: theme.enableEdit ? theme.input.label : '#1D1D22',
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-              >
-                Assign Divisions
-              </Text>
+            <TouchableOpacity onPress={() => {
+              setSelectedMember(
+                teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+              );
+              setSelectedTab(1)
+              setOpenOptionsId('');
+              setModal(true);
+
+            }}>
+               <View style={[styles.subContainer, { paddingVertical: 8 }]}>
+                <Text
+                  style={{
+                    color: theme.enableEdit ? theme.input.label : '#1D1D22',
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                >
+                  Assign Divisions
+                </Text>
             </View>
+            </TouchableOpacity>
+           
           )}
 
           <View
@@ -506,6 +518,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 setSelectedMember(
                   teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
                 );
+                setSelectedTab(1)
                 setModal(true);
               }}
             >
@@ -539,17 +552,26 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             />
             <View style={[styles.flexColumn, { marginLeft: 4 }]}>
               <View style={styles.flexRow}>
-                <Text
-                  style={[
-                    styles.title,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    },
-                  ]}
+                <TouchableOpacity
+                  onPress={() => {
+                    setSelectedMember(item);
+                    setModal(true);
+                  }}
                 >
-                  {titleTruncate(item?.name, 16) ?? 'NA'}
-                </Text>
+                  <Text
+                    style={[
+                      styles.title,
+                      {
+                        color: theme.table.underline,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        textDecorationLine: 'underline',
+                      },
+                    ]}
+                  >
+                    {titleTruncate(item?.name, 16) ?? 'NA'}
+                  </Text>
+                </TouchableOpacity>
+
                 {renderStatus(item?.inviteStatus)}
               </View>
               <View style={styles.flexRow}>
@@ -624,6 +646,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         onClose={() => setModal(false)}
         teamMember={selectedTeamMember}
         fetchTeams={fetchTeams}
+        selectedTab={selectedTab}
+        setSelectedTab={setSelectedTab}
       />
       <Toast
         open={toast}

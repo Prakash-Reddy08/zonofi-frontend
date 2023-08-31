@@ -12,6 +12,8 @@ export interface WarningModalProps {
   warningMessage: JSX.Element;
   deleteHandler: () => void;
   isLoading?: boolean;
+  buttonText?: string;
+  warningText?: string | undefined;
 }
 
 export const WarningModal: React.FC<WarningModalProps> = ({
@@ -19,7 +21,9 @@ export const WarningModal: React.FC<WarningModalProps> = ({
   onClose,
   warningMessage,
   deleteHandler,
-  isLoading
+  isLoading,
+  buttonText,
+  warningText
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -54,7 +58,8 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                   marginBottom: 12,
                 }}
               >
-                Warning
+
+                {warningText ? warningText : 'Warning'}
               </Text>
               <Text
                 style={{
@@ -99,7 +104,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
             />
             <Button
               variant="plain"
-              text="Delete"
+              text={buttonText ? buttonText : "Delete"}
               outerStyle={{ width: '49%' }}
               style={{
                 borderRadius: 6,

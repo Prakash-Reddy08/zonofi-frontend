@@ -59,6 +59,8 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     role: teamMember.userRole,
     type: teamMember.userType,
   });
+  const [isEmailEdit, setIsEmailEdit] = useState(false)
+  const [isMobileEdit, setIsMobileEdit] = useState(false)
   const userTypeOptions = ['CFA', 'Sales'];
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
   const pickImage = async () => {
@@ -79,7 +81,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
 
   React.useEffect(() => {
     if (
-      teamDetails?.fullName?.length > 2 &&
+      teamDetails?.fullName?.length > 1 &&
       teamDetails.mobileNumber?.length >= 10 &&
       teamDetails.emailAdress?.length > 5 &&
       !_.isEmpty(teamDetails?.role) &&
@@ -292,14 +294,14 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               styles.inputContainerStyle,
               {
                 width: '90%',
-                borderColor: isEdit ? theme.input.border : 'transparent',
+                borderColor: isMobileEdit ? theme.input.border : 'transparent',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               },
             ]}
             placeholderTextstyle={[
               styles.placeholderTextstyle,
               {
-                color: isEdit ? theme.input.placeHolder : '#808285',
+                color: isMobileEdit ? theme.input.placeHolder : '#808285',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               },
             ]}
@@ -311,7 +313,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             ]}
             // placeHolderText="Enter Mobile Number"
             title="Mobile Number"
-            disabled={!isEdit}
+            disabled={!isMobileEdit}
             editable={true}
             keyboardType="numeric"
             value={teamDetails?.mobileNumber ?? ''}
@@ -321,7 +323,9 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             titleActiveSize={14}
             titleInActiveSize={18}
           />
-          <Z_SVGS.PencilIcon />
+          <TouchableOpacity onPress={() => setIsMobileEdit(true)}>
+            <Z_SVGS.PencilIcon />
+          </TouchableOpacity>
         </View>
         <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
           <FloatingTextInput
@@ -329,14 +333,14 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               styles.inputContainerStyle,
               {
                 width: '90%',
-                borderColor: isEdit ? theme.input.border : 'transparent',
+                borderColor: isEmailEdit ? theme.input.border : 'transparent',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               },
             ]}
             placeholderTextstyle={[
               styles.placeholderTextstyle,
               {
-                color: isEdit ? theme.input.placeHolder : '#808285',
+                color: isEmailEdit? theme.input.placeHolder : '#808285',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               },
             ]}
@@ -349,14 +353,17 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             // placeHolderText="Enter Email Address"
             title="Email Address"
             value={teamDetails?.emailAdress ?? ''}
-            disabled={!isEdit}
+            disabled={!isEmailEdit}
             onChangeText={(v) =>
               setTeamDetails({ ...teamDetails, emailAdress: v })
             }
             titleActiveSize={14}
             titleInActiveSize={18}
           />
-          <Z_SVGS.PencilIcon />
+          <TouchableOpacity onPress={() => setIsEmailEdit(true)}>
+            <Z_SVGS.PencilIcon />
+          </TouchableOpacity>
+  
         </View>
       </View>
       <View style={styles.button}>
