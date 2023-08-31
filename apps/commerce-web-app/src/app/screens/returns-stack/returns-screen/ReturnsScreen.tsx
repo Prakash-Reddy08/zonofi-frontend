@@ -4,7 +4,6 @@ import {
   CfaSelectionModal,
   CommonHeaderButtonDropdown,
   ReturnsAllList,
-  ReturnsDraftsList,
   SummaryCardHeader,
   ReturnorderSearchCard,
 } from '@zonofi/commerce-masters-stack';
@@ -546,31 +545,8 @@ export const ReturnsScreen: React.FC = () => {
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
             </View>
-          ) : selectedTab === 0 ? (
-            !_.isEmpty(allReturns?.returnOrders) ? (
-              <ReturnsAllList
-                data={allReturns?.returnOrders}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                columnConfig={returnsAllColumnConfig}
-                handleNavigate={handleNavigate}
-              />
-            ) : (
-              <EmptyView
-                image={SVGS.NoProducts}
-                header={
-                  isSearchShow
-                    ? 'No matching Returns for the applied filter.'
-                    : !filterEmpty
-                    ? 'You are yet to submit any returns, to file returns please click on return order.'
-                    : 'No matching returns for the applied filter.'
-                }
-                subHeader={''}
-              />
-            )
           ) : !_.isEmpty(allReturns?.returnOrders) ? (
-            <ReturnsDraftsList
+            <ReturnsAllList
               data={allReturns?.returnOrders}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
@@ -583,10 +559,10 @@ export const ReturnsScreen: React.FC = () => {
               image={SVGS.NoProducts}
               header={
                 isSearchShow
-                  ? 'No matching Drafts for the applied filter.'
-                  : !filterEmptyDraft
+                  ? 'No matching Returns for the applied filter.'
+                  : !filterEmpty
                   ? 'You are yet to submit any returns, to file returns please click on return order.'
-                  : 'No matching drafts for the applied filter.'
+                  : 'No matching returns for the applied filter.'
               }
               subHeader={''}
             />

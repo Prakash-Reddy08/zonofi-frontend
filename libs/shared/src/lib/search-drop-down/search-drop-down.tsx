@@ -25,6 +25,7 @@ export interface SearchDropDownProps {
   disableSearch?: boolean;
   backgroundColor?: string;
   borderless?: boolean;
+  error?: string;
 }
 
 export const SearchDropDown: React.FC<SearchDropDownProps> = ({
@@ -35,6 +36,7 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   disableSearch = false,
   backgroundColor,
   borderless = false,
+  error,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -217,6 +219,17 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
           )
         ) : null}
       </TouchableOpacity>
+      {error && error?.length && (
+        <Text
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: 8,
+            color: theme.status.danger,
+          }}
+        >
+          {error}
+        </Text>
+      )}
       <Modal
         show={focus}
         onHide={toggleDropdown}

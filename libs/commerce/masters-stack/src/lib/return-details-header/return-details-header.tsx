@@ -101,10 +101,28 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     [createResponse?.data?.returnOrder?.refOrderNumber, refNumber]
   );
 
+  const hasDuplicates = () => {
+    const temp: CreateReturnData[] = [];
+    returnLines?.map((item) => {
+      const { status, returnType, selectedBatch } = item;
+      const found = temp?.find(
+        (x) =>
+          x.selectedBatch.id === selectedBatch.id &&
+          x.status === status &&
+          x.returnType === returnType
+      );
+      if (!found) {
+        temp.push(item);
+      }
+    });
+    return temp.length !== returnLines.length;
+  };
+
   const disableButton =
     _.isEmpty(returnLines) ||
     returnLines.every((x) => x.deleted) ||
-    returnLines.some((x) => !x.deleted && x.quantity === 0);
+    returnLines.some((x) => !x.deleted && x.quantity === 0) ||
+    hasDuplicates();
 
   const onUpdate = (status: string) => {
     const lines = returnLines?.map((item) => {
@@ -588,7 +606,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       <ConfirmationModal
         open={openConfirmationModal}
         onClose={() => setOpenConfirmationModal(false)}
-        onCheckout={confirmation?.function}
+        onCheckout={() => {
+          setOpenConfirmationModal(false);
+          confirmation?.function();
+        }}
         isLoading={false}
         confirmMessage={<Text>{confirmation?.message}</Text>}
       />

@@ -226,7 +226,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           !_.isUndefined(x.parentIndex) &&
           !_.isNull(x.parentIndex) &&
           parentData?.id === id;
-
+        let isDuplicate = false;
         if (x.id === id || (isChildCase && field === 'batch')) {
           switch (field) {
             case 'invoice':
@@ -308,6 +308,14 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 CategoryEnum,
                 x.selectedBatch.category
               );
+              isDuplicate = checkDuplicate({
+                ...x,
+                returnType: selectedId,
+                status:
+                  statusLookupTable[categoryEnum]?.[
+                    selectedId as ReturnTypeEnum
+                  ] || ReturnOrderLineStatusEnum.Accepted,
+              });
               return {
                 ...x,
                 returnType: selectedId,
@@ -315,10 +323,16 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   statusLookupTable[categoryEnum]?.[
                     selectedId as ReturnTypeEnum
                   ] || ReturnOrderLineStatusEnum.Accepted,
+                error: isDuplicate ? 'Type is duplicate' : '',
               };
             }
             case 'status':
-              return { ...x, status: selectedId };
+              isDuplicate = checkDuplicate({ ...x, status: selectedId });
+              return {
+                ...x,
+                status: selectedId,
+                error: isDuplicate ? 'Type is duplicate' : '',
+              };
             default:
               return x;
           }
@@ -390,6 +404,17 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     selectedBatch: BatchSearchResponse
   ) => {
     handleSelect(itemRowId, selectedBatchId, 'batch', selectedBatch);
+  };
+
+  const checkDuplicate = (item?: CreateReturnData) => {
+    const filtered = data?.filter(
+      (x) =>
+        x.id !== item?.id && x.selectedBatch?.id === item?.selectedBatch?.id
+    );
+    const check = filtered.some(
+      (x) => item?.status === x.status && item?.returnType === x.returnType
+    );
+    return check;
   };
 
   const getRowDataMap = (data: CreateReturnData[]) => {
@@ -565,6 +590,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                       ) || typeList(item?.selectedBatch?.category)[0],
                     onSelect: (id: number, selectedId: string) =>
                       handleSelect(id, selectedId, 'type'),
+                    error: item?.error,
                   }
                 : getReturnType(item?.returnType || '')
               : '-',

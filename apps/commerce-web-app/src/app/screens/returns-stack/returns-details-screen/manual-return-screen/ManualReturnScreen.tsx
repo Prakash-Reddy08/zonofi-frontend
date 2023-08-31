@@ -118,7 +118,14 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       }).unwrap();
 
       temp = response.reduce<CreateReturnData[]>((acc, item) => {
-        const { productVariantId, batchCode, invoiceLines, category } = item;
+        const {
+          productVariantId,
+          batchCode,
+          invoiceLines,
+          category,
+          returnType,
+          status,
+        } = item;
         const index = acc.findIndex(
           (x) => x.productVariant.id === productVariantId
         );
@@ -140,11 +147,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               invoiceLines && !_.isEmpty(invoiceLines)
                 ? invoiceLines[0]
                 : undefined,
-            returnType: AllReturnTypes.NotSold,
-            status:
-              category === 'expired'
-                ? ReturnOrderLineStatusEnum.Accepted
-                : ReturnOrderLineStatusEnum.Rejected,
           };
 
           acc = [newReturnData, ...acc];
@@ -167,8 +169,25 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           searchKeys?.includes(batchCode.toLowerCase())
         ) {
           curr.selectedBatch = item;
-          if (invoiceLines && !_.isEmpty(invoiceLines) && !curr.selectedInvoice)
+          if (!curr.selectedInvoice && invoiceLines && !_.isEmpty(invoiceLines))
             curr.selectedInvoice = invoiceLines[0];
+          if (!curr.returnType) {
+            if (returnType) {
+              curr.returnType = returnType;
+            } else {
+              curr.returnType = AllReturnTypes.NotSold;
+            }
+          }
+          if (!curr.status) {
+            if (status) {
+              curr.status = status;
+            } else {
+              curr.status =
+                category === 'expired'
+                  ? ReturnOrderLineStatusEnum.Accepted
+                  : ReturnOrderLineStatusEnum.Rejected;
+            }
+          }
         }
         if (index === -1) {
           acc[0] = curr;
