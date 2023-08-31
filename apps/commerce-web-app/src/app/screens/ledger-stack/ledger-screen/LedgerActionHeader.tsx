@@ -1,5 +1,9 @@
 import { DownloadButton } from '@zonofi/commerce-masters-stack';
 import { DateRangeCalendar } from '@zonofi/seller-design-system';
+import {
+  getSelectedCustomerDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { CustomPopUp, ThemeContext, colors } from '@zonofi/shared';
 import moment from 'moment';
@@ -30,6 +34,8 @@ export const LedgerActionHeader: React.FC<Props> = ({
   const { theme } = useContext(ThemeContext);
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+
   const isBackButtonVisible = useGetLoggedInUserType() !== 'distributor';
   return (
     <View
@@ -39,18 +45,34 @@ export const LedgerActionHeader: React.FC<Props> = ({
       }}
     >
       {isBackButtonVisible && (
-        <TouchableOpacity
-          onPress={() => navigate(-1)}
-          style={styles.navigationButton}
-        >
-          <Icon
-            type="ionicon"
-            name="chevron-back"
-            color={theme.text.primary}
-            size={28}
-            style={styles.backIconStyle}
-          />
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row' }}>
+          <TouchableOpacity
+            onPress={() => navigate(-1)}
+            style={styles.navigationButton}
+          >
+            <Icon
+              type="ionicon"
+              name="chevron-back"
+              color={theme.text.primary}
+              size={28}
+              style={styles.backIconStyle}
+            />
+          </TouchableOpacity>
+          <Text
+            style={[
+              {
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                fontSize: 24,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              },
+            ]}
+          >
+            {selectedCustomerDetails?.name ?? '-'}
+          </Text>
+        </View>
       )}
       <View
         style={{
