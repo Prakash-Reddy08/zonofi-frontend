@@ -104,6 +104,8 @@ export interface BatchSearchResponse {
   productVariantId?: number;
   productVariant?: ProductVariant;
   invoiceLines?: InvoiceLine[];
+  returnType?: string;
+  status?: string;
 }
 
 interface InvoiceLine {
@@ -159,7 +161,7 @@ export interface CreateReturnData {
   isLastChild?: boolean;
   parentIndex?: number;
   childIds?: string[];
-  headDivisionName?: string;
+  error?: string;
 }
 
 export interface Comment {
