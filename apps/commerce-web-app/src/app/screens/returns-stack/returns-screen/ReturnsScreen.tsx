@@ -37,6 +37,8 @@ import {
   updateAppliedFilters,
   getCreateReturnFromHome,
   updateCreateReturnFromHome,
+  updateSelectedCfa,
+  updateSelectedHeadDivision,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -574,6 +576,8 @@ export const ReturnsScreen: React.FC = () => {
         onClose={() => [
           setOpenSelectionModal(false),
           dispatch(updateCreateReturnFromHome(false)),
+          dispatch(updateSelectedCfa({ id: '', name: '' })),
+          dispatch(updateSelectedHeadDivision({ id: '', name: '' })),
         ]}
         onSubmit={() => {
           if (postSelectionNavigateTo === 'manual') {

@@ -204,7 +204,7 @@ export const OtherReturnDetailsScreen: React.FC<
                   showSearchCard: false,
                   onCancelSearch: () => {},
                   placeholderText:
-                    'Search by Batch Number, Product Title, SKU Code and Invoice Number',
+                    'Search by Batch Number, Product Title and SKU Code.',
                   searchKeyboardHandler: false
                 }}
               />
