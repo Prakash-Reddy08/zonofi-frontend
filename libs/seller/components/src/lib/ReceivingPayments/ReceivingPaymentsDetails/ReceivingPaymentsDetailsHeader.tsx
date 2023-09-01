@@ -21,7 +21,7 @@ const ReceivingPaymentsDetailsHEader: React.FC<
   const [hovered, setHovered] = useState(false);
 
   const goBack = () => {
-    navigate(getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS));
+    navigate(getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS.path));
   };
   return (
     <View

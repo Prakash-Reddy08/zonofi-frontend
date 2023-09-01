@@ -15,10 +15,16 @@ import {
   getPrincipalWorkspaceDetails,
   useRecommendedProductsMutation,
   RecommendedProducts as Products,
+  getSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { DropDownOptions } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  DropDownOptions,
+} from '@zonofi/shared';
 import { cloneDeep } from 'lodash';
 import { salesDaysList } from './constant';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 interface Props {
   onOpenDrawer: (id: number) => void;
   pageNo: number;
@@ -72,21 +78,24 @@ export const RecommendedProducts = ({
   );
   const [fetchProducts, productsResponse] = useRecommendedProductsMutation();
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
-  const [inputData, setInputData] = useState(productsResponse.data?.recommendedProducts ?? []);
+  const [inputData, setInputData] = useState(
+    productsResponse.data?.recommendedProducts ?? []
+  );
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [sortBy, setSortBy] = useState<string>('');
   const [sortDirection, setSortDirection] = useState<string>('ASC');
   const [isProductsReset, setIsProductReset] = useState(false);
-  // order generation form related variables 
+  // order generation form related variables
   const [selectedSalesDay, setSelectedSalesDay] = useState<
-  DropDownOptions | undefined
+    DropDownOptions | undefined
   >(salesDaysList[2]);
   const [qtyMultiplier, setQtyMultiplier] = useState<string>('1.5');
   const [selectedCfa, setSelectedCfa] = useState<DropDownOptions | undefined>();
   const [selectedDivision, setSelectedDivision] = useState<
     DropDownOptions | undefined
   >();
-  
+  const searchTerm = useAppSelector(getSearchKey);
+
   const getProducts = (body: RecommendedProductsBody) => {
     fetchProducts({
       workspaceId: selectedPrincipal?.sellerId,
@@ -98,7 +107,7 @@ export const RecommendedProducts = ({
     setSelectedProductIds([]);
     setInputData([]);
     setIsProductReset(true);
-  }
+  };
 
   const isLoading = useMemo(
     () => productsResponse.isLoading,
@@ -131,7 +140,10 @@ export const RecommendedProducts = ({
         ) ?? 0,
       totalOrderValue:
         selectedProducts?.reduce(
-          (orderValue, product) => orderValue + Number(product.linePrice),
+          (orderValue, product) =>
+            orderValue +
+            Number(product?.unitPrice ?? 0) *
+              Number(product?.recommendedQty ?? 0),
           0
         ) ?? 0,
       totalDiscount:
@@ -139,7 +151,7 @@ export const RecommendedProducts = ({
           (discount, product) =>
             discount + Number(product?.adjustments?.[0]?.lineDiscount ?? 0),
           0
-        ) ?? 0,
+        ) / 100 ?? 0,
       totalTax:
         selectedProducts?.reduce(
           (tax, product) => tax + Number(product.taxApplied),
@@ -178,6 +190,28 @@ export const RecommendedProducts = ({
     sortProductsData(sortBy, sortDirection, inputData, setInputData);
   }, [sortBy, sortDirection]);
 
+  const isUserPermitted = useGetIsUserPermitted(
+    CUSTOMER_COMMERCE_APP_ROUTES['MANUAL_ORDER'].permissions
+  );
+
+  useEffect(() => {
+    if (
+      searchTerm &&
+      searchTerm?.length > 1 &&
+      productsResponse.data?.recommendedProducts?.length !== 0
+    ) {
+      setInputData(
+        productsResponse.data?.recommendedProducts?.filter(
+          (item) =>
+            item?.skuCode?.toLowerCase()?.includes(searchTerm) ||
+            item?.productTitle?.toLowerCase()?.includes(searchTerm)
+        ) ?? []
+      );
+    } else if (searchTerm?.length === 0) {
+      setInputData(productsResponse.data?.recommendedProducts ?? []);
+    }
+  }, [searchTerm]);
+
   return (
     <>
       <OrderGenerationForm
@@ -198,6 +232,7 @@ export const RecommendedProducts = ({
         isRecommended={true}
         selectedProducts={selectedProducts}
         resetDataHandler={doResetProducts}
+        isUserPermitted={isUserPermitted}
       />
       <RecommendedProductsList
         // @ts-ignore
@@ -208,7 +243,7 @@ export const RecommendedProducts = ({
         setSortDirection={setSortDirection}
         setData={setInputData}
         setSelectedIds={setSelectedProductIds}
-        selectedIds={selectedProductIds} 
+        selectedIds={selectedProductIds}
         isLoading={isLoading}
         isError={productsResponse.isError}
         isUninitialized={productsResponse.isUninitialized}

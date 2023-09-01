@@ -8,23 +8,23 @@ import {
 
 const miscSellerAppRoutes = [
   {
-    path: '/',
+    value: '',
     element: HomeLayout,
   },
   {
-    path: ALL_ROUTES.HOME_PAGE,
+    value: ALL_ROUTES.HOME_PAGE.path,
     element: HomeLayout,
   },
   {
-    path: ALL_ROUTES.REPORTS_PAGE,
+    value: ALL_ROUTES.REPORTS_PAGE.path,
     element: ReportsLayout,
   },
   {
-    path: ALL_ROUTES.SELECT_PRINCIPAL_PAGE,
+    value: ALL_ROUTES.SELECT_PRINCIPAL_PAGE.path,
     element: PrincipalSelectionLayout,
   },
   {
-    path: CFA_ROUTES.REPORTS_PAGE,
+    value: CFA_ROUTES.REPORTS_PAGE.path,
     element: ReportsLayout,
   },
   {

@@ -1,10 +1,9 @@
 import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { View, Text } from 'react-native';
 import {
-  CfaDistributorSelectionModal,
+  CfaSelectionModal,
   CommonHeaderButtonDropdown,
   ReturnsAllList,
-  ReturnsDraftsList,
   SummaryCardHeader,
   ReturnorderSearchCard,
 } from '@zonofi/commerce-masters-stack';
@@ -13,12 +12,11 @@ import {
   LoadingSpinner,
   ThemeContext,
   getFormattedAmount,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   getSelectedFilterIds,
   getSelectedFilterValues,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -38,7 +36,7 @@ import {
   updateCalendarInputItem,
   updateAppliedFilters,
   getCreateReturnFromHome,
-  updateCreateReturnFromHome
+  updateCreateReturnFromHome,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -49,6 +47,7 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
+  useGetIsUserPermitted,
   useGetLoggedInUserType,
   UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
@@ -69,6 +68,9 @@ export const ReturnsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedPrincipalName = selectedPrincipal?.spaceName;
   const [fetch, response] = useGetReturnsMutation();
+  const isUserPermittedToCreateReturn = useGetIsUserPermitted(
+    CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.permissions
+  );
 
   //State Variables
   const selectedOrderTab = location.state && location.state.selectedTab;
@@ -99,7 +101,7 @@ export const ReturnsScreen: React.FC = () => {
 
   const returnsAllColumnConfig = UseTableConfigSelector('Returns');
   const navigateFunctions = useAppSelector(getNavigateFunctions);
-  const createReturnFromHome = useAppSelector(getCreateReturnFromHome)
+  const createReturnFromHome = useAppSelector(getCreateReturnFromHome);
   const isLoading = useMemo(
     () => (eventType !== 'searchTerm' && response?.isLoading) || false,
     [response?.isLoading, eventType]
@@ -145,8 +147,10 @@ export const ReturnsScreen: React.FC = () => {
   const handleNavigate = (id: number, customerId?: string) => {
     if (loggedInUserType === 'distributor') {
       navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(id),
+        CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS.method(
+          id,
+          selectedPrincipalName
+        ),
         {
           state: { selectedTab, pageNo, pageSize, appliedFilters },
         }
@@ -213,12 +217,12 @@ export const ReturnsScreen: React.FC = () => {
     },
     {
       heading: 'Pending To Receive',
-      value: getFormattedAmount(response?.data?.pendingToReceive || 0),
+      value: getFormattedAmount(response?.data?.pendingToRecieve || 0),
       color: '#4481B4',
     },
     {
       heading: 'Credit Received',
-      value: getFormattedAmount(response?.data?.creditReceived || 0),
+      value: getFormattedAmount(response?.data?.creditRecieved || 0),
       color: '#4F9E52',
     },
   ];
@@ -226,12 +230,12 @@ export const ReturnsScreen: React.FC = () => {
   const btnsDropDownList = [
     {
       buttonName: 'Manual Returns',
-      filePath: ALL_ROUTES.MANUAL_RETURN,
+      filePath: CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.path,
       svg: SVGS.SearchLarge,
     },
     {
       buttonName: 'Upload Returns',
-      filePath: ALL_ROUTES.UPLOAD_RETURN,
+      filePath: CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.path,
       svg: SVGS.UploadIcon,
     },
   ];
@@ -278,6 +282,13 @@ export const ReturnsScreen: React.FC = () => {
         ListInputItemOptions.returnStatus
       );
 
+      const selectedStatusNew = selectedStatus.map((element, index) => {
+        if (element === 'ACKNOWLEDGED BY CFA') {
+            return 'APPROVED';
+        } else {
+            return element;
+        }
+    });
       const filters = {
         ...(selectedTab === 1
           ? {
@@ -288,7 +299,7 @@ export const ReturnsScreen: React.FC = () => {
           ? { importSources: selectedImportSources }
           : {}),
         ...(selectedCfa.length > 0 ? { cfaIds: selectedCfa } : {}),
-        ...(selectedStatus.length > 0 ? { status: selectedStatus } : {}),
+        ...(selectedStatusNew.length > 0 ? { status: selectedStatusNew } : {}),
       };
 
       const body = {
@@ -415,11 +426,16 @@ export const ReturnsScreen: React.FC = () => {
   useEffect(() => {
     if (createReturnFromHome) {
       const item = {
-        buttonName: 'Manual Returns'
-      }
-      navigatePage(item)
+        buttonName: 'Manual Returns',
+      };
+      navigatePage(item);
     }
-  }, [createReturnFromHome])
+  }, [createReturnFromHome]);
+
+  const isUserPermitted = useGetIsUserPermitted([
+    ...CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.permissions,
+    ...CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.permissions,
+  ]);
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -443,12 +459,14 @@ export const ReturnsScreen: React.FC = () => {
           >
             Returns
           </Text>
-          <CommonHeaderButtonDropdown
-            title="Create Return"
-            data={btnsDropDownList}
-            navigatePage={navigatePage}
-            isCfa={true}
-          />
+          {isUserPermitted && (
+            <CommonHeaderButtonDropdown
+              title="Create Return"
+              data={btnsDropDownList}
+              navigatePage={navigatePage}
+              isCfa={true}
+            />
+          )}
         </View>
       )}
       <LinearGradientCard
@@ -499,7 +517,9 @@ export const ReturnsScreen: React.FC = () => {
             setOpen: setOpenCalender,
           }}
           extraJSXElements={
-            !cfaView && selectedPrincipal.type === 'P'
+            !cfaView &&
+            selectedPrincipal.type === 'P' &&
+            isUserPermittedToCreateReturn
               ? [
                   <CommonHeaderButtonDropdown
                     title="Create Return"
@@ -525,31 +545,8 @@ export const ReturnsScreen: React.FC = () => {
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
             </View>
-          ) : selectedTab === 0 ? (
-            !_.isEmpty(allReturns?.returnOrders) ? (
-              <ReturnsAllList
-                data={allReturns?.returnOrders}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                columnConfig={returnsAllColumnConfig}
-                handleNavigate={handleNavigate}
-              />
-            ) : (
-              <EmptyView
-                image={SVGS.NoProducts}
-                header={
-                  isSearchShow
-                    ? 'No matching Returns for the applied filter.'
-                    : !filterEmpty
-                    ? 'You are yet to submit any returns, to file returns please click on return order.'
-                    : 'No matching returns for the applied filter.'
-                }
-                subHeader={''}
-              />
-            )
           ) : !_.isEmpty(allReturns?.returnOrders) ? (
-            <ReturnsDraftsList
+            <ReturnsAllList
               data={allReturns?.returnOrders}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
@@ -562,19 +559,22 @@ export const ReturnsScreen: React.FC = () => {
               image={SVGS.NoProducts}
               header={
                 isSearchShow
-                  ? 'No matching Drafts for the applied filter.'
-                  : !filterEmptyDraft
+                  ? 'No matching Returns for the applied filter.'
+                  : !filterEmpty
                   ? 'You are yet to submit any returns, to file returns please click on return order.'
-                  : 'No matching drafts for the applied filter.'
+                  : 'No matching returns for the applied filter.'
               }
               subHeader={''}
             />
           )}
         </View>
       </LinearGradientCard>
-      <CfaDistributorSelectionModal
+      <CfaSelectionModal
         open={openSelectionModal}
-        onClose={() => [setOpenSelectionModal(false), dispatch(updateCreateReturnFromHome(false))]}
+        onClose={() => [
+          setOpenSelectionModal(false),
+          dispatch(updateCreateReturnFromHome(false)),
+        ]}
         onSubmit={() => {
           if (postSelectionNavigateTo === 'manual') {
             navigateFunctions.navigateToCreateManualReturn();

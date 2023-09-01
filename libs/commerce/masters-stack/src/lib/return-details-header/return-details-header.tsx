@@ -45,10 +45,12 @@ export interface ReturnDetailsHeaderProps {
   importSource?: string;
   refNumber?: string;
   cfaId?: string;
+  headDivisionId?: string;
   returnLines?: CreateReturnData[];
   customerId?: string;
   updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
+  userType?: string;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -60,10 +62,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   importSource = 'manual',
   refNumber,
   cfaId = '',
+  headDivisionId = '',
   returnLines = [],
   customerId,
   updateDetails,
   updateLines,
+  userType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -71,12 +75,16 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const isCfa = selectedPrincipal.isCfa;
-  const userType = useGetLoggedInUserType();
+  const user = useGetLoggedInUserType();
 
   const [hoverId, setHoverId] = useState(-1);
   const [deleteWarning, setDeleteWarning] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [confirmation, setConfirmation] = useState<{
+    message: string;
+    function: () => void;
+  }>({ message: '', function: () => setOpenConfirmationModal(false) });
 
   const [createReturn, createResponse] = useCreateReturnMutation();
   const [deleteReturn, deleteResponse] = useDeleteReturnMutation();
@@ -93,10 +101,28 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     [createResponse?.data?.returnOrder?.refOrderNumber, refNumber]
   );
 
+  const hasDuplicates = () => {
+    const temp: CreateReturnData[] = [];
+    returnLines?.map((item) => {
+      const { status, returnType, selectedBatch } = item;
+      const found = temp?.find(
+        (x) =>
+          x.selectedBatch.id === selectedBatch.id &&
+          x.status === status &&
+          x.returnType === returnType
+      );
+      if (!found) {
+        temp.push(item);
+      }
+    });
+    return temp.length !== returnLines.length;
+  };
+
   const disableButton =
     _.isEmpty(returnLines) ||
     returnLines.every((x) => x.deleted) ||
-    returnLines.some((x) => !x.deleted && x.quantity === 0);
+    returnLines.some((x) => !x.deleted && x.quantity === 0) ||
+    hasDuplicates();
 
   const onUpdate = (status: string) => {
     const lines = returnLines?.map((item) => {
@@ -170,6 +196,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       importSource: importSource,
       orderPlacedAt: moment().format('YYYY/MM/DD'),
       lines: [...newLines, ...oldLines],
+      headDivisionId: headDivisionId,
     };
     if (selectedPrincipal?.type === 'P' && !isCfa) {
       payload = { ...payload, cfaId: cfaId };
@@ -218,6 +245,32 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       setOpenSuccessModal(true);
     }
   }, [submitResponse]);
+
+  useEffect(() => {
+    if (
+      updateResponse.isSuccess &&
+      updateResponse?.data?.returnOrder?.status === 'APPROVED'
+    ) {
+      dispatch(
+        showToast({
+          message: `Return ${updateResponse?.data?.returnOrder?.refOrderNumber?.toString()} Approved successfully...`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+      goBack();
+    } else if (updateResponse.isError) {
+      dispatch(
+        showToast({
+          message: (updateResponse.error as any)?.data?.message,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [updateResponse]);
 
   useEffect(() => {
     if (deleteResponse?.data?.success) {
@@ -353,7 +406,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       </>
     );
 
-    switch (userType) {
+    switch (user) {
       case 'cfa':
         switch (status) {
           case 'DRAFT':
@@ -392,6 +445,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               <>
                 {hoverButton(0, 'Download', SVGS.Download, onDownload)}
                 {/* {hoverButton(1, 'Print', SVGS.Download)} */}
+                {userType === 'CFA' ? (
+                  <>
+                    {hoverButton(1, 'Delete', SVGS.DeleteIcon, () =>
+                      setDeleteWarning(true)
+                    )}
+                    <View style={styles.vDivider} />
+                  </>
+                ) : null}
                 {hoverButton(
                   2,
                   'Edit',
@@ -402,7 +463,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                   'Approve Return',
                   colors.middleGreen.color,
                   false,
-                  () => onUpdate('APPROVED'),
+                  () => onConfirmation('approve'),
                   updateResponse?.isLoading
                 )}
               </>
@@ -445,7 +506,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                   'Submit Return',
                   colors.apple.color,
                   false,
-                  onSubmit,
+                  () => onConfirmation('submit'),
                   submitResponse?.isLoading
                 )}
               </>
@@ -458,15 +519,49 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   };
 
+  const onConfirmation = (type: string) => {
+    switch (type) {
+      case 'goBack':
+        setConfirmation({
+          message: `Return order will not be saved as draft. Are you sure you want to go back?`,
+          function: goBack,
+        });
+        break;
+      case 'submit':
+        setConfirmation({
+          message: `Do you want to create a RO for products with mapped batch?`,
+          function: onSubmit,
+        });
+        break;
+      case 'approve':
+        setConfirmation({
+          message: `Do you want to approve the RO #${refOrderNumber}?`,
+          function: () => onUpdate('APPROVED'),
+        });
+        break;
+      default:
+        break;
+    }
+    setOpenConfirmationModal(true);
+  };
+
   const onBackPress = () => {
-    if (returnId === 0 && !_.isEmpty(returnLines) && !returnLines?.some((x) => x?.quantity === 0)) {
-      setOpenConfirmationModal(true);
+    if (
+      returnId === 0 &&
+      !_.isEmpty(returnLines) &&
+      !returnLines?.some((x) => x?.quantity === 0)
+    ) {
+      onConfirmation('goBack');
+    } else if (
+      returnId === 0 &&
+      !_.isEmpty(returnLines) &&
+      returnLines?.some((x) => x?.quantity === 0)
+    ) {
+      onConfirmation('goBack')
     } else {
       goBack();
     }
   };
-
-  const confirmMessage = `Return order will be not be saved as draft. Are you sure you want to go back?`;
 
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
@@ -517,9 +612,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       <ConfirmationModal
         open={openConfirmationModal}
         onClose={() => setOpenConfirmationModal(false)}
-        onCheckout={goBack}
+        onCheckout={() => {
+          setOpenConfirmationModal(false);
+          confirmation?.function();
+        }}
         isLoading={false}
-        confirmMessage={<Text>{confirmMessage}</Text>}
+        confirmMessage={<Text>{confirmation?.message}</Text>}
       />
       <DeleteWarningModal
         open={deleteWarning}

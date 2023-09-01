@@ -4,6 +4,7 @@ import {
   CustomerSearchCard,
   CustomersData,
   CustomerDetailsDrawer,
+  CfaSelectionModal,
 } from '@zonofi/commerce-masters-stack';
 import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
@@ -18,6 +19,7 @@ import {
 import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import {
   getAppliedFilters,
+  clearAppliedFilter,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -29,6 +31,11 @@ import {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetFilterDivisionsQuery,
+  dispatch,
+  updateCreateReturnFromHome,
+  getNavigateFunctions,
+  updateHeaderVisible,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
@@ -44,7 +51,6 @@ const Customers: React.FC = () => {
   const location = useLocation();
   const parentPath = location.state && location.state.parentPath;
   const navigate = useNavigate();
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [pageNo, setPageNo] = useState(1);
@@ -64,6 +70,8 @@ const Customers: React.FC = () => {
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const cfaView = useGetLoggedInUserType() === 'cfa';
+  const [openSelectionModal, setOpenSelectionModal] = useState(false);
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
 
   const editIcon = pricipalWorkspaceDetails?.type === 'S';
   const [fetchCustomerSearchList, customerSearchListRes] =
@@ -121,6 +129,11 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     getCustDivisions();
+
+    return () => {
+      dispatch(clearAppliedFilter());
+      dispatch(updateSearchKey(''));
+    };
   }, []);
 
   const buildData = async (sortBy?: SortBy) => {
@@ -305,7 +318,7 @@ const Customers: React.FC = () => {
   const trimMobileNum = (customerData) =>
     customerData.map((customer) => ({
       ...customer,
-      phone: customer.phone?.slice(3, customer.phone.length),
+      phone: '+91 ' + customer.phone?.slice(3, customer.phone.length),
     }));
   let listData = [];
   if (isSearchShow && customerSearchEnterListRes?.isSuccess) {
@@ -330,10 +343,16 @@ const Customers: React.FC = () => {
       : 'upload'
     : '';
 
+  const isLedgerFlow =
+    location.pathname === '/admin/ledgers/customers' ||
+    location.pathname === '/admin/sales/ledgers/customers';
+
   let selectedConfig = columnConfig;
   if (
-    cfaView &&
-    (isCfaOrdersToManualOrderFlow || isCfaReturnsToManualOrUploadReturnFlow)
+    (cfaView || isLedgerFlow) &&
+    (isCfaOrdersToManualOrderFlow ||
+      isCfaReturnsToManualOrUploadReturnFlow ||
+      isLedgerFlow)
   ) {
     selectedConfig = cfaSelectCustomerConfig;
   } else if (cfaView) {
@@ -362,7 +381,6 @@ const Customers: React.FC = () => {
           goBackText={'Create Return'}
         />
       ) : null}
-
       <LinearGradient
         colors={[
           theme.table.linearGradient.primary,
@@ -387,6 +405,8 @@ const Customers: React.FC = () => {
                 ? 'Find customer & create return'
                 : isCfaOrdersToManualOrderFlow
                 ? 'Find Customer & add to cart'
+                : isLedgerFlow
+                ? 'Select Cutomer & Go to Ledger'
                 : 'Customers',
             }}
             pagination={{
@@ -452,7 +472,7 @@ const Customers: React.FC = () => {
                     image={PNGS.People}
                     header={'No customers added'}
                     subHeader={' '}
-                    action={{ text: 'Add Customer', function: () => {} }}
+                    action={{ text: 'Add Customer', function: () => { } }}
                   />
                 )
               ) : isEmptyView ? (
@@ -474,11 +494,15 @@ const Customers: React.FC = () => {
                   setColumnConfig={updateIsAdditional}
                   navigate={navigate}
                   isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
-                  createReturnType={createReturnType}
-                  setSelectedId={setSelectedId}
-                  setIsCustomerDetailsDrawerOpen={(val) =>
-                    setIsCustomerDetailsDrawerOpen(true)
+                  isLedgerFlow={isLedgerFlow}
+                  isCfaReturnsToManualOrUploadReturnFlow={
+                    isCfaReturnsToManualOrUploadReturnFlow
                   }
+                  setSelectedId={setSelectedId}
+                  setIsCustomerDetailsDrawerOpen={
+                    setIsCustomerDetailsDrawerOpen
+                  }
+                  setOpenSelectionModal={setOpenSelectionModal}
                 />
               )}
             </View>
@@ -490,6 +514,24 @@ const Customers: React.FC = () => {
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
       />
+      {isCfaReturnsToManualOrUploadReturnFlow && (
+        <CfaSelectionModal
+          open={openSelectionModal}
+          onClose={() => [
+            setOpenSelectionModal(false),
+            dispatch(updateCreateReturnFromHome(false)),
+          ]}
+          onSubmit={() => {
+            if (createReturnType === 'manual') {
+              navigateFunctions.navigateToCustomerCreateManualReturn();
+            } else if (createReturnType === 'upload') {
+              navigateFunctions.navigateToCustomerCreateUploadReturn();
+            }
+            dispatch(updateHeaderVisible(false));
+            setOpenSelectionModal(false);
+          }}
+        />
+      )}{' '}
     </>
   );
 };

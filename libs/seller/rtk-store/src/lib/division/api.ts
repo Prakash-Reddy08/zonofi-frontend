@@ -7,6 +7,7 @@ import {
   DivisionCustomer,
   DivisionTeamMember,
   Division,
+  HeadDivision,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 
@@ -20,8 +21,8 @@ export const divisionApi = Api.injectEndpoints({
         searchKey?: string;
         pageNo?: number;
         pageSize?: number;
-        sortDirection?:string;
-        sortBy?:string;
+        sortDirection?: string;
+        sortBy?: string;
       }
     >({
       query(arg) {
@@ -42,8 +43,8 @@ export const divisionApi = Api.injectEndpoints({
         pageNo?: number;
         pageSize?: number;
         dispatchFilter?: boolean;
-        sortDirection?:string;
-        sortBy?:string;
+        sortDirection?: string;
+        sortBy?: string;
       }
     >({
       query(arg) {
@@ -112,13 +113,11 @@ export const divisionApi = Api.injectEndpoints({
       AssignDivisionRequest
     >({
       query(arg) {
-        {
-          return {
-            url: `division/customer/add`,
-            body: arg,
-            method: 'POST',
-          };
-        }
+        return {
+          url: `division/customer/add`,
+          body: arg,
+          method: 'POST',
+        };
       },
     }),
     assignTeamMemberToDivision: builder.mutation<
@@ -126,13 +125,19 @@ export const divisionApi = Api.injectEndpoints({
       AssignDivisionRequest
     >({
       query(arg) {
-        {
-          return {
-            url: `division/team-member/add`,
-            body: arg,
-            method: 'POST',
-          };
-        }
+        return {
+          url: `division/team-member/add`,
+          body: arg,
+          method: 'POST',
+        };
+      },
+    }),
+    getHeadDivisions: builder.query<HeadDivision[], string>({
+      query(arg) {
+        return {
+          url: `headDivision/${arg}`,
+          method: 'GET',
+        };
       },
     }),
   }),
@@ -146,4 +151,5 @@ export const {
   useAssignCustomerToDivisionMutation,
   useAssignTeamMemberToDivisionMutation,
   useLazyGetFilterDivisionsQuery,
+  useLazyGetHeadDivisionsQuery,
 } = divisionApi;

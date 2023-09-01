@@ -29,6 +29,9 @@ export const customerReturnsConfig: Record<
     name: 'CFA Name',
     field: 'avatarNameStatus',
   },
+  headDivisionName:{
+    name: 'Head Division',
+  },
   download: {
     name: '',
   },

@@ -348,6 +348,17 @@ export enum OrderStatusEnum {
   PARSING_FAILED = 'PARSING_FAILED',
 }
 
+export enum HeadDivisionsEnum {
+  MEDICINE = 'Medicine',
+  SKIN_CARE = 'Skin Care',
+  TREATMENTS = 'Treatments',
+  FITNESS = 'Fitness',
+  SURGICAL = 'Surgical',
+  COVID = 'Covid',
+  MOM_AND_BABY = 'Mom & Baby',
+  AYURVEDIC = 'Ayurvedic',
+}
+
 export enum OrderImportSourceEnum {
   UPLOAD = `upload`,
   EMAIL = 'e-mail',

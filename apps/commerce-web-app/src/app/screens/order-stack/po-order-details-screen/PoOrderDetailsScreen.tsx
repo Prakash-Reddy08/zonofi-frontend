@@ -3,11 +3,11 @@ import {
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   ThemeContext,
   getSelectedFilterIds,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -73,14 +73,15 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const poFileId = location?.pathname?.split('/')[6];
 
   const goBack = () => {
-    dispatch(updateHeaderVisible(true));
-    navigate(
-      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        ALL_ROUTES.ORDERS_LIST,
-      {
-        state: { selectedTab: selectedTab },
-      }
-    );
+    if (loggedInUserType === 'distributor') {
+      navigate(CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path, {
+        state: location.state,
+      });
+    } else if (loggedInUserType === 'principal') {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST, {
+        state: location.state,
+      });
+    }
   };
 
   const currentTheme = useContext(ThemeContext);
@@ -155,8 +156,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const handleNavigate = (id: number) => {
     if (loggedInUserType === 'distributor') {
       navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id),
+        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
+          id,
+          selectedPrincipalName
+        ),
         { state: location.state }
       );
     } else if (loggedInUserType === 'principal') {

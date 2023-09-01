@@ -19,6 +19,7 @@ import {
   useBatchSearchMutation,
   useGetProductsListMutation,
   ListInputItemOptions,
+  getSelectedHeadDivision,
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
@@ -68,13 +69,13 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [search] = useBatchSearchMutation();
   const [fetchProducts] = useGetProductsListMutation();
   const selectedCfa = useAppSelector(getSelectedCfa);
+  const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [showSearchCard, setShowSearchCard] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
-  const [openSelectionModal, setOpenSelectionModal] = useState(false);
 
   const customerId = useMemo(
     () =>
@@ -92,6 +93,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     includeInvoice: true,
     customerId: customerId,
     doPartialSearch: false,
+    headDivisionId: returnDetails?.headDivisionId || selectedHeadDivison?.id,
   };
 
   const batchSearch = async (pvIds: number[]) => {
@@ -116,7 +118,14 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       }).unwrap();
 
       temp = response.reduce<CreateReturnData[]>((acc, item) => {
-        const { productVariantId, batchCode, invoiceLines, category } = item;
+        const {
+          productVariantId,
+          batchCode,
+          invoiceLines,
+          category,
+          returnType,
+          status,
+        } = item;
         const index = acc.findIndex(
           (x) => x.productVariant.id === productVariantId
         );
@@ -124,7 +133,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         if (index === -1) {
           //index = acc.length;
           const newReturnData: CreateReturnData = {
-            id: index,
+            id: acc.length,
             batches: [],
             selectedBatch: item,
             productVariant: {
@@ -138,11 +147,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               invoiceLines && !_.isEmpty(invoiceLines)
                 ? invoiceLines[0]
                 : undefined,
-            returnType: AllReturnTypes.NotSold,
-            status:
-              category === 'expired'
-                ? ReturnOrderLineStatusEnum.Accepted
-                : ReturnOrderLineStatusEnum.Rejected,
           };
 
           acc = [newReturnData, ...acc];
@@ -165,8 +169,25 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           searchKeys?.includes(batchCode.toLowerCase())
         ) {
           curr.selectedBatch = item;
-          if (invoiceLines && !_.isEmpty(invoiceLines) && !curr.selectedInvoice)
+          if (!curr.selectedInvoice && invoiceLines && !_.isEmpty(invoiceLines))
             curr.selectedInvoice = invoiceLines[0];
+          if (!curr.returnType) {
+            if (returnType) {
+              curr.returnType = returnType;
+            } else {
+              curr.returnType = AllReturnTypes.NotSold;
+            }
+          }
+          if (!curr.status) {
+            if (status) {
+              curr.status = status;
+            } else {
+              curr.status =
+                category === 'expired'
+                  ? ReturnOrderLineStatusEnum.Accepted
+                  : ReturnOrderLineStatusEnum.Rejected;
+            }
+          }
         }
         if (index === -1) {
           acc[0] = curr;
@@ -320,11 +341,15 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         setIsEdit={setIsEdit}
         goBack={goBack}
         cfaId={returnDetails?.cfaId || selectedCfa?.id}
+        headDivisionId={
+          returnDetails?.headDivisionId || selectedHeadDivison?.id
+        }
         returnLines={returnLines}
         refNumber={returnDetails?.refOrderNumber}
         customerId={returnDetails?.customerId}
         updateDetails={updateDetails}
         updateLines={updateLines}
+        userType={returnDetails?.userType}
       />
       <ReturnDetailsSummary
         status={returnDetails?.status || 'DRAFT'}
@@ -341,13 +366,24 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             )
         )}
         skuCount={
-          returnLines?.filter((x) => !x.deleted)?.length !== 0
-            ? returnLines?.filter((x) => !x.deleted)?.length.toString()
+          new Set(
+            returnLines
+              ?.filter((x) => !x.deleted)
+              ?.map((product) => product.productVariant.id)
+          ).size !== 0
+            ? new Set(
+                returnLines
+                  ?.filter((x) => !x.deleted)
+                  ?.map((product) => product.productVariant.id)
+              ).size.toString()
             : '-'
         }
         cfaName={returnDetails?.cfaName || selectedCfa?.name || '-'}
         customerName={
           returnDetails?.customerName || selectedCustomer?.name || '-'
+        }
+        headDivisionName={
+          returnDetails?.headDivisionName || selectedHeadDivison?.name || '-'
         }
       />
       <LinearGradientCard cardStyle={styles.cardContainer}>

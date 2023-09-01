@@ -30,11 +30,10 @@ export interface InputFieldProps {
   displayError?: boolean;
   onSubmitEditing?: () => void;
   inputHeight?: number | string;
-  labelStyle?: {
-    backgroundColor?: string;
-  };
+  labelStyle?: any;
   isPadding?: boolean;
   IconComponent?: React.ReactNode;
+  textStyle?: any;
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
@@ -59,6 +58,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   labelStyle = {},
   isPadding = true,
   IconComponent,
+  textStyle
 }) => {
   const [text, setText] = useState(initialValue);
   const [focus, setFocus] = useState(!_.isEmpty(prefix));
@@ -82,7 +82,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   }, [autofocus]);
 
   return (
-    <View style={isPadding && styles.paddingV1}>
+    <View>
       <TextInput
         ref={ref}
         onSubmitEditing={onSubmitEditing}
@@ -148,10 +148,10 @@ export const InputField: React.FC<InputFieldProps> = ({
         }}
         left={
           !_.isEmpty(prefix) && (
-            <TextInput.Affix text={prefix} textStyle={styles.text} />
+            <TextInput.Affix text={prefix} textStyle={[styles.text, textStyle]} />
           )
         }
-        style={[styles.text, { width: width, height: inputHeight }]}
+        style={[styles.text, textStyle, { width: width, height: inputHeight }]}
         outlineColor={
           disabled ? colors.indigo.opacity20 : colors.indigo.opacity50
         }

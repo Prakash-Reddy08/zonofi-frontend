@@ -29,6 +29,7 @@ import {
   View,
 } from 'react-native';
 import _ from 'lodash';
+import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig>,
@@ -333,7 +334,7 @@ export const useReactTableCell = (
           </View>
         );
       case 'dropdown':
-        return value.list && (!value.hide) ? (
+        return value.list && !value.hide ? (
           <SearchDropDown
             optionList={value.list}
             borderless={value.borderless}
@@ -341,6 +342,7 @@ export const useReactTableCell = (
             disableSearch={value?.disable}
             disabled={value?.disabledClick}
             onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
+            error={value?.error}
           />
         ) : null;
       case 'textinput':
@@ -350,7 +352,9 @@ export const useReactTableCell = (
               paddingVertical: 5,
               paddingHorizontal: 3,
               borderRadius: 4,
-              borderColor: value?.disable ? 'transparent': theme.dropDown.borderColor,
+              borderColor: value?.disable
+                ? 'transparent'
+                : theme.dropDown.borderColor,
               borderWidth: 1,
             }}
           >
@@ -367,7 +371,9 @@ export const useReactTableCell = (
           </View>
         );
       case 'dropdownOrInput':
-        return value.list ? (
+        return _.isString(value) ? (
+          value
+        ) : value?.list ? (
           <SearchDropDown
             optionList={value.list}
             initialValue={value.selectedValue || value.list[0]}
@@ -429,12 +435,22 @@ export const useReactTableCell = (
     setSortBy(columnConfig[key]?.sortField || '');
   };
 
+  const userPermissions = useAppSelector(getUserPermissions);
+
   const columns = Object?.keys(columnConfig)
-    ?.filter(
-      (item) =>
+    ?.filter((item) => {
+      const permissions = columnConfig[item]?.permissions || [];
+      if (
+        !permissions.some((item) => userPermissions.includes(item)) &&
+        permissions.length !== 0
+      ) {
+        return false;
+      }
+      return (
         columnConfig[item]?.isVisible === undefined ||
         columnConfig[item]?.isVisible === true
-    )
+      );
+    })
     .map((id, i) => {
       const key = id as ColumnKey;
       if (!columnConfig[key].isActionable) {

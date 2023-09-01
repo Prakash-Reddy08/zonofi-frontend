@@ -339,10 +339,10 @@ const HierarchySegmentationContainer = () => {
   useEffect(() => {
     if (hierarchyList.isSuccess && hierarchyList.data) {
       if (isWeb()) {
-        navigate(ALL_ROUTES.HIERARCHY_LIST);
+        navigate(ALL_ROUTES.HIERARCHY_LIST.path);
       } else {
         //@ts-ignore
-        navigate(ALL_ROUTES.HIERARCHY_LIST);
+        navigate(ALL_ROUTES.HIERARCHY_LIST.path);
       }
     }
   }, [hierarchyList]);

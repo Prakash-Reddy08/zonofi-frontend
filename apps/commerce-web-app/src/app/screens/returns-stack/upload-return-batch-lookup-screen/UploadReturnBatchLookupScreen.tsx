@@ -6,13 +6,18 @@ import {
   Modal,
   ThemeContext,
   getDocumentAsync,
+  Button,
+  colors,
+  CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
+  UploadReturnFileRequest,
   dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedCfa,
   getSelectedCustomerDetails,
+  getSelectedHeadDivision,
   updateHeaderVisible,
   updateSelectedCfa,
   updateSelectedCustomerDetails,
@@ -43,6 +48,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   const [toast, setToast] = useState(false);
   const [ticketCreated, setTicketCreated] = useState(false);
   const [errorMessage, setErrorMessage] = useState<any>('');
+  const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
 
   const navigate = useNavigate();
 
@@ -63,11 +69,12 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
     setRedirectToMapping(true);
     const formData = new FormData();
     formData.append('file', uploadedFileDetails);
-    let params = {
+    const params: UploadReturnFileRequest = {
       customerId: selectedPrincipal.inviteId || selectedCustomer?.id,
       importSource: 'upload',
       parserType: 'C2D_ORDER',
-      cfaId: isCfa ? '' : selectedCfa?.id
+      cfaId: isCfa ? '' : selectedCfa?.id,
+      headDivisionId: isCfa ? '' : selectedHeadDivison?.id
     };
     uploadAPI({
       principalWorkspaceId: selectedPrincipal.sellerId,
@@ -107,8 +114,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
         })
       );
       navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-          ALL_ROUTES.RETURNS_LIST
+        CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(selectedPrincipalName)
       );
     }
   };
@@ -120,7 +126,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
         goBack();
       }
     } else {
-      if (selectedCfa?.name === '') {
+      if (selectedCfa?.name === '' || selectedHeadDivison?.id === '') {
         goBack();
       }
     }
@@ -129,9 +135,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   useEffect(() => {
     if (
       !uploadFileResponse?.isLoading &&
-
-      uploadFileResponse?.status === 'fulfilled' 
-      && 
+      uploadFileResponse?.status === 'fulfilled' &&
       !uploadFileResponse?.data?.isTemplateError
     ) {
       setToast(true);
@@ -146,11 +150,11 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
 
   useEffect(() => {
     if (uploadFileResponse?.isSuccess) {
-      let errData = (uploadFileResponse?.error as any)?.data;
+      const errData = (uploadFileResponse?.error as any)?.data;
       console.log(uploadFileResponse, 'return order error response');
       if (uploadFileResponse?.data?.isTemplateError) {
         // let msg = `${errData?.variables?.message}. \nA ticket has been created. <Text>Please do not upload the same file for the next 48hrs.</Text>`;
-        let msg = (
+        const msg = (
           <Text>
             {errData?.isTemplateError}. A ticket has been created.{' '}
             <b>Please do not upload the same file for the next 48hrs.</b>
@@ -163,11 +167,6 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       }
     }
   }, [uploadFileResponse]);
-
-  const goToProductsPage = () => {
-    dispatch(updateHeaderVisible(false));
-    //  navigateFunctions.navigateToManualOrderFromCreateOrderDropdown();
-  };
 
   const renderUploadErrorModal = () => {
     return (
@@ -230,26 +229,24 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
             { flexDirection: 'column' },
           ]}
         >
-          <>
-            <TouchableOpacity
-              style={[styles.warningModalReturnButton, { width: '100%' }]}
-              onPress={() => {
-                cancelUpload();
-                goBack();
-              }}
+          <TouchableOpacity
+            style={[styles.warningModalReturnButton, { width: '100%' }]}
+            onPress={() => {
+              cancelUpload();
+              goBack();
+            }}
+          >
+            <Text
+              style={[
+                styles.warningCancelButtonText,
+                {
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                },
+              ]}
             >
-              <Text
-                style={[
-                  styles.warningCancelButtonText,
-                  {
-                    fontFamily: theme.fontConfig.medium.fontFamily,
-                  },
-                ]}
-              >
-                Go to Returns
-              </Text>
-            </TouchableOpacity>
-          </>
+              Go to Returns
+            </Text>
+          </TouchableOpacity>
         </View>
       </View>
     );

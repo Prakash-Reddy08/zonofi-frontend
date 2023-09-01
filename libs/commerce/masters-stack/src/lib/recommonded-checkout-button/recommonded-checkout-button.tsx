@@ -95,6 +95,7 @@ export const RecommondedCheckoutButton = ({
           paddingVertical: 16,
           paddingHorizontal: 40,
           borderRadius: 6,
+          width: 170
         }}
         textStyle={[
           {

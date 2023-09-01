@@ -13,6 +13,7 @@ import {
   Avatar,
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { colors, currencyFormat } from '@zonofi/shared';
 import { Divider } from 'react-native-paper';
@@ -100,30 +101,26 @@ export const PrincipalCard = (props: principalCardProps) => {
       case 'Orders':
         navigate &&
           navigate(
-            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-            ALL_ROUTES.ORDERS_LIST
+            CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(principalName)
           );
         break;
       case 'Schemes':
         //  navigate && navigate(PHARM)
         navigate &&
           navigate(
-            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-            ALL_ROUTES.SCHEMES_LIST
+            CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.method(principalName)
           );
         break;
       case 'Ledgers':
         navigate &&
           navigate(
-            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-            ALL_ROUTES.LEDGERS_LIST
+            CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.method(principalName)
           );
         break;
       case 'Products':
         navigate &&
           navigate(
-            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-            ALL_ROUTES.PRODUCTS_LIST
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(principalName)
           );
         break;
       case 'Claims':
@@ -133,8 +130,7 @@ export const PrincipalCard = (props: principalCardProps) => {
         console.log('principalName', principalName);
         navigate &&
           navigate(
-            ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(principalName) +
-            ALL_ROUTES.RETURNS_LIST
+            CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(principalName)
           );
         break;
       default:
@@ -163,8 +159,8 @@ export const PrincipalCard = (props: principalCardProps) => {
                   ? 'rgb(52, 183, 241)'
                   : colors.manatee.color
                 : isActive
-                  ? theme.secondary
-                  : colors.manatee.color,
+                ? theme.secondary
+                : colors.manatee.color,
               fontFamily: theme.fontConfig.bold.fontFamily,
               textDecorationLine: 'underline',
               textDecorationColor: theme.enableEdit
@@ -172,8 +168,8 @@ export const PrincipalCard = (props: principalCardProps) => {
                   ? 'rgb(52, 183, 241)'
                   : colors.manatee.color
                 : isActive
-                  ? theme.secondary
-                  : colors.manatee.color,
+                ? theme.secondary
+                : colors.manatee.color,
             },
             styles.cardText,
           ]}
@@ -330,8 +326,11 @@ export const PrincipalCard = (props: principalCardProps) => {
           {renderCard('Schemes', true, principal.spaceName)}
         </View>
         <View style={{ width: '32%' }}>
-
-          {renderCard(connectedPod.pod === 'pharmConnect' ? 'Returns' : 'Claims', true, principal.spaceName)}
+          {renderCard(
+            connectedPod.pod === 'pharmConnect' ? 'Returns' : 'Claims',
+            true,
+            principal.spaceName
+          )}
           {renderCard('Campaigns')}
         </View>
       </View>

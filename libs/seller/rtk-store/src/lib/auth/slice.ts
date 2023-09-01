@@ -1,9 +1,15 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import moment from 'moment';
-import { CreateUserResponse, RootState } from '@zonofi/seller-rtk-store';
 import { userApi } from './api';
-import { SendOTPResponse, UserTokens, User } from './model';
+import {
+  SendOTPResponse,
+  UserTokens,
+  User,
+  UserPermissionsResponse,
+} from './model';
+import { RootState } from '../root';
+import { CreateUserResponse } from '../onboarding';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 
@@ -18,6 +24,7 @@ export interface UserAuthState {
   lastMessageTimeToken: number;
   fcmToken: string;
   isInvite: boolean;
+  userPermissions: string[];
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -39,6 +46,7 @@ export const initialUserAuthState: UserAuthState = {
   lastMessageTimeToken: 0,
   fcmToken: '',
   isInvite: false,
+  userPermissions: [],
 };
 
 export const userSlice = createSlice({
@@ -99,6 +107,17 @@ export const userSlice = createSlice({
     updateIsInvite(state, action: PayloadAction<boolean>) {
       state.isInvite = action.payload;
     },
+    updateUserPermissions(
+      state,
+      action: PayloadAction<UserPermissionsResponse[]>
+    ) {
+      state.userPermissions = action?.payload?.flatMap((item) =>
+        item?.permissions?.map((permission) => permission.slug)
+      );
+      // action?.payload?.flatMap((item) =>
+      //   item?.permissions?.map((permission) => permission.slug)
+      // );
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -113,12 +132,12 @@ export const userSlice = createSlice({
         userSlice.caseReducers.onAuthSuccess(state, action);
       }
     );
-    builder.addMatcher(
-      userApi.endpoints.getUser.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.onAuthSuccess(state, action);
-      }
-    );
+    // builder.addMatcher(
+    //   userApi.endpoints.getUser.matchFulfilled,
+    //   (state, action) => {
+    //     userSlice.caseReducers.onAuthSuccess(state, action);
+    //   }
+    // );
     builder.addMatcher(
       userApi.endpoints.loginOnBehalf.matchFulfilled,
       (state, action) => userSlice.caseReducers.onAuthSuccess(state, action)
@@ -131,6 +150,12 @@ export const userSlice = createSlice({
       userApi.endpoints.userSendOtp.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.onUserSendOTPSuccess(state, action);
+      }
+    );
+    builder.addMatcher(
+      userApi.endpoints.getUserPermissions.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.updateUserPermissions(state, action);
       }
     );
   },

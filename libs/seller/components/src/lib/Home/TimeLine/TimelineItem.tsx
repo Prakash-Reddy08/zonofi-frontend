@@ -17,18 +17,16 @@ import {
   useAppSelector,
   getLinkedWorkspaces,
   updateSelectedPrincipal,
-  Principal,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
   titleTruncate,
   currencyFormat,
   Theme,
-  ALL_ROUTES_VARIABLES,
 } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import { useGetConnectedPOD, useGetLoggedInUserType, useNavigateByUserType } from '@zonofi/seller-utilities';
 
 interface PaymentTimelineItemProps {
   item: Event;
@@ -37,7 +35,6 @@ interface PaymentTimelineItemProps {
 
 export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
   item,
-  selectedPrincipal,
 }) => {
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
@@ -45,6 +42,166 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const dispatch = useDispatch();
   const connectedPOD = useGetConnectedPOD();
+  const navigateByUserType = useNavigateByUserType();
+  const loggedInUserType = useGetLoggedInUserType();
+  const location = useLocation();
+
+
+
+  const getOrderFeed = (
+    theme: Theme,
+    item: Event,
+    addInfo: OrderAddInfo,
+  ) => {
+    const selectedPrincipal = linkedWorkSpaces?.find(
+      (x) =>
+        x.principalWorkspaceId ===
+        addInfo.principalWorkspaceId
+    );
+
+    return (
+      <TouchableOpacity
+        style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
+        onPress={() => {
+          loggedInUserType === 'distributor' && dispatch(
+            updateSelectedPrincipal({
+              customerName: selectedPrincipal.spaceName,
+              id: selectedPrincipal.id,
+              inviteId: selectedPrincipal.inviteId,
+              principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
+              spaceName: selectedPrincipal.spaceName,
+              workspaceId: selectedPrincipal?.clientWorkspaceId,
+            })
+          );
+          const navigationData = navigateByUserType(loggedInUserType, [addInfo.orderId, selectedPrincipal?.spaceName], location, 'ORDERS_VIEW_DETAILS');
+
+          if (navigationData) {
+            navigate(navigationData.route, { state: navigationData.state });
+          }
+
+        }}
+      >
+        <View
+          style={[
+            styles.checkContainer,
+            { backgroundColor: theme.feed.iconBackground },
+            item?.isRead && [
+              styles.selectedHighlight,
+              { borderRightColor: theme.feed.highlight },
+            ],
+          ]}
+        >
+          {item?.isRead ? (
+            <img src={SVGS.CircleColor} alt="" />
+          ) : (
+            <img src={SVGS.CircleIconSVG} alt="" />
+          )}
+        </View>
+        <View style={styles.infoContainer}>
+          <View style={{ width: '80%' }}>
+            <Text style={[styles.datetimeText, { color: theme.feed.heading }]}>
+              {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
+              {item?.userName && `| ${item?.userName}`}
+            </Text>
+            <View style={{ flexDirection: 'row' }}>
+              <View>
+                <Text style={[styles.nameText, { color: theme.text.primary }]}>
+                  {titleTruncate(
+                    `Order #${addInfo?.erpOrderNumber ||
+                      addInfo?.refOrderNumber ||
+                      addInfo?.billingRefNumber
+                      } - ${toTitleCase(
+                        getOrderVariant(addInfo?.status || 'Billed')
+                      )}`.trim(),
+                    45
+                  )}
+                </Text>
+              </View>
+              {getTag(theme, item?.entity.toLocaleUpperCase())}
+            </View>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
+  const getClaimFeed = (
+    theme: Theme,
+    item: Event,
+    addInfo: ClaimAddInfo,
+  ) => {
+
+    const selectedPrincipal = linkedWorkSpaces?.find(
+      (x) =>
+        x.principalWorkspaceId ===
+        (item.addInfo as ClaimAddInfo).principalWorkspaceId
+    );
+
+    return (
+      <TouchableOpacity
+        style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
+        onPress={() => {
+          loggedInUserType === 'distributor' && dispatch(
+            updateSelectedPrincipal({
+              customerName: selectedPrincipal.spaceName,
+              id: selectedPrincipal.id,
+              inviteId: selectedPrincipal.inviteId,
+              principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
+              spaceName: selectedPrincipal.spaceName,
+              workspaceId: selectedPrincipal?.clientWorkspaceId,
+            })
+          );
+          const navigationData = navigateByUserType(loggedInUserType, [addInfo.returnOrderId, selectedPrincipal?.spaceName], location, 'RETURNS_VIEW_DETAILS');
+
+          if (navigationData) {
+            navigate(navigationData.route, { state: navigationData.state });
+          }
+        }}
+      >
+        <View
+          style={[
+            styles.checkContainer,
+            { backgroundColor: theme.feed.iconBackground },
+            item?.isRead && [
+              styles.selectedHighlight,
+              { borderRightColor: theme.feed.highlight },
+            ],
+          ]}
+        >
+          {item?.isRead ? (
+            <img src={SVGS.CircleColor} alt="" />
+          ) : (
+            <img src={SVGS.CircleIconSVG} alt="" />
+          )}
+        </View>
+        <View style={styles.infoContainer}>
+          <View>
+            <Text style={[styles.datetimeText, { color: theme.feed.heading }]}>
+              {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
+              {item?.userName && `| ${item?.userName}`}
+            </Text>
+            <View style={{ flexDirection: 'row' }}>
+              <View>
+                <Text style={[styles.nameText, { color: theme.text.primary }]}>
+                  {titleTruncate(
+                    ` ${connectedPOD.pod === 'pharmConnect' ? 'Return # ' : 'Claim #'
+                    }${addInfo?.returnOrderNumber ?? ''} - ${toTitleCase(
+                      getClaimType(addInfo?.status ?? '', null) ?? ''
+                    )}`,
+                    45
+                  )}
+                </Text>
+              </View>
+              {getTag(
+                theme,
+                connectedPOD.pod === 'pharmConnect' ? 'Return' : 'Claim'
+              )}
+            </View>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
   switch (item.entity) {
     case EntityType.Payment:
@@ -59,9 +216,6 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
         theme,
         item,
         item.addInfo as OrderAddInfo,
-        navigate,
-        linkedWorkSpaces?.find((x) => x.principalWorkspaceId === (item.addInfo as OrderAddInfo).principalWorkspaceId),
-        dispatch
       );
     case EntityType.Customer:
       return getCustomerFeed(theme, item, item.addInfo as CustomerAddInfo);
@@ -79,17 +233,13 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
         theme,
         item,
         item.addInfo as ClaimAddInfo,
-        navigate,
-        linkedWorkSpaces?.find((x) => x.principalWorkspaceId === (item.addInfo as OrderAddInfo).principalWorkspaceId),
-        dispatch,
-        connectedPOD.pod
       );
     case EntityType.Ledger:
       return getLedgerFeed(
         theme,
         item,
         item.addInfo as LedgerAddInfo,
-        selectedPrincipal
+        ""
         // linkTo
       );
     default:
@@ -165,78 +315,7 @@ const getPaymentFeed = (
     </TouchableOpacity>
   ) : null;
 };
-const getOrderFeed = (
-  theme: Theme,
-  item: Event,
-  addInfo: OrderAddInfo,
-  navigate?: (route) => void,
-  selectedPrincipal?: Principal,
-  dispatch?: any
-) => {
-  return (
-    <TouchableOpacity
-      style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-      onPress={() => {
-        dispatch(
-          updateSelectedPrincipal({
-            customerName: selectedPrincipal.spaceName,
-            id: selectedPrincipal.id,
-            inviteId: selectedPrincipal.inviteId,
-            principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
-            spaceName: selectedPrincipal.spaceName,
-            workspaceId: selectedPrincipal?.clientWorkspaceId,
-          })
-        );
-        navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) +
-          ALL_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(addInfo.orderId)
 
-        );
-      }}
-    >
-      <View
-        style={[
-          styles.checkContainer,
-          { backgroundColor: theme.feed.iconBackground },
-          item?.isRead && [
-            styles.selectedHighlight,
-            { borderRightColor: theme.feed.highlight },
-          ],
-        ]}
-      >
-        {item?.isRead ? (
-          <img src={SVGS.CircleColor} alt="" />
-        ) : (
-          <img src={SVGS.CircleIconSVG} alt="" />
-        )}
-      </View>
-      <View style={styles.infoContainer}>
-        <View style={{ width: '80%' }}>
-          <Text style={[styles.datetimeText, { color: theme.feed.heading }]}>
-            {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
-            {item?.userName && `| ${item?.userName}`}
-          </Text>
-          <View style={{ flexDirection: 'row' }}>
-            <View>
-              <Text style={[styles.nameText, { color: theme.text.primary }]}>
-                {titleTruncate(
-                  `Order #${addInfo?.erpOrderNumber ||
-                    addInfo?.refOrderNumber ||
-                    addInfo?.billingRefNumber
-                    } - ${toTitleCase(
-                      getOrderVariant(addInfo?.status || 'Billed')
-                    )}`.trim(),
-                  45
-                )}
-              </Text>
-            </View>
-            {getTag(theme, item?.entity.toLocaleUpperCase())}
-          </View>
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
-};
 const getInvoiceFeed = (theme: Theme, item: Event, addInfo: InvoiceAddInfo) => {
   return (
     <View
@@ -439,78 +518,7 @@ const getCustomerFeed = (
     </View>
   );
 };
-const getClaimFeed = (
-  theme: Theme,
-  item: Event,
-  addInfo: ClaimAddInfo,
-  navigate?: (route) => void,
-  selectedPrincipal?: Principal,
-  dispatch?: any,
-  connectedPOD?: string
-) => {
-  return (
-    <TouchableOpacity
-      style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-      onPress={() => {
-        dispatch(
-          updateSelectedPrincipal({
-            customerName: selectedPrincipal.spaceName,
-            id: selectedPrincipal.id,
-            inviteId: selectedPrincipal.inviteId,
-            principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
-            spaceName: selectedPrincipal.spaceName,
-            workspaceId: selectedPrincipal?.clientWorkspaceId,
-          })
-        );
-        navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipal.spaceName) +
-          ALL_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(addInfo.returnOrderId)
 
-        );
-
-
-      }}
-    >
-      <View
-        style={[
-          styles.checkContainer,
-          { backgroundColor: theme.feed.iconBackground },
-          item?.isRead && [
-            styles.selectedHighlight,
-            { borderRightColor: theme.feed.highlight },
-          ],
-        ]}
-      >
-        {item?.isRead ? (
-          <img src={SVGS.CircleColor} alt="" />
-        ) : (
-          <img src={SVGS.CircleIconSVG} alt="" />
-        )}
-      </View>
-      <View style={styles.infoContainer}>
-        <View>
-          <Text style={[styles.datetimeText, { color: theme.feed.heading }]}>
-            {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
-            {item?.userName && `| ${item?.userName}`}
-          </Text>
-          <View style={{ flexDirection: 'row' }}>
-            <View>
-              <Text style={[styles.nameText, { color: theme.text.primary }]}>
-                {titleTruncate(
-                  ` ${connectedPOD === 'pharmConnect' ? 'Return # ' : 'Claim #'}${addInfo?.returnOrderNumber ?? ''} - ${toTitleCase(
-                    getClaimType(addInfo?.status ?? '', null) ?? ''
-                  )}`,
-                  45
-                )}
-              </Text>
-            </View>
-            {getTag(theme, connectedPOD === 'pharmConnect' ? 'Return' : 'Claim')}
-          </View>
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
-};
 
 const getOrderVariant = (type: string) => {
   switch (type) {

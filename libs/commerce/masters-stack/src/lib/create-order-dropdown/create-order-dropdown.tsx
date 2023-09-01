@@ -6,9 +6,7 @@ import {
   updateHeaderVisible,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
@@ -16,6 +14,7 @@ import {
   CustomSvg,
   ThemeContext,
   colors,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -47,8 +46,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
 
   const goToRecommendedProducts = () => {
     navigate(
-      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        ALL_ROUTES.PRODUCTS_LIST,
+      CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(selectedPrincipalName),
       {
         state: { selectedTab: 1 },
       }

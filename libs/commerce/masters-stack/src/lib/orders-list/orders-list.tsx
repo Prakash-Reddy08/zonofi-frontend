@@ -1,6 +1,7 @@
 import {
   OrderData,
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -27,7 +28,7 @@ export interface OrdersListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigate: (id: number) => void;
+  handleNavigate: (id: number, customerId?: string) => void;
 }
 
 export const OrdersList: React.FC<OrdersListProps> = ({
@@ -39,6 +40,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   handleNavigate,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const DownloadView = ({
     orderId,
@@ -60,7 +62,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           downloadOrder({
             workspaceId: selectedPrincipal?.sellerId,
             orderId,
-            fileName: refOrderNumber
+            fileName: refOrderNumber,
+            customerId: selectedCustomer?.id
           });
         }}
         id={0}
@@ -77,7 +80,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             <img alt="special" src={SVGS.Special} />
           ) : null,
           isHyperLink: true,
-          navigate: () => handleNavigate(item.id),
+          navigate: () => handleNavigate(item.id, item?.customerId),
         },
         poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
         orderDate: moment(item.documentDate).format('DD/MM/YYYY HH:mm:ss'),
@@ -89,16 +92,22 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         orderedValue: getFormattedAmount(Math.round(Number(item.totalWithTax))),
         orderSaving: getFormattedAmount(Number(item.discount)),
         invoicedQty: item.invoice.totalQty,
-        invoicedAmt: getFormattedAmount(Math.round(Number(item.invoice.totalAmount))),
+        invoicedAmt: getFormattedAmount(
+          Math.round(Number(item.invoice.totalAmount))
+        ),
         download: (
           <DownloadView
             orderId={item?.id?.toString()}
-            refOrderNumber={item?.orderMetaData?.refOrderNumber || item?.id?.toString()}
+            refOrderNumber={
+              item?.orderMetaData?.refOrderNumber || item?.id?.toString()
+            }
             invoices={
-              item?.invoiceSummary?.invoices?.map(({ invoiceId, invoiceNumber }) => ({
-                id: invoiceId || '',
-                invoiceNumber,
-              })) ?? []
+              item?.invoiceSummary?.invoices?.map(
+                ({ invoiceId, invoiceNumber }) => ({
+                  id: invoiceId || '',
+                  invoiceNumber,
+                })
+              ) ?? []
             }
           />
         ),
@@ -114,7 +123,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         headerDivision: item?.orderMetaData?.headDivisionName || '-',
         bouncedQty: '-',
         bouncedAmt: '-',
-        invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber?? '-',
+        invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
         customerName: {
           companyName: item?.customerName,
           profilePic: '',

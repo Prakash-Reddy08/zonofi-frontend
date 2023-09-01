@@ -1,5 +1,12 @@
-import React from 'react';
-import { Route, Routes, useRoutes } from 'react-router-dom';
+import React, { ReactNode, useEffect } from 'react';
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useRoutes,
+} from 'react-router-dom';
 import {
   OrderScreen,
   OrderDetailsScreen,
@@ -21,46 +28,97 @@ import {
   WorkspaceScreen,
   CustomersGroupsScreen,
   DivisionScreen,
+  PaymentDetailsScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
+  PERMISSIONS_LIST,
 } from '@zonofi/shared';
+import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 export const AppNavigator = () => {
+  const location = useLocation();
+
+  const userPermissions = useAppSelector(getUserPermissions);
+
+  const permissionWrapper = (
+    permissions: Array<string>,
+    Children: React.FC
+  ) => {
+    const hasPermission =
+      userPermissions &&
+      permissions.some((item) => userPermissions.includes(item));
+
+    if (!_.isEmpty(permissions) && !hasPermission) {
+      return <Navigate to={'/admin/home'} replace state={{ from: location }} />;
+    }
+
+    return <Children />;
+  };
+
   return (
     <>
       <Routes>
         <Route
-          path={ALL_ROUTES.TRACK_PO_VIEW_DETAILS}
+          path={CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.path}
           element={<PoOrderDetailsScreen />}
         />
         <Route
-          path={ALL_ROUTES.MANUAL_ORDER}
+          path={CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.path}
           element={<SearchAndAddProductsScreen />}
         />
       </Routes>
       {useRoutes(
         [
+          CFA_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
-          ALL_ROUTES.LEDGERS_LIST,
-        ].map((path) => ({ path, element: <LedgerScreen /> }))
+          CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.path,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
+            LedgerScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [
+          CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS.path,
+          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS,
+          CFA_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS,
+        ].map((path) => ({ path, element: <PaymentDetailsScreen /> }))
       )}
 
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
-          ALL_ROUTES.PRODUCTS_LIST,
+          CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.path,
           PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
-        ].map((path) => ({ path, element: <ProductsScreen /> }))
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+            ProductsScreen
+          ),
+        }))
       )}
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
-          ALL_ROUTES.SCHEMES_LIST,
+          CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.path,
           PRINCIPAL_COMMERCE_APP_ROUTES.SCHEMES_LIST,
-        ].map((path) => ({ path, element: <SchemesScreen /> }))
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.permissions,
+            SchemesScreen
+          ),
+        }))
       )}
       {useRoutes(
         [
@@ -68,24 +126,36 @@ export const AppNavigator = () => {
           CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER,
           PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
           CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER,
-          CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER
+          CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER,
+          CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
         ].map((path) => ({
           path,
-          element: <CustomersScreen />,
+          element: permissionWrapper(
+            PERMISSIONS_LIST.CUSTOMERS_LIST.permissions,
+            CustomersScreen
+          ),
         }))
       )}
       {useRoutes(
-        [ALL_ROUTES.ORDERS_LIST, PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST].map(
-          (path) => ({
-            path,
-            element: <OrderScreen />,
-          })
-        )
+        [
+          CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path,
+          PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
+            OrderScreen
+          ),
+        }))
       )}
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.ORDERS_LIST].map((path) => ({
           path,
-          element: <CfaOrderScreen />,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
+            CfaOrderScreen
+          ),
         }))
       )}
       {useRoutes(
@@ -97,20 +167,26 @@ export const AppNavigator = () => {
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER,
-          ALL_ROUTES.UPLOAD_ORDER,
+          CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.path,
         ].map((path) => ({
           path,
-          element: <UploadOrderProductsMappingScreen />,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.permissions,
+            UploadOrderProductsMappingScreen
+          ),
         }))
       )}
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
-          ALL_ROUTES.ORDERS_VIEW_DETAILS,
+          CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.path,
           PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
         ].map((path) => ({
           path,
-          element: <OrderDetailsScreen />,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.permissions,
+            OrderDetailsScreen
+          ),
         }))
       )}
       {useRoutes(
@@ -122,35 +198,50 @@ export const AppNavigator = () => {
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST].map((path) => ({
           path,
-          element: <DivisionScreen />,
+          element: permissionWrapper(
+            PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
+            DivisionScreen
+          ),
         }))
       )}
       {useRoutes(
         [
-          ALL_ROUTES.RETURNS_LIST,
+          CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.path,
           CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
           PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST,
         ].map((path) => ({
           path,
-          element: <ReturnsScreen />,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.permissions,
+            ReturnsScreen
+          ),
         }))
       )}
       {useRoutes(
         [
-          ALL_ROUTES.MANUAL_RETURN,
+          CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.path,
           CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN,
-          ALL_ROUTES.RETURNS_VIEW_DETAILS,
+          CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS.path,
           CFA_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
           PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS,
         ].map((path) => ({
           path,
-          element: <ReturnDetailScreen />,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS.permissions,
+            ReturnDetailScreen
+          ),
         }))
       )}
       {useRoutes(
-        [ALL_ROUTES.UPLOAD_RETURN, CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN].map((path) => ({
+        [
+          CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.path,
+          CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN,
+        ].map((path) => ({
           path,
-          element: <UploadReturnBatchLookupScreen />,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.permissions,
+            UploadReturnBatchLookupScreen
+          ),
         }))
       )}
       {useRoutes(

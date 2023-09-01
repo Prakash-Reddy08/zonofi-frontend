@@ -157,7 +157,7 @@ const PaymentsRecordsScreen: React.FC = () => {
         sellerWorkspaceId: workspaceId,
       };
       await getPaymentsTransactionsDataRecords(requestObject);
-      navigate(getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS));
+      navigate(getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS.path));
     } else {
       setShowRecordConfrimationModal(true);
     }

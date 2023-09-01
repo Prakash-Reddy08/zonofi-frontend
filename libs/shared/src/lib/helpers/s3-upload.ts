@@ -28,3 +28,9 @@ export const UploadToS3 = (
 
   return axios.put(presignedUrl, bufferValue.buffer, options);
 };
+
+export const RemoveFromS3 = (
+  presignedUrl: string,
+) => {
+  return axios.delete(presignedUrl);
+};

@@ -26,6 +26,7 @@ export interface ReturnDetailsSummaryProps {
   skuCount?: string;
   cfaName?: string;
   customerName?: string;
+  headDivisionName: string;
 }
 
 interface Summary {
@@ -46,6 +47,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   skuCount,
   cfaName,
   customerName,
+  headDivisionName,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -67,27 +69,14 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       value: erpOrderNumber ?? '',
     },
     {
-      id: 'createdBy',
-      heading: 'Return Created By',
-      value: createdByName ?? 'You',
-    },
-    {
       id: 'createdOn',
       heading: 'Return Created on',
       value: createdAt ? moment(createdAt).format('DD/MM/YYYY, hh:mm A') : '-',
     },
     {
-      id: 'mode',
-      heading: 'Mode of Return',
-      value: (
-        <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-          <OrderTypeTag
-            type={source ?? 'manual'}
-            category="Return"
-            fileDateTime={createdAt}
-          />
-        </View>
-      ),
+      id: 'createdBy',
+      heading: 'Return Created By',
+      value: createdByName ?? 'You',
     },
     { id: 'skuCount', heading: 'SKU Count', value: skuCount ?? '-' },
     {
@@ -100,7 +89,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             alignItems: 'center',
           }}
         >
-          {getFormattedAmount(returnAmt)}{' '}
+          {getFormattedAmount(returnAmt)}
           <CustomPopUp
             icon={
               <Icon
@@ -161,10 +150,27 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     },
     {
       id: 'cfa',
-      heading: isCfa || isPrincipal ? 'DT Name' : 'CFA Name',
-      value: isCfa || isPrincipal ? customerName || '-' : cfaName || '-',
+      heading: isCfa || isPrincipal ? 'DT Name' : 'CFA Name & Head Division',
+      value:
+        isCfa || isPrincipal
+          ? `${customerName} & ${headDivisionName}` || '-'
+          : `${cfaName} & ${headDivisionName}` || '-',
       underline: !_.isUndefined(cfaName) || !_.isUndefined(customerName),
       color: colors.steelBlue.color,
+    },
+    {
+      id: 'mode',
+      heading: 'Mode of Return',
+      value: (
+        <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
+          <OrderTypeTag
+            type={source ?? 'manual'}
+            category="Return"
+            fileDateTime={createdAt}
+            showInfo={!_.isEmpty(createdAt)}
+          />
+        </View>
+      ),
     },
   ];
 
@@ -188,8 +194,6 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     );
   };
 
-  const itemWidth = width / 7;
-
   return (
     <View
       ref={ref}
@@ -198,25 +202,20 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 4,
         marginVertical: 10,
-        height: 71,
-        paddingVertical: 17,
+        minHeight: 76,
+        paddingVertical: 7,
         paddingHorizontal: 10,
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'space-between',
       }}
     >
       {width === 0 ? (
         <LoadingSpinner size={'large'} />
       ) : status === 'DRAFT' && source === 'manual' ? (
-        summaryData
-          .slice(1)
-          .map((item) => (
-            <View style={{ width: itemWidth }}>{displayData(item)}</View>
-          ))
+        summaryData.slice(1).map((item) => <View>{displayData(item)}</View>)
       ) : (
-        summaryData.map((item) => (
-          <View style={{ width: itemWidth }}>{displayData(item)}</View>
-        ))
+        summaryData.map((item) => <View>{displayData(item)}</View>)
       )}
     </View>
   );

@@ -10,6 +10,7 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
+  getUserPermissions,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -19,6 +20,7 @@ import {
   ThemeContext,
   colors,
   getFormattedAmount,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { MutableRefObject, useContext, useRef, useState } from 'react';
@@ -36,6 +38,21 @@ export interface CartButtonProps {
   tourRef?: MutableRefObject<any>;
 }
 
+const useGetIsUserPermitted = (permissions: any) => {
+  const userPermissions = useAppSelector(getUserPermissions);
+
+  if (
+    userPermissions &&
+    permissions &&
+    !_.isEmpty(permissions) &&
+    !permissions.some((item: any) => userPermissions.includes(item))
+  ) {
+    return false;
+  }
+
+  return true;
+};
+
 export const CartButton: React.FC<CartButtonProps> = ({
   navigateToUploadOrderFilePath,
   navigateToSearchAndOrderPath,
@@ -44,6 +61,9 @@ export const CartButton: React.FC<CartButtonProps> = ({
   tourRef,
 }) => {
   const currentTheme = useContext(ThemeContext);
+  const isUserPermitted = useGetIsUserPermitted(
+    CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
+  );
   const { theme } = currentTheme;
 
   const activePOFiles = useAppSelector(getActivePOOrderLines);
@@ -77,8 +97,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
   const goToRecommendedProducts = () => {
     ref.current?.close();
     navigate(
-      ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        ALL_ROUTES.PRODUCTS_LIST,
+      CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(selectedPrincipalName),
       {
         state: { selectedTab: 1 },
       }
@@ -117,7 +136,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
       </View>
     );
   };
-
+  if (!isUserPermitted) return null;
   return (
     <TouchableOpacity onPress={onPress} ref={tourRef}>
       <LinearGradient

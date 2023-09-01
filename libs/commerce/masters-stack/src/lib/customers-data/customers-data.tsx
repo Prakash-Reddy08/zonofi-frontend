@@ -23,6 +23,7 @@ import {
   getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface SortBy {
   sortBy: string;
@@ -46,9 +47,11 @@ interface CustomerListProps {
   setColumnConfig: (key: ColumnKey, value: boolean) => void;
   showPlaceOrderColumn?: boolean;
   isCfaOrdersToManualOrderFlow?: boolean;
+  isLedgerFlow?: boolean;
   setIsCustomerDetailsDrawerOpen?: (value: boolean) => void;
   setSelectedId?: (value: string) => void;
-  createReturnType?: string;
+  isCfaReturnsToManualOrUploadReturnFlow?: boolean;
+  setOpenSelectionModal?: (value: boolean) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -57,9 +60,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   pageNo,
   columns,
   isCfaOrdersToManualOrderFlow,
+  isLedgerFlow,
   setIsCustomerDetailsDrawerOpen,
   setSelectedId,
-  createReturnType,
+  isCfaReturnsToManualOrUploadReturnFlow,
+  setOpenSelectionModal,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
@@ -79,7 +84,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const navigateTo = useNavigate();
+  const location = useLocation();
   const showPopupUser = (item: CustomerData) => {
     const id = item?.id;
     const invitedUser = item?.id;
@@ -466,7 +472,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           },
         ],
         placeOrder: {
-          title: 'Place Order',
+          title: isLedgerFlow ? 'Go to Ledger' : 'Place Order',
           image: (
             <Icon
               type="font-awesome5"
@@ -483,12 +489,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 name: item.name ?? '',
               })
             );
-            if (createReturnType === 'manual') {
-              navigateFunctions.navigateToCustomerCreateManualReturn();
+            if (isLedgerFlow) {
+              navigateTo(`${location.pathname}/${item.id}`);
+              return;
+            }
+            if (isCfaReturnsToManualOrUploadReturnFlow) {
+              setOpenSelectionModal && setOpenSelectionModal(true);
             } else if (isCfaOrdersToManualOrderFlow) {
               navigateFunctions.navigateToCustomersManualOrder();
-            } else if (createReturnType === 'upload') {
-              navigateFunctions.navigateToCustomerCreateUploadReturn();
             } else {
               navigateFunctions.navigateToCustomersUploadOrder();
             }

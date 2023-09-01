@@ -126,7 +126,7 @@ const InvoiceScreen: React.FC = () => {
   const [currentFY, setCurrentFY] = useState({});
 
   const navigateToInvoiceImports = () => {
-    navigate(`${ALL_ROUTES.IMPORTS}?taskType=InvoiceMaster`);
+    navigate(`${ALL_ROUTES.IMPORTS.path}?taskType=InvoiceMaster`);
   };
 
   const updateInvoiceFilterInfo = (startDate, endDate, selectedId) => {
@@ -638,7 +638,7 @@ const InvoiceScreen: React.FC = () => {
   };
 
   const navigateToInvoiceHelpSection = () => {
-    navigate(ALL_ROUTES.INVOICE_HELP);
+    navigate(ALL_ROUTES.INVOICE_HELP.path);
   };
 
   const sendSMS = async () => {

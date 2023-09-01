@@ -7,6 +7,7 @@ import {
 } from './enum';
 import { ValidationRule } from '../helpers/function-types';
 import { StyleProp, TextStyle } from 'react-native';
+import { allRoutesType } from '../routes';
 
 export interface ValidationResult {
   error?: string;
@@ -66,6 +67,7 @@ export type CustomerReturnsAllColumnKey =
   | 'returnAmt'
   | 'batchCount'
   | 'cfaName'
+  | 'headDivisionName'
   | 'download';
 
 export type CfaReturnsAllColumnKey =
@@ -77,6 +79,7 @@ export type CfaReturnsAllColumnKey =
   | 'returnAmt'
   | 'batchCount'
   | 'customerName'
+  | 'headDivisionName'
   | 'download';
 
 export type TrackPOColumnKey =
@@ -373,7 +376,8 @@ export type LedgerColumnKey =
   | 'documentType'
   | 'credited'
   | 'debited'
-  | 'balance';
+  | 'balance'
+  | 'action';
 
 export type TableKey =
   | 'trackPO'
@@ -430,12 +434,12 @@ export interface ColumnConfig {
   isAdditional?: boolean;
   isActionable?: boolean;
   alignment?:
-  | 'flex-start'
-  | 'flex-end'
-  | 'center'
-  | 'space-between'
-  | 'space-around'
-  | 'space-evenly';
+    | 'flex-start'
+    | 'flex-end'
+    | 'center'
+    | 'space-between'
+    | 'space-around'
+    | 'space-evenly';
   isHyperlink?: boolean;
   isVisible?: boolean;
   isCheckboxField?: boolean;
@@ -449,6 +453,7 @@ export interface ColumnConfig {
     details: string;
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
   };
+  permissions?: Array<string>;
 }
 
 export interface InputValueResult {
@@ -465,17 +470,17 @@ export interface SharedContext {
 export interface Font {
   fontFamily: string;
   fontWeight:
-  | 'normal'
-  | 'bold'
-  | '100'
-  | '200'
-  | '300'
-  | '400'
-  | '500'
-  | '600'
-  | '700'
-  | '800'
-  | '900';
+    | 'normal'
+    | 'bold'
+    | '100'
+    | '200'
+    | '300'
+    | '400'
+    | '500'
+    | '600'
+    | '700'
+    | '800'
+    | '900';
 }
 
 export interface PaymentErrorBottomSheetModalRef {

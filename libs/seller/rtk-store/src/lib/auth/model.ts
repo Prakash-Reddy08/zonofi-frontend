@@ -64,6 +64,34 @@ export interface VerifyOTPRequest {
   otp: string;
 }
 
+
+export interface UserPermissionsResponse {
+  id: string
+  createdDate: string
+  updatedDate: string
+  title: string
+  slug: string
+  isActive: boolean
+  description: string
+  parentRoleId: string
+  permissions: userPermission[]
+}
+export interface UserPermissionsRequest {
+  roleSlugs: string[]
+}
+
+export interface userPermission {
+  id: string
+  createdDate: string
+  updatedDate: string
+  title: string
+  slug: string
+  isActive: boolean
+  description?: string
+  code: string
+}
+
+
 export interface SendOTPResponse {
   resendOtpCount: number;
   lastResendAttempt: string;

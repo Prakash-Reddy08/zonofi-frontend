@@ -169,8 +169,8 @@ const ViewAllCustomer = () => {
 
     navigate(
       getZonoMoneyRoute(
-        ALL_ROUTES.CUSTOMER_BASE_ROUTE,
-        ALL_ROUTES.CUSTOMER_PROFILE
+        ALL_ROUTES.CUSTOMER_BASE_ROUTE.path,
+        ALL_ROUTES.CUSTOMER_PROFILE.path
       )
     );
   };

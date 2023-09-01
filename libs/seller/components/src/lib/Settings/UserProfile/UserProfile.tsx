@@ -103,6 +103,7 @@ export default (props) => {
           setContentType={setContentType}
           setIsSaveActive={setIsSaveActive}
           updateUserToServer={updateUserToServer}
+          setModal={props.setModal}
         />
       )}
       <View style={{ flexDirection, marginTop: 12 }}>

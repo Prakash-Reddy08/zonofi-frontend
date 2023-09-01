@@ -44,13 +44,13 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
   const [hovered, setHovered] = useState(false);
 
   const goBack = () => {
-    navigate(getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS));
+    navigate(getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS.path));
   };
 
   const edit = () => {
     navigate(
       `${getZonoMoneyRoute(
-        ALL_ROUTES.RECORD_PAYMENT
+        ALL_ROUTES.RECORD_PAYMENT.path
       )}?id=${id}&inviteId=${inviteId}`
     );
   };

@@ -11,7 +11,7 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
-import { Text } from 'react-native';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LedgerListProps {
@@ -92,6 +92,22 @@ export const LedgerList: React.FC<LedgerListProps> = ({
             {getFormattedAmount(ledger.balance)}
           </Text>
         ),
+        action: ledger.paymentId ? (
+          <TouchableOpacity
+            onPress={() => handleNavigate(ledger.paymentId ?? '')}
+          >
+            <Image
+              resizeMode="contain"
+              source={{ uri: SVGS.RightArrowCircleIcon }}
+              style={{
+                width: 16,
+                height: 16,
+              }}
+            />
+          </TouchableOpacity>
+        ) : (
+          ''
+        ),
       };
     });
   };
@@ -105,10 +121,13 @@ export const LedgerList: React.FC<LedgerListProps> = ({
   );
 
   return (
-    <AllInclusiveTable
-      data={getRowCellDataMap(ledgers) ?? []}
-      columns={newColumns}
-    />
+    <View style={{ zIndex: -1, flex: 1 }}>
+      <AllInclusiveTable
+        data={getRowCellDataMap(ledgers) ?? []}
+        columns={newColumns}
+        className
+      />
+    </View>
   );
 };
 

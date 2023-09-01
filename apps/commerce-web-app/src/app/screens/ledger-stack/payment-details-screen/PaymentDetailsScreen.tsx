@@ -1,4 +1,6 @@
 import {
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
   checkRouteType,
   LinearGradientCard,
   LoadingSpinner,
@@ -13,22 +15,24 @@ import {
   useAppSelector,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Header } from '@zonofi/commerce-design-system';
 import { ROUTES } from '../../../navigation';
 import LinearGradient from 'react-native-linear-gradient';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const PaymentDetailsScreen: React.FC = () => {
+  const { theme } = useContext(ThemeContext);
+  const [fetch, response] = useLazyGetIndividualPaymentsQuery();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const paymentId = searchParams.get('paymentId');
+  const location = useLocation();
+  const goBackPath = location.pathname?.split('/').slice(0, -2).join('/');
+  const params = useParams();
+  const paymentId = params.paymentId ?? '';
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
 
-  const [fetch, response] = useLazyGetIndividualPaymentsQuery();
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   useEffect(() => {
     fetch({
       paymentId: paymentId,
@@ -38,6 +42,7 @@ export const PaymentDetailsScreen: React.FC = () => {
 
   const checkSales =
     checkRouteType(principalWorkspaceDetails?.type) === 'sales';
+  const userType = useGetLoggedInUserType();
 
   return (
     <LinearGradient
@@ -57,13 +62,9 @@ export const PaymentDetailsScreen: React.FC = () => {
       >
         <Header
           title={Strings.PAYMENT_DETAIL}
-          navBack={() =>
-            navigate(
-              checkSales
-                ? `${ROUTES.SALES_LEDGER_SCREEN}`
-                : `${ROUTES.PRINCIPAL_LEDGER_SCREEN}`
-            )
-          }
+          navBack={() => {
+            navigate(goBackPath, { state: location.state });
+          }}
           totalRecords={response?.data?.paymentInvoiceMap?.length ?? 0}
           allowDateFilter={false}
           allowFilter={false}

@@ -1,5 +1,4 @@
 import { Api } from '../api/root-api';
-import { ListInputItemOptions, addListInputItems } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import {
   CreateOrderRequest,
@@ -30,12 +29,12 @@ import {
   DeletePoFileRequest,
   DeletePoFileResponse,
   DownloadOrderInvoiceRequest,
-  PoOrderDetailsRequest,
   TrackPODetailsRequest,
   DownloadOrderRequest,
   CreateTicketRequest,
   CreateTicketResponse,
 } from './model';
+import { ListInputItemOptions, addListInputItems } from '../filter';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -555,11 +554,11 @@ export const ordersApi = Api.injectEndpoints({
     }),
     downloadOrderDetails: builder.query<
       string,
-      { orderId: string; workspaceId: string }
+      { orderId: string; workspaceId: string, customerId: string }
     >({
       query(args) {
         return {
-          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV`,
+          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV&customerId=${args.customerId}`,
           method: 'GET',
           responseHandler: (response) => response.text(),
         };

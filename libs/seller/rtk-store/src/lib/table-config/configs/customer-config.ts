@@ -1,4 +1,8 @@
-import { ColumnConfig, CustomersColumnKey } from '@zonofi/shared';
+import {
+  ColumnConfig,
+  CustomersColumnKey,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+} from '@zonofi/shared';
 
 export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
@@ -21,5 +25,12 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
     name: 'Groups',
     field: 'customerGroups',
   },
-  action: { name: '', field: 'customerListActions' },
+  action: {
+    name: '',
+    field: 'customerListActions',
+    permissions: [
+      ...CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
+      ...CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.permissions,
+    ],
+  },
 };

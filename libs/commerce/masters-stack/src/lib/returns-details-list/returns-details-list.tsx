@@ -20,6 +20,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 import { Divider } from 'react-native-paper';
+import HeaddivisionsTags from '../headdivisions-tags/headdivisions-tags';
 
 /* eslint-disable-next-line */
 export interface ReturnsDetailsListProps {
@@ -92,17 +93,16 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
       return {
         batchNumber:
           isCfa ||
-          isPrincipal ||
-          ['DRAFT', 'SUBMITTED'].includes(status || '') ||
-          item.isParent
+            isPrincipal ||
+            ['DRAFT', 'SUBMITTED'].includes(status || '') ||
+            item.isParent
             ? [
-                item?.selectedBatch?.batchCode,
-                item?.selectedBatch?.id !== '' ? getLineStatus(item?.status || '') : '',
-              ]
+              item?.selectedBatch?.batchCode,
+            ]
             : [
-                item?.selectedBatch?.batchCode,
-                item?.selectedBatch?.id !== '' ? getLineStatus(item?.status || '') : '',
-              ],
+              item?.selectedBatch?.batchCode,
+              item?.selectedBatch?.id !== '' ? getLineStatus(item?.status || '') : '',
+            ],
         title: [
           item?.productVariant?.name ?? '-',
           <Text
@@ -115,10 +115,10 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
               marginBottom: 3,
               // textDecorationLine: 'underline',
             }}
-            // onPress={() => {
-            //   setProductId(item?.productVariant?.id || 0);
-            //   setOpenDrawer(true);
-            // }}
+          // onPress={() => {
+          //   setProductId(item?.productVariant?.id || 0);
+          //   setOpenDrawer(true);
+          // }}
           >
             {item?.productVariant?.sku ?? "-"}
           </Text>,

@@ -21,6 +21,7 @@ import _ from 'lodash';
 import {
   getGroupedReturnsData,
   useGetLoggedInUserType,
+  useNavigateByUserType,
 } from '@zonofi/seller-utilities';
 import {
   ALL_ROUTES,
@@ -28,6 +29,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   getSelectedFilterIds,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 
 export const ReturnDetailScreen: React.FC = () => {
@@ -39,6 +41,8 @@ export const ReturnDetailScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
   const loggedInUserType = useGetLoggedInUserType();
+  const navigateByUserType = useNavigateByUserType();
+
 
   const [fetch, response] = useGetReturnDetailsMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -57,6 +61,8 @@ export const ReturnDetailScreen: React.FC = () => {
   const [isEdit, setIsEdit] = useState(_.isNaN(returnId));
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('pts');
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [showSearchCard, setShowSearchCard] = useState(true);
 
   const updateDetails = (val: Partial<FetchReturnOrderDetailsResponse>) => {
     setReturnDetails((prevState) => {
@@ -131,37 +137,6 @@ export const ReturnDetailScreen: React.FC = () => {
     setReturnLines(getGroupedReturnsData(temp));
   };
 
-  const updateSearchDetails = (
-    val: Partial<FetchReturnOrderDetailsResponse>
-  ) => {
-    const searchKey = searchTerm?.toLowerCase();
-    if (searchKey?.length > 2) {
-      const searchResults = val?.lines?.filter((item) => {
-        const { batchNumber, productVariant, invoiceNumber } = item;
-        let isMatch = false;
-        isMatch = isMatch || batchNumber?.toLowerCase()?.includes(searchKey);
-        if (productVariant) {
-          isMatch =
-            isMatch ||
-            productVariant?.sku?.toLowerCase()?.includes(searchKey) ||
-            productVariant?.name?.toLowerCase()?.includes(searchKey);
-        }
-        if (invoiceNumber) {
-          isMatch =
-            isMatch || invoiceNumber?.toLowerCase()?.includes(searchKey);
-        }
-        return isMatch;
-      });
-      setSearchDetails((prevState) => {
-        return {
-          ...prevState,
-          ...val,
-          lines: searchResults,
-        };
-      });
-    }
-  };
-
   const getReturnDetails = () => {
     if (selectedPrincipal && !_.isNaN(returnId)) {
       let body: any = {
@@ -171,10 +146,8 @@ export const ReturnDetailScreen: React.FC = () => {
         sortBy: sortBy,
         sortDirection: sortDirection,
         includeComments: true,
+        searchKeyword: searchTerm
       };
-      if (searchTerm && searchTerm.length > 2) {
-        body = { ...body, searchKeyword: searchTerm };
-      }
       fetch({
         workSpaceId: selectedPrincipal?.sellerId,
         body,
@@ -191,6 +164,7 @@ export const ReturnDetailScreen: React.FC = () => {
     if (response?.isSuccess && response?.data) {
       if (eventType === 'searchTerm') {
         setSearchDetails(response?.data);
+        return
       } else {
         updateDetails(response?.data);
       }
@@ -198,39 +172,23 @@ export const ReturnDetailScreen: React.FC = () => {
         updateLines(response?.data?.lines);
       }
     }
-  }, [response, eventType, appliedFilters]);
-
-  useEffect(() => {
-    updateSearchDetails(searchDetails);
-  }, [searchTerm]);
+  }, [response, appliedFilters]);
 
   const isLoading = useMemo(
-    () => (eventType !== 'searchTerm' && response?.isLoading) || false,
-    [response?.isLoading, eventType]
+    () => response?.isLoading || false,
+    [response?.isLoading]
   );
 
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
     dispatch(updateSearchKeyList([]));
     dispatch(updateSearchActive(false));
-    if (loggedInUserType === 'principal') {
-      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST, {
-        state: { ...location.state, parentPath: location.pathname },
-      });
-    } else if (!selectedPrincipal?.isCfa) {
-      const selectedPrincipalName = selectedPrincipal?.spaceName;
-      selectedPrincipalName &&
-        navigate(
-          ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-            ALL_ROUTES.RETURNS_LIST,
-          {
-            state: { ...location.state, parentPath: location.pathname },
-          }
-        );
-    } else {
-      navigate(CFA_COMMERCE_APP_ROUTES.RETURNS_LIST, {
-        state: { ...location.state, parentPath: location.pathname },
-      });
+
+
+    const navigationData = navigateByUserType(loggedInUserType, [selectedPrincipal.spaceName], location, 'RETURNS_LIST');
+
+    if (navigationData) {
+      navigate(navigationData.route, { state: navigationData.state });
     }
   };
 
@@ -255,7 +213,7 @@ export const ReturnDetailScreen: React.FC = () => {
     }
   }, [location]);
 
-  return _.isNaN(returnId) || isEdit ? (
+  return isEdit ? (
     <ManualReturnScreen
       isEdit={isEdit}
       setIsEdit={setIsEdit}

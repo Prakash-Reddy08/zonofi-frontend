@@ -13,7 +13,11 @@ import { View, Text } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { Divider } from 'react-native-paper';
-import { PoFile, PoSummary, RecommendedProducts } from '@zonofi/seller-rtk-store';
+import {
+  PoFile,
+  PoSummary,
+  RecommendedProducts,
+} from '@zonofi/seller-rtk-store';
 import CheckoutButton from '../checkout-button/checkout-button';
 import RecommondedCheckoutButton from '../recommonded-checkout-button/recommonded-checkout-button';
 
@@ -27,6 +31,7 @@ export interface CartSummaryProps {
   isRecommended?: boolean;
   selectedProducts?: RecommendedProducts[];
   resetDataHandler?: () => void;
+  isUserPermitted?: boolean;
 }
 
 export const CartSummary: React.FC<CartSummaryProps> = ({
@@ -37,7 +42,8 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
   orderData,
   isRecommended,
   selectedProducts,
-  resetDataHandler
+  resetDataHandler,
+  isUserPermitted,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -48,17 +54,22 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
       header: Strings.SKU_COUNT,
       value: summary?.totalSKUCount ?? 0,
     },
-    { id: 'totalFreeItems', header: Strings.TOTAL_FREE_ITEMS, value: summary?.totalFreeItems ?? 0 },
+    {
+      id: 'totalFreeItems',
+      header: Strings.TOTAL_FREE_ITEMS,
+      value: summary?.totalFreeItems ?? 0,
+    },
     {
       id: 'totalOrderValue',
       header: Strings.TOTAL_ORDER_VALUE,
       value: getFormattedAmount(summary?.totalOrderValue),
       marked: cartType === 'unified' ? 'left' : undefined,
+      bold: true
     },
     {
       id: 'schemeSavings',
       header:
-        cartType === 'unified'
+        cartType === 'unified' || isRecommended
           ? Strings.SCHEME_SAVINGS
           : Strings.SCHEME_SAVINGS.slice(4),
       value: getFormattedAmount(summary?.totalDiscount),
@@ -73,16 +84,18 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           ? summary?.totalOrderValue - summary?.totalDiscount
           : 0
       ),
+      bold: true
     },
     {
       id: 'taxAdded',
-      header: cartType === 'unified' ? Strings.TAX_ADDED : 'Tax (GST)',
+      header: cartType === 'unified' || isRecommended ? Strings.TAX_ADDED : 'Tax (GST)',
       value: getFormattedAmount(summary?.totalTax),
+      bold: true
     },
     {
       id: 'netOrderValue',
       header:
-        cartType === 'unified'
+        cartType === 'unified' || isRecommended
           ? Strings.NET_ORDER_VALUE_EQUALS
           : Strings.NET_ORDER_VALUE_EQUALS.slice(4),
       value: getFormattedAmount(
@@ -254,7 +267,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         },
         isRecommended && {
           paddingLeft: 10,
-          paddingRight: 25,
+          paddingRight: 15,
           backgroundColor: theme.table.linearGradient.primary,
         },
       ]}
@@ -280,8 +293,11 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           orderData={orderData ?? []}
         />
       )}
-      {isRecommended && (
-        <RecommondedCheckoutButton resetDataHandler={resetDataHandler} selectedProducts={selectedProducts ?? []} />
+      {isRecommended && isUserPermitted && (
+        <RecommondedCheckoutButton
+          resetDataHandler={resetDataHandler}
+          selectedProducts={selectedProducts ?? []}
+        />
       )}
     </View>
   );

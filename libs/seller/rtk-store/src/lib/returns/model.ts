@@ -89,6 +89,7 @@ export interface BatchSearchRequest {
   productVariantIds: number[];
   customerId: string;
   doPartialSearch: boolean;
+  headDivisionId?: string;
 }
 
 export interface BatchSearchResponse {
@@ -103,6 +104,8 @@ export interface BatchSearchResponse {
   productVariantId?: number;
   productVariant?: ProductVariant;
   invoiceLines?: InvoiceLine[];
+  returnType?: string;
+  status?: string;
 }
 
 interface InvoiceLine {
@@ -128,6 +131,7 @@ export interface CreateReturnRequest {
   importSource: string;
   orderPlacedAt: string;
   returnOrderId?: number;
+  headDivisionId?: string;
   lines: CreateReturnLine[];
 }
 
@@ -137,8 +141,11 @@ export interface CreateReturnData {
   batches?: BatchSearchResponse[];
   selectedBatch: BatchSearchResponse;
   productVariant: {
-    listPrice?: any; id: number; sku: string; name: string 
-};
+    listPrice?: any;
+    id: number;
+    sku: string;
+    name: string;
+  };
   selectedInvoice?: InvoiceLine;
   quantity: number;
   deleted: boolean;
@@ -154,6 +161,7 @@ export interface CreateReturnData {
   isLastChild?: boolean;
   parentIndex?: number;
   childIds?: string[];
+  error?: string;
 }
 
 export interface Comment {
@@ -199,7 +207,10 @@ export interface ReturnOrder {
   totalQuantity: number;
   importSource: string;
   lines: ReturnOrderLine[];
-  customerName:string;
+  customerName: string;
+  headDivisionCode?: string;
+  headDivisionId?: string;
+  headDivisionName?: string;
 }
 
 export interface ReturnOrderLine {
@@ -224,6 +235,9 @@ export interface ReturnOrderLine {
   id: number;
   productVariantId: number;
   invoiceNumber?: string;
+  headDivisionCode?: null;
+  headDivisionId?: null;
+  headDivisionName?: null;
 }
 
 interface ProductVariant {
@@ -236,8 +250,8 @@ interface ProductVariant {
 export interface FetchReturnOrdersResponse {
   totalSubmitted: number;
   pendingForApproval: number;
-  pendingToReceive: number;
-  creditReceived: number;
+  pendingToRecieve: number;
+  creditRecieved: number;
   returnOrders: ReturnOrder[];
   totalRecords: number;
   startRecord: number;
@@ -277,7 +291,11 @@ export interface FetchReturnOrderDetailsResponse {
   invoiceLineSummary?: ReturnInvoiceLineSummary;
   batchNumberList: string[];
   statusList: string[];
-  customerName:string;
+  customerName: string;
+  headDivisionCode?: string;
+  headDivisionId?: string;
+  headDivisionName?: string;
+  erpOrderNumber?: string;
 }
 
 export interface ReturnInvoiceLineSummary {
@@ -325,6 +343,7 @@ export interface UploadReturnFileRequest {
   importSource: string;
   parserType: string;
   cfaId: string;
+  headDivisionId?: string;
 }
 
 export interface UploadReturnFileResponse {

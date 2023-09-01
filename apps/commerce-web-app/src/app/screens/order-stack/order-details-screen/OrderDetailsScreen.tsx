@@ -7,16 +7,16 @@ import {
   ThemeContext,
   highlight,
   getFormattedAmount,
-  ALL_ROUTES_VARIABLES,
-  ALL_ROUTES,
   getSelectedFilterIds,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useGetOrderDetailsMutation,
   dispatch,
-  updateHeaderVisible,
   useUpdateOrderMutation,
   showToast,
   getConfigByTableKey,
@@ -34,10 +34,9 @@ import {
   toggleCartModal,
   updateSelectedCustomerDetails,
   getDefaultSelectOrderItems,
-  updateDefaultSelectOrderItems
+  updateDefaultSelectOrderItems,
 } from '@zonofi/seller-rtk-store';
-import { ROUTES } from '../../../navigation';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
@@ -64,6 +63,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const navigate = useNavigate();
 
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
+
   const searchTerm = useAppSelector(getSearchKey);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -76,22 +78,14 @@ export const OrderDetailsScreen: React.FC = () => {
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
     useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
+  const loggedInUserType = useGetLoggedInUserType();
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = React.useState(false);
   const [toast, setToast] = useState(false);
-  let orderId;
-  const loggedInUserType = useGetLoggedInUserType();
-  if (loggedInUserType === 'distributor') {
-    orderId =
-      location?.pathname?.split('/')[5] &&
-      Number(location?.pathname?.split('/')[5]);
-  } else if (loggedInUserType === 'cfa') {
-    orderId =
-      location?.pathname?.split('/')[3] &&
-      Number(location?.pathname?.split('/')[3]);
-  }
+  const path = location?.pathname?.split('/');
+  const orderId = Number(path[path.length - 1]);
 
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -137,10 +131,11 @@ export const OrderDetailsScreen: React.FC = () => {
         pts={getFormattedAmount(Number(item?.unitPrice))}
         tax={`${getFormattedAmount(
           Number(item.linePriceWithTax) - Number(item.linePrice)
-        )} ${item.taxLines && !_.isEmpty(item.taxLines)
-          ? `(${item.taxLines[0]?.taxCategory})`
-          : ''
-          }`}
+        )} ${
+          item.taxLines && !_.isEmpty(item.taxLines)
+            ? `(${item.taxLines[0]?.taxCategory})`
+            : ''
+        }`}
         orderedAmt={getFormattedAmount(Number(item?.proratedLinePriceWithTax))}
         orderedQty={item?.quantity}
         invoicedItems={item?.invoiceLineSummary?.invoicedItem || 0}
@@ -151,22 +146,21 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const goBack = () => {
-    if (!cfaView) {
-      dispatch(updateHeaderVisible(true));
-      navigate(
-        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
-        ALL_ROUTES.ORDERS_LIST,
-        {
-          state: location.state,
-        }
-      );
-    } else {
-      navigate(ROUTES.CFA_ORDER_LIST, {
+    if (loggedInUserType === 'distributor') {
+      navigate(CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path, {
         state: location.state,
       });
+    } else if (loggedInUserType === 'principal') {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST, {
+        state: location.state,
+      });
+    } else {
+      navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, { state: location.state });
     }
-    dispatch(updateDefaultSelectOrderItems(false))
+    dispatch(updateDefaultSelectOrderItems(false));
   };
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const fetchOrders = (eventType?: string) => {
     const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
@@ -188,6 +182,7 @@ export const OrderDetailsScreen: React.FC = () => {
       includePromotions: true,
       sortBy,
       sortDirection,
+      customerId: customerId || selectedPrincipal?.inviteId,
     };
 
     const fetchOptions = {
@@ -337,6 +332,7 @@ export const OrderDetailsScreen: React.FC = () => {
     downloadOrderDetails({
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
+      customerId: selectedCustomer?.id
     });
   };
 
@@ -357,7 +353,8 @@ export const OrderDetailsScreen: React.FC = () => {
     }
     addToCartAPI({
       body: {
-        customerId: principalWorkspaceDetails?.inviteId ||
+        customerId:
+          principalWorkspaceDetails?.inviteId ||
           selectedCustomer?.id ||
           response?.data?.customerId ||
           ordersEnterlistResponse?.data?.customerId,
@@ -366,7 +363,7 @@ export const OrderDetailsScreen: React.FC = () => {
       },
       sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
     });
-    dispatch(updateDefaultSelectOrderItems(false))
+    dispatch(updateDefaultSelectOrderItems(false));
   };
 
   useEffect(() => {
@@ -388,11 +385,15 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     dispatch(
       updateSelectedCustomerDetails({
-        id: response?.data?.customerId || ordersEnterlistResponse?.data?.customerId,
-        name: response?.data?.createdByName || ordersEnterlistResponse?.data?.createdByName,
+        id:
+          response?.data?.customerId ||
+          ordersEnterlistResponse?.data?.customerId,
+        name:
+          response?.data?.createdByName ||
+          ordersEnterlistResponse?.data?.createdByName,
       })
     );
-  }, [response, ordersEnterlistResponse])
+  }, [response, ordersEnterlistResponse]);
 
   return (
     <LinearGradient
@@ -485,10 +486,10 @@ export const OrderDetailsScreen: React.FC = () => {
                   <LoadingSpinner size={'large'} />
                 </View>
               ) : (
-                isSearchShow
-                  ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
-                  : !_.isEmpty(response?.data?.lines)
-              ) ? (
+                  isSearchShow
+                    ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
+                    : !_.isEmpty(response?.data?.lines)
+                ) ? (
                 <OrderDetailsList
                   data={
                     isSearchShow
@@ -512,8 +513,8 @@ export const OrderDetailsScreen: React.FC = () => {
                     isSearchShow
                       ? 'No matching orders for the applied filter.'
                       : filterEmpty
-                        ? 'Sorry, we couldn’t find any orders.'
-                        : 'No matching orders for the applied filter.'
+                      ? 'Sorry, we couldn’t find any orders.'
+                      : 'No matching orders for the applied filter.'
                   }
                   subHeader={''}
                 />

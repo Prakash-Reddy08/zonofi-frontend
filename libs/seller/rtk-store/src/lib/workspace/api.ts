@@ -1,5 +1,4 @@
 import { Api } from '../api/root-api';
-import { addWorkspace, updateLinkedWorkspaces } from '@zonofi/seller-rtk-store';
 import {
   UploadWorkspaceDocumentRequest,
   Workspace,
@@ -9,6 +8,8 @@ import {
 } from './model';
 import { updateChannels } from '../channels';
 import _ from 'lodash';
+import { addWorkspace } from './slice';
+import { updateLinkedWorkspaces } from '../linked-workspaces';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -28,19 +29,7 @@ export const workspaceApi = Api.injectEndpoints({
             isPaymentInvoicesAvailable: true,
           }));
           dispatch(addWorkspace(workspaces));
-          // if (!_.isEmpty(store.getState().workspace.workspaces)) {
-          //   const workspaceIds = data.map((x) => x.id);
-          //   let workspaces = store.getState().workspace.workspaces;
-          //   console.log(workspaces, 'workspaces');
-          //   workspaces = workspaces.map((x) =>
-          //     workspaceIds.includes(x.id)
-          //       ? { ...x, ...data.find((y) => y.id === x.id) }
-          //       : x
-          //   );
-          //   dispatch(addWorkspace(workspaces));
-          // } else {
-          //   dispatch(addWorkspace(data));
-          // }
+
           data.map(async (workspace) => {
             //defaultChannels
             if (workspace?.channels) {
@@ -109,6 +98,16 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    deleteDocument: builder.query<DocumentResponse[], DocumentRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `workspaces/documents/delete/${workspaceId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
   }),
 });
 
@@ -120,4 +119,5 @@ export const {
   useUploadWorkspaceDocumentsMutation,
   useLazyGetDocumentsQuery,
   useGetDocumentsQuery,
+  useLazyDeleteDocumentQuery,
 } = workspaceApi;

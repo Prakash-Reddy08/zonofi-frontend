@@ -37,6 +37,7 @@ import { Divider } from 'react-native-paper';
 import ReturnCommentPopUp from '../return-comment-pop-up/return-comment-pop-up';
 import BatchNumberLookup from '../batch-number-lookup/batch-number-lookup';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
+import HeaddivisionsTags from '../headdivisions-tags/headdivisions-tags';
 
 /* eslint-disable-next-line */
 export interface ReturnDraftListProps {
@@ -125,6 +126,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       childIds: undefined,
       parentIndex,
       returnOrderLineId: undefined,
+      comments: undefined,
     };
 
     const prevLastChildIndex =
@@ -144,9 +146,11 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     setData(newData);
   };
 
-  const onDeleteChild = (item: CreateReturnData, index: number) => {
+  const onDeleteChild = (item: CreateReturnData) => {
     const newData = [...data];
-    const parentData = newData[item.parentIndex as number];
+    const index = newData.findIndex((x) => x.id === item.id);
+    const parentIndex = item.parentIndex as number;
+    const parentData = newData[parentIndex];
 
     // remove child Id from childIds array of Parents.
     if (parentData.childIds) {
@@ -155,7 +159,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       );
     }
 
-    const parentIndex = item.parentIndex as number;
     const newChildCount = (newData[parentIndex].childCount as number) - 1;
 
     if (newChildCount <= 0) {
@@ -170,14 +173,14 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     newData[parentIndex].childCount = newChildCount;
     // newData[parentIndex].quantity -= item.quantity;
     // remove the current child
-    // newData[index] = { ...newData[index], quantity: 0, deleted: true };
-    newData.splice(index, 1);
+    newData[index] = { ...newData[index], quantity: 0, deleted: true };
+    // newData.splice(index, 1);
     setData(newData);
   };
 
   const handleChange = (txt: string, id: number | string, field: string) => {
-    const temp = data.map((x,index) => {
-      if (index === id) {
+    const temp = data.map((x) => {
+      if (x.id === id) {
         switch (field) {
           case 'returnQty': {
             const newQnty = !_.isNaN(Number(txt)) ? Number(txt) : 0;
@@ -223,7 +226,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           !_.isUndefined(x.parentIndex) &&
           !_.isNull(x.parentIndex) &&
           parentData?.id === id;
-
+        let isDuplicate = false;
         if (x.id === id || (isChildCase && field === 'batch')) {
           switch (field) {
             case 'invoice':
@@ -305,6 +308,14 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 CategoryEnum,
                 x.selectedBatch.category
               );
+              isDuplicate = checkDuplicate({
+                ...x,
+                returnType: selectedId,
+                status:
+                  statusLookupTable[categoryEnum]?.[
+                    selectedId as ReturnTypeEnum
+                  ] || ReturnOrderLineStatusEnum.Accepted,
+              });
               return {
                 ...x,
                 returnType: selectedId,
@@ -312,10 +323,16 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   statusLookupTable[categoryEnum]?.[
                     selectedId as ReturnTypeEnum
                   ] || ReturnOrderLineStatusEnum.Accepted,
+                error: isDuplicate ? 'Type is duplicate' : '',
               };
             }
             case 'status':
-              return { ...x, status: selectedId };
+              isDuplicate = checkDuplicate({ ...x, status: selectedId });
+              return {
+                ...x,
+                status: selectedId,
+                error: isDuplicate ? 'Type is duplicate' : '',
+              };
             default:
               return x;
           }
@@ -389,6 +406,17 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     handleSelect(itemRowId, selectedBatchId, 'batch', selectedBatch);
   };
 
+  const checkDuplicate = (item?: CreateReturnData) => {
+    const filtered = data?.filter(
+      (x) =>
+        x.id !== item?.id && x.selectedBatch?.id === item?.selectedBatch?.id
+    );
+    const check = filtered.some(
+      (x) => item?.status === x.status && item?.returnType === x.returnType
+    );
+    return check;
+  };
+
   const getRowDataMap = (data: CreateReturnData[]) => {
     return data
       .filter((x) => !x.deleted)
@@ -437,9 +465,9 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               {item?.productVariant?.sku}
             </Text>,
           ],
-          expiryDate: moment(item?.selectedBatch?.expiryDate).format(
-            'DD/MM/YYYY'
-          ),
+          expiryDate: item?.selectedBatch?.expiryDate
+            ? moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')
+            : '-',
           pts:
             item?.selectedBatch?.id !== ''
               ? getFormattedAmount(
@@ -452,9 +480,9 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               ? isEdit
                 ? _.isEmpty(item.selectedBatch?.invoiceLines)
                   ? {
-                      default: item?.selectedInvoice?.invoiceNumber,
+                      default: item?.selectedInvoice?.invoiceNumber || '',
                       handleChange: (text: string, id: number) =>
-                        handleChange(text, index, 'invoice'),
+                        handleChange(text, id, 'invoice'),
                       placeHolder: 'Enter invoice no.',
                     }
                   : {
@@ -469,19 +497,26 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 : item?.selectedInvoice?.invoiceNumber || '-'
               : '-',
           category:
-            item?.selectedBatch?.category === 'expired' ? (
-              <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+            item?.selectedBatch?.id !== '' ? (
+              item?.selectedBatch?.category === 'expired' ? (
+                <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+              ) : (
+                'Not Expired'
+              )
             ) : (
-              'Not Expired'
+              '-'
             ),
-          quantity: isEdit
-            ? {
-                default: item?.quantity ?? 0,
-                handleChange: (text: string, id: number) =>
-                  handleChange(text, index, 'returnQty'),
-                type: 'number',
-              }
-            : item?.quantity ?? 0,
+          quantity:
+            item?.selectedBatch?.id !== ''
+              ? isEdit
+                ? {
+                    default: item?.quantity ?? 0,
+                    handleChange: (text: string, id: number) =>
+                      handleChange(text, id, 'returnQty'),
+                    type: 'number',
+                  }
+                : item?.quantity ?? 0
+              : '-',
           categoryExpiry: [
             item?.selectedBatch?.id !== '' ? (
               item?.selectedBatch?.category === 'expired' ? (
@@ -555,6 +590,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                       ) || typeList(item?.selectedBatch?.category)[0],
                     onSelect: (id: number, selectedId: string) =>
                       handleSelect(id, selectedId, 'type'),
+                    error: item?.error,
                   }
                 : getReturnType(item?.returnType || '')
               : '-',
@@ -566,14 +602,16 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 justifyContent: 'flex-end',
               }}
             >
-              {!item.isParent ? (
-                <ReturnCommentPopUp
-                  onSubmit={(txt) => handleChange(txt, index, 'comment')}
-                  comment={!_.isUndefined(item?.comments) ? item?.comments[0]?.comment : ''}
-                />
-              ) : null}
+              <ReturnCommentPopUp
+                onSubmit={(txt) => handleChange(txt, item?.id, 'comment')}
+                comment={
+                  !_.isUndefined(item?.comments)
+                    ? item?.comments[0]?.comment
+                    : ''
+                }
+              />
               {item.isChild && (
-                <TouchableOpacity onPress={() => onDeleteChild(item, index)}>
+                <TouchableOpacity onPress={() => onDeleteChild(item)}>
                   <Image
                     source={{ uri: SVGS.DeleteIcon, height: 24, width: 24 }}
                   />
@@ -607,29 +645,30 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           isLastChild: item.isLastChild,
           parentIndex: item.parentIndex,
           style: getReturnRowStyle(item),
-          footer: item.comments?.length ? (
-            <View>
-              <Divider
-                style={{
-                  height: 1,
-                  backgroundColor: colors.gray.opacity10,
-                  marginVertical: 2,
-                }}
-              />
-              <Text
-                style={{
-                  ...theme.fontConfig.regular,
-                  fontSize: 10,
-                  color: colors.gray.primary,
-                }}
-              >
-                {`CFA Comment: `}
-                <Text style={{ color: theme.text.primary }}>
-                  {item.comments[0].comment}
+          footer:
+            item.comments?.length && item.comments[0].comment?.trim().length ? (
+              <View>
+                <Divider
+                  style={{
+                    height: 1,
+                    backgroundColor: colors.gray.opacity10,
+                    marginVertical: 2,
+                  }}
+                />
+                <Text
+                  style={{
+                    ...theme.fontConfig.regular,
+                    fontSize: 10,
+                    color: colors.gray.primary,
+                  }}
+                >
+                  {`CFA Comment: `}
+                  <Text style={{ color: theme.text.primary }}>
+                    {item.comments[0].comment.trim()}
+                  </Text>
                 </Text>
-              </Text>
-            </View>
-          ) : null,
+              </View>
+            ) : null,
         };
       });
   };

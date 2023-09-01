@@ -37,8 +37,8 @@ const ViewAllCollection = () => {
     updateDaybookFilterInfo();
     navigate(
       `${getZonoMoneyRoute(
-        ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-        ALL_ROUTES.TEAM_COLLECTION_SUMMARY
+        ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+        ALL_ROUTES.TEAM_COLLECTION_SUMMARY.path
       )}?teamMemeberId=${teamMemeberId}`
     );
   };

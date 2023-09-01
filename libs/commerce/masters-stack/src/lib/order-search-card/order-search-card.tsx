@@ -181,6 +181,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
               downloadOrderDetails({
                 workspaceId: selectedPrincipal?.sellerId,
                 orderId,
+                customerId: selectedPrincipal?.customerId
               });
             }}
           >

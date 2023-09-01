@@ -65,15 +65,15 @@ const Header = ({ title, ...props }) => {
   const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];
 
   const goBack = () => {
-    navigate(ALL_ROUTES.REPORTS_PAGE);
+    navigate(ALL_ROUTES.REPORTS_PAGE.path);
   };
   const navigateDaybookPage = () => {
     updateDaybookFilterInfo();
     if (isFromDaybookPage) {
       navigate(
         getZonoMoneyRoute(
-          ALL_ROUTES.DAYBOOK_BASE_ROUTE,
-          ALL_ROUTES.DAYBOOK_DETAILS
+          ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+          ALL_ROUTES.DAYBOOK_DETAILS.path
         )
       );
     } else {

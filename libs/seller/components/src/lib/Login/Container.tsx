@@ -78,8 +78,6 @@ const Container = () => {
     onVerifyOTP({ mobile, otp });
   };
 
- 
-
   useEffect(() => {
     if (verifyOtpResponse?.isSuccess) {
       if (verifyOtpResponse?.data?.alertMessage) {
@@ -136,10 +134,9 @@ const Container = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate(ALL_ROUTES.HOME_PAGE);
+      navigate(ALL_ROUTES.HOME_PAGE.path);
     }
   }, [isAuthenticated]);
-
 
   const onResendOTP = async (mobile) => {
     await onSendOTP({ mobile });

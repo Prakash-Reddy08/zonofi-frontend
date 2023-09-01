@@ -38,9 +38,9 @@ export const DivisionList: React.FC<DivisionListProps> = ({
         case 'Division Code':
           return '9vw';
         case 'State':
-          return '9vw';
-        case 'No. of Sub Divisions':
-          return '9vw';
+          return '6vw';
+        case 'Head Division':
+          return '12vw';
         case 'No. of Customers':
           return '9vw';
         default:
@@ -53,10 +53,10 @@ export const DivisionList: React.FC<DivisionListProps> = ({
       "Division Code",
       "State",
       "Pin Code",
-      'No. of Head Divisions',
+      'Header Division',
       'No. of Customers'
     ]
-    const numberList = ['No. of Head Divisions', 'No. of Customers'];
+    const numberList = ['Header Division', 'No. of Customers'];
     let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
       <div
@@ -91,7 +91,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                     setSortBy('state')
                   } else if (headerText === 'Pin Code') {
                     setSortBy('postalCode');
-                  } else if (headerText === "No. of Head Divisions") {
+                  } else if (headerText === "Header Division") {
                     setSortBy('');
                   } else if (headerText === 'No. of Customers') {
                     setSortBy('');
@@ -188,7 +188,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '9vw',
+              width: '6vw',
             }}
           >
             <p
@@ -205,8 +205,8 @@ export const DivisionList: React.FC<DivisionListProps> = ({
       },
     },
     {
-      id: 'subDivisions',
-      Header: () => tableHeader('No. of Sub Divisions'),
+      id: 'headDivisions',
+      Header: () => tableHeader('Header Division'),
       accessor: (data: Division) => {
         return (
           <div
@@ -214,7 +214,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-end',
-              width: '9vw',
+              width: '12vw',
             }}
           >
             <p
@@ -224,7 +224,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              -
+              {data?.headDivision?.name}
             </p>
           </div>
         );
