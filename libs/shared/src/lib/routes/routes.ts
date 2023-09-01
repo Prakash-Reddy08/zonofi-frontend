@@ -165,6 +165,7 @@ export const ALL_ROUTES: any = {
       `/admin/principal/${principalName.split(' ').join('-')}/claims`,
     permissions: ['claim_read'],
   },
+  INVOICES_LIST: {path: '/admin/sales/invoices', permissions: ['invoices_read']},
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -266,6 +267,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
         .join('-')}/create-return/upload`,
     permissions: ['claim_write'],
   },
+  
 
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
 };

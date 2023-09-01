@@ -1,4 +1,5 @@
 import {
+  ALL_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   PERMISSIONS_LIST,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -55,9 +56,8 @@ export const principalHeaderNavigationMap = [
   },
   {
     text: 'Invoices',
-    disabled: true,
     navigationProps: {
-      path: PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST,
+      path: ALL_ROUTES.INVOICES_LIST.path,
       permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
       method: () => {},
     },
