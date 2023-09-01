@@ -11,8 +11,10 @@ import {
   getWorkspace,
   logOut,
   useAppSelector,
+  useLogoutMutation,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { ThemeContext, colors, ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import ProtectedTouchableOpacity from './ProtectedTouchableOpacity/protected-touchable-opacity';
@@ -23,6 +25,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme, toggleTheme } = currentTheme;
 
+  const loggedInUserType = useGetLoggedInUserType();
   const theme1 = useTheme() as any;
   const workspaceData = useAppSelector(getWorkspace);
   const { fonts, fontSize } = theme1;
@@ -34,6 +37,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
   const workspaceTitle = workspaceData?.spaceName || '';
   const hierarchyList = getHierarchyItems();
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
+  const [logout] = useLogoutMutation();
 
   React.useEffect(() => {
     if (workspaceData) {
@@ -131,7 +135,11 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
 
           <View style={styles.tag}>
             <Text style={[fonts.regular, { color: '#5E9A75', fontSize: 10 }]}>
-              {user?.workspaceRoles?.length > 0 ? user.workspaceRoles[0] === 'adm' ? 'Admin' : user.workspaceRoles[0] : ''}
+              {user?.workspaceRoles?.length > 0
+                ? user.workspaceRoles[0] === 'adm'
+                  ? 'Admin'
+                  : user.workspaceRoles[0]
+                : ''}
             </Text>
           </View>
         </View>
@@ -152,7 +160,15 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
           onPress={() => navigate(ALL_ROUTES.FIRM_DETAILS.path)}
           disabled={undefined}
         />
-
+        {loggedInUserType === 'principal' && (
+          <TabItem
+            iconName="person-add-alt-1"
+            iconType="material"
+            text="Configurations"
+            onPress={() => navigate(ALL_ROUTES.CONFIGURATIONS.path)}
+            disabled={undefined}
+          />
+        )}
         <TabItem
           iconName="person-add-alt-1"
           iconType="material"

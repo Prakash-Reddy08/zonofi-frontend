@@ -10,8 +10,12 @@ import {
   loginOnBehalfRequest,
   UserTokens,
   UserSendOtpRequest,
+  UserSubscriptionResponse, 
+  UserSubscriptionRequest,
   UserPermissionsResponse,
   UserPermissionsRequest,
+  SubscriptionRequest,
+  SubscriptionResponse,
 } from './model';
 
 export const userApi = Api.injectEndpoints({
@@ -126,6 +130,23 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    userSubscription: build.query<UserSubscriptionResponse[], UserSubscriptionRequest>({
+      query(arg) {
+        return {
+          url: `app/list/${arg.workspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    subscribeApp: build.mutation<SubscriptionResponse, SubscriptionRequest>({
+      query(arg) {
+        return {
+          url: `apps/subscribe/${arg.workspaceId}`,
+          method: 'POST',
+          body: arg
+        };
+      },
+    }),
     logout: build.mutation<any, void>({
       query() {
         return { url: 'logout', method: 'PUT' };
@@ -146,5 +167,7 @@ export const {
   useRegenerateTokenMutation,
   useUserSendOtpMutation,
   useLogoutMutation,
+  useLazyUserSubscriptionQuery,
   useGetUserPermissionsMutation,
+  useSubscribeAppMutation,
 } = userApi;

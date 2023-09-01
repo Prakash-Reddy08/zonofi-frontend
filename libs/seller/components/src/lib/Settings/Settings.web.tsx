@@ -9,10 +9,7 @@ import NotificationSettings from './CustomSettings/Container';
 import { PaymentSettingsWeb } from './CustomSettings/PaymentSettingsWeb';
 import { useLocation } from 'react-router-dom';
 import {
-  FIRM_DETAILS,
-  GSTPROFILE,
   NOTIFICATION_SETTINGS,
-  PAYMENTS,
 } from './constants';
 import SidebarWeb from './sidebar.web';
 import { SettingHeaderWeb } from './header.web';
@@ -53,7 +50,7 @@ export default (props) => {
         onCancelClick={onCancelClick}
         show={activeTab === NOTIFICATION_SETTINGS}
       />
-      <View style={{ flexDirection: 'row', height: '100%' }}>
+      <View style={{ flexDirection: 'row', height: '100%',}}>
         <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} />
         {path?.pathname === ALL_ROUTES.FIRM_DETAILS.path && (
           <FirmDetails
