@@ -143,12 +143,10 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             '-'
           ),
         cfaRemarks:
-          item?.selectedBatch?.id !== ''
-            ? !item.isParent
-              ? item?.comments?.length
-                ? item?.comments[0]?.comment
-                : '-'
-              : null
+          item?.selectedBatch?.id !== '' ?
+            item?.comments?.length
+              ? item?.comments[0]?.comment
+              : '-'
             : '-',
         categoryExpiry: [
           item?.selectedBatch?.id !== '' ? (

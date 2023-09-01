@@ -31,15 +31,11 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
 
   const isCfa = useGetLoggedInUserType() === 'cfa';
 
-  const header = isCfa ? 'Header Division Selection' : 'CFA Selection';
+  const header = isCfa ? 'Header Division Selection' : 'CFA & Header Division Selection';
 
   const subheader =
     'Find and choose the CFA with whom you wish to place the returns order.';
 
-  console.log("selectedCfa", selectedCfa)
-  console.log("selectedHeadDivision", selectedHeadDivision)
-  console.log("disabled Condition", (_.isEmpty(selectedCfa.id)) ||
-    _.isEmpty(selectedHeadDivision.id))
 
   return (
     <Modal
