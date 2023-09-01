@@ -143,6 +143,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         batchCode: item.selectedBatch?.batchCode,
         productVariantId: item?.productVariant.id,
         batchId: item.selectedBatch.id,
+        invoiceNumber: item?.selectedInvoice?.invoiceNumber
       };
       if (item.comments?.length) {
         temp = { ...temp, comments: item.comments };

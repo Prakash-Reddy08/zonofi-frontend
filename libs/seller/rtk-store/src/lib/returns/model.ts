@@ -336,6 +336,7 @@ export interface UpdateReturnLine {
   returnOrderLineId?: number;
   batchId?: string;
   comments?: Comment[];
+  invoiceNumber?: string;
 }
 
 export interface UploadReturnFileRequest {

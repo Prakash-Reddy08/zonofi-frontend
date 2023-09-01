@@ -108,8 +108,8 @@ export const OtherReturnDetailsScreen: React.FC<
             (item) =>
             item?.productVariant?.name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
             item?.productVariant?.sku?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-            item?.selectedBatch?.batchCode?.toLowerCase()?.includes(searchTerm?.toString()) ||
-            item?.selectedInvoice?.invoiceNumber?.toLowerCase()?.includes(searchTerm?.toString()) 
+            item?.selectedBatch?.batchCode?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
+            item?.selectedInvoice?.invoiceNumber?.toLowerCase()?.includes(searchTerm?.toLowerCase()) 
           )
         );
       } else if (searchTerm?.length === 0) {
