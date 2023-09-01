@@ -293,7 +293,7 @@ export const customersApi = Api.injectEndpoints({
           url: `invoiceservice/partyaccountbook/list/download`,
           method: 'GET',
           params: params,
-          body: { responseType: 'arraybuffer' },
+          responseHandler: (response) => response.arrayBuffer()
         };
       },
     }),

@@ -1,5 +1,4 @@
 import {
-  ALL_ROUTES_VARIABLES,
   checkRouteType,
   colors,
   getFormattedAmount,
@@ -16,13 +15,8 @@ import React, {
   useMemo,
   useCallback,
 } from 'react';
-import {
-  LedgerEmptyElement,
-  LedgerHeader,
-  LedgerList,
-  SearchCustomerModal,
-} from '@zonofi/commerce-ledger-stack';
-import _, { isEmpty } from 'lodash';
+import {LedgerList} from '@zonofi/commerce-ledger-stack';
+import { isEmpty } from 'lodash';
 import {
   CustomerRecordsEntity,
   dispatch,
@@ -36,7 +30,6 @@ import {
   useLazyGetCustomerSearchRecordsQuery,
   useLazyGetLedgerTransactionsQuery,
   useLazyGetPrincipalLedgerBalanceQuery,
-  getLedgerSearchKey,
   getSelectedPrincipalAccount,
   getConfigByTableKey,
   getSearchKey,
@@ -48,11 +41,9 @@ import {
   PartyAccountBook,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
-  UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { SummaryCardHeader } from '@zonofi/commerce-masters-stack';
@@ -149,6 +140,41 @@ export const LedgerScreen: React.FC = () => {
     [ledgerBalanceResponse, summaryData]
   );
 
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const commonPayload = useMemo(() => {
+    const formattedStartDate = moment(dateSelectionRange.startDate).format(
+      'YYYY-MM-DD'
+    );
+    const formattedEndDate = moment(dateSelectionRange.endDate).format(
+      'YYYY-MM-DD'
+    );
+    const inviteId =
+      params.id ||
+      selectedCustomerDetails.id ||
+      principalWorkspaceDetails?.inviteId;
+    const sellerWorkspaceId = principalWorkspaceDetails?.sellerId;
+    return {
+      sellerWorkspaceId,
+      inviteId,
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
+      filter:
+        getSelectedIds(ListInputItemOptions.ledgerTransactionType).length > 0
+          ? JSON.stringify({
+              transactionType: getSelectedIds(
+                ListInputItemOptions.ledgerTransactionType
+              ),
+            })
+          : '',
+    };
+  }, [
+    dateSelectionRange,
+    params,
+    principalWorkspaceDetails,
+    selectedCustomerDetails,
+    appliedFilters,
+  ]);
+
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -159,8 +185,6 @@ export const LedgerScreen: React.FC = () => {
     setPageNo(1);
     getLedgerData('keyEnter');
   };
-
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const onSelectCustomer = (id: string) => {
     setSelectedCustomer(
@@ -278,38 +302,10 @@ export const LedgerScreen: React.FC = () => {
 
   const getLedgerData = useCallback(
     (eventType: string) => {
-      const formattedStartDate = moment(dateSelectionRange.startDate).format(
-        'YYYY-MM-DD'
-      );
-      const formattedEndDate = moment(dateSelectionRange.endDate).format(
-        'YYYY-MM-DD'
-      );
-      const inviteId =
-        params.id ||
-        selectedCustomerDetails.id ||
-        selectedCustomer?.id ||
-        principalWorkspaceDetails?.inviteId;
-      const sellerWorkspaceId = principalWorkspaceDetails?.sellerId;
-
-      const commonPayload = {
-        sellerWorkspaceId,
-        startDate: formattedStartDate,
-        endDate: formattedEndDate,
-        filter:
-          getSelectedIds(ListInputItemOptions.ledgerTransactionType).length > 0
-            ? JSON.stringify({
-                transactionType: getSelectedIds(
-                  ListInputItemOptions.ledgerTransactionType
-                ),
-              })
-            : '',
-      };
-
       const payload = {
         ...commonPayload,
         pageSize,
         pageNo: searchKey ? 1 : pageNo,
-        inviteId,
         searchKey,
         sortBy: sortBy,
         sortDirection: sortDirection,
@@ -318,7 +314,6 @@ export const LedgerScreen: React.FC = () => {
       const summaryPayload = {
         ...commonPayload,
         includeOpeningBalance: true,
-        inviteId,
       };
 
       if (isZonoIndiaV1) {
@@ -333,7 +328,8 @@ export const LedgerScreen: React.FC = () => {
         });
         fetchV1Ledger();
       } else {
-        const fetchFunc = searchKey && eventType !== 'keyEnter'? fetchSearch : fetch;
+        const fetchFunc =
+          searchKey && eventType !== 'keyEnter' ? fetchSearch : fetch;
         fetchFunc(payload);
         fetchSummary(summaryPayload);
       }
@@ -428,6 +424,12 @@ export const LedgerScreen: React.FC = () => {
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
       <LedgerActionHeader
+        ledgerDownLoadOptions={{
+          ...commonPayload,
+          searchKey,
+          pageNo,
+          pageSize,
+        }}
         dateSelectionRange={dateSelectionRange}
         setDateSelectionRange={setDateSelectionRange}
       />

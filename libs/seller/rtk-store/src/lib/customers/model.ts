@@ -613,6 +613,7 @@ export interface DownloadLedgerRequest {
   filter: string;
   pageNo: number;
   pageSize: number;
+  downloadContentType?: string;
 }
 
 export interface CustomerSearchResponse {

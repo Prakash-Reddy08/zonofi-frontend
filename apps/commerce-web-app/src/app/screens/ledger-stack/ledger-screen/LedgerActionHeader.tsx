@@ -13,6 +13,7 @@ import { Text, TouchableOpacity } from 'react-native';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
+import { LedgerDownloadAction } from './LedgerDownloadAction';
 
 interface Props {
   dateSelectionRange: {
@@ -24,27 +25,38 @@ interface Props {
       startDate: Date;
       endDate: Date;
     }>
-  >;
+  >,
+  ledgerDownLoadOptions: {
+    sellerWorkspaceId: string;
+    inviteId: string;
+    startDate: string;
+    endDate: string;
+    searchKey: string;
+    filter: string;
+    pageNo: number;
+    pageSize: number;
+  }
 }
 
 export const LedgerActionHeader: React.FC<Props> = ({
   dateSelectionRange,
   setDateSelectionRange,
+  ledgerDownLoadOptions
 }) => {
   const { theme } = useContext(ThemeContext);
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
 
-  const isBackButtonVisible = useGetLoggedInUserType() !== 'distributor';
+  const isCfaOrPrincipalView = useGetLoggedInUserType() !== 'distributor';
   return (
     <View
       style={{
         flexDirection: 'row',
-        justifyContent: isBackButtonVisible ? 'space-between' : 'flex-end',
+        justifyContent: isCfaOrPrincipalView ? 'space-between' : 'flex-end',
       }}
     >
-      {isBackButtonVisible && (
+      {isCfaOrPrincipalView && (
         <View style={{ flexDirection: 'row' }}>
           <TouchableOpacity
             onPress={() => navigate(-1)}
@@ -78,9 +90,12 @@ export const LedgerActionHeader: React.FC<Props> = ({
         style={{
           flexDirection: 'row',
           height: 54,
+          // @ts-ignore
+          gap: 10,
           alignItems: 'center',
           justifyContent: 'flex-end',
           marginBottom: 15,
+          marginRight: 10,
         }}
       >
         <View>
@@ -158,7 +173,7 @@ export const LedgerActionHeader: React.FC<Props> = ({
           </TouchableOpacity>
         </View>
         <TouchableOpacity style={{ justifyContent: 'center' }}>
-          <DownloadButton id={0} summaryText="Ledger Summary" fromTable />
+          <LedgerDownloadAction downLoadOptions={ledgerDownLoadOptions}/>
         </TouchableOpacity>
       </View>
     </View>
