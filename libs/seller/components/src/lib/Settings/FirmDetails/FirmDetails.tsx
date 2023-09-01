@@ -60,7 +60,7 @@ export default (props) => {
   const currentTheme = useContext(ThemeContext);
   const userType = useGetLoggedInUserType();
   const { theme } = currentTheme;
-  const [modal, setModal] = useState<boolean>(true)
+  const [modal, setModal] = useState<boolean>(false)
   const {
     gst,
     name,
@@ -786,7 +786,7 @@ const styles = EStyleSheet.create({
     marginTop: isWebPlatform ? 20 : 30,
     paddingTop: 10,
     paddingHorizontal: 20,
-    width: '83.5%',
+    width: '82%',
     height: '96%',
     borderRadius: 4,
     // marginHorizontal: 10,

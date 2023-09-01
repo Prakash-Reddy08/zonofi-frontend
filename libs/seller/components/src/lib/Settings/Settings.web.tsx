@@ -50,7 +50,7 @@ export default (props) => {
         onCancelClick={onCancelClick}
         show={activeTab === NOTIFICATION_SETTINGS}
       />
-      <View style={{ flexDirection: 'row', height: '100%' }}>
+      <View style={{ flexDirection: 'row', height: '100%',}}>
         <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} />
         {path?.pathname === ALL_ROUTES.FIRM_DETAILS.path && (
           <FirmDetails

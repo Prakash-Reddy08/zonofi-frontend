@@ -14,6 +14,8 @@ import {
   UserSubscriptionRequest,
   UserPermissionsResponse,
   UserPermissionsRequest,
+  SubscriptionRequest,
+  SubscriptionResponse,
 } from './model';
 
 export const userApi = Api.injectEndpoints({
@@ -131,8 +133,17 @@ export const userApi = Api.injectEndpoints({
     userSubscription: build.query<UserSubscriptionResponse[], UserSubscriptionRequest>({
       query(arg) {
         return {
-          url: `app/list/${arg.sellerWorkspaceId}/${arg.workspaceId}`,
+          url: `app/list/${arg.workspaceId}`,
           method: 'GET',
+        };
+      },
+    }),
+    subscribeApp: build.mutation<SubscriptionResponse, SubscriptionRequest>({
+      query(arg) {
+        return {
+          url: `apps/subscribe/${arg.workspaceId}`,
+          method: 'POST',
+          body: arg
         };
       },
     }),
@@ -158,4 +169,5 @@ export const {
   useLogoutMutation,
   useLazyUserSubscriptionQuery,
   useGetUserPermissionsMutation,
+  useSubscribeAppMutation,
 } = userApi;

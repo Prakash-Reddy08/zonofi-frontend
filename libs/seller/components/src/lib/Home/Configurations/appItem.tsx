@@ -9,14 +9,21 @@ import {
   TextInput,
 } from 'react-native';
 import { Switch } from 'react-native-paper';
-import { ThemeContext } from '@zonofi/shared';
-
+import { useNavigate } from 'react-router-dom';
+import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
+import {
+  APP_IDS,
+  useSubscribeAppMutation,
+  getWorkspaceId,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 interface AppItemProps {
-  setAppSubscription: (boolean) => void;
+  setAppSubscription: () => void;
   appSubscription: boolean;
   appName: string;
   appDiscription: string;
   isEnterField: boolean;
+  appId: APP_IDS;
 }
 
 export const AppItem: React.FC<AppItemProps> = ({
@@ -25,10 +32,21 @@ export const AppItem: React.FC<AppItemProps> = ({
   appName,
   appDiscription,
   isEnterField,
+  appId,
 }) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [apiKey, setApiKey] = useState('');
+  const [subscribeApp, subscribeAppRes] = useSubscribeAppMutation();
+  const navigate = useNavigate();
+  console.log('appName', appName);
+
+  React.useEffect(() => {
+    if (subscribeAppRes?.data && subscribeAppRes?.isSuccess) {
+      setAppSubscription();
+    }
+  }, [subscribeAppRes]);
 
   return (
     <View
@@ -42,7 +60,9 @@ export const AppItem: React.FC<AppItemProps> = ({
       <View style={[styles.row, { width: '25%' }]}>
         <Switch
           value={appSubscription}
-          onValueChange={() => setAppSubscription(!appSubscription)}
+          onValueChange={() => {
+            subscribeApp({ workspaceId, appId });
+          }}
           style={[
             styles.switch,
             {
@@ -87,25 +107,27 @@ export const AppItem: React.FC<AppItemProps> = ({
               value={apiKey}
               placeholder="Enter API Key"
               placeholderTextColor={theme.input.placeHolder}
-
             />
           </View>
         )}
-        {/* <TouchableOpacity  
-            onPress={() => Linking.openURL('http://google.com')}
-        >
-          <Text
-            style={[
-              {
-                color: theme.highlight.secondary,                                                  
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                fontSize: 14,
-              },
-            ]}
+        {appName === 'Orders' || appName === 'Returns' ? (
+          <TouchableOpacity
+            onPress={() => navigate(ALL_ROUTES.NOTIFICATIONS.path)}
+            style={{ alignSelf: 'flex-start' }}
           >
-            Configure
-          </Text>
-        </TouchableOpacity> */}
+            <Text
+              style={[
+                {
+                  color: theme.table.underline,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  fontSize: 14,
+                },
+              ]}
+            >
+              Configure
+            </Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
     </View>
   );
@@ -145,7 +167,7 @@ const styles = StyleSheet.create({
   },
   container2: {
     justifyContent: 'space-around',
-    alignItems: 'center',
+    alignSelf: 'flex-start',
     width: '75%',
     height: '100%',
     flexDirection: 'column',

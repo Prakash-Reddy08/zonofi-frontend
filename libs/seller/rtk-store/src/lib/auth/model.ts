@@ -64,33 +64,31 @@ export interface VerifyOTPRequest {
   otp: string;
 }
 
-
 export interface UserPermissionsResponse {
-  id: string
-  createdDate: string
-  updatedDate: string
-  title: string
-  slug: string
-  isActive: boolean
-  description: string
-  parentRoleId: string
-  permissions: userPermission[]
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  title: string;
+  slug: string;
+  isActive: boolean;
+  description: string;
+  parentRoleId: string;
+  permissions: userPermission[];
 }
 export interface UserPermissionsRequest {
-  roleSlugs: string[]
+  roleSlugs: string[];
 }
 
 export interface userPermission {
-  id: string
-  createdDate: string
-  updatedDate: string
-  title: string
-  slug: string
-  isActive: boolean
-  description?: string
-  code: string
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  title: string;
+  slug: string;
+  isActive: boolean;
+  description?: string;
+  code: string;
 }
-
 
 export interface SendOTPResponse {
   resendOtpCount: number;
@@ -152,12 +150,33 @@ export interface UserSendOtpResponse {
   otp: string;
 }
 
+export enum APP_IDS {
+  CLAIM_APP = 'CLMAPP01',
+  LEDGERS_APP = 'LERAPP01',
+  ORDERS_APP = 'ORDAPP01',
+  PRODUCT_APP = 'PRODUCTAPP',
+  SCHEME_APP = 'SCHEMEAPP',
+}
+
 export interface UserSubscriptionResponse {
-  appId: string;
+  appId: APP_IDS;
   isAvailable: boolean;
-  appName: string;
+  name: string;
 }
 export interface UserSubscriptionRequest {
   workspaceId: string;
-  sellerWorkspaceId: string;
+}
+
+export interface SubscriptionRequest {
+  workspaceId: string;
+  appId: APP_IDS;
+}
+export interface SubscriptionResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  appId: string;
+  channelName: any;
+  configs: any;
 }

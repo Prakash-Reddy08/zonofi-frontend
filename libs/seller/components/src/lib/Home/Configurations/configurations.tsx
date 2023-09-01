@@ -14,11 +14,11 @@ export const Configurations: React.FC<ConfigurationsProps> = () => {
     return (
       <>
         <Header />
-        <View style={{ flexDirection: 'row', height: '100%' }}>
-        <SideBar activeTab={activeTab} setActiveTab={setActiveTab} />
-        {path?.pathname === ALL_ROUTES.CONFIGURATIONS && (
-          <AppsSubscription />
-        )}
+        <View style={{ flexDirection: 'row', height: '90%' }}>
+          <SideBar activeTab={activeTab} setActiveTab={setActiveTab} />
+          {path?.pathname === ALL_ROUTES.CONFIGURATIONS.path && (
+            <AppsSubscription  />
+          )}
         </View>
       </>
     )
