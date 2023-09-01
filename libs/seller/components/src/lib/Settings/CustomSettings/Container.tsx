@@ -48,7 +48,7 @@ const Container = (props) => {
   }, [response]);
 
   return (
-    <View>
+    <View style={{width: '82%'}}>
       {isWebPlatform ? (
         <NotificationSettings />
       ) : (

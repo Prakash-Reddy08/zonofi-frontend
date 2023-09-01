@@ -1,0 +1,147 @@
+import React, { useContext, useEffect, useState } from 'react';
+import {
+  Button,
+  CheckListItem,
+  CustomPopUp,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
+import { StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { useLazyDownloadLedgerQuery } from '@zonofi/seller-rtk-store';
+
+interface Props {
+  downLoadOptions: {
+    sellerWorkspaceId: string;
+    inviteId: string;
+    startDate: string;
+    endDate: string;
+    searchKey: string;
+    filter: string;
+    pageNo: number;
+    pageSize: number;
+  };
+}
+export const LedgerDownloadAction: React.FC<Props> = ({ downLoadOptions }) => {
+  const { theme } = useContext(ThemeContext);
+  const [highlight, setHighlight] = useState(false);
+  const [selectedContentType, setSelectedContentType] = useState(['pdf']);
+  const [downloadLedger, downloadLedgerResponse] = useLazyDownloadLedgerQuery();
+  
+  useEffect(() => {
+    if (downloadLedgerResponse.isSuccess) {
+    const blob = new Blob([downloadLedgerResponse.data], {
+    type: '',
+    });
+    const filename = `${downLoadOptions.inviteId}.${selectedContentType[0]}`;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  }, [downloadLedgerResponse.data]);
+
+  return (
+    <CustomPopUp
+      icon={
+        <Icon
+          style={[
+            styles.icon,
+            highlight
+              ? theme.filterButton.selected
+              : theme.filterButton.unselected,
+          ]}
+          type={'antdesign'}
+          name={'download'}
+          color={'#4481B4'}
+          size={20}
+        />
+      }
+      event="click"
+      onOpen={() => setHighlight(true)}
+      onClose={() => setHighlight(false)}
+      content={
+        <View style={{ backgroundColor: theme.primary, padding: 10 }}>
+          <Text
+            style={{
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              fontSize: 16,
+              textDecorationLine: 'underline',
+              textAlign: 'center',
+              paddingBottom: 10,
+            }}
+          >
+            Ledger Report
+          </Text>
+          <CheckListItem
+            listItem={{
+              id: 'pdf',
+              value: 'PDF',
+            }}
+            onPress={() => setSelectedContentType(['pdf'])}
+            selectedIds={selectedContentType}
+            showCheckIcon={true}
+          />
+          <CheckListItem
+            listItem={{
+              id: 'csv',
+              value: 'CSV',
+            }}
+            onPress={() => setSelectedContentType(['csv'])}
+            selectedIds={selectedContentType}
+            showCheckIcon={true}
+          />
+          <Button
+            isLoading={
+              downloadLedgerResponse.isLoading ||
+              downloadLedgerResponse.isFetching
+            }
+            onPress={() => {
+              downloadLedger({
+                ...downLoadOptions,
+                downloadContentType: selectedContentType[0],
+              });
+            }}
+            disabled={
+              downloadLedgerResponse.isLoading ||
+              downloadLedgerResponse.isFetching
+            }
+            variant={'gradient'}
+            text={'Download'}
+            gradientColors={Object.values(theme.gradientFilter)}
+            plainColor={theme.disabledButton.background}
+            outerStyle={{ marginVertical: 8 }}
+            style={{
+              paddingVertical: 8,
+              borderRadius: 4,
+              width: 150,
+            }}
+            textStyle={[
+              {
+                fontSize: 16,
+                textAlign: 'center',
+              },
+              {
+                ...theme.fontConfig.bold,
+                color: colors.white.color,
+              },
+            ]}
+          />
+        </View>
+      }
+    />
+  );
+};
+
+const styles = StyleSheet.create({
+  icon: {
+    paddingVertical: 4,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+  },
+});
+

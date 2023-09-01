@@ -34,7 +34,6 @@ export const PreferenceSelectionCard: React.FC<
       >
         {paymentType}
       </Text>
-
       <Text
         style={[
           styles.text,

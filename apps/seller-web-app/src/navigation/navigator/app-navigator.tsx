@@ -14,6 +14,7 @@ import {
   ChequeBookPartyListLayout,
   ClaimsAppWebView,
   LoginLayout,
+  AppsSubscriptionLayout,
 } from '../../screens';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {

@@ -36,6 +36,7 @@ import {
   getNavigateFunctions,
   updateHeaderVisible,
   updateSearchKey,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
@@ -133,6 +134,7 @@ const Customers: React.FC = () => {
     return () => {
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
     };
   }, []);
 
