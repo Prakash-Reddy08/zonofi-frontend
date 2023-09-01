@@ -150,7 +150,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     },
     {
       id: 'cfa',
-      heading: isCfa || isPrincipal ? 'DT Name' : 'CFA Name & Head Division',
+      heading: isCfa || isPrincipal ? 'DT Name' : 'CFA Name & Header Division',
       value:
         isCfa || isPrincipal
           ? `${customerName} & ${headDivisionName}` || '-'

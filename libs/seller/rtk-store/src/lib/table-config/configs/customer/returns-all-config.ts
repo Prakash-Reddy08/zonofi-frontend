@@ -30,7 +30,7 @@ export const customerReturnsConfig: Record<
     field: 'avatarNameStatus',
   },
   headDivisionName:{
-    name: 'Head Division',
+    name: 'Header Division',
   },
   download: {
     name: '',

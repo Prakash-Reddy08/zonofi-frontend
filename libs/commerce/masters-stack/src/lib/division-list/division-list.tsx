@@ -39,7 +39,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
           return '9vw';
         case 'State':
           return '6vw';
-        case 'Head Division':
+        case 'Header Division':
           return '12vw';
         case 'No. of Customers':
           return '9vw';
