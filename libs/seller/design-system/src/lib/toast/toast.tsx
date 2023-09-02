@@ -1,9 +1,15 @@
 import React from 'react';
-import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
+import { LinearGradientCard, ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
+export enum ToastType {
+  WARNING = 'WARNING',
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  ERROR = 'ERROR',
+}
 export interface ToastProps {
   open: boolean;
   setToast: (value: boolean) => void;
@@ -12,6 +18,8 @@ export interface ToastProps {
   description: string;
   showButton?: boolean;
   buttonText?: string;
+  color?: string;
+  toastType?: ToastType;
 }
 
 export const Toast = ({
@@ -22,14 +30,34 @@ export const Toast = ({
   description,
   showButton,
   buttonText,
+  toastType,
 }: ToastProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   if (!open) {
     return null;
   }
+  const renderColor = (toastType: ToastType) => {
+    switch (toastType) {
+      case ToastType.WARNING:
+        return colors.cornFlower.opacity10;
+      case ToastType.DANGER:
+        return colors.redLinearGradient.firstColor;
+      case ToastType.SUCCESS:
+        return '#6BBE4D';
+      case ToastType.ERROR:
+        return colors.redLinearGradient.firstColor;
+      default:
+        return '#6BBE4D';
+    }
+  };
   return (
-    <LinearGradientCard cardStyle={styles.toastCard}>
+    <LinearGradientCard
+      cardStyle={[
+        styles.toastCard,
+        { borderLeftColor: renderColor(toastType ?? ToastType.SUCCESS) },
+      ]}
+    >
       <View style={styles.toastRoot}>
         <Text
           style={{

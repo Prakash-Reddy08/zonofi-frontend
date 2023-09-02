@@ -116,7 +116,7 @@ const styles = EStyleSheet.create({
     marginTop: 20,
     paddingTop: 10,
     paddingHorizontal: 20,
-    width: '82%',
+    width: '83.5%',
     height: '96%',
     borderRadius: 4,
     position: 'relative',

@@ -2,13 +2,12 @@ import React, { useContext, useState } from 'react';
 import {
   TeamMember,
   UserType,
-  dispatch,
   getWorkspaceId,
-  showToast,
   useAppSelector,
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
+import { ToastType } from '@zonofi/seller-design-system';
 import { StyleSheet, View, Text, Image, TouchableOpacity } from 'react-native';
 import { pickImagesWeb } from '@zonofi/seller-utilities';
 import {
@@ -17,7 +16,6 @@ import {
   Button,
   fontConfig,
   colors,
-  ErrorVariants,
 } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import SelectDropDown from '../Settings/selectDropDown';
@@ -27,6 +25,8 @@ interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
   fetchTeams: () => void;
+  setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
+  setToast: (val: boolean) => void;
 }
 interface TeamDetails {
   fullName: string;
@@ -35,11 +35,17 @@ interface TeamDetails {
   role: string;
   type: UserType;
 }
+interface ToastObj {
+  title: ToastType;
+  message: string;
+}
 
 export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   teamMember,
   closeDrawer,
   fetchTeams,
+  setToastMessage,
+  setToast,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -65,12 +71,8 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
   const pickImage = async () => {
     const media = await pickImagesWeb();
-    // if (setContentType) {
-    //   setContentType(`${media[0]?.mime}`);
-    // }
-    // setImages(media);
-    // onUpload(media);
   };
+
 
   React.useEffect(() => {
     const obj = rolesResponse?.data?.roles?.find(
@@ -116,14 +118,20 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   React.useEffect(() => {
     if (updateTeamMemberResponse?.data?.status === 'updated') {
       fetchTeams();
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Team updated successfully',
-          responseStatus: 'SUCCESS',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
+      setToastMessage({
+        message: 'Team updated successfully',
+        title: ToastType.SUCCESS,
+      });
+      setToast(true);
+      closeDrawer();
+    } else if (updateTeamMemberResponse?.error){
+
+      setToastMessage({
+        //@ts-ignore
+        message: updateTeamMemberResponse?.error?.data?.message,
+        title: ToastType.ERROR,
+      });
+      setToast(true)
       closeDrawer();
     }
   }, [updateTeamMemberResponse]);

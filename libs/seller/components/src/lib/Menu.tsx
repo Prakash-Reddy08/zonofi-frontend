@@ -135,11 +135,14 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
 
           <View style={styles.tag}>
             <Text style={[fonts.regular, { color: '#5E9A75', fontSize: 10 }]}>
-              {user?.workspaceRoles?.length > 0
+              {user?.workspaceRoles?.length > 1 && loggedInUserType === 'cfa'
                 ? user.workspaceRoles[0] === 'adm'
-                  ? 'Admin'
-                  : user.workspaceRoles[0]
-                : ''}
+                  ? `Admin/${user.workspaceRoles[1]}`
+                  : user.workspaceRoles[1]
+                : user?.workspaceRoles?.length > 0 &&
+                  user.workspaceRoles[0] === 'adm'
+                ? 'Admin'
+                : user.workspaceRoles[0]}
             </Text>
           </View>
         </View>
@@ -344,7 +347,7 @@ const styles = EStyleSheet.create({
   },
   tag: {
     height: 22,
-    width: 47,
+    width: 50,
     borderRadius: 6,
     backgroundColor: '#DFFBEF',
     justifyContent: 'center',

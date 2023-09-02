@@ -13,7 +13,7 @@ import {
   CustomPopUp,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { Toast, Z_SVGS } from '@zonofi/seller-design-system';
+import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import TeamMemberDetailsDrawer from './TeamMemberDetailsDrawer';
 import {
@@ -117,7 +117,10 @@ export const getTag = (
     </View>
   );
 };
-
+export interface ToastObj {
+  title: ToastType;
+  message: string;
+}
 export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
   columnConfig,
@@ -135,7 +138,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const [updateTeam, updateTeamResponse] = useUpdateTeamMemberInviteMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [toast, setToast] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
+  const [toastMessage, setToastMessage] = useState<ToastObj>();
   React.useEffect(() => {
     if (toast) {
       setTimeout(() => setToast(false), 5000);
@@ -150,13 +153,36 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     ) {
       setOpenOptionsId('');
       if (actionType === ActionType.DELETE_USER) {
-        setToastMessage('Removed member successfully');
+        setToastMessage({
+          message: 'Removed member successfully',
+          title: ToastType.SUCCESS,
+        });
         setToast(true);
         fetchTeams();
       } else if (actionType === ActionType.SUSPEND_ACCESS) {
-        setToastMessage('Suspended member successfully');
+        setToastMessage({
+          message: 'Suspended member successfully',
+          title: ToastType.SUCCESS,
+
+        });
         setToast(true);
         fetchTeams();
+      }
+    } else {
+      if (actionType === ActionType.DELETE_USER) {
+        setToastMessage({
+          //@ts-ignore
+          message: updateTeamResponse?.error?.data?.message,
+          title: ToastType.ERROR,
+        });
+        setToast(true);
+      } else if (actionType === ActionType.SUSPEND_ACCESS) {
+        setToastMessage({
+          //@ts-ignore
+          message: updateTeamResponse?.error?.data?.message,
+          title: ToastType.ERROR,
+        });
+        setToast(true);
       }
     }
   }, [updateTeamResponse]);
@@ -265,16 +291,17 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           ]}
         >
           {isDivisions && (
-            <TouchableOpacity onPress={() => {
-              setSelectedMember(
-                teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
-              );
-              setSelectedTab(1)
-              setOpenOptionsId('');
-              setModal(true);
-
-            }}>
-               <View style={[styles.subContainer, { paddingVertical: 8 }]}>
+            <TouchableOpacity
+              onPress={() => {
+                setSelectedMember(
+                  teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+                );
+                setSelectedTab(1);
+                setOpenOptionsId('');
+                setModal(true);
+              }}
+            >
+              <View style={[styles.subContainer, { paddingVertical: 8 }]}>
                 <Text
                   style={{
                     color: theme.enableEdit ? theme.input.label : '#1D1D22',
@@ -283,9 +310,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 >
                   Assign Divisions
                 </Text>
-            </View>
+              </View>
             </TouchableOpacity>
-           
           )}
 
           <View
@@ -518,7 +544,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 setSelectedMember(
                   teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
                 );
-                setSelectedTab(1)
+                setSelectedTab(1);
                 setModal(true);
               }}
             >
@@ -643,6 +669,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       />
       <TeamMemberDetailsDrawer
         open={modal}
+        setToast={setToast}
+        setToastMessage={setToastMessage}
         onClose={() => setModal(false)}
         teamMember={selectedTeamMember}
         fetchTeams={fetchTeams}
@@ -653,8 +681,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         open={toast}
         setToast={() => setToast(false)}
         showButton={false}
-        title={'SUCESS'}
-        description={toastMessage}
+        title={toastMessage?.title}
+        description={toastMessage?.message}
+        toastType={toastMessage?.title}
       />
     </>
   );
