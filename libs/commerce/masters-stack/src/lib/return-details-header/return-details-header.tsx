@@ -102,27 +102,29 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   );
 
   const hasDuplicates = () => {
-    const temp: CreateReturnData[] = [];
-    returnLines?.map((item) => {
+    let temp: CreateReturnData[] = [];
+    const array = returnLines?.map(each => each.selectedBatch.id)
+    console.log('array', array)
+    returnLines?.forEach((item) => {
       const { status, returnType, selectedBatch } = item;
-      const found = temp?.find(
+      const found = temp?.filter(
         (x) =>
           x.selectedBatch.id === selectedBatch.id &&
           x.status === status &&
           x.returnType === returnType
       );
-      if (!found) {
-        temp.push(item);
+      if (found?.length === 0) {
+        temp = [...temp, item];
       }
     });
     return temp.length !== returnLines.length;
   };
 
   const disableButton =
-    _.isEmpty(returnLines) ||
+    !_.isEmpty(returnLines) ||
     returnLines.every((x) => x.deleted) ||
-    returnLines.some((x) => !x.deleted && x.quantity === 0) ||
-    hasDuplicates();
+    returnLines.some((x) => !x.deleted && x.quantity === 0)
+    // hasDuplicates();
 
   const onUpdate = (status: string) => {
     const lines = returnLines?.map((item) => {

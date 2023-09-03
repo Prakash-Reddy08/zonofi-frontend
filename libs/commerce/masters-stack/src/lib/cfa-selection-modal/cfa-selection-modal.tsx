@@ -34,7 +34,7 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
   const header = isCfa ? 'Header Division Selection' : 'CFA and Header Division Selection';
 
   const subheader =
-    'Find and choose the CFA with whom you wish to place the returns order.';
+    'Select CFA & Header Division to place the Return order';
 
 
   return (

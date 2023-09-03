@@ -226,7 +226,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           !_.isUndefined(x.parentIndex) &&
           !_.isNull(x.parentIndex) &&
           parentData?.id === id;
-        let isDuplicate = false;
+        let isDuplicate = true;
         if (x.id === id || (isChildCase && field === 'batch')) {
           switch (field) {
             case 'invoice':
@@ -562,7 +562,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   <Text
                     style={{
                       ...theme.fontConfig.bold,
-                      fontSize: 10,
+                      fontSize: 14,
                       color: getStatusIconStyle(
                         statusList.find((x) => x.id === item.status)
                           ?.mainText || statusList[0].mainText
