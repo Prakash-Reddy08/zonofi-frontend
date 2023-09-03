@@ -243,7 +243,7 @@ const styles = EStyleSheet.create({
     borderRadius: 5,
     marginTop: isWebPlatform ? 20 : 30,
     padding: 20,
-    width: '99%',
+    width: '83.5%',
     height: '96%',
     borderRadius: 4,
     marginHorizontal: 10,

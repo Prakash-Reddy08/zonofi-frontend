@@ -53,8 +53,6 @@ const Container = (props) => {
     // setActiveTab()
   },[])
 
-  console.log('params', pathName)
-
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {

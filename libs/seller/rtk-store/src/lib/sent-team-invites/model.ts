@@ -134,6 +134,7 @@ export interface UpdateTeamInviteResponse {
   teamMember: TeamMember;
   status: string;
   statusCode: number;
+  message: string;
 }
 
 export interface RolesAndPermissionsRequest {

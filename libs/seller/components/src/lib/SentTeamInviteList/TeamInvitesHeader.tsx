@@ -60,7 +60,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     fullName: '',
     mobileNumber: '',
     emailAdress: '',
-    role: '',
+    role: 'Member',
     type: '',
     employeeCode: '',
   });
@@ -321,7 +321,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             { color: theme.text.primary },
           ]}
           // placeHolderText="Enter Full Name"
-          title="Full Name"
+          title="Full Name*"
           value={teamDetails?.fullName ?? ''}
           onChangeText={(v) => setTeamDetails({ ...teamDetails, fullName: v })}
           titleActiveSize={14}
@@ -350,7 +350,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           ]}
           // placeHolderText="Enter Mobile Number"
           isMobileNumber
-          title="Mobile Number"
+          title="Mobile Number*"
           disabled={false}
           countryCode={'+91 '}
           editable={true}
@@ -390,7 +390,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             { color: theme.text.primary },
           ]}
           // placeHolderText="Enter Email Address"
-          title="Email Address"
+          title="Email Address*"
           value={teamDetails?.emailAdress ?? ''}
           onChangeText={(v) =>
             setTeamDetails({ ...teamDetails, emailAdress: v })
@@ -421,7 +421,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             { color: theme.text.primary },
           ]}
           // placeHolderText="Enter Email Address"
-          title="Employee Code"
+          title="Employee Code*"
           value={teamDetails?.employeeCode ?? ''}
           onChangeText={(v) =>
             setTeamDetails({ ...teamDetails, employeeCode: v })
@@ -431,7 +431,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         />
         <SelectDropDown
           data={userRoleOptions}
-          title="Role"
+          title="Role*"
           containerStyles={[styles.selectContainerStyle, { marginTop: 20 }]}
           disabled={false}
           dropDownContainerStyles={[styles.dropDownContainerStyles]}
@@ -447,7 +447,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         />
         <SelectDropDown
           data={userTypeOptions}
-          title="Type"
+          title="Type*"
           containerStyles={[styles.selectContainerStyle, { marginBottom: 0 }]}
           disabled={false}
           dropDownContainerStyles={[styles.dropDownContainerStyles]}

@@ -2,9 +2,6 @@ import React, { useContext, useRef, useState } from 'react';
 import { Text, View, TouchableOpacity, Image, Linking } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import Icon from 'react-native-easy-icon';
-import CustomAvatar from '../CustomAvatar';
-import _isEmpty from 'lodash/isEmpty';
 import { ActionSheetForMobile } from '../Chats';
 import {
   CustomPopUp,
@@ -13,13 +10,11 @@ import {
   RemoveFromS3,
   imageTitle,
   isWeb,
-  CustomSvg,
 } from '@zonofi/shared';
 import { pickImagesWeb } from '@zonofi/seller-utilities';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { WarningModal } from './warningModal';
 import {
-  useUpdateUserMutation,
   useUploadWorkspaceDocumentsMutation,
   getWorkspaceId,
   useAppSelector,
@@ -39,7 +34,7 @@ export default (props) => {
   const deleteRef = useRef();
   const [actionType, setActionType] = useState<ActionType>();
   const [profileModal, setProfileModal] = useState(false);
-  const { username, setIsSaveActive, setContentType, userData, throwError } =
+  const {setIsSaveActive, setContentType, userData} =
     props;
   const theme2 = useTheme() as any;
   const { fonts } = theme2;
@@ -107,9 +102,9 @@ export default (props) => {
       icon={icon}
       event="click"
       arrow={false}
-      color={theme.primary}
       position={['bottom left']}
       open={profileModal}
+      boxShadow="noone"
       onOpen={() => {
         props?.setModal(true);
         setProfileModal(true);
@@ -129,13 +124,6 @@ export default (props) => {
             },
           ]}
         >
-          <View
-            style={{
-              width: '100%',
-              height: 1,
-              backgroundColor: theme.filter.divider,
-            }}
-          />
           {profileResponse?.data?.length > 0 && (
             <TouchableOpacity
               style={[
@@ -188,12 +176,16 @@ export default (props) => {
             ]}
             onPress={() => {
               setActionType(ActionType.UPDATE);
+              if (profileResponse?.data?.length > 0) {
+                setOpenWarningModal(true);
+                setWarningMessage('Are you sure, want to change profile');
+              } else {
+                pickImage()
+              }
               if (!isWeb()) {
                 setIsActionSheet(true);
               }
-              setWarningMessage('Are you sure, want to update profile');
               setProfileModal(false);
-              setOpenWarningModal(true);
             }}
           >
             <Text
@@ -350,7 +342,12 @@ export default (props) => {
         open={openWarningModal}
         warningText={actionType === ActionType.UPDATE ? '' : undefined}
         warningMessage={renderWarningMessage}
-        buttonText={profileResponse?.data?.length > 0 ? 'change profile' : 'upload'}
+        buttonText={
+          actionType === ActionType.DELETE
+            ? 'delete'
+            : 'change profile'
+
+        }
         onClose={() => setOpenWarningModal(false)}
         deleteHandler={() => {
           handleDeleteProfile();
@@ -436,7 +433,6 @@ const styles = EStyleSheet.create({
   subContainer: {
     flexDirection: 'row',
     height: 35,
-    width: '100%',
     alignItems: 'center',
     paddingLeft: 10,
   },
