@@ -120,13 +120,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     return temp.length !== returnLines.length;
   };
 
-  console.log('####', returnLines?.length === 0, returnLines.every((x) => x.deleted), returnLines.some((x) => !x.deleted && x.quantity === 0),  hasDuplicates())
-
   const disableButton =
     !_.isEmpty(returnLines) ||
     returnLines.every((x) => x.deleted) ||
-    returnLines.some((x) => !x.deleted && x.quantity === 0) ||
-    hasDuplicates();
+    returnLines.some((x) => !x.deleted && x.quantity === 0)
+    // hasDuplicates();
 
   const onUpdate = (status: string) => {
     const lines = returnLines?.map((item) => {
