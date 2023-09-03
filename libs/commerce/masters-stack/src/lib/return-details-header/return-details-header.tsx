@@ -103,8 +103,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const hasDuplicates = () => {
     let temp: CreateReturnData[] = [];
-    const array = returnLines?.map(each => each.selectedBatch.id)
-    console.log('array', array)
+    const array = returnLines?.map((each) => each.selectedBatch.id);
+    console.log('array', array);
     returnLines?.forEach((item) => {
       const { status, returnType, selectedBatch } = item;
       const found = temp?.filter(
@@ -123,8 +123,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const disableButton =
     !_.isEmpty(returnLines) ||
     returnLines.every((x) => x.deleted) ||
-    returnLines.some((x) => !x.deleted && x.quantity === 0)
-    // hasDuplicates();
+    returnLines.some((x) => !x.deleted && x.quantity === 0);
+  // hasDuplicates();
 
   const onUpdate = (status: string) => {
     console.log('onUpdate', returnLines, 'when updating');
@@ -156,7 +156,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       }
       return temp;
     });
-    const newLines = lines.filter((x) => !x.returnOrderLineId);
+    const newLines = lines.filter((x) => !x.returnOrderLineId).reverse();
     const oldLines = lines.filter((x) => x.returnOrderLineId);
     updateReturn({
       sellerWorkspaceId: selectedPrincipal?.sellerId,

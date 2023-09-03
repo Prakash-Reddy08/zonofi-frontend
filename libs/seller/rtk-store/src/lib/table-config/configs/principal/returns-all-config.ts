@@ -8,7 +8,7 @@ export const principalReturnsConfig: Record<
   erpOrderNumber: { name: 'Return ERP No.' },
   returnCoNo: { name: 'Return CO No.' },
   date: {
-    name: 'Submitted sDate',
+    name: 'Submitted Date',
     sortField: 'date',
   },
   status: {
