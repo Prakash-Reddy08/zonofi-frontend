@@ -231,7 +231,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   useEffect(() => {
     if (updateReturnResponse?.isSuccess && updateReturnResponse?.data)
       onMappingSuccess &&
-        onMappingSuccess(updateReturnResponse?.data?.returnOrder.lines);
+        onMappingSuccess(updateReturnResponse?.data?.returnOrder?.lines);
   }, [updateReturnResponse]);
 
   useEffect(() => {
