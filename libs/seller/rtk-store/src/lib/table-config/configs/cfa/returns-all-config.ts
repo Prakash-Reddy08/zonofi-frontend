@@ -5,7 +5,7 @@ export const cfaReturnsConfig: Record<CfaReturnsAllColumnKey, ColumnConfig> = {
   erpOrderNumber: { name: 'Return ERP No.' },
   returnCoNo: { name: 'Return CO No.' },
   date: {
-    name: 'Date',
+    name: 'Submitted Date',
     sortField: 'date',
   },
   status: {
@@ -26,8 +26,8 @@ export const cfaReturnsConfig: Record<CfaReturnsAllColumnKey, ColumnConfig> = {
     name: 'DT Name',
     field: 'avatarNameStatus',
   },
-  headDivisionName:{
-    name:'Header Division',
+  headDivisionName: {
+    name: 'Header Division',
   },
   download: {
     name: '',

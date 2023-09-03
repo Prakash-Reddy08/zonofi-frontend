@@ -27,6 +27,7 @@ export interface ReturnDetailsSummaryProps {
   cfaName?: string;
   customerName?: string;
   headDivisionName: string;
+  documentDate?: string;
 }
 
 interface Summary {
@@ -48,6 +49,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   cfaName,
   customerName,
   headDivisionName,
+  documentDate,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -62,6 +64,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   const user = useGetLoggedInUserType();
   const isCfa = user === 'cfa';
   const isPrincipal = user === 'principal';
+  console.log(documentDate, 'documentDate');
   const summaryData: Summary[] = [
     {
       id: 'erpReturnNo',
@@ -72,6 +75,13 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       id: 'createdOn',
       heading: 'Return Created on',
       value: createdAt ? moment(createdAt).format('DD/MM/YYYY, hh:mm A') : '-',
+    },
+    {
+      id: 'submittedOn',
+      heading: 'Return Submitted on',
+      value: documentDate
+        ? moment(documentDate).format('DD/MM/YYYY, hh:mm A')
+        : '-',
     },
     {
       id: 'createdBy',
@@ -174,7 +184,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     },
   ];
 
-  const displayData = (item: Summary) => {
+  const displayData = (item: Summary, index: number) => {
     return !_.isString(item.value) ? (
       <DetailsItem
         heading={item.heading}
@@ -213,9 +223,13 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       {width === 0 ? (
         <LoadingSpinner size={'large'} />
       ) : status === 'DRAFT' && source === 'manual' ? (
-        summaryData.slice(1).map((item) => <View>{displayData(item)}</View>)
+        summaryData
+          .slice(1)
+          .map((item, index) => <View>{displayData(item, index)}</View>)
       ) : (
-        summaryData.map((item) => <View>{displayData(item)}</View>)
+        summaryData.map((item, index) => (
+          <View>{displayData(item, index)}</View>
+        ))
       )}
     </View>
   );

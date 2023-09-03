@@ -452,6 +452,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         status={returnDetails?.status || 'DRAFT'}
         createdByName={returnDetails?.createdByName || 'You'}
         createdAt={returnDetails?.createdAt ?? ''}
+        documentDate={returnDetails?.documentDate ?? ''}
         source={returnDetails?.importSource ?? 'manual'}
         returnAmt={sum(
           returnLines

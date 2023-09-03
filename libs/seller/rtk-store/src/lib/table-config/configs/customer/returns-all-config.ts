@@ -8,7 +8,7 @@ export const customerReturnsConfig: Record<
   erpOrderNumber: { name: 'Return ERP No.' },
   returnCoNo: { name: 'Return CO No.' },
   date: {
-    name: 'Date',
+    name: 'Submitted Date',
     sortField: 'date',
   },
   status: {
@@ -29,7 +29,7 @@ export const customerReturnsConfig: Record<
     name: 'CFA Name',
     field: 'avatarNameStatus',
   },
-  headDivisionName:{
+  headDivisionName: {
     name: 'Header Division',
   },
   download: {

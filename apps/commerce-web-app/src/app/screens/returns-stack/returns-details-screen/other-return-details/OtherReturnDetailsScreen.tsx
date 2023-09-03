@@ -71,185 +71,195 @@ export const OtherReturnDetailsScreen: React.FC<
   returnLines,
   updateDetails,
   updateLines,
-  goBack
+  goBack,
 }) => {
-    const currentTheme = useContext(ThemeContext);
-    const { theme } = currentTheme;
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
-    const loggedInUserType = useGetLoggedInUserType();
+  const loggedInUserType = useGetLoggedInUserType();
 
-    //State Variables
-    const [showSearchCard, setShowSearchCard] = useState(true);
-    const [isSearchShow, setIsSearchShow] = useState(false);
-    const [filterEmpty, setFilterEmpty] = useState(false);
-    // const [dateSelectionRange, setDateSelectionRange] = useState({
-    //   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-    //   endDate: new Date(moment().format('YYYY-MM-DD')),
-    // });
-    // const [openCalender, setOpenCalender] = useState(false);
+  //State Variables
+  const [showSearchCard, setShowSearchCard] = useState(true);
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [filterEmpty, setFilterEmpty] = useState(false);
+  // const [dateSelectionRange, setDateSelectionRange] = useState({
+  //   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+  //   endDate: new Date(moment().format('YYYY-MM-DD')),
+  // });
+  // const [openCalender, setOpenCalender] = useState(false);
 
-    //RTK Store
-    const searchTerm = useAppSelector(getSearchKey);
-    const [filteredData, setFilteredData] = useState<CreateReturnData[]>(returnLines);
+  //RTK Store
+  const searchTerm = useAppSelector(getSearchKey);
+  const [filteredData, setFilteredData] =
+    useState<CreateReturnData[]>(returnLines);
 
-    const columnConfig = UseTableConfigSelector('ReturnDetails');
-    const appliedFilters = useAppSelector(getAppliedFilters);
+  const columnConfig = UseTableConfigSelector('ReturnDetails');
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
-    const handleKeyEnter = () => {
-      setShowSearchCard(false);
-      setEventType('keyEnter');
-      setIsSearchShow(true);
-    };
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    setEventType('keyEnter');
+    setIsSearchShow(true);
+  };
 
-    useEffect(() => {
-      if (searchTerm && searchTerm?.length > 0 && returnLines?.length !== 0) {
-        setFilteredData(
-          returnLines?.filter(
-            (item) =>
-            item?.productVariant?.name?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-            item?.productVariant?.sku?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-            item?.selectedBatch?.batchCode?.toLowerCase()?.includes(searchTerm?.toLowerCase()) ||
-            item?.selectedInvoice?.invoiceNumber?.toLowerCase()?.includes(searchTerm?.toLowerCase()) 
-          )
-        );
-      } else if (searchTerm?.length === 0) {
-        setFilteredData(returnLines);
-      }
-    }, [searchTerm]);
-
-    useEffect(() => {
-      setFilteredData(returnLines);
-    }, [returnLines]);
-
-    const renderReturnDetailsSearchCard = (item: any, searchKey: string) => {
-      return (
-        <ReturndetailsSearchCard
-          id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
-          title={highlight(
-            item?.productVariant?.name?.toString() ?? '',
-            searchKey
-          )}
-          batchNumber={item?.batchNumber ?? '-'}
-          productSku={item?.productVariant?.sku ?? '-'}
-          expiryDate={moment(item?.expiryDate).format('DD/MM/YYYY')}
-          pts={getFormattedAmount(Number(item?.unitPrice))}
-          category={
-            (item?.category === 'E' || item?.category === 'expired'
-              ? 'Expired'
-              : 'Not Expired') ?? '-'
-          }
-          orderedQty={item?.quantity}
-          enableDivider={true}
-        />
+  useEffect(() => {
+    if (searchTerm && searchTerm?.length > 0 && returnLines?.length !== 0) {
+      setFilteredData(
+        returnLines?.filter(
+          (item) =>
+            item?.productVariant?.name
+              ?.toLowerCase()
+              ?.includes(searchTerm?.toLowerCase()) ||
+            item?.productVariant?.sku
+              ?.toLowerCase()
+              ?.includes(searchTerm?.toLowerCase()) ||
+            item?.selectedBatch?.batchCode
+              ?.toLowerCase()
+              ?.includes(searchTerm?.toLowerCase()) ||
+            item?.selectedInvoice?.invoiceNumber
+              ?.toLowerCase()
+              ?.includes(searchTerm?.toLowerCase())
+        )
       );
-    };
+    } else if (searchTerm?.length === 0) {
+      setFilteredData(returnLines);
+    }
+  }, [searchTerm]);
 
+  useEffect(() => {
+    setFilteredData(returnLines);
+  }, [returnLines]);
+
+  const renderReturnDetailsSearchCard = (item: any, searchKey: string) => {
     return (
-      <LinearGradient
-        colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-        style={{ flex: 1, marginHorizontal: 10 }}
-      >
-        <ReturnDetailsHeader
-          id={returnDetails?.id}
-          isEdit={isEdit}
-          setIsEdit={setIsEdit}
-          refNumber={returnDetails?.refOrderNumber}
-          status={returnDetails?.status}
-          goBack={goBack}
-          cfaId={returnDetails?.cfaId}
-          returnLines={returnLines}
-          customerId={returnDetails?.customerId}
-          updateDetails={updateDetails}
-          updateLines={updateLines}
-          userType={returnDetails?.userType}
-        />
-        <ReturnDetailsSummary
-          status={returnDetails?.status}
-          erpOrderNumber={returnDetails?.erpOrderNumber ?? '-'}
-          skuCount={returnDetails?.skucount?.toString()}
-          cfaName={returnDetails?.cfaName ?? '-'}
-          customerName={returnDetails?.customerName ?? '-'}
-          createdAt={returnDetails?.createdAt}
-          createdByName={returnDetails?.createdByName ?? '-'}
-          returnAmt={returnDetails?.grossTotal ?? 0}
-          source={returnDetails?.importSource ?? '-'}
-          headDivisionName={returnDetails?.headDivisionName ?? '-'}
-        />
-        <LinearGradientCard
-          cardStyle={{
-            flex: 1,
-            borderRadius: 4,
-            paddingBottom: 10,
-          }}
-        >
-          {isLoading ? (
-            <LoadingSpinner size={'large'} />
-          ) : (
-            <>
-              <CustomHeader
-                left={['heading']}
-                right={['search', 'filter', 'calendar', 'columns']}
-                heading={{ text: 'Return Details' }}
-                filter={{
-                  listInputItemOptions: [
-                    ListInputItemOptions.batchCategory,
-                    ListInputItemOptions.returnType,
-                    ListInputItemOptions.returnLineStatus,
-                  ],
-                }}
-                search={{
-                  renderSearchCard: null,
-                  searchData: [],
-                  handleKeyEnter: () => {},
-                  showSearchCard: false,
-                  onCancelSearch: () => {},
-                  placeholderText:
-                    'Search by Batch Number, Product Title and SKU Code.',
-                  searchKeyboardHandler: false
-                }}
-              />
-              <AppliedSmartFilterView />
-              <View style={{ zIndex: -1, flex: 1 }}>
-                <View style={styles.banner}>
-                  <Text style={[theme.fontConfig.regular, styles.bannerText]}>
-                    {Strings.DRAFT_RETURN_INFO}
-                  </Text>
-                </View>
-                {isLoading ? (
-                  <View style={{ height: '100vh' }}>
-                    <LoadingSpinner size={'large'} />
-                  </View>
-                ) : !_.isEmpty(returnDetails?.lines) ? (
-                  <ReturnsDetailsList
-                    data={filteredData}
-                    status={returnDetails?.status}
-                    isCfa={loggedInUserType === 'cfa'}
-                    isPrincipal={loggedInUserType === 'principal'}
-                    setSortBy={setSortBy}
-                    sortDirection={sortDirection}
-                    setSortDirection={setSortDirection}
-                    columnConfig={columnConfig}
-                  />
-                ) : (
-                  <EmptyView
-                    image={SVGS.NoProducts}
-                    header={
-                      isSearchShow
-                        ? 'No matching Return Order Details for the applied filter.'
-                        : !filterEmpty
-                          ? 'Sorry, we couldn’t find any Return Order Details.'
-                          : 'No matching Return Order Details for the applied filter.'
-                    }
-                    subHeader={''}
-                  />
-                )}
-              </View>
-            </>
-          )}
-        </LinearGradientCard>
-      </LinearGradient>
+      <ReturndetailsSearchCard
+        id={highlight(item?.productVariant?.sku?.toString() ?? '', searchKey)}
+        title={highlight(
+          item?.productVariant?.name?.toString() ?? '',
+          searchKey
+        )}
+        batchNumber={item?.batchNumber ?? '-'}
+        productSku={item?.productVariant?.sku ?? '-'}
+        expiryDate={moment(item?.expiryDate).format('DD/MM/YYYY')}
+        pts={getFormattedAmount(Number(item?.unitPrice))}
+        category={
+          (item?.category === 'E' || item?.category === 'expired'
+            ? 'Expired'
+            : 'Not Expired') ?? '-'
+        }
+        orderedQty={item?.quantity}
+        enableDivider={true}
+      />
     );
   };
+
+  return (
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      style={{ flex: 1, marginHorizontal: 10 }}
+    >
+      <ReturnDetailsHeader
+        id={returnDetails?.id}
+        isEdit={isEdit}
+        setIsEdit={setIsEdit}
+        refNumber={returnDetails?.refOrderNumber}
+        status={returnDetails?.status}
+        goBack={goBack}
+        cfaId={returnDetails?.cfaId}
+        returnLines={returnLines}
+        customerId={returnDetails?.customerId}
+        updateDetails={updateDetails}
+        updateLines={updateLines}
+        userType={returnDetails?.userType}
+      />
+      <ReturnDetailsSummary
+        status={returnDetails?.status}
+        erpOrderNumber={returnDetails?.erpOrderNumber ?? '-'}
+        skuCount={returnDetails?.skucount?.toString()}
+        cfaName={returnDetails?.cfaName ?? '-'}
+        customerName={returnDetails?.customerName ?? '-'}
+        createdAt={returnDetails?.createdAt}
+        documentDate={returnDetails?.documentDate ?? '-'}
+        createdByName={returnDetails?.createdByName ?? '-'}
+        returnAmt={returnDetails?.grossTotal ?? 0}
+        source={returnDetails?.importSource ?? '-'}
+        headDivisionName={returnDetails?.headDivisionName ?? '-'}
+      />
+      <LinearGradientCard
+        cardStyle={{
+          flex: 1,
+          borderRadius: 4,
+          paddingBottom: 10,
+        }}
+      >
+        {isLoading ? (
+          <LoadingSpinner size={'large'} />
+        ) : (
+          <>
+            <CustomHeader
+              left={['heading']}
+              right={['search', 'filter', 'calendar', 'columns']}
+              heading={{ text: 'Return Details' }}
+              filter={{
+                listInputItemOptions: [
+                  ListInputItemOptions.batchCategory,
+                  ListInputItemOptions.returnType,
+                  ListInputItemOptions.returnLineStatus,
+                ],
+              }}
+              search={{
+                renderSearchCard: null,
+                searchData: [],
+                handleKeyEnter: () => {},
+                showSearchCard: false,
+                onCancelSearch: () => {},
+                placeholderText:
+                  'Search by Batch Number, Product Title and SKU Code.',
+                searchKeyboardHandler: false,
+              }}
+            />
+            <AppliedSmartFilterView />
+            <View style={{ zIndex: -1, flex: 1 }}>
+              <View style={styles.banner}>
+                <Text style={[theme.fontConfig.regular, styles.bannerText]}>
+                  {Strings.DRAFT_RETURN_INFO}
+                </Text>
+              </View>
+              {isLoading ? (
+                <View style={{ height: '100vh' }}>
+                  <LoadingSpinner size={'large'} />
+                </View>
+              ) : !_.isEmpty(returnDetails?.lines) ? (
+                <ReturnsDetailsList
+                  data={filteredData}
+                  status={returnDetails?.status}
+                  isCfa={loggedInUserType === 'cfa'}
+                  isPrincipal={loggedInUserType === 'principal'}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  columnConfig={columnConfig}
+                />
+              ) : (
+                <EmptyView
+                  image={SVGS.NoProducts}
+                  header={
+                    isSearchShow
+                      ? 'No matching Return Order Details for the applied filter.'
+                      : !filterEmpty
+                      ? 'Sorry, we couldn’t find any Return Order Details.'
+                      : 'No matching Return Order Details for the applied filter.'
+                  }
+                  subHeader={''}
+                />
+              )}
+            </View>
+          </>
+        )}
+      </LinearGradientCard>
+    </LinearGradient>
+  );
+};
 
 const styles = StyleSheet.create({
   banner: {

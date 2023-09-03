@@ -8,7 +8,7 @@ export const principalReturnsConfig: Record<
   erpOrderNumber: { name: 'Return ERP No.' },
   returnCoNo: { name: 'Return CO No.' },
   date: {
-    name: 'Date',
+    name: 'Submitted sDate',
     sortField: 'date',
   },
   status: {
@@ -29,8 +29,8 @@ export const principalReturnsConfig: Record<
     name: 'DT Name',
     field: 'avatarNameStatus',
   },
-  headDivisionName:{
-    name:'Header Division',
+  headDivisionName: {
+    name: 'Header Division',
   },
   download: {
     name: '',
