@@ -103,8 +103,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const hasDuplicates = () => {
     let temp: CreateReturnData[] = [];
-    const array = returnLines?.map(each => each.selectedBatch.id)
-    console.log('array', array)
+    const array = returnLines?.map((each) => each.selectedBatch.id);
+    console.log('array', array);
     returnLines?.forEach((item) => {
       const { status, returnType, selectedBatch } = item;
       const found = temp?.filter(
@@ -123,10 +123,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const disableButton =
     !_.isEmpty(returnLines) ||
     returnLines.every((x) => x.deleted) ||
-    returnLines.some((x) => !x.deleted && x.quantity === 0)
-    // hasDuplicates();
+    returnLines.some((x) => !x.deleted && x.quantity === 0);
+  // hasDuplicates();
 
   const onUpdate = (status: string) => {
+    console.log('onUpdate', returnLines, 'when updating');
     const lines = returnLines?.map((item) => {
       let temp: UpdateReturnLine = {
         quantity: item?.quantity || 0,
@@ -136,8 +137,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         status: ['ACCEPTED', 'REJECTED'].includes(item.status || '')
           ? item.status || ''
           : item.selectedBatch.category === 'expired'
-            ? 'ACCEPTED'
-            : 'REJECTED',
+          ? 'ACCEPTED'
+          : 'REJECTED',
         category:
           item?.selectedBatch?.category === 'expired'
             ? CategoryEnum.Expired
@@ -145,7 +146,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         batchCode: item.selectedBatch?.batchCode,
         productVariantId: item?.productVariant.id,
         batchId: item.selectedBatch.id,
-        invoiceNumber: item?.selectedInvoice?.invoiceNumber
+        invoiceNumber: item?.selectedInvoice?.invoiceNumber,
       };
       if (item.comments?.length) {
         temp = { ...temp, comments: item.comments };
@@ -423,18 +424,18 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           case 'SUBMITTED':
             return isEdit
               ? actionButton(
-                'Save Changes',
-                colors.steelBlue.color,
-                disableButton,
-                () => onUpdate('IN_REVIEW'),
-                updateResponse?.isLoading
-              )
+                  'Save Changes',
+                  colors.steelBlue.color,
+                  disableButton,
+                  () => onUpdate('IN_REVIEW'),
+                  updateResponse?.isLoading
+                )
               : hoverButton(
-                0,
-                'Edit',
-                SVGS.CreateIcon,
-                () => setIsEdit && setIsEdit(true)
-              );
+                  0,
+                  'Edit',
+                  SVGS.CreateIcon,
+                  () => setIsEdit && setIsEdit(true)
+                );
           case 'IN_REVIEW':
             return isEdit ? (
               actionButton(
@@ -560,7 +561,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       !_.isEmpty(returnLines) &&
       returnLines?.some((x) => x?.quantity === 0)
     ) {
-      onConfirmation('goBack')
+      onConfirmation('goBack');
     } else {
       goBack();
     }
