@@ -223,6 +223,7 @@ export const ReturnDetailScreen: React.FC = () => {
       updateLines={updateLines}
       returnDetails={returnDetails}
       goBack={goBack}
+      getReturnDetails={getReturnDetails}
     />
   ) : (
     <OtherReturnDetailsScreen

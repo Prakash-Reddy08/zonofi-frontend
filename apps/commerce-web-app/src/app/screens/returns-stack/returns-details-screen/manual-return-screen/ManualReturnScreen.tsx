@@ -46,6 +46,7 @@ interface ManualReturnScreenProps {
   updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
   goBack: () => void;
+  getReturnDetails: () => void
 }
 
 export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
@@ -57,6 +58,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   updateDetails,
   updateLines,
   goBack,
+  getReturnDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
