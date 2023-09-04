@@ -127,6 +127,7 @@ export interface UpdateTeamInvitesRequest {
   roleIds?: string[];
   isArchive?: boolean;
   isActive?: boolean;
+  inviteId?: string;
   teamMemberDetails: TeamMemberDetails;
 }
 
@@ -142,7 +143,7 @@ export interface RolesAndPermissionsRequest {
 }
 
 export interface RoleByIDsRequest {
-  roleIds: string;
+  roleIds: string[];
 }
 export interface Slug {
   id: string;
@@ -150,19 +151,20 @@ export interface Slug {
   slug: string;
 }
 
-export type RoleByIDsResponse = TeamMemberRole[];
+export interface RoleByIDsResponse {
+  permissions: Permission[]
+}
 export interface Permission {
   code: string;
-  slugs: Slug[]
+  slugs: Slug[];
 }
 export interface Roles {
   id: string;
-    title: string;
-    slug: string;
-    description: string;
-    permissions: Permission[];
-} 
-export interface  RolesAndPermissionsResponse {
-  roles: Roles[]
+  title: string;
+  slug: string;
+  description: string;
+  permissions: Permission[];
 }
-
+export interface RolesAndPermissionsResponse {
+  roles: Roles[];
+}

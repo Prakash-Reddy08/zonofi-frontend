@@ -139,6 +139,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [toast, setToast] = useState(false);
   const [toastMessage, setToastMessage] = useState<ToastObj>();
+  const [activeStatus, setActiveStatus] = useState('');
   React.useEffect(() => {
     if (toast) {
       setTimeout(() => setToast(false), 5000);
@@ -161,9 +162,11 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         fetchTeams();
       } else if (actionType === ActionType.SUSPEND_ACCESS) {
         setToastMessage({
-          message: 'Suspended member successfully',
+          message:
+            activeStatus === InviteStatus.NOT_INVITED
+              ? 'Re-Activated member successfully'
+              : 'Suspended member successfully',
           title: ToastType.SUCCESS,
-
         });
         setToast(true);
         fetchTeams();
@@ -215,7 +218,24 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     }
   };
 
-  const updateTeamMember = (actionType: ActionType, teamMember: TeamMember) => {
+  const renderMemberStatus = (inviteStatus: string) => {
+    switch (inviteStatus) {
+      case InviteStatus.ACCEPT:
+        return 'Invite Accepted';
+      case InviteStatus.NOT_INVITED:
+        return 'User Suspended';
+      case InviteStatus.PENDING:
+        return 'Pending. Invite Not Accepted';
+      default:
+        return '';
+    }
+  };
+
+  const updateTeamMember = (
+    actionType: ActionType,
+    teamMember: TeamMember,
+    inviteStatus?: string
+  ) => {
     switch (actionType) {
       case ActionType.DELETE_USER:
         updateTeam({
@@ -232,15 +252,16 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           teamMemberDetails: {
             employeeCode: teamMember?.employeeCode,
           },
-          isActive: false,
+          isActive: inviteStatus === InviteStatus.NOT_INVITED ? true : false,
         });
+        setActiveStatus(inviteStatus);
         break;
       default:
         break;
     }
   };
 
-  const renderCustomPopup = (id: string, isDivisions: boolean) => (
+  const renderCustomPopup = (item, isDivisions: boolean) => (
     <CustomPopUp
       popupRef={optionsRef}
       icon={
@@ -252,7 +273,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               height: 32,
               width: 32,
             },
-            openOptionsId === id && {
+            openOptionsId === item.id && {
               ...theme.filterButton.selected,
               borderWidth: 1,
             },
@@ -264,7 +285,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               name={'dots-three-vertical'}
               size={16}
               color={
-                openOptionsId === id
+                openOptionsId === item?.id
                   ? theme.filterButton.selected.borderColor
                   : theme.filter.text
               }
@@ -273,8 +294,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         </View>
       }
       event="click"
-      open={openOptionsId === id}
-      onOpen={() => setOpenOptionsId(id)}
+      open={openOptionsId === item?.id}
+      onOpen={() => setOpenOptionsId(item?.id)}
       onClose={() => setOpenOptionsId('')}
       arrow={false}
       color={theme.primary}
@@ -286,15 +307,28 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             {
               backgroundColor: theme?.menu?.background,
               borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-              height: isDivisions ? 144 : 111,
+              height: isDivisions ? 180 : 153,
             },
           ]}
         >
+          <View style={[styles.subContainer, { paddingVertical: 8 }]}>
+            <Text
+              style={{
+                color: theme.enableEdit ? theme.input.label : '#1D1D22',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 12,
+              }}
+            >
+              {renderMemberStatus(item?.inviteStatus)}
+            </Text>
+          </View>
           {isDivisions && (
             <TouchableOpacity
               onPress={() => {
                 setSelectedMember(
-                  teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+                  teamInvitesList?.filter(
+                    (x: TeamMember) => x.id === item?.id
+                  )[0]
                 );
                 setSelectedTab(1);
                 setOpenOptionsId('');
@@ -336,8 +370,12 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             onPress={() => {
               updateTeamMember(
                 ActionType.SUSPEND_ACCESS,
-                teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+                teamInvitesList?.filter(
+                  (x: TeamMember) => x.id === item?.id
+                )[0],
+                item?.inviteStatus
               );
+
               setActionType(ActionType.SUSPEND_ACCESS);
             }}
           >
@@ -354,7 +392,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              Suspend Access
+              {item?.inviteStatus === InviteStatus.NOT_INVITED
+                ? 'Re-Active'
+                : 'Suspend Access'}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -372,7 +412,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             onPress={() => {
               setActionType(ActionType.EDIT_DETAILS);
               setSelectedMember(
-                teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+                teamInvitesList?.filter((x: TeamMember) => x.id === item?.id)[0]
               );
               setOpenOptionsId('');
               setModal(true);
@@ -409,7 +449,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             onPress={() => {
               updateTeamMember(
                 ActionType.DELETE_USER,
-                teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+                teamInvitesList?.filter((x: TeamMember) => x.id === item?.id)[0]
               );
               setActionType(ActionType.DELETE_USER);
             }}
@@ -435,9 +475,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     />
   );
 
-  const renderDivisions = (divisions, id) => {
+  const renderDivisions = (divisions, item) => {
     let maxLimit = 8;
-    if (id === selectedDivisionId) {
+    if (item.id === selectedDivisionId) {
       maxLimit = divisions?.length;
     }
     return (
@@ -476,12 +516,12 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     <TouchableOpacity
                       onPress={() => {
                         setSelectedDivisionId(
-                          selectedDivisionId === id ? '' : id
+                          selectedDivisionId === item.id ? '' : item.id
                         );
                       }}
                       style={styles.tagContainer2}
                     >
-                      {selectedDivisionId === id ? (
+                      {selectedDivisionId === item.id ? (
                         <Icon
                           type={'antdesign'}
                           name={'caretup'}
@@ -524,7 +564,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     </TouchableOpacity>
                   )}
                 </View>
-                {renderCustomPopup(id, true)}
+                {renderCustomPopup(item, true)}
               </View>
             )}
           </View>
@@ -542,7 +582,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               ]}
               onPress={() => {
                 setSelectedMember(
-                  teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+                  teamInvitesList?.filter(
+                    (x: TeamMember) => x.id === item.id
+                  )[0]
                 );
                 setSelectedTab(1);
                 setModal(true);
@@ -558,7 +600,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 + Assign Divisions
               </Text>
             </TouchableOpacity>
-            {renderCustomPopup(id, true)}
+            {renderCustomPopup(item, true)}
           </View>
         )}
       </View>
@@ -597,8 +639,23 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     {titleTruncate(item?.name, 16) ?? 'NA'}
                   </Text>
                 </TouchableOpacity>
-
-                {renderStatus(item?.inviteStatus)}
+                <CustomPopUp
+                  icon={renderStatus(item?.inviteStatus)}
+                  position={['bottom left']}
+                  event={'hover'}
+                  content={
+                    <View style={styles.statusContainer}>
+                      <Text
+                        style={[
+                          styles.statusText,
+                          { fontFamily: theme.fontConfig.regular.fontFamily },
+                        ]}
+                      >
+                        {renderMemberStatus(item?.inviteStatus)}
+                      </Text>
+                    </View>
+                  }
+                />
               </View>
               <View style={styles.flexRow}>
                 <Text
@@ -644,10 +701,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               >
                 {'9483-CFA ARUN Mumbai'}
               </Text>
-              {renderCustomPopup(item.id, false)}
+              {renderCustomPopup(item, false)}
             </View>
           ) : (
-            renderDivisions(item.divisions, item.id)
+            renderDivisions(item.divisions, item)
           ),
       };
     });
@@ -796,5 +853,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.manatee.color,
+  },
+  statusContainer: {
+    width: 'auto',
+    backgroundColor: '#9399B0',
+    height: 16,
+    paddingHorizontal: 4,
+    borderRadius: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusText: {
+    color: '#fff',
+    fontSize: 12,
   },
 });

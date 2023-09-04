@@ -150,7 +150,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   React.useEffect(() => {
     if (updateTeamMemberResponse?.data?.status === 'created') {
-      // fetchTeams();
+      fetchTeams();
       setPopupActive(true);
       setIsCreated(true);
       // setOpenModal(false);
