@@ -104,7 +104,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const hasDuplicates = () => {
     let temp: CreateReturnData[] = [];
     const array = returnLines?.map((each) => each.selectedBatch.id);
-    console.log('array', array);
     returnLines?.forEach((item) => {
       const { status, returnType, selectedBatch } = item;
       const found = temp?.filter(
@@ -121,7 +120,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const disableButton =
-    !_.isEmpty(returnLines) ||
+    _.isEmpty(returnLines) ||
     returnLines.every((x) => x.deleted) ||
     returnLines.some((x) => !x.deleted && x.quantity === 0);
   // hasDuplicates();
