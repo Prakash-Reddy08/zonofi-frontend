@@ -158,7 +158,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       }
       return temp;
     });
-    const newLines = lines.filter((x) => !x.returnOrderLineId).reverse();
+    const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
     updateReturn({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -194,7 +194,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       }
       return temp;
     });
-    const newLines = lines.filter((x) => !x.returnOrderLineId).reverse();
+    const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
     let payload: any = {
       sellerWorkspace: selectedPrincipal?.sellerId,

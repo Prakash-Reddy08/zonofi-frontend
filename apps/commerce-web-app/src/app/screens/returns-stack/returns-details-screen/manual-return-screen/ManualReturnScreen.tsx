@@ -46,7 +46,7 @@ interface ManualReturnScreenProps {
   updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
   goBack: () => void;
-  getReturnDetails: () => void
+  getReturnDetails: () => void;
 }
 
 export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
@@ -454,7 +454,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         status={returnDetails?.status || 'DRAFT'}
         createdByName={returnDetails?.createdByName || 'You'}
         createdAt={returnDetails?.createdAt ?? ''}
-        documentDate={returnDetails?.documentDate ?? ''}
+        documentDate={returnDetails?.documentDate}
         source={returnDetails?.importSource ?? 'manual'}
         returnAmt={sum(
           returnLines

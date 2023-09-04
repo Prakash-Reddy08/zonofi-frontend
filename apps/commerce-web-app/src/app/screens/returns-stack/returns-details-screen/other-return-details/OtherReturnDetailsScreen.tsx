@@ -179,7 +179,7 @@ export const OtherReturnDetailsScreen: React.FC<
         cfaName={returnDetails?.cfaName ?? '-'}
         customerName={returnDetails?.customerName ?? '-'}
         createdAt={returnDetails?.createdAt}
-        documentDate={returnDetails?.documentDate ?? '-'}
+        documentDate={returnDetails?.documentDate}
         createdByName={returnDetails?.createdByName ?? '-'}
         returnAmt={returnDetails?.grossTotal ?? 0}
         source={returnDetails?.importSource ?? '-'}
