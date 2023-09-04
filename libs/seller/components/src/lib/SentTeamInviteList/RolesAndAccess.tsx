@@ -94,11 +94,7 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleIds }) => {
               marginTop: 2,
             }}
           >
-            {readAccess && writeAccess
-              ? `Read & Write ${item.code}`
-              : readAccess
-              ? `Read ${item.code}`
-              : `Write ${item.code}`}
+            {`Grant permission for ${item.code}`}
           </Text>
         </View>
         <View style={styles.container3}>
