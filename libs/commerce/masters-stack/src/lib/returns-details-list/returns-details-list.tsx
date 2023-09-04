@@ -94,13 +94,9 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         batchNumber:
           isCfa ||
           isPrincipal ||
-          ['DRAFT', 'SUBMITTED'].includes(status || '') ||
-          item.isParent
+          ['DRAFT', 'SUBMITTED'].includes(status || '')
             ? [
-                item?.selectedBatch?.batchCode,
-                item?.selectedBatch?.id !== ''
-                  ? getLineStatus(item?.status || '')
-                  : '',
+                item?.selectedBatch?.batchCode
               ]
             : [
                 item?.selectedBatch?.batchCode,
