@@ -6,9 +6,7 @@ import {
   getFormattedAmount,
   ThemeContext,
 } from '@zonofi/shared';
-import {
-  ReturnOrder,
-} from '@zonofi/seller-rtk-store';
+import { ReturnOrder } from '@zonofi/seller-rtk-store';
 import React, { useContext } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
@@ -37,7 +35,6 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
   columnConfig,
   handleNavigate,
 }) => {
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -56,6 +53,9 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
     return returns.map((item) => {
       return {
         id: item?.id,
+        createdDate: !_.isEmpty(item?.createdAt)
+          ? moment(item?.createdAt).format('DD/MM/YYYY HH:mm:ss')
+          : '-',
         date: !_.isEmpty(item?.documentDate)
           ? moment(item?.documentDate).format('DD/MM/YYYY HH:mm:ss')
           : '-',
@@ -84,7 +84,9 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             {item?.refOrderNumber ? item?.refOrderNumber : '<Not Available>'}
           </Text>,
           !_.isEmpty(item?.importSource) ? (
-            <View style={{ marginLeft: -4, marginTop: 5, alignItems: 'flex-start' }}>
+            <View
+              style={{ marginLeft: -4, marginTop: 5, alignItems: 'flex-start' }}
+            >
               <OrderTypeTag
                 type={item?.importSource ?? 'manual'}
                 category="Return"
