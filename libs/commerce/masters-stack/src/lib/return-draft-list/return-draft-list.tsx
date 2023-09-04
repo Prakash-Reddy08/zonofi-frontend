@@ -654,6 +654,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     height: 1,
                     backgroundColor: colors.gray.opacity10,
                     marginVertical: 2,
+                    marginBottom: 4
                   }}
                 />
                 <Text
