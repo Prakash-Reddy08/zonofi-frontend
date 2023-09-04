@@ -302,7 +302,6 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
           handleKeyEnter: () => {},
           showSearchCard: false,
           onCancelSearch: () => {},
-          searchKeyboardHandler: false,
         }}
         extraJSXElements={[
           unMappedCount > 0 ? (
