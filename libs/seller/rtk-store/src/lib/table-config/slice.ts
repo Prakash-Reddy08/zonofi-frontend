@@ -34,6 +34,7 @@ import {
   principalReturnDetailsConfig,
   teamInvitesConfig,
   ledgerConfig,
+  returnsDraftConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -76,6 +77,7 @@ export const initialTableConfigState: TableConfig = {
     customerManualReturn: customerManualReturnConfig,
     teamInvites: teamInvitesConfig,
     ledger: ledgerConfig,
+    returnsDraft: returnsDraftConfig,
   },
 };
 
