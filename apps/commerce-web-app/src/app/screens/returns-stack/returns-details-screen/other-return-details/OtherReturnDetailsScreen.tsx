@@ -23,6 +23,7 @@ import {
   CreateReturnData,
   ReturnOrderLine,
   getSearchActive,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -77,6 +78,7 @@ export const OtherReturnDetailsScreen: React.FC<
   const { theme } = currentTheme;
 
   const loggedInUserType = useGetLoggedInUserType();
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   //State Variables
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -174,16 +176,16 @@ export const OtherReturnDetailsScreen: React.FC<
       />
       <ReturnDetailsSummary
         status={returnDetails?.status}
-        erpOrderNumber={returnDetails?.erpOrderNumber ?? '-'}
+        erpOrderNumber={returnDetails?.erpOrderNumber}
         skuCount={returnDetails?.skucount?.toString()}
-        cfaName={returnDetails?.cfaName ?? '-'}
-        customerName={returnDetails?.customerName ?? '-'}
+        cfaName={returnDetails?.cfaName}
+        customerName={returnDetails?.customerName || selectedCustomer?.name}
         createdAt={returnDetails?.createdAt}
-        documentDate={returnDetails?.documentDate ?? '-'}
-        createdByName={returnDetails?.createdByName ?? '-'}
-        returnAmt={returnDetails?.grossTotal ?? 0}
-        source={returnDetails?.importSource ?? '-'}
-        headDivisionName={returnDetails?.headDivisionName ?? '-'}
+        documentDate={returnDetails?.documentDate}
+        createdByName={returnDetails?.createdByName}
+        returnAmt={returnDetails?.grossTotal}
+        source={returnDetails?.importSource}
+        headDivisionName={returnDetails?.headDivisionName}
       />
       <LinearGradientCard
         cardStyle={{
@@ -215,7 +217,6 @@ export const OtherReturnDetailsScreen: React.FC<
                 onCancelSearch: () => {},
                 placeholderText:
                   'Search by Batch Number, Product Title and SKU Code.',
-                searchKeyboardHandler: false,
               }}
             />
             <AppliedSmartFilterView />
@@ -229,7 +230,7 @@ export const OtherReturnDetailsScreen: React.FC<
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />
                 </View>
-              ) : !_.isEmpty(returnDetails?.lines) ? (
+              ) : !_.isEmpty(filteredData) ? (
                 <ReturnsDetailsList
                   data={filteredData}
                   status={returnDetails?.status}
@@ -247,8 +248,8 @@ export const OtherReturnDetailsScreen: React.FC<
                     isSearchShow
                       ? 'No matching Return Order Details for the applied filter.'
                       : !filterEmpty
-                      ? 'Sorry, we couldn’t find any Return Order Details.'
-                      : 'No matching Return Order Details for the applied filter.'
+                      ? 'No matching Return Order Details for the applied filter.'
+                      : 'No Search Results Found.'
                   }
                   subHeader={''}
                 />

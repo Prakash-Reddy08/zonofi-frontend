@@ -104,12 +104,12 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       updateTeamMember({
         workspaceId,
         email: teamDetails?.emailAdress,
-        phone: `091${teamDetails?.mobileNumber}`,
+        phone: `${teamDetails?.mobileNumber}`,
         userType: teamDetails?.type,
         roleIds: [role],
+        inviteId: teamMember?.id,
         teamMemberDetails: {
           employeeName: teamDetails?.fullName,
-          employeeCode: teamMember?.employeeCode,
         },
       });
     }

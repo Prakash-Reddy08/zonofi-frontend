@@ -159,7 +159,6 @@ export interface TeamMemberRole {
   isActive: boolean;
   description: string;
   parentRoleId: any;
-  permissions: MemberRole[];
 }
 
 export interface Cfas {

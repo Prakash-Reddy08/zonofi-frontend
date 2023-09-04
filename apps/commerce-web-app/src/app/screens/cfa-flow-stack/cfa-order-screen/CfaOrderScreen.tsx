@@ -111,6 +111,7 @@ export const CfaOrderScreen: React.FC = () => {
         includeSummary: true,
         includeInvoice: true,
         includeCustomer: true,
+        includeStatus: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
           'YYYY-MM-DD'
         ),
@@ -177,6 +178,7 @@ export const CfaOrderScreen: React.FC = () => {
         includeSummary: true,
         includeInvoice: true,
         includeCustomer: true,
+        includeStatus: true,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
           'YYYY-MM-DD'
         ),

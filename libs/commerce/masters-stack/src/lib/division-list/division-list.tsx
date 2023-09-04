@@ -52,9 +52,6 @@ export const DivisionList: React.FC<DivisionListProps> = ({
       "Division Name",
       "Division Code",
       "State",
-      "Pin Code",
-      'Header Division',
-      'No. of Customers'
     ]
     const numberList = ['Header Division', 'No. of Customers'];
     let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
@@ -78,7 +75,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
             alignItems: "center"
           }}
         >
-          {sortByList.includes(headerText) ? (
+          {sortByList.includes(headerText) && setSortBy && setSortDirection ? (
             <>
               {headerText}
               <TouchableOpacity
@@ -92,9 +89,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                   } else if (headerText === 'Pin Code') {
                     setSortBy('postalCode');
                   } else if (headerText === "Header Division") {
-                    setSortBy('');
-                  } else if (headerText === 'No. of Customers') {
-                    setSortBy('');
+                    setSortBy('headDivision');
                   } else {
                     setSortBy('');
                   }
@@ -110,8 +105,8 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                 <Image
                   source={{ uri: SVGS.SortIcon }}
                   style={{
-                    width: 12,
-                    height: 12,
+                    width: 10,
+                    height: 10,
                     marginLeft: 5,
                   }}
                 />
