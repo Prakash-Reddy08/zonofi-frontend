@@ -20,6 +20,7 @@ import {
   useGetProductsListMutation,
   ListInputItemOptions,
   getSelectedHeadDivision,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
@@ -30,6 +31,7 @@ import {
   Strings,
   AllReturnTypes,
   ReturnOrderLineStatusEnum,
+  ErrorVariants,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -214,6 +216,24 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         productVariantIds: newPvIds,
       }).unwrap();
 
+      //@ts-ignore
+      if (!Array.isArray(response) && response?.error) {
+        setShowSearchCard(!_.isEmpty(searchKeys));
+        setRemainingSearchKeys(searchKeys || []);
+        dispatch(updateSearchKeyList([]));
+        dispatch(
+          showToast({
+            canDisplay: true,
+            //@ts-ignore
+            message: response?.error,
+            responseStatus: 'WARNING',
+            type: ErrorVariants.WARNING,
+          })
+        );
+        setSearchLoading(false);
+        return;
+      }
+
       let newLines: CreateReturnData[] = [];
       let count = 0;
 
@@ -314,6 +334,10 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             }
           });
         });
+      } else if (selectedCategory === 'product') {
+        newLines.forEach((item) => {
+          allValues.add(item.productVariant?.sku);
+        });
       }
 
       const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
@@ -350,6 +374,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   }, [isEdit]);
 
   const handleSearchEnter = async () => {
+    const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
     if (isEdit && !_.isEmpty(searchKeyList)) {
       let pvIds: number[] = [];
 
@@ -358,16 +383,36 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           ...payload,
           batchCodes: searchKeyList,
         }).unwrap();
+        //@ts-ignore
+        if (!Array.isArray(response) && response?.error) {
+          setShowSearchCard(!_.isEmpty(searchKeys));
+          setRemainingSearchKeys(searchKeys || []);
+          dispatch(updateSearchKeyList([]));
+          dispatch(
+            showToast({
+              canDisplay: true,
+              //@ts-ignore
+              message: response?.error,
+              responseStatus: 'WARNING',
+              type: ErrorVariants.WARNING,
+            })
+          );
+          return;
+        }
         pvIds = response.map(({ productVariantId }) => productVariantId);
       } else if (selectedCategory === 'product') {
+        let invalidSkus: string[] = [];
         const productPromises = searchKeyList.map(async (searchKey) => {
           const product = await fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
             params: { customerId: customerId },
             body: { skuCode: searchKey },
           }).unwrap();
-          if (product.products.length)
+          if (product.products.length !== 0) {
             return product.products[0].productVariants[0].id;
+          } else {
+            invalidSkus.push(searchKey);
+          }
         });
         pvIds = await Promise.all(productPromises);
       }

@@ -64,12 +64,11 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   const user = useGetLoggedInUserType();
   const isCfa = user === 'cfa';
   const isPrincipal = user === 'principal';
-  console.log(documentDate, 'documentDate');
   const summaryData: Summary[] = [
     {
       id: 'erpReturnNo',
       heading: 'ERP Return Number',
-      value: erpOrderNumber ?? '',
+      value: erpOrderNumber && erpOrderNumber != '' ? erpOrderNumber : '-',
     },
     {
       id: 'createdOn',
@@ -97,9 +96,10 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           style={{
             flexDirection: 'row',
             alignItems: 'center',
+            ...theme.fontConfig.regular,
           }}
         >
-          {getFormattedAmount(returnAmt)}
+          {getFormattedAmount(returnAmt ?? 0)}
           <CustomPopUp
             icon={
               <Icon
@@ -160,7 +160,10 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     },
     {
       id: 'cfa',
-      heading: isCfa || isPrincipal ? 'DT Name & Header Division' : 'CFA Name & Header Division',
+      heading:
+        isCfa || isPrincipal
+          ? 'DT Name & Header Division'
+          : 'CFA Name & Header Division',
       value:
         isCfa || isPrincipal
           ? `${customerName} & ${headDivisionName}` || '-'

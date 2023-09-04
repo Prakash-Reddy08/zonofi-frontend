@@ -181,6 +181,7 @@ export const OrderScreen: React.FC = () => {
           sortDirection: sortDirection,
           includeSummary: true,
           includeInvoice: true,
+          includeStatus: true,
           startDate: moment(dateSelectionRange?.startDate?.toString()).format(
             'YYYY-MM-DD'
           ),
@@ -235,6 +236,7 @@ export const OrderScreen: React.FC = () => {
         sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
+        includeStatus: true,
         startDate: moment(dateSelectionRange?.startDate?.toString()).format(
           'YYYY-MM-DD'
         ),
