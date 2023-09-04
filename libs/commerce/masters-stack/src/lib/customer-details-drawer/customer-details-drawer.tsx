@@ -18,6 +18,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import { StyleSheet, View, Text, Modal } from 'react-native';
 import ProductCfaList from '../product-cfa-list/product-cfa-list';
+import CustomerCfaList from './customer-cfa-list';
 import CustomerDetails from '../customer-details/customer-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
 import { flexRender } from '@tanstack/react-table';
@@ -86,33 +87,13 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       tabOption: (focus: boolean) => (
         <DrawerTab
           focused={focus}
-          text="Other Info"
-          icon={
-            focus ? (
-              <img src={SVGS.OtherInfoGreen} />
-            ) : (
-              <img src={SVGS.OtherInfo} />
-            )
-          }
-        />
-      ),
-      tabView: (
-        <View style={{ marginTop: '2%' }}>
-          
-        </View>
-      ),
-    },
-    {
-      tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
           text="CFAs"
           icon={focus ? <img src={SVGS.CFAGreen} /> : <img src={SVGS.CFA} />}
         />
       ),
       tabView: (
-        <View style={{ marginHorizontal: '3%' }}>
-          <ProductCfaList
+        <View style={{ marginHorizontal: '1%', }}>
+          <CustomerCfaList
             data={
               [
                 {

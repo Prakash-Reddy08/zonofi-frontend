@@ -398,7 +398,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create({  
   text: {
     fontSize: 13,
     color: colors.manatee.color,
