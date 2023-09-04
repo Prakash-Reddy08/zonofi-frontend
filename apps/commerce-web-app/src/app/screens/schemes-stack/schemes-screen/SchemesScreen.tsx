@@ -421,6 +421,7 @@ export const SchemesScreen: React.FC = () => {
               showSearchCard: showSearchCard,
               isLoading: searchSchemesResponse?.isLoading,
               placeholderText: 'Search by SKU Code, Title',
+              searchKeyboardHandler: true,
             }}
             iconViewColor={theme.table.linearGradient.primary}
           />

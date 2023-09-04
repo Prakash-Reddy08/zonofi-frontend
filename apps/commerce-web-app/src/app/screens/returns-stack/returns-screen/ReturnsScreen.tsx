@@ -286,11 +286,11 @@ export const ReturnsScreen: React.FC = () => {
 
       const selectedStatusNew = selectedStatus.map((element, index) => {
         if (element === 'ACKNOWLEDGED BY CFA') {
-            return 'APPROVED';
+          return 'APPROVED';
         } else {
-            return element;
+          return element;
         }
-    });
+      });
       const filters = {
         ...(selectedTab === 1
           ? {
@@ -438,6 +438,11 @@ export const ReturnsScreen: React.FC = () => {
     ...CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.permissions,
     ...CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.permissions,
   ]);
+
+  useEffect(() => {
+    dispatch(updateSelectedCfa({ id: '', name: '' }));
+    dispatch(updateSelectedHeadDivision({ id: '', name: '' }));
+  }, []);
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
