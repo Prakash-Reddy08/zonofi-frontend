@@ -465,18 +465,19 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               {item?.productVariant?.sku}
             </Text>,
           ],
-          expiryDate: item?.selectedBatch?.expiryDate
-            ? moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')
-            : '-',
+          expiryDate:
+            item?.productVariant?.id && item?.selectedBatch?.expiryDate
+              ? moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')
+              : '-',
           pts:
-            item?.selectedBatch?.id !== ''
+            item?.productVariant?.id && item?.selectedBatch?.id !== ''
               ? getFormattedAmount(
                   item?.selectedInvoice?.listPrice ||
                     Number(item?.selectedBatch?.listPrice)
                 )
               : '-',
           invoiceNumber:
-            item?.selectedBatch?.id !== ''
+            item?.productVariant?.id && item?.selectedBatch?.id !== ''
               ? isEdit
                 ? _.isEmpty(item.selectedBatch?.invoiceLines)
                   ? {
@@ -497,7 +498,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 : item?.selectedInvoice?.invoiceNumber || '-'
               : '-',
           category:
-            item?.selectedBatch?.id !== '' ? (
+            item?.productVariant?.id && item?.selectedBatch?.id !== '' ? (
               item?.selectedBatch?.category === 'expired' ? (
                 <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
               ) : (
@@ -506,19 +507,19 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             ) : (
               '-'
             ),
-          quantity:
-            item?.selectedBatch?.id !== ''
-              ? isEdit
-                ? {
-                    default: item?.quantity ?? 0,
-                    handleChange: (text: string, id: number) =>
-                      handleChange(text, id, 'returnQty'),
-                    type: 'number',
-                  }
-                : item?.quantity ?? 0
-              : '-',
+          quantity: isEdit
+            ? {
+                default: item?.productVariant?.id ? item?.quantity : '-',
+                handleChange: (text: string, id: number) =>
+                  handleChange(text, id, 'returnQty'),
+                type: 'number',
+                disable: !item?.productVariant?.id,
+              }
+            : item?.productVariant?.id
+            ? item?.quantity
+            : '-',
           categoryExpiry: [
-            item?.selectedBatch?.id !== '' ? (
+            item?.productVariant?.id && item?.selectedBatch?.id !== '' ? (
               item?.selectedBatch?.category === 'expired' ? (
                 <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
               ) : (
@@ -527,7 +528,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             ) : (
               '-'
             ),
-            item?.selectedBatch?.id !== '' ? (
+            item?.productVariant?.id && item?.selectedBatch?.id !== '' ? (
               <Text style={{ fontSize: 12 }}>
                 {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
               </Text>
@@ -536,7 +537,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             ),
           ],
           status:
-            item?.selectedBatch?.id !== '' ? (
+            item?.productVariant?.id && item?.selectedBatch?.id !== '' ? (
               isEdit ? (
                 {
                   list: statusList,
@@ -579,7 +580,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               '-'
             ),
           type:
-            item?.selectedBatch?.id !== ''
+            item?.productVariant?.id && item?.selectedBatch?.id !== ''
               ? isEdit
                 ? {
                     list: typeList(item?.selectedBatch?.category),

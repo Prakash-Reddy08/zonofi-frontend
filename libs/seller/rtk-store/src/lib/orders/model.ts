@@ -409,7 +409,7 @@ export interface getOrderDetailsRequest {
 
 export interface ListOrderResponse {
   order: OrderData[];
-  status: Status;
+  status: { status: string }[];
   facets: Facet[];
   totalRecords: number;
   startRecord: number;
@@ -702,6 +702,7 @@ export interface ListOrderRequest {
     includeOrderLineHistory?: boolean;
     includeCFA?: boolean;
     includeDivision?: boolean;
+    includeStatus?: boolean;
   };
   dispatchFilters?: boolean;
 }

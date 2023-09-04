@@ -26,6 +26,7 @@ import {
   UpdateReturnLine,
   ReturnOrderLine,
   FetchReturnOrderDetailsResponse,
+  updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
@@ -158,7 +159,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       }
       return temp;
     });
-    const newLines = lines.filter((x) => !x.returnOrderLineId).reverse();
+    const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
     updateReturn({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -194,7 +195,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       }
       return temp;
     });
-    const newLines = lines.filter((x) => !x.returnOrderLineId).reverse();
+    const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
     let payload: any = {
       sellerWorkspace: selectedPrincipal?.sellerId,
@@ -315,6 +316,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       updateLines && updateLines(updateResponse.data?.returnOrder?.lines);
       updateDetails && updateDetails(updateResponse.data?.returnOrder);
       setIsEdit && setIsEdit(false);
+      dispatch(
+        updateSelectedCustomerDetails({
+          id: '',
+          name: '',
+        })
+      );
     }
   }, [updateResponse]);
 
@@ -552,6 +559,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onBackPress = () => {
+    dispatch(
+      updateSelectedCustomerDetails({
+        id: '',
+        name: '',
+      })
+    );
     if (
       returnId === 0 &&
       !_.isEmpty(returnLines) &&
