@@ -3,15 +3,12 @@ import {
   DrawerTab,
   TabNavigator,
 } from '@zonofi/commerce-design-system';
-import {
-  Strings,
-  ThemeContext,
-} from '@zonofi/shared';
+import { Strings, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
-import { Modal} from 'react-native';
+import { Modal } from 'react-native';
 import { TeamMember } from '@zonofi/seller-rtk-store';
 import { TeamMembersDetails } from './TeamMemberDetails';
 import { Divisions } from './Divisions';
@@ -119,7 +116,11 @@ export const TeamMemberDetailsDrawer: React.FC<
       ),
       tabView: (
         <RolesAndAccess
-          permissions={teamMember?.teamMemberRole[0]?.permissions}
+          roleIds={
+            teamMember?.teamMemberRole?.length > 0
+              ? teamMember?.teamMemberRole?.map((x) => x.id)
+              : []
+          }
         />
       ),
     },
