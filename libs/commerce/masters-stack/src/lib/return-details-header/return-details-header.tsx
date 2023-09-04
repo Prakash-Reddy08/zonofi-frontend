@@ -102,13 +102,15 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   );
 
   const hasDuplicates = () => {
+    if (!isCfa) {
+      return false;
+    }
     let temp: CreateReturnData[] = [];
-    const array = returnLines?.map((each) => each.selectedBatch.id);
-    console.log('array', array);
     returnLines?.forEach((item) => {
-      const { status, returnType, selectedBatch } = item;
+      const { status, returnType, selectedBatch, deleted } = item;
       const found = temp?.filter(
         (x) =>
+          !deleted &&
           x.selectedBatch.id === selectedBatch.id &&
           x.status === status &&
           x.returnType === returnType
@@ -121,10 +123,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const disableButton =
-    !_.isEmpty(returnLines) ||
+    _.isEmpty(returnLines) ||
     returnLines.every((x) => x.deleted) ||
-    returnLines.some((x) => !x.deleted && x.quantity === 0);
-  // hasDuplicates();
+    returnLines.some((x) => !x.deleted && x.quantity === 0) ||
+    hasDuplicates();
 
   const onUpdate = (status: string) => {
     console.log('onUpdate', returnLines, 'when updating');
