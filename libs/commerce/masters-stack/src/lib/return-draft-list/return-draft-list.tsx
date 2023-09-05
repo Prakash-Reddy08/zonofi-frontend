@@ -127,6 +127,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       parentIndex,
       returnOrderLineId: undefined,
       comments: undefined,
+      error: 'Type is duplicate',
     };
 
     const prevLastChildIndex =
@@ -649,19 +650,21 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           footer:
             item.comments?.length && item.comments[0].comment?.trim().length ? (
               <View>
-                <Divider
+                {/* <Divider
                   style={{
                     height: 1,
                     backgroundColor: colors.gray.opacity10,
                     marginVertical: 2,
-                    marginBottom: 4
+                    marginBottom: 4,
                   }}
-                />
+                /> */}
                 <Text
                   style={{
                     ...theme.fontConfig.regular,
                     fontSize: 10,
                     color: colors.gray.primary,
+                    paddingTop: 5,
+                    paddingBottom: 6
                   }}
                 >
                   {`CFA Comment: `}

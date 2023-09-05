@@ -10,6 +10,7 @@ import {
   colors,
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
+  Strings,
 } from '@zonofi/shared';
 import {
   UploadReturnFileRequest,
@@ -46,16 +47,14 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   const [uploadErrorModal, setUploadErrorModal] = useState(false);
   const selectedCfa = useAppSelector(getSelectedCfa);
   const [toast, setToast] = useState(false);
-  const [ticketCreated, setTicketCreated] = useState(false);
   const [errorMessage, setErrorMessage] = useState<any>('');
   const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
-
+  const [ticketId, setTicketId] = useState('');
   const navigate = useNavigate();
 
   const openFileSelector = () => {
     getDocumentAsync({})
       .then((result) => {
-        console.log('res: ', result?.output);
         const file = result?.output[0].file;
         setUploadedFileDetails(file);
         setFileUploaded(true);
@@ -74,7 +73,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       importSource: 'upload',
       parserType: 'C2D_ORDER',
       cfaId: isCfa ? '' : selectedCfa?.id,
-      headDivisionId: isCfa ? '' : selectedHeadDivison?.id
+      headDivisionId: isCfa ? '' : selectedHeadDivison?.id,
     };
     uploadAPI({
       principalWorkspaceId: selectedPrincipal.sellerId,
@@ -89,10 +88,16 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    console.log(uploadFileResponse);
     if (uploadFileResponse?.isError) {
       setRedirectToMapping(false);
-      // setUploadErrorModal(true);
+      let errData = (uploadFileResponse?.error as any)?.data;
+      if (errData?.message?.toLowerCase().includes('ticket')) {
+        setErrorMessage(Strings.UPLOAD_RETURN_TICKET_CREATED);
+        setTicketId(
+          errData?.message?.split('-')[errData?.message?.split('-').length - 1]
+        );
+        setUploadErrorModal(true);
+      }
     }
   }, [uploadFileResponse]);
 
@@ -148,26 +153,6 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
     }
   }, [toast]);
 
-  useEffect(() => {
-    if (uploadFileResponse?.isSuccess) {
-      const errData = (uploadFileResponse?.error as any)?.data;
-      console.log(uploadFileResponse, 'return order error response');
-      if (uploadFileResponse?.data?.isTemplateError) {
-        // let msg = `${errData?.variables?.message}. \nA ticket has been created. <Text>Please do not upload the same file for the next 48hrs.</Text>`;
-        const msg = (
-          <Text>
-            {errData?.isTemplateError}. A ticket has been created.{' '}
-            <b>Please do not upload the same file for the next 48hrs.</b>
-          </Text>
-        );
-        setErrorMessage(msg);
-        setTicketCreated(true);
-        setRedirectToMapping(false);
-        setUploadErrorModal(true);
-      }
-    }
-  }, [uploadFileResponse]);
-
   const renderUploadErrorModal = () => {
     return (
       <View>
@@ -204,11 +189,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
                 },
               ]}
             >
-              <Text>
-                File not mapped - Template not found during parsing.. A ticket
-                has been created.{' '}
-                <b>Please do not upload the same file for the next 48hrs.</b>
-              </Text>
+              {errorMessage}
             </Text>
             <Text
               style={[
@@ -219,16 +200,31 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
                 },
               ]}
             >
-              Freshdesk Ticket-ID : undefined
+              Freshdesk Ticket-ID : #{ticketId?.trim()}
             </Text>
           </View>
         </View>
-        <View
-          style={[
-            styles.warningModalButtonContainer,
-            { flexDirection: 'column' },
-          ]}
-        >
+        <View style={[styles.warningModalButtonContainer]}>
+          <Button
+            variant={'gradient'}
+            text={'Create Return Manually'}
+            onPress={() => {
+              navigate(
+                CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.method(
+                  selectedPrincipalName
+                )
+              );
+            }}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              {
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              },
+              { ...styles.warningModalButton },
+            ]}
+            outerStyle={{ marginBottom: 10 }}
+          />
           <TouchableOpacity
             style={[styles.warningModalReturnButton, { width: '100%' }]}
             onPress={() => {

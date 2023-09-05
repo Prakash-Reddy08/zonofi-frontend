@@ -1,16 +1,18 @@
 import { OrderStatusEnum, ThemeContext, Tag } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { View } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface OrderStatusTagsProps {
   orderStatus: string;
   inList: boolean;
+  outerStyle?: ViewStyle;
 }
 
 export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
   orderStatus,
   inList,
+  outerStyle,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -38,6 +40,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
       case OrderStatusEnum.PRODUCT_NOT_Found:
         return 'Product Not Found';
       case OrderStatusEnum.TEMPLATE_NOT_FOUND:
+      case OrderStatusEnum.TEMPLATE_NOT_AVAILABLE:
       case OrderStatusEnum.PARSING_FAILED:
         return 'TEMPLATE NOT FOUND';
       case OrderStatusEnum.WAITING_FOR_CONFIRMATION_:
@@ -80,7 +83,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
   };
 
   return (
-    <View style={{ marginHorizontal: -4 }}>
+    <View style={{ marginHorizontal: -4, ...outerStyle }}>
       <Tag
         style={tagStyle()}
         label={getOrderText()}

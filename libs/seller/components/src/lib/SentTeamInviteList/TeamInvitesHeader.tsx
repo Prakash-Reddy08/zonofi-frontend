@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   Image,
   Alert,
-  ScrollView,
+  ScrollView
 } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-easy-icon';
@@ -68,11 +68,11 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     mobileNumber: '',
     emailAdress: '',
     role: 'Member',
-    type: '',
+    type: 'Member (Default)',
     employeeCode: '',
   });
   const [toast, setToast] = useState(false);
-  const userTypeOptions = ['CFA', 'Sales'];
+  const userTypeOptions = ['CFA', 'Sales', 'Member (Default)'];
   const [divisionsDropDownShown, setDivisionsDropDownShown] = useState(false);
   const [CFADropDownShown, setCFADropDownShown] = useState(false);
   const [roleDropDownShown, setRoleDropDownShown] = useState(false);
@@ -178,7 +178,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         workspaceId,
         email: teamDetails?.emailAdress,
         phone: `091${teamDetails?.mobileNumber}`,
-        userType: teamDetails?.type,
+        userType: teamDetails?.type === 'Member (Default)' ? 'Member' : teamDetails?.type,
         roleIds: [role],
         divisionIds:
           teamDetails?.role === userTypeOptions[1] ? selectedDivisions : [],

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ManualReturnScreen } from '../manual-return-screen/ManualReturnScreen';
 import { OtherReturnDetailsScreen } from '../other-return-details/OtherReturnDetailsScreen';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -30,7 +30,19 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  useComponentDidUpdate,
 } from '@zonofi/shared';
+
+const getDefaultSortedLines = (
+  lines: ReturnOrderLine[],
+  importSource: string
+) => {
+  return [...(lines || [])].sort((a, b) =>
+    importSource === 'upload'
+      ? Number(a.id) - Number(b.id)
+      : Number(b.id) - Number(a.id)
+  );
+};
 
 export const ReturnDetailScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -42,7 +54,6 @@ export const ReturnDetailScreen: React.FC = () => {
   const customerId = searchParams.get('customerId');
   const loggedInUserType = useGetLoggedInUserType();
   const navigateByUserType = useNavigateByUserType();
-
 
   const [fetch, response] = useGetReturnDetailsMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -63,6 +74,7 @@ export const ReturnDetailScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('pts');
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
+  const isMountRef = useRef<boolean>(true);
 
   const updateDetails = (val: Partial<FetchReturnOrderDetailsResponse>) => {
     setReturnDetails((prevState) => {
@@ -87,7 +99,11 @@ export const ReturnDetailScreen: React.FC = () => {
       ListInputItemOptions.returnLineStatus
     );
 
-    const filtered = lines.filter((line) => {
+    const sortedLines = isMountRef.current
+      ? getDefaultSortedLines(lines, response.data?.importSource)
+      : lines;
+
+    const filtered = sortedLines.filter((line) => {
       const categoryMatch =
         selectedCategories.length === 0 ||
         selectedCategories.includes(line.category);
@@ -146,7 +162,7 @@ export const ReturnDetailScreen: React.FC = () => {
         sortBy: sortBy,
         sortDirection: sortDirection,
         includeComments: true,
-        searchKeyword: searchTerm
+        searchKeyword: searchTerm,
       };
       fetch({
         workSpaceId: selectedPrincipal?.sellerId,
@@ -164,7 +180,7 @@ export const ReturnDetailScreen: React.FC = () => {
     if (response?.isSuccess && response?.data) {
       if (eventType === 'searchTerm') {
         setSearchDetails(response?.data);
-        return
+        return;
       } else {
         updateDetails(response?.data);
       }
@@ -173,6 +189,12 @@ export const ReturnDetailScreen: React.FC = () => {
       }
     }
   }, [response, appliedFilters]);
+
+  useComponentDidUpdate(() => {
+    if (isMountRef.current) {
+      isMountRef.current = false;
+    }
+  }, [sortBy, sortDirection]);
 
   const isLoading = useMemo(
     () => response?.isLoading || false,
@@ -184,8 +206,12 @@ export const ReturnDetailScreen: React.FC = () => {
     dispatch(updateSearchKeyList([]));
     dispatch(updateSearchActive(false));
 
-
-    const navigationData = navigateByUserType(loggedInUserType, [selectedPrincipal.spaceName], location, 'RETURNS_LIST');
+    const navigationData = navigateByUserType(
+      loggedInUserType,
+      [selectedPrincipal.spaceName],
+      location,
+      'RETURNS_LIST'
+    );
 
     if (navigationData) {
       navigate(navigationData.route, { state: navigationData.state });

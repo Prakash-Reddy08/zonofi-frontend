@@ -52,9 +52,10 @@ export const DivisionList: React.FC<DivisionListProps> = ({
       "Division Name",
       "Division Code",
       "State",
+      "Header Division"
     ]
     const numberList = ['Header Division', 'No. of Customers'];
-    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
+    const justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
       <div
         style={{
@@ -81,15 +82,15 @@ export const DivisionList: React.FC<DivisionListProps> = ({
               <TouchableOpacity
                 onPress={() => {
                   if (headerText === 'Division Name') {
-                    setSortBy('name');
+                    setSortBy('Division.name');
                   } else if (headerText === 'Division Code') {
-                    setSortBy('code')
+                    setSortBy('Division.code')
                   } else if (headerText === 'State') {
-                    setSortBy('state')
+                    setSortBy('State.name')
                   } else if (headerText === 'Pin Code') {
                     setSortBy('postalCode');
                   } else if (headerText === "Header Division") {
-                    setSortBy('headDivision');
+                    setSortBy('HeadDivision.name');
                   } else {
                     setSortBy('');
                   }

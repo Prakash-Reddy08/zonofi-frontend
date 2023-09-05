@@ -200,6 +200,7 @@ export interface ReturnOrder {
   cfaName: string;
   refOrderNumber: string;
   erpOrderNumber: string;
+  custErpRONumber?: string;
   createdAt: string;
   updatedAt: string;
   skucount: number;
@@ -211,6 +212,8 @@ export interface ReturnOrder {
   headDivisionCode?: string;
   headDivisionId?: string;
   headDivisionName?: string;
+  romdUploadStatus?: string;
+  freshdeskTicketId?: number | null;
 }
 
 export interface ReturnOrderLine {
@@ -296,6 +299,7 @@ export interface FetchReturnOrderDetailsResponse {
   headDivisionId?: string;
   headDivisionName?: string;
   erpOrderNumber?: string;
+  custErpRONumber?: string;
 }
 
 export interface ReturnInvoiceLineSummary {

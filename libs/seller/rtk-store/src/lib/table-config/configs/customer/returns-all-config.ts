@@ -5,7 +5,7 @@ export const customerReturnsConfig: Record<
   ColumnConfig
 > = {
   returnOrderNo: { name: 'Return Order No.', field: 'multiLine' },
-  erpOrderNumber: { name: 'Return ERP No.' },
+  erpOrderNumber: { name: 'Customer RO' },
   returnCoNo: { name: 'Return CO No.' },
   date: {
     name: 'Submitted Date',
@@ -13,7 +13,7 @@ export const customerReturnsConfig: Record<
   },
   status: {
     name: 'Status',
-    field: 'status',
+    field: 'multiLine',
   },
   returnAmt: {
     name: 'Return Goods Value ',
