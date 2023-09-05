@@ -16,11 +16,13 @@ import {
 } from '../helpers';
 import { Avatar, DownloadButton } from '../common';
 import { ReturnStatusEnum } from '../types';
+import _ from 'lodash';
 
 interface LatestReturnCardProps {
   isLatest?: boolean;
   item?: ReturnOrder;
-  onPress: (id: number) => void;
+  onPress?: (id: number) => void;
+  onLatestPress?: () => void;
 }
 
 const ICON_SIZE = 12;
@@ -29,12 +31,15 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
   isLatest = true,
   item,
   onPress,
+  onLatestPress,
 }) => {
   const importSource = getImportSource(item?.importSource, FileTypeEnum.RETURN);
 
   return (
     <ThreeVerticalSectionsCard
-      onPress={() => onPress(item?.id)}
+      onPress={() => {
+        !_.isUndefined(onPress) && onPress(item?.id);
+      }}
       firstSection={
         <>
           {isLatest && (
@@ -49,7 +54,10 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
               >
                 {Strings.LATEST_RETURN}
               </Text>
-              <TouchableOpacity style={[globalStyles.flexRowAlCenterJcCenter]}>
+              <TouchableOpacity
+                onPress={onLatestPress}
+                style={[globalStyles.flexRowAlCenterJcCenter]}
+              >
                 <Text
                   style={[
                     globalStyles.poppinSemiBold12,
@@ -112,10 +120,10 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
         >
           <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-            <Avatar title={item?.cfaName || ''} />
+            <Avatar title={item?.cfaName || ''} styles={[globalStyles.mH8]} />
             <HeaderWithSub
               header={Strings.RETURN_X.replace('X', 'CFA')}
-              sub={titleTruncate(item?.cfaName, 20)}
+              sub={titleTruncate(item?.cfaName, 16)}
               subPositionEnd={false}
             />
           </View>

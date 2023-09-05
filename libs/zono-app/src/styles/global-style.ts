@@ -160,6 +160,9 @@ export const globalStyles = StyleSheet.create({
   mR8: {
     marginRight: 8,
   },
+  /**
+   * margin right - 4
+   */
   mR4: {
     marginRight: 4,
   },

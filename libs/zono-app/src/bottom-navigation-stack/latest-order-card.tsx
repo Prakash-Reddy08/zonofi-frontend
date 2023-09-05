@@ -9,13 +9,11 @@ import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import moment from 'moment';
 import _ from 'lodash';
 import { OrderStatusEnum } from '../types';
-import {
-  OrderData,
-  OrderResponse,
-} from '@zonofi/seller-rtk-store';
+import { OrderData, OrderResponse } from '@zonofi/seller-rtk-store';
 import {
   FileTypeEnum,
   currencyFormat,
+  getFormattedAmount,
   getImportSource,
   getOrderStatus,
 } from '../helpers';
@@ -25,6 +23,7 @@ interface LatestOrderCardProps {
   latestOrderItem?: OrderResponse;
   isLatest: boolean;
   onPress?: (id: number) => void;
+  onLatestPress?: () => void;
   isLoading?: boolean;
 }
 
@@ -34,21 +33,13 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
   latestOrderItem,
   isLatest = true,
   onPress,
+  onLatestPress,
   isLoading,
 }) => {
   const importSource = getImportSource(
     orderItem?.poFile?.importSource,
     FileTypeEnum.ORDER
   );
-
-  const formatCurrency = (value) => {
-    if (_.isUndefined(value)) {
-      return '0';
-    }
-    return currencyFormat
-      .format(Math.abs(Number(value)) ? 0 : Math.abs(Number(value)))
-      .toString();
-  };
 
   return isLoading ? (
     <View
@@ -66,6 +57,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
     </View>
   ) : (
     <ThreeVerticalSectionsCard
+      disabled={isLatest}
       onPress={() => onPress(orderItem?.id)}
       firstSection={
         <>
@@ -81,7 +73,10 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
               >
                 {Strings.LATEST_ORDER}
               </Text>
-              <TouchableOpacity style={[globalStyles.flexRowAlCenterJcCenter]}>
+              <TouchableOpacity
+                onPress={onLatestPress}
+                style={[globalStyles.flexRowAlCenterJcCenter]}
+              >
                 <Text
                   style={[
                     globalStyles.poppinSemiBold12,
@@ -173,8 +168,8 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
             header={Strings.ORDER_AMOUNT}
             sub={
               isLatest
-                ? formatCurrency(latestOrderItem?.totalWithTax)
-                : formatCurrency(orderItem?.totalWithTax)
+                ? getFormattedAmount(parseFloat(latestOrderItem?.totalWithTax))
+                : getFormattedAmount(parseFloat(orderItem?.totalWithTax))
             }
           />
         </View>

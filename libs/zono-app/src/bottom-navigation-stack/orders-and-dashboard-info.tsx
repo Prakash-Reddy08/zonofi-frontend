@@ -11,61 +11,77 @@ import { ScrollCarousel } from '../common';
 import { ACTUAL_WIDTH } from '../constants';
 import { LatestOrderCard } from './latest-order-card';
 import {
+  getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
+  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
+  getUserData,
   useAppSelector,
   useGetReturnsMutation,
   useLazyGetLatestOrderQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import _ from 'lodash';
+import { ChartConfig } from 'react-native-chart-kit/dist/HelperTypes';
 
 const SAFE_MARGINS = 32;
 const WIDTH = Dimensions.get('screen').width - SAFE_MARGINS;
 const BUTTON_WIDTH = WIDTH / 2;
-interface OrdersAndDashboardInfoProps {}
+interface OrdersAndDashboardInfoProps {
+  navigateToOrders: () => void;
+  navigateToReturns: () => void;
+  navigateToInvoices: () => void;
+}
 
-export const OrdersAndDashboardInfo: React.FC<
-  OrdersAndDashboardInfoProps
-> = () => {
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const cfaView = selectedPrincipal.isCfa;
+type loggedInUserType = 'principal' | 'distributor' | 'cfa';
+
+export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
+  navigateToInvoices,
+  navigateToOrders,
+  navigateToReturns,
+}) => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const loggedInUserType = getLoggedInUserType();
   const [fetchLatestOrder, fetchLatestOrderResponse] =
     useLazyGetLatestOrderQuery();
   const [fetchLatestReturn, fetchLatestReturnResponse] =
     useGetReturnsMutation();
 
-  // const chartConfig: ChartConfig = {
-  //   backgroundGradientFrom: '#000000',
-  //   backgroundGradientFromOpacity: 1,
-  //   backgroundGradientTo: '#ffffff',
-  //   backgroundColor: 'transparent',
-  //   backgroundGradientToOpacity: 1,
-  //   fillShadowGradientFrom: 'red',
-  //   fillShadowGradientFromOpacity: 0,
-  //   fillShadowGradientTo: 'blue',
-  //   fillShadowGradientToOpacity: 1,
-  //   color: (opacity) => `red`,
-  //   strokeWidth: 1, // optional, default 3
-  //   barPercentage: 0.8,
-  //   useShadowColorFromDataset: false,
-  //   // propsForDots: {
-  //   //   r: '',
-  //   // },
-  //   // propsForBackgroundLines: {
-  //   //   stroke: 'black',
-  //   //   strokeDasharray: '',
-  //   //   strokeDashoffset: 15,
-  //   // },
-  // };
-  const chartConfig = {
-    backgroundGradientFrom: '#1E2923',
-    backgroundGradientFromOpacity: 0,
-    backgroundGradientTo: '#08130D',
-    backgroundGradientToOpacity: 0.5,
-    color: (opacity = 1) => `rgba(26, 255, 146, ${opacity})`,
-    strokeWidth: 2, // optional, default 3
-    barPercentage: 0.5,
-    useShadowColorFromDataset: false, // optional
+  const chartConfig: ChartConfig = {
+    backgroundGradientFrom: '#000000',
+    backgroundGradientFromOpacity: 1,
+    backgroundGradientTo: '#ffffff',
+    backgroundColor: 'transparent',
+    backgroundGradientToOpacity: 1,
+    fillShadowGradientFrom: 'red',
+    fillShadowGradientFromOpacity: 0,
+    fillShadowGradientTo: 'blue',
+    fillShadowGradientToOpacity: 1,
+    color: (opacity) => `red`,
+    strokeWidth: 1, // optional, default 3
+    barPercentage: 0.8,
+    useShadowColorFromDataset: false,
+    // propsForDots: {
+    //   r: '',
+    // },
+    // propsForBackgroundLines: {
+    //   stroke: 'black',
+    //   strokeDasharray: '',
+    //   strokeDashoffset: 15,
+    // },
   };
+
+  const cfaView = loggedInUserType === 'cfa';
+  // const chartConfig = {
+  //   backgroundGradientFrom: '#1E2923',
+  //   backgroundGradientFromOpacity: 0,
+  //   backgroundGradientTo: '#08130D',
+  //   backgroundGradientToOpacity: 0.5,
+  //   color: (opacity = 1) => `rgba(26, 255, 146, ${opacity})`,
+  //   strokeWidth: 2, // optional, default 3
+  //   barPercentage: 0.5,
+  //   useShadowColorFromDataset: false, // optional
+  // };
   const screenWidth = Dimensions.get('screen').width;
   const data = {
     labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
@@ -86,8 +102,9 @@ export const OrdersAndDashboardInfo: React.FC<
   };
 
   useEffect(() => {
+    console.log(selectedPrincipal, 'SELECTED');
     fetchLatestOrder({
-      sellerWorkspaceId: selectedPrincipal.sellerId,
+      sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
       customerId: selectedPrincipal.inviteId,
       workspaceId: '1',
     });
@@ -112,7 +129,7 @@ export const OrdersAndDashboardInfo: React.FC<
       sortBy: 'date',
       sortDirection: 'DESC',
       customerId: selectedPrincipal.inviteId,
-      userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
+      userType: 'P',
       startDate: moment(dateSelectionRange?.startDate?.toString()).format(
         'YYYY-MM-DD'
       ),
@@ -122,9 +139,9 @@ export const OrdersAndDashboardInfo: React.FC<
     };
     fetchLatestReturn({
       body: body,
-      workSpaceId: selectedPrincipal.sellerId,
+      workSpaceId: selectedPrincipal.principalWorkspaceId,
     });
-  }, []);
+  }, [selectedPrincipal]);
 
   return (
     <View style={{ marginHorizontal: 16 }}>
@@ -151,6 +168,7 @@ export const OrdersAndDashboardInfo: React.FC<
             latestOrderItem={fetchLatestOrderResponse?.data}
             isLatest={true}
             isLoading={fetchLatestOrderResponse?.isLoading}
+            onLatestPress={navigateToOrders}
           />
           <LatestReturnCard
             isLatest={true}
@@ -158,7 +176,7 @@ export const OrdersAndDashboardInfo: React.FC<
               fetchLatestReturnResponse?.data?.returnOrders &&
               fetchLatestReturnResponse?.data?.returnOrders[0]
             }
-            onPress={() => {}}
+            onLatestPress={navigateToReturns}
           />
           <LatestInvoiceCard />
         </View>
@@ -178,4 +196,15 @@ export const OrdersAndDashboardInfo: React.FC<
       </ScrollCarousel>
     </View>
   );
+};
+
+export const getLoggedInUserType = (): loggedInUserType => {
+  const userData = useAppSelector(getUserData);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+
+  if (userData.inviteUserType === 'CFA') {
+    return 'cfa';
+  }
+
+  return _.isEmpty(linkedWorkSpaces) ? 'principal' : 'distributor';
 };

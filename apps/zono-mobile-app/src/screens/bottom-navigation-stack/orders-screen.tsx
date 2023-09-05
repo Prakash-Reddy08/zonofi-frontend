@@ -25,6 +25,7 @@ import {
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
   getSearchKey,
+  getSelectedPrincipalAccount,
   useAppSelector,
   useListOrdersMutation,
   useListPoOrdersMutation,
@@ -47,7 +48,7 @@ export const OrdersScreen: React.FC<
 > = ({ navigation }) => {
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const [fetchPo, poResponse] = useListPoOrdersMutation();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [sortBy, setSortBy] = useState('orderDate');
@@ -91,11 +92,11 @@ export const OrdersScreen: React.FC<
     if (selectedTab === 0) {
       fetchOrders({
         params: {
-          customerWorkspaceId: selectedPrincipal.customerId,
-          workspaceId: selectedPrincipal.sellerId,
+          customerWorkspaceId: selectedPrincipal.inviteId,
+          workspaceId: selectedPrincipal.workspaceId,
         },
         body: {
-          workspaceId: selectedPrincipal.sellerId,
+          workspaceId: selectedPrincipal.principalWorkspaceId,
           customerId: selectedPrincipal.inviteId,
           pageNo: pageNo,
           pageSize: pageSize,
@@ -122,7 +123,7 @@ export const OrdersScreen: React.FC<
       });
     } else {
       fetchPo({
-        workspaceId: selectedPrincipal?.sellerId,
+        workspaceId: selectedPrincipal?.principalWorkspaceId,
         body: {
           customerId: selectedPrincipal?.inviteId,
           pageNo: pageNo,
@@ -257,7 +258,10 @@ export const OrdersScreen: React.FC<
           </View>
         </ScrollCarousel>
       ) : (
-        <SearchView recentSearches={RECENT_SEARCHES} searchedResponseItems={[]} />
+        <SearchView
+          recentSearches={RECENT_SEARCHES}
+          searchedResponseItems={[]}
+        />
       )}
       <RNSmartFilter ref={bottomSheetModalRef} />
     </SafeAreaView>

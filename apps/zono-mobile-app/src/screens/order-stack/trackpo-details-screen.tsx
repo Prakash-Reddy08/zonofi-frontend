@@ -22,6 +22,7 @@ import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import {
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
   useAppSelector,
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -34,10 +35,9 @@ export const TrackPODetailsScreen: React.FC<
   const [searchMode, setSearchMode] = React.useState(false);
   const [fetch, response] = useGetTrackPODetailsMutation();
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const principalWorkspaceDetails = useAppSelector(
-    getPrincipalWorkspaceDetails
-  );
-  const workspaceId = principalWorkspaceDetails?.sellerId;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const workspaceId = selectedPrincipal.principalWorkspaceId;
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('pts');
 

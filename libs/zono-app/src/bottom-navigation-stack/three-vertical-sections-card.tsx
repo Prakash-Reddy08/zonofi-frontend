@@ -9,14 +9,21 @@ interface ThreeVerticalSectionsCardProps {
   secondSection: React.ReactNode;
   thirdSection: React.ReactNode;
   onPress?: () => void;
+  disabled?: boolean;
 }
 
 export const ThreeVerticalSectionsCard: React.FC<
   ThreeVerticalSectionsCardProps
-> = ({ firstSection, secondSection, thirdSection, onPress }) => {
+> = ({
+  firstSection,
+  secondSection,
+  thirdSection,
+  onPress,
+  disabled = false,
+}) => {
   return (
     <TouchableOpacity
-      disabled={_.isUndefined(onPress)}
+      disabled={disabled ? disabled : _.isUndefined(onPress)}
       onPress={onPress}
       style={[
         globalStyles.pH12,

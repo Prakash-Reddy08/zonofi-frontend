@@ -16,6 +16,12 @@ import {
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'PrincipalSideBarStack'>
 > = ({ navigation }) => {
+  const navigateToOrders = () => {
+    navigation.navigate(ZONOAPPROUTES.ORDERS_SCREEN);
+  };
+  const navigateToReturns = () => {
+    navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
+  };
   return (
     <LinearGradient
       colors={[
@@ -74,7 +80,11 @@ export const HomeScreen: React.FC<
             <IconTextBox Icon={<SVGS.Chat />} text={Strings.CHANNELS} />
           </View>
         </View>
-        <OrdersAndDashboardInfo />
+        <OrdersAndDashboardInfo
+          navigateToOrders={navigateToOrders}
+          navigateToReturns={navigateToReturns}
+          navigateToInvoices={() => {}}
+        />
       </ScrollView>
     </LinearGradient>
   );

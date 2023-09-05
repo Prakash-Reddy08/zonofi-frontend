@@ -2,13 +2,19 @@ import React from 'react';
 import { Avatar as RNPAvatar } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { hash } from '../helpers';
+import { StyleProp, ViewStyle } from 'react-native';
 
 export interface AvatarProps {
   profileUrl?: string;
   title: string;
+  styles?: StyleProp<ViewStyle>;
 }
 
-export const Avatar: React.FC<AvatarProps> = ({ profileUrl, title }) => {
+export const Avatar: React.FC<AvatarProps> = ({
+  profileUrl,
+  title,
+  styles = { marginHorizontal: 12 },
+}) => {
   const backGrounds = colors.lightTheme.avatarRandomColors;
   const bgColor = backGrounds[hash(title, backGrounds.length)];
 
@@ -25,7 +31,7 @@ export const Avatar: React.FC<AvatarProps> = ({ profileUrl, title }) => {
       label={title.slice(0, 2)}
       size={40}
       labelStyle={[globalStyles.poppinBold16]}
-      style={[globalStyles.mH12, { backgroundColor: bgColor }]}
+      style={[styles, { backgroundColor: bgColor }]}
     />
   );
 };
