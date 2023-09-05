@@ -96,7 +96,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             </View>
           ) : null,
         ],
-        erpOrderNumber: item?.erpOrderNumber ?? '-',
+        erpOrderNumber: item?.custErpRONumber ?? '-',
         returnCoNo: '-',
         batchCount: item?.skucount,
         importSource: item?.importSource,
