@@ -7,7 +7,7 @@ import {
   TextInput,
   TouchableOpacity,
   Image,
-  Alert 
+  Alert
 } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-easy-icon';
@@ -61,11 +61,11 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     mobileNumber: '',
     emailAdress: '',
     role: 'Member',
-    type: '',
+    type: 'Member (Default)',
     employeeCode: '',
   });
   const [toast, setToast] = useState(false);
-  const userTypeOptions = ['CFA', 'Sales'];
+  const userTypeOptions = ['Member (Default)', 'CFA', 'Sales'];
 
   const [roleDropDownShown, setRoleDropDownShown] = useState(false);
   const [typeDropDownShown, setTypeDropDownShown] = useState(false);
@@ -96,8 +96,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
     return emailPattern.test(email);
   };
- 
-    
+
+
   const handleEmailValidation = () => {
     if (validateEmail(teamDetails.emailAdress)) {
       return true
@@ -134,7 +134,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         workspaceId,
         email: teamDetails?.emailAdress,
         phone: `091${teamDetails?.mobileNumber}`,
-        userType: teamDetails?.type,
+        userType: teamDetails?.type === 'Member (Default)' ? 'Member' : teamDetails?.type,
         roleIds: [role],
         teamMemberDetails: {
           employeeName: teamDetails?.fullName,
