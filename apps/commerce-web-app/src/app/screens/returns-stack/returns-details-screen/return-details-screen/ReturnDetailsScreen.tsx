@@ -133,7 +133,7 @@ export const ReturnDetailScreen: React.FC = () => {
       }
       return obj;
     });
-    setReturnLines(temp);
+    setReturnLines(getGroupedReturnsData(temp));
   };
 
   const getReturnDetails = () => {
