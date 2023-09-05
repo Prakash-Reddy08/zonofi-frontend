@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   Image,
   Alert,
-  ScrollView
+  ScrollView,
 } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-easy-icon';
@@ -178,7 +178,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         workspaceId,
         email: teamDetails?.emailAdress,
         phone: `091${teamDetails?.mobileNumber}`,
-        userType: teamDetails?.type === 'Member (Default)' ? 'Member' : teamDetails?.type,
+        userType:
+          teamDetails?.type === 'Member (Default)'
+            ? 'Member'
+            : teamDetails?.type,
         roleIds: [role],
         divisionIds:
           teamDetails?.role === userTypeOptions[1] ? selectedDivisions : [],
@@ -456,7 +459,11 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           {
             backgroundColor: theme?.menu?.background,
             borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-            height: teamDetails?.type?.length > 0 ? 583 : 473,
+            height:
+              teamDetails?.type === userTypeOptions[0] ||
+              teamDetails?.type === userTypeOptions[1]
+                ? 583
+                : 473,
           },
         ]}
       >
