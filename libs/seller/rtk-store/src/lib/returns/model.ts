@@ -297,6 +297,7 @@ export interface FetchReturnOrderDetailsResponse {
   headDivisionId?: string;
   headDivisionName?: string;
   erpOrderNumber?: string;
+  custErpRONumber?: string;
 }
 
 export interface ReturnInvoiceLineSummary {
