@@ -127,6 +127,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       parentIndex,
       returnOrderLineId: undefined,
       comments: undefined,
+      error: 'Type is duplicate',
     };
 
     const prevLastChildIndex =
@@ -653,6 +654,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   style={{
                     height: 1,
                     backgroundColor: colors.gray.opacity10,
+                    marginVertical: 2,
+                    marginBottom: 4,
                   }}
                 /> */}
                 <Text

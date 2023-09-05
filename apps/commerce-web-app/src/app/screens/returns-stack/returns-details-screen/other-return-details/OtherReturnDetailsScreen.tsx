@@ -176,7 +176,7 @@ export const OtherReturnDetailsScreen: React.FC<
       />
       <ReturnDetailsSummary
         status={returnDetails?.status}
-        erpOrderNumber={returnDetails?.erpOrderNumber}
+        custErpRONumber={returnDetails?.custErpRONumber}
         skuCount={returnDetails?.skucount?.toString()}
         cfaName={returnDetails?.cfaName}
         customerName={returnDetails?.customerName || selectedCustomer?.name}
