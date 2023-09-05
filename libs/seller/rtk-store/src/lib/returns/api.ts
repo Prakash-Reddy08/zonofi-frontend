@@ -58,7 +58,8 @@ export const returnsApi = Api.injectEndpoints({
 
               const allStatusInputItems = response?.data?.allStatus?.map(
                 (x, i) => {
-                  const status = x.status === 'APPROVED' ? 'ACKNOWLEDGED BY CFA' : x.status
+                  const status =
+                    x.status === 'APPROVED' ? 'ACKNOWLEDGED BY CFA' : x.status;
                   return {
                     id: i,
                     value: status,
@@ -156,13 +157,6 @@ export const returnsApi = Api.injectEndpoints({
             }
           })
           .catch((error) => console.log(error));
-      },
-      transformResponse: (response: FetchReturnOrderDetailsResponse) => {
-        const sortedLines = [...(response.lines || [])].sort((a, b) => response?.importSource === 'upload' ? (a.id - b.id) : (b.id - a.id));
-        return {
-          ...response,
-          lines: sortedLines
-        };
       }
     }),
     batchSearch: builder.mutation<BatchSearchResponse[], BatchSearchRequest>({
@@ -239,12 +233,14 @@ export const returnsApi = Api.injectEndpoints({
         body: args.body,
       }),
       transformResponse: (response: UploadReturnFileResponse) => {
-        const sortedLines = [...(response.lines || [])].sort((a, b) => a.id - b.id);
+        const sortedLines = [...(response.lines || [])].sort(
+          (a, b) => a.id - b.id
+        );
         return {
           ...response,
-          lines: sortedLines
+          lines: sortedLines,
         };
-      }
+      },
     }),
     downloadReturnOrder: builder.mutation<
       any,
