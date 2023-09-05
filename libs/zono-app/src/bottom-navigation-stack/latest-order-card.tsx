@@ -5,14 +5,11 @@ import Icon from 'react-native-easy-icon';
 import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
-
 import moment from 'moment';
 import _ from 'lodash';
-import { OrderStatusEnum } from '../types';
 import { OrderData, OrderResponse } from '@zonofi/seller-rtk-store';
 import {
   FileTypeEnum,
-  currencyFormat,
   getFormattedAmount,
   getImportSource,
   getOrderStatus,

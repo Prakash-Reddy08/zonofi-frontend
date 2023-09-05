@@ -13,6 +13,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { currencyFormat, getCurrentFinancialYearDates } from '../helpers';
+
 /* eslint-disable-next-line */
 export interface LedgerInfoScrollProps {}
 
@@ -25,7 +26,7 @@ interface LedgerSummaryResponse {
   debitAmount?: number;
 }
 
-export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = ({}) => {
+export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
   const [data, setData] = useState<LedgerSummaryResponse>(null);
   const [fetchLedgerSummary, summaryResponse] =
     useLazyGetCustomerPartyAccountQuery();

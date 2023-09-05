@@ -74,6 +74,7 @@ export interface PrincipalWorkspaceDetails {
   inviteId: string;
   id: string;
   isCfa: boolean;
+  spaceName?: string;
 }
 
 export interface CreateOrderRequest {

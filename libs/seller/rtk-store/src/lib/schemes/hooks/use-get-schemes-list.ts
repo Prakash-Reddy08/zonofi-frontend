@@ -1,17 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import _ from 'lodash';
-import {
-  FetchSchemesParams,
-  FetchSchemesSearchParams,
-  Scheme,
-  Schemes,
-} from '../model';
-import {
-  getActivePOOrderLines,
-  getPrincipalWorkspaceDetails,
-} from '../../orders';
+import { FetchSchemesParams, FetchSchemesSearchParams, Scheme } from '../model';
+import { getActivePOOrderLines } from '../../orders';
 import { useAppSelector } from '../../root';
 import {
+  ListInputItemOptions,
   StringInputItemOptions,
   getAppliedFilters,
   getPaginationKey,
@@ -19,8 +11,7 @@ import {
 } from '../../filter';
 import { useFocusEffect } from '@react-navigation/native';
 import moment from 'moment';
-import { ListInputItemOptions } from '@zonofi/zono-app';
-import { SortDirection } from '../../helpers';
+import { getSelectedPrincipalAccount } from '../../user-preference';
 
 interface useGetSchemesListProps {
   fetchSchemes: (
@@ -38,7 +29,7 @@ export const useGetSchemesList = ({
   sortBy,
   sortDirection,
 }: useGetSchemesListProps) => {
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -71,7 +62,7 @@ export const useGetSchemesList = ({
       filter.promotionType = 'product_discount';
     }
     fetchSchemes({
-      principalWorkspaceId: selectedPrincipal.sellerId,
+      principalWorkspaceId: selectedPrincipal.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
         pageSize: pageSize || 0,
@@ -152,7 +143,7 @@ export const useGetSchemesList = ({
 
   const getSearchedSchemes = () => {
     fetchSchemes({
-      principalWorkspaceId: selectedPrincipal.sellerId,
+      principalWorkspaceId: selectedPrincipal.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
         pageSize: 20,

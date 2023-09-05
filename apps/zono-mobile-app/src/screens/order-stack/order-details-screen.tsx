@@ -27,8 +27,8 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { BlurView } from '@react-native-community/blur';
 import {
   getAppliedFilters,
-  getPrincipalWorkspaceDetails,
   getSearchKey,
+  getSelectedPrincipalAccount,
   useAppSelector,
   useGetOrderDetailsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -130,9 +130,9 @@ export const OrderDetailsScreen: React.FC<
   const [fetch, response] = useGetOrderDetailsMutation();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchTerm = useAppSelector(getSearchKey);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const workspaceId = selectedPrincipal?.sellerId;
-  const cfaView = selectedPrincipal.isCfa;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = selectedPrincipal?.principalWorkspaceId;
+  const cfaView = false;
 
   const [sortBy, setSortBy] = useState('pts');
   const [sortDirection, setSortDirection] = useState('DESC');
@@ -166,6 +166,7 @@ export const OrderDetailsScreen: React.FC<
       includePromotions: true,
       sortBy,
       sortDirection,
+      customerId: selectedPrincipal?.inviteId,
     };
 
     fetch({

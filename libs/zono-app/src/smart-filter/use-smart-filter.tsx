@@ -9,7 +9,7 @@ import {
   addOperationInputItem,
   addStringInputItems,
   dispatch,
-  getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
   useAppSelector,
   useLazyFilterAllStatesQuery,
   useLazyFilterCollectionListQuery,
@@ -24,7 +24,7 @@ export const useSmartFilter = () => {
   const [teamMemberList] = useLazyFilterTeamMembersListQuery();
   const [statesList] = useLazyFilterAllStatesQuery();
   const [collectionList] = useLazyFilterCollectionListQuery();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const initializeListInputItemOptions = (
     workspaceId: string,
@@ -98,7 +98,7 @@ export const useSmartFilter = () => {
         case ListInputItemOptions.collections:
           if (selectedPrincipal) {
             collectionList({
-              sellerWorkspaceId: selectedPrincipal?.sellerId,
+              sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
             });
           }
           break;

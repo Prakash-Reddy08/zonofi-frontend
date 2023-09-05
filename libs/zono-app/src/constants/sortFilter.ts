@@ -22,6 +22,34 @@ const returnAmountFilter: SortFilter = {
   sortField: 'grossTotal',
 };
 
+const orderDateFilter: SortFilter = {
+  name: 'BY DATE',
+  ascText: 'Oldest to Newest',
+  descText: 'Newest to Oldest',
+  sortField: 'orderDate',
+};
+
+const skuCountFilter: SortFilter = {
+  name: 'BY SKU COUNT',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'skuCount',
+};
+
+const orderAmountFilter: SortFilter = {
+  name: 'BY ORDER AMOUNT',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'orderedAmount',
+};
+
+const orderSavingsFilter: SortFilter = {
+  name: 'BY ORDER SAVINGS',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'orderSavings',
+};
+
 const ptsProductsFilter: SortFilter = {
   name: 'BY PTS',
   ascText: 'Low to High',
@@ -54,6 +82,10 @@ export {
   dateFilter,
   batchCountFilter,
   returnAmountFilter,
+  orderAmountFilter,
+  orderDateFilter,
+  orderSavingsFilter,
+  skuCountFilter,
   ptsProductsFilter,
   ptsSchemesFilter,
   discountSchemesFilter,

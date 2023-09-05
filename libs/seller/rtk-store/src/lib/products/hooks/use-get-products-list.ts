@@ -4,17 +4,14 @@ import {
   getAppliedFilters,
   getPaginationKey,
   getSearchKey,
+  StringInputItem,
   StringInputItemOptions,
 } from '../../filter';
-import {
-  getActivePOOrderLines,
-  getPrincipalWorkspaceDetails,
-  POLineData,
-} from '../../orders';
+import { getActivePOOrderLines, POLineData } from '../../orders';
 import { useAppSelector } from '../../root';
 import { FetchProductsParams, Products, ProductVariants } from '../model';
-import { SortDirection } from '../../helpers';
 import { useFocusEffect } from '@react-navigation/native';
+import { getSelectedPrincipalAccount } from '../../user-preference';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
@@ -34,7 +31,7 @@ export const useGetProductsList = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
   const orderLines = useAppSelector(getActivePOOrderLines);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [compositionKey, setCompositionKey] = useState('');
   const [skuCode, setSkuCode] = useState('');
   const [pageSize, setPageSize] = useState(pagination);
@@ -53,11 +50,11 @@ export const useGetProductsList = ({
     composition: string
   ) => {
     fetchProducts({
-      workspaceId: selectedPrincipal.sellerId,
+      workspaceId: selectedPrincipal.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
-        customerId: selectedPrincipal.inviteId,
+        customerId: selectedPrincipal.inviteId || '',
       },
       body: {
         searchKey: searchKey,
@@ -81,11 +78,15 @@ export const useGetProductsList = ({
     let composition = '';
     if (appliedFilters) {
       composition = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
+        ? (appliedFilters?.stringInputItem as StringInputItem)[
+            StringInputItemOptions.composition
+          ]
         : '';
       setCompositionKey(composition);
       const skuCode = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+        ? (appliedFilters?.stringInputItem as StringInputItem)[
+            StringInputItemOptions.skuCode
+          ]
         : '';
       setSkuCode(skuCode);
     }

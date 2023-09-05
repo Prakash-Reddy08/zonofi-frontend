@@ -12,8 +12,8 @@ import {
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   getAppliedFilters,
-  getPrincipalWorkspaceDetails,
   getSearchKey,
+  getSelectedPrincipalAccount,
   useAppSelector,
   useGetReturnDetailsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -42,7 +42,7 @@ export const ReturnDetailsScreen: React.FC<
     console.log('handleSheetChanges', index);
   }, []);
 
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [fetch, response] = useGetReturnDetailsMutation();
@@ -64,7 +64,7 @@ export const ReturnDetailsScreen: React.FC<
         body = { ...body, searchKeyword: searchTerm };
       }
       fetch({
-        workSpaceId: selectedPrincipal?.sellerId,
+        workSpaceId: selectedPrincipal?.principalWorkspaceId,
         body,
         dispatchFilters: Object.keys(appliedFilters).length === 0,
       });

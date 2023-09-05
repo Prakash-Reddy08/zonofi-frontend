@@ -21,8 +21,8 @@ import {
   dispatch,
   updateAppliedFilters,
   ArithmeticOperatorInputOptions,
-  getPrincipalWorkspaceDetails,
   clearAppliedFilter,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useSmartFilter } from './use-smart-filter';
@@ -53,7 +53,7 @@ export const RNSmartFilter = forwardRef(
       salesPage = false,
       toggleSort,
       sortFilters,
-      sortField
+      sortField,
     } = props;
     const { initalizeAllFilterOptions } = useSmartFilter();
     const [selectedListInput, setSelectedListInput] =
@@ -62,7 +62,7 @@ export const RNSmartFilter = forwardRef(
         string: undefined,
         sort: true,
       });
-    const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
     const workspaceId = useAppSelector(getWorkspaceId);
 
     const updateSelectedListInput = (val: SelectedFilterInput) => {

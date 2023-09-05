@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { CartStackNavProps } from '../../navigation';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   ScrollCarousel,
@@ -17,7 +17,7 @@ import {
 } from 'react-native-safe-area-context';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
 import {
-  getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
@@ -45,12 +45,11 @@ export const ProductDetailsScreen: React.FC<
   const sd = useSafeAreaInsets();
 
   const [fetch, response] = useGetProductsListMutation();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   useEffect(() => {
     fetch({
-      workspaceId:
-        selectedPrincipal.sellerId,
+      workspaceId: selectedPrincipal.principalWorkspaceId,
       body: {
         includeFacets: true,
         includeDivisions: true,
@@ -60,8 +59,7 @@ export const ProductDetailsScreen: React.FC<
       params: {
         pageNo: 1,
         pageSize: 1,
-        customerId:
-          selectedPrincipal.inviteId,
+        customerId: selectedPrincipal?.inviteId,
       },
     });
   }, [selectedPrincipal]);
@@ -69,50 +67,51 @@ export const ProductDetailsScreen: React.FC<
   return (
     <SafeAreaView
       style={[
-        globalStyles.flexColAlCenterJcCenter,
+        globalStyles.flexColAlCenterJcSpaceBetn,
         {
           backgroundColor: colors['lightTheme'].tertiary,
         },
       ]}
     >
-      <View style={[globalStyles.mB15]}>
-        <SectionSlider
-          sharedValue={x}
-          sideEffects={onNextClick}
-          height={32}
-          safeMargins={SAFE_MARGINS}
-          firstSectionText="Details"
-          secondSectionText="Other Details"
-          slideTextColor={colors['lightTheme'].grey}
-          sliderTextColor={colors['lightTheme'].textTertiary}
-          slideBackgroundColor={colors['lightTheme'].secondary}
-          sliderBackgroundColor={colors['lightTheme'].crayolaBlue}
-        />
+      <View style={[globalStyles.flexColAlCenterJcCenter]}>
+        <View style={[globalStyles.mB15]}>
+          <SectionSlider
+            sharedValue={x}
+            sideEffects={onNextClick}
+            height={32}
+            safeMargins={SAFE_MARGINS}
+            firstSectionText="Details"
+            secondSectionText="Other Details"
+            slideTextColor={colors['lightTheme'].grey}
+            sliderTextColor={colors['lightTheme'].textTertiary}
+            slideBackgroundColor={colors['lightTheme'].secondary}
+            sliderBackgroundColor={colors['lightTheme'].crayolaBlue}
+          />
+        </View>
+        <ScrollCarousel
+          ref={sliderRef}
+          onScroll={(index) => {
+            if (index === 0) {
+              x.value = withSpring(0);
+            }
+            if (index === 1) {
+              x.value = withSpring(WIDTH / 2);
+            }
+          }}
+        >
+          <View style={{ width: ACTUAL_WIDTH }}>
+            <ProductDetailsTab
+              productDetails={response?.data?.products[0]?.productVariants[0]}
+            />
+          </View>
+
+          <View style={{ width: ACTUAL_WIDTH }}>
+            <ProductOtherDetailsTab
+              productDetails={response?.data?.products[0]?.productVariants[0]}
+            />
+          </View>
+        </ScrollCarousel>
       </View>
-      <ScrollCarousel
-        ref={sliderRef}
-        onScroll={(index) => {
-          if (index === 0) {
-            x.value = withSpring(0);
-          }
-          if (index === 1) {
-            x.value = withSpring(WIDTH / 2);
-          }
-        }}
-      >
-        <View style={{ width: ACTUAL_WIDTH, height: HEIGHT }}>
-          <ProductDetailsTab
-            productDetails={response?.data?.products[0]?.productVariants[0]}
-          />
-        </View>
-
-        <View style={{ width: ACTUAL_WIDTH, height: HEIGHT }}>
-          <ProductOtherDetailsTab
-            productDetails={response?.data?.products[0]?.productVariants[0]}
-          />
-        </View>
-      </ScrollCarousel>
-
       <View
         style={[
           {
@@ -145,11 +144,3 @@ export const ProductDetailsScreen: React.FC<
     </SafeAreaView>
   );
 };
-
-const styles = StyleSheet.create({
-  back: {
-    position: 'absolute',
-    left: 7,
-    top: 12,
-  },
-});

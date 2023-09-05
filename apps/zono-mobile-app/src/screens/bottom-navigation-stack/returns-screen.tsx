@@ -26,8 +26,8 @@ import {
   ListInputItemOptions,
   ReturnOrder,
   getAppliedFilters,
-  getPrincipalWorkspaceDetails,
   getSearchKey,
+  getSelectedPrincipalAccount,
   useAppSelector,
   useGetReturnsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -41,9 +41,10 @@ export const ReturnsScreen: React.FC<
   BottomNavigationStackNavProps<'ReturnsScreen'>
 > = ({ navigation }) => {
   const [fetch, response] = useGetReturnsMutation();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchTerm = useAppSelector(getSearchKey);
-  const cfaView = selectedPrincipal.isCfa;
+  const cfaView = false;
+  const customerView = true;
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [page, setPage] = useState(1);
@@ -119,7 +120,7 @@ export const ReturnsScreen: React.FC<
         sortBy: sortField?.field,
         sortDirection: sortField?.direction,
         customerId: selectedPrincipal.inviteId,
-        userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
+        userType: cfaView ? 'CFA' : customerView ? 'C' : '',
         filters: filters,
         startDate: moment(dateSelectionRange?.startDate?.toString()).format(
           'YYYY-MM-DD'
@@ -130,7 +131,7 @@ export const ReturnsScreen: React.FC<
       };
       if (searchTerm.length === 0 || searchTerm.length > 2) {
         fetch({
-          workSpaceId: selectedPrincipal.sellerId,
+          workSpaceId: selectedPrincipal.principalWorkspaceId,
           body: body,
           dispatchFilters: Object.keys(appliedFilters)?.length === 0,
         });
@@ -242,6 +243,7 @@ export const ReturnsScreen: React.FC<
                 // @ts-ignore
                 navigation.navigate(ZONOAPPROUTES.RETURNS_STACK, {
                   screen: ZONOAPPROUTES.RETURN_DETAILS_SCREEN,
+                  params: { id: id },
                 });
               }}
             />

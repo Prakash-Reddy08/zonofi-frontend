@@ -22,7 +22,6 @@ import {
   getCustomerInvite,
   getOtp,
   getUser,
-  updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   useAppSelector,
   useLazyGetWorkspaceQuery,
@@ -227,16 +226,6 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
               spaceName: linkedWorkSpaces[0].spaceName,
               workspaceId: linkedWorkSpaces[0].clientWorkspaceId,
               referenceNumber: 0,
-            })
-          );
-          dispatch(
-            updatePrincipalWorkspaceDetails({
-              sellerId: linkedWorkSpaces[0].principalWorkspaceId,
-              customerId: linkedWorkSpaces[0].clientWorkspaceId,
-              type: '',
-              inviteId: linkedWorkSpaces[0].inviteId,
-              id: linkedWorkSpaces[0].id,
-              isCfa: isCfa,
             })
           );
         }

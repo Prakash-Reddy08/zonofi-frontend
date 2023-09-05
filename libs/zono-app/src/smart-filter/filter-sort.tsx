@@ -12,9 +12,8 @@ interface FilterSortProps {
 export const FilterSort: React.FC<FilterSortProps> = ({
   toggleSort,
   sortFilters,
-  sortField
+  sortField,
 }) => {
-
   return (
     <View>
       {sortFilters?.map((filter, index) => (

@@ -28,7 +28,7 @@ export const Avatar: React.FC<AvatarProps> = ({
     />
   ) : (
     <RNPAvatar.Text
-      label={title.slice(0, 2)}
+      label={title?.slice(0, 2) || '#'}
       size={40}
       labelStyle={[globalStyles.poppinBold16]}
       style={[styles, { backgroundColor: bgColor }]}

@@ -1,40 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { CartStackNavProps } from '../../navigation';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import {
-  ACTUAL_WIDTH,
-  ScrollCarousel,
-  SectionSlider,
   colors,
   globalStyles,
-  ProductDetailsTab,
-  ProductOtherDetailsTab,
   Strings,
   SchemesListItem,
   HeaderWithSub,
   SalesTag,
   getFormattedAmount,
+  HeaderWithInfo,
 } from '@zonofi/zono-app';
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-import { useSharedValue, withSpring } from 'react-native-reanimated';
 import Icon from 'react-native-easy-icon';
-import { HeaderWithInfo } from 'libs/zono-app/src/cart-stack/header-with-info';
 import {
-  GetScheme,
   ProductVariants,
-  Promotion,
   Scheme,
-  getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetSchemeQuery,
@@ -44,7 +25,7 @@ import _ from 'lodash';
 
 export const SchemeDetailsScreen: React.FC<
   CartStackNavProps<'SchemeDetailsScreen'>
-> = ({ navigation, route }) => {
+> = ({ route }) => {
   const schemeId = route?.params?.id;
 
   const [fetchSchemeDetails, fetchSchemeDetailsResponse] =
@@ -53,11 +34,11 @@ export const SchemeDetailsScreen: React.FC<
   const [schemeDetails, setSchemeDetails] = useState<Scheme>();
   const [productDetails, setProductDetails] = useState<ProductVariants>();
 
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   useEffect(() => {
     fetchSchemeDetails({
-      principalWorkspaceId: selectedPrincipal?.sellerId,
+      principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
       id: schemeId,
     });
   }, []);
@@ -66,7 +47,7 @@ export const SchemeDetailsScreen: React.FC<
     if (fetchSchemeDetailsResponse?.isSuccess) {
       fetchSchemeDetailsResponse?.data?.skusX &&
         fetchXSKUs({
-          workspaceId: selectedPrincipal.sellerId,
+          workspaceId: selectedPrincipal.principalWorkspaceId,
           body: {
             skuCode: fetchSchemeDetailsResponse?.data?.skusX[0],
             includeFacets: true,
@@ -76,7 +57,7 @@ export const SchemeDetailsScreen: React.FC<
           params: {
             pageNo: 1,
             pageSize: 10,
-            customerId: selectedPrincipal?.customerId,
+            customerId: selectedPrincipal?.inviteId,
           },
         });
     }

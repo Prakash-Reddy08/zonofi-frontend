@@ -7,7 +7,7 @@ import { getFormattedAmount } from '../helpers';
 import { SchemeTypes } from '../types';
 import {
   Scheme,
-  getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
   useAppSelector,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
@@ -45,8 +45,8 @@ export const OrderedProductsListItem: React.FC<
   invoicedItems,
   orderedAmt,
 }) => {
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const sellerWorkspaceId = selectedPrincipal?.sellerId;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
   const [fetchScheme, schemeResponse] = useLazyGetSchemeQuery();
 
   useEffect(() => {

@@ -10,12 +10,17 @@ import {
   RNSmartFilter,
   ScrollCarousel,
   SearchView,
+  SortDirection,
   Strings,
   TrackPOCard,
   ZONOAPPROUTES,
   colors,
   getSelectedFilterIds,
   globalStyles,
+  orderAmountFilter,
+  orderDateFilter,
+  orderSavingsFilter,
+  skuCountFilter,
 } from '@zonofi/zono-app';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
@@ -23,7 +28,6 @@ import { FlatList } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   getAppliedFilters,
-  getPrincipalWorkspaceDetails,
   getSearchKey,
   getSelectedPrincipalAccount,
   useAppSelector,
@@ -51,14 +55,19 @@ export const OrdersScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
-  const [sortBy, setSortBy] = useState('orderDate');
+  const [sortField, setSortField] = useState<{
+    field: string;
+    direction: SortDirection;
+  }>({
+    field: 'orderDate',
+    direction: SortDirection.ASCENDING,
+  });
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [pageNo, setPageNo] = useState(1);
   const pageSize = 20;
-  const [sortDirection, setSortDirection] = useState('DESC');
   const searchTerm = useAppSelector(getSearchKey);
   const [selectedTab, setSelectedTab] = useState(0);
 
@@ -92,16 +101,16 @@ export const OrdersScreen: React.FC<
     if (selectedTab === 0) {
       fetchOrders({
         params: {
-          customerWorkspaceId: selectedPrincipal.inviteId,
-          workspaceId: selectedPrincipal.workspaceId,
+          customerWorkspaceId: selectedPrincipal.workspaceId,
+          workspaceId: selectedPrincipal.principalWorkspaceId,
         },
         body: {
           workspaceId: selectedPrincipal.principalWorkspaceId,
           customerId: selectedPrincipal.inviteId,
           pageNo: pageNo,
           pageSize: pageSize,
-          sortBy: sortBy,
-          sortDirection: sortDirection,
+          sortBy: sortField.field,
+          sortDirection: sortField.direction,
           includeSummary: true,
           includeInvoice: true,
           includeProductInfo: true,
@@ -114,12 +123,23 @@ export const OrdersScreen: React.FC<
             'YYYY-MM-DD'
           ),
           filterModel: {
-            divisionIds: [],
-            cfaIds: [],
-            status: [],
+            divisionIds: getSelectedFilterIds(
+              appliedFilters,
+              ListInputItemOptions.divisions
+            ),
+            cfaIds: getSelectedFilterIds(
+              appliedFilters,
+              ListInputItemOptions.cfa
+            ),
+            status: getSelectedFilterIds(
+              appliedFilters,
+              ListInputItemOptions.orderStatus
+            ),
           },
           searchKeyword: searchTerm,
         },
+        dispatchFilters:
+          Object.keys(appliedFilters)?.length === 0 ? true : false,
       });
     } else {
       fetchPo({
@@ -128,8 +148,8 @@ export const OrdersScreen: React.FC<
           customerId: selectedPrincipal?.inviteId,
           pageNo: pageNo,
           pageSize: pageSize,
-          sortDirection: sortDirection,
-          sortBy: sortBy,
+          sortDirection: sortField.direction,
+          sortBy: sortField.field,
           includeSummary: true,
           searchKey: searchTerm,
           startDate: moment(dateSelectionRange?.startDate?.toString()).format(
@@ -154,7 +174,14 @@ export const OrdersScreen: React.FC<
           Object.keys(appliedFilters)?.length === 0 ? true : false,
       });
     }
-  }, [selectedTab, appliedFilters, selectedPrincipal, pageNo, searchTerm]);
+  }, [
+    selectedTab,
+    appliedFilters,
+    selectedPrincipal,
+    pageNo,
+    searchTerm,
+    sortField,
+  ]);
 
   return (
     <SafeAreaView
@@ -263,7 +290,22 @@ export const OrdersScreen: React.FC<
           searchedResponseItems={[]}
         />
       )}
-      <RNSmartFilter ref={bottomSheetModalRef} />
+      <RNSmartFilter
+        ref={bottomSheetModalRef}
+        listInputItemOptions={[
+          ListInputItemOptions.cfa,
+          ListInputItemOptions.divisions,
+          ListInputItemOptions.orderStatus,
+        ]}
+        toggleSort={setSortField}
+        sortField={sortField}
+        sortFilters={[
+          orderDateFilter,
+          skuCountFilter,
+          orderAmountFilter,
+          orderSavingsFilter,
+        ]}
+      />
     </SafeAreaView>
   );
 };
