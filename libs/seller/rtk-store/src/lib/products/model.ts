@@ -453,7 +453,6 @@ export interface Cfa {
   cityName: string;
   state: CfaState;
   email: string;
-  divList: any[];
 }
 
 export interface CfaState {
