@@ -141,8 +141,8 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
                   : user.workspaceRoles[1]
                 : user?.workspaceRoles?.length > 0 &&
                   user.workspaceRoles[0] === 'adm'
-                ? 'Admin'
-                : user.workspaceRoles[0]}
+                  ? 'Admin'
+                  : user.workspaceRoles[0]}
             </Text>
           </View>
         </View>
@@ -163,15 +163,15 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
           onPress={() => navigate(ALL_ROUTES.FIRM_DETAILS.path)}
           disabled={undefined}
         />
-        {loggedInUserType === 'principal' && (
-          <TabItem
-            iconName="person-add-alt-1"
-            iconType="material"
-            text="Configurations"
-            onPress={() => navigate(ALL_ROUTES.CONFIGURATIONS.path)}
-            disabled={undefined}
-          />
-        )}
+
+        <TabItem
+          iconName="person-add-alt-1"
+          iconType="material"
+          text="Configurations"
+          onPress={() => navigate(ALL_ROUTES.CONFIGURATIONS.path)}
+          disabled={undefined}
+        />
+
         <TabItem
           iconName="person-add-alt-1"
           iconType="material"

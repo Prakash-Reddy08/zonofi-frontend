@@ -200,6 +200,7 @@ export interface ReturnOrder {
   cfaName: string;
   refOrderNumber: string;
   erpOrderNumber: string;
+  custErpRONumber?: string;
   createdAt: string;
   updatedAt: string;
   skucount: number;
