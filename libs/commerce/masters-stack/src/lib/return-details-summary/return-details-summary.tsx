@@ -8,7 +8,7 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
@@ -226,13 +226,21 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       {width === 0 ? (
         <LoadingSpinner size={'large'} />
       ) : status === 'DRAFT' && source === 'manual' ? (
-        summaryData
-          .slice(1)
-          .map((item, index) => <View>{displayData(item, index)}</View>)
+        <FlatList
+          data={summaryData.slice(1)}
+          numColumns={5}
+          renderItem={({ item }) => (
+            <View style={{ width: '20vw' }}>{displayData(item, 1)}</View>
+          )}
+        />
       ) : (
-        summaryData.map((item, index) => (
-          <View>{displayData(item, index)}</View>
-        ))
+        <FlatList
+          data={summaryData}
+          numColumns={5}
+          renderItem={({ item }) => (
+            <View style={{ width: '20vw' }}>{displayData(item, 1)}</View>
+          )}
+        />
       )}
     </View>
   );
