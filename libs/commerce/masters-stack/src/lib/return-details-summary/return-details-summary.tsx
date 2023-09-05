@@ -14,6 +14,7 @@ import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
+import { CustomEllipsis } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsSummaryProps {
@@ -85,7 +86,8 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     {
       id: 'createdBy',
       heading: 'Return Created By',
-      value: createdByName ?? 'You',
+      value: <CustomEllipsis content={createdByName ?? 'You'} />,
+      // createdByName ?? 'You',
     },
     { id: 'skuCount', heading: 'SKU Count', value: skuCount ?? '-' },
     {
@@ -165,11 +167,41 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           ? 'DT Name & Header Division'
           : 'CFA Name & Header Division',
       value:
-        isCfa || isPrincipal
-          ? `${customerName} & ${headDivisionName}` || '-'
-          : `${cfaName} & ${headDivisionName}` || '-',
-      underline: !_.isUndefined(cfaName) || !_.isUndefined(customerName),
-      color: colors.steelBlue.color,
+        isCfa || isPrincipal ? (
+          <>
+            <CustomEllipsis
+              content={customerName ? `${customerName}` : '-'}
+              underline={
+                !_.isUndefined(cfaName) || !_.isUndefined(customerName)
+              }
+              postScript={'&'}
+            />
+
+            <CustomEllipsis
+              content={headDivisionName ? `${headDivisionName}` : '-'}
+              underline={
+                !_.isUndefined(cfaName) || !_.isUndefined(customerName)
+              }
+            />
+          </>
+        ) : (
+          <>
+            <CustomEllipsis
+              content={cfaName ? `${cfaName}` : '-'}
+              underline={
+                !_.isUndefined(cfaName) || !_.isUndefined(customerName)
+              }
+              postScript={'&'}
+            />
+
+            <CustomEllipsis
+              content={headDivisionName ? `${headDivisionName}` : '-'}
+              underline={
+                !_.isUndefined(cfaName) || !_.isUndefined(customerName)
+              }
+            />
+          </>
+        ),
     },
     {
       id: 'mode',
