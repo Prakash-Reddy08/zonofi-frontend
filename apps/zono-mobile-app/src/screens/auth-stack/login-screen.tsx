@@ -226,7 +226,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         {error.errorString &&
           (error.locked.timeLeft ? (
             <OtpLockMessage
-              timeLeft={response.data?.timeLeft}
+              timeLeft={error.locked.timeLeft}
               uom={response.data?.uom}
               error={error.errorString}
               onFinish={() => {
