@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   Button,
   CheckListItem,
@@ -9,6 +9,7 @@ import {
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useLazyDownloadLedgerQuery } from '@zonofi/seller-rtk-store';
+import { PopupActions } from 'reactjs-popup/dist/types';
 
 interface Props {
   downLoadOptions: {
@@ -27,25 +28,30 @@ export const LedgerDownloadAction: React.FC<Props> = ({ downLoadOptions }) => {
   const [highlight, setHighlight] = useState(false);
   const [selectedContentType, setSelectedContentType] = useState(['pdf']);
   const [downloadLedger, downloadLedgerResponse] = useLazyDownloadLedgerQuery();
-  
+  const popupRef = useRef<PopupActions>();
+
   useEffect(() => {
     if (downloadLedgerResponse.isSuccess) {
-    const blob = new Blob([downloadLedgerResponse.data], {
-    type: '',
-    });
-    const filename = `${downLoadOptions.inviteId}.${selectedContentType[0]}`;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(url);
-  }
+      const blob = new Blob([downloadLedgerResponse.data], {
+        type: '',
+      });
+      const filename = `${downLoadOptions.inviteId}.${selectedContentType[0]}`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
 
+    if (downloadLedgerResponse.isError || downloadLedgerResponse.isSuccess) {
+      popupRef.current?.close();
+    }
   }, [downloadLedgerResponse.data]);
 
   return (
     <CustomPopUp
+      popupRef={popupRef}
       icon={
         <Icon
           style={[
