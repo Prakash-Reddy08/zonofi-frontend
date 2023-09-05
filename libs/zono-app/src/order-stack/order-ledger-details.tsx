@@ -3,9 +3,21 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { LedgerEntry } from './ledger-entry';
 import { Divider } from 'react-native-paper';
+import { getFormattedAmount } from '../helpers';
 
-interface OrderLedgerDetailsProps {}
-export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = () => {
+interface OrderLedgerDetailsProps {
+  legderData: {
+    totalOrderValue: number;
+    schemeSavings: number;
+    grossOrderValue: number;
+    netOrderValue: number;
+    tax: number;
+  };
+}
+
+export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = ({
+  legderData,
+}) => {
   return (
     <View>
       <Text
@@ -19,11 +31,11 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = () => {
         {Strings.ORD_SUMM}
       </Text>
       <LedgerEntry
-        amount={Strings.RUPEE_X.replace('X', '4,44,500')}
+        amount={getFormattedAmount(legderData.totalOrderValue)}
         entry={Strings.TOTAL_ORDER_VAL}
       />
       <LedgerEntry
-        amount={Strings.RUPEE_X.replace('X', '10,000')}
+        amount={getFormattedAmount(legderData.schemeSavings)}
         entry={Strings.SCHEME_SAV}
         credit={true}
       />
@@ -31,18 +43,18 @@ export const OrderLedgerDetails: React.FC<OrderLedgerDetailsProps> = () => {
         style={[globalStyles.divider, globalStyles.mT8, globalStyles.mB8]}
       />
       <LedgerEntry
-        amount={Strings.RUPEE_X.replace('X', '4,34,500')}
+        amount={getFormattedAmount(legderData.grossOrderValue)}
         entry={Strings.GROSS_ORD_VAL}
       />
       <LedgerEntry
-        amount={Strings.RUPEE_X.replace('X', '34,500')}
+        amount={getFormattedAmount(legderData.tax)}
         entry={Strings.TAX}
       />
       <Divider
         style={[globalStyles.divider, globalStyles.mT8, globalStyles.mB8]}
       />
       <LedgerEntry
-        amount={Strings.RUPEE_X.replace('X', '4,34,500')}
+        amount={getFormattedAmount(legderData.netOrderValue)}
         entry={Strings.NET_ORD_VAL}
       />
       <Divider

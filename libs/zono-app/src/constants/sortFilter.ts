@@ -22,4 +22,40 @@ const returnAmountFilter: SortFilter = {
   sortField: 'grossTotal',
 };
 
-export { dateFilter, batchCountFilter, returnAmountFilter };
+const ptsProductsFilter: SortFilter = {
+  name: 'BY PTS',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'price',
+};
+
+const ptsSchemesFilter: SortFilter = {
+  name: 'BY PTS',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'ProductPrice',
+};
+
+const discountSchemesFilter: SortFilter = {
+  name: 'BY DISCOUNT',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'discount',
+};
+
+const freeQtySchemesFilter: SortFilter = {
+  name: 'BY FREE QUANTITY',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'freeQty',
+};
+
+export {
+  dateFilter,
+  batchCountFilter,
+  returnAmountFilter,
+  ptsProductsFilter,
+  ptsSchemesFilter,
+  discountSchemesFilter,
+  freeQtySchemesFilter,
+};

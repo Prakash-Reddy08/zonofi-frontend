@@ -1,4 +1,3 @@
-import { useFocusEffect } from '@react-navigation/native';
 import _ from 'lodash';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -15,42 +14,32 @@ import {
 import { useAppSelector } from '../../root';
 import { FetchProductsParams, Products, ProductVariants } from '../model';
 import { SortDirection } from '../../helpers';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
-  productsResponse: any;
+  fetchProductsResponse: any;
+  pageNo: number;
+  sortBy: string;
+  sortDirection: string;
 }
-export const useGetProductsList = (props: useGetProductsListProps) => {
+export const useGetProductsList = ({
+  fetchProducts,
+  fetchProductsResponse,
+  pageNo,
+  sortBy,
+  sortDirection,
+}: useGetProductsListProps) => {
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const pagination = useAppSelector(getPaginationKey);
   const orderLines = useAppSelector(getActivePOOrderLines);
-
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [compositionKey, setCompositionKey] = useState('');
   const [skuCode, setSkuCode] = useState('');
-  const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
-  const [sortDirection, setSortDirection] = useState<SortDirection>(
-    SortDirection.ASCENDING
-  );
-  const [sortBy, setSortBy] = useState('price');
   const [activeResponse, setActiveResponse] = useState<Products>();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
-  const { fetchProducts, productsResponse } = props;
-
-  useEffect(() => {
-    setResponse(productsResponse);
-  }, [productsResponse]);
-
-  useEffect(() => {
-    getProducts();
-  }, [appliedFilters, sortDirection]);
-
-  const toggleSort = (sortDirection: SortDirection) => {
-    setSortDirection(sortDirection);
-  };
 
   const getData = (
     filter: {
@@ -63,17 +52,12 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
     },
     composition: string
   ) => {
-    const checkNewFilters =
-      filter?.inventoryFilter === '' &&
-      filter?.stockFilter === '' &&
-      composition == '';
-
     fetchProducts({
-      workspaceId: selectedPrincipal?.sellerId,
+      workspaceId: selectedPrincipal.sellerId,
       params: {
         pageNo: pageNo,
         pageSize: pageSize,
-        customerId: selectedPrincipal?.customerId,
+        customerId: selectedPrincipal.inviteId,
       },
       body: {
         searchKey: searchKey,
@@ -144,14 +128,16 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
         )
         ?.map((x) => (temp = [...temp, ...x[1]]));
       const collections = selectedCollections
-        ?.filter((x) => x.selected)
-        ?.map((x) => x.id);
-      const finalCollections = collections?.map((x) => x?.toString());
+        ?.filter((x: { selected: any }) => x.selected)
+        ?.map((x: { id: any }) => x.id);
+      const finalCollections = collections?.map((x: { toString: () => any }) =>
+        x?.toString()
+      );
 
       const filterResult = {
         statusFilter: selectedStatus
-          ?.filter((x) => x.selected)
-          .map((x) => x.id)
+          ?.filter((x: { selected: any }) => x.selected)
+          .map((x: { id: any }) => x.id)
           .toString(),
         inventoryFilter: selectedInventories
           ?.filter((x) => x.selected)
@@ -217,5 +203,29 @@ export const useGetProductsList = (props: useGetProductsListProps) => {
     }
   };
 
-  return { productsData, toggleSort, sortDirection };
+  useFocusEffect(
+    useCallback(() => {
+      getProducts();
+    }, [
+      pageNo,
+      appliedFilters,
+      appliedFilters.listInputItem,
+      appliedFilters.stringInputItem,
+      appliedFilters.searchInputItem,
+      sortBy,
+      sortDirection,
+    ])
+  );
+
+  useEffect(() => {
+    if (searchKey !== '') {
+      getProducts();
+    }
+  }, [searchKey]);
+
+  useEffect(() => {
+    setResponse(fetchProductsResponse);
+  }, [fetchProductsResponse]);
+
+  return { productsData };
 };

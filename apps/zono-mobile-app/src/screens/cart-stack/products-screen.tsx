@@ -4,35 +4,53 @@ import { ActivityIndicator, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   AnimatedSearchBar,
+  EmptyStateView,
   ProductsInfoCard,
   ProductsScreenHeader,
   RNSmartFilter,
+  SVGS,
   SchemesInfoCard,
   ScrollCarousel,
   SearchView,
+  SortDirection,
+  SortField,
   Strings,
   ZONOAPPROUTES,
   colors,
+  discountSchemesFilter,
+  freeQtySchemesFilter,
   globalStyles,
+  ptsProductsFilter,
+  ptsSchemesFilter,
 } from '@zonofi/zono-app';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { FlatList } from 'react-native';
 import {
+  ProductVariants,
+  dispatch,
+  getSearchKey,
+  updateSearchKey,
   ListInputItemOptions,
   StringInputItemOptions,
   useGetProductsList,
   useGetProductsListMutation,
+  useGetSchemesList,
+  clearAppliedFilter,
+  getAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import {
   Scheme,
-  getPrincipalWorkspaceDetails,
   useAppSelector,
   useGetAllSchemesMutation,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+
+enum ListTypeEnum {
+  PRODUCTS = 'PRODUCTS',
+  SCHEMES = 'SCHEMES',
+}
 
 const SAFE_MARGINS = 120;
 const WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
@@ -49,24 +67,27 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   const x = useSharedValue(0);
   const [swap, setSwap] = React.useState(true);
   const [selectedTab, setSelectedTab] = React.useState(0);
-  const [fetchProducts, productsResponse] = useGetProductsListMutation();
 
-  const { productsData, toggleSort, sortDirection } = useGetProductsList({
-    fetchProducts,
-    productsResponse,
+  const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
+  const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
+  const searchKey = useAppSelector(getSearchKey);
+
+  const [sortField, setSortField] = useState<{
+    field: string;
+    direction: SortDirection;
+  }>({
+    field: '',
+    direction: SortDirection.ASCENDING,
   });
 
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const sliderRef = React.useRef(null);
-  const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-
-  const [fetchData, setFetchData] = useState(true);
-
-  const [schemesData, setSchemesData] = useState<Scheme[]>([]);
-  const [pageNo, setPageNo] = useState(1);
-  const [pageDetails, setPageSize] = useState(20);
-  const [sortBy, setSortBy] = useState('');
-  const [skuCode, setSkuCode] = useState('');
+  const [schemesList, setSchemesList] = useState<Scheme[]>([]);
+  const [productsList, setProductsList] = useState<ProductVariants[]>([]);
+  const [pageNo, setPageNo] = useState({
+    products: 1,
+    schemes: 1,
+  });
 
   const onNextClick = (index: number) => {
     sliderRef?.current?.scrollTo({
@@ -90,6 +111,25 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
     setSwap(true);
   };
 
+  const toggleSort = (sortField: SortField) => {
+    setSortField(sortField);
+  };
+
+  const { productsData } = useGetProductsList({
+    fetchProducts,
+    fetchProductsResponse,
+    pageNo: pageNo.products,
+    sortBy: sortField.field,
+    sortDirection: sortField.direction,
+  });
+
+  const { schemesData } = useGetSchemesList({
+    fetchSchemes,
+    fetchSchemesResponse,
+    pageNo: pageNo.schemes,
+    sortBy: sortField.field,
+    sortDirection: sortField.direction,
+  });
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -98,56 +138,67 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
     bottomSheetModalRef.current?.present();
   }, []);
 
-  const makeAPICall = () => {
-    const startDate = moment().subtract(30, 'days').toDate();
-    const endDate = moment().toDate();
-
-    if (fetchData) {
-      fetchSchemes({
-        principalWorkspaceId:
-          selectedPrincipal.sellerId || '3843ba39-b30b-441f-a9b5-dae37e69a8f8',
-        params: {
-          pageNo: pageNo,
-          pageSize: pageDetails,
-          skuCode: skuCode,
-          sortDirection: sortBy ? 'ASC' : '',
-          sortBy: sortBy,
-          startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
-          endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
-          dispatchFilters: Object.keys([])?.length === 0 ? true : false,
-          body: {
-            cfaFilter: [],
-            divisionFilter: [],
-          },
-        },
-      });
-      setFetchData(false);
-    }
-  };
-
-  const handleEndReached = () => {
-    if (!_.isEmpty(fetchSchemesResponse?.data)) {
-      setPageNo(pageNo + 1);
-      setFetchData(true);
-      makeAPICall();
-    } else {
-      setFetchData(false);
+  const handleEndReached = (listType: string) => {
+    if (listType === ListTypeEnum.PRODUCTS) {
+      if (
+        !_.isEmpty(fetchProductsResponse?.data) &&
+        searchKey === '' &&
+        Object.keys(appliedFilters)?.length === 0
+      ) {
+        setPageNo((prevState) => {
+          return { ...prevState, products: pageNo.products + 1 };
+        });
+      }
+    } else if (listType === ListTypeEnum.SCHEMES) {
+      if (
+        !_.isEmpty(fetchSchemesResponse?.data) &&
+        searchKey === '' &&
+        Object.keys(appliedFilters)?.length === 0
+      ) {
+        setPageNo((prevState) => {
+          return { ...prevState, schemes: pageNo.schemes + 1 };
+        });
+      }
     }
   };
 
   // ToDo API-Cleanup
   useEffect(() => {
-    makeAPICall();
-  }, []);
+    dispatch(updateSearchKey(''));
+    dispatch(clearAppliedFilter());
+    setSortField({
+      field: '',
+      direction: SortDirection.ASCENDING,
+    });
+  }, [selectedTab, swap]);
+
+  useEffect(() => {
+    if (!fetchProductsResponse?.isLoading && fetchProductsResponse?.data) {
+      if (
+        searchKey !== '' ||
+        pageNo.products === 1 ||
+        Object.keys(appliedFilters)?.length !== 0
+      ) {
+        setProductsList(productsData);
+      } else {
+        setProductsList((prevData) => [...prevData, ...productsData]);
+      }
+    }
+  }, [productsData]);
 
   useEffect(() => {
     if (!fetchSchemesResponse?.isLoading && fetchSchemesResponse?.data) {
-      setSchemesData((prevData) => [
-        ...prevData,
-        ...fetchSchemesResponse?.data?.promotions,
-      ]);
+      if (
+        searchKey !== '' ||
+        pageNo.schemes === 1 ||
+        Object.keys(appliedFilters)?.length !== 0
+      ) {
+        setSchemesList(schemesData);
+      } else {
+        setSchemesList((prevData) => [...prevData, ...schemesData]);
+      }
     }
-  }, [fetchSchemesResponse]);
+  }, [schemesData]);
 
   return (
     <SafeAreaView
@@ -168,6 +219,11 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
         {!swap && (
           <AnimatedSearchBar
             onPress={() => {
+              dispatch(updateSearchKey(''));
+              setPageNo({
+                products: 1,
+                schemes: 1,
+              });
               setSwap(true);
             }}
             placeholder={Strings.SEARCH_BY_SKU_OR_PRODUCT}
@@ -199,74 +255,154 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           }}
         >
           <View style={{ width: ACTUAL_WIDTH }}>
-            {productsResponse?.isLoading ? (
-              <ActivityIndicator
-                color={colors?.lightTheme?.grey75Opacity}
-                size={'large'}
-                style={[globalStyles.flexColumnAlCenter, globalStyles.mT24]}
+            {productsList?.length === 0 && !fetchProductsResponse?.isLoading ? (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={"Sorry! We coundn't find any product"}
               />
             ) : (
               <FlatList
-                data={productsData}
+                data={productsList}
                 style={[globalStyles.mH12]}
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => (
                   <ProductsInfoCard
-                    onPress={() => {
-                      navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN);
+                    onPress={(id) => {
+                      navigation.navigate(
+                        ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+                        { id: id }
+                      );
                     }}
                     item={item}
                   />
                 )}
+                onEndReached={() => handleEndReached(ListTypeEnum.PRODUCTS)}
+                onEndReachedThreshold={0.0001}
               />
             )}
-          </View>
-
-          <View style={{ width: ACTUAL_WIDTH }}>
-            {schemesData?.length === 0 ? null : schemesData?.length === 0 &&
-              fetchSchemesResponse?.isLoading ? (
+            {fetchProductsResponse?.isLoading ? (
               <ActivityIndicator
                 color={colors?.lightTheme?.grey75Opacity}
                 size={'large'}
-                style={{ ...globalStyles?.height100 }}
+                style={[
+                  globalStyles.flexColumnAlCenter,
+                  globalStyles.posAbsolute,
+                  globalStyles.posTop0,
+                  globalStyles.posBottom0,
+                  globalStyles.posLeft0,
+                  globalStyles.posRight0,
+                  globalStyles.transparentBG,
+                  {
+                    zIndex: 9999,
+                  },
+                ]}
+              />
+            ) : null}
+          </View>
+
+          <View style={{ width: ACTUAL_WIDTH }}>
+            {schemesList?.length === 0 && !fetchSchemesResponse?.isLoading ? (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={"Sorry! We coundn't find any schemes"}
               />
             ) : (
               <FlatList
-                data={schemesData}
+                data={schemesList}
                 style={[globalStyles.mH12]}
                 showsVerticalScrollIndicator={false}
-                renderItem={({ item }) => <SchemesInfoCard schemeItem={item} />}
-                onEndReached={handleEndReached}
-                onEndReachedThreshold={0.001}
-                ListFooterComponent={
-                  fetchSchemesResponse?.isLoading ? (
-                    <ActivityIndicator
-                      color={colors?.lightTheme?.grey75Opacity}
-                      size={'large'}
-                      style={{ ...globalStyles?.height32 }}
-                    />
-                  ) : null
-                }
+                renderItem={({ item }) => (
+                  <SchemesInfoCard
+                    onPress={(id) => {
+                      navigation.navigate(ZONOAPPROUTES.SCHEME_DETAILS_SCREEN, {
+                        id: id,
+                      });
+                    }}
+                    schemeItem={item}
+                  />
+                )}
+                onEndReached={() => handleEndReached(ListTypeEnum.SCHEMES)}
+                onEndReachedThreshold={0.0001}
               />
             )}
+            {fetchSchemesResponse?.isLoading ? (
+              <ActivityIndicator
+                color={colors?.lightTheme?.grey75Opacity}
+                size={'large'}
+                style={[
+                  globalStyles.flexColumnAlCenter,
+                  globalStyles.posAbsolute,
+                  globalStyles.posTop0,
+                  globalStyles.posBottom0,
+                  globalStyles.posLeft0,
+                  globalStyles.posRight0,
+                  globalStyles.transparentBG,
+                  {
+                    zIndex: 9999,
+                  },
+                ]}
+              />
+            ) : null}
           </View>
         </ScrollCarousel>
       ) : (
-        <SearchView recentSearches={RECENT_SEARCHES} />
+        <SearchView
+          recentSearches={RECENT_SEARCHES}
+          searchedResponseItems={selectedTab === 0 ? productsList : schemesList}
+          isLoading={
+            selectedTab === 0
+              ? fetchProductsResponse?.isLoading
+              : fetchSchemesResponse?.isLoading
+          }
+          searchListElement={
+            selectedTab === 0
+              ? ({ item }) => (
+                  <ProductsInfoCard
+                    onPress={(id) => {
+                      navigation.navigate(
+                        ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+                        { id: id }
+                      );
+                    }}
+                    item={item}
+                  />
+                )
+              : ({ item }) => (
+                  <SchemesInfoCard
+                    onPress={(id) => {
+                      navigation.navigate(ZONOAPPROUTES.SCHEME_DETAILS_SCREEN);
+                    }}
+                    schemeItem={item}
+                  />
+                )
+          }
+        />
       )}
       <RNSmartFilter
         ref={bottomSheetModalRef}
         stringInputItemOptions={[StringInputItemOptions.skuCode]}
-        listInputItemOptions={[
-          ListInputItemOptions.status,
-          ListInputItemOptions.divisions,
-          ListInputItemOptions.collections,
-          ListInputItemOptions.cfaInventory,
-          ListInputItemOptions.stockLevel,
-          ListInputItemOptions.cfa,
-          ListInputItemOptions.schemeType,
-        ]}
-        sortDirection={sortDirection}
+        listInputItemOptions={
+          selectedTab === 0
+            ? [
+                ListInputItemOptions.status,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.collections,
+                ListInputItemOptions.cfaInventory,
+                ListInputItemOptions.stockLevel,
+                ListInputItemOptions.cfa,
+                ListInputItemOptions.schemeType,
+              ]
+            : [
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.cfaInventory,
+                ListInputItemOptions.schemeType,
+              ]
+        }
+        sortFilters={
+          selectedTab === 0
+            ? [ptsProductsFilter]
+            : [ptsSchemesFilter, discountSchemesFilter, freeQtySchemesFilter]
+        }
         toggleSort={toggleSort}
       />
     </SafeAreaView>

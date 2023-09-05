@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { CartStackNavProps } from '../../navigation';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
@@ -16,16 +16,23 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
+import {
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useGetProductsListMutation,
+} from '@zonofi/seller-rtk-store';
 
 const MARGIN = 12;
 const SAFE_MARGINS = MARGIN * 2;
 const WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
+const HEIGHT = '85%';
 
 export const ProductDetailsScreen: React.FC<
   CartStackNavProps<'ProductDetailsScreen'>
-> = ({ navigation }) => {
+> = ({ route }) => {
+  const pvId = route?.params?.id;
+
   const x = useSharedValue(0);
-  const [selectedTab, setSelectedTab] = React.useState(0);
 
   const sliderRef = React.useRef(null);
   const onNextClick = (index: number) => {
@@ -34,10 +41,31 @@ export const ProductDetailsScreen: React.FC<
       y: 0,
       animated: true,
     });
-
-    setSelectedTab(index);
   };
   const sd = useSafeAreaInsets();
+
+  const [fetch, response] = useGetProductsListMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  useEffect(() => {
+    fetch({
+      workspaceId:
+        selectedPrincipal.sellerId,
+      body: {
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        productVariantId: pvId,
+      },
+      params: {
+        pageNo: 1,
+        pageSize: 1,
+        customerId:
+          selectedPrincipal.inviteId,
+      },
+    });
+  }, [selectedPrincipal]);
+
   return (
     <SafeAreaView
       style={[
@@ -66,21 +94,22 @@ export const ProductDetailsScreen: React.FC<
         onScroll={(index) => {
           if (index === 0) {
             x.value = withSpring(0);
-            setSelectedTab(index);
           }
-
           if (index === 1) {
             x.value = withSpring(WIDTH / 2);
-            setSelectedTab(index);
           }
         }}
       >
-        <View style={{ width: ACTUAL_WIDTH }}>
-          <ProductDetailsTab />
+        <View style={{ width: ACTUAL_WIDTH, height: HEIGHT }}>
+          <ProductDetailsTab
+            productDetails={response?.data?.products[0]?.productVariants[0]}
+          />
         </View>
 
-        <View style={{ width: ACTUAL_WIDTH }}>
-          <ProductOtherDetailsTab />
+        <View style={{ width: ACTUAL_WIDTH, height: HEIGHT }}>
+          <ProductOtherDetailsTab
+            productDetails={response?.data?.products[0]?.productVariants[0]}
+          />
         </View>
       </ScrollCarousel>
 
@@ -88,7 +117,7 @@ export const ProductDetailsScreen: React.FC<
         style={[
           {
             position: 'absolute',
-            bottom: sd.bottom + 24,
+            bottom: 0,
             width: '100%',
             backgroundColor: 'white',
           },

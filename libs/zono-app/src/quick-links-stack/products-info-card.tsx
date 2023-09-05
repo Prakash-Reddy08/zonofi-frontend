@@ -40,7 +40,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
 }) => {
   return (
     <ThreeVerticalSectionsCard
-      onPress={() => onPress(item.id)}
+      onPress={() => onPress(item?.id)}
       firstSection={
         <View style={[globalStyles.flexColumn]}>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
@@ -167,7 +167,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
                 {
                   borderStyle: 'solid',
                   borderWidth: 1,
-                  borderColor: colors['lightTheme'].steelBlue,
+                  borderColor: colors['lightTheme'].steelBlueOpacity20,
                 },
               ]}
             >

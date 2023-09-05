@@ -1,47 +1,72 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
-import { OrderData } from '@zonofi/seller-rtk-store';
+
 import moment from 'moment';
 import _ from 'lodash';
 import { OrderStatusEnum } from '../types';
-import { FileTypeEnum, getImportSource } from '../helpers';
+import {
+  OrderData,
+  OrderResponse,
+} from '@zonofi/seller-rtk-store';
+import {
+  FileTypeEnum,
+  currencyFormat,
+  getImportSource,
+  getOrderStatus,
+} from '../helpers';
 
 interface LatestOrderCardProps {
-  orderItem: OrderData;
+  orderItem?: OrderData;
+  latestOrderItem?: OrderResponse;
   isLatest: boolean;
-  onPress?: () => void;
+  onPress?: (id: number) => void;
+  isLoading?: boolean;
 }
 
 const ICON_SIZE = 12;
 export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
   orderItem,
+  latestOrderItem,
   isLatest = true,
   onPress,
+  isLoading,
 }) => {
-  const getOrderStatus = (status: string) => {
-    switch (status?.toUpperCase()) {
-      case OrderStatusEnum.SUBMITTEDBYCUSTOMER:
-        return Strings.SUBMITTED;
-      case OrderStatusEnum.APPROVED:
-        return Strings.APPROVED_BY_CFA;
-      default:
-        return status;
-    }
-  };
-
   const importSource = getImportSource(
     orderItem?.poFile?.importSource,
     FileTypeEnum.ORDER
   );
 
-  return (
+  const formatCurrency = (value) => {
+    if (_.isUndefined(value)) {
+      return '0';
+    }
+    return currencyFormat
+      .format(Math.abs(Number(value)) ? 0 : Math.abs(Number(value)))
+      .toString();
+  };
+
+  return isLoading ? (
+    <View
+      style={[
+        globalStyles.pH12,
+        globalStyles.pV16,
+        globalStyles.mV12,
+        globalStyles.borderRd8,
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+        },
+      ]}
+    >
+      <ActivityIndicator />
+    </View>
+  ) : (
     <ThreeVerticalSectionsCard
-      onPress={onPress}
+      onPress={() => onPress(orderItem?.id)}
       firstSection={
         <>
           {isLatest && (
@@ -90,7 +115,9 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
               >
                 {Strings.ORDER_DATE_X.replace(
                   'X',
-                  moment(orderItem?.createdAt).format('DD/MM/YYYY')
+                  isLatest
+                    ? moment(latestOrderItem?.documentDate).format('DD/MM/YYYY')
+                    : moment(orderItem?.createdAt).format('DD/MM/YYYY')
                 )}
               </Text>
               <Text
@@ -102,8 +129,10 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                   },
                 ]}
               >
-                {orderItem?.orderMetaData?.refOrderNumber ||
-                  Strings.NOT_AVAILABLE}
+                {isLatest
+                  ? latestOrderItem?.refOrderNumber
+                  : orderItem?.orderMetaData?.refOrderNumber ||
+                    Strings.NOT_AVAILABLE}
               </Text>
             </View>
             <HeaderWithSub
@@ -133,12 +162,20 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
           />
           <HeaderWithSub
             header={Strings.SKU_COUNT}
-            sub={orderItem?.skucount?.toString()}
+            sub={
+              isLatest
+                ? latestOrderItem?.lineCount?.total.toString()
+                : orderItem?.skucount?.toString()
+            }
             subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.ORDER_AMOUNT}
-            sub={Math.round(Number(orderItem?.totalWithTax))?.toString()}
+            sub={
+              isLatest
+                ? formatCurrency(latestOrderItem?.totalWithTax)
+                : formatCurrency(orderItem?.totalWithTax)
+            }
           />
         </View>
       }
@@ -147,6 +184,13 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
           style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
         >
           <View style={[globalStyles.flexRowAlCenter]}>
+            <Icon
+              size={ICON_SIZE}
+              type="font-awesome"
+              name="circle"
+              color={importSource.color}
+              style={globalStyles.mR4}
+            />
             <Text
               style={[
                 globalStyles.poppinMedium14,
@@ -155,13 +199,6 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                 },
               ]}
             >
-              <Icon
-                size={ICON_SIZE}
-                type="font-awesome"
-                name="circle"
-                color={importSource.color}
-                style={globalStyles.mR4}
-              />
               {importSource.text}
             </Text>
             <Icon
@@ -177,7 +214,9 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                 { color: colors['lightTheme'].persianIndigo },
               ]}
             >
-              {getOrderStatus(orderItem?.status)}
+              {getOrderStatus(
+                isLatest ? latestOrderItem?.status : orderItem?.status
+              )}
             </Text>
           </View>
         </View>

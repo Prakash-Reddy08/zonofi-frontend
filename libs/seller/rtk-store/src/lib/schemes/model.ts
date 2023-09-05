@@ -114,7 +114,7 @@ export interface Scheme {
   packSize: number;
   ptr: number;
   mrp: number;
-  productInCart:number;
+  productInCart: number;
 }
 
 export interface Schemes {
@@ -190,4 +190,32 @@ export interface Slab {
     name: string;
     value: number | string;
   }[];
+}
+
+export interface FetchSchemesParams {
+  principalWorkspaceId: string;
+  params: {
+    pageNo: number;
+    pageSize: number;
+    skuCode: string;
+    sortDirection: string;
+    sortBy: string;
+    startDate: string;
+    endDate: string;
+    dispatchFilters: boolean;
+    body: {
+      cfaFilter: [];
+      divisionFilter: [];
+    };
+  };
+}
+
+
+export interface FetchSchemesSearchParams {
+  principalWorkspaceId: string;
+  params: {
+    pageNo: number;
+    pageSize: number;
+    searchKey: string
+  };
 }

@@ -17,7 +17,7 @@ export const FilterSort: React.FC<FilterSortProps> = ({
 
   return (
     <View>
-      {sortFilters.map((filter, index) => (
+      {sortFilters?.map((filter, index) => (
         <View key={index}>
           <Text
             style={[
@@ -26,33 +26,33 @@ export const FilterSort: React.FC<FilterSortProps> = ({
               { color: colors['lightTheme'].grey },
             ]}
           >
-            {filter.name}
+            {filter?.name}
           </Text>
           <RadioButtonItem
             isSelected={
-              sortField.field === filter.sortField &&
-              sortField.direction === SortDirection.ASCENDING
+              sortField?.field === filter?.sortField &&
+              sortField?.direction === SortDirection.ASCENDING
             }
             onPress={() => {
-              toggleSort({
-                field: filter.sortField,
+              toggleSort && toggleSort({
+                field: filter?.sortField,
                 direction: SortDirection.ASCENDING,
               });
             }}
-            text={filter.ascText}
+            text={filter?.ascText}
           />
           <RadioButtonItem
             isSelected={
-              sortField.field === filter.sortField &&
-              sortField.direction === SortDirection.DESCENDING
+              sortField?.field === filter?.sortField &&
+              sortField?.direction === SortDirection.DESCENDING
             }
             onPress={() => {
-              toggleSort({
-                field: filter.sortField,
+              toggleSort && toggleSort({
+                field: filter?.sortField,
                 direction: SortDirection.DESCENDING,
               });
             }}
-            text={filter.descText}
+            text={filter?.descText}
           />
         </View>
       ))}

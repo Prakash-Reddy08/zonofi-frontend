@@ -1,23 +1,40 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import Icon from 'react-native-easy-icon';
 import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
+import { PoFile } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import {
+  FileTypeEnum,
+  getFormattedAmount,
+  getImportSource,
+  getOrderStatus,
+} from '../helpers';
+import Icon from 'react-native-easy-icon';
+import { ImportSourceEnum } from '../types';
 
 interface TrackPOCardProps {
-  onPress?: () => void;
+  onPress?: (id: string) => void;
+  item?: PoFile;
 }
-const states = {
-  upload: 'Upload Return',
-  invoiced: 'Invoiced',
-};
+
 const ICON_SIZE = 12;
-export const TrackPOCard: React.FC<TrackPOCardProps> = ({ onPress }) => {
+
+export const TrackPOCard: React.FC<TrackPOCardProps> = ({ onPress, item }) => {
+  const poNumber = item.number
+    ? `PO ${item.number}`
+    : item.importSource === ImportSourceEnum.UPLOAD ||
+      item.importSource === ImportSourceEnum.EMAIL
+    ? Strings.NOT_AVAILABLE
+    : Strings.MANUAL_ORDER;
+
+  const importSource = getImportSource(item?.importSource, FileTypeEnum.ORDER);
+
   return (
     <ThreeVerticalSectionsCard
-      onPress={onPress}
+      onPress={() => onPress(item?.id)}
       firstSection={
         <View
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
@@ -31,7 +48,10 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({ onPress }) => {
                 },
               ]}
             >
-              {Strings.ORDER_DATE_X.replace('X', '27/04/2023')}
+              {Strings.ORDER_DATE_X.replace(
+                'X',
+                moment(item.uploadedDate).format('DD/MM/YYYY')
+              )}
             </Text>
             <Text
               style={[
@@ -42,10 +62,13 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({ onPress }) => {
                 },
               ]}
             >
-              #SDQTBY85
+              {poNumber}
             </Text>
           </View>
-          <HeaderWithSub header={Strings.SKU_COUNT} sub="29" />
+          <HeaderWithSub
+            header={Strings.SKU_COUNT}
+            sub={item.skuCount.toString()}
+          />
         </View>
       }
       secondSection={
@@ -54,38 +77,56 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({ onPress }) => {
         >
           <HeaderWithSub
             header={Strings.INVOICE_QTY}
-            sub="29"
+            sub={item.invoice.totalQty.toString()}
             subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.INVD_AMT}
-            sub={Strings.RUPEE_X.replace('X', '15,239')}
+            sub={getFormattedAmount(Number(item.invoice?.totalAmount))}
             subPositionEnd={false}
           />
-          <HeaderWithSub header={Strings.ORDER_AMOUNT} sub="₹20,854" />
+          <HeaderWithSub
+            header={Strings.ORDER_AMOUNT}
+            sub={getFormattedAmount(Math.round(Number(item.totalWithTax)))}
+          />
         </View>
       }
       thirdSection={
         <View
           style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
         >
-          <View style={[globalStyles.flexRow]}>
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Icon
+              size={ICON_SIZE}
+              type="font-awesome"
+              name="circle"
+              color={importSource.color}
+              style={globalStyles.mR4}
+            />
             <Text
               style={[
                 globalStyles.poppinMedium14,
-                { color: colors['lightTheme'].metallicSunburst },
+                {
+                  color: importSource.color,
+                },
               ]}
             >
-              {states.upload}
+              {importSource.text}
             </Text>
+            <Icon
+              size={ICON_SIZE}
+              type="font-awesome"
+              name="circle"
+              color={colors['lightTheme'].persianIndigo}
+              style={[globalStyles.mR4, globalStyles.mL12]}
+            />
             <Text
               style={[
                 globalStyles.poppinMedium14,
                 { color: colors['lightTheme'].persianIndigo },
-                globalStyles.mL12,
               ]}
             >
-              {states.invoiced}
+              {getOrderStatus(item?.orderState)}
             </Text>
           </View>
         </View>

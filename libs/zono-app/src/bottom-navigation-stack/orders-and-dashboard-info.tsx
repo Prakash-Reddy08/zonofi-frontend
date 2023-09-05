@@ -3,12 +3,20 @@ import { SectionSlider } from './section-slider';
 
 import Carousel from 'react-native-reanimated-carousel';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { LatestInvoiceCard } from './latest-invoice-card';
 import { LatestReturnCard } from './latest-return-card';
 import { BarChart } from 'react-native-chart-kit';
 import { ScrollCarousel } from '../common';
 import { ACTUAL_WIDTH } from '../constants';
+import { LatestOrderCard } from './latest-order-card';
+import {
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useGetReturnsMutation,
+  useLazyGetLatestOrderQuery,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 const SAFE_MARGINS = 32;
 const WIDTH = Dimensions.get('screen').width - SAFE_MARGINS;
@@ -18,6 +26,13 @@ interface OrdersAndDashboardInfoProps {}
 export const OrdersAndDashboardInfo: React.FC<
   OrdersAndDashboardInfoProps
 > = () => {
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const cfaView = selectedPrincipal.isCfa;
+  const [fetchLatestOrder, fetchLatestOrderResponse] =
+    useLazyGetLatestOrderQuery();
+  const [fetchLatestReturn, fetchLatestReturnResponse] =
+    useGetReturnsMutation();
+
   // const chartConfig: ChartConfig = {
   //   backgroundGradientFrom: '#000000',
   //   backgroundGradientFromOpacity: 1,
@@ -69,6 +84,48 @@ export const OrdersAndDashboardInfo: React.FC<
       animated: true,
     });
   };
+
+  useEffect(() => {
+    fetchLatestOrder({
+      sellerWorkspaceId: selectedPrincipal.sellerId,
+      customerId: selectedPrincipal.inviteId,
+      workspaceId: '1',
+    });
+
+    const dateSelectionRange = {
+      startDate: new Date(
+        moment()
+          .subtract(cfaView ? 30 : 90, 'days')
+          .format('YYYY-MM-DD')
+      ),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    };
+
+    const body = {
+      includeProduct: false,
+      includeSummary: true,
+      includeImportSources: true,
+      includeStatus: true,
+      includecfaIds: true,
+      pageNo: 1,
+      pageSize: 20,
+      sortBy: 'date',
+      sortDirection: 'DESC',
+      customerId: selectedPrincipal.inviteId,
+      userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
+      startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+        'YYYY-MM-DD'
+      ),
+      endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+        'YYYY-MM-DD'
+      ),
+    };
+    fetchLatestReturn({
+      body: body,
+      workSpaceId: selectedPrincipal.sellerId,
+    });
+  }, []);
+
   return (
     <View style={{ marginHorizontal: 16 }}>
       <SectionSlider
@@ -90,8 +147,20 @@ export const OrdersAndDashboardInfo: React.FC<
         }}
       >
         <View style={{ width: ACTUAL_WIDTH - 32 }}>
+          <LatestOrderCard
+            latestOrderItem={fetchLatestOrderResponse?.data}
+            isLatest={true}
+            isLoading={fetchLatestOrderResponse?.isLoading}
+          />
+          <LatestReturnCard
+            isLatest={true}
+            item={
+              fetchLatestReturnResponse?.data?.returnOrders &&
+              fetchLatestReturnResponse?.data?.returnOrders[0]
+            }
+            onPress={() => {}}
+          />
           <LatestInvoiceCard />
-          <LatestReturnCard />
         </View>
 
         <View style={{ width: ACTUAL_WIDTH - 32 }}>
