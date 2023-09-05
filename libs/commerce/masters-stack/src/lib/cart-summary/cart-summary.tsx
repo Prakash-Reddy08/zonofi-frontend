@@ -57,7 +57,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
     {
       id: 'totalFreeItems',
       header: Strings.TOTAL_FREE_ITEMS,
-      value: summary?.totalFreeItems ?? 0,
+      value: summary?.totalFreeQuantity ?? 0,
     },
     {
       id: 'totalOrderValue',
@@ -100,8 +100,8 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           : Strings.NET_ORDER_VALUE_EQUALS.slice(4),
       value: getFormattedAmount(
         (summary?.totalOrderValue ?? 0) +
-          (summary?.totalTax ?? 0) -
-          (summary?.totalDiscount ?? 0)
+        (summary?.totalTax ?? 0) -
+        (summary?.totalDiscount ?? 0)
       ),
       bold: true,
       color: colors.mariGold.primary,
@@ -274,16 +274,16 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
     >
       {summaryData.map((item, index) =>
         isRecommended ||
-        cartType === 'unified' ||
-        (cartType === 'mini' && miniCartData.includes(item.id))
+          cartType === 'unified' ||
+          (cartType === 'mini' && miniCartData.includes(item.id))
           ? displayData(
-              index,
-              item.header,
-              item.value,
-              item.color,
-              item.bold,
-              item.marked
-            )
+            index,
+            item.header,
+            item.value,
+            item.color,
+            item.bold,
+            item.marked
+          )
           : null
       )}
       {cartType === 'unified' && (
