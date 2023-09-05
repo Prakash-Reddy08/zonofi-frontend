@@ -212,6 +212,8 @@ export interface ReturnOrder {
   headDivisionCode?: string;
   headDivisionId?: string;
   headDivisionName?: string;
+  romdUploadStatus?: string;
+  freshdeskTicketId?: number | null;
 }
 
 export interface ReturnOrderLine {

@@ -7,6 +7,7 @@ import {
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  colors,
 } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -14,6 +15,8 @@ import {
   UploadReturnFileResponse,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
+  getSelectedCfa,
+  getSelectedHeadDivision,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -49,6 +52,11 @@ export const BatchNumberLookupScreen: React.FC<
   const [productDetailsDrawerOpen, setProductDetailsDrawerOpen] =
     useState(false);
   const [selectedId, setSelectedId] = useState(0);
+  const cfaView = useGetLoggedInUserType() === 'cfa';
+  const distributorView = useGetLoggedInUserType() === 'distributor';
+
+  const selectedCfa = useAppSelector(getSelectedCfa);
+  const selectedHeaderDivision = useAppSelector(getSelectedHeadDivision);
 
   const onOpenDrawer = (id: number) => {
     setProductDetailsDrawerOpen(true);
@@ -125,23 +133,62 @@ export const BatchNumberLookupScreen: React.FC<
             >
               {mappingProducts ? (
                 Strings.BATCH_NUMBER_LOOKUP_DESC
-              ) : unMappedCount > 0 ? (
-                <>
-                  <Icon
-                    type="antdesign"
-                    name="warning"
-                    size={10}
-                    style={[
-                      styles.errorMsgWarningIcon,
-                      { color: theme.status.danger },
-                    ]}
-                  />
-                  <Text style={[{ color: theme.status.danger }]}>
-                    {unMappedCount +
-                      ' batch id(s) could not be looked from the uploaded file. Please find batch and manually map them.'}
-                  </Text>
-                </>
-              ) : null}
+              ) : (
+                <View>
+                  {distributorView ? (
+                    <Text
+                      style={{
+                        ...theme.fontConfig.regular,
+                        color: colors.gray.primary,
+                        marginBottom: 3,
+                      }}
+                    >
+                      Return to{' '}
+                      {
+                        <Text
+                          style={{
+                            ...theme.fontConfig.medium,
+                            color: theme.text.primary,
+                          }}
+                        >
+                          {selectedCfa?.name}
+                        </Text>
+                      }{' '}
+                      and returns related to Header Division{' '}
+                      {
+                        <Text
+                          style={{
+                            ...theme.fontConfig.medium,
+                            color: theme.text.primary,
+                          }}
+                        >
+                          {selectedHeaderDivision?.name}
+                        </Text>
+                      }
+                      .
+                    </Text>
+                  ) : null}
+                  {unMappedCount > 0 ? (
+                    <View
+                      style={{ flexDirection: 'row', alignItems: 'center' }}
+                    >
+                      <Icon
+                        type="antdesign"
+                        name="warning"
+                        size={10}
+                        style={[
+                          styles.errorMsgWarningIcon,
+                          { color: theme.status.danger },
+                        ]}
+                      />
+                      <Text style={[{ color: theme.status.danger }]}>
+                        {unMappedCount +
+                          ' batch id(s) could not be looked from the uploaded file. Please find batch and manually map them.'}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+              )}
             </Text>
           </View>
           <View style={styles.contentSectionTwo}>
@@ -205,8 +252,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   contentSectionOne: {
-    // flex: 1,
-    height: 75,
+    minHeight: 90,
   },
   title: {
     fontWeight: '800',

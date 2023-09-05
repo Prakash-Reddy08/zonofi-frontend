@@ -1367,6 +1367,7 @@ export interface CreateTicketRequest {
   importSource: string;
   poNumber: string;
   description: string;
+  customerId?: string;
 }
 
 export interface CreateTicketResponse {

@@ -107,7 +107,7 @@ export const ReturnsScreen: React.FC = () => {
     getConfigByTableKey('returnsDraft')
   );
 
-  console.log(returnsAllColumnConfig, returnsDraftConfig, 'testtahbdbad');
+  // console.log(returnsAllColumnConfig, returnsDraftConfig, 'testtahbdbad');
   // let columnsConfig;
   // if (selectedTab === 1) {
   //   columnsConfig = returnsDraftConfig;

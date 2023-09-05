@@ -13,7 +13,7 @@ export const customerReturnsConfig: Record<
   },
   status: {
     name: 'Status',
-    field: 'status',
+    field: 'multiLine',
   },
   returnAmt: {
     name: 'Return Goods Value ',

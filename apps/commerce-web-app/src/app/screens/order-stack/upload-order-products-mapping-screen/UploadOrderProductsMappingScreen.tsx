@@ -33,7 +33,6 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [redirectToMapping, setRedirectToMapping] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [mappingProducts, setMappingProducts] = useState(true);
   const [uploadErrorModal, setUploadErrorModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState<any>('');
   const [ticketCreated, setTicketCreated] = useState(false);
@@ -70,14 +69,6 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     setUploadedFileDetails(undefined);
     setFileUploaded(false);
   };
-
-  useEffect(() => {
-    if (uploadFileResponse?.isLoading) {
-      setMappingProducts(true);
-    } else {
-      setMappingProducts(false);
-    }
-  }, [uploadFileResponse?.isLoading]);
 
   useEffect(() => {
     if (uploadFileResponse?.isError) {
@@ -169,18 +160,20 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
             >
               {errorMessage}
             </Text>
-            {(uploadFileResponse?.error as any)?.data?.variables?.entity ? (
-              <Text
-                style={[
-                  styles.warningModalDescription,
-                  {
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    color: theme.text.primary,
-                  },
-                ]}
-              >
-                {(uploadFileResponse?.error as any)?.data?.variables?.entity}
-              </Text>
+            {ticketCreated ? (
+              (uploadFileResponse?.error as any)?.data?.variables?.entity ? (
+                <Text
+                  style={[
+                    styles.warningModalDescription,
+                    {
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      color: theme.text.primary,
+                    },
+                  ]}
+                >
+                  {(uploadFileResponse?.error as any)?.data?.variables?.entity}
+                </Text>
+              ) : null
             ) : null}
           </View>
         </View>
@@ -230,7 +223,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
             </>
           ) : (
             <TouchableOpacity
-              style={[styles.warningModalReturnButton]}
+              style={[styles.warningModalCloseButton]}
               onPress={() => {
                 cancelUpload();
                 setUploadErrorModal(false);
@@ -276,7 +269,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
       )}
       {redirectToMapping && (
         <ProductsMappingScreen
-          mappingProducts={mappingProducts}
+          mappingProducts={uploadFileResponse?.isLoading}
           data={uploadFileResponse?.data}
           goBack={goBack}
         />
@@ -335,6 +328,13 @@ const styles = StyleSheet.create({
     border: '1px solid #5281B0',
     borderRadius: 10,
     justifyContent: 'center',
+  },
+  warningModalCloseButton: {
+    paddingVertical: 16,
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    justifyContent: 'center',
+    width: '100%',
   },
   warningModalButton: {
     fontSize: 15,

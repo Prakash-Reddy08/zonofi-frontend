@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   toastCard: {
     position: 'absolute',
     top: 10,
-    right: 0,
+    right: 10,
     paddingHorizontal: 25,
     paddingVertical: 15,
     paddingBottom: 20,

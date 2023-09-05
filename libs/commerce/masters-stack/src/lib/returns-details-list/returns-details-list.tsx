@@ -187,18 +187,19 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         footer:
           isCfa && item.comments?.length ? (
             <View>
-              <Divider
+              {/* <Divider
                 style={{
                   height: 1,
                   backgroundColor: colors.gray.opacity10,
-                  marginVertical: 2,
                 }}
-              />
+              /> */}
               <Text
                 style={{
                   ...theme.fontConfig.regular,
                   fontSize: 10,
                   color: colors.gray.primary,
+                  paddingTop: 5,
+                  paddingBottom: 6
                 }}
               >
                 {`CFA Comment: `}

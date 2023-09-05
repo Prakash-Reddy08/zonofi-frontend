@@ -4,6 +4,7 @@ import {
   ColumnConfig,
   ColumnKey,
   getFormattedAmount,
+  OrderStatusEnum,
   ThemeContext,
 } from '@zonofi/shared';
 import { ReturnOrder } from '@zonofi/seller-rtk-store';
@@ -59,12 +60,31 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
         date: !_.isEmpty(item?.documentDate)
           ? moment(item?.documentDate).format('DD/MM/YYYY HH:mm:ss')
           : '-',
-        status: (
-          <OrderStatusTags
-            orderStatus={getStatus(item?.status)}
-            inList={true}
-          />
-        ),
+        status:
+          item?.romdUploadStatus === OrderStatusEnum.TEMPLATE_NOT_AVAILABLE
+            ? [
+                <OrderStatusTags
+                  orderStatus={getStatus(item?.romdUploadStatus)}
+                  inList={true}
+                />,
+                item?.freshdeskTicketId !== -1 ? (
+                  <OrderStatusTags
+                    orderStatus={getStatus(
+                      `TICKET ID: #${item?.freshdeskTicketId}`
+                    )}
+                    inList={true}
+                    outerStyle={{
+                      marginTop: 5,
+                    }}
+                  />
+                ) : null,
+              ]
+            : [
+                <OrderStatusTags
+                  orderStatus={getStatus(item?.status)}
+                  inList={true}
+                />,
+              ],
         headDivisionName: (
           <HeaddivisionsTags
             headDivisionName={item?.headDivisionName ?? '-'}
@@ -79,7 +99,11 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
               ...theme.fontConfig.regular,
               textDecorationLine: 'underline',
             }}
-            onPress={() => handleNavigate(item?.id, item?.customerId)}
+            onPress={() =>
+              item?.romdUploadStatus === OrderStatusEnum.TEMPLATE_NOT_AVAILABLE
+                ? {}
+                : handleNavigate(item?.id, item?.customerId)
+            }
           >
             {item?.refOrderNumber ? item?.refOrderNumber : '<Not Available>'}
           </Text>,
