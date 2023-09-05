@@ -32,26 +32,6 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const divs = [
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-    { divName: 'Medicine', divNumber: 'L1TCCR' },
-  ];
 
   const [value, setValue] = useState('');
   const [cfaDetails, setCfaDetails] = useState(data);
