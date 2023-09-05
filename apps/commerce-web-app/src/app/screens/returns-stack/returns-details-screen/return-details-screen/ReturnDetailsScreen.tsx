@@ -162,7 +162,7 @@ export const ReturnDetailScreen: React.FC = () => {
         sortBy: sortBy,
         sortDirection: sortDirection,
         includeComments: true,
-        searchKeyword: searchTerm
+        searchKeyword: searchTerm,
       };
       fetch({
         workSpaceId: selectedPrincipal?.sellerId,
