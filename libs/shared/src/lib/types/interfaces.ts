@@ -108,7 +108,7 @@ export type TrackPOColumnKey =
   | 'invoicedValue'
   | 'orderedBy';
 
-export type TeamInvitesColumnKey = 'user' | 'role' | 'divisionsCFALocation';
+export type TeamInvitesColumnKey = 'user' | 'role' | 'divisionsCFALocation' | 'status';
 
 export type PrincipalOrdersColumnKey =
   | 'orderNo'

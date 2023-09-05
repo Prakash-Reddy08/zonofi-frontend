@@ -43,7 +43,6 @@ interface FloatingTextInputProps {
   editable?: boolean;
   otherTextInputProps?: object;
   deleteInputButtn?: object;
-  isFileDownload?: boolean;
   downloadFile?: () => void;
   deleteFile?: () => void;
   placeHolderText?: string;
@@ -74,7 +73,6 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   editable,
   otherTextInputProps,
   deleteInputButtn,
-  isFileDownload,
   downloadFile,
   deleteFile,
   placeHolderText,
@@ -169,13 +167,6 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
       style={[
         Styles.container,
         containerStyle,
-        {
-          backgroundColor: !_.isUndefined(isFileDownload)
-            ? theme.enableEdit
-              ? 'transparent'
-              : '#F7F9FD'
-            : 'transparent',
-        },
       ]}
     >
       {isLableShow && (
@@ -197,19 +188,6 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
           width: '100%',
         }}
       >
-        {isFileDownload && (
-          <Image
-            source={{ uri: Z_SVGS.Document }}
-            style={{
-              height: 15,
-              width: 15,
-              alignSelf: 'center',
-              marginLeft: 10,
-              marginTop: -19,
-              marginRight: -9,
-            }}
-          />
-        )}
         {secureTextEntry && (
           <View style={{ marginLeft: 4, marginTop: -4 }}>
             {isShowPassword ? (
@@ -243,6 +221,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                       paddingTop: isWeb() ? 0 : 3,
                       marginTop: -6,
                       paddingLeft: 0,
+                      marginLeft: 2
                     },
                   ]}
                 >
@@ -260,7 +239,6 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                     textInputStyles,
                     {
                       width: '85%',
-                      marginLeft: -10,
                       paddingLeft: 0,
                       paddingTop: 1,
                       marginTop: -20,
@@ -328,45 +306,6 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
             size={30}
             style={deleteInputButtn ?? Styles.icon}
           />
-        )}
-        {isFileDownload && (
-          <View
-            style={{
-              flexDirection: 'row',
-              marginTop: -19,
-              marginLeft: -65,
-              alignItems: 'center',
-              zIndex: 1000,
-            }}
-          >
-            <TouchableOpacity
-              onPress={() => {
-                downloadFile && downloadFile();
-              }}
-            >
-              <Image
-                source={{ uri: Z_SVGS.DownloadGrey }}
-                style={{
-                  height: 15,
-                  width: 15,
-                  marginRight: 6,
-                }}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                deleteFile && deleteFile();
-              }}
-            >
-              <Image
-                source={{ uri: Z_SVGS.DeleteIcon }}
-                style={{
-                  height: 18,
-                  width: 18,
-                }}
-              />
-            </TouchableOpacity>
-          </View>
         )}
       </View>
     </View>

@@ -38,6 +38,7 @@ interface selectDropDownProps {
   textStyles?: StyleProp<TextStyle>;
   isSearchDropdown?: boolean;
   searchText?: (text: string) => void;
+  iconStyles?:  StyleProp<ViewStyle>;
 }
 
 const SelectDropDown: React.FC<selectDropDownProps> = ({
@@ -56,6 +57,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   isSearchDropdown,
   searchText,
   value,
+  iconStyles,
 }) => {
   const theme2 = useTheme() as any;
   const { colors, fonts } = theme2;
@@ -157,11 +159,9 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                 name={showDropdown && !disabled ? 'caretup' : 'caretdown'}
                 size={15}
                 color={theme.dropDown.arrow}
-                style={styles.iconStyle}
+                style={[styles.iconStyle, iconStyles]}
               />
             )}
-
-            {/* <Icon name= {showDropdown ? "md-chevron-up-sharp" : "md-chevron-down-sharp"}  /> */}
           </View>
         }
         ref={popupRef}

@@ -59,20 +59,22 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const [updateTeamMember, updateTeamMemberResponse] =
     useUpdateTeamMemberInviteMutation();
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
-    fullName: teamMember.name,
-    mobileNumber: teamMember.mobile,
-    emailAdress: teamMember.email,
-    role: teamMember.userRole,
-    type: teamMember.userType,
+    fullName: teamMember?.name,
+    mobileNumber: teamMember?.mobile,
+    emailAdress: teamMember?.email,
+    role:
+      teamMember?.teamMemberRole?.length > 0
+        ? teamMember?.teamMemberRole[0]?.title
+        : '',
+    type: teamMember?.userType,
   });
-  const [isEmailEdit, setIsEmailEdit] = useState(false)
-  const [isMobileEdit, setIsMobileEdit] = useState(false)
+  const [isEmailEdit, setIsEmailEdit] = useState(false);
+  const [isMobileEdit, setIsMobileEdit] = useState(false);
   const userTypeOptions = ['CFA', 'Sales'];
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
   const pickImage = async () => {
     const media = await pickImagesWeb();
   };
-
 
   React.useEffect(() => {
     const obj = rolesResponse?.data?.roles?.find(
@@ -124,14 +126,13 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       });
       setToast(true);
       closeDrawer();
-    } else if (updateTeamMemberResponse?.error){
-
+    } else if (updateTeamMemberResponse?.error) {
       setToastMessage({
         //@ts-ignore
         message: updateTeamMemberResponse?.error?.data?.message,
         title: ToastType.ERROR,
       });
-      setToast(true)
+      setToast(true);
       closeDrawer();
     }
   }, [updateTeamMemberResponse]);
@@ -348,7 +349,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             placeholderTextstyle={[
               styles.placeholderTextstyle,
               {
-                color: isEmailEdit? theme.input.placeHolder : '#808285',
+                color: isEmailEdit ? theme.input.placeHolder : '#808285',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               },
             ]}
@@ -371,7 +372,6 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           <TouchableOpacity onPress={() => setIsEmailEdit(true)}>
             <Z_SVGS.PencilIcon />
           </TouchableOpacity>
-  
         </View>
       </View>
       <View style={styles.button}>

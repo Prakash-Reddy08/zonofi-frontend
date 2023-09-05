@@ -190,12 +190,19 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     }
   }, [updateTeamResponse]);
 
-  const renderStatus = (inviteStatus: InviteStatus) => {
+  const renderStatus = (inviteStatus: InviteStatus, isActive) => {
     switch (inviteStatus) {
-      case InviteStatus.ACCEPT:
+      case InviteStatus.ACCEPT || isActive:
         return (
           <Image
             source={{ uri: Z_SVGS.Approval }}
+            style={{ height: 12, width: 12 }}
+          />
+        );
+      case InviteStatus.NOT_INVITED || !isActive:
+        return (
+          <Image
+            source={{ uri: Z_SVGS.PauseBotton }}
             style={{ height: 12, width: 12 }}
           />
         );
@@ -206,26 +213,19 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             style={{ height: 12, width: 12 }}
           />
         );
-      case InviteStatus.NOT_INVITED:
-        return (
-          <Image
-            source={{ uri: Z_SVGS.PauseBotton }}
-            style={{ height: 12, width: 12 }}
-          />
-        );
       default:
         return null;
     }
   };
 
-  const renderMemberStatus = (inviteStatus: string) => {
+  const renderMemberStatus = (inviteStatus: string, isActive) => {
     switch (inviteStatus) {
-      case InviteStatus.ACCEPT:
-        return 'Invite Accepted';
-      case InviteStatus.NOT_INVITED:
+      case InviteStatus.ACCEPT || isActive:
+        return 'Active';
+      case InviteStatus.NOT_INVITED || !isActive:
         return 'User Suspended';
       case InviteStatus.PENDING:
-        return 'Pending. Invite Not Accepted';
+        return 'Pending';
       default:
         return '';
     }
@@ -307,21 +307,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             {
               backgroundColor: theme?.menu?.background,
               borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-              height: isDivisions ? 180 : 153,
+              height: isDivisions ? 144 : 111,
             },
           ]}
         >
-          <View style={[styles.subContainer, { paddingVertical: 8 }]}>
-            <Text
-              style={{
-                color: theme.enableEdit ? theme.input.label : '#1D1D22',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 12,
-              }}
-            >
-              {renderMemberStatus(item?.inviteStatus)}
-            </Text>
-          </View>
           {isDivisions && (
             <TouchableOpacity
               onPress={() => {
@@ -475,27 +464,27 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     />
   );
 
-  const renderDivisions = (divisions, item) => {
+  const renderItems = (itemsList, item, key, truncate) => {
     let maxLimit = 8;
     if (item.id === selectedDivisionId) {
-      maxLimit = divisions?.length;
+      maxLimit = itemsList?.length;
     }
     return (
       <View>
-        {divisions?.length > 0 ? (
+        {itemsList?.length > 0 ? (
           <View
             style={{
               flexDirection: 'row',
               alignItems: 'flex-start',
             }}
           >
-            {divisions && (
+            {itemsList && (
               <View
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  width: 640,
+                  width: 440,
                 }}
               >
                 <View style={styles.container2}>
@@ -505,14 +494,16 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       height: 'auto',
                       flexWrap: 'wrap',
                       width: 'auto',
-                      maxWidth: 460,
+                      maxWidth: 440,
                     }}
                   >
-                    {divisions
+                    {itemsList
                       .slice(0, maxLimit)
-                      .map((item) => getTag(item.name, 12, theme?.enableEdit))}
+                      .map((item) =>
+                        getTag(item[key], truncate, theme?.enableEdit)
+                      )}
                   </View>
-                  {divisions.length > 8 && (
+                  {itemsList.length > 8 && (
                     <TouchableOpacity
                       onPress={() => {
                         setSelectedDivisionId(
@@ -557,14 +548,13 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                               },
                             ]}
                           >
-                            {`+ ${divisions.length - maxLimit}`}
+                            {`+ ${itemsList.length - maxLimit}`}
                           </Text>
                         </View>
                       )}
                     </TouchableOpacity>
                   )}
                 </View>
-                {renderCustomPopup(item, true)}
               </View>
             )}
           </View>
@@ -597,10 +587,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   fontSize: 16,
                 }}
               >
-                + Assign Divisions
+                {key === 'name' ? '+ Assign Divisions' : '+ Assign CFA'}
               </Text>
             </TouchableOpacity>
-            {renderCustomPopup(item, true)}
           </View>
         )}
       </View>
@@ -640,7 +629,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   </Text>
                 </TouchableOpacity>
                 <CustomPopUp
-                  icon={renderStatus(item?.inviteStatus)}
+                  icon={renderStatus(item?.inviteStatus, item?.isActive)}
                   position={['bottom left']}
                   event={'hover'}
                   content={
@@ -651,7 +640,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                           { fontFamily: theme.fontConfig.regular.fontFamily },
                         ]}
                       >
-                        {renderMemberStatus(item?.inviteStatus)}
+                        {renderMemberStatus(item?.inviteStatus, item?.isActive)}
                       </Text>
                     </View>
                   }
@@ -686,26 +675,23 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             </View>
           </View>
         ),
-        role: item?.userRole,
+        role: item?.teamMemberRole?.map(x => x.title).join(', '),
         divisionsCFALocation:
           item.userType === 'CFA' ? (
             <View style={styles.container3}>
-              <Text
-                style={[
-                  styles.text2,
-                  {
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
-              >
-                {'9483-CFA ARUN Mumbai'}
-              </Text>
-              {renderCustomPopup(item, false)}
+              {renderItems(item.cfas, item, 'supplierName', 20)}
             </View>
           ) : (
-            renderDivisions(item.divisions, item)
+            renderItems(item.divisions, item, 'name', 12)
           ),
+        status: (
+          <>
+            <View style={{ minWidth: 100 }}>
+              {renderMemberStatus(item?.inviteStatus, item.isActive)}
+            </View>
+            {renderCustomPopup(item, false)}
+          </>
+        ),
       };
     });
   };
@@ -806,9 +792,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   container3: {
-    width: 640,
+    width: 400,
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     alignItems: 'center',
   },
   extraValue: {

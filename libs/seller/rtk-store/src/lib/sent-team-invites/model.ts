@@ -128,6 +128,8 @@ export interface UpdateTeamInvitesRequest {
   isArchive?: boolean;
   isActive?: boolean;
   inviteId?: string;
+  divisionIds?: string[];
+  CFAIds?: string[];
   teamMemberDetails: TeamMemberDetails;
 }
 
