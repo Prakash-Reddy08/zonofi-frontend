@@ -472,7 +472,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           },
         ],
         placeOrder: {
-          title: isLedgerFlow ? 'Go to Ledger' : 'Place Order',
+          title: isLedgerFlow
+            ? 'Go to Ledger'
+            : isCfaReturnsToManualOrUploadReturnFlow
+            ? 'Place Return'
+            : 'Place Order',
           image: (
             <Icon
               type="font-awesome5"

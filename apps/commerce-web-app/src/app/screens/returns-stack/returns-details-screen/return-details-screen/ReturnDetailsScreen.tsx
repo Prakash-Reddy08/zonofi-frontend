@@ -43,7 +43,6 @@ export const ReturnDetailScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const navigateByUserType = useNavigateByUserType();
 
-
   const [fetch, response] = useGetReturnDetailsMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const searchTerm = useAppSelector(getSearchKey);
@@ -146,7 +145,7 @@ export const ReturnDetailScreen: React.FC = () => {
         sortBy: sortBy,
         sortDirection: sortDirection,
         includeComments: true,
-        searchKeyword: searchTerm
+        searchKeyword: searchTerm,
       };
       fetch({
         workSpaceId: selectedPrincipal?.sellerId,
@@ -164,7 +163,7 @@ export const ReturnDetailScreen: React.FC = () => {
     if (response?.isSuccess && response?.data) {
       if (eventType === 'searchTerm') {
         setSearchDetails(response?.data);
-        return
+        return;
       } else {
         updateDetails(response?.data);
       }
@@ -184,8 +183,12 @@ export const ReturnDetailScreen: React.FC = () => {
     dispatch(updateSearchKeyList([]));
     dispatch(updateSearchActive(false));
 
-
-    const navigationData = navigateByUserType(loggedInUserType, [selectedPrincipal.spaceName], location, 'RETURNS_LIST');
+    const navigationData = navigateByUserType(
+      loggedInUserType,
+      [selectedPrincipal.spaceName],
+      location,
+      'RETURNS_LIST'
+    );
 
     if (navigationData) {
       navigate(navigationData.route, { state: navigationData.state });
