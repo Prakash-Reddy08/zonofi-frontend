@@ -52,6 +52,7 @@ interface CustomerListProps {
   setSelectedId?: (value: string) => void;
   isCfaReturnsToManualOrUploadReturnFlow?: boolean;
   setOpenSelectionModal?: (value: boolean) => void;
+  setCreateReturnType?: (value: string) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -65,6 +66,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   setSelectedId,
   isCfaReturnsToManualOrUploadReturnFlow,
   setOpenSelectionModal,
+  setCreateReturnType
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
@@ -467,7 +469,27 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   name: item.name ?? '',
                 })
               );
-              navigateFunctions.navigateToCustomerCreateManualReturn();
+              setCreateReturnType && setCreateReturnType('manual')
+              setOpenSelectionModal && setOpenSelectionModal(true);
+            },
+          },
+          {
+            icon: (
+              <CustomSvg
+                svg={SVGS.UploadIcon}
+                colors={{ fill: theme.text.primary }}
+              />
+            ),
+            text: 'Upload Return',
+            action: () => {
+              dispatch(
+                updateSelectedCustomerDetails({
+                  id: item.id,
+                  name: item.name ?? '',
+                })
+              );
+              setCreateReturnType && setCreateReturnType('upload')
+              setOpenSelectionModal && setOpenSelectionModal(true);
             },
           },
         ],

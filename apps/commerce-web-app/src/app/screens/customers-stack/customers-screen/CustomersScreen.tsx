@@ -93,6 +93,19 @@ const Customers: React.FC = () => {
   const updateIsAdditional = (key: any, value: boolean) => {
     console.log(123);
   };
+  const isCfaOrdersToManualOrderFlow =
+    parentPath && parentPath === '/admin/orders';
+
+  const isCfaReturnsToManualOrUploadReturnFlow =
+    parentPath && parentPath === '/admin/returns';
+
+  const [createReturnType, setCreateReturnType] = useState(isCfaReturnsToManualOrUploadReturnFlow
+    ? location.pathname.includes('manual')
+      ? 'manual'
+      : 'upload'
+    : '');
+
+  const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
   const getCustDivisions = () => {
     divisionFetch({
@@ -333,21 +346,7 @@ const Customers: React.FC = () => {
     // navigate(-1);
   };
 
-  const isCfaOrdersToManualOrderFlow =
-    parentPath && parentPath === '/admin/orders';
 
-  const isCfaReturnsToManualOrUploadReturnFlow =
-    parentPath && parentPath === '/admin/returns';
-
-  const createReturnType = isCfaReturnsToManualOrUploadReturnFlow
-    ? location.pathname.includes('manual')
-      ? 'manual'
-      : 'upload'
-    : '';
-
-  const isLedgerFlow =
-    location.pathname === '/admin/ledgers/customers' ||
-    location.pathname === '/admin/sales/ledgers/customers';
 
   let selectedConfig = columnConfig;
   if (
@@ -505,6 +504,7 @@ const Customers: React.FC = () => {
                     setIsCustomerDetailsDrawerOpen
                   }
                   setOpenSelectionModal={setOpenSelectionModal}
+                  setCreateReturnType={setCreateReturnType}
                 />
               )}
             </View>
@@ -516,7 +516,6 @@ const Customers: React.FC = () => {
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
       />
-      {isCfaReturnsToManualOrUploadReturnFlow && (
         <CfaSelectionModal
           open={openSelectionModal}
           onClose={() => [
@@ -533,7 +532,6 @@ const Customers: React.FC = () => {
             setOpenSelectionModal(false);
           }}
         />
-      )}{' '}
     </>
   );
 };
