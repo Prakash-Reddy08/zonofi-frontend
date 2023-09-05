@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ManualReturnScreen } from '../manual-return-screen/ManualReturnScreen';
 import { OtherReturnDetailsScreen } from '../other-return-details/OtherReturnDetailsScreen';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -30,7 +30,19 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  useComponentDidUpdate,
 } from '@zonofi/shared';
+
+const getDefaultSortedLines = (
+  lines: ReturnOrderLine[],
+  importSource: string
+) => {
+  return [...(lines || [])].sort((a, b) =>
+    importSource === 'upload'
+      ? Number(a.id) - Number(b.id)
+      : Number(b.id) - Number(a.id)
+  );
+};
 
 export const ReturnDetailScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -62,6 +74,7 @@ export const ReturnDetailScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('pts');
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
+  const isMountRef = useRef<boolean>(true);
 
   const updateDetails = (val: Partial<FetchReturnOrderDetailsResponse>) => {
     setReturnDetails((prevState) => {
@@ -86,7 +99,11 @@ export const ReturnDetailScreen: React.FC = () => {
       ListInputItemOptions.returnLineStatus
     );
 
-    const filtered = lines.filter((line) => {
+    const sortedLines = isMountRef.current
+      ? getDefaultSortedLines(lines, response.data?.importSource)
+      : lines;
+
+    const filtered = sortedLines.filter((line) => {
       const categoryMatch =
         selectedCategories.length === 0 ||
         selectedCategories.includes(line.category);
@@ -172,6 +189,12 @@ export const ReturnDetailScreen: React.FC = () => {
       }
     }
   }, [response, appliedFilters]);
+
+  useComponentDidUpdate(() => {
+    if (isMountRef.current) {
+      isMountRef.current = false;
+    }
+  }, [sortBy, sortDirection]);
 
   const isLoading = useMemo(
     () => response?.isLoading || false,

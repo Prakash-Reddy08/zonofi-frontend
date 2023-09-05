@@ -19,7 +19,7 @@ import { CustomEllipsis } from '@zonofi/seller-components';
 /* eslint-disable-next-line */
 export interface ReturnDetailsSummaryProps {
   status: string;
-  erpOrderNumber?: string;
+  custErpRONumber?: string;
   createdByName?: string;
   createdAt?: string;
   source?: string;
@@ -41,7 +41,7 @@ interface Summary {
 
 export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   status,
-  erpOrderNumber,
+  custErpRONumber,
   createdByName,
   createdAt,
   source = 'manual',
@@ -68,8 +68,8 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   const summaryData: Summary[] = [
     {
       id: 'erpReturnNo',
-      heading: 'ERP Return Number',
-      value: erpOrderNumber && erpOrderNumber != '' ? erpOrderNumber : '-',
+      heading: 'Customer RO',
+      value: custErpRONumber && custErpRONumber != '' ? custErpRONumber : '-',
     },
     {
       id: 'createdOn',
