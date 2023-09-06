@@ -102,6 +102,15 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
 
   useEffect(() => {
+    if (rolesResponse?.data?.roles) {
+      const id = rolesResponse?.data?.roles?.find(
+        (x) => x?.title === teamDetails?.role
+      ).id;
+      setRole(id);
+    }
+  }, [rolesResponse]);
+
+  useEffect(() => {
     // Focus on the input field when the component mounts
     inputRef?.current?.focus();
     getRoles({});
