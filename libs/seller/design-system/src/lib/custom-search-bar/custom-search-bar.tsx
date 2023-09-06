@@ -66,7 +66,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   isLoading,
   multipleKeys = false,
   borderless = false,
-  searchKeyboardHandler = true,
+  searchKeyboardHandler = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

@@ -1,0 +1,105 @@
+import React, { FC, ReactNode, useContext } from 'react';
+import { TouchableOpacity, StyleProp, ViewStyle } from 'react-native';
+import { ThemeContext } from '@zonofi/shared';
+import _ from 'lodash';
+import Popup from 'reactjs-popup';
+import { titleTruncate } from '../helpers';
+
+interface CustomEllipsisProps {
+  content: string;
+  underline?: boolean;
+  postScript?: string;
+}
+
+export const CustomEllipsis: FC<CustomEllipsisProps> = ({
+  content,
+  underline,
+  postScript,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const maxLength = 45;
+
+  if (content.length < maxLength) {
+    return (
+      <span>
+        <span
+          style={{
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontSize: 16,
+            width: '12rem',
+            whiteSpace: 'nowrap',
+
+            textDecoration: underline ? 'underline' : 'none',
+            color: underline ? theme.table.underline : theme.text.primary,
+          }}
+        >
+          {content}
+        </span>
+        <span> {postScript ?? ''}</span>
+      </span>
+    );
+  } else {
+    return (
+      <Popup
+        trigger={
+          <span>
+            <span
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
+                width: '12rem',
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                //   textOverflow: 'ellipsis',
+
+                textDecoration: underline ? 'underline' : 'none',
+                color: underline ? theme.table.underline : theme.text.primary,
+                cursor: 'pointer',
+              }}
+            >
+              {titleTruncate(content ?? '-', maxLength)}
+            </span>
+            <span> {postScript ?? ''}</span>
+          </span>
+        }
+        arrowStyle={{ color: 'transparent' }}
+        on={['hover', 'focus']}
+      >
+        <TouchableOpacity
+          style={{
+            width: '100%',
+            backgroundColor: theme?.menu?.background,
+            padding: 10,
+            borderRadius: 5,
+            elevation: 3,
+            shadowColor: '#00000029',
+            shadowOffset: {
+              width: 0,
+              height: 3,
+            },
+            shadowOpacity: 0.6,
+            shadowRadius: 6,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              textOverflow: 'ellipsis',
+
+              textDecoration: underline ? 'underline' : 'none',
+              color: underline ? theme.table.underline : theme.text.primary,
+            }}
+          >
+            {content}
+          </span>
+        </TouchableOpacity>
+      </Popup>
+    );
+  }
+};
+
+export default CustomEllipsis;

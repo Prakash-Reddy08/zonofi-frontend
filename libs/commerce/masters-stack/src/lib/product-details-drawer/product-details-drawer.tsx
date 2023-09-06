@@ -259,6 +259,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               productDetails && productDetails?.cfa ? productDetails?.cfa : []
             }
             isLoading={false}
+            type={"Product"}
           />
         </View>
       ),
@@ -397,7 +398,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create({  
   text: {
     fontSize: 13,
     color: colors.manatee.color,

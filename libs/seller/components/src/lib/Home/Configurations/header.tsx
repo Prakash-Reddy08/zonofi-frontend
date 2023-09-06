@@ -1,0 +1,142 @@
+import React, { useContext } from 'react';
+import { Text, View } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { useTheme } from 'react-native-paper';
+
+import { ThemeContext } from '@zonofi/shared';
+
+export const Header = () => {
+  const theme2 = useTheme() as any;
+  const { fonts } = theme2;
+
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  return (
+    <LinearGradient
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 0.0, x: 0.0 }}
+      style={styles.wrapper}
+    >
+      <View
+        style={[styles.mainView, { backgroundColor: theme.header.primary }]}
+      >
+        <View style={styles.headerContainer}>
+          <Text
+            style={[
+              styles.headerTitle,
+              fonts.regular,
+              {
+                color: theme.enableEdit ? '#9295A5' : theme.text.secondary,
+                fontFamily: theme?.fontConfig.bold.fontFamily,
+              },
+            ]}
+          >
+            Configurations
+          </Text>
+          <Text
+            style={[
+              fonts.regular,
+              {
+                color: theme.enableEdit ? '#9295A5' : '#9295A5',
+                fontSize: 12,
+              },
+            ]}
+          >
+            These configurations are principal specific.
+          </Text>
+        </View>
+      </View>
+    </LinearGradient>
+  );
+};
+
+const styles = EStyleSheet.create({
+  wrapper: {
+    height: 70,
+    flexDirection: 'row',
+  },
+  mainView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '99%',
+    height: '100%',
+    margin: 10,
+    borderRadius: 10,
+  },
+  headerIcon: {
+    alignSelf: 'center',
+    marginLeft: 24,
+  },
+  headerTitle: {
+    color: '#fff',
+    // alignSelf: 'center',
+    fontSize: 20,
+    fontWeight: 500,
+  },
+  headerCancelButton: {
+    alignSelf: 'center',
+    fontSize: 12,
+    color: '#ffffff',
+    letterSpacing: 0,
+  },
+  headerSaveButton: {
+    alignSelf: 'center',
+    fontSize: 12,
+    letterSpacing: 0,
+  },
+  button: {
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginTop: '3rem',
+    marginBottom: '3rem',
+  },
+  linearGradient: {
+    width: '104rem',
+    borderRadius: '5rem',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginRight: 40,
+  },
+  linearGradientCancel: {
+    width: '104rem',
+    borderRadius: '5rem',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginLeft: 'auto',
+    marginRight: 12,
+  },
+  animatedMainView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 0,
+    height: '8.75%',
+    marginTop: 9,
+  },
+  tabView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: '10%',
+  },
+  tab: {
+    color: '#909195',
+    textTransform: 'capitalize',
+    paddingBottom: 6,
+  },
+  selectedTabHighlighter: {
+    height: 3,
+    backgroundColor: '#F39C26',
+    borderRadius: 3,
+  },
+  selectedTab: {
+    textTransform: 'capitalize',
+    paddingBottom: 6,
+  },
+  headerContainer: {
+    flexDirection: 'column',
+    justifyContent: 'flex-start',
+    marginLeft: 10,
+  },
+});

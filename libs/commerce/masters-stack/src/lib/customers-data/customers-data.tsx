@@ -47,10 +47,12 @@ interface CustomerListProps {
   setColumnConfig: (key: ColumnKey, value: boolean) => void;
   showPlaceOrderColumn?: boolean;
   isCfaOrdersToManualOrderFlow?: boolean;
-  isLedgerFlow?:boolean;
+  isLedgerFlow?: boolean;
   setIsCustomerDetailsDrawerOpen?: (value: boolean) => void;
   setSelectedId?: (value: string) => void;
-  createReturnType?: string;
+  isCfaReturnsToManualOrUploadReturnFlow?: boolean;
+  setOpenSelectionModal?: (value: boolean) => void;
+  setCreateReturnType?: (value: string) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -62,7 +64,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   isLedgerFlow,
   setIsCustomerDetailsDrawerOpen,
   setSelectedId,
-  createReturnType,
+  isCfaReturnsToManualOrUploadReturnFlow,
+  setOpenSelectionModal,
+  setCreateReturnType
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
@@ -83,7 +87,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const navigateTo = useNavigate();
-  const location  = useLocation();
+  const location = useLocation();
   const showPopupUser = (item: CustomerData) => {
     const id = item?.id;
     const invitedUser = item?.id;
@@ -465,12 +469,36 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   name: item.name ?? '',
                 })
               );
-              navigateFunctions.navigateToCustomerCreateManualReturn();
+              setCreateReturnType && setCreateReturnType('manual')
+              setOpenSelectionModal && setOpenSelectionModal(true);
+            },
+          },
+          {
+            icon: (
+              <CustomSvg
+                svg={SVGS.UploadIcon}
+                colors={{ fill: theme.text.primary }}
+              />
+            ),
+            text: 'Upload Return',
+            action: () => {
+              dispatch(
+                updateSelectedCustomerDetails({
+                  id: item.id,
+                  name: item.name ?? '',
+                })
+              );
+              setCreateReturnType && setCreateReturnType('upload')
+              setOpenSelectionModal && setOpenSelectionModal(true);
             },
           },
         ],
         placeOrder: {
-          title: isLedgerFlow ? 'Go to Ledger' :'Place Order',
+          title: isLedgerFlow
+            ? 'Go to Ledger'
+            : isCfaReturnsToManualOrUploadReturnFlow
+            ? 'Place Return'
+            : 'Place Order',
           image: (
             <Icon
               type="font-awesome5"
@@ -487,16 +515,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 name: item.name ?? '',
               })
             );
-            if(isLedgerFlow) {
+            if (isLedgerFlow) {
               navigateTo(`${location.pathname}/${item.id}`);
               return;
             }
-            if (createReturnType === 'manual') {
-              navigateFunctions.navigateToCustomerCreateManualReturn();
+            if (isCfaReturnsToManualOrUploadReturnFlow) {
+              setOpenSelectionModal && setOpenSelectionModal(true);
             } else if (isCfaOrdersToManualOrderFlow) {
               navigateFunctions.navigateToCustomersManualOrder();
-            } else if (createReturnType === 'upload') {
-              navigateFunctions.navigateToCustomerCreateUploadReturn();
             } else {
               navigateFunctions.navigateToCustomersUploadOrder();
             }

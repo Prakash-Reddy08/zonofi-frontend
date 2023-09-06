@@ -293,7 +293,7 @@ export const customersApi = Api.injectEndpoints({
           url: `invoiceservice/partyaccountbook/list/download`,
           method: 'GET',
           params: params,
-          body: { responseType: 'arraybuffer' },
+          responseHandler: (response) => response.arrayBuffer()
         };
       },
     }),
@@ -345,12 +345,12 @@ export const customersApi = Api.injectEndpoints({
     }),
     searchCustomer: builder.query<
       CustomerSearchResponse,
-      { workspaceId: string; inviteId: string; includeInactive: boolean }
+      { workspaceId: string; inviteId: string; includeInactive: boolean, includeCFA: boolean }
     >({
       query(arg) {
         return {
           url: `customer/search/${arg.workspaceId}`,
-          params: { inviteId: arg.inviteId, includeInactive: arg.includeInactive },
+          params: { inviteId: arg.inviteId, includeInactive: arg.includeInactive, includeCFA: arg.includeCFA },
           method: 'GET',
         };
       },

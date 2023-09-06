@@ -122,14 +122,14 @@ export const ordersApi = Api.injectEndpoints({
                   key: ListInputItemOptions.cfaCustomers,
                 })
               );
-              const statusObject = response.data.status;
-              const statusInputItems = Object.entries(statusObject).map(
-                ([value, id]) => ({
-                  id,
-                  value,
+              const statuses = response.data.status;
+              const statusInputItems = statuses.map((value) => {
+                return {
+                  id: value?.status,
+                  value: value?.status,
                   selected: false,
-                })
-              );
+                }
+              });
               dispatch(
                 addListInputItems({
                   inputItems: statusInputItems,
@@ -554,11 +554,11 @@ export const ordersApi = Api.injectEndpoints({
     }),
     downloadOrderDetails: builder.query<
       string,
-      { orderId: string; workspaceId: string }
+      { orderId: string; workspaceId: string; customerId: string }
     >({
       query(args) {
         return {
-          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV`,
+          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV&customerId=${args.customerId}`,
           method: 'GET',
           responseHandler: (response) => response.text(),
         };
@@ -618,5 +618,5 @@ export const {
   useLazyDownloadOrderDetailsQuery,
   useDownloadOrderInvoiceMutation,
   useLazyDownloadOrderDataQuery,
-  useCreateTicketForUnmappedMutation
+  useCreateTicketForUnmappedMutation,
 } = ordersApi;

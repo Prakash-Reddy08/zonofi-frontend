@@ -3,12 +3,11 @@ import {
   getFormattedAmount,
   LinearGradientCard,
   LoadingSpinner,
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   ThemeContext,
   getSelectedFilterIds,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -26,6 +25,8 @@ import {
   getSearchKey,
   POLines,
   updateSearchKey,
+  PoFile,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -65,22 +66,23 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
 
   const [fetch, response] = useGetTrackPODetailsMutation();
-  const [fetchSearch, responseSearch] = useGetTrackPODetailsMutation();
   const [download, downloadResponse] = useLazyDownloadPODetailsQuery();
   const searchKey = useAppSelector(getSearchKey);
-  const [showSearchCard, setShowSearchCard] = useState(true);
 
+  const [filteredData, setFilteredData] = useState<POLines[]>([]);
   const [filterEmpty, setFilterEmpty] = useState(false);
   const poFileId = location?.pathname?.split('/')[6];
 
   const goBack = () => {
-    dispatch(updateHeaderVisible(true));
-    navigate(
-      CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(selectedPrincipalName),
-      {
-        state: { selectedTab: selectedTab },
-      }
-    );
+    if (loggedInUserType === 'distributor') {
+      navigate(CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path, {
+        state: location.state,
+      });
+    } else if (loggedInUserType === 'principal') {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST, {
+        state: location.state,
+      });
+    }
   };
 
   const currentTheme = useContext(ThemeContext);
@@ -120,6 +122,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (workspaceId && poFileId) {
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
       fetch({
         workspaceId: workspaceId,
         body: {
@@ -172,6 +176,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (!_.isEmpty(response?.data?.lines)) {
+      setFilteredData(response?.data?.lines);
       setFilterEmpty(false);
     } else {
       setFilterEmpty(true);
@@ -187,55 +192,31 @@ export const PoOrderDetailsScreen: React.FC = () => {
     return () => {
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
     };
   }, []);
 
-  const cancelSearch = () => {
-    const params = {
-      workspaceId: workspaceId,
-      body: {
-        pofileId: poFileId,
-        includeInvoice: true,
-        includePromotion: true,
-        includeTax: true,
-        searchKey: '',
-      },
-    };
-    fetch(params);
-  };
-
-  const getPODetailsSearch = (eventType: string) => {
-    const params = {
-      workspaceId: workspaceId,
-      body: {
-        pofileId: poFileId,
-        includeInvoice: true,
-        includePromotion: true,
-        includeTax: true,
-        searchKey,
-      },
-    };
-    if (eventType === 'searchTerm') {
-      console.log('fetch Search Term');
-      fetchSearch(params);
-    } else {
-      fetch(params);
-    }
-  };
-
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    getPODetailsSearch('keyEnter');
-  };
-
   useEffect(() => {
-    if (searchKey) {
-      setShowSearchCard(true);
-      getPODetailsSearch('searchTerm');
+    if (searchKey.length !== 0) {
+      let searchTerm = searchKey?.toLowerCase();
+      setFilteredData(
+        response?.data?.lines?.filter((item) => {
+          return (
+            item?.productVariant?.sku?.toLowerCase().includes(searchTerm) ||
+            item?.productVariant?.translations[0]?.name
+              ?.toLowerCase()
+              .includes(searchTerm) ||
+            item?.refOrderNumberL?.toLowerCase().includes(searchTerm) ||
+            item?.erpOrderNumber?.toLowerCase().includes(searchTerm)
+          );
+        })
+      );
+    } else {
+      setFilteredData(response?.data?.lines);
     }
   }, [searchKey]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (downloadResponse?.isSuccess) {
       const blob = new Blob([downloadResponse?.data], { type: 'text/csv' });
       const filename = `${response?.data?.pofileId}.csv`;
@@ -339,22 +320,24 @@ export const PoOrderDetailsScreen: React.FC = () => {
               }}
               search={{
                 renderSearchCard: renderSearchCard,
-                searchData: responseSearch?.data?.lines ?? [],
-                handleKeyEnter: handleKeyEnter,
-                showSearchCard: showSearchCard,
-                onCancelSearch: cancelSearch,
-                isLoading: responseSearch?.isLoading,
+                searchData: [],
+                handleKeyEnter: () => {},
+                showSearchCard: false,
+                isLoading: false,
+                onCancelSearch: () => dispatch(updateSearchKey('')),
+                placeholderText:
+                  'Search by SKU, CO Number, Product Title and Order Number',
               }}
             />
             <AppliedSmartFilterView />
-            {!_.isEmpty(response?.data?.lines) ? (
+            {!_.isEmpty(filteredData) ? (
               <PoOrderDetailsList
+                data={filteredData}
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
                 columnConfig={columnConfig}
                 handleNavigate={handleNavigate}
-                data={response?.data?.lines ?? []}
                 setIsOpen={setIsOpen}
                 setSelectedProductId={setSelectedProductId}
               />

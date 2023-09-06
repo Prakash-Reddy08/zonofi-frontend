@@ -4,7 +4,6 @@ import {
   CfaSelectionModal,
   CommonHeaderButtonDropdown,
   ReturnsAllList,
-  ReturnsDraftsList,
   SummaryCardHeader,
   ReturnorderSearchCard,
 } from '@zonofi/commerce-masters-stack';
@@ -38,6 +37,9 @@ import {
   updateAppliedFilters,
   getCreateReturnFromHome,
   updateCreateReturnFromHome,
+  updateSelectedCfa,
+  updateSelectedHeadDivision,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -101,6 +103,18 @@ export const ReturnsScreen: React.FC = () => {
   const [eventType, setEventType] = useState('');
 
   const returnsAllColumnConfig = UseTableConfigSelector('Returns');
+  const returnsDraftConfig = useAppSelector(
+    getConfigByTableKey('returnsDraft')
+  );
+
+  // console.log(returnsAllColumnConfig, returnsDraftConfig, 'testtahbdbad');
+  // let columnsConfig;
+  // if (selectedTab === 1) {
+  //   columnsConfig = returnsDraftConfig;
+  // } else {
+  //   columnsConfig = returnsAllColumnConfig;
+  // }
+
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const createReturnFromHome = useAppSelector(getCreateReturnFromHome);
   const isLoading = useMemo(
@@ -218,12 +232,12 @@ export const ReturnsScreen: React.FC = () => {
     },
     {
       heading: 'Pending To Receive',
-      value: getFormattedAmount(response?.data?.pendingToReceive || 0),
+      value: getFormattedAmount(response?.data?.pendingToRecieve || 0),
       color: '#4481B4',
     },
     {
       heading: 'Credit Received',
-      value: getFormattedAmount(response?.data?.creditReceived || 0),
+      value: getFormattedAmount(response?.data?.creditRecieved || 0),
       color: '#4F9E52',
     },
   ];
@@ -283,6 +297,13 @@ export const ReturnsScreen: React.FC = () => {
         ListInputItemOptions.returnStatus
       );
 
+      const selectedStatusNew = selectedStatus.map((element, index) => {
+        if (element === 'ACKNOWLEDGED BY CFA') {
+          return 'APPROVED';
+        } else {
+          return element;
+        }
+      });
       const filters = {
         ...(selectedTab === 1
           ? {
@@ -293,7 +314,7 @@ export const ReturnsScreen: React.FC = () => {
           ? { importSources: selectedImportSources }
           : {}),
         ...(selectedCfa.length > 0 ? { cfaIds: selectedCfa } : {}),
-        ...(selectedStatus.length > 0 ? { status: selectedStatus } : {}),
+        ...(selectedStatusNew.length > 0 ? { status: selectedStatusNew } : {}),
       };
 
       const body = {
@@ -431,6 +452,11 @@ export const ReturnsScreen: React.FC = () => {
     ...CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.permissions,
   ]);
 
+  useEffect(() => {
+    dispatch(updateSelectedCfa({ id: '', name: '' }));
+    dispatch(updateSelectedHeadDivision({ id: '', name: '' }));
+  }, []);
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       {!cfaView ? (
@@ -539,36 +565,15 @@ export const ReturnsScreen: React.FC = () => {
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
             </View>
-          ) : selectedTab === 0 ? (
-            !_.isEmpty(allReturns?.returnOrders) ? (
-              <ReturnsAllList
-                data={allReturns?.returnOrders}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                columnConfig={returnsAllColumnConfig}
-                handleNavigate={handleNavigate}
-              />
-            ) : (
-              <EmptyView
-                image={SVGS.NoProducts}
-                header={
-                  isSearchShow
-                    ? 'No matching Returns for the applied filter.'
-                    : !filterEmpty
-                    ? 'You are yet to submit any returns, to file returns please click on return order.'
-                    : 'No matching returns for the applied filter.'
-                }
-                subHeader={''}
-              />
-            )
           ) : !_.isEmpty(allReturns?.returnOrders) ? (
-            <ReturnsDraftsList
+            <ReturnsAllList
               data={allReturns?.returnOrders}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={returnsAllColumnConfig}
+              columnConfig={
+                selectedTab === 1 ? returnsDraftConfig : returnsAllColumnConfig
+              }
               handleNavigate={handleNavigate}
             />
           ) : (
@@ -576,10 +581,10 @@ export const ReturnsScreen: React.FC = () => {
               image={SVGS.NoProducts}
               header={
                 isSearchShow
-                  ? 'No matching Drafts for the applied filter.'
-                  : !filterEmptyDraft
+                  ? 'No matching Returns for the applied filter.'
+                  : !filterEmpty
                   ? 'You are yet to submit any returns, to file returns please click on return order.'
-                  : 'No matching drafts for the applied filter.'
+                  : 'No matching returns for the applied filter.'
               }
               subHeader={''}
             />
@@ -591,6 +596,8 @@ export const ReturnsScreen: React.FC = () => {
         onClose={() => [
           setOpenSelectionModal(false),
           dispatch(updateCreateReturnFromHome(false)),
+          dispatch(updateSelectedCfa({ id: '', name: '' })),
+          dispatch(updateSelectedHeadDivision({ id: '', name: '' })),
         ]}
         onSubmit={() => {
           if (postSelectionNavigateTo === 'manual') {

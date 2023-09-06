@@ -10,9 +10,14 @@ import {
   loginOnBehalfRequest,
   UserTokens,
   UserSendOtpRequest,
+  UserSubscriptionResponse,
+  UserSubscriptionRequest,
   UserPermissionsResponse,
   UserPermissionsRequest,
+  SubscriptionRequest,
+  SubscriptionResponse,
 } from './model';
+import { updateUserRoles } from './slice';
 
 export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -36,21 +41,23 @@ export const userApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
-            setTimeout(() => {
-              if (!_.isEmpty(response?.data?.workspaceRoles)) {
-                dispatch(
-                  userApi.endpoints.getUserPermissions.initiate({
-                    roleSlugs: response?.data?.workspaceRoles || [],
-                  })
-                );
-              } else {
-                dispatch(
-                  userApi.endpoints.getUserPermissions.initiate({
-                    roleSlugs: response?.data?.workspaceRoles || [],
-                  })
-                );
-              }
-            }, 0);
+            response?.data?.workspaceRoles &&
+              dispatch(updateUserRoles(response?.data?.workspaceRoles));
+            // setTimeout(() => {
+            //   if (!_.isEmpty(response?.data?.workspaceRoles)) {
+            //     dispatch(
+            //       userApi.endpoints.getUserPermissions.initiate({
+            //         roleSlugs: response?.data?.workspaceRoles || [],
+            //       })
+            //     );
+            //   } else {
+            //     dispatch(
+            //       userApi.endpoints.getUserPermissions.initiate({
+            //         roleSlugs: response?.data?.workspaceRoles || [],
+            //       })
+            //     );
+            //   }
+            // }, 0);
           })
           .catch((x) => {
             console.error(x);
@@ -126,6 +133,26 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    userSubscription: build.query<
+      UserSubscriptionResponse[],
+      UserSubscriptionRequest
+    >({
+      query(arg) {
+        return {
+          url: `app/list/${arg.workspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    subscribeApp: build.mutation<SubscriptionResponse, SubscriptionRequest>({
+      query(arg) {
+        return {
+          url: `apps/subscribe/${arg.workspaceId}`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
     logout: build.mutation<any, void>({
       query() {
         return { url: 'logout', method: 'PUT' };
@@ -146,5 +173,7 @@ export const {
   useRegenerateTokenMutation,
   useUserSendOtpMutation,
   useLogoutMutation,
+  useLazyUserSubscriptionQuery,
   useGetUserPermissionsMutation,
+  useSubscribeAppMutation,
 } = userApi;

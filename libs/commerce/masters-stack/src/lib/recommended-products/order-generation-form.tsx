@@ -137,13 +137,18 @@ export const OrderGenerationForm = ({
         })) ?? []
       );
 
-      setDivisionList(
+      let temp =
         getUserInfoResponse.data?.customerCFADivisions
           ?.flatMap((cfa) => cfa.divisions)
           .map((division) => ({
             id: division.id,
             mainText: division.name,
-          })) ?? []
+          })) ?? [];
+
+      setDivisionList(
+        Object.values(
+          temp.reduce((acc, obj) => ({ ...acc, [obj.id]: obj }), {})
+        ) ?? []
       );
     }
   }, [getUserInfoResponse]);
@@ -190,6 +195,9 @@ export const OrderGenerationForm = ({
           <InputField
             labelStyle={{
               backgroundColor: '#F1EFE6',
+              fontSize: 16,
+              ...theme.fontConfig.bold,
+              color: colors.eerieBlack.teritiary,
             }}
             label="Qty Multiplier*"
             initialValue={qtyMultiplier}
@@ -197,6 +205,9 @@ export const OrderGenerationForm = ({
             inputHeight={38}
             isPadding={false}
             IconComponent={<QtyMultiplierPopup />}
+            textStyle={{
+              fontSize: 16,
+            }}
           />
         </View>
         <Divider
@@ -257,15 +268,17 @@ export const OrderGenerationForm = ({
               : colors.white.color,
           },
         ]}
-        outerStyle={{
-          width: '10%',
-        }}
+        outerStyle={
+          {
+            // width: 200,
+          }
+        }
         style={{
           alignItems: 'center',
           justifyContent: 'center',
           height: 50,
-          marginRight:10,
-          // width: 168,
+          // marginRight: 10,
+          width: 170,
           borderRadius: 6,
         }}
       />

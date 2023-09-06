@@ -57,18 +57,19 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
     {
       id: 'totalFreeItems',
       header: Strings.TOTAL_FREE_ITEMS,
-      value: summary?.totalFreeItems ?? 0,
+      value: summary?.totalFreeQuantity ?? 0,
     },
     {
       id: 'totalOrderValue',
       header: Strings.TOTAL_ORDER_VALUE,
       value: getFormattedAmount(summary?.totalOrderValue),
       marked: cartType === 'unified' ? 'left' : undefined,
+      bold: true
     },
     {
       id: 'schemeSavings',
       header:
-        cartType === 'unified'
+        cartType === 'unified' || isRecommended
           ? Strings.SCHEME_SAVINGS
           : Strings.SCHEME_SAVINGS.slice(4),
       value: getFormattedAmount(summary?.totalDiscount),
@@ -83,22 +84,24 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           ? summary?.totalOrderValue - summary?.totalDiscount
           : 0
       ),
+      bold: true
     },
     {
       id: 'taxAdded',
-      header: cartType === 'unified' ? Strings.TAX_ADDED : 'Tax (GST)',
+      header: cartType === 'unified' || isRecommended ? Strings.TAX_ADDED : 'Tax (GST)',
       value: getFormattedAmount(summary?.totalTax),
+      bold: true
     },
     {
       id: 'netOrderValue',
       header:
-        cartType === 'unified'
+        cartType === 'unified' || isRecommended
           ? Strings.NET_ORDER_VALUE_EQUALS
           : Strings.NET_ORDER_VALUE_EQUALS.slice(4),
       value: getFormattedAmount(
         (summary?.totalOrderValue ?? 0) +
-          (summary?.totalTax ?? 0) -
-          (summary?.totalDiscount ?? 0)
+        (summary?.totalTax ?? 0) -
+        (summary?.totalDiscount ?? 0)
       ),
       bold: true,
       color: colors.mariGold.primary,
@@ -264,23 +267,23 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         },
         isRecommended && {
           paddingLeft: 10,
-          paddingRight: 25,
+          paddingRight: 15,
           backgroundColor: theme.table.linearGradient.primary,
         },
       ]}
     >
       {summaryData.map((item, index) =>
         isRecommended ||
-        cartType === 'unified' ||
-        (cartType === 'mini' && miniCartData.includes(item.id))
+          cartType === 'unified' ||
+          (cartType === 'mini' && miniCartData.includes(item.id))
           ? displayData(
-              index,
-              item.header,
-              item.value,
-              item.color,
-              item.bold,
-              item.marked
-            )
+            index,
+            item.header,
+            item.value,
+            item.color,
+            item.bold,
+            item.marked
+          )
           : null
       )}
       {cartType === 'unified' && (

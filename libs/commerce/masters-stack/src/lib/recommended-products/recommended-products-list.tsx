@@ -51,8 +51,8 @@ interface Props {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   error: any;
   selectedCfa: DropDownOptions | undefined;
-  sortDirection:string;
-  setSortDirection:Dispatch<SetStateAction<string>>;
+  sortDirection: string;
+  setSortDirection: Dispatch<SetStateAction<string>>;
 }
 
 const getErrorMessage = (errorMessage: string | undefined) => {
@@ -82,20 +82,22 @@ const SkuCodeAndProductTitleCell = ({
   return (
     <View style={styles.productTitleContainer}>
       <View style={{ flexDirection: 'row' }}>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           onPress={() => {
             navigate();
           }}
-        >
+        > */}
+        <View>
           <Text
             style={{
               color: theme.table.underline,
-              textDecorationLine: 'underline',
+              // textDecorationLine: 'underline',
             }}
           >
             {skuCode}
           </Text>
-        </TouchableOpacity>
+        </View>
+        {/* </TouchableOpacity> */}
         {adjustments && (
           <OfferTooltip
             promotionId={adjustments?.[0]?.promotionId}
@@ -133,7 +135,6 @@ export const RecommendedProductsList: React.FC<Props> = ({
   sortDirection,
   setSortDirection,
 }) => {
-
   const { theme } = useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const RecommendedQntyCell = ({
@@ -282,7 +283,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
               productTitle={product.productTitle}
               adjustments={product.adjustments}
               navigate={() => {
-                onOpenDrawer(product.productVariantId);
+                // onOpenDrawer(product.productVariantId);
               }}
             />
           ),
@@ -290,7 +291,9 @@ export const RecommendedProductsList: React.FC<Props> = ({
         savings: product?.adjustments ? (
           <View>
             <Text style={{ color: '#4F9E52', textAlign: 'right' }}>
-              {getFormattedAmount(Number(product?.adjustments?.[0]?.lineDiscount)/100)}
+              {getFormattedAmount(
+                Number(product?.adjustments?.[0]?.lineDiscount) / 100
+              )}
             </Text>
             <Text
               style={[
@@ -376,12 +379,16 @@ export const RecommendedProductsList: React.FC<Props> = ({
         data={getRowCellDataMap(data) ?? []}
         columns={columns}
       />
-      {!isError && !isLoading && !isUninitialized && !isProductsReset && isEmpty(data) && (
-        <EmptyView
-          image={SVGS.NoProducts}
-          header={'No Recommended Products Found'}
-        />
-      )}
+      {!isError &&
+        !isLoading &&
+        !isUninitialized &&
+        !isProductsReset &&
+        isEmpty(data) && (
+          <EmptyView
+            image={SVGS.NoProducts}
+            header={'No Recommended Products Found'}
+          />
+        )}
       {isLoading && isEmpty(data) && (
         <EmptyView
           icon={

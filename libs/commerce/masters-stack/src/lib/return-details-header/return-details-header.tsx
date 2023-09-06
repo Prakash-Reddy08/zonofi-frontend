@@ -26,6 +26,7 @@ import {
   UpdateReturnLine,
   ReturnOrderLine,
   FetchReturnOrderDetailsResponse,
+  updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
@@ -81,6 +82,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [deleteWarning, setDeleteWarning] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
   const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+  const [confirmation, setConfirmation] = useState<{
+    message: string;
+    function: () => void;
+  }>({ message: '', function: () => setOpenConfirmationModal(false) });
 
   const [createReturn, createResponse] = useCreateReturnMutation();
   const [deleteReturn, deleteResponse] = useDeleteReturnMutation();
@@ -97,12 +102,35 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     [createResponse?.data?.returnOrder?.refOrderNumber, refNumber]
   );
 
+  const hasDuplicates = () => {
+    if (!isCfa) {
+      return false;
+    }
+    let temp: CreateReturnData[] = [];
+    returnLines?.forEach((item) => {
+      const { status, returnType, selectedBatch, deleted } = item;
+      const found = temp?.filter(
+        (x) =>
+          !deleted &&
+          x.selectedBatch.id === selectedBatch.id &&
+          x.status === status &&
+          x.returnType === returnType
+      );
+      if (found?.length === 0) {
+        temp = [...temp, item];
+      }
+    });
+    return temp.length !== returnLines.length;
+  };
+
   const disableButton =
     _.isEmpty(returnLines) ||
     returnLines.every((x) => x.deleted) ||
-    returnLines.some((x) => !x.deleted && x.quantity === 0);
+    returnLines.some((x) => !x.deleted && x.quantity === 0) ||
+    hasDuplicates();
 
   const onUpdate = (status: string) => {
+    console.log('onUpdate', returnLines, 'when updating');
     const lines = returnLines?.map((item) => {
       let temp: UpdateReturnLine = {
         quantity: item?.quantity || 0,
@@ -121,6 +149,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         batchCode: item.selectedBatch?.batchCode,
         productVariantId: item?.productVariant.id,
         batchId: item.selectedBatch.id,
+        invoiceNumber: item?.selectedInvoice?.invoiceNumber,
       };
       if (item.comments?.length) {
         temp = { ...temp, comments: item.comments };
@@ -130,7 +159,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       }
       return temp;
     });
-    const newLines = lines.filter((x) => !x.returnOrderLineId).reverse();
+    const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
     updateReturn({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -166,7 +195,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       }
       return temp;
     });
-    const newLines = lines.filter((x) => !x.returnOrderLineId).reverse();
+    const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
     let payload: any = {
       sellerWorkspace: selectedPrincipal?.sellerId,
@@ -224,8 +253,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   }, [submitResponse]);
 
-    useEffect(() => {
-    if (updateResponse.isSuccess) {
+  useEffect(() => {
+    if (
+      updateResponse.isSuccess &&
+      updateResponse?.data?.returnOrder?.status === 'APPROVED'
+    ) {
       dispatch(
         showToast({
           message: `Return ${updateResponse?.data?.returnOrder?.refOrderNumber?.toString()} Approved successfully...`,
@@ -284,6 +316,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       updateLines && updateLines(updateResponse.data?.returnOrder?.lines);
       updateDetails && updateDetails(updateResponse.data?.returnOrder);
       setIsEdit && setIsEdit(false);
+      dispatch(
+        updateSelectedCustomerDetails({
+          id: '',
+          name: '',
+        })
+      );
     }
   }, [updateResponse]);
 
@@ -438,7 +476,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                   'Approve Return',
                   colors.middleGreen.color,
                   false,
-                  () => onUpdate('APPROVED'),
+                  () => onConfirmation('approve'),
                   updateResponse?.isLoading
                 )}
               </>
@@ -481,7 +519,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                   'Submit Return',
                   colors.apple.color,
                   false,
-                  onSubmit,
+                  () => onConfirmation('submit'),
                   submitResponse?.isLoading
                 )}
               </>
@@ -494,19 +532,55 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   };
 
+  const onConfirmation = (type: string) => {
+    switch (type) {
+      case 'goBack':
+        setConfirmation({
+          message: `Return order will not be saved as draft. Are you sure you want to go back?`,
+          function: goBack,
+        });
+        break;
+      case 'submit':
+        setConfirmation({
+          message: `Do you want to create a RO for products with mapped batch?`,
+          function: onSubmit,
+        });
+        break;
+      case 'approve':
+        setConfirmation({
+          message: `Do you want to approve the RO #${refOrderNumber}?`,
+          function: () => onUpdate('APPROVED'),
+        });
+        break;
+      default:
+        break;
+    }
+    setOpenConfirmationModal(true);
+  };
+
   const onBackPress = () => {
+    dispatch(
+      updateSelectedCustomerDetails({
+        id: '',
+        name: '',
+      })
+    );
     if (
       returnId === 0 &&
       !_.isEmpty(returnLines) &&
       !returnLines?.some((x) => x?.quantity === 0)
     ) {
-      setOpenConfirmationModal(true);
+      onConfirmation('goBack');
+    } else if (
+      returnId === 0 &&
+      !_.isEmpty(returnLines) &&
+      returnLines?.some((x) => x?.quantity === 0)
+    ) {
+      onConfirmation('goBack');
     } else {
       goBack();
     }
   };
-
-  const confirmMessage = `Return order will be not be saved as draft. Are you sure you want to go back?`;
 
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
@@ -557,9 +631,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       <ConfirmationModal
         open={openConfirmationModal}
         onClose={() => setOpenConfirmationModal(false)}
-        onCheckout={goBack}
+        onCheckout={() => {
+          setOpenConfirmationModal(false);
+          confirmation?.function();
+        }}
         isLoading={false}
-        confirmMessage={<Text>{confirmMessage}</Text>}
+        confirmMessage={<Text>{confirmation?.message}</Text>}
       />
       <DeleteWarningModal
         open={deleteWarning}

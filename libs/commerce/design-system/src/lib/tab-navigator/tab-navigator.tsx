@@ -7,6 +7,7 @@ export interface TabNavigatorProps {
   TabList: TabBarItem[];
   setSelectedTab?: (id: number) => void;
   separator?: JSX.Element;
+  selectedTab?: number;
 }
 
 export interface TabBarItem {
@@ -18,10 +19,11 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({
   TabList,
   setSelectedTab,
   separator,
+  selectedTab
 }) => {
   const tabs = TabList.length === 0 ? 1 : TabList.length;
   const TAB_SIZE = 100 / tabs + 1;
-  const [selectedId, setSelectedId] = useState(0);
+  const [selectedId, setSelectedId] = useState(selectedTab ?? 0);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (

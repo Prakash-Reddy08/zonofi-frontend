@@ -8,12 +8,17 @@ import {
   ImportLayout,
   SentTeamInviteListLayout,
   SettingsLayout,
+  AppsSubscriptionLayout
 } from '../../../screens';
 
 const settingsRoutes = [
   {
     value: ALL_ROUTES.FIRM_DETAILS.path,
     element: SettingsLayout,
+  },
+  {
+    value: ALL_ROUTES.CONFIGURATIONS.path,
+    element: AppsSubscriptionLayout,
   },
   {
     value: ALL_ROUTES.CREDENTIALS.path,

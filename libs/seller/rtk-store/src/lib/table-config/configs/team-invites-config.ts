@@ -13,5 +13,9 @@ export const teamInvitesConfig: Record<TeamInvitesColumnKey, ColumnConfig> = {
   divisionsCFALocation: {
     name: 'Divisions / CFA Location',
     isComponent: true
+  },
+  status: {
+    name: 'Status',
+    isComponent: true
   }
 };

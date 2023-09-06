@@ -19,9 +19,19 @@ export interface Division {
   stateId: any;
   numberOfCustomer: number;
   state?: DivisionState;
-  headDivision: { name: string; code: string };
+  headDivision?: HeadDivisionItem;
 }
 
+interface HeadDivisionItem {
+  code: string;
+  createdDate: Date | null;
+  id: string;
+  isActive: boolean;
+  isDefault: boolean;
+  name: string;
+  updatedDate: string; // Assuming this is a date string
+  workspaceId: string;
+}
 export interface DivisionState {
   id: string;
   name: string;

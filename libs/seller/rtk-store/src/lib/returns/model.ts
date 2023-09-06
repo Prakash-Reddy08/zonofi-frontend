@@ -89,7 +89,7 @@ export interface BatchSearchRequest {
   productVariantIds: number[];
   customerId: string;
   doPartialSearch: boolean;
-  headDivisionId?: string;
+  headDivisionId: string;
 }
 
 export interface BatchSearchResponse {
@@ -104,6 +104,8 @@ export interface BatchSearchResponse {
   productVariantId?: number;
   productVariant?: ProductVariant;
   invoiceLines?: InvoiceLine[];
+  returnType?: string;
+  status?: string;
 }
 
 interface InvoiceLine {
@@ -158,8 +160,8 @@ export interface CreateReturnData {
   isChild?: boolean;
   isLastChild?: boolean;
   parentIndex?: number;
-  childIds?: string[];
-  headDivisionName?: string;
+  childIds?: (number | string)[];
+  error?: string;
 }
 
 export interface Comment {
@@ -198,6 +200,7 @@ export interface ReturnOrder {
   cfaName: string;
   refOrderNumber: string;
   erpOrderNumber: string;
+  custErpRONumber?: string;
   createdAt: string;
   updatedAt: string;
   skucount: number;
@@ -206,9 +209,11 @@ export interface ReturnOrder {
   importSource: string;
   lines: ReturnOrderLine[];
   customerName: string;
-  headDivisionCode?: null;
-  headDivisionId?: null;
-  headDivisionName?: null;
+  headDivisionCode?: string;
+  headDivisionId?: string;
+  headDivisionName?: string;
+  romdUploadStatus?: string;
+  freshdeskTicketId?: number | null;
 }
 
 export interface ReturnOrderLine {
@@ -248,8 +253,8 @@ interface ProductVariant {
 export interface FetchReturnOrdersResponse {
   totalSubmitted: number;
   pendingForApproval: number;
-  pendingToReceive: number;
-  creditReceived: number;
+  pendingToRecieve: number;
+  creditRecieved: number;
   returnOrders: ReturnOrder[];
   totalRecords: number;
   startRecord: number;
@@ -293,6 +298,8 @@ export interface FetchReturnOrderDetailsResponse {
   headDivisionCode?: string;
   headDivisionId?: string;
   headDivisionName?: string;
+  erpOrderNumber?: string;
+  custErpRONumber?: string;
 }
 
 export interface ReturnInvoiceLineSummary {
@@ -333,6 +340,7 @@ export interface UpdateReturnLine {
   returnOrderLineId?: number;
   batchId?: string;
   comments?: Comment[];
+  invoiceNumber?: string;
 }
 
 export interface UploadReturnFileRequest {
@@ -340,6 +348,7 @@ export interface UploadReturnFileRequest {
   importSource: string;
   parserType: string;
   cfaId: string;
+  headDivisionId?: string;
 }
 
 export interface UploadReturnFileResponse {

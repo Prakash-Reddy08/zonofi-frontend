@@ -2,13 +2,12 @@ import React, { useContext, useState } from 'react';
 import {
   TeamMember,
   UserType,
-  dispatch,
   getWorkspaceId,
-  showToast,
   useAppSelector,
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
+import { ToastType } from '@zonofi/seller-design-system';
 import { StyleSheet, View, Text, Image, TouchableOpacity } from 'react-native';
 import { pickImagesWeb } from '@zonofi/seller-utilities';
 import {
@@ -17,7 +16,6 @@ import {
   Button,
   fontConfig,
   colors,
-  ErrorVariants,
 } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import SelectDropDown from '../Settings/selectDropDown';
@@ -27,6 +25,8 @@ interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
   fetchTeams: () => void;
+  setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
+  setToast: (val: boolean) => void;
 }
 interface TeamDetails {
   fullName: string;
@@ -35,11 +35,17 @@ interface TeamDetails {
   role: string;
   type: UserType;
 }
+interface ToastObj {
+  title: ToastType;
+  message: string;
+}
 
 export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   teamMember,
   closeDrawer,
   fetchTeams,
+  setToastMessage,
+  setToast,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -53,21 +59,21 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const [updateTeamMember, updateTeamMemberResponse] =
     useUpdateTeamMemberInviteMutation();
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
-    fullName: teamMember.name,
-    mobileNumber: teamMember.mobile,
-    emailAdress: teamMember.email,
-    role: teamMember.userRole,
-    type: teamMember.userType,
+    fullName: teamMember?.name,
+    mobileNumber: teamMember?.mobile,
+    emailAdress: teamMember?.email,
+    role:
+      teamMember?.teamMemberRole?.length > 0
+        ? teamMember?.teamMemberRole[0]?.title
+        : '',
+    type: teamMember?.userType,
   });
+  const [isEmailEdit, setIsEmailEdit] = useState(false);
+  const [isMobileEdit, setIsMobileEdit] = useState(false);
   const userTypeOptions = ['CFA', 'Sales'];
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
   const pickImage = async () => {
     const media = await pickImagesWeb();
-    // if (setContentType) {
-    //   setContentType(`${media[0]?.mime}`);
-    // }
-    // setImages(media);
-    // onUpload(media);
   };
 
   React.useEffect(() => {
@@ -79,7 +85,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
 
   React.useEffect(() => {
     if (
-      teamDetails?.fullName?.length > 2 &&
+      teamDetails?.fullName?.length > 1 &&
       teamDetails.mobileNumber?.length >= 10 &&
       teamDetails.emailAdress?.length > 5 &&
       !_.isEmpty(teamDetails?.role) &&
@@ -100,12 +106,12 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       updateTeamMember({
         workspaceId,
         email: teamDetails?.emailAdress,
-        phone: `091${teamDetails?.mobileNumber}`,
+        phone: `${teamDetails?.mobileNumber}`,
         userType: teamDetails?.type,
         roleIds: [role],
+        inviteId: teamMember?.id,
         teamMemberDetails: {
           employeeName: teamDetails?.fullName,
-          employeeCode: teamMember?.employeeCode,
         },
       });
     }
@@ -114,14 +120,19 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   React.useEffect(() => {
     if (updateTeamMemberResponse?.data?.status === 'updated') {
       fetchTeams();
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Team updated successfully',
-          responseStatus: 'SUCCESS',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
+      setToastMessage({
+        message: 'Team updated successfully',
+        title: ToastType.SUCCESS,
+      });
+      setToast(true);
+      closeDrawer();
+    } else if (updateTeamMemberResponse?.error) {
+      setToastMessage({
+        //@ts-ignore
+        message: updateTeamMemberResponse?.error?.data?.message,
+        title: ToastType.ERROR,
+      });
+      setToast(true);
       closeDrawer();
     }
   }, [updateTeamMemberResponse]);
@@ -292,14 +303,14 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               styles.inputContainerStyle,
               {
                 width: '90%',
-                borderColor: isEdit ? theme.input.border : 'transparent',
+                borderColor: isMobileEdit ? theme.input.border : 'transparent',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               },
             ]}
             placeholderTextstyle={[
               styles.placeholderTextstyle,
               {
-                color: isEdit ? theme.input.placeHolder : '#808285',
+                color: isMobileEdit ? theme.input.placeHolder : '#808285',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               },
             ]}
@@ -311,7 +322,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             ]}
             // placeHolderText="Enter Mobile Number"
             title="Mobile Number"
-            disabled={!isEdit}
+            disabled={!isMobileEdit}
             editable={true}
             keyboardType="numeric"
             value={teamDetails?.mobileNumber ?? ''}
@@ -321,7 +332,9 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             titleActiveSize={14}
             titleInActiveSize={18}
           />
-          <Z_SVGS.PencilIcon />
+          <TouchableOpacity onPress={() => setIsMobileEdit(true)}>
+            <Z_SVGS.PencilIcon />
+          </TouchableOpacity>
         </View>
         <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
           <FloatingTextInput
@@ -329,14 +342,14 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               styles.inputContainerStyle,
               {
                 width: '90%',
-                borderColor: isEdit ? theme.input.border : 'transparent',
+                borderColor: isEmailEdit ? theme.input.border : 'transparent',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               },
             ]}
             placeholderTextstyle={[
               styles.placeholderTextstyle,
               {
-                color: isEdit ? theme.input.placeHolder : '#808285',
+                color: isEmailEdit ? theme.input.placeHolder : '#808285',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               },
             ]}
@@ -349,14 +362,16 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             // placeHolderText="Enter Email Address"
             title="Email Address"
             value={teamDetails?.emailAdress ?? ''}
-            disabled={!isEdit}
+            disabled={!isEmailEdit}
             onChangeText={(v) =>
               setTeamDetails({ ...teamDetails, emailAdress: v })
             }
             titleActiveSize={14}
             titleInActiveSize={18}
           />
-          <Z_SVGS.PencilIcon />
+          <TouchableOpacity onPress={() => setIsEmailEdit(true)}>
+            <Z_SVGS.PencilIcon />
+          </TouchableOpacity>
         </View>
       </View>
       <View style={styles.button}>

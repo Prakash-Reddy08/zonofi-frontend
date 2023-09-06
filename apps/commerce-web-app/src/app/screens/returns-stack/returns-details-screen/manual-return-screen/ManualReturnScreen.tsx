@@ -20,6 +20,7 @@ import {
   useGetProductsListMutation,
   ListInputItemOptions,
   getSelectedHeadDivision,
+  showToast,
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
@@ -30,6 +31,7 @@ import {
   Strings,
   AllReturnTypes,
   ReturnOrderLineStatusEnum,
+  ErrorVariants,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -46,6 +48,7 @@ interface ManualReturnScreenProps {
   updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
   goBack: () => void;
+  getReturnDetails: () => void;
 }
 
 export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
@@ -57,6 +60,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   updateDetails,
   updateLines,
   goBack,
+  getReturnDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -104,78 +108,70 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       .filter((x) => x.batches?.length < 2)
       .map((x) => x.productVariant.id);
     const allValues = new Set();
-    const newPvIds: number[] = pvIds.reduce((acc, x) => {
-      if (!isSearch || (!allPvIds.includes(x) && !acc.includes(x))) {
-        acc.push(x);
-      }
-      return acc;
-    }, []);
+
     let temp: CreateReturnData[] = returnLines;
-    if (newPvIds.length) {
+    if (pvIds.length) {
       const response = await search({
         ...payload,
-        productVariantIds: newPvIds,
+        productVariantIds: Array.from(new Set(pvIds)),
       }).unwrap();
 
       temp = response.reduce<CreateReturnData[]>((acc, item) => {
-        const { productVariantId, batchCode, invoiceLines, category } = item;
-        const index = acc.findIndex(
-          (x) => x.productVariant.id === productVariantId
-        );
+        const {
+          productVariantId,
+          batchCode,
+          invoiceLines,
+          category,
+          returnType,
+          status,
+        } = item;
 
-        if (index === -1) {
-          //index = acc.length;
-          const newReturnData: CreateReturnData = {
-            id: acc.length,
-            batches: [],
-            selectedBatch: item,
-            productVariant: {
-              id: productVariantId,
-              sku: item.productVariant.sku,
-              name: item.productVariant.skuName,
-            },
-            quantity: 0,
-            deleted: false,
-            selectedInvoice:
-              invoiceLines && !_.isEmpty(invoiceLines)
-                ? invoiceLines[0]
-                : undefined,
-            returnType: AllReturnTypes.NotSold,
-            status:
-              category === 'expired'
-                ? ReturnOrderLineStatusEnum.Accepted
-                : ReturnOrderLineStatusEnum.Rejected,
-          };
-
-          acc = [newReturnData, ...acc];
-        }
-
-        const curr = index === -1 ? acc[0] : acc[index];
-
-        if (curr.deleted) {
-          curr.deleted = false;
-        }
-        const existingBatches = new Set(curr.batches?.map((x) => x.id));
-        if (!existingBatches.has(item.id)) {
-          if (!curr.batches) {
-            curr.batches = [];
+        let tempAcc = acc.map((x) => {
+          if (x.productVariant.id === productVariantId) {
+            if (x.deleted) {
+              x.deleted = false;
+            }
+            const existingBatches = new Set(x.batches?.map((x) => x.id));
+            if (!existingBatches.has(item.id)) {
+              if (!x.batches) {
+                x.batches = [];
+              }
+              x.batches?.push(item);
+            }
+            if (
+              batchCode === x.selectedBatch.batchCode ||
+              searchKeys?.includes(batchCode.toLowerCase())
+            ) {
+              x.selectedBatch = item;
+              if (
+                !x.selectedInvoice &&
+                invoiceLines &&
+                !_.isEmpty(invoiceLines)
+              )
+                x.selectedInvoice = invoiceLines[0];
+              if (!x.returnType) {
+                if (returnType) {
+                  x.returnType = returnType;
+                } else {
+                  x.returnType = AllReturnTypes.NotSold;
+                }
+              }
+              if (!x.status) {
+                if (status) {
+                  x.status = status;
+                } else {
+                  x.status =
+                    category === 'expired'
+                      ? ReturnOrderLineStatusEnum.Accepted
+                      : ReturnOrderLineStatusEnum.Rejected;
+                }
+              }
+            }
           }
-          curr.batches?.push(item);
-        }
-        if (
-          batchCode === curr.selectedBatch.batchCode ||
-          searchKeys?.includes(batchCode.toLowerCase())
-        ) {
-          curr.selectedBatch = item;
-          if (invoiceLines && !_.isEmpty(invoiceLines) && !curr.selectedInvoice)
-            curr.selectedInvoice = invoiceLines[0];
-        }
-        if (index === -1) {
-          acc[0] = curr;
-        } else {
-          acc[index] = curr;
-        }
-        return acc;
+          return x;
+        });
+
+        return tempAcc;
       }, returnLines);
 
       setReturnLines(temp);
@@ -208,6 +204,152 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     setSearchLoading(false);
   };
 
+  const createReturnLine = async (newPvIds: number[]) => {
+    setSearchLoading(true);
+
+    const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
+    const allValues = new Set();
+
+    if (newPvIds.length) {
+      const response = await search({
+        ...payload,
+        productVariantIds: newPvIds,
+      }).unwrap();
+
+      //@ts-ignore
+      if (!Array.isArray(response) && response?.error) {
+        setShowSearchCard(!_.isEmpty(searchKeys));
+        setRemainingSearchKeys(searchKeys || []);
+        dispatch(updateSearchKeyList([]));
+        dispatch(
+          showToast({
+            canDisplay: true,
+            //@ts-ignore
+            message: response?.error,
+            responseStatus: 'WARNING',
+            type: ErrorVariants.WARNING,
+          })
+        );
+        setSearchLoading(false);
+        return;
+      }
+
+      let newLines: CreateReturnData[] = [];
+      let count = 0;
+
+      response.forEach((item) => {
+        const {
+          productVariantId,
+          batchCode,
+          invoiceLines,
+          category,
+          returnType,
+          status,
+        } = item;
+
+        if (
+          newLines.some((line) => line.productVariant.id === productVariantId)
+        ) {
+          let line = newLines?.find(
+            (line) => line.productVariant.id === productVariantId
+          );
+
+          line.batches.push(item);
+
+          if (searchKeys?.includes(batchCode.toLowerCase())) {
+            line.selectedBatch = item;
+            if (
+              !line.selectedInvoice &&
+              invoiceLines &&
+              !_.isEmpty(invoiceLines)
+            )
+              line.selectedInvoice = invoiceLines[0];
+            if (!line.returnType) {
+              if (returnType) {
+                line.returnType = returnType;
+              } else {
+                line.returnType = AllReturnTypes.NotSold;
+              }
+            }
+            if (!line.status) {
+              if (status) {
+                line.status = status;
+              } else {
+                line.status =
+                  category === 'expired'
+                    ? ReturnOrderLineStatusEnum.Accepted
+                    : ReturnOrderLineStatusEnum.Rejected;
+              }
+            }
+          }
+        } else {
+          const newReturnLine: CreateReturnData = {
+            id: returnLines.length + count++,
+            batches: [],
+            selectedBatch: item,
+            productVariant: {
+              id: productVariantId,
+              sku: item.productVariant.sku,
+              name: item.productVariant.skuName,
+            },
+            quantity: 0,
+            deleted: false,
+            selectedInvoice:
+              invoiceLines && !_.isEmpty(invoiceLines)
+                ? invoiceLines[0]
+                : undefined,
+          };
+
+          if (searchKeys?.includes(batchCode.toLowerCase())) {
+            newReturnLine.batches.push(item);
+            if (!newReturnLine.returnType) {
+              if (returnType) {
+                newReturnLine.returnType = returnType;
+              } else {
+                newReturnLine.returnType = AllReturnTypes.NotSold;
+              }
+            }
+            if (!newReturnLine.status) {
+              if (status) {
+                newReturnLine.status = status;
+              } else {
+                newReturnLine.status =
+                  category === 'expired'
+                    ? ReturnOrderLineStatusEnum.Accepted
+                    : ReturnOrderLineStatusEnum.Rejected;
+              }
+            }
+          }
+          newLines.push(newReturnLine);
+        }
+      });
+      setReturnLines([...newLines, ...returnLines]);
+
+      if (selectedCategory === 'batch') {
+        newLines.forEach((item) => {
+          item.batches?.forEach((batch) => {
+            const batchCode = batch?.batchCode?.toLowerCase();
+            if (batchCode) {
+              allValues.add(batchCode);
+            }
+          });
+        });
+      } else if (selectedCategory === 'product') {
+        newLines.forEach((item) => {
+          allValues.add(item.productVariant?.sku);
+        });
+      }
+
+      const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
+
+      setShowSearchCard(!_.isEmpty(remainingKeys));
+      setRemainingSearchKeys(remainingKeys || []);
+
+      dispatch(updateSearchKeyList([]));
+      setSearchLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (isEdit) {
       if (selectedPrincipal?.isCfa) {
@@ -220,8 +362,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             ).includes(x.status)
               ? x.status
               : x.selectedBatch.category === 'E'
-                ? ReturnOrderLineStatusEnum.Accepted
-                : ReturnOrderLineStatusEnum.Rejected,
+              ? ReturnOrderLineStatusEnum.Accepted
+              : ReturnOrderLineStatusEnum.Rejected,
           };
         });
         setReturnLines(temp);
@@ -232,6 +374,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   }, [isEdit]);
 
   const handleSearchEnter = async () => {
+    const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
     if (isEdit && !_.isEmpty(searchKeyList)) {
       let pvIds: number[] = [];
 
@@ -240,21 +383,41 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           ...payload,
           batchCodes: searchKeyList,
         }).unwrap();
+        //@ts-ignore
+        if (!Array.isArray(response) && response?.error) {
+          setShowSearchCard(!_.isEmpty(searchKeys));
+          setRemainingSearchKeys(searchKeys || []);
+          dispatch(updateSearchKeyList([]));
+          dispatch(
+            showToast({
+              canDisplay: true,
+              //@ts-ignore
+              message: response?.error,
+              responseStatus: 'WARNING',
+              type: ErrorVariants.WARNING,
+            })
+          );
+          return;
+        }
         pvIds = response.map(({ productVariantId }) => productVariantId);
       } else if (selectedCategory === 'product') {
+        let invalidSkus: string[] = [];
         const productPromises = searchKeyList.map(async (searchKey) => {
           const product = await fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
             params: { customerId: customerId },
             body: { skuCode: searchKey },
           }).unwrap();
-          if (product.products.length)
+          if (product.products.length !== 0) {
             return product.products[0].productVariants[0].id;
+          } else {
+            invalidSkus.push(searchKey);
+          }
         });
         pvIds = await Promise.all(productPromises);
       }
 
-      batchSearch(pvIds);
+      createReturnLine(pvIds);
     } else {
       let temp: CreateReturnData[] = [];
       const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
@@ -291,8 +454,9 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               color: theme.status.danger,
             }}
           >
-            {`These ${selectedCategory === 'batch' ? 'batches' : 'products'
-              } are not found:`}
+            {`These ${
+              selectedCategory === 'batch' ? 'batches' : 'products'
+            } are not found:`}
           </Text>
           {remainingSearchKeys?.map((item: string) => (
             <Tag style={theme.searchKeyTags} label={item} />
@@ -335,6 +499,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         status={returnDetails?.status || 'DRAFT'}
         createdByName={returnDetails?.createdByName || 'You'}
         createdAt={returnDetails?.createdAt ?? ''}
+        documentDate={returnDetails?.documentDate}
         source={returnDetails?.importSource ?? 'manual'}
         returnAmt={sum(
           returnLines
@@ -346,15 +511,25 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             )
         )}
         skuCount={
-          returnLines?.filter((x) => !x.deleted)?.length !== 0
-            ? returnLines?.filter((x) => !x.deleted)?.length.toString()
+          new Set(
+            returnLines
+              ?.filter((x) => !x.deleted)
+              ?.map((product) => product.productVariant.id)
+          ).size !== 0
+            ? new Set(
+                returnLines
+                  ?.filter((x) => !x.deleted)
+                  ?.map((product) => product.productVariant.id)
+              ).size.toString()
             : '-'
         }
         cfaName={returnDetails?.cfaName || selectedCfa?.name || '-'}
         customerName={
           returnDetails?.customerName || selectedCustomer?.name || '-'
         }
-        headDivisionName={returnDetails?.headDivisionName ?? '-'}
+        headDivisionName={
+          returnDetails?.headDivisionName || selectedHeadDivison?.name || '-'
+        }
       />
       <LinearGradientCard cardStyle={styles.cardContainer}>
         <View style={{ paddingHorizontal: 20 }}>
@@ -410,6 +585,9 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               setData={setReturnLines}
               isEdit={isEdit}
               customerId={customerId}
+              headDivisionId={
+                returnDetails?.headDivisionId || selectedHeadDivison?.id
+              }
             />
           )}
         </View>

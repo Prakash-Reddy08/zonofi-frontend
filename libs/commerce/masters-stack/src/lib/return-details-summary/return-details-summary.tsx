@@ -8,18 +8,18 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
-import HeaddivisionsTags from '../headdivisions-tags/headdivisions-tags';
+import { CustomEllipsis } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsSummaryProps {
   status: string;
-  erpOrderNumber?: string;
+  custErpRONumber?: string;
   createdByName?: string;
   createdAt?: string;
   source?: string;
@@ -28,6 +28,7 @@ export interface ReturnDetailsSummaryProps {
   cfaName?: string;
   customerName?: string;
   headDivisionName: string;
+  documentDate?: string;
 }
 
 interface Summary {
@@ -36,12 +37,11 @@ interface Summary {
   value: string | JSX.Element;
   underline?: boolean;
   color?: string;
-  size?: number;
 }
 
 export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   status,
-  erpOrderNumber,
+  custErpRONumber,
   createdByName,
   createdAt,
   source = 'manual',
@@ -50,6 +50,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   cfaName,
   customerName,
   headDivisionName,
+  documentDate,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -67,8 +68,8 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   const summaryData: Summary[] = [
     {
       id: 'erpReturnNo',
-      heading: 'ERP Return Number',
-      value: erpOrderNumber ?? '',
+      heading: 'Customer RO',
+      value: custErpRONumber && custErpRONumber != '' ? custErpRONumber : '-',
     },
     {
       id: 'createdOn',
@@ -76,9 +77,17 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       value: createdAt ? moment(createdAt).format('DD/MM/YYYY, hh:mm A') : '-',
     },
     {
+      id: 'submittedOn',
+      heading: 'Return Submitted on',
+      value: documentDate
+        ? moment(documentDate).format('DD/MM/YYYY, hh:mm A')
+        : '-',
+    },
+    {
       id: 'createdBy',
       heading: 'Return Created By',
-      value: createdByName ?? 'You',
+      value: <CustomEllipsis content={createdByName ?? 'You'} />,
+      // createdByName ?? 'You',
     },
     { id: 'skuCount', heading: 'SKU Count', value: skuCount ?? '-' },
     {
@@ -89,9 +98,10 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           style={{
             flexDirection: 'row',
             alignItems: 'center',
+            ...theme.fontConfig.regular,
           }}
         >
-          {getFormattedAmount(returnAmt)}
+          {getFormattedAmount(returnAmt ?? 0)}
           <CustomPopUp
             icon={
               <Icon
@@ -152,14 +162,46 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     },
     {
       id: 'cfa',
-      heading: isCfa || isPrincipal ? 'DT Name' : 'CFA Name & Head Division',
-      value:
+      heading:
         isCfa || isPrincipal
-          ? customerName || '-'
-          : `${cfaName} & ${headDivisionName}` || '-',
-      underline: !_.isUndefined(cfaName) || !_.isUndefined(customerName),
-      color: colors.steelBlue.color,
-      size: 1.5,
+          ? 'DT Name & Header Division'
+          : 'CFA Name & Header Division',
+      value:
+        isCfa || isPrincipal ? (
+          <>
+            <CustomEllipsis
+              content={customerName ? `${customerName}` : '-'}
+              underline={
+                !_.isUndefined(cfaName) || !_.isUndefined(customerName)
+              }
+              postScript={'&'}
+            />
+
+            <CustomEllipsis
+              content={headDivisionName ? `${headDivisionName}` : '-'}
+              underline={
+                !_.isUndefined(cfaName) || !_.isUndefined(customerName)
+              }
+            />
+          </>
+        ) : (
+          <>
+            <CustomEllipsis
+              content={cfaName ? `${cfaName}` : '-'}
+              underline={
+                !_.isUndefined(cfaName) || !_.isUndefined(customerName)
+              }
+              postScript={'&'}
+            />
+
+            <CustomEllipsis
+              content={headDivisionName ? `${headDivisionName}` : '-'}
+              underline={
+                !_.isUndefined(cfaName) || !_.isUndefined(customerName)
+              }
+            />
+          </>
+        ),
     },
     {
       id: 'mode',
@@ -170,13 +212,14 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             type={source ?? 'manual'}
             category="Return"
             fileDateTime={createdAt}
+            showInfo={!_.isEmpty(createdAt)}
           />
         </View>
       ),
     },
   ];
 
-  const displayData = (item: Summary) => {
+  const displayData = (item: Summary, index: number) => {
     return !_.isString(item.value) ? (
       <DetailsItem
         heading={item.heading}
@@ -196,8 +239,6 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     );
   };
 
-  const itemWidth = width / 7;
-
   return (
     <View
       ref={ref}
@@ -205,30 +246,33 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       style={{
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 4,
-        marginVertical: 10,
+        marginBottom: 10,
         minHeight: 76,
         paddingVertical: 7,
         paddingHorizontal: 10,
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'space-between',
       }}
     >
       {width === 0 ? (
         <LoadingSpinner size={'large'} />
       ) : status === 'DRAFT' && source === 'manual' ? (
-        summaryData
-          .slice(1)
-          .map((item) => (
-            <View style={{ width: itemWidth * (item.size || 1) }}>
-              {displayData(item)}
-            </View>
-          ))
+        <FlatList
+          data={summaryData.slice(1)}
+          numColumns={5}
+          renderItem={({ item }) => (
+            <View style={{ width: '20vw' }}>{displayData(item, 1)}</View>
+          )}
+        />
       ) : (
-        summaryData.map((item) => (
-          <View style={{ width: itemWidth * (item.size || 1) }}>
-            {displayData(item)}
-          </View>
-        ))
+        <FlatList
+          data={summaryData}
+          numColumns={5}
+          renderItem={({ item }) => (
+            <View style={{ width: '20vw' }}>{displayData(item, 1)}</View>
+          )}
+        />
       )}
     </View>
   );

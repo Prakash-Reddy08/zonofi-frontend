@@ -4,11 +4,10 @@ import {
   ColumnConfig,
   ColumnKey,
   getFormattedAmount,
+  OrderStatusEnum,
   ThemeContext,
 } from '@zonofi/shared';
-import {
-  ReturnOrder,
-} from '@zonofi/seller-rtk-store';
+import { ReturnOrder } from '@zonofi/seller-rtk-store';
 import React, { useContext } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
@@ -37,7 +36,6 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
   columnConfig,
   handleNavigate,
 }) => {
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -56,15 +54,37 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
     return returns.map((item) => {
       return {
         id: item?.id,
+        createdDate: !_.isEmpty(item?.createdAt)
+          ? moment(item?.createdAt).format('DD/MM/YYYY HH:mm:ss')
+          : '-',
         date: !_.isEmpty(item?.documentDate)
           ? moment(item?.documentDate).format('DD/MM/YYYY HH:mm:ss')
           : '-',
-        status: (
-          <OrderStatusTags
-            orderStatus={getStatus(item?.status)}
-            inList={true}
-          />
-        ),
+        status:
+          item?.romdUploadStatus === OrderStatusEnum.TEMPLATE_NOT_AVAILABLE
+            ? [
+                <OrderStatusTags
+                  orderStatus={getStatus(item?.romdUploadStatus)}
+                  inList={true}
+                />,
+                item?.freshdeskTicketId !== -1 ? (
+                  <OrderStatusTags
+                    orderStatus={getStatus(
+                      `TICKET ID: #${item?.freshdeskTicketId}`
+                    )}
+                    inList={true}
+                    outerStyle={{
+                      marginTop: 5,
+                    }}
+                  />
+                ) : null,
+              ]
+            : [
+                <OrderStatusTags
+                  orderStatus={getStatus(item?.status)}
+                  inList={true}
+                />,
+              ],
         headDivisionName: (
           <HeaddivisionsTags
             headDivisionName={item?.headDivisionName ?? '-'}
@@ -79,12 +99,18 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
               ...theme.fontConfig.regular,
               textDecorationLine: 'underline',
             }}
-            onPress={() => handleNavigate(item?.id, item?.customerId)}
+            onPress={() =>
+              item?.romdUploadStatus === OrderStatusEnum.TEMPLATE_NOT_AVAILABLE
+                ? {}
+                : handleNavigate(item?.id, item?.customerId)
+            }
           >
             {item?.refOrderNumber ? item?.refOrderNumber : '<Not Available>'}
           </Text>,
           !_.isEmpty(item?.importSource) ? (
-            <View style={{ marginLeft: -4, marginTop: 5, alignItems: 'flex-start' }}>
+            <View
+              style={{ marginLeft: -4, marginTop: 5, alignItems: 'flex-start' }}
+            >
               <OrderTypeTag
                 type={item?.importSource ?? 'manual'}
                 category="Return"
@@ -94,7 +120,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             </View>
           ) : null,
         ],
-        erpOrderNumber: item?.erpOrderNumber ?? '-',
+        erpOrderNumber: item?.custErpRONumber ?? '-',
         returnCoNo: '-',
         batchCount: item?.skucount,
         importSource: item?.importSource,

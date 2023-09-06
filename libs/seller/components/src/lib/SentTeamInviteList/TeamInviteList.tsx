@@ -13,7 +13,7 @@ import {
   CustomPopUp,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { Toast, Z_SVGS } from '@zonofi/seller-design-system';
+import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import TeamMemberDetailsDrawer from './TeamMemberDetailsDrawer';
 import {
@@ -87,7 +87,7 @@ export const getTag = (
           borderColor: enableEdit ? bgColor : 'transparent',
         },
         styles.tagContainer,
-        { width: 'auto', height: 14 },
+        { width: 'auto', height: 18 },
       ]}
     >
       <Text
@@ -109,7 +109,7 @@ export const getTag = (
           <Icon
             type="entypo"
             name="cross"
-            size={9}
+            size={12}
             color={colors.white.color}
           />
         </TouchableOpacity>
@@ -117,12 +117,16 @@ export const getTag = (
     </View>
   );
 };
-
+export interface ToastObj {
+  title: ToastType;
+  message: string;
+}
 export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
   columnConfig,
   fetchTeams,
 }) => {
+  const [selectedTab, setSelectedTab] = useState(0);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [selectedDivisionId, setSelectedDivisionId] = useState('');
@@ -134,7 +138,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const [updateTeam, updateTeamResponse] = useUpdateTeamMemberInviteMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [toast, setToast] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
+  const [toastMessage, setToastMessage] = useState<ToastObj>();
+  const [activeStatus, setActiveStatus] = useState('');
   React.useEffect(() => {
     if (toast) {
       setTimeout(() => setToast(false), 5000);
@@ -149,46 +154,85 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     ) {
       setOpenOptionsId('');
       if (actionType === ActionType.DELETE_USER) {
-        setToastMessage('Removed member successfully');
+        setToastMessage({
+          message: 'Removed member successfully',
+          title: ToastType.SUCCESS,
+        });
         setToast(true);
         fetchTeams();
       } else if (actionType === ActionType.SUSPEND_ACCESS) {
-        setToastMessage('Suspended member successfully');
+        setToastMessage({
+          message:
+            activeStatus === InviteStatus.NOT_INVITED
+              ? 'Re-Activated member successfully'
+              : 'Suspended member successfully',
+          title: ToastType.SUCCESS,
+        });
         setToast(true);
         fetchTeams();
+      }
+    } else {
+      if (actionType === ActionType.DELETE_USER) {
+        setToastMessage({
+          //@ts-ignore
+          message: updateTeamResponse?.error?.data?.message,
+          title: ToastType.ERROR,
+        });
+        setToast(true);
+      } else if (actionType === ActionType.SUSPEND_ACCESS) {
+        setToastMessage({
+          //@ts-ignore
+          message: updateTeamResponse?.error?.data?.message,
+          title: ToastType.ERROR,
+        });
+        setToast(true);
       }
     }
   }, [updateTeamResponse]);
 
-  const renderStatus = (inviteStatus: InviteStatus) => {
-    switch (inviteStatus) {
-      case InviteStatus.ACCEPT:
-        return (
-          <Image
-            source={{ uri: Z_SVGS.Approval }}
-            style={{ height: 12, width: 12 }}
-          />
-        );
-      case InviteStatus.PENDING:
-        return (
-          <Image
-            source={{ uri: Z_SVGS.SandTimer }}
-            style={{ height: 12, width: 12 }}
-          />
-        );
-      case InviteStatus.NOT_INVITED:
-        return (
-          <Image
-            source={{ uri: Z_SVGS.PauseBotton }}
-            style={{ height: 12, width: 12 }}
-          />
-        );
-      default:
-        return null;
+  const renderStatus = (inviteStatus: InviteStatus, isActive: boolean) => {
+    if (isActive || inviteStatus === InviteStatus?.ACCEPT) {
+      return (
+        <Image
+          source={{ uri: Z_SVGS.Approval }}
+          style={{ height: 12, width: 12 }}
+        />
+      );
+    } else if (!isActive || inviteStatus === InviteStatus?.NOT_INVITED) {
+      return (
+        <Image
+          source={{ uri: Z_SVGS.PauseBotton }}
+          style={{ height: 12, width: 12 }}
+        />
+      );
+    } else {
+      return (
+        <Image
+          source={{ uri: Z_SVGS.SandTimer }}
+          style={{ height: 12, width: 12 }}
+        />
+      );
     }
   };
 
-  const updateTeamMember = (actionType: ActionType, teamMember: TeamMember) => {
+  const renderMemberStatus = (inviteStatus: string, isActive) => {
+    switch (inviteStatus) {
+      case InviteStatus.ACCEPT || isActive:
+        return 'Active';
+      case InviteStatus.NOT_INVITED || !isActive:
+        return 'User Suspended';
+      case InviteStatus.PENDING:
+        return 'Pending';
+      default:
+        return '';
+    }
+  };
+
+  const updateTeamMember = (
+    actionType: ActionType,
+    teamMember: TeamMember,
+    inviteStatus?: string
+  ) => {
     switch (actionType) {
       case ActionType.DELETE_USER:
         updateTeam({
@@ -205,15 +249,16 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           teamMemberDetails: {
             employeeCode: teamMember?.employeeCode,
           },
-          isActive: false,
+          isActive: inviteStatus === InviteStatus.NOT_INVITED ? true : false,
         });
+        setActiveStatus(inviteStatus);
         break;
       default:
         break;
     }
   };
 
-  const renderCustomPopup = (id: string, isDivisions: boolean) => (
+  const renderCustomPopup = (item, isCFA: boolean) => (
     <CustomPopUp
       popupRef={optionsRef}
       icon={
@@ -225,7 +270,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               height: 32,
               width: 32,
             },
-            openOptionsId === id && {
+            openOptionsId === item.id && {
               ...theme.filterButton.selected,
               borderWidth: 1,
             },
@@ -237,7 +282,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               name={'dots-three-vertical'}
               size={16}
               color={
-                openOptionsId === id
+                openOptionsId === item?.id
                   ? theme.filterButton.selected.borderColor
                   : theme.filter.text
               }
@@ -246,8 +291,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         </View>
       }
       event="click"
-      open={openOptionsId === id}
-      onOpen={() => setOpenOptionsId(id)}
+      open={openOptionsId === item?.id}
+      onOpen={() => setOpenOptionsId(item?.id)}
       onClose={() => setOpenOptionsId('')}
       arrow={false}
       color={theme.primary}
@@ -259,11 +304,20 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             {
               backgroundColor: theme?.menu?.background,
               borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-              height: isDivisions ? 144 : 111,
+              height: 144,
             },
           ]}
         >
-          {isDivisions && (
+          <TouchableOpacity
+            onPress={() => {
+              setSelectedMember(
+                teamInvitesList?.filter((x: TeamMember) => x.id === item?.id)[0]
+              );
+              setSelectedTab(1);
+              setOpenOptionsId('');
+              setModal(true);
+            }}
+          >
             <View style={[styles.subContainer, { paddingVertical: 8 }]}>
               <Text
                 style={{
@@ -271,11 +325,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
-                Assign Divisions
+                {isCFA ? 'Assign CFA' : 'Assign Divisions'}
               </Text>
             </View>
-          )}
-
+          </TouchableOpacity>
           <View
             style={{
               width: '100%',
@@ -296,11 +349,14 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               },
             ]}
             onPress={() => {
-              console.log('teamMember', id, teamInvitesList);
               updateTeamMember(
                 ActionType.SUSPEND_ACCESS,
-                teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+                teamInvitesList?.filter(
+                  (x: TeamMember) => x.id === item?.id
+                )[0],
+                item?.inviteStatus
               );
+
               setActionType(ActionType.SUSPEND_ACCESS);
             }}
           >
@@ -317,7 +373,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              Suspend Access
+              {item?.inviteStatus === InviteStatus.NOT_INVITED
+                ? 'Re-Active'
+                : 'Suspend Access'}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -335,7 +393,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             onPress={() => {
               setActionType(ActionType.EDIT_DETAILS);
               setSelectedMember(
-                teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+                teamInvitesList?.filter((x: TeamMember) => x.id === item?.id)[0]
               );
               setOpenOptionsId('');
               setModal(true);
@@ -372,7 +430,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             onPress={() => {
               updateTeamMember(
                 ActionType.DELETE_USER,
-                teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+                teamInvitesList?.filter((x: TeamMember) => x.id === item?.id)[0]
               );
               setActionType(ActionType.DELETE_USER);
             }}
@@ -398,27 +456,26 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     />
   );
 
-  const renderDivisions = (divisions, id) => {
-    let maxLimit = 8;
-    if (id === selectedDivisionId) {
-      maxLimit = divisions?.length;
+  const renderItems = (itemsList, item, key, truncate, maxLimit) => {
+    if (item.id === selectedDivisionId) {
+      maxLimit = itemsList?.length;
     }
     return (
       <View>
-        {divisions?.length > 0 ? (
+        {itemsList?.length > 0 ? (
           <View
             style={{
               flexDirection: 'row',
               alignItems: 'flex-start',
             }}
           >
-            {divisions && (
+            {itemsList && (
               <View
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  width: 640,
+                  width: 440,
                 }}
               >
                 <View style={styles.container2}>
@@ -428,23 +485,25 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       height: 'auto',
                       flexWrap: 'wrap',
                       width: 'auto',
-                      maxWidth: 460,
+                      maxWidth: 440,
                     }}
                   >
-                    {divisions
+                    {itemsList
                       .slice(0, maxLimit)
-                      .map((item) => getTag(item.name, 12, theme?.enableEdit))}
+                      .map((item) =>
+                        getTag(item[key], truncate, theme?.enableEdit)
+                      )}
                   </View>
-                  {divisions.length > 8 && (
+                  {itemsList.length > 8 && (
                     <TouchableOpacity
                       onPress={() => {
                         setSelectedDivisionId(
-                          selectedDivisionId === id ? '' : id
+                          selectedDivisionId === item.id ? '' : item.id
                         );
                       }}
                       style={styles.tagContainer2}
                     >
-                      {selectedDivisionId === id ? (
+                      {selectedDivisionId === item.id ? (
                         <Icon
                           type={'antdesign'}
                           name={'caretup'}
@@ -480,14 +539,13 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                               },
                             ]}
                           >
-                            {`+ ${divisions.length - maxLimit}`}
+                            {`+ ${itemsList.length - maxLimit}`}
                           </Text>
                         </View>
                       )}
                     </TouchableOpacity>
                   )}
                 </View>
-                {renderCustomPopup(id, true)}
               </View>
             )}
           </View>
@@ -505,8 +563,11 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               ]}
               onPress={() => {
                 setSelectedMember(
-                  teamInvitesList?.filter((x: TeamMember) => x.id === id)[0]
+                  teamInvitesList?.filter(
+                    (x: TeamMember) => x.id === item.id
+                  )[0]
                 );
+                setSelectedTab(1);
                 setModal(true);
               }}
             >
@@ -517,10 +578,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   fontSize: 16,
                 }}
               >
-                + Assign Divisions
+                {key === 'name' ? '+ Assign Divisions' : '+ Assign CFA'}
               </Text>
             </TouchableOpacity>
-            {renderCustomPopup(id, true)}
           </View>
         )}
       </View>
@@ -540,18 +600,45 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             />
             <View style={[styles.flexColumn, { marginLeft: 4 }]}>
               <View style={styles.flexRow}>
-                <Text
-                  style={[
-                    styles.title,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    },
-                  ]}
+                <TouchableOpacity
+                  onPress={() => {
+                    setSelectedMember(item);
+                    setModal(true);
+                  }}
                 >
-                  {titleTruncate(item?.name, 16) ?? 'NA'}
-                </Text>
-                {renderStatus(item?.inviteStatus)}
+                  <Text
+                    style={[
+                      styles.title,
+                      {
+                        color: theme.table.underline,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        textDecorationLine: 'underline',
+                      },
+                    ]}
+                  >
+                    {titleTruncate(item?.name, 16) ?? 'NA'}
+                  </Text>
+                </TouchableOpacity>
+                <CustomPopUp
+                  icon={renderStatus(item?.inviteStatus, item?.isActive)}
+                  position={['bottom left']}
+                  event={'hover'}
+                  onOpen={() => {
+                    console.log('isActive', item?.name, item?.isActive);
+                  }}
+                  content={
+                    <View style={styles.statusContainer}>
+                      <Text
+                        style={[
+                          styles.statusText,
+                          { fontFamily: theme.fontConfig.regular.fontFamily },
+                        ]}
+                      >
+                        {renderMemberStatus(item?.inviteStatus, item?.isActive)}
+                      </Text>
+                    </View>
+                  }
+                />
               </View>
               <View style={styles.flexRow}>
                 <Text
@@ -582,26 +669,25 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             </View>
           </View>
         ),
-        role: item?.userRole,
+        role: item?.teamMemberRole?.map((x) => x?.title).join(', '),
         divisionsCFALocation:
           item.userType === 'CFA' ? (
             <View style={styles.container3}>
-              <Text
-                style={[
-                  styles.text2,
-                  {
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
-              >
-                {'9483-CFA ARUN Mumbai'}
-              </Text>
-              {renderCustomPopup(item.id, false)}
+              {renderItems(item.cfas, item, 'supplierName', 20, 4)}
             </View>
           ) : (
-            renderDivisions(item.divisions, item.id)
+            <View style={styles.container3}>
+              {renderItems(item.divisions, item, 'name', 12, 6)}
+            </View>
           ),
+        status: (
+          <>
+            <View style={{ minWidth: 100 }}>
+              {renderMemberStatus(item?.inviteStatus, item.isActive)}
+            </View>
+            {renderCustomPopup(item, item.userType === 'CFA')}
+          </>
+        ),
       };
     });
   };
@@ -622,16 +708,21 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       />
       <TeamMemberDetailsDrawer
         open={modal}
+        setToast={setToast}
+        setToastMessage={setToastMessage}
         onClose={() => setModal(false)}
         teamMember={selectedTeamMember}
         fetchTeams={fetchTeams}
+        selectedTab={selectedTab}
+        setSelectedTab={setSelectedTab}
       />
       <Toast
         open={toast}
         setToast={() => setToast(false)}
         showButton={false}
-        title={'SUCESS'}
-        description={toastMessage}
+        title={toastMessage?.title}
+        description={toastMessage?.message}
+        toastType={toastMessage?.title}
       />
     </>
   );
@@ -681,7 +772,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   tagText: {
-    fontSize: 10,
+    fontSize: 12,
     color: colors.white.color,
     lineHeight: 25,
     ...fontConfig.default.regular,
@@ -697,9 +788,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   container3: {
-    width: 640,
+    maxWidth: 350,
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     alignItems: 'center',
   },
   extraValue: {
@@ -738,11 +829,25 @@ const styles = StyleSheet.create({
   },
   circle: {
     marginHorizontal: 5,
-    height: 10,
-    width: 10,
-    borderRadius: 8,
+    height: 14,
+    width: 14,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.manatee.color,
+  },
+  statusContainer: {
+    width: 'auto',
+    backgroundColor: '#9399B0',
+    height: 16,
+    paddingHorizontal: 4,
+    borderRadius: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusText: {
+    color: '#fff',
+    fontSize: 12,
   },
 });

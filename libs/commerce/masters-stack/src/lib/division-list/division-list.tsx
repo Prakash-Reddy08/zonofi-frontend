@@ -37,9 +37,9 @@ export const DivisionList: React.FC<DivisionListProps> = ({
           return '15vw';
         case 'Division Code':
           return '9vw';
-        case 'Head Division Name':
+        case 'Header Division Name':
           return '9vw';
-        case 'Head Division Code':
+        case 'Header Division Code':
           return '9vw';
         case 'No. of Customers':
           return '9vw';
@@ -52,11 +52,13 @@ export const DivisionList: React.FC<DivisionListProps> = ({
       'Division Name',
       'Division Code',
       'State',
-      'Pin Code',
-      'No. of Head Divisions',
+      'Header Division',
+    ];
+    const numberList = [
+      'Header Division Code',
+      'Header Division',
       'No. of Customers',
     ];
-    const numberList = ['Head Division Code', 'No. of Customers'];
     let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
       <div
@@ -78,23 +80,21 @@ export const DivisionList: React.FC<DivisionListProps> = ({
             alignItems: 'center',
           }}
         >
-          {sortByList.includes(headerText) ? (
+          {sortByList.includes(headerText) && setSortBy && setSortDirection ? (
             <>
               {headerText}
               <TouchableOpacity
                 onPress={() => {
                   if (headerText === 'Division Name') {
-                    setSortBy('name');
+                    setSortBy('Division.name');
                   } else if (headerText === 'Division Code') {
-                    setSortBy('code');
+                    setSortBy('Division.code');
                   } else if (headerText === 'State') {
-                    setSortBy('state');
+                    setSortBy('State.name');
                   } else if (headerText === 'Pin Code') {
                     setSortBy('postalCode');
-                  } else if (headerText === 'No. of Head Divisions') {
-                    setSortBy('');
-                  } else if (headerText === 'No. of Customers') {
-                    setSortBy('');
+                  } else if (headerText === 'Header Division') {
+                    setSortBy('HeadDivision.name');
                   } else {
                     setSortBy('');
                   }
@@ -110,8 +110,8 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                 <Image
                   source={{ uri: SVGS.SortIcon }}
                   style={{
-                    width: 12,
-                    height: 12,
+                    width: 10,
+                    height: 10,
                     marginLeft: 5,
                   }}
                 />
@@ -188,7 +188,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-start',
-              width: '9vw',
+              width: '6vw',
             }}
           >
             <p
@@ -206,7 +206,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
     },
     {
       id: 'subDivisions',
-      Header: () => tableHeader('Head Division Code'),
+      Header: () => tableHeader('Header Division Code'),
       accessor: (data: Division) => {
         return (
           <div
@@ -214,7 +214,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'flex-end',
-              width: '9vw',
+              width: '12vw',
             }}
           >
             <p

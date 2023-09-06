@@ -1,5 +1,9 @@
 import { DownloadButton } from '@zonofi/commerce-masters-stack';
 import { DateRangeCalendar } from '@zonofi/seller-design-system';
+import {
+  getSelectedCustomerDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { CustomPopUp, ThemeContext, colors } from '@zonofi/shared';
 import moment from 'moment';
@@ -9,6 +13,7 @@ import { Text, TouchableOpacity } from 'react-native';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
+import { LedgerDownloadAction } from './LedgerDownloadAction';
 
 interface Props {
   dateSelectionRange: {
@@ -20,45 +25,77 @@ interface Props {
       startDate: Date;
       endDate: Date;
     }>
-  >;
+  >,
+  ledgerDownLoadOptions: {
+    sellerWorkspaceId: string;
+    inviteId: string;
+    startDate: string;
+    endDate: string;
+    searchKey: string;
+    filter: string;
+    pageNo: number;
+    pageSize: number;
+  }
 }
 
 export const LedgerActionHeader: React.FC<Props> = ({
   dateSelectionRange,
   setDateSelectionRange,
+  ledgerDownLoadOptions
 }) => {
   const { theme } = useContext(ThemeContext);
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const isBackButtonVisible = useGetLoggedInUserType() !== 'distributor';
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+
+  const isCfaOrPrincipalView = useGetLoggedInUserType() !== 'distributor';
   return (
     <View
       style={{
         flexDirection: 'row',
-        justifyContent: isBackButtonVisible ? 'space-between' : 'flex-end',
+        justifyContent: isCfaOrPrincipalView ? 'space-between' : 'flex-end',
       }}
     >
-      {isBackButtonVisible && (
-        <TouchableOpacity
-          onPress={() => navigate(-1)}
-          style={styles.navigationButton}
-        >
-          <Icon
-            type="ionicon"
-            name="chevron-back"
-            color={theme.text.primary}
-            size={28}
-            style={styles.backIconStyle}
-          />
-        </TouchableOpacity>
+      {isCfaOrPrincipalView && (
+        <View style={{ flexDirection: 'row' }}>
+          <TouchableOpacity
+            onPress={() => navigate(-1)}
+            style={styles.navigationButton}
+          >
+            <Icon
+              type="ionicon"
+              name="chevron-back"
+              color={theme.text.primary}
+              size={28}
+              style={styles.backIconStyle}
+            />
+          </TouchableOpacity>
+          <Text
+            style={[
+              {
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                fontSize: 24,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              },
+            ]}
+          >
+            {selectedCustomerDetails?.name ?? '-'}
+          </Text>
+        </View>
       )}
       <View
         style={{
           flexDirection: 'row',
           height: 54,
+          // @ts-ignore
+          gap: 10,
           alignItems: 'center',
           justifyContent: 'flex-end',
           marginBottom: 15,
+          marginRight: 10,
         }}
       >
         <View>
@@ -128,6 +165,7 @@ export const LedgerActionHeader: React.FC<Props> = ({
                     startDate={dateSelectionRange?.startDate}
                     endDate={dateSelectionRange?.endDate}
                     setDateSelectionRange={setDateSelectionRange}
+                    isGlobal={false}
                   />
                 )
               }
@@ -135,7 +173,7 @@ export const LedgerActionHeader: React.FC<Props> = ({
           </TouchableOpacity>
         </View>
         <TouchableOpacity style={{ justifyContent: 'center' }}>
-          <DownloadButton id={0} summaryText="Ledger Summary" fromTable />
+          <LedgerDownloadAction downLoadOptions={ledgerDownLoadOptions}/>
         </TouchableOpacity>
       </View>
     </View>

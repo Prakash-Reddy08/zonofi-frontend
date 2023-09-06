@@ -18,6 +18,7 @@ export interface DateRangeCalenderProps {
   endDate: Date;
   setDateSelectionRange: (value: { startDate: Date; endDate: Date }) => void;
   closeDialog: () => void;
+  isGlobal?: boolean;
 }
 
 export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
@@ -25,6 +26,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
   endDate,
   setDateSelectionRange,
   closeDialog,
+  isGlobal = true,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -56,29 +58,32 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
         startDate: selectionRange.startDate,
         endDate: selectionRange.endDate,
       });
-    if (
-      moment(selectionRange.startDate).format('YYYY-MM-DD') !==
-        moment().subtract(30, 'days').format('YYYY-MM-DD') ||
-      moment(selectionRange.endDate).format('YYYY-MM-DD') !==
-        moment().format('YYYY-MM-DD')
-    ) {
-      dispatch(
-        updateCalendarInputItem({
-          key: `${moment(selectionRange.startDate).format(
-            'DD MMMM YYYY'
-          )} - ${moment(selectionRange.endDate).format('DD MMMM YYYY')}`,
-          value: 'Applied Date',
-        })
-      );
-      dispatch(updateAppliedFilters());
-    } else {
-      dispatch(
-        updateCalendarInputItem({
-          key: '',
-          value: '',
-        })
-      );
-      dispatch(updateAppliedFilters());
+
+    if (isGlobal) {
+      if (
+        moment(selectionRange.startDate).format('YYYY-MM-DD') !==
+          moment().subtract(30, 'days').format('YYYY-MM-DD') ||
+        moment(selectionRange.endDate).format('YYYY-MM-DD') !==
+          moment().format('YYYY-MM-DD')
+      ) {
+        dispatch(
+          updateCalendarInputItem({
+            key: `${moment(selectionRange.startDate).format(
+              'DD MMMM YYYY'
+            )} - ${moment(selectionRange.endDate).format('DD MMMM YYYY')}`,
+            value: 'Applied Date',
+          })
+        );
+        dispatch(updateAppliedFilters());
+      } else {
+        dispatch(
+          updateCalendarInputItem({
+            key: '',
+            value: '',
+          })
+        );
+        dispatch(updateAppliedFilters());
+      }
     }
     closeDialog && closeDialog();
   };

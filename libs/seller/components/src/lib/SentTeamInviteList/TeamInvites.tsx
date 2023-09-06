@@ -30,6 +30,12 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   };
 
   React.useEffect(() => {
+    if (searchInput?.length === 0) {
+      setIsSearchEnter(false);
+    }
+  }, [searchInput]);
+
+  React.useEffect(() => {
     fetchTeams();
   }, []);
 
@@ -86,6 +92,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           userCount={teamMembersResponse?.data?.length ?? 0}
           handleKeyDown={handleKeyDown}
           fetchTeams={fetchTeams}
+          // temMemberId={}
           handleSearchInput={() => {
             setSearchInput('');
             setFilteredTeamMembers([]);

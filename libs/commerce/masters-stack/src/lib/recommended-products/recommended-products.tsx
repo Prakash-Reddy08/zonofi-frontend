@@ -15,6 +15,7 @@ import {
   getPrincipalWorkspaceDetails,
   useRecommendedProductsMutation,
   RecommendedProducts as Products,
+  getSearchKey,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -93,6 +94,7 @@ export const RecommendedProducts = ({
   const [selectedDivision, setSelectedDivision] = useState<
     DropDownOptions | undefined
   >();
+  const searchTerm = useAppSelector(getSearchKey);
 
   const getProducts = (body: RecommendedProductsBody) => {
     fetchProducts({
@@ -191,6 +193,24 @@ export const RecommendedProducts = ({
   const isUserPermitted = useGetIsUserPermitted(
     CUSTOMER_COMMERCE_APP_ROUTES['MANUAL_ORDER'].permissions
   );
+
+  useEffect(() => {
+    if (
+      searchTerm &&
+      searchTerm?.length > 1 &&
+      productsResponse.data?.recommendedProducts?.length !== 0
+    ) {
+      setInputData(
+        productsResponse.data?.recommendedProducts?.filter(
+          (item) =>
+            item?.skuCode?.toLowerCase()?.includes(searchTerm) ||
+            item?.productTitle?.toLowerCase()?.includes(searchTerm)
+        ) ?? []
+      );
+    } else if (searchTerm?.length === 0) {
+      setInputData(productsResponse.data?.recommendedProducts ?? []);
+    }
+  }, [searchTerm]);
 
   return (
     <>

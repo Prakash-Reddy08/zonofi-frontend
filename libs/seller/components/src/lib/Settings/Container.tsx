@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AlertMessage } from '../AlertMessage';
-import { FIRM_DETAILS } from './constants';
+import { FIRM_DETAILS, GSTPROFILE, PAYMENTS, NOTIFICATION_SETTINGS } from './constants';
 import Settings from './Settings';
 import SettingsWeb from './Settings.web';
 import {
@@ -14,7 +14,9 @@ import {
   useUpdateWorkspaceCredentialsMutation,
   useUpdateUserMutation,
 } from '@zonofi/seller-rtk-store';
+import { useLocation } from 'react-router-dom';
 import { isWeb } from '@zonofi/seller-utilities';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 const Container = (props) => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -29,6 +31,28 @@ const Container = (props) => {
   const [activeTab, setActiveTab] = useState(
     FIRM_DETAILS
   );
+  const pathName = useLocation()?.pathname
+
+  useEffect(() => {
+    switch (pathName) {
+      case ALL_ROUTES.FIRM_DETAILS.path:
+        setActiveTab(FIRM_DETAILS)
+        break;
+        case ALL_ROUTES.NOTIFICATIONS.path:
+        setActiveTab(NOTIFICATION_SETTINGS)  
+        break;
+        case ALL_ROUTES.PAYMENTS.path:
+          setActiveTab(PAYMENTS)
+        break;
+        case ALL_ROUTES.CREDENTIALS.path:
+          setActiveTab(GSTPROFILE)
+        break;  
+      default:
+        break;
+    }
+    // setActiveTab()
+  },[])
+
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {

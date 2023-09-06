@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Route,
   Routes,
@@ -14,8 +14,17 @@ import {
   ChequeBookPartyListLayout,
   ClaimsAppWebView,
   LoginLayout,
+  AppsSubscriptionLayout,
 } from '../../screens';
-import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getIsAuthenticated,
+  getToken,
+  getUserPermissions,
+  getUserRoles,
+  useAppSelector,
+  userApi,
+} from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -52,7 +61,7 @@ const AppNavigator: React.FC = () => {
     location,
     loggedInUserType
   );
-
+  const token = useAppSelector(getToken);
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
 
@@ -60,6 +69,21 @@ const AppNavigator: React.FC = () => {
     determineShouldSettingsHeaderBeRendered(location, loggedInUserType);
 
   useUpdateNavigateMethodsInStore();
+  const userRoles = useAppSelector(getUserRoles);
+
+  useEffect(() => {
+    console.log(token, 'token is updating');
+    if (token && !_.isEmpty(token)) {
+      console.log(token, 'token is dispatching');
+
+      dispatch(
+        userApi.endpoints.getUserPermissions.initiate({
+          roleSlugs: userRoles || [],
+        })
+      );
+      // dispatch(getUserPermissions({ roleSlugs: userRoles || [] }));
+    }
+  }, [token, userRoles]);
 
   return (
     <>
@@ -118,10 +142,7 @@ const AppNavigator: React.FC = () => {
 
             {/* ZONO APP CASES */}
             <Route
-              path={
-                ALL_ROUTES.COMMERCE_BASE_ROUTE.path +
-                ALL_ROUTES.CLAIMS_LIST.path
-              }
+              path={ALL_ROUTES.CLAIMS_LIST.path}
               element={
                 <BaseLayout header={true} component={<ClaimsAppWebView />} />
               }
@@ -139,9 +160,7 @@ const AppNavigator: React.FC = () => {
               }
             />
             <Route
-              path={
-                ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.ORDER_LIST.path
-              }
+              path={ALL_ROUTES.ORDER_LIST.path}
               element={
                 <BaseLayout header={true} component={<OrdersAppWebView />} />
               }

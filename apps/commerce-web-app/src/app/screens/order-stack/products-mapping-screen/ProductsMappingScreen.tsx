@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   contentSectionOne: {
-    height: 90,
+    minHeight: 90,
   },
   title: {
     fontWeight: '800',

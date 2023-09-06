@@ -11,7 +11,7 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
-import { Image, Text, TouchableOpacity } from 'react-native';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LedgerListProps {
@@ -121,10 +121,13 @@ export const LedgerList: React.FC<LedgerListProps> = ({
   );
 
   return (
-    <AllInclusiveTable
-      data={getRowCellDataMap(ledgers) ?? []}
-      columns={newColumns}
-    />
+    <View style={{ zIndex: -1, flex: 1 }}>
+      <AllInclusiveTable
+        data={getRowCellDataMap(ledgers) ?? []}
+        columns={newColumns}
+        className
+      />
+    </View>
   );
 };
 

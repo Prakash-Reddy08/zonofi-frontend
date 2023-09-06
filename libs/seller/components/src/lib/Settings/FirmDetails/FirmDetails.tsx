@@ -60,6 +60,7 @@ export default (props) => {
   const currentTheme = useContext(ThemeContext);
   const userType = useGetLoggedInUserType();
   const { theme } = currentTheme;
+  const [modal, setModal] = useState<boolean>(false)
   const {
     gst,
     name,
@@ -276,7 +277,8 @@ export default (props) => {
           (showHierarchy && hierarchyName?.length > 0) ||
           (showRoutesHierarchy && routesHierarchyName?.length > 0) ||
           (showState && state?.length > 0) ||
-          (showTimeZone && timeZone?.length > 0)
+          (showTimeZone && timeZone?.length > 0) ||
+          modal
             ? false
             : true
         }
@@ -291,6 +293,7 @@ export default (props) => {
           setEmailId={setEmailId}
           contentType={contentType}
           setContentType={setContentType}
+          setModal={setModal}
           updateUserToServer={updateUserToServer}
         />
         <View

@@ -139,9 +139,9 @@ export interface ActiveOrderSummary {
   totalTaxAmount: number;
 }
 
-export interface ShippingAddress {}
+export interface ShippingAddress { }
 
-export interface BillingAddress {}
+export interface BillingAddress { }
 
 // export interface OrderLine {
 //   createdAt: string;
@@ -312,7 +312,7 @@ export interface FulfillmentLocation {
   state: StateData;
 }
 
-export interface PhysicalAddressData {}
+export interface PhysicalAddressData { }
 
 export interface StateData {
   id: string;
@@ -409,7 +409,7 @@ export interface getOrderDetailsRequest {
 
 export interface ListOrderResponse {
   order: OrderData[];
-  status: Status;
+  status: { status: string }[];
   facets: Facet[];
   totalRecords: number;
   startRecord: number;
@@ -702,6 +702,7 @@ export interface ListOrderRequest {
     includeOrderLineHistory?: boolean;
     includeCFA?: boolean;
     includeDivision?: boolean;
+    includeStatus?: boolean;
   };
   dispatchFilters?: boolean;
 }
@@ -1052,6 +1053,7 @@ export interface PoSummary {
   totalFreeItems?: number;
   grossOrderNumber?: number;
   grossOrderValue?: number;
+  totalFreeQuantity?: number;
   totalItemsCount?: number;
   divisions?: { id: string; name: string }[];
   cfas?: { cfaName: string; fullFillmentLocationId: string }[];
@@ -1365,6 +1367,7 @@ export interface CreateTicketRequest {
   importSource: string;
   poNumber: string;
   description: string;
+  customerId?: string;
 }
 
 export interface CreateTicketResponse {
