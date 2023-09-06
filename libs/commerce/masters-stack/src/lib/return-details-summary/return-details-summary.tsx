@@ -246,7 +246,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       style={{
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 4,
-        marginVertical: 10,
+        marginBottom: 10,
         minHeight: 76,
         paddingVertical: 7,
         paddingHorizontal: 10,
