@@ -43,7 +43,6 @@ export const getGroupedReturnsData = (data: CreateReturnData[]) => {
       returnOrderLines.forEach((line, index) => {
         if (index !== 0) {
           line.childIds?.push(line.id);
-
           line.isChild = true;
           if (index === returnOrderLines.length - 1) {
             line.isLastChild = true;
@@ -53,7 +52,20 @@ export const getGroupedReturnsData = (data: CreateReturnData[]) => {
     }
   });
 
-  return Object.values(groupedObj).flatMap((lines) => lines);
+  const newReturnLines = Object.values(groupedObj).flat();
+
+  let currentParentIndex = 0;
+
+  // add parentIndex to every child in a group;
+  newReturnLines.forEach((line, index) => {
+    if (line.isParent) {
+      currentParentIndex = index;
+    } else if (line.isChild) {
+      line.parentIndex = currentParentIndex;
+    }
+  });
+
+ return newReturnLines;
 };
 
 export const typeList = (category: string) => {
