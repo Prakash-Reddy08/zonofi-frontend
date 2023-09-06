@@ -172,6 +172,19 @@ const AppNavigator: React.FC = () => {
             element={
               <BaseLayout header={true} component={<SalesInvoicesLayout />} />
             }
+            
+          />
+          <Route
+            path={ALL_ROUTES.INVOICES_LIST}
+            element={
+              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+            }
+          />
+           <Route
+            path={ALL_ROUTES.INVOICES_LIST_CFA}
+            element={
+              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+            }
           />
           </Route>
         </Routes>

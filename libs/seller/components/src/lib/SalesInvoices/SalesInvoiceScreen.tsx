@@ -8,7 +8,7 @@ import {
   InvoiceSummaryCardGroupType,
 } from '../Invoices/types/enum';
 import moment from 'moment-timezone';
-import { useLinkTo, useRoute, useNavigation } from '@react-navigation/native';
+import { useNavigate,  } from 'react-router-dom';
 import _ from 'lodash';
 import { SVGS } from '../Assets';
 import UploadInvoicesFloatingNav from '../Invoices/UploadInvoicesFloatingNav';
@@ -25,6 +25,7 @@ import {
 } from '../Invoices/ProvideContactModal';
 import ShareModal from '../Invoices/ShareModal';
 import { STRINGS } from '../Invoices/strings';
+import { ALL_ROUTES } from '@zonofi/shared';
 import {
   ArithmeticOperatorInputOptions,
   FilterInputs,
@@ -69,9 +70,7 @@ const SalesInvoiceScreen: React.FC = () => {
   const [getBatchLogs] = useLazyGetBatchLogsQuery();
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.SALES_INVOICE];
-  const linkTo = useLinkTo();
-  const route = useRoute();
-  const navigation = useNavigation();
+  const navigate = useNavigate();
   const [tableData, setTableData] = useState<Invoice[]>([]);
   const [selectState, setSelectState] = useState<SelectState[]>([]);
   const [summaryCardGroupData, setSummaryCardGroupData] =
@@ -199,15 +198,15 @@ const SalesInvoiceScreen: React.FC = () => {
   };
 
   const navigateToInvoiceImports = () => {
-    //@ts-ignore
-    navigation.navigate('imports', {
-      taskType: 'InvoiceMaster',
-    });
+    navigate(`${ALL_ROUTES.IMPORTS.path}?taskType=InvoiceMaster`)
+    // navigation.navigate('imports', {
+    //   taskType: 'InvoiceMaster',
+    // });
   };
 
   const navigateDetailPage = (id: string) => {
     const inviteId = tableData.find((x) => x.id === id).inviteId ?? '';
-    linkTo(`/admin/payments/invoices/details?id=${id}&inviteId=${inviteId}`);
+    navigate(`/admin/payments/invoices/details?id=${id}&inviteId=${inviteId}`);
   };
 
   const { getInvoiceRecords } = useSalesInvoicePage(
@@ -451,12 +450,7 @@ const SalesInvoiceScreen: React.FC = () => {
   };
 
   const navigateToInvoiceHelpSection = () => {
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'payments' }],
-    });
-    //@ts-ignore
-    navigation.navigate('payments', { screen: 'invoiceHelp' });
+    navigate(ALL_ROUTES.INVOICE_HELP.path)
   };
 
   const moreOptionsEventHandler = (eventName: string, customerData) => {
