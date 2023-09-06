@@ -1,5 +1,5 @@
 /* eslint-disable-next-line */
-import { SVGS } from '@zonofi/commerce-design-system';
+import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -16,8 +16,9 @@ import {
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
-import { StyleSheet, View, Text, Modal } from 'react-native';
+import { StyleSheet, View, Text, Modal, Image, Dimensions } from 'react-native';
 import ProductCfaList from '../product-cfa-list/product-cfa-list';
+import CustomerCfaList from './customer-cfa-list';
 import CustomerDetails from '../customer-details/customer-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
 import { flexRender } from '@tanstack/react-table';
@@ -45,11 +46,64 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [customerDetails, setCustomerDetails] = useState<any>({});
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const salesView = selectedPrincipal?.type === 'S';
+
   const [isHovered, setIsHovered] = useState(false);
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
+
+  const tabs = [
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Details"
+          icon={
+            focus ? <img src={SVGS.DetailsGreen} /> : <img src={SVGS.Details} />
+          }
+        />
+      ),
+      tabView: (
+       <View
+          style={[
+            styles.container,
+            {
+              backgroundColor: theme.drawer.background,
+              marginHorizontal: '0.5%', 
+              overflow: 'scroll',
+            },
+          ]}
+        >
+          <CustomerDetails
+            customerDetails={customerDetails}
+            // enableIcon={enableIcon}
+          />
+          {/* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */}
+        </View>
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="CFAs"
+          icon={focus ? <img src={SVGS.CFAGreen} /> : <img src={SVGS.CFA} />}
+        />
+      ),
+      tabView: (
+        <View style={{ marginHorizontal: '1%', paddingTop: "1%" }}>
+          <CustomerCfaList
+            data={customerDetails?.cfaDetails}
+            isLoading={false}
+            type={"Customer"}
+          />
+        </View>
+      ),
+    },
+  ];
 
   const handleGetCustomerDetails = async () => {
     setIsLoading(true);
@@ -57,6 +111,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       workspaceId: workspaceId,
       inviteId: selectedId,
       includeInactive:true,
+      includeCFA: true,
     };
     let response = await getCustomerDetails(requestObject);
     if (response && response.isSuccess && response.data) {
@@ -77,6 +132,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         customerName: data?.companyName,
         isActive: data?.invite?.isActive,
         status: data?.invite?.status,
+        cfaDetails: data?.cfa,
       });
       // setCustomerName(data.companyName);
       setIsLoading(false);
@@ -196,7 +252,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   </Text>
                   <Text>{renderStatus(customerDetails.status)} </Text>
                 </Text>
-
                 {isHovered ? (
                   <img
                     src={SVGS.HoverActive}
@@ -212,22 +267,12 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 )}
               </View>
             </View>
+            <TabNavigator
+              TabList={salesView ? tabs : tabs.slice(0, 2)}
+              setSelectedTab={setSelectedTab}
+            />
           </>
         )}
-        <View
-          style={[
-            styles.container,
-            {
-              backgroundColor: theme.drawer.background,
-            },
-          ]}
-        >
-          <CustomerDetails
-            customerDetails={customerDetails}
-            // enableIcon={enableIcon}
-          />
-          {/* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */}
-        </View>
       </Drawer>
     </Modal>
   );
