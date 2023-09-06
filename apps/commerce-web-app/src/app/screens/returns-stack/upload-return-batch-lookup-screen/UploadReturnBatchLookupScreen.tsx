@@ -96,8 +96,10 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
         setTicketId(
           errData?.message?.split('-')[errData?.message?.split('-').length - 1]
         );
-        setUploadErrorModal(true);
+      } else {
+        setErrorMessage(errData?.message);
       }
+      setUploadErrorModal(true);
     }
   }, [uploadFileResponse]);
 
@@ -158,13 +160,23 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       <View>
         <View style={styles.warningModalContentSectionOne}>
           <View style={styles.warningModalIconContainer}>
-            <Image
-              source={{ uri: SVGS.Ticket }}
-              style={{
-                height: 100,
-                width: 100,
-              }}
-            />
+            {ticketId !== '' ? (
+              <Image
+                source={{ uri: SVGS.Ticket }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            ) : (
+              <Image
+                source={{ uri: SVGS.WarningSymbol }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            )}
           </View>
           <View style={[styles.warningModalTitleContainer]}>
             <Text
@@ -176,7 +188,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
                 },
               ]}
             >
-              Ticket Created!
+              {ticketId !== '' ? 'Ticket Created!' : 'Something went wrong!'}
             </Text>
           </View>
           <View style={[styles.warningModalDescriptionContainer, {}]}>
@@ -200,7 +212,9 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
                 },
               ]}
             >
-              Freshdesk Ticket-ID : #{ticketId?.trim()}
+              {ticketId !== ''
+                ? `Freshdesk Ticket-ID : #${ticketId?.trim()}`
+                : null}
             </Text>
           </View>
         </View>

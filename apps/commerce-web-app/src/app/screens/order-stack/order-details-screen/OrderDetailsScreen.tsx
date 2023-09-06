@@ -35,6 +35,7 @@ import {
   updateSelectedCustomerDetails,
   getDefaultSelectOrderItems,
   updateDefaultSelectOrderItems,
+  LineData,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -63,6 +64,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const navigate = useNavigate();
 
+  const [filteredData, setFilteredData] = useState<LineData[]>([]);
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
 
@@ -74,9 +76,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const cfaView = principalWorkspaceDetails.isCfa;
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
-  const [fetchSearch, searchResponse] = useGetOrderDetailsMutation();
-  const [fetchOrdersEnterlist, ordersEnterlistResponse] =
-    useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -88,8 +87,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const orderId = Number(path[path.length - 1]);
 
   const [sortDirection, setSortDirection] = useState('DESC');
-  const [showSearchCard, setShowSearchCard] = useState(true);
-  const [isSearchShow, setIsSearchShow] = useState(false);
 
   const [sortBy, setSortBy] = useState('pts');
   const [filterEmpty, setFilterEmpty] = useState(false);
@@ -162,51 +159,41 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const fetchOrders = (eventType?: string) => {
-    const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
-    const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
-    const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
-
-    const filter = {
-      ...(selectedScheme ? { scheme: selectedScheme } : {}),
-      ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
-      divisionIds,
-    };
-
-    const body = {
-      filter,
-      searchKey: searchTerm,
-      includeInvoice: true,
-      includeTax: true,
-      ...(cfaView ? { includeCustomer: true } : {}),
-      includePromotions: true,
-      sortBy,
-      sortDirection,
-      customerId: customerId || selectedPrincipal?.inviteId,
-    };
-
-    const fetchOptions = {
-      workspaceId,
-      orderId,
-      dispatchFilters: Object.keys(appliedFilters).length === 0,
-      body,
-    };
-
-    if (eventType === 'keyEnter') {
-      fetchOrdersEnterlist(fetchOptions);
-    } else {
-      const fetchFunction =
-        eventType === 'searchTerm' && searchTerm ? fetchSearch : fetch;
-      setShowSearchCard(true);
-      fetchFunction(fetchOptions);
-    }
-  };
-
-  React.useEffect(() => {
+  useEffect(() => {
     if (workspaceId && orderId) {
-      fetchOrders('searchTerm');
+      const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
+      const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
+      const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
+
+      const filter = {
+        ...(selectedScheme ? { scheme: selectedScheme } : {}),
+        ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
+        divisionIds,
+      };
+
+      const body = {
+        filter,
+        searchKey: searchTerm,
+        includeInvoice: true,
+        includeTax: true,
+        ...(cfaView ? { includeCustomer: true } : {}),
+        includePromotions: true,
+        sortBy,
+        sortDirection,
+        customerId: customerId || selectedPrincipal?.inviteId,
+      };
+
+      const fetchOptions = {
+        workspaceId,
+        orderId,
+        dispatchFilters: Object.keys(appliedFilters).length === 0,
+        body,
+      };
+      fetch(fetchOptions);
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
     }
-  }, [workspaceId, orderId, appliedFilters, searchTerm, sortBy, sortDirection]);
+  }, [workspaceId, orderId, appliedFilters, sortBy, sortDirection]);
 
   useEffect(() => {
     dispatch(
@@ -260,6 +247,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (!_.isEmpty(response?.data?.lines)) {
+      setFilteredData(response?.data?.lines);
       setFilterEmpty(false);
     } else {
       setFilterEmpty(true);
@@ -276,24 +264,23 @@ export const OrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (searchTerm.length === 0) {
-      setShowSearchCard(false);
-      setIsSearchShow(false);
+    if (searchTerm.length !== 0) {
+      setFilteredData(
+        response?.data?.lines?.filter((item) => {
+          return (
+            item?.productVariant?.sku
+              ?.toLowerCase()
+              .includes(searchTerm?.toLowerCase()) ||
+            item?.productVariant?.translations[0]?.name
+              ?.toLowerCase()
+              .includes(searchTerm?.toLowerCase())
+          );
+        })
+      );
+    } else {
+      setFilteredData(response?.data?.lines);
     }
   }, [searchTerm]);
-
-  useEffect(() => {
-    if (ordersEnterlistResponse?.isSuccess) {
-      setShowSearchCard(false);
-      setIsSearchShow(true);
-    }
-  }, [ordersEnterlistResponse]);
-
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-    fetchOrders('keyEnter');
-    setIsSearchShow(true);
-  };
 
   const [downloadOrderDetails, downloadOrderDetailsResponse] =
     useLazyDownloadOrderDetailsQuery();
@@ -332,7 +319,7 @@ export const OrderDetailsScreen: React.FC = () => {
     downloadOrderDetails({
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
-      customerId: selectedCustomer?.id
+      customerId: selectedCustomer?.id,
     });
   };
 
@@ -356,8 +343,7 @@ export const OrderDetailsScreen: React.FC = () => {
         customerId:
           principalWorkspaceDetails?.inviteId ||
           selectedCustomer?.id ||
-          response?.data?.customerId ||
-          ordersEnterlistResponse?.data?.customerId,
+          response?.data?.customerId,
         sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
         lines: lines,
       },
@@ -385,15 +371,11 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     dispatch(
       updateSelectedCustomerDetails({
-        id:
-          response?.data?.customerId ||
-          ordersEnterlistResponse?.data?.customerId,
-        name:
-          response?.data?.createdByName ||
-          ordersEnterlistResponse?.data?.createdByName,
+        id: response?.data?.customerId,
+        name: response?.data?.createdByName,
       })
     );
-  }, [response, ordersEnterlistResponse]);
+  }, [response]);
 
   return (
     <LinearGradient
@@ -458,14 +440,12 @@ export const OrderDetailsScreen: React.FC = () => {
               }}
               search={{
                 renderSearchCard: renderSearchCard,
-                searchData: searchResponse?.data?.lines,
-                handleKeyEnter: () => {
-                  handleKeyEnter();
-                },
-                showSearchCard: showSearchCard,
-                isLoading: searchResponse?.isLoading,
-                placeholderText:
-                  'Search by Order Number, PO Number and Company Order Number',
+                searchData: [],
+                handleKeyEnter: () => {},
+                showSearchCard: false,
+                isLoading: false,
+                onCancelSearch: () => dispatch(updateSearchKey('')),
+                placeholderText: 'Search by SKU and Product Title',
               }}
               columnsFilter={{
                 columns: additionalColumns,
@@ -485,17 +465,9 @@ export const OrderDetailsScreen: React.FC = () => {
                 <View style={{ height: '100vh' }}>
                   <LoadingSpinner size={'large'} />
                 </View>
-              ) : (
-                  isSearchShow
-                    ? !_.isEmpty(ordersEnterlistResponse?.data?.lines)
-                    : !_.isEmpty(response?.data?.lines)
-                ) ? (
+              ) : !_.isEmpty(filteredData) ? (
                 <OrderDetailsList
-                  data={
-                    isSearchShow
-                      ? ordersEnterlistResponse?.data?.lines
-                      : response?.data?.lines
-                  }
+                  data={filteredData}
                   setSelectedId={setSelectedId}
                   selectedIds={selectedIds}
                   setSelectedIds={setSelectedIds}
@@ -510,9 +482,7 @@ export const OrderDetailsScreen: React.FC = () => {
                 <EmptyView
                   image={SVGS.NoProducts}
                   header={
-                    isSearchShow
-                      ? 'No matching orders for the applied filter.'
-                      : filterEmpty
+                    filterEmpty
                       ? 'Sorry, we couldn’t find any orders.'
                       : 'No matching orders for the applied filter.'
                   }

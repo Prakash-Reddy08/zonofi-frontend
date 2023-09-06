@@ -118,7 +118,7 @@ const Home = () => {
         !_.isEmpty(linkedWorkSpaces) &&
           !response?.data?.id &&
           !response?.isError &&
-          setRunTour(true)
+          setRunTour(true);
       }
     }
   }, [response, linkedWorkSpaces]);
@@ -251,7 +251,9 @@ const Home = () => {
       customerId: selectedLinkedWorkSpace?.inviteId,
       requestedTotalItems: 1,
     };
-    connectedPOD.pod === 'pharmConnect' ? fetch(payload) : fetchLatestOrder(payload);
+    connectedPOD.pod === 'pharmConnect'
+      ? fetch(payload)
+      : fetchLatestOrder(payload);
   };
   useEffect(() => {
     if (teamInvitesResponse?.isSuccess && teamInvitesResponse?.data) {
@@ -342,10 +344,10 @@ const Home = () => {
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today',
-    };
+        endDate: moment().format('DD/MM/YYYY'),
+        startDate: moment().format('DD/MM/YYYY'),
+        type: 'Today',
+      };
 
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
@@ -396,11 +398,11 @@ const Home = () => {
               primaryColor: '#22415A',
             },
           }}
-        // callback={(data) => {
-        //   if (data.action === 'reset') {
-        //     dispatch(updateRunTour(false));
-        //   }
-        // }}
+          // callback={(data) => {
+          //   if (data.action === 'reset') {
+          //     dispatch(updateRunTour(false));
+          //   }
+          // }}
         />
       ) : null}
       <View style={styles.container}>
@@ -481,10 +483,10 @@ const Home = () => {
               </View>
 
               {!_.isEmpty(linkedWorkSpaces) &&
-                !response?.isLoading &&
-                !response?.data?.id &&
-                !response?.isError &&
-                connectedPOD.pod === 'pharmConnect' ? (
+              !response?.isLoading &&
+              !response?.data?.id &&
+              !response?.isError &&
+              connectedPOD.pod === 'pharmConnect' ? (
                 <View>
                   <DistributorDashboard tourRef={tour4} />
                 </View>
@@ -492,7 +494,9 @@ const Home = () => {
                 <View style={styles.OrdersClaims}>
                   <Orders
                     latestOrderResponse={
-                      connectedPOD.pod === 'pharmConnect' ? response : latestOrderResponse
+                      connectedPOD.pod === 'pharmConnect'
+                        ? response
+                        : latestOrderResponse
                     }
                     workspaceId={workspace.id}
                     selectedPrincipal={selectedLinkedWorkSpace}
@@ -566,29 +570,25 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {(
-              <View
-                style={[
-                  styles.videoContainer,
-                  { backgroundColor: theme.dropDown.background },
-                ]}
-              >
-                <View style={styles.video}>
-                  <ReactPlayer
-                    url="https://www.youtube.com/watch?v=vFf99cUZT_U"
-                    height={'22vh'}
-                    width={'28vw'}
-                    style={{
-                      paddingTop: '15px',
-                      borderRadius: 50,
-                    }}
-                  />
-                </View>
-                <Text style={[{ color: theme.text.primary }, styles.videoText]}>
-                  Product Demo Video
-                </Text>
-              </View>
-            )}
+            <View
+              style={[
+                styles.videoContainer,
+                { backgroundColor: theme.dropDown.background },
+              ]}
+            >
+              <ReactPlayer
+                url="https://www.youtube.com/watch?v=vFf99cUZT_U"
+                height={'22vh'}
+                width={'28vw'}
+                style={{
+                  paddingTop: '15px',
+                  alignSelf: 'center',
+                }}
+              />
+              <Text style={[{ color: theme.text.primary }, styles.videoText]}>
+                Product Demo Video
+              </Text>
+            </View>
             <TimeLine
               tourRef={tour3}
               workSpaceId={workspace?.id}
@@ -596,7 +596,6 @@ const Home = () => {
               lastRefreshedDateTime={lastRefreshedDateTime}
               selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
               workspaceObject={workspaceObject}
-              height={!response?.data?.id ? '56vh' : '88vh'}
             />
           </View>
         </View>
@@ -631,8 +630,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-          ? '98%'
-          : '99.5%',
+        ? '98%'
+        : '99.5%',
   },
   flexRow: {
     display: 'flex',
@@ -691,9 +690,8 @@ const styles = EStyleSheet.create({
     // position: 'absolute',
     // right: '0.5%',
     // zIndex: 9999,
-    paddingLeft: '15px',
-    height: '74vh',
-    paddingRight: '20px',
+    marginHorizontal: 10,
+    marginBottom: 10,
   },
   textView: {
     display: 'flex',
@@ -742,28 +740,24 @@ const styles = EStyleSheet.create({
   scrollContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    alignItems: 'flex-start',
     flex: 1,
     marginLeft: 10,
   },
   videoContainer: {
     display: 'flex',
-    height: '32vh',
+    minHeight: '25vh',
     width: '100%',
-    marginBottom: 5,
-    marginHorizontal: '5px',
+    marginBottom: 10,
     borderRadius: 10,
   },
   video: {
     alignItems: 'center',
   },
   videoText: {
-    paddingLeft: '16px',
-    paddingBottom: '20px',
-    paddingTop: '18px',
     fontSize: 14,
     fontFamily: 'Fira Sans, SemiBold',
     fontWeight: 'bold',
+    padding: 15,
   },
 });
 

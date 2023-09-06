@@ -585,6 +585,9 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               setData={setReturnLines}
               isEdit={isEdit}
               customerId={customerId}
+              headDivisionId={
+                returnDetails?.headDivisionId || selectedHeadDivison?.id
+              }
             />
           )}
         </View>

@@ -44,8 +44,9 @@ export interface ReturnDraftListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   data: CreateReturnData[];
   setData: (val: CreateReturnData[]) => void;
+  headDivisionId: string;
+  customerId: string;
   isEdit?: boolean;
-  customerId?: string;
 }
 
 export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
@@ -54,6 +55,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   setData,
   isEdit = true,
   customerId,
+  headDivisionId
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -172,10 +174,20 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     }
 
     newData[parentIndex].childCount = newChildCount;
-    // newData[parentIndex].quantity -= item.quantity;
-    // remove the current child
-    newData[index] = { ...newData[index], quantity: 0, deleted: true };
-    // newData.splice(index, 1);
+
+    // remove the current child from the group,
+    // add it at the end and mark it as deleted if it has returnOrderLineId else just delete it
+    if (newData[index].returnOrderLineId) {
+      newData[index].isChild = false;
+      newData[index].isLastChild = undefined;
+      newData[index].parentIndex = undefined;
+      const deletedLine = { ...newData[index], quantity: 0, deleted: true };
+
+      newData.splice(index, 1);
+      newData.push(deletedLine);
+    } else {
+      newData.splice(index, 1);
+    }
     setData(newData);
   };
 
@@ -281,6 +293,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     includeInvoice: true,
                     customerId: customerId,
                     doPartialSearch: false,
+                    headDivisionId: headDivisionId
                   })
                     .unwrap()
                     .then((res) => {
@@ -445,6 +458,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               }}
               isMappingPage={false}
               itemRowId={item.id}
+              customerId={customerId}
+              headDivisionId={headDivisionId}
             />
           ) : (
             item?.selectedBatch.batchCode
@@ -664,7 +679,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     fontSize: 10,
                     color: colors.gray.primary,
                     paddingTop: 5,
-                    paddingBottom: 6
+                    paddingBottom: 6,
                   }}
                 >
                   {`CFA Comment: `}

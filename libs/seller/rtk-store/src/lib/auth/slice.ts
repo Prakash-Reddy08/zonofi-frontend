@@ -25,6 +25,7 @@ export interface UserAuthState {
   fcmToken: string;
   isInvite: boolean;
   userPermissions: string[];
+  userRoles: string[];
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -47,6 +48,7 @@ export const initialUserAuthState: UserAuthState = {
   fcmToken: '',
   isInvite: false,
   userPermissions: [],
+  userRoles: [],
 };
 
 export const userSlice = createSlice({
@@ -107,6 +109,9 @@ export const userSlice = createSlice({
     updateIsInvite(state, action: PayloadAction<boolean>) {
       state.isInvite = action.payload;
     },
+    updateUserRoles(state, action: any) {
+      state.userRoles = action.payload;
+    },
     updateUserPermissions(
       state,
       action: PayloadAction<UserPermissionsResponse[]>
@@ -114,9 +119,6 @@ export const userSlice = createSlice({
       state.userPermissions = action?.payload?.flatMap((item) =>
         item?.permissions?.map((permission) => permission.slug)
       );
-      // action?.payload?.flatMap((item) =>
-      //   item?.permissions?.map((permission) => permission.slug)
-      // );
     },
   },
   extraReducers: (builder) => {
@@ -175,6 +177,7 @@ export const {
   addToken,
   updateUser,
   updateIsInvite,
+  updateUserRoles,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -215,4 +218,9 @@ export const getIsAuthenticated = createSelector(
 export const getIsInvite = createSelector(
   getUserAuthState,
   (state) => state.isInvite
+);
+
+export const getUserRoles = createSelector(
+  getUserAuthState,
+  (state) => state.userRoles
 );

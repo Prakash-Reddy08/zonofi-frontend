@@ -89,7 +89,7 @@ export interface BatchSearchRequest {
   productVariantIds: number[];
   customerId: string;
   doPartialSearch: boolean;
-  headDivisionId?: string;
+  headDivisionId: string;
 }
 
 export interface BatchSearchResponse {
@@ -160,7 +160,7 @@ export interface CreateReturnData {
   isChild?: boolean;
   isLastChild?: boolean;
   parentIndex?: number;
-  childIds?: string[];
+  childIds?: (number | string)[];
   error?: string;
 }
 

@@ -3,10 +3,12 @@ import { Provider } from 'react-redux';
 import {
   addToken,
   dispatch,
+  getPrincipalWorkspaceDetails,
   persistor,
   store,
   updateCurrentOrderId,
   updatePrincipalWorkspaceDetails,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
@@ -34,8 +36,11 @@ const App = ({
     }
   }, [token]);
 
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
   React.useEffect(() => {
     if (principalWorkspaceId) {
+      console.log('im updating 1', principalWorkspaceId, selectedPrincipal);
       dispatch(
         updatePrincipalWorkspaceDetails({
           sellerId: principalWorkspaceId,

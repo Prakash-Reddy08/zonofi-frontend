@@ -136,6 +136,7 @@ export const ProductsScreen: React.FC = () => {
       filter?.stockFilter === '' &&
       composition === '';
     if (checkNewFilters) {
+      console.log(selectedPrincipal, 'selectedPrincipal', 'data testing');
       salesView
         ? fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
