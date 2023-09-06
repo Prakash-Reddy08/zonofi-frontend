@@ -19,7 +19,6 @@ export const CustomEllipsis: FC<CustomEllipsisProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const maxLength = 45;
-  console.log(content.length, content.length < maxLength);
 
   if (content.length < maxLength) {
     return (
