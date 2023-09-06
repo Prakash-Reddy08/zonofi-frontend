@@ -101,7 +101,7 @@ export const Divisions: React.FC<DivisionsProps> = ({
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
         >
-          Divisions
+        Select Divisions
         </Text>
         <View
           style={[
@@ -127,7 +127,7 @@ export const Divisions: React.FC<DivisionsProps> = ({
           {isEdit && (
             <SelectDropDown
               data={divisionsList ?? []}
-              title="Enter division name"
+              title=""
               containerStyles={[
                 styles.selectContainerStyle,
                 { borderColor: 'transparent' },
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   },
   selectContainerStyle: {
     height: 50,
-    width: 410,
+    width: '105%',
     marginTop: 20,
     paddingRight: 6,
     marginBottom: -25,

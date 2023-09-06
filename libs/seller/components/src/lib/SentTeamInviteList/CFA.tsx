@@ -100,7 +100,7 @@ export const CFA: React.FC<CFAProps> = ({
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
         >
-          CFA
+          Select CFA Location
         </Text>
         <View
           style={[
@@ -126,7 +126,7 @@ export const CFA: React.FC<CFAProps> = ({
           {isEdit && (
             <SelectDropDown
               data={CFAList ?? []}
-              title="Enter CFA name"
+              title=""
               containerStyles={[
                 styles.selectContainerStyle,
                 { borderColor: 'transparent' },
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   },
   selectContainerStyle: {
     height: 50,
-    width: 410,
+    width: '105%',
     marginTop: 20,
     paddingRight: 6,
     marginBottom: -25,
