@@ -25,7 +25,7 @@ export const customerReturnDetailsConfig: Record<
     headerExtra: {
       type: 'info',
       details:
-      'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
+        'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
       title: 'Potential PTS',
     },
   },
@@ -35,7 +35,6 @@ export const customerReturnDetailsConfig: Record<
   quantity: {
     name: 'Return Qty',
     alignment: 'flex-end',
-    sortField: 'qty',
   },
   type: {
     name: 'Type',
