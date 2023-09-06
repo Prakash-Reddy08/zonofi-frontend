@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Route,
   Routes,
@@ -16,7 +16,15 @@ import {
   LoginLayout,
   AppsSubscriptionLayout,
 } from '../../screens';
-import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getIsAuthenticated,
+  getToken,
+  getUserPermissions,
+  getUserRoles,
+  useAppSelector,
+  userApi,
+} from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -53,7 +61,7 @@ const AppNavigator: React.FC = () => {
     location,
     loggedInUserType
   );
-
+  const token = useAppSelector(getToken);
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
 
@@ -61,6 +69,21 @@ const AppNavigator: React.FC = () => {
     determineShouldSettingsHeaderBeRendered(location, loggedInUserType);
 
   useUpdateNavigateMethodsInStore();
+  const userRoles = useAppSelector(getUserRoles);
+
+  useEffect(() => {
+    console.log(token, 'token is updating');
+    if (token && !_.isEmpty(token)) {
+      console.log(token, 'token is dispatching');
+
+      dispatch(
+        userApi.endpoints.getUserPermissions.initiate({
+          roleSlugs: userRoles || [],
+        })
+      );
+      // dispatch(getUserPermissions({ roleSlugs: userRoles || [] }));
+    }
+  }, [token, userRoles]);
 
   return (
     <>

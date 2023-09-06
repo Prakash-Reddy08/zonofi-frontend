@@ -118,7 +118,7 @@ const Home = () => {
         !_.isEmpty(linkedWorkSpaces) &&
           !response?.data?.id &&
           !response?.isError &&
-          setRunTour(true)
+          setRunTour(true);
       }
     }
   }, [response, linkedWorkSpaces]);
@@ -251,7 +251,9 @@ const Home = () => {
       customerId: selectedLinkedWorkSpace?.inviteId,
       requestedTotalItems: 1,
     };
-    connectedPOD.pod === 'pharmConnect' ? fetch(payload) : fetchLatestOrder(payload);
+    connectedPOD.pod === 'pharmConnect'
+      ? fetch(payload)
+      : fetchLatestOrder(payload);
   };
   useEffect(() => {
     if (teamInvitesResponse?.isSuccess && teamInvitesResponse?.data) {
@@ -303,6 +305,8 @@ const Home = () => {
           referenceNumber: 0,
         })
       );
+      console.log('im updating 2');
+
       dispatch(
         updatePrincipalWorkspaceDetails({
           sellerId: linkedWorkSpaces[0].principalWorkspaceId,
@@ -342,10 +346,10 @@ const Home = () => {
   const date = userPreferencesData?.selectedDateFilters
     ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
     : {
-      endDate: moment().format('DD/MM/YYYY'),
-      startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today',
-    };
+        endDate: moment().format('DD/MM/YYYY'),
+        startDate: moment().format('DD/MM/YYYY'),
+        type: 'Today',
+      };
 
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
@@ -396,11 +400,11 @@ const Home = () => {
               primaryColor: '#22415A',
             },
           }}
-        // callback={(data) => {
-        //   if (data.action === 'reset') {
-        //     dispatch(updateRunTour(false));
-        //   }
-        // }}
+          // callback={(data) => {
+          //   if (data.action === 'reset') {
+          //     dispatch(updateRunTour(false));
+          //   }
+          // }}
         />
       ) : null}
       <View style={styles.container}>
@@ -481,10 +485,10 @@ const Home = () => {
               </View>
 
               {!_.isEmpty(linkedWorkSpaces) &&
-                !response?.isLoading &&
-                !response?.data?.id &&
-                !response?.isError &&
-                connectedPOD.pod === 'pharmConnect' ? (
+              !response?.isLoading &&
+              !response?.data?.id &&
+              !response?.isError &&
+              connectedPOD.pod === 'pharmConnect' ? (
                 <View>
                   <DistributorDashboard tourRef={tour4} />
                 </View>
@@ -492,7 +496,9 @@ const Home = () => {
                 <View style={styles.OrdersClaims}>
                   <Orders
                     latestOrderResponse={
-                      connectedPOD.pod === 'pharmConnect' ? response : latestOrderResponse
+                      connectedPOD.pod === 'pharmConnect'
+                        ? response
+                        : latestOrderResponse
                     }
                     workspaceId={workspace.id}
                     selectedPrincipal={selectedLinkedWorkSpace}
@@ -566,7 +572,7 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {(
+            {
               <View
                 style={[
                   styles.videoContainer,
@@ -588,7 +594,7 @@ const Home = () => {
                   Product Demo Video
                 </Text>
               </View>
-            )}
+            }
             <TimeLine
               tourRef={tour3}
               workSpaceId={workspace?.id}
@@ -631,8 +637,8 @@ const styles = EStyleSheet.create({
       window.innerHeight <= 700
         ? '96.5%'
         : window.innerHeight <= 900
-          ? '98%'
-          : '99.5%',
+        ? '98%'
+        : '99.5%',
   },
   flexRow: {
     display: 'flex',
