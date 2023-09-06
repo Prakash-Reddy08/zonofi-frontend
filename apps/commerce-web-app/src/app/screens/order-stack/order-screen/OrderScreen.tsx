@@ -525,6 +525,7 @@ export const OrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
+    dispatch(updateSearchActive(false));
     dispatch(updateSearchKey(''));
     if (response?.data || responsePo?.data) {
       if (selectedTab === 0) {
@@ -534,6 +535,11 @@ export const OrderScreen: React.FC = () => {
       }
     }
   }, [selectedTab, response, responsePo]);
+
+  useEffect(() => {
+    dispatch(updateSearchActive(false));
+    dispatch(updateSearchKey(''));
+  }, []);
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -607,7 +613,9 @@ export const OrderScreen: React.FC = () => {
             showSearchCard: false,
             onCancelSearch: () => dispatch(updateSearchKey('')),
             placeholderText:
-              'Search by Order Number, PO Number and Company Order Number',
+              selectedTab === 0
+                ? 'Search by Order Number, PO Number and Company Order Number'
+                : 'Search by PO Number',
           }}
           extraJSXElements={
             useGetLoggedInUserType() === 'distributor' &&
@@ -623,19 +631,10 @@ export const OrderScreen: React.FC = () => {
               <View style={{ height: '100vh' }}>
                 <LoadingSpinner size={'large'} />
               </View>
-            ) : (
-                isSearchShow
-                  ? !_.isEmpty(ordersEnterlistResponse?.data?.order)
-                  : !_.isEmpty(response?.data?.order)
-              ) ? (
+            ) : !_.isEmpty(filteredData) ? (
               <OrdersList
                 //@ts-ignore
-                data={
-                  filteredData
-                  // isSearchShow
-                  //   ? ordersEnterlistResponse.data?.order
-                  //   : response.data?.order
-                }
+                data={filteredData}
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
@@ -659,7 +658,7 @@ export const OrderScreen: React.FC = () => {
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
             </View>
-          ) : !_.isEmpty(responsePo?.data?.files) ? (
+          ) : !_.isEmpty(filteredData) ? (
             <PoOrdersList
               navigate={navigate}
               //@ts-ignore

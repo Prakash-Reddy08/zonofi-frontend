@@ -89,7 +89,7 @@ export interface BatchSearchRequest {
   productVariantIds: number[];
   customerId: string;
   doPartialSearch: boolean;
-  headDivisionId?: string;
+  headDivisionId: string;
 }
 
 export interface BatchSearchResponse {

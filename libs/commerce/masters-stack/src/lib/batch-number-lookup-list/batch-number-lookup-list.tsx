@@ -16,6 +16,7 @@ import {
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getSelectedCustomerDetails,
+  getSelectedHeadDivision,
   useAppSelector,
   useBatchSearchMutation,
 } from '@zonofi/seller-rtk-store';
@@ -58,9 +59,10 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   const [mappedData, setMappedData] = useState<ReturnOrderLine[]>([]);
   const [unMappedData, setUnMappedData] = useState<ReturnOrderLine[]>([]);
   const [filteredData, setFilteredData] = useState<ReturnOrderLine[]>([]);
-  const [searchBatchAPI, searchBatchAPIResponse] = useBatchSearchMutation();
+  const [searchBatchAPI] = useBatchSearchMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
   const [allMappedProductsBatches, setAllMappedProductsBatches] = useState<
     BatchSearchResponse[]
   >([]);
@@ -79,6 +81,11 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     [selectedCustomer, selectedPrincipal?.inviteId]
   );
 
+  const headerDivision = useMemo(
+    () => selectedHeadDivison?.id,
+    [selectedHeadDivison]
+  );
+
   const getAllBatchNumbers = async (pvIds: number[]) => {
     let response: BatchSearchResponse[] = [];
     if (pvIds.length !== 0) {
@@ -90,8 +97,12 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         customerId: customerId,
         doPartialSearch: false,
         productVariantIds: pvIds,
+        headDivisionId: headerDivision,
       }).unwrap();
-      setAllMappedProductsBatches(response);
+      //@ts-ignore
+      if (Array.isArray(response) && !response?.error) {
+        setAllMappedProductsBatches(response);
+      }
     }
   };
 
@@ -202,6 +213,8 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
             returnOrderId={uploadFileResponse?.id}
             isMappingPage={true}
             allMappedProductsBatches={allMappedProductsBatches}
+            customerId={customerId}
+            headDivisionId={selectedHeadDivison?.id}
           />
         ),
         productTitle: isMapped

@@ -583,8 +583,7 @@ const getTag = (theme: Theme, text: string) => {
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: '1%',
-    marginVertical: '1.2%',
+    marginBottom: 10,
     flexDirection: 'row',
     // backgroundColor: Colors.gunMetal,
     borderRadius: 6,

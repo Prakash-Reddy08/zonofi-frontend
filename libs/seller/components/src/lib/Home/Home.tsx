@@ -52,6 +52,7 @@ import ReactPlayer from 'react-player';
 import Joyride, { Step } from 'react-joyride';
 import { Z_PNGS } from '@zonofi/seller-design-system';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import { StyleSheet } from 'react-native';
 
 const Home = () => {
   const currentTheme = useContext(ThemeContext);
@@ -572,29 +573,25 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {
-              <View
-                style={[
-                  styles.videoContainer,
-                  { backgroundColor: theme.dropDown.background },
-                ]}
-              >
-                <View style={styles.video}>
-                  <ReactPlayer
-                    url="https://www.youtube.com/watch?v=vFf99cUZT_U"
-                    height={'22vh'}
-                    width={'28vw'}
-                    style={{
-                      paddingTop: '15px',
-                      borderRadius: 50,
-                    }}
-                  />
-                </View>
-                <Text style={[{ color: theme.text.primary }, styles.videoText]}>
-                  Product Demo Video
-                </Text>
-              </View>
-            }
+            <View
+              style={[
+                styles.videoContainer,
+                { backgroundColor: theme.dropDown.background },
+              ]}
+            >
+              <ReactPlayer
+                url="https://www.youtube.com/watch?v=vFf99cUZT_U"
+                height={'22vh'}
+                width={'28vw'}
+                style={{
+                  paddingTop: '15px',
+                  alignSelf: 'center',
+                }}
+              />
+              <Text style={[{ color: theme.text.primary }, styles.videoText]}>
+                Product Demo Video
+              </Text>
+            </View>
             <TimeLine
               tourRef={tour3}
               workSpaceId={workspace?.id}
@@ -602,7 +599,6 @@ const Home = () => {
               lastRefreshedDateTime={lastRefreshedDateTime}
               selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
               workspaceObject={workspaceObject}
-              height={!response?.data?.id ? '56vh' : '88vh'}
             />
           </View>
         </View>
@@ -629,7 +625,7 @@ const Home = () => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     display: 'flex',
     flex: 1,
@@ -690,16 +686,10 @@ const styles = EStyleSheet.create({
     marginTop: '1.5%',
   },
   timeline: {
-    // display: 'flex',
     width: '36%',
-    // height: '100%',
-    // marginHorizontal: '1%',
-    // position: 'absolute',
-    // right: '0.5%',
-    // zIndex: 9999,
-    paddingLeft: '15px',
-    height: '74vh',
-    paddingRight: '20px',
+    paddingHorizontal: 10,
+    paddingBottom: 10,
+    overflow: 'hidden'
   },
   textView: {
     display: 'flex',
@@ -753,23 +743,19 @@ const styles = EStyleSheet.create({
     marginLeft: 10,
   },
   videoContainer: {
-    display: 'flex',
-    height: '32vh',
+    height: '30%',
     width: '100%',
-    marginBottom: 5,
-    marginHorizontal: '5px',
     borderRadius: 10,
+    marginBottom: 10,
   },
   video: {
     alignItems: 'center',
   },
   videoText: {
-    paddingLeft: '16px',
-    paddingBottom: '20px',
-    paddingTop: '18px',
     fontSize: 14,
     fontFamily: 'Fira Sans, SemiBold',
     fontWeight: 'bold',
+    padding: 15,
   },
 });
 
