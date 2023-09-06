@@ -70,6 +70,18 @@ export type CustomerReturnsAllColumnKey =
   | 'headDivisionName'
   | 'download';
 
+export type ReturnsDraftColumnKey =
+  | 'returnOrderNo'
+  | 'erpOrderNumber'
+  | 'returnCoNo'
+  | 'status'
+  | 'returnAmt'
+  | 'batchCount'
+  | 'cfaName'
+  | 'headDivisionName'
+  | 'download'
+  | 'createdDate';
+
 export type CfaReturnsAllColumnKey =
   | 'returnOrderNo'
   | 'erpOrderNumber'
@@ -96,7 +108,7 @@ export type TrackPOColumnKey =
   | 'invoicedValue'
   | 'orderedBy';
 
-export type TeamInvitesColumnKey = 'user' | 'role' | 'divisionsCFALocation';
+export type TeamInvitesColumnKey = 'user' | 'role' | 'divisionsCFALocation' | 'status';
 
 export type PrincipalOrdersColumnKey =
   | 'orderNo'
@@ -411,7 +423,8 @@ export type TableKey =
   | 'customerDraftReturn'
   | 'customerManualReturn'
   | 'teamInvites'
-  | 'ledger';
+  | 'ledger'
+  | 'returnsDraft';
 
 export type BankAccountColumnKey =
   | 'bankName'

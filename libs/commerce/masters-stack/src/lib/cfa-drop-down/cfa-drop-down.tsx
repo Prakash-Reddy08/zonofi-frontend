@@ -53,6 +53,9 @@ export const CfaDropDown: React.FC<CfaDropDownProps> = () => {
       const selected = { id: temp.id, name: temp.mainText };
       dispatch(updateSelectedCfa(selected));
     }
+    if (_.isUndefined(temp)) {
+      dispatch(updateSelectedCfa({ id: '', name: '' }));
+    }
   };
 
   return (

@@ -37,6 +37,9 @@ import {
   updateAppliedFilters,
   getCreateReturnFromHome,
   updateCreateReturnFromHome,
+  updateSelectedCfa,
+  updateSelectedHeadDivision,
+  getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -100,6 +103,18 @@ export const ReturnsScreen: React.FC = () => {
   const [eventType, setEventType] = useState('');
 
   const returnsAllColumnConfig = UseTableConfigSelector('Returns');
+  const returnsDraftConfig = useAppSelector(
+    getConfigByTableKey('returnsDraft')
+  );
+
+  // console.log(returnsAllColumnConfig, returnsDraftConfig, 'testtahbdbad');
+  // let columnsConfig;
+  // if (selectedTab === 1) {
+  //   columnsConfig = returnsDraftConfig;
+  // } else {
+  //   columnsConfig = returnsAllColumnConfig;
+  // }
+
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const createReturnFromHome = useAppSelector(getCreateReturnFromHome);
   const isLoading = useMemo(
@@ -284,11 +299,11 @@ export const ReturnsScreen: React.FC = () => {
 
       const selectedStatusNew = selectedStatus.map((element, index) => {
         if (element === 'ACKNOWLEDGED BY CFA') {
-            return 'APPROVED';
+          return 'APPROVED';
         } else {
-            return element;
+          return element;
         }
-    });
+      });
       const filters = {
         ...(selectedTab === 1
           ? {
@@ -437,6 +452,11 @@ export const ReturnsScreen: React.FC = () => {
     ...CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_RETURN.permissions,
   ]);
 
+  useEffect(() => {
+    dispatch(updateSelectedCfa({ id: '', name: '' }));
+    dispatch(updateSelectedHeadDivision({ id: '', name: '' }));
+  }, []);
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       {!cfaView ? (
@@ -551,7 +571,9 @@ export const ReturnsScreen: React.FC = () => {
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={returnsAllColumnConfig}
+              columnConfig={
+                selectedTab === 1 ? returnsDraftConfig : returnsAllColumnConfig
+              }
               handleNavigate={handleNavigate}
             />
           ) : (
@@ -574,6 +596,8 @@ export const ReturnsScreen: React.FC = () => {
         onClose={() => [
           setOpenSelectionModal(false),
           dispatch(updateCreateReturnFromHome(false)),
+          dispatch(updateSelectedCfa({ id: '', name: '' })),
+          dispatch(updateSelectedHeadDivision({ id: '', name: '' })),
         ]}
         onSubmit={() => {
           if (postSelectionNavigateTo === 'manual') {

@@ -75,7 +75,10 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
     });
   };
 
-  const getTag = (text: any, icon?: string, type?: boolean) => {
+  const getTag = (text: string, icon?: string, type?: boolean) => {
+    if(text.toLowerCase().includes('drug')){
+      return null
+    }
     return (
       <View
         style={{

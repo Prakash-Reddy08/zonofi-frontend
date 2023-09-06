@@ -6,7 +6,6 @@ import React, {
 } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
-// import { TimelineItem } from './TimelineItem';
 import moment from 'moment';
 import { useLazyGetEventsQuery, EntityType } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -22,7 +21,6 @@ export interface TimeLineProps {
   entityTypes?: EntityType[];
   selectedPrincipal?: string;
   workspaceObject: {};
-  height?: string;
   tourRef?: MutableRefObject<any>;
 }
 
@@ -33,7 +31,6 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   selectedPrincipal,
   workspaceObject,
   events,
-  height,
   tourRef,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -56,9 +53,9 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       const notifications = applyReadNotification(
         !_.isUndefined(entityTypes)
           ? eventValues?.filter(
-            (x) =>
-              entityTypes.includes(x.entity) && x.workspaceId === workSpaceId
-          )
+              (x) =>
+                entityTypes.includes(x.entity) && x.workspaceId === workSpaceId
+            )
           : eventValues
       );
       setData(notifications);
@@ -76,7 +73,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   };
 
   useEffect(() => {
-    if ( response.isSuccess && (_.isEmpty(response.data))) {
+    if (response.isSuccess && _.isEmpty(response.data)) {
       setStopFetching(true);
     }
   }, [response]);
@@ -99,7 +96,6 @@ export const TimeLine: React.FC<TimeLineProps> = ({
         styles.container,
         {
           backgroundColor: theme.dropDown.background,
-          height: height ? height : '100vh',
         },
       ]}
       ref={tourRef}
@@ -107,13 +103,14 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       <Text style={[styles.headingText, { color: theme.text.primary }]}>
         Your feed
       </Text>
+      <Divider style={[styles.divider, { borderColor: '#ddd' }]} />
 
       {/* <OnHoverScrollContainer
         className={undefined}
         style={{ rightPosition: '-6px', height: '95vh' }}
       > */}
       {/* <ClassnameWrapper> */}
-      {data && (
+      {data?.length !== 0 && (
         <FlatList
           data={data}
           renderItem={({ item }) => (
@@ -124,25 +121,22 @@ export const TimeLine: React.FC<TimeLineProps> = ({
         />
       )}
       {_.isEmpty(data) && (
-        <View style={[styles.noFeedContainer]}>
-          <Divider style={[styles.divider, { borderColor: '#ddd' }]} />
-          <View style={styles.feedAndTextView}>
-            <img
-              src={
-                theme.enableEdit
-                  ? SVGS.EmptyFeedDarkTheme
-                  : SVGS.EmptyFeedLightTheme
-              }
-              style={styles.noFeedIcon}
-            />
-            <Text style={[{ color: theme.text.primary }, styles.noFeedHeader]}>
-              No notification
-            </Text>
+        <View style={styles.feedAndTextView}>
+          <img
+            src={
+              theme.enableEdit
+                ? SVGS.EmptyFeedDarkTheme
+                : SVGS.EmptyFeedLightTheme
+            }
+            style={styles.noFeedIcon}
+          />
+          <Text style={[{ color: theme.text.primary }, styles.noFeedHeader]}>
+            No notification
+          </Text>
 
-            <Text style={styles.noFeedText}>
-              you don’t have any notification at this time
-            </Text>
-          </View>
+          <Text style={styles.noFeedText}>
+            you don’t have any notification at this time
+          </Text>
         </View>
       )}
       {/* </ClassnameWrapper> */}
@@ -156,22 +150,19 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
     width: '100%',
-    marginTop: '8px',
-    marginBottom: '1%',
-    marginLeft: '1%',
-    marginRight: '1%',
-    padding: '1%',
-    paddingBottom: '1%',
-    paddingTop: '3%',
+    padding: 15,
+    flex: 1,
   },
   headingText: {
     fontSize: 14,
     fontFamily: 'Fira Sans',
     fontWeight: '600',
+    marginBottom: 10,
   },
   divider: {
     borderWidth: 1,
     marginTop: '1%',
+    marginBottom: '2%',
     width: '102%',
   },
   noFeedText: {
@@ -193,14 +184,11 @@ const styles = StyleSheet.create({
     width: 80,
   },
   feedAndTextView: {
-    paddingTop: '30%',
+    flex: 1,
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
-  },
-  noFeedContainer: {
-    alignItems: 'center',
-    height: '100%',
+    justifyContent: 'center',
   },
   horizontalLine: {
     height: 2,

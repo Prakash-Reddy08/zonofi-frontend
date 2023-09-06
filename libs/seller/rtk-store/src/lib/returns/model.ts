@@ -89,7 +89,7 @@ export interface BatchSearchRequest {
   productVariantIds: number[];
   customerId: string;
   doPartialSearch: boolean;
-  headDivisionId?: string;
+  headDivisionId: string;
 }
 
 export interface BatchSearchResponse {
@@ -160,7 +160,7 @@ export interface CreateReturnData {
   isChild?: boolean;
   isLastChild?: boolean;
   parentIndex?: number;
-  childIds?: string[];
+  childIds?: (number | string)[];
   error?: string;
 }
 
@@ -200,6 +200,7 @@ export interface ReturnOrder {
   cfaName: string;
   refOrderNumber: string;
   erpOrderNumber: string;
+  custErpRONumber?: string;
   createdAt: string;
   updatedAt: string;
   skucount: number;
@@ -211,6 +212,8 @@ export interface ReturnOrder {
   headDivisionCode?: string;
   headDivisionId?: string;
   headDivisionName?: string;
+  romdUploadStatus?: string;
+  freshdeskTicketId?: number | null;
 }
 
 export interface ReturnOrderLine {
@@ -296,6 +299,7 @@ export interface FetchReturnOrderDetailsResponse {
   headDivisionId?: string;
   headDivisionName?: string;
   erpOrderNumber?: string;
+  custErpRONumber?: string;
 }
 
 export interface ReturnInvoiceLineSummary {
@@ -336,6 +340,7 @@ export interface UpdateReturnLine {
   returnOrderLineId?: number;
   batchId?: string;
   comments?: Comment[];
+  invoiceNumber?: string;
 }
 
 export interface UploadReturnFileRequest {

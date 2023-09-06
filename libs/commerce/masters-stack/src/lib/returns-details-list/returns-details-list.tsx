@@ -93,16 +93,17 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
       return {
         batchNumber:
           isCfa ||
-            isPrincipal ||
-            ['DRAFT', 'SUBMITTED'].includes(status || '') ||
-            item.isParent
+          isPrincipal ||
+          ['DRAFT', 'SUBMITTED'].includes(status || '')
             ? [
-              item?.selectedBatch?.batchCode,
-            ]
+                item?.selectedBatch?.batchCode
+              ]
             : [
-              item?.selectedBatch?.batchCode,
-              item?.selectedBatch?.id !== '' ? getLineStatus(item?.status || '') : '',
-            ],
+                item?.selectedBatch?.batchCode,
+                item?.selectedBatch?.id !== ''
+                  ? getLineStatus(item?.status || '')
+                  : '',
+              ],
         title: [
           item?.productVariant?.name ?? '-',
           <Text
@@ -115,43 +116,42 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
               marginBottom: 3,
               // textDecorationLine: 'underline',
             }}
-          // onPress={() => {
-          //   setProductId(item?.productVariant?.id || 0);
-          //   setOpenDrawer(true);
-          // }}
+            // onPress={() => {
+            //   setProductId(item?.productVariant?.id || 0);
+            //   setOpenDrawer(true);
+            // }}
           >
-            {item?.productVariant?.sku ?? "-"}
+            {item?.productVariant.id ? item?.productVariant?.sku : ''}
           </Text>,
         ],
-        quantity: item?.selectedBatch?.id !== '' ? item?.quantity : '-',
-        expiryDate: item?.selectedBatch?.expiryDate
-          ? moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')
+        quantity: item?.productVariant.id ? item?.quantity : '-',
+        expiryDate:
+          item?.productVariant.id && item?.selectedBatch?.expiryDate
+            ? moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')
+            : '-',
+        invoiceNumber: item?.productVariant.id
+          ? item?.selectedInvoice?.invoiceNumber
           : '-',
-        invoiceNumber: item?.selectedInvoice?.invoiceNumber ?? '-',
         pts:
-          item?.selectedBatch?.id !== ''
+          item?.productVariant.id && item?.selectedBatch?.listPrice
             ? getFormattedAmount(Number(item?.selectedBatch?.listPrice))
             : '-',
-        category:
-          item?.selectedBatch?.id !== '' ? (
-            item?.selectedBatch.category === 'expired' ? (
-              <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
-            ) : (
-              'Not Expired'
-            )
+        category: item?.productVariant.id ? (
+          item?.selectedBatch.category === 'expired' ? (
+            <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
           ) : (
-            '-'
-          ),
-        cfaRemarks:
-          item?.selectedBatch?.id !== ''
-            ? !item.isParent
-              ? item?.comments?.length
-                ? item?.comments[0]?.comment
-                : '-'
-              : null
-            : '-',
+            'Not Expired'
+          )
+        ) : (
+          '-'
+        ),
+        cfaRemarks: item?.productVariant.id
+          ? item?.comments?.length
+            ? item?.comments[0]?.comment
+            : '-'
+          : '-',
         categoryExpiry: [
-          item?.selectedBatch?.id !== '' ? (
+          item?.productVariant.id ? (
             item?.selectedBatch?.category === 'expired' ? (
               <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
             ) : (
@@ -160,7 +160,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           ) : (
             '-'
           ),
-          item?.selectedBatch?.id !== '' ? (
+          item?.productVariant.id ? (
             <Text style={{ fontSize: 12 }}>
               {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
             </Text>
@@ -168,12 +168,16 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             ''
           ),
         ],
-        type: item?.selectedBatch?.id !== '' ? !['DRAFT', 'SUBMITTED'].includes(status || '')
-          ? getReturnType(item?.returnType || '')
-          : '-' : '-',
-        status: item?.selectedBatch?.id !== '' ? !['DRAFT', 'SUBMITTED'].includes(status || '')
-          ? getLineStatus(item?.status || '')
-          : '-' : '-',
+        type: item?.productVariant.id
+          ? !['DRAFT', 'SUBMITTED'].includes(status || '')
+            ? getReturnType(item?.returnType || '')
+            : '-'
+          : '-',
+        status: item?.productVariant.id
+          ? !['DRAFT', 'SUBMITTED'].includes(status || '')
+            ? getLineStatus(item?.status || '')
+            : '-'
+          : '-',
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,
@@ -183,18 +187,19 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         footer:
           isCfa && item.comments?.length ? (
             <View>
-              <Divider
+              {/* <Divider
                 style={{
                   height: 1,
                   backgroundColor: colors.gray.opacity10,
-                  marginVertical: 2,
                 }}
-              />
+              /> */}
               <Text
                 style={{
                   ...theme.fontConfig.regular,
                   fontSize: 10,
                   color: colors.gray.primary,
+                  paddingTop: 5,
+                  paddingBottom: 6
                 }}
               >
                 {`CFA Comment: `}

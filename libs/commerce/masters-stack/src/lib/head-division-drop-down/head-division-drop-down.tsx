@@ -45,7 +45,6 @@ export const HeadDivisionDropDown: React.FC<HeadDivisionDropDownProps> = () => {
       const selected = { id: temp.id, name: temp.mainText };
       dispatch(updateSelectedHeadDivision(selected));
     }
-    console.log("temp", temp)
     if (_.isUndefined(temp)) {
       dispatch(updateSelectedHeadDivision({ id: '', name: '' }));
     }

@@ -99,12 +99,12 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
-    getRoleByIDs: builder.query<RoleByIDsResponse, RoleByIDsRequest>({
+    getRoleByIDs: builder.mutation<RoleByIDsResponse, RoleByIDsRequest>({
       query(args) {
         return {
-          url: 'workspaces/roles/details',
-          method: 'GET',
-          params: args,
+          url: 'workspaces/roles/permission/list',
+          method: 'POST',
+          body: args
         };
       },
     }),
@@ -121,6 +121,6 @@ export const {
   useUpdateTeamMemberRoleMutation,
   useUpdateTeamMemberInviteMutation,
   useLazyGetRolesAndPermissionsQuery,
-  useLazyGetRoleByIDsQuery,
+  useGetRoleByIDsMutation,
   
 } = sentTeamsInvitesApi;

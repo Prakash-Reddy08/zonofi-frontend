@@ -44,8 +44,9 @@ export interface ReturnDraftListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   data: CreateReturnData[];
   setData: (val: CreateReturnData[]) => void;
+  headDivisionId: string;
+  customerId: string;
   isEdit?: boolean;
-  customerId?: string;
 }
 
 export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
@@ -54,6 +55,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   setData,
   isEdit = true,
   customerId,
+  headDivisionId
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -127,6 +129,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       parentIndex,
       returnOrderLineId: undefined,
       comments: undefined,
+      error: 'Type is duplicate',
     };
 
     const prevLastChildIndex =
@@ -171,10 +174,20 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     }
 
     newData[parentIndex].childCount = newChildCount;
-    // newData[parentIndex].quantity -= item.quantity;
-    // remove the current child
-    newData[index] = { ...newData[index], quantity: 0, deleted: true };
-    // newData.splice(index, 1);
+
+    // remove the current child from the group,
+    // add it at the end and mark it as deleted if it has returnOrderLineId else just delete it
+    if (newData[index].returnOrderLineId) {
+      newData[index].isChild = false;
+      newData[index].isLastChild = undefined;
+      newData[index].parentIndex = undefined;
+      const deletedLine = { ...newData[index], quantity: 0, deleted: true };
+
+      newData.splice(index, 1);
+      newData.push(deletedLine);
+    } else {
+      newData.splice(index, 1);
+    }
     setData(newData);
   };
 
@@ -226,7 +239,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           !_.isUndefined(x.parentIndex) &&
           !_.isNull(x.parentIndex) &&
           parentData?.id === id;
-        let isDuplicate = false;
+        let isDuplicate = true;
         if (x.id === id || (isChildCase && field === 'batch')) {
           switch (field) {
             case 'invoice':
@@ -280,6 +293,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     includeInvoice: true,
                     customerId: customerId,
                     doPartialSearch: false,
+                    headDivisionId: headDivisionId
                   })
                     .unwrap()
                     .then((res) => {
@@ -444,6 +458,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               }}
               isMappingPage={false}
               itemRowId={item.id}
+              customerId={customerId}
+              headDivisionId={headDivisionId}
             />
           ) : (
             item?.selectedBatch.batchCode
@@ -465,18 +481,19 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               {item?.productVariant?.sku}
             </Text>,
           ],
-          expiryDate: item?.selectedBatch?.expiryDate
-            ? moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')
-            : '-',
+          expiryDate:
+            item?.productVariant?.id && item?.selectedBatch?.expiryDate
+              ? moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')
+              : '-',
           pts:
-            item?.selectedBatch?.id !== ''
+            item?.productVariant?.id && item?.selectedBatch?.id !== ''
               ? getFormattedAmount(
                   item?.selectedInvoice?.listPrice ||
                     Number(item?.selectedBatch?.listPrice)
                 )
               : '-',
           invoiceNumber:
-            item?.selectedBatch?.id !== ''
+            item?.productVariant?.id && item?.selectedBatch?.id !== ''
               ? isEdit
                 ? _.isEmpty(item.selectedBatch?.invoiceLines)
                   ? {
@@ -497,7 +514,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 : item?.selectedInvoice?.invoiceNumber || '-'
               : '-',
           category:
-            item?.selectedBatch?.id !== '' ? (
+            item?.productVariant?.id && item?.selectedBatch?.id !== '' ? (
               item?.selectedBatch?.category === 'expired' ? (
                 <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
               ) : (
@@ -506,19 +523,19 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             ) : (
               '-'
             ),
-          quantity:
-            item?.selectedBatch?.id !== ''
-              ? isEdit
-                ? {
-                    default: item?.quantity ?? 0,
-                    handleChange: (text: string, id: number) =>
-                      handleChange(text, id, 'returnQty'),
-                    type: 'number',
-                  }
-                : item?.quantity ?? 0
-              : '-',
+          quantity: isEdit
+            ? {
+                default: item?.productVariant?.id ? item?.quantity : '-',
+                handleChange: (text: string, id: number) =>
+                  handleChange(text, id, 'returnQty'),
+                type: 'number',
+                disable: !item?.productVariant?.id,
+              }
+            : item?.productVariant?.id
+            ? item?.quantity
+            : '-',
           categoryExpiry: [
-            item?.selectedBatch?.id !== '' ? (
+            item?.productVariant?.id && item?.selectedBatch?.id !== '' ? (
               item?.selectedBatch?.category === 'expired' ? (
                 <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
               ) : (
@@ -527,7 +544,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             ) : (
               '-'
             ),
-            item?.selectedBatch?.id !== '' ? (
+            item?.productVariant?.id && item?.selectedBatch?.id !== '' ? (
               <Text style={{ fontSize: 12 }}>
                 {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
               </Text>
@@ -536,7 +553,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             ),
           ],
           status:
-            item?.selectedBatch?.id !== '' ? (
+            item?.productVariant?.id && item?.selectedBatch?.id !== '' ? (
               isEdit ? (
                 {
                   list: statusList,
@@ -562,7 +579,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   <Text
                     style={{
                       ...theme.fontConfig.bold,
-                      fontSize: 10,
+                      fontSize: 14,
                       color: getStatusIconStyle(
                         statusList.find((x) => x.id === item.status)
                           ?.mainText || statusList[0].mainText
@@ -579,7 +596,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               '-'
             ),
           type:
-            item?.selectedBatch?.id !== ''
+            item?.productVariant?.id && item?.selectedBatch?.id !== ''
               ? isEdit
                 ? {
                     list: typeList(item?.selectedBatch?.category),
@@ -648,18 +665,21 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           footer:
             item.comments?.length && item.comments[0].comment?.trim().length ? (
               <View>
-                <Divider
+                {/* <Divider
                   style={{
                     height: 1,
                     backgroundColor: colors.gray.opacity10,
                     marginVertical: 2,
+                    marginBottom: 4,
                   }}
-                />
+                /> */}
                 <Text
                   style={{
                     ...theme.fontConfig.regular,
                     fontSize: 10,
                     color: colors.gray.primary,
+                    paddingTop: 5,
+                    paddingBottom: 6,
                   }}
                 >
                   {`CFA Comment: `}

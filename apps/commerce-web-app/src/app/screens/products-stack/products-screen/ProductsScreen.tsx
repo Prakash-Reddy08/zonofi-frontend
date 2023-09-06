@@ -136,6 +136,7 @@ export const ProductsScreen: React.FC = () => {
       filter?.stockFilter === '' &&
       composition === '';
     if (checkNewFilters) {
+      console.log(selectedPrincipal, 'selectedPrincipal', 'data testing');
       salesView
         ? fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
@@ -551,7 +552,7 @@ export const ProductsScreen: React.FC = () => {
               showSearchCard: selectedTab === 0 ? showSearchCard : false,
               isLoading: productSearchResponse?.isLoading,
               placeholderText: 'Search by Product Name, SKU Code',
-              searchKeyboardHandler: false,
+              searchKeyboardHandler: true,
             }}
             iconViewColor={theme.table.linearGradient.primary}
           />

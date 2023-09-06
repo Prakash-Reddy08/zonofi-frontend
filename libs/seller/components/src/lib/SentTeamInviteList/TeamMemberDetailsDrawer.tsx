@@ -3,23 +3,19 @@ import {
   DrawerTab,
   TabNavigator,
 } from '@zonofi/commerce-design-system';
-import {
-  colors,
-  ErrorVariants,
-  fontConfig,
-  Strings,
-  ThemeContext,
-} from '@zonofi/shared';
+import { Strings, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext } from 'react';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
-import { Modal, StyleSheet } from 'react-native';
+import { Modal } from 'react-native';
 import { TeamMember } from '@zonofi/seller-rtk-store';
 import { TeamMembersDetails } from './TeamMemberDetails';
 import { Divisions } from './Divisions';
+import { CFA } from './CFA';
 import { RolesAndAccess } from './RolesAndAccess';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { ToastObj } from './TeamInviteList';
 
 export interface TeamMemberDetailsDrawerProps {
   open: boolean;
@@ -28,13 +24,22 @@ export interface TeamMemberDetailsDrawerProps {
   fetchTeams: () => void;
   selectedTab: number;
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
+  setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
+  setToast: (val: boolean) => void;
 }
 
 export const TeamMemberDetailsDrawer: React.FC<
   TeamMemberDetailsDrawerProps
-> = ({ open, onClose, teamMember, fetchTeams, selectedTab, setSelectedTab}) => {
-
-
+> = ({
+  open,
+  onClose,
+  teamMember,
+  fetchTeams,
+  selectedTab,
+  setSelectedTab,
+  setToastMessage,
+  setToast,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -57,6 +62,8 @@ export const TeamMemberDetailsDrawer: React.FC<
         <TeamMembersDetails
           fetchTeams={fetchTeams}
           teamMember={teamMember}
+          setToastMessage={setToastMessage}
+          setToast={setToast}
           closeDrawer={() => {
             fetchTeams();
             closeDrawer();
@@ -83,6 +90,8 @@ export const TeamMemberDetailsDrawer: React.FC<
         <Divisions
           divisions={teamMember?.divisions}
           teamMemberId={teamMember?.id}
+          setToastMessage={setToastMessage}
+          setToast={setToast}
           closeDrawer={() => {
             fetchTeams();
             closeDrawer();
@@ -108,13 +117,47 @@ export const TeamMemberDetailsDrawer: React.FC<
       ),
       tabView: (
         <RolesAndAccess
-          permissions={teamMember?.teamMemberRole[0]?.permissions}
+          roleIds={
+            teamMember?.teamMemberRole?.length > 0
+              ? teamMember?.teamMemberRole?.map((x) => x.id)
+              : []
+          }
+        />
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="CFA"
+          width={62}
+          icon={
+            focus ? (
+              <img src={Z_SVGS.DivisionActive} />
+            ) : (
+              <Z_SVGS.DivisionsIcon />
+            )
+          }
+        />
+      ),
+      tabView: (
+        <CFA
+          teamMember={teamMember}
+          setToastMessage={setToastMessage}
+          setToast={setToast}
+          closeDrawer={() => {
+            fetchTeams();
+            closeDrawer();
+          }}
         />
       ),
     },
   ];
 
-  const tabsList = teamMember?.userType === 'CFA' ? [tabs[0], tabs[2]] : tabs;
+  const tabsList =
+    teamMember?.userType === 'CFA'
+      ? [tabs[0], tabs[3], tabs[2]]
+      : [tabs[0], tabs[1], tabs[2]];
 
   return (
     <Modal visible={open} transparent animationType="fade">

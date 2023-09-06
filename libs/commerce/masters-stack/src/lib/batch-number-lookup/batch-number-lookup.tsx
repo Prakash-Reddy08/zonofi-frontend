@@ -46,6 +46,8 @@ export interface BatchFlatList {
 export interface BatchNumberLookupProps {
   initialBatchList: BatchFlatList[];
   isMappingPage: boolean;
+  customerId: string;
+  headDivisionId: string;
   onMappingSuccess?: (ReturnOrderLine: ReturnOrderLine[]) => void;
   uploadReturnFileLine?: ReturnOrderLine;
   disableSearch?: boolean;
@@ -75,6 +77,8 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   updateReturnLine,
   itemRowId = -1,
   allMappedProductsBatches,
+  customerId,
+  headDivisionId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -94,14 +98,9 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
     [options.length, disableSearch]
   );
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const [updateReturn, updateReturnResponse] = useCreateReturnMutation();
 
-  const customerId = useMemo(
-    () => selectedCustomer?.id || selectedPrincipal?.inviteId,
-    [selectedCustomer, selectedPrincipal?.inviteId]
-  );
   const [search, responseSearch] = useBatchSearchMutation();
 
   const payload: BatchSearchRequest = {
@@ -112,6 +111,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
     includeInvoice: true,
     customerId: customerId,
     doPartialSearch: true,
+    headDivisionId: headDivisionId,
   };
 
   useEffect(() => {
@@ -205,7 +205,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   useEffect(() => {
     if (searchKey !== '') {
       let temp: BatchFlatList[];
-      temp = batchList.filter((x) =>
+      temp = initialBatchList.filter((x) =>
         x.mainText.toLowerCase().includes(searchKey.toLowerCase())
       );
       if (temp.length === 0) {
@@ -231,18 +231,21 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   useEffect(() => {
     if (updateReturnResponse?.isSuccess && updateReturnResponse?.data)
       onMappingSuccess &&
-        onMappingSuccess(updateReturnResponse?.data?.returnOrder.lines);
+        onMappingSuccess(updateReturnResponse?.data?.returnOrder?.lines);
   }, [updateReturnResponse]);
 
   useEffect(() => {
-    let temp = responseSearch?.data?.map((batchObj) => {
-      return {
-        id: batchObj?.id,
-        mainText: batchObj?.batchCode,
-      };
-    });
-    if (temp) {
-      setBatchList(temp);
+    //@ts-ignore
+    if (!responseSearch?.data?.error && searchKey !== '') {
+      let temp = responseSearch?.data?.map((batchObj) => {
+        return {
+          id: batchObj?.id,
+          mainText: batchObj?.batchCode,
+        };
+      });
+      if (temp) {
+        setBatchList(temp);
+      }
     }
   }, [responseSearch]);
 

@@ -26,6 +26,7 @@ import {
   UpdateReturnLine,
   ReturnOrderLine,
   FetchReturnOrderDetailsResponse,
+  updateSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
@@ -102,17 +103,21 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   );
 
   const hasDuplicates = () => {
-    const temp: CreateReturnData[] = [];
-    returnLines?.map((item) => {
-      const { status, returnType, selectedBatch } = item;
-      const found = temp?.find(
+    if (!isCfa) {
+      return false;
+    }
+    let temp: CreateReturnData[] = [];
+    returnLines?.forEach((item) => {
+      const { status, returnType, selectedBatch, deleted } = item;
+      const found = temp?.filter(
         (x) =>
+          !deleted &&
           x.selectedBatch.id === selectedBatch.id &&
           x.status === status &&
           x.returnType === returnType
       );
-      if (!found) {
-        temp.push(item);
+      if (found?.length === 0) {
+        temp = [...temp, item];
       }
     });
     return temp.length !== returnLines.length;
@@ -125,6 +130,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     hasDuplicates();
 
   const onUpdate = (status: string) => {
+    console.log('onUpdate', returnLines, 'when updating');
     const lines = returnLines?.map((item) => {
       let temp: UpdateReturnLine = {
         quantity: item?.quantity || 0,
@@ -134,8 +140,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         status: ['ACCEPTED', 'REJECTED'].includes(item.status || '')
           ? item.status || ''
           : item.selectedBatch.category === 'expired'
-            ? 'ACCEPTED'
-            : 'REJECTED',
+          ? 'ACCEPTED'
+          : 'REJECTED',
         category:
           item?.selectedBatch?.category === 'expired'
             ? CategoryEnum.Expired
@@ -143,6 +149,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         batchCode: item.selectedBatch?.batchCode,
         productVariantId: item?.productVariant.id,
         batchId: item.selectedBatch.id,
+        invoiceNumber: item?.selectedInvoice?.invoiceNumber,
       };
       if (item.comments?.length) {
         temp = { ...temp, comments: item.comments };
@@ -152,7 +159,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       }
       return temp;
     });
-    const newLines = lines.filter((x) => !x.returnOrderLineId).reverse();
+    const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
     updateReturn({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -188,7 +195,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       }
       return temp;
     });
-    const newLines = lines.filter((x) => !x.returnOrderLineId).reverse();
+    const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
     let payload: any = {
       sellerWorkspace: selectedPrincipal?.sellerId,
@@ -309,6 +316,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       updateLines && updateLines(updateResponse.data?.returnOrder?.lines);
       updateDetails && updateDetails(updateResponse.data?.returnOrder);
       setIsEdit && setIsEdit(false);
+      dispatch(
+        updateSelectedCustomerDetails({
+          id: '',
+          name: '',
+        })
+      );
     }
   }, [updateResponse]);
 
@@ -420,18 +433,18 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           case 'SUBMITTED':
             return isEdit
               ? actionButton(
-                'Save Changes',
-                colors.steelBlue.color,
-                disableButton,
-                () => onUpdate('IN_REVIEW'),
-                updateResponse?.isLoading
-              )
+                  'Save Changes',
+                  colors.steelBlue.color,
+                  disableButton,
+                  () => onUpdate('IN_REVIEW'),
+                  updateResponse?.isLoading
+                )
               : hoverButton(
-                0,
-                'Edit',
-                SVGS.CreateIcon,
-                () => setIsEdit && setIsEdit(true)
-              );
+                  0,
+                  'Edit',
+                  SVGS.CreateIcon,
+                  () => setIsEdit && setIsEdit(true)
+                );
           case 'IN_REVIEW':
             return isEdit ? (
               actionButton(
@@ -546,6 +559,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onBackPress = () => {
+    dispatch(
+      updateSelectedCustomerDetails({
+        id: '',
+        name: '',
+      })
+    );
     if (
       returnId === 0 &&
       !_.isEmpty(returnLines) &&
@@ -557,7 +576,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       !_.isEmpty(returnLines) &&
       returnLines?.some((x) => x?.quantity === 0)
     ) {
-      onConfirmation('goBack')
+      onConfirmation('goBack');
     } else {
       goBack();
     }

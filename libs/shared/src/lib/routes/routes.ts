@@ -96,6 +96,7 @@ export const ALL_ROUTES: any = {
   IMPORTS: { path: '/admin/imports', permissions: [] },
   FIRM_DETAILS: { path: '/admin/myAccount/firmDetails', permissions: [] },
   CREDENTIALS: { path: '/admin/myAccount/credentials', permissions: [] },
+  CONFIGURATIONS: {path: '/admin/configurations', permissions: []},
   PAYMENTS: { path: '/admin/myAccount/payments', permissions: [] },
   NOTIFICATIONS: { path: '/admin/myAccount/notifications', permissions: [] },
   ZONO_MONEY_BASE_ROUTE: { path: '/admin/payments', permissions: [] },

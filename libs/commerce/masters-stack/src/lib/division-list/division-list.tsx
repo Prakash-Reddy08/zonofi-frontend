@@ -39,7 +39,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
           return '9vw';
         case 'State':
           return '6vw';
-        case 'Head Division':
+        case 'Header Division':
           return '12vw';
         case 'No. of Customers':
           return '9vw';
@@ -52,12 +52,10 @@ export const DivisionList: React.FC<DivisionListProps> = ({
       "Division Name",
       "Division Code",
       "State",
-      "Pin Code",
-      'Header Division',
-      'No. of Customers'
+      "Header Division"
     ]
     const numberList = ['Header Division', 'No. of Customers'];
-    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
+    const justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
       <div
         style={{
@@ -78,23 +76,21 @@ export const DivisionList: React.FC<DivisionListProps> = ({
             alignItems: "center"
           }}
         >
-          {sortByList.includes(headerText) ? (
+          {sortByList.includes(headerText) && setSortBy && setSortDirection ? (
             <>
               {headerText}
               <TouchableOpacity
                 onPress={() => {
                   if (headerText === 'Division Name') {
-                    setSortBy('name');
+                    setSortBy('Division.name');
                   } else if (headerText === 'Division Code') {
-                    setSortBy('code')
+                    setSortBy('Division.code')
                   } else if (headerText === 'State') {
-                    setSortBy('state')
+                    setSortBy('State.name')
                   } else if (headerText === 'Pin Code') {
                     setSortBy('postalCode');
                   } else if (headerText === "Header Division") {
-                    setSortBy('');
-                  } else if (headerText === 'No. of Customers') {
-                    setSortBy('');
+                    setSortBy('HeadDivision.name');
                   } else {
                     setSortBy('');
                   }
@@ -110,8 +106,8 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                 <Image
                   source={{ uri: SVGS.SortIcon }}
                   style={{
-                    width: 12,
-                    height: 12,
+                    width: 10,
+                    height: 10,
                     marginLeft: 5,
                   }}
                 />

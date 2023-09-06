@@ -5,10 +5,10 @@ export const principalReturnsConfig: Record<
   ColumnConfig
 > = {
   returnOrderNo: { name: 'Return Order No.', field: 'multiLine' },
-  erpOrderNumber: { name: 'Return ERP No.' },
+  erpOrderNumber: { name: 'Customer RO' },
   returnCoNo: { name: 'Return CO No.' },
   date: {
-    name: 'Date',
+    name: 'Submitted Date',
     sortField: 'date',
   },
   status: {
@@ -29,8 +29,8 @@ export const principalReturnsConfig: Record<
     name: 'DT Name',
     field: 'avatarNameStatus',
   },
-  headDivisionName:{
-    name:'Head Division',
+  headDivisionName: {
+    name: 'Header Division',
   },
   download: {
     name: '',

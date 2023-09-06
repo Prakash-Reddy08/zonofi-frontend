@@ -5,30 +5,27 @@ import {
   useLazyGetDivisionsQuery,
   Division_,
   useAssignTeamMemberToDivisionMutation,
-  dispatch,
-  showToast,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
 import SelectDropDown from '../Settings/selectDropDown';
-import {
-  ThemeContext,
-  Button,
-  fontConfig,
-  colors,
-  ErrorVariants,
-} from '@zonofi/shared';
-import { getTag } from './TeamInviteList';
+import { ThemeContext, Button, fontConfig, colors } from '@zonofi/shared';
+import { ToastObj, getTag } from './TeamInviteList';
+import { ToastType } from '@zonofi/seller-design-system';
 
 interface DivisionsProps {
   divisions: Division_[];
   teamMemberId: string;
   closeDrawer: () => void;
+  setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
+  setToast: (val: boolean) => void;
 }
 
 export const Divisions: React.FC<DivisionsProps> = ({
   divisions,
   teamMemberId,
   closeDrawer,
+  setToastMessage,
+  setToast,
 }) => {
   const [isEdit, setIsEdit] = useState(false);
   const currentTheme = useContext(ThemeContext);
@@ -52,37 +49,20 @@ export const Divisions: React.FC<DivisionsProps> = ({
   };
 
   React.useEffect(() => {
-    const props = Object.keys(assignTeamMemberResponse?.data ?? {});
     if (assignTeamMemberResponse?.isSuccess && assignTeamMemberResponse?.data) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Divisions assigned successfully',
-          responseStatus: 'SUCCESS',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
-      closeDrawer();
-    } else if (props?.includes('message')) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: assignTeamMemberResponse?.data?.message,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
+      setToastMessage({
+        message: 'Divisions assigned successfully',
+        title: ToastType.SUCCESS,
+      });
+      setToast(true);
       closeDrawer();
     } else if (assignTeamMemberResponse?.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Error assigning divisions',
-          responseStatus: 'ERROR',
-          type: ErrorVariants.DANGER,
-        })
-      );
-
+      setToastMessage({
+        //@ts-ignore
+        message: assignTeamMemberResponse?.error?.data?.message,
+        title: ToastType.ERROR,
+      });
+      setToast(true);
       closeDrawer();
     }
   }, [assignTeamMemberResponse]);
@@ -95,7 +75,11 @@ export const Divisions: React.FC<DivisionsProps> = ({
 
   React.useEffect(() => {
     if (divisionsResponse?.data?.divisions) {
-      setDivisionsList(divisionsResponse?.data?.divisions?.map((y) => y.name));
+      const divisionNames = divisions?.map((x) => x.name);
+      const divisionsList = divisionsResponse?.data?.divisions
+        ?.map((y) => y.name)
+        .filter((y) => !divisionNames.includes(y));
+      setDivisionsList(divisionsList);
     }
   }, [divisionsResponse]);
 
@@ -164,7 +148,12 @@ export const Divisions: React.FC<DivisionsProps> = ({
                     x?.name?.toLowerCase().includes(searchInput.toLowerCase())
                   )
                   .map((y) => y?.name);
-                setDivisionsList(divisionsList);
+                const divisionNames = divisions_?.map((x) => x.name);
+                setDivisionsList(
+                  divisionsList
+                    ?.map((y) => y)
+                    .filter((y) => !divisionNames.includes(y))
+                );
               }}
               labelStyles={{
                 color: '#BFC0C2',
@@ -179,6 +168,12 @@ export const Divisions: React.FC<DivisionsProps> = ({
                 if (!isValueIncludes) {
                   setDivisions([...divisions_, { id: division?.id, name: v }]);
                 }
+                const divisionNames = divisions_?.map((x) => x.name);
+                setDivisionsList(
+                  divisionsList
+                    ?.map((y) => y)
+                    .filter((y) => !divisionNames.includes(y))
+                );
                 setSelectedDivisions(
                   [...selectedDivisions, division.id].filter(
                     (each, index, array) => array.indexOf(each) === index
@@ -250,7 +245,7 @@ const styles = StyleSheet.create({
     marginLeft: -14,
   },
   dropDownContainerStyles: {
-    width: 435,
+    width: 480,
     borderColor: '#29346280',
     zIndex: 420000000,
   },

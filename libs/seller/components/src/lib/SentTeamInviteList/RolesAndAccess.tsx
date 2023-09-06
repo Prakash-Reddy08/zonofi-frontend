@@ -1,6 +1,8 @@
 import React, { useContext, useState, useRef } from 'react';
 import {
   MemberRole,
+  Permission,
+  useGetRoleByIDsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   StyleSheet,
@@ -15,28 +17,32 @@ import Icon from 'react-native-easy-icon';
 import { SVGS } from '../Assets';
 
 interface RolesAndAccessProps {
-  permissions: MemberRole[];
+  roleIds: string[];
 }
 
-export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ permissions}) => {
+export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleIds }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [filteredAccessList, setFilteredAccessList] = useState<MemberRole[]>(
+  const [filteredAccessList, setFilteredAccessList] = useState<Permission[]>(
     []
   );
+  const [getPermissions, permissionsResponse] = useGetRoleByIDsMutation();
   const inputRef = useRef(null) as any;
   const [searchInput, setSearchInput] = useState('');
 
   const accessList =
     filteredAccessList?.length > 0
       ? filteredAccessList
-      : permissions?.length > 0
-      ? permissions
+      : permissionsResponse?.data?.permissions?.length > 0
+      ? permissionsResponse?.data?.permissions
       : [];
+  React.useEffect(() => {
+    getPermissions({ roleIds });
+  }, []);
 
   React.useEffect(() => {
-    if (permissions?.length > 0) {
-      const filteredList = permissions?.filter((x) =>
+    if (permissionsResponse?.data?.permissions?.length > 0) {
+      const filteredList = permissionsResponse?.data?.permissions?.filter((x) =>
         x.code
           .toLowerCase()
           .includes(searchInput?.toLowerCase().replace(' ', ''))
@@ -48,24 +54,25 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ permissions}) =>
   }, [searchInput]);
 
   const fullAccess =
-  permissions?.length > 0
-      ? permissions?.length
+    permissionsResponse?.data?.permissions?.length > 0
+      ? permissionsResponse?.data?.permissions?.length
       : 0;
   const readAccess =
-  permissions?.length > 0
-      ? permissions?.filter((x) =>
-          x?.slug?.includes('read')
+    permissionsResponse?.data?.permissions?.length > 0
+      ? permissionsResponse?.data?.permissions?.filter(
+          (x) => x?.slugs.filter((x) => x.slug.includes('read'))?.length > 0
         )?.length
       : 0;
   const writeAccess =
-  permissions?.length > 0
-      ? permissions?.filter((x) =>
-          x?.slug?.includes('write')
+    permissionsResponse?.data?.permissions?.length > 0
+      ? permissionsResponse?.data?.permissions?.filter(
+          (x) => x?.slugs.filter((x) => x.slug.includes('write'))?.length > 0
         )?.length
       : 0;
-  const renderPermissionItem = (item: MemberRole) => {
-    const readAccess = item?.slug?.includes('read');
-    const writeAccess = item?.slug?.includes('write');
+  const renderPermissionItem = (item: Permission) => {
+    const readAccess = item?.slugs?.some((x) => x.slug.includes('read'));
+    const writeAccess = item?.slugs?.some((x) => x.slug.includes('write'));
+
     return (
       <View style={styles.item}>
         <View style={styles.flexColumn}>
@@ -87,7 +94,7 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ permissions}) =>
               marginTop: 2,
             }}
           >
-            {item.title}
+            {`Grant permission for ${item.code}`}
           </Text>
         </View>
         <View style={styles.container3}>
@@ -181,10 +188,8 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ permissions}) =>
         contentContainerStyle={[styles.container2]}
         scrollEnabled={true}
       >
-        {permissions?.length > 0 &&
-          accessList?.map((item: MemberRole) =>
-            renderPermissionItem(item)
-          )}
+        {permissionsResponse?.data?.permissions?.length > 0 &&
+          accessList?.map((item: Permission) => renderPermissionItem(item))}
       </ScrollView>
     </View>
   );

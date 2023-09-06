@@ -3,6 +3,7 @@ import {
   HomeLayout,
   PrincipalSelectionLayout,
   ReportsLayout,
+  AppsSubscriptionLayout 
 } from '../../../screens';
 
 const miscSellerAppRoutes = [
@@ -26,6 +27,10 @@ const miscSellerAppRoutes = [
     value: CFA_ROUTES.REPORTS_PAGE.path,
     element: ReportsLayout,
   },
+  {
+    path: ALL_ROUTES.CONFIGURATIONS,
+    element: AppsSubscriptionLayout,
+  }
 ];
 
 export default miscSellerAppRoutes;

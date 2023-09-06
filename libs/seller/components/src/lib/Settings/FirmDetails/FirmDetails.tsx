@@ -60,7 +60,7 @@ export default (props) => {
   const currentTheme = useContext(ThemeContext);
   const userType = useGetLoggedInUserType();
   const { theme } = currentTheme;
-  const [modal, setModal] = useState<boolean>(true)
+  const [modal, setModal] = useState<boolean>(false)
   const {
     gst,
     name,

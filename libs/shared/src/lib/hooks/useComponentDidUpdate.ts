@@ -17,10 +17,8 @@ export const useComponentDidUpdate = (
     if (isMounted.current) {
       // do componentDidMount logic
       isMounted.current = false;
-      console.log('mount')
     } else if (!isEmpty(dependencyArray)) {
       // do componentDidUpdate logic
-      console.log('update');
       effect();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

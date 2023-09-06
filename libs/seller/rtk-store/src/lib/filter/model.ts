@@ -159,7 +159,6 @@ export interface TeamMemberRole {
   isActive: boolean;
   description: string;
   parentRoleId: any;
-  permissions: MemberRole[];
 }
 
 export interface Cfas {
@@ -173,6 +172,7 @@ export interface Cfas {
   endDate: any;
   workspaceId: string;
   teamMemberId: string;
+  supplierName: string;
   fulfillmentLocationId: string;
 }
 
@@ -210,6 +210,7 @@ export interface TeamMember {
   createdDate: Date;
   updatedDate: Date;
   employeeCode: string;
+  isActive: boolean;
   senderWorkspace?: {
     id: string;
     spaceName: string;

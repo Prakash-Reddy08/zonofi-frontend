@@ -32,6 +32,7 @@ import {
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import _ from 'lodash';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface ProductMappingListProps {
@@ -69,6 +70,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [createTicketAPI, createTicketAPIResponse] =
     useCreateTicketForUnmappedMutation();
   const [ticketCreated, setTicketCreated] = useState(false);
+  const cfaView = useGetLoggedInUserType() === 'cfa';
 
   const mappedProducts = useMemo(
     () =>
@@ -800,6 +802,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         importSource: 'upload',
         parserType: 'C2D_ORDER',
         description: JSON.stringify(unMappedData),
+        customerId: cfaView ? selectedCustomer?.id : '',
       },
     });
   };
@@ -1148,7 +1151,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   warningModalReturnButton: {
-    width: '45%',
+    width: '48%',
     marginRight: '1%',
     paddingVertical: '1%',
     border: '1px solid #5281B0',
@@ -1159,6 +1162,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   warningModalButtonOuterStyle: {
-    width: '45%',
+    width: '48%',
   },
 });
