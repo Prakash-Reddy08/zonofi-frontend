@@ -174,10 +174,20 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     }
 
     newData[parentIndex].childCount = newChildCount;
-    // newData[parentIndex].quantity -= item.quantity;
-    // remove the current child
-    newData[index] = { ...newData[index], quantity: 0, deleted: true };
-    // newData.splice(index, 1);
+
+    // remove the current child from the group,
+    // add it at the end and mark it as deleted if it has returnOrderLineId else just delete it
+    if (newData[index].returnOrderLineId) {
+      newData[index].isChild = false;
+      newData[index].isLastChild = undefined;
+      newData[index].parentIndex = undefined;
+      const deletedLine = { ...newData[index], quantity: 0, deleted: true };
+
+      newData.splice(index, 1);
+      newData.push(deletedLine);
+    } else {
+      newData.splice(index, 1);
+    }
     setData(newData);
   };
 
@@ -669,7 +679,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     fontSize: 10,
                     color: colors.gray.primary,
                     paddingTop: 5,
-                    paddingBottom: 6
+                    paddingBottom: 6,
                   }}
                 >
                   {`CFA Comment: `}
