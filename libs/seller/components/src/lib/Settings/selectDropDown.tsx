@@ -15,13 +15,15 @@ import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
 import { isWeb } from '@zonofi/seller-utilities';
-import { ThemeContext, fontConfig } from '@zonofi/shared';
+import { DropDownOptions, ThemeContext, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
+import { getTag } from '../SentTeamInviteList/TeamInviteList';
 
 const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWeb() ? 12 : 16;
 const TEXT_FONT_SIZE = 15;
+
 interface selectDropDownProps {
   value?: string;
   data: string[];
@@ -29,16 +31,20 @@ interface selectDropDownProps {
   showDropdown: boolean;
   setShowDropdown: (value: boolean) => void;
   selectedValue?: string;
-  changeSelected: (value: string) => void;
+  changeSelected?: (value: string) => void;
   onOpen?: () => void;
+  multiOption?: boolean;
+  changeSelectedOptions?: (value: string[]) => void;
   containerStyles?: StyleProp<ViewStyle>;
   dropDownContainerStyles?: StyleProp<ViewStyle>;
   disabled?: boolean;
+  optionList?: string[];
   labelStyles?: StyleProp<TextStyle>;
   textStyles?: StyleProp<TextStyle>;
+  multiSelect?: boolean;
   isSearchDropdown?: boolean;
   searchText?: (text: string) => void;
-  iconStyles?:  StyleProp<ViewStyle>;
+  iconStyles?: StyleProp<ViewStyle>;
 }
 
 const SelectDropDown: React.FC<selectDropDownProps> = ({
@@ -49,6 +55,8 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   selectedValue,
   changeSelected,
   onOpen,
+  multiSelect,
+  optionList,
   containerStyles,
   dropDownContainerStyles,
   disabled = false,
@@ -57,15 +65,19 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   isSearchDropdown,
   searchText,
   value,
+  changeSelectedOptions,
   iconStyles,
+  multiOption,
 }) => {
   const theme2 = useTheme() as any;
   const { colors, fonts } = theme2;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const position = useRef(new Animated.Value(0)).current;
-  const popupRef = useRef() as any
+  const popupRef = useRef() as any;
   const [isFieldActive, setIsFieldActive] = useState<boolean>(false);
+
+  const [options, setOptions] = useState<string[]>(optionList);
 
   const handleFocus = () => {
     if (!isFieldActive) {
@@ -77,6 +89,10 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
       }).start();
     }
   };
+
+  React.useEffect(() => {
+    setOptions(optionList);
+  }, [optionList]);
 
   const handleBlur = () => {
     if (isFieldActive) {
@@ -113,6 +129,11 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
     }
   };
 
+  const onDelete = (val: string) => {
+    setOptions(options?.filter((x) => x !== val));
+    changeSelectedOptions(options?.filter((x) => x !== val))
+  };
+
   return (
     <View style={[styles.container]}>
       <Popup
@@ -136,24 +157,44 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
               >
                 {title}
               </Animated.Text>
-              <TextInput
-                value={selectedValue}
-                style={[
-                  styles.selectedStyle,
-                  fontConfig.default.segoeRegular,
-                  { color: theme.text.primary },
-                  textStyles,
-                ]}
-                onChangeText={(text) =>{
-                   searchText(text)}}
-                // underlineColorAndroid="transparent"
-                onFocus={handleFocus}
-                onBlur={handleBlur}
-                editable={isSearchDropdown ? true : false}
-              />
+              {multiSelect && !_.isEmpty(options) ? (
+                <ScrollView
+                  showsHorizontalScrollIndicator={true}
+                  keyboardShouldPersistTaps="always"
+                  contentContainerStyle={{
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    height: 40,
+                    width: 198,
+                  }}
+                  scrollEnabled={true}
+                >
+                  {options.map((item) =>
+                    getTag(item, 12, theme?.enableEdit, true, () =>
+                      onDelete(item)
+                    )
+                  )}
+                </ScrollView>
+              ) : (
+                <TextInput
+                  value={selectedValue}
+                  style={[
+                    styles.selectedStyle,
+                    fontConfig.default.segoeRegular,
+                    { color: theme.text.primary },
+                    textStyles,
+                  ]}
+                  onChangeText={(text) => {
+                    searchText(text);
+                  }}
+                  // underlineColorAndroid="transparent"
+                  onFocus={handleFocus}
+                  onBlur={handleBlur}
+                  editable={isSearchDropdown ? true : false}
+                />
+              )}
             </View>
-
-            {!disabled && !isSearchDropdown && (
+            {!disabled && (
               <Icon
                 type="antdesign"
                 name={showDropdown && !disabled ? 'caretup' : 'caretdown'}
@@ -202,8 +243,15 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   key={index}
                   style={[styles.dropDownListStyle]}
                   onPress={() => {
-                    changeSelected(label);
-                    setShowDropdown(false)
+                    multiSelect
+                      ? changeSelectedOptions(
+                          [...options, label].filter(
+                            (each, index, array) =>
+                              array.indexOf(each) === index
+                          )
+                        )
+                      : changeSelected(label);
+                      !multiOption &&  setShowDropdown(false);
                   }}
                 >
                   <Text
@@ -215,7 +263,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   >
                     {label}
                   </Text>
-                  {selectedValue === label ? (
+                  {selectedValue === label || optionList?.includes(label) ? (
                     <View
                       style={{
                         backgroundColor: colors.zonoWhite,

@@ -43,7 +43,7 @@ interface TeamDetails {
   fullName: string;
   mobileNumber: string;
   emailAdress: string;
-  role: string;
+  roles: string[];
   type: string;
   employeeCode: string;
 }
@@ -67,7 +67,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     fullName: '',
     mobileNumber: '',
     emailAdress: '',
-    role: 'Member',
+    roles: ['Member'],
     type: workspace?.isSeller ? '' : 'Member (Default)',
     employeeCode: '',
   });
@@ -96,27 +96,33 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [updateTeamMember, updateTeamMemberResponse] =
     useUpdateTeamMemberInviteMutation();
   const [getRoles, rolesResponse] = useLazyGetRolesAndPermissionsQuery();
-  const [role, setRole] = useState('');
+  const [roles, setRoles] = useState<string[]>([]);
   const [isCreated, setIsCreated] = useState(false);
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [selectedCFAS, setSelectedCFAS] = useState<string[]>([]);
-
 
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
 
   useEffect(() => {
     if (rolesResponse?.data?.roles) {
-      const id = rolesResponse?.data?.roles?.find(
-        (x) => x?.title === teamDetails?.role
+      const id = rolesResponse?.data?.roles?.find((x) =>
+        teamDetails?.roles?.includes(x?.title)
       ).id;
-      setRole(id);
+      setRoles([id]);
     }
   }, [rolesResponse]);
 
   useEffect(() => {
     // Focus on the input field when the component mounts
     inputRef?.current?.focus();
-    getRoles({});
+    if (workspace?.isSeller !== null && workspace?.isBuyer !== null) {
+      getRoles({ isSeller: workspace?.isSeller, isBuyer: workspace?.isBuyer });
+    } else if (workspace?.isSeller !== null) {
+      getRoles({ isSeller: workspace?.isSeller });
+    } else if (workspace?.isBuyer !== null) {
+      getRoles({ isBuyer: workspace?.isBuyer });
+    }
+
     fetchDivisions({ workspaceId: workspaceId });
     fetchCFA({ workspaceId: workspaceId });
   }, []);
@@ -159,7 +165,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       teamDetails.mobileNumber?.length === 10 &&
       handleEmailValidation() &&
       teamDetails?.employeeCode?.length > 3 &&
-      !_.isEmpty(teamDetails?.role) &&
+      !_.isEmpty(teamDetails?.roles) &&
       !_.isEmpty(teamDetails?.type)
     ) {
       setSaveActive(true);
@@ -194,10 +200,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           teamDetails?.type === 'Member (Default)'
             ? 'Member'
             : teamDetails?.type,
-        roleIds: [role],
+        roleIds: roles,
         divisionIds:
-          teamDetails?.role === userTypeOptions[1] ? selectedDivisions : [],
-        CFAIds: teamDetails?.role === userTypeOptions[0] ? selectedCFAS : [],
+          teamDetails?.type === userTypeOptions[1] ? selectedDivisions : [],
+        CFAIds: teamDetails?.type === userTypeOptions[0] ? selectedCFAS : [],
         teamMemberDetails: {
           employeeName: teamDetails?.fullName,
           employeeCode: teamDetails?.employeeCode,
@@ -205,7 +211,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       });
     }
   };
-
   const handleCopy = async (text: string) => {
     Clipboard.setString(text);
   };
@@ -334,6 +339,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           { width: 414, height: 148 },
         ]}
         showDropdown={dropDownShown}
+        multiOption
         setShowDropdown={setDropDownShown}
         selectedValue={searchInput?.length > 0 ? searchInput : selectedItem}
         searchText={(x: string) => {
@@ -434,7 +440,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           teamDetails.emailAdress,
           true
         )}
-        {renderContent('Role', teamDetails.role, false)}
+        {renderContent('Role', teamDetails?.roles.join(', '), false)}
       </View>
     );
   };
@@ -500,37 +506,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           >
             Get started by entering the team details you want to create.
           </Text>
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              {
-                borderColor: theme.input.border,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                width: 414,
-              },
-            ]}
-            placeholderTextstyle={[
-              styles.placeholderTextstyle,
-              {
-                color: theme.input.placeHolder,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              { color: theme.text.primary },
-            ]}
-            // placeHolderText="Enter Full Name"
-            title="Full Name*"
-            value={teamDetails?.fullName ?? ''}
-            onChangeText={(v) =>
-              setTeamDetails({ ...teamDetails, fullName: v })
-            }
-            titleActiveSize={14}
-            titleInActiveSize={18}
-          />
           <View style={styles.flexRow}>
             <FloatingTextInput
               containerStyle={[
@@ -539,6 +514,37 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   borderColor: theme.input.border,
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   marginRight: 18,
+                },
+              ]}
+              placeholderTextstyle={[
+                styles.placeholderTextstyle,
+                {
+                  color: theme.input.placeHolder,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                { color: theme.text.primary },
+              ]}
+              // placeHolderText="Enter Full Name"
+              title="Full Name*"
+              value={teamDetails?.fullName ?? ''}
+              onChangeText={(v) =>
+                setTeamDetails({ ...teamDetails, fullName: v })
+              }
+              titleActiveSize={14}
+              titleInActiveSize={18}
+            />
+
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                {
+                  borderColor: theme.input.border,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                 },
               ]}
               placeholderTextstyle={[
@@ -573,38 +579,39 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                {
-                  borderColor: theme.input.border,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-              placeholderTextstyle={[
-                styles.placeholderTextstyle,
-                {
-                  color: theme.input.placeHolder,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                theme2.fonts.regular,
-                styles.textInputStyle,
-                { color: theme.text.primary },
-              ]}
-              // placeHolderText="Enter Email Address"
-              title="Email Address*"
-              value={teamDetails?.emailAdress ?? ''}
-              onChangeText={(v) =>
-                setTeamDetails({ ...teamDetails, emailAdress: v })
-              }
-              titleActiveSize={14}
-              titleInActiveSize={18}
-            />
           </View>
+          <FloatingTextInput
+            containerStyle={[
+              styles.inputContainerStyle,
+              {
+                borderColor: theme.input.border,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                width: 414,
+              },
+            ]}
+            placeholderTextstyle={[
+              styles.placeholderTextstyle,
+              {
+                color: theme.input.placeHolder,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+            titleActiveColor="#9295a5"
+            titleInactiveColor="#9295a5"
+            textInputStyles={[
+              theme2.fonts.regular,
+              styles.textInputStyle,
+              { color: theme.text.primary },
+            ]}
+            // placeHolderText="Enter Email Address"
+            title="Email Address*"
+            value={teamDetails?.emailAdress ?? ''}
+            onChangeText={(v) =>
+              setTeamDetails({ ...teamDetails, emailAdress: v })
+            }
+            titleActiveSize={14}
+            titleInActiveSize={18}
+          />
           <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
@@ -661,23 +668,21 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               showDropdown={roleDropDownShown}
               setShowDropdown={setRoleDropDownShown}
-              selectedValue={teamDetails?.role}
+              optionList={teamDetails?.roles}
+              multiSelect={true}
               iconStyles={{ marginLeft: -10 }}
-              changeSelected={(v) => {
-                const obj = rolesResponse?.data?.roles?.find(
-                  (x) => x?.title === v
-                );
-                setTeamDetails({ ...teamDetails, role: v });
-                setRole(obj?.id);
+              multiOption
+              changeSelectedOptions={(v) => {
+                const list = rolesResponse?.data?.roles
+                  ?.filter((x) => v.includes(x?.title))
+                  .map((y) => y.id);
+                setRoles(list);
+                setTeamDetails({ ...teamDetails, roles: v });
               }}
               onOpen={() => setPopupActive(false)}
             />
             <SelectDropDown
-              data={
-                workspace?.isSeller
-                  ? userTypeOptions
-                  : userTypesOpt
-              }
+              data={workspace?.isSeller ? userTypeOptions : userTypesOpt}
               title="Type*"
               containerStyles={[styles.selectContainerStyle, { marginTop: 20 }]}
               disabled={false}
@@ -832,7 +837,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 fullName: '',
                 mobileNumber: '',
                 emailAdress: '',
-                role: '',
+                roles: ['Member'],
                 type: '',
                 employeeCode: '',
               });

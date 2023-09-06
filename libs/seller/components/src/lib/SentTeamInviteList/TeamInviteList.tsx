@@ -87,7 +87,7 @@ export const getTag = (
           borderColor: enableEdit ? bgColor : 'transparent',
         },
         styles.tagContainer,
-        { width: 'auto', height: 14 },
+        { width: 'auto', height: 18 },
       ]}
     >
       <Text
@@ -109,7 +109,7 @@ export const getTag = (
           <Icon
             type="entypo"
             name="cross"
-            size={9}
+            size={12}
             color={colors.white.color}
           />
         </TouchableOpacity>
@@ -190,31 +190,28 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     }
   }, [updateTeamResponse]);
 
-  const renderStatus = (inviteStatus: InviteStatus, isActive) => {
-    switch (inviteStatus) {
-      case InviteStatus.ACCEPT || isActive:
-        return (
-          <Image
-            source={{ uri: Z_SVGS.Approval }}
-            style={{ height: 12, width: 12 }}
-          />
-        );
-      case InviteStatus.NOT_INVITED || !isActive:
-        return (
-          <Image
-            source={{ uri: Z_SVGS.PauseBotton }}
-            style={{ height: 12, width: 12 }}
-          />
-        );
-      case InviteStatus.PENDING:
-        return (
-          <Image
-            source={{ uri: Z_SVGS.SandTimer }}
-            style={{ height: 12, width: 12 }}
-          />
-        );
-      default:
-        return null;
+  const renderStatus = (inviteStatus: InviteStatus, isActive: boolean) => {
+    if (isActive || inviteStatus === InviteStatus?.ACCEPT) {
+      return (
+        <Image
+          source={{ uri: Z_SVGS.Approval }}
+          style={{ height: 12, width: 12 }}
+        />
+      );
+    } else if (!isActive || inviteStatus === InviteStatus?.NOT_INVITED) {
+      return (
+        <Image
+          source={{ uri: Z_SVGS.PauseBotton }}
+          style={{ height: 12, width: 12 }}
+        />
+      );
+    } else {
+      return (
+        <Image
+          source={{ uri: Z_SVGS.SandTimer }}
+          style={{ height: 12, width: 12 }}
+        />
+      );
     }
   };
 
@@ -261,7 +258,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     }
   };
 
-  const renderCustomPopup = (item, isDivisions: boolean) => (
+  const renderCustomPopup = (item, isCFA: boolean) => (
     <CustomPopUp
       popupRef={optionsRef}
       icon={
@@ -307,36 +304,31 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             {
               backgroundColor: theme?.menu?.background,
               borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-              height: isDivisions ? 144 : 111,
+              height: 144,
             },
           ]}
         >
-          {isDivisions && (
-            <TouchableOpacity
-              onPress={() => {
-                setSelectedMember(
-                  teamInvitesList?.filter(
-                    (x: TeamMember) => x.id === item?.id
-                  )[0]
-                );
-                setSelectedTab(1);
-                setOpenOptionsId('');
-                setModal(true);
-              }}
-            >
-              <View style={[styles.subContainer, { paddingVertical: 8 }]}>
-                <Text
-                  style={{
-                    color: theme.enableEdit ? theme.input.label : '#1D1D22',
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  }}
-                >
-                  Assign Divisions
-                </Text>
-              </View>
-            </TouchableOpacity>
-          )}
-
+          <TouchableOpacity
+            onPress={() => {
+              setSelectedMember(
+                teamInvitesList?.filter((x: TeamMember) => x.id === item?.id)[0]
+              );
+              setSelectedTab(1);
+              setOpenOptionsId('');
+              setModal(true);
+            }}
+          >
+            <View style={[styles.subContainer, { paddingVertical: 8 }]}>
+              <Text
+                style={{
+                  color: theme.enableEdit ? theme.input.label : '#1D1D22',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+              >
+                {isCFA ? 'Assign CFA' : 'Assign Divisions'}
+              </Text>
+            </View>
+          </TouchableOpacity>
           <View
             style={{
               width: '100%',
@@ -464,8 +456,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     />
   );
 
-  const renderItems = (itemsList, item, key, truncate) => {
-    let maxLimit = 8;
+  const renderItems = (itemsList, item, key, truncate, maxLimit) => {
     if (item.id === selectedDivisionId) {
       maxLimit = itemsList?.length;
     }
@@ -632,6 +623,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   icon={renderStatus(item?.inviteStatus, item?.isActive)}
                   position={['bottom left']}
                   event={'hover'}
+                  onOpen={() => {
+                    console.log('isActive', item?.name, item?.isActive);
+                  }}
                   content={
                     <View style={styles.statusContainer}>
                       <Text
@@ -675,21 +669,23 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             </View>
           </View>
         ),
-        role: item?.teamMemberRole?.map(x => x.title).join(', '),
+        role: item?.teamMemberRole?.map((x) => x?.title).join(', '),
         divisionsCFALocation:
           item.userType === 'CFA' ? (
             <View style={styles.container3}>
-              {renderItems(item.cfas, item, 'supplierName', 20)}
+              {renderItems(item.cfas, item, 'supplierName', 20, 4)}
             </View>
           ) : (
-            renderItems(item.divisions, item, 'name', 12)
+            <View style={styles.container3}>
+              {renderItems(item.divisions, item, 'name', 12, 6)}
+            </View>
           ),
         status: (
           <>
             <View style={{ minWidth: 100 }}>
               {renderMemberStatus(item?.inviteStatus, item.isActive)}
             </View>
-            {renderCustomPopup(item, false)}
+            {renderCustomPopup(item, item.userType === 'CFA')}
           </>
         ),
       };
@@ -776,7 +772,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   tagText: {
-    fontSize: 10,
+    fontSize: 12,
     color: colors.white.color,
     lineHeight: 25,
     ...fontConfig.default.regular,
@@ -792,7 +788,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   container3: {
-    width: 400,
+    maxWidth: 350,
     flexDirection: 'row',
     justifyContent: 'flex-start',
     alignItems: 'center',
@@ -833,9 +829,9 @@ const styles = StyleSheet.create({
   },
   circle: {
     marginHorizontal: 5,
-    height: 10,
-    width: 10,
-    borderRadius: 8,
+    height: 14,
+    width: 14,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.manatee.color,

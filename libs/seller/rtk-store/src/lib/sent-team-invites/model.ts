@@ -142,10 +142,14 @@ export interface UpdateTeamInviteResponse {
 
 export interface RolesAndPermissionsRequest {
   includePermissions?: boolean;
+  isSeller?: boolean;
+  isBuyer?: boolean;
 }
 
 export interface RoleByIDsRequest {
   roleIds: string[];
+  isSeller?: boolean;
+  isBuyer?: boolean;
 }
 export interface Slug {
   id: string;
