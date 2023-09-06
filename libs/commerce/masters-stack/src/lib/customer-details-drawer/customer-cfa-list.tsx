@@ -8,7 +8,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import { Avatar } from "../../../../../shared/src/lib/avatar/avatar"
+import { Avatar } from '../../../../../shared/src/lib/avatar/avatar';
 import React, { useContext, useEffect, useState } from 'react';
 import { StyleSheet, View, Image, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -43,56 +43,57 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
 
   type pro = {
     ind: number;
-    data: any
+    data: any;
   };
 
   const DivisionComponent = (props: pro) => {
-
     const [divisions, setDivisions] = useState(props.data.divisions);
     const [showAllDivs, setShowAll] = useState(false);
 
     useEffect(() => {
-      setDivisions(showAllDivs ? props.data.divisions : props.data.divisions.slice(0, 5));
+      setDivisions(
+        showAllDivs ? props.data.divisions : props.data.divisions.slice(0, 5)
+      );
     }, [showAllDivs]);
 
-
     return (
-      <View
-        style={styles.mainView}
-      >
+      <View style={styles.mainView}>
         <View
-          style={{ display: 'flex', flexDirection: 'column', width: '100%', 
-            ...theme.fontConfig.regular }}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            width: '100%',
+            ...theme.fontConfig.regular,
+          }}
         >
-          <View style={{ display: 'flex', flexDirection: 'row', width: '100%'}}>
-            <View style={{width: '15%',}}>
-            <span style={{ textDecoration: 'none', marginRight: 22, marginTop: 4  }}>
-        <Avatar
-          title={props.data.name}
-          cfa={true}
-          profileUrl={''}
-          size={52}
-        />
-      </span>
-            </View>
-            <View style={{width: '85%'}}>
-            <View
-            style={styles.cfaDiv}
-          >
-           
-              <Text style={styles.headerGrey}
-              >
-                CFA Name
-              </Text>
-              <Text style={styles.headerGrey}>CFA ID</Text>
-            
-          </View>
           <View
-            style={styles.cfaDetails}
+            style={{ display: 'flex', flexDirection: 'row', width: '100%' }}
           >
-            <Text style={styles.headerBlack}>{props.data.name}</Text>
-            <Text style={styles.headerBlack}>#{props.data.cfaCode}</Text>
-          </View>
+            <View style={{ width: '15%' }}>
+              <span
+                style={{
+                  textDecoration: 'none',
+                  marginRight: 22,
+                  marginTop: 4,
+                }}
+              >
+                <Avatar
+                  title={props.data.name}
+                  cfa={true}
+                  profileUrl={''}
+                  size={52}
+                />
+              </span>
+            </View>
+            <View style={{ width: '85%' }}>
+              <View style={styles.cfaDiv}>
+                <Text style={styles.headerGrey}>CFA Name</Text>
+                <Text style={styles.headerGrey}>CFA ID</Text>
+              </View>
+              <View style={styles.cfaDetails}>
+                <Text style={styles.headerBlack}>{props.data.name}</Text>
+                <Text style={styles.headerBlack}>#{props.data.cfaCode}</Text>
+              </View>
             </View>
           </View>
           <hr
@@ -103,12 +104,8 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
             }}
           />
           {showDivisions === props.ind ? (
-            <View
-              style={styles.flexCol}
-            >
-              <View
-                style={styles.divDetails}
-              >
+            <View style={styles.flexCol}>
+              <View style={styles.divDetails}>
                 <Text style={styles.headerWhite}>Division Name</Text>
                 <Text style={styles.headerWhite}>Division Number</Text>
               </View>
@@ -120,18 +117,19 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
                 }}
               />
               <View style={{ overflow: 'scroll', maxHeight: '370px' }}>
-                {divisions.map((i: { name: string | null | undefined, code: string | null | undefined}) => {
-                  return (
-                    <View
-                      style={styles.divName}
-                    >
-                      <Text style={styles.divNameColor}>{i?.name}</Text>
-                      <Text style={styles.divNumColor}>
-                        {i?.code}
-                      </Text>
-                    </View>
-                  );
-                })}
+                {divisions.map(
+                  (i: {
+                    name: string | null | undefined;
+                    code: string | null | undefined;
+                  }) => {
+                    return (
+                      <View style={styles.divName}>
+                        <Text style={styles.divNameColor}>{i?.name}</Text>
+                        <Text style={styles.divNumColor}>{i?.code}</Text>
+                      </View>
+                    );
+                  }
+                )}
               </View>
               {props.data.divisions.length > 5 ? (
                 <TouchableOpacity
@@ -147,7 +145,7 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
                         alignItems: 'center',
                       }}
                     >
-                      <Text  style={styles.touchText}>View Less</Text>
+                      <Text style={styles.touchText}>View Less</Text>
                       <View style={{ marginTop: 2 }}>
                         <Icon
                           type="material"
@@ -198,7 +196,9 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
                     alignItems: 'center',
                   }}
                 >
-                  <Text style={styles.touchText}>View {props.data.divisions.length} Divisions</Text>
+                  <Text style={styles.touchText}>
+                    View {props.data.divisions.length} Divisions
+                  </Text>
                   <View style={{ marginTop: 2 }}>
                     <Icon
                       type="material"
@@ -222,9 +222,11 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
       {isLoading ? (
         <LoadingSpinner size={'large'} />
       ) : (
-        <View style={{ overflow: 'scroll', maxHeight: '550px'}}>
+        <View style={{ overflow: 'scroll', maxHeight: '80vh' }}>
           {cfaDetails?.length > 0 ? (
-            cfaDetails?.map((i, index) => <DivisionComponent ind={index} data={i}/>)
+            cfaDetails?.map((i, index) => (
+              <DivisionComponent ind={index} data={i} />
+            ))
           ) : (
             <View
               style={{
@@ -264,7 +266,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   headerGrey: {
-    color : colors.lightGrey.color
+    color: colors.lightGrey.color,
   },
   headerBlack: {
     color: colors.eerieBlack.teritiary,
@@ -275,7 +277,7 @@ const styles = StyleSheet.create({
     color: colors.white.secondary,
     fontSize: 12,
   },
-  
+
   cfaDiv: {
     fontSize: '14px',
     color: colors.gray.primary,
@@ -296,16 +298,16 @@ const styles = StyleSheet.create({
   },
   divNameColor: {
     fontSize: 14,
-    color : colors.eerieBlack.teritiary,
+    color: colors.eerieBlack.teritiary,
   },
   divNumColor: {
     fontSize: 14,
-    color : colors.gray.primary,
+    color: colors.gray.primary,
   },
   touchText: {
-  fontSize: 14,  
-  color: colors.steelBlue.color,
-  fontWeight: '600'
+    fontSize: 14,
+    color: colors.steelBlue.color,
+    fontWeight: '600',
   },
   mainView: {
     width: wp(32.5),
@@ -324,7 +326,7 @@ const styles = StyleSheet.create({
     marginTop: '5px',
     marginBottom: '5px',
     display: 'flex',
-    flexDirection: 'row', 
+    flexDirection: 'row',
     justifyContent: 'space-between',
     width: '100%',
   },
