@@ -20,7 +20,8 @@ export interface Workspace {
   client: Client[];
   principal: Principal[];
   role: string;
-  
+  isBuyer: boolean | null;
+  isSeller: boolean | null;
   isInZonoMoney?: boolean;
   isPaymentInvoicesAvailable?: boolean;
 }

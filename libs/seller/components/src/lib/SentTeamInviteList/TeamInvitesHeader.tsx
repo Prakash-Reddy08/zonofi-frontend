@@ -68,11 +68,13 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     mobileNumber: '',
     emailAdress: '',
     role: 'Member',
-    type: 'Member (Default)',
+    type: workspace?.isSeller ? '' : 'Member (Default)',
     employeeCode: '',
   });
   const [toast, setToast] = useState(false);
-  const userTypeOptions = ['CFA', 'Sales', 'Member (Default)'];
+  const userTypeOptions = ['CFA', 'Sales'];
+  const userTypesOpt = ['Member (Default)'];
+
   const [divisionsDropDownShown, setDivisionsDropDownShown] = useState(false);
   const [CFADropDownShown, setCFADropDownShown] = useState(false);
   const [roleDropDownShown, setRoleDropDownShown] = useState(false);
@@ -98,6 +100,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [isCreated, setIsCreated] = useState(false);
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [selectedCFAS, setSelectedCFAS] = useState<string[]>([]);
+
 
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
 
@@ -670,7 +673,11 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               onOpen={() => setPopupActive(false)}
             />
             <SelectDropDown
-              data={userTypeOptions}
+              data={
+                workspace?.isSeller
+                  ? userTypeOptions
+                  : userTypesOpt
+              }
               title="Type*"
               containerStyles={[styles.selectContainerStyle, { marginTop: 20 }]}
               disabled={false}
