@@ -34,5 +34,5 @@ export const cfaReturnDetailsConfig: Record<
   },
   type: { name: 'Type', sortField: '' },
   status: { name: 'Status' },
-  cfaRemarks: { name: 'CFA Remarks' }
+  cfaRemarks: { name: 'CFA Remarks', field: 'component' },
 };

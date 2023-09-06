@@ -92,12 +92,8 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     return returns.map((item) => {
       return {
         batchNumber:
-          isCfa ||
-          isPrincipal ||
-          ['DRAFT', 'SUBMITTED'].includes(status || '')
-            ? [
-                item?.selectedBatch?.batchCode
-              ]
+          isCfa || isPrincipal || ['DRAFT', 'SUBMITTED'].includes(status || '')
+            ? [item?.selectedBatch?.batchCode]
             : [
                 item?.selectedBatch?.batchCode,
                 item?.selectedBatch?.id !== ''
@@ -145,11 +141,15 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         ) : (
           '-'
         ),
-        cfaRemarks: item?.productVariant.id
-          ? item?.comments?.length
-            ? item?.comments[0]?.comment
-            : '-'
-          : '-',
+        cfaRemarks: item?.productVariant.id ? (
+          item?.comments?.length ? (
+            <Text numberOfLines={2}>{item?.comments[0]?.comment}</Text>
+          ) : (
+            <Text>-</Text>
+          )
+        ) : (
+          <Text>-</Text>
+        ),
         categoryExpiry: [
           item?.productVariant.id ? (
             item?.selectedBatch?.category === 'expired' ? (
@@ -184,31 +184,6 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         isLastChild: item.isLastChild,
         parentIndex: item.parentIndex,
         style: getReturnRowStyle(item),
-        footer:
-          isCfa && item.comments?.length ? (
-            <View>
-              {/* <Divider
-                style={{
-                  height: 1,
-                  backgroundColor: colors.gray.opacity10,
-                }}
-              /> */}
-              <Text
-                style={{
-                  ...theme.fontConfig.regular,
-                  fontSize: 10,
-                  color: colors.gray.primary,
-                  paddingTop: 5,
-                  paddingBottom: 6
-                }}
-              >
-                {`CFA Comment: `}
-                <Text style={{ color: theme.text.primary }}>
-                  {item.comments[0].comment}
-                </Text>
-              </Text>
-            </View>
-          ) : null,
       };
     });
   };

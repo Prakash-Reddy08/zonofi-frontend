@@ -29,5 +29,6 @@ export const principalReturnDetailsConfig: Record<
   status: { name: 'Status' },
   cfaRemarks: {
     name: 'CFA Remarks',
+    field: 'component'
   },
 };

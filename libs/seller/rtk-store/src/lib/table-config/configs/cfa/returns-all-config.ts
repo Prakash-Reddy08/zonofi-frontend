@@ -10,7 +10,7 @@ export const cfaReturnsConfig: Record<CfaReturnsAllColumnKey, ColumnConfig> = {
   },
   status: {
     name: 'Status',
-    field: 'status',
+    field: 'multiLine',
   },
   returnAmt: {
     name: 'Return Goods Value ',

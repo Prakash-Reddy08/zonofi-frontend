@@ -73,7 +73,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       importSource: 'upload',
       parserType: 'C2D_ORDER',
       cfaId: isCfa ? '' : selectedCfa?.id,
-      headDivisionId: isCfa ? '' : selectedHeadDivison?.id,
+      headDivisionId: selectedHeadDivison?.id,
     };
     uploadAPI({
       principalWorkspaceId: selectedPrincipal.sellerId,

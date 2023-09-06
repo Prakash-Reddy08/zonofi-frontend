@@ -41,5 +41,6 @@ export const customerReturnDetailsConfig: Record<
   },
   cfaRemarks: {
     name: 'CFA Remarks',
+    field: 'component'
   },
 };
