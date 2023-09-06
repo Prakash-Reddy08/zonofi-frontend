@@ -44,8 +44,9 @@ export interface ReturnDraftListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   data: CreateReturnData[];
   setData: (val: CreateReturnData[]) => void;
+  headDivisionId: string;
+  customerId: string;
   isEdit?: boolean;
-  customerId?: string;
 }
 
 export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
@@ -54,6 +55,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   setData,
   isEdit = true,
   customerId,
+  headDivisionId
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -281,6 +283,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     includeInvoice: true,
                     customerId: customerId,
                     doPartialSearch: false,
+                    headDivisionId: headDivisionId
                   })
                     .unwrap()
                     .then((res) => {
@@ -445,6 +448,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               }}
               isMappingPage={false}
               itemRowId={item.id}
+              customerId={customerId}
+              headDivisionId={headDivisionId}
             />
           ) : (
             item?.selectedBatch.batchCode
