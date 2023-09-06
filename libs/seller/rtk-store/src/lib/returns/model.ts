@@ -160,7 +160,7 @@ export interface CreateReturnData {
   isChild?: boolean;
   isLastChild?: boolean;
   parentIndex?: number;
-  childIds?: string[];
+  childIds?: (number | string)[];
   error?: string;
 }
 

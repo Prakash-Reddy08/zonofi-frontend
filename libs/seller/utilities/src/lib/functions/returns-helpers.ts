@@ -4,74 +4,56 @@ import { cloneDeep } from 'lodash';
 import { v4 as uuid } from 'uuid';
 
 export const getGroupedReturnsData = (data: CreateReturnData[]) => {
-  const groupedObj: Record<
-    string,
-    { data: CreateReturnData; subRows: CreateReturnData[] }
-  > = {};
+  const groupedObj: Record<string, CreateReturnData[]> = {};
 
   data?.forEach((returnline: CreateReturnData) => {
     const mappingKey =
       returnline.productVariant.id && returnline.selectedBatch.id
         ? `${returnline.productVariant.id}-${returnline.selectedBatch.id}`
-        : uuid();
+        : 'upload';
 
-    const newChild = cloneDeep(returnline);
-    newChild.id = uuid();
+    const newReturLine = cloneDeep(returnline);
+    newReturLine.id = newReturLine.id ?? uuid();
 
     if (groupedObj[mappingKey]) {
-      newChild.isChild = true;
-      groupedObj[mappingKey].subRows.splice(0, 0, newChild);
-      groupedObj[mappingKey].data.childCount =
-        (groupedObj[mappingKey].data.childCount ?? 0) + 1;
-      groupedObj[mappingKey].data.childIds?.push(newChild.id);
+      groupedObj[mappingKey].push(newReturLine);
     } else {
-      newChild.isLastChild = true;
-      newChild.isChild = true;
-      groupedObj[mappingKey] = {
-        data: cloneDeep(returnline),
-        subRows: [newChild],
-      };
-      groupedObj[mappingKey].data.childCount = 1;
-      groupedObj[mappingKey].data.isParent = true;
-      groupedObj[mappingKey].data.childIds = [newChild.id];
+      groupedObj[mappingKey] = [newReturLine];
     }
   });
 
-  const newReturnLines: CreateReturnData[] = Object.values(groupedObj).flatMap(
-    (item: any) => {
-      if (item.data.childCount === 1) {
-        return [
-          {
-            ...item.subRows[0],
-            isChild: false,
-            parentIndex: null,
-            isLastChild: false,
-          },
-        ];
+  // sort each group in ASC order of returnOrderLineId
+  Object.entries(groupedObj).forEach(([key, returnOrderLines]) => {
+    groupedObj[key] = returnOrderLines.sort((a, b) => {
+      if (a.returnOrderLineId && b.returnOrderLineId) {
+        return a.returnOrderLineId - b.returnOrderLineId;
       }
 
-      item.subRows[0].isParent = true;
-      item.subRows[0].isChild = false;
-      item.subRows[0].parentIndex =  null;
-      item.subRows[0].isLastChild = false;
-      item.subRows[0].childCount = item.data.childCount - 1;
-      item.subRows[0].childIds = [
-        ...item.data.childIds.filter((id: string) => id !== item.subRows[0].id),
-      ];
-      return item.subRows;
-    }
-  );
+      return 0;
+    });
+  });
 
-  let currentParentIndex = 0;
+  // In Group, mark each element for styling if grouping key !== 'upload' and grouped elements > 1
+  Object.entries(groupedObj).forEach(([key, returnOrderLines]) => {
+    if (key !== 'upload' && returnOrderLines.length > 1) {
+      returnOrderLines[0].isParent = true;
+      returnOrderLines[0].childCount = returnOrderLines.length - 1;
+      returnOrderLines[0].childIds = [];
 
-  newReturnLines.forEach((line, index) => {
-    if (line.isParent) {
-      currentParentIndex = index;
-    } else if (line.isChild) {
-      line.parentIndex = currentParentIndex;
+      returnOrderLines.forEach((line, index) => {
+        if (index !== 0) {
+          line.childIds?.push(line.id);
+
+          line.isChild = true;
+          if (index === returnOrderLines.length - 1) {
+            line.isLastChild = true;
+          }
+        }
+      });
     }
   });
-  return newReturnLines;
+
+  return Object.values(groupedObj).flatMap((lines) => lines);
 };
 
 export const typeList = (category: string) => {
@@ -95,23 +77,6 @@ export const getReturnType = (type: string) => {
   const found = allTypes.find((x) => x[1] === type);
   if (found) return found[0].replace(/([a-z])([A-Z])/g, '$1 $2');
   return '-';
-};
-
-export const getChildQntySum = (
-  item: CreateReturnData,
-  data: CreateReturnData[]
-) => {
-  return (
-    item.childIds?.reduce((qntySum, id) => {
-      const currentChildData = data.find((returnline) => returnline.id === id);
-
-      if (currentChildData?.quantity) {
-        qntySum += currentChildData?.quantity;
-      }
-
-      return qntySum;
-    }, 0) ?? 0
-  );
 };
 
 export const canAddChild = (
@@ -157,40 +122,4 @@ export const getReturnRowStyle = (line: CreateReturnData) => {
   if (line.isChild) return childStyle;
 
   return null;
-};
-
-export const getFilterReturnTypeList = (
-  item: CreateReturnData,
-  data: CreateReturnData[]
-) => {
-  if (!item.isChild && !item.isParent) {
-    return typeList(item?.selectedBatch?.category);
-  }
-  let allChildIds = [];
-  if (item.isParent) {
-    allChildIds = item.childIds ?? [];
-  } else {
-    allChildIds = data[item.parentIndex as number].childIds ?? [];
-  }
-  const childIndexArr =
-    allChildIds?.map((id) =>
-      data.findIndex((returnLine) => returnLine.id === id)
-    ) ?? [];
-  const selectedReturnTypesIds = childIndexArr.map(
-    (index) => data[index].returnType
-  );
-  const remainingReturnTypes: { id: string; mainText: string }[] = [];
-  typeList(item?.selectedBatch?.category).forEach((currentType) => {
-    if (!selectedReturnTypesIds.includes(currentType.id)) {
-      remainingReturnTypes.push(currentType);
-    }
-  });
-
-  if (item.isParent) {
-    return remainingReturnTypes;
-  }
-  return remainingReturnTypes.filter(
-    (returnTypes) =>
-      returnTypes.id !== data[item.parentIndex as number]?.returnType
-  );
 };
