@@ -12,6 +12,7 @@ import { Modal } from 'react-native';
 import { TeamMember } from '@zonofi/seller-rtk-store';
 import { TeamMembersDetails } from './TeamMemberDetails';
 import { Divisions } from './Divisions';
+import { CFA } from './CFA';
 import { RolesAndAccess } from './RolesAndAccess';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ToastObj } from './TeamInviteList';
@@ -124,9 +125,39 @@ export const TeamMemberDetailsDrawer: React.FC<
         />
       ),
     },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="CFA"
+          width={62}
+          icon={
+            focus ? (
+              <img src={Z_SVGS.DivisionActive} />
+            ) : (
+              <Z_SVGS.DivisionsIcon />
+            )
+          }
+        />
+      ),
+      tabView: (
+        <CFA
+          teamMember={teamMember}
+          setToastMessage={setToastMessage}
+          setToast={setToast}
+          closeDrawer={() => {
+            fetchTeams();
+            closeDrawer();
+          }}
+        />
+      ),
+    },
   ];
 
-  const tabsList = teamMember?.userType === 'CFA' ? [tabs[0], tabs[2]] : tabs;
+  const tabsList =
+    teamMember?.userType === 'CFA'
+      ? [tabs[0], tabs[3], tabs[2]]
+      : [tabs[0], tabs[1], tabs[2]];
 
   return (
     <Modal visible={open} transparent animationType="fade">
