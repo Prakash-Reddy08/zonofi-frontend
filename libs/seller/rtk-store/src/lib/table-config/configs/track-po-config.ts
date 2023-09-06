@@ -28,6 +28,7 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
   orderedBy: {
     name: 'Ordered By',
     field: 'orderedBy',
+    isVisible: false,
     isAdditional: true,
     alignment: 'flex-end',
   },
