@@ -144,9 +144,14 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const goBack = () => {
     if (loggedInUserType === 'distributor') {
-      navigate(CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path, {
-        state: location.state,
-      });
+      navigate(
+        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(
+          selectedPrincipal.spaceName
+        ),
+        {
+          state: location.state,
+        }
+      );
     } else if (loggedInUserType === 'principal') {
       navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST, {
         state: location.state,
