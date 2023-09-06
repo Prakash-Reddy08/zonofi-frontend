@@ -52,7 +52,6 @@ import ReactPlayer from 'react-player';
 import Joyride, { Step } from 'react-joyride';
 import { Z_PNGS } from '@zonofi/seller-design-system';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import { StyleSheet } from 'react-native';
 
 const Home = () => {
   const currentTheme = useContext(ThemeContext);
@@ -306,8 +305,6 @@ const Home = () => {
           referenceNumber: 0,
         })
       );
-      console.log('im updating 2');
-
       dispatch(
         updatePrincipalWorkspaceDetails({
           sellerId: linkedWorkSpaces[0].principalWorkspaceId,
@@ -625,7 +622,7 @@ const Home = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   container: {
     display: 'flex',
     flex: 1,
@@ -686,10 +683,15 @@ const styles = StyleSheet.create({
     marginTop: '1.5%',
   },
   timeline: {
+    // display: 'flex',
     width: '36%',
-    paddingHorizontal: 10,
-    paddingBottom: 10,
-    overflow: 'hidden'
+    // height: '100%',
+    // marginHorizontal: '1%',
+    // position: 'absolute',
+    // right: '0.5%',
+    // zIndex: 9999,
+    marginHorizontal: 10,
+    marginBottom: 10,
   },
   textView: {
     display: 'flex',
@@ -738,15 +740,15 @@ const styles = StyleSheet.create({
   scrollContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    alignItems: 'flex-start',
     flex: 1,
     marginLeft: 10,
   },
   videoContainer: {
-    height: '30%',
+    display: 'flex',
+    minHeight: '25vh',
     width: '100%',
-    borderRadius: 10,
     marginBottom: 10,
+    borderRadius: 10,
   },
   video: {
     alignItems: 'center',
