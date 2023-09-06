@@ -164,6 +164,7 @@ export const OrderScreen: React.FC = () => {
 
   const getOrders = () => {
     if (selectedPrincipal.sellerId && pageNo && pageSize) {
+      const params = {};
       fetch({
         params: {
           customerWorkspaceId: selectedPrincipal.customerId,

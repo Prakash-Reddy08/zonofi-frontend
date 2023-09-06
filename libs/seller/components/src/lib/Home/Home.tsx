@@ -306,6 +306,8 @@ const Home = () => {
           referenceNumber: 0,
         })
       );
+      console.log('im updating 2');
+
       dispatch(
         updatePrincipalWorkspaceDetails({
           sellerId: linkedWorkSpaces[0].principalWorkspaceId,
@@ -590,7 +592,6 @@ const Home = () => {
                 Product Demo Video
               </Text>
             </View>
-
             <TimeLine
               tourRef={tour3}
               workSpaceId={workspace?.id}

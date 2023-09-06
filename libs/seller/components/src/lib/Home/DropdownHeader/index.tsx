@@ -188,6 +188,7 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                     },
                   ]}
                   onPress={() => {
+                    console.log(linkedWorkSpaces, 'selectedlinkedworkspace');
                     dispatch(
                       updateSelectedPrincipal({
                         customerName: item.spaceName,
@@ -198,6 +199,8 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                         workspaceId: item.clientWorkspaceId,
                       })
                     );
+                    console.log('im updating 3');
+
                     dispatch(
                       updatePrincipalWorkspaceDetails({
                         sellerId: item.principalWorkspaceId,
