@@ -1,7 +1,8 @@
 import React, { useContext, useState, useRef } from 'react';
 import {
-  MemberRole,
+  getWorkspace,
   Permission,
+  useAppSelector,
   useGetRoleByIDsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -23,6 +24,7 @@ interface RolesAndAccessProps {
 export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleIds }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const workspace = useAppSelector(getWorkspace);
   const [filteredAccessList, setFilteredAccessList] = useState<Permission[]>(
     []
   );
@@ -37,7 +39,17 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleIds }) => {
       ? permissionsResponse?.data?.permissions
       : [];
   React.useEffect(() => {
-    getPermissions({ roleIds });
+    if (workspace?.isSeller !== null && workspace?.isBuyer !== null) {
+      getPermissions({
+        isSeller: workspace?.isSeller,
+        isBuyer: workspace?.isBuyer,
+        roleIds,
+      });
+    } else if (workspace?.isSeller !== null) {
+      getPermissions({ isSeller: workspace?.isSeller, roleIds });
+    } else if (workspace?.isBuyer !== null) {
+      getPermissions({ isBuyer: workspace?.isBuyer, roleIds });
+    }
   }, []);
 
   React.useEffect(() => {

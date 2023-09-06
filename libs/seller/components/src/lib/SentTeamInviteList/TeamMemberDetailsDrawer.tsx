@@ -119,7 +119,7 @@ export const TeamMemberDetailsDrawer: React.FC<
         <RolesAndAccess
           roleIds={
             teamMember?.teamMemberRole?.length > 0
-              ? teamMember?.teamMemberRole?.map((x) => x.id)
+              ? teamMember?.teamMemberRole?.map((x) => x?.id)
               : []
           }
         />
