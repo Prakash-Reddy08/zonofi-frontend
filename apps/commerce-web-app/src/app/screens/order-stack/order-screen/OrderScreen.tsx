@@ -447,8 +447,8 @@ export const OrderScreen: React.FC = () => {
     totalOrderValue:
       selectedTab === 0 && response?.data?.totalOrderValue
         ? getFormattedAmount(Number(response?.data?.totalOrderValue))
-        : selectedTab === 1 && responsePo?.data?.summary?.totalOrderValue
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalOrderValue))
+        : selectedTab === 1 && responsePo?.data?.summary?.grossOrderValue
+        ? getFormattedAmount(Number(responsePo?.data?.summary?.grossOrderValue))
         : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
