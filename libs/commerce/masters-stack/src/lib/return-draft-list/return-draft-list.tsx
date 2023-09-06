@@ -174,7 +174,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     newData[parentIndex].childCount = newChildCount;
 
     // remove the current child from the group,
-    // add it add the end and mark it as deleted if it has returnOrderLineId else just delete it
+    // add it at the end and mark it as deleted if it has returnOrderLineId else just delete it
     if (newData[index].returnOrderLineId) {
       newData[index].isChild = false;
       newData[index].isLastChild = undefined;
