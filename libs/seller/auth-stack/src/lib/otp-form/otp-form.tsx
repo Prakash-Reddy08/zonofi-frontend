@@ -22,12 +22,14 @@ import {
   getCustomerInvite,
   getIsAuthenticated,
   getOtp,
+  getTeamInvites,
   getUser,
   useAppSelector,
   useLazyGetWorkspaceQuery,
   useSendOTPMutation,
   useUserSendOtpMutation,
   useVerifyOTPMutation,
+  useLazyGetTeamInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useNavigate } from 'react-router-dom';
@@ -57,6 +59,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
+  // const [getTeamInvites, getTeamInvitesResponse] = useLazyGetTeamInviteQuery();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const otpFromStore = useAppSelector(getOtp);
   const [error, setError] = useState('');
@@ -186,6 +189,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       if (!_.isEmpty(workspaces.data)) {
         dispatch(authenticate());
       } else {
+        //  const [getTeamInvites, getTeamInvitesResponse] = useLazyGetTeamInviteQuery()
+
         navigate();
       }
     }

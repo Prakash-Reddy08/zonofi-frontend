@@ -94,7 +94,7 @@ import InvoiceGreen from './svgs/invoicegreen.svg';
 import Team from './svgs/team.svg';
 import TeamGrey from './svgs/teamGrey.svg';
 import Warning from './svgs/warningSymbol.svg';
-import Delete from './svgs/Delete.svg'
+import Delete from './svgs/Delete.svg';
 import PharmarackLogo from './svgs/pharmarackLogo.svg';
 import PharmarackHorizontal from './svgs/pharmarackHorizontal.svg';
 import PharmarackVertical from './svgs/pharmarackVertical.svg';
@@ -125,7 +125,8 @@ import UserAccessIcon from './svgs/useAccess';
 import DivisionsIcon from './svgs/divisions';
 import DivisionActive from './svgs/divisionsActive.svg';
 import UserAccessActive from './svgs/userAccessActive.svg';
-import FileGreen from './svgs/FileGreen.svg'
+import FileGreen from './svgs/FileGreen.svg';
+import TeamMemberInviteCardBg from './svgs/TeamMemberInviteCardBg.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -254,7 +255,8 @@ export const Z_SVGS = {
   UserAccessActive: UserAccessActive,
   FileGreen: FileGreen,
   Delete: Delete,
-  DeleteIcon_: DeleteIcon_
+  DeleteIcon_: DeleteIcon_,
+  TeamMemberInviteCardBg: TeamMemberInviteCardBg,
 };
 
 export const Z_PNGS = {
