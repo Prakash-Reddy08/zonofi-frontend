@@ -1,6 +1,12 @@
-import { LoginForm, OnboardingForm } from '@zonofi/seller-auth-stack';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { Button, colors, fontConfig, Strings } from '@zonofi/shared';
+import {
+  TeamInvite,
+  authenticate,
+  useAcceptTeamInviteMutation,
+  useLazyGetWorkspaceQuery,
+} from '@zonofi/seller-rtk-store';
+import { ALL_ROUTES, Button, colors, fontConfig } from '@zonofi/shared';
+import _ from 'lodash';
 
 import React from 'react';
 import { View, StyleSheet, Text } from 'react-native';
@@ -8,53 +14,73 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 
-export const TeamMemberInviteAcceptCard: React.FC = () => {
+interface TeamMemberInviteAcceptCardParams {
+  inviteDetails: TeamInvite;
+}
+export const TeamMemberInviteAcceptCard: React.FC<
+  TeamMemberInviteAcceptCardParams
+> = ({ inviteDetails }) => {
+  const [acceptInvite] = useAcceptTeamInviteMutation();
+  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   return (
-    <>
-      <View style={styles.outerContainer}>
-        <img
-          width="33vw"
-          style={{ width: '33vw', alignSelf: 'center' }}
-          src={Z_SVGS.TeamMemberInviteCardBg}
-        />
+    <View style={styles.outerContainer}>
+      <img
+        width="33vw"
+        style={{ width: '33vw', alignSelf: 'center' }}
+        src={Z_SVGS.TeamMemberInviteCardBg}
+        alt="TeamMemberInviteCardBg"
+      />
 
-        <View style={styles.container}>
-          <View style={styles.center}>
-            <Text style={styles.regular16}>
-              You have been invited to the firm
-            </Text>
-            <Text style={styles.bold20}>SUN PHARMA</Text>
-            <Text style={styles.regular16}>by Venkateshwara Rao</Text>
-          </View>
-          <View style={styles.center}>
-            <Text style={styles.regular16}>
-              PharmConnect 2.0 work best when you are a part of a team. Accept
-              the invite and start collaborating with your team members from Sun
-              Pharma.
-            </Text>
-          </View>
+      <View style={styles.container}>
+        <View style={styles.center}>
+          <Text style={styles.regular16}>
+            You have been invited to the firm
+          </Text>
+          <Text style={styles.bold20}>
+            {inviteDetails?.senderWorkspace?.spaceName}
+          </Text>
+          <Text style={styles.regular16}>
+            {inviteDetails?.senderWorkspace?.userName}
+          </Text>
         </View>
-        <Button
-          variant={'gradient'}
-          gradientColors={Object.values(colors.darkBlueLinearGradient)}
-          plainColor={colors.chineseWhite.primary}
-          outerStyle={styles.buttonContainer}
-          text={'Accept the Invite'}
-
-          // textStyle={[
-          //   styles.buttonText,
-          //   {
-          //     color:
-          //       (isValid && !locked) || (isMobile && value.length === 10)
-          //         ? colors.white.color
-          //         : colors.gray.primary,
-          //   },
-          // ]}
-          // onPress={onSubmit}
-        />
+        <View style={styles.center}>
+          <Text style={styles.regular16}>
+            PharmConnect 2.0 work best when you are a part of a team. Accept the
+            invite and start collaborating with your team members from Sun
+            Pharma.
+          </Text>
+        </View>
       </View>
-    </>
+      <Button
+        variant={'gradient'}
+        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        plainColor={colors.chineseWhite.primary}
+        outerStyle={styles.buttonContainer}
+        text={'Accept the Invite'}
+        onPress={() => {
+          acceptInvite(inviteDetails?.id)
+            ?.unwrap()
+            ?.then((acceptInviteResponse) => {
+              if (acceptInviteResponse.success) {
+                fetchWorkspaces()
+                  .unwrap()
+                  ?.then((workspaceResponse) => {
+                    if (workspaceResponse && !_.isEmpty(workspaceResponse)) {
+                      dispatch(authenticate());
+                      navigate(ALL_ROUTES.HOME_PAGE.path);
+                    }
+                  });
+              }
+            });
+        }}
+      />
+    </View>
   );
 };
 
