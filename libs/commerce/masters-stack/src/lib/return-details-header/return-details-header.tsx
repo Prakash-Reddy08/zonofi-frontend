@@ -163,8 +163,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     const oldLines = lines.filter((x) => x.returnOrderLineId);
 
     let allLines = [...newLines, ...oldLines];
-    
-    if (status === 'APPROVED') {
+
+    if (status === 'APPROVED' || status === 'IN_REVIEW') {
       allLines = allLines.filter((item) => item.productVariantId !== 0);
     }
     updateReturn({
