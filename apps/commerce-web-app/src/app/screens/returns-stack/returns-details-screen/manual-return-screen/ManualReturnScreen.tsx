@@ -535,7 +535,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
             left={['search']}
-            right={['filter', 'calendar']}
+            right={[]}
             search={{
               custom: (
                 <CreateReturnSearch
