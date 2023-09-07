@@ -2,6 +2,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { OtpForm } from '@zonofi/seller-auth-stack';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import React from 'react';
+import { TeamInvite } from '@zonofi/seller-rtk-store';
 
 export const OtpScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -17,6 +18,10 @@ export const OtpScreen: React.FC = () => {
   const navigateToAddMobile = (email: string) => {
     navigate('/addMobile', { state: { email: email } });
   };
+  const navigateToTeamInviteAccept = (inviteDetails: TeamInvite) => {
+    navigate('/team-member-accept-invite', { state: { inviteDetails: inviteDetails } });
+  };
+
 
   React.useEffect(() => {
     const handleBeforeUnload = (e) => {
@@ -49,6 +54,7 @@ export const OtpScreen: React.FC = () => {
         navigate={navigateToFirmDetails}
         navigateToLogin={navigateToLogin}
         navigateToAddMobile={navigateToAddMobile}
+        navigateToTeamInviteAccept={navigateToTeamInviteAccept}
       />
     </PatternedBackdrop>
   );
