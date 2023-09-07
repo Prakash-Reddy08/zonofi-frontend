@@ -92,7 +92,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 22,
     width: '33vw',
-    height: '65vh',
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
   center: { alignItems: 'center', paddingVertical: hp(1.5) },
