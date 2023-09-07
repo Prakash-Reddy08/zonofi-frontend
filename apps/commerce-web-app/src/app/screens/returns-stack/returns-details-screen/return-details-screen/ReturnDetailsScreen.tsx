@@ -218,7 +218,7 @@ export const ReturnDetailScreen: React.FC = () => {
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     const handleBeforeUnload = (e) => {
       e.preventDefault();
       if (_.isNaN(returnId)) {
@@ -231,7 +231,7 @@ export const ReturnDetailScreen: React.FC = () => {
     };
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const refreshing = localStorage.getItem('refreshing');
     if (refreshing) {
       localStorage.removeItem('refreshing');

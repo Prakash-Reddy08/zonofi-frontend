@@ -20,6 +20,7 @@ import {
   updateDeletePOFileId,
 } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
+import OrderStatusTags from '../order-status-tags/order-status-tags';
 
 /* eslint-disable-next-line */
 export interface CartOrderTitleProps {
@@ -193,22 +194,27 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           marginLeft: cartType === 'mini' ? -4 : 0,
         }}
       >
-        {(item?.status === 'PARSING_FAILED' ||
-          item?.status === 'TEMPLATE_NOT_AVAILABLE') && (
-          <>
-            <Tag
-              style={theme.orderStatusTags.cancelled}
-              label={'TEMPLATE NOT FOUND'}
-              letterSpacing={true}
-              borderless={true}
-            />
-            <Tag
-              style={theme.orderStatusTags.waiting}
-              label={'TICKET CREATED'}
-              letterSpacing={true}
-              borderless={true}
-            />
-          </>
+        {item?.status === 'PARSING_FAILED' && (
+          <Tag
+            style={theme.orderStatusTags.cancelled}
+            label={'TEMPLATE NOT FOUND'}
+            letterSpacing={true}
+            borderless={true}
+          />
+        )}
+        {item?.status !== 'PARSING_FAILED' && item?.freshdeskTicketId && (
+          <Tag
+            style={theme.orderStatusTags.cancelled}
+            label={'TICKET CREATED'}
+            letterSpacing={true}
+            borderless={true}
+          />
+        )}
+        {item?.freshdeskTicketId && (
+          <OrderStatusTags
+            orderStatus={`TICKET ID: #${item?.freshdeskTicketId}`}
+            inList={true}
+          />
         )}
       </View>
     );
