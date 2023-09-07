@@ -75,12 +75,13 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           <CustomSvg
             svg={icon}
             colors={{
-              fill: highlight ? theme.filter.highlight : theme.filter.text,
+              fill: theme.filter.highlight,
             }}
           />
         </TouchableOpacity>
       );
     }
+    console.log(selectedIds, 'selectedIds', selectedIds);
     return (
       <CustomPopUp
         icon={
@@ -185,13 +186,13 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
               />
             </TouchableOpacity>
           )}
-      
-        {showReOrderIcon && 
+
+        {showReOrderIcon &&
           renderReorderButton(
             SVGS.ReOrder,
-          0,
-          'To enable reordering, simply select an item from the below.'
-        )}
+            0,
+            'To enable reordering, simply select an item from the below.'
+          )}
         {/* {highlightButton(SVGS.OrderHistory, 1)} */}
         {isDownloading && (
           <ActivityIndicator color={theme?.text.primary} size={20} />
