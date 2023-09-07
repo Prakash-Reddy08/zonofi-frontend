@@ -23,6 +23,7 @@ import {
 import moment from 'moment';
 import _ from 'lodash';
 import { ChartConfig } from 'react-native-chart-kit/dist/HelperTypes';
+import { globalStyles } from '../styles';
 
 const SAFE_MARGINS = 32;
 const WIDTH = Dimensions.get('screen').width - SAFE_MARGINS;
@@ -48,40 +49,37 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
     useGetReturnsMutation();
 
   const chartConfig: ChartConfig = {
-    backgroundGradientFrom: '#000000',
+    backgroundGradientFrom: '#ffffff',
     backgroundGradientFromOpacity: 1,
     backgroundGradientTo: '#ffffff',
     backgroundColor: 'transparent',
     backgroundGradientToOpacity: 1,
-    fillShadowGradientFrom: 'red',
-    fillShadowGradientFromOpacity: 0,
-    fillShadowGradientTo: 'blue',
+    fillShadowGradientFrom: '#4481B4',
+    fillShadowGradientFromOpacity: 1,
+    fillShadowGradientTo: '#93CEFFFC',
     fillShadowGradientToOpacity: 1,
-    color: (opacity) => `red`,
+    color: (opacity) => `#1D1D22`,
     strokeWidth: 1, // optional, default 3
-    barPercentage: 0.8,
+    barPercentage: 1.1,
+    decimalPlaces: 0,
     useShadowColorFromDataset: false,
-    // propsForDots: {
-    //   r: '',
-    // },
-    // propsForBackgroundLines: {
-    //   stroke: 'black',
-    //   strokeDasharray: '',
-    //   strokeDashoffset: 15,
-    // },
+    propsForDots: {
+      r: '',
+    },
+    propsForBackgroundLines: {
+      stroke: '#DFE0E0',
+      strokeDasharray: '',
+    },
+    propsForVerticalLabels: {
+      ...globalStyles.poppinRegular12,
+    },
+    propsForHorizontalLabels: {
+      ...globalStyles.poppinRegular12,
+    },
+    barRadius: 2,
   };
 
   const cfaView = loggedInUserType === 'cfa';
-  // const chartConfig = {
-  //   backgroundGradientFrom: '#1E2923',
-  //   backgroundGradientFromOpacity: 0,
-  //   backgroundGradientTo: '#08130D',
-  //   backgroundGradientToOpacity: 0.5,
-  //   color: (opacity = 1) => `rgba(26, 255, 146, ${opacity})`,
-  //   strokeWidth: 2, // optional, default 3
-  //   barPercentage: 0.5,
-  //   useShadowColorFromDataset: false, // optional
-  // };
   const screenWidth = Dimensions.get('screen').width;
   const data = {
     labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
@@ -181,16 +179,26 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
           <LatestInvoiceCard />
         </View>
 
-        <View style={{ width: ACTUAL_WIDTH - 32 }}>
+        <View
+          style={{
+            width: ACTUAL_WIDTH - 32,
+          }}
+        >
           <BarChart
             data={data}
             width={screenWidth - 32}
-            height={300}
+            height={330}
             yAxisLabel=""
             yAxisSuffix="%"
             chartConfig={chartConfig}
             fromZero
             segments={6}
+            showBarTops={false}
+            style={{
+              borderRadius: 8,
+              marginTop: 15,
+            }}
+            showValuesOnTopOfBars
           />
         </View>
       </ScrollCarousel>

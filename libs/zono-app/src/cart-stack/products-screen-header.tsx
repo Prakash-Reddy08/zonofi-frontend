@@ -15,6 +15,7 @@ interface ProductsScreenHeaderProps {
   onNextClick: (index: number) => void;
   onPressSearchBar: () => void;
   onPressFilter: () => void;
+  selectedTab: number;
 }
 const ICON_SIZE = 25;
 const ICON_SIZE_1 = 28;
@@ -25,6 +26,7 @@ export const ProductsScreenHeader: React.FC<ProductsScreenHeaderProps> = ({
   onNextClick,
   onPressSearchBar,
   onPressFilter,
+  selectedTab,
 }) => {
   return (
     <Animated.View
@@ -77,7 +79,9 @@ export const ProductsScreenHeader: React.FC<ProductsScreenHeaderProps> = ({
               { color: colors['lightTheme'].grey },
             ]}
           >
-            {Strings.SEARCH_PRODUCTS}
+            {selectedTab === 0
+              ? Strings.SEARCH_PRODUCTS
+              : Strings.SEARCH_SCHEMES}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={onPressFilter}>

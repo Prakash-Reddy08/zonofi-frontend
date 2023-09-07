@@ -236,6 +236,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
             onPressSearchBar={setSwapFalse}
             x={x}
             onPressFilter={handlePresentModalPress}
+            selectedTab={selectedTab}
           />
         )}
       </View>

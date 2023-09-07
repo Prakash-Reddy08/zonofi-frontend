@@ -1,6 +1,6 @@
 import Animated, { SlideInLeft, SlideOutRight } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { TouchableOpacity } from 'react-native';
+import { Platform, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SearchBar } from './search-bar';
 
@@ -33,7 +33,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
       </TouchableOpacity>
       <SearchBar
         placeholder={placeholder}
-        containerStyle={[globalStyles.p12]}
+        containerStyle={Platform.OS === 'ios' ? [globalStyles.p12] : []}
         placeHolderStyle={[globalStyles.poppinMedium10]}
       />
     </Animated.View>

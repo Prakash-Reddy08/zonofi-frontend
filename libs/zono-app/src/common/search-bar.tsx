@@ -13,7 +13,7 @@ interface SearchBarProps {
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder,
-  placeHolderStyle = [globalStyles.poppinMedium14, { padding: 10 }],
+  placeHolderStyle = [globalStyles.poppinMedium14],
   containerStyle = [],
   crossIcon = false,
   onCrossIconPress,
