@@ -175,7 +175,7 @@ const AppNavigator: React.FC = () => {
             
           />
           <Route
-            path={ALL_ROUTES.INVOICES_LIST}
+            path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
             element={
               <BaseLayout header={true} component={<SalesInvoicesLayout />} />
             }
@@ -183,7 +183,7 @@ const AppNavigator: React.FC = () => {
            <Route
             path={ALL_ROUTES.INVOICES_LIST_CFA}
             element={
-              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+              <BaseLayout header={false} component={<SalesInvoicesLayout />} />
             }
           />
           </Route>
