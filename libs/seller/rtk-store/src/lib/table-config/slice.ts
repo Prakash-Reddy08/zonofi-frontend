@@ -3,6 +3,7 @@ import { RootState } from '../root';
 import { ColumnKey, ColumnConfig, TableKey } from '@zonofi/shared';
 import {
   trackPOConfig,
+  InvoicesConfig,
   principalSchemeConfig,
   cfaSchemeConfig,
   customerSchemeConfig,
@@ -78,6 +79,7 @@ export const initialTableConfigState: TableConfig = {
     teamInvites: teamInvitesConfig,
     ledger: ledgerConfig,
     returnsDraft: returnsDraftConfig,
+    invoices: InvoicesConfig,
   },
 };
 

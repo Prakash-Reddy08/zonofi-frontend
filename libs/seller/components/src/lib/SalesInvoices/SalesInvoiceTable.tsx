@@ -58,6 +58,7 @@ export const SalesInvoiceTableColumns = (
       sortBy: 'invoiceDate',
     });
   };
+  
 
   const sortDueDate = () => {
     setSortInvoiceDateTableHeader(!sortInvoiceDateTableHeader);

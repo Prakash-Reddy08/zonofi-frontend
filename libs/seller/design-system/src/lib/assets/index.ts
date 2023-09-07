@@ -125,7 +125,11 @@ import UserAccessIcon from './svgs/useAccess';
 import DivisionsIcon from './svgs/divisions';
 import DivisionActive from './svgs/divisionsActive.svg';
 import UserAccessActive from './svgs/userAccessActive.svg';
-import FileGreen from './svgs/FileGreen.svg'
+import FileGreen from './svgs/FileGreen.svg';
+import SortIcon from './svgs/sort.svg';
+import Neutral from './svgs/Neutral.svg';
+import DefaultCheck from './svgs/DefaultCheck.svg';
+import Checked from './svgs/Checked.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -254,7 +258,11 @@ export const Z_SVGS = {
   UserAccessActive: UserAccessActive,
   FileGreen: FileGreen,
   Delete: Delete,
-  DeleteIcon_: DeleteIcon_
+  DeleteIcon_: DeleteIcon_,
+  SortIcon: SortIcon,
+  Neutral: Neutral,
+  DefaultCheck: DefaultCheck,
+  Checked: Checked,
 };
 
 export const Z_PNGS = {
