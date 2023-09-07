@@ -104,7 +104,7 @@ const DivisionComponent = (props: { index: number, setShowDivisions : (index : n
                       <View style={styles.divName}>
                         <Text style={styles.divNameColor}>{i?.name}</Text>
                         <Text style={styles.divNumColor}>{i?.code}</Text>
-                        <Text style={styles.divStatus}>{<CustomerCfaDivisionTag isActive={false} />}</Text>
+                        <Text style={styles.divStatus}>{<CustomerCfaDivisionTag isActive={i.isActive} />}</Text>
                       </View>
                     );
                   }
