@@ -161,12 +161,18 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     });
     const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
+
+    let allLines = [...newLines, ...oldLines];
+    
+    if (status === 'APPROVED') {
+      allLines = allLines.filter((item) => item.productVariantId !== 0);
+    }
     updateReturn({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
       customerId: customerId || selectedCustomer?.id,
       status: status,
       returnOrderId: returnId,
-      lines: [...newLines, ...oldLines],
+      lines: allLines,
     });
   };
 

@@ -2,6 +2,8 @@ import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   Button,
+  CFA_COMMERCE_APP_ROUTES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
   Modal,
   Strings,
   ThemeContext,
@@ -23,6 +25,7 @@ import { useNavigate } from 'react-router-dom';
 import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const UploadOrderProductsMappingScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -37,6 +40,8 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<any>('');
   const [ticketCreated, setTicketCreated] = useState(false);
   const navigate = useNavigate();
+
+  const cfaView = useGetLoggedInUserType() === 'cfa';
 
   const openFileSelector = () => {
     getDocumentAsync({})
@@ -92,13 +97,17 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   }, [uploadFileResponse]);
 
   const goBack = () => {
-    // if (isCfa) {
-    //   navigate(ROUTES.CFA_ORDER_LIST);
-    // } else {
-    //   dispatch(updateHeaderVisible(true));
-    //   navigate(ROUTES.PRINCIPAL_ORDER_LIST);
-    // }
-    navigate(-1);
+    if (cfaView) {
+      navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
+    } else {
+      dispatch(updateHeaderVisible(true));
+      navigate(
+        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(
+          selectedPrincipal?.spaceName
+        )
+      );
+    }
+    // navigate(-1);
   };
 
   useEffect(() => {

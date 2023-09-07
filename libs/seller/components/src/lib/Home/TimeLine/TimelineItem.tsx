@@ -23,19 +23,23 @@ import {
   titleTruncate,
   currencyFormat,
   Theme,
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { useGetConnectedPOD, useGetLoggedInUserType, useNavigateByUserType } from '@zonofi/seller-utilities';
+import {
+  useGetConnectedPOD,
+  useGetLoggedInUserType,
+  useNavigateByUserType,
+} from '@zonofi/seller-utilities';
 
 interface PaymentTimelineItemProps {
   item: Event;
   selectedPrincipal?: string;
 }
 
-export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
-  item,
-}) => {
+export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({ item }) => {
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -46,39 +50,47 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
 
-
-
-  const getOrderFeed = (
-    theme: Theme,
-    item: Event,
-    addInfo: OrderAddInfo,
-  ) => {
+  const getOrderFeed = (theme: Theme, item: Event, addInfo: OrderAddInfo) => {
     const selectedPrincipal = linkedWorkSpaces?.find(
-      (x) =>
-        x.principalWorkspaceId ===
-        addInfo.principalWorkspaceId
+      (x) => x.principalWorkspaceId === addInfo.principalWorkspaceId
     );
 
     return (
       <TouchableOpacity
-        style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
+        style={[
+          styles.container,
+          { backgroundColor: theme.feed.itemBackground },
+        ]}
         onPress={() => {
-          loggedInUserType === 'distributor' && dispatch(
-            updateSelectedPrincipal({
-              customerName: selectedPrincipal.spaceName,
-              id: selectedPrincipal.id,
-              inviteId: selectedPrincipal.inviteId,
-              principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
-              spaceName: selectedPrincipal.spaceName,
-              workspaceId: selectedPrincipal?.clientWorkspaceId,
-            })
-          );
-          const navigationData = navigateByUserType(loggedInUserType, [addInfo.orderId, selectedPrincipal?.spaceName], location, 'ORDERS_VIEW_DETAILS');
-
-          if (navigationData) {
-            navigate(navigationData.route, { state: navigationData.state });
+          if (loggedInUserType === 'distributor') {
+            dispatch(
+              updateSelectedPrincipal({
+                customerName: selectedPrincipal.spaceName,
+                id: selectedPrincipal.id,
+                inviteId: selectedPrincipal.inviteId,
+                principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
+                spaceName: selectedPrincipal.spaceName,
+                workspaceId: selectedPrincipal?.clientWorkspaceId,
+              })
+            );
+            navigate(
+              CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
+                addInfo.orderId,
+                selectedPrincipal.spaceName
+              )
+            );
+          } else if (loggedInUserType === 'cfa') {
+            navigate(
+              `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
+                addInfo.orderId
+              )}?customerId=${addInfo.inviteId}`
+            );
           }
+          // const navigationData = navigateByUserType(loggedInUserType, [addInfo.orderId, selectedPrincipal?.spaceName], location, 'ORDERS_VIEW_DETAILS');
 
+          // if (navigationData) {
+          //   navigate(navigationData.route, { state: navigationData.state });
+          // }
         }}
       >
         <View
@@ -107,12 +119,13 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
               <View>
                 <Text style={[styles.nameText, { color: theme.text.primary }]}>
                   {titleTruncate(
-                    `Order #${addInfo?.erpOrderNumber ||
+                    `Order #${
+                      addInfo?.erpOrderNumber ||
                       addInfo?.refOrderNumber ||
                       addInfo?.billingRefNumber
-                      } - ${toTitleCase(
-                        getOrderVariant(addInfo?.status || 'Billed')
-                      )}`.trim(),
+                    } - ${toTitleCase(
+                      getOrderVariant(addInfo?.status || 'Billed')
+                    )}`.trim(),
                     45
                   )}
                 </Text>
@@ -125,12 +138,7 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
     );
   };
 
-  const getClaimFeed = (
-    theme: Theme,
-    item: Event,
-    addInfo: ClaimAddInfo,
-  ) => {
-
+  const getClaimFeed = (theme: Theme, item: Event, addInfo: ClaimAddInfo) => {
     const selectedPrincipal = linkedWorkSpaces?.find(
       (x) =>
         x.principalWorkspaceId ===
@@ -139,22 +147,34 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
 
     return (
       <TouchableOpacity
-        style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
+        style={[
+          styles.container,
+          { backgroundColor: theme.feed.itemBackground },
+        ]}
         onPress={() => {
-          loggedInUserType === 'distributor' && dispatch(
-            updateSelectedPrincipal({
-              customerName: selectedPrincipal.spaceName,
-              id: selectedPrincipal.id,
-              inviteId: selectedPrincipal.inviteId,
-              principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
-              spaceName: selectedPrincipal.spaceName,
-              workspaceId: selectedPrincipal?.clientWorkspaceId,
-            })
-          );
-          const navigationData = navigateByUserType(loggedInUserType, [addInfo.returnOrderId, selectedPrincipal?.spaceName], location, 'RETURNS_VIEW_DETAILS');
-
-          if (navigationData) {
-            navigate(navigationData.route, { state: navigationData.state });
+          if (loggedInUserType === 'distributor') {
+            dispatch(
+              updateSelectedPrincipal({
+                customerName: selectedPrincipal.spaceName,
+                id: selectedPrincipal.id,
+                inviteId: selectedPrincipal.inviteId,
+                principalWorkspaceId: selectedPrincipal.principalWorkspaceId,
+                spaceName: selectedPrincipal.spaceName,
+                workspaceId: selectedPrincipal?.clientWorkspaceId,
+              })
+            );
+            navigate(
+              CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS.method(
+                addInfo.returnOrderId,
+                selectedPrincipal.spaceName
+              )
+            );
+          } else if (loggedInUserType === 'cfa') {
+            navigate(
+              `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+                addInfo.returnOrderId
+              )}?customerId=${addInfo.inviteId}`
+            );
           }
         }}
       >
@@ -184,7 +204,10 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
               <View>
                 <Text style={[styles.nameText, { color: theme.text.primary }]}>
                   {titleTruncate(
-                    ` ${connectedPOD.pod === 'pharmConnect' ? 'Return # ' : 'Claim #'
+                    ` ${
+                      connectedPOD.pod === 'pharmConnect'
+                        ? 'Return # '
+                        : 'Claim #'
                     }${addInfo?.returnOrderNumber ?? ''} - ${toTitleCase(
                       getClaimType(addInfo?.status ?? '', null) ?? ''
                     )}`,
@@ -212,11 +235,7 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
         // linkTo
       );
     case EntityType.Order:
-      return getOrderFeed(
-        theme,
-        item,
-        item.addInfo as OrderAddInfo,
-      );
+      return getOrderFeed(theme, item, item.addInfo as OrderAddInfo);
     case EntityType.Customer:
       return getCustomerFeed(theme, item, item.addInfo as CustomerAddInfo);
     case EntityType.Invoice:
@@ -229,17 +248,13 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
         // linkTo
       );
     case EntityType.Claim:
-      return getClaimFeed(
-        theme,
-        item,
-        item.addInfo as ClaimAddInfo,
-      );
+      return getClaimFeed(theme, item, item.addInfo as ClaimAddInfo);
     case EntityType.Ledger:
       return getLedgerFeed(
         theme,
         item,
         item.addInfo as LedgerAddInfo,
-        ""
+        ''
         // linkTo
       );
     default:
@@ -369,11 +384,11 @@ const getLedgerFeed = (
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-    // onPress={() => {
-    //   linkTo(
-    //     `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
-    //   );
-    // }}
+      // onPress={() => {
+      //   linkTo(
+      //     `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
+      //   );
+      // }}
     >
       <View
         style={[
@@ -401,8 +416,9 @@ const getLedgerFeed = (
             <View>
               <Text style={[styles.nameText, { color: theme.text.primary }]}>
                 {titleTruncate(
-                  `${selectedPrincipal ?? ''
-                    } New Ledger Transactions - Uploaded`.trim(),
+                  `${
+                    selectedPrincipal ?? ''
+                  } New Ledger Transactions - Uploaded`.trim(),
                   40
                 )}
               </Text>
@@ -423,9 +439,9 @@ const getSettlementFeed = (
   return (
     <TouchableOpacity
       style={[styles.container, { backgroundColor: theme.feed.itemBackground }]}
-    // onPress={() => {
-    //   linkTo(`/admin/payments/settlements`);
-    // }}
+      // onPress={() => {
+      //   linkTo(`/admin/payments/settlements`);
+      // }}
     >
       <View
         style={[
@@ -518,7 +534,6 @@ const getCustomerFeed = (
     </View>
   );
 };
-
 
 const getOrderVariant = (type: string) => {
   switch (type) {
