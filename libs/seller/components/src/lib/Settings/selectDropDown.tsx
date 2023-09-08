@@ -15,7 +15,12 @@ import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
 import { isWeb } from '@zonofi/seller-utilities';
-import { DropDownOptions, ThemeContext, fontConfig } from '@zonofi/shared';
+import {
+  DropDownOptions,
+  ThemeContext,
+  colors,
+  fontConfig,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { getTag } from '../SentTeamInviteList/TeamInviteList';
@@ -131,7 +136,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
 
   const onDelete = (val: string) => {
     setOptions(options?.filter((x) => x !== val));
-    changeSelectedOptions(options?.filter((x) => x !== val))
+    changeSelectedOptions(options?.filter((x) => x !== val));
   };
 
   return (
@@ -151,30 +156,66 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   _returnAnimatedTitleStyles(),
                   styles.dropDownTextInputStyle,
                   fontConfig.default.segoeRegular,
-                  { color: theme.input.placeHolder },
+                  {
+                    color: theme.input.placeHolder,
+                  },
                   labelStyles,
                 ]}
               >
                 {title}
               </Animated.Text>
+
               {multiSelect && !_.isEmpty(options) ? (
-                <ScrollView
-                  showsHorizontalScrollIndicator={true}
-                  keyboardShouldPersistTaps="always"
-                  contentContainerStyle={{
-                    flexDirection: 'row',
-                    flexWrap: 'wrap',
-                    height: 40,
-                    width: 198,
-                  }}
-                  scrollEnabled={true}
-                >
-                  {options.map((item) =>
-                    getTag(item, 12, theme?.enableEdit, true, () =>
-                      onDelete(item)
-                    )
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <ScrollView
+                    showsHorizontalScrollIndicator={true}
+                    keyboardShouldPersistTaps="always"
+                    contentContainerStyle={{
+                      paddingBottom: 12,
+                      height: 28,
+                      width: 190,
+                      flexDirection: 'row',
+                      flexWrap: 'wrap',
+                    }}
+                    scrollEnabled={true}
+                  >
+                    {options.map((item) =>
+                      getTag(item, 12, theme?.enableEdit, true, () =>
+                        onDelete(item)
+                      )
+                    )}
+                  </ScrollView>
+                  {options?.length > 2 && (
+                    <View
+                      style={[
+                        {
+                          borderColor: theme.enableEdit
+                            ? colors.manatee.color
+                            : 'transparent',
+                          borderStyle: 'solid',
+                          borderWidth: 1,
+                          borderRadius: 4,
+                          backgroundColor: theme.enableEdit
+                            ? 'rgb(33, 34, 43)'
+                            : '#4481B41A',
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.extraValue,
+                          {
+                            color: theme.enableEdit
+                              ? colors.white.color
+                              : '#4481B4',
+                          },
+                        ]}
+                      >
+                        {`+ ${options.length - 2}`}
+                      </Text>
+                    </View>
                   )}
-                </ScrollView>
+                </View>
               ) : (
                 <TextInput
                   value={selectedValue}
@@ -251,7 +292,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                           )
                         )
                       : changeSelected(label);
-                      !multiOption &&  setShowDropdown(false);
+                    !multiOption && setShowDropdown(false);
                   }}
                 >
                   <Text
@@ -352,6 +393,12 @@ const styles = EStyleSheet.create({
     width: '100%',
     paddingLeft: '18rem',
     marginTop: -20,
+  },
+  extraValue: {
+    color: colors.white.color,
+    fontSize: 13,
+    padding: 3,
+    ...fontConfig.default.regular,
   },
 });
 

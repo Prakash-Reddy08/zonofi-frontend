@@ -216,15 +216,13 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   };
 
   const renderMemberStatus = (inviteStatus: string, isActive) => {
-    switch (inviteStatus) {
-      case InviteStatus.ACCEPT || isActive:
-        return 'Active';
-      case InviteStatus.NOT_INVITED || !isActive:
-        return 'User Suspended';
-      case InviteStatus.PENDING:
-        return 'Pending';
-      default:
-        return '';
+
+    if (isActive || inviteStatus === InviteStatus?.ACCEPT) {
+      return 'Active'
+    } else if (!isActive || inviteStatus === InviteStatus?.NOT_INVITED) {
+      return 'User Suspended'
+    } else {
+      return 'Pending'
     }
   };
 
@@ -682,7 +680,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           ),
         status: (
           <>
-            <View style={{ minWidth: 100 }}>
+            <View style={{ minWidth: 140 }}>
               {renderMemberStatus(item?.inviteStatus, item.isActive)}
             </View>
             {renderCustomPopup(item, item.userType === 'CFA')}
