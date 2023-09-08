@@ -32,6 +32,7 @@ import { UploadReturnHeader } from '@zonofi/commerce-order-stack';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Toast } from '@zonofi/seller-design-system';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const UploadReturnBatchLookupScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -155,6 +156,8 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
     }
   }, [toast]);
 
+  const loggedInUserType = useGetLoggedInUserType();
+
   const renderUploadErrorModal = () => {
     return (
       <View>
@@ -223,11 +226,15 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
             variant={'gradient'}
             text={'Create Return Manually'}
             onPress={() => {
-              navigate(
-                CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.method(
-                  selectedPrincipalName
-                )
-              );
+              if (loggedInUserType === 'distributor') {
+                navigate(
+                  CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.method(
+                    selectedPrincipalName
+                  )
+                );
+              } else {
+                navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER);
+              }
             }}
             gradientColors={Object.values(theme.gradientButton)}
             textStyle={[

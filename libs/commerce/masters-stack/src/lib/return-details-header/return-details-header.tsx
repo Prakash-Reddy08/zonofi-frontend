@@ -102,6 +102,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     [createResponse?.data?.returnOrder?.refOrderNumber, refNumber]
   );
 
+  const isSubmitReturnDisabled = (returnLines: any) => {
+    console.log(returnLines, 'return lines debug');
+    return !returnLines.find((item: any) => item.productVariant.id);
+  };
+
   const hasDuplicates = () => {
     if (!isCfa) {
       return false;
@@ -417,7 +422,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     </TouchableOpacity>
   );
 
-  const rightButtons = () => {
+  const rightButtons = (returnLines: any) => {
     const defaultButtons = (
       <>
         {hoverButton(0, 'Download', SVGS.Download, onDownload)}
@@ -524,7 +529,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                 {actionButton(
                   'Submit Return',
                   colors.apple.color,
-                  false,
+                  isSubmitReturnDisabled(returnLines),
                   () => onConfirmation('submit'),
                   submitResponse?.isLoading
                 )}
@@ -632,7 +637,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
             <OrderStatusTags orderStatus={getStatus(status)} inList={false} />
           </View>
         </View>
-        <View style={styles.row}>{rightButtons()} </View>
+        <View style={styles.row}>{rightButtons(returnLines)} </View>
       </View>
       <ConfirmationModal
         open={openConfirmationModal}
