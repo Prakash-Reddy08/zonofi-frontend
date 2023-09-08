@@ -1,0 +1,274 @@
+/* eslint-disable-next-line */
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Text,
+  Image,
+  TouchableOpacity,
+} from 'react-native';
+import React, { useContext, useState } from 'react';
+import { Divider } from 'react-native-paper';
+import {
+  colors,
+  DetailsItem,
+  currencyFormat,
+  ThemeContext,
+} from '@zonofi/shared';
+import { Invoice, CustomerInviteResponse } from '@zonofi/seller-rtk-store';
+import InvoiceDetailsSection from './invoiceDetailsSection';
+import moment from 'moment';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import Icon from 'react-native-easy-icon';
+
+export interface InvoiceDetailsProps {
+  invoiceDetails: Invoice;
+  paymentData: CustomerInviteResponse;
+}
+
+export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
+  invoiceDetails,
+  paymentData,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const [extended, setIsExtended] = useState(false);
+
+  function formatDate(dateString) {
+    const date = new Date(dateString);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const period = date.getHours() >= 12 ? 'PM' : 'AM';
+
+    return `${day}/${month}/${year}, ${hours}:${minutes} ${period}`;
+  }
+
+  const data = [
+    {
+      heading: 'Invoice Details',
+      value: (
+        <View style={styles.column}>
+          <View style={styles.row}>
+            <DetailsItem
+              heading={'Invoice Amount'}
+              value={invoiceDetails?.invoiceAmount}
+            />
+            <DetailsItem
+              heading={'Received Amount'}
+              value={
+                currencyFormat.format(Number(invoiceDetails?.paidAmount)) ?? 0
+              }
+            />
+            <DetailsItem
+              heading={'Balance Amount'}
+              value={currencyFormat.format(
+                Number(invoiceDetails?.invoiceAmount) -
+                  Number(invoiceDetails?.paidAmount) ?? 0
+              )}
+            />
+          </View>
+          <View style={[styles.row, { justifyContent: 'flex-start' }]}>
+            <DetailsItem
+              heading={'Invoice Date'}
+              value={moment(invoiceDetails?.invoiceDate).format('Do MMM, YYYY')}
+            />
+            <DetailsItem
+              heading={'Due Date'}
+              value={moment(invoiceDetails?.dueDate).format('Do MMM, YYYY')}
+            />
+          </View>
+        </View>
+      ),
+      divider: true,
+    },
+
+    {
+      heading: '',
+      value: (
+        <View style={[styles.row, { justifyContent: 'space-around' }]}>
+          <View style={[styles.column]}>
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                opacity: 0.5,
+                marginLeft: 10
+              }}
+            >
+              From
+            </Text>
+            <DetailsItem
+              heading={paymentData?.seller?.name}
+              value={paymentData?.seller?.phone}
+              
+            />
+          </View>
+          <View style={styles.column}>
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                opacity: 0.5,
+                marginLeft: 10
+              }}
+            >
+              Bill To
+            </Text>
+            <DetailsItem
+              heading={paymentData?.buyer?.name}
+              value={paymentData?.buyer?.phone}
+            />
+          </View>
+        </View>
+      ),
+      divider: true,
+    },
+    {
+      heading: 'Payment History',
+      value: (
+        <View
+          style={[
+            styles.border,
+            { borderColor: extended ? '#4481B4' : '#E8E8E8' },
+          ]}
+        >
+          <View style={[styles.row]}>
+            <DetailsItem
+              heading={invoiceDetails?.docNumber}
+              value={`Paid on ${formatDate(invoiceDetails?.invoiceDate)}`}
+            />
+            <DetailsItem
+              heading={invoiceDetails?.invoiceAmount.toString()}
+              value={'Mode: Offline - Cash'}
+            />
+          </View>
+
+          <Divider
+            style={{
+              backgroundColor: '#DFE0E0',
+              height: 1,
+              width: '100%',
+              marginVertical: 16,
+            }}
+          />
+          <View style={styles.row}>
+            <TouchableOpacity onPress={() => setIsExtended(!extended)}>
+              <Text>
+                {extended ? 'Hide Details' : 'More Details'}
+                <Icon
+                  name={extended ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
+                  type="material"
+                  color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
+                  style={{ width: 16, height: 8 }}
+                />
+              </Text>
+            </TouchableOpacity>
+
+            {extended && (
+              <View style={styles.column}>
+                <View style={[styles.row, { justifyContent: 'space-between' }]}>
+                  <DetailsItem
+                    heading={'Customer Name'}
+                    value={paymentData?.seller?.name}
+                  />
+                  <DetailsItem
+                    heading={'Collected By'}
+                    value={paymentData?.buyer?.name}
+                  />
+                </View>
+                <DetailsItem heading={'Notes'} value={'Collected in cash'} />
+              </View>
+            )}
+
+            <Divider
+              style={{
+                backgroundColor: '#DFE0E0',
+                height: 24,
+                width: 1,
+                marginVertical: 2,
+                marginHorizontal: 6,
+              }}
+            />
+
+            <View style={styles.row}>
+              <TouchableOpacity onPress={() => {}}>
+                <Image
+                  resizeMode="contain"
+                  source={{ uri: Z_SVGS.DownloadGrey }}
+                  style={{
+                    width: 16,
+                    height: 16,
+                  }}
+                />
+                <Text
+                  style={{
+                    color: theme.enableEdit ? theme.text.primary : '#4481B4',
+                    fontSize: 16,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                >
+                  Download Transaction
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      ),
+      divider: false,
+    },
+  ];
+  return (
+    <ScrollView style={styles.container}>
+      {data.map((item) => (
+        <InvoiceDetailsSection
+          heading={item.heading}
+          value={item.value}
+          divider={item.divider}
+        />
+      ))}
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: 20,
+    height: '85vh',
+    paddingTop: '20px',
+  },
+  margin: { marginVertical: 25 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  column: {
+    flexDirection: 'column',
+  },
+  width: {
+    width: '50%',
+  },
+  buttonText: {
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  button: {
+    paddingHorizontal: '2%',
+    paddingTop: '1%',
+    paddingBottom: '2%',
+  },
+  border: {
+    birderWidth: 1,
+    borderStyle: 'solid',
+    borderRadius: 4,
+    padding: 10,
+    height: 'auto',
+    width: '100%',
+  },
+  icon: {},
+});
+export default InvoiceDetails;

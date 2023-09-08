@@ -24,7 +24,7 @@ import {
 import { InvoicesList } from './InvoicesList';
 import ShareModal from '../Invoices/ShareModal';
 import { STRINGS } from '../Invoices/strings';
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, LoadingSpinner } from '@zonofi/shared';
 import {
   ArithmeticOperatorInputOptions,
   dispatch,
@@ -131,7 +131,7 @@ const SalesInvoiceScreen: React.FC = () => {
   });
   const [pageNo, setPageNo] = useState(1);
   const [isUploaded, setIsUploaded] = useState(false);
-    const [sortBy, setSortBy] = useState('invoiceDate');
+  const [sortBy, setSortBy] = useState('invoiceDate');
   const [showModal, setShowModal] = useState(false);
   const searchText = useAppSelector(getSearchKey);
   const [startRecord, setStartRecord] = useState(0);
@@ -216,10 +216,6 @@ const SalesInvoiceScreen: React.FC = () => {
     navigate(`${ALL_ROUTES.IMPORTS.path}?taskType=InvoiceMaster`);
   };
 
-  const navigateDetailPage = (id: string) => {
-    const inviteId = tableData.find((x) => x.id === id).inviteId ?? '';
-    navigate(`/admin/payments/invoices/details?id=${id}&inviteId=${inviteId}`);
-  };
   const routeName = mapSummaryStatusToInitialIdInvoice(selectedStatusId);
 
   const renderSearchCard = (item: Invoice, searchKey: string) => {
@@ -612,6 +608,11 @@ const SalesInvoiceScreen: React.FC = () => {
       ? searchEnterResponse?.data?.invoices
       : invoicesResponse?.data?.invoices;
 
+  const navigateDetailPage = (id: string) => {
+    const inviteId = listData?.find((x) => x.id === id)?.inviteId ?? '';
+    navigate(`/admin/payments/invoices/details?id=${id}&inviteId=${inviteId}`);
+  };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -700,23 +701,27 @@ const SalesInvoiceScreen: React.FC = () => {
           />
         </View>
         <AppliedSmartFilterView />
-          {listData?.length > 0 ? (
-            <InvoicesList
-              InvoicesList={listData ?? []}
-              columnConfig={columnConfig}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              setSelectedIds={setSelectedInvoiceIds}
-              selectedIds={selectedInvoiceIds}
-              setSortBy={setSortBy}
-              handleNavigate={(id) => navigateDetailPage(id)}
-            />
-          ) : (
-            <EmptyStateView
-              link={SVGS.WarningSymbol}
-              title={'At the moment, there are no invoices.'}
-            />
-          )}
+        {invoicesResponse?.isLoading || searchEnterResponse?.isLoading ? (
+          <View style={{ height: '100vh' }}>
+            <LoadingSpinner size={'large'} />
+          </View>
+        ) : listData?.length > 0 ? (
+          <InvoicesList
+            invoicesList={listData ?? []}
+            columnConfig={columnConfig}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            setSelectedIds={setSelectedInvoiceIds}
+            selectedIds={selectedInvoiceIds}
+            setSortBy={setSortBy}
+            handleNavigate={navigateDetailPage}
+          />
+        ) : (
+          <EmptyStateView
+            link={SVGS.WarningSymbol}
+            title={'At the moment, there are no invoices.'}
+          />
+        )}
         {/* <UploadInvoicesFloatingNav
           navigationToImports={navigateToInvoiceImports}
           handlePaymentInvoiceUpload={handlePaymentInvoiceUpload}

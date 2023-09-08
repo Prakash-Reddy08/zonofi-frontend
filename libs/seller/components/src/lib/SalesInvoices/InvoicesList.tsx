@@ -24,9 +24,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { CheckboxNavigate } from '@zonofi/shared';
+import { InvoiceDetailsDrawer } from './invoiceDetailsDrawer';
 
 interface InvoicesListProps {
-  InvoicesList: Invoice[];
+  invoicesList: Invoice[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
   setSortBy: (value: string) => void;
   sortDirection: string;
@@ -50,8 +51,73 @@ export interface ToastObj {
   title: ToastType;
   message: string;
 }
+
+const getTag = (mainText: string, background: string, color: string) => (
+  <View
+    style={[
+      {
+        backgroundColor: background,
+        borderColor: 'transparent',
+        borderRadius: 5,
+      },
+      styles.tagContainer,
+    ]}
+  >
+    <Text style={[styles.tagText, { color: color }]}>{mainText}</Text>
+  </View>
+);
+
+export const getStatus = (status, theme) => {
+  switch (status) {
+    case PaymentCodes.All_Payments:
+      return getTag(
+        'All PAYMENTS',
+        theme.orderStatusTags.submitted.backgroundColor,
+        theme.orderStatusTags.submitted.text
+      );
+    case PaymentCodes.Cancelled:
+      return getTag(
+        'CANCELLED',
+        theme.orderStatusTags.cancelled.backgroundColor,
+        theme.orderStatusTags.cancelled.text
+      );
+    case PaymentCodes.PartiallyPaid:
+      return getTag(
+        'PARTIALLY PAID',
+        theme.orderStatusTags.waiting.backgroundColor,
+        theme.orderStatusTags.waiting.text
+      );
+    case PaymentCodes.OverDue:
+      return getTag(
+        'OVER DUE',
+        theme.orderStatusTags.cancelled.backgroundColor,
+        theme.orderStatusTags.cancelled.text
+      );
+    case PaymentCodes.Paid:
+      return getTag(
+        'PAID',
+        theme.orderStatusTags.submitted.backgroundColor,
+        theme.orderStatusTags.submitted.text
+      );
+    case PaymentCodes.Pending:
+      return getTag(
+        'PENDING',
+        theme.orderStatusTags.waiting.backgroundColor,
+        theme.orderStatusTags.waiting.text
+      );
+    case PaymentCodes.UnPaid:
+      return getTag(
+        'UN PAID',
+        theme.orderStatusTags.waiting.backgroundColor,
+        theme.orderStatusTags.waiting.text
+      );
+    default:
+      return null;
+  }
+};
+
 export const InvoicesList: React.FC<InvoicesListProps> = ({
-  InvoicesList,
+  invoicesList,
   columnConfig,
   setSortBy,
   sortDirection,
@@ -67,21 +133,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [toast, setToast] = useState(false);
   const [toastMessage, setToastMessage] = useState<ToastObj>();
-
-  const getTag = (mainText: string, background: string, color: string) => (
-    <View
-      style={[
-        {
-          backgroundColor: background,
-          borderColor: 'transparent',
-          borderRadius: 5,
-        },
-        styles.tagContainer,
-      ]}
-    >
-      <Text style={[styles.tagText, { color: color }]}>{mainText}</Text>
-    </View>
-  );
+  const [selectedId, setSelectedId] = useState('');
 
   const checkboxData = {
     checkboxIcon:
@@ -94,7 +146,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       if (selectedIds?.length === InvoicesList?.length) {
         setSelectedIds([]);
       } else {
-        setSelectedIds(InvoicesList.map((invoice) => invoice.id));
+        setSelectedIds(invoicesList?.map((invoice) => invoice.id));
       }
     },
   };
@@ -104,55 +156,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       setTimeout(() => setToast(false), 5000);
     }
   }, [toast]);
-
-  const renderStatus = (status) => {
-    switch (status) {
-      case PaymentCodes.All_Payments:
-        return getTag(
-          'All PAYMENTS',
-          theme.orderStatusTags.submitted.backgroundColor,
-          theme.orderStatusTags.submitted.text
-        );
-      case PaymentCodes.Cancelled:
-        return getTag(
-          'CANCELLED',
-          theme.orderStatusTags.cancelled.backgroundColor,
-          theme.orderStatusTags.cancelled.text
-        );
-      case PaymentCodes.PartiallyPaid:
-        return getTag(
-          'PARTIALLY PAID',
-          theme.orderStatusTags.waiting.backgroundColor,
-          theme.orderStatusTags.waiting.text
-        );
-      case PaymentCodes.OverDue:
-        return getTag(
-          'OVER DUE',
-          theme.orderStatusTags.cancelled.backgroundColor,
-          theme.orderStatusTags.cancelled.text
-        );
-      case PaymentCodes.Paid:
-        return getTag(
-          'PAID',
-          theme.orderStatusTags.submitted.backgroundColor,
-          theme.orderStatusTags.submitted.text
-        );
-      case PaymentCodes.Pending:
-        return getTag(
-          'PENDING',
-          theme.orderStatusTags.waiting.backgroundColor,
-          theme.orderStatusTags.waiting.text
-        );
-      case PaymentCodes.UnPaid:
-        return getTag(
-          'UN PAID',
-          theme.orderStatusTags.waiting.backgroundColor,
-          theme.orderStatusTags.waiting.text
-        );
-      default:
-        return null;
-    }
-  };
 
   const getRowCellDataMap = (InvoicesList: Invoice[]) => {
     return InvoicesList.map((item: Invoice) => {
@@ -186,11 +189,14 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
               </TouchableOpacity>
             }
             isHyperLink={true}
-            navigate={() => handleNavigate(item?.id)}
+            navigate={() => {
+              setSelectedId(item?.id);
+              setModal(true);
+            }}
           />
         ),
         invoiceDate: moment(item?.invoiceDate).format('Do MMM, YYYY'),
-        status: renderStatus(item?.status),
+        status: getStatus(item?.invoiceStatus, theme),
         dueDate: moment(item?.dueDate).format('Do MMM, YYYY'),
         invoiceAmount: item?.invoiceAmount,
         amountPaid: item?.paidAmount,
@@ -210,6 +216,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       };
     });
   };
+
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -224,14 +231,16 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
     <>
       <AllInclusiveTable
         columns={columns}
-        data={getRowCellDataMap(InvoicesList ?? []) ?? []}
+        data={getRowCellDataMap(invoicesList ?? []) ?? []}
       />
-      {/* <InvoiceDetailsDrawer
+      <InvoiceDetailsDrawer
         open={modal}
-        setToast={setToast}
-        setToastMessage={setToastMessage}
-        onClose={() => setModal(false)}
-      /> */}
+        // setToast={setToast}
+        // setToastMessage={setToastMessage}
+        closeDrawer={() => setModal(false)}
+        selectedId={selectedId}
+        inviteId={invoicesList?.find((x) => x.id === selectedId)?.inviteId ?? ''}
+      />
       <Toast
         open={toast}
         setToast={() => setToast(false)}
@@ -250,6 +259,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
+    height: 17,
   },
   flexColumn: {
     flexDirection: 'column',

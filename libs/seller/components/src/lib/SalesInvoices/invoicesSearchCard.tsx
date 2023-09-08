@@ -51,7 +51,9 @@ export const InvoicesSearchCard: React.FC<InvoicesSearchCardProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
               color: theme.text.primary,
             }}
-          >{` docNumber: ${docNumber} | InvoiceDate: ${moment(InvoiceDate).format('Do MMM, YYYY')} | invoiceAmount: ${invoiceAmount}`}</Text>
+          >{` docNumber: ${docNumber} | InvoiceDate: ${moment(
+            InvoiceDate
+          ).format('Do MMM, YYYY')} | invoiceAmount: ${invoiceAmount}`}</Text>
         </View>
       }
       enableDivider={enableDivider}
