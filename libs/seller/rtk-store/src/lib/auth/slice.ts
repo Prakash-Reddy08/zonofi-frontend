@@ -26,6 +26,7 @@ export interface UserAuthState {
   isInvite: boolean;
   userPermissions: string[];
   userRoles: string[];
+  otpPayloadValue: any;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -49,6 +50,7 @@ export const initialUserAuthState: UserAuthState = {
   isInvite: false,
   userPermissions: [],
   userRoles: [],
+  otpPayloadValue: {}, // for accept invite cfa case
 };
 
 export const userSlice = createSlice({
@@ -111,6 +113,9 @@ export const userSlice = createSlice({
     },
     updateUserRoles(state, action: any) {
       state.userRoles = action.payload;
+    },
+    updateOtpValue(state, action: any) {
+      state.otpPayloadValue = action.payload;
     },
     updateUserPermissions(
       state,
@@ -178,6 +183,7 @@ export const {
   updateUser,
   updateIsInvite,
   updateUserRoles,
+  updateOtpValue,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -223,4 +229,8 @@ export const getIsInvite = createSelector(
 export const getUserRoles = createSelector(
   getUserAuthState,
   (state) => state.userRoles
+);
+export const getOtpPayloadValue = createSelector(
+  getUserAuthState,
+  (state) => state.otpPayloadValue
 );

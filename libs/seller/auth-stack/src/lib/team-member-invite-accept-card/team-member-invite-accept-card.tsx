@@ -4,6 +4,11 @@ import {
   authenticate,
   useAcceptTeamInviteMutation,
   useLazyGetWorkspaceQuery,
+  useAppSelector,
+  getOtpPayloadValue,
+  useVerifyOTPMutation,
+  getOtp,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, Button, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
@@ -25,8 +30,11 @@ export const TeamMemberInviteAcceptCard: React.FC<
 > = ({ inviteDetails }) => {
   const [acceptInvite] = useAcceptTeamInviteMutation();
   const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+  const [verifyOtp] = useVerifyOTPMutation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  const otpPayload = useAppSelector(getOtpPayloadValue);
 
   return (
     <View style={styles.outerContainer}>
@@ -68,6 +76,7 @@ export const TeamMemberInviteAcceptCard: React.FC<
             ?.unwrap()
             ?.then((acceptInviteResponse) => {
               if (acceptInviteResponse.success) {
+                verifyOtp(otpPayload);
                 fetchWorkspaces()
                   .unwrap()
                   ?.then((workspaceResponse) => {
