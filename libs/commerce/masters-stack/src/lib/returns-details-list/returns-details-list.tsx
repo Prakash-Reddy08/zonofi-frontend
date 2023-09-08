@@ -173,11 +173,9 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             ? getReturnType(item?.returnType || '')
             : '-'
           : '-',
-        status: item?.productVariant.id
-          ? !['DRAFT', 'SUBMITTED'].includes(status || '')
-            ? getLineStatus(item?.status || '')
-            : '-'
-          : '-',
+        status: ['DRAFT', 'SUBMITTED'].includes(status || '')
+          ? '-'
+          : getLineStatus(item?.status || ''),
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,
