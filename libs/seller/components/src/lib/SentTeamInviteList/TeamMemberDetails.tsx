@@ -2,6 +2,7 @@ import React, { useContext, useState } from 'react';
 import {
   TeamMember,
   UserType,
+  getWorkspace,
   getWorkspaceId,
   useAppSelector,
   useLazyGetRolesAndPermissionsQuery,
@@ -32,7 +33,7 @@ interface TeamDetails {
   fullName: string;
   mobileNumber: string;
   emailAdress: string;
-  role: string;
+  roles: string[];
   type: UserType;
 }
 interface ToastObj {
@@ -55,32 +56,39 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const [isEdit, setIsEdit] = useState(false);
   const [saveActive, setSaveActive] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [role, setRole] = useState('');
+  const [roles, setRoles] = useState<string[]>();
+  const workspace = useAppSelector(getWorkspace);
   const [updateTeamMember, updateTeamMemberResponse] =
     useUpdateTeamMemberInviteMutation();
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
     fullName: teamMember?.name,
     mobileNumber: teamMember?.mobile,
     emailAdress: teamMember?.email,
-    role:
+    roles: [
       teamMember?.teamMemberRole?.length > 0
         ? teamMember?.teamMemberRole[0]?.title
-        : '',
+        : 'Member',
+    ],
     type: teamMember?.userType,
   });
   const [isEmailEdit, setIsEmailEdit] = useState(false);
   const [isMobileEdit, setIsMobileEdit] = useState(false);
-  const userTypeOptions = ['CFA', 'Sales'];
+
+  // const userTypeOptions = ['CFA', 'Sales', 'Member'];
+  const userTypeOptions = ['CFA', 'Member'];
+  const userTypesOpt = ['Member (Default)'];
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
   const pickImage = async () => {
     const media = await pickImagesWeb();
   };
 
   React.useEffect(() => {
-    const obj = rolesResponse?.data?.roles?.find(
-      (x) => x?.title?.toLowerCase() === teamMember?.userRole?.toLowerCase()
-    );
-    setRole(obj?.id);
+    const obj = rolesResponse?.data?.roles
+      ?.filter(
+        (x) => x?.title?.toLowerCase() === teamMember?.userRole?.toLowerCase()
+      )
+      .map((y) => y.id);
+    setRoles(obj);
   }, [rolesResponse]);
 
   React.useEffect(() => {
@@ -88,7 +96,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       teamDetails?.fullName?.length > 1 &&
       teamDetails.mobileNumber?.length >= 10 &&
       teamDetails.emailAdress?.length > 5 &&
-      !_.isEmpty(teamDetails?.role) &&
+      !_.isEmpty(teamDetails?.roles) &&
       !_.isEmpty(teamDetails?.type)
     ) {
       setSaveActive(true);
@@ -108,7 +116,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
         email: teamDetails?.emailAdress,
         phone: `${teamDetails?.mobileNumber}`,
         userType: teamDetails?.type,
-        roleIds: [role],
+        roleIds: roles,
         inviteId: teamMember?.id,
         teamMemberDetails: {
           employeeName: teamDetails?.fullName,
@@ -235,30 +243,27 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             title="Role"
             containerStyles={[
               styles.selectContainerStyle,
-              {
-                marginRight: 10,
-                borderColor: isEdit ? theme.input.border : 'transparent',
-              },
+              { marginTop: 20, marginRight: 18 },
             ]}
-            disabled={!isEdit}
+            disabled={false}
             dropDownContainerStyles={[styles.dropDownContainerStyles]}
             showDropdown={roleDropDownShown}
             setShowDropdown={setRoleDropDownShown}
-            selectedValue={teamDetails?.role}
-            labelStyles={{
-              color: isEdit ? theme.input.placeHolder : '#808285',
-            }}
-            changeSelected={(v) => {
-              const obj = rolesResponse?.data?.roles?.find(
-                (x) => x?.title === v
-              );
-              setTeamDetails({ ...teamDetails, role: v });
-              setRole(obj?.id);
+            optionList={teamDetails?.roles}
+            multiSelect={true}
+            iconStyles={{ marginLeft: -10 }}
+            multiOption
+            changeSelectedOptions={(v) => {
+              const list = rolesResponse?.data?.roles
+                ?.filter((x) => v.includes(x?.title))
+                .map((y) => y.id);
+              setRoles(list);
+              setTeamDetails({ ...teamDetails, roles: v });
             }}
             onOpen={() => {}}
           />
           <SelectDropDown
-            data={userTypeOptions}
+            data={workspace?.isSeller ? userTypeOptions : userTypesOpt}
             title="Type"
             containerStyles={[
               styles.selectContainerStyle,

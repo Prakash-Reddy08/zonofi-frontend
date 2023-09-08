@@ -72,7 +72,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     employeeCode: '',
   });
   const [toast, setToast] = useState(false);
-  const userTypeOptions = ['CFA', 'Sales'];
+  // const userTypeOptions = ['CFA', 'Sales', 'Member'];
+  const userTypeOptions = ['CFA', 'Member'];
   const userTypesOpt = ['Member (Default)'];
 
   const [divisionsDropDownShown, setDivisionsDropDownShown] = useState(false);
@@ -756,7 +757,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             },
           ]}
         >
-          + Add Member
+          Manage Teams
         </Text>
         <Text
           style={[
