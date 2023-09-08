@@ -60,8 +60,7 @@ export const TeamMemberInviteAcceptCard: React.FC<
         <View style={styles.center}>
           <Text style={styles.regular16}>
             PharmConnect 2.0 work best when you are a part of a team. Accept the
-            invite and start collaborating with your team members from Sun
-            Pharma.
+            invite and start collaborating with your team members from {inviteDetails?.senderWorkspace?.spaceName}.
           </Text>
         </View>
       </View>
