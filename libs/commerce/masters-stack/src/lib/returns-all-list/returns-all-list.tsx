@@ -146,6 +146,8 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
         },
         download: (
           <ReturnOrderDownLoadComponent
+            status={getStatus(item?.status)}
+            batchCount={item?.skucount}
             returnOrderId={String(item?.id)}
             customerId={item?.customerId}
             fileName={String(item?.refOrderNumber)}
