@@ -15,8 +15,15 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, imageTitle } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
-import { TouchableOpacity, Text, View, Image, StyleSheet } from 'react-native';
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  TouchableOpacity,
+  Text,
+  View,
+  Image,
+  StyleSheet,
+  ScrollView,
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { sideBar } from './sidebar/sideBar';
 import _ from 'lodash';
@@ -33,6 +40,7 @@ import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
+import Icon from 'react-native-easy-icon';
 
 export interface BaseLayoutProps {
   component: any;
@@ -113,7 +121,7 @@ const RenderAppSidebar = (navigate) => {
   ) => {
     if (path === 'sales' && !_.isEmpty(linkedWorkSpaces)) return null;
     if (path === 'principal' && _.isEmpty(linkedWorkSpaces)) return null;
-    
+
     return (
       <View
         style={{
@@ -205,7 +213,7 @@ const RenderAppSidebar = (navigate) => {
     return (
       <ProtectedTouchableOpacity
         key={key}
-        style={{ marginTop: 8 }}
+        style={{ marginHorizontal: 0, marginTop: 8 }}
         onPress={() => handleSideBarEntityClick(prop)}
         children={renderSideBarButton(
           prop.path,
@@ -227,6 +235,8 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const navigate = useNavigate();
+  const scrollViewRef = useRef<ScrollView>(null);
+  const [isScrollable, setIsScrollable] = useState(false);
 
   const { theme } = currentTheme;
 
@@ -245,7 +255,60 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
           },
         ]}
       >
-        <View>{RenderAppSidebar(navigate)}</View>
+        <ScrollView
+          ref={scrollViewRef}
+          style={{ height: '70%' }}
+          showsVerticalScrollIndicator={false}
+        >
+          {RenderAppSidebar(navigate)}
+        </ScrollView>
+
+
+        {isScrollable && (
+          <TouchableOpacity
+            style={{
+              paddingTop: 12,
+              borderRadius: 4,
+            }}
+            onPress={() => {
+              if (scrollViewRef.current) {
+                scrollViewRef.current.scrollToEnd();
+              }
+            }}
+          >
+            <Icon
+              type="font-awesome"
+              name="chevron-down"
+              size={10}
+              color="#fff"
+            />
+          </TouchableOpacity>
+        )}
+
+
+        {/* Non native approach/web approach */}
+        {/* <div
+          style={{
+            height: '70%',
+            width: '100%',
+            overflow: 'hidden',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'stretch',
+              position: 'relative',
+              height: '100%',
+              width: '100%',
+              overflow: 'overlay',
+              paddingRight: 10
+            }}
+          >
+            {RenderAppSidebar(navigate)}
+          </div>
+        </div> */}
         <View style={styles.sideBarBottom}>
           <Tooltip disabled={false} />
           <WorkspaceList />
@@ -274,8 +337,9 @@ const styles = StyleSheet.create({
     flex: 0.07,
   },
   sideBarBottom: {
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
     marginBottom: 15,
     alignItems: 'center',
+    height: '25%',
   },
 });
