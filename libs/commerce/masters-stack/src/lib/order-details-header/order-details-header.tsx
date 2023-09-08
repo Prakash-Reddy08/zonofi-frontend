@@ -101,7 +101,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             />
           </View>
         }
-        event={'click'}
+        event={'hover'}
         arrow={true}
         color={'#9399B0'}
         onOpen={() => setHighlight(true)}
