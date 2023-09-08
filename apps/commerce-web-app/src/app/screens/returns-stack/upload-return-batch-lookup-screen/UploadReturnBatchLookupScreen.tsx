@@ -222,7 +222,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
           </View>
         </View>
         <View style={[styles.warningModalButtonContainer]}>
-          <Button
+          {/* <Button
             variant={'gradient'}
             text={'Create Return Manually'}
             onPress={() => {
@@ -233,7 +233,10 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
                   )
                 );
               } else {
-                navigate(CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER);
+                navigate(
+                  CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER,
+                  { state: { parentPath: '/admin/returns' } }
+                );
               }
             }}
             gradientColors={Object.values(theme.gradientButton)}
@@ -245,7 +248,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
               { ...styles.warningModalButton },
             ]}
             outerStyle={{ marginBottom: 10 }}
-          />
+          /> */}
           <TouchableOpacity
             style={[styles.warningModalReturnButton, { width: '100%' }]}
             onPress={() => {
