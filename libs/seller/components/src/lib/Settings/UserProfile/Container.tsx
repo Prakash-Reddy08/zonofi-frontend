@@ -6,7 +6,7 @@ import { getUserData, useAppSelector, useLazyGetUserQuery, getPrincipalWorkspace
 const Container = (props) => {
   const [isSaveActive, setIsSaveActive] = useState(false);
   const userData = useAppSelector(getUserData);
-  const [fetchUser] = useLazyGetUserQuery();
+  const [fetchUser, userDetails] = useLazyGetUserQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const {
     setIsLoading,
@@ -26,7 +26,6 @@ const Container = (props) => {
       sellerWorkspaceId: selectedPrincipal?.sellerId,
     });
   },[])
-
 
   const setUserProfileInitialValues = () => {
     setUsername(userData?.firstName ?? '');
@@ -52,6 +51,7 @@ const Container = (props) => {
       profilePic={userData?.profilePic ?? ''}
       updateUserToServer={updateUserToServer}
       userData={userData}
+      userDetails={userDetails}
       setModal={props.setModal}
     />
   );

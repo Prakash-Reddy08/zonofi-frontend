@@ -650,7 +650,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     },
                   ]}
                 >
-                  {item?.mobile ? `${item?.mobile} ` : ''}{' '}
+                  {item?.mobile ? `${item?.mobile?.slice(3)} ` : ''}{' '}
                 </Text>
                 <Text
                   style={[

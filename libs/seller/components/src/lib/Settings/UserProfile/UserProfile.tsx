@@ -12,6 +12,7 @@ import {
   LinearGradientCard,
   isWeb,
 } from '@zonofi/shared';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 const isWebPlatform = isWeb();
 const TEXT_INPUT_SIZE = 16;
@@ -32,6 +33,7 @@ export default (props) => {
     isSaveActive,
     setContentType,
     userData,
+    userDetails,
     updateUserToServer,
   } = props;
   console.log(
@@ -41,6 +43,9 @@ export default (props) => {
     phone.slice(0, phone.length - 11),
     phone.slice(3)
   );
+
+  const userType = useGetLoggedInUserType()
+
   const onChangeText = (v, callBack) => {
     setIsSaveActive(true);
     callBack(v);
@@ -211,6 +216,33 @@ export default (props) => {
             </Text>
           )}
         </View>
+        {userType === 'distributor' ? <View style={{ flexDirection: 'column' }}>
+          <FloatingTextInput
+            containerStyle={[
+              styles.inputContainerStyle,
+              theme2.fonts.regular,
+              { borderColor: theme.input.border, marginBottom: 0 },
+            ]}
+            placeholderTextstyle={[
+              theme2.fonts.regular,
+              styles.placeholderTextstyle,
+              { color: '#BFC0C2' },
+            ]}
+            titleActiveColor="#9295a5"
+            titleInactiveColor="#9295a5"
+            textInputStyles={[
+              styles.textInputStyle,
+              fontConfig.default.segoeRegular,
+              { color: '#BFC0C2', paddingTop: isWeb() ? 8 : 3 },
+            ]}
+            title="Distributer Code"
+            // onChangeCountryCode={v => v}
+            value={userDetails?.data?.sellerWorkspace?.code}
+            disabled={true}
+            editable={false}
+            onChangeText={(v) => v}
+          />
+        </View> : null}
       </View>
       {!isWebPlatform && renderButton()}
     </View>
