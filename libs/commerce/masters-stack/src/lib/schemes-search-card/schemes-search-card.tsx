@@ -135,7 +135,7 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
                 )} | Minimum Qty: ${minQty} | Maximum Qty: ${maxQty} | ${
                   isBuyXGetY
                     ? `Free Qty: ${item?.qtyY}`
-                    : `Discount: ${item?.discountPercentage}%`
+                    : `Discount: upto ${item?.discountPercentageUpto}%`
                 }`
               )}
             </Text>

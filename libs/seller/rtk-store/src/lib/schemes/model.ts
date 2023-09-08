@@ -96,6 +96,7 @@ export interface Scheme {
   pts: number;
   upc: string;
   discountPercentage: number;
+  discountPercentageUpto: number;
   sku: string;
   baseUom?: string;
   variantIdsX: string;
