@@ -94,7 +94,7 @@ import InvoiceGreen from './svgs/invoicegreen.svg';
 import Team from './svgs/team.svg';
 import TeamGrey from './svgs/teamGrey.svg';
 import Warning from './svgs/warningSymbol.svg';
-import Delete from './svgs/Delete.svg'
+import Delete from './svgs/Delete.svg';
 import PharmarackLogo from './svgs/pharmarackLogo.svg';
 import PharmarackHorizontal from './svgs/pharmarackHorizontal.svg';
 import PharmarackVertical from './svgs/pharmarackVertical.svg';
@@ -126,6 +126,7 @@ import DivisionsIcon from './svgs/divisions';
 import DivisionActive from './svgs/divisionsActive.svg';
 import UserAccessActive from './svgs/userAccessActive.svg';
 import FileGreen from './svgs/FileGreen.svg';
+import TeamMemberInviteCardBg from './svgs/TeamMemberInviteCardBg.svg';
 import SortIcon from './svgs/sort.svg';
 import Neutral from './svgs/Neutral.svg';
 import DefaultCheck from './svgs/DefaultCheck.svg';
@@ -259,6 +260,7 @@ export const Z_SVGS = {
   FileGreen: FileGreen,
   Delete: Delete,
   DeleteIcon_: DeleteIcon_,
+  TeamMemberInviteCardBg: TeamMemberInviteCardBg,
   SortIcon: SortIcon,
   Neutral: Neutral,
   DefaultCheck: DefaultCheck,

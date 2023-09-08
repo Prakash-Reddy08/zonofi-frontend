@@ -450,7 +450,9 @@ export interface Cfa {
   cityId: any;
   country: string;
   phone: any;
+  cityName: string;
   state: CfaState;
+  email: string;
 }
 
 export interface CfaState {

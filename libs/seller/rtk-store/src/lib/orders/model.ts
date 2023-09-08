@@ -993,6 +993,7 @@ export interface PoFile {
   lines?: POLineData[];
   orderState?: string;
   createdBy?: string;
+  freshdeskTicketId?: number | null;
   // orderLines?: POLineData[];
 }
 

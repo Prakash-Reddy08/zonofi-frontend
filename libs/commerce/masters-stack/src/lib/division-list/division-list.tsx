@@ -17,7 +17,7 @@ export interface DivisionListProps {
   sortDirection?: string;
   setSortDirection?: (value: string) => void;
   sortBy?: string;
-  isLoading?: boolean
+  isLoading?: boolean;
 }
 
 export const DivisionList: React.FC<DivisionListProps> = ({
@@ -26,7 +26,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
   sortDirection,
   setSortDirection,
   sortBy,
-  isLoading
+  isLoading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -37,10 +37,10 @@ export const DivisionList: React.FC<DivisionListProps> = ({
           return '15vw';
         case 'Division Code':
           return '9vw';
-        case 'State':
-          return '6vw';
-        case 'Header Division':
-          return '12vw';
+        case 'Header Division Name':
+          return '9vw';
+        case 'Header Division Code':
+          return '9vw';
         case 'No. of Customers':
           return '9vw';
         default:
@@ -49,13 +49,17 @@ export const DivisionList: React.FC<DivisionListProps> = ({
     };
     const paddingLeft = headerText === 'Division Name' ? 10 : 0;
     const sortByList = [
-      "Division Name",
-      "Division Code",
-      "State",
-      "Header Division"
-    ]
-    const numberList = ['Header Division', 'No. of Customers'];
-    const justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
+      'Division Name',
+      'Division Code',
+      'State',
+      'Header Division Name',
+    ];
+    const numberList = [
+      'Header Division Code',
+      'Header Division Name',
+      'No. of Customers',
+    ];
+    let justifyContent = numberList.includes(headerText) ? 'end' : 'flex-start';
     return (
       <div
         style={{
@@ -73,7 +77,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
             fontFamily: theme.fontConfig.bold.fontFamily,
             display: 'flex',
             flexDirection: 'row',
-            alignItems: "center"
+            alignItems: 'center',
           }}
         >
           {sortByList.includes(headerText) && setSortBy && setSortDirection ? (
@@ -84,12 +88,12 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                   if (headerText === 'Division Name') {
                     setSortBy('Division.name');
                   } else if (headerText === 'Division Code') {
-                    setSortBy('Division.code')
+                    setSortBy('Division.code');
                   } else if (headerText === 'State') {
-                    setSortBy('State.name')
+                    setSortBy('State.name');
                   } else if (headerText === 'Pin Code') {
                     setSortBy('postalCode');
-                  } else if (headerText === "Header Division") {
+                  } else if (headerText === 'Header Division Name') {
                     setSortBy('HeadDivision.name');
                   } else {
                     setSortBy('');
@@ -176,7 +180,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
     },
     {
       id: 'state',
-      Header: () => tableHeader('State'),
+      Header: () => tableHeader('Header Division Name'),
       accessor: (data: Division) => {
         return (
           <div
@@ -194,15 +198,15 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.state?.name}
+              {data?.headDivision?.name}
             </p>
           </div>
         );
       },
     },
     {
-      id: 'headDivisions',
-      Header: () => tableHeader('Header Division'),
+      id: 'subDivisions',
+      Header: () => tableHeader('Header Division Code'),
       accessor: (data: Division) => {
         return (
           <div
@@ -220,7 +224,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {data?.headDivision?.name}
+              {data?.headDivision?.code}
             </p>
           </div>
         );
@@ -256,8 +260,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
 
   return (
     <View style={{ flex: 1, height: '90vh' }}>
-      {isLoading
-        ?
+      {isLoading ? (
         <ActivityIndicator
           color={'#9295A5'}
           animating
@@ -268,16 +271,16 @@ export const DivisionList: React.FC<DivisionListProps> = ({
             alignItems: 'center',
           }}
         />
-        :
+      ) : (
         <ReactTable
           columns={columns}
           data={data ?? []}
           isCustomer={false}
-          navigation={() => { }}
+          navigation={() => {}}
           padding={5}
           rowBorder={true}
         />
-      }
+      )}
     </View>
   );
 };

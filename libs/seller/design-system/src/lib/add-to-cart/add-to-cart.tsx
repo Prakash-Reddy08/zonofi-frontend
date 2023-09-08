@@ -96,7 +96,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     setLoader(false);
     return {
       quantity: filteredProduct?.quantity || 0,
-      importSource: filteredProduct?.modeOfOrder || 'manual',
+      importSource: fromCart
+        ? filteredProduct?.modeOfOrder || 'manual'
+        : 'manual',
     };
   }, [fromCart, orderLines, selectedOrder]);
 
@@ -451,7 +453,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                   : {
                       backgroundColor: 'rgba(68, 129, 180, 0.05)',
                       borderWidth: 1,
-                      borderColor: 'transparent'
+                      borderColor: 'transparent',
                     },
               ]}
             />
