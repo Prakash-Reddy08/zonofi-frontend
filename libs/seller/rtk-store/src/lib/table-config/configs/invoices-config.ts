@@ -29,7 +29,7 @@ export const InvoicesConfig: Record<InvoicesColumnKey, ColumnConfig> = {
 
   amountPaid: {
     name: 'Amount Paid',
-    sortField: 'amountPaid',
+    sortField: 'paidAmount',
     alignment: 'flex-end',
   },
   paymentId: {

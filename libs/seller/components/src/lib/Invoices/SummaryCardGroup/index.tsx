@@ -35,6 +35,7 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
             flex: 1,
             justifyContent: 'center',
             alignItems: 'center',
+            marginRight: 550,
           }}
         />
       );
@@ -77,7 +78,6 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
       style={{
         flexDirection: 'row',
         borderRadius: 10,
-        alignSelf: 'flex-end'
         // marginTop: 20,
       }}
     >

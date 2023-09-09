@@ -24,7 +24,7 @@ import {
 import { InvoicesList } from './InvoicesList';
 import ShareModal from '../Invoices/ShareModal';
 import { STRINGS } from '../Invoices/strings';
-import { ALL_ROUTES, LoadingSpinner } from '@zonofi/shared';
+import { ALL_ROUTES, Button, LoadingSpinner } from '@zonofi/shared';
 import {
   ArithmeticOperatorInputOptions,
   dispatch,
@@ -60,6 +60,8 @@ import {
   AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 import { mapSummaryStatusToInitialIdInvoice } from '../Invoices';
+import CustomFooter from './customFooter';
+import Icon from 'react-native-easy-icon';
 
 interface SelectState {
   value: string;
@@ -298,9 +300,9 @@ const SalesInvoiceScreen: React.FC = () => {
     customerGroupId,
     pendingAmount,
     pendingAmountOperation,
-    pageSize,
     sortBy,
     sortDirection,
+    pageSize
   ]);
 
   const getPaymentAggregationResultsFromServer = async () => {
@@ -651,7 +653,6 @@ const SalesInvoiceScreen: React.FC = () => {
         start={{ y: 0.0, x: 0.0 }}
         end={{ y: 1.0, x: 0.0 }}
         style={{
-          flex: 1,
           height: '100%',
           margin: 10,
           marginTop: 8,
@@ -702,7 +703,7 @@ const SalesInvoiceScreen: React.FC = () => {
         </View>
         <AppliedSmartFilterView />
         {invoicesResponse?.isLoading || searchEnterResponse?.isLoading ? (
-          <View style={{ height: '100vh' }}>
+          <View style={{ height: '88vh' }}>
             <LoadingSpinner size={'large'} />
           </View>
         ) : listData?.length > 0 ? (
@@ -727,6 +728,43 @@ const SalesInvoiceScreen: React.FC = () => {
           handlePaymentInvoiceUpload={handlePaymentInvoiceUpload}
           navigateToInvoiceHelpSection={navigateToInvoiceHelpSection}
         /> */}
+
+        {selectedInvoiceIds?.length > 0 && (
+          <CustomFooter
+            left={
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                }}
+              >{`${selectedInvoiceIds.length} Invoices Selected`}</Text>
+            }
+            right={
+              <Button
+                variant={'gradient'}
+                text={'Add to Cart'}
+                onPress={() => {}}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  styles.buttonText,
+                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                ]}
+                style={styles.button}
+                icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
+                // isLoading={cartResponse?.isLoading}
+              />
+            }
+          />
+        )}
+
         {showModal && (
           <ShareModal
             customerDetails={customerDetails}

@@ -19,7 +19,11 @@ import Drawer from 'react-modern-drawer';
 import { StyleSheet, View, Text, Modal, Image } from 'react-native';
 import InvoiceDetails from './invoiceDetails';
 
-
+export interface Loaders  {
+  pdf: boolean;
+  message: boolean;
+  id: string;
+}
 
 export interface InvoiceDetailsDrawer {
   open: boolean;
@@ -27,13 +31,17 @@ export interface InvoiceDetailsDrawer {
   editableView?: boolean;
   selectedId: string;
   inviteId: string;
+  handleDownload: (id: string) => void;
+  loaders: Loaders;
 }
 
 export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
   open,
   closeDrawer,
   selectedId,
-  inviteId
+  inviteId,
+  handleDownload,
+  loaders
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -140,6 +148,8 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
           <InvoiceDetails
             invoiceDetails={response?.data}
             paymentData={inviteResponse?.data}
+            handleDownload={handleDownload}
+            loaders={loaders}
           />
         </View>
       </Drawer>

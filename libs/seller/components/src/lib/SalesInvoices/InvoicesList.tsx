@@ -5,7 +5,14 @@ import React, {
   Dispatch,
   SetStateAction,
 } from 'react';
-import { TouchableOpacity, View, Text, StyleSheet, Image } from 'react-native';
+import {
+  TouchableOpacity,
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  ActivityIndicator,
+} from 'react-native';
 import {
   ThemeContext,
   AllInclusiveTable,
@@ -13,18 +20,21 @@ import {
   ColumnConfig,
   colors,
   fontConfig,
+  downloadPdf,
 } from '@zonofi/shared';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 // import InvoiceDetailsDrawer from './InvoiceDetailsDrawer';
 import {
   getWorkspaceId,
+  useLazyDownloadInvoiceDetailsQuery,
   useAppSelector,
   Invoice,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { CheckboxNavigate } from '@zonofi/shared';
 import { InvoiceDetailsDrawer } from './invoiceDetailsDrawer';
+import { AlertMessage } from '../AlertMessage';
 
 interface InvoicesListProps {
   invoicesList: Invoice[];
@@ -128,22 +138,27 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const [downloadInvoiceDetailsPdf] = useLazyDownloadInvoiceDetailsQuery();
   const [modal, setModal] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [toast, setToast] = useState(false);
   const [toastMessage, setToastMessage] = useState<ToastObj>();
   const [selectedId, setSelectedId] = useState('');
+  const [loaders, setLoaders] = useState({
+    pdf: false,
+    message: false,
+    id: '',
+  });
 
   const checkboxData = {
     checkboxIcon:
       selectedIds?.length > 0
-        ? selectedIds?.length === InvoicesList?.length
+        ? selectedIds?.length === invoicesList?.length
           ? Z_SVGS.CheckSelected
           : Z_SVGS.Neutral
         : Z_SVGS.DefaultCheck,
     handleCheckboxClick: () => {
-      if (selectedIds?.length === InvoicesList?.length) {
+      if (selectedIds?.length === invoicesList?.length) {
         setSelectedIds([]);
       } else {
         setSelectedIds(invoicesList?.map((invoice) => invoice.id));
@@ -156,6 +171,34 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       setTimeout(() => setToast(false), 5000);
     }
   }, [toast]);
+
+  const handleDownload = async (id: string) => {
+    setLoaders((loaders) => ({
+      ...loaders,
+      pdf: true,
+      id,
+    }));
+    const response = await downloadInvoiceDetailsPdf(id);
+
+    if (response.isSuccess) {
+      setLoaders((loaders) => ({
+        ...loaders,
+        pdf: false,
+        id,
+      }));
+      downloadPdf(response.data, `${id}.pdf`);
+    } else {
+      setLoaders((loaders) => ({
+        ...loaders,
+        pdf: false,
+        id,
+      }));
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+    }
+  };
 
   const getRowCellDataMap = (InvoicesList: Invoice[]) => {
     return InvoicesList.map((item: Invoice) => {
@@ -200,17 +243,29 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         dueDate: moment(item?.dueDate).format('Do MMM, YYYY'),
         invoiceAmount: item?.invoiceAmount,
         amountPaid: item?.paidAmount,
-        paymentId: '',
+        paymentId:
+          item?.payments?.length > 0 ? item.payments[0]?.paymentRefCode : '',
         action: (
-          <TouchableOpacity onPress={() => {}}>
-            <Image
-              resizeMode="contain"
-              source={{ uri: Z_SVGS.DownloadGrey }}
-              style={{
-                width: 16,
-                height: 16,
-              }}
-            />
+          <TouchableOpacity onPress={() => handleDownload(item?.id)}>
+            {loaders?.id === item?.id && loaders?.pdf ? (
+              <ActivityIndicator
+                color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
+                size={'small'}
+                style={{
+                  flex: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              />
+            ) : (
+              <Image
+                source={{ uri: Z_SVGS.DownloadGrey }}
+                style={{
+                  width: 16,
+                  height: 16,
+                }}
+              />
+            )}
           </TouchableOpacity>
         ),
       };
@@ -228,18 +283,20 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   );
 
   return (
-    <>
+    <View style={{ flex: 1, zIndex: -1 }}>
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(invoicesList ?? []) ?? []}
       />
       <InvoiceDetailsDrawer
         open={modal}
-        // setToast={setToast}
-        // setToastMessage={setToastMessage}
         closeDrawer={() => setModal(false)}
         selectedId={selectedId}
-        inviteId={invoicesList?.find((x) => x.id === selectedId)?.inviteId ?? ''}
+        handleDownload={handleDownload}
+        inviteId={
+          invoicesList?.find((x) => x.id === selectedId)?.inviteId ?? ''
+        }
+        loaders={loaders}
       />
       <Toast
         open={toast}
@@ -249,7 +306,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         description={toastMessage?.message}
         toastType={toastMessage?.title}
       />
-    </>
+    </View>
   );
 };
 

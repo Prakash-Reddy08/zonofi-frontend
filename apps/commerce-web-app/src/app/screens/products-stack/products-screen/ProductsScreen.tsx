@@ -621,6 +621,7 @@ export const ProductsScreen: React.FC = () => {
           )}
         </LinearGradientCard>
         {selectedTab === 0 && toast && (
+          
           <CustomFooter
             left={
               <Text

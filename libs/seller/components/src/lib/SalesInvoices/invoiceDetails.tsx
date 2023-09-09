@@ -6,6 +6,7 @@ import {
   Text,
   Image,
   TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 import React, { useContext, useState } from 'react';
 import { Divider } from 'react-native-paper';
@@ -20,15 +21,20 @@ import InvoiceDetailsSection from './invoiceDetailsSection';
 import moment from 'moment';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
+import { Loaders } from './invoiceDetailsDrawer';
 
 export interface InvoiceDetailsProps {
   invoiceDetails: Invoice;
   paymentData: CustomerInviteResponse;
+  handleDownload: (id: string) => void;
+  loaders: Loaders;
 }
 
 export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
   invoiceDetails,
   paymentData,
+  handleDownload,
+  loaders,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -71,10 +77,14 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
             />
           </View>
           <View style={[styles.row, { justifyContent: 'flex-start' }]}>
-            <DetailsItem
-              heading={'Invoice Date'}
-              value={moment(invoiceDetails?.invoiceDate).format('Do MMM, YYYY')}
-            />
+            <View style={{ width: '37.5%' }}>
+              <DetailsItem
+                heading={'Invoice Date'}
+                value={moment(invoiceDetails?.invoiceDate).format(
+                  'Do MMM, YYYY'
+                )}
+              />
+            </View>
             <DetailsItem
               heading={'Due Date'}
               value={moment(invoiceDetails?.dueDate).format('Do MMM, YYYY')}
@@ -88,14 +98,14 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
     {
       heading: '',
       value: (
-        <View style={[styles.row, { justifyContent: 'space-around' }]}>
+        <View style={[styles.row, { justifyContent: 'space-between' }]}>
           <View style={[styles.column]}>
             <Text
               style={{
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 opacity: 0.5,
-                marginLeft: 10
+                marginLeft: 10,
               }}
             >
               From
@@ -103,7 +113,6 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
             <DetailsItem
               heading={paymentData?.seller?.name}
               value={paymentData?.seller?.phone}
-              
             />
           </View>
           <View style={styles.column}>
@@ -112,7 +121,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 opacity: 0.5,
-                marginLeft: 10
+                marginLeft: 10,
               }}
             >
               Bill To
@@ -132,7 +141,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
         <View
           style={[
             styles.border,
-            { borderColor: extended ? '#4481B4' : '#E8E8E8' },
+            { borderColor: extended ? '#4481B4' : '#E8E8E8', marginTop: 3 },
           ]}
         >
           <View style={[styles.row]}>
@@ -151,38 +160,48 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
               backgroundColor: '#DFE0E0',
               height: 1,
               width: '100%',
-              marginVertical: 16,
+              marginVertical: 4,
             }}
           />
-          <View style={styles.row}>
-            <TouchableOpacity onPress={() => setIsExtended(!extended)}>
-              <Text>
-                {extended ? 'Hide Details' : 'More Details'}
-                <Icon
-                  name={extended ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
-                  type="material"
-                  color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
-                  style={{ width: 16, height: 8 }}
+
+          {extended && (
+            <View style={styles.column}>
+              <View style={[styles.row, { justifyContent: 'space-between' }]}>
+                <DetailsItem
+                  heading={'Customer Name'}
+                  value={paymentData?.seller?.name}
                 />
-              </Text>
-            </TouchableOpacity>
-
-            {extended && (
-              <View style={styles.column}>
-                <View style={[styles.row, { justifyContent: 'space-between' }]}>
-                  <DetailsItem
-                    heading={'Customer Name'}
-                    value={paymentData?.seller?.name}
-                  />
-                  <DetailsItem
-                    heading={'Collected By'}
-                    value={paymentData?.buyer?.name}
-                  />
-                </View>
-                <DetailsItem heading={'Notes'} value={'Collected in cash'} />
+                <DetailsItem
+                  heading={'Collected By'}
+                  value={paymentData?.buyer?.name}
+                />
               </View>
-            )}
-
+              <DetailsItem heading={'Notes'} value={'Collected in cash'} />
+            </View>
+          )}
+          <View style={[styles.row, { paddingHorizontal: 10 }]}>
+            <TouchableOpacity
+              onPress={() => setIsExtended(!extended)}
+              style={{ flexDirection: 'row', alignItems: 'center' }}
+            >
+              <Text
+                style={{
+                  color: theme?.enableEdit ? colors?.manatee.color : '#4481B4',
+                  fontSize: 16,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  marginRight: 2,
+                }}
+              >
+                {extended ? 'Hide Details' : 'More Details'}
+              </Text>
+              <Icon
+                name={extended ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
+                type="material"
+                color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
+                size={18}
+                style={{ width: 18, height: 14 }}
+              />
+            </TouchableOpacity>
             <Divider
               style={{
                 backgroundColor: '#DFE0E0',
@@ -192,28 +211,42 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
                 marginHorizontal: 6,
               }}
             />
-
-            <View style={styles.row}>
-              <TouchableOpacity onPress={() => {}}>
+            <TouchableOpacity
+              onPress={() => handleDownload(invoiceDetails?.id)}
+              style={{ flexDirection: 'row', alignItems: 'center' }}
+            >
+              {loaders?.id === invoiceDetails?.id && loaders?.pdf ? (
+                <ActivityIndicator
+                  color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
+                  size={'small'}
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginRight: 4
+                  }}
+                />
+              ) : (
                 <Image
                   resizeMode="contain"
                   source={{ uri: Z_SVGS.DownloadGrey }}
                   style={{
                     width: 16,
                     height: 16,
+                    marginRight: 4,
                   }}
                 />
-                <Text
-                  style={{
-                    color: theme.enableEdit ? theme.text.primary : '#4481B4',
-                    fontSize: 16,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  }}
-                >
-                  Download Transaction
-                </Text>
-              </TouchableOpacity>
-            </View>
+              )}
+              <Text
+                style={{
+                  color: theme.enableEdit ? theme.text.primary : '#4481B4',
+                  fontSize: 16,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+              >
+                Download Transaction
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
       ),
@@ -262,10 +295,10 @@ const styles = StyleSheet.create({
     paddingBottom: '2%',
   },
   border: {
-    birderWidth: 1,
+    borderWidth: 1,
     borderStyle: 'solid',
     borderRadius: 4,
-    padding: 10,
+    flexDirection: 'column',
     height: 'auto',
     width: '100%',
   },
