@@ -25,6 +25,7 @@ import { InvoicesList } from './InvoicesList';
 import ShareModal from '../Invoices/ShareModal';
 import { STRINGS } from '../Invoices/strings';
 import { ALL_ROUTES, Button, LoadingSpinner } from '@zonofi/shared';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   ArithmeticOperatorInputOptions,
   dispatch,
@@ -114,7 +115,7 @@ const SalesInvoiceScreen: React.FC = () => {
     sortDirection: 'DESC',
     sortBy: 'invoiceDate',
   });
-
+  const loggedInUserType = useGetLoggedInUserType();
   useEffect(() => {
     if (invoicesResponse?.isSuccess && invoicesResponse?.data) {
       setStartRecord(invoicesResponse?.data?.startRecord);
@@ -626,7 +627,7 @@ const SalesInvoiceScreen: React.FC = () => {
         height: '100%',
       }}
     >
-      <View style={styles.summaryCard}>
+      <View style={[styles.summaryCard, {marginTop: loggedInUserType === 'cfa' ? 8 : 0}]}>
         <Text
           style={{
             fontSize: 24,
