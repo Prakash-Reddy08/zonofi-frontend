@@ -384,7 +384,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                   <View style={{ marginRight: 20 }}>
                     <AddToCart
                       selectedOrder={
-                        submitResponse.data.products[0].productVariants[0]
+                        submitResponse?.data?.products?.[0]?.productVariants?.[0]
                       }
                       defaultMOQ={submitResponse?.data?.products?.[0]?.productVariants?.[0]?.promotions?.[0]?.minQtyASC}
                     />

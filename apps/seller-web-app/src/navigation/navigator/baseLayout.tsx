@@ -15,7 +15,13 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, imageTitle } from '@zonofi/shared';
-import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   TouchableOpacity,
   Text,
@@ -236,9 +242,19 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   const currentTheme = useContext(ThemeContext);
   const navigate = useNavigate();
   const scrollViewRef = useRef<ScrollView>(null);
-  const [isScrollable, setIsScrollable] = useState(false);
+  const [showScrollArrow, setShowScrollArrow] = useState(false);
+  const [scrolledToEnd, setScrolledToEnd] = useState(false);
 
   const { theme } = currentTheme;
+  function getWindowHeight() {
+    return window.innerHeight;
+  }
+
+  useEffect(() => {
+    if (getWindowHeight() < 900) {
+      setShowScrollArrow(true);
+    }
+  }, []);
 
   return (
     <LinearGradient
@@ -263,28 +279,30 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
           {RenderAppSidebar(navigate)}
         </ScrollView>
 
-
-        {isScrollable && (
+        {showScrollArrow && (
           <TouchableOpacity
             style={{
               paddingTop: 12,
               borderRadius: 4,
             }}
             onPress={() => {
-              if (scrollViewRef.current) {
+              if (scrollViewRef.current && !scrolledToEnd) {
                 scrollViewRef.current.scrollToEnd();
+                setScrolledToEnd(true);
+              } else if (scrollViewRef.current) {
+                scrollViewRef.current.scrollTo({ y: 0, animated: true });
+                setScrolledToEnd(false);
               }
             }}
           >
             <Icon
               type="font-awesome"
-              name="chevron-down"
+              name={scrolledToEnd ? 'chevron-up' : 'chevron-down'}
               size={10}
               color="#fff"
             />
           </TouchableOpacity>
         )}
-
 
         {/* Non native approach/web approach */}
         {/* <div

@@ -30,6 +30,7 @@ import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 import { Text, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 export const OrdersCart: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -163,6 +164,9 @@ export const OrdersCart: React.FC = () => {
     const discount = Number(line?.linePrice) - Number(line.discountedLinePrice);
     const POlines: POLineData[] =
       response?.data?.files.find((obj) => obj.id === poFileId)?.lines || [];
+    const POFile = response?.data?.files.find(
+      (obj) => obj.id === poFileId
+    );
     return {
       poFileLineId: line.id,
       importSource: line.modeOfOrder,
@@ -289,6 +293,25 @@ export const OrdersCart: React.FC = () => {
               minWidth={150}
               defaultMOQ={line?.product?.MOQ}
             />
+          ) : POFile && POFile?.freshdeskTicketId ? (
+            <Text
+              style={{
+                color: theme.status.success,
+                fontFamily: theme.fontConfig.boldItalic.fontFamily,
+                fontSize: 12,
+              }}
+            >
+              Ticket Created
+              <Icon
+                type="antdesign"
+                name="checkcircle"
+                size={14}
+                style={{
+                  color: '#6BBE4D',
+                  marginLeft: 6,
+                }}
+              />
+            </Text>
           ) : (
             <FindAndMapProduct
               mappingData={{

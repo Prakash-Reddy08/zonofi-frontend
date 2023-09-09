@@ -6,20 +6,29 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const ReturnOrderDownLoadComponent = ({
   returnOrderId,
   customerId,
   fileName,
+  status,
+  batchCount,
 }: {
   returnOrderId: string;
   customerId: string;
   fileName: string;
+  status: string;
+  batchCount: number;
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+  const userType = useGetLoggedInUserType();
+
+  const disableDownload = (userType === 'principal' && status === 'SUBMITTED') || (userType === 'distributor' && status === 'DRAFT') || !batchCount
+
   return (
-    <TouchableOpacity>
+    <TouchableOpacity style={{opacity: disableDownload ? 0.3 : 1 }} disabled={disableDownload}>
       <DownloadButton
         summaryText={'Return Summary'}
         invoices={[]}
