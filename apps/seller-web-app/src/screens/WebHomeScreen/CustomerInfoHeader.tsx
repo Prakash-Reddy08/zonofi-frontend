@@ -20,7 +20,7 @@ const displayCard = (theme: any, cardInfo: any, index: number) => {
         { backgroundColor: cardInfo.backgroundColor, padding: 20 },
       ]}
     >
-      <View style={{ width: '50%' }}>
+      <View style={{ width: '60%' }}>
         <Text
           style={{
             textAlign: 'left',
@@ -39,7 +39,7 @@ const displayCard = (theme: any, cardInfo: any, index: number) => {
           valueFont={theme.fontConfig.bold}
         />
       </View>
-      <View style={{ width: '50%' }}>
+      <View style={{ width: '40%' }}>
         <Text
           style={{
             textAlign: 'right',
@@ -137,7 +137,7 @@ export const CustomerInfoHeader = () => {
             { height: '80%', paddingHorizontal: 20 },
           ]}
         >
-          <Avatar title="Sridhar" size={70} />
+          <Avatar title="Sridhar" size={50} />
           <View>
             <View style={[styles.flexRow, styles.alignCenter, styles.gap10]}>
               <Icon

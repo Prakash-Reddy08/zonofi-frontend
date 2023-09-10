@@ -33,12 +33,14 @@ export const TopHeader = () => {
         </Text>
       </View>
       <View style={[styles.flexRow, styles.gap10]}>
-        <Icon
-          type={'material'}
-          name={'notifications'}
-          size={32}
-          color={'#DFE0E0'}
-        />
+        <View style={styles.bellIcon}>
+          <Icon
+            type={'material-community'}
+            name={'bell-outline'}
+            size={32}
+            color={colors.chineseWhite.color}
+          />
+        </View>
         <Image
           source={{
             uri:
@@ -74,47 +76,27 @@ const styles = StyleSheet.create({
   width100Percent: {
     width: '100%',
   },
+  bellIcon: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.zonoWhite.color,
+    borderColor: colors.lightGrey.secondColor,
+    borderWidth: 1,
+    borderRadius: 8,
+  },
 });
 
 /*
-upper text =>
-
-top: 32px;
-left: 100px;
-width: 274px;
-height: 32px;
+width: 40px;
+height: 40px;
 
 UI Properties 
-color: var(--black);
-text-align: left;
-font: normal normal 600 24px/19px Segoe UI;
-letter-spacing: 0px;
-color: #1D1D22;
+background: var(--white) 0% 0% no-repeat padding-box;
+background: #FFFFFF 0% 0% no-repeat padding-box;
+box-shadow: 0px 0px 20px #0000000A;
+border: 1px solid #C9CCD680;
+border-radius: 8px;
 opacity: 1;
-
-lower text => 
-
-top: 64px;
-left: 100px;
-width: 225px;
-height: 21px;
-
-UI Properties 
-color: var(--grey-100-);
-text-align: left;
-font: normal normal 600 16px/19px Segoe UI;
-letter-spacing: 0px;
-color: #808285;
-opacity: 1;
-
-
-well icon
-top: 42px;
-left: 1117px;
-width: 32px;
-height: 32px;
- UI Properties
-background: var(--grey-25-) 0% 0% no-repeat padding-box;
-background: #DFE0E0 0% 0% no-repeat padding-box;
-opacity: 0;
 */
