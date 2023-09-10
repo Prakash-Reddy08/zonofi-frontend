@@ -19,7 +19,7 @@ const ReactTable = (props) => {
   return (
     <Table
       className="flex-table"
-      style={{ marginTop: 20 }}
+      style={{ marginTop: 20, zIndex: -1 }}
       borderless
       {...getTableProps()}
     >

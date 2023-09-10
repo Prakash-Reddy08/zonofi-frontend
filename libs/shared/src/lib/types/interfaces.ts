@@ -391,6 +391,15 @@ export type LedgerColumnKey =
   | 'balance'
   | 'action';
 
+export type InvoicesColumnKey = 
+  | 'invoiceNumber'
+  | 'invoiceDate'
+  | 'status'
+  | 'dueDate'
+  | 'invoiceAmount'
+  | 'amountPaid'
+  | 'paymentId'
+  | 'action'  
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -424,7 +433,8 @@ export type TableKey =
   | 'customerManualReturn'
   | 'teamInvites'
   | 'ledger'
-  | 'returnsDraft';
+  | 'returnsDraft'
+  | 'invoices';
 
 export type BankAccountColumnKey =
   | 'bankName'

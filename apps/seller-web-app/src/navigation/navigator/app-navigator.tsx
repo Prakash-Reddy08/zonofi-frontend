@@ -14,6 +14,7 @@ import {
   ChequeBookPartyListLayout,
   ClaimsAppWebView,
   LoginLayout,
+  SalesInvoicesLayout,
   AppsSubscriptionLayout,
 } from '../../screens';
 import {
@@ -147,6 +148,7 @@ const AppNavigator: React.FC = () => {
                 <BaseLayout header={true} component={<ClaimsAppWebView />} />
               }
             />
+
             <Route
               path={
                 ALL_ROUTES.COMMERCE_BASE_ROUTE.path +
@@ -165,6 +167,25 @@ const AppNavigator: React.FC = () => {
                 <BaseLayout header={true} component={<OrdersAppWebView />} />
               }
             />
+              <Route
+            path={ALL_ROUTES.INVOICES_LIST.path}
+            element={
+              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+            }
+            
+          />
+          <Route
+            path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
+            element={
+              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+            }
+          />
+           <Route
+            path={ALL_ROUTES.INVOICES_LIST_CFA}
+            element={
+              <BaseLayout header={false} component={<SalesInvoicesLayout />} />
+            }
+          />
           </Route>
         </Routes>
       )}

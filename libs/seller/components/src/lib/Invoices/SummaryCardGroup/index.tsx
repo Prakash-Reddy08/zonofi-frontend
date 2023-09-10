@@ -35,6 +35,7 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
             flex: 1,
             justifyContent: 'center',
             alignItems: 'center',
+            marginRight: 550,
           }}
         />
       );
@@ -52,7 +53,7 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
                 onPressIn={() => {
                   getSelectedStatusId(value.id);
                 }}
-                style={{ marginRight: 20 }}
+                style={{marginHorizontal: 10}}
                 onPress={() => {
                   getSelectedStatusId(value.id);
                 }}
@@ -75,7 +76,6 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
   return (
     <View
       style={{
-        flex: 1,
         flexDirection: 'row',
         borderRadius: 10,
         // marginTop: 20,

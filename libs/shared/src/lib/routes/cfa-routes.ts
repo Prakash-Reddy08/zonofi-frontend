@@ -31,7 +31,6 @@ export const CFA_COMMERCE_APP_ROUTES = {
   UPLOAD_ORDER_SELECT_CUSTOMER: '/admin/orders/place-order/select-customer',
   UPLOAD_RETURN_SELECT_CUSTOMER: '/admin/returns/create-return/select-customer',
   CUSTOMERS_LIST: '/admin/customers',
-  INVOICES_LIST: '/admin/invoices',
   DIVISIONS_LIST: '/admin/divisions',
   RETURNS_VIEW_DETAILS: '/admin/returns/:id',
 };
