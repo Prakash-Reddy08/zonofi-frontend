@@ -33,6 +33,7 @@ import {
   getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  TableKey,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -614,9 +615,17 @@ export const OrderScreen: React.FC = () => {
           columnsFilter={{
             columns: additionalColumns,
             setColumns: (val) => {
+              const userTypeConfigMap: Record<string, TableKey> = {
+                principal: 'principalOrders',
+                distributor: 'customerOrders',
+                cfa: 'cfaOrders',
+              };
               dispatch(
                 updateColumnToggleState({
-                  key: selectedTab === 0 ? 'customerOrders' : 'trackPO',
+                  key:
+                    selectedTab === 0
+                      ? userTypeConfigMap[loggedInUserType]
+                      : 'trackPO',
                   toggleColumn: val.key,
                 })
               );
