@@ -11,10 +11,8 @@ import {
 /* eslint-disable-next-line */
 export interface GradientViewProps {
   children:
-    | React.ReactChildren
-    | React.ReactChild
-    | React.ReactChild[]
-    | React.ReactChildren[];
+    | React.ReactElement
+    | React.ReactElement[]
   gradientColors?: string[];
   style?: StyleProp<ViewStyle>;
 }

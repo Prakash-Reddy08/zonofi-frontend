@@ -31,7 +31,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 import { useDispatch } from 'react-redux';
 import { isWeb } from '@zonofi/zono-money-helpers';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
@@ -259,6 +259,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
                 <Text style={styles.resendCodeText}>{Strings.RESEND_CODE}</Text>
                 <Icon
                   name="reload"
+                  type="material-community"
                   color={colors.christmasBrightGreen.color}
                   size={18}
                 />

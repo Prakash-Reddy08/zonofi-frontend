@@ -1,8 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, View, StatusBar, StyleSheet } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
-import IconButton from 'react-native-vector-icons/Ionicons';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
 import { useLinkTo } from '@react-navigation/native';
 const ThreadsHeader = (props) => {
@@ -28,8 +27,9 @@ const ThreadsHeader = (props) => {
       />
       <Appbar.Header style={{ backgroundColor: '#020203' }}>
         <TouchableOpacity onPress={goBack}>
-          <IconButton
+          <Icon
             name="chevron-back"
+            type="ionicon"
             //@ts-ignore
             color={colors.white}
             size={32}
@@ -49,6 +49,7 @@ const ThreadsHeader = (props) => {
         <View style={[styles.searchIconView]}>
           <Icon
             name="search"
+            type="material-community"
             //@ts-ignore
             color={colors.textColor1}
             size={24}

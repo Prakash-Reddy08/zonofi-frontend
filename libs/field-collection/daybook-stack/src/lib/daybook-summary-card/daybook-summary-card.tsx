@@ -10,10 +10,9 @@ import {
   Strings,
 } from '@zonofi/zono-money-helpers';
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import {
   widthPercentageToDP as wp,

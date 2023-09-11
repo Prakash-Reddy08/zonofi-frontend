@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View, StatusBar, StyleSheet } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/shared';
 
@@ -39,7 +39,7 @@ export default (props: IProps) => {
           style={[styles.chatBox, { backgroundColor: bgColor1 }]}
           onPress={onAddNewButtonClick}
         >
-          <Icon name="chat-bubble" color={textColor1} />
+          <Icon name="chat-bubble" type="material-community" color={textColor1} />
           <Text
             style={[
               medium,
@@ -57,7 +57,7 @@ export default (props: IProps) => {
         <View
           style={[styles.searchIconView, { backgroundColor: colors.bgColor1 }]}
         >
-          <Icon name="search" color={colors.textColor1} size={24} />
+          <Icon name="search" type="material" color={colors.textColor1} size={24} />
         </View>
       </Appbar.Header>
     </View>

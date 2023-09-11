@@ -2,7 +2,7 @@ import { isWeb } from '@zonofi/shared';
 import React from 'react';
 import {  Pressable, View, StatusBar, StyleSheet } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from 'react-native-easy-icon';
 
 export default (props) => {
   const { goBack} = props;
@@ -21,6 +21,7 @@ export default (props) => {
         <Pressable onPress={goBack}>
           <Icon
             name="chevron-back"
+            type='ionicon'
             color={colors.white}
             size={32}
             style={{ alignItems: 'center', justifyContent: 'center' }}

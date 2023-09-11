@@ -1,11 +1,12 @@
 import React from 'react';
 import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import Icon from 'react-native-vector-icons/Ionicons';
+
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 import _ from 'lodash';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { titleTruncate } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 interface headerProps {
   goBack: () => void;
@@ -22,6 +23,7 @@ const Header = (props: headerProps) => {
         <TouchableOpacity onPress={props.goBack}>
           <Icon
             name="chevron-back"
+            type='ionicon'
             color={colors.white}
             size={32}
             style={{ alignItems: 'center', justifyContent: 'center' }}

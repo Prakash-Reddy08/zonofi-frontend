@@ -12,7 +12,7 @@ import BankForm from '../bank-form/bank-form';
 import UpiForm from '../upi-form/upi-form';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/zono-money-helpers';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface AccountOptionFormProps {
@@ -26,6 +26,7 @@ const options = [
     icon: (
       <Icon
         name="credit-card-outline"
+        type="material-community"
         size={50}
         color={colors.zonoWhite.color}
       />

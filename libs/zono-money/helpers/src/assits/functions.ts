@@ -60,7 +60,8 @@ export const getBrowserType = () => {
     } else if ('orientation' in window) {
       isMobileBrowser = true;
     } else {
-      const UA = navigator.userAgent;
+      //@ts-ignore
+      const UA = navigator?.userAgent;
       isMobileBrowser =
         /\b(BlackBerry|iPhone|IEMobile)\b/i.test(UA) ||
         /\b(Android|Windows Phone|iPad)\b/i.test(UA);
