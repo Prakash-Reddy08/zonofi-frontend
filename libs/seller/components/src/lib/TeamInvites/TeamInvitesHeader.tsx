@@ -261,8 +261,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     }
   }, [updateTeamMemberResponse]);
 
-  console.log('phoneError', phoneError);
-
   const renderContent = (header: string, text: string, isIcon: boolean) => {
     return (
       <View style={[styles.flexColumn, { marginTop: 13 }]}>
@@ -894,6 +892,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             </TouchableOpacity>
           )}
         </View>
+        <TouchableOpacity>
         <Popup
           ref={popupRef}
           trigger={
@@ -914,6 +913,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           }
           open={openModal}
           onOpen={() => setOpenModal(true)}
+          on={['click']}
           onClose={() => {
             setOpenModal(false);
             setEmailError('')
@@ -936,6 +936,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         >
           {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
         </Popup>
+        </TouchableOpacity>
+        
       </View>
       <Toast
         open={toast}

@@ -23,7 +23,7 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { getTag } from '../SentTeamInviteList/TeamInviteList';
+import { getTag } from '../TeamInvites/TeamInviteList'
 
 const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWeb() ? 12 : 16;
