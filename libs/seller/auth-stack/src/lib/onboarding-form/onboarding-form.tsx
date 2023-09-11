@@ -66,8 +66,8 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
 
   const onSubmit = () => {
     isMobile
-      ? post({ authChannel: 'mobile', mobile: `091${mobileNumber}` })
-      : post({ authChannel: 'email', email: email });
+      ? post({ authChannel: 'mobile', mobile: `091${mobileNumber}`, inviteId: inviteData?.inviteId })
+      : post({ authChannel: 'email', email: email, inviteId: inviteData?.inviteId });
   };
 
   useEffect(() => {
@@ -134,9 +134,9 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
           <Text style={styles.regular24}>
             {isMobile
               ? `${Strings.MOBILE_PREFIX} ${mobileNumber.slice(
-                  0,
-                  5
-                )} ${mobileNumber.slice(5)}`
+                0,
+                5
+              )} ${mobileNumber.slice(5)}`
               : email}
           </Text>
           <Text style={styles.regular12}>
@@ -157,7 +157,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
           <Text style={styles.regular14}>{`${Strings.I_ACCEPT} `}</Text>
           <Text
             style={[styles.regular14, styles.termsAndConditions]}
-            onPress={() => {}}
+            onPress={() => { }}
           >
             {Strings.TERMS_AND_CONDITION}
           </Text>
