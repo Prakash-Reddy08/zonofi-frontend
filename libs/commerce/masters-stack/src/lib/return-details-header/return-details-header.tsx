@@ -77,7 +77,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const isCfa = selectedPrincipal.isCfa;
-  const user = useGetLoggedInUserType();
+  const loggeInUserType = useGetLoggedInUserType();
 
   const [hoverId, setHoverId] = useState(-1);
   const [deleteWarning, setDeleteWarning] = useState(false);
@@ -93,7 +93,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
   const [updateReturn, updateResponse] = useUpdateReturnMutation();
 
-  const disableDownload =  (user === 'principal' && status === 'SUBMITTED') || (user === 'distributor' && status === 'DRAFT') || !skuCount;
+  const disableDownload =  (loggeInUserType === 'principal' && status === 'SUBMITTED') || (loggeInUserType === 'distributor' && status === 'DRAFT') || !skuCount;
 
   const returnId = useMemo(
     () => createResponse?.data?.returnOrder?.id || id || 0,
