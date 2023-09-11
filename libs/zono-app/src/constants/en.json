@@ -110,6 +110,7 @@
   "PRODUCTS_EARNED_WRTH": "products earned worth",
   "QTY": "QTY",
   "GST_X_INC_COST_Y": "GST X% Included ₹Y",
+  "GST_X_INC": "GST X% Included: ",
   "X_PERCENT_DISC": "X% discount",
   "EARNED_ON_ORDER_WRTH": "earned on order worth",
   "NO_OF_ORDERS": "Number of Orders",
@@ -196,5 +197,11 @@
   "COMING_SOON": "Coming Soon",
   "ACTIVE": "Active",
   "EXPIRED": "Expired",
-  "MANUAL_ORDER": "<Manual Order>"
+  "MANUAL_ORDER": "Manual Order",
+  "MAPPED_DIVISION": "Mapped: X/Y",
+  "TOTAL_AMT": "Total Amount: ₹ X",
+  "TOTAL_AMNT": "Total Amount: ",
+  "TEMP_NOT_FOUND": "Template Not Found",
+  "TICKET_CREATED": "Ticket Created",
+  "CREATED_ON_X": "Created on X"
 }

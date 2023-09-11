@@ -48,6 +48,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
   }, []);
 
   useEffect(() => {
+    console.log(summaryResponse, 'SUMMARY_RESPONSE');
     if (summaryResponse?.isSuccess && summaryResponse?.data) {
       const customer = _.first(summaryResponse?.data?.customers);
       setData({

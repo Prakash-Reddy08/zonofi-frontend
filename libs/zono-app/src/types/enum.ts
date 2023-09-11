@@ -114,3 +114,10 @@ export enum ImportSourceEnum {
   EMAIL = 'e-mail',
   MANUAL = 'manual',
 }
+
+export enum PoFileTemplateStatus {
+  PARSING_FAILED = 'PARSING_FAILED',
+  TEMPLATE_NOT_AVAILABLE = 'TEMPLATE_NOT_AVAILABLE',
+  MAPPED = 'MAPPED',
+  ORDER_CREATED = 'ORDER_CREATED',
+}

@@ -10,6 +10,7 @@ import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
 import { ReturnStack } from './returns-stack';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 const Stack = createNativeStackNavigator();
 
@@ -67,9 +68,11 @@ export const RootNavigator = () => {
       // ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
     >
-      <Stack.Navigator>
-        {isAuthenticated ? AppNavigator() : AuthNavigator()}
-      </Stack.Navigator>
+      <BottomSheetModalProvider>
+        <Stack.Navigator>
+          {isAuthenticated ? AppNavigator() : AuthNavigator()}
+        </Stack.Navigator>
+      </BottomSheetModalProvider>
     </NavigationContainer>
   );
 };

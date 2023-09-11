@@ -63,4 +63,5 @@ export interface InputValueResult {
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
+  onBlur: () => void;
 }

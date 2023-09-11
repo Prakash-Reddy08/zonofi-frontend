@@ -190,6 +190,7 @@ export type CartStackParamList = {
   ProductsScreen: undefined;
   ProductDetailsScreen: { id: number };
   SchemeDetailsScreen: { id: number };
+  PoDetailsScreen: { id: string };
 };
 
 /**

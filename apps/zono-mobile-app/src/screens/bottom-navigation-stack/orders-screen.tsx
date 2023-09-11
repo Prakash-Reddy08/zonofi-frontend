@@ -183,6 +183,11 @@ export const OrdersScreen: React.FC<
     sortField,
   ]);
 
+  useEffect(() => {
+    console.log(poResponse, 'PORES');
+    console.log(selectedPrincipal, 'SELECTED');
+  }, [poResponse]);
+
   return (
     <SafeAreaView
       style={[

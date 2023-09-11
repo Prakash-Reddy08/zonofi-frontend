@@ -1,4 +1,10 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import {
+  Button,
+  KeyboardAvoidingView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { AuthStackNavProps } from '../../navigation';
 import {
   AnimatedTextInput,
@@ -106,7 +112,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   };
 
   return (
-    <View
+    <KeyboardAvoidingView
       style={[
         globalStyles.flex1,
         globalStyles.flexColAlCenterJcSpaceArnd,
@@ -114,6 +120,12 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
+      <Button
+        title="done"
+        onPress={() => {
+          inputRef.current.onBlur();
+        }}
+      />
       <View style={[globalStyles.flexColAlCenterJcCenter]}>
         <SVGS.PharmarackVertical />
         <Text
@@ -264,6 +276,6 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
             </View>
           ))}
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 };

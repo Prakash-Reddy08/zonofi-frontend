@@ -58,13 +58,12 @@ const App = () => {
     <Provider store={store}>
       {/* <PersistGate loading={null} persistor={persistor}> */}
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <BottomSheetModalProvider>
-          <ThemeProvider>
-            {/* <PubNubProvider client={pubNubClient}> */}
-            <RootNavigator />
-            {/* </PubNubProvider> */}
-          </ThemeProvider>
-        </BottomSheetModalProvider>
+        <ThemeProvider>
+          {/* <PubNubProvider client={pubNubClient}> */}
+          <RootNavigator />
+
+          {/* </PubNubProvider> */}
+        </ThemeProvider>
       </GestureHandlerRootView>
       {/* </PersistGate> */}
     </Provider>
