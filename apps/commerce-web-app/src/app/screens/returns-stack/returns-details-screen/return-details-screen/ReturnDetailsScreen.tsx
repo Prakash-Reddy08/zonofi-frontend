@@ -24,12 +24,7 @@ import {
   useNavigateByUserType,
 } from '@zonofi/seller-utilities';
 import {
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
-  CFA_COMMERCE_APP_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
   getSelectedFilterIds,
-  CUSTOMER_COMMERCE_APP_ROUTES,
   useComponentDidUpdate,
 } from '@zonofi/shared';
 
@@ -40,7 +35,7 @@ const getDefaultSortedLines = (
   return [...(lines || [])].sort((a, b) =>
     importSource === 'upload'
       ? Number(a.id) - Number(b.id)
-      : Number(b.id) - Number(a.id)
+      : Number(a.id) - Number(b.id)
   );
 };
 
