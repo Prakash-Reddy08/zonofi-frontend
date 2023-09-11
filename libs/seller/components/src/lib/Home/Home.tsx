@@ -52,6 +52,7 @@ import ReactPlayer from 'react-player';
 import Joyride, { Step } from 'react-joyride';
 import { Z_PNGS } from '@zonofi/seller-design-system';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import { AcceptInviteModal } from './AcceptInviteModal';
 
 const Home = () => {
   const currentTheme = useContext(ThemeContext);
@@ -610,14 +611,15 @@ const Home = () => {
           />
         )}
       </View>
-      {modalVisible && (
+      {modalVisible && <AcceptInviteModal />}
+      {/* {modalVisible && (
         <InviteModal
           modalVisible={modalVisible}
           setModalVisible={setModalVisible}
           inviteId={selectedInviteId}
           type={selectedInviteType}
         />
-      )}
+      )} */}
     </LinearGradient>
   );
 };
@@ -742,7 +744,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
     flex: 1,
     marginLeft: 10,
-    zIndex: -1
+    zIndex: -1,
   },
   videoContainer: {
     display: 'flex',
