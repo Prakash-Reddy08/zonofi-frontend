@@ -146,17 +146,17 @@ export interface CustomerInviteDetails {
   postalCode: string;
   dlNumber: string;
   dlExpiry: string;
-  state?: InviteState
+  state?: StateDetails;
 }
 
-export interface InviteState {
-  id: string
-  createdDate: any
-  updatedDate: string
-  name: string
-  stateCode: string
-  isoCode: any
-  gstStateCode: string
+export interface StateDetails {
+  id: string;
+  createdDate: any;
+  updatedDate: string;
+  name: string;
+  stateCode: string;
+  isoCode: any;
+  gstStateCode: string;
 }
 
 export interface PrincipalInviteObject {
