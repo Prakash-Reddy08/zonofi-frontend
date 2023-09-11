@@ -55,7 +55,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
 
-  const [selectedProductId, setSelectedProductId] = useState(0);
+  const [selectedProductId, setSelectedProductId] = useState('');
   const [isOpen, setIsOpen] = React.useState(false);
 
   const workspaceId = principalWorkspaceDetails?.sellerId;
@@ -359,9 +359,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
         open={isOpen}
         closeDrawer={() => {
           setIsOpen(false);
-          setSelectedProductId(0);
+          setSelectedProductId('');
         }}
-        selectedId={selectedProductId}
+        selectedSku={selectedProductId}
         includeSku={true}
       />
     </LinearGradient>
