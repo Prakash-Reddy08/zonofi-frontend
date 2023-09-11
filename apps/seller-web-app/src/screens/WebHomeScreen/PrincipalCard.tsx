@@ -36,12 +36,13 @@ export const PrincipalCard = () => {
         onFocus={handleMouseEnter}
         onBlur={handleMouseLeave}
       >
-        <View>
+        <View style={{ width: '70%' }}>
           <Text style={{ ...theme.fontConfig.semiBold, fontSize: 12 }}>12</Text>
           <Text
             style={{
               fontSize: 10,
-              color: isHovered ? colors.steelBlue.color : colors.grey.primary,
+              color: isHovered ? colors.steelBlue.color : colors.gray.primary,
+              textDecorationLine: isHovered ? 'underline' : 'none',
             }}
           >
             {type}
@@ -63,7 +64,7 @@ export const PrincipalCard = () => {
           styles.flexRow,
           styles.justifyContentBetween,
           styles.padHorizontal10,
-          { height: 50 },
+          { height: '25%' },
         ]}
       >
         <View style={[styles.flexRow, { width: '60%' }]}>
@@ -121,7 +122,13 @@ export const PrincipalCard = () => {
           <Text style={styles.linkText}> View Ledger</Text>
         </TouchableOpacity>
       </View>
-      <View style={styles.padding20}>
+      <View
+        style={[
+          styles.justifyContentBetween,
+          styles.padding20,
+          { height: '60%' },
+        ]}
+      >
         <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
           {['Order Placed', 'Credit Notes Issued', 'Active Schemes'].map(
             (type, index) => (
@@ -131,12 +138,7 @@ export const PrincipalCard = () => {
         </View>
         {/* bottom button */}
         <View
-          style={[
-            styles.flexRow,
-            styles.justifyContentBetween,
-            styles.padHorizontal10,
-            { height: 40 },
-          ]}
+          style={[styles.flexRow, styles.justifyContentBetween, { height: 40 }]}
         >
           <Button
             onPress={() => {}}
@@ -210,9 +212,9 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   container: {
-    width: 400,
-    height: 265,
-    paddingVertical: 20,
+    width: '30%',
+    height: 300,
+    paddingTop: 20,
     backgroundColor: colors.zonoWhite.color,
     borderWidth: 1,
     borderColor: '#C9CCD6CC',
@@ -223,7 +225,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     justifyContent: 'space-between',
     alignItems: 'center',
-    height: 32,
+    height: '15%',
     backgroundColor: colors.lightGoldenrodYellow.color,
   },
   ledgerNumber: {
