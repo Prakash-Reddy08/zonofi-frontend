@@ -5,9 +5,11 @@ import { SVGS } from '@zonofi/seller-components';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { Text } from 'react-native';
+import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const TopHeader = () => {
   const { theme } = useContext(ThemeContext);
+  const workspaceData = useAppSelector(getWorkspace);
   const connectedPOD = useGetConnectedPOD();
   return (
     <View
@@ -20,7 +22,7 @@ export const TopHeader = () => {
     >
       <View style={[{ height: 40 }]}>
         <Text style={{ ...theme.fontConfig.semiBold, fontSize: 24 }}>
-          Hello Sridhar Enterprises
+          {`Hello ${workspaceData.spaceName}`}
         </Text>
         <Text
           style={{
@@ -87,16 +89,3 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
 });
-
-/*
-width: 40px;
-height: 40px;
-
-UI Properties 
-background: var(--white) 0% 0% no-repeat padding-box;
-background: #FFFFFF 0% 0% no-repeat padding-box;
-box-shadow: 0px 0px 20px #0000000A;
-border: 1px solid #C9CCD680;
-border-radius: 8px;
-opacity: 1;
-*/
