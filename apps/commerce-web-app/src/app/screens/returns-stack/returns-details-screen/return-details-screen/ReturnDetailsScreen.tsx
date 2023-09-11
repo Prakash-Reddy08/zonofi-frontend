@@ -135,6 +135,9 @@ export const ReturnDetailScreen: React.FC = () => {
           category: x?.category === 'E' ? 'expired' : 'notExpired',
           listPrice: x?.unitPrice,
         },
+        returnOrderCreditNote: {
+          ...x?.returnOrderCreditNote
+        },
         productVariant: productVariant,
         quantity: x?.quantity,
         deleted: false,
@@ -155,9 +158,10 @@ export const ReturnDetailScreen: React.FC = () => {
 
   const getReturnDetails = () => {
     if (selectedPrincipal && !_.isNaN(returnId)) {
-      let body: any = {
+      const body: any = {
         returnOrderId: returnId.toString(),
         includeProduct: true,
+        includeCreditInfo: true,
         customerId: selectedPrincipal.inviteId || customerId,
         sortBy: sortBy,
         sortDirection: sortDirection,

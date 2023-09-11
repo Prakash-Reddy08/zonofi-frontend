@@ -30,6 +30,9 @@ import {
   cfaManualReturnConfig,
   cfaReturnDetailsConfig,
   customerReturnDetailsConfig,
+  customerReturnNoteGeneratedConfig,
+  cfaReturnDetailsNoteGeneratedConfig,
+  principalReturnDetailsNoteGenerateConfig,
   cfaReturnsConfig,
   principalReturnsConfig,
   principalReturnDetailsConfig,
@@ -80,6 +83,9 @@ export const initialTableConfigState: TableConfig = {
     ledger: ledgerConfig,
     returnsDraft: returnsDraftConfig,
     invoices: InvoicesConfig,
+    customerReturnNoteGenerated: customerReturnNoteGeneratedConfig,
+    cfaReturnNoteGenerated: cfaReturnDetailsNoteGeneratedConfig,
+    principalReturnNoteGenerated: principalReturnDetailsNoteGenerateConfig,
   },
 };
 

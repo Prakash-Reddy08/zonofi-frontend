@@ -37,6 +37,20 @@ export type CustomerReturnDetailsColumnKey =
   | 'quantity'
   | 'cfaRemarks';
 
+export type CustomerReturnNoteGeneratedColumnKey =   
+  | 'batchNumber'
+  | 'title'
+  | 'expiryDate'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'category'
+  | 'type'
+  | 'quantity'
+  | 'creditNoteAmount'
+  | 'creditNoteDate'
+  | 'creditNoteNumber'
+  | 'cfaRemarks';
+
 export type CfaReturnDetailsEditColumnKey =
   | 'batchNumber'
   | 'title'
@@ -58,6 +72,33 @@ export type CfaReturnDetailsColumnKey =
   | 'type'
   | 'status'
   | 'cfaRemarks';
+export type CfaReturnDetailsNoteGeneratedColumnKey = 
+| 'batchNumber'
+| 'title'
+| 'quantity'
+| 'invoiceNumber'
+| 'pts'
+| 'categoryExpiry'
+| 'type'
+| 'status'
+| 'creditNoteAmount'
+| 'creditNoteDate'
+| 'creditNoteNumber'
+| 'cfaRemarks';
+export type CfaReturnDetailsNoteGenerateColumnKey = 
+  | 'batchNumber'
+  | 'title'
+  | 'quantity'
+  | 'invoiceNumber'
+  | 'pts'
+  | 'categoryExpiry'
+  | 'type'
+  | 'status'
+  | 'creditNoteAmount'
+  | 'creditNoteDate'
+  | 'creditNoteNumber'
+  | 'cfaRemarks';
+
 export type CustomerReturnsAllColumnKey =
   | 'returnOrderNo'
   | 'erpOrderNumber'
@@ -434,7 +475,10 @@ export type TableKey =
   | 'teamInvites'
   | 'ledger'
   | 'returnsDraft'
-  | 'invoices';
+  | 'invoices'
+  | 'customerReturnNoteGenerated'
+  | 'cfaReturnNoteGenerated'
+  | 'principalReturnNoteGenerated'
 
 export type BankAccountColumnKey =
   | 'bankName'
