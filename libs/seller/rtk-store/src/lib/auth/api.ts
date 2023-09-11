@@ -33,6 +33,7 @@ export const userApi = Api.injectEndpoints({
     }),
     verifyOTP: build.mutation<User, VerifyOTPRequest>({
       query: (VerifyOTPRequest) => {
+        //@ts-ignore
         dispatch(updateOtpValue(VerifyOTPRequest));
         return {
           url: 'verifyotp',
@@ -44,6 +45,7 @@ export const userApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             response?.data?.workspaceRoles &&
+              //@ts-ignore
               dispatch(updateUserRoles(response?.data?.workspaceRoles));
             // setTimeout(() => {
             //   if (!_.isEmpty(response?.data?.workspaceRoles)) {
