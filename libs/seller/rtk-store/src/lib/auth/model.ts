@@ -55,6 +55,7 @@ export interface SendOTPRequest {
   mobile?: string;
   authChannel?: 'email' | 'mobile';
   email?: string;
+  inviteId?: string;
 }
 
 export interface VerifyOTPRequest {
