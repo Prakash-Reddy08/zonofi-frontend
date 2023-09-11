@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     borderLeftColor: '#6BBE4D',
     borderLeftWidth: 5,
     borderRadius: 6,
-    zIndex: 99,
+    zIndex: 4200000,
     shadowColor: 'black',
     shadowOpacity: 0.08,
     shadowRadius: 12,

@@ -79,6 +79,7 @@ export const filtersApi = Api.injectEndpoints({
         url: `teams/list/${args.workspaceId}?includeCustomerGroups=${true}&includePendingInvites=${true}&includeInactive=${true}`,
         method: 'GET',
       }),
+      providesTags: ['TeamInvites']
     }),
     filterAllStates: builder.query<FilterState[], void>({
       query() {

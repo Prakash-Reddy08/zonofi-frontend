@@ -5,3 +5,4 @@ export * from './return-details';
 export * from './manual-return';
 export * from './draft-return-details';
 export * from './returns-all-config';
+export * from './team-invites-config'

@@ -1,7 +1,7 @@
 
-import { ColumnConfig, TeamInvitesColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CFATeamInvitesColumnKey } from '@zonofi/shared';
 
-export const teamInvitesConfig: Record<TeamInvitesColumnKey, ColumnConfig> = {
+export const cfaTeamInvitesConfig: Record<CFATeamInvitesColumnKey, ColumnConfig> = {
   user: {
     name: 'User',
     isComponent: true,

@@ -11,7 +11,6 @@ export * from './cfa';
 export * from './recommended-products-config';
 export * from './batch-number-lookup-config';
 export * from './accounts';
-export * from './team-invites-config';
 export * from './ledger-config';
 export * from './returns-draft-config';
 export * from './invoices-config';

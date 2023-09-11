@@ -25,7 +25,6 @@ import _ from 'lodash';
 interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
-  fetchTeams: () => void;
   setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
   setToast: (val: boolean) => void;
 }
@@ -44,7 +43,6 @@ interface ToastObj {
 export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   teamMember,
   closeDrawer,
-  fetchTeams,
   setToastMessage,
   setToast,
 }) => {
@@ -127,7 +125,6 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
 
   React.useEffect(() => {
     if (updateTeamMemberResponse?.data?.status === 'updated') {
-      fetchTeams();
       setToastMessage({
         message: 'Team updated successfully',
         title: ToastType.SUCCESS,
@@ -238,30 +235,56 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           disabled={!isEdit}
         />
         <View style={styles.flexRow}>
-          <SelectDropDown
-            data={userRoleOptions}
-            title="Role"
-            containerStyles={[
-              styles.selectContainerStyle,
-              { marginTop: 20, marginRight: 18 },
-            ]}
-            disabled={false}
-            dropDownContainerStyles={[styles.dropDownContainerStyles]}
-            showDropdown={roleDropDownShown}
-            setShowDropdown={setRoleDropDownShown}
-            optionList={teamDetails?.roles}
-            multiSelect={true}
-            iconStyles={{ marginLeft: -10 }}
-            multiOption
-            changeSelectedOptions={(v) => {
-              const list = rolesResponse?.data?.roles
-                ?.filter((x) => v.includes(x?.title))
-                .map((y) => y.id);
-              setRoles(list);
-              setTeamDetails({ ...teamDetails, roles: v });
-            }}
-            onOpen={() => {}}
-          />
+          <View style={{ flexDirection: 'column' }}>
+            <Text
+              style={{
+                fontSize: 14,
+                color: theme.text.primary,
+                width: 40,
+                backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                paddingHorizontal: 2,
+                marginBottom: -20,
+                marginLeft: 14,
+                zIndex: 42000,
+              }}
+            >
+              Role*
+            </Text>
+            <SelectDropDown
+              data={userRoleOptions}
+              title=""
+              containerStyles={[
+                styles.selectContainerStyle,
+                {
+                  marginTop: 20,
+                  marginRight: 18,
+                  paddingLeft: 13,
+                  borderColor: isEdit ? theme.input.border : 'transparent',
+                },
+              ]}
+              disabled={!isEdit}
+              labelStyles={{
+                color: isEdit ? theme.input.placeHolder : '#808285',
+              }}
+              dropDownContainerStyles={[styles.dropDownContainerStyles]}
+              showDropdown={roleDropDownShown}
+              setShowDropdown={setRoleDropDownShown}
+              optionList={teamDetails?.roles}
+              multiSelect={true}
+              iconStyles={{ marginLeft: -10 }}
+              multiOption
+              changeSelectedOptions={(v) => {
+                const list = rolesResponse?.data?.roles
+                  ?.filter((x) => v.includes(x?.title))
+                  .map((y) => y.id);
+                setRoles(list);
+                setTeamDetails({ ...teamDetails, roles: v });
+              }}
+              onOpen={() => {}}
+            />
+          </View>
+
           <SelectDropDown
             data={workspace?.isSeller ? userTypeOptions : userTypesOpt}
             title="Type"

@@ -151,29 +151,28 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
             ]}
           >
             <View style={{ width: '94%' }}>
-              <Animated.Text
-                style={[
-                  _returnAnimatedTitleStyles(),
-                  styles.dropDownTextInputStyle,
-                  fontConfig.default.segoeRegular,
-                  {
-                    color: theme.input.placeHolder,
-                  },
-                  labelStyles,
-                ]}
-              >
-                {title}
-              </Animated.Text>
-
+                <Animated.Text
+                  style={[
+                    _returnAnimatedTitleStyles(),
+                    styles.dropDownTextInputStyle,
+                    fontConfig.default.segoeRegular,
+                    {
+                      color: theme.input.placeHolder,
+                    },
+                    labelStyles,
+                  ]}
+                >
+                  {title}
+                </Animated.Text>
               {multiSelect && !_.isEmpty(options) ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <ScrollView
                     showsHorizontalScrollIndicator={true}
                     keyboardShouldPersistTaps="always"
                     contentContainerStyle={{
-                      paddingBottom: 12,
                       height: 28,
                       width: 190,
+
                       flexDirection: 'row',
                       flexWrap: 'wrap',
                     }}
@@ -181,7 +180,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   >
                     {options.map((item) =>
                       getTag(item, 12, theme?.enableEdit, true, () =>
-                        onDelete(item)
+                        disabled ? () => {} : onDelete(item)
                       )
                     )}
                   </ScrollView>

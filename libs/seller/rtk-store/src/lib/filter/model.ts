@@ -137,6 +137,7 @@ export interface ProductsDivisions {
 export enum UserType {
   CFA = 'CFA',
   SALES = 'Sales',
+  MEMBER = 'Member'
 }
 
 export interface MemberRole {

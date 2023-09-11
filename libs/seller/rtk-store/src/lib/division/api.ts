@@ -131,6 +131,7 @@ export const divisionApi = Api.injectEndpoints({
           method: 'POST',
         };
       },
+      invalidatesTags: ['TeamInvites']
     }),
     getHeadDivisions: builder.query<HeadDivision[], string>({
       query(arg) {
