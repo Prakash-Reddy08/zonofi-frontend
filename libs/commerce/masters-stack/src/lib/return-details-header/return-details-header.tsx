@@ -93,7 +93,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
   const [updateReturn, updateResponse] = useUpdateReturnMutation();
 
-  const disableDownload =  (loggeInUserType === 'principal' && status === 'SUBMITTED') || (loggeInUserType === 'distributor' && status === 'DRAFT') || !skuCount;
+  const disableDownload =
+    (loggeInUserType === 'principal' && status === 'SUBMITTED') ||
+    (loggeInUserType === 'distributor' && status === 'DRAFT') ||
+    !skuCount;
 
   const returnId = useMemo(
     () => createResponse?.data?.returnOrder?.id || id || 0,
@@ -344,7 +347,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     text: string,
     icon: string,
     onPress?: () => void,
-    disabled?: boolean,
+    disabled?: boolean
   ) => (
     <div
       style={{
@@ -435,7 +438,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       </>
     );
 
-    switch (user) {
+    switch (userType) {
       case 'cfa':
         switch (status) {
           case 'DRAFT':
@@ -472,9 +475,15 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               )
             ) : (
               <>
-                {hoverButton(0, 'Download', SVGS.Download, onDownload, disableDownload)}
+                {hoverButton(
+                  0,
+                  'Download',
+                  SVGS.Download,
+                  onDownload,
+                  disableDownload
+                )}
                 {/* {hoverButton(1, 'Print', SVGS.Download)} */}
-                {userType === 'CFA' ? (
+                {userType === 'cfa' ? (
                   <>
                     {hoverButton(1, 'Delete', SVGS.DeleteIcon, () =>
                       setDeleteWarning(true)

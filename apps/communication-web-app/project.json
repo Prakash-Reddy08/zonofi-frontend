@@ -53,8 +53,7 @@
       "options": {
         "buildTarget": "communication-web-app:build",
         "hmr": false,
-        "host": "https://dl0q0x2ypdmdd.cloudfront.net",
-        "port": 443
+        "port": 4202
       },
       "configurations": {
         "development": {
@@ -86,8 +85,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "communication-web-app:build",
-        "host": "https://dl0q0x2ypdmdd.cloudfront.net",
-        "port": 443,
+        "port": 4202,
         "watch": true,
         "parallel": true
       },

@@ -62,7 +62,7 @@
         "buildTarget": "commerce-web-app:build",
         "hmr": false,
         "parallel": true,
-        "port": 4201
+        "port": 4202
       },
       "configurations": {
         "development": {
@@ -95,7 +95,7 @@
         "buildTarget": "commerce-web-app:build",
         "watch": false,
         "parallel": true,
-        "port": 4201
+        "port": 4202
       },
       "configurations": {
         "development": {

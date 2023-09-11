@@ -10,8 +10,6 @@ const moduleFederationConfig = require('./module-federation.config');
 
 const withModuleFederation = require('@nx/react/module-federation');
 
-const CircularDependencyPlugin = require('circular-dependency-plugin');
-
 // Nx plugins for webpack.
 
 module.exports = composePlugins(
