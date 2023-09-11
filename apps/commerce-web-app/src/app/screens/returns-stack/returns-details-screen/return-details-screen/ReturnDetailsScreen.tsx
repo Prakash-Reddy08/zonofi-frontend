@@ -24,12 +24,7 @@ import {
   useNavigateByUserType,
 } from '@zonofi/seller-utilities';
 import {
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
-  CFA_COMMERCE_APP_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
   getSelectedFilterIds,
-  CUSTOMER_COMMERCE_APP_ROUTES,
   useComponentDidUpdate,
 } from '@zonofi/shared';
 
@@ -40,7 +35,7 @@ const getDefaultSortedLines = (
   return [...(lines || [])].sort((a, b) =>
     importSource === 'upload'
       ? Number(a.id) - Number(b.id)
-      : Number(b.id) - Number(a.id)
+      : Number(a.id) - Number(b.id)
   );
 };
 
@@ -135,6 +130,9 @@ export const ReturnDetailScreen: React.FC = () => {
           category: x?.category === 'E' ? 'expired' : 'notExpired',
           listPrice: x?.unitPrice,
         },
+        returnOrderCreditNote: {
+          ...x?.returnOrderCreditNote
+        },
         productVariant: productVariant,
         quantity: x?.quantity,
         deleted: false,
@@ -155,9 +153,10 @@ export const ReturnDetailScreen: React.FC = () => {
 
   const getReturnDetails = () => {
     if (selectedPrincipal && !_.isNaN(returnId)) {
-      let body: any = {
+      const body: any = {
         returnOrderId: returnId.toString(),
         includeProduct: true,
+        includeCreditInfo: true,
         customerId: selectedPrincipal.inviteId || customerId,
         sortBy: sortBy,
         sortDirection: sortDirection,

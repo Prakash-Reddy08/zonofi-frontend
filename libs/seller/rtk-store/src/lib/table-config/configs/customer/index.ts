@@ -6,3 +6,4 @@ export * from './draft-return-details';
 export * from './return-details';
 export * from './returns-all-config';
 export * from './team-invites-config'
+export * from './customer-return-note-generated-config';

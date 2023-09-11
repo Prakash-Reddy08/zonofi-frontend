@@ -23,7 +23,7 @@ export interface PoOrderDetailsListProps {
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate: (id: number) => void;
-  setSelectedProductId: (id: number) => void;
+  setSelectedProductId: (id: string) => void;
   setIsOpen: (state: boolean) => void;
 }
 
@@ -57,7 +57,8 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           isHyperLink: true,
           navigate: () => {
             setIsOpen(true);
-            setSelectedProductId(Number(item?.productVariant?.sku));
+            item?.productVariant?.sku &&
+              setSelectedProductId(item?.productVariant?.sku);
           },
         },
 
@@ -65,8 +66,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         productTitle: {
           text:
             item?.productVariant?.translations &&
-              isArray(item?.productVariant?.translations)
-              ?
+            isArray(item?.productVariant?.translations) ? (
               item?.productVariant?.translations[0]?.name.length > 20 ? (
                 <CustomPopUp
                   icon={
@@ -80,7 +80,10 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                         marginBottom: 3,
                       }}
                     >
-                      {titleTruncate(item?.productVariant?.translations[0]?.name ?? '-', 20)}
+                      {titleTruncate(
+                        item?.productVariant?.translations[0]?.name ?? '-',
+                        20
+                      )}
                     </p>
                   }
                   arrow={true}
@@ -102,11 +105,12 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                     borderRadius: 3,
                   }}
                 />
+              ) : (
+                item?.productVariant?.translations[0]?.name ?? '-'
               )
-                :
-                item?.productVariant?.translations[0]?.name
-                ?? '-'
-              : '-',
+            ) : (
+              '-'
+            ),
           promotionId:
             item?.promotionIds && !_.isEmpty(item?.promotionIds)
               ? Number(item?.promotionIds[0])

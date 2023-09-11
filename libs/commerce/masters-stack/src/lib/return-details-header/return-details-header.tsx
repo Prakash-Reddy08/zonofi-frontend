@@ -52,6 +52,8 @@ export interface ReturnDetailsHeaderProps {
   updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
   userType?: string;
+  skuCount?: number;
+  getReturnDetails?: () => void;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -67,16 +69,17 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   returnLines = [],
   customerId,
   updateDetails,
+  skuCount,
   updateLines,
   userType,
+  getReturnDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const isCfa = selectedPrincipal.isCfa;
-  const user = useGetLoggedInUserType();
+  const loggeInUserType = useGetLoggedInUserType();
 
   const [hoverId, setHoverId] = useState(-1);
   const [deleteWarning, setDeleteWarning] = useState(false);
@@ -91,6 +94,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [deleteReturn, deleteResponse] = useDeleteReturnMutation();
   const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
   const [updateReturn, updateResponse] = useUpdateReturnMutation();
+
+  const disableDownload =
+    (loggeInUserType === 'principal' && status === 'SUBMITTED') ||
+    (loggeInUserType === 'distributor' && status === 'DRAFT') ||
+    !skuCount;
 
   const returnId = useMemo(
     () => createResponse?.data?.returnOrder?.id || id || 0,
@@ -324,8 +332,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   useEffect(() => {
     if (updateResponse.isSuccess && updateResponse.data) {
-      updateLines && updateLines(updateResponse.data?.returnOrder?.lines);
-      updateDetails && updateDetails(updateResponse.data?.returnOrder);
+      // updateLines && updateLines(updateResponse.data?.returnOrder?.lines);
+      // updateDetails && updateDetails(updateResponse.data?.returnOrder);
       setIsEdit && setIsEdit(false);
       dispatch(
         updateSelectedCustomerDetails({
@@ -333,6 +341,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           name: '',
         })
       );
+      getReturnDetails && getReturnDetails();
     }
   }, [updateResponse]);
 
@@ -340,7 +349,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     id: number,
     text: string,
     icon: string,
-    onPress?: () => void
+    onPress?: () => void,
+    disabled?: boolean
   ) => (
     <div
       style={{
@@ -355,15 +365,16 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         marginRight: 6,
         marginLeft: 6,
         borderWidth: 1,
+        opacity: disabled ? 0.3 : 1,
         backgroundColor:
           id === hoverId ? colors.steelBlue.opacity10 : 'transparent',
         borderColor:
           id === hoverId ? colors.steelBlue.opacity50 : 'transparent',
-        cursor: 'pointer',
+        cursor: disabled ? 'default' : 'pointer',
       }}
       onMouseEnter={() => setHoverId(id)}
       onMouseLeave={() => setHoverId(-1)}
-      onClick={onPress}
+      onClick={disabled ? () => null : onPress}
     >
       <CustomSvg svg={icon} colors={{ fill: theme.filter.highlight }} />
       <Text
@@ -425,12 +436,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const rightButtons = (returnLines: any) => {
     const defaultButtons = (
       <>
-        {hoverButton(0, 'Download', SVGS.Download, onDownload)}
+        {hoverButton(0, 'Download', SVGS.Download, onDownload, disableDownload)}
         {/* {hoverButton(1, 'Print', SVGS.CreateIcon)} */}
       </>
     );
 
-    switch (user) {
+    switch (loggeInUserType) {
       case 'cfa':
         switch (status) {
           case 'DRAFT':
@@ -467,7 +478,13 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               )
             ) : (
               <>
-                {hoverButton(0, 'Download', SVGS.Download, onDownload)}
+                {hoverButton(
+                  0,
+                  'Download',
+                  SVGS.Download,
+                  onDownload,
+                  disableDownload
+                )}
                 {/* {hoverButton(1, 'Print', SVGS.Download)} */}
                 {userType === 'CFA' ? (
                   <>

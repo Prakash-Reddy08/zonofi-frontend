@@ -51,9 +51,10 @@ const emptyState = {
 export interface ProductDetailsDrawerProps {
   open: boolean;
   closeDrawer: () => void;
-  selectedId: number;
+  selectedId?: number;
   includeSku?: boolean;
   showAddToCart?: boolean;
+  selectedSku?: string;
 }
 
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
@@ -62,6 +63,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   selectedId,
   includeSku = false,
   showAddToCart = true,
+  selectedSku,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -98,7 +100,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     setIsHovered(false);
   };
 
-  const getData = (id: number) => {
+  const getData = (id: number | string) => {
     console.log(id, 'order ka id');
     if (id !== 0) {
       if (includeSku) {
@@ -138,8 +140,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   };
 
   useEffect(() => {
-    getData(selectedId);
-  }, [selectedId, selectedPrincipal]);
+    selectedId && getData(selectedId);
+    selectedSku && getData(selectedSku);
+  }, [selectedId, selectedSku, selectedPrincipal]);
   useEffect(() => {
     if (
       submitResponse?.data?.products &&
@@ -178,7 +181,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         upc: data?.upcCode ?? '-',
         PTR: data?.PTR ?? 0,
         stock: data?.stock,
-        ZINS: data?.ZINS
+        ZINS: data?.ZINS,
       });
     }
   }, [submitResponse?.data?.products]);
@@ -259,7 +262,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               productDetails && productDetails?.cfa ? productDetails?.cfa : []
             }
             isLoading={false}
-            type={"Product"}
+            type={'Product'}
           />
         </View>
       ),
@@ -384,9 +387,13 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                   <View style={{ marginRight: 20 }}>
                     <AddToCart
                       selectedOrder={
-                        submitResponse?.data?.products?.[0]?.productVariants?.[0]
+                        submitResponse?.data?.products?.[0]
+                          ?.productVariants?.[0]
                       }
-                      defaultMOQ={submitResponse?.data?.products?.[0]?.productVariants?.[0]?.promotions?.[0]?.minQtyASC}
+                      defaultMOQ={
+                        submitResponse?.data?.products?.[0]
+                          ?.productVariants?.[0]?.promotions?.[0]?.minQtyASC
+                      }
                     />
                   </View>
                 </View>
@@ -398,7 +405,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   );
 };
 
-const styles = StyleSheet.create({  
+const styles = StyleSheet.create({
   text: {
     fontSize: 13,
     color: colors.manatee.color,
