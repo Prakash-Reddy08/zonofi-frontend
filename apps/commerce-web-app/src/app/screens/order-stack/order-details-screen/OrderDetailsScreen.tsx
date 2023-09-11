@@ -505,7 +505,7 @@ export const OrderDetailsScreen: React.FC = () => {
           setSelectedId(0);
         }}
         selectedId={selectedId}
-        includeSku={true}
+        includeSku={false}
       />
     </LinearGradient>
   );

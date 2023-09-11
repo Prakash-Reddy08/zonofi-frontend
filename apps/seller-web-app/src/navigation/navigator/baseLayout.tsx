@@ -244,6 +244,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   const scrollViewRef = useRef<ScrollView>(null);
   const [showScrollArrow, setShowScrollArrow] = useState(false);
   const [scrolledToEnd, setScrolledToEnd] = useState(false);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const { theme } = currentTheme;
   function getWindowHeight() {
@@ -251,7 +252,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   }
 
   useEffect(() => {
-    if (getWindowHeight() < 900) {
+    if (getWindowHeight() < 900 && loggedInUserType === 'cfa') {
       setShowScrollArrow(true);
     }
   }, []);
