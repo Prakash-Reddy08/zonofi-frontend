@@ -53,6 +53,7 @@ export interface ReturnDetailsHeaderProps {
   updateLines?: (val: ReturnOrderLine[]) => void;
   userType?: string;
   skuCount?: number;
+  getReturnDetails?: () => void;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -71,6 +72,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   skuCount,
   updateLines,
   userType,
+  getReturnDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -93,7 +95,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
   const [updateReturn, updateResponse] = useUpdateReturnMutation();
 
-  const disableDownload =  (loggeInUserType === 'principal' && status === 'SUBMITTED') || (loggeInUserType === 'distributor' && status === 'DRAFT') || !skuCount;
+  const disableDownload =
+    (loggeInUserType === 'principal' && status === 'SUBMITTED') ||
+    (loggeInUserType === 'distributor' && status === 'DRAFT') ||
+    !skuCount;
 
   const returnId = useMemo(
     () => createResponse?.data?.returnOrder?.id || id || 0,
@@ -327,8 +332,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   useEffect(() => {
     if (updateResponse.isSuccess && updateResponse.data) {
-      updateLines && updateLines(updateResponse.data?.returnOrder?.lines);
-      updateDetails && updateDetails(updateResponse.data?.returnOrder);
+      // updateLines && updateLines(updateResponse.data?.returnOrder?.lines);
+      // updateDetails && updateDetails(updateResponse.data?.returnOrder);
       setIsEdit && setIsEdit(false);
       dispatch(
         updateSelectedCustomerDetails({
@@ -336,6 +341,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           name: '',
         })
       );
+      getReturnDetails && getReturnDetails();
     }
   }, [updateResponse]);
 
@@ -344,7 +350,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     text: string,
     icon: string,
     onPress?: () => void,
-    disabled?: boolean,
+    disabled?: boolean
   ) => (
     <div
       style={{
@@ -472,7 +478,13 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               )
             ) : (
               <>
-                {hoverButton(0, 'Download', SVGS.Download, onDownload, disableDownload)}
+                {hoverButton(
+                  0,
+                  'Download',
+                  SVGS.Download,
+                  onDownload,
+                  disableDownload
+                )}
                 {/* {hoverButton(1, 'Print', SVGS.Download)} */}
                 {userType === 'CFA' ? (
                   <>
