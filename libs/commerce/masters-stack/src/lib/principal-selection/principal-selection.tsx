@@ -4,7 +4,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigate, useLocation } from 'react-router-dom';
 import _ from 'lodash';
 import PrincipalCard from './principal-card/principal-card';
-import PendingInvite from './pending-invite/pending-invite';
+import { PendingInvite } from '@zonofi/seller-components';
 import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
@@ -147,16 +147,18 @@ export const PrincipalSelectionScreen = () => {
           pendingInvites?.map((x, index) => {
             return (
               <React.Fragment key={index}>
-                <PendingInvite
-                  principalName={x?.senderWorkspace?.spaceName}
-                  setModalVisible={(id) => {
-                    setPendingInvites(
-                      pendingInvites.filter((x) => x.id !== id)
-                    );
-                  }}
-                  selectedId={x.id}
-                  inviteSuccess={inviteSuccess}
-                />
+                <View style={{ margin: 12 }}>
+                  <PendingInvite
+                    principalName={x?.senderWorkspace?.spaceName}
+                    setModalVisible={(id) => {
+                      setPendingInvites(
+                        pendingInvites.filter((x) => x.id !== id)
+                      );
+                    }}
+                    selectedId={x.id}
+                    inviteSuccess={inviteSuccess}
+                  />
+                </View>
                 <View
                   style={{
                     width: '98.5%',
