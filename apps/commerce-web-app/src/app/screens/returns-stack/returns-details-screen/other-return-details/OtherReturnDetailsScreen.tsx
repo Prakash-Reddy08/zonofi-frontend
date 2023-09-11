@@ -161,6 +161,7 @@ export const OtherReturnDetailsScreen: React.FC<
       style={{ flex: 1, marginHorizontal: 10 }}
     >
       <ReturnDetailsHeader
+        skuCount={returnDetails?.skucount}
         id={returnDetails?.id}
         isEdit={isEdit}
         setIsEdit={setIsEdit}
