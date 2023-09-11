@@ -495,6 +495,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         updateDetails={updateDetails}
         updateLines={updateLines}
         userType={returnDetails?.userType}
+        getReturnDetails={getReturnDetails}
       />
       <ReturnDetailsSummary
         status={returnDetails?.status || 'DRAFT'}
