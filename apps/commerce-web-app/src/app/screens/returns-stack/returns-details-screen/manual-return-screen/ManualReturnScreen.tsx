@@ -479,6 +479,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   return (
     <View style={styles.container}>
       <ReturnDetailsHeader
+        skuCount={returnDetails?.skucount}
         id={returnDetails?.id}
         status={returnDetails?.status || 'DRAFT'}
         isEdit={isEdit}
