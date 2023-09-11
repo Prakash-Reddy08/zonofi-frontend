@@ -435,7 +435,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       </>
     );
 
-    switch (user) {
+    switch (loggeInUserType) {
       case 'cfa':
         switch (status) {
           case 'DRAFT':
