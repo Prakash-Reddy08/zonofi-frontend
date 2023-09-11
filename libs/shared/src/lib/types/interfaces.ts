@@ -149,7 +149,12 @@ export type TrackPOColumnKey =
   | 'invoicedValue'
   | 'orderedBy';
 
-export type TeamInvitesColumnKey = 'user' | 'role' | 'divisionsCFALocation' | 'status';
+export type CustomerTeamInvitesColumnKey = 'user' | 'role' | 'status';
+
+export type CFATeamInvitesColumnKey =  'user' | 'role' | 'divisionsCFALocation' | 'status';
+
+export type PrincipalTeamInvitesColumnKey =   'user' | 'role' | 'divisionsCFALocation' | 'status';
+
 
 export type PrincipalOrdersColumnKey =
   | 'orderNo'
@@ -472,7 +477,9 @@ export type TableKey =
   | 'customerReturnDetails'
   | 'customerDraftReturn'
   | 'customerManualReturn'
-  | 'teamInvites'
+  | 'principalTeamInvites'
+  | 'customerTeamInvites'
+  | 'cfaTeamInvites'
   | 'ledger'
   | 'returnsDraft'
   | 'invoices'

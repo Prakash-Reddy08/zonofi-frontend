@@ -12,13 +12,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TeamInvitesHeader } from './TeamInvitesHeader';
 import { TeamInvitesList } from './TeamInviteList';
+import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 interface TeamInvitesProps {}
 
 export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const [searchInput, setSearchInput] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const columnConfig = useAppSelector(getConfigByTableKey('teamInvites'));
+  const columnConfig = UseTableConfigSelector('TeamInvites');
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyFilterTeamMembersListQuery();
@@ -91,7 +92,6 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           setSearchInput={setSearchInput}
           userCount={teamMembersResponse?.data?.length ?? 0}
           handleKeyDown={handleKeyDown}
-          fetchTeams={fetchTeams}
           // temMemberId={}
           handleSearchInput={() => {
             setSearchInput('');

@@ -9,19 +9,19 @@ import React, { useContext } from 'react';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
 import { Modal } from 'react-native';
-import { TeamMember } from '@zonofi/seller-rtk-store';
+import { TeamMember, UserType } from '@zonofi/seller-rtk-store';
 import { TeamMembersDetails } from './TeamMemberDetails';
 import { Divisions } from './Divisions';
 import { CFA } from './CFA';
 import { RolesAndAccess } from './RolesAndAccess';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ToastObj } from './TeamInviteList';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface TeamMemberDetailsDrawerProps {
   open: boolean;
   onClose: () => void;
   teamMember: TeamMember;
-  fetchTeams: () => void;
   selectedTab: number;
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
   setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
@@ -34,7 +34,6 @@ export const TeamMemberDetailsDrawer: React.FC<
   open,
   onClose,
   teamMember,
-  fetchTeams,
   selectedTab,
   setSelectedTab,
   setToastMessage,
@@ -42,6 +41,7 @@ export const TeamMemberDetailsDrawer: React.FC<
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const userType = useGetLoggedInUserType();
 
   const closeDrawer = () => {
     setSelectedTab(0);
@@ -60,12 +60,10 @@ export const TeamMemberDetailsDrawer: React.FC<
       ),
       tabView: (
         <TeamMembersDetails
-          fetchTeams={fetchTeams}
           teamMember={teamMember}
           setToastMessage={setToastMessage}
           setToast={setToast}
           closeDrawer={() => {
-            fetchTeams();
             closeDrawer();
           }}
         />
@@ -93,7 +91,6 @@ export const TeamMemberDetailsDrawer: React.FC<
           setToastMessage={setToastMessage}
           setToast={setToast}
           closeDrawer={() => {
-            fetchTeams();
             closeDrawer();
           }}
         />
@@ -146,7 +143,6 @@ export const TeamMemberDetailsDrawer: React.FC<
           setToastMessage={setToastMessage}
           setToast={setToast}
           closeDrawer={() => {
-            fetchTeams();
             closeDrawer();
           }}
         />
@@ -158,6 +154,12 @@ export const TeamMemberDetailsDrawer: React.FC<
     teamMember?.userType === 'CFA'
       ? [tabs[0], tabs[3], tabs[2]]
       : [tabs[0], tabs[1], tabs[2]];
+
+  const filteredList =
+    userType === 'distributor' || teamMember?.userType === UserType.MEMBER
+      ? [tabs[0], tabs[2]]
+      : tabsList;
+
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -177,7 +179,7 @@ export const TeamMemberDetailsDrawer: React.FC<
           onClose={closeDrawer}
         />
         <TabNavigator
-          TabList={tabsList}
+          TabList={filteredList}
           setSelectedTab={setSelectedTab}
           selectedTab={selectedTab}
         />
