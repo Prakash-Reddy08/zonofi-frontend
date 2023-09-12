@@ -93,7 +93,19 @@ export const OtherReturnDetailsScreen: React.FC<
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] =
     useState<CreateReturnData[]>(returnLines);
-  const columnsConfigKey = returnDetails?.status === 'CREDIT_NOTE_GENERATED' ? 'ReturnNoteGenerated' : 'ReturnDetails'
+
+  const getColumnKey = (status) => {
+      switch (status){
+       case 'CREDIT_NOTE_GENERATED': 
+        return `Return${returnDetails?.status}`
+        case 'ACKNOWLEDGED_BY_COMPANY': 
+        return `Return${returnDetails?.status}` 
+       default: 
+        return 'ReturnDetails'
+      }
+     }
+     
+  const columnsConfigKey = getColumnKey(returnDetails?.status)
   const columnConfig = UseTableConfigSelector(columnsConfigKey); 
   const appliedFilters = useAppSelector(getAppliedFilters);
 
