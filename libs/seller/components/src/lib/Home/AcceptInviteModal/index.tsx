@@ -1,16 +1,35 @@
 import { Modal } from '@zonofi/shared';
-import React from 'react';
+import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { InviteDetails } from './InviteDetails';
+import { InviteSuccess } from './InviteSuccess';
+import { InviteVerifyContact } from './InviteVerifyContact';
 
-interface AcceptInviteModalProps {}
+interface AcceptInviteModalProps {
+  setModalActive: (value: boolean) => void;
+}
 
-export const AcceptInviteModal: React.FC<AcceptInviteModalProps> = ({}) => {
+export const AcceptInviteModal: React.FC<AcceptInviteModalProps> = ({
+  setModalActive,
+}) => {
+  const [connected, setConnected] = useState(false);
+  const [verifyContact, setVerifyContact] = useState(false);
   return (
     <Modal
       open={true}
-      onClickClose={() => {}}
-      modalContent={<InviteDetails />}
+      onClickClose={() => setModalActive(false)}
+      modalContent={
+        connected ? (
+          <InviteSuccess />
+        ) : verifyContact ? (
+          <InviteVerifyContact setConnected={setConnected} />
+        ) : (
+          <InviteDetails
+            setConnected={setConnected}
+            setVerifyContact={setVerifyContact}
+          />
+        )
+      }
       customModalStyle={{
         width: '30%',
         padding: 60,
