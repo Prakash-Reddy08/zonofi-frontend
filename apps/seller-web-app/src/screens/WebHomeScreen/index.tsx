@@ -1,43 +1,60 @@
-import React, { Fragment } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text } from 'react-native';
+import { FlatList, StyleSheet, Text } from 'react-native';
 import { View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { TopHeader } from './TopHeader';
 import { CustomerInfoHeader } from './CustomerInfoHeader';
 import { PendingInvite } from '@zonofi/seller-components';
 import { PrincipalCard } from './PrincipalCard';
-
-const mockInvite = [
-  {
-    id: '123',
-    senderWorkspace: {
-      spaceName: 'Sridhar',
-    },
-  },
-  {
-    id: '234123413',
-    senderWorkspace: {
-      spaceName: 'Zono India',
-    },
-  },
-  {
-    id: '54321',
-    senderWorkspace: {
-      spaceName: 'Ashraf',
-    },
-  },
-  {
-    id: 'afadfa',
-    senderWorkspace: {
-      spaceName: 'Vinay',
-    },
-  },
-];
+import {
+  PrincipalInvite,
+  getLinkedWorkspaces,
+  getSelectedPrincipal,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetCustomerSummaryQuery,
+  useLazyGetPrincipalInviteQuery,
+} from '@zonofi/seller-rtk-store';
 
 export const WebHomeScreen = () => {
   const { theme } = useContext(ThemeContext);
+  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchCustomerSummary, customerSummaryResponse] =
+    useLazyGetCustomerSummaryQuery();
+    const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
+    useLazyGetPrincipalInviteQuery();
+  const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
+
+  const inviteSuccess = (id: string) => {
+    const newList = pendingInvites.filter((x) => x.id !== id);
+    setPendingInvites(newList);
+  };
+
+  useEffect(() => {
+    fetchPrincipalInvites();
+
+    fetchCustomerSummary({
+      customerWorkspaceId: workspaceId,
+      principalWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? '',
+    });
+  }, []);
+
+  useEffect(() => {
+    if (
+      fetchPrincipalInvitesResponse?.isSuccess &&
+      fetchPrincipalInvitesResponse?.data
+    ) {
+      const principalInvite = fetchPrincipalInvitesResponse?.data?.filter((i) =>
+        ['P', 'N', 'pending'].includes(i.status)
+      );
+      setPendingInvites(principalInvite);
+    }
+  }, [fetchPrincipalInvitesResponse]);
+  
   return (
     <LinearGradient
       colors={Object.values(theme.linearGradient)}
@@ -51,34 +68,50 @@ export const WebHomeScreen = () => {
       <View style={[styles.gap20, { flex: 1, marginTop: 30 }]}>
         <TopHeader />
         <CustomerInfoHeader />
+        {pendingInvites.length ? (
+          <FlatList
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            data={pendingInvites}
+            style={{ minHeight: 80, maxHeight: 90 }}
+            renderItem={({ item, index }) => {
+              return (
+                <View key={index} style={{ paddingRight: 10 }}>
+                  <PendingInvite
+                     principalName={item?.senderWorkspace?.spaceName}
+                     setModalVisible={(id) => {
+                       setPendingInvites(
+                         pendingInvites.filter((x) => x.id !== id)
+                       );
+                     }}
+                     selectedId={item.id}
+                     inviteSuccess={inviteSuccess}
+                  />
+                </View>
+              );
+            }}
+          />
+        ) : null}
+        <Text style={[{ ...theme.fontConfig.semiBold, fontSize: 20 }]}>
+          {' '}
+          Connected Principals ({linkedWorkspaces.length ?? 0}){' '}
+        </Text>
         <FlatList
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          data={mockInvite}
-          ListFooterComponent={
-            <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-              <Text>Footer</Text>
-            </View>
-          }
-          style={{ maxHeight: 80 }}
-          renderItem={({ item, index }) => {
+          numColumns={3}
+          columnWrapperStyle={styles.gap20}
+          contentContainerStyle={styles.gap20}
+          data={linkedWorkspaces}
+          renderItem={({ item }) => {
             return (
-              <View key={index} style={{ paddingRight: 10 }}>
-                <PendingInvite
-                  principalName={item?.senderWorkspace?.spaceName}
-                  setModalVisible={() => {}}
-                  selectedId={item.id}
-                  inviteSuccess={() => {}}
-                />
-              </View>
+              <PrincipalCard
+                principal={item}
+                customerSummary={customerSummaryResponse?.data?.find(
+                  (x) => x?.workspaceId === item?.principalWorkspaceId
+                )}
+              />
             );
           }}
         />
-        <Text style={[{ ...theme.fontConfig.semiBold, fontSize: 20 }]}>
-          {' '}
-          Connected Principals (6){' '}
-        </Text>
-      <PrincipalCard />
       </View>
     </LinearGradient>
   );

@@ -40,7 +40,7 @@ export const TopHeader = () => {
             type={'material-community'}
             name={'bell-outline'}
             size={32}
-            color={colors.chineseWhite.color}
+            color={colors.gray.primary}
           />
         </View>
         <Image
