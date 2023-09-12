@@ -120,12 +120,6 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
-      <Button
-        title="done"
-        onPress={() => {
-          inputRef.current.onBlur();
-        }}
-      />
       <View style={[globalStyles.flexColAlCenterJcCenter]}>
         <SVGS.PharmarackVertical />
         <Text
