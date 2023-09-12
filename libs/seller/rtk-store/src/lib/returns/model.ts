@@ -146,6 +146,7 @@ export interface CreateReturnData {
     sku: string;
     name: string;
   };
+  erpOrderNumber?: string;
   selectedInvoice?: InvoiceLine;
   quantity: number;
   deleted: boolean;

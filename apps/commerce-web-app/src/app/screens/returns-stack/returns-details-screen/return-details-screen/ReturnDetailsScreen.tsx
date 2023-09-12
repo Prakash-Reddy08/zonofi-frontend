@@ -133,6 +133,7 @@ export const ReturnDetailScreen: React.FC = () => {
         returnOrderCreditNote: {
           ...x?.returnOrderCreditNote
         },
+        erpOrderNumber: x?.erpOrderNumber,
         productVariant: productVariant,
         quantity: x?.quantity,
         deleted: false,
