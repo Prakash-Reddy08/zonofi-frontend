@@ -1,0 +1,548 @@
+import { CartButton } from '@zonofi/seller-design-system';
+import {
+  CustomerSummaryResponse,
+  Principal,
+  dispatch,
+  updateHeaderVisible,
+  updateSelectedPrincipal,
+  useGetCustomerInvoicesMutation,
+  useLazyListCartQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  ALL_ROUTES,
+  Avatar,
+  Button,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  Theme,
+  ThemeContext,
+  colors,
+  getFormattedAmount,
+} from '@zonofi/shared';
+import moment from 'moment';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { IconType } from 'react-native-easy-icon/src/Icon';
+import LinearGradient from 'react-native-linear-gradient';
+import { useNavigate } from 'react-router-dom';
+import Popup from 'reactjs-popup';
+interface Props {
+  principal: Principal;
+  customerSummary: CustomerSummaryResponse;
+}
+interface MiniCard {
+  name: string;
+  key: number;
+  count: number;
+  navigate: () => void;
+  theme: Theme;
+}
+const defaultDateRange = {
+  startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+  endDate: new Date(moment().format('YYYY-MM-DD')),
+};
+
+const MiniCard: React.FC<MiniCard> = ({
+  name,
+  key,
+  count,
+  navigate,
+  theme,
+}) => {
+  const [isHovered, setIsHovered] = useState(false);
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+  };
+  return (
+    <TouchableOpacity
+      key={key}
+      activeOpacity={1}
+      style={[styles.miniCard, isHovered && styles.hoverMiniCard]}
+      onFocus={handleMouseEnter}
+      onBlur={handleMouseLeave}
+      onPress={navigate}
+    >
+      <View style={{ width: '70%' }}>
+        <Text style={{ ...theme.fontConfig.semiBold, fontSize: 12 }}>
+          {count}
+        </Text>
+        <Text
+          style={{
+            fontSize: 10,
+            paddingTop: 5,
+            color: isHovered ? colors.steelBlue.color : colors.gray.primary,
+            textDecorationLine: isHovered ? 'underline' : 'none',
+          }}
+        >
+          {name}
+        </Text>
+      </View>
+      <Icon
+        type={'antdesign'}
+        name={'filetext1'}
+        color={colors.grey.color}
+        size={16}
+      />
+    </TouchableOpacity>
+  );
+};
+
+export const PrincipalCard: React.FC<Props> = ({
+  principal,
+  customerSummary,
+}) => {
+  const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
+  const [fetchListCart, responseListCart] = useLazyListCartQuery();
+  const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
+
+  const ledgerClosingBalance = useMemo(() => summaryResponse.data?.customers?.[0]?.closingBalance ?? 0, [summaryResponse])
+  
+  useEffect(() => {
+    fetchListCart({
+      workspaceId: principal.principalWorkspaceId ?? '',
+      body: {
+        customerId: principal.inviteId ?? '',
+        includeActiveOrders: true,
+        includeSummary: true,
+      },
+    });
+
+    fetchSummary({
+      sellerWorkspaceId: principal.principalWorkspaceId,
+      inviteId: principal.inviteId,
+      startDate: moment(defaultDateRange.startDate).format('YYYY-MM-DD'),
+      endDate: moment(defaultDateRange.endDate).format('YYYY-MM-DD'),
+    });
+  }, []);
+
+  const updateSelectedPrincipalData = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        customerName: principal.spaceName,
+        id: principal.id,
+        inviteId: principal.inviteId,
+        principalWorkspaceId: principal.principalWorkspaceId,
+        spaceName: principal.spaceName,
+        workspaceId: principal?.clientWorkspaceId,
+      })
+    );
+  };
+
+  const navigateToPrincipalScreen = (screen: string, state: object = {}) => {
+    updateSelectedPrincipalData();
+    switch (screen) {
+      case 'Orders':
+        navigate(
+          CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(principal.spaceName),
+          {
+            state,
+          }
+        );
+        break;
+      case 'Schemes':
+        navigate(
+          CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.method(principal.spaceName),
+          state
+        );
+        break;
+      case 'Ledgers':
+        navigate(
+          CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.method(principal.spaceName),
+          state
+        );
+        break;
+      case 'Products':
+        navigate(
+          CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(
+            principal.spaceName
+          ),
+          state
+        );
+        break;
+      case 'Returns':
+        navigate(
+          CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(principal.spaceName),
+          state
+        );
+        break;
+      case 'Manual Order':
+        navigate(
+          CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(principal.spaceName),
+          state
+        );
+        break;
+      case 'Upload Order':
+        navigate(
+          CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(principal.spaceName),
+          state
+        );
+        break;
+      case 'Recommended Order':
+        navigate(
+          CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(
+            principal.spaceName
+          ),
+          state
+        );
+        break;
+      case 'Invoices': 
+        navigate(ALL_ROUTES.INVOICES_LIST_COMMERCE.method(principal.spaceName), state)
+        break;
+      default:
+        break;
+    }
+  };
+
+  const goToUploadOrder = () => {
+    dispatch(updateHeaderVisible(false));
+    navigateToPrincipalScreen('Upload Order');
+  };
+  const goToProductsPage = () => {
+    dispatch(updateHeaderVisible(false));
+    navigateToPrincipalScreen('Manual Order');
+  };
+
+  const goToRecommendedProducts = () => {
+    navigateToPrincipalScreen('Recommended Order', {
+      state: { selectedTab: 1 },
+    });
+  };
+  const createOrderDropDownList = [
+    {
+      name: 'Search and Add Products',
+      navigate: goToProductsPage,
+      iconType: 'antdesign',
+      iconName: 'search1',
+    },
+    {
+      name: 'Upload File',
+      navigate: goToUploadOrder,
+      iconType: 'antdesign',
+      iconName: 'upload',
+    },
+    {
+      name: 'Recommended Orders',
+      navigate: goToRecommendedProducts,
+      iconType: 'antdesign',
+      iconName: 'search1',
+    },
+  ];
+  const popupContent = (
+    <View
+      style={{
+        backgroundColor: theme.dropDown.background,
+        borderWidth: 1,
+        borderColor: colors.chineseWhite.primary,
+        borderRadius: 6,
+        borderStyle: 'solid',
+        zIndex: 99999,
+      }}
+    >
+      {createOrderDropDownList.map((listItem, index) => (
+        <TouchableOpacity
+          key={index}
+          onPress={listItem.navigate}
+          style={styles.popupRow}
+        >
+          <Icon
+            type={listItem.iconType as IconType}
+            name={listItem.iconName}
+            color={theme.text.primary}
+            size={16}
+          />
+          <Text
+            style={{
+              color: theme.text.primary,
+              ...theme.fontConfig.regular,
+              paddingLeft: 8,
+              fontSize: 16,
+            }}
+          >
+            {listItem.name}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+
+  const onCardPress = () => {
+    updateSelectedPrincipalData();
+    // dispatch(updateActivePOOrder(responseListCart.data));
+  };
+  const createOrderButton = () => {
+    return (
+      <Popup
+        trigger={
+          <View style={{ width: '40%' }}>
+            <LinearGradient
+              colors={Object.values(theme.gradientFilter)}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: 4,
+                justifyContent: 'center',
+                borderColor: '#4481B433',
+                borderWidth: 1,
+                // @ts-ignore
+                cursor: 'pointer',
+              }}
+            >
+              <Text
+                style={[
+                  {
+                    fontSize: 16,
+                    textAlign: 'center',
+                  },
+                  {
+                    ...theme.fontConfig.bold,
+                    color: colors.zonoWhite.color,
+                  },
+                ]}
+              >
+                Place Order
+              </Text>
+            </LinearGradient>
+          </View>
+        }
+        on="click"
+      >
+        {popupContent}
+      </Popup>
+    );
+  };
+  return (
+    <View style={styles.container}>
+      <View
+        style={[
+          styles.flexRow,
+          styles.justifyContentBetween,
+          styles.padHorizontal10,
+          { height: '25%' },
+        ]}
+      >
+        <View style={[styles.flexRow, { width: '60%' }]}>
+          {principal.profilePic?.length > 0 ? (
+            <Image
+              source={{ uri: principal?.profilePic }}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 30,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            />
+          ) : (
+            <Avatar title={principal.spaceName} size={40} />
+          )}
+          <Text
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontSize: 20,
+              paddingLeft: 10,
+            }}
+          >
+            {principal.spaceName}
+          </Text>
+        </View>
+        <View
+          style={[styles.flexRow, { justifyContent: 'flex-end', width: '30%' }]}
+        >
+          {/* cart icon */}
+          <CartButton
+            onPressHandle={onCardPress}
+            summary={responseListCart.data?.summary}
+            isLoading={
+              responseListCart.isLoading || responseListCart.isFetching
+            }
+            activePOFilesCount={responseListCart.data?.files.length}
+          />
+        </View>
+      </View>
+      {/* ledger strip */}
+      <View style={styles.ledgerStrip}>
+        <View style={styles.flexRow}>
+          <Text
+            style={{
+              ...theme.fontConfig.regular,
+              color: colors.eerieBlack.teritiary,
+              fontSize: 16,
+            }}
+          >
+            {ledgerClosingBalance < 0
+              ? 'To Receive'
+              : 'To Pay'}
+            :{' '}
+          </Text>
+          <Text
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: colors.persianRed.color,
+              fontSize: 16,
+            }}
+          >
+            {getFormattedAmount(
+              Math.abs(ledgerClosingBalance)
+            )}
+          </Text>
+        </View>
+        <TouchableOpacity onPress={() => navigateToPrincipalScreen('Ledgers')}>
+          <Text style={styles.linkText}> View Ledger</Text>
+        </TouchableOpacity>
+      </View>
+      <View
+        style={[
+          styles.justifyContentBetween,
+          styles.padding20,
+          { height: '60%' },
+        ]}
+      >
+        <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
+          {[
+            {
+              name: 'Order Placed',
+              navigate: () => {
+                navigateToPrincipalScreen('Orders');
+              },
+              count: customerSummary?.totalOrders ?? 0,
+            },
+            {
+              name: 'Credit Notes Issued',
+              navigate: () => {
+                navigateToPrincipalScreen('Ledgers');
+              },
+              count: 12,
+            },
+            {
+              name: 'Active Schemes',
+              navigate: () => {
+                navigateToPrincipalScreen('Schemes');
+              },
+              count: 12,
+            },
+          ].map((item, index) => (
+            <MiniCard
+              name={item.name}
+              key={index}
+              count={item.count}
+              navigate={item.navigate}
+              theme={theme}
+            />
+          ))}
+        </View>
+        {/* bottom button */}
+        <View
+          style={[styles.flexRow, styles.justifyContentBetween, { height: 40 }]}
+        >
+          <Button
+            onPress={() => navigateToPrincipalScreen('Invoices')}
+            variant={'plain'}
+            text={'View Invoices'}
+            gradientColors={Object.values(theme.gradientFilter)}
+            plainColor={colors.zonoWhite.color}
+            outerStyle={{ width: '40%' }}
+            style={{
+              width: '100%',
+              height: '100%',
+              borderRadius: 4,
+              justifyContent: 'center',
+              borderColor: '#4481B433',
+              borderWidth: 1,
+            }}
+            textStyle={[
+              {
+                fontSize: 16,
+                textAlign: 'center',
+              },
+              {
+                ...theme.fontConfig.bold,
+                color: colors.steelBlue.color,
+              },
+            ]}
+          />
+          {createOrderButton()}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  flexRow: {
+    flexDirection: 'row',
+  },
+  justifyContentBetween: {
+    justifyContent: 'space-between',
+  },
+  alignCenter: {
+    alignItems: 'center',
+  },
+  padHorizontal10: {
+    paddingHorizontal: 10,
+  },
+  padding20: {
+    padding: 20,
+  },
+  container: {
+    width: '30%',
+    height: 300,
+    paddingTop: 20,
+    backgroundColor: colors.zonoWhite.color,
+    borderWidth: 1,
+    borderColor: '#C9CCD6CC',
+    borderRadius: 8,
+  },
+  ledgerStrip: {
+    flexDirection: 'row',
+    paddingHorizontal: 10,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    height: '15%',
+    backgroundColor: colors.lightGoldenrodYellow.color,
+  },
+  ledgerNumber: {
+    height: 16,
+    color: colors.persianRed.color,
+  },
+  linkText: {
+    fontSize: 16,
+    textDecorationLine: 'underline',
+    color: colors.steelBlue.color,
+  },
+  miniCard: {
+    width: 110,
+    height: 70,
+    padding: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#DFE0E080',
+    borderWidth: 1,
+    borderRadius: 4,
+    shadowColor: '#000000',
+    shadowOpacity: 0.14,
+    shadowRadius: 6,
+  },
+  hoverMiniCard: {
+    borderColor: '#4481B480',
+  },
+  popupRow: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+});

@@ -113,3 +113,21 @@ export interface GetBilledOrderLineCountByNumber {
   invoiceAmount: number;
   invoiceDate: string;
 }
+
+export interface CumulativeOrderResponse {
+  totalOrders: string;
+  totalOrderedAmount: string;
+}
+
+export interface CumulativeOrderRequest {
+  workspaceId: string;
+  body: {
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export interface CumulativeReturnResponse {
+  totalReturns: string;
+  totalReturnAmount: string;
+}

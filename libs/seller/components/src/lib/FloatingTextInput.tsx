@@ -47,6 +47,8 @@ interface FloatingTextInputProps {
   deleteFile?: () => void;
   placeHolderText?: string;
   secureTextEntry?: boolean;
+  isEmail?: boolean;
+  setErrorMessage?: (val: string) => void;
 }
 
 export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
@@ -77,6 +79,8 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   deleteFile,
   placeHolderText,
   secureTextEntry,
+  isEmail,
+  setErrorMessage
 }) => {
   const position = useRef(
     new Animated.Value(value || isMobileNumber ? 1 : 0)
@@ -100,6 +104,17 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
     }
   }, [value]);
 
+  const validateEmail = (email) => {
+    const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
+    return emailPattern.test(email);
+  };
+
+  const handleEmailValidation = () => {
+    if (!validateEmail(value)) {
+      setErrorMessage('Please enter a valid email.');
+    }
+  };
+
   const handleFocus = () => {
     if (!isFieldActive) {
       setIsFieldActive(true);
@@ -117,6 +132,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   };
 
   const handleBlur = () => {
+    isEmail && handleEmailValidation()
     if (isFieldActive && !value && !isMobileNumber) {
       setIsFieldActive(false);
       Animated.timing(position, {

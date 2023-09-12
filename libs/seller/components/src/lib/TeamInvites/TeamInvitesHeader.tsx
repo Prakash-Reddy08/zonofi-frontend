@@ -19,7 +19,7 @@ import FloatingTextInput from '../FloatingTextInput';
 import SelectDropDown from '../Settings/selectDropDown';
 import _ from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { getTag } from './TeamInviteList';
+import { ToastObj, getTag } from './TeamInviteList';
 import {
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
@@ -30,14 +30,13 @@ import {
   getWorkspace,
 } from '@zonofi/seller-rtk-store';
 
-import { Toast } from '@zonofi/seller-design-system';
+import { Toast, ToastType } from '@zonofi/seller-design-system';
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
   userCount: number;
   handleKeyDown: () => void;
   handleSearchInput: () => void;
   searchInput: string;
-  fetchTeams: () => void;
 }
 interface TeamDetails {
   fullName: string;
@@ -54,7 +53,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   userCount,
   handleSearchInput,
   searchInput,
-  fetchTeams,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -75,6 +73,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   // const userTypeOptions = ['CFA', 'Sales', 'Member'];
   const userTypeOptions = ['CFA', 'Member'];
   const userTypesOpt = ['Member (Default)'];
+  const [toastMessage, setToastMessage] = useState<ToastObj>();
 
   const [divisionsDropDownShown, setDivisionsDropDownShown] = useState(false);
   const [CFADropDownShown, setCFADropDownShown] = useState(false);
@@ -90,6 +89,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [CFASearchInput, setCFASearchInput] = useState('');
   const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
   const [fetchCFA, CFAResponse] = useLazyGetAllLocationsQuery();
+  const [emailError, setEmailError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
 
   const inputRef = useRef(null) as any;
   const popupRef = useRef() as any;
@@ -175,6 +176,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     }
   }, [teamDetails]);
 
+
+
   useEffect(() => {
     if (
       !roleDropDownShown &&
@@ -202,9 +205,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             ? 'Member'
             : teamDetails?.type,
         roleIds: roles,
-        divisionIds:
-          teamDetails?.type === userTypeOptions[1] ? selectedDivisions : [],
-        CFAIds: teamDetails?.type === userTypeOptions[0] ? selectedCFAS : [],
+        divisionIds: teamDetails?.type === 'Sales' ? selectedDivisions : [],
+        CFAIds: teamDetails?.type === 'CFA' ? selectedCFAS : [],
         teamMemberDetails: {
           employeeName: teamDetails?.fullName,
           employeeCode: teamDetails?.employeeCode,
@@ -235,9 +237,27 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     ) {
       setSelectedDivisions([]);
       setSelectedCFAS([]);
-      fetchTeams();
       setPopupActive(true);
       setIsCreated(true);
+      setToastMessage({
+        title: ToastType.SUCCESS,
+        message: 'Created memeber successfully',
+      });
+    } else if (updateTeamMemberResponse?.error) {
+      setPopupActive(true);
+      setToastMessage({
+        title: ToastType.ERROR,
+        //@ts-ignore
+        message: updateTeamMemberResponse?.error?.data?.message,
+      });
+      //@ts-ignore
+      if (updateTeamMemberResponse?.error?.data?.message?.includes('phone')) {
+        setPhoneError('phone number already exist');
+      } else if (
+        //@ts-ignore
+        updateTeamMemberResponse?.error?.data?.message?.includes('email')
+      )
+        setEmailError('email ID already exist');
     }
   }, [updateTeamMemberResponse]);
 
@@ -298,13 +318,28 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     setSelectedItems
   ) => (
     <View style={[styles.border, { borderColor: '#29346280' }]}>
+      <Text
+        style={{
+          fontSize: 14,
+          color: theme.text.primary,
+          marginTop: -12,
+          position: 'absolute',
+          backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
+          top: 0,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          paddingHorizontal: 2,
+        }}
+      >
+        {title}
+      </Text>
       <ScrollView
         showsHorizontalScrollIndicator={true}
         keyboardShouldPersistTaps="always"
         contentContainerStyle={{
           flexDirection: 'row',
           flexWrap: 'wrap',
-          height: 50,
+          height: 'auto',
+          maxHeight: 50,
           width: 414,
         }}
         scrollEnabled={true}
@@ -323,7 +358,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       </ScrollView>
       <SelectDropDown
         data={dropDownList ?? []}
-        title={title}
+        title={''}
         containerStyles={[
           styles.selectContainerStyle,
           {
@@ -367,8 +402,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           );
         }}
         labelStyles={{
-          marginTop: -105,
+          marginTop: -46,
           zIndex: 2,
+          top: 0,
+          position: 'absolute',
         }}
         changeSelected={(v: string) => {
           setSelectedItem(v);
@@ -377,7 +414,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               ? divisionsResponse?.data?.divisions?.find((x) => x.name === v)
               : CFAResponse?.data?.cfas?.find((x) => x.supplierName === v);
           const isValueIncludes = itemList.some((x) => x[key] === v);
-          console.log('validate', isValueIncludes, item, v);
           if (!isValueIncludes) {
             setItemList([...itemList, { id: item?.id, [key]: v }]);
           }
@@ -479,8 +515,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             backgroundColor: theme?.menu?.background,
             borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
             height:
-              teamDetails?.type === userTypeOptions[0] ||
-              teamDetails?.type === userTypeOptions[1]
+              teamDetails?.type === 'CFA' || teamDetails?.type === 'Sales'
                 ? 583
                 : 473,
           },
@@ -507,7 +542,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           >
             Get started by entering the team details you want to create.
           </Text>
-          <View style={styles.flexRow}>
+          <View style={[styles.flexRow, {marginBottom: phoneError?.length > 0 ? 8 : 0, marginTop: 8}]}>
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
@@ -539,13 +574,70 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-
+            <View style={[styles.flexColumn, { height: 'auto', marginBottom:phoneError?.length > 0 ? -10 : 0 }]}>
+              <FloatingTextInput
+                containerStyle={[
+                  styles.inputContainerStyle,
+                  {
+                    borderColor: theme.input.border,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+                placeholderTextstyle={[
+                  styles.placeholderTextstyle,
+                  {
+                    color: theme.input.placeHolder,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+                titleActiveColor="#9295a5"
+                titleInactiveColor="#9295a5"
+                textInputStyles={[
+                  styles.textInputStyle,
+                  { color: theme.text.primary },
+                ]}
+                // placeHolderText="Enter Mobile Number"
+                isMobileNumber
+                title="Mobile Number*"
+                disabled={false}
+                countryCode={'+91 '}
+                editable={true}
+                keyboardType="numeric"
+                value={teamDetails?.mobileNumber ?? ''}
+                onChangeText={(v) => {
+                  setPhoneError('');
+                  const phone = v.match(/\d+/g) || [];
+                  let number = phone[0] || '';
+                  if (number.length >= 10) {
+                    number = number.substring(0, 10);
+                  }
+                  setTeamDetails({ ...teamDetails, mobileNumber: number });
+                }}
+                titleActiveSize={14}
+                titleInActiveSize={18}
+              />
+              <Text
+                style={[
+                  styles.errorMessage,
+                  {
+                    color: colors.redLinearGradient.firstColor,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    marginTop: -5,
+                  },
+                ]}
+              >
+                {phoneError}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.flexColumn}>
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
                 {
                   borderColor: theme.input.border,
                   fontFamily: theme.fontConfig.regular.fontFamily,
+                  width: 414,
                 },
               ]}
               placeholderTextstyle={[
@@ -558,61 +650,36 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
+                theme2.fonts.regular,
                 styles.textInputStyle,
                 { color: theme.text.primary },
               ]}
-              // placeHolderText="Enter Mobile Number"
-              isMobileNumber
-              title="Mobile Number*"
-              disabled={false}
-              countryCode={'+91 '}
-              editable={true}
-              keyboardType="numeric"
-              value={teamDetails?.mobileNumber ?? ''}
+              // placeHolderText="Enter Email Address"
+              title="Email Address*"
+              setErrorMessage={setEmailError}
+              isEmail
+              value={teamDetails?.emailAdress ?? ''}
               onChangeText={(v) => {
-                const phone = v.match(/\d+/g) || [];
-                let number = phone[0] || '';
-                if (number.length >= 10) {
-                  number = number.substring(0, 10);
-                }
-                setTeamDetails({ ...teamDetails, mobileNumber: number });
+                setEmailError('');
+                setTeamDetails({ ...teamDetails, emailAdress: v });
               }}
               titleActiveSize={14}
               titleInActiveSize={18}
             />
+            <Text
+              style={[
+                styles.errorMessage,
+                {
+                  color: colors.redLinearGradient.firstColor,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  marginTop: -5,
+                },
+              ]}
+            >
+              {emailError}
+            </Text>
           </View>
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              {
-                borderColor: theme.input.border,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                width: 414,
-              },
-            ]}
-            placeholderTextstyle={[
-              styles.placeholderTextstyle,
-              {
-                color: theme.input.placeHolder,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              theme2.fonts.regular,
-              styles.textInputStyle,
-              { color: theme.text.primary },
-            ]}
-            // placeHolderText="Enter Email Address"
-            title="Email Address*"
-            value={teamDetails?.emailAdress ?? ''}
-            onChangeText={(v) =>
-              setTeamDetails({ ...teamDetails, emailAdress: v })
-            }
-            titleActiveSize={14}
-            titleInActiveSize={18}
-          />
+
           <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
@@ -657,10 +724,25 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           >
             Access
           </Text>
+          <Text
+            style={{
+              fontSize: 14,
+              color: theme.text.primary,
+              width: 40,
+              backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              paddingHorizontal: 2,
+              marginBottom: -20,
+              marginLeft: 12,
+              zIndex: 42000,
+            }}
+          >
+            Role*
+          </Text>
           <View style={styles.flexRow}>
             <SelectDropDown
               data={userRoleOptions}
-              title="Role*"
+              title=""
               containerStyles={[
                 styles.selectContainerStyle,
                 { marginTop: 20, marginRight: 18 },
@@ -698,7 +780,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               onOpen={() => setPopupActive(false)}
             />
           </View>
-          {teamDetails?.type === userTypeOptions[1] &&
+          {teamDetails?.type === 'Sales' &&
             renderCFADivisionSelector(
               'Select division name',
               divisions,
@@ -718,7 +800,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               setSelectedDivisions
             )}
 
-          {teamDetails?.type === userTypeOptions[0] &&
+          {teamDetails?.type === 'CFA' &&
             renderCFADivisionSelector(
               'Select CFA Location',
               CFA,
@@ -810,6 +892,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             </TouchableOpacity>
           )}
         </View>
+        <TouchableOpacity>
         <Popup
           ref={popupRef}
           trigger={
@@ -830,8 +913,11 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           }
           open={openModal}
           onOpen={() => setOpenModal(true)}
+          on={['click']}
           onClose={() => {
             setOpenModal(false);
+            setEmailError('')
+            setPhoneError('')
             if (isCreated) {
               setIsCreated(false);
               setTeamDetails({
@@ -850,13 +936,15 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         >
           {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
         </Popup>
+        </TouchableOpacity>
+        
       </View>
       <Toast
         open={toast}
         setToast={() => setToast(false)}
         showButton={false}
-        title={'SUCCESS'}
-        description={'Created memeber successfully'}
+        title={toastMessage?.title}
+        description={toastMessage?.message}
       />
     </View>
   );
@@ -977,5 +1065,8 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'column',
     justifyContent: 'space-between',
+  },
+  errorMessage: {
+    fontSize: 12,
   },
 });

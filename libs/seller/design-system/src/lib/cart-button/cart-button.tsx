@@ -36,6 +36,8 @@ export interface CartButtonProps {
   summary?: PoSummary;
   isLoading: boolean;
   tourRef?: MutableRefObject<any>;
+  onPressHandle?: () => void;
+  activePOFilesCount?: number;
 }
 
 const useGetIsUserPermitted = (permissions: any) => {
@@ -59,6 +61,8 @@ export const CartButton: React.FC<CartButtonProps> = ({
   summary,
   isLoading,
   tourRef,
+  onPressHandle,
+  activePOFilesCount,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const isUserPermitted = useGetIsUserPermitted(
@@ -70,12 +74,13 @@ export const CartButton: React.FC<CartButtonProps> = ({
   const selectedPrincipalName = useAppSelector(
     getPrincipalWorkspaceDetails
   ).spaceName;
-  const cartCount = activePOFiles?.length;
+  const cartCount = activePOFilesCount ?? activePOFiles?.length;
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef(null) as any;
 
   const onPress = () => {
+    onPressHandle && onPressHandle();
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updatePaginationKey(20));

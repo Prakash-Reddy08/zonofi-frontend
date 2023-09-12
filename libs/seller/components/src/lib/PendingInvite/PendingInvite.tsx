@@ -2,7 +2,6 @@ import React, { useContext } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-import { PNGS } from '@zonofi/commerce-design-system';
 import { ThemeContext,  Avatar  } from '@zonofi/shared';
 import {
   getPrincipalInvite,
@@ -54,7 +53,6 @@ export const PendingInvite: React.FC<InviteProps> = ({
           borderWidth: 1,
           borderStyle: 'solid',
           borderColor: theme.enableEdit ? theme.principalSelection.border : '#6BBE4D',
-          margin: 12,
         },
       ]}
     > 

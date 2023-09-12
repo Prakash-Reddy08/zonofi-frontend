@@ -6,6 +6,10 @@ import {
   LoadingSpinner,
   ThemeContext,
   colors,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -27,6 +31,7 @@ import {
   ReturnOrderLine,
   FetchReturnOrderDetailsResponse,
   updateSelectedCustomerDetails,
+  getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
@@ -35,6 +40,7 @@ import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { downloadReturnOrder } from '../download-return-order/download-return-order';
+import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
@@ -53,6 +59,7 @@ export interface ReturnDetailsHeaderProps {
   updateLines?: (val: ReturnOrderLine[]) => void;
   userType?: string;
   skuCount?: number;
+  getReturnDetails?: () => void;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -71,6 +78,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   skuCount,
   updateLines,
   userType,
+  getReturnDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -93,7 +101,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const [submitReturn, submitResponse] = useSubmitReturnByCustomerMutation();
   const [updateReturn, updateResponse] = useUpdateReturnMutation();
 
-  const disableDownload =  (loggeInUserType === 'principal' && status === 'SUBMITTED') || (loggeInUserType === 'distributor' && status === 'DRAFT') || !skuCount;
+  const disableDownload =
+    (loggeInUserType === 'principal' && status === 'SUBMITTED') ||
+    (loggeInUserType === 'distributor' && status === 'DRAFT') ||
+    !skuCount;
 
   const returnId = useMemo(
     () => createResponse?.data?.returnOrder?.id || id || 0,
@@ -317,18 +328,44 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     }
   }, [deleteResponse]);
 
+  const navigate = useNavigate();
+  const loggedInUserType = useGetLoggedInUserType();
+  const selectedPrincipalName = useAppSelector(
+    getPrincipalWorkspaceDetails
+  ).spaceName;
   useEffect(() => {
     if (createResponse.isSuccess && createResponse.data) {
       updateLines && updateLines(createResponse.data?.returnOrder?.lines);
       updateDetails && updateDetails(createResponse.data?.returnOrder);
       setIsEdit && setIsEdit(false);
+      const id = createResponse.data.returnOrder.id;
+      if (loggedInUserType === 'distributor') {
+        navigate(
+          CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_VIEW_DETAILS.method(
+            createResponse.data.returnOrder.id,
+            selectedPrincipalName
+          )
+        );
+      } else if (loggedInUserType === 'principal') {
+        navigate(
+          `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+            id
+          )}?customerId=${customerId}`
+        );
+      } else {
+        navigate(
+          `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+            id
+          )}?customerId=${customerId}`
+        );
+      }
     }
   }, [createResponse]);
 
   useEffect(() => {
     if (updateResponse.isSuccess && updateResponse.data) {
-      updateLines && updateLines(updateResponse.data?.returnOrder?.lines);
-      updateDetails && updateDetails(updateResponse.data?.returnOrder);
+      // updateLines && updateLines(updateResponse.data?.returnOrder?.lines);
+      // updateDetails && updateDetails(updateResponse.data?.returnOrder);
       setIsEdit && setIsEdit(false);
       dispatch(
         updateSelectedCustomerDetails({
@@ -336,6 +373,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           name: '',
         })
       );
+      getReturnDetails && getReturnDetails();
     }
   }, [updateResponse]);
 
@@ -344,7 +382,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     text: string,
     icon: string,
     onPress?: () => void,
-    disabled?: boolean,
+    disabled?: boolean
   ) => (
     <div
       style={{
@@ -472,7 +510,13 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
               )
             ) : (
               <>
-                {hoverButton(0, 'Download', SVGS.Download, onDownload, disableDownload)}
+                {hoverButton(
+                  0,
+                  'Download',
+                  SVGS.Download,
+                  onDownload,
+                  disableDownload
+                )}
                 {/* {hoverButton(1, 'Print', SVGS.Download)} */}
                 {userType === 'CFA' ? (
                   <>
