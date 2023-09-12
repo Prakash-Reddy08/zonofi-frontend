@@ -50,7 +50,7 @@
     "publish-communication-web-app:qa": "aws s3 cp dist/apps/communication-web-app/ s3://stage.app.zonoapp.com/apps/communication/ --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E3TX4YYDQVT0BP --paths \"/*\"",
     "publish-seller-web-app:prod": "aws s3 cp dist/apps/commerce-web-app/ s3://stagev2.app.zonoapp.com --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E1SIYFYKBW3N58 --paths /index.html",
     "publish-seller-web-app-pharma:qa": "aws s3 cp dist/apps/seller-web-app/ s3://app-qa.beta.pharmconnect.com --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E195SA12VR93Z2 --paths /index.html",
-    "publish-seller-web-app-pharma:uat": "aws s3 cp dist/apps/seller-web-app/ s3://app-uat.beta.pharmconnect.com --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2A47XSXT3Q3ZU --paths /index.html"
+    "publish-seller-web-app-pharma:uat": "aws s3 cp dist/apps/seller-web-app/ s3://app-uat.beta.pharmconnect.com --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2A47XSXT3Q3ZU --paths \"/*\""
   },
   "private": true,
   "dependencies": {
