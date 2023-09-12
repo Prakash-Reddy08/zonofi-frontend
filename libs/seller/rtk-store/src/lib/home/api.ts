@@ -6,6 +6,9 @@ import {
   Claim,
   OrderResponse,
   OrderRequest,
+  CumulativeOrderResponse,
+  CumulativeOrderRequest,
+  CumulativeReturnResponse,
 } from './model';
 
 export const homeApi = Api.injectEndpoints({
@@ -36,7 +39,7 @@ export const homeApi = Api.injectEndpoints({
     }),
     getLatestOrder: builder.query<OrderResponse, OrderRequest>({
       query(params: OrderRequest) {
-        const {workspaceId, ...otherParams}= params
+        const { workspaceId, ...otherParams } = params;
         return {
           url: `commerce-v2/orders/view/latest/${otherParams.sellerWorkspaceId}`,
           method: 'GET',
@@ -47,6 +50,30 @@ export const homeApi = Api.injectEndpoints({
         return responseData[0];
       },
     }),
+    getCumulativeOrders: builder.mutation<
+      CumulativeOrderResponse,
+      CumulativeOrderRequest
+    >({
+      query(arg) {
+        return {
+          url: `commerce-v2/orders/cumulative/${arg.workspaceId}`,
+          method: 'POST',
+          body: arg.body,
+        };
+      },
+    }),
+    getCumulativeReturns: builder.mutation<
+      CumulativeReturnResponse,
+      CumulativeOrderRequest
+    >({
+      query(arg) {
+        return {
+          url: `claims/return-orders/cumulative/${arg.workspaceId}`,
+          method: 'POST',
+          body: arg.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -54,4 +81,6 @@ export const {
   useLazyGetPrincipalLedgerBalanceQuery,
   useLazyGetLatestClaimQuery,
   useLazyGetLatestOrderQuery,
+  useGetCumulativeOrdersMutation,
+  useGetCumulativeReturnsMutation,
 } = homeApi;

@@ -66,3 +66,4 @@ export * from './Sales';
 export * from './onboarding-stack';
 export * from './CFA';
 export * from './AppSubscription';
+export * from './WebHomeScreen';
