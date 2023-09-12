@@ -479,6 +479,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   return (
     <View style={styles.container}>
       <ReturnDetailsHeader
+        skuCount={returnDetails?.skucount}
         id={returnDetails?.id}
         status={returnDetails?.status || 'DRAFT'}
         isEdit={isEdit}
@@ -494,6 +495,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         updateDetails={updateDetails}
         updateLines={updateLines}
         userType={returnDetails?.userType}
+        getReturnDetails={getReturnDetails}
       />
       <ReturnDetailsSummary
         status={returnDetails?.status || 'DRAFT'}
@@ -535,7 +537,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
             left={['search']}
-            right={['filter', 'calendar']}
+            right={[]}
             search={{
               custom: (
                 <CreateReturnSearch

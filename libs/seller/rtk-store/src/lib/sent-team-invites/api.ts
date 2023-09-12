@@ -49,6 +49,7 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         body: params,
       };
     },
+    invalidatesTags: ['TeamInvites']
   }),
     updateInviteStatus: builder.mutation<string, string>({
       query(id) {

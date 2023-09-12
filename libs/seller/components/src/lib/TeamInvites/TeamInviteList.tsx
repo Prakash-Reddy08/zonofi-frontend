@@ -21,6 +21,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useUpdateTeamMemberInviteMutation,
+  UserType
 } from '@zonofi/seller-rtk-store';
 
 interface TeamInvitesListProps {
@@ -139,7 +140,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [toast, setToast] = useState(false);
   const [toastMessage, setToastMessage] = useState<ToastObj>();
-  const [activeStatus, setActiveStatus] = useState('');
   React.useEffect(() => {
     if (toast) {
       setTimeout(() => setToast(false), 5000);
@@ -159,17 +159,16 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           title: ToastType.SUCCESS,
         });
         setToast(true);
-        fetchTeams();
+        // fetchTeams();
       } else if (actionType === ActionType.SUSPEND_ACCESS) {
         setToastMessage({
-          message:
-            activeStatus === InviteStatus.NOT_INVITED
-              ? 'Re-Activated member successfully'
-              : 'Suspended member successfully',
+          message: updateTeamResponse?.data?.teamMember?.invite?.isActive
+            ? 'Re-Activated member successfully'
+            : 'Suspended member successfully',
           title: ToastType.SUCCESS,
         });
         setToast(true);
-        fetchTeams();
+        // fetchTeams();
       }
     } else {
       if (actionType === ActionType.DELETE_USER) {
@@ -190,37 +189,40 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     }
   }, [updateTeamResponse]);
 
-  const renderStatus = (inviteStatus: InviteStatus, isActive: boolean) => {
-    if (isActive || inviteStatus === InviteStatus?.ACCEPT) {
-      return (
-        <Image
-          source={{ uri: Z_SVGS.Approval }}
-          style={{ height: 12, width: 12 }}
-        />
-      );
-    } else if (!isActive || inviteStatus === InviteStatus?.NOT_INVITED) {
-      return (
-        <Image
-          source={{ uri: Z_SVGS.PauseBotton }}
-          style={{ height: 12, width: 12 }}
-        />
-      );
-    } else {
-      return (
-        <Image
-          source={{ uri: Z_SVGS.SandTimer }}
-          style={{ height: 12, width: 12 }}
-        />
-      );
+  const renderStatus = (inviteStatus: InviteStatus) => {
+    switch (inviteStatus) {
+      case InviteStatus.ACCEPT:
+        return (
+          <Image
+            source={{ uri: Z_SVGS.Approval }}
+            style={{ height: 12, width: 12 }}
+          />
+        );
+      case InviteStatus.PENDING:
+        return (
+          <Image
+            source={{ uri: Z_SVGS.SandTimer }}
+            style={{ height: 12, width: 12 }}
+          />
+        );
+      case InviteStatus.NOT_INVITED:
+        return (
+          <Image
+            source={{ uri: Z_SVGS.PauseBotton }}
+            style={{ height: 12, width: 12 }}
+          />
+        );
+      default:
+        return null;
     }
   };
 
-  const renderMemberStatus = (inviteStatus: string, isActive) => {
+  const renderMemberStatus = (inviteStatus: string) => {
     switch (inviteStatus) {
-      case InviteStatus.ACCEPT || isActive:
-        return 'Active';
-      case InviteStatus.NOT_INVITED || !isActive:
-        return 'User Suspended';
+      case InviteStatus.ACCEPT:
+        return 'Invite Accepted';
+      case InviteStatus.NOT_INVITED:
+        return 'Not Invited';
       case InviteStatus.PENDING:
         return 'Pending';
       default:
@@ -231,7 +233,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const updateTeamMember = (
     actionType: ActionType,
     teamMember: TeamMember,
-    inviteStatus?: string
+    isActive?: string
   ) => {
     switch (actionType) {
       case ActionType.DELETE_USER:
@@ -249,9 +251,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           teamMemberDetails: {
             employeeCode: teamMember?.employeeCode,
           },
-          isActive: inviteStatus === InviteStatus.NOT_INVITED ? true : false,
+          isActive: isActive ? false : true,
         });
-        setActiveStatus(inviteStatus);
         break;
       default:
         break;
@@ -354,7 +355,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 teamInvitesList?.filter(
                   (x: TeamMember) => x.id === item?.id
                 )[0],
-                item?.inviteStatus
+                item?.isActive
               );
 
               setActionType(ActionType.SUSPEND_ACCESS);
@@ -373,9 +374,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {item?.inviteStatus === InviteStatus.NOT_INVITED
-                ? 'Re-Active'
-                : 'Suspend Access'}
+              {item?.isActive === false ? 'Re-Active' : 'Suspend Access'}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -620,12 +619,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   </Text>
                 </TouchableOpacity>
                 <CustomPopUp
-                  icon={renderStatus(item?.inviteStatus, item?.isActive)}
+                  icon={renderStatus(item?.inviteStatus)}
                   position={['bottom left']}
                   event={'hover'}
-                  onOpen={() => {
-                    console.log('isActive', item?.name, item?.isActive);
-                  }}
                   content={
                     <View style={styles.statusContainer}>
                       <Text
@@ -634,7 +630,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                           { fontFamily: theme.fontConfig.regular.fontFamily },
                         ]}
                       >
-                        {renderMemberStatus(item?.inviteStatus, item?.isActive)}
+                        {renderMemberStatus(item?.inviteStatus)}
                       </Text>
                     </View>
                   }
@@ -650,7 +646,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     },
                   ]}
                 >
-                  {item?.mobile ? `${item?.mobile} ` : ''}{' '}
+                  {item?.mobile ? `${item?.mobile?.slice(3)} ` : ''}{' '}
                 </Text>
                 <Text
                   style={[
@@ -671,7 +667,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         ),
         role: item?.teamMemberRole?.map((x) => x?.title).join(', '),
         divisionsCFALocation:
-          item.userType === 'CFA' ? (
+         item.userType === UserType.MEMBER ? '-' :
+          item.userType === UserType.CFA ?  (
             <View style={styles.container3}>
               {renderItems(item.cfas, item, 'supplierName', 20, 4)}
             </View>
@@ -682,8 +679,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           ),
         status: (
           <>
-            <View style={{ minWidth: 100 }}>
-              {renderMemberStatus(item?.inviteStatus, item.isActive)}
+            <View style={{ minWidth: 140 }}>
+              {renderMemberStatus(item?.inviteStatus)}
             </View>
             {renderCustomPopup(item, item.userType === 'CFA')}
           </>
@@ -712,7 +709,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         setToastMessage={setToastMessage}
         onClose={() => setModal(false)}
         teamMember={selectedTeamMember}
-        fetchTeams={fetchTeams}
         selectedTab={selectedTab}
         setSelectedTab={setSelectedTab}
       />

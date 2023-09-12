@@ -64,9 +64,7 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
               marginTop: 5,
             }}
           >
-            {`PTS: ${data.pts} | Tax: ${data.tax} ${
-              data.savings !== '-' ? '| Savings: ' : ''
-            }`}
+            {`PTS: ${data.pts} ${data.savings !== '-' ? '| Savings: ' : ''}`}
             {data.savings !== '-' ? (
               <Text
                 style={{
@@ -85,12 +83,12 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
         {data.action}
         <Text
           style={{
-            ...theme.fontConfig.bold,
+            ...theme.fontConfig.regular,
             fontSize: 16,
             color: theme.text.primary,
           }}
         >
-          {`${data.total}`}
+          {`Tax: ${data.tax} | Total: ${data.total}`}
         </Text>
       </View>
     </View>

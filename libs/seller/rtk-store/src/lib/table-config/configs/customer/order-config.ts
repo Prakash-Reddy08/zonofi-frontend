@@ -19,7 +19,7 @@ export const customerOrderConfig: Record<
   coNo: { name: 'CO No.' },
   skuCount: {
     name: 'SKU Count',
-
+    
     sortField: 'skuCount',
     alignment: 'flex-end',
   },

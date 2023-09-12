@@ -28,6 +28,8 @@ import {
   useSendOTPMutation,
   useUserSendOtpMutation,
   useVerifyOTPMutation,
+  useLazyGetTeamInviteQuery,
+  TeamInvite,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useNavigate } from 'react-router-dom';
@@ -39,6 +41,7 @@ export interface OtpFormProps {
   navigate: () => void;
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
+  navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
 }
 
 const TIMEOUT = 30;
@@ -50,6 +53,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigate,
   navigateToLogin,
   navigateToAddMobile,
+  navigateToTeamInviteAccept
 }) => {
   const isFocused = true;
   const [otp, setOtp] = useState('');
@@ -68,7 +72,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const userId = useAppSelector(getUser).id;
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
-  const navigateTo = useNavigate();
+  const [getTeamInvites] = useLazyGetTeamInviteQuery()
+
 
   useEffect(() => {
     if ((isMobile && !customerMobile) || isFocused) {
@@ -142,10 +147,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       ? customerMobile
         ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
         : sendUserOtp({
-            authChannel: 'mobile',
-            mobile: `091${value}`,
-            userId: userId,
-          })
+          authChannel: 'mobile',
+          mobile: `091${value}`,
+          userId: userId,
+        })
       : sendOtp({ authChannel: 'email', email: value });
     setOtp('');
     setKey(key + 1);
@@ -186,7 +191,16 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       if (!_.isEmpty(workspaces.data)) {
         dispatch(authenticate());
       } else {
-        navigate();
+        getTeamInvites().unwrap().then((response) => {
+          if (response && !_.isEmpty(response)) {
+            navigateToTeamInviteAccept && navigateToTeamInviteAccept(response?.[0]);
+          } else {
+            navigate();
+          }
+        }).catch((e) => {
+          navigate();
+        });
+
       }
     }
   }, [workspaces]);
@@ -215,10 +229,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const onSubmit = () => {
     isMobile === true
       ? verifyUser({
-          authChannel: 'mobile',
-          mobile: `091${value}`,
-          otp: otp,
-        })
+        authChannel: 'mobile',
+        mobile: `091${value}`,
+        otp: otp,
+      })
       : verifyUser({ authChannel: 'email', email: value, otp: otp });
   };
 
@@ -245,8 +259,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             <Text style={[styles.regular24, { paddingVertical: 10 }]}>
               {isMobile === true
                 ? `${Strings.MOBILE_PREFIX} ${value.slice(0, 5)} ${value.slice(
-                    5
-                  )}`
+                  5
+                )}`
                 : value}
             </Text>
             {isMobile && !customerMobile && (

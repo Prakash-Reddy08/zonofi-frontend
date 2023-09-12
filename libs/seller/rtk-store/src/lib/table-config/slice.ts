@@ -3,6 +3,7 @@ import { RootState } from '../root';
 import { ColumnKey, ColumnConfig, TableKey } from '@zonofi/shared';
 import {
   trackPOConfig,
+  InvoicesConfig,
   principalSchemeConfig,
   cfaSchemeConfig,
   customerSchemeConfig,
@@ -29,10 +30,15 @@ import {
   cfaManualReturnConfig,
   cfaReturnDetailsConfig,
   customerReturnDetailsConfig,
+  customerReturnNoteGeneratedConfig,
+  cfaReturnDetailsNoteGeneratedConfig,
+  principalReturnDetailsNoteGenerateConfig,
   cfaReturnsConfig,
   principalReturnsConfig,
   principalReturnDetailsConfig,
-  teamInvitesConfig,
+  cfaTeamInvitesConfig,
+  customerTeamInvitesConfig,
+  principalTeamInvitesConfig,
   ledgerConfig,
   returnsDraftConfig,
 } from './configs';
@@ -75,9 +81,15 @@ export const initialTableConfigState: TableConfig = {
     customerReturnDetails: customerReturnDetailsConfig,
     customerDraftReturn: customerDraftReturnConfig,
     customerManualReturn: customerManualReturnConfig,
-    teamInvites: teamInvitesConfig,
+    customerTeamInvites: customerTeamInvitesConfig,
+    cfaTeamInvites: cfaTeamInvitesConfig,
+    principalTeamInvites: principalTeamInvitesConfig,
     ledger: ledgerConfig,
     returnsDraft: returnsDraftConfig,
+    invoices: InvoicesConfig,
+    customerReturnNoteGenerated: customerReturnNoteGeneratedConfig,
+    cfaReturnNoteGenerated: cfaReturnDetailsNoteGeneratedConfig,
+    principalReturnNoteGenerated: principalReturnDetailsNoteGenerateConfig,
   },
 };
 

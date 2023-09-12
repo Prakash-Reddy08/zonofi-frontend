@@ -74,14 +74,14 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
     address: {
       formatted:
         !_.isEmpty(firmDetails?.physicalAddress.address1) &&
-        !_.isEmpty(firmDetails?.physicalAddress.address2)
+          !_.isEmpty(firmDetails?.physicalAddress.address2)
           ? `${firmDetails?.physicalAddress.address1}, ${firmDetails?.physicalAddress.address2}`
           : !_.isEmpty(firmDetails?.physicalAddress.address1)
-          ? firmDetails?.physicalAddress.address1
-          : !_.isEmpty(firmDetails?.physicalAddress.address2)
-          ? firmDetails?.physicalAddress.address2
-          : '',
-      state: '',
+            ? firmDetails?.physicalAddress.address1
+            : !_.isEmpty(firmDetails?.physicalAddress.address2)
+              ? firmDetails?.physicalAddress.address2
+              : '',
+      state: firmDetails?.state?.name,
       country: 'India',
       city: firmDetails?.cityName ?? '',
       postcode: firmDetails?.postalCode ?? '',

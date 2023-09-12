@@ -28,6 +28,10 @@ export const customerHeaderNavigationMap = (connectedPOD) => [
     navigationProps: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST,
   },
   {
+    text: 'Invoices',
+    navigationProps: ALL_ROUTES.INVOICES_LIST_COMMERCE,
+  },  
+  {
     text: 'Cheque Book',
     navigationProps: ALL_ROUTES.CHEQUE_BOOK,
     disabled: true,

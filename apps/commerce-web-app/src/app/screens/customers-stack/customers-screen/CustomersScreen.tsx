@@ -311,7 +311,7 @@ const Customers: React.FC = () => {
     getCustomerSearchList('keyEnter');
     // buildData()
   };
-
+   
   React.useEffect(() => {
     setShowSearchCard(true);
     getCustomerSearchList('searchTerm');

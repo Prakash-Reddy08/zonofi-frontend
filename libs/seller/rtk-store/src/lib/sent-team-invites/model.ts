@@ -89,6 +89,23 @@ export interface UpdateRoleRequest {
   id?: string;
 }
 
+interface Invite {
+  id: string;
+  phone: string;
+  phone2: any;
+  inviteType: string;
+  userType: string;
+  isActive: boolean;
+  isArchive: boolean;
+  senderUserId: string;
+  invitedUserId: any;
+  senderWorkspaceId: string;
+  invitedWorkspaceId: any;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+}
+
 interface TeamMember {
   id: string;
   inviteId: string;
@@ -105,6 +122,7 @@ interface TeamMember {
   createdDate: string;
   updatedDate: string;
   email: string;
+  invite?: Invite
 }
 
 interface TeamMemberDetails {

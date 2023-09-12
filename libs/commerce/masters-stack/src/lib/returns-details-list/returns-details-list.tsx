@@ -121,6 +121,9 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           </Text>,
         ],
         quantity: item?.productVariant.id ? item?.quantity : '-',
+        creditNoteAmount: item?.returnOrderCreditNote?.creditNoteAmount ? getFormattedAmount(Number(item?.returnOrderCreditNote?.creditNoteAmount)) : '-',
+        creditNoteDate: item?.returnOrderCreditNote?.creditNoteDate ? moment(item?.returnOrderCreditNote?.creditNoteDate).format('DD/MM/YYYY') : '-',
+        creditNoteNumber: item?.returnOrderCreditNote?.creditNoteNumber ? item?.returnOrderCreditNote?.creditNoteNumber : '-',
         expiryDate:
           item?.productVariant.id && item?.selectedBatch?.expiryDate
             ? moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')
@@ -173,11 +176,9 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             ? getReturnType(item?.returnType || '')
             : '-'
           : '-',
-        status: item?.productVariant.id
-          ? !['DRAFT', 'SUBMITTED'].includes(status || '')
-            ? getLineStatus(item?.status || '')
-            : '-'
-          : '-',
+        status: ['DRAFT', 'SUBMITTED'].includes(status || '')
+          ? '-'
+          : getLineStatus(item?.status || ''),
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,

@@ -469,6 +469,7 @@ export interface OrderData {
     customerName?: string;
   };
   invoiceSummary: InvoiceRootSummary;
+  erpOrderNumber?: number;
 }
 
 export interface LineData {
@@ -993,6 +994,7 @@ export interface PoFile {
   lines?: POLineData[];
   orderState?: string;
   createdBy?: string;
+  freshdeskTicketId?: number | null;
   // orderLines?: POLineData[];
 }
 

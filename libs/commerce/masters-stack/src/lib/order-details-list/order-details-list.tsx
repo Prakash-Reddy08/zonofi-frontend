@@ -8,7 +8,7 @@ import {
   CustomPopUp,
   titleTruncate,
   colors,
-  ThemeContext
+  ThemeContext,
 } from '@zonofi/shared';
 import { Image, View } from 'react-native';
 import { LineData } from '@zonofi/seller-rtk-store';
@@ -80,52 +80,53 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           isHyperLink: true,
           navigate: () => {
             setIsOpen(true);
-            setSelectedId(Number(item?.productVariant?.sku));
+            setSelectedId(Number(item?.productVariant?.id));
           },
         },
         productTitle: {
           text: (
             <>
-              {
-                item?.productVariant?.translations[0]?.name?.length > 20 ? (
-                  <CustomPopUp
-                    icon={
-                      <p
-                        style={{
-                          fontSize: 16,
-                          color: theme.text.primary,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                          padding: 0,
-                          margin: 0,
-                          marginBottom: 3,
-                        }}
-                      >
-                        {titleTruncate(item?.productVariant?.translations[0]?.name ?? '-', 20)}
-                      </p>
-                    }
-                    arrow={true}
-                    color={'#9399B0'}
-                    event={'hover'}
-                    content={
-                      <span
-                        style={{
-                          color: colors.white.color,
-                          fontSize: 16,
-                          ...theme.fontConfig.regular,
-                        }}
-                      >
-                        {item?.productVariant?.translations[0]?.name}
-                      </span>
-                    }
-                    padding={'10px'}
-                    border={{
-                      borderRadius: 3,
-                    }}
-                  />
-                )
-                  :
-                  item?.productVariant?.translations[0]?.name
-              }
+              {item?.productVariant?.translations[0]?.name?.length > 20 ? (
+                <CustomPopUp
+                  icon={
+                    <p
+                      style={{
+                        fontSize: 16,
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        padding: 0,
+                        margin: 0,
+                        marginBottom: 3,
+                      }}
+                    >
+                      {titleTruncate(
+                        item?.productVariant?.translations[0]?.name ?? '-',
+                        20
+                      )}
+                    </p>
+                  }
+                  arrow={true}
+                  color={'#9399B0'}
+                  event={'hover'}
+                  content={
+                    <span
+                      style={{
+                        color: colors.white.color,
+                        fontSize: 16,
+                        ...theme.fontConfig.regular,
+                      }}
+                    >
+                      {item?.productVariant?.translations[0]?.name}
+                    </span>
+                  }
+                  padding={'10px'}
+                  border={{
+                    borderRadius: 3,
+                  }}
+                />
+              ) : (
+                item?.productVariant?.translations[0]?.name
+              )}
             </>
           ),
           promotionId:
@@ -136,10 +137,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         pts: getFormattedAmount(Number(item?.unitPrice)),
         tax: `${getFormattedAmount(
           Number(item.linePriceWithTax) - Number(item.linePrice)
-        )} ${item.taxLines && !_.isEmpty(item.taxLines)
-          ? `(${item.taxLines[0]?.taxCategory})`
-          : ''
-          }`,
+        )} ${
+          item.taxLines && !_.isEmpty(item.taxLines)
+            ? `(${item.taxLines[0]?.taxCategory})`
+            : ''
+        }`,
         orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
         invoicedQty: item?.invoiceLineSummary?.totalQty || 0,
@@ -181,13 +183,13 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     } else {
       setSelectedIds(temp);
     }
-  }
+  };
 
   useEffect(() => {
-    if(defaultSelectOrderItems){
-      selectAllRows()
+    if (defaultSelectOrderItems) {
+      selectAllRows();
     }
-  }, [defaultSelectOrderItems])
+  }, [defaultSelectOrderItems]);
 
   const checkboxData = {
     checkboxIcon:
@@ -197,7 +199,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           : SVGS.Neutral
         : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
-      selectAllRows()
+      selectAllRows();
     },
   };
   const columns = useReactTableCell(
@@ -206,7 +208,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.SortIcon,
-    () => { },
+    () => {},
     checkboxData
   );
   return (

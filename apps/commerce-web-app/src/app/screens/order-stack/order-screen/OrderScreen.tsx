@@ -21,6 +21,7 @@ import {
   updateAppliedFilters,
   PoFile,
   OrderData,
+  getSearchActive,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -32,6 +33,7 @@ import {
   getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
+  TableKey,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -68,6 +70,7 @@ export const OrderScreen: React.FC = () => {
 
   const [filteredData, setFilteredData] = useState<PoFile[] | OrderData[]>([]);
 
+  const searchActive = useAppSelector(getSearchActive);
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedPrincipalName = selectedPrincipal.spaceName;
@@ -88,11 +91,13 @@ export const OrderScreen: React.FC = () => {
     location?.state?.poPageSize ?? 20
   );
   const [fetch, response] = useListOrdersMutation();
+  const [fetchSearch, orderSearchResponse] = useListOrdersMutation();
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
     useListOrdersMutation();
+
   const [fetchPo, responsePo] = useListPoOrdersMutation();
-  const [fetchSearch, orderSearchResponse] = useListOrdersMutation();
   const [fetchPoSearch, poOrderSearchResponse] = useListPoOrdersMutation();
+  const [fetchPoEnter, poOrderEnterResponse] = useListPoOrdersMutation();
 
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortDirection, setSortDirection] = useState('DESC');
@@ -162,10 +167,9 @@ export const OrderScreen: React.FC = () => {
     }
   }, [ordersEnterlistResponse]);
 
-  const getOrders = () => {
+  const getOrders = (type?: string) => {
     if (selectedPrincipal.sellerId && pageNo && pageSize) {
-      const params = {};
-      fetch({
+      const params = {
         params: {
           customerWorkspaceId: selectedPrincipal.customerId,
           workspaceId: selectedPrincipal.sellerId,
@@ -198,7 +202,12 @@ export const OrderScreen: React.FC = () => {
         },
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,
-      });
+      };
+      if (type === 'search') {
+        fetchSearch(params);
+      } else {
+        fetch(params);
+      }
     }
   };
 
@@ -223,44 +232,60 @@ export const OrderScreen: React.FC = () => {
 
   const handleSearch = (eventType: string) => {
     if (selectedTab === 0) {
-      setFilteredData(
-        response?.data?.order.filter((item) => {
-          return (
-            item?.orderMetaData?.refOrderNumber
-              ?.toLowerCase()
-              .includes(searchTerm.toLowerCase()) ||
-            item?.poFile?.poNumber?.includes(searchTerm)
-          );
-        })
-      );
+      let results = [];
+      results = orderSearchResponse?.data?.order.filter((item) => {
+        return (
+          item?.orderMetaData?.refOrderNumber
+            ?.toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          item?.poFile?.poNumber?.includes(searchTerm)
+        );
+      });
+      if (results?.length === 0 || searchTerm?.length === 0) {
+        getOrders('search');
+      } else {
+        setFilteredData(results);
+      }
     } else {
-      setFilteredData(
-        responsePo?.data?.files.filter((item) => {
-          return item?.number?.includes(searchTerm);
-        })
-      );
+      let results = [];
+      results = responsePo?.data?.files.filter((item) => {
+        return item?.number?.includes(searchTerm);
+      });
+      if (results?.length === 0 || searchTerm?.length === 0) {
+        fetchPoList('search');
+      } else {
+        setFilteredData(results);
+      }
     }
   };
+
+  useEffect(() => {
+    setFilteredData(orderSearchResponse?.data?.order);
+  }, [orderSearchResponse]);
+
+  useEffect(() => {
+    setFilteredData(poOrderSearchResponse?.data?.files);
+  }, [poOrderSearchResponse]);
 
   useEffect(() => {
     handleSearch('searchTerm');
   }, [searchTerm]);
 
-  const handleKeyEnter = () => {
-    if (selectedTab === 0) {
-      setPageNo(1);
-      setPageSize(20);
-    } else {
-      setPoPageNo(1);
-      setPoPageSize(20);
-    }
-    setShowSearchCard(false);
-    handleSearch('keyEnter');
-    setIsSearchShow(true);
-  };
+  // const handleKeyEnter = () => {
+  //   if (selectedTab === 0) {
+  //     setPageNo(1);
+  //     setPageSize(20);
+  //   } else {
+  //     setPoPageNo(1);
+  //     setPoPageSize(20);
+  //   }
+  //   setShowSearchCard(false);
+  //   handleSearch('keyEnter');
+  //   setIsSearchShow(true);
+  // };
 
-  const fetchPoList = () => {
-    fetchPo({
+  const fetchPoList = (type?: string) => {
+    let params = {
       workspaceId: selectedPrincipal?.sellerId,
       body: {
         customerId: selectedPrincipal?.inviteId,
@@ -283,7 +308,12 @@ export const OrderScreen: React.FC = () => {
         ],
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
-    });
+    };
+    if (type === 'search') {
+      fetchPoSearch(params);
+    } else {
+      fetchPo(params);
+    }
   };
 
   useEffect(() => {
@@ -527,18 +557,6 @@ export const OrderScreen: React.FC = () => {
   useEffect(() => {
     dispatch(updateSearchActive(false));
     dispatch(updateSearchKey(''));
-    if (response?.data || responsePo?.data) {
-      if (selectedTab === 0) {
-        setFilteredData(response?.data?.order);
-      } else {
-        setFilteredData(responsePo?.data?.files);
-      }
-    }
-  }, [selectedTab, response, responsePo]);
-
-  useEffect(() => {
-    dispatch(updateSearchActive(false));
-    dispatch(updateSearchKey(''));
   }, []);
 
   return (
@@ -597,9 +615,17 @@ export const OrderScreen: React.FC = () => {
           columnsFilter={{
             columns: additionalColumns,
             setColumns: (val) => {
+              const userTypeConfigMap: Record<string, TableKey> = {
+                principal: 'principalOrders',
+                distributor: 'customerOrders',
+                cfa: 'cfaOrders',
+              };
               dispatch(
                 updateColumnToggleState({
-                  key: selectedTab === 0 ? 'customerOrders' : 'trackPO',
+                  key:
+                    selectedTab === 0
+                      ? userTypeConfigMap[loggedInUserType]
+                      : 'trackPO',
                   toggleColumn: val.key,
                 })
               );
@@ -608,9 +634,9 @@ export const OrderScreen: React.FC = () => {
           search={{
             renderSearchCard:
               selectedTab === 0 ? renderSearchCard : renderPoSearchCard,
-            searchData: [],
-            handleKeyEnter: handleKeyEnter,
-            showSearchCard: false,
+            searchData: filteredData,
+            handleKeyEnter: () => {},
+            showSearchCard: searchActive,
             onCancelSearch: () => dispatch(updateSearchKey('')),
             placeholderText:
               selectedTab === 0
@@ -631,10 +657,10 @@ export const OrderScreen: React.FC = () => {
               <View style={{ height: '100vh' }}>
                 <LoadingSpinner size={'large'} />
               </View>
-            ) : !_.isEmpty(filteredData) ? (
+            ) : !_.isEmpty(response?.data?.order) ? (
               <OrdersList
                 //@ts-ignore
-                data={filteredData}
+                data={response?.data?.order}
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
@@ -658,11 +684,11 @@ export const OrderScreen: React.FC = () => {
             <View style={{ height: '100vh' }}>
               <LoadingSpinner size={'large'} />
             </View>
-          ) : !_.isEmpty(filteredData) ? (
+          ) : !_.isEmpty(responsePo?.data?.files) ? (
             <PoOrdersList
               navigate={navigate}
               //@ts-ignore
-              data={filteredData}
+              data={responsePo?.data?.files}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}

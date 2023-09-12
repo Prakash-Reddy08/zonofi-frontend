@@ -4,6 +4,7 @@ import {
   InviteLoadingScreen,
   LoginScreen,
   OtpScreen,
+  TeamMemberAcceptInviteScreen,
   WorkspaceSuccessScreen,
 } from '../../../screens';
 
@@ -31,6 +32,10 @@ const onboardingRoutes = [
   {
     value: '/workspaceSuccess',
     element: WorkspaceSuccessScreen,
+  },
+  {
+    value: '/team-member-accept-invite',
+    element: TeamMemberAcceptInviteScreen,
   },
 ];
 

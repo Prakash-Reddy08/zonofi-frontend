@@ -166,7 +166,16 @@ export const ALL_ROUTES: any = {
       `/admin/principal/${principalName.split(' ').join('-')}/claims`,
     permissions: ['claim_read'],
   },
- 
+  INVOICES_LIST: {path: '/admin/sales/invoices', permissions: ['order_read']},
+  INVOICES_LIST_COMMERCE: {
+    path: '/admin/principal/:principal/invoices/',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/invoices`,
+    permissions: ['order_read'],
+  },
+  INVOICES_LIST_CFA:  '/admin/invoices', 
+
+
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -260,6 +269,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName.split(' ').join('-')}/returns/${id}`,
     permissions: ['claim_read'],
   },
+
   UPLOAD_RETURN: {
     path: '/admin/principal/:principal/create-return/upload',
     method: (principalName: string) =>
@@ -268,6 +278,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
         .join('-')}/create-return/upload`,
     permissions: ['claim_write'],
   },
+  
 
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
 };

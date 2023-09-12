@@ -12,7 +12,6 @@ import {
   PaymentInvoicesStatusParamCode,
   InvoiceSortDirection,
 } from '../Invoices/types/enum';
-import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../Assets';
 import { Invoice } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
@@ -31,7 +30,6 @@ export const SalesInvoiceTableColumns = (
   sortCreatedDateTableHeader,
   setSortCreatedDateTableHeader
 ) => {
-  const navigation = useNavigation();
 
   const getSvgComponent = (flip: boolean) => {
     return flip ? (
@@ -60,6 +58,7 @@ export const SalesInvoiceTableColumns = (
       sortBy: 'invoiceDate',
     });
   };
+  
 
   const sortDueDate = () => {
     setSortInvoiceDateTableHeader(!sortInvoiceDateTableHeader);

@@ -153,7 +153,7 @@ export interface CreateReturnData {
   status?: string;
   cfaType?: string;
   comments?: Comment[];
-
+  returnOrderCreditNote?: any;
   // for splitting
   isParent?: boolean; // can be removed
   childCount?: number;
@@ -241,6 +241,7 @@ export interface ReturnOrderLine {
   headDivisionCode?: null;
   headDivisionId?: null;
   headDivisionName?: null;
+  returnOrderCreditNote?: any;
 }
 
 interface ProductVariant {

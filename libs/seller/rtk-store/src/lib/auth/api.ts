@@ -1,5 +1,6 @@
 import _ from 'lodash';
 import { Api } from '../api/root-api';
+import { dispatch } from '../root';
 import {
   SendOTPRequest,
   SendOTPResponse,
@@ -17,7 +18,7 @@ import {
   SubscriptionRequest,
   SubscriptionResponse,
 } from './model';
-import { updateUserRoles } from './slice';
+import { updateOtpValue, updateUserRoles } from './slice';
 
 export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -32,6 +33,7 @@ export const userApi = Api.injectEndpoints({
     }),
     verifyOTP: build.mutation<User, VerifyOTPRequest>({
       query: (VerifyOTPRequest) => {
+        dispatch(updateOtpValue(VerifyOTPRequest));
         return {
           url: 'verifyotp',
           body: VerifyOTPRequest,

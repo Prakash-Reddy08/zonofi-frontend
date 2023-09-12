@@ -248,6 +248,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
     return data?.map((product) => {
       return {
         skuCodeAndProductTitle: {
+
           image: (
             <TouchableOpacity
               onPress={() => {
@@ -288,6 +289,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
             />
           ),
         },
+        
         savings: product?.adjustments ? (
           <View>
             <Text style={{ color: '#4F9E52', textAlign: 'right' }}>

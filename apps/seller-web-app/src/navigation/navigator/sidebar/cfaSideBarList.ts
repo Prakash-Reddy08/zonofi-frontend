@@ -54,6 +54,7 @@ export const cfaSideBarList = [
     icon: SVGS.OrdersTabIcon,
   },
   {
+    path: ALL_ROUTES.INVOICES_LIST_CFA,
     name: 'Invoices',
     icon: SVGS.InvoiceTabIcon,
     permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
