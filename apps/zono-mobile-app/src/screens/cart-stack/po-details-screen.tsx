@@ -23,12 +23,6 @@ export const PoDetailsScreen: React.FC<
   if (route?.params?.id) {
     foundPoDetail = poDetails.find((val) => val.id === route?.params?.id);
   }
-  console.log(
-    poDetails,
-    route.params.id,
-    poDetails.find((val) => val.id === route?.params?.id),
-    'POR'
-  );
   return (
     <SafeAreaView
       style={[

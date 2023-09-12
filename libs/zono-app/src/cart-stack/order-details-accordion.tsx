@@ -1,5 +1,5 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { AccordionT, AccordionTouchable, Tag } from '../common';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { AccordionT, AccordionTouchable } from '../common';
 import { colors, globalStyles } from '../styles';
 import Animated, {
   Easing,
@@ -13,14 +13,10 @@ import Animated, {
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import { mix } from '@shopify/react-native-skia';
-import {
-  FileTypeEnum,
-  getFormattedAmount,
-  getImportSource,
-  getOrderStatus,
-} from '../helpers';
+import { FileTypeEnum, getFormattedAmount, getImportSource } from '../helpers';
 import { LedgerEntry } from '../order-stack';
 import { Divider } from 'react-native-paper';
+import { Strings } from '../constants';
 
 interface OrderDetailsAccordionProps {
   legderData: {
@@ -78,7 +74,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              Net Order Value:
+              {`${Strings.NET_ORD_VAL}: `}
             </Text>
             <Text
               style={[
@@ -109,7 +105,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
                 },
               ]}
             >
-              {more ? 'View Details' : 'Hide Details'}
+              {more ? Strings.VIEW_DETS : Strings.HIDE_DETS}
             </Text>
             <Animated.View style={[animatedStyle.icon, globalStyles.mL2]}>
               <Icon
@@ -136,7 +132,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
               { color: colors['lightTheme'].textTertiary },
             ]}
           >
-            Check Out
+            {Strings.CHECK_OUT}
           </Text>
         </TouchableOpacity>
       </View>
@@ -145,7 +141,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
           <Divider style={[globalStyles.divider, globalStyles.mV12]} />
           <LedgerEntry
             amount={getFormattedAmount(legderData.totalOrderValue)}
-            entry="Total Order Value"
+            entry={Strings.TOTAL_ORDER_VAL}
             amountStyle={[globalStyles.poppinRegular14]}
             entryFontStyle={[
               globalStyles.poppinRegular14,
@@ -154,7 +150,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
           />
           <LedgerEntry
             amount={getFormattedAmount(legderData.schemeSavings)}
-            entry="Scheme Savings"
+            entry={Strings.SCHEME_SAV}
             amountStyle={[globalStyles.poppinRegular14]}
             entryFontStyle={[
               globalStyles.poppinRegular14,
@@ -164,7 +160,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
           />
           <LedgerEntry
             amount={getFormattedAmount(legderData.grossOrderValue)}
-            entry="Gross Order Value"
+            entry={Strings.GROSS_ORD_VAL}
             amountStyle={[globalStyles.poppinRegular14]}
             entryFontStyle={[
               globalStyles.poppinRegular14,
@@ -176,7 +172,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
 
           <LedgerEntry
             amount={getFormattedAmount(legderData.tax)}
-            entry="Tax"
+            entry={Strings.TAX}
             amountStyle={[globalStyles.poppinRegular14]}
             entryFontStyle={[
               globalStyles.poppinRegular14,

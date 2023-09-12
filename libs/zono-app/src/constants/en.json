@@ -206,5 +206,9 @@
   "CREATED_ON_X": "Created on X",
   "CONGRATULATIONS": "Congratulations!",
   "DONE": "Done",
-  "CREATED_SUBMITTED_SUCCESS": "has been created and submitted successfully."
+  "CREATED_SUBMITTED_SUCCESS": "has been created and submitted successfully.",
+  "VIEW_DETS": "View Details",
+  "HIDE_DETS": "Hide Details",
+  "CHECK_OUT": "Check Out",
+  "DAY_AND_TIME_DATE_FORMAT": "DD/MM/YYYY, hh:mm A"
 }

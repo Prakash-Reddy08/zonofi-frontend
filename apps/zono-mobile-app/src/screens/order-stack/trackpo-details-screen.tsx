@@ -86,10 +86,6 @@ export const TrackPODetailsScreen: React.FC<
     sortDirection,
   ]);
 
-  useEffect(() => {
-    console.log(response, 'RESSS');
-  }, [response]);
-
   return (
     <View style={[globalStyles.flex1]}>
       <ScrollView

@@ -118,6 +118,9 @@ export const globalStyles = StyleSheet.create({
     alignItems: 'flex-start',
     flexDirection: 'row',
   },
+  flexWrap: {
+    flexWrap: 'wrap',
+  },
   alignSelfCenter: {
     alignSelf: 'center',
   },

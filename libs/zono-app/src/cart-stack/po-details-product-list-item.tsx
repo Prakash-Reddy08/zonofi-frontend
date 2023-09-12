@@ -100,26 +100,6 @@ export const PoDetailsProductListItem: React.FC<
         >
           {code}
         </Text>
-        {/* {tag && (
-          <View
-            style={[
-              globalStyles.pH4,
-              globalStyles.pV1,
-              globalStyles.borderRd4,
-              globalStyles.mL4,
-              { backgroundColor: colors['lightTheme'].paleLavender },
-            ]}
-          >
-            <Text
-              style={[
-                globalStyles.poppinSemiBold10,
-                { color: colors['lightTheme'].persianIndigo },
-              ]}
-            >
-              {tag}
-            </Text>
-          </View>
-        )} */}
         {schemeResponse?.data && (
           <PromotionTag
             promotionType={schemeResponse?.data?.promotionType}
@@ -140,36 +120,6 @@ export const PoDetailsProductListItem: React.FC<
       </Text>
       <View style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mT4]}>
         <View style={[globalStyles.flexColumn]}>
-          {/* {promotionId && !_.isEmpty(promotionId) && (
-            <View style={[globalStyles.flexRowAlCenter]}>
-              <Icon name="dot-single" type="entypo" color="black" />
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold10,
-                  { color: colors['lightTheme'].middleGreen },
-                ]}
-              >
-                {promotion?.offer}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.poppinMedium10,
-                  globalStyles.mH4,
-                  { color: colors['lightTheme'].grey },
-                ]}
-              >
-                {promotion?.order}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold10,
-                  { color: colors['lightTheme'].middleGreen },
-                ]}
-              >
-                {promotion?.savings}
-              </Text>
-            </View>
-          )} */}
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
             <Icon name="dot-single" type="entypo" color="black" />
             <Text

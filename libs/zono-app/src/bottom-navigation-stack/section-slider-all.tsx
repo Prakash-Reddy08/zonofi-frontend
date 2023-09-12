@@ -62,7 +62,6 @@ export const SectionSliderAll: React.FC<SectionSliderAllProps> = ({
       sharedValue.value = ev.translationX;
     },
     onEnd: (ev) => {
-      console.log('TRUE');
       runOnJS(setThText);
       for (let i = 0; i < texts.length; i++) {
         if (
@@ -164,9 +163,8 @@ export const SliderText: React.FC<SliderTextProps> = ({
       style={[
         {
           color: sliderTextColor,
-          paddingTop: 5,
         },
-
+        globalStyles.pT5,
         globalStyles.alignSelfCenter,
         globalStyles.poppinSemiBold14,
       ]}

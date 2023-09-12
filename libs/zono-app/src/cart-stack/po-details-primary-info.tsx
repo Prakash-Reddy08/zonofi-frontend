@@ -32,7 +32,7 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {`PO #${item.number ? item.number : '-'}`}
+        {Strings.PO_X.replace('X', `${item.number ? item.number : '-'}`)}
       </Text>
       <Text
         style={[
@@ -43,25 +43,18 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
       >
         {Strings.CREATED_ON_X.replace(
           'X',
-          moment(item?.uploadedDate).format('DD/MM/YYYY, hh:mm A')
+          moment(item?.uploadedDate).format(Strings.DAY_AND_TIME_DATE_FORMAT)
         )}
       </Text>
-      <View
-        style={[
-          {
-            flexWrap: 'wrap',
-            flexDirection: 'row',
-          },
-        ]}
-      >
+      <View style={[globalStyles.flexWrap, globalStyles.flexRow]}>
         {!isZero(skuCount) && (
           <Tag
-            backgroundColor="#F9E9D4"
+            backgroundColor={colors['lightTheme'].antiqueWhite}
             text={Strings.MAPPED_DIVISION.replace(
               'X',
               mappedItemLines.toString()
             ).replace('Y', skuCount.toString())}
-            textColor="#8D532F"
+            textColor={colors['lightTheme'].milkChocolate}
             containerStyle={[globalStyles.mR4, globalStyles.mB4]}
             variant="small"
           />
