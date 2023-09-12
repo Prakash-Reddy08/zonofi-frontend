@@ -118,6 +118,7 @@ const RenderAppSidebar = (navigate) => {
 
   const [currentPath, setCurrentPath] = useState(currPath);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const renderSideBarButton = (
     path: string,
@@ -125,8 +126,8 @@ const RenderAppSidebar = (navigate) => {
     icon: string,
     sideHighlightPathKey?: string
   ) => {
-    if (path === 'sales' && !_.isEmpty(linkedWorkSpaces)) return null;
-    if (path === 'principal' && _.isEmpty(linkedWorkSpaces)) return null;
+    if (path === 'sales' && loggedInUserType === 'distributor') return null;
+    if (path === 'principal' && loggedInUserType === 'principal') return null;
 
     return (
       <View
