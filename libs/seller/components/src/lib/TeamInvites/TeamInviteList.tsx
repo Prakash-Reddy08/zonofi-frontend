@@ -21,8 +21,10 @@ import {
   getWorkspaceId,
   useAppSelector,
   useUpdateTeamMemberInviteMutation,
-  UserType
+  UserType,
 } from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import WarningModal from '../Settings/warningModal';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -140,13 +142,23 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [toast, setToast] = useState(false);
   const [toastMessage, setToastMessage] = useState<ToastObj>();
+  const userType = useGetLoggedInUserType();
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [warningMessage, setWarningMessage] = useState('');
   React.useEffect(() => {
     if (toast) {
       setTimeout(() => setToast(false), 5000);
     }
   }, [toast]);
 
+  const renderWarningMessage = (
+    <Text>
+      <strong>{warningMessage}</strong>
+    </Text>
+  );
+
   React.useEffect(() => {
+    setOpenWarningModal(false);
     if (
       updateTeamResponse?.data &&
       updateTeamResponse?.isSuccess &&
@@ -155,7 +167,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       setOpenOptionsId('');
       if (actionType === ActionType.DELETE_USER) {
         setToastMessage({
-          message: 'Removed member successfully',
+          message: 'delete member successfully',
           title: ToastType.SUCCESS,
         });
         setToast(true);
@@ -163,8 +175,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       } else if (actionType === ActionType.SUSPEND_ACCESS) {
         setToastMessage({
           message: updateTeamResponse?.data?.teamMember?.invite?.isActive
-            ? 'Re-Activated member successfully'
-            : 'Suspended member successfully',
+            ? 'Re-Activate member successfully'
+            : 'Suspend member successfully',
           title: ToastType.SUCCESS,
         });
         setToast(true);
@@ -233,7 +245,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const updateTeamMember = (
     actionType: ActionType,
     teamMember: TeamMember,
-    isActive?: string
+    isActive?: boolean
   ) => {
     switch (actionType) {
       case ActionType.DELETE_USER:
@@ -305,31 +317,40 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             {
               backgroundColor: theme?.menu?.background,
               borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-              height: 144,
+              height:
+                userType === 'distributor' || item?.userType === UserType.MEMBER
+                  ? 114
+                  : 144,
             },
           ]}
         >
-          <TouchableOpacity
-            onPress={() => {
-              setSelectedMember(
-                teamInvitesList?.filter((x: TeamMember) => x.id === item?.id)[0]
-              );
-              setSelectedTab(1);
-              setOpenOptionsId('');
-              setModal(true);
-            }}
-          >
-            <View style={[styles.subContainer, { paddingVertical: 8 }]}>
-              <Text
-                style={{
-                  color: theme.enableEdit ? theme.input.label : '#1D1D22',
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-              >
-                {isCFA ? 'Assign CFA' : 'Assign Divisions'}
-              </Text>
-            </View>
-          </TouchableOpacity>
+          {userType === 'distributor' ||
+          item?.userType === UserType.MEMBER ? null : (
+            <TouchableOpacity
+              onPress={() => {
+                setSelectedMember(
+                  teamInvitesList?.filter(
+                    (x: TeamMember) => x?.id === item?.id
+                  )[0]
+                );
+                setSelectedTab(1);
+                setOpenOptionsId('');
+                setModal(true);
+              }}
+            >
+              <View style={[styles.subContainer, { paddingVertical: 8 }]}>
+                <Text
+                  style={{
+                    color: theme.enableEdit ? theme.input.label : '#1D1D22',
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                >
+                  {isCFA ? 'Assign CFA' : 'Assign Divisions'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          )}
+
           <View
             style={{
               width: '100%',
@@ -350,15 +371,15 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               },
             ]}
             onPress={() => {
-              updateTeamMember(
-                ActionType.SUSPEND_ACCESS,
-                teamInvitesList?.filter(
-                  (x: TeamMember) => x.id === item?.id
-                )[0],
-                item?.isActive
-              );
-
+              setSelectedMember(item);
               setActionType(ActionType.SUSPEND_ACCESS);
+              setWarningMessage(
+                item?.isActive
+                  ? `Are you sure, want to suspend ${item?.name}`
+                  : `Are you sure, want to Re-Active ${item?.name}`
+              );
+              setOpenOptionsId('');
+              setOpenWarningModal(true);
             }}
           >
             <Text
@@ -391,9 +412,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             ]}
             onPress={() => {
               setActionType(ActionType.EDIT_DETAILS);
-              setSelectedMember(
-                teamInvitesList?.filter((x: TeamMember) => x.id === item?.id)[0]
-              );
+              setSelectedMember(item);
               setOpenOptionsId('');
               setModal(true);
             }}
@@ -427,11 +446,11 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               },
             ]}
             onPress={() => {
-              updateTeamMember(
-                ActionType.DELETE_USER,
-                teamInvitesList?.filter((x: TeamMember) => x.id === item?.id)[0]
-              );
+              setSelectedMember(item);
               setActionType(ActionType.DELETE_USER);
+              setWarningMessage(`Are you sure, want to delete ${item?.name}`);
+              setOpenOptionsId('');
+              setOpenWarningModal(true);
             }}
           >
             <Text
@@ -667,8 +686,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         ),
         role: item?.teamMemberRole?.map((x) => x?.title).join(', '),
         divisionsCFALocation:
-         item.userType === UserType.MEMBER ? '-' :
-          item.userType === UserType.CFA ?  (
+          item.userType === UserType.MEMBER ? (
+            '-'
+          ) : item.userType === UserType.CFA ? (
             <View style={styles.container3}>
               {renderItems(item.cfas, item, 'supplierName', 20, 4)}
             </View>
@@ -713,12 +733,34 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         setSelectedTab={setSelectedTab}
       />
       <Toast
-        open={toast}
+        open={toastMessage?.message?.length > 0 && toast}
         setToast={() => setToast(false)}
         showButton={false}
         title={toastMessage?.title}
         description={toastMessage?.message}
         toastType={toastMessage?.title}
+      />
+      <WarningModal
+        open={openWarningModal}
+        warningText={actionType === ActionType.SUSPEND_ACCESS ? '' : undefined}
+        warningMessage={renderWarningMessage}
+        buttonText={
+          actionType === ActionType.DELETE_USER
+            ? 'Delete'
+            : selectedTeamMember?.isActive
+            ? 'Suspend'
+            : 'Re Active'
+        }
+        onClose={() => setOpenWarningModal(false)}
+        deleteHandler={() => {
+          actionType === ActionType.SUSPEND_ACCESS
+            ? updateTeamMember(
+                ActionType.SUSPEND_ACCESS,
+                selectedTeamMember,
+                selectedTeamMember?.isActive
+              )
+            : updateTeamMember(ActionType.DELETE_USER, selectedTeamMember);
+        }}
       />
     </>
   );

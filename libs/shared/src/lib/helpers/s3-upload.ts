@@ -32,5 +32,23 @@ export const UploadToS3 = (
 export const RemoveFromS3 = (
   presignedUrl: string,
 ) => {
-  return axios.delete(presignedUrl);
+
+const config = {
+  method: 'delete',
+  url: presignedUrl,
+  headers: { 
+    'Accept': 'application/json, text/plain, */*',
+  },
+  referrerPolicy: 'no-referrer'
+};
+
+axios(config)
+.then((response) => {
+  console.log(JSON.stringify(response.data));
+})
+.catch((error) => {
+  console.log(error);
+});
+
+
 };
