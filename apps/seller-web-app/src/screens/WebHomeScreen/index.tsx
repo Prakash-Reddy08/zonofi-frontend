@@ -94,7 +94,7 @@ export const WebHomeScreen = () => {
         ) : null}
         <Text style={[{ ...theme.fontConfig.semiBold, fontSize: 20 }]}>
           {' '}
-          Connected Principals ({linkedWorkspaces.length ?? 0}){' '}
+          Connected Principals ({linkedWorkspaces?.length ?? 0}){' '}
         </Text>
         <FlatList
           numColumns={3}
