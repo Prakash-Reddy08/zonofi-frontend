@@ -146,6 +146,7 @@ export const {
   addOrderRequest,
   updateModifiedProductIds,
   updateActiveOrder,
+  updateActivePOOrder,
   updateCurrentOrderId,
   updateSelectedCustomerDetails,
   updateDeletePOFileId,

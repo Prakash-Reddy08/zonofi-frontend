@@ -129,6 +129,8 @@ import LedgerTabIcon from './svgs/ledgerTabIcon.svg';
 import OrdersTabIcon from './svgs/ordersTabIcon.svg';
 import DivisionsTabIcon from './svgs/divisionsTabIcon.svg';
 import PaymentsNavIcon from './svgs/payments_nav.svg';
+import PharmConnectIcon from './svgs/pharma.svg';
+import Offer from './svgs/offer.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -266,4 +268,6 @@ export const SVGS = {
   OrdersTabIcon: OrdersTabIcon,
   DivisionsTabIcon: DivisionsTabIcon,
   PaymentsNavIcon: PaymentsNavIcon,
+  PharmConnectIcon: PharmConnectIcon,
+  Offer: Offer
 };
