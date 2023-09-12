@@ -730,6 +730,7 @@
   "UPLOAD_RETURN_TICKET_CREATED": "We are unable to locate the template you requested. We have created a ticket for you and will be in touch within 48 hours. In the meantime, you can track the status of your ticket in the Help section.",
   "ACCEPT_TEAM_INVITE_NOTE": "Note: You can use X register mobile number and email Id to sign in",
   "AGREE_T_AND_C": "By clicking on “I Accept”, you agree to our ",
+  "VERIFY_AND_AGREE": "By clicking on “Verify”, you agree to our ",
   "YOU_ARE_NOW_CONNECTED": "Your are now Connected",
   "CONNECTED_SUCCESSFULLY": "We have successfully connected to X and now you can browse and order for your store."
 }

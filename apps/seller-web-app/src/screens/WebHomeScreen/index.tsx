@@ -18,7 +18,6 @@ import {
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
 
-
 export const WebHomeScreen = () => {
   const { theme } = useContext(ThemeContext);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
@@ -29,13 +28,13 @@ export const WebHomeScreen = () => {
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
-  const [activeInviteId, setActiveInviteId] = useState<string>('');
-  const [modalActive, setModalActive] = useState(true);
+  const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>(null);
+  const [modalActive, setModalActive] = useState(false);
 
-  const inviteSuccess = (id: string) => {
-    const newList = pendingInvites.filter((x) => x.id !== id);
-    setPendingInvites(newList);
-  };
+  // const inviteSuccess = (id: string) => {
+  //   const newList = pendingInvites.filter((x) => x.id !== id);
+  //   setPendingInvites(newList);
+  // };
 
   useEffect(() => {
     fetchPrincipalInvites();
@@ -82,13 +81,14 @@ export const WebHomeScreen = () => {
                 <View key={index} style={{ paddingRight: 10 }}>
                   <PendingInvite
                     principalName={item?.senderWorkspace?.spaceName}
-                    setModalVisible={(id) => {
-                      setActiveInviteId(
-                        pendingInvites.find((x) => x.id !== id).id
-                      );
-                    }}
+                    setModalVisible={() => {}}
                     selectedId={item.id}
-                    inviteSuccess={inviteSuccess}
+                    onAcceptInvite={(id) => {
+                      setSelectedInvite(
+                        pendingInvites.find((x) => x.id === id)
+                      );
+                      setModalActive(true);
+                    }}
                   />
                 </View>
               );
@@ -116,7 +116,12 @@ export const WebHomeScreen = () => {
           }}
         />
       </View>
-      {modalActive && <AcceptInviteModal setModalActive={setModalActive} />}
+      {modalActive && selectedInvite && (
+        <AcceptInviteModal
+          setModalActive={setModalActive}
+          selectedInvite={selectedInvite}
+        />
+      )}
     </LinearGradient>
   );
 };

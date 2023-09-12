@@ -1,25 +1,91 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
+import {
+  Button,
+  Strings,
+  ThemeContext,
+  colors,
+  fontConfig,
+} from '@zonofi/shared';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../Assets';
+import {
+  CodeField,
+  Cursor,
+  useClearByFocusCell,
+} from 'react-native-confirmation-code-field';
+import _ from 'lodash';
+import CountDown from 'react-native-countdown-component';
+import {
+  useSendOTPMutation,
+  useVerifyOTPMutation,
+} from '@zonofi/seller-rtk-store';
+import Icon from 'react-native-easy-icon';
+
+const TIMEOUT = 30;
+const CELL_COUNT = 4;
 
 export interface InviteVerifyContactProps {
   setConnected: (value: boolean) => void;
+  mobileNumber: string;
 }
 
 export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
   setConnected,
+  mobileNumber
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [heading, setHeading] = useState('Verify your Mobile & Email Id');
-  const [info, setInfo] = useState('We sent you a code on +91 99999 99932');
+  const [heading, setHeading] = useState('Verify Mobile Number');
+  const [value, setValue] = useState('');
+  const [key, setKey] = useState(0);
+  const [locked, setLocked] = useState(false);
+  const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
+  const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
+  const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
+  const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
+  const [sendOtp, sendOTPResponse] = useSendOTPMutation();
+  const [error, setError] = useState('');
+
+  const numberRegexCheck = (otpCode: string) => {
+    const numbers = otpCode.match(/\d+/g);
+    const validCode = Array.isArray(numbers) ? numbers.join('') : '';
+    return validCode;
+  };
+
+  const [props, getCellOnLayoutHandler] = useClearByFocusCell({
+    value: value,
+    setValue: setValue,
+  });
+
+  const resendOTPInput = () => {
+    sendOtp({ authChannel: 'mobile', mobile: `091${value}` });
+    setValue('');
+    setKey(key + 1);
+  };
+
+  const onSubmit = () => {
+    verifyUser({
+      authChannel: 'mobile',
+      mobile: `091${mobileNumber}`,
+      otp: value,
+    });
+  };
+
+  useEffect(() => {
+    const codearr = value?.split('');
+    if (codearr.length === 4) {
+      setIsOTPInputEmpty(false);
+    } else {
+      setIsOTPInputEmpty(true);
+    }
+  }, [value]);
+
   return (
     <View style={styles.root}>
       <Image
         source={{
-          uri: SVGS.SuccessTick,
+          uri: SVGS.OTPIcon,
         }}
         style={[
           {
@@ -40,13 +106,121 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
         <Text
           style={[
             styles.info,
-            { ...theme.fontConfig.regular, color: colors.eerieBlack.teritiary },
+            { ...theme.fontConfig.regular, color: colors.eerieBlack.opacity40 },
           ]}
         >
-          {info}
+          {Strings.WE_SENT_CODE_ON}
+        </Text>
+        <Text style={styles.phoneNumber}>{'+91 ' + mobileNumber}</Text>
+        <Text
+          style={[
+            styles.info,
+            { ...theme.fontConfig.regular, color: colors.eerieBlack.opacity40 },
+          ]}
+        >
+          {Strings.AADHAR_OTP_TEXT}
         </Text>
       </View>
-      <View></View>
+      <View style={styles.input}>
+        <CodeField
+          {...props}
+          value={value}
+          onChangeText={(code: string) => {
+            setValue(numberRegexCheck(code));
+          }}
+          cellCount={CELL_COUNT}
+          rootStyle={styles.codeFieldRoot}
+          keyboardType="number-pad"
+          textContentType="oneTimeCode"
+          renderCell={({ index, symbol, isFocused }) => (
+            <Text
+              key={index}
+              style={[
+                styles.cell,
+                isFocused && styles.focusCell,
+                !_.isEmpty(false) && {
+                  borderColor: colors.venetianRed.color,
+                },
+                { marginLeft: index === 0 ? 0 : 10 },
+              ]}
+              onLayout={getCellOnLayoutHandler(index)}
+            >
+              {symbol || (isFocused ? <Cursor /> : null)}
+            </Text>
+          )}
+        />
+        <View style={[styles.resendOtp]}>
+          <Text style={styles.expireText}>
+            {`${Strings.RESEND_OTP_IN} `}
+            <CountDown
+              key={key}
+              until={locked ? 0 : TIMEOUT}
+              digitStyle={styles.digitBackgroundStyle}
+              digitTxtStyle={styles.digitTextStyle}
+              onFinish={() => {
+                if (!locked) {
+                  setResendCodeEnabled(true);
+                }
+                setValue('');
+              }}
+              separatorStyle={styles.seperatorStyle}
+              timeToShow={['M', 'S']}
+              showSeparator
+              timeLabels={{ m: '', s: '' }}
+            />
+          </Text>
+          <TouchableOpacity
+            onPress={() => {
+              setResendCodeEnabled(false);
+              resendOTPInput();
+              setError(
+                verifyUserResponse?.data?.loginAttemptsLeftmessage ?? ''
+              );
+            }}
+            style={styles.resendCodeAlignment}
+            disabled={!resendCodeEnabled}
+          >
+            <Text
+              style={[
+                styles.resendCodeText,
+                {
+                  color: resendCodeEnabled
+                    ? colors.apple.color
+                    : colors.gray.primary,
+                },
+              ]}
+            >
+              {Strings.RESEND_OTP}
+            </Text>
+            <Icon
+              name="reload"
+              color={
+                resendCodeEnabled ? colors.apple.color : colors.gray.primary
+              }
+              size={18}
+              type="material-community"
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+      <Button
+        disabled={isOTPInputEmpty || locked}
+        variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
+        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        text="Connect"
+        plainColor={colors.chineseWhite.primary}
+        outerStyle={styles.buttonOuter}
+        textStyle={[
+          styles.buttonText,
+          {
+            color:
+              !isOTPInputEmpty && !locked
+                ? colors.white.color
+                : colors.gray.primary,
+          },
+        ]}
+        onPress={onSubmit}
+      />
     </View>
   );
 };
@@ -57,20 +231,87 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   message: {
-    marginBottom: '5rem',
+    marginBottom: '2rem',
     width: '90%',
+    justifyContent: 'center',
   },
   heading: {
     fontSize: 23,
     marginVertical: '2rem',
   },
   info: {
+    fontSize: 13,
+    marginBottom: 10,
+  },
+  phoneNumber: {
+    fontSize: 24,
+    marginBottom: 10,
+  },
+  input: {
+    marginBottom: '3rem',
+  },
+  codeFieldRoot: {
+    marginBottom: 10,
+  },
+  cell: {
+    borderWidth: 1,
+    textAlign: 'center',
+    color: colors.eerieBlack.teritiary,
+    borderRadius: 6,
+    height: 70,
+    width: 70,
+    borderColor: colors.lavenderGray.color,
+    fontSize: 28,
+    lineHeight: 68,
+    ...fontConfig.default.barlowSemiBold,
+  },
+  focusCell: {
+    borderColor: colors.indigo.color,
+  },
+  resendOtp: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  expireText: {
+    fontSize: 14,
+    color: colors.manatee.color,
+    textAlign: 'center',
+    ...fontConfig.default.segoeRegular,
+  },
+  resendCodeText: {
+    ...fontConfig.default.segoeBold,
+    textAlign: 'center',
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  resendCodeAlignment: { flexDirection: 'row', justifyContent: 'center' },
+  digitBackgroundStyle: {
+    backgroundColor: 'transparent',
+    width: 'auto',
+    height: 'auto',
+  },
+  digitTextStyle: {
+    color: colors.eerieBlack.teritiary,
+    ...fontConfig.default.segoeRegular,
+  },
+  seperatorStyle: {
+    color: colors.eerieBlack.teritiary,
+    marginTop: -4,
+  },
+  buttonOuter: {
+    width: '90%',
+  },
+  buttonText: {
+    ...fontConfig.default.segoeBold,
     fontSize: 16,
+    textAlign: 'center',
   },
-  storeButton: {
-    width: '48%',
-  },
-  storeButtonText: {
-    fontSize: 15,
+  error: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 14,
+    lineHeight: 16,
+    color: colors.venetianRed.color,
+    textAlign: 'center',
   },
 });

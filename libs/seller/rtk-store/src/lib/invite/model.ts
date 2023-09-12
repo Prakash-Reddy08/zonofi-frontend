@@ -41,7 +41,7 @@ export interface PrincipalInvite {
   phone: string;
   senderUserId: string;
   senderWorkspaceId: string;
-  inviteDetails: InviteDetails;
+  customerDetails: InvitePrincipalDetails;
   status: string;
   createdDate: Date;
   updatedDate: Date;
@@ -69,6 +69,37 @@ export interface InviteDetails {
   fulfillmentLocationCode: null;
   countryId: string;
   stateId: null;
+}
+
+export interface InvitePrincipalDetails {
+  id: string
+  inviteId: string
+  name: string
+  email: string
+  companyName: string
+  gstin: string
+  businessPAN: string
+  distributorCode: string
+  postalCode: any
+  physicalAddress: PhysicalAddress
+  shippingAddress: any
+  distributorChannel: any
+  CSTNumber: any
+  telephone: any
+  token: string
+  cityId: any
+  districtId: any
+  cityName: any
+  createdDate: string
+  updatedDate: string
+  dlExpiry: string
+  dlNumber: string
+  grossCreditLimit: any
+  creditLimitPeriod: any
+  tags: string
+  fulfillmentLocationCode: any
+  countryId: any
+  stateId: any
 }
 
 interface PhysicalAddress {

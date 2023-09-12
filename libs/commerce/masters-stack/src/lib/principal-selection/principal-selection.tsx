@@ -73,10 +73,10 @@ export const PrincipalSelectionScreen = () => {
     setIsLoading(false);
   }, [workspaceId]);
 
-  const inviteSuccess = (id: string) => {
-    const newList = pendingInvites.filter((x) => x.id !== id);
-    setPendingInvites(newList);
-  };
+  // const inviteSuccess = (id: string) => {
+  //   const newList = pendingInvites.filter((x) => x.id !== id);
+  //   setPendingInvites(newList);
+  // };
 
   const navigateTo = (customerName: any) => {
     const selectedPrincialName = customerName;
@@ -156,7 +156,8 @@ export const PrincipalSelectionScreen = () => {
                       );
                     }}
                     selectedId={x.id}
-                    inviteSuccess={inviteSuccess}
+                    // inviteSuccess={inviteSuccess}
+                    onAcceptInvite={() => {}}
                   />
                 </View>
                 <View

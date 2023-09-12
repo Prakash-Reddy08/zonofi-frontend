@@ -1,24 +1,82 @@
 import { SVGS } from '@zonofi/commerce-design-system';
+import {
+  PrincipalInvite,
+  dispatch,
+  showToast,
+  useSendOTPMutation,
+} from '@zonofi/seller-rtk-store';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import {
+  Button,
+  ErrorVariants,
+  Strings,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useContext, useEffect, useState } from 'react';
 import { Image, Text } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 
 export interface InviteDetailsProps {
+  selectedInvite: PrincipalInvite;
   setConnected: (value: boolean) => void;
   setVerifyContact: (value: boolean) => void;
+  mobileNumber: string;
 }
 
 export const InviteDetails: React.FC<InviteDetailsProps> = ({
+  selectedInvite,
   setConnected,
   setVerifyContact,
+  mobileNumber,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const connectedPOD = useGetConnectedPOD();
-  const [numberNotVerified, setNumberNotVerified] = useState(true);
-  const [emailNotVerified, setEmailNotVerified] = useState(false);
+  const [numberNotVerified, setNumberNotVerified] = useState(false);
+  const [sendOTP, sendOTPResponse] = useSendOTPMutation();
+
+  const verifyContact = () => {
+    sendOTP({
+      mobile: `091${mobileNumber}`,
+    });
+  };
+
+  useEffect(() => {
+    if (sendOTPResponse?.isSuccess && sendOTPResponse?.data) {
+      setVerifyContact(true);
+      if (sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: sendOTPResponse?.data?.message,
+            responseStatus: 'Error',
+            type: ErrorVariants.WARNING,
+          })
+        );
+      }
+    } else if (
+      sendOTPResponse?.isError &&
+      //@ts-ignore
+      sendOTPResponse?.error?.data?.statusCode == 422 &&
+      //@ts-ignore
+
+      sendOTPResponse?.error?.data?.message ===
+        `Team invite not found for requested mobile 091${mobileNumber}`
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+
+          message: sendOTPResponse?.error?.data?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [sendOTPResponse]);
 
   const renderItem = (
     heading: string,
@@ -37,7 +95,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
         >
           {heading?.length !== 0 ? heading : '-'}
         </Text>
-        <Text style={[styles.detailsInfo, { ...theme.fontConfig.regular }]}>
+        <Text style={[styles.detailsInfo, { ...theme.fontConfig.semiBold }]}>
           {info?.length !== 0 ? info : '-'}
         </Text>
         {error ? (
@@ -100,7 +158,9 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
           <Text>
             Hello, You are invited by{' '}
             <Text style={{ ...theme.fontConfig.semiBold }}>
-              Abbott Laboratorie
+              {selectedInvite?.inviteeUser?.firstName}
+              {!_.isNull(selectedInvite?.inviteeUser?.lastName) &&
+                selectedInvite?.inviteeUser?.lastName}
             </Text>{' '}
             to be part of{' '}
             <Text style={{ ...theme.fontConfig.semiBold }}>
@@ -112,60 +172,63 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
       </View>
       <View style={styles.details}>
         <View style={styles.detailsRow1}>
-          {renderItem('Customer Code', 'GOXMUD0M5A', '48%')}
-          {renderItem('GST Number', '22AAAAA0000A1Z5', '48%')}
+          {renderItem(
+            'Customer Code',
+            selectedInvite?.customerDetails?.businessPAN,
+            '48%'
+          )}
+          {renderItem(
+            'GST Number',
+            selectedInvite?.customerDetails?.gstin,
+            '48%'
+          )}
         </View>
         <View style={styles.detailsRow2}>
           {renderItem(
             'Firm Name',
-            'Varun Agencies Lifesciences Pvt. Ltd',
+            selectedInvite?.customerDetails?.companyName,
             '100%'
           )}
         </View>
         <View style={styles.detailsRow3}>
-          {renderItem(
-            'Mobile Number',
-            '+91 99999 99932',
-            '48%',
-            'Mobile number not linked'
-          )}
+          {renderItem('Mobile Number', selectedInvite?.phone, '48%', '')}
           {renderItem(
             'Email Id',
-            'arun.m@gmail.com',
+            selectedInvite?.customerDetails?.email,
             '48%',
-            'Email Id not linked'
+            ''
           )}
         </View>
-        <Text
+        {/* <Text
           style={[
             styles.note,
             { ...theme.fontConfig.light, color: colors.eerieBlack.primary },
           ]}
         >
           {Strings.ACCEPT_TEAM_INVITE_NOTE.replace('X', 'Abbott')}
-        </Text>
+        </Text> */}
       </View>
       <View style={styles.button}>
         <Button
           variant="gradient"
-          text={numberNotVerified || emailNotVerified ? 'Verify' : 'I Accept'}
+          text={
+            numberNotVerified ? 'Verify ' + selectedInvite?.phone : 'I Accept'
+          }
           onPress={
-            numberNotVerified || emailNotVerified
-              ? () => setVerifyContact(true)
-              : () => setConnected(true)
+            numberNotVerified ? () => verifyContact() : () => setConnected(true)
           }
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
             styles.buttonText,
             {
-              ...theme.fontConfig.semiBold,
+              ...theme.fontConfig.bold,
               color: colors.white.color,
             },
           ]}
           outerStyle={styles.buttonOuter}
         />
         <Text style={[styles.tandc, { color: colors.gray.primary }]}>
-          {Strings.AGREE_T_AND_C}
+          {numberNotVerified ? Strings.VERIFY_AND_AGREE : Strings.AGREE_T_AND_C}
           <Text>Terms & Conditions</Text>
         </Text>
       </View>
@@ -233,7 +296,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonText: {
-    fontSize: 15,
+    fontSize: 16,
   },
   buttonOuter: {
     marginBottom: 10,
