@@ -55,7 +55,7 @@ const DisplayCard: React.FC<DisplayCard> = ({ theme, cardInfo, key }) => {
           key={cardInfo.details[0].key}
           heading={cardInfo.details[0].heading}
           value={cardInfo.details[0].value}
-          valueFontSize={20}
+          valueFontSize={18}
           textColor={theme.text.primary}
           valueFont={theme.fontConfig.bold}
         />
@@ -117,7 +117,7 @@ const DisplayCard: React.FC<DisplayCard> = ({ theme, cardInfo, key }) => {
           key={cardInfo.details[1].key}
           heading={cardInfo.details[1].heading}
           value={cardInfo.details[1].value}
-          valueFontSize={24}
+          valueFontSize={18}
           textColor={theme.text.primary}
           valueFont={theme.fontConfig.bold}
         />
