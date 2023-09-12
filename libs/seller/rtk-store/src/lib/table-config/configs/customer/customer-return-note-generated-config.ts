@@ -12,6 +12,7 @@ export const customerReturnNoteGeneratedConfig: Record<
     name: 'Product Title & SKU Code',
     field: 'multiLine',
   },
+  returnCoNo: { name: 'Return CO No.' },
   expiryDate: {
     name: 'Expiry Date',
     sortField: 'expiryDate',
