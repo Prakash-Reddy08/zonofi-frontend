@@ -9,6 +9,7 @@ import {
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import {
+  ALL_ROUTES,
   Avatar,
   Button,
   CUSTOMER_COMMERCE_APP_ROUTES,
@@ -194,6 +195,9 @@ export const PrincipalCard: React.FC<Props> = ({
           ),
           state
         );
+        break;
+      case 'Invoices': 
+        navigate(ALL_ROUTES.INVOICES_LIST_COMMERCE.method(principal.spaceName), state)
         break;
       default:
         break;
