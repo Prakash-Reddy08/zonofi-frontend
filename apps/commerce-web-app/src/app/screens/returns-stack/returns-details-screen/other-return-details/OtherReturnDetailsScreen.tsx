@@ -13,6 +13,7 @@ import {
   getFormattedAmount,
   Strings,
   colors,
+  ColumnConfig,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -94,9 +95,9 @@ export const OtherReturnDetailsScreen: React.FC<
   const [filteredData, setFilteredData] =
     useState<CreateReturnData[]>(returnLines);
 
-  const getFilteredColumns = (columns) => {
+  const getFilteredColumns = (columns: Record<any, ColumnConfig>): Record<any, ColumnConfig> => {
      const status = returnDetails?.status;
-     const obj = {}
+     const obj = {} 
      switch (status) {
       case 'CREDIT_NOTE_GENERATED' :
         return columns
