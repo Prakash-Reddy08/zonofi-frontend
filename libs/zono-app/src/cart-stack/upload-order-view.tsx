@@ -1,13 +1,13 @@
-import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { CheckBox, CheckBoxItem, Tag } from '../common';
+import { CheckBox } from '../common';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 import { PoDetailsPrimaryInfo } from './po-details-primary-info';
-import { PoFile, useLazyListCartQuery } from '@zonofi/seller-rtk-store';
+import { PoFile } from '@zonofi/seller-rtk-store';
 
 interface UploadOrderViewProps {
-  onPressNavigation: (id: number) => void;
+  onPressNavigation: (id: string) => void;
   uploadOrders: PoFile[];
 }
 

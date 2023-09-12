@@ -1,0 +1,93 @@
+import React, { Ref, forwardRef } from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
+import LottieView from 'lottie-react-native';
+import { LOTTIE } from '../assets';
+import { colors, globalStyles } from '../styles';
+import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { Text } from 'react-native';
+import { Divider } from 'react-native-paper';
+
+interface CongratulationsCartModalProps {
+  ordersCount?: number;
+}
+
+export const CongratulationsCartModal = forwardRef(
+  (props: CongratulationsCartModalProps, ref: Ref<BottomSheetModal>) => {
+    const lottieViewHeight = ACTUAL_HEIGHT - ACTUAL_HEIGHT * 0.18;
+    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const {
+      animatedHandleHeight,
+      animatedSnapPoints,
+      animatedContentHeight,
+      handleContentLayout,
+    } = useBottomSheetDynamicSnapPoints(snapPoints);
+    const { ordersCount = 0 } = props;
+    return (
+      <BottomSheetModal
+        ref={ref}
+        index={0}
+        snapPoints={animatedSnapPoints}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
+        handleIndicatorStyle={{ height: 0 }}
+      >
+        <BottomSheetView
+          onLayout={handleContentLayout}
+          style={[globalStyles.flex1, globalStyles.flexColAlCenterJcSpaceEve]}
+        >
+          <LottieView
+            source={LOTTIE.SuccessTick}
+            autoPlay
+            loop
+            style={{ height: lottieViewHeight }}
+          />
+          <View
+            style={[
+              globalStyles.flexColAlCenterJcCenter,
+              globalStyles.pH30,
+              globalStyles.pV20,
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.poppinBold20,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {Strings.CONGRATULATIONS}
+            </Text>
+            <Text
+              style={[
+                globalStyles.poppinMedium14,
+                { color: colors['lightTheme'].grey },
+              ]}
+            >
+              <Text style={[{ color: colors['lightTheme'].textPrimary }]}>
+                {`${ordersCount} ${Strings.ORDERS}`}
+              </Text>
+              {Strings.CREATED_SUBMITTED_SUCCESS}
+            </Text>
+          </View>
+          <View>
+            <Divider style={[globalStyles.divider]} />
+            <TouchableOpacity>
+              <Text
+                style={[
+                  globalStyles.poppinBold16,
+                  { color: colors['lightTheme'].crayolaBlue },
+                ]}
+              >
+                {Strings.DONE}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </BottomSheetView>
+      </BottomSheetModal>
+    );
+  }
+);

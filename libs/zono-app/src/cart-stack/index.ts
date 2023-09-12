@@ -11,3 +11,7 @@ export * from './checkout-modal';
 export * from './po-details-primary-info';
 export * from './po-details-product-list-item';
 export * from './po-products-list';
+export * from './manual-order-view';
+export * from './email-order-view';
+export * from './congratulations-modal';
+export * from './order-details-checkout-modal';

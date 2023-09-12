@@ -203,5 +203,8 @@
   "TOTAL_AMNT": "Total Amount: ",
   "TEMP_NOT_FOUND": "Template Not Found",
   "TICKET_CREATED": "Ticket Created",
-  "CREATED_ON_X": "Created on X"
+  "CREATED_ON_X": "Created on X",
+  "CONGRATULATIONS": "Congratulations!",
+  "DONE": "Done",
+  "CREATED_SUBMITTED_SUCCESS": "has been created and submitted successfully."
 }

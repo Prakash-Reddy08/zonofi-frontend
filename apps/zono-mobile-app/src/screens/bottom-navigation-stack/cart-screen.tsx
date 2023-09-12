@@ -1,22 +1,14 @@
 import React, { useMemo } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import {
-  ActivityIndicator,
-  Button,
-  Modal,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import LottieView from 'lottie-react-native';
-import { Text } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
-  BlurBackground,
   CheckoutModal,
+  CongratulationsCartModal,
+  EmailOrderView,
   ImportSourceEnum,
-  LOTTIE,
-  OrderDetailsAccordion,
+  ManualOrderView,
+  OrderDetailsCheckoutModal,
   ScrollCarousel,
   SectionSliderAll,
   UploadOrderView,
@@ -27,15 +19,7 @@ import {
 } from '@zonofi/zono-app';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import { BlurView } from '@react-native-community/blur';
-import LinearGradient from 'react-native-linear-gradient';
-import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,
@@ -53,23 +37,20 @@ export const CartScreen: React.FC<
   const [fetch, response] = useLazyListCartQuery();
   const [selectedTab, setSelectedTab] = React.useState(0);
   const [isVisible, setIsVisible] = React.useState(false);
-  const [bottomModalvIEW, setBottomModalvIEW] = React.useState(true);
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-  const activeOffsetX = [-999, 999];
-  const activeOffsetY = [-20, 20];
-  const {
-    animatedHandleHeight,
-    animatedSnapPoints,
-    animatedContentHeight,
-    handleContentLayout,
-  } = useBottomSheetDynamicSnapPoints(snapPoints);
-  const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
-  }, []);
-  const handleCloseModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.dismiss();
-  }, []);
+  const orderDetailsCheckouModalRef = React.useRef<BottomSheetModal>(null);
+  const congratulationsCartModalRef = React.useRef<BottomSheetModal>(null);
+  const showOrderDetailsCheckOutModal = () => {
+    orderDetailsCheckouModalRef?.current?.present();
+  };
+  const hideOrderDetailsCheckOutModal = () => {
+    orderDetailsCheckouModalRef?.current?.dismiss();
+  };
+  const showCongratulationsCartModal = () => {
+    congratulationsCartModalRef?.current?.present();
+  };
+  const hideCongratulationsCartModal = () => {
+    congratulationsCartModalRef?.current?.dismiss();
+  };
   const sliderRef = React.useRef(null);
   const texts = ['Manual Order', 'Upload Order', 'Email Order'];
   const measurements = getSliderSelectedWidth(SAFE_MARGINS, texts.length);
@@ -100,6 +81,7 @@ export const CartScreen: React.FC<
 
   React.useEffect(() => {
     getCartList();
+    showOrderDetailsCheckOutModal();
   }, [selectedPrincipal]);
 
   const onNavigationToPoDetails = (id: string) => {
@@ -109,32 +91,41 @@ export const CartScreen: React.FC<
       params: { id: id },
     });
   };
+
   const cartData = response.currentData?.files;
 
   // const manualOrders = useMemo(() => {
-  //   const manualData = cartData.filter(
-  //     (x) => x.importSource === ImportSourceEnum.MANUAL
-  //   );
-  //   manualData[0]?.lines?.reverse();
-  //   return manualData;
+  //   if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
+  //     const manualData = cartData?.filter(
+  //       (x) => x.importSource === ImportSourceEnum.MANUAL
+  //     );
+  //     manualData[0]?.lines?.reverse();
+  //     return manualData;
+  //   }
   // }, [cartData]);
 
   const uploadOrders = useMemo(() => {
-    const uploadData = cartData?.filter(
-      (x) => x.importSource === ImportSourceEnum.UPLOAD
-    );
-    return uploadData?.sort((a, b) => {
-      return b.uploadedDate.localeCompare(a.uploadedDate);
-    });
+    if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
+      const uploadData = cartData?.filter(
+        (x) => x.importSource === ImportSourceEnum.UPLOAD
+      );
+      return uploadData?.sort((a, b) => {
+        return b.uploadedDate.localeCompare(a.uploadedDate);
+      });
+    }
   }, [cartData]);
+
   // const emailOrders = useMemo(() => {
-  //   const emailData = cartData.filter(
-  //     (x) => x.importSource === ImportSourceEnum.EMAIL
-  //   );
-  //   return emailData.sort((a, b) => {
-  //     return b.uploadedDate.localeCompare(a.uploadedDate);
-  //   });
+  //   if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
+  //     const emailData = cartData?.filter(
+  //       (x) => x.importSource === ImportSourceEnum.EMAIL
+  //     );
+  //     return emailData?.sort((a, b) => {
+  //       return b.uploadedDate.localeCompare(a.uploadedDate);
+  //     });
+  //   }
   // }, [cartData]);
+
   return (
     <SafeAreaView
       style={[
@@ -145,10 +136,6 @@ export const CartScreen: React.FC<
         },
       ]}
     >
-      <View style={[globalStyles.flexRow]}>
-        <Button title="open" onPress={handlePresentModalPress} />
-        <Button title="close" onPress={handleCloseModalPress} />
-      </View>
       <SectionSliderAll
         sharedValue={x}
         sideEffects={onNextClick}
@@ -175,27 +162,7 @@ export const CartScreen: React.FC<
           }}
         >
           <View style={{ width: ACTUAL_WIDTH }}>
-            {/* <View style={{ flex: 1, backgroundColor: 'red' }}>
-            <Text>TEERRRR</Text>
-          </View> */}
-            <ScrollView contentContainerStyle={[globalStyles.mH12]}>
-              <View
-                style={[
-                  globalStyles.borderRd8,
-                  globalStyles.p12,
-                  { backgroundColor: colors['lightTheme'].secondary },
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.poppinBold16,
-                    { color: colors['lightTheme'].textPrimary },
-                  ]}
-                >
-                  Manual Order
-                </Text>
-              </View>
-            </ScrollView>
+            <ManualOrderView />
           </View>
           <View style={{ width: ACTUAL_WIDTH }}>
             <UploadOrderView
@@ -204,9 +171,7 @@ export const CartScreen: React.FC<
             />
           </View>
           <View style={{ width: ACTUAL_WIDTH }}>
-            <View style={{ flex: 1, backgroundColor: 'green' }}>
-              <Text>MEERRRR</Text>
-            </View>
+            <EmailOrderView />
           </View>
         </ScrollCarousel>
       )}
@@ -228,85 +193,19 @@ export const CartScreen: React.FC<
           setIsVisible(false);
         }}
         primaryButtonOnPress={() => {
-          setBottomModalvIEW(false);
           setIsVisible(false);
         }}
       />
-      <BottomSheetModal
-        ref={bottomSheetModalRef}
-        index={0}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
-        handleIndicatorStyle={{ height: 0 }}
-        onChange={(index) => {
-          console.log(index);
+      <CongratulationsCartModal
+        ordersCount={12}
+        ref={congratulationsCartModalRef}
+      />
+      <OrderDetailsCheckoutModal
+        ref={orderDetailsCheckouModalRef}
+        onPress={() => {
+          setIsVisible(true);
         }}
-      >
-        <BottomSheetView onLayout={handleContentLayout}>
-          {bottomModalvIEW ? (
-            <OrderDetailsAccordion
-              legderData={{
-                grossOrderValue: 100000,
-                netOrderValue: 150000,
-                schemeSavings: 50000,
-                tax: 2500,
-                totalOrderValue: 150000,
-              }}
-              onPress={() => {
-                setIsVisible(true);
-              }}
-            />
-          ) : (
-            <View>
-              <LottieView
-                source={LOTTIE.SuccessTick}
-                autoPlay
-                loop
-                style={{ height: 300 }}
-              />
-              <View
-                style={[
-                  globalStyles.flexColAlCenterJcCenter,
-                  globalStyles.pH30,
-                  globalStyles.pV20,
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.poppinBold20,
-                    { color: colors['lightTheme'].textPrimary },
-                  ]}
-                >
-                  {'Congratulations!'}
-                </Text>
-                <Text
-                  style={[
-                    globalStyles.poppinMedium14,
-                    { color: colors['lightTheme'].grey },
-                  ]}
-                >
-                  <Text style={[{ color: colors['lightTheme'].textPrimary }]}>
-                    12 Orders
-                  </Text>
-                  {` has been created and submitted successfully.`}
-                </Text>
-              </View>
-              <Divider style={[globalStyles.divider]} />
-              <TouchableOpacity>
-                <Text
-                  style={[
-                    globalStyles.poppinBold16,
-                    { color: colors['lightTheme'].crayolaBlue },
-                  ]}
-                >
-                  Done
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-        </BottomSheetView>
-      </BottomSheetModal>
+      />
     </SafeAreaView>
   );
 };
