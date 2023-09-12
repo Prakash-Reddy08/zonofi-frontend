@@ -12,7 +12,6 @@ CfaReturnDetailsNoteGenerateColumnKey,
     name: 'Product Title & SKU Code',
     field: 'multiLine',
   },
-  returnCoNo: { name: 'Return CO No.' },
   pts: {
     name: 'P. PTS',
     sortField: 'pts',

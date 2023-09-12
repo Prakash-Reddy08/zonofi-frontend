@@ -234,7 +234,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         return;
       }
 
-      const newLines: CreateReturnData[] = [];
+      let newLines: CreateReturnData[] = [];
       let count = 0;
 
       response.forEach((item) => {
@@ -250,7 +250,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         if (
           newLines.some((line) => line.productVariant.id === productVariantId)
         ) {
-          const line = newLines?.find(
+          let line = newLines?.find(
             (line) => line.productVariant.id === productVariantId
           );
 

@@ -40,7 +40,6 @@ export type CustomerReturnDetailsColumnKey =
 export type CustomerReturnNoteGeneratedColumnKey =   
   | 'batchNumber'
   | 'title'
-  | 'returnCoNo'
   | 'expiryDate'
   | 'invoiceNumber'
   | 'pts'
@@ -76,7 +75,6 @@ export type CfaReturnDetailsColumnKey =
 export type CfaReturnDetailsNoteGeneratedColumnKey = 
 | 'batchNumber'
 | 'title'
-| 'returnCoNo'
 | 'quantity'
 | 'invoiceNumber'
 | 'pts'
@@ -90,7 +88,6 @@ export type CfaReturnDetailsNoteGeneratedColumnKey =
 export type CfaReturnDetailsNoteGenerateColumnKey = 
   | 'batchNumber'
   | 'title'
-  | 'returnCoNo'
   | 'quantity'
   | 'invoiceNumber'
   | 'pts'
