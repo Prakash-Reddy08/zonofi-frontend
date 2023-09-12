@@ -94,20 +94,38 @@ export const OtherReturnDetailsScreen: React.FC<
   const [filteredData, setFilteredData] =
     useState<CreateReturnData[]>(returnLines);
 
-  const getColumnKey = (status) => {
-      switch (status){
-       case 'CREDIT_NOTE_GENERATED': 
-        return `Return${returnDetails?.status}`
-        case 'ACKNOWLEDGED_BY_COMPANY': 
-        return `Return${returnDetails?.status}` 
-       default: 
-        return 'ReturnDetails'
-      }
+  const getFilteredColumns = (columns) => {
+     const status = returnDetails?.status;
+     const obj = {}
+     switch (status) {
+      case 'CREDIT_NOTE_GENERATED' :
+        return columns
+      case 'ACKNOWLEDGED_BY_COMPANY':  
+       Object.entries(columns).forEach(([key, value]) => {
+        if(value?.status?.includes('ACKNOWLEDGED_BY_COMPANY') || !value?.status){
+          obj[key] = value
+        } else {
+          return
+        }
+        })
+       return obj 
+      default :
+      Object.entries(columns).forEach(([key, value]) => {
+        if(value?.status?.includes('CREDIT_NOTE_GENERATED') || value?.status?.includes('ACKNOWLEDGED_BY_COMPANY')){
+          return
+        } else {
+          obj[key] = value
+        }
+        })
+       return obj 
+     }
      }
      
-  const columnsConfigKey = getColumnKey(returnDetails?.status)
-  const columnConfig = UseTableConfigSelector(columnsConfigKey); 
+  const columnConfig = UseTableConfigSelector('ReturnDetails'); 
+  const filteredColumnsByStatus = getFilteredColumns(columnConfig)
   const appliedFilters = useAppSelector(getAppliedFilters);
+
+  console.log(filteredColumnsByStatus, 'filteredColumnsByStatus')
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -251,7 +269,7 @@ export const OtherReturnDetailsScreen: React.FC<
                   setSortBy={setSortBy}
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
-                  columnConfig={columnConfig}
+                  columnConfig={filteredColumnsByStatus}
                 />
               ) : (
                 <EmptyView

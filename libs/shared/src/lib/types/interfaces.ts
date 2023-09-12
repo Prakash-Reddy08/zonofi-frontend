@@ -29,17 +29,6 @@ export type ColumnKey =
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
   | 'title'
-  | 'expiryDate'
-  | 'invoiceNumber'
-  | 'pts'
-  | 'category'
-  | 'type'
-  | 'quantity'
-  | 'cfaRemarks';
-
-export type CustomerReturnNoteGeneratedColumnKey =   
-  | 'batchNumber'
-  | 'title'
   | 'returnCoNo'
   | 'expiryDate'
   | 'invoiceNumber'
@@ -47,21 +36,9 @@ export type CustomerReturnNoteGeneratedColumnKey =
   | 'category'
   | 'type'
   | 'quantity'
-  | 'creditNoteAmount'
-  | 'creditNoteDate'
   | 'creditNoteNumber'
-  | 'cfaRemarks';
-
-  export type CustomerReturnABCColumnKey =   
-  | 'batchNumber'
-  | 'title'
-  | 'returnCoNo'
-  | 'expiryDate'
-  | 'invoiceNumber'
-  | 'pts'
-  | 'category'
-  | 'type'
-  | 'quantity'
+  | 'creditNoteDate'
+  | 'creditNoteAmount'
   | 'cfaRemarks';
 
 export type CfaReturnDetailsEditColumnKey =
@@ -78,64 +55,18 @@ export type CfaReturnDetailsEditColumnKey =
 export type CfaReturnDetailsColumnKey =
   | 'batchNumber'
   | 'title'
-  | 'quantity'
-  | 'invoiceNumber'
-  | 'pts'
-  | 'categoryExpiry'
-  | 'type'
-  | 'status'
-  | 'cfaRemarks';
-export type principalReturnDetailsNoteGeneratedColumnKey = 
-| 'batchNumber'
-| 'title'
-| 'returnCoNo'
-| 'quantity'
-| 'invoiceNumber'
-| 'pts'
-| 'categoryExpiry'
-| 'type'
-| 'status'
-| 'creditNoteAmount'
-| 'creditNoteDate'
-| 'creditNoteNumber'
-| 'cfaRemarks';
-export type principalReturnDetailsABCColumnKey = 
-| 'batchNumber'
-| 'title'
-| 'returnCoNo'
-| 'quantity'
-| 'invoiceNumber'
-| 'pts'
-| 'categoryExpiry'
-| 'type'
-| 'status'
-| 'cfaRemarks';
-export type CfaReturnDetailsNoteGenerateColumnKey = 
-  | 'batchNumber'
-  | 'title'
   | 'returnCoNo'
   | 'quantity'
   | 'invoiceNumber'
   | 'pts'
   | 'categoryExpiry'
   | 'type'
-  | 'status'
   | 'creditNoteAmount'
   | 'creditNoteDate'
   | 'creditNoteNumber'
-  | 'cfaRemarks';
-
-  export type CfaReturnDetailsABCColumnKey = 
-  | 'batchNumber'
-  | 'title'
-  | 'quantity'
-  | 'returnCoNo'
-  | 'invoiceNumber'
-  | 'pts'
-  | 'categoryExpiry'
-  | 'type'
   | 'status'
   | 'cfaRemarks';
+
 
 export type CustomerReturnsAllColumnKey =
   | 'returnOrderNo'
@@ -521,12 +452,6 @@ export type TableKey =
   | 'ledger'
   | 'returnsDraft'
   | 'invoices'
-  | 'customerReturnCREDIT_NOTE_GENERATED'
-  | 'cfaReturnCREDIT_NOTE_GENERATED'
-  | 'principalReturnCREDIT_NOTE_GENERATED'
-  | 'customerReturnACKNOWLEDGED_BY_COMPANY'
-  | 'cfaReturnACKNOWLEDGED_BY_COMPANY'
-  | 'principalReturnACKNOWLEDGED_BY_COMPANY'
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -569,6 +494,7 @@ export interface ColumnConfig {
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
   };
   permissions?: Array<string>;
+  status?: any[];
 }
 
 export interface InputValueResult {
