@@ -18,53 +18,61 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({ item }) => {
   return (
     <View style={[globalStyles.pV16]}>
       <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
-        <DetailsItem
-          value={item?.sku}
-          valueStyle={globalStyles.poppinMedium10}
-        />
-        <Text
-          style={[
-            globalStyles.poppinMedium10,
-            globalStyles.pH7,
-            {
-              color: colors['lightTheme'].textSecondary,
-            },
-          ]}
-        >
-          {Strings.LINE_SEPARATOR}
-        </Text>
+        {item?.sku && (
+          <>
+            <DetailsItem
+              value={item?.sku}
+              valueStyle={globalStyles.poppinMedium10}
+            />
+            <Text
+              style={[
+                globalStyles.poppinMedium10,
+                globalStyles.pH7,
+                {
+                  color: colors['lightTheme'].textSecondary,
+                },
+              ]}
+            >
+              {Strings.LINE_SEPARATOR}
+            </Text>
+          </>
+        )}
         <DetailsItem
           value={item?.batchNumber}
           valueColor={colors['lightTheme'].textPrimary}
-        />{' '}
-        <Text
-          style={[
-            globalStyles.poppinMedium10,
-            globalStyles.pH7,
-            {
-              color: colors['lightTheme'].textSecondary,
-            },
-          ]}
-        >
-          {Strings.LINE_SEPARATOR}
-        </Text>
-        {item?.status === ReturnOrderLineStatusEnum.Accepted ? (
-          <SVGS.AcceptTick />
-        ) : (
-          <SVGS.RejectCross />
-        )}
-        <DetailsItem
-          value={
-            Object.entries(ReturnOrderLineStatusEnum).find(
-              (x) => x[1] === item?.status
-            )[0]
-          }
-          valueColor={
-            item?.status === ReturnOrderLineStatusEnum.Accepted
-              ? colors['lightTheme'].cashyGreen
-              : colors['lightTheme'].cherryRed
-          }
         />
+        {item?.status && (
+          <>
+            <Text
+              style={[
+                globalStyles.poppinMedium10,
+                globalStyles.pH7,
+                {
+                  color: colors['lightTheme'].textSecondary,
+                },
+              ]}
+            >
+              {Strings.LINE_SEPARATOR}
+            </Text>
+            {item?.status === ReturnOrderLineStatusEnum.Accepted ? (
+              <SVGS.AcceptTick />
+            ) : (
+              <SVGS.RejectCross />
+            )}
+            <DetailsItem
+              value={
+                Object.entries(ReturnOrderLineStatusEnum).find(
+                  (x) => x[1] === item?.status
+                )[0]
+              }
+              valueColor={
+                item?.status === ReturnOrderLineStatusEnum.Accepted
+                  ? colors['lightTheme'].cashyGreen
+                  : colors['lightTheme'].cherryRed
+              }
+            />
+          </>
+        )}
       </View>
       <Text
         style={[

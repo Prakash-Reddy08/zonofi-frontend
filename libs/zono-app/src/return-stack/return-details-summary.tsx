@@ -11,6 +11,7 @@ import {
   getFormattedAmount,
   getImportSource,
   getReturnStatus,
+  getReturnStyle,
   titleTruncate,
 } from '../helpers';
 import { Divider } from 'react-native-paper';
@@ -184,8 +185,8 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         />
         <View style={[globalStyles.mL4]} />
         <Tag
-          backgroundColor={colors['lightTheme'].paleLavender}
-          textColor={colors['lightTheme'].persianIndigo}
+          backgroundColor={getReturnStyle(summary?.status).backgroundColor}
+          textColor={getReturnStyle(summary?.status).text}
           text={Strings.STATUS_X.replace('X', getReturnStatus(summary?.status))}
         />
       </View>

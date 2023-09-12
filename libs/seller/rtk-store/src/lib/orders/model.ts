@@ -1028,6 +1028,7 @@ export interface POLineData {
   modeOfOrder: string;
   schemeType: string;
   taxCategory?: string;
+  errorMessage?: string;
 }
 
 export interface PoProduct {
@@ -1036,6 +1037,7 @@ export interface PoProduct {
   description: string;
   name: string;
   packSize: number;
+  productVariantId?: number;
 }
 
 export interface PoSummary {

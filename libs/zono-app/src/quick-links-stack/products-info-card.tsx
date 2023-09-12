@@ -4,10 +4,10 @@ import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
-import { TouchableOpacity } from 'react-native';
 import { Strings } from '../constants';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { AddToCart } from '../common';
 
 const currencyFormat = Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -159,83 +159,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
               {getFormattedAmount((item.price ?? 0) / 100)}
             </Text>
           </View>
-          {Boolean(Math.round(Math.random())) ? (
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceAr,
-                globalStyles.borderRd4,
-                {
-                  borderStyle: 'solid',
-                  borderWidth: 1,
-                  borderColor: colors['lightTheme'].steelBlueOpacity20,
-                },
-              ]}
-            >
-              <TouchableOpacity
-                style={[
-                  globalStyles.padding7,
-                  globalStyles.borderRd4,
-                  {
-                    backgroundColor: colors['lightTheme'].red10Opacity,
-                  },
-                ]}
-              >
-                <Icon
-                  name="trash-outline"
-                  type="ionicon"
-                  color={colors['lightTheme'].red}
-                  size={20}
-                />
-              </TouchableOpacity>
-
-              <View style={[globalStyles.pV7, globalStyles.pH13]}>
-                <Text
-                  style={[
-                    globalStyles.poppinBold14,
-                    {
-                      color: colors['lightTheme'].textPrimary,
-                    },
-                  ]}
-                >
-                  50
-                </Text>
-              </View>
-              <TouchableOpacity
-                style={[
-                  globalStyles.padding7,
-                  globalStyles.borderRd3,
-                  {
-                    backgroundColor: colors['lightTheme'].crayolaBlue,
-                  },
-                ]}
-              >
-                <Icon
-                  name="plus"
-                  type="antdesign"
-                  color={colors['lightTheme'].white}
-                  size={22}
-                />
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <TouchableOpacity
-              style={[
-                globalStyles.pH12,
-                globalStyles.pV6,
-                globalStyles.borderRd4,
-                { backgroundColor: colors['lightTheme'].crayolaBlue },
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold14,
-                  { color: colors['lightTheme'].textTertiary },
-                ]}
-              >
-                {Strings.ADD_TO_CART}
-              </Text>
-            </TouchableOpacity>
-          )}
+          <AddToCart selectedOrder={item} />
         </View>
       }
     />

@@ -24,7 +24,7 @@ export const DetailsItemList: React.FC<DetailsItemListProps> = ({
             headerColor={headerColor}
             valueColor={valueColor}
           />
-          {(!showAtLast || index !== list.length - 1) && (
+          {(showAtLast || index !== list.length - 1) && (
             <Text
               style={[
                 globalStyles.poppinBold10,

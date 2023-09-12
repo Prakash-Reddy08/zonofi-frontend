@@ -1,6 +1,6 @@
 import { Strings } from '../constants';
 import { colors } from '../styles';
-import { LatestOrderCardEnum, OrderStatusEnum } from '../types';
+import { LatestOrderCardEnum } from '../types';
 
 export enum FileTypeEnum {
   ORDER = 'Order',

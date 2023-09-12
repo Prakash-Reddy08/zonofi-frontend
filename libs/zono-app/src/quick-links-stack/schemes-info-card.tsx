@@ -3,11 +3,12 @@ import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
-import { TouchableOpacity } from 'react-native';
 import { Strings } from '../constants';
 import { Scheme } from '@zonofi/seller-rtk-store';
 import { SchemeTypes } from '../types';
 import { getSchemeStartEndDates } from '../helpers';
+import { AddToCart } from '../common';
+import moment from 'moment';
 
 interface SchemesInfoCardProps {
   schemeItem: Scheme;
@@ -33,7 +34,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
 
   return (
     <ThreeVerticalSectionsCard
-    onPress={() => onPress(schemeItem?.id)}
+      onPress={() => onPress(schemeItem?.id)}
       firstSection={
         <View style={[globalStyles.flexColumn]}>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
@@ -144,101 +145,29 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                 : '-'}
             </Text>
           </View>
-          {/* {schemeItem === 2 ? (
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceAr,
-                globalStyles.borderRd4,
-                {
-                  borderStyle: 'solid',
-                  borderWidth: 1,
-                  borderColor: colors['lightTheme'].steelBlue,
-                },
-              ]}
-            >
-              <TouchableOpacity
-                style={[
-                  globalStyles.padding7,
-                  globalStyles.borderRd4,
-                  {
-                    backgroundColor: colors['lightTheme'].red10Opacity,
-                  },
-                ]}
-              >
-                <Icon
-                  name="trash-outline"
-                  type="ionicon"
-                  color={colors['lightTheme'].red}
-                  size={ICON_SIZE_TRASH}
-                />
-              </TouchableOpacity>
-
-              <View style={[globalStyles.pV7, globalStyles.pH13]}>
-                <Text
-                  style={[
-                    globalStyles.poppinBold14,
-                    {
-                      color: colors['lightTheme'].textPrimary,
-                    },
-                  ]}
-                >
-                  50
-                </Text>
-              </View>
-              <TouchableOpacity
-                style={[
-                  globalStyles.padding7,
-                  globalStyles.borderRd3,
-                  {
-                    backgroundColor: colors['lightTheme'].crayolaBlue,
-                  },
-                ]}
-              >
-                <Icon
-                  name="plus"
-                  type="antdesign"
-                  color={colors['lightTheme'].white}
-                  size={ICON_SIZE_PLUS}
-                />
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <TouchableOpacity
-              style={[
-                globalStyles.pH12,
-                globalStyles.pV6,
-                globalStyles.borderRd4,
-                { backgroundColor: colors['lightTheme'].crayolaBlue },
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold14,
-                  { color: colors['lightTheme'].textTertiary },
-                ]}
-              >
-                {Strings.ADD_TO_CART}
-              </Text>
-            </TouchableOpacity>
-          )} */}
-
-          <TouchableOpacity
-            style={[
-              globalStyles.pH12,
-              globalStyles.pV6,
-              globalStyles.borderRd4,
-              { backgroundColor: colors['lightTheme'].crayolaBlue },
-            ]}
-          >
-            <Text
-              style={[
-                globalStyles.poppinSemiBold14,
-                { color: colors['lightTheme'].textTertiary },
-              ]}
-            >
-              {Strings.ADD_TO_CART}
-            </Text>
-          </TouchableOpacity>
+          <AddToCart
+            selectedOrder={{
+              id: Number(
+                JSON.parse(
+                  isBuyXGetY
+                    ? schemeItem.variantIdsX ?? '[0]'
+                    : schemeItem.productVariantIds ?? '[0]'
+                )[0]
+              ),
+              baseUom: schemeItem.baseUom ? schemeItem.baseUom : '-',
+              minOrderQty: isBuyXGetY
+                ? Number(schemeItem.qtyXFrom)
+                : schemeItem.minimumQty ?? 1,
+              maxOrderQty: isBuyXGetY
+                ? Number(schemeItem.qtyXTo)
+                : schemeItem.maximumQty ?? 100,
+              packSize: schemeItem?.packSize ?? '1',
+            }}
+            isDisabled={
+              moment(schemeItem.endsAt).isBefore(moment()) ||
+              moment(schemeItem.startsAt).isAfter(moment())
+            }
+          />
         </View>
       }
     />

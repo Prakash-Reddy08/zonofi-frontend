@@ -14,7 +14,12 @@ import Animated, {
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import { mix } from '@shopify/react-native-skia';
-import { FileTypeEnum, getImportSource, getOrderStatus } from '../helpers';
+import {
+  FileTypeEnum,
+  getImportSource,
+  getOrderStatus,
+  getOrderStyle,
+} from '../helpers';
 
 interface OrderLedgerAccordionProps {
   legderData: {
@@ -69,8 +74,8 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
           />
           <View style={[globalStyles.mL4]} />
           <Tag
-            backgroundColor={colors['lightTheme'].paleLavender}
-            textColor={colors['lightTheme'].persianIndigo}
+            backgroundColor={getOrderStyle(status).backgroundColor}
+            textColor={getOrderStyle(status).text}
             text={getOrderStatus(status)}
           />
         </View>

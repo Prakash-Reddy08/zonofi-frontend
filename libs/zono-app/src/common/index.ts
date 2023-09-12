@@ -18,5 +18,6 @@ export * from './empty-state-view';
 export * from './details-item';
 export * from './details-item-list';
 export * from './animated-text-input';
+export * from './add-to-cart';
 export * from './slider-selected-width';
 export * from './checkbox';

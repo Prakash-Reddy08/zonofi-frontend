@@ -11,7 +11,6 @@ import {
   Strings,
   ZONOAPPROUTES,
   colors,
-  fonts,
   globalStyles,
 } from '@zonofi/zono-app';
 import { PrincipalSideBarStack } from './principal-sidebar-stack';

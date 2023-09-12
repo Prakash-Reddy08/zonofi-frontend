@@ -127,12 +127,14 @@ export const OrderedProductsListItem: React.FC<
           </View>
         )}
         {schemeResponse?.data && (
-          <PromotionTag
-            promotionType={schemeResponse?.data?.promotionType}
-            baseQty={Number(schemeResponse?.data?.qtyX)}
-            freeQty={Number(schemeResponse?.data?.qtyY)}
-            discount={Number(schemeResponse?.data?.discountPercentage)}
-          />
+          <View style={[globalStyles.mH4]}>
+            <PromotionTag
+              promotionType={schemeResponse?.data?.promotionType}
+              baseQty={Number(schemeResponse?.data?.minimumQty)}
+              freeQty={Number(schemeResponse?.data?.qtyY)}
+              discount={Number(schemeResponse?.data?.discountPercentage)}
+            />
+          </View>
         )}
       </View>
       <Text

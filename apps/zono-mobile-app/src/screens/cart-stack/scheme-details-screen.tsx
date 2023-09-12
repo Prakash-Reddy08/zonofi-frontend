@@ -10,6 +10,7 @@ import {
   SalesTag,
   getFormattedAmount,
   HeaderWithInfo,
+  ACTUAL_WIDTH,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import {
@@ -73,7 +74,15 @@ export const SchemeDetailsScreen: React.FC<
   }, [fetchSchemeDetailsResponse, responseXSKUs]);
 
   return (
-    <>
+    <View
+      style={[
+        globalStyles.flex1,
+        {
+          width: ACTUAL_WIDTH,
+          backgroundColor: colors['lightTheme'].brightGray,
+        },
+      ]}
+    >
       {fetchSchemeDetailsResponse?.isLoading || responseXSKUs?.isLoading ? (
         <ActivityIndicator
           color={colors?.lightTheme?.grey75Opacity}
@@ -92,12 +101,7 @@ export const SchemeDetailsScreen: React.FC<
           ]}
         />
       ) : null}
-      <ScrollView
-        style={[
-          globalStyles.flex1,
-          { backgroundColor: colors['lightTheme'].brightGray },
-        ]}
-      >
+      <ScrollView style={[globalStyles.mH12]}>
         <View
           style={[
             globalStyles.flexColumn,
@@ -367,6 +371,6 @@ export const SchemeDetailsScreen: React.FC<
           </View>
         </View>
       </ScrollView>
-    </>
+    </View>
   );
 };

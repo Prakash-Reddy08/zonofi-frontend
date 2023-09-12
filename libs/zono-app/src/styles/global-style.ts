@@ -30,6 +30,10 @@ export const globalStyles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'flex-start',
   },
+  flexColumnAlFlexEnd: {
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+  },
   flexRowAlCenter: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -235,6 +239,9 @@ export const globalStyles = StyleSheet.create({
   mH16: { marginHorizontal: 16 },
   mH60: { marginHorizontal: 60 },
   /*  ---  Paddings --- */
+  padding0: {
+    padding: 0,
+  },
   padding7: {
     padding: 7,
   },
@@ -295,6 +302,9 @@ export const globalStyles = StyleSheet.create({
   pV2: {
     paddingVertical: 2,
   },
+  pV4: {
+    paddingVertical: 4,
+  },
   pV8: {
     paddingVertical: 8,
   },
@@ -354,6 +364,9 @@ export const globalStyles = StyleSheet.create({
   },
   pB10: {
     paddingBottom: 10,
+  },
+  pB40: {
+    paddingBottom: 40,
   },
   pT12: {
     paddingTop: 12,

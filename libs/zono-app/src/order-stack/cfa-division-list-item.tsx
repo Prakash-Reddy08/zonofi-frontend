@@ -14,12 +14,13 @@ import Animated, {
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import { mix } from '@shopify/react-native-skia';
+import { getOrderStatus, getOrderStyle } from '../helpers';
 
 interface CfaDivisionListItemProps {
   list: any;
   name: string;
   skuCount: number;
-  orderId: string;
+  orderId: number;
   status: string;
   splitId: string;
   showDelete?: boolean;
@@ -122,7 +123,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
                     },
                   ]}
                 >
-                  {Strings.ORDER_X.replace('X', orderId)}
+                  {Strings.ORDER_X.replace('X', orderId.toString())}
                 </Text>
               </>
             )}
@@ -133,19 +134,18 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
                 globalStyles.pV2,
                 globalStyles.pH4,
                 globalStyles.borderRd8,
-                { backgroundColor: colors['lightTheme'].paleLavender },
+                { backgroundColor: getOrderStyle(status).backgroundColor },
               ]}
             >
               <Text
                 style={[
                   globalStyles.poppinMedium14,
-
                   {
-                    color: colors['lightTheme'].persianIndigo,
+                    color: getOrderStyle(status).text,
                   },
                 ]}
               >
-                {`Status: ${status}`}
+                {Strings.STATUS_X.replace('X', getOrderStatus(status))}
               </Text>
             </View>
           )}

@@ -38,6 +38,17 @@ export const CartStack: React.FC<CartStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.SCHEME_DETAILS_SCREEN}
         component={SchemeDetailsScreen}
+        options={{
+          header: (props) => (
+            <Header
+              title={Strings.SCHEME_DETAILS}
+              onPress={() => {
+                const nav = props.navigation;
+                nav.canGoBack() && nav.goBack();
+              }}
+            />
+          ),
+        }}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.PO_DETAILS_SCREEN}

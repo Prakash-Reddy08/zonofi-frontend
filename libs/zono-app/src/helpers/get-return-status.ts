@@ -1,4 +1,5 @@
 import { Strings } from '../constants';
+import { colors } from '../styles';
 import { ReturnStatusEnum } from '../types';
 
 export const getReturnStatus = (status: string) => {
@@ -13,5 +14,31 @@ export const getReturnStatus = (status: string) => {
       return Strings.DRAFT;
     default:
       return status;
+  }
+};
+
+export const getReturnStyle = (status: string) => {
+  switch (status?.toUpperCase()) {
+    case ReturnStatusEnum.SUBMITTED:
+    case ReturnStatusEnum.APPROVED:
+      return {
+        backgroundColor: colors['lightTheme'].mediumAquamarineOpacity10,
+        text: colors['lightTheme'].munsellGreen,
+      };
+    case ReturnStatusEnum.INREVIEW:
+      return {
+        backgroundColor: colors['lightTheme'].tangerineOpacity10,
+        text: colors['lightTheme'].tangerine,
+      };
+    case ReturnStatusEnum.DRAFT:
+      return {
+        backgroundColor: colors['lightTheme'].grey25Opacity,
+        text: colors['lightTheme'].grey,
+      };
+    default:
+      return {
+        backgroundColor: colors['lightTheme'].grey25Opacity,
+        text: colors['lightTheme'].grey,
+      };
   }
 };

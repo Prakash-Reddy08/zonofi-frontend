@@ -40,7 +40,7 @@ export const PoLinesList: React.FC<PoLinesListProps> = ({ data }) => {
           />
         ))}
         name={val.name}
-        orderId={''}
+        orderId={val.orderId}
         skuCount={val.subRows.length}
         status={val.status}
       />

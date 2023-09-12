@@ -10,6 +10,7 @@ export const useGroupPoData = <T>(data: T[]) => {
       splitBy: string;
       refOrderNumber: string;
       status: string;
+      orderId: number;
     }[]
   >([]);
 
@@ -43,6 +44,7 @@ export const useGroupPoData = <T>(data: T[]) => {
         splitBy: string;
         refOrderNumber: string;
         status: string;
+        orderId: number;
       };
     }>((acc, x, currentIndex) => {
       if (!acc[x[key]]) {
@@ -53,6 +55,7 @@ export const useGroupPoData = <T>(data: T[]) => {
           splitBy: seg,
           refOrderNumber: x['refOrderNumber'] || '-',
           status: x['status'] || '-',
+          orderId: x['orderId'],
         };
       }
       acc[x[key]].subRows.push(x);

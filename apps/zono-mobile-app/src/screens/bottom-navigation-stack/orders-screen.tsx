@@ -60,7 +60,7 @@ export const OrdersScreen: React.FC<
     direction: SortDirection;
   }>({
     field: 'orderDate',
-    direction: SortDirection.ASCENDING,
+    direction: SortDirection.DESCENDING,
   });
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),

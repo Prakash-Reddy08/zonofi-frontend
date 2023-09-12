@@ -7,12 +7,12 @@ import { AllReturnTypes, CategoryEnum } from '../types';
 import { colors } from '../styles';
 
 interface ReturnLineDetailsProps {
-  pts: number;
-  quantity: number;
-  expiryDate: string;
-  category: string;
-  returnType: string;
-  invoiceNumber: string;
+  pts?: number;
+  quantity?: number;
+  expiryDate?: string;
+  category?: string;
+  returnType?: string;
+  invoiceNumber?: string;
 }
 
 export const ReturnLineDetails: React.FC<ReturnLineDetailsProps> = ({
@@ -34,9 +34,11 @@ export const ReturnLineDetails: React.FC<ReturnLineDetailsProps> = ({
   const detailsLine2 = [
     {
       header: Strings.CATEGORY,
-      value: Object.entries(CategoryEnum)
-        .find((x) => x[1] === category)[0]
-        .replace(/([a-z])([A-Z])/g, '$1 $2'),
+      value: category
+        ? Object.entries(CategoryEnum)
+            .find((x) => x[1] === category)[0]
+            .replace(/([a-z])([A-Z])/g, '$1 $2')
+        : '-',
       valueColor:
         category === CategoryEnum.Expired
           ? colors['lightTheme'].cherryRed
@@ -44,9 +46,11 @@ export const ReturnLineDetails: React.FC<ReturnLineDetailsProps> = ({
     },
     {
       header: Strings.CFA_TYPE,
-      value: Object.entries(AllReturnTypes)
-        .find((x) => x[1] === returnType)[0]
-        .replace(/([a-z])([A-Z])/g, '$1 $2'),
+      value: returnType
+        ? Object.entries(AllReturnTypes)
+            .find((x) => x[1] === returnType)[0]
+            .replace(/([a-z])([A-Z])/g, '$1 $2')
+        : '-',
     },
   ];
   const detailsLine3 = [

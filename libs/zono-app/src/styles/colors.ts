@@ -14,7 +14,9 @@ export const colors = {
     crayolaBlue: '#004DBF',
     midnightBlue: '#004D8D',
     cherryRed: '#FF0000',
+    cherryRedOpacity10: '#FF00001A',
     tangerine: '#F08943',
+    tangerineOpacity10: '#F089431A',
     tangerine15Opacity: 'rgba(240, 137, 67, 0.15)',
     cashyGreen: '#6BBE4D',
     metallicSunburst: '#9C8743',
@@ -65,5 +67,7 @@ export const colors = {
       '#862E29',
       '#244091',
     ],
+    mediumAquamarineOpacity10: '#64E6BA1A',
+    munsellGreen: '#00C17F',
   },
 };

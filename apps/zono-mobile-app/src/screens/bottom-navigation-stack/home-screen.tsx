@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   IconTextBox,
@@ -12,6 +12,12 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
+import {
+  getSelectedPrincipalAccount,
+  useAppSelector,
+  useLazyListCartQuery,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'PrincipalSideBarStack'>
@@ -22,6 +28,30 @@ export const HomeScreen: React.FC<
   const navigateToReturns = () => {
     navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
   };
+
+  const [fetch] = useLazyListCartQuery();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const getCartList = () => {
+    if (
+      !_.isNull(selectedPrincipal?.inviteId) &&
+      !_.isEmpty(selectedPrincipal?.inviteId)
+    ) {
+      fetch({
+        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        body: {
+          customerId: selectedPrincipal?.inviteId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
+  };
+
+  useEffect(() => {
+    getCartList();
+  }, [selectedPrincipal]);
+
   return (
     <LinearGradient
       colors={[
