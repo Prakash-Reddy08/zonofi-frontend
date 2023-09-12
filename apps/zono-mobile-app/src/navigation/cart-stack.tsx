@@ -3,6 +3,7 @@ import { CartStackParamList } from './stack-param-list';
 import React from 'react';
 import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
 import {
+  PoDetailsScreen,
   ProductDetailsScreen,
   ProductsScreen,
   SchemeDetailsScreen,
@@ -37,6 +38,10 @@ export const CartStack: React.FC<CartStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.SCHEME_DETAILS_SCREEN}
         component={SchemeDetailsScreen}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.PO_DETAILS_SCREEN}
+        component={PoDetailsScreen}
       />
     </Stack.Navigator>
   );

@@ -17,13 +17,13 @@ export const ScrollCarousel = forwardRef(
         horizontal
         snapToInterval={ACTUAL_WIDTH}
         disableIntervalMomentum
-        decelerationRate={0}
+        decelerationRate={'fast'}
         bounces
         showsHorizontalScrollIndicator={false}
         onScroll={(event) => {
           if (!_.isUndefined(onScroll)) {
             const index = event.nativeEvent.contentOffset.x / ACTUAL_WIDTH;
-            onScroll(index);
+            onScroll(Math.ceil(index));
           }
         }}
       >

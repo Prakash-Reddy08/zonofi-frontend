@@ -23,4 +23,5 @@ export const ZONOAPPROUTES = {
   ZONO_MONEY_SCREEN: 'ZonoMoneyScreen',
   RETURN_DETAILS_SCREEN: 'ReturnDetailsScreen',
   CUSTOMER_MOBILE_ONBOARDING_SCREEN: 'CustomerMobileOnboardingScreen',
+  PO_DETAILS_SCREEN: 'PoDetailsScreen',
 } as const;

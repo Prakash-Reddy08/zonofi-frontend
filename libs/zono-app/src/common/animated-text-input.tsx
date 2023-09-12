@@ -129,7 +129,7 @@ export const AnimatedTextInput = forwardRef(
       return text;
     };
 
-    React.useImperativeHandle(ref, () => ({ getTextValue }));
+    React.useImperativeHandle(ref, () => ({ getTextValue, onBlur }));
     return (
       <View
         onLayout={(event) => {

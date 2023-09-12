@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { AnimatedCheckbox } from './checkbox';
+import { AnimatedCheckbox } from './animated-checkbox';
 import _ from 'lodash';
 
 interface CheckBoxItemProps {

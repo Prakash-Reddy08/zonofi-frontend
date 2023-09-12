@@ -1,30 +1,31 @@
-import { Text, View } from 'react-native';
+import { StyleProp, Text, TextStyle, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 
 interface LedgerEntryProps {
   entry: string;
+  entryFontStyle?: StyleProp<TextStyle>;
   amount: string;
+  amountStyle?: StyleProp<TextStyle>;
   credit?: boolean;
+  equal?: boolean;
 }
 export const LedgerEntry: React.FC<LedgerEntryProps> = ({
   amount,
+  entryFontStyle = [
+    globalStyles.poppinRegular16,
+    { color: colors['lightTheme'].grey },
+  ],
+  amountStyle = [globalStyles.poppinSemiBold16],
   credit = false,
   entry,
+  equal = false,
 }) => {
   return (
     <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pT5]}>
+      <Text style={[entryFontStyle]}>{entry}</Text>
       <Text
         style={[
-          globalStyles.poppinRegular16,
-
-          { color: colors['lightTheme'].grey },
-        ]}
-      >
-        {entry}
-      </Text>
-      <Text
-        style={[
-          globalStyles.poppinSemiBold16,
+          amountStyle,
           {
             color: credit
               ? colors['lightTheme'].cashyGreen
@@ -32,7 +33,7 @@ export const LedgerEntry: React.FC<LedgerEntryProps> = ({
           },
         ]}
       >
-        {`${credit ? '-' : ''}${amount}`}
+        {`${credit ? '-' : equal ? '=' : ''}${amount}`}
         <Text style={[globalStyles.poppinSemiBold10]}>.00</Text>
       </Text>
     </View>

@@ -1,52 +1,38 @@
-import { memo } from 'react';
-import { Easing, useDerivedValue, withTiming } from 'react-native-reanimated';
-import { Path, Svg } from 'react-native-svg';
-import { AnimatedCheckboxColor } from './animated-checkbox-color';
-import { AnimatedCheckmark } from './animated-checkmark';
-import { colors } from '../styles';
+import React from 'react';
+import { Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { AnimatedCheckbox } from './animated-checkbox';
+import _ from 'lodash';
 
-interface AnimatedCheckboxProps {
-  checked: boolean;
-  checkMarkColor?: string;
-  checkedBorderColor?: string;
-  uncheckedBorderColor?: string;
-  checkedBackgroundColor?: string;
-  uncheckedBackgroundColor?: string;
-  height?: number;
-  width?: number;
+interface CheckBoxProps {
+  onPress?: (checked: boolean) => void;
+  isSelected: boolean;
+  checkBoxStyle?: StyleProp<ViewStyle>;
 }
-export const AnimatedCheckbox: React.FC<AnimatedCheckboxProps> = memo(
-  ({
-    checked,
-    checkMarkColor = colors['lightTheme'].secondary,
-    checkedBackgroundColor = colors['lightTheme'].brandiesBlue,
-    checkedBorderColor = colors['lightTheme'].brandiesBlue,
-    height = 22,
-    uncheckedBackgroundColor = colors['lightTheme'].secondary,
-    uncheckedBorderColor = colors['lightTheme'].grey25Opacity,
-    width = 22,
-  }) => {
-    const progress = useDerivedValue(() => {
-      return withTiming(checked ? 1 : 0, {
-        duration: 200,
-        easing: Easing.linear,
-      });
+export const CheckBox: React.FC<CheckBoxProps> = ({
+  onPress,
+  isSelected,
+  checkBoxStyle = [],
+}) => {
+  const [checked, setChecked] = React.useState<boolean>(false);
+
+  const handleCheckboxPress = () => {
+    setChecked((prev) => {
+      return !prev;
     });
 
-    return (
-      <Svg width={width} height={height} viewBox="0 0 49 49" fill="none">
-        <AnimatedCheckboxColor
-          progress={progress}
-          checkedBackgroundColor={checkedBackgroundColor}
-          checkedBorderColor={checkedBorderColor}
-          uncheckedBackgroundColor={uncheckedBackgroundColor}
-          uncheckedBorderColor={uncheckedBorderColor}
-        />
-        <AnimatedCheckmark
-          progress={progress}
-          checkMarkColor={checkMarkColor}
-        />
-      </Svg>
-    );
-  }
-);
+    if (!_.isUndefined(onPress)) {
+      onPress(checked);
+    }
+  };
+
+  React.useEffect(() => {
+    setChecked(isSelected);
+  }, [isSelected]);
+
+  return (
+    <Pressable style={[checkBoxStyle]} onPress={handleCheckboxPress}>
+      <AnimatedCheckbox checked={checked} />
+    </Pressable>
+  );
+};

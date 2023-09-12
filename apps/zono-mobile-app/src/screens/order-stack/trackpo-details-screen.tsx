@@ -37,7 +37,7 @@ export const TrackPODetailsScreen: React.FC<
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
-  const workspaceId = selectedPrincipal.principalWorkspaceId;
+  const workspaceId = selectedPrincipal?.principalWorkspaceId;
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('pts');
 

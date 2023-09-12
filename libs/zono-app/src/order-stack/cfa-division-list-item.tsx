@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { AccordionT, AccordionTouchable } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
@@ -22,6 +22,8 @@ interface CfaDivisionListItemProps {
   orderId: string;
   status: string;
   splitId: string;
+  showDelete?: boolean;
+  showStatus?: boolean;
 }
 export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
   list,
@@ -30,6 +32,8 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
   skuCount,
   status,
   splitId,
+  showDelete = false,
+  showStatus = true,
 }) => {
   const animatedRef = useAnimatedRef<View>();
   const open = useSharedValue(false);
@@ -100,7 +104,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
             >
               {Strings.X_SKUS.replace('X', skuCount.toString())}
             </Text>
-            {!isUnmapped && (
+            {!isUnmapped && orderId && (
               <>
                 <View
                   style={[
@@ -141,19 +145,36 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
                   },
                 ]}
               >
-                {Strings.STATUS_INV}
+                {`Status: ${status}`}
               </Text>
             </View>
           )}
         </View>
-        <Animated.View style={[animatedStyle.icon]}>
-          <Icon
-            name="chevron-thin-down"
-            type="entypo"
-            color={colors['lightTheme'].crayolaBlue}
-            size={25}
-          />
-        </Animated.View>
+        <View style={[globalStyles.flexRowAlCenter]}>
+          {!isUnmapped && showDelete && (
+            <TouchableOpacity
+              onPress={() => {
+                console.log('delete');
+              }}
+            >
+              <Icon
+                name="trash"
+                type="evilicon"
+                color={colors['lightTheme'].grey}
+                size={25}
+                style={[globalStyles.mR16]}
+              />
+            </TouchableOpacity>
+          )}
+          <Animated.View style={[animatedStyle.icon]}>
+            <Icon
+              name="chevron-thin-down"
+              type="entypo"
+              color={colors['lightTheme'].crayolaBlue}
+              size={27}
+            />
+          </Animated.View>
+        </View>
       </AccordionTouchable>
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
         {list}

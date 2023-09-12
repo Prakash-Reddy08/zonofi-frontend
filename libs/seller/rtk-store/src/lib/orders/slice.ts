@@ -11,7 +11,7 @@ import {
   OrderLine,
   PoListOrderResponse,
 } from './model';
-import _ from 'lodash';
+import _, { identity } from 'lodash';
 
 const SLICE_FEATURE_KEY = 'Orders';
 
@@ -93,12 +93,9 @@ export const ordersSlice = createSlice({
     ) {
       state.selectedCustomer = action.payload;
     },
-    updateDeletePOFileId(
-      state,
-      action: PayloadAction<string | null>
-    ) {
-      state.deletePOFileId =  action.payload;
-    }
+    updateDeletePOFileId(state, action: PayloadAction<string | null>) {
+      state.deletePOFileId = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -187,6 +184,11 @@ export const getActivePOOrderLines = createSelector(
   (state) => _.flatMap(state?.activePOOrder?.files, 'lines')
 );
 
+export const getActivePoOrderFiles = createSelector(
+  getOrdersSliceState,
+  (state) => state?.activePOOrder?.files
+);
+
 export const getOrder = createSelector(
   [getOrdersSliceState, (filter) => filter],
   (state, id: number) => {
@@ -210,4 +212,4 @@ export const getSelectedCustomerDetails = createSelector(
 export const getDeletePOFileId = createSelector(
   getOrdersSliceState,
   (state) => state?.deletePOFileId
-)
+);
