@@ -41,7 +41,7 @@ const DisplayCard: React.FC<DisplayCard> = ({ theme, cardInfo, key }) => {
         { backgroundColor: cardInfo.backgroundColor, padding: 20 },
       ]}
     >
-      <View style={{ width: '50%' }}>
+      <View style={{ width: '45%' }}>
         <Text
           style={{
             textAlign: 'left',
@@ -55,12 +55,12 @@ const DisplayCard: React.FC<DisplayCard> = ({ theme, cardInfo, key }) => {
           key={cardInfo.details[0].key}
           heading={cardInfo.details[0].heading}
           value={cardInfo.details[0].value}
-          valueFontSize={24}
+          valueFontSize={20}
           textColor={theme.text.primary}
           valueFont={theme.fontConfig.bold}
         />
       </View>
-      <View style={{ width: '50%' }}>
+      <View style={{ width: '55%' }}>
         <TouchableOpacity
           style={[styles.flexRow, styles.alignCenter, styles.justifyBetween]}
         >
@@ -184,24 +184,14 @@ export const CustomerInfoHeader = () => {
           {
             key: '0',
             heading: 'Total Orders',
-            value: cumulativeOrdersResponse.isLoading
-              ? '...'
-              : cumulativeOrdersResponse.data?.totalOrders ?? 0,
-            valueFontSize: 24,
-            textColor: theme.text.primary,
-            valueFont: theme.fontConfig.bold,
+            value: cumulativeOrdersResponse.data?.totalOrders ?? 0,
           },
           {
             key: '1',
             heading: 'Total Orders Amount',
-            value: cumulativeOrdersResponse.isLoading
-              ? '...'
-              : getFormattedAmount(
-                  Number(cumulativeOrdersResponse.data?.totalOrderedAmount ?? 0)
-                ),
-            valueFontSize: 24,
-            textColor: theme.text.primary,
-            valueFont: theme.fontConfig.bold,
+            value: getFormattedAmount(
+              Number(cumulativeOrdersResponse.data?.totalOrderedAmount ?? 0)
+            ),
           },
         ],
       },
@@ -214,24 +204,14 @@ export const CustomerInfoHeader = () => {
           {
             key: '0',
             heading: 'Total Returns',
-            value: cumulativeReturnsResponse.isLoading
-              ? '...'
-              : cumulativeReturnsResponse.data?.totalReturns ?? 0,
-            valueFontSize: 24,
-            textColor: theme.text.primary,
-            valueFont: theme.fontConfig.bold,
+            value: cumulativeReturnsResponse.data?.totalReturns ?? 0,
           },
           {
             key: '1',
             heading: 'Total Returns Amount',
-            value: cumulativeReturnsResponse.isLoading
-              ? '...'
-              : getFormattedAmount(
-                  Number(cumulativeReturnsResponse.data?.totalReturnAmount ?? 0)
-                ),
-            valueFontSize: 24,
-            textColor: theme.text.primary,
-            valueFont: theme.fontConfig.bold,
+            value: getFormattedAmount(
+              Number(cumulativeReturnsResponse.data?.totalReturnAmount ?? 0)
+            ),
           },
         ],
       },
@@ -241,7 +221,6 @@ export const CustomerInfoHeader = () => {
       cumulativeReturnsResponse,
       orderTimeRange,
       returnTimeRange,
-      theme,
     ]
   );
 
@@ -292,7 +271,7 @@ export const CustomerInfoHeader = () => {
                 size={16}
                 color={colors.gray.primary}
               />{' '}
-              <Text style={{ ...theme.fontConfig.semiBold, fontSize: 24 }}>
+              <Text style={{ ...theme.fontConfig.semiBold, fontSize: 20 }}>
                 {userData.firstName}
               </Text>
             </View>
@@ -382,32 +361,16 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   card: {
-    // width: 370,
-    // Background color
     width: '30%',
-    shadowColor: '#000000', // Box shadow color
-    shadowOpacity: 0.1, // Box shadow opacity
-    shadowRadius: 20, // Box shadow radius
-    borderColor: '#C9CCD6', // Border color
-    borderWidth: 1, // Border width
-    borderRadius: 8, // Border radius
+    shadowColor: '#000000',
+    shadowOpacity: 0.1,
+    shadowRadius: 20,
+    borderColor: '#C9CCD6',
+    borderWidth: 1,
+    borderRadius: 8,
   },
   padHorizontal10: {
     paddingHorizontal: 10,
   },
 });
 
-/*
-top: 109px;
-left: 884px;
-width: 372px;
-height: 131px;
-
- UI Properties 
-background: var(---d4def6) 0% 0% no-repeat padding-box;
-background: #D4DEF6 0% 0% no-repeat padding-box;
-box-shadow: 0px 0px 20px #0000000A;
-border: 1px solid #C9CCD680;
-border-radius: 8px;
-opacity: 1;
-*/

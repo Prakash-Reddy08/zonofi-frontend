@@ -1,16 +1,19 @@
-import React, { useContext } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import React, { useContext, useState } from 'react';
+import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/seller-components';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { Text } from 'react-native';
 import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
+import { FeedDrawer } from './FeedDrawer';
 
 export const TopHeader = () => {
   const { theme } = useContext(ThemeContext);
   const workspaceData = useAppSelector(getWorkspace);
   const connectedPOD = useGetConnectedPOD();
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
     <View
       style={[
@@ -35,14 +38,14 @@ export const TopHeader = () => {
         </Text>
       </View>
       <View style={[styles.flexRow, styles.gap10]}>
-        <View style={styles.bellIcon}>
+        <TouchableOpacity style={styles.bellIcon} onPress={() => setIsOpen(true)}>
           <Icon
             type={'material-community'}
             name={'bell-outline'}
             size={32}
             color={colors.gray.primary}
           />
-        </View>
+        </TouchableOpacity>
         <Image
           source={{
             uri:
@@ -54,6 +57,7 @@ export const TopHeader = () => {
           }}
         />
       </View>
+      <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)}/>
     </View>
   );
 };
