@@ -1,16 +1,21 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import { ActivityIndicator, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
+  AnimatedSearchBar,
+  CartsScreenHeader,
   CheckoutModal,
   CongratulationsCartModal,
   EmailOrderView,
-  ImportSourceEnum,
   ManualOrderView,
   OrderDetailsCheckoutModal,
+  ProductsInfoCard,
   ScrollCarousel,
+  SearchView,
   SectionSliderAll,
+  SortDirection,
+  Strings,
   UploadOrderView,
   ZONOAPPROUTES,
   colors,
@@ -19,31 +24,50 @@ import {
 } from '@zonofi/zono-app';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  ProductVariants,
+  RecentSearchTypes,
+  dispatch,
   getSelectedPrincipalAccount,
+  updateSearchKey,
   useAppSelector,
+  useGetProductsList,
+  useGetProductsListMutation,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
 const SAFE_MARGINS = 24;
 const WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
+enum VIEWS {
+  MAIN = 'main',
+  SEARCH = 'search',
+}
 export const CartScreen: React.FC<
   BottomNavigationStackNavProps<'CartScreen'>
 > = ({ navigation }) => {
   const x = useSharedValue(0);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
+  const { productsData } = useGetProductsList({
+    fetchProducts,
+    fetchProductsResponse,
+    pageNo: 1,
+    sortBy: '',
+    sortDirection: SortDirection.ASCENDING,
+  });
   const [fetch, response] = useLazyListCartQuery();
   const [selectedTab, setSelectedTab] = React.useState(0);
+  const [swap, setSwap] = React.useState(VIEWS.MAIN);
   const [isVisible, setIsVisible] = React.useState(false);
-  const orderDetailsCheckouModalRef = React.useRef<BottomSheetModal>(null);
+  const orderDetailsCheckouModalRef = React.useRef<BottomSheet>(null);
   const congratulationsCartModalRef = React.useRef<BottomSheetModal>(null);
   const showOrderDetailsCheckOutModal = () => {
-    orderDetailsCheckouModalRef?.current?.present();
+    orderDetailsCheckouModalRef?.current?.expand();
   };
   const hideOrderDetailsCheckOutModal = () => {
-    orderDetailsCheckouModalRef?.current?.dismiss();
+    orderDetailsCheckouModalRef.current.close();
   };
   const showCongratulationsCartModal = () => {
     congratulationsCartModalRef?.current?.present();
@@ -84,6 +108,14 @@ export const CartScreen: React.FC<
     showOrderDetailsCheckOutModal();
   }, [selectedPrincipal]);
 
+  React.useEffect(() => {
+    if (swap === VIEWS.MAIN) {
+      showOrderDetailsCheckOutModal();
+    } else {
+      hideOrderDetailsCheckOutModal();
+    }
+  }, [swap]);
+
   const onNavigationToPoDetails = (id: string) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CART_STACK, {
@@ -94,87 +126,105 @@ export const CartScreen: React.FC<
 
   const cartData = response.currentData?.files;
 
-  // const manualOrders = useMemo(() => {
-  //   if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
-  //     const manualData = cartData?.filter(
-  //       (x) => x.importSource === ImportSourceEnum.MANUAL
-  //     );
-  //     manualData[0]?.lines?.reverse();
-  //     return manualData;
-  //   }
-  // }, [cartData]);
-
-  const uploadOrders = useMemo(() => {
-    if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
-      const uploadData = cartData?.filter(
-        (x) => x.importSource === ImportSourceEnum.UPLOAD
-      );
-      return uploadData?.sort((a, b) => {
-        return b.uploadedDate.localeCompare(a.uploadedDate);
-      });
-    }
-  }, [cartData]);
-
-  // const emailOrders = useMemo(() => {
-  //   if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
-  //     const emailData = cartData?.filter(
-  //       (x) => x.importSource === ImportSourceEnum.EMAIL
-  //     );
-  //     return emailData?.sort((a, b) => {
-  //       return b.uploadedDate.localeCompare(a.uploadedDate);
-  //     });
-  //   }
-  // }, [cartData]);
-
   return (
     <SafeAreaView
       style={[
         globalStyles.flex1,
-        globalStyles.alignItemsCenter,
         {
           backgroundColor: colors['lightTheme'].tertiary,
         },
       ]}
     >
-      <SectionSliderAll
-        sharedValue={x}
-        sideEffects={onNextClick}
-        height={32}
-        safeMargins={SAFE_MARGINS}
-        texts={texts}
-        slideTextColor={colors['lightTheme'].grey}
-        sliderTextColor={colors['lightTheme'].textTertiary}
-        slideBackgroundColor={colors['lightTheme'].secondary}
-        sliderBackgroundColor={colors['lightTheme'].crayolaBlue}
-        selectedTab={selectedTab}
-        containerStyle={[globalStyles.mV12]}
-      />
-
-      {response.isFetching ? (
-        <ActivityIndicator />
-      ) : (
-        <ScrollCarousel
-          ref={sliderRef}
-          onScroll={(index) => {
-            const selectedWidth = measurements.selectedWidth * index;
-            x.value = withSpring(selectedWidth);
-            setSelectedTab(index);
-          }}
-        >
-          <View style={{ width: ACTUAL_WIDTH }}>
-            <ManualOrderView />
-          </View>
-          <View style={{ width: ACTUAL_WIDTH }}>
-            <UploadOrderView
-              uploadOrders={uploadOrders}
-              onPressNavigation={onNavigationToPoDetails}
+      <View
+        style={[
+          { backgroundColor: colors['lightTheme'].midnightBlue },
+          globalStyles.bottomBorderR12,
+        ]}
+      >
+        {swap === VIEWS.MAIN && (
+          <CartsScreenHeader
+            onPressSearch={() => {
+              setSwap(VIEWS.SEARCH);
+            }}
+          />
+        )}
+        {swap === VIEWS.SEARCH && (
+          <AnimatedSearchBar
+            recentSearchType={RecentSearchTypes.CART}
+            onPress={() => {
+              dispatch(updateSearchKey(''));
+              setSwap(VIEWS.MAIN);
+            }}
+            placeholder={Strings.SEARCH_BY_PO_SKU_PRODUCT}
+          />
+        )}
+      </View>
+      {swap === VIEWS.MAIN ? (
+        <View>
+          <View style={[globalStyles.alignSelfCenter]}>
+            <SectionSliderAll
+              sharedValue={x}
+              sideEffects={onNextClick}
+              height={32}
+              safeMargins={SAFE_MARGINS}
+              texts={texts}
+              slideTextColor={colors['lightTheme'].grey}
+              sliderTextColor={colors['lightTheme'].textTertiary}
+              slideBackgroundColor={colors['lightTheme'].secondary}
+              sliderBackgroundColor={colors['lightTheme'].crayolaBlue}
+              selectedTab={selectedTab}
+              containerStyle={[globalStyles.mV12]}
             />
           </View>
-          <View style={{ width: ACTUAL_WIDTH }}>
-            <EmailOrderView />
-          </View>
-        </ScrollCarousel>
+
+          {response.isFetching ? (
+            <ActivityIndicator />
+          ) : (
+            <ScrollCarousel
+              ref={sliderRef}
+              onScroll={(index) => {
+                const selectedWidth = measurements.selectedWidth * index;
+                x.value = withSpring(selectedWidth);
+                setSelectedTab(index);
+              }}
+            >
+              <View style={{ width: ACTUAL_WIDTH }}>
+                <ManualOrderView />
+              </View>
+              <View style={{ width: ACTUAL_WIDTH }}>
+                <UploadOrderView
+                  cartData={cartData}
+                  onPressNavigation={onNavigationToPoDetails}
+                />
+              </View>
+              <View style={{ width: ACTUAL_WIDTH }}>
+                <EmailOrderView />
+              </View>
+            </ScrollCarousel>
+          )}
+        </View>
+      ) : (
+        <SearchView<ProductVariants>
+          recentSearchType={RecentSearchTypes.CART}
+          searchedResponseItems={productsData}
+          isLoading={false}
+          searchListElement={(item) => {
+            return (
+              <ProductsInfoCard
+                onPress={(id) => {
+                  //@ts-ignore
+                  navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+                    screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+                    params: { id: item.id },
+                  });
+                }}
+                item={item}
+              />
+            );
+          }}
+        />
       )}
+
       <CheckoutModal
         header="Confirmation!"
         isVisible={isVisible}

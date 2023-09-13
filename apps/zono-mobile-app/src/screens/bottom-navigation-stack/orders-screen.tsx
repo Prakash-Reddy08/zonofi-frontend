@@ -27,6 +27,7 @@ import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { FlatList } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  RecentSearchTypes,
   getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
@@ -40,12 +41,6 @@ const SLIDER_MARGIN = 60;
 const SLIDER_HEIGHT = 32;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
 const BUTTON_WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
-const RECENT_SEARCHES = [
-  'Johnson baby shampoo 100ml',
-  'Syringes',
-  'Sun Screen Lotion SPF 50',
-  'Ensure Diabetes Care Flavour Vanilla',
-];
 
 export const OrdersScreen: React.FC<
   BottomNavigationStackNavProps<'OrdersScreen'>
@@ -183,11 +178,6 @@ export const OrdersScreen: React.FC<
     sortField,
   ]);
 
-  useEffect(() => {
-    console.log(poResponse, 'PORES');
-    console.log(selectedPrincipal, 'SELECTED');
-  }, [poResponse]);
-
   return (
     <SafeAreaView
       style={[
@@ -208,6 +198,11 @@ export const OrdersScreen: React.FC<
           <AnimatedSearchBar
             onPress={setSwapTrue}
             placeholder={Strings.SEARCH_ORDER_NO}
+            recentSearchType={
+              selectedTab === 0
+                ? RecentSearchTypes.ORDERS
+                : RecentSearchTypes.TRACKPOS
+            }
           />
         )}
         {swap && (
@@ -291,7 +286,7 @@ export const OrdersScreen: React.FC<
         </ScrollCarousel>
       ) : (
         <SearchView
-          recentSearches={RECENT_SEARCHES}
+          recentSearchType={RecentSearchTypes.ORDERS}
           searchedResponseItems={[]}
         />
       )}

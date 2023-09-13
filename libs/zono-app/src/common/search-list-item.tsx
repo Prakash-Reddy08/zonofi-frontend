@@ -1,7 +1,8 @@
 import React from 'react';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 
 interface SearchListItemProps {
   searchedKey: string;
@@ -21,11 +22,16 @@ const SearchListItem = ({
     searchedResponseItems?.length !== 0
   ) {
     // Render the search item element
-    return searchListElement;
+    return ({ item }) => searchListElement(item);
   }
   // Render recent searches
   return ({ item }) => (
-    <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
+    <TouchableOpacity
+      onPress={() => {
+        dispatch(updateSearchKey(item));
+      }}
+      style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}
+    >
       <Icon
         name="back-in-time"
         type="entypo"
@@ -41,7 +47,7 @@ const SearchListItem = ({
       >
         {item}
       </Text>
-    </View>
+    </TouchableOpacity>
   );
 };
 

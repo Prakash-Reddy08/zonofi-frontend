@@ -2,6 +2,8 @@ import { TextInput, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import React from 'react';
 
 interface SearchBarProps {
   placeholder: string;
@@ -9,6 +11,8 @@ interface SearchBarProps {
   containerStyle?: Object[];
   crossIcon?: boolean;
   onCrossIconPress?: () => void;
+  onChangeText?: (text: string) => void;
+  value?: string;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
@@ -17,7 +21,14 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   containerStyle = [],
   crossIcon = false,
   onCrossIconPress,
+  onChangeText,
+  value,
 }) => {
+  const textInputRef = React.useRef<TextInput>(null);
+  React.useEffect(() => {
+    textInputRef?.current?.focus();
+  }, []);
+
   return (
     <View
       style={[
@@ -37,9 +48,16 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           style={[globalStyles.mH8]}
         />
         <TextInput
+          ref={textInputRef}
+          defaultValue={value}
           placeholder={placeholder}
           style={placeHolderStyle}
-          onChangeText={(text) => dispatch(updateSearchKey(text))}
+          onChangeText={(text) => {
+            dispatch(updateSearchKey(text));
+            if (!_.isUndefined(onChangeText)) {
+              onChangeText(text);
+            }
+          }}
         />
       </View>
       {crossIcon && (

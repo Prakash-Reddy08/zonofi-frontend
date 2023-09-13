@@ -29,7 +29,6 @@ const baseQuery = fetchBaseQuery({
   baseUrl: 'https://api-qa.beta.pharmconnect.com/',
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
-    console.log(accessToken, 'accessToken');
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }

@@ -279,3 +279,12 @@ export interface TranslationsResponseData {
   id: number;
   parentId: number;
 }
+
+export enum RecentSearchTypes {
+  PRODUCTS = 'products',
+  SCHEMES = 'schemes',
+  ORDERS = 'orders',
+  TRACKPOS = 'trackPos',
+  CART = 'cart',
+  RETURNS = 'returns',
+}

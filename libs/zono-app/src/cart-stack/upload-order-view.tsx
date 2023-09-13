@@ -5,18 +5,29 @@ import React from 'react';
 import Icon from 'react-native-easy-icon';
 import { PoDetailsPrimaryInfo } from './po-details-primary-info';
 import { PoFile } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import { ImportSourceEnum } from '../types';
 
 interface UploadOrderViewProps {
   onPressNavigation: (id: string) => void;
-  uploadOrders: PoFile[];
+  cartData: PoFile[];
 }
 
 export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   onPressNavigation,
-  uploadOrders,
+  cartData,
 }) => {
   const [selectedPos, setSelectedPos] = React.useState<string[]>([]);
-
+  const uploadOrders = React.useMemo(() => {
+    if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
+      const uploadData = cartData?.filter(
+        (x) => x.importSource === ImportSourceEnum.UPLOAD
+      );
+      return uploadData?.sort((a, b) => {
+        return b.uploadedDate.localeCompare(a.uploadedDate);
+      });
+    }
+  }, [cartData]);
   return (
     <FlatList
       data={uploadOrders}
