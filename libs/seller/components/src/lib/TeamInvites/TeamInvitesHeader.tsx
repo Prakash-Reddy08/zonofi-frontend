@@ -766,6 +766,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 styles.selectContainerStyle,
                 { marginTop: 20, marginRight: 18 },
               ]}
+              isEditTM
               disabled={false}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               showDropdown={roleDropDownShown}

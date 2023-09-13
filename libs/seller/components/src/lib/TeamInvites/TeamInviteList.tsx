@@ -552,7 +552,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                         getTag(item[key], truncate, theme?.enableEdit, false, () => null, theme)
                       )}
                   </View>
-                  {itemsList.length > 8 && (
+                  {itemsList.length > maxLimit && (
                     <TouchableOpacity
                       onPress={() => {
                         setSelectedDivisionId(
