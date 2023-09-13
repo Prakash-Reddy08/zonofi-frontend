@@ -24,7 +24,12 @@ import {
 import { InvoicesList } from './InvoicesList';
 import ShareModal from '../Invoices/ShareModal';
 import { STRINGS } from '../Invoices/strings';
-import { ALL_ROUTES, Button, LoadingSpinner } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  Button,
+  LoadingSpinner,
+  downloadPdf,
+} from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   ArithmeticOperatorInputOptions,
@@ -43,6 +48,7 @@ import {
   updateSearchKey,
   UploadTypes,
   useAppSelector,
+  useLazyDownloadInvoiceDetailsQuery,
   useLazyGetBatchesListQuery,
   useLazyGetBatchLogsQuery,
   useLazyGetCommunicationTemplateQuery,
@@ -150,6 +156,14 @@ const SalesInvoiceScreen: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showAddNumberModal, setShowAddNumberModal] = useState(false);
   const [isTemplateLoading, setIsTemplateLoading] = useState(false);
+  const [downloadInvoiceDetailsPdf] = useLazyDownloadInvoiceDetailsQuery();
+
+  const [loaders, setLoaders] = useState({
+    pdf: false,
+    message: false,
+    id: '',
+  });
+
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -303,7 +317,7 @@ const SalesInvoiceScreen: React.FC = () => {
     pendingAmountOperation,
     sortBy,
     sortDirection,
-    pageSize
+    pageSize,
   ]);
 
   const getPaymentAggregationResultsFromServer = async () => {
@@ -400,6 +414,34 @@ const SalesInvoiceScreen: React.FC = () => {
       }
     } else {
       AlertMessage('Invoice Upload Issue', 'Please upload csv file only');
+    }
+  };
+
+  const handleDownload = async (id: string) => {
+    setLoaders((loaders) => ({
+      ...loaders,
+      pdf: true,
+      id,
+    }));
+    const response = await downloadInvoiceDetailsPdf(id);
+
+    if (response.isSuccess) {
+      setLoaders((loaders) => ({
+        ...loaders,
+        pdf: false,
+        id,
+      }));
+      downloadPdf(response.data, `${id}.pdf`);
+    } else {
+      setLoaders((loaders) => ({
+        ...loaders,
+        pdf: false,
+        id,
+      }));
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
     }
   };
 
@@ -627,7 +669,12 @@ const SalesInvoiceScreen: React.FC = () => {
         height: '100%',
       }}
     >
-      <View style={[styles.summaryCard, {marginTop: loggedInUserType === 'cfa' ? 8 : 0}]}>
+      <View
+        style={[
+          styles.summaryCard,
+          { marginTop: loggedInUserType === 'cfa' ? 8 : 0 },
+        ]}
+      >
         <Text
           style={{
             fontSize: 24,
@@ -708,16 +755,20 @@ const SalesInvoiceScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : listData?.length > 0 ? (
-          <InvoicesList
-            invoicesList={listData ?? []}
-            columnConfig={columnConfig}
-            sortDirection={sortDirection}
-            setSortDirection={setSortDirection}
-            setSelectedIds={setSelectedInvoiceIds}
-            selectedIds={selectedInvoiceIds}
-            setSortBy={setSortBy}
-            handleNavigate={navigateDetailPage}
-          />
+          <View style={{ height: '73vh' }}>
+            <InvoicesList
+              invoicesList={listData ?? []}
+              columnConfig={columnConfig}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              setSelectedIds={setSelectedInvoiceIds}
+              selectedIds={selectedInvoiceIds}
+              setSortBy={setSortBy}
+              handleNavigate={navigateDetailPage}
+              handleDownload={handleDownload}
+              loaders={loaders}
+            />
+          </View>
         ) : (
           <EmptyStateView
             link={SVGS.WarningSymbol}
@@ -743,12 +794,19 @@ const SalesInvoiceScreen: React.FC = () => {
             right={
               <Button
                 variant={'gradient'}
-                text={'Add to Cart'}
-                onPress={() => {}}
+                text={'Download'}
+                onPress={() => {
+                  selectedInvoiceIds?.map(
+                    async (id) => await handleDownload(id)
+                  );
+                }}
                 gradientColors={Object.values(theme.gradientButton)}
                 textStyle={[
                   styles.buttonText,
-                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                  {
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    color: '#fff',
+                  },
                 ]}
                 style={styles.button}
                 icon={
@@ -760,7 +818,7 @@ const SalesInvoiceScreen: React.FC = () => {
                     style={{ marginLeft: 8, marginTop: 3 }}
                   />
                 }
-                // isLoading={cartResponse?.isLoading}
+                isLoading={loaders?.pdf}
               />
             }
           />
@@ -929,6 +987,11 @@ const styles = EStyleSheet.create({
     overflow: 'hidden',
     borderRadius: 4,
     zIndex: -2,
+  },
+  button: {
+    paddingVertical: 10,
+    borderRadius: 10,
+    paddingHorizontal: 15,
   },
 });
 

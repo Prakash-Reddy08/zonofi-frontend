@@ -21,6 +21,7 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({ left, right }) => {
         zIndex: 999999,
         width: wp(91),
         height: hp(7),
+        top: '80%',
         borderRadius: 6,
         backgroundColor: theme.feed.background,
         // marginHorizontal: wp(1),
