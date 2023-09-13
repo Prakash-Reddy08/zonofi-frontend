@@ -345,7 +345,7 @@ export const PrincipalCard: React.FC<Props> = ({
           styles.flexRow,
           styles.justifyContentBetween,
           styles.padHorizontal10,
-          { height: '25%' },
+          { height: '20%' },
         ]}
       >
         <View style={[styles.flexRow, { width: '60%' }]}>
@@ -417,7 +417,7 @@ export const PrincipalCard: React.FC<Props> = ({
         style={[
           styles.justifyContentBetween,
           styles.padding20,
-          { height: '60%' },
+          { height: '65%' },
         ]}
       >
         <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
@@ -508,7 +508,9 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '30%',
-    height: 320,
+    // flex: 1,
+    height: 300,
+    marginBottom: 20,
     paddingTop: 20,
     backgroundColor: colors.zonoWhite.color,
     borderWidth: 1,
