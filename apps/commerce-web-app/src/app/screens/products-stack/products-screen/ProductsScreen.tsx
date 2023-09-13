@@ -552,7 +552,7 @@ export const ProductsScreen: React.FC = () => {
               showSearchCard: selectedTab === 0 ? showSearchCard : false,
               isLoading: productSearchResponse?.isLoading,
               placeholderText: 'Search by Product Name, SKU Code',
-              searchKeyboardHandler: true,
+              searchKeyboardHandler: false,
             }}
             iconViewColor={theme.table.linearGradient.primary}
           />
@@ -621,7 +621,6 @@ export const ProductsScreen: React.FC = () => {
           )}
         </LinearGradientCard>
         {selectedTab === 0 && toast && (
-          
           <CustomFooter
             left={
               <Text
