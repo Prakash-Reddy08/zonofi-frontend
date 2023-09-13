@@ -155,8 +155,10 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
             // styles.logo1,
             {
               borderColor: colors.chineseWhite.opacity40,
-              height: 50,
-              width: 100,
+              height: 'auto',
+              width: '100%',
+              minHeight: 50,
+              maxWidth: 100,
             },
           ]}
         />
@@ -189,9 +191,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
           <Text>
             Hello, You are invited by{' '}
             <Text style={{ ...theme.fontConfig.semiBold }}>
-              {selectedInvite?.inviteeUser?.firstName}
-              {!_.isNull(selectedInvite?.inviteeUser?.lastName) &&
-                selectedInvite?.inviteeUser?.lastName}
+              {selectedInvite?.senderWorkspace?.spaceName}
             </Text>{' '}
             to be part of{' '}
             <Text style={{ ...theme.fontConfig.semiBold }}>
@@ -270,7 +270,9 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
 };
 
 const styles = StyleSheet.create({
-  root: {},
+  root: {
+    overflow: 'hidden',
+  },
   logos: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -294,7 +296,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   details: {
-    marginVertical: '3rem',
+    marginVertical: '2rem',
     alignItems: 'flex-start',
   },
   detailsRow1: {
@@ -320,7 +322,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   detailsInfo: {
-    fontSize: 16,
+    fontSize: 14,
   },
   detailsError: {
     fontSize: 12,

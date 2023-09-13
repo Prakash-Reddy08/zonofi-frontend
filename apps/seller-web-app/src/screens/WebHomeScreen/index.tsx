@@ -128,6 +128,7 @@ export const WebHomeScreen = () => {
         <AcceptInviteModal
           setModalActive={setModalActive}
           selectedInvite={selectedInvite}
+          fetchPrincipalInvites={fetchPrincipalInvites}
         />
       )}
     </LinearGradient>

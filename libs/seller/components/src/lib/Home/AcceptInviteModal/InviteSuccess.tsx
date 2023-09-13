@@ -12,6 +12,7 @@ import { SVGS } from '../../Assets';
 import {
   dispatch,
   getLinkedWorkspaces,
+  getWorkspaceId,
   updateSelectedPrincipal,
   useAppSelector,
   useLazyGetWorkspaceQuery,
@@ -24,33 +25,29 @@ export const InviteSuccess: React.FC<InviteSuccessProps> = ({}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const navigate = useNavigate();
-  const [fetchWorkspace, fetchWorkspaceResponse] = useLazyGetWorkspaceQuery();
-  // const workspaces = useAppSelector(getLinkedWorkspaces);
+  const [fetchWorkspace] = useLazyGetWorkspaceQuery();
+  const [isLoading, setIsLoading] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
-  // console.log('workspaces: ', workspaces);
-  console.log('workspaces: ', fetchWorkspaceResponse);
-
-  const updateSelectedPrincipalData = () => {
-    fetchWorkspace();
-    // dispatch(
-    //   updateSelectedPrincipal({
-    //     customerName: principal.spaceName,
-    //     id: principal.id,
-    //     inviteId: principal.inviteId,
-    //     principalWorkspaceId: principal.principalWorkspaceId,
-    //     spaceName: principal.spaceName,
-    //     workspaceId: principal?.clientWorkspaceId,
-    //   })
-    // );
-    // navigateTo(principal.spaceName);
-  };
-
-  const navigateTo = (customerName: any) => {
-    const selectedPrincialName = customerName;
-    selectedPrincialName &&
-      navigate(
-        CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(selectedPrincialName)
-      );
+  const updateSelectedPrincipalData = async () => {
+    setIsLoading(true);
+    let response = await fetchWorkspace().unwrap();
+    dispatch(
+      updateSelectedPrincipal({
+        customerName: response[0]?.principal[0]?.spaceName,
+        id: response[0]?.principal[0]?.id,
+        inviteId: response[0]?.principal[0]?.inviteId,
+        principalWorkspaceId: response[0]?.principal[0]?.principalWorkspaceId,
+        spaceName: response[0]?.principal[0]?.spaceName,
+        workspaceId: workspaceId,
+      })
+    );
+    setIsLoading(false);
+    navigate(
+      CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(
+        response[0].principal[0].spaceName
+      )
+    );
   };
 
   return (
@@ -102,7 +99,8 @@ export const InviteSuccess: React.FC<InviteSuccessProps> = ({}) => {
         </TouchableOpacity>
         <Button
           variant={'gradient'}
-          text={'Visit Store'}
+          text={isLoading ? 'Please wait...' : 'Visit Store'}
+          disabled={isLoading}
           onPress={updateSelectedPrincipalData}
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[

@@ -1,28 +1,36 @@
-import { Modal } from '@zonofi/shared';
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { ALL_ROUTES, Modal } from '@zonofi/shared';
 import { InviteDetails } from './InviteDetails';
 import { InviteSuccess } from './InviteSuccess';
 import { InviteVerifyContact } from './InviteVerifyContact';
 import { PrincipalInvite } from '@zonofi/seller-rtk-store';
+import { redirect, useNavigate } from 'react-router-dom';
 
 interface AcceptInviteModalProps {
   setModalActive: (value: boolean) => void;
   selectedInvite: PrincipalInvite;
+  fetchPrincipalInvites: any;
 }
 
 export const AcceptInviteModal: React.FC<AcceptInviteModalProps> = ({
   setModalActive,
   selectedInvite,
+  fetchPrincipalInvites,
 }) => {
   const [connected, setConnected] = useState(false);
   const [verifyContact, setVerifyContact] = useState(false);
-  console.log('selectedInvite: ', selectedInvite);
 
   return (
     <Modal
       open={true}
-      onClickClose={() => setModalActive(false)}
+      onClickClose={
+        connected
+          ? () => {
+              fetchPrincipalInvites();
+              setModalActive(false);
+            }
+          : () => setModalActive(false)
+      }
       modalContent={
         connected ? (
           <InviteSuccess />
