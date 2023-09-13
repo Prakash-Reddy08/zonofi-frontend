@@ -120,7 +120,8 @@ export interface CumulativeOrderResponse {
 }
 
 export interface CumulativeOrderRequest {
-  workspaceId: string;
+  customerWorkspaceId: string;
+  principalWorkspaceId: string;
   body: {
     startDate: string;
     endDate: string;
