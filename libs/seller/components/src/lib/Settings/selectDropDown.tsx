@@ -167,14 +167,13 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   {title}
                 </Animated.Text>
               {multiSelect && !_.isEmpty(options) ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', width: 173, }}>
                   <ScrollView
                     showsHorizontalScrollIndicator={true}
                     keyboardShouldPersistTaps="always"
                     contentContainerStyle={{
                       height: 28,
-                      width: 190,
-
+                      width: 180,
                       flexDirection: 'row',
                       flexWrap: 'wrap',
                     }}
@@ -186,36 +185,6 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                       )
                     )}
                   </ScrollView>
-                  {options?.length > 2 && (
-                    <View
-                      style={[
-                        {
-                          borderColor: theme.enableEdit
-                            ? colors.manatee.color
-                            : 'transparent',
-                          borderStyle: 'solid',
-                          borderWidth: 1,
-                          borderRadius: 4,
-                          backgroundColor: theme.enableEdit
-                            ? 'rgb(33, 34, 43)'
-                            : '#4481B41A',
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.extraValue,
-                          {
-                            color: theme.enableEdit
-                              ? colors.white.color
-                              : '#4481B4',
-                          },
-                        ]}
-                      >
-                        {`+ ${options.length - 2}`}
-                      </Text>
-                    </View>
-                  )}
                 </View>
               ) : (
                 <TextInput
