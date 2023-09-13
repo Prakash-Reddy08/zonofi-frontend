@@ -606,7 +606,7 @@ export default (props) => {
                 containerStyle={[
                   styles.inputContainerStyle,
                   theme2.fonts.regular,
-                  { borderColor: theme.input.border, maxWidth: 192.5,  overflowX: 'hidden' },
+                  { borderColor: theme.input.border, maxWidth: 192.5, },
                 ]}
                 placeholderTextstyle={[
                   theme2.fonts.regular,
@@ -618,8 +618,9 @@ export default (props) => {
                 textInputStyles={[
                   styles.textInputStyle,
                   fontConfig.default.segoeRegular,
-                  { color: '#BFC0C2' , minWidth: 250},
+                  { color: '#BFC0C2'},
                 ]}
+                overflow
                 editable={false}
                 disabled={true}
                 title="Expiry Date"

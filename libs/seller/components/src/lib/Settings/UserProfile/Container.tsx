@@ -38,7 +38,6 @@ const Container = (props) => {
     setIsLoading(false);
   }, [userData]);
 
-  console.log('firstName', )
 
   return (
     <UserProfile
