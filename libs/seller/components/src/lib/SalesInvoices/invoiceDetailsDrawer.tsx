@@ -86,8 +86,6 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <>
-            <View style={{ flex: 2 }}></View>
             <View
               style={[styles.flex, { backgroundColor: theme.drawer.header }]}
             >
@@ -135,7 +133,7 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
                 )}
               </View>
             </View>
-          </>
+
         )}
         <View
           style={[
@@ -164,7 +162,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   container: {
-    height: '78%',
+    height: '84%',
     width: '100%',
   },
   drawer: {
