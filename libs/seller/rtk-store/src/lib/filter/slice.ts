@@ -236,10 +236,16 @@ export const filtersSlice = createSlice({
       state,
       action: PayloadAction<{ typed: RecentSearchTypes; searchTerm: string }>
     ) {
-      state.recentSearches[action.payload.typed] = [
-        ...state.recentSearches[action.payload.typed],
-        action.payload.searchTerm,
-      ];
+      if (
+        !state.recentSearches[action.payload.typed].includes(
+          action.payload.searchTerm
+        )
+      ) {
+        state.recentSearches[action.payload.typed] = [
+          ...state.recentSearches[action.payload.typed],
+          action.payload.searchTerm,
+        ];
+      }
     },
     addOperationInputItem(
       state,
