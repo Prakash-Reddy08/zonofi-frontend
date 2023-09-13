@@ -139,6 +139,7 @@ export const CFA: React.FC<CFAProps> = ({
               selectedValue={
                 searchInput?.length > 0 ? searchInput : selectedCFA
               }
+              multiOption
               searchText={(x: string) => {
                 setSearchInput(x);
                 setSelectedCFA(x);

@@ -140,6 +140,7 @@ export const Divisions: React.FC<DivisionsProps> = ({
               selectedValue={
                 searchInput?.length > 0 ? searchInput : selectedDivision
               }
+              multiOption
               searchText={(x: string) => {
                 setSearchInput(x);
                 setSelectedDivision(x);
@@ -160,6 +161,7 @@ export const Divisions: React.FC<DivisionsProps> = ({
                 zIndex: -1,
               }}
               changeSelected={(v: string) => {
+                
                 setSelectedDivision(v);
                 const division = divisionsResponse?.data?.divisions?.find(
                   (x) => x.name === v

@@ -316,21 +316,29 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     setSelectedItems
   ) => {
     const dropDownList =
-      type === 'Division'
-        ? searchInput.length > 0
-          ? divisionsResponse?.data?.divisions
-              ?.filter((x) =>
-                x.name?.toLowerCase().includes(searchInput.toLowerCase())
-              )
-              .map((y) => y?.name)
-          : divisionsResponse?.data?.divisions?.map((y) => y.name)
-        : searchInput.length > 0
-        ? CFAResponse?.data?.cfas
+    type === 'Division'
+      ? searchInput.length > 0
+        ? divisionsResponse?.data?.divisions
             ?.filter((x) =>
-              x.supplierName?.toLowerCase().includes(searchInput.toLowerCase())
+              x.name?.toLowerCase().includes(searchInput.toLowerCase())
             )
-            .map((y) => y?.supplierName)
-        : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
+            .map((y) => y?.name)
+        : divisionsResponse?.data?.divisions?.map((y) => y.name)
+      : searchInput.length > 0
+      ? CFAResponse?.data?.cfas
+          ?.filter((x) =>
+            x.supplierName?.toLowerCase().includes(searchInput.toLowerCase())
+          )
+          .map((y) => y?.supplierName)
+      : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
+    const setDropDown = () => {
+
+     const names = itemList?.map((x) => x[key]);
+     setDropDownList(
+      dropDownList?.map((y) => y).filter((y) => !names.includes(y))
+    );   
+    }
+    
     return (
       <View style={[styles.border, { borderColor: '#29346280' }]}>
         <Text
@@ -396,11 +404,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           searchText={(x: string) => {
             setSearchInput(x);
             setSelectedItem(x);
-
-            const names = itemList?.map((x) => x[key]);
-            setDropDownList(
-              dropDownList?.map((y) => y).filter((y) => !names.includes(y))
-            );
+            setDropDown()
           }}
           labelStyles={{
             marginTop: -46,
@@ -418,10 +422,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             if (!isValueIncludes) {
               setItemList([...itemList, { id: item?.id, [key]: v }]);
             }
-            const names = itemList?.map((x) => x[key]);
-            setDropDownList(
-              dropDownList?.map((y) => y).filter((y) => !names.includes(y))
-            );
+            setDropDown()
             setSelectedItems(
               [...selectedItems, item.id].filter(
                 (each, index, array) => array.indexOf(each) === index
