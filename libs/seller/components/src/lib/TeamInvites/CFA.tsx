@@ -118,7 +118,7 @@ export const CFA: React.FC<CFAProps> = ({
             }}
           >
             {CFA_.map((item) =>
-              getTag(item.supplierName, 18, theme?.enableEdit, isEdit, () =>
+              getTag(item?.supplierName, item?.supplierName?.length, theme?.enableEdit, isEdit, () =>
                 onDeleteCFA(item?.id)
               )
             )}
@@ -137,7 +137,7 @@ export const CFA: React.FC<CFAProps> = ({
               showDropdown={CFADropDownShown}
               setShowDropdown={setCFADropDownShown}
               selectedValue={
-                searchInput?.length > 0 ? searchInput : selectedCFA
+                searchInput?.length > 0 ? searchInput : ''
               }
               multiOption
               searchText={(x: string) => {

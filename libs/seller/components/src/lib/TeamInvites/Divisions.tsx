@@ -138,7 +138,7 @@ export const Divisions: React.FC<DivisionsProps> = ({
               showDropdown={divisionsDropDownShown}
               setShowDropdown={setDivisionsDropDownShown}
               selectedValue={
-                searchInput?.length > 0 ? searchInput : selectedDivision
+                searchInput?.length > 0 ? searchInput : ''
               }
               multiOption
               searchText={(x: string) => {

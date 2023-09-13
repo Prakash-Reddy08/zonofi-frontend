@@ -50,6 +50,7 @@ interface selectDropDownProps {
   isSearchDropdown?: boolean;
   searchText?: (text: string) => void;
   iconStyles?: StyleProp<ViewStyle>;
+  isEditTM?: boolean | string;
 }
 
 const SelectDropDown: React.FC<selectDropDownProps> = ({
@@ -73,6 +74,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   changeSelectedOptions,
   iconStyles,
   multiOption,
+  isEditTM,
 }) => {
   const theme2 = useTheme() as any;
   const { colors, fonts } = theme2;
@@ -179,7 +181,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                     scrollEnabled={true}
                   >
                     {options.map((item) =>
-                      getTag(item, 12, theme?.enableEdit, true, () =>
+                      getTag(item, 12, theme?.enableEdit, isEditTM, () =>
                         disabled ? () => {} : onDelete(item)
                       )
                     )}

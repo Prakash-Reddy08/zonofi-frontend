@@ -315,25 +315,26 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     selectedItems,
     setSelectedItems
   ) => {
-    const dropDownList =
-    type === 'Division'
-      ? searchInput.length > 0
+    
+    const setDropDown = (clear, list) => {
+    const dropDownList = type === 'Division'
+      ? searchInput.length > 0 && !clear
         ? divisionsResponse?.data?.divisions
             ?.filter((x) =>
               x.name?.toLowerCase().includes(searchInput.toLowerCase())
             )
             .map((y) => y?.name)
         : divisionsResponse?.data?.divisions?.map((y) => y.name)
-      : searchInput.length > 0
+      : searchInput.length > 0 && !clear
       ? CFAResponse?.data?.cfas
           ?.filter((x) =>
             x.supplierName?.toLowerCase().includes(searchInput.toLowerCase())
           )
           .map((y) => y?.supplierName)
       : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
-    const setDropDown = () => {
-
-     const names = itemList?.map((x) => x[key]);
+     console.log(itemList, 'itemList') 
+     const names =  clear ? list?.map((x) => x[key]) : itemList?.map((x) => x[key]);
+     
      setDropDownList(
       dropDownList?.map((y) => y).filter((y) => !names.includes(y))
     );   
@@ -404,7 +405,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           searchText={(x: string) => {
             setSearchInput(x);
             setSelectedItem(x);
-            setDropDown()
+            setDropDown(false, [])
           }}
           labelStyles={{
             marginTop: -46,
@@ -419,16 +420,18 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 ? divisionsResponse?.data?.divisions?.find((x) => x.name === v)
                 : CFAResponse?.data?.cfas?.find((x) => x.supplierName === v);
             const isValueIncludes = itemList.some((x) => x[key] === v);
+            console.log(isValueIncludes, 'isValueIncludes')
             if (!isValueIncludes) {
               setItemList([...itemList, { id: item?.id, [key]: v }]);
             }
-            setDropDown()
             setSelectedItems(
               [...selectedItems, item.id].filter(
                 (each, index, array) => array.indexOf(each) === index
               )
             );
+            const list = [...itemList, { id: item?.id, [key]: v }];
             setSearchInput('');
+            setDropDown(true, list)
           }}
           onOpen={() => setPopupActive(false)}
         />
