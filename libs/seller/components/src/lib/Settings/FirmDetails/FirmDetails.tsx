@@ -142,7 +142,6 @@ export default (props) => {
     }
   }, [gstDocumentRes]);
 
-  console.log('fileUploaded', fileUploaded, gstDocumentRes?.data?.length > 0);
 
   const onChangeText = (v, callBack) => {
     console.log(v, '#####');

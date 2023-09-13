@@ -122,7 +122,7 @@ interface TeamMember {
   createdDate: string;
   updatedDate: string;
   email: string;
-  invite?: Invite
+  invite?: Invite;
 }
 
 interface TeamMemberDetails {
@@ -176,7 +176,7 @@ export interface Slug {
 }
 
 export interface RoleByIDsResponse {
-  permissions: Permission[]
+  permissions: Permission[];
 }
 export interface Permission {
   code: string;
@@ -191,4 +191,51 @@ export interface Roles {
 }
 export interface RolesAndPermissionsResponse {
   roles: Roles[];
+}
+
+export interface UpdateTeamEmailRequest {
+  newEmail: string;
+  inviteId: string;
+  workspaceId: string;
+}
+
+export interface UpdateTeamEmailResponse {
+  statusCode: number;
+  id: string;
+  phone: string;
+  phone2: any;
+  inviteType: string;
+  userType: string;
+  isActive: boolean;
+  isArchive: boolean;
+  senderUserId: string;
+  invitedUserId: string;
+  senderWorkspaceId: string;
+  invitedWorkspaceId: any;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+}
+
+export interface UpdateTeamMobileNumberRequest {
+  newMobile: string;
+  inviteId: string;
+  workspaceId: string;
+}
+
+export interface UpdateTeamMobileNumberResponse {
+  id: string;
+  phone: string;
+  phone2: any;
+  inviteType: string;
+  userType: string;
+  isActive: boolean;
+  isArchive: boolean;
+  senderUserId: string;
+  invitedUserId: string;
+  senderWorkspaceId: string;
+  invitedWorkspaceId: any;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
 }
