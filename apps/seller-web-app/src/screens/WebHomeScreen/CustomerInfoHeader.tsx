@@ -1,5 +1,11 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+} from 'react-native';
 import {
   getUserData,
   getWorkspaceId,
@@ -20,32 +26,73 @@ import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { DateRangeCalendar } from '@zonofi/seller-design-system';
-const defaultDateRange = {
-  startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-  endDate: new Date(moment().format('YYYY-MM-DD')),
-};
 
+interface DateRange {
+  startDate: Date;
+  endDate: Date;
+}
 interface DisplayCard {
   theme: Theme;
   cardInfo: any;
   key: number;
+  fontSize: number;
 }
-const DisplayCard: React.FC<DisplayCard> = ({ theme, cardInfo, key }) => {
+
+const defaultDateRange = {
+  startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
+  endDate: new Date(moment().format('YYYY-MM-DD')),
+};
+
+const checkIsEqualTime = (
+  firstDateRange: DateRange,
+  secondDateRange: DateRange
+) => {
+  const startDate1 = moment(firstDateRange.startDate).format('YYYY-MM-DD');
+  const endDate1 = moment(firstDateRange.endDate).format('YYYY-MM-DD');
+  const startDate2 = moment(secondDateRange.startDate).format('YYYY-MM-DD');
+  const endDate2 = moment(secondDateRange.endDate).format('YYYY-MM-DD');
+  if (startDate1 === startDate2 && endDate1 === endDate2) {
+    return true;
+  }
+  return false;
+};
+
+const DisplayCard: React.FC<DisplayCard> = ({
+  theme,
+  cardInfo,
+  key,
+  fontSize,
+}) => {
   const [open, setOpen] = useState(false);
+  
+  const calenderTextContent = useMemo(
+    () =>
+      checkIsEqualTime(defaultDateRange, cardInfo.dateRange)
+        ? 'This month'
+        : `${moment(cardInfo.dateRange?.startDate).format('Do MMM')} to
+ ${moment(cardInfo.dateRange?.endDate).format('Do MMM YY')}`,
+    [cardInfo.dateRange]
+  );
+
   return (
     <View
       key={key}
       style={[
         styles.card,
         styles.flexRow,
-        { backgroundColor: cardInfo.backgroundColor, padding: 20 },
+        { justifyContent: 'space-between', alignItems: 'center' },
+        {
+          backgroundColor: cardInfo.backgroundColor,
+          paddingHorizontal: 20,
+          paddingTop: 20,
+        },
       ]}
     >
-      <View style={{ width: '45%' }}>
+      {/* left section */}
+      <View>
         <Text
           style={{
-            textAlign: 'left',
-            fontSize: 16,
+            fontSize: fontSize,
             ...theme.fontConfig.semiBold,
           }}
         >
@@ -55,18 +102,26 @@ const DisplayCard: React.FC<DisplayCard> = ({ theme, cardInfo, key }) => {
           key={cardInfo.details[0].key}
           heading={cardInfo.details[0].heading}
           value={cardInfo.details[0].value}
-          valueFontSize={18}
+          valueFontSize={fontSize}
           textColor={theme.text.primary}
           valueFont={theme.fontConfig.bold}
         />
       </View>
-      <View style={{ width: '55%' }}>
+      {/* left section */}
+      <View>
         <TouchableOpacity
           style={[styles.flexRow, styles.alignCenter, styles.justifyBetween]}
         >
           <CustomPopUp
             icon={
-              <View style={[styles.flexRow, styles.gap10]}>
+              <View
+                style={[
+                  styles.flexRow,
+                  styles.justifyBetween,
+                  styles.gap10,
+                  { alignItems: 'center' },
+                ]}
+              >
                 <View>
                   <Icon
                     type={'antdesign'}
@@ -76,15 +131,14 @@ const DisplayCard: React.FC<DisplayCard> = ({ theme, cardInfo, key }) => {
                   />
                 </View>
                 <Text
+                  numberOfLines={1}
                   style={{
-                    fontSize: 16,
+                    fontSize: fontSize,
                     textAlign: 'right',
                     ...theme.fontConfig.semiBold,
                   }}
                 >
-                  {moment(cardInfo.dateRange?.startDate).format('Do MMM')}
-                  {' to '}{' '}
-                  {moment(cardInfo.dateRange?.endDate).format('Do MMM YY')}
+                  {calenderTextContent}
                 </Text>
                 <View>
                   <Icon
@@ -117,7 +171,7 @@ const DisplayCard: React.FC<DisplayCard> = ({ theme, cardInfo, key }) => {
           key={cardInfo.details[1].key}
           heading={cardInfo.details[1].heading}
           value={cardInfo.details[1].value}
-          valueFontSize={18}
+          valueFontSize={fontSize}
           textColor={theme.text.primary}
           valueFont={theme.fontConfig.bold}
         />
@@ -131,7 +185,6 @@ export const CustomerInfoHeader = () => {
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigate = useNavigate();
-
   const [orderTimeRange, setOrderTimeRange] = useState(defaultDateRange);
   const [returnTimeRange, setReturnTimeRange] = useState(defaultDateRange);
   const [fetchCumulativeOrders, cumulativeOrdersResponse] =
@@ -224,14 +277,37 @@ export const CustomerInfoHeader = () => {
     ]
   );
 
+  const [fontSize, setFontSize] = useState(24);
+
+  function handleResize() {
+    if (window.innerWidth >= 1900) {
+      setFontSize(23);
+    } else if (window.innerWidth < 1900 && window.innerWidth >= 1750) {
+      setFontSize(20);
+    } else if (window.innerWidth < 1750 && window.innerWidth >= 1550) {
+      setFontSize(18);
+    } else if (window.innerWidth < 1550 && window.innerWidth >= 1300) {
+      setFontSize(15);
+    } else {
+      setFontSize(13);
+    }
+  }
+
+  useEffect(() => {
+    handleResize();
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  });
+
   return (
     <View
-      style={[
-        styles.flexRow,
-        styles.width100Percent,
-        styles.justifyBetween,
-        { height: 130 },
-      ]}
+      style={[styles.flexRow, styles.justifyBetween, styles.width100Percent]}
     >
       <View
         style={[
@@ -239,31 +315,27 @@ export const CustomerInfoHeader = () => {
           {
             backgroundColor: colors.zonoWhite.color,
             paddingTop: 20,
+            // flex: 1,
+            justifyContent: 'space-between',
           },
         ]}
       >
-        <View
-          style={[
-            styles.flexRow,
-            styles.justifyBetween,
-            { height: '80%', paddingHorizontal: 20 },
-          ]}
-        >
+        <View style={[styles.flexRow, { paddingHorizontal: 20 }]}>
           {userData.profilePic ? (
             <Image
               source={{ uri: userData?.profilePic }}
               style={{
-                width: 50,
-                height: 50,
-                borderRadius: 50,
+                width: 70,
+                height: 70,
+                borderRadius: 35,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             />
           ) : (
-            <Avatar title={userData.firstName ?? ''} size={50} />
+            <Avatar title={userData.firstName ?? ''} size={70} />
           )}
-          <View>
+          <View style={[styles.gap1, { paddingLeft: 20 }]}>
             <View style={[styles.flexRow, styles.alignCenter, styles.gap10]}>
               <Icon
                 name="account"
@@ -271,7 +343,7 @@ export const CustomerInfoHeader = () => {
                 size={16}
                 color={colors.gray.primary}
               />{' '}
-              <Text style={{ ...theme.fontConfig.semiBold, fontSize: 20 }}>
+              <Text style={{ ...theme.fontConfig.semiBold, fontSize: fontSize }}>
                 {userData.firstName}
               </Text>
             </View>
@@ -305,10 +377,14 @@ export const CustomerInfoHeader = () => {
             styles.justifyBetween,
             styles.alignCenter,
             styles.padHorizontal10,
-            { backgroundColor: colors.chineseWhite.opacity40, height: '20%' },
+            {
+              backgroundColor: colors.chineseWhite.opacity40,
+              //  height: '20%'
+              alignContent: 'flex-end',
+            },
           ]}
         >
-          <Text
+          {/* <Text
             style={{
               fontFamily: theme.fontConfig.regular.fontFamily,
               fontSize: 12,
@@ -316,7 +392,7 @@ export const CustomerInfoHeader = () => {
             }}
           >
             Last login: Today, 03:30 PM
-          </Text>
+          </Text> */}
           <TouchableOpacity
             onPress={() => navigate('/admin/myAccount/firmDetails')}
           >
@@ -333,7 +409,14 @@ export const CustomerInfoHeader = () => {
         </View>
       </View>
       {summary.map((details, index) => {
-        return <DisplayCard theme={theme} cardInfo={details} key={index} />;
+        return (
+          <DisplayCard
+            fontSize={fontSize}
+            theme={theme}
+            cardInfo={details}
+            key={index}
+          />
+        );
       })}
     </View>
   );
@@ -357,6 +440,10 @@ const styles = StyleSheet.create({
     //@ts-ignore
     gap: 10,
   },
+  gap1: {
+     //@ts-ignore
+    gap: 1,
+  },
   width100Percent: {
     width: '100%',
   },
@@ -368,9 +455,9 @@ const styles = StyleSheet.create({
     borderColor: '#C9CCD6',
     borderWidth: 1,
     borderRadius: 8,
+    // marginHorizontal: 20,
   },
   padHorizontal10: {
     paddingHorizontal: 10,
   },
 });
-

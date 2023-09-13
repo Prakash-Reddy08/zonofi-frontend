@@ -25,7 +25,7 @@ export const WebHomeScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchCustomerSummary, customerSummaryResponse] =
     useLazyGetCustomerSummaryQuery();
-    const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
+  const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
 
@@ -54,7 +54,7 @@ export const WebHomeScreen = () => {
       setPendingInvites(principalInvite);
     }
   }, [fetchPrincipalInvitesResponse]);
-  
+
   return (
     <LinearGradient
       colors={Object.values(theme.linearGradient)}
@@ -78,40 +78,48 @@ export const WebHomeScreen = () => {
               return (
                 <View key={index} style={{ paddingRight: 10 }}>
                   <PendingInvite
-                     principalName={item?.senderWorkspace?.spaceName}
-                     setModalVisible={(id) => {
-                       setPendingInvites(
-                         pendingInvites.filter((x) => x.id !== id)
-                       );
-                     }}
-                     selectedId={item.id}
-                     inviteSuccess={inviteSuccess}
+                    principalName={item?.senderWorkspace?.spaceName}
+                    setModalVisible={(id) => {
+                      setPendingInvites(
+                        pendingInvites.filter((x) => x.id !== id)
+                      );
+                    }}
+                    selectedId={item.id}
+                    inviteSuccess={inviteSuccess}
                   />
                 </View>
               );
             }}
           />
         ) : null}
-        <Text style={[{ ...theme.fontConfig.semiBold, fontSize: 20 }]}>
+        <Text
+          style={[
+            {
+              ...theme.fontConfig.semiBold,
+              fontSize: 20,
+              paddingHorizontal: 20,
+            },
+          ]}
+        >
           {' '}
           Connected Principals ({linkedWorkspaces?.length ?? 0}){' '}
         </Text>
-        <FlatList
-          numColumns={3}
-          columnWrapperStyle={styles.gap20}
-          contentContainerStyle={styles.gap20}
-          data={linkedWorkspaces}
-          renderItem={({ item }) => {
-            return (
-              <PrincipalCard
-                principal={item}
-                customerSummary={customerSummaryResponse?.data?.find(
-                  (x) => x?.workspaceId === item?.principalWorkspaceId
-                )}
-              />
-            );
+        <div
+          style={{
+            flexWrap: 'nowrap',
+            display: 'flex',
+            justifyContent: 'space-between',
           }}
-        />
+        >
+          {linkedWorkspaces?.map((item) => (
+            <PrincipalCard
+              principal={item}
+              customerSummary={customerSummaryResponse?.data?.find(
+                (x) => x?.workspaceId === item?.principalWorkspaceId
+              )}
+            />
+          ))}
+        </div>
       </View>
     </LinearGradient>
   );
