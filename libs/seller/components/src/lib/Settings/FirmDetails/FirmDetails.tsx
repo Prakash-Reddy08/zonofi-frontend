@@ -463,7 +463,7 @@ export default (props) => {
                 fontConfig.default.segoeRegular,
                 { color: theme.text.primary },
               ]}
-              title="Address"
+              title="Address*"
               value={apartment}
               onChangeText={(v) => onChangeText(v, setApartment)}
             />
@@ -486,7 +486,7 @@ export default (props) => {
                 fontConfig.default.segoeRegular,
                 { color: theme.text.primary },
               ]}
-              title="Pincode"
+              title="Pincode*"
               value={postcode}
               onChangeText={(v) => onChangeText(v, setPostCode)}
             />
@@ -508,7 +508,7 @@ export default (props) => {
                 fontConfig.default.segoeRegular,
                 { color: theme.text.primary },
               ]}
-              title="City"
+              title="City*"
               value={city}
               onChangeText={(v) => onChangeText(v, setCity)}
             />
@@ -516,7 +516,7 @@ export default (props) => {
             <View style={{ flexDirection: 'row', width: '400rem' }}>
               <SelectDropDown
                 data={stateOptions}
-                title="State"
+                title="State*"
                 showDropdown={showState}
                 containerStyles={[
                   styles.selectContainerStyle,
