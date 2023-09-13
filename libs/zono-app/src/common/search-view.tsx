@@ -4,32 +4,37 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { Strings } from '../constants';
 import { FlatList } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  RecentSearchTypes,
+  getRecentSearches,
+  getSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { SearchEmptyView } from './search-empty-view';
 import SearchListItem from './search-list-item';
+import React, { PropsWithChildren } from 'react';
 
-interface SearchViewProps {
-  recentSearches: string[];
-  searchedResponseItems: any[];
-  searchListElement?: (item: any) => JSX.Element;
+interface SearchViewProps<T> {
+  recentSearchType: RecentSearchTypes;
+  searchedResponseItems: T[];
+  searchListElement?: (item: T) => JSX.Element;
   isLoading?: boolean;
 }
-export const SearchView: React.FC<SearchViewProps> = ({
-  recentSearches,
+export const SearchView = <T,>({
+  recentSearchType,
   searchedResponseItems,
   searchListElement,
   isLoading,
-}) => {
+}: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
-
+  const recentSearches = useAppSelector(getRecentSearches);
   const getFlatListData = () => {
     return searchedKey !== '' &&
       searchedResponseItems &&
       searchedResponseItems?.length !== 0
       ? searchedResponseItems
-      : recentSearches;
+      : recentSearches[recentSearchType];
   };
-
   return (
     <Animated.View
       entering={SlideInDown.duration(300)}
@@ -39,10 +44,9 @@ export const SearchView: React.FC<SearchViewProps> = ({
       <View
         style={[
           globalStyles.flex1,
-          globalStyles.m8,
+          globalStyles.mT8,
           globalStyles.borderRd8,
-          globalStyles.p12,
-          { backgroundColor: colors['lightTheme'].secondary },
+          globalStyles.pH12,
         ]}
       >
         {searchedKey === '' && (

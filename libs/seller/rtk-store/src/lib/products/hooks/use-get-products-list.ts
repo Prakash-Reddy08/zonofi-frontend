@@ -219,7 +219,11 @@ export const useGetProductsList = ({
   );
 
   useEffect(() => {
-    if (searchKey !== '') {
+    if (
+      searchKey !== '' &&
+      !_.isUndefined(searchKey) &&
+      searchKey?.length >= 3
+    ) {
       getProducts();
     }
   }, [searchKey]);

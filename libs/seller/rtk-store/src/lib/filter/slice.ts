@@ -3,6 +3,7 @@ import {
   InputItem,
   ListInputItemOptions,
   Operator,
+  RecentSearchTypes,
 } from './model';
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
@@ -18,6 +19,14 @@ export interface FiltersState {
   searchActive?: boolean;
   pagination?: number;
   filtersActive?: boolean;
+  recentSearches: {
+    products: string[];
+    schemes: string[];
+    orders: string[];
+    trackPos: string[];
+    cart: string[];
+    returns: string[];
+  };
 }
 
 const initialState: FiltersState = {
@@ -31,6 +40,14 @@ const initialState: FiltersState = {
     },
     booleanInputItem: {},
     calendarInputItem: {},
+  },
+  recentSearches: {
+    products: [],
+    schemes: [],
+    orders: [],
+    trackPos: [],
+    cart: [],
+    returns: [],
   },
   appliedFilters: {},
   error: null,
@@ -129,14 +146,17 @@ export const filtersSlice = createSlice({
         },
       };
     },
-    updateCalendarInputItem(state, action: PayloadAction<{
-      value: string;
-      key: string;
-    }>) {
+    updateCalendarInputItem(
+      state,
+      action: PayloadAction<{
+        value: string;
+        key: string;
+      }>
+    ) {
       state.filters = {
         ...state.filters,
         calendarInputItem: {
-          [action.payload.key]: action.payload.value
+          [action.payload.key]: action.payload.value,
         },
       };
     },
@@ -146,8 +166,8 @@ export const filtersSlice = createSlice({
     clearAppliedFilter(state) {
       state.appliedFilters = {};
       if (state?.filters?.searchInputItem) {
-        state.filters.searchInputItem.searchTerm = ''
-        state.filters.searchInputItem.listInputItem = {}
+        state.filters.searchInputItem.searchTerm = '';
+        state.filters.searchInputItem.listInputItem = {};
       }
       if (state.filters.listInputItem) {
         state.filters.listInputItem = Object.fromEntries(
@@ -160,7 +180,7 @@ export const filtersSlice = createSlice({
         );
       }
       if (state.filters.calendarInputItem) {
-        state.filters.calendarInputItem = {}
+        state.filters.calendarInputItem = {};
       }
       if (state.filters.stringInputItem) {
         state.filters.stringInputItem = Object.fromEntries(
@@ -211,6 +231,21 @@ export const filtersSlice = createSlice({
     },
     updatePaginationKey(state, action: PayloadAction<number>) {
       state.pagination = action.payload;
+    },
+    updateRecentSearches(
+      state,
+      action: PayloadAction<{ typed: RecentSearchTypes; searchTerm: string }>
+    ) {
+      if (
+        !state.recentSearches[action.payload.typed].includes(
+          action.payload.searchTerm
+        )
+      ) {
+        state.recentSearches[action.payload.typed] = [
+          ...state.recentSearches[action.payload.typed],
+          action.payload.searchTerm,
+        ];
+      }
     },
     addOperationInputItem(
       state,
@@ -411,6 +446,7 @@ export const {
   addOperationInputItem,
   updateOperationInputItem,
   updatePaginationKey,
+  updateRecentSearches,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -438,9 +474,14 @@ export const getSearchActive = createSelector(
 export const getFiltersActive = createSelector(
   getFiltersSliceState,
   (state) => state?.filtersActive
-)
+);
 
 export const getPaginationKey = createSelector(
   getFiltersSliceState,
   (state) => state?.pagination
+);
+
+export const getRecentSearches = createSelector(
+  getFiltersSliceState,
+  (state) => state?.recentSearches
 );

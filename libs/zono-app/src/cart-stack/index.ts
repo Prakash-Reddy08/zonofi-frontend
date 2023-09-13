@@ -15,3 +15,4 @@ export * from './manual-order-view';
 export * from './email-order-view';
 export * from './congratulations-modal';
 export * from './order-details-checkout-modal';
+export * from './carts-screen-header';

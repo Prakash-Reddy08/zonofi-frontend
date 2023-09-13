@@ -38,6 +38,7 @@ import {
   useGetSchemesList,
   clearAppliedFilter,
   getAppliedFilters,
+  RecentSearchTypes,
 } from '@zonofi/seller-rtk-store';
 import {
   Scheme,
@@ -54,12 +55,6 @@ enum ListTypeEnum {
 
 const SAFE_MARGINS = 120;
 const WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
-const RECENT_SEARCHES = [
-  'Johnson baby shampoo 100ml',
-  'Syringes',
-  'Sun Screen Lotion SPF 50',
-  'Ensure Diabetes Care Flavour Vanilla',
-];
 
 export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   navigation,
@@ -226,6 +221,11 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
               });
               setSwap(true);
             }}
+            recentSearchType={
+              selectedTab === 0
+                ? RecentSearchTypes.PRODUCTS
+                : RecentSearchTypes.SCHEMES
+            }
             placeholder={Strings.SEARCH_BY_SKU_OR_PRODUCT}
           />
         )}
@@ -346,37 +346,35 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
             ) : null}
           </View>
         </ScrollCarousel>
+      ) : selectedTab === 0 ? (
+        <SearchView<ProductVariants>
+          recentSearchType={RecentSearchTypes.PRODUCTS}
+          searchedResponseItems={productsList}
+          isLoading={fetchProductsResponse?.isLoading}
+          searchListElement={(item) => (
+            <ProductsInfoCard
+              onPress={(id) => {
+                navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN, {
+                  id: id,
+                });
+              }}
+              item={item}
+            />
+          )}
+        />
       ) : (
-        <SearchView
-          recentSearches={RECENT_SEARCHES}
-          searchedResponseItems={selectedTab === 0 ? productsList : schemesList}
-          isLoading={
-            selectedTab === 0
-              ? fetchProductsResponse?.isLoading
-              : fetchSchemesResponse?.isLoading
-          }
-          searchListElement={
-            selectedTab === 0
-              ? ({ item }) => (
-                  <ProductsInfoCard
-                    onPress={(id) => {
-                      navigation.navigate(
-                        ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
-                        { id: id }
-                      );
-                    }}
-                    item={item}
-                  />
-                )
-              : ({ item }) => (
-                  <SchemesInfoCard
-                    onPress={(id) => {
-                      navigation.navigate(ZONOAPPROUTES.SCHEME_DETAILS_SCREEN);
-                    }}
-                    schemeItem={item}
-                  />
-                )
-          }
+        <SearchView<Scheme>
+          recentSearchType={RecentSearchTypes.SCHEMES}
+          searchedResponseItems={schemesList}
+          isLoading={fetchSchemesResponse?.isLoading}
+          searchListElement={(item) => (
+            <SchemesInfoCard
+              onPress={(id) => {
+                navigation.navigate(ZONOAPPROUTES.SCHEME_DETAILS_SCREEN);
+              }}
+              schemeItem={item}
+            />
+          )}
         />
       )}
       <RNSmartFilter

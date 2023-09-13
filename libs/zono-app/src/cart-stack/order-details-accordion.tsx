@@ -63,7 +63,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH16,
-          globalStyles.pV12,
+          globalStyles.pB12,
         ]}
       >
         <View style={[globalStyles.flexColAlFlexStartJcCenter]}>

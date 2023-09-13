@@ -1,17 +1,18 @@
-import {
-  BottomSheetModal,
+import BottomSheet, {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
 import { OrderDetailsAccordion } from './order-details-accordion';
+import { StyleSheet } from 'react-native';
+import { colors } from '../styles';
 
 interface OrderDetailsCheckoutModalProps {
   onPress?: () => void;
 }
 
 export const OrderDetailsCheckoutModal = forwardRef(
-  (props: OrderDetailsCheckoutModalProps, ref: Ref<BottomSheetModal>) => {
+  (props: OrderDetailsCheckoutModalProps, ref: Ref<BottomSheet>) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -19,14 +20,16 @@ export const OrderDetailsCheckoutModal = forwardRef(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
+
     return (
-      <BottomSheetModal
+      <BottomSheet
         ref={ref}
         index={0}
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
+        style={styles.shadowEffect}
       >
         <BottomSheetView onLayout={handleContentLayout}>
           <OrderDetailsAccordion
@@ -40,7 +43,21 @@ export const OrderDetailsCheckoutModal = forwardRef(
             onPress={props?.onPress}
           />
         </BottomSheetView>
-      </BottomSheetModal>
+      </BottomSheet>
     );
   }
 );
+
+const styles = StyleSheet.create({
+  shadowEffect: {
+    shadowColor: colors['lightTheme'].black,
+    shadowOffset: {
+      width: 0,
+      height: 11,
+    },
+    shadowOpacity: 0.57,
+    shadowRadius: 15.19,
+
+    elevation: 23,
+  },
+});

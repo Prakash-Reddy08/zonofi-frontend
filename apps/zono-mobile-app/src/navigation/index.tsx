@@ -26,7 +26,7 @@ export const AuthNavigator = () => {
 
 export const AppNavigator = () => {
   return (
-    <>
+    <Stack.Group>
       <Stack.Screen
         name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK}
         component={BottomNavigationStack}
@@ -57,7 +57,7 @@ export const AppNavigator = () => {
         component={ReturnStack}
         options={{ headerShown: false }}
       />
-    </>
+    </Stack.Group>
   );
 };
 export const RootNavigator = () => {
