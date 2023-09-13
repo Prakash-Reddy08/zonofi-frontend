@@ -81,7 +81,7 @@ export const TeamMemberInviteAcceptCard: React.FC<
                   ?.then((workspaceResponse) => {
                     if (workspaceResponse && !_.isEmpty(workspaceResponse)) {
                       dispatch(authenticate());
-                      navigate(ALL_ROUTES.HOME_PAGE.path);
+                      navigate(ALL_ROUTES.HOME_PAGE.path, { replace: true });
                     }
                   });
               }

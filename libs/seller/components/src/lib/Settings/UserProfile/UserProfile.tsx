@@ -130,7 +130,7 @@ export default (props) => {
             fontConfig.default.segoeRegular,
             { color: theme.text.primary },
           ]}
-          title="Full Name"
+          title="Full Name*"
           value={username}
           onChangeText={(v) => onChangeText(v, setUsername)}
         />
@@ -198,7 +198,7 @@ export default (props) => {
               fontConfig.default.segoeRegular,
               { color: theme.text.primary },
             ]}
-            title="Email Id"
+            title="Email Id*"
             value={emailId}
             onChangeText={(v) => onChangeText(v, setEmailId)}
           />

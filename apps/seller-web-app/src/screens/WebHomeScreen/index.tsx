@@ -95,26 +95,34 @@ export const WebHomeScreen = () => {
             }}
           />
         ) : null}
-        <Text style={[{ ...theme.fontConfig.semiBold, fontSize: 20 }]}>
+        <Text
+          style={[
+            {
+              ...theme.fontConfig.semiBold,
+              fontSize: 20,
+              paddingHorizontal: 20,
+            },
+          ]}
+        >
           {' '}
-          Connected Principals ({linkedWorkspaces.length ?? 0}){' '}
+          Connected Principals ({linkedWorkspaces?.length ?? 0}){' '}
         </Text>
-        <FlatList
-          numColumns={3}
-          columnWrapperStyle={styles.gap20}
-          contentContainerStyle={styles.gap20}
-          data={linkedWorkspaces}
-          renderItem={({ item }) => {
-            return (
-              <PrincipalCard
-                principal={item}
-                customerSummary={customerSummaryResponse?.data?.find(
-                  (x) => x?.workspaceId === item?.principalWorkspaceId
-                )}
-              />
-            );
+        <div
+          style={{
+            flexWrap: 'nowrap',
+            display: 'flex',
+            justifyContent: 'space-between',
           }}
-        />
+        >
+          {linkedWorkspaces?.map((item) => (
+            <PrincipalCard
+              principal={item}
+              customerSummary={customerSummaryResponse?.data?.find(
+                (x) => x?.workspaceId === item?.principalWorkspaceId
+              )}
+            />
+          ))}
+        </div>
       </View>
       {modalActive && selectedInvite && (
         <AcceptInviteModal

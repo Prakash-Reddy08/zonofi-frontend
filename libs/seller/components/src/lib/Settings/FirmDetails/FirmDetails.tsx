@@ -142,7 +142,6 @@ export default (props) => {
     }
   }, [gstDocumentRes]);
 
-  console.log('fileUploaded', fileUploaded, gstDocumentRes?.data?.length > 0);
 
   const onChangeText = (v, callBack) => {
     console.log(v, '#####');
@@ -464,7 +463,7 @@ export default (props) => {
                 fontConfig.default.segoeRegular,
                 { color: theme.text.primary },
               ]}
-              title="Address"
+              title="Address*"
               value={apartment}
               onChangeText={(v) => onChangeText(v, setApartment)}
             />
@@ -487,7 +486,7 @@ export default (props) => {
                 fontConfig.default.segoeRegular,
                 { color: theme.text.primary },
               ]}
-              title="Pincode"
+              title="Pincode*"
               value={postcode}
               onChangeText={(v) => onChangeText(v, setPostCode)}
             />
@@ -509,7 +508,7 @@ export default (props) => {
                 fontConfig.default.segoeRegular,
                 { color: theme.text.primary },
               ]}
-              title="City"
+              title="City*"
               value={city}
               onChangeText={(v) => onChangeText(v, setCity)}
             />
@@ -517,7 +516,7 @@ export default (props) => {
             <View style={{ flexDirection: 'row', width: '400rem' }}>
               <SelectDropDown
                 data={stateOptions}
-                title="State"
+                title="State*"
                 showDropdown={showState}
                 containerStyles={[
                   styles.selectContainerStyle,
@@ -607,7 +606,7 @@ export default (props) => {
                 containerStyle={[
                   styles.inputContainerStyle,
                   theme2.fonts.regular,
-                  { borderColor: theme.input.border, maxWidth: 192.5 },
+                  { borderColor: theme.input.border, maxWidth: 192.5, },
                 ]}
                 placeholderTextstyle={[
                   theme2.fonts.regular,
@@ -619,8 +618,9 @@ export default (props) => {
                 textInputStyles={[
                   styles.textInputStyle,
                   fontConfig.default.segoeRegular,
-                  { color: '#BFC0C2' },
+                  { color: '#BFC0C2'},
                 ]}
+                overflow
                 editable={false}
                 disabled={true}
                 title="Expiry Date"

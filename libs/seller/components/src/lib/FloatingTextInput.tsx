@@ -8,6 +8,8 @@ import {
   Image,
   Touchable,
   TouchableOpacity,
+  StyleProp,
+  ViewStyle,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Picker } from '@react-native-picker/picker';
@@ -15,6 +17,7 @@ import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-utilities';
 import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
+import Clipboard from '@react-native-clipboard/clipboard';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 
 const isWebPlatform = isWeb();
@@ -49,6 +52,9 @@ interface FloatingTextInputProps {
   secureTextEntry?: boolean;
   isEmail?: boolean;
   setErrorMessage?: (val: string) => void;
+  countryCodeStyles?: StyleProp<ViewStyle>;
+  isCopy?: boolean;
+  overflow?: boolean;
 }
 
 export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
@@ -80,7 +86,10 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   placeHolderText,
   secureTextEntry,
   isEmail,
-  setErrorMessage
+  setErrorMessage,
+  countryCodeStyles,
+  isCopy,
+  overflow
 }) => {
   const position = useRef(
     new Animated.Value(value || isMobileNumber ? 1 : 0)
@@ -132,7 +141,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   };
 
   const handleBlur = () => {
-    isEmail && handleEmailValidation()
+    isEmail && handleEmailValidation();
     if (isFieldActive && !value && !isMobileNumber) {
       setIsFieldActive(false);
       Animated.timing(position, {
@@ -153,6 +162,10 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   const _onChangeSelectText = (updatedValue: string) => {
     _onChangeText(updatedValue);
     setInputString(updatedValue);
+  };
+
+  const handleCopy = async (text: string) => {
+    Clipboard.setString(text);
   };
 
   const _returnAnimatedTitleStyles = () => {
@@ -179,19 +192,14 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   };
 
   return (
-    <View
-      style={[
-        Styles.container,
-        containerStyle,
-      ]}
-    >
+    <View style={[Styles.container, containerStyle]}>
       {isLableShow && (
         <Animated.Text
           style={[
             _returnAnimatedTitleStyles(),
             placeholderTextstyle,
             Styles.titleStyles,
-            {marginLeft: secureTextEntry ? 18 : 10}
+            { marginLeft: secureTextEntry ? 18 : 10 },
           ]}
         >
           {title}
@@ -201,7 +209,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
         style={{
           flex: 1,
           flexDirection: 'row',
-          width: '100%',
+          width: 'auto',
         }}
       >
         {secureTextEntry && (
@@ -217,36 +225,51 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
             )}
           </View>
         )}
-        {type === 'text' && (
-          <>
-            {isMobileNumber ? (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  width: '100%',
-                }}
+        {type === 'text' &&
+          (isMobileNumber ? (
+            <View
+              style={{
+                flexDirection: 'row',
+              }}
+            >
+              <Text
+                style={[
+                  Styles.textInputlabel,
+                  textInputStyles,
+                  {
+                    width: 'auto',
+                    textAlignVertical: 'center',
+                    textAlign: 'center',
+                    paddingTop: isWeb() ? 0 : 3,
+                    marginTop: -6,
+                    paddingLeft: 0,
+                    marginLeft: 15,
+                  },
+                  countryCodeStyles,
+                ]}
               >
+                {`${
+                  countryCode?.startsWith('0')
+                    ? `+${countryCode.slice(1)}`
+                    : countryCode
+                }`}
+              </Text>
+              {disabled ? (
                 <Text
                   style={[
-                    Styles.textInputlabel,
+                    Styles.textInput,
                     textInputStyles,
                     {
-                      width: '15%',
-                      textAlignVertical: 'center',
-                      textAlign: 'center',
-                      paddingTop: isWeb() ? 0 : 3,
-                      marginTop: -6,
+                      marginTop: -7,
+                      marginRight: 6,
                       paddingLeft: 0,
-                      marginLeft: 2
+                      paddingTop: 1
                     },
                   ]}
                 >
-                  {`${
-                    countryCode?.startsWith('0')
-                      ? `+${countryCode.slice(1)}`
-                      : countryCode
-                  }`}
+                  {value}
                 </Text>
+              ) : (
                 <TextInput
                   disabled={disabled}
                   value={value}
@@ -254,7 +277,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                     Styles.textInput,
                     textInputStyles,
                     {
-                      width: '85%',
+                      width: 'auto',
                       paddingLeft: 0,
                       paddingTop: 1,
                       marginTop: -20,
@@ -269,31 +292,49 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                   editable={editable}
                   {...otherTextInputProps}
                 />
-              </View>
-            ) : (
-              <TextInput
-                maxLength={maxLength}
-                disabled={disabled}
-                value={value}
-                style={[
-                  Styles.textInput,
-                  textInputStyles,
-                  {
-                    fontSize: secureTextEntry ? (isShowPassword ? 16 : 22) : 16,
-                  },
-                ]}
-                underlineColorAndroid="transparent"
-                onFocus={handleFocus}
-                onBlur={handleBlur}
-                secureTextEntry={secureTextEntry ? !isShowPassword : false}
-                onChangeText={_onChangeText}
-                //@ts-ignore
-                keyboardType={keyboardType}
-                editable={editable}
-                {...otherTextInputProps}
-              />
-            )}
-          </>
+              )}
+            </View>
+          ) : disabled && !overflow ? (
+            <Text
+              style={[
+                Styles.textInput,
+                textInputStyles,
+                { marginTop: -7, marginRight: 6 },
+              ]}
+            >
+              {value}
+            </Text>
+          ) : (
+            <TextInput
+              maxLength={maxLength}
+              disabled={disabled}
+              value={value}
+              style={[
+                Styles.textInput,
+                textInputStyles,
+                {
+                  width: '100%',
+                  fontSize: secureTextEntry ? (isShowPassword ? 16 : 22) : 16,
+                },
+              ]}
+              underlineColorAndroid="transparent"
+              onFocus={handleFocus}
+              onBlur={handleBlur}
+              secureTextEntry={secureTextEntry ? !isShowPassword : false}
+              onChangeText={_onChangeText}
+              //@ts-ignore
+              keyboardType={keyboardType}
+              editable={editable}
+              {...otherTextInputProps}
+            />
+          ))}
+        {isCopy && disabled && !_.isEmpty(value) && (
+          <TouchableOpacity
+            onPress={() => handleCopy(value)}
+            style={{ height: 20, width: 20, marginTop: -3 }}
+          >
+            <Image source={{ uri: Z_SVGS.Copy }} style={Styles.iconStyles} />
+          </TouchableOpacity>
         )}
         {type === 'select' && (
           <Picker
@@ -340,8 +381,7 @@ const Styles = EStyleSheet.create({
   textInput: {
     fontSize: 15,
     fontFamily: 'Avenir-Medium',
-    color: 'black',
-    width: '100%',
+    width: 'auto',
     paddingVertical: 0,
     paddingLeft: '15rem',
     paddingTop: 0,
@@ -389,6 +429,10 @@ const Styles = EStyleSheet.create({
     paddingTop: 5,
     paddingBottom: 5,
     paddingLeft: 5,
+  },
+  iconStyles: {
+    width: 13,
+    height: 16,
   },
 });
 

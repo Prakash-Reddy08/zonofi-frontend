@@ -88,6 +88,7 @@ export default (props) => {
         RemoveFromS3(x?.url);
       });
     }
+    setOpenWarningModal(false)
   };
 
   const renderWarningMessage = (
@@ -231,6 +232,7 @@ export default (props) => {
       type: media[0]?.mime,
     };
     await UploadToS3(presignedUrl, { ...mediaItem }, onUploadProgress);
+    setOpenWarningModal(false)
   };
 
   return (

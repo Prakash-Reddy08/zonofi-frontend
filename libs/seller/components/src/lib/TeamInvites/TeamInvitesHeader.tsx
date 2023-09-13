@@ -176,8 +176,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     }
   }, [teamDetails]);
 
-
-
   useEffect(() => {
     if (
       !roleDropDownShown &&
@@ -303,7 +301,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     title,
     itemList,
     setItemList,
-    dropDownList,
+    dropDownList_,
     setDropDownList,
     key,
     truncate,
@@ -316,122 +314,127 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     setDropDownShown,
     selectedItems,
     setSelectedItems
-  ) => (
-    <View style={[styles.border, { borderColor: '#29346280' }]}>
-      <Text
-        style={{
-          fontSize: 14,
-          color: theme.text.primary,
-          marginTop: -12,
-          position: 'absolute',
-          backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
-          top: 0,
-          fontFamily: theme.fontConfig.regular.fontFamily,
-          paddingHorizontal: 2,
-        }}
-      >
-        {title}
-      </Text>
-      <ScrollView
-        showsHorizontalScrollIndicator={true}
-        keyboardShouldPersistTaps="always"
-        contentContainerStyle={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          height: 'auto',
-          maxHeight: 50,
-          width: 414,
-        }}
-        scrollEnabled={true}
-      >
-        {itemList.map((item) =>
-          getTag(item[key], truncate, theme?.enableEdit, true, () =>
-            onDelete(
-              item?.id,
-              itemList,
-              setItemList,
-              selectedItems,
-              setSelectedItems
+  ) => {
+    const dropDownList =
+    type === 'Division'
+      ? searchInput.length > 0
+        ? divisionsResponse?.data?.divisions
+            ?.filter((x) =>
+              x.name?.toLowerCase().includes(searchInput.toLowerCase())
             )
+            .map((y) => y?.name)
+        : divisionsResponse?.data?.divisions?.map((y) => y.name)
+      : searchInput.length > 0
+      ? CFAResponse?.data?.cfas
+          ?.filter((x) =>
+            x.supplierName?.toLowerCase().includes(searchInput.toLowerCase())
           )
-        )}
-      </ScrollView>
-      <SelectDropDown
-        data={dropDownList ?? []}
-        title={''}
-        containerStyles={[
-          styles.selectContainerStyle,
-          {
-            borderColor: 'transparent',
-            width: 414,
-            marginLeft: -14,
-            marginBottom: -26,
-          },
-        ]}
-        disabled={false}
-        isSearchDropdown={true}
-        dropDownContainerStyles={[
-          styles.dropDownContainerStyles,
-          { width: 414, height: 148 },
-        ]}
-        showDropdown={dropDownShown}
-        multiOption
-        setShowDropdown={setDropDownShown}
-        selectedValue={searchInput?.length > 0 ? searchInput : selectedItem}
-        searchText={(x: string) => {
-          setSearchInput(x);
-          setSelectedItem(x);
-          const dropDownList =
-            type === 'Division'
-              ? divisionsResponse?.data?.divisions
-                  ?.filter((x) =>
-                    x.name?.toLowerCase().includes(searchInput.toLowerCase())
-                  )
-                  .map((y) => y?.name)
-              : CFAResponse?.data?.cfas
-                  ?.filter((x) =>
-                    x.supplierName
-                      ?.toLowerCase()
-                      .includes(searchInput.toLowerCase())
-                  )
-                  .map((y) => y?.supplierName);
+          .map((y) => y?.supplierName)
+      : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
+    const setDropDown = () => {
 
-          const names = itemList?.map((x) => x[key]);
-          setDropDownList(
-            dropDownList?.map((y) => y).filter((y) => !names.includes(y))
-          );
-        }}
-        labelStyles={{
-          marginTop: -46,
-          zIndex: 2,
-          top: 0,
-          position: 'absolute',
-        }}
-        changeSelected={(v: string) => {
-          setSelectedItem(v);
-          const item =
-            type === 'Division'
-              ? divisionsResponse?.data?.divisions?.find((x) => x.name === v)
-              : CFAResponse?.data?.cfas?.find((x) => x.supplierName === v);
-          const isValueIncludes = itemList.some((x) => x[key] === v);
-          if (!isValueIncludes) {
-            setItemList([...itemList, { id: item?.id, [key]: v }]);
-          }
-          const names = itemList?.map((x) => x[key]);
-          setDropDownList(
-            dropDownList?.map((y) => y).filter((y) => !names.includes(y))
-          );
-          setSelectedItems(
-            [...selectedItems, item.id].filter(
-              (each, index, array) => array.indexOf(each) === index
+     const names = itemList?.map((x) => x[key]);
+     setDropDownList(
+      dropDownList?.map((y) => y).filter((y) => !names.includes(y))
+    );   
+    }
+    
+    return (
+      <View style={[styles.border, { borderColor: '#29346280' }]}>
+        <Text
+          style={{
+            fontSize: 14,
+            color: theme.text.primary,
+            marginTop: -12,
+            position: 'absolute',
+            backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
+            top: 0,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            paddingHorizontal: 2,
+          }}
+        >
+          {title}
+        </Text>
+        <ScrollView
+          showsHorizontalScrollIndicator={true}
+          keyboardShouldPersistTaps="always"
+          contentContainerStyle={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            height: 'auto',
+            maxHeight: 50,
+            width: 414,
+          }}
+          scrollEnabled={true}
+        >
+          {itemList.map((item) =>
+            getTag(item[key], truncate, theme?.enableEdit, true, () =>
+              onDelete(
+                item?.id,
+                itemList,
+                setItemList,
+                selectedItems,
+                setSelectedItems
+              )
             )
-          );
-          setSearchInput('');
-        }}
-        onOpen={() => setPopupActive(false)}
-      />
-    </View>
-  );
+          )}
+        </ScrollView>
+        <SelectDropDown
+          data={dropDownList_ ?? []}
+          title={''}
+          containerStyles={[
+            styles.selectContainerStyle,
+            {
+              borderColor: 'transparent',
+              width: 414,
+              marginLeft: -14,
+              marginBottom: -26,
+            },
+          ]}
+          disabled={false}
+          isSearchDropdown={true}
+          dropDownContainerStyles={[
+            styles.dropDownContainerStyles,
+            { width: 414, height: 148 },
+          ]}
+          showDropdown={dropDownShown}
+          multiOption
+          setShowDropdown={setDropDownShown}
+          selectedValue={searchInput?.length > 0 ? searchInput : ''}
+          searchText={(x: string) => {
+            setSearchInput(x);
+            setSelectedItem(x);
+            setDropDown()
+          }}
+          labelStyles={{
+            marginTop: -46,
+            zIndex: 2,
+            top: 0,
+            position: 'absolute',
+          }}
+          changeSelected={(v: string) => {
+            setSelectedItem(v);
+            const item =
+              type === 'Division'
+                ? divisionsResponse?.data?.divisions?.find((x) => x.name === v)
+                : CFAResponse?.data?.cfas?.find((x) => x.supplierName === v);
+            const isValueIncludes = itemList.some((x) => x[key] === v);
+            if (!isValueIncludes) {
+              setItemList([...itemList, { id: item?.id, [key]: v }]);
+            }
+            setDropDown()
+            setSelectedItems(
+              [...selectedItems, item.id].filter(
+                (each, index, array) => array.indexOf(each) === index
+              )
+            );
+            setSearchInput('');
+          }}
+          onOpen={() => setPopupActive(false)}
+        />
+      </View>
+    );
+  };
 
   const inviteSuccessPopup = () => {
     return (
@@ -466,7 +469,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           Share the below credentials with your team member to access the
           PharmConnect.
         </Text>
-        {renderContent('Login URL', 'https://app.pharmconnect.com', true)}
+        {renderContent('Login URL', 'https://app-qa.beta.pharmconnect.com', true)}
         {renderContent(
           'Mobile Number (Login Id)',
           teamDetails.mobileNumber,
@@ -542,7 +545,12 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           >
             Get started by entering the team details you want to create.
           </Text>
-          <View style={[styles.flexRow, {marginBottom: phoneError?.length > 0 ? 8 : 0, marginTop: 8}]}>
+          <View
+            style={[
+              styles.flexRow,
+              { marginBottom: phoneError?.length > 0 ? 8 : 0, marginTop: 8 },
+            ]}
+          >
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
@@ -574,7 +582,15 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            <View style={[styles.flexColumn, { height: 'auto', marginBottom:phoneError?.length > 0 ? -10 : 0 }]}>
+            <View
+              style={[
+                styles.flexColumn,
+                {
+                  height: 'auto',
+                  marginBottom: phoneError?.length > 0 ? -10 : 0,
+                },
+              ]}
+            >
               <FloatingTextInput
                 containerStyle={[
                   styles.inputContainerStyle,
@@ -893,54 +909,53 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           )}
         </View>
         <TouchableOpacity>
-        <Popup
-          ref={popupRef}
-          trigger={
-            <View style={{ marginRight: 30 }}>
-              <LinearGradient
-                colors={['#4481B4', '#22415A']}
-                start={{ y: 0.0, x: 0.0 }}
-                end={{ y: 0.0, x: 1.0 }}
-                style={[styles.linearGradient, { height: 36, width: 135 }]}
-              >
-                <View style={[styles.button2]}>
-                  <Text style={{ color: '#fff', letterSpacing: 0 }}>
-                    + Add Member
-                  </Text>
-                </View>
-              </LinearGradient>
-            </View>
-          }
-          open={openModal}
-          onOpen={() => setOpenModal(true)}
-          on={['click']}
-          onClose={() => {
-            setOpenModal(false);
-            setEmailError('')
-            setPhoneError('')
-            if (isCreated) {
-              setIsCreated(false);
-              setTeamDetails({
-                fullName: '',
-                mobileNumber: '',
-                emailAdress: '',
-                roles: ['Member'],
-                type: '',
-                employeeCode: '',
-              });
+          <Popup
+            ref={popupRef}
+            trigger={
+              <View style={{ marginRight: 30 }}>
+                <LinearGradient
+                  colors={['#4481B4', '#22415A']}
+                  start={{ y: 0.0, x: 0.0 }}
+                  end={{ y: 0.0, x: 1.0 }}
+                  style={[styles.linearGradient, { height: 36, width: 135 }]}
+                >
+                  <View style={[styles.button2]}>
+                    <Text style={{ color: '#fff', letterSpacing: 0 }}>
+                      + Add Member
+                    </Text>
+                  </View>
+                </LinearGradient>
+              </View>
             }
-          }}
-          closeOnDocumentClick={popupActive}
-          position={['bottom right', 'bottom left', 'top center']}
-          contentStyle={{ zIndex: 420000 }}
-        >
-          {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
-        </Popup>
+            open={openModal}
+            onOpen={() => setOpenModal(true)}
+            on={['click']}
+            onClose={() => {
+              setOpenModal(false);
+              setEmailError('');
+              setPhoneError('');
+              if (isCreated) {
+                setIsCreated(false);
+                setTeamDetails({
+                  fullName: '',
+                  mobileNumber: '',
+                  emailAdress: '',
+                  roles: ['Member'],
+                  type: '',
+                  employeeCode: '',
+                });
+              }
+            }}
+            closeOnDocumentClick={popupActive}
+            position={['bottom right', 'bottom left', 'top center']}
+            contentStyle={{ zIndex: 420000 }}
+          >
+            {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
+          </Popup>
         </TouchableOpacity>
-        
       </View>
       <Toast
-        open={toast}
+        open={toastMessage?.title?.length > 0 && toast}
         setToast={() => setToast(false)}
         showButton={false}
         title={toastMessage?.title}

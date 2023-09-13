@@ -4,6 +4,7 @@ import {
   Principal,
   dispatch,
   updateHeaderVisible,
+  updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   useGetCustomerInvoicesMutation,
   useLazyListCartQuery,
@@ -20,13 +21,7 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -63,22 +58,36 @@ const MiniCard: React.FC<MiniCard> = ({
   const handleMouseLeave = () => {
     setIsHovered(false);
   };
+
+  const miniCardStyle = {
+    height: 55,
+    width: '25%',
+    padding: 10,
+    borderColor: isHovered ? '#4481B480' : '#DFE0E080',
+    background: '#FFFFFF 0% 0% no-repeat padding-box',
+    boxShadow: '0px 0px 6px #00000014',
+    border: '1px solid #DFE0E080',
+    borderRadius: '4px',
+    display: 'flex',
+    justifyContent: 'space-between',
+    cursor: 'pointer',
+  };
+
   return (
-    <TouchableOpacity
+    <div
       key={key}
-      activeOpacity={1}
-      style={[styles.miniCard, isHovered && styles.hoverMiniCard]}
-      onFocus={handleMouseEnter}
-      onBlur={handleMouseLeave}
-      onPress={navigate}
+      style={miniCardStyle}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onClick={navigate}
     >
       <View style={{ width: '70%' }}>
-        <Text style={{ ...theme.fontConfig.semiBold, fontSize: 12 }}>
+        <Text style={{ ...theme.fontConfig.semiBold, fontSize: 14 }}>
           {count}
         </Text>
         <Text
           style={{
-            fontSize: 10,
+            fontSize: 12,
             paddingTop: 5,
             color: isHovered ? colors.steelBlue.color : colors.gray.primary,
             textDecorationLine: isHovered ? 'underline' : 'none',
@@ -90,10 +99,10 @@ const MiniCard: React.FC<MiniCard> = ({
       <Icon
         type={'antdesign'}
         name={'filetext1'}
-        color={colors.grey.color}
-        size={16}
+        color={isHovered ? '#F39C26' : colors.grey.color}
+        size={20}
       />
-    </TouchableOpacity>
+    </div>
   );
 };
 
@@ -106,8 +115,11 @@ export const PrincipalCard: React.FC<Props> = ({
   const [fetchListCart, responseListCart] = useLazyListCartQuery();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
 
-  const ledgerClosingBalance = useMemo(() => summaryResponse.data?.customers?.[0]?.closingBalance ?? 0, [summaryResponse])
-  
+  const ledgerClosingBalance = useMemo(
+    () => summaryResponse.data?.customers?.[0]?.closingBalance ?? 0,
+    [summaryResponse]
+  );
+
   useEffect(() => {
     fetchListCart({
       workspaceId: principal.principalWorkspaceId ?? '',
@@ -128,13 +140,13 @@ export const PrincipalCard: React.FC<Props> = ({
 
   const updateSelectedPrincipalData = () => {
     dispatch(
-      updateSelectedPrincipal({
-        customerName: principal.spaceName,
+      updatePrincipalWorkspaceDetails({
+        spaceName: principal.spaceName,
         id: principal.id,
         inviteId: principal.inviteId,
-        principalWorkspaceId: principal.principalWorkspaceId,
-        spaceName: principal.spaceName,
-        workspaceId: principal?.clientWorkspaceId,
+        sellerId: principal.principalWorkspaceId,
+        customerId: principal?.clientWorkspaceId,
+        isCfa: false,
       })
     );
   };
@@ -196,8 +208,11 @@ export const PrincipalCard: React.FC<Props> = ({
           state
         );
         break;
-      case 'Invoices': 
-        navigate(ALL_ROUTES.INVOICES_LIST_COMMERCE.method(principal.spaceName), state)
+      case 'Invoices':
+        navigate(
+          ALL_ROUTES.INVOICES_LIST_COMMERCE.method(principal.spaceName),
+          state
+        );
         break;
       default:
         break;
@@ -276,7 +291,7 @@ export const PrincipalCard: React.FC<Props> = ({
     </View>
   );
 
-  const onCardPress = () => {
+  const onCartPress = () => {
     updateSelectedPrincipalData();
     // dispatch(updateActivePOOrder(responseListCart.data));
   };
@@ -330,7 +345,7 @@ export const PrincipalCard: React.FC<Props> = ({
           styles.flexRow,
           styles.justifyContentBetween,
           styles.padHorizontal10,
-          { height: '25%' },
+          { height: '20%' },
         ]}
       >
         <View style={[styles.flexRow, { width: '60%' }]}>
@@ -363,12 +378,12 @@ export const PrincipalCard: React.FC<Props> = ({
         >
           {/* cart icon */}
           <CartButton
-            onPressHandle={onCardPress}
+            onPressHandle={onCartPress} 
             summary={responseListCart.data?.summary}
             isLoading={
               responseListCart.isLoading || responseListCart.isFetching
             }
-            activePOFilesCount={responseListCart.data?.files.length}
+            activePOFilesCount={responseListCart.data?.files.length ?? 0}
           />
         </View>
       </View>
@@ -382,10 +397,7 @@ export const PrincipalCard: React.FC<Props> = ({
               fontSize: 16,
             }}
           >
-            {ledgerClosingBalance < 0
-              ? 'To Receive'
-              : 'To Pay'}
-            :{' '}
+            {ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay'}:{' '}
           </Text>
           <Text
             style={{
@@ -394,9 +406,7 @@ export const PrincipalCard: React.FC<Props> = ({
               fontSize: 16,
             }}
           >
-            {getFormattedAmount(
-              Math.abs(ledgerClosingBalance)
-            )}
+            {getFormattedAmount(Math.abs(ledgerClosingBalance))}
           </Text>
         </View>
         <TouchableOpacity onPress={() => navigateToPrincipalScreen('Ledgers')}>
@@ -407,7 +417,7 @@ export const PrincipalCard: React.FC<Props> = ({
         style={[
           styles.justifyContentBetween,
           styles.padding20,
-          { height: '60%' },
+          { height: '65%' },
         ]}
       >
         <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
@@ -498,7 +508,9 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '30%',
+    // flex: 1,
     height: 300,
+    marginBottom: 20,
     paddingTop: 20,
     backgroundColor: colors.zonoWhite.color,
     borderWidth: 1,

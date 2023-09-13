@@ -11,6 +11,10 @@ import {
   RoleByIDsRequest,
   RoleByIDsResponse,
   RolesAndPermissionsResponse,
+  UpdateTeamEmailRequest,
+  UpdateTeamEmailResponse,
+  UpdateTeamMobileNumberResponse,
+  UpdateTeamMobileNumberRequest
 } from './model';
 
 export const sentTeamsInvitesApi = Api.injectEndpoints({
@@ -109,6 +113,26 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    updateTeamEmail: builder.mutation<UpdateTeamEmailResponse, UpdateTeamEmailRequest>({
+      query(args) {
+        return {
+          url: 'teams/update/email',
+          method: 'POST',
+          body: args
+        };
+      },
+      invalidatesTags: ['TeamInvites']
+    }),
+    updateTeamMobile: builder.mutation<UpdateTeamMobileNumberResponse, UpdateTeamMobileNumberRequest>({
+      query(args) {
+        return {
+          url: 'teams/update/mobile',
+          method: 'POST',
+          body: args
+        };
+      },
+      invalidatesTags: ['TeamInvites']
+    }),
   }),
   overrideExisting: true,
 });
@@ -123,5 +147,6 @@ export const {
   useUpdateTeamMemberInviteMutation,
   useLazyGetRolesAndPermissionsQuery,
   useGetRoleByIDsMutation,
-  
+  useUpdateTeamEmailMutation,
+  useUpdateTeamMobileMutation,
 } = sentTeamsInvitesApi;
