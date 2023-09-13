@@ -27,16 +27,18 @@ const Container = (props) => {
     });
   },[])
 
-  const setUserProfileInitialValues = () => {
-    setUsername(userData?.firstName ?? '');
-    setEmailId(userData?.email ?? '');
-  };
+  React.useEffect(() => {
+    setUsername(userDetails?.data?.firstName ?? '');
+    setEmailId(userDetails?.data?.email ?? '');
+  },[userDetails])
+
 
   useEffect(() => {
-    setUserProfileInitialValues();
     setIsSaveActive(false);
     setIsLoading(false);
   }, [userData]);
+
+  console.log('firstName', )
 
   return (
     <UserProfile
