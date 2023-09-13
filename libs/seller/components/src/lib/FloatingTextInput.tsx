@@ -54,6 +54,7 @@ interface FloatingTextInputProps {
   setErrorMessage?: (val: string) => void;
   countryCodeStyles?: StyleProp<ViewStyle>;
   isCopy?: boolean;
+  overflow?: boolean;
 }
 
 export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
@@ -88,6 +89,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   setErrorMessage,
   countryCodeStyles,
   isCopy,
+  overflow
 }) => {
   const position = useRef(
     new Animated.Value(value || isMobileNumber ? 1 : 0)
@@ -292,7 +294,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                 />
               )}
             </View>
-          ) : disabled ? (
+          ) : disabled && !overflow ? (
             <Text
               style={[
                 Styles.textInput,
@@ -326,7 +328,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
               {...otherTextInputProps}
             />
           ))}
-        {isCopy && disabled && (
+        {isCopy && disabled && !_.isEmpty(value) && (
           <TouchableOpacity
             onPress={() => handleCopy(value)}
             style={{ height: 20, width: 20, marginTop: -3 }}
