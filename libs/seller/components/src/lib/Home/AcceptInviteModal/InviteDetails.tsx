@@ -44,7 +44,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
   const numberNotVerified = selectedInvite?.isConflict;
   const verifyContact = () => {
     sendOTP({
-      mobile: `${selectedInvite?.phone}`,
+      mobile: `+91 ${selectedInvite?.phone?.slice(3)}`,
     });
   };
 
@@ -86,7 +86,9 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
       //@ts-ignore
 
       sendOTPResponse?.error?.data?.message ===
-        `Team invite not found for requested mobile ${selectedInvite?.phone}`
+        `Team invite not found for requested mobile ${
+          '+91 ' + selectedInvite?.phone?.slice(3)
+        }`
     ) {
       dispatch(
         showToast({
@@ -222,7 +224,12 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
           )}
         </View>
         <View style={styles.detailsRow3}>
-          {renderItem('Mobile Number', selectedInvite?.phone, '48%', '')}
+          {renderItem(
+            'Mobile Number',
+            '+91 ' + selectedInvite?.phone?.slice(3),
+            '48%',
+            ''
+          )}
           {renderItem(
             'Email Id',
             selectedInvite?.customerDetails?.email,
@@ -243,7 +250,9 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
         <Button
           variant="gradient"
           text={
-            numberNotVerified ? 'Verify ' + selectedInvite?.phone : 'I Accept'
+            numberNotVerified
+              ? 'Verify ' + '+91 ' + selectedInvite?.phone?.slice(3)
+              : 'I Accept'
           }
           onPress={
             numberNotVerified ? () => verifyContact() : () => acceptInvite()

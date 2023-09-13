@@ -12,14 +12,14 @@ import {
 import _ from 'lodash';
 
 interface InviteProps {
-  setModalVisible: (id: string) => void;
+  setInviteVisible: (id: string) => void;
   principalName?: string;
   selectedId: string;
   onAcceptInvite: (id: string) => void;
 }
 
 export const PendingInvite: React.FC<InviteProps> = ({
-  setModalVisible,
+  setInviteVisible,
   principalName,
   selectedId,
   onAcceptInvite,
@@ -97,10 +97,7 @@ export const PendingInvite: React.FC<InviteProps> = ({
           </Text>
         </LinearGradient>
       </TouchableOpacity>
-      <TouchableOpacity
-        onPress={() => {}}
-        // setModalVisible(selectedId)
-      >
+      <TouchableOpacity onPress={() => setInviteVisible(selectedId)}>
         <Icon
           name="close"
           color={theme.text.primary}

@@ -81,7 +81,11 @@ export const WebHomeScreen = () => {
                 <View key={index} style={{ paddingRight: 10 }}>
                   <PendingInvite
                     principalName={item?.senderWorkspace?.spaceName}
-                    setModalVisible={() => {}}
+                    setInviteVisible={(id) => {
+                      setPendingInvites(
+                        pendingInvites.filter((x) => x.id !== id)
+                      );
+                    }}
                     selectedId={item.id}
                     onAcceptInvite={(id) => {
                       setSelectedInvite(

@@ -4,7 +4,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigate, useLocation } from 'react-router-dom';
 import _ from 'lodash';
 import PrincipalCard from './principal-card/principal-card';
-import { PendingInvite } from '@zonofi/seller-components';
+import { AcceptInviteModal, PendingInvite } from '@zonofi/seller-components';
 import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
@@ -34,10 +34,12 @@ export const PrincipalSelectionScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const [getCustomerSummary, response] = useLazyGetCustomerSummaryQuery();
+  const [modalActive, setModalActive] = useState(false);
 
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
+  const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>();
 
   React.useEffect(() => {
     fetchPrincipalInvites();
@@ -150,14 +152,18 @@ export const PrincipalSelectionScreen = () => {
                 <View style={{ margin: 12 }}>
                   <PendingInvite
                     principalName={x?.senderWorkspace?.spaceName}
-                    setModalVisible={(id) => {
+                    setInviteVisible={(id) => {
                       setPendingInvites(
                         pendingInvites.filter((x) => x.id !== id)
                       );
                     }}
                     selectedId={x.id}
-                    // inviteSuccess={inviteSuccess}
-                    onAcceptInvite={() => {}}
+                    onAcceptInvite={(id) => {
+                      setSelectedInvite(
+                        pendingInvites.find((x) => x.id === id)
+                      );
+                      setModalActive(true);
+                    }}
                   />
                 </View>
                 <View
@@ -196,6 +202,13 @@ export const PrincipalSelectionScreen = () => {
           })}
         </View>
       </View>
+      {modalActive && selectedInvite && (
+        <AcceptInviteModal
+          setModalActive={setModalActive}
+          selectedInvite={selectedInvite}
+          fetchPrincipalInvites={fetchPrincipalInvites}
+        />
+      )}
     </View>
   );
 };
