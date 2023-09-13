@@ -93,8 +93,11 @@ export const OtherReturnDetailsScreen: React.FC<
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] =
     useState<CreateReturnData[]>(returnLines);
-  const columnsConfigKey = returnDetails?.status === 'CREDIT_NOTE_GENERATED' ? 'ReturnNoteGenerated' : 'ReturnDetails'
-  const columnConfig = UseTableConfigSelector(columnsConfigKey); 
+  const columnsConfigKey =
+    returnDetails?.status === 'CREDIT_NOTE_GENERATED'
+      ? 'ReturnNoteGenerated'
+      : 'ReturnDetails';
+  const columnConfig = UseTableConfigSelector(columnsConfigKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const handleKeyEnter = () => {
@@ -175,6 +178,7 @@ export const OtherReturnDetailsScreen: React.FC<
         userType={returnDetails?.userType}
       />
       <ReturnDetailsSummary
+        isEdit={isEdit}
         status={returnDetails?.status}
         custErpRONumber={returnDetails?.custErpRONumber}
         skuCount={returnDetails?.skucount?.toString()}

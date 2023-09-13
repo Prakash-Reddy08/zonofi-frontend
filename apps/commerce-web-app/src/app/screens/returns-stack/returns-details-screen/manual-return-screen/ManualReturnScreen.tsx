@@ -32,6 +32,8 @@ import {
   AllReturnTypes,
   ReturnOrderLineStatusEnum,
   ErrorVariants,
+  Modal,
+  Button,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -80,6 +82,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
+  const [showLRModal, setShowLRModal] = useState(false);
 
   const customerId = useMemo(
     () =>
@@ -476,6 +479,77 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     );
   };
 
+  const renderInput = (heading: string, value: string, width: string) => {
+    return (
+      <View
+        style={[
+          // styles.detailsItem,
+          { width: width },
+        ]}
+      >
+        <Text
+          style={[
+            // styles.detailsHeading,
+            { color: colors.eerieBlack.opacity40 },
+            { ...theme.fontConfig.bold },
+          ]}
+        >
+          {heading?.length !== 0 ? heading : '-'}
+        </Text>
+        <Text
+          style={[
+            // styles.detailsInfo,
+            { ...theme.fontConfig.semiBold },
+          ]}
+        >
+          {value?.length !== 0 ? value : '-'}
+        </Text>
+      </View>
+    );
+  };
+
+  const lrDetailsCard = () => {
+    return (
+      <View>
+        <View style={styles.message}>
+          <Text style={[styles.messageTitle, { ...theme.fontConfig.bold }]}>
+            Add LR & Vehicle Details
+          </Text>
+          <Text style={[styles.messageDesc, { ...theme.fontConfig.regular }]}>
+            Help us with lory receipt and vehicle details.
+          </Text>
+        </View>
+        <View style={styles.details}>
+          <View style={styles.detailsRow1}>
+            {renderInput('LR Number', '', '48%')}
+            {renderInput('LR Date', '', '48%')}
+          </View>
+          <View style={styles.detailsRow2}>
+            {renderInput('No. of Boxes', '', '50%')}
+          </View>
+          <View style={styles.detailsRow3}>
+            {renderInput('Vehicle Details', '' + '', '100%')}
+          </View>
+        </View>
+
+        <Button
+          variant="gradient"
+          text={'Save '}
+          onPress={() => {}}
+          gradientColors={Object.values(theme.gradientButton)}
+          textStyle={[
+            // styles.buttonText,
+            {
+              ...theme.fontConfig.bold,
+              color: colors.white.color,
+            },
+          ]}
+          outerStyle={{}}
+        />
+      </View>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <ReturnDetailsHeader
@@ -498,6 +572,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         getReturnDetails={getReturnDetails}
       />
       <ReturnDetailsSummary
+        isEdit={isEdit}
         status={returnDetails?.status || 'DRAFT'}
         createdByName={returnDetails?.createdByName || 'You'}
         createdAt={returnDetails?.createdAt ?? ''}
@@ -532,6 +607,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         headDivisionName={
           returnDetails?.headDivisionName || selectedHeadDivison?.name || '-'
         }
+        setShowLRModal={setShowLRModal}
       />
       <LinearGradientCard cardStyle={styles.cardContainer}>
         <View style={{ paddingHorizontal: 20 }}>
@@ -594,6 +670,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           )}
         </View>
       </LinearGradientCard>
+      <Modal
+        open={showLRModal}
+        onClickClose={() => setShowLRModal(false)}
+        modalContent={lrDetailsCard()}
+        customModalStyle={{}}
+      />
     </View>
   );
 };
@@ -622,5 +704,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  message: {},
+  messageTitle: {
+    fontSize: 20,
+    marginBottom: 10,
+  },
+  messageDesc: {
+    fontSize: 14,
+  },
+  details: {
+    marginVertical: '2rem',
+    alignItems: 'flex-start',
+  },
+  detailsRow1: {
+    flexDirection: 'row',
+    width: '100%',
+    marginBottom: '2rem',
+  },
+  detailsRow2: {
+    flexDirection: 'row',
+    width: '100%',
+    marginBottom: '2rem',
+  },
+  detailsRow3: {
+    flexDirection: 'row',
+    width: '100%',
+    minHeight: 40,
+    marginBottom: '1rem',
   },
 });

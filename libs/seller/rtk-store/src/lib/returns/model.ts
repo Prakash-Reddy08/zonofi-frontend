@@ -133,6 +133,11 @@ export interface CreateReturnRequest {
   returnOrderId?: number;
   headDivisionId?: string;
   lines: CreateReturnLine[];
+  noOfBoxes?: number;
+  goodsReceivedDate?: Date;
+  vehicleDetails?: string;
+  lrNumber?: string;
+  lrDate?: string;
 }
 
 export interface CreateReturnData {
@@ -330,6 +335,11 @@ export interface UpdateReturnRequest {
   status: string;
   returnOrderId: number;
   lines: UpdateReturnLine[];
+  noOfBoxes?: number;
+  goodsReceivedDate?: Date;
+  vehicleDetails?: string;
+  lrNumber?: string;
+  lrDate?: string;
 }
 
 export interface UpdateReturnLine {

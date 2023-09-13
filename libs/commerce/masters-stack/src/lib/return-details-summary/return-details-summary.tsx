@@ -8,7 +8,7 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, Text, TouchableOpacity, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
@@ -18,6 +18,7 @@ import { CustomEllipsis } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsSummaryProps {
+  isEdit: boolean;
   status: string;
   custErpRONumber?: string;
   createdByName?: string;
@@ -29,6 +30,7 @@ export interface ReturnDetailsSummaryProps {
   customerName?: string;
   headDivisionName: string;
   documentDate?: string;
+  setShowLRModal?: (value: boolean) => void;
 }
 
 interface Summary {
@@ -40,6 +42,7 @@ interface Summary {
 }
 
 export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
+  isEdit,
   status,
   custErpRONumber,
   createdByName,
@@ -51,6 +54,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   customerName,
   headDivisionName,
   documentDate,
+  setShowLRModal,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -88,6 +92,27 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       heading: 'Return Created By',
       value: <CustomEllipsis content={createdByName ?? 'You'} />,
       // createdByName ?? 'You',
+    },
+    {
+      id: 'lrDetails',
+      heading: 'LR Number & Vehicle Details',
+      value: isEdit ? (
+        <TouchableOpacity
+          onPress={() => setShowLRModal && setShowLRModal(true)}
+        >
+          <Text
+            style={{
+              color: colors.steelBlue.color,
+              fontSize: 16,
+              textDecorationLine: 'underline',
+            }}
+          >
+            + Add LR Details
+          </Text>
+        </TouchableOpacity>
+      ) : (
+        '-'
+      ),
     },
     { id: 'skuCount', heading: 'SKU Count', value: skuCount ?? '-' },
     {
