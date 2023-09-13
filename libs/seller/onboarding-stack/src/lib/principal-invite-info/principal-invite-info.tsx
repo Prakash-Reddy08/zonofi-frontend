@@ -23,7 +23,7 @@ export const PrincipalInviteInfo: React.FC<PrincipalInviteInfoProps> = () => {
         <Text style={styles.boldText}>
           {Strings.WELCOME_PRINCIPAL.replace(
             'X',
-            inviteDetails?.inviteDetails?.companyName
+            inviteDetails?.customerDetails?.companyName
           )}
         </Text>
         <Text style={styles.lightText}>

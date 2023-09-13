@@ -66,6 +66,16 @@ export const userApi = Api.injectEndpoints({
           });
       },
     }),
+    verifyOTPPrincipalInvite: build.mutation<User, VerifyOTPRequest>({
+      query: (VerifyOTPRequest) => {
+        dispatch(updateOtpValue(VerifyOTPRequest));
+        return {
+          url: 'verifyotp',
+          body: VerifyOTPRequest,
+          method: 'POST',
+        };
+      },
+    }),
     getUser: build.query<User, any>({
       query: (args) => {
         return {
@@ -167,6 +177,7 @@ export const userApi = Api.injectEndpoints({
 export const {
   useSendOTPMutation,
   useVerifyOTPMutation,
+  useVerifyOTPPrincipalInviteMutation,
   useUpdateFCMTokenMutation,
   useLazyGetUserQuery,
   useGetUserQuery,

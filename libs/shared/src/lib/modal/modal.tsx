@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   },
   modalMain: {
     minWidth: '10%',
-    borderRadius: 8,
+    borderRadius: 10,
     padding: '1%',
     position: 'relative',
   },

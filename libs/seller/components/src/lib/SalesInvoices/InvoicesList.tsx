@@ -20,7 +20,6 @@ import {
   ColumnConfig,
   colors,
   fontConfig,
-  downloadPdf,
 } from '@zonofi/shared';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -33,7 +32,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { CheckboxNavigate } from '@zonofi/shared';
-import { InvoiceDetailsDrawer } from './invoiceDetailsDrawer';
+import { InvoiceDetailsDrawer, Loaders } from './invoiceDetailsDrawer';
 import { AlertMessage } from '../AlertMessage';
 
 interface InvoicesListProps {
@@ -45,6 +44,8 @@ interface InvoicesListProps {
   setSelectedIds: Dispatch<SetStateAction<string[]>>;
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
+  handleDownload: (id: string) => void;
+  loaders: Loaders;
 }
 
 enum PaymentCodes {
@@ -135,6 +136,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   handleNavigate,
   selectedIds,
   setSelectedIds,
+  handleDownload,
+  loaders,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -144,11 +147,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   const [toast, setToast] = useState(false);
   const [toastMessage, setToastMessage] = useState<ToastObj>();
   const [selectedId, setSelectedId] = useState('');
-  const [loaders, setLoaders] = useState({
-    pdf: false,
-    message: false,
-    id: '',
-  });
 
   const checkboxData = {
     checkboxIcon:
@@ -171,34 +169,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       setTimeout(() => setToast(false), 5000);
     }
   }, [toast]);
-
-  const handleDownload = async (id: string) => {
-    setLoaders((loaders) => ({
-      ...loaders,
-      pdf: true,
-      id,
-    }));
-    const response = await downloadInvoiceDetailsPdf(id);
-
-    if (response.isSuccess) {
-      setLoaders((loaders) => ({
-        ...loaders,
-        pdf: false,
-        id,
-      }));
-      downloadPdf(response.data, `${id}.pdf`);
-    } else {
-      setLoaders((loaders) => ({
-        ...loaders,
-        pdf: false,
-        id,
-      }));
-      AlertMessage(
-        'ERROR',
-        'Something went wrong, Please try after some time.'
-      );
-    }
-  };
 
   const getRowCellDataMap = (InvoicesList: Invoice[]) => {
     return InvoicesList.map((item: Invoice) => {

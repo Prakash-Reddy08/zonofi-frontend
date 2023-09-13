@@ -742,7 +742,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
     flex: 1,
     marginLeft: 10,
-    zIndex: -1
+    zIndex: -1,
   },
   videoContainer: {
     display: 'flex',

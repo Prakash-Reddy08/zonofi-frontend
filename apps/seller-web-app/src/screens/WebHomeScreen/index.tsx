@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { TopHeader } from './TopHeader';
 import { CustomerInfoHeader } from './CustomerInfoHeader';
-import { PendingInvite } from '@zonofi/seller-components';
+import { AcceptInviteModal, PendingInvite } from '@zonofi/seller-components';
 import { PrincipalCard } from './PrincipalCard';
 import {
   PrincipalInvite,
@@ -28,11 +28,13 @@ export const WebHomeScreen = () => {
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
+  const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>(null);
+  const [modalActive, setModalActive] = useState(false);
 
-  const inviteSuccess = (id: string) => {
-    const newList = pendingInvites.filter((x) => x.id !== id);
-    setPendingInvites(newList);
-  };
+  // const inviteSuccess = (id: string) => {
+  //   const newList = pendingInvites.filter((x) => x.id !== id);
+  //   setPendingInvites(newList);
+  // };
 
   useEffect(() => {
     fetchPrincipalInvites();
@@ -79,13 +81,18 @@ export const WebHomeScreen = () => {
                 <View key={index} style={{ paddingRight: 10 }}>
                   <PendingInvite
                     principalName={item?.senderWorkspace?.spaceName}
-                    setModalVisible={(id) => {
+                    setInviteVisible={(id) => {
                       setPendingInvites(
                         pendingInvites.filter((x) => x.id !== id)
                       );
                     }}
                     selectedId={item.id}
-                    inviteSuccess={inviteSuccess}
+                    onAcceptInvite={(id) => {
+                      setSelectedInvite(
+                        pendingInvites.find((x) => x.id === id)
+                      );
+                      setModalActive(true);
+                    }}
                   />
                 </View>
               );
@@ -122,6 +129,13 @@ export const WebHomeScreen = () => {
           ))}
         </div>
       </View>
+      {modalActive && selectedInvite && (
+        <AcceptInviteModal
+          setModalActive={setModalActive}
+          selectedInvite={selectedInvite}
+          fetchPrincipalInvites={fetchPrincipalInvites}
+        />
+      )}
     </LinearGradient>
   );
 };
