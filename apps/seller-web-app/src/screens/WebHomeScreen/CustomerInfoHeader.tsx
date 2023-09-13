@@ -1,11 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import {
   getUserData,
   getWorkspaceId,
@@ -64,7 +58,7 @@ const DisplayCard: React.FC<DisplayCard> = ({
   fontSize,
 }) => {
   const [open, setOpen] = useState(false);
-  
+
   const calenderTextContent = useMemo(
     () =>
       checkIsEqualTime(defaultDateRange, cardInfo.dateRange)
@@ -321,7 +315,7 @@ export const CustomerInfoHeader = () => {
         ]}
       >
         <View style={[styles.flexRow, { paddingHorizontal: 20 }]}>
-          {userData.profilePic ? (
+          {userData?.profilePic ? (
             <Image
               source={{ uri: userData?.profilePic }}
               style={{
@@ -333,7 +327,10 @@ export const CustomerInfoHeader = () => {
               }}
             />
           ) : (
-            <Avatar title={userData.firstName ?? ''} size={70} />
+            <Avatar
+              title={userData?.firstName ? userData.firstName : 'N/A'}
+              size={70}
+            />
           )}
           <View style={[styles.gap1, { paddingLeft: 20 }]}>
             <View style={[styles.flexRow, styles.alignCenter, styles.gap10]}>
@@ -343,8 +340,10 @@ export const CustomerInfoHeader = () => {
                 size={16}
                 color={colors.gray.primary}
               />{' '}
-              <Text style={{ ...theme.fontConfig.semiBold, fontSize: fontSize }}>
-                {userData.firstName}
+              <Text
+                style={{ ...theme.fontConfig.semiBold, fontSize: fontSize }}
+              >
+                {userData?.firstName ? userData.firstName : 'N/A'}
               </Text>
             </View>
             <View style={[styles.flexRow, styles.alignCenter, styles.gap10]}>
@@ -355,7 +354,7 @@ export const CustomerInfoHeader = () => {
                 color={colors.gray.primary}
               />
               <Text style={{ color: colors.gray.primary }}>{`+91 ${
-                userData.mobile?.slice(3) ?? ''
+                userData?.mobile?.slice(3) ?? ''
               }`}</Text>
             </View>
             <View style={[styles.flexRow, styles.alignCenter, styles.gap10]}>
@@ -366,7 +365,7 @@ export const CustomerInfoHeader = () => {
                 color={colors.gray.primary}
               />
               <Text style={{ color: colors.gray.primary }}>
-                {userData?.email ?? ''}
+                {userData?.email ? userData.email : 'N/A'}
               </Text>
             </View>
           </View>
@@ -384,15 +383,6 @@ export const CustomerInfoHeader = () => {
             },
           ]}
         >
-          {/* <Text
-            style={{
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 12,
-              color: theme.text.primary,
-            }}
-          >
-            Last login: Today, 03:30 PM
-          </Text> */}
           <TouchableOpacity
             onPress={() => navigate('/admin/myAccount/firmDetails')}
           >
@@ -441,7 +431,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   gap1: {
-     //@ts-ignore
+    //@ts-ignore
     gap: 1,
   },
   width100Percent: {

@@ -109,9 +109,10 @@ export const WebHomeScreen = () => {
         </Text>
         <div
           style={{
-            flexWrap: 'nowrap',
-            display: 'flex',
+            display: 'grid',
+            gridTemplateColumns: '30% 30% 30%',
             justifyContent: 'space-between',
+            overflowY: 'auto',
           }}
         >
           {linkedWorkspaces?.map((item) => (

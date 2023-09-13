@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   container: {
-    width: '30%',
+    width: '100%',
     // flex: 1,
     height: 300,
     marginBottom: 20,
@@ -524,6 +524,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: '15%',
     backgroundColor: colors.lightGoldenrodYellow.color,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: '#C9CCD6CC',
   },
   ledgerNumber: {
     height: 16,
