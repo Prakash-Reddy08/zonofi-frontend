@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import {
+  getLinkedWorkspaces,
   getUserData,
   getWorkspaceId,
   useAppSelector,
@@ -178,6 +179,7 @@ export const CustomerInfoHeader = () => {
   const { theme } = useContext(ThemeContext);
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const navigate = useNavigate();
   const [orderTimeRange, setOrderTimeRange] = useState(defaultDateRange);
   const [returnTimeRange, setReturnTimeRange] = useState(defaultDateRange);
@@ -195,7 +197,8 @@ export const CustomerInfoHeader = () => {
     );
 
     fetchCumulativeOrders({
-      workspaceId: workspaceId,
+      customerWorkspaceId: workspaceId,
+      principalWorkspaceId:linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
       body: {
         startDate: formattedStartDate,
         endDate: formattedEndDate,
@@ -212,7 +215,8 @@ export const CustomerInfoHeader = () => {
     );
 
     fetCumulativeReturns({
-      workspaceId: workspaceId,
+      customerWorkspaceId: workspaceId,
+      principalWorkspaceId:linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
       body: {
         startDate: formattedStartDate,
         endDate: formattedEndDate,
