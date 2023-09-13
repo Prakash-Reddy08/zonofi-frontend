@@ -68,9 +68,9 @@ const Container = (props) => {
     setHierarchyId(workspaceData?.businessDetails?.routeHierarchy ?? '');
     setRoutesHierarchyId(workspaceData?.businessDetails?.routeHierarchy ?? '');
     setSpaceName(workspaceData?.spaceName ?? '');
-    setFirmEmail(userData?.email
-      ?? '');
-    setGst(workspaceData?.businessDetails?.gstin ?? '');
+    setFirmEmail(workspaceData?.businessDetails?.companyEmail ?? ''
+      );
+    setGst(workspaceData?.businessDetails?.gstin ??'');
   };
 
   useEffect(() => {
