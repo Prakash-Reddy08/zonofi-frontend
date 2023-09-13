@@ -1,13 +1,58 @@
 import React, { useContext, useState } from 'react';
-import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  Button,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  Strings,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../Assets';
+import {
+  dispatch,
+  getLinkedWorkspaces,
+  updateSelectedPrincipal,
+  useAppSelector,
+  useLazyGetWorkspaceQuery,
+} from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
 
 export interface InviteSuccessProps {}
 
 export const InviteSuccess: React.FC<InviteSuccessProps> = ({}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const navigate = useNavigate();
+  const [fetchWorkspace, fetchWorkspaceResponse] = useLazyGetWorkspaceQuery();
+  // const workspaces = useAppSelector(getLinkedWorkspaces);
+
+  // console.log('workspaces: ', workspaces);
+  console.log('workspaces: ', fetchWorkspaceResponse);
+
+  const updateSelectedPrincipalData = () => {
+    fetchWorkspace();
+    // dispatch(
+    //   updateSelectedPrincipal({
+    //     customerName: principal.spaceName,
+    //     id: principal.id,
+    //     inviteId: principal.inviteId,
+    //     principalWorkspaceId: principal.principalWorkspaceId,
+    //     spaceName: principal.spaceName,
+    //     workspaceId: principal?.clientWorkspaceId,
+    //   })
+    // );
+    // navigateTo(principal.spaceName);
+  };
+
+  const navigateTo = (customerName: any) => {
+    const selectedPrincialName = customerName;
+    selectedPrincialName &&
+      navigate(
+        CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(selectedPrincialName)
+      );
+  };
+
   return (
     <View style={[styles.root]}>
       <Image
@@ -40,7 +85,10 @@ export const InviteSuccess: React.FC<InviteSuccessProps> = ({}) => {
         </Text>
       </View>
       <View style={[styles.buttons]}>
-        <TouchableOpacity style={[styles.homeButton]} onPress={() => {}}>
+        <TouchableOpacity
+          style={[styles.homeButton]}
+          onPress={() => navigate(ALL_ROUTES.SELECT_PRINCIPAL_PAGE.path)}
+        >
           <Text
             style={[
               styles.homeButtonText,
@@ -55,7 +103,7 @@ export const InviteSuccess: React.FC<InviteSuccessProps> = ({}) => {
         <Button
           variant={'gradient'}
           text={'Visit Store'}
-          onPress={() => {}}
+          onPress={updateSelectedPrincipalData}
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
             {

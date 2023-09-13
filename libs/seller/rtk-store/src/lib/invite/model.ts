@@ -47,6 +47,7 @@ export interface PrincipalInvite {
   updatedDate: Date;
   inviteeUser: InviteeUser;
   senderWorkspace: InviteSenderWorkspace;
+  isConflict?: boolean;
 }
 
 export interface InviteDetails {
@@ -112,7 +113,7 @@ export interface InviteeUser {
   firstName: string;
   lastName: null;
   city: null;
-  email: null;
+  email: string | null;
   id: string;
   userType: string;
   profilePic: string;

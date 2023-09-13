@@ -17,22 +17,28 @@ import {
 import _ from 'lodash';
 import CountDown from 'react-native-countdown-component';
 import {
+  PrincipalInvite,
+  getOtp,
+  getWorkspaceId,
+  useAcceptPrincipalInviteMutation,
+  useAppSelector,
   useSendOTPMutation,
-  useVerifyOTPMutation,
+  useVerifyOTPPrincipalInviteMutation,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
+import { getFieldAgentOTP } from '@zonofi/zono-money-store';
 
 const TIMEOUT = 30;
 const CELL_COUNT = 4;
 
 export interface InviteVerifyContactProps {
+  selectedInvite: PrincipalInvite;
   setConnected: (value: boolean) => void;
-  mobileNumber: string;
 }
 
 export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
+  selectedInvite,
   setConnected,
-  mobileNumber
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -43,9 +49,20 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
-  const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
+  const [verifyUser, verifyUserResponse] =
+    useVerifyOTPPrincipalInviteMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const [error, setError] = useState('');
+  const otpFromStore = useAppSelector(getOtp);
+  const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
+    useAcceptPrincipalInviteMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  useEffect(() => {
+    if (otpFromStore) {
+      setValue(otpFromStore);
+    }
+  }, [otpFromStore]);
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -67,7 +84,7 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
   const onSubmit = () => {
     verifyUser({
       authChannel: 'mobile',
-      mobile: `091${mobileNumber}`,
+      mobile: `${selectedInvite?.phone}`,
       otp: value,
     });
   };
@@ -80,6 +97,27 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
       setIsOTPInputEmpty(true);
     }
   }, [value]);
+
+  useEffect(() => {
+    if (verifyUserResponse?.isSuccess && verifyUserResponse?.data) {
+      console.log(verifyUserResponse?.data);
+      acceptPrincipalInvite({
+        inviteId: selectedInvite?.id,
+        workspaceId: workspaceId,
+      });
+    }
+  }, [verifyUserResponse]);
+
+  useEffect(() => {
+    if (
+      acceptPrincipalInviteResponse?.isSuccess &&
+      acceptPrincipalInviteResponse?.data
+    ) {
+      if (acceptPrincipalInviteResponse?.data?.success) {
+        setConnected(true);
+      }
+    }
+  }, [acceptPrincipalInviteResponse]);
 
   return (
     <View style={styles.root}>
@@ -111,7 +149,7 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
         >
           {Strings.WE_SENT_CODE_ON}
         </Text>
-        <Text style={styles.phoneNumber}>{'+91 ' + mobileNumber}</Text>
+        <Text style={styles.phoneNumber}>{selectedInvite?.phone}</Text>
         <Text
           style={[
             styles.info,

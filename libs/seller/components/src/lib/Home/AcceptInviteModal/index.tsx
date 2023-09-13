@@ -17,7 +17,6 @@ export const AcceptInviteModal: React.FC<AcceptInviteModalProps> = ({
 }) => {
   const [connected, setConnected] = useState(false);
   const [verifyContact, setVerifyContact] = useState(false);
-  const mobileNumber = selectedInvite?.phone;
   console.log('selectedInvite: ', selectedInvite);
 
   return (
@@ -30,14 +29,13 @@ export const AcceptInviteModal: React.FC<AcceptInviteModalProps> = ({
         ) : verifyContact ? (
           <InviteVerifyContact
             setConnected={setConnected}
-            mobileNumber={mobileNumber}
+            selectedInvite={selectedInvite}
           />
         ) : (
           <InviteDetails
             selectedInvite={selectedInvite}
             setConnected={setConnected}
             setVerifyContact={setVerifyContact}
-            mobileNumber={mobileNumber}
           />
         )
       }

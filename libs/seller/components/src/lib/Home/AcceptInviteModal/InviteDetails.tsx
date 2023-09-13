@@ -2,7 +2,11 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   PrincipalInvite,
   dispatch,
+  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   showToast,
+  useAcceptPrincipalInviteMutation,
+  useAppSelector,
   useSendOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
@@ -15,36 +19,55 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
-import { Image, Text } from 'react-native';
+import { Image, Text, TouchableOpacity } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 
 export interface InviteDetailsProps {
   selectedInvite: PrincipalInvite;
   setConnected: (value: boolean) => void;
   setVerifyContact: (value: boolean) => void;
-  mobileNumber: string;
 }
 
 export const InviteDetails: React.FC<InviteDetailsProps> = ({
   selectedInvite,
   setConnected,
   setVerifyContact,
-  mobileNumber,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const connectedPOD = useGetConnectedPOD();
-  const [numberNotVerified, setNumberNotVerified] = useState(false);
   const [sendOTP, sendOTPResponse] = useSendOTPMutation();
+  const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
+    useAcceptPrincipalInviteMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
 
+  const numberNotVerified = selectedInvite?.isConflict;
   const verifyContact = () => {
     sendOTP({
-      mobile: `091${mobileNumber}`,
+      mobile: `${selectedInvite?.phone}`,
+    });
+  };
+
+  const acceptInvite = () => {
+    acceptPrincipalInvite({
+      inviteId: selectedInvite?.id,
+      workspaceId: workspaceId,
     });
   };
 
   useEffect(() => {
-    if (sendOTPResponse?.isSuccess && sendOTPResponse?.data) {
+    if (
+      acceptPrincipalInviteResponse?.isSuccess &&
+      acceptPrincipalInviteResponse?.data
+    ) {
+      if (acceptPrincipalInviteResponse?.data?.success) {
+        setConnected(true);
+      }
+    }
+  }, [acceptPrincipalInviteResponse]);
+
+  useEffect(() => {
+    if (sendOTPResponse?.data) {
       setVerifyContact(true);
       if (sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG) {
         dispatch(
@@ -63,16 +86,24 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
       //@ts-ignore
 
       sendOTPResponse?.error?.data?.message ===
-        `Team invite not found for requested mobile 091${mobileNumber}`
+        `Team invite not found for requested mobile ${selectedInvite?.phone}`
     ) {
       dispatch(
         showToast({
           canDisplay: true,
           //@ts-ignore
-
           message: sendOTPResponse?.error?.data?.message,
           responseStatus: 'Error',
           type: ErrorVariants.WARNING,
+        })
+      );
+    } else if ((sendOTPResponse?.error as any)?.data?.message) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: (sendOTPResponse?.error as any)?.data?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
         })
       );
     }
@@ -121,15 +152,15 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
               connectedPOD.pod === 'pharmConnect' ? SVGS.PharmConnectIcon : '',
           }}
           style={[
-            styles.logo1,
+            // styles.logo1,
             {
               borderColor: colors.chineseWhite.opacity40,
-              height: 40,
-              width: 80,
+              height: 50,
+              width: 100,
             },
           ]}
         />
-        <View
+        {/* <View
           style={[
             { borderColor: colors.chineseWhite.opacity40 },
             styles.divider,
@@ -148,7 +179,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
               width: 80,
             },
           ]}
-        />
+        /> */}
       </View>
       <View style={styles.message}>
         <Text style={[styles.messageTitle, { ...theme.fontConfig.bold }]}>
@@ -174,7 +205,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
         <View style={styles.detailsRow1}>
           {renderItem(
             'Customer Code',
-            selectedInvite?.customerDetails?.businessPAN,
+            selectedInvite?.customerDetails?.distributorCode,
             '48%'
           )}
           {renderItem(
@@ -215,7 +246,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
             numberNotVerified ? 'Verify ' + selectedInvite?.phone : 'I Accept'
           }
           onPress={
-            numberNotVerified ? () => verifyContact() : () => setConnected(true)
+            numberNotVerified ? () => verifyContact() : () => acceptInvite()
           }
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
@@ -229,7 +260,9 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
         />
         <Text style={[styles.tandc, { color: colors.gray.primary }]}>
           {numberNotVerified ? Strings.VERIFY_AND_AGREE : Strings.AGREE_T_AND_C}
-          <Text>Terms & Conditions</Text>
+          <TouchableOpacity onPress={() => {}}>
+            <Text style={styles.tandcLink}>Terms & Conditions</Text>
+          </TouchableOpacity>
         </Text>
       </View>
     </View>
@@ -306,5 +339,9 @@ const styles = StyleSheet.create({
   },
   note: {
     fontSize: 12,
+  },
+  tandcLink: {
+    color: colors.apple.secondary,
+    textDecorationLine: 'underline',
   },
 });
