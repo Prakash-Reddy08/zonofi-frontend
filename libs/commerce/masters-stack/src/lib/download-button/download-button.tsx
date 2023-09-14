@@ -73,7 +73,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
           )}
         </View>
       }
-      event={'hover'}
+      event={fromTable ? 'click' : 'hover'}
       arrow={false}
       color={theme.tag}
       onOpen={() => onclick(id)}
