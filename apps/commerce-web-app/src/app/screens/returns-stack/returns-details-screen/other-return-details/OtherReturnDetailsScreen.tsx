@@ -56,6 +56,7 @@ interface OtherReturnDetailsScreenProps {
   updateDetails?: (newStatus: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
   goBack: () => void;
+  setLRError?: (value: boolean) => void;
 }
 
 export const OtherReturnDetailsScreen: React.FC<
@@ -74,6 +75,7 @@ export const OtherReturnDetailsScreen: React.FC<
   updateDetails,
   updateLines,
   goBack,
+  setLRError
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -207,6 +209,7 @@ export const OtherReturnDetailsScreen: React.FC<
         noOfBoxes={returnDetails?.noOfBoxes}
         vehicleDetails={returnDetails?.vehicleDetails}
         goodsReceivedDate={returnDetails?.goodsReceivedDate}
+        setLRError={setLRError}
       />
       <ReturnDetailsSummary
         isEdit={isEdit}

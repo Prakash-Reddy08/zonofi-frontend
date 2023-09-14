@@ -65,7 +65,8 @@ export interface ReturnDetailsHeaderProps {
   lrDate: string;
   noOfBoxes: number;
   vehicleDetails: string;
-  goodsReceivedDate: string
+  goodsReceivedDate: string;
+  setLRError?: (value: boolean) => void;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -89,7 +90,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   lrNumber,
   noOfBoxes,
   vehicleDetails,
-  goodsReceivedDate
+  goodsReceivedDate,
+  setLRError,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -207,8 +209,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       lrDate: lrDate,
       noOfBoxes: noOfBoxes,
       vehicleDetails: vehicleDetails,
-      goodsReceivedDate: goodsReceivedDate
+      goodsReceivedDate: goodsReceivedDate,
     });
+    setLRError && setLRError(false);
   };
 
   const onCreate = () => {
@@ -249,7 +252,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       lrDate: lrDate,
       noOfBoxes: noOfBoxes,
       vehicleDetails: vehicleDetails,
-      goodsReceivedDate: goodsReceivedDate
+      goodsReceivedDate: goodsReceivedDate,
     };
     if (selectedPrincipal?.type === 'P' && !isCfa) {
       payload = { ...payload, cfaId: cfaId };
@@ -314,14 +317,22 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       );
       goBack();
     } else if (updateResponse.isError) {
-      dispatch(
-        showToast({
-          message: (updateResponse.error as any)?.data?.message,
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
+      if (
+        (updateResponse?.error as any)?.data?.message &&
+        (updateResponse?.error as any)?.data?.message?.includes('mandatory')
+      ) {
+        setIsEdit && setIsEdit(true);
+        setLRError && setLRError(true);
+      } else {
+        dispatch(
+          showToast({
+            message: (updateResponse.error as any)?.data?.message,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      }
     }
   }, [updateResponse]);
 
@@ -378,6 +389,23 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
             id
           )}?customerId=${customerId}`
+        );
+      }
+    } else if (createResponse.isError) {
+      if (
+        (createResponse?.error as any)?.data?.message &&
+        (createResponse?.error as any)?.data?.message?.includes('required')
+      ) {
+        setIsEdit && setIsEdit(true);
+        setLRError && setLRError(true);
+      } else {
+        dispatch(
+          showToast({
+            message: (createResponse.error as any)?.data?.message,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
         );
       }
     }
