@@ -20,7 +20,7 @@ import {
   getFormattedAmount,
 } from '@zonofi/shared';
 import moment from 'moment';
-import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
@@ -114,7 +114,6 @@ export const PrincipalCard: React.FC<Props> = ({
   const navigate = useNavigate();
   const [fetchListCart, responseListCart] = useLazyListCartQuery();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
-
   const ledgerClosingBalance = useMemo(
     () => summaryResponse.data?.customers?.[0]?.closingBalance ?? 0,
     [summaryResponse]
@@ -139,6 +138,17 @@ export const PrincipalCard: React.FC<Props> = ({
   }, []);
 
   const updateSelectedPrincipalData = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        customerName: principal.spaceName,
+        id: principal.id,
+        inviteId: principal.inviteId,
+        principalWorkspaceId: principal.principalWorkspaceId,
+        spaceName: principal.spaceName,
+        workspaceId: principal?.clientWorkspaceId,
+      })
+    );
+
     dispatch(
       updatePrincipalWorkspaceDetails({
         spaceName: principal.spaceName,
@@ -378,12 +388,14 @@ export const PrincipalCard: React.FC<Props> = ({
         >
           {/* cart icon */}
           <CartButton
-            onPressHandle={onCartPress} 
+            onPressHandle={onCartPress}
             summary={responseListCart.data?.summary}
             isLoading={
               responseListCart.isLoading || responseListCart.isFetching
             }
-            activePOFilesCount={responseListCart.data?.files.length ?? 0}
+            activePOLinesCount={
+              responseListCart.data?.summary?.totalSKUCount ?? 0
+            }
           />
         </View>
       </View>
