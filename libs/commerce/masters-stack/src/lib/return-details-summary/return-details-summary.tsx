@@ -255,7 +255,9 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
                     >
                       LR Date
                     </Text>
-                    <Text>{lrDetails?.lrDate ?? '-'}</Text>
+                    <Text>
+                      {moment(lrDetails?.lrDate).format('DD/MM/YYYY') ?? '-'}
+                    </Text>
                   </View>
                 </View>
                 <View
@@ -297,7 +299,11 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
                       >
                         Goods Received Date
                       </Text>
-                      <Text>{lrDetails?.goodsReceivedDate ?? '-'}</Text>
+                      <Text>
+                        {moment(lrDetails?.goodsReceivedDate).format(
+                          'DD/MM/YYYY'
+                        ) ?? '-'}
+                      </Text>
                     </View>
                   ) : null}
                 </View>

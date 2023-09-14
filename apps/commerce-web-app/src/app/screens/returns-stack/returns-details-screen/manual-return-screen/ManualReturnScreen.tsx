@@ -35,6 +35,7 @@ import {
   Modal,
   Button,
   InputField,
+  DateTimePicker,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -44,6 +45,13 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import moment from 'moment';
+import { DateField } from '@mui/x-date-pickers';
+import dayjs from 'dayjs';
+import { parse } from 'date-fns';
 
 interface ManualReturnScreenProps {
   isEdit: boolean;
@@ -495,10 +503,10 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     console.log({ ...LRDetails });
     updateDetails({
       lrNumber: LRDetails.lrNumber,
-      lrDate: LRDetails.lrDate,
+      lrDate: moment(new Date()).toISOString(), // LRDetails.lrDate,
       noOfBoxes: Number(LRDetails.noOfBoxes),
       vehicleDetails: LRDetails.vehicleDetails,
-      goodsReceivedDate: LRDetails.goodsReceivedDate,
+      goodsReceivedDate: moment(new Date()).toISOString(), // LRDetails.goodsReceivedDate,
     });
     setShowLRModal(false);
   };
@@ -506,35 +514,107 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const renderInput = (
     heading: string,
     value: string | number,
-    type: string
+    type: string,
+    date?: boolean
   ) => {
     return (
-      <View style={[{ flex: 1, marginRight: 10 }]}>
-        <InputField
-          label={heading}
-          initialValue={value?.toString()}
-          borderRadius={10}
-          textStyle={{
-            fontSize: 15,
-          }}
-          name={type}
-          onChangeText={(text, name) => {
-            if (
-              type === 'vehicleDetails' &&
-              LRDetails.vehicleDetails?.length > 120
-            ) {
-              return;
-            }
-            setLRDetails((prevState) => {
-              return {
-                ...prevState,
-                [name]: text,
-              };
-            });
-          }}
-          multiline={type === 'vehicleDetails'}
-          numberOfLines={type === 'vehicleDetails' && 3}
-        />
+      <View
+        style={[
+          {
+            flex: 1,
+            marginRight: 10,
+            zIndex: 9999,
+          },
+          type === 'noOfBoxes'
+            ? {
+                width: '50%',
+              }
+            : { flex: 1 },
+        ]}
+      >
+        {date ? (
+          <InputField
+            label={heading}
+            initialValue={value?.toString()}
+            borderRadius={10}
+            textStyle={{
+              fontSize: 15,
+            }}
+            name={type}
+            onChangeText={(text, name) => {
+              if (
+                type === 'vehicleDetails' &&
+                LRDetails.vehicleDetails?.length > 120
+              ) {
+                return;
+              }
+              setLRDetails((prevState) => {
+                return {
+                  ...prevState,
+                  [name]: text,
+                };
+              });
+            }}
+            multiline={type === 'vehicleDetails'}
+            numberOfLines={type === 'vehicleDetails' && 3}
+          />
+        ) : (
+          // <View style={{ paddingTop: 8 }}>
+          //   <LocalizationProvider dateAdapter={AdapterDayjs}>
+          //     <DateField
+          //       label={heading}
+          //       value={value}
+          //       onChange={(newValue) => {
+          //         console.log();
+          //         setLRDetails((prevState) => {
+          //           return {
+          //             ...prevState,
+          //             [type]: moment(
+          //               new Date(newValue.toLocaleString())
+          //             ).format('DD/MM/YYYY'),
+          //           };
+          //         });
+          //       }}
+          //       format="DD/MM/YYYY"
+          //       sx={{
+          //         width: '100%',
+          //         '& .MuiInputLabel-root.Mui-focused': { color: '#979797' }, //styles the label
+          //         '& .MuiOutlinedInput-root': {
+          //           '&:hover > fieldset': { borderColor: '#29346280' },
+          //           borderRadius: '10px',
+          //           borderWidth: '1px',
+          //           fontSize: 15,
+          //         },
+          //       }}
+          //     />
+          //   </LocalizationProvider>
+          // </View>
+          <InputField
+            label={heading}
+            initialValue={value?.toString()}
+            borderRadius={10}
+            textStyle={{
+              fontSize: 15,
+            }}
+            name={type}
+            onChangeText={(text, name) => {
+              if (
+                type === 'vehicleDetails' &&
+                LRDetails.vehicleDetails?.length > 120
+              ) {
+                return;
+              }
+              setLRDetails((prevState) => {
+                return {
+                  ...prevState,
+                  [name]: text,
+                };
+              });
+            }}
+            multiline={type === 'vehicleDetails'}
+            numberOfLines={type === 'vehicleDetails' && 3}
+          />
+        )}
       </View>
     );
   };
@@ -553,7 +633,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         <View style={styles.details}>
           <View style={styles.detailsRow1}>
             {renderInput('LR Number*', returnDetails?.lrNumber, 'lrNumber')}
-            {renderInput('LR Date*', returnDetails?.lrDate, 'lrDate')}
+            {renderInput('LR Date*', returnDetails?.lrDate, 'lrDate', true)}
           </View>
           <View style={styles.detailsRow2}>
             {renderInput(
@@ -565,7 +645,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               renderInput(
                 'Goods Received Date*',
                 returnDetails?.goodsReceivedDate,
-                'goodsReceivedDate'
+                'goodsReceivedDate',
+                true
               )}
           </View>
           <View style={styles.detailsRow3}>
@@ -734,6 +815,9 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         customModalStyle={{
           paddingHorizontal: '4rem',
           paddingVertical: '3rem',
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
         }}
       />
     </View>
