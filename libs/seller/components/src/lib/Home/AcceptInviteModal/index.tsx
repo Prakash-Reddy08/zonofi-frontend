@@ -33,7 +33,7 @@ export const AcceptInviteModal: React.FC<AcceptInviteModalProps> = ({
       }
       modalContent={
         connected ? (
-          <InviteSuccess />
+          <InviteSuccess selectedInvite={selectedInvite} />
         ) : verifyContact ? (
           <InviteVerifyContact
             setConnected={setConnected}

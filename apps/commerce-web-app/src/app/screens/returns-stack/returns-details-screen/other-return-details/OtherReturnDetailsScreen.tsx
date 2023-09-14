@@ -13,6 +13,7 @@ import {
   getFormattedAmount,
   Strings,
   colors,
+  ColumnConfig,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -93,11 +94,36 @@ export const OtherReturnDetailsScreen: React.FC<
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] =
     useState<CreateReturnData[]>(returnLines);
-  const columnsConfigKey =
-    returnDetails?.status === 'CREDIT_NOTE_GENERATED'
-      ? 'ReturnNoteGenerated'
-      : 'ReturnDetails';
-  const columnConfig = UseTableConfigSelector(columnsConfigKey);
+
+  const getFilteredColumns = (columns: Record<any, ColumnConfig>): Record<any, ColumnConfig> => {
+     const status = returnDetails?.status;
+     const obj = {} 
+     switch (status) {
+      case 'CREDIT_NOTE_GENERATED' :
+        return columns
+      case 'ACKNOWLEDGED_BY_COMPANY':  
+       Object.entries(columns).forEach(([key, value]) => {
+        if(value?.status?.includes('ACKNOWLEDGED_BY_COMPANY') || !value?.status){
+          obj[key] = value
+        } else {
+          return
+        }
+        })
+       return obj 
+      default :
+      Object.entries(columns).forEach(([key, value]) => {
+        if(value?.status?.includes('CREDIT_NOTE_GENERATED') || value?.status?.includes('ACKNOWLEDGED_BY_COMPANY')){
+          return
+        } else {
+          obj[key] = value
+        }
+        })
+       return obj 
+     }
+     }
+     
+  const columnConfig = UseTableConfigSelector('ReturnDetails'); 
+  const filteredColumnsByStatus = getFilteredColumns(columnConfig)
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const handleKeyEnter = () => {
@@ -255,7 +281,7 @@ export const OtherReturnDetailsScreen: React.FC<
                   setSortBy={setSortBy}
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
-                  columnConfig={columnConfig}
+                  columnConfig={filteredColumnsByStatus}
                 />
               ) : (
                 <EmptyView

@@ -21,6 +21,7 @@ import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import { Image, Text, TouchableOpacity } from 'react-native';
 import { StyleSheet, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 export interface InviteDetailsProps {
   selectedInvite: PrincipalInvite;
@@ -44,7 +45,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
   const numberNotVerified = selectedInvite?.isConflict;
   const verifyContact = () => {
     sendOTP({
-      mobile: `+91 ${selectedInvite?.phone?.slice(3)}`,
+      mobile: `091${selectedInvite?.phone?.slice(3)}`,
     });
   };
 
@@ -115,7 +116,8 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
     heading: string,
     info: string,
     width: string,
-    error?: string
+    error?: string,
+    icon?: any
   ) => {
     return (
       <View style={[styles.detailsItem, { width: width }]}>
@@ -138,6 +140,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
               { ...theme.fontConfig.regular, color: colors.persianRed.color },
             ]}
           >
+            {icon}
             {error}
           </Text>
         ) : null}
@@ -228,7 +231,13 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
             'Mobile Number',
             '+91 ' + selectedInvite?.phone?.slice(3),
             '48%',
-            ''
+            numberNotVerified ? 'Mobile number not linked' : '',
+            <Icon
+              type="material-community"
+              name="new-box"
+              size={18}
+              style={{ marginRight: 2 }}
+            />
           )}
           {renderItem(
             'Email Id',
@@ -243,7 +252,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
             { ...theme.fontConfig.light, color: colors.eerieBlack.primary },
           ]}
         >
-          {Strings.ACCEPT_TEAM_INVITE_NOTE.replace('X', 'Abbott')}
+          {Strings.ACCEPT_TEAM_INVITE_NOTE.replace('X', selectedInvite?.senderWorkspace?.spaceName)}
         </Text> */}
       </View>
       <View style={styles.button}>
@@ -335,6 +344,8 @@ const styles = StyleSheet.create({
   },
   detailsError: {
     fontSize: 12,
+    alignItems: 'center',
+    display: 'flex',
   },
   button: {
     justifyContent: 'center',

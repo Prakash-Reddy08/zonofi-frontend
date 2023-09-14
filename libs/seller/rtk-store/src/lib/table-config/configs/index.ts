@@ -14,6 +14,3 @@ export * from './accounts';
 export * from './ledger-config';
 export * from './returns-draft-config';
 export * from './invoices-config';
-export * from './customer/customer-return-note-generated-config';
-export * from './cfa/return-details-note-generated-config';
-export * from './principal/return-details-note-generate-config';

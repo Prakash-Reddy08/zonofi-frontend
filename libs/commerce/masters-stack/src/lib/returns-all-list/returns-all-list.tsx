@@ -121,7 +121,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
           ) : null,
         ],
         erpOrderNumber: item?.custErpRONumber ?? '-',
-        returnCoNo: '-',
+        returnCoNo: item?.erpOrderNumber ?? '-',
         batchCount: item?.skucount,
         importSource: item?.importSource,
         returnAmt: getFormattedAmount(Number(item?.grossTotal)),
