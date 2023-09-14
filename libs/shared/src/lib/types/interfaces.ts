@@ -494,7 +494,7 @@ export interface ColumnConfig {
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
   };
   permissions?: Array<string>;
-  status?: any[];
+  status?: string[];
 }
 
 export interface InputValueResult {

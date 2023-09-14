@@ -126,8 +126,6 @@ export const OtherReturnDetailsScreen: React.FC<
   const filteredColumnsByStatus = getFilteredColumns(columnConfig)
   const appliedFilters = useAppSelector(getAppliedFilters);
 
-  console.log(filteredColumnsByStatus, 'filteredColumnsByStatus')
-
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     setEventType('keyEnter');
