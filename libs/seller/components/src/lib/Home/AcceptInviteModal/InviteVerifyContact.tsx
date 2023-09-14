@@ -149,7 +149,9 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
         >
           {Strings.WE_SENT_CODE_ON}
         </Text>
-        <Text style={styles.phoneNumber}>{selectedInvite?.phone}</Text>
+        <Text style={styles.phoneNumber}>
+          {'+91 ' + selectedInvite?.phone?.slice(3)}
+        </Text>
         <Text
           style={[
             styles.info,
