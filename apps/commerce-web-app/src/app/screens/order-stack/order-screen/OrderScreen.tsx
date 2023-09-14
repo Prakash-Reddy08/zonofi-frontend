@@ -354,7 +354,7 @@ export const OrderScreen: React.FC = () => {
         date={moment(item?.documentDate).format('DD/MM/YYYY')}
         poNo={item?.poFile?.poNumber ?? '-'}
         status={item?.status}
-        coNo={item?.orderMetaData?.erpOrderNumber ?? '-'}
+        coNo={item?.erpOrderNumber ?? '-'}
         refOrderNumber={item?.orderMetaData?.refOrderNumber}
         skuCount={item?.skucount}
         orderedAmt={item?.subTotalWithTaxAmount ?? '0'}
@@ -570,7 +570,7 @@ export const OrderScreen: React.FC = () => {
         }}
       >
         <CustomHeader
-          left={['tabs']}
+          left={loggedInUserType === 'distributor' ? ['tabs'] : []}
           right={[
             'search',
             'filter',
@@ -587,7 +587,7 @@ export const OrderScreen: React.FC = () => {
             ],
             stringInputItemOptions: [],
           }}
-          heading={{ text: 'orders' }}
+          heading={{ text: 'Orders' }}
           pagination={{
             startRecord: getPaginationField('startRecord'),
             endRecord: getPaginationField('endRecord'),

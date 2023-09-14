@@ -3,7 +3,10 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import { PNGS } from '../../Assets';
 import { colors } from '@zonofi/shared';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetConnectedPOD,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
@@ -24,19 +27,18 @@ export const ClaimEmptyState = () => {
   const selectedPrincipalName = selectedPrincipal?.spaceName;
   const handleNavigate = (customerId?: string) => {
     if (loggedInUserType === 'distributor') {
-      navigate(ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) + ALL_ROUTES.RETURNS_LIST);
-    } else if (loggedInUserType === 'principal') {
       navigate(
-        `${PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST}`,
-      )
-    } else {
-      navigate(
-        `${CFA_COMMERCE_APP_ROUTES.RETURNS_LIST}`,
+        ALL_ROUTES_VARIABLES.COMMERCE_BASE_ROUTE(selectedPrincipalName) +
+          ALL_ROUTES.RETURNS_LIST
       );
+    } else if (loggedInUserType === 'principal') {
+      navigate(`${PRINCIPAL_COMMERCE_APP_ROUTES.RETURNS_LIST}`);
+    } else {
+      navigate(`${CFA_COMMERCE_APP_ROUTES.RETURNS_LIST}`);
     }
-    dispatch(updateCreateReturnFromHome(true))
-  }
-
+    dispatch(updateCreateReturnFromHome(true));
+  };
+  const connectedPOD = useGetConnectedPOD();
   return (
     <View style={styles.container}>
       <View style={styles.imgContainer}>
@@ -60,7 +62,13 @@ export const ClaimEmptyState = () => {
               width: '100%',
               height: '100%',
             }}
-            onPress={() => { handleNavigate(selectedPrincipal?.inviteId) }}
+            disabled={
+              connectedPOD.pod === 'pharmConnect' &&
+              loggedInUserType === 'principal'
+            }
+            onPress={() => {
+              handleNavigate(selectedPrincipal?.inviteId);
+            }}
           >
             <Text
               style={{

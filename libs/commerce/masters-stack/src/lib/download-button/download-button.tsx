@@ -22,7 +22,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
   fromTable = false,
   onSubmit,
   invoices,
-  summaryText = 'Order Summary'
+  summaryText = 'Order Summary',
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -67,13 +67,13 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
                     : theme.filter.highlight
                   : highlight
                   ? theme.filter.highlight
-                  : theme.filter.text,
+                  : theme.filter.highlight,
               }}
             />
           )}
         </View>
       }
-      event={'click'}
+      event={fromTable ? 'click' : 'hover'}
       arrow={false}
       color={theme.tag}
       onOpen={() => onclick(id)}
