@@ -89,7 +89,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   setErrorMessage,
   countryCodeStyles,
   isCopy,
-  overflow
+  overflow,
 }) => {
   const position = useRef(
     new Animated.Value(value || isMobileNumber ? 1 : 0)
@@ -178,6 +178,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
         fontSize: isFieldActive ? titleActiveSize : titleInActiveSize,
         color: isFieldActive ? titleActiveColor : titleInactiveColor,
         backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
+        fontfamily: theme.fontConfig.regular.fontFamily,
       };
     } else {
       return {
@@ -199,7 +200,10 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
             _returnAnimatedTitleStyles(),
             placeholderTextstyle,
             Styles.titleStyles,
-            { marginLeft: secureTextEntry ? 18 : 10 },
+            {
+              marginLeft: secureTextEntry ? 18 : 10,
+              fontfamily: theme.fontConfig.regular.fontFamily,
+            },
           ]}
         >
           {title}
@@ -263,7 +267,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                       marginTop: -7,
                       marginRight: 6,
                       paddingLeft: 0,
-                      paddingTop: 1
+                      paddingTop: 1,
                     },
                   ]}
                 >

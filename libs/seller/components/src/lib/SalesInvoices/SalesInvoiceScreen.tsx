@@ -680,6 +680,7 @@ const SalesInvoiceScreen: React.FC = () => {
             fontSize: 24,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
+            marginLeft: 10,
           }}
         >
           Invoices
@@ -755,7 +756,7 @@ const SalesInvoiceScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : listData?.length > 0 ? (
-          <View style={{ height: '73vh' }}>
+          <View style={{ height: '73vh', zIndex: -2 }}>
             <InvoicesList
               invoicesList={listData ?? []}
               columnConfig={columnConfig}
@@ -986,7 +987,7 @@ const styles = EStyleSheet.create({
     height: '100%',
     overflow: 'hidden',
     borderRadius: 4,
-    zIndex: -2,
+    zIndex: -3,
   },
   button: {
     paddingVertical: 10,
