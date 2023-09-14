@@ -32,12 +32,26 @@ import {
   AllReturnTypes,
   ReturnOrderLineStatusEnum,
   ErrorVariants,
+  Modal,
+  Button,
+  InputField,
+  DateTimePicker,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import moment from 'moment';
+import { DateField } from '@mui/x-date-pickers';
+import dayjs from 'dayjs';
+import { parse } from 'date-fns';
 
 interface ManualReturnScreenProps {
   isEdit: boolean;
@@ -68,6 +82,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const createColumnConfig = UseTableConfigSelector('ManualReturn');
   const submitColumnConfig = UseTableConfigSelector('DraftReturn');
 
+  const isCFA = useGetLoggedInUserType() === 'cfa';
   const searchKeyList = useAppSelector(getSearchKeyList);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [search] = useBatchSearchMutation();
@@ -80,6 +95,14 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
+  const [showLRModal, setShowLRModal] = useState(false);
+  const [LRDetails, setLRDetails] = useState({
+    lrNumber: returnDetails?.lrNumber,
+    lrDate: returnDetails?.lrDate,
+    noOfBoxes: returnDetails?.noOfBoxes,
+    vehicleDetails: returnDetails?.vehicleDetails,
+    goodsReceivedDate: returnDetails?.goodsReceivedDate,
+  });
 
   const customerId = useMemo(
     () =>
@@ -476,6 +499,184 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     );
   };
 
+  const saveLRDetails = () => {
+    console.log({ ...LRDetails });
+    updateDetails({
+      lrNumber: LRDetails.lrNumber,
+      lrDate: moment(new Date()).toISOString(), // LRDetails.lrDate,
+      noOfBoxes: Number(LRDetails.noOfBoxes),
+      vehicleDetails: LRDetails.vehicleDetails,
+      goodsReceivedDate: moment(new Date()).toISOString(), // LRDetails.goodsReceivedDate,
+    });
+    setShowLRModal(false);
+  };
+
+  const renderInput = (
+    heading: string,
+    value: string | number,
+    type: string,
+    date?: boolean
+  ) => {
+    return (
+      <View
+        style={[
+          {
+            flex: 1,
+            marginRight: 10,
+            zIndex: 9999,
+          },
+          type === 'noOfBoxes'
+            ? {
+                width: '50%',
+              }
+            : { flex: 1 },
+        ]}
+      >
+        {date ? (
+          <InputField
+            label={heading}
+            initialValue={value?.toString()}
+            borderRadius={10}
+            textStyle={{
+              fontSize: 15,
+            }}
+            name={type}
+            onChangeText={(text, name) => {
+              if (
+                type === 'vehicleDetails' &&
+                LRDetails.vehicleDetails?.length > 120
+              ) {
+                return;
+              }
+              setLRDetails((prevState) => {
+                return {
+                  ...prevState,
+                  [name]: text,
+                };
+              });
+            }}
+            multiline={type === 'vehicleDetails'}
+            numberOfLines={type === 'vehicleDetails' && 3}
+          />
+        ) : (
+          // <View style={{ paddingTop: 8 }}>
+          //   <LocalizationProvider dateAdapter={AdapterDayjs}>
+          //     <DateField
+          //       label={heading}
+          //       value={value}
+          //       onChange={(newValue) => {
+          //         console.log();
+          //         setLRDetails((prevState) => {
+          //           return {
+          //             ...prevState,
+          //             [type]: moment(
+          //               new Date(newValue.toLocaleString())
+          //             ).format('DD/MM/YYYY'),
+          //           };
+          //         });
+          //       }}
+          //       format="DD/MM/YYYY"
+          //       sx={{
+          //         width: '100%',
+          //         '& .MuiInputLabel-root.Mui-focused': { color: '#979797' }, //styles the label
+          //         '& .MuiOutlinedInput-root': {
+          //           '&:hover > fieldset': { borderColor: '#29346280' },
+          //           borderRadius: '10px',
+          //           borderWidth: '1px',
+          //           fontSize: 15,
+          //         },
+          //       }}
+          //     />
+          //   </LocalizationProvider>
+          // </View>
+          <InputField
+            label={heading}
+            initialValue={value?.toString()}
+            borderRadius={10}
+            textStyle={{
+              fontSize: 15,
+            }}
+            name={type}
+            onChangeText={(text, name) => {
+              if (
+                type === 'vehicleDetails' &&
+                LRDetails.vehicleDetails?.length > 120
+              ) {
+                return;
+              }
+              setLRDetails((prevState) => {
+                return {
+                  ...prevState,
+                  [name]: text,
+                };
+              });
+            }}
+            multiline={type === 'vehicleDetails'}
+            numberOfLines={type === 'vehicleDetails' && 3}
+          />
+        )}
+      </View>
+    );
+  };
+
+  const LRDetailsCard = () => {
+    return (
+      <View>
+        <View style={styles.message}>
+          <Text style={[styles.messageTitle, { ...theme.fontConfig.bold }]}>
+            Add LR & Vehicle Details
+          </Text>
+          <Text style={[styles.messageDesc, { ...theme.fontConfig.regular }]}>
+            Help us with lory receipt and vehicle details.
+          </Text>
+        </View>
+        <View style={styles.details}>
+          <View style={styles.detailsRow1}>
+            {renderInput('LR Number*', returnDetails?.lrNumber, 'lrNumber')}
+            {renderInput('LR Date*', returnDetails?.lrDate, 'lrDate', true)}
+          </View>
+          <View style={styles.detailsRow2}>
+            {renderInput(
+              'No. of Boxes*',
+              returnDetails?.noOfBoxes,
+              'noOfBoxes'
+            )}
+            {isCFA &&
+              renderInput(
+                'Goods Received Date*',
+                returnDetails?.goodsReceivedDate,
+                'goodsReceivedDate',
+                true
+              )}
+          </View>
+          <View style={styles.detailsRow3}>
+            {renderInput(
+              'Vehicle Details',
+              returnDetails?.vehicleDetails,
+              'vehicleDetails'
+            )}
+          </View>
+        </View>
+
+        <Button
+          variant="gradient"
+          text={'Save'}
+          onPress={saveLRDetails}
+          disabled={!LRDetails?.lrNumber?.length}
+          gradientColors={Object.values(theme.gradientButton)}
+          textStyle={[
+            styles.buttonText,
+            {
+              ...theme.fontConfig.bold,
+              color: colors.white.color,
+            },
+          ]}
+          outerStyle={{}}
+        />
+      </View>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <ReturnDetailsHeader
@@ -496,8 +697,14 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         updateLines={updateLines}
         userType={returnDetails?.userType}
         getReturnDetails={getReturnDetails}
+        lrDate={returnDetails?.lrDate}
+        lrNumber={returnDetails?.lrNumber}
+        noOfBoxes={returnDetails?.noOfBoxes}
+        vehicleDetails={returnDetails?.vehicleDetails}
+        goodsReceivedDate={returnDetails?.goodsReceivedDate}
       />
       <ReturnDetailsSummary
+        isEdit={isEdit}
         status={returnDetails?.status || 'DRAFT'}
         createdByName={returnDetails?.createdByName || 'You'}
         createdAt={returnDetails?.createdAt ?? ''}
@@ -532,6 +739,13 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         headDivisionName={
           returnDetails?.headDivisionName || selectedHeadDivison?.name || '-'
         }
+        setShowLRModal={setShowLRModal}
+        lrDetails={{
+          lrNumber: returnDetails?.lrNumber,
+          lrDate: returnDetails?.lrDate,
+          noOfBoxes: returnDetails?.noOfBoxes,
+          vehicleDetails: returnDetails?.vehicleDetails,
+        }}
       />
       <LinearGradientCard cardStyle={styles.cardContainer}>
         <View style={{ paddingHorizontal: 20 }}>
@@ -594,6 +808,18 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           )}
         </View>
       </LinearGradientCard>
+      <Modal
+        open={showLRModal}
+        onClickClose={() => setShowLRModal(false)}
+        modalContent={LRDetailsCard()}
+        customModalStyle={{
+          paddingHorizontal: '4rem',
+          paddingVertical: '3rem',
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
     </View>
   );
 };
@@ -622,5 +848,38 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  message: {},
+  messageTitle: {
+    fontSize: 22,
+    marginBottom: 10,
+  },
+  messageDesc: {
+    fontSize: 15,
+  },
+  details: {
+    marginVertical: '2rem',
+    alignItems: 'flex-start',
+  },
+  detailsRow1: {
+    flexDirection: 'row',
+    width: '100%',
+    marginBottom: 10,
+    justifyContent: 'space-between',
+  },
+  detailsRow2: {
+    flexDirection: 'row',
+    width: '100%',
+    marginBottom: 10,
+  },
+  detailsRow3: {
+    flexDirection: 'row',
+    width: '100%',
+    minHeight: 40,
+    marginBottom: 16,
+    justifyContent: 'space-between',
+  },
+  buttonText: {
+    fontSize: 16,
   },
 });

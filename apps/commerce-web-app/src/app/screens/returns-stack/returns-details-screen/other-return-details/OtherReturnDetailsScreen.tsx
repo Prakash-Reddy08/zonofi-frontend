@@ -202,8 +202,14 @@ export const OtherReturnDetailsScreen: React.FC<
         updateDetails={updateDetails}
         updateLines={updateLines}
         userType={returnDetails?.userType}
+        lrDate={returnDetails?.lrDate}
+        lrNumber={returnDetails?.lrNumber}
+        noOfBoxes={returnDetails?.noOfBoxes}
+        vehicleDetails={returnDetails?.vehicleDetails}
+        goodsReceivedDate={returnDetails?.goodsReceivedDate}
       />
       <ReturnDetailsSummary
+        isEdit={isEdit}
         status={returnDetails?.status}
         custErpRONumber={returnDetails?.custErpRONumber}
         skuCount={returnDetails?.skucount?.toString()}
@@ -215,6 +221,13 @@ export const OtherReturnDetailsScreen: React.FC<
         returnAmt={returnDetails?.grossTotal}
         source={returnDetails?.importSource}
         headDivisionName={returnDetails?.headDivisionName}
+        lrDetails={{
+          lrNumber: returnDetails?.lrNumber,
+          lrDate: returnDetails?.lrDate,
+          noOfBoxes: returnDetails?.noOfBoxes,
+          vehicleDetails: returnDetails?.vehicleDetails,
+          goodsReceivedDate: returnDetails?.goodsReceivedDate,
+        }}
       />
       <LinearGradientCard
         cardStyle={{
