@@ -13,6 +13,7 @@ import {
   CustomPopUp,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import Popup from 'reactjs-popup';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import TeamMemberDetailsDrawer from './TeamMemberDetailsDrawer';
@@ -41,7 +42,9 @@ enum ActionType {
   SUSPEND_ACCESS = 'Suspend Access',
   EDIT_DETAILS = 'Edit Details',
   DELETE_USER = 'Delete User',
+  NONE = '',
 }
+
 
 const getBackgrounds = (enableEdit: boolean) => {
   return enableEdit
@@ -75,9 +78,11 @@ export const getTag = (
   mainText: string,
   truncate: number,
   enableEdit: boolean,
-  isEdit?: boolean,
-  onDelete?: () => void
+  isEdit?: boolean | string,
+  onDelete?: () => void,
+  theme?: any,
 ) => {
+  
   const backGrounds = getBackgrounds(enableEdit);
   const bgColor = backGrounds[hash(mainText, backGrounds.length)];
   return (
@@ -93,15 +98,49 @@ export const getTag = (
         { width: 'auto', height: 18 },
       ]}
     >
-      <Text
-        style={[
-          styles.tagText,
-          //@ts-ignore
-          { color: enableEdit ? colors.white.color : bgColor?.color },
-        ]}
-      >
-        {titleTruncate(mainText, truncate)}
-      </Text>
+
+
+{mainText?.length < (17) ? (
+          <Text
+          style={[
+            styles.tagText,
+            //@ts-ignore
+            { color: enableEdit ? colors.white.color : bgColor?.color },
+          ]}
+        >
+          {titleTruncate(mainText, truncate)}
+        </Text>
+        ) : (
+          <Popup
+            trigger={
+              <Text
+              style={[
+                styles.tagText,
+                //@ts-ignore
+                { color: enableEdit ? colors.white.color : bgColor?.color },
+              ]}
+            >
+               {titleTruncate(
+                  mainText ?? '-',
+                  17
+                )}
+            </Text>
+            }
+            arrowStyle={{ color: 'transparent' }}
+            on={['hover', 'focus']}
+          >
+            <Text
+              style={[
+                styles.tagText,
+                //@ts-ignore
+                { color: enableEdit ? colors.white.color : bgColor?.color, backgroundColor: enableEdit ? bgColor : bgColor.background,
+                },
+              ]}
+            >
+               {mainText}
+            </Text>
+          </Popup>
+        )}
       {isEdit && (
         <TouchableOpacity
           style={styles.circle}
@@ -145,6 +184,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const userType = useGetLoggedInUserType();
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
+
   React.useEffect(() => {
     if (toast) {
       setTimeout(() => setToast(false), 5000);
@@ -509,10 +549,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     {itemsList
                       .slice(0, maxLimit)
                       .map((item) =>
-                        getTag(item[key], truncate, theme?.enableEdit)
+                        getTag(item[key], truncate, theme?.enableEdit, false, () => null, theme)
                       )}
                   </View>
-                  {itemsList.length > 8 && (
+                  {itemsList.length > maxLimit && (
                     <TouchableOpacity
                       onPress={() => {
                         setSelectedDivisionId(
@@ -690,7 +730,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             '-'
           ) : item.userType === UserType.CFA ? (
             <View style={styles.container3}>
-              {renderItems(item.cfas, item, 'supplierName', 20, 4)}
+              {renderItems(item.cfas, item, 'supplierName', 20, 3)}
             </View>
           ) : (
             <View style={styles.container3}>
@@ -727,10 +767,11 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         open={modal}
         setToast={setToast}
         setToastMessage={setToastMessage}
-        onClose={() => setModal(false)}
+        onClose={() => {setModal(false); setActionType(ActionType.NONE);}}
         teamMember={selectedTeamMember}
         selectedTab={selectedTab}
         setSelectedTab={setSelectedTab}
+        actionType={actionType}
       />
       <Toast
         open={toastMessage?.message?.length > 0 && toast}
@@ -772,6 +813,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 185,
   },
+
   subContainer: {
     flexDirection: 'row',
     height: 35,
