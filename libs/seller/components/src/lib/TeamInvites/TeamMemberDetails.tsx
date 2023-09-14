@@ -31,13 +31,14 @@ import {
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import SelectDropDown from '../Settings/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';
-import _ from 'lodash';
+import _, { stubFalse } from 'lodash';
 import Icon from 'react-native-easy-icon';
 interface TeamMembersDetails {
   teamMember: TeamMember;
   closeDrawer: () => void;
   setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
   setToast: (val: boolean) => void;
+  actionType: string;
 }
 interface TeamDetails {
   fullName: string;
@@ -56,6 +57,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   closeDrawer,
   setToastMessage,
   setToast,
+  actionType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -64,10 +66,10 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const [getRoles, rolesResponse] = useLazyGetRolesAndPermissionsQuery();
   const [updateEmail, updateEmailResponse] = useUpdateTeamEmailMutation();
   const [updateMobile, updateMobileResponse] = useUpdateTeamMobileMutation();
-  const [isEdit, setIsEdit] = useState(false);
   const [saveActive, setSaveActive] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [roles, setRoles] = useState<string[]>();
+  const [isEdit, setIsEdit] = useState(actionType ?? false)
   const workspace = useAppSelector(getWorkspace);
   const [emailTimeId, setEmailTimeId] = useState<NodeJS.Timeout>();
   const [phoneTimeId, setPhoneTimeId] = useState<NodeJS.Timeout>();
@@ -387,6 +389,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             </Text>
             <SelectDropDown
               data={userRoleOptions}
+              isEditTM={isEdit}
               title=""
               containerStyles={[
                 styles.selectContainerStyle,

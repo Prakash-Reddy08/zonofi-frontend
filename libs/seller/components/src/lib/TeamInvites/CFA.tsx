@@ -88,6 +88,21 @@ export const CFA: React.FC<CFAProps> = ({
     setSelectedCFAS(selectedCFAS?.filter((x) => x !== id));
   };
 
+  const setDropDown = (clear, list) => {
+    const dropDownList =
+      searchInput.length > 0 && !clear
+        ? CFAResponse?.data?.cfas
+            ?.filter((x) =>
+              x.supplierName?.toLowerCase().includes(searchInput.toLowerCase())
+            )
+            .map((y) => y?.supplierName)
+        : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
+    const names = clear
+      ? list?.map((x) => x.supplierName)
+      : CFA_?.map((y) => y.supplierName);
+    setCFAList(dropDownList?.map((y) => y).filter((y) => !names.includes(y)));
+  };
+
   return (
     <View style={styles.container}>
       <View style={{ width: '100%' }}>
@@ -118,8 +133,12 @@ export const CFA: React.FC<CFAProps> = ({
             }}
           >
             {CFA_.map((item) =>
-              getTag(item.supplierName, 18, theme?.enableEdit, isEdit, () =>
-                onDeleteCFA(item?.id)
+              getTag(
+                item?.supplierName,
+                item?.supplierName?.length,
+                theme?.enableEdit,
+                isEdit,
+                () => onDeleteCFA(item?.id)
               )
             )}
           </View>
@@ -136,24 +155,12 @@ export const CFA: React.FC<CFAProps> = ({
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               showDropdown={CFADropDownShown}
               setShowDropdown={setCFADropDownShown}
-              selectedValue={
-                searchInput?.length > 0 ? searchInput : selectedCFA
-              }
+              selectedValue={searchInput?.length > 0 ? searchInput : ''}
               multiOption
               searchText={(x: string) => {
                 setSearchInput(x);
                 setSelectedCFA(x);
-                const CFAList = CFAResponse?.data?.cfas
-                  ?.filter((x) =>
-                    x?.supplierName
-                      ?.toLowerCase()
-                      .includes(searchInput.toLowerCase())
-                  )
-                  .map((y) => y?.supplierName);
-                const CFANames = CFA_?.map((x) => x?.supplierName);
-                setCFAList(
-                  CFAList?.map((y) => y).filter((y) => !CFANames.includes(y))
-                );
+                setDropDown(false, []);
               }}
               labelStyles={{
                 color: '#BFC0C2',
@@ -172,6 +179,8 @@ export const CFA: React.FC<CFAProps> = ({
                 setCFAList(
                   CFAList?.map((y) => y).filter((y) => !CFANames.includes(y))
                 );
+                const list = [...CFA_, { id: CFA?.id, supplierName: v }];
+                setDropDown(true, list);
                 setSelectedCFAS(
                   [...selectedCFAS, CFA.id].filter(
                     (each, index, array) => array.indexOf(each) === index

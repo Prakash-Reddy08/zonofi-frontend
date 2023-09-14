@@ -26,6 +26,14 @@ export interface TeamMemberDetailsDrawerProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
   setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
   setToast: (val: boolean) => void;
+  actionType: string;
+}
+
+enum ActionType {
+  SUSPEND_ACCESS = 'Suspend Access',
+  EDIT_DETAILS = 'Edit Details',
+  DELETE_USER = 'Delete User',
+  NONE = '',
 }
 
 export const TeamMemberDetailsDrawer: React.FC<
@@ -38,6 +46,7 @@ export const TeamMemberDetailsDrawer: React.FC<
   setSelectedTab,
   setToastMessage,
   setToast,
+  actionType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -63,6 +72,7 @@ export const TeamMemberDetailsDrawer: React.FC<
           teamMember={teamMember}
           setToastMessage={setToastMessage}
           setToast={setToast}
+          actionType={actionType}
           closeDrawer={() => {
             closeDrawer();
           }}

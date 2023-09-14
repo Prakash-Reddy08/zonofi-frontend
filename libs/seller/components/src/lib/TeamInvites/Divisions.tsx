@@ -89,6 +89,23 @@ export const Divisions: React.FC<DivisionsProps> = ({
     setSelectedDivisions(selectedDivisions?.filter((x) => x !== id));
   };
 
+  const setDropDown = (clear, list) => {
+    const dropDownList =
+      searchInput.length > 0 && !clear
+        ? divisionsResponse?.data?.divisions
+            ?.filter((x) =>
+              x.name?.toLowerCase().includes(searchInput.toLowerCase())
+            )
+            .map((y) => y?.name)
+        : divisionsResponse?.data?.divisions?.map((y) => y.name);
+    const names = clear
+      ? list?.map((x) => x.name)
+      : divisions_?.map((y) => y.name);
+    setDivisionsList(
+      dropDownList?.map((y) => y).filter((y) => !names.includes(y))
+    );
+  };
+
   return (
     <View style={styles.container}>
       <View style={{ width: '100%' }}>
@@ -101,7 +118,7 @@ export const Divisions: React.FC<DivisionsProps> = ({
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
         >
-        Select Divisions
+          Select Divisions
         </Text>
         <View
           style={[
@@ -137,31 +154,18 @@ export const Divisions: React.FC<DivisionsProps> = ({
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               showDropdown={divisionsDropDownShown}
               setShowDropdown={setDivisionsDropDownShown}
-              selectedValue={
-                searchInput?.length > 0 ? searchInput : selectedDivision
-              }
+              selectedValue={searchInput?.length > 0 ? searchInput : ''}
               multiOption
               searchText={(x: string) => {
                 setSearchInput(x);
                 setSelectedDivision(x);
-                const divisionsList = divisionsResponse?.data?.divisions
-                  ?.filter((x) =>
-                    x?.name?.toLowerCase().includes(searchInput.toLowerCase())
-                  )
-                  .map((y) => y?.name);
-                const divisionNames = divisions_?.map((x) => x.name);
-                setDivisionsList(
-                  divisionsList
-                    ?.map((y) => y)
-                    .filter((y) => !divisionNames.includes(y))
-                );
+                setDropDown(false, []);
               }}
               labelStyles={{
                 color: '#BFC0C2',
                 zIndex: -1,
               }}
               changeSelected={(v: string) => {
-                
                 setSelectedDivision(v);
                 const division = divisionsResponse?.data?.divisions?.find(
                   (x) => x.name === v
@@ -170,12 +174,8 @@ export const Divisions: React.FC<DivisionsProps> = ({
                 if (!isValueIncludes) {
                   setDivisions([...divisions_, { id: division?.id, name: v }]);
                 }
-                const divisionNames = divisions_?.map((x) => x.name);
-                setDivisionsList(
-                  divisionsList
-                    ?.map((y) => y)
-                    .filter((y) => !divisionNames.includes(y))
-                );
+                const list = [...divisions_, { id: division?.id, name: v }];
+                setDropDown(true, list);
                 setSelectedDivisions(
                   [...selectedDivisions, division.id].filter(
                     (each, index, array) => array.indexOf(each) === index

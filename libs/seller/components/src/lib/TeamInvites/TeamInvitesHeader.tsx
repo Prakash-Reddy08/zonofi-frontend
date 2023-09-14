@@ -315,30 +315,34 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     selectedItems,
     setSelectedItems
   ) => {
-    const dropDownList =
-    type === 'Division'
-      ? searchInput.length > 0
-        ? divisionsResponse?.data?.divisions
-            ?.filter((x) =>
-              x.name?.toLowerCase().includes(searchInput.toLowerCase())
-            )
-            .map((y) => y?.name)
-        : divisionsResponse?.data?.divisions?.map((y) => y.name)
-      : searchInput.length > 0
-      ? CFAResponse?.data?.cfas
-          ?.filter((x) =>
-            x.supplierName?.toLowerCase().includes(searchInput.toLowerCase())
-          )
-          .map((y) => y?.supplierName)
-      : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
-    const setDropDown = () => {
+    const setDropDown = (clear, list) => {
+      const dropDownList =
+        type === 'Division'
+          ? searchInput.length > 0 && !clear
+            ? divisionsResponse?.data?.divisions
+                ?.filter((x) =>
+                  x.name?.toLowerCase().includes(searchInput.toLowerCase())
+                )
+                .map((y) => y?.name)
+            : divisionsResponse?.data?.divisions?.map((y) => y.name)
+          : searchInput.length > 0 && !clear
+          ? CFAResponse?.data?.cfas
+              ?.filter((x) =>
+                x.supplierName
+                  ?.toLowerCase()
+                  .includes(searchInput.toLowerCase())
+              )
+              .map((y) => y?.supplierName)
+          : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
+      const names = clear
+        ? list?.map((x) => x[key])
+        : itemList?.map((x) => x[key]);
 
-     const names = itemList?.map((x) => x[key]);
-     setDropDownList(
-      dropDownList?.map((y) => y).filter((y) => !names.includes(y))
-    );   
-    }
-    
+      setDropDownList(
+        dropDownList?.map((y) => y).filter((y) => !names.includes(y))
+      );
+    };
+
     return (
       <View style={[styles.border, { borderColor: '#29346280' }]}>
         <Text
@@ -404,7 +408,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           searchText={(x: string) => {
             setSearchInput(x);
             setSelectedItem(x);
-            setDropDown()
+            setDropDown(false, []);
           }}
           labelStyles={{
             marginTop: -46,
@@ -422,13 +426,14 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             if (!isValueIncludes) {
               setItemList([...itemList, { id: item?.id, [key]: v }]);
             }
-            setDropDown()
             setSelectedItems(
               [...selectedItems, item.id].filter(
                 (each, index, array) => array.indexOf(each) === index
               )
             );
+            const list = [...itemList, { id: item?.id, [key]: v }];
             setSearchInput('');
+            setDropDown(true, list);
           }}
           onOpen={() => setPopupActive(false)}
         />
@@ -469,7 +474,11 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           Share the below credentials with your team member to access the
           PharmConnect.
         </Text>
-        {renderContent('Login URL', 'https://app-qa.beta.pharmconnect.com', true)}
+        {renderContent(
+          'Login URL',
+          'https://app-qa.beta.pharmconnect.com',
+          true
+        )}
         {renderContent(
           'Mobile Number (Login Id)',
           teamDetails.mobileNumber,
@@ -763,6 +772,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 styles.selectContainerStyle,
                 { marginTop: 20, marginRight: 18 },
               ]}
+              isEditTM
               disabled={false}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               showDropdown={roleDropDownShown}
