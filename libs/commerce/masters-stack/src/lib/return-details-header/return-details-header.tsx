@@ -32,6 +32,7 @@ import {
   FetchReturnOrderDetailsResponse,
   updateSelectedCustomerDetails,
   getNavigateFunctions,
+  CreateReturnRequest,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
@@ -60,6 +61,11 @@ export interface ReturnDetailsHeaderProps {
   userType?: string;
   skuCount?: number;
   getReturnDetails?: () => void;
+  lrNumber: string;
+  lrDate: string;
+  noOfBoxes: number;
+  vehicleDetails: string;
+  goodsReceivedDate: string
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -79,6 +85,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   updateLines,
   userType,
   getReturnDetails,
+  lrDate,
+  lrNumber,
+  noOfBoxes,
+  vehicleDetails,
+  goodsReceivedDate
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -192,6 +203,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       status: status,
       returnOrderId: returnId,
       lines: allLines,
+      lrNumber: lrNumber,
+      lrDate: lrDate,
+      noOfBoxes: noOfBoxes,
+      vehicleDetails: vehicleDetails,
+      goodsReceivedDate: goodsReceivedDate
     });
   };
 
@@ -222,13 +238,18 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     });
     const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
-    let payload: any = {
+    let payload: CreateReturnRequest = {
       sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
       importSource: importSource,
       orderPlacedAt: moment().format('YYYY/MM/DD'),
       lines: [...newLines, ...oldLines],
       headDivisionId: headDivisionId,
+      lrNumber: lrNumber,
+      lrDate: lrDate,
+      noOfBoxes: noOfBoxes,
+      vehicleDetails: vehicleDetails,
+      goodsReceivedDate: goodsReceivedDate
     };
     if (selectedPrincipal?.type === 'P' && !isCfa) {
       payload = { ...payload, cfaId: cfaId };

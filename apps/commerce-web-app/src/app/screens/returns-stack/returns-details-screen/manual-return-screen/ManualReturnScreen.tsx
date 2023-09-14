@@ -39,7 +39,10 @@ import {
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
 
 interface ManualReturnScreenProps {
@@ -71,6 +74,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const createColumnConfig = UseTableConfigSelector('ManualReturn');
   const submitColumnConfig = UseTableConfigSelector('DraftReturn');
 
+  const isCFA = useGetLoggedInUserType() === 'cfa';
   const searchKeyList = useAppSelector(getSearchKeyList);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [search] = useBatchSearchMutation();
@@ -83,12 +87,13 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
-  const [showLRModal, setShowLRModal] = useState(true);
+  const [showLRModal, setShowLRModal] = useState(false);
   const [LRDetails, setLRDetails] = useState({
-    lrNumber: '',
-    lrDate: '',
-    noOfBoxes: '',
-    vehicleDetails: '',
+    lrNumber: returnDetails?.lrNumber,
+    lrDate: returnDetails?.lrDate,
+    noOfBoxes: returnDetails?.noOfBoxes,
+    vehicleDetails: returnDetails?.vehicleDetails,
+    goodsReceivedDate: returnDetails?.goodsReceivedDate,
   });
 
   const customerId = useMemo(
@@ -486,23 +491,40 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     );
   };
 
+  const saveLRDetails = () => {
+    console.log({ ...LRDetails });
+    updateDetails({
+      lrNumber: LRDetails.lrNumber,
+      lrDate: LRDetails.lrDate,
+      noOfBoxes: Number(LRDetails.noOfBoxes),
+      vehicleDetails: LRDetails.vehicleDetails,
+      goodsReceivedDate: LRDetails.goodsReceivedDate,
+    });
+    setShowLRModal(false);
+  };
+
   const renderInput = (
     heading: string,
     value: string | number,
-    width: string,
     type: string
   ) => {
     return (
-      <View style={[{ width: width }]}>
+      <View style={[{ flex: 1, marginRight: 10 }]}>
         <InputField
           label={heading}
           initialValue={value?.toString()}
+          borderRadius={10}
           textStyle={{
             fontSize: 15,
           }}
           name={type}
           onChangeText={(text, name) => {
-            console.log(text, name);
+            if (
+              type === 'vehicleDetails' &&
+              LRDetails.vehicleDetails?.length > 120
+            ) {
+              return;
+            }
             setLRDetails((prevState) => {
               return {
                 ...prevState,
@@ -510,14 +532,14 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               };
             });
           }}
+          multiline={type === 'vehicleDetails'}
+          numberOfLines={type === 'vehicleDetails' && 3}
         />
       </View>
     );
   };
 
-  console.log({ ...LRDetails });
-
-  const lrDetailsCard = () => {
+  const LRDetailsCard = () => {
     return (
       <View>
         <View style={styles.message}>
@@ -530,27 +552,26 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         </View>
         <View style={styles.details}>
           <View style={styles.detailsRow1}>
-            {renderInput(
-              'LR Number*',
-              returnDetails?.lrNumber,
-              '48%',
-              'lrNumber'
-            )}
-            {renderInput('LR Date*', returnDetails?.lrDate, '48%', 'lrDate')}
+            {renderInput('LR Number*', returnDetails?.lrNumber, 'lrNumber')}
+            {renderInput('LR Date*', returnDetails?.lrDate, 'lrDate')}
           </View>
           <View style={styles.detailsRow2}>
             {renderInput(
-              'No. of Boxes',
+              'No. of Boxes*',
               returnDetails?.noOfBoxes,
-              '50%',
               'noOfBoxes'
             )}
+            {isCFA &&
+              renderInput(
+                'Goods Received Date*',
+                returnDetails?.goodsReceivedDate,
+                'goodsReceivedDate'
+              )}
           </View>
           <View style={styles.detailsRow3}>
             {renderInput(
               'Vehicle Details',
               returnDetails?.vehicleDetails,
-              '100%',
               'vehicleDetails'
             )}
           </View>
@@ -559,10 +580,11 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         <Button
           variant="gradient"
           text={'Save'}
-          onPress={() => {}}
+          onPress={saveLRDetails}
+          disabled={!LRDetails?.lrNumber?.length}
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
-            // styles.buttonText,
+            styles.buttonText,
             {
               ...theme.fontConfig.bold,
               color: colors.white.color,
@@ -594,6 +616,11 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         updateLines={updateLines}
         userType={returnDetails?.userType}
         getReturnDetails={getReturnDetails}
+        lrDate={returnDetails?.lrDate}
+        lrNumber={returnDetails?.lrNumber}
+        noOfBoxes={returnDetails?.noOfBoxes}
+        vehicleDetails={returnDetails?.vehicleDetails}
+        goodsReceivedDate={returnDetails?.goodsReceivedDate}
       />
       <ReturnDetailsSummary
         isEdit={isEdit}
@@ -703,7 +730,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       <Modal
         open={showLRModal}
         onClickClose={() => setShowLRModal(false)}
-        modalContent={lrDetailsCard()}
+        modalContent={LRDetailsCard()}
         customModalStyle={{
           paddingHorizontal: '4rem',
           paddingVertical: '3rem',
@@ -767,5 +794,8 @@ const styles = StyleSheet.create({
     minHeight: 40,
     marginBottom: 16,
     justifyContent: 'space-between',
+  },
+  buttonText: {
+    fontSize: 16,
   },
 });

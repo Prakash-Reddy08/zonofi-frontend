@@ -176,6 +176,11 @@ export const OtherReturnDetailsScreen: React.FC<
         updateDetails={updateDetails}
         updateLines={updateLines}
         userType={returnDetails?.userType}
+        lrDate={returnDetails?.lrDate}
+        lrNumber={returnDetails?.lrNumber}
+        noOfBoxes={returnDetails?.noOfBoxes}
+        vehicleDetails={returnDetails?.vehicleDetails}
+        goodsReceivedDate={returnDetails?.goodsReceivedDate}
       />
       <ReturnDetailsSummary
         isEdit={isEdit}
@@ -194,7 +199,8 @@ export const OtherReturnDetailsScreen: React.FC<
           lrNumber: returnDetails?.lrNumber,
           lrDate: returnDetails?.lrDate,
           noOfBoxes: returnDetails?.noOfBoxes,
-          vehicleDetails: returnDetails?.vehicleDetails
+          vehicleDetails: returnDetails?.vehicleDetails,
+          goodsReceivedDate: returnDetails?.goodsReceivedDate,
         }}
       />
       <LinearGradientCard

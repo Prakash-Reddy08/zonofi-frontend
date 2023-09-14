@@ -134,7 +134,7 @@ export interface CreateReturnRequest {
   headDivisionId?: string;
   lines: CreateReturnLine[];
   noOfBoxes?: number;
-  goodsReceivedDate?: Date;
+  goodsReceivedDate?: string;
   vehicleDetails?: string;
   lrNumber?: string;
   lrDate?: string;
@@ -308,7 +308,7 @@ export interface FetchReturnOrderDetailsResponse {
   erpOrderNumber?: string;
   custErpRONumber?: string;
   noOfBoxes?: number;
-  goodsReceivedDate?: Date;
+  goodsReceivedDate?: string;
   vehicleDetails?: string;
   lrNumber?: string;
   lrDate?: string;
@@ -341,7 +341,7 @@ export interface UpdateReturnRequest {
   returnOrderId: number;
   lines: UpdateReturnLine[];
   noOfBoxes?: number;
-  goodsReceivedDate?: Date;
+  goodsReceivedDate?: string;
   vehicleDetails?: string;
   lrNumber?: string;
   lrDate?: string;

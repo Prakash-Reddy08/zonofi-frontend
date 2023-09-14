@@ -23,10 +23,7 @@ import {
   useGetLoggedInUserType,
   useNavigateByUserType,
 } from '@zonofi/seller-utilities';
-import {
-  getSelectedFilterIds,
-  useComponentDidUpdate,
-} from '@zonofi/shared';
+import { getSelectedFilterIds, useComponentDidUpdate } from '@zonofi/shared';
 
 const getDefaultSortedLines = (
   lines: ReturnOrderLine[],
@@ -64,8 +61,7 @@ export const ReturnDetailScreen: React.FC = () => {
     useState<FetchReturnOrderDetailsResponse>();
   const [returnLines, setReturnLines] = useState<CreateReturnData[]>([]);
   const [eventType, setEventType] = useState('');
-  // const [isEdit, setIsEdit] = useState(_.isNaN(returnId));
-  const [isEdit, setIsEdit] = useState(true);
+  const [isEdit, setIsEdit] = useState(_.isNaN(returnId));
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('pts');
   const [isSearchShow, setIsSearchShow] = useState(false);
@@ -132,7 +128,7 @@ export const ReturnDetailScreen: React.FC = () => {
           listPrice: x?.unitPrice,
         },
         returnOrderCreditNote: {
-          ...x?.returnOrderCreditNote
+          ...x?.returnOrderCreditNote,
         },
         erpOrderNumber: x?.erpOrderNumber,
         productVariant: productVariant,

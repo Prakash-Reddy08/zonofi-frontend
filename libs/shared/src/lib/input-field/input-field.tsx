@@ -34,7 +34,10 @@ export interface InputFieldProps {
   isPadding?: boolean;
   IconComponent?: React.ReactNode;
   textStyle?: any;
+  borderRadius?: number,
   name?: string;
+  multiline?: boolean;
+  numberOfLines?: number;
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
@@ -60,7 +63,10 @@ export const InputField: React.FC<InputFieldProps> = ({
   isPadding = true,
   IconComponent,
   textStyle,
-  name
+  borderRadius,
+  name,
+  multiline,
+  numberOfLines
 }) => {
   const [text, setText] = useState(initialValue);
   const [focus, setFocus] = useState(!_.isEmpty(prefix));
@@ -139,6 +145,7 @@ export const InputField: React.FC<InputFieldProps> = ({
         }
         mode={editable ? 'outlined' : 'flat'}
         theme={{
+          roundness: borderRadius ? borderRadius : 8,
           colors: {
             primary: colors.indigo.opacity50,
             accent: colors.indigo.opacity50,
@@ -180,6 +187,8 @@ export const InputField: React.FC<InputFieldProps> = ({
         maxLength={maxLength}
         keyboardType={keyboardType}
         editable={editable}
+        multiline={multiline}
+        numberOfLines={numberOfLines}
       />
       {displayError && (
         <View style={[styles.errorsContainer, { width: width }]}>

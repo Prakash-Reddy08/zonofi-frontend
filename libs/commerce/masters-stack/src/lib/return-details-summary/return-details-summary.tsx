@@ -23,6 +23,7 @@ interface LRDetails {
   lrDate?: string;
   noOfBoxes?: number;
   vehicleDetails?: string;
+  goodsReceivedDate?: string;
 }
 
 interface Summary {
@@ -79,6 +80,27 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   const user = useGetLoggedInUserType();
   const isCfa = user === 'cfa';
   const isPrincipal = user === 'principal';
+
+  const displayData = (item: Summary, index: number) => {
+    return !_.isString(item.value) ? (
+      <DetailsItem
+        heading={item.heading}
+        list={item.value}
+        headingColor={theme.filter.text}
+        headingFont={theme.fontConfig.regular}
+      />
+    ) : (
+      <DetailsItem
+        heading={item.heading}
+        value={item.value}
+        headingColor={theme.filter.text}
+        underline={item.underline}
+        textColor={item.color}
+        headingFont={theme.fontConfig.regular}
+      />
+    );
+  };
+
   const summaryData: Summary[] = [
     {
       id: 'erpReturnNo',
@@ -109,11 +131,14 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       value: isEdit ? (
         lrDetails?.lrNumber ? (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text>{lrDetails?.lrNumber}</Text>
+            <Text style={{ ...theme.fontConfig.regular, fontSize: 16 }}>
+              {lrDetails?.lrNumber}
+            </Text>
             <TouchableOpacity
               onPress={() => setShowLRModal && setShowLRModal(true)}
               style={{
-                marginLeft: 3,
+                marginLeft: 6,
+                height: 12,
               }}
             >
               <CustomSvg
@@ -145,7 +170,9 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             ...theme.fontConfig.regular,
           }}
         >
-          <Text>{lrDetails?.lrNumber}</Text>
+          <Text style={{ ...theme.fontConfig.regular, fontSize: 16 }}>
+            {lrDetails?.lrNumber}
+          </Text>
           <CustomPopUp
             icon={
               <Icon
@@ -183,22 +210,117 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
                     {
                       ...theme.fontConfig.bold,
                       color: theme.filter.text,
+                      letterSpacing: 1,
+                      fontSize: 10,
+                      marginBottom: 10,
                     },
-                    { letterSpacing: 1, fontSize: 10 },
                   ]}
                 >
                   LR NUMBER & VEHICLE DETAILS
                 </Text>
-                <Text
+                <View
                   style={{
-                    ...theme.fontConfig.regular,
-                    color: theme.text.primary,
-                    fontSize: 16,
-                    paddingTop: 12,
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    marginBottom: 10,
                   }}
                 >
-                  {Strings.RETURN_GOODS_VALUE}
-                </Text>
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={[
+                        theme.fontConfig.bold,
+                        {
+                          color: theme.text.primary,
+                          paddingBottom: 4,
+                          fontSize: 12,
+                          opacity: 0.4,
+                        },
+                      ]}
+                    >
+                      LR Number
+                    </Text>
+                    <Text>{lrDetails?.lrNumber ?? '-'}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={[
+                        theme.fontConfig.bold,
+                        {
+                          color: theme.text.primary,
+                          paddingBottom: 4,
+                          fontSize: 12,
+                          opacity: 0.4,
+                        },
+                      ]}
+                    >
+                      LR Date
+                    </Text>
+                    <Text>{lrDetails?.lrDate ?? '-'}</Text>
+                  </View>
+                </View>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    marginBottom: 10,
+                  }}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={[
+                        theme.fontConfig.bold,
+                        {
+                          color: theme.text.primary,
+                          paddingBottom: 4,
+                          fontSize: 12,
+                          opacity: 0.4,
+                        },
+                      ]}
+                    >
+                      No. Of Boxes
+                    </Text>
+                    <Text>{lrDetails?.noOfBoxes ?? '-'}</Text>
+                  </View>
+                  {isCfa ? (
+                    <View style={{ flex: 1 }}>
+                      <Text
+                        style={[
+                          theme.fontConfig.bold,
+                          {
+                            color: theme.text.primary,
+                            paddingBottom: 4,
+                            fontSize: 12,
+                            opacity: 0.4,
+                            flexWrap: 'nowrap',
+                          },
+                        ]}
+                      >
+                        Goods Received Date
+                      </Text>
+                      <Text>{lrDetails?.goodsReceivedDate ?? '-'}</Text>
+                    </View>
+                  ) : null}
+                </View>
+                <View
+                  style={{
+                    marginBottom: 10,
+                  }}
+                >
+                  <Text
+                    style={[
+                      theme.fontConfig.bold,
+                      {
+                        color: theme.text.primary,
+                        paddingBottom: 4,
+                        fontSize: 12,
+                        opacity: 0.4,
+                      },
+                    ]}
+                  >
+                    Vehicle Details
+                  </Text>
+                  <Text>{lrDetails?.vehicleDetails ?? '-'}</Text>
+                </View>
               </View>
             }
           />
@@ -219,7 +341,9 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             ...theme.fontConfig.regular,
           }}
         >
-          <Text>{getFormattedAmount(returnAmt ?? 0)}</Text>
+          <Text style={{ ...theme.fontConfig.regular, fontSize: 16 }}>
+            {getFormattedAmount(returnAmt ?? 0)}
+          </Text>
           <CustomPopUp
             icon={
               <Icon
@@ -336,26 +460,6 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       ),
     },
   ];
-
-  const displayData = (item: Summary, index: number) => {
-    return !_.isString(item.value) ? (
-      <DetailsItem
-        heading={item.heading}
-        list={item.value}
-        headingColor={theme.filter.text}
-        headingFont={theme.fontConfig.regular}
-      />
-    ) : (
-      <DetailsItem
-        heading={item.heading}
-        value={item.value}
-        headingColor={theme.filter.text}
-        underline={item.underline}
-        textColor={item.color}
-        headingFont={theme.fontConfig.regular}
-      />
-    );
-  };
 
   return (
     <View
