@@ -63,7 +63,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             workspaceId: selectedPrincipal?.sellerId,
             orderId,
             fileName: refOrderNumber,
-            customerId: selectedCustomer?.id
+            customerId: selectedCustomer?.id || selectedPrincipal?.inviteId
           });
         }}
         id={0}
