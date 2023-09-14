@@ -167,7 +167,7 @@ export const CfaOrderScreen: React.FC = () => {
         poNo={!_.isEmpty(item?.poFile?.poNumber) ? item?.poFile?.poNumber : '-'}
         refOrderNumber={item?.orderMetaData?.refOrderNumber}
         status={item?.status}
-        coNo={'-'}
+        coNo={item?.erpOrderNumber ?? '-'}
         skuCount={item?.skucount}
         orderedAmt={item?.subTotalWithTaxAmount ?? '0'}
         invoiceNo={'-'}
