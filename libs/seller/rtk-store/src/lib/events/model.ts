@@ -144,6 +144,7 @@ export interface ClaimAddInfo {
   nonClaimedActivityCount: number;
   claimedActivityCount: number;
   invoiceRefNumber: any;
+  returnOrderNumber: string;
 }
 export interface ClientInfo {
   status: string;

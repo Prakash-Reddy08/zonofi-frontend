@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="33" height="33" viewBox="0 0 33 33">
+  <g id="Group_357281" data-name="Group 357281" transform="translate(-27.5 -174.5)">
+    <rect id="Rectangle_113388" data-name="Rectangle 113388" width="32" height="32" rx="8" transform="translate(28 175)" fill="#dfe0e0" stroke="rgba(0,0,0,0)" stroke-width="1"/>
+    <g id="Group_32" data-name="Group 32" transform="translate(22 26)" opacity="0.87">
+      <rect id="Rectangle_111825" data-name="Rectangle 111825" width="24" height="24" transform="translate(10 153)" fill="#4f9e52" opacity="0"/>
+      <path id="icons8-edit_row" d="M12.363,5a1.71,1.71,0,0,0-.3.028,1.686,1.686,0,0,0-.888.485L6.883,9.8a1.094,1.094,0,0,0-.276.467l-.571,1.993A.552.552,0,0,0,6,12.479.539.539,0,0,0,6.52,13a.554.554,0,0,0,.217-.036l1.993-.571a1.09,1.09,0,0,0,.467-.276l4.291-4.29a1.686,1.686,0,0,0,.485-.888,1.744,1.744,0,0,0,.027-.3A1.638,1.638,0,0,0,12.363,5ZM4,8.273a2,2,0,0,0-2,2v4a2,2,0,0,0,2,2H16a2,2,0,0,0,2-2v-4a2,2,0,0,0-2-2H14.061c-.021.022-.038.047-.06.068L12.979,9.364H16a.91.91,0,0,1,.909.909v4a.91.91,0,0,1-.909.909H4a.91.91,0,0,1-.909-.909v-4A.91.91,0,0,1,4,9.364H6.3c.022-.025.042-.051.066-.075L7.385,8.273Z" transform="translate(12 154)" fill="#808285"/>
+    </g>
+  </g>
+</svg>

@@ -221,5 +221,18 @@
   "VIEW_DETS": "View Details",
   "HIDE_DETS": "Hide Details",
   "CHECK_OUT": "Check Out",
-  "DAY_AND_TIME_DATE_FORMAT": "DD/MM/YYYY, hh:mm A"
+  "DAY_AND_TIME_DATE_FORMAT": "DD/MM/YYYY, hh:mm A",
+  "X_SUCCESS_CREATED": "X has been successfully created!",
+  "X_ADDING_ITEMS": "X has items being added",
+  "X_SUCCESS_SHIPPED": "X has been successfully shipped",
+  "X_CANCELLED": "Oh! The X has been cancelled",
+  "X_CONFIRMED":"Congratualtions! The X has been confirmed",
+  "X_BILLED": "The X has been processed & billed",
+  "X_AWAIT_CFA": "The X is waiting for approval from the CFA",
+  "X_SUBMIT_SALES": "The X has been submitted by the sales team",
+  "X_SUBMIT_CUSTOMER": "The X has been submitted by the customer",
+  "X_APPROVED": "Congratulations! The X has been successfully approved!",
+  "RETURNS_INVOICE": "The invoice has been generated",
+  "REUTRNS_REJECTED": "Oh! The Return has been rejected",
+  "RETURNS_INREVIEW": "The Return is in review"
 }

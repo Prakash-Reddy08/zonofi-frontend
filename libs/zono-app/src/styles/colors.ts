@@ -19,6 +19,7 @@ export const colors = {
     tangerineOpacity10: '#F089431A',
     tangerine15Opacity: 'rgba(240, 137, 67, 0.15)',
     cashyGreen: '#6BBE4D',
+    lightGreen: 'rgba(77, 207, 156, 0.2)',
     metallicSunburst: '#9C8743',
     metallicSunburstOpacity20: '#9C874333',
     persianIndigo: '#24118A',

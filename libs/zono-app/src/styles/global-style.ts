@@ -416,6 +416,10 @@ export const globalStyles = StyleSheet.create({
     borderWidth: 1,
   },
   /*  ---  Fonts --- */
+  poppinRegular8: {
+    ...fonts.poppinsRegular,
+    fontSize: 8,
+  },
   poppinRegular10: {
     ...fonts.poppinsRegular,
     fontSize: 10,
@@ -456,6 +460,10 @@ export const globalStyles = StyleSheet.create({
     ...fonts.poppinsMedium,
     fontSize: 16,
   },
+  poppinSemiBold13: {
+    fontSize: 13,
+    ...fonts.poppinsSemiBold,
+  },
   poppinSemiBold14: {
     fontSize: 14,
     ...fonts.poppinsSemiBold,
@@ -469,7 +477,7 @@ export const globalStyles = StyleSheet.create({
     ...fonts.poppinsSemiBold,
   },
   poppinSemiBold12: {
-    fontSize: 10,
+    fontSize: 12,
     ...fonts.poppinsSemiBold,
   },
   poppinSemiBold16: {

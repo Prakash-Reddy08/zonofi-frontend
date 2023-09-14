@@ -143,3 +143,32 @@ export enum PoFileTemplateStatus {
   MAPPED = 'MAPPED',
   ORDER_CREATED = 'ORDER_CREATED',
 }
+
+export enum OrderStatus {
+  CREATED = 'Created',
+  ADDING_ITEMS = 'AddingItems',
+  ARRANGING_PAYMENT = 'ArrangingPayment',
+  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
+  PAYMENT_SETTLED = 'PaymentSettled',
+  PARTIALLY_SHIPPED = 'PartiallyShipped',
+  SHIPPED = 'Shipped',
+  PARTIALLY_DELIVERED = 'PartiallyDelivered',
+  MODIFYING = 'Modifying',
+  ARRANGING_ADDITIONAL_PAYMENT = 'ArrangingAdditionalPayment',
+  CANCELLED = 'Cancelled',
+  CONFIRMED = 'Confirmed',
+  BILLED = 'Billed',
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+  SUBMITTED_BY_SALES = 'SubmittedBySales',
+  APPROVED = 'Approved',
+  SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
+}
+
+export enum ClaimStatus {
+  APPROVED = 'Approved',
+  CONFIRMED = 'Confirmed',
+  INVOICE = 'Invoice',
+  SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
+  REJECTED = 'Rejected',
+  IN_REVIEW = 'InReview',
+}

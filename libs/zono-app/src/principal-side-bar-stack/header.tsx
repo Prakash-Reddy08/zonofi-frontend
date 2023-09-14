@@ -17,6 +17,7 @@ export const PrincipalSideBarStackHeader: React.FC<
   PrincipalSideBarStackHeaderProps
 > = ({ openDrawer, navigateToFeeds }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+
   return (
     <SafeAreaView
       style={[
