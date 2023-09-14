@@ -48,7 +48,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
           headingFont ?? theme.fontConfig.bold,
           {
             color: headingColor ?? theme.text.primary,
-            paddingBottom: padding ? 0 : 6,
+            paddingBottom: padding ? 0 : 4,
             fontSize: headingFontSize ?? 12,
           },
           _.isUndefined(headingColor) && { opacity: 0.4 },

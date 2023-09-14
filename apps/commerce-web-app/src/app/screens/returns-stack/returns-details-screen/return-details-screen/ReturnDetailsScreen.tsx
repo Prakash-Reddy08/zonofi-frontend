@@ -64,7 +64,8 @@ export const ReturnDetailScreen: React.FC = () => {
     useState<FetchReturnOrderDetailsResponse>();
   const [returnLines, setReturnLines] = useState<CreateReturnData[]>([]);
   const [eventType, setEventType] = useState('');
-  const [isEdit, setIsEdit] = useState(_.isNaN(returnId));
+  // const [isEdit, setIsEdit] = useState(_.isNaN(returnId));
+  const [isEdit, setIsEdit] = useState(true);
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('pts');
   const [isSearchShow, setIsSearchShow] = useState(false);

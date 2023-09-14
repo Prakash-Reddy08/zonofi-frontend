@@ -307,6 +307,11 @@ export interface FetchReturnOrderDetailsResponse {
   headDivisionName?: string;
   erpOrderNumber?: string;
   custErpRONumber?: string;
+  noOfBoxes?: number;
+  goodsReceivedDate?: Date;
+  vehicleDetails?: string;
+  lrNumber?: string;
+  lrDate?: string;
 }
 
 export interface ReturnInvoiceLineSummary {

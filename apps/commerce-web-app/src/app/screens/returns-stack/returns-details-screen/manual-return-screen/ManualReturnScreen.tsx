@@ -34,6 +34,7 @@ import {
   ErrorVariants,
   Modal,
   Button,
+  InputField,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -82,7 +83,13 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
-  const [showLRModal, setShowLRModal] = useState(false);
+  const [showLRModal, setShowLRModal] = useState(true);
+  const [LRDetails, setLRDetails] = useState({
+    lrNumber: '',
+    lrDate: '',
+    noOfBoxes: '',
+    vehicleDetails: '',
+  });
 
   const customerId = useMemo(
     () =>
@@ -479,34 +486,36 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     );
   };
 
-  const renderInput = (heading: string, value: string, width: string) => {
+  const renderInput = (
+    heading: string,
+    value: string | number,
+    width: string,
+    type: string
+  ) => {
     return (
-      <View
-        style={[
-          // styles.detailsItem,
-          { width: width },
-        ]}
-      >
-        <Text
-          style={[
-            // styles.detailsHeading,
-            { color: colors.eerieBlack.opacity40 },
-            { ...theme.fontConfig.bold },
-          ]}
-        >
-          {heading?.length !== 0 ? heading : '-'}
-        </Text>
-        <Text
-          style={[
-            // styles.detailsInfo,
-            { ...theme.fontConfig.semiBold },
-          ]}
-        >
-          {value?.length !== 0 ? value : '-'}
-        </Text>
+      <View style={[{ width: width }]}>
+        <InputField
+          label={heading}
+          initialValue={value?.toString()}
+          textStyle={{
+            fontSize: 15,
+          }}
+          name={type}
+          onChangeText={(text, name) => {
+            console.log(text, name);
+            setLRDetails((prevState) => {
+              return {
+                ...prevState,
+                [name]: text,
+              };
+            });
+          }}
+        />
       </View>
     );
   };
+
+  console.log({ ...LRDetails });
 
   const lrDetailsCard = () => {
     return (
@@ -521,20 +530,35 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         </View>
         <View style={styles.details}>
           <View style={styles.detailsRow1}>
-            {renderInput('LR Number', '', '48%')}
-            {renderInput('LR Date', '', '48%')}
+            {renderInput(
+              'LR Number*',
+              returnDetails?.lrNumber,
+              '48%',
+              'lrNumber'
+            )}
+            {renderInput('LR Date*', returnDetails?.lrDate, '48%', 'lrDate')}
           </View>
           <View style={styles.detailsRow2}>
-            {renderInput('No. of Boxes', '', '50%')}
+            {renderInput(
+              'No. of Boxes',
+              returnDetails?.noOfBoxes,
+              '50%',
+              'noOfBoxes'
+            )}
           </View>
           <View style={styles.detailsRow3}>
-            {renderInput('Vehicle Details', '' + '', '100%')}
+            {renderInput(
+              'Vehicle Details',
+              returnDetails?.vehicleDetails,
+              '100%',
+              'vehicleDetails'
+            )}
           </View>
         </View>
 
         <Button
           variant="gradient"
-          text={'Save '}
+          text={'Save'}
           onPress={() => {}}
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
@@ -608,6 +632,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           returnDetails?.headDivisionName || selectedHeadDivison?.name || '-'
         }
         setShowLRModal={setShowLRModal}
+        lrDetails={{
+          lrNumber: returnDetails?.lrNumber,
+          lrDate: returnDetails?.lrDate,
+          noOfBoxes: returnDetails?.noOfBoxes,
+          vehicleDetails: returnDetails?.vehicleDetails,
+        }}
       />
       <LinearGradientCard cardStyle={styles.cardContainer}>
         <View style={{ paddingHorizontal: 20 }}>
@@ -674,7 +704,10 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         open={showLRModal}
         onClickClose={() => setShowLRModal(false)}
         modalContent={lrDetailsCard()}
-        customModalStyle={{}}
+        customModalStyle={{
+          paddingHorizontal: '4rem',
+          paddingVertical: '3rem',
+        }}
       />
     </View>
   );
@@ -707,11 +740,11 @@ const styles = StyleSheet.create({
   },
   message: {},
   messageTitle: {
-    fontSize: 20,
+    fontSize: 22,
     marginBottom: 10,
   },
   messageDesc: {
-    fontSize: 14,
+    fontSize: 15,
   },
   details: {
     marginVertical: '2rem',
@@ -720,17 +753,19 @@ const styles = StyleSheet.create({
   detailsRow1: {
     flexDirection: 'row',
     width: '100%',
-    marginBottom: '2rem',
+    marginBottom: 10,
+    justifyContent: 'space-between',
   },
   detailsRow2: {
     flexDirection: 'row',
     width: '100%',
-    marginBottom: '2rem',
+    marginBottom: 10,
   },
   detailsRow3: {
     flexDirection: 'row',
     width: '100%',
     minHeight: 40,
-    marginBottom: '1rem',
+    marginBottom: 16,
+    justifyContent: 'space-between',
   },
 });

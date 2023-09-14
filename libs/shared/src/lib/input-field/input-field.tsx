@@ -20,7 +20,7 @@ export interface InputFieldProps {
   keyboardType?: InputKeyboardType;
   disabled?: boolean;
   pasteDisabled?: boolean;
-  onChangeText?: (text: string) => void;
+  onChangeText?: (text: string, name?: string) => void;
   onValidate?: (isValid: boolean, text: string) => void;
   mask?: TextInputMaskOptionProp;
   maskType?: string;
@@ -34,6 +34,7 @@ export interface InputFieldProps {
   isPadding?: boolean;
   IconComponent?: React.ReactNode;
   textStyle?: any;
+  name?: string;
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
@@ -58,7 +59,8 @@ export const InputField: React.FC<InputFieldProps> = ({
   labelStyle = {},
   isPadding = true,
   IconComponent,
-  textStyle
+  textStyle,
+  name
 }) => {
   const [text, setText] = useState(initialValue);
   const [focus, setFocus] = useState(!_.isEmpty(prefix));
@@ -114,7 +116,7 @@ export const InputField: React.FC<InputFieldProps> = ({
         value={text}
         onChangeText={(text) => {
           if (!_.isUndefined(onChangeText)) {
-            onChangeText(text);
+            onChangeText(text, name);
           }
           checkValue(
             text,

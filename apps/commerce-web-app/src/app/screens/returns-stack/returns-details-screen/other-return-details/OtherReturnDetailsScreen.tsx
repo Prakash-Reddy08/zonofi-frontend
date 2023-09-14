@@ -190,6 +190,12 @@ export const OtherReturnDetailsScreen: React.FC<
         returnAmt={returnDetails?.grossTotal}
         source={returnDetails?.importSource}
         headDivisionName={returnDetails?.headDivisionName}
+        lrDetails={{
+          lrNumber: returnDetails?.lrNumber,
+          lrDate: returnDetails?.lrDate,
+          noOfBoxes: returnDetails?.noOfBoxes,
+          vehicleDetails: returnDetails?.vehicleDetails
+        }}
       />
       <LinearGradientCard
         cardStyle={{
