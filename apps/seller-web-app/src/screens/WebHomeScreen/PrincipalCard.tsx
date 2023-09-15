@@ -118,7 +118,7 @@ export const PrincipalCard: React.FC<Props> = ({
     () => summaryResponse.data?.customers?.[0]?.closingBalance ?? 0,
     [summaryResponse]
   );
-
+  const [isPrincipalHover, setIsPrincipalHover] = useState(false);
   useEffect(() => {
     fetchListCart({
       workspaceId: principal.principalWorkspaceId ?? '',
@@ -373,15 +373,23 @@ export const PrincipalCard: React.FC<Props> = ({
           ) : (
             <Avatar title={principal.spaceName} size={40} />
           )}
-          <Text
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: 20,
-              paddingLeft: 10,
-            }}
+          <div
+            style={{ cursor: 'pointer' }}
+            onClick={() => navigateToPrincipalScreen('Ledgers')}
+            onMouseEnter={() => setIsPrincipalHover(true)}
+            onMouseLeave={() => setIsPrincipalHover(false)}
           >
-            {principal.spaceName}
-          </Text>
+            <Text
+              style={{
+                ...theme.fontConfig.semiBold,
+                fontSize: 20,
+                paddingLeft: 10,
+                textDecorationLine: isPrincipalHover ? 'underline' : 'none',
+              }}
+            >
+              {principal.spaceName}
+            </Text>
+          </div>
         </View>
         <View
           style={[styles.flexRow, { justifyContent: 'flex-end', width: '30%' }]}
@@ -446,14 +454,14 @@ export const PrincipalCard: React.FC<Props> = ({
               navigate: () => {
                 navigateToPrincipalScreen('Ledgers');
               },
-              count: 12,
+              count: 0,
             },
             {
               name: 'Active Schemes',
               navigate: () => {
                 navigateToPrincipalScreen('Schemes');
               },
-              count: 12,
+              count: 0,
             },
           ].map((item, index) => (
             <MiniCard
