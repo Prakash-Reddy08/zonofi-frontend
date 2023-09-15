@@ -214,7 +214,7 @@ export const OtherReturnDetailsScreen: React.FC<
       <ReturnDetailsSummary
         isEdit={isEdit}
         status={returnDetails?.status}
-        custErpRONumber={returnDetails?.custErpRONumber}
+        custErpRONumber={returnDetails?.customerRefInvoiceNumber}
         skuCount={returnDetails?.skucount?.toString()}
         cfaName={returnDetails?.cfaName}
         customerName={returnDetails?.customerName || selectedCustomer?.name}
