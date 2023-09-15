@@ -233,7 +233,7 @@ export default (props) => {
             textInputStyles={[
               styles.textInputStyle,
               fontConfig.default.segoeRegular,
-              { color: '#BFC0C2', paddingTop: isWeb() ? 8 : 3 },
+              { color: '#BFC0C2' },
             ]}
             title="Distributer Code"
             // onChangeCountryCode={v => v}

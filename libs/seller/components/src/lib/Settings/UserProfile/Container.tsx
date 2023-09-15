@@ -1,13 +1,13 @@
 
 import React, { useState, useEffect } from 'react';
 import UserProfile from './UserProfile';
-import { getUserData, useAppSelector, useLazyGetUserQuery, getPrincipalWorkspaceDetails } from '@zonofi/seller-rtk-store';
+import { getUserData, useAppSelector, useLazyGetUserQuery, getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 
 const Container = (props) => {
   const [isSaveActive, setIsSaveActive] = useState(false);
   const userData = useAppSelector(getUserData);
   const [fetchUser, userDetails] = useLazyGetUserQuery();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const {
     setIsLoading,
     updateUserToServer,
@@ -23,7 +23,7 @@ const Container = (props) => {
   React.useEffect(() => {
     fetchUser({
       includeCFA: true,
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
     });
   },[])
 
