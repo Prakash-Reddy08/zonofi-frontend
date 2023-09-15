@@ -153,7 +153,7 @@ export const OrderDetailsScreen: React.FC = () => {
         }
       );
     } else if (loggedInUserType === 'principal') {
-      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST, {
+      navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, {
         state: location.state,
       });
     } else {

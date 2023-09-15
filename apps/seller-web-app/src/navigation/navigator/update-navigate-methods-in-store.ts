@@ -29,7 +29,7 @@ export const useUpdateNavigateMethodsInStore = () => {
       } else if (userType === 'cfa') {
         return navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
       } else {
-        return navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST);
+        return navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
       }
     },
 

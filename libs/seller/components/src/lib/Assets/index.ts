@@ -26,7 +26,7 @@ import CancelledIcon from './svgs/cancelled.svg';
 import CheckBox from './svgs/checkbox.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
-import ChechBoxGreySVG from './svgs/checkboxGrey.svg'
+import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import CheckCircleIconSVG from './svgs/checkCircleIcon.svg';
 import CircleIcon from './svgs/circleIcon.svg';
 import CheckIn from './svgs/checkIn.svg';
@@ -131,6 +131,11 @@ import DivisionsTabIcon from './svgs/divisionsTabIcon.svg';
 import PaymentsNavIcon from './svgs/payments_nav.svg';
 import PharmConnectIcon from './svgs/pharma.svg';
 import OTPIcon from './svgs/otp.svg';
+import SettingsIcon from './svgs/settingsIcon.svg';
+import DivisionsIcon from './svgs/divisionsIcon.svg';
+import ConfigureIcon from './svgs/ConfigureIcon.svg';
+import HierarchyIcon from './svgs/HierarchyIcon.svg';
+import SchemesIcon from './svgs/SchemesIcon.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -269,5 +274,10 @@ export const SVGS = {
   DivisionsTabIcon: DivisionsTabIcon,
   PaymentsNavIcon: PaymentsNavIcon,
   PharmConnectIcon: PharmConnectIcon,
-  OTPIcon: OTPIcon
+  OTPIcon: OTPIcon,
+  SettingsIcon: SettingsIcon,
+  DivisionsIcon: DivisionsIcon,
+  SchemesIcon: SchemesIcon,
+  ConfigureIcon: ConfigureIcon,
+  HierarchyIcon: HierarchyIcon,
 };

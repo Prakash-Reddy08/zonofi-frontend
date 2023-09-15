@@ -120,7 +120,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             </View>
           ) : null,
         ],
-        erpOrderNumber: item?.custErpRONumber ?? '-',
+        erpOrderNumber: item?.customerRefInvoiceNumber ?? '-',
         returnCoNo: item?.erpOrderNumber ?? '-',
         batchCount: item?.skucount,
         importSource: item?.importSource,

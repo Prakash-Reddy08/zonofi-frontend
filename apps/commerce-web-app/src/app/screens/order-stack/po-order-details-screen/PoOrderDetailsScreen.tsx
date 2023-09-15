@@ -78,10 +78,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
       navigate(CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path, {
         state: location.state,
       });
-    } else if (loggedInUserType === 'principal') {
-      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.ORDERS_LIST, {
-        state: location.state,
-      });
     }
   };
 

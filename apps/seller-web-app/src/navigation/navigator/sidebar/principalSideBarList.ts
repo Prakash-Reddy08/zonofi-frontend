@@ -35,7 +35,7 @@ export const principalSideBarList = [
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.permissions,
 
     name: 'Schemes',
-    icon: SVGS.SchemesTabIcon,
+    icon: SVGS.SchemesIcon,
   },
   {
     path: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
@@ -74,9 +74,15 @@ export const principalSideBarList = [
     icon: SVGS.ReportsIcon,
   },
   {
+    path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS,
+    permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
+    name: 'Settings',
+    icon: SVGS.SettingsIcon,
+  },
+  {
     path: CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
     permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
     name: 'Divisions',
-    icon: SVGS.DivisionsTabIcon,
+    icon: SVGS.DivisionsIcon,
   },
 ];
