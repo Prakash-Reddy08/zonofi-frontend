@@ -147,11 +147,21 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
           <View style={[styles.row]}>
             <DetailsItem
               heading={invoiceDetails?.docNumber}
-              value={`Paid on ${formatDate(invoiceDetails?.invoiceDate)}`}
+              value={
+                invoiceDetails?.invoiceStatus === 'PD'
+                  ? invoiceDetails?.payments?.length > 0
+                    ? `Paid on ${formatDate(
+                        invoiceDetails?.payments[
+                          invoiceDetails?.payments?.length - 1
+                        ].paymenDate
+                      )}`
+                    : `Paid on ${formatDate(invoiceDetails?.invoiceDate)}`
+                  : ''
+              }
             />
             <DetailsItem
               heading={invoiceDetails?.invoiceAmount.toString()}
-              value={'Mode: Offline - Cash'}
+              value={'-'}
             />
           </View>
 
@@ -176,7 +186,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
                   value={paymentData?.buyer?.name}
                 />
               </View>
-              <DetailsItem heading={'Notes'} value={'Collected in cash'} />
+              <DetailsItem heading={'Notes'} value={'-'} />
             </View>
           )}
           <View style={[styles.row, { paddingHorizontal: 10 }]}>
@@ -223,7 +233,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
                     flex: 1,
                     justifyContent: 'center',
                     alignItems: 'center',
-                    marginRight: 4
+                    marginRight: 4,
                   }}
                 />
               ) : (

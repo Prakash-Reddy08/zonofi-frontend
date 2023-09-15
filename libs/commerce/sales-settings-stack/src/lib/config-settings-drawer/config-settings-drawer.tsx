@@ -135,14 +135,25 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     }
   }, [open]);
 
+  const convertToCamelCase = (snakeCase: string) => {
+    console.log('name68', snakeCase)
+    return snakeCase.toLowerCase().replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
+  };
+
   const convertCamelCaseToRegularCase = (name: string) => {
     let value;
-    if (name.includes('_')) {
-      value = name?.replace(/^_*(.)|_+(.)/g, (s, c, d) =>
+    let name__ = name;
+  
+    if (name.includes('-')) {
+      name__ = convertToCamelCase(name);
+      console.log('name68', name__);
+    }
+    if (name__.includes('_')) {
+      value = name__?.replace(/^_*(.)|_+(.)/g, (s, c, d) =>
         c ? c.toUpperCase() : ' ' + d.toUpperCase()
       );
     } else {
-      const name_ = name?.replace(/([A-Z])/g, ' $1');
+      const name_ = name__?.replace(/([A-Z])/g, ' $1');
       value = name_.charAt(0).toUpperCase() + name_.slice(1);
     }
     return value;
@@ -163,7 +174,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     let key = 0;
     const settingsValues = obj?.options?.map((x: any) => {
       key += 1;
-      const val = convertCamelCaseToRegularCase(x?.toString());
+      const val =  convertCamelCaseToRegularCase(x.toString());
       const obj = { id: `${key}`, mainText: val };
       return obj;
     });
@@ -189,9 +200,9 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       Object.keys(configDetailsRes?.data?.config)?.map((x: string) => {
         const settingValue: dropDown = settingsObj?.settingsValues?.filter(
           (y) =>
-            y.mainText.toString() ===
+            y.mainText ===
             convertCamelCaseToRegularCase(
-              //@ts-ignore
+                //@ts-ignore
               configDetailsRes?.data?.config[x].toString()
             )
         )[0];

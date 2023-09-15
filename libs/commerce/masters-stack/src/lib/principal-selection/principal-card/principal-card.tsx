@@ -127,11 +127,14 @@ export const PrincipalCard = (props: principalCardProps) => {
         // linkTo('/admin/principal/claims');
         break;
       case 'Returns':
-        console.log('principalName', principalName);
         navigate &&
           navigate(
             CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(principalName)
           );
+        break;
+      case 'Invoices':
+        navigate &&
+          navigate(ALL_ROUTES.INVOICES_LIST_COMMERCE.method(principalName));
         break;
       default:
         break;
@@ -331,7 +334,7 @@ export const PrincipalCard = (props: principalCardProps) => {
             true,
             principal.spaceName
           )}
-          {renderCard('Campaigns')}
+          {renderCard('Invoices', true, principal.spaceName)}
         </View>
       </View>
     </TouchableOpacity>

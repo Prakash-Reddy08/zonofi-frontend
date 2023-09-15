@@ -49,7 +49,6 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
   const [getInviteDetails, inviteResponse] = useLazyGetCustomerInviteDetailsQuery();
   const [isHovered, setIsHovered] = useState(false);
 
-  console.log('selectedId', selectedId)
 
   React.useEffect(() => {
     if (selectedId?.length > 0) {

@@ -235,6 +235,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     ) {
       setSelectedDivisions([]);
       setSelectedCFAS([]);
+      setDivisions([])
+      SetCFA([])
       setPopupActive(true);
       setIsCreated(true);
       setToastMessage({
@@ -257,6 +259,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       )
         setEmailError('email ID already exist');
     }
+
   }, [updateTeamMemberResponse]);
 
   const renderContent = (header: string, text: string, isIcon: boolean) => {
