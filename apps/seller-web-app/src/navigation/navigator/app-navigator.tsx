@@ -167,25 +167,27 @@ const AppNavigator: React.FC = () => {
                 <BaseLayout header={true} component={<OrdersAppWebView />} />
               }
             />
-              <Route
-            path={ALL_ROUTES.INVOICES_LIST.path}
-            element={
-              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-            }
-            
-          />
-          <Route
-            path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
-            element={
-              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-            }
-          />
-           <Route
-            path={ALL_ROUTES.INVOICES_LIST_CFA}
-            element={
-              <BaseLayout header={false} component={<SalesInvoicesLayout />} />
-            }
-          />
+            <Route
+              path={ALL_ROUTES.INVOICES_LIST.path}
+              element={
+                <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+              }
+            />
+            <Route
+              path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
+              element={
+                <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+              }
+            />
+            <Route
+              path={ALL_ROUTES.INVOICES_LIST_CFA}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<SalesInvoicesLayout />}
+                />
+              }
+            />
           </Route>
         </Routes>
       )}
@@ -212,7 +214,10 @@ function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
           path: item,
         }))
       : loggedInUserType === 'principal'
-      ? Object.values(PRINCIPAL_COMMERCE_APP_ROUTES).map((item) => ({
+      ? Object.values({
+          ...PRINCIPAL_COMMERCE_APP_ROUTES,
+          ...CFA_COMMERCE_APP_ROUTES,
+        }).map((item) => ({
           path: item,
         }))
       : Object.values(CUSTOMER_COMMERCE_APP_ROUTES).map((item) => ({

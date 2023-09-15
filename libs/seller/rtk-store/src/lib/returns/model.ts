@@ -220,6 +220,7 @@ export interface ReturnOrder {
   headDivisionName?: string;
   romdUploadStatus?: string;
   freshdeskTicketId?: number | null;
+  customerRefInvoiceNumber: string;
 }
 
 export interface ReturnOrderLine {
@@ -312,6 +313,7 @@ export interface FetchReturnOrderDetailsResponse {
   vehicleDetails?: string;
   lrNumber?: string;
   lrDate?: string;
+  customerRefInvoiceNumber?: string;
 }
 
 export interface ReturnInvoiceLineSummary {

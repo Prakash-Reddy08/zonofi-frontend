@@ -253,7 +253,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   }
 
   useEffect(() => {
-    if (getWindowHeight() < 900 && loggedInUserType === 'cfa') {
+    if (getWindowHeight() < 900 && loggedInUserType !== 'distributor') {
       setShowScrollArrow(true);
     }
   }, []);
