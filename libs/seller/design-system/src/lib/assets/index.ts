@@ -131,6 +131,10 @@ import SortIcon from './svgs/sort.svg';
 import Neutral from './svgs/Neutral.svg';
 import DefaultCheck from './svgs/DefaultCheck.svg';
 import Checked from './svgs/Checked.svg';
+import Calender from './svgs/Calender.svg';
+import FilterNew from './svgs/FilterNew.svg';
+import SearchNew from './svgs/SearchNew.svg';
+import DownloadNew from './svgs/DownloadNew.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -265,8 +269,11 @@ export const Z_SVGS = {
   Neutral: Neutral,
   DefaultCheck: DefaultCheck,
   Checked: Checked,
+  Calender: Calender,
+  FilterNew: FilterNew,
+  SearchNew: SearchNew,
+  DownloadNew: DownloadNew
 };
-
 export const Z_PNGS = {
   TourIntro: TourIntro,
 };

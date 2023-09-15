@@ -104,7 +104,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             workspaceId && hierarchyRoutesList(workspaceId);
             break;
           case ListInputItemOptions.teamMembers:
-            workspaceId && teamMemberList({workspaceId});
+            workspaceId && teamMemberList({ workspaceId });
             break;
           case ListInputItemOptions.status:
             dispatch(
@@ -636,126 +636,130 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const ref = useRef() as any;
 
   return (
-    <Popup
-      ref={ref}
-      trigger={
-        <View
-          style={[
-            styles.filterButton,
-            highlight
-              ? theme.filterButton.selected
-              : baseColor
-              ? { backgroundColor: baseColor, borderColor: baseColor }
-              : theme.filterButton.unselected,
-          ]}
-        >
-          {icon ?? (
-            <CustomSvg
-              svg={Z_SVGS.Filter}
-              colors={{
-                fill: highlight ? theme.filter.highlight : theme.filter.text,
-              }}
-            />
-          )}
-        </View>
-      }
-      on={['click']}
-      position={['bottom left', 'bottom right']}
-      closeOnDocumentClick
-      arrowStyle={{ color: theme.filter.header }}
-      onOpen={() => !_.isUndefined(setHighlight) && setHighlight(true)}
-      onClose={() => !_.isUndefined(setHighlight) && setHighlight(false)}
-      contentStyle={{
-        zIndex: 1500,
-        boxShadow: '0px 2px 4px #00000014',
-      }}
-    >
-      <View
-        style={[
-          styles.container,
-          {
-            backgroundColor: theme.enableEdit
-              ? 'rgb(52, 53, 62)'
-              : theme.primary,
-            borderColor: theme.enableEdit ? 'transparent' : '#C9CCD680',
-          },
-        ]}
-      >
-        {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
-          getBooleanInputItem()}
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            paddingRight: 10,
-          }}
-        >
-          <Text
+    <TouchableOpacity activeOpacity={1}>
+      <Popup
+        ref={ref}
+        trigger={
+          <View
             style={[
-              styles.semiBoldText,
-              {
-                fontSize: 14,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-              },
+              styles.filterButton,
+              highlight
+                ? theme.filterButton.selected
+                : baseColor
+                ? { backgroundColor: baseColor, borderColor: baseColor }
+                : theme.filterButton.unselected,
             ]}
           >
-            FILTERS
-          </Text>
-          <TouchableOpacity
-            onPress={() => {
-              dispatch(clearAppliedFilter());
-              ref?.current?.close();
+            {icon ?? (
+              <CustomSvg
+                svg={Z_SVGS.FilterNew}
+                height={32}
+                width={32}
+                colors={{
+                  fill: highlight ? theme.filter.highlight : theme.filter.text,
+                }}
+              />
+            )}
+          </View>
+        }
+        on={['click']}
+        position={['bottom left', 'bottom right']}
+        closeOnDocumentClick
+        arrowStyle={{ color: theme.filter.header }}
+        onOpen={() => !_.isUndefined(setHighlight) && setHighlight(true)}
+        onClose={() => !_.isUndefined(setHighlight) && setHighlight(false)}
+        contentStyle={{
+          zIndex: 1500,
+          boxShadow: '0px 2px 4px #00000014',
+        }}
+      >
+        <View
+          style={[
+            styles.container,
+            {
+              backgroundColor: theme.enableEdit
+                ? 'rgb(52, 53, 62)'
+                : theme.primary,
+              borderColor: theme.enableEdit ? 'transparent' : '#C9CCD680',
+            },
+          ]}
+        >
+          {!_.isEmpty(storeFilterInputs?.booleanInputItem) &&
+            getBooleanInputItem()}
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              paddingRight: 10,
             }}
           >
             <Text
-              style={{
-                fontSize: 14,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                color: theme.filter.tick,
-                paddingTop: 10,
-                paddingBottom: 20,
-                marginRight: 6,
+              style={[
+                styles.semiBoldText,
+                {
+                  fontSize: 14,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                },
+              ]}
+            >
+              FILTERS
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                dispatch(clearAppliedFilter());
+                ref?.current?.close();
               }}
             >
-              Clear Filter
-            </Text>
-          </TouchableOpacity>
-        </View>
-        <ScrollView
-          ref={scrollViewRef}
-          showsVerticalScrollIndicator={true}
-          style={{
-            height: 'auto',
-            maxHeight: 450,
-            paddingTop: 10,
-            flexDirection: 'column',
-          }}
-        >
-          <SmartFilterAccordion list={accordionList()} />
-        </ScrollView>
-        <View style={{ paddingRight: 10 }}>
-          <Button
-            variant="gradient"
-            gradientColors={Object.values(theme.gradientFilter)}
-            text={'Apply Filter'}
-            onPress={() => {
-              dispatch(updateAppliedFilters());
-              ref?.current?.close();
+              <Text
+                style={{
+                  fontSize: 14,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  color: theme.filter.tick,
+                  paddingTop: 10,
+                  paddingBottom: 20,
+                  marginRight: 6,
+                }}
+              >
+                Clear Filter
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView
+            ref={scrollViewRef}
+            showsVerticalScrollIndicator={true}
+            style={{
+              height: 'auto',
+              maxHeight: 450,
+              paddingTop: 10,
+              flexDirection: 'column',
             }}
-          />
+          >
+            <SmartFilterAccordion list={accordionList()} />
+          </ScrollView>
+          <View style={{ paddingRight: 10 }}>
+            <Button
+              variant="gradient"
+              gradientColors={Object.values(theme.gradientFilter)}
+              text={'Apply Filter'}
+              onPress={() => {
+                dispatch(updateAppliedFilters());
+                ref?.current?.close();
+              }}
+            />
+          </View>
         </View>
-      </View>
-    </Popup>
+      </Popup>
+    </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   filterButton: {
-    paddingVertical: 9,
+    paddingVertical: 4,
     borderRadius: 6,
     marginVertical: 10,
-    paddingHorizontal: 15,
+    paddingHorizontal: 4,
     marginHorizontal: 7,
     borderWidth: 1,
   },

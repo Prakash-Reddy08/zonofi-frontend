@@ -39,12 +39,13 @@ export const TopHeader = () => {
       </View>
       <View style={[styles.flexRow, styles.gap10]}>
         <TouchableOpacity style={styles.bellIcon} onPress={() => setIsOpen(true)}>
-          <Icon
-            type={'material-community'}
-            name={'bell-outline'}
-            size={32}
-            color={colors.gray.primary}
-          />
+         <Image
+           source={{ uri: SVGS.Notification }}
+           style={{
+             height: 35,
+             width: 35,
+           }}
+         />
         </TouchableOpacity>
         <Image
           source={{

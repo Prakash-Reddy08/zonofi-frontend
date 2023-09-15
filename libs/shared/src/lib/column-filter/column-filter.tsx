@@ -1,12 +1,11 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { View, StyleSheet, Text } from 'react-native';
+import { View, StyleSheet, Text, Image, TouchableOpacity } from 'react-native';
 import Popup from 'reactjs-popup';
 import { Checkbox, List, Searchbar } from 'react-native-paper';
-import Icon from 'react-native-easy-icon';
 import { colors } from '../colors/colors';
 import { ColumnKey } from '../types';
-
+import { SVGS } from '../assets';
 /* eslint-disable-next-line */
 export interface ColumnFilterProps {
   columns: any[];
@@ -22,6 +21,7 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   const [filteredItems, setFilteredItems] = useState([]);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [highlight, setHighlight] = useState(false);
 
   const hanldeSearchInput = (val: any) => {
     const filtered = columns.filter((item: any) =>
@@ -47,114 +47,116 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   }, [columns]);
 
   return (
-    <Popup
-      position={'bottom right'}
-      trigger={
-        <View
-          style={[
-            styles.columnFilterButton,
-            { backgroundColor: theme.filter.header },
-          ]}
-        >
-          <View>
-            <Icon
-              size={22}
-              type="material-community"
-              name={'view-column-outline'}
-              color={theme.filter.text}
+    <TouchableOpacity activeOpacity={1}>
+      <Popup
+        position={'bottom right'}
+        onOpen={() => setHighlight(true)}
+        onClose={() => setHighlight(false)}
+        trigger={
+          <View
+            style={[
+              styles.icon,
+              highlight
+                ? theme.filterButton.selected
+                : theme.filterButton.unselected,
+            ]}
+          >
+            <Image
+              source={{ uri: SVGS.CustomColumns }}
+              style={{ width: 32, height: 32 }}
             />
           </View>
-        </View>
-      }
-    >
-      <View
-        style={[
-          styles.container,
-          {
-            backgroundColor: theme?.communication?.sideListBackground,
-            borderColor: theme.columnFilter.border,
-            width: '15vw',
-            maxHeight: '50vh',
-          },
-        ]}
+        }
       >
-        <List.Item
-          title={
-            <Text
-              style={[
-                //  { ...theme.fontConfig.semiBold},
-                {
-                  color: colors.manatee.color,
-                  fontFamily: 'Segoe UI',
-                  fontSize: 15,
-                },
-              ]}
-            >
-              CUSTOM COLUMNS
-            </Text>
-          }
-        />
-
-        <Searchbar
-          placeholder="Search"
-          onChangeText={(val) => {
-            hanldeSearchInput(val);
-          }}
-          value={searchInput}
+        <View
           style={[
-            styles.filterSearch,
+            styles.container,
             {
-              backgroundColor: theme.dropDown.background,
+              backgroundColor: theme?.communication?.sideListBackground,
               borderColor: theme.columnFilter.border,
+              width: '15vw',
+              maxHeight: '50vh',
             },
           ]}
-          clearIcon={() => {
-            return null;
-          }}
-          iconColor={colors.manatee.color}
-          inputStyle={[
-            styles.filterSearchInputStyle,
-            { color: theme.text.primary },
-          ]}
-        />
-        {filteredItems &&
-          filteredItems.map((item: any) => {
-            const itemId = item.key;
-            return (
-              <List.Item
-                key={itemId}
-                title={
-                  <Text
-                    style={[
-                      {
-                        color: theme.text.primary,
-                        display: 'flex',
-                        alignItems: 'center',
-                      },
-                    ]}
-                    onPress={() => {
-                      handleCheckBoxStatus(itemId);
-                    }}
-                  >
-                    {item.name}
-                  </Text>
-                }
-                left={() => (
-                  <Checkbox
-                    color={theme.secondary}
-                    disabled={item.isDefault}
-                    uncheckedColor={theme.columnFilter.checkBoxUnchecked}
-                    status={item.isVisible ? 'checked' : 'unchecked'}
-                    onPress={() => {
-                      handleCheckBoxStatus(itemId);
-                    }}
-                  />
-                )}
-              />
-            );
-          })}
-      </View>
-    </Popup>
+        >
+          <List.Item
+            title={
+              <Text
+                style={[
+                  //  { ...theme.fontConfig.semiBold},
+                  {
+                    color: colors.manatee.color,
+                    fontFamily: 'Segoe UI',
+                    fontSize: 15,
+                  },
+                ]}
+              >
+                CUSTOM COLUMNS
+              </Text>
+            }
+          />
+
+          <Searchbar
+            placeholder="Search"
+            onChangeText={(val) => {
+              hanldeSearchInput(val);
+            }}
+            value={searchInput}
+            style={[
+              styles.filterSearch,
+              {
+                backgroundColor: theme.dropDown.background,
+                borderColor: theme.columnFilter.border,
+              },
+            ]}
+            clearIcon={() => {
+              return null;
+            }}
+            iconColor={colors.manatee.color}
+            inputStyle={[
+              styles.filterSearchInputStyle,
+              { color: theme.text.primary },
+            ]}
+          />
+          {filteredItems &&
+            filteredItems.map((item: any) => {
+              const itemId = item.key;
+              return (
+                <List.Item
+                  key={itemId}
+                  title={
+                    <Text
+                      style={[
+                        {
+                          color: theme.text.primary,
+                          display: 'flex',
+                          alignItems: 'center',
+                        },
+                      ]}
+                      onPress={() => {
+                        handleCheckBoxStatus(itemId);
+                      }}
+                    >
+                      {item.name}
+                    </Text>
+                  }
+                  left={() => (
+                    <Checkbox
+                      color={theme.secondary}
+                      disabled={item.isDefault}
+                      uncheckedColor={theme.columnFilter.checkBoxUnchecked}
+                      status={item.isVisible ? 'checked' : 'unchecked'}
+                      onPress={() => {
+                        handleCheckBoxStatus(itemId);
+                      }}
+                    />
+                  )}
+                />
+              );
+            })}
+        </View>
+      </Popup>
+    </TouchableOpacity>
   );
 };
 
@@ -188,6 +190,11 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderBottomWidth: 1,
     borderStyle: 'solid',
+  },
+  icon: {
+    padding: 4,
+    borderRadius: 6,
+    borderWidth: 1,
   },
   filterSearchInputStyle: {},
   // filterHeaderText: {

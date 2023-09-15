@@ -7,9 +7,10 @@ import {
   colors,
 } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import { useLazyDownloadLedgerQuery } from '@zonofi/seller-rtk-store';
 import { PopupActions } from 'reactjs-popup/dist/types';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { Image } from 'react-native';
 
 interface Props {
   downLoadOptions: {
@@ -53,18 +54,19 @@ export const LedgerDownloadAction: React.FC<Props> = ({ downLoadOptions }) => {
     <CustomPopUp
       popupRef={popupRef}
       icon={
-        <Icon
+        <View
           style={[
             styles.icon,
             highlight
               ? theme.filterButton.selected
               : theme.filterButton.unselected,
           ]}
-          type={'antdesign'}
-          name={'download'}
-          color={colors.gray.color}
-          size={20}
-        />
+        >
+          <Image
+            source={{ uri: Z_SVGS.DownloadNew }}
+            style={{ width: 32, height: 32 }}
+          />
+        </View>
       }
       event="click"
       onOpen={() => setHighlight(true)}
@@ -79,7 +81,7 @@ export const LedgerDownloadAction: React.FC<Props> = ({ downLoadOptions }) => {
               paddingBottom: 10,
             }}
           >
-           Download Ledger Report
+            Download Ledger Report
           </Text>
           <CheckListItem
             listItem={{
@@ -122,7 +124,7 @@ export const LedgerDownloadAction: React.FC<Props> = ({ downLoadOptions }) => {
             style={{
               paddingVertical: 8,
               borderRadius: 4,
-              marginHorizontal: 8
+              marginHorizontal: 8,
             }}
             textStyle={[
               {
@@ -149,4 +151,3 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
 });
-
