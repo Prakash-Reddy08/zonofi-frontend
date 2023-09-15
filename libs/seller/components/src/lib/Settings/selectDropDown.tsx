@@ -51,6 +51,7 @@ interface selectDropDownProps {
   searchText?: (text: string) => void;
   iconStyles?: StyleProp<ViewStyle>;
   isEditTM?: boolean | string;
+  multiSelectStyle?: StyleProp<ViewStyle>;
 }
 
 const SelectDropDown: React.FC<selectDropDownProps> = ({
@@ -75,6 +76,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   iconStyles,
   multiOption,
   isEditTM,
+  multiSelectStyle
 }) => {
   const theme2 = useTheme() as any;
   const { colors, fonts } = theme2;
@@ -168,21 +170,21 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
               </Animated.Text>
               {multiSelect && !_.isEmpty(options) ? (
                 <View
-                  style={{
+                  style={[{
                     flexDirection: 'row',
                     alignItems: 'center',
                     width: 173,
-                  }}
+                  }, multiSelectStyle]}
                 >
                   <ScrollView
                     showsHorizontalScrollIndicator={true}
                     keyboardShouldPersistTaps="always"
-                    contentContainerStyle={{
+                    contentContainerStyle={[{
                       height: 28,
-                      width: 180,
+                      width:  180,
                       flexDirection: 'row',
                       flexWrap: 'wrap',
-                    }}
+                    }, multiSelectStyle]}
                     scrollEnabled={true}
                   >
                     {options.map((item) =>
