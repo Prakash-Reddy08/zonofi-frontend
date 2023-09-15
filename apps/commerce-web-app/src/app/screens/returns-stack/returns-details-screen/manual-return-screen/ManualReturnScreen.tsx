@@ -519,6 +519,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         ? dayjs(LRDetails?.goodsReceivedDate).format('YYYY-MM-DD')
         : '',
     });
+    setLRError(false);
     setShowLRModal(false);
   };
 
@@ -546,7 +547,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DateField
                 label={heading}
-                value={dayjs(value)}
+                value={value ? dayjs(value) : null}
                 onChange={(newValue) => {
                   setLRDetails((prevState) => {
                     return {
@@ -670,12 +671,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       setShowLRModal(true);
     }
   }, [lrError]);
-
-  // useEffect(() => {
-  //   if (!lrError) {
-  //     setShowLRModal(false);
-  //   }
-  // }, []);
 
   return (
     <View style={styles.container}>
@@ -811,7 +806,10 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       </LinearGradientCard>
       <Modal
         open={showLRModal}
-        onClickClose={() => setShowLRModal(false)}
+        onClickClose={() => {
+          setLRError(false);
+          setShowLRModal(false);
+        }}
         modalContent={LRDetailsCard()}
         customModalStyle={{
           paddingHorizontal: '4rem',
