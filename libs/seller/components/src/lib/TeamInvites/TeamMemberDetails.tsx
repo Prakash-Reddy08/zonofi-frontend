@@ -247,7 +247,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     if (saveActive) {
       updateTeamMember({
         workspaceId,
-        userType: teamDetails?.type === 'Member (Default)' ? 'Member' : teamDetails?.type,
+        userType: teamDetails?.type,
         roleIds: roles,
         inviteId: teamMember?.id,
         teamMemberDetails: {
