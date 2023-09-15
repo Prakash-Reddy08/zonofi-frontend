@@ -101,7 +101,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
 
   // const userTypeOptions = ['CFA', 'Sales', 'Member'];
   const userTypeOptions = ['CFA', 'Member'];
-  const userTypesOpt = ['Member (Default)'];
+  const userTypesOpt = ['Member'];
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
   const pickImage = async () => {
     const media = await pickImagesWeb();
@@ -230,8 +230,6 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   React.useEffect(() => {
     if (
       teamDetails?.fullName?.length > 1 &&
-      teamDetails?.mobileNumber?.length >= 10 &&
-      handleEmailValidation() &&
       !_.isEmpty(teamDetails?.roles) &&
       !_.isEmpty(teamDetails?.type)
     ) {
