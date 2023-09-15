@@ -1,24 +1,28 @@
 import { FlatList, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { CheckBox } from '../common';
-import React from 'react';
+import React, { useMemo } from 'react';
 import Icon from 'react-native-easy-icon';
 import { PoDetailsPrimaryInfo } from './po-details-primary-info';
 import { PoFile } from '@zonofi/seller-rtk-store';
+import { PoFileTemplateStatus } from '../types';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
 
 interface UploadOrderViewProps {
   onPressNavigation: (id: string) => void;
   cartData: PoFile[];
+  selectedPos: string[];
+  setSelectedPos: (val: string[]) => void;
 }
 
 export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   onPressNavigation,
   cartData,
+  selectedPos,
+  setSelectedPos,
 }) => {
-  const [selectedPos, setSelectedPos] = React.useState<string[]>([]);
-  const uploadOrders = React.useMemo(() => {
+  const uploadOrders = useMemo(() => {
     if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
       const uploadData = cartData?.filter(
         (x) => x.importSource === ImportSourceEnum.UPLOAD
@@ -28,6 +32,17 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
       });
     }
   }, [cartData]);
+
+  const onItemPress = (id: string) => {
+    const temp = selectedPos;
+    if (!temp.includes(id)) {
+      temp.push(id);
+      setSelectedPos([...temp]);
+    } else {
+      setSelectedPos(temp.filter((x) => x !== id));
+    }
+  };
+
   return (
     <FlatList
       data={uploadOrders}
@@ -45,14 +60,13 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
           ]}
         >
           <CheckBox
+            disabled={
+              !item.lines?.some(
+                (x) => x.status === PoFileTemplateStatus.ORDER_CREATED
+              )
+            }
             isSelected={selectedPos.includes(item.id)}
-            onPress={() => {
-              const temp = selectedPos;
-              if (!temp.includes(item.id)) {
-                temp.push(item.id);
-                setSelectedPos([...temp]);
-              }
-            }}
+            onPress={() => onItemPress(item.id)}
           />
 
           <PoDetailsPrimaryInfo item={item} />

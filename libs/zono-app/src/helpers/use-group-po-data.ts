@@ -1,18 +1,18 @@
 import _ from 'lodash';
 import React from 'react';
 
+interface POLines<T> {
+  id: string;
+  name: string;
+  subRows: T[];
+  splitBy: string;
+  refOrderNumber?: string;
+  status?: string;
+  orderId?: number;
+}
+
 export const useGroupPoData = <T>(data: T[]) => {
-  const [polines, setPolines] = React.useState<
-    {
-      id: string;
-      name: string;
-      subRows: T[];
-      splitBy: string;
-      refOrderNumber: string;
-      status: string;
-      orderId: number;
-    }[]
-  >([]);
+  const [polines, setPolines] = React.useState<POLines<T>[]>([]);
 
   const getGroupedPoFileData = (lines: T[], seg: string) => {
     let key: string, id: string | number, name: string;
@@ -37,15 +37,7 @@ export const useGroupPoData = <T>(data: T[]) => {
     }
 
     const temp = lines.reduce<{
-      [key: string]: {
-        id: string;
-        name: string;
-        subRows: T[];
-        splitBy: string;
-        refOrderNumber: string;
-        status: string;
-        orderId: number;
-      };
+      [key: string]: POLines<T>;
     }>((acc, x, currentIndex) => {
       if (!acc[x[key]]) {
         acc[x[key]] = {
@@ -72,12 +64,12 @@ export const useGroupPoData = <T>(data: T[]) => {
 
     data?.forEach((x) => {
       const isCFAValid =
-        (!_.isNil(x?.CFAId) && !_.isEmpty(x?.CFAId)) ||
-        (!_.isNil(x?.CFA) && !_.isEmpty(x?.CFA));
+        (!_.isNil(x['CFAId']) && !_.isEmpty(x['CFAId'])) ||
+        (!_.isNil(x['CFA']) && !_.isEmpty(x['CFA']));
 
       const isDivisionValid =
-        (!_.isNil(x?.divisionId) && !_.isEmpty(x?.divisionId)) ||
-        (_.isNil(x?.divisionName) && !_.isEmpty(x?.divisionName));
+        (!_.isNil(x['divisionId']) && !_.isEmpty(x['divisionId'])) ||
+        (_.isNil(x['divisionName']) && !_.isEmpty(x['divisionName']));
 
       if (isCFAValid) {
         cfaGroup.push(x);

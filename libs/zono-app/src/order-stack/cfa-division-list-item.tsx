@@ -1,5 +1,5 @@
 import { Text, TouchableOpacity, View } from 'react-native';
-import { AccordionT, AccordionTouchable } from '../common';
+import { AccordionT, AccordionTouchable, Tag } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import Animated, {
@@ -12,19 +12,22 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Icon from 'react-native-easy-icon';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { mix } from '@shopify/react-native-skia';
 import { getOrderStatus, getOrderStyle } from '../helpers';
+import { Divider } from 'react-native-paper';
 
 interface CfaDivisionListItemProps {
   list: any;
   name: string;
   skuCount: number;
-  orderId: number;
-  status: string;
+  orderId?: number;
+  status?: string;
   splitId: string;
   showDelete?: boolean;
   showStatus?: boolean;
+  onDeletePress?: () => void;
+  activeOrder: boolean;
 }
 export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
   list,
@@ -34,7 +37,8 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
   status,
   splitId,
   showDelete = false,
-  showStatus = true,
+  onDeletePress,
+  activeOrder,
 }) => {
   const animatedRef = useAnimatedRef<View>();
   const open = useSharedValue(false);
@@ -55,6 +59,18 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
   };
 
   const isUnmapped = splitId === 'TBD';
+
+  const splitBy = useMemo(() => {
+    if (splitId === 'TBD') {
+      if (activeOrder) {
+        return Strings.TO_BE_ADDED;
+      } else {
+        return Strings.UNMAPPED_PRODUCTS;
+      }
+    } else {
+      return `${splitId}: `;
+    }
+  }, [activeOrder, splitId]);
 
   return (
     <>
@@ -78,7 +94,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
                 { color: colors['lightTheme'].black },
               ]}
             >
-              {isUnmapped ? Strings.UNMAPPED_PRODUCTS : `${splitId}: `}
+              {splitBy}
             </Text>
             {!isUnmapped && (
               <Text
@@ -123,40 +139,25 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
                     },
                   ]}
                 >
-                  {Strings.ORDER_X.replace('X', orderId.toString())}
+                  {` ${Strings.LINE_SEPARATOR} ${Strings.ORDER_X.replace(
+                    'X',
+                    orderId.toString()
+                  )}`}
                 </Text>
               </>
             )}
           </View>
-          {!isUnmapped && (
-            <View
-              style={[
-                globalStyles.pV2,
-                globalStyles.pH4,
-                globalStyles.borderRd8,
-                { backgroundColor: getOrderStyle(status).backgroundColor },
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.poppinMedium14,
-                  {
-                    color: getOrderStyle(status).text,
-                  },
-                ]}
-              >
-                {Strings.STATUS_X.replace('X', getOrderStatus(status))}
-              </Text>
-            </View>
+          {!isUnmapped && status && (
+            <Tag
+              backgroundColor={getOrderStyle(status).backgroundColor}
+              textColor={getOrderStyle(status).text}
+              text={Strings.STATUS_X.replace('X', getOrderStatus(status))}
+            />
           )}
         </View>
         <View style={[globalStyles.flexRowAlCenter]}>
           {!isUnmapped && showDelete && (
-            <TouchableOpacity
-              onPress={() => {
-                console.log('delete');
-              }}
-            >
+            <TouchableOpacity onPress={onDeletePress}>
               <Icon
                 name="trash"
                 type="evilicon"
@@ -179,6 +180,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
         {list}
       </AccordionT>
+      <Divider style={[globalStyles.divider]} />
     </>
   );
 };

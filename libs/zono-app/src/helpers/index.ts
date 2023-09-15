@@ -12,6 +12,7 @@ export * from './use-input';
 export * from './validation-rultes';
 export * from './get-scheme-dates';
 export * from './use-group-po-data';
+export * from './use-get-searched-data';
 export * from './use-search-debounce';
 export * from './use-events-pagination';
 export * from './get-typed-arg';

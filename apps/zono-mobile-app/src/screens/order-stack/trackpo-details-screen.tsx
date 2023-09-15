@@ -14,15 +14,18 @@ import {
   colors,
   getSelectedFilterIds,
   globalStyles,
+  useGetSearchedData,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import {
+  dispatch,
   getAppliedFilters,
-  getPrincipalWorkspaceDetails,
+  getSearchKey,
   getSelectedPrincipalAccount,
+  updateSearchKey,
   useAppSelector,
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -36,10 +39,27 @@ export const TrackPODetailsScreen: React.FC<
   const [fetch, response] = useGetTrackPODetailsMutation();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const searchKey = useAppSelector(getSearchKey);
 
   const workspaceId = selectedPrincipal?.principalWorkspaceId;
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('pts');
+
+  const initialSearchData = useMemo(() => {
+    return response?.data?.lines?.map((line) => {
+      return {
+        ...line,
+        matchKeys: [
+          line?.productVariant?.sku,
+          line?.productVariant?.translations[0]?.name,
+          line?.refOrderNumberL,
+          line?.erpOrderNumber,
+        ],
+      };
+    });
+  }, [response?.data?.lines]);
+
+  const { searchedData } = useGetSearchedData(initialSearchData, searchKey);
 
   useEffect(() => {
     if (workspaceId && poFileId) {
@@ -70,7 +90,6 @@ export const TrackPODetailsScreen: React.FC<
                 ListInputItemOptions.invoice
               )?.[0] ?? '',
           },
-          searchKey: '',
           sortBy,
           sortDirection,
         },
@@ -287,17 +306,11 @@ export const TrackPODetailsScreen: React.FC<
                   crossIcon
                   onCrossIconPress={() => {
                     setSearchMode(false);
+                    dispatch(updateSearchKey(''));
                   }}
                   containerStyle={[
                     globalStyles.p12,
-                    {
-                      elevation: 5, // Android elevation for shadow
-                      shadowColor: '#000',
-                      shadowOffset: { width: 0, height: 2 },
-                      shadowOpacity: 0.1,
-                      shadowRadius: 20,
-                      backgroundColor: '#fff',
-                    },
+                    globalStyles.elevatedBackdrop,
                   ]}
                   placeHolderStyle={[globalStyles.poppinMedium10]}
                 />
@@ -317,7 +330,7 @@ export const TrackPODetailsScreen: React.FC<
                 ]}
               />
               <View style={[globalStyles.mH8]}>
-                <PoLinesList data={response?.data?.lines} />
+                <PoLinesList data={searchedData} />
               </View>
             </View>
           </ScrollView>

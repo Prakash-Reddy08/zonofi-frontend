@@ -3,23 +3,28 @@ import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
+import { Strings } from '../constants';
+import { useMemo } from 'react';
+import { ImportSourceEnum } from '../types';
 
 interface CheckoutModalProps {
   isVisible: boolean;
-  header: string;
-  subTexts: { text: string; highlight: boolean }[];
   variant?: 'success' | 'delete';
   primaryButtonOnPress?: () => void;
   cancelButtonOnPress?: () => void;
+  importSource?: string;
+  skuCount?: number;
+  selectedOrdersCount?: number;
 }
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   isVisible,
-  header,
-  subTexts,
   variant = 'success',
   cancelButtonOnPress,
   primaryButtonOnPress,
+  skuCount = 0,
+  selectedOrdersCount = 0,
+  importSource = ImportSourceEnum.MANUAL,
 }) => {
   const successColors = [
     colors['lightTheme'].jordyBlue,
@@ -29,6 +34,50 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     colors['lightTheme'].mellowApricot,
     colors['lightTheme'].jasperOrange,
   ];
+
+  const orderType = {
+    [ImportSourceEnum.MANUAL]: Strings.MANUAL_ORDER,
+    [ImportSourceEnum.UPLOAD]: Strings.UPLOAD_ORDER,
+    [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER,
+  };
+
+  const subTexts = useMemo(() => {
+    if (variant === 'success') {
+      return [
+        {
+          highlight: true,
+          text:
+            importSource === ImportSourceEnum?.MANUAL
+              ? orderType[importSource]
+              : `${selectedOrdersCount} ${orderType[importSource]}s`,
+        },
+        {
+          highlight: false,
+          text: Strings.X_PRODUCTS_WILL_CHECKOUT.replace(
+            'X',
+            skuCount?.toString()
+          ),
+        },
+      ];
+    } else {
+      return [
+        {
+          highlight: false,
+          text: Strings.ARE_YOU_SURE_TO_DELETE,
+        },
+        { highlight: true, text: orderType[importSource] },
+        {
+          highlight: false,
+          text: `containing`,
+        },
+        {
+          highlight: true,
+          text: Strings.X_SKUS.replace('X', skuCount.toString()),
+        },
+      ];
+    }
+  }, [variant, importSource, selectedOrdersCount, skuCount]);
+
   return (
     <Modal transparent={true} animationType="fade" visible={isVisible}>
       <BlurView
@@ -80,7 +129,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              {header}
+              {variant === 'success' ? Strings.CONFIRMATION : Strings.WARNING}
             </Text>
             <Text
               style={[

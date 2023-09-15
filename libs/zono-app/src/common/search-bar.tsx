@@ -51,7 +51,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           ref={textInputRef}
           defaultValue={value}
           placeholder={placeholder}
-          style={placeHolderStyle}
+          style={[placeHolderStyle, globalStyles.pV2]}
           onChangeText={(text) => {
             dispatch(updateSearchKey(text));
             if (!_.isUndefined(onChangeText)) {

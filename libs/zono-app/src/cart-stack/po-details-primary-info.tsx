@@ -15,17 +15,20 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
   item,
 }) => {
   const mappedItemLines =
-    item?.lines?.filter(
-      (x) =>
-        x.status === PoFileTemplateStatus.MAPPED ||
-        PoFileTemplateStatus.ORDER_CREATED
+    item?.lines?.filter((x) =>
+      (
+        [
+          PoFileTemplateStatus.MAPPED,
+          PoFileTemplateStatus.ORDER_CREATED,
+        ] as string[]
+      ).includes(x.status)
     ).length ?? 0;
   const skuCount = item?.skuCount ?? 0;
   const isZero = (num: number) => {
     return num === 0;
   };
   return (
-    <View style={[globalStyles.flex1, globalStyles.pL12]}>
+    <View style={[globalStyles.flex1, globalStyles.pH12, globalStyles.pV16]}>
       <Text
         style={[
           globalStyles.poppinSemiBold16,

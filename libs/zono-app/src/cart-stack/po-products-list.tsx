@@ -1,29 +1,36 @@
-import { POLineData, POLines } from '@zonofi/seller-rtk-store';
-import React, { useEffect, useState } from 'react';
-import _ from 'lodash';
-import { titleTruncate, useGroupPoData } from '../helpers';
-import { View } from 'react-native';
+import { POLineData } from '@zonofi/seller-rtk-store';
+import React from 'react';
+import { useGroupPoData } from '../helpers';
 import { CfaDivisionListItem } from '../order-stack';
 import { PoDetailsProductListItem } from './po-details-product-list-item';
 
 interface PoProductsListProps {
   data: POLineData[];
+  poFileId: string;
+  freshDeskTicketId?: number;
+  onDeletePress: (val: POLineData[]) => void;
 }
 
-export const PoProductsList: React.FC<PoProductsListProps> = ({ data }) => {
+export const PoProductsList: React.FC<PoProductsListProps> = ({
+  data,
+  poFileId,
+  freshDeskTicketId,
+  onDeletePress,
+}) => {
   const { polines } = useGroupPoData<POLineData>(data);
 
   return polines.map((val) => {
     return (
       <CfaDivisionListItem
+        activeOrder={true}
         splitId={val.splitBy}
         list={val.subRows.map((item) => (
           <PoDetailsProductListItem
-            name={item.product.name}
+            name={item.product.description}
             code={item.product.sku}
             gstPercent={
               item?.taxCategory?.includes('-')
-                ? `(${item.taxCategory.split('-')[1]}%)`
+                ? item.taxCategory.split('-')[1]
                 : ''
             }
             gstPrice={Number(item.linePriceWithTax) - Number(item.linePrice)}
@@ -32,14 +39,24 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({ data }) => {
             tag={item.divisionName}
             promotionId={item.promotionId}
             promotionPrice={Number(item.discountedLinePrice)}
+            selectedOrder={{
+              id: item?.product?.productVariantId,
+              orderLineId: item.orderLineId,
+              poFileLineId: item.id,
+              poFileId: poFileId,
+              minOrderQty: item?.product?.MOQ,
+              packSize: item?.product?.packSize,
+            }}
+            freshDeskTicketId={freshDeskTicketId}
+            lineStatus={item?.status}
           />
         ))}
         showDelete={true}
         showStatus={false}
         name={val.name}
-        orderId={''}
         skuCount={val.subRows.length}
-        status={val.status}
+        orderId={val.orderId}
+        onDeletePress={() => onDeletePress(val.subRows)}
       />
     );
   });

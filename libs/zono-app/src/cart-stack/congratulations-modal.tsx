@@ -8,17 +8,18 @@ import {
 import LottieView from 'lottie-react-native';
 import { LOTTIE } from '../assets';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { Text } from 'react-native';
 import { Divider } from 'react-native-paper';
 
 interface CongratulationsCartModalProps {
   ordersCount?: number;
+  navigateToOrders?: () => void;
 }
 
 export const CongratulationsCartModal = forwardRef(
   (props: CongratulationsCartModalProps, ref: Ref<BottomSheetModal>) => {
-    const lottieViewHeight = ACTUAL_HEIGHT - ACTUAL_HEIGHT * 0.18;
+    const lottieViewHeight = ACTUAL_HEIGHT * 0.18;
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -26,7 +27,7 @@ export const CongratulationsCartModal = forwardRef(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-    const { ordersCount = 0 } = props;
+    const { ordersCount = 0, navigateToOrders } = props;
     return (
       <BottomSheetModal
         ref={ref}
@@ -35,6 +36,7 @@ export const CongratulationsCartModal = forwardRef(
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
+        onDismiss={navigateToOrders}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
@@ -44,7 +46,7 @@ export const CongratulationsCartModal = forwardRef(
             source={LOTTIE.SuccessTick}
             autoPlay
             loop
-            style={{ height: lottieViewHeight }}
+            style={{ height: lottieViewHeight, width: ACTUAL_WIDTH }}
           />
           <View
             style={[
@@ -75,7 +77,10 @@ export const CongratulationsCartModal = forwardRef(
           </View>
           <View>
             <Divider style={[globalStyles.divider]} />
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={navigateToOrders}
+              style={[globalStyles.pV12]}
+            >
               <Text
                 style={[
                   globalStyles.poppinBold16,

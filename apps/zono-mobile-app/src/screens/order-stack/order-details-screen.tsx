@@ -12,23 +12,27 @@ import {
   ListInputItemOptions,
   OrderInformationDetailsCard,
   OrderedProductsListItem,
+  SearchModal,
   Strings,
   SvgStepperElement,
   colors,
   getSelectedFilterIds,
   globalStyles,
   titleTruncate,
+  useGetSearchedData,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { BlurView } from '@react-native-community/blur';
 import {
+  dispatch,
   getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
+  updateSearchKey,
   useAppSelector,
   useGetOrderDetailsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -80,6 +84,7 @@ const svgPaths = [
     enabledBackgroundColor: '#DAF5EB',
   },
 ];
+
 export const OrderDetailsScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
 > = ({ route }) => {
@@ -87,6 +92,7 @@ export const OrderDetailsScreen: React.FC<
 
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const searchModalRef = React.useRef<BottomSheetModal>(null);
 
   // variables
   const snapPoints = React.useMemo(() => ['50%', '90%'], []);
@@ -101,6 +107,13 @@ export const OrderDetailsScreen: React.FC<
   const handleSheetChanges = React.useCallback((index: number) => {
     console.log('handleSheetChanges', index);
   }, []);
+
+  const showSearchModal = () => {
+    searchModalRef?.current?.present();
+  };
+  const hideSearchModal = () => {
+    searchModalRef?.current?.dismiss();
+  };
 
   const [checked, setChecked] = React.useState(true);
 
@@ -159,7 +172,6 @@ export const OrderDetailsScreen: React.FC<
 
     const body = {
       filter,
-      searchKey: searchTerm,
       includeInvoice: true,
       includeTax: true,
       includeCustomer: cfaView,
@@ -175,7 +187,21 @@ export const OrderDetailsScreen: React.FC<
       dispatchFilters: Object.keys(appliedFilters).length === 0,
       body,
     });
-  }, [selectedPrincipal, appliedFilters, searchTerm, orderId]);
+  }, [selectedPrincipal, appliedFilters, orderId]);
+
+  const initialSearchData = useMemo(() => {
+    return response?.data?.lines?.map((line) => {
+      return {
+        ...line,
+        matchKeys: [
+          line?.productVariant?.sku,
+          line?.productVariant?.translations[0]?.name,
+        ],
+      };
+    });
+  }, [response?.data?.lines]);
+
+  const { searchedData } = useGetSearchedData(initialSearchData, searchTerm);
 
   return (
     <ScrollView
@@ -202,7 +228,10 @@ export const OrderDetailsScreen: React.FC<
               {Strings.ORDERED_PRODUCTS}
             </Text>
             <View style={[globalStyles.flexRowAlCenter]}>
-              <TouchableOpacity style={[globalStyles.mR12]}>
+              <TouchableOpacity
+                style={[globalStyles.mR12]}
+                onPress={showSearchModal}
+              >
                 <Icon
                   type="evilicon"
                   name="search"
@@ -296,6 +325,37 @@ export const OrderDetailsScreen: React.FC<
           ))}
         </View>
       </BottomSheetModal>
+      <SearchModal
+        ref={searchModalRef}
+        onSearchClose={() => {
+          hideSearchModal();
+          dispatch(updateSearchKey(''));
+        }}
+        searchPlaceholder={Strings.SEARCH_SKU_PROD_TITLE}
+        searchList={searchedData?.map((item) => (
+          <OrderedProductsListItem
+            code={item.productVariant?.sku}
+            gstPercent={
+              item.taxLines && !_.isEmpty(item.taxLines)
+                ? Number(item.taxLines[0]?.taxCategory.split('-')[1])
+                : 0
+            }
+            gstPrice={Number(item.linePriceWithTax) - Number(item.linePrice)}
+            orderedAmt={Number(item.proratedLinePriceWithTax)}
+            invoicedAmt={Number(item?.invoiceLineSummary?.totalAmount)}
+            name={titleTruncate(
+              item?.productVariant?.translations[0]?.name ?? '-',
+              20
+            )}
+            pts={Number(item.unitPrice)}
+            qty={item.quantity}
+            tag={item.divisionName}
+            promotionId={item.promotionIds}
+            promotionPrice={Number(item.discountedLinePrice)}
+            invoicedItems={item?.invoiceLineSummary?.totalQty}
+          />
+        ))}
+      />
     </ScrollView>
   );
 };

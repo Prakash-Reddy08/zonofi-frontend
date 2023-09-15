@@ -4,15 +4,20 @@ import BottomSheet, {
 } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
 import { OrderDetailsAccordion } from './order-details-accordion';
+import { PoSummary } from '@zonofi/seller-rtk-store';
 import { StyleSheet } from 'react-native';
 import { colors } from '../styles';
 
 interface OrderDetailsCheckoutModalProps {
   onPress?: () => void;
+  orderSummary?: PoSummary;
+  disableCheckout?: boolean;
 }
 
 export const OrderDetailsCheckoutModal = forwardRef(
   (props: OrderDetailsCheckoutModalProps, ref: Ref<BottomSheet>) => {
+    const { onPress, orderSummary, disableCheckout } = props;
+
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -34,13 +39,18 @@ export const OrderDetailsCheckoutModal = forwardRef(
         <BottomSheetView onLayout={handleContentLayout}>
           <OrderDetailsAccordion
             legderData={{
-              grossOrderValue: 100000,
-              netOrderValue: 150000,
-              schemeSavings: 50000,
-              tax: 2500,
-              totalOrderValue: 150000,
+              grossOrderValue:
+                orderSummary?.totalOrderValue - orderSummary?.totalDiscount,
+              netOrderValue:
+                orderSummary?.totalOrderValue +
+                orderSummary?.totalTax -
+                orderSummary?.totalDiscount,
+              schemeSavings: orderSummary?.totalDiscount,
+              tax: orderSummary?.totalTax,
+              totalOrderValue: orderSummary?.totalOrderValue,
             }}
-            onPress={props?.onPress}
+            onPress={onPress}
+            disableCheckout={disableCheckout}
           />
         </BottomSheetView>
       </BottomSheet>

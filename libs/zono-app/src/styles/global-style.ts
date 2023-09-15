@@ -518,6 +518,11 @@ export const globalStyles = StyleSheet.create({
     height: 1,
     marginTop: 10,
   },
+  dividerBlack: {
+    backgroundColor: colors['lightTheme'].black,
+    height: 1,
+    marginTop: 10,
+  },
   /* --- Position --- */
   posAbsolute: {
     position: 'absolute',
@@ -553,5 +558,13 @@ export const globalStyles = StyleSheet.create({
   /* --- Text Alignment -- */
   textAlignCenter: {
     textAlign: 'center',
+  },
+  elevatedBackdrop: {
+    elevation: 5, // Android elevation for shadow
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 20,
+    backgroundColor: '#fff',
   },
 });

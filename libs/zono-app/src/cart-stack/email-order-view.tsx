@@ -1,17 +1,91 @@
-import React from 'react';
-import { Text, View } from 'react-native';
+import { FlatList, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { CheckBox } from '../common';
+import React, { useMemo } from 'react';
+import Icon from 'react-native-easy-icon';
+import { PoDetailsPrimaryInfo } from './po-details-primary-info';
+import { PoFile } from '@zonofi/seller-rtk-store';
+import { ImportSourceEnum, PoFileTemplateStatus } from '../types';
+import _ from 'lodash';
 
-interface EmailOrderViewProps {}
-export const EmailOrderView: React.FC<EmailOrderViewProps> = () => {
+interface EmailOrderViewProps {
+  onPressNavigation: (id: string) => void;
+  cartData: PoFile[];
+  selectedPos: string[];
+  setSelectedPos: (val: string[]) => void;
+}
+
+export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
+  cartData,
+  onPressNavigation,
+  selectedPos,
+  setSelectedPos,
+}) => {
+  const emailOrders = useMemo(() => {
+    if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
+      const emailData = cartData?.filter(
+        (x) => x.importSource === ImportSourceEnum.EMAIL
+      );
+      return emailData?.sort((a, b) => {
+        return b.uploadedDate.localeCompare(a.uploadedDate);
+      });
+    }
+  }, [cartData]);
+
+  const onItemPress = (id: string) => {
+    const temp = selectedPos;
+    if (!temp.includes(id)) {
+      temp.push(id);
+      setSelectedPos([...temp]);
+    } else {
+      setSelectedPos(temp.filter((x) => x !== id));
+    }
+  };
+
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].tertiary },
-      ]}
-    >
-      <Text>Email Order View</Text>
-    </View>
+    <FlatList
+      data={emailOrders}
+      ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
+      contentContainerStyle={[globalStyles.pH12]}
+      renderItem={({ item, index }) => (
+        <View
+          style={[
+            globalStyles.flexRowAlFlexStartJcSpaceBetn,
+            globalStyles.flex1,
+            globalStyles.pV16,
+            globalStyles.pH12,
+            globalStyles.borderRd8,
+            { backgroundColor: colors['lightTheme'].secondary },
+          ]}
+        >
+          <CheckBox
+            disabled={
+              !item.lines?.some(
+                (x) => x.status === PoFileTemplateStatus.ORDER_CREATED
+              )
+            }
+            isSelected={selectedPos.includes(item.id)}
+            onPress={() => onItemPress(item.id)}
+          />
+
+          <PoDetailsPrimaryInfo item={item} />
+
+          <TouchableOpacity
+            onPress={() => {
+              onPressNavigation(item.id);
+            }}
+            style={[globalStyles.alignSelfCenter]}
+          >
+            <Icon
+              name="chevron-thin-right"
+              type="entypo"
+              color={colors['lightTheme'].crayolaBlue}
+              size={30}
+              style={[globalStyles.alignSelfCenter]}
+            />
+          </TouchableOpacity>
+        </View>
+      )}
+    />
   );
 };

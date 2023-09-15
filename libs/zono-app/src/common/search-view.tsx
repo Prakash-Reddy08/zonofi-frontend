@@ -3,7 +3,7 @@ import { colors, globalStyles } from '../styles';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { Strings } from '../constants';
 import { FlatList } from 'react-native';
-import Icon from 'react-native-easy-icon';
+import { Divider } from 'react-native-paper';
 import {
   RecentSearchTypes,
   getRecentSearches,
@@ -76,6 +76,9 @@ export const SearchView = <T,>({
               searchListElement,
               searchedResponseItems,
             })}
+            ItemSeparatorComponent={() =>
+              searchedKey !== '' && <Divider style={[globalStyles.divider]} />
+            }
           />
         )}
       </View>

@@ -1,27 +1,62 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { View } from 'react-native';
+import { POLineData, PoFile } from '@zonofi/seller-rtk-store';
+import { Strings } from '../constants';
+import { Divider } from 'react-native-paper';
+import { PoProductsList } from './po-products-list';
+import _ from 'lodash';
+import { ImportSourceEnum } from '../types';
 
-interface ManualOrderViewProps {}
-export const ManualOrderView: React.FC<ManualOrderViewProps> = () => {
+interface ManualOrderViewProps {
+  cartData: PoFile[];
+  onDeletePress: (val: POLineData[]) => void;
+}
+
+export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
+  cartData,
+  onDeletePress,
+}) => {
+  const manualOrders = useMemo(() => {
+    if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
+      const manualData = cartData?.find(
+        (x) => x.importSource === ImportSourceEnum.MANUAL
+      );
+      if (manualData) {
+        const lines = [...(manualData?.lines || [])]?.reverse();
+        manualData.lines = lines;
+      }
+      return manualData;
+    }
+  }, [cartData]);
+
   return (
     <ScrollView contentContainerStyle={[globalStyles.mH12]}>
       <View
         style={[
           globalStyles.borderRd8,
-          globalStyles.p12,
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
-        <Text
-          style={[
-            globalStyles.poppinBold16,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          Manual Order
-        </Text>
+        <View style={[globalStyles.p12]}>
+          <Text
+            style={[
+              globalStyles.poppinBold16,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {Strings.MANUAL_ORDER}
+          </Text>
+        </View>
+        <Divider style={[globalStyles.divider]} />
+        <View style={[globalStyles.mH8]}>
+          <PoProductsList
+            data={manualOrders?.lines}
+            poFileId={''}
+            onDeletePress={onDeletePress}
+          />
+        </View>
       </View>
     </ScrollView>
   );

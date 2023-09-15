@@ -1,5 +1,5 @@
 import { POLines } from '@zonofi/seller-rtk-store';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { CfaDivisionListItem } from './cfa-division-list-item';
 import { OrderedProductsListItem } from './ordered-products-list-item';
 import _ from 'lodash';
@@ -15,6 +15,7 @@ export const PoLinesList: React.FC<PoLinesListProps> = ({ data }) => {
   return polines.map((val) => {
     return (
       <CfaDivisionListItem
+        activeOrder={false}
         splitId={val.splitBy}
         list={val.subRows.map((item) => (
           <OrderedProductsListItem

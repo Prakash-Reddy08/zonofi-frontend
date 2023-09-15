@@ -27,15 +27,21 @@ import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { FlatList } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  clearAppliedFilter,
+  dispatch,
   RecentSearchTypes,
   getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
+  updateSearchKey,
   useAppSelector,
   useListOrdersMutation,
   useListPoOrdersMutation,
+  OrderData,
+  PoFile,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import _ from 'lodash';
 
 const SLIDER_MARGIN = 60;
 const SLIDER_HEIGHT = 32;
@@ -61,7 +67,11 @@ export const OrdersScreen: React.FC<
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
-  const [pageNo, setPageNo] = useState(1);
+
+  const [pageNo, setPageNo] = useState({
+    orders: 1,
+    trackPo: 1,
+  });
   const pageSize = 20;
   const searchTerm = useAppSelector(getSearchKey);
   const [selectedTab, setSelectedTab] = useState(0);
@@ -75,6 +85,7 @@ export const OrdersScreen: React.FC<
       y: 0,
       animated: true,
     });
+    setSelectedTab(index);
   };
   const setSwapFalse = () => {
     setSwap(false);
@@ -91,7 +102,6 @@ export const OrdersScreen: React.FC<
     bottomSheetModalRef.current?.present();
   }, []);
 
-  // ToDo API-Cleanup
   useEffect(() => {
     if (selectedTab === 0) {
       fetchOrders({
@@ -102,7 +112,7 @@ export const OrdersScreen: React.FC<
         body: {
           workspaceId: selectedPrincipal.principalWorkspaceId,
           customerId: selectedPrincipal.inviteId,
-          pageNo: pageNo,
+          pageNo: pageNo.orders,
           pageSize: pageSize,
           sortBy: sortField.field,
           sortDirection: sortField.direction,
@@ -141,7 +151,7 @@ export const OrdersScreen: React.FC<
         workspaceId: selectedPrincipal?.principalWorkspaceId,
         body: {
           customerId: selectedPrincipal?.inviteId,
-          pageNo: pageNo,
+          pageNo: pageNo.trackPo,
           pageSize: pageSize,
           sortDirection: sortField.direction,
           sortBy: sortField.field,
@@ -176,7 +186,41 @@ export const OrdersScreen: React.FC<
     pageNo,
     searchTerm,
     sortField,
+    dateSelectionRange,
   ]);
+
+  const handleEndReached = (selectedTab: number) => {
+    if (selectedTab === 0) {
+      if (
+        !_.isEmpty(ordersResponse?.data) &&
+        searchTerm === '' &&
+        Object.keys(appliedFilters)?.length === 0
+      ) {
+        setPageNo((prevState) => {
+          return { ...prevState, orders: pageNo.orders + 1 };
+        });
+      }
+    } else if (selectedTab === 1) {
+      if (
+        !_.isEmpty(poResponse?.data) &&
+        searchTerm === '' &&
+        Object.keys(appliedFilters)?.length === 0
+      ) {
+        setPageNo((prevState) => {
+          return { ...prevState, trackPo: pageNo.trackPo + 1 };
+        });
+      }
+    }
+  };
+
+  useEffect(() => {
+    dispatch(updateSearchKey(''));
+    dispatch(clearAppliedFilter());
+    setSortField({
+      field: 'orderDate',
+      direction: SortDirection.DESCENDING,
+    });
+  }, [selectedTab, swap]);
 
   return (
     <SafeAreaView
@@ -196,7 +240,14 @@ export const OrdersScreen: React.FC<
       >
         {!swap && (
           <AnimatedSearchBar
-            onPress={setSwapTrue}
+            onPress={() => {
+              dispatch(updateSearchKey(''));
+              setPageNo({
+                orders: 1,
+                trackPo: 1,
+              });
+              setSwap(true);
+            }}
             placeholder={Strings.SEARCH_ORDER_NO}
             recentSearchType={
               selectedTab === 0
@@ -228,7 +279,7 @@ export const OrdersScreen: React.FC<
           }}
         >
           <View style={{ width: ACTUAL_WIDTH }}>
-            {pageNo === 1 && ordersResponse?.isLoading ? (
+            {pageNo.orders === 1 && ordersResponse?.isLoading ? (
               <ActivityIndicator
                 color={colors['lightTheme'].grey75Opacity}
                 size={'large'}
@@ -252,12 +303,14 @@ export const OrdersScreen: React.FC<
                     isLatest={false}
                   />
                 )}
+                onEndReached={() => handleEndReached(selectedTab)}
+                onEndReachedThreshold={0.0001}
               />
             )}
           </View>
 
           <View style={{ width: ACTUAL_WIDTH }}>
-            {pageNo === 1 && poResponse?.isLoading ? (
+            {pageNo.trackPo === 1 && poResponse?.isLoading ? (
               <ActivityIndicator
                 color={colors['lightTheme'].grey75Opacity}
                 size={'large'}
@@ -280,14 +333,53 @@ export const OrdersScreen: React.FC<
                     item={item}
                   />
                 )}
+                onEndReached={() => handleEndReached(selectedTab)}
+                onEndReachedThreshold={0.0001}
               />
             )}
           </View>
         </ScrollCarousel>
       ) : (
-        <SearchView
+        <SearchView<OrderData | PoFile>
           recentSearchType={RecentSearchTypes.ORDERS}
-          searchedResponseItems={[]}
+          searchedResponseItems={
+            selectedTab === 0
+              ? ordersResponse?.data?.order
+              : poResponse?.data?.files
+          }
+          isLoading={
+            selectedTab === 0
+              ? ordersResponse?.isLoading
+              : poResponse?.isLoading
+          }
+          searchListElement={
+            selectedTab === 0
+              ? (item: OrderData) => (
+                  <LatestOrderCard
+                    orderItem={item}
+                    onPress={(id) => {
+                      //@ts-ignore
+                      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+                        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+                        params: { id: id },
+                      });
+                    }}
+                    isLatest={false}
+                  />
+                )
+              : (item: PoFile) => (
+                  <TrackPOCard
+                    onPress={(id) => {
+                      //@ts-ignore
+                      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+                        screen: ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN,
+                        params: { id: id },
+                      });
+                    }}
+                    item={item}
+                  />
+                )
+          }
         />
       )}
       <RNSmartFilter

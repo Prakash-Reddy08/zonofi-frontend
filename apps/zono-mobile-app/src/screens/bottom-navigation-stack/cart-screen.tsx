@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import { ActivityIndicator, View } from 'react-native';
 import {
@@ -8,8 +8,10 @@ import {
   CheckoutModal,
   CongratulationsCartModal,
   EmailOrderView,
+  ImportSourceEnum,
   ManualOrderView,
   OrderDetailsCheckoutModal,
+  PoFileTemplateStatus,
   ProductsInfoCard,
   ScrollCarousel,
   SearchView,
@@ -26,15 +28,18 @@ import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  POLineData,
   ProductVariants,
   RecentSearchTypes,
   dispatch,
   getSelectedPrincipalAccount,
   updateSearchKey,
   useAppSelector,
+  useCheckoutOrdersMutation,
   useGetProductsList,
   useGetProductsListMutation,
   useLazyListCartQuery,
+  useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
@@ -58,9 +63,19 @@ export const CartScreen: React.FC<
     sortDirection: SortDirection.ASCENDING,
   });
   const [fetch, response] = useLazyListCartQuery();
+  const [deleteManualOrder, manualOrderDeleteResponse] =
+    useUpdateActiveOrderItemMutation();
+  const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+
   const [selectedTab, setSelectedTab] = React.useState(0);
   const [swap, setSwap] = React.useState(VIEWS.MAIN);
-  const [isVisible, setIsVisible] = React.useState(false);
+  const [modalVisibility, setModalVisiblity] = useState({
+    visible: false,
+    deleteModal: false,
+  });
+  const [selectedPos, setSelectedPos] = React.useState<string[]>([]);
+  const [deleteLines, setDeleteLines] = React.useState<POLineData[]>([]);
+
   const orderDetailsCheckouModalRef = React.useRef<BottomSheet>(null);
   const congratulationsCartModalRef = React.useRef<BottomSheetModal>(null);
   const showOrderDetailsCheckOutModal = () => {
@@ -76,8 +91,16 @@ export const CartScreen: React.FC<
     congratulationsCartModalRef?.current?.dismiss();
   };
   const sliderRef = React.useRef(null);
-  const texts = ['Manual Order', 'Upload Order', 'Email Order'];
-  const measurements = getSliderSelectedWidth(SAFE_MARGINS, texts.length);
+  const orderType = {
+    [ImportSourceEnum.MANUAL]: Strings.MANUAL_ORDER,
+    [ImportSourceEnum.UPLOAD]: Strings.UPLOAD_ORDER,
+    [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER,
+  };
+
+  const measurements = getSliderSelectedWidth(
+    SAFE_MARGINS,
+    Object.values(orderType).length
+  );
   const onNextClick = (index: number) => {
     sliderRef?.current?.scrollTo({
       x: ACTUAL_WIDTH * index,
@@ -86,6 +109,7 @@ export const CartScreen: React.FC<
     });
     setSelectedTab(index);
   };
+
   const getCartList = () => {
     const customerId = selectedPrincipal?.inviteId;
     if (
@@ -124,7 +148,84 @@ export const CartScreen: React.FC<
     });
   };
 
+  const navigateToOrders = () => {
+    navigation.navigate(ZONOAPPROUTES.ORDERS_SCREEN);
+    hideCongratulationsCartModal();
+  };
+
   const cartData = response.currentData?.files;
+
+  const onChangeTab = (index: number) => {
+    setSelectedTab(index);
+    setSelectedPos([]);
+  };
+
+  const skuCount = useMemo(() => {
+    if (selectedTab === 0) {
+      return cartData?.find((x) => x.importSource === ImportSourceEnum.MANUAL)
+        ?.lines?.length;
+    } else {
+      return cartData
+        ?.filter((x) => selectedPos.includes(x.id))
+        ?.reduce(
+          (count, item) =>
+            count + item?.lines?.filter((line) => line.quantity > 0)?.length,
+          0
+        );
+    }
+  }, [cartData, selectedPos, selectedTab]);
+
+  const onManualDelete = () => {
+    deleteManualOrder({
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      body: {
+        customerId: selectedPrincipal?.inviteId,
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        source: ImportSourceEnum.MANUAL,
+        lines: deleteLines?.flatMap((x) => ({
+          productVariantId: x?.productVariantId,
+          quantity: 0,
+        })),
+      },
+    });
+  };
+
+  const onDeletePress = (data: POLineData[]) => {
+    setDeleteLines(data);
+    setModalVisiblity({ visible: true, deleteModal: true });
+  };
+
+  const onCheckout = () => {
+    if (selectedPrincipal) {
+      checkout({
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        customerId: selectedPrincipal?.inviteId,
+        poFileIds: selectedPos,
+      });
+    }
+  };
+
+  React.useEffect(() => {
+    if (checkoutResponse?.isSuccess && checkoutResponse.data) {
+      setModalVisiblity((prev) => {
+        return { ...prev, visible: false };
+      });
+      hideOrderDetailsCheckOutModal();
+      showCongratulationsCartModal();
+    }
+  }, [checkoutResponse]);
+
+  React.useEffect(() => {
+    if (
+      manualOrderDeleteResponse?.isSuccess &&
+      manualOrderDeleteResponse?.data
+    ) {
+      setModalVisiblity((prev) => {
+        return { ...prev, visible: false };
+      });
+      setDeleteLines([]);
+    }
+  }, [manualOrderDeleteResponse]);
 
   return (
     <SafeAreaView
@@ -167,7 +268,7 @@ export const CartScreen: React.FC<
               sideEffects={onNextClick}
               height={32}
               safeMargins={SAFE_MARGINS}
-              texts={texts}
+              texts={Object.values(orderType)}
               slideTextColor={colors['lightTheme'].grey}
               sliderTextColor={colors['lightTheme'].textTertiary}
               slideBackgroundColor={colors['lightTheme'].secondary}
@@ -185,20 +286,30 @@ export const CartScreen: React.FC<
               onScroll={(index) => {
                 const selectedWidth = measurements.selectedWidth * index;
                 x.value = withSpring(selectedWidth);
-                setSelectedTab(index);
+                onChangeTab(index);
               }}
             >
               <View style={{ width: ACTUAL_WIDTH }}>
-                <ManualOrderView />
+                <ManualOrderView
+                  cartData={cartData}
+                  onDeletePress={onDeletePress}
+                />
               </View>
               <View style={{ width: ACTUAL_WIDTH }}>
                 <UploadOrderView
                   cartData={cartData}
                   onPressNavigation={onNavigationToPoDetails}
+                  selectedPos={selectedPos}
+                  setSelectedPos={setSelectedPos}
                 />
               </View>
               <View style={{ width: ACTUAL_WIDTH }}>
-                <EmailOrderView />
+                <EmailOrderView
+                  cartData={cartData}
+                  onPressNavigation={onNavigationToPoDetails}
+                  selectedPos={selectedPos}
+                  setSelectedPos={setSelectedPos}
+                />
               </View>
             </ScrollCarousel>
           )}
@@ -224,37 +335,42 @@ export const CartScreen: React.FC<
           }}
         />
       )}
-
       <CheckoutModal
-        header="Confirmation!"
-        isVisible={isVisible}
-        subTexts={[
-          {
-            highlight: true,
-            text: '2 upload orders',
-          },
-          {
-            highlight: false,
-            text: 'with 24 product will check out.',
-          },
-        ]}
-        variant="success"
+        isVisible={modalVisibility?.visible}
+        variant={modalVisibility?.deleteModal ? 'delete' : 'success'}
         cancelButtonOnPress={() => {
-          setIsVisible(false);
+          setModalVisiblity((prev) => {
+            return { ...prev, visible: false };
+          });
         }}
         primaryButtonOnPress={() => {
-          setIsVisible(false);
+          if (modalVisibility?.deleteModal) onManualDelete();
+          else onCheckout();
         }}
+        skuCount={skuCount}
+        importSource={Object.keys(orderType)[selectedTab]}
+        selectedOrdersCount={selectedPos?.length}
       />
       <CongratulationsCartModal
-        ordersCount={12}
+        ordersCount={checkoutResponse?.data?.orders?.length}
         ref={congratulationsCartModalRef}
+        navigateToOrders={navigateToOrders}
       />
       <OrderDetailsCheckoutModal
         ref={orderDetailsCheckouModalRef}
         onPress={() => {
-          setIsVisible(true);
+          setModalVisiblity({ visible: true, deleteModal: false });
         }}
+        orderSummary={response?.currentData?.summary}
+        disableCheckout={
+          selectedTab === 0
+            ? _.isEmpty(
+                cartData?.find(
+                  (x) => x.importSource === ImportSourceEnum.MANUAL
+                )?.lines
+              )
+            : _.isEmpty(selectedPos)
+        }
       />
     </SafeAreaView>
   );

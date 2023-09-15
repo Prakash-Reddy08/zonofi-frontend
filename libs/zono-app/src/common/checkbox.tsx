@@ -1,6 +1,5 @@
 import React from 'react';
-import { Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
-import { colors, globalStyles } from '../styles';
+import { Pressable, StyleProp, ViewStyle } from 'react-native';
 import { AnimatedCheckbox } from './animated-checkbox';
 import _ from 'lodash';
 
@@ -8,11 +7,13 @@ interface CheckBoxProps {
   onPress?: (checked: boolean) => void;
   isSelected: boolean;
   checkBoxStyle?: StyleProp<ViewStyle>;
+  disabled: boolean;
 }
 export const CheckBox: React.FC<CheckBoxProps> = ({
   onPress,
   isSelected,
   checkBoxStyle = [],
+  disabled = false,
 }) => {
   const [checked, setChecked] = React.useState<boolean>(false);
 
@@ -31,7 +32,11 @@ export const CheckBox: React.FC<CheckBoxProps> = ({
   }, [isSelected]);
 
   return (
-    <Pressable style={[checkBoxStyle]} onPress={handleCheckboxPress}>
+    <Pressable
+      style={[checkBoxStyle]}
+      onPress={handleCheckboxPress}
+      disabled={disabled}
+    >
       <AnimatedCheckbox checked={checked} />
     </Pressable>
   );

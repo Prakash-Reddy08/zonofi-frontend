@@ -13,10 +13,10 @@ import Animated, {
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import { mix } from '@shopify/react-native-skia';
-import { FileTypeEnum, getFormattedAmount, getImportSource } from '../helpers';
+import { getFormattedAmount } from '../helpers';
 import { LedgerEntry } from '../order-stack';
 import { Divider } from 'react-native-paper';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 
 interface OrderDetailsAccordionProps {
   legderData: {
@@ -26,15 +26,13 @@ interface OrderDetailsAccordionProps {
     netOrderValue: number;
     tax: number;
   };
-  source?: string;
-  status?: string;
   onPress?: () => void;
+  disableCheckout?: boolean;
 }
 
 export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
   legderData,
-  source,
-  status,
+  disableCheckout,
   onPress,
 }) => {
   const animatedRef = useAnimatedRef<View>();
@@ -55,8 +53,6 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
     }),
   };
 
-  const importSource = getImportSource(source, FileTypeEnum.ORDER);
-
   return (
     <>
       <View
@@ -64,10 +60,13 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH16,
           globalStyles.pB12,
+          { width: ACTUAL_WIDTH },
         ]}
       >
         <View style={[globalStyles.flexColAlFlexStartJcCenter]}>
-          <View style={[globalStyles.flexRowAlCenter]}>
+          <View
+            style={[globalStyles.flexRowAlCenter, { width: ACTUAL_WIDTH / 2 }]}
+          >
             <Text
               style={[
                 globalStyles.poppinRegular14,
@@ -75,15 +74,15 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
               ]}
             >
               {`${Strings.NET_ORD_VAL}: `}
-            </Text>
-            <Text
-              style={[
-                globalStyles.poppinSemiBold14,
-                globalStyles.pL8,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-            >
-              {getFormattedAmount(legderData.netOrderValue)}
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold14,
+                  globalStyles.pL8,
+                  { color: colors['lightTheme'].textPrimary },
+                ]}
+              >
+                {getFormattedAmount(legderData.netOrderValue)}
+              </Text>
             </Text>
           </View>
           <AccordionTouchable
@@ -121,15 +120,26 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
           onPress={onPress}
           style={[
             globalStyles.pV12,
-            globalStyles.pH30,
+            globalStyles.mL4,
             globalStyles.borderRd8,
-            { backgroundColor: colors['lightTheme'].crayolaBlue },
+            globalStyles.alignItemsCenter,
+            {
+              backgroundColor: disableCheckout
+                ? colors['lightTheme'].grey25Opacity
+                : colors['lightTheme'].crayolaBlue,
+              width: ACTUAL_WIDTH / 3,
+            },
           ]}
+          disabled={disableCheckout}
         >
           <Text
             style={[
               globalStyles.poppinBold16,
-              { color: colors['lightTheme'].textTertiary },
+              {
+                color: disableCheckout
+                  ? colors['lightTheme'].grey
+                  : colors['lightTheme'].textTertiary,
+              },
             ]}
           >
             {Strings.CHECK_OUT}
