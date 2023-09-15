@@ -32,6 +32,7 @@ import {
   FetchReturnOrderDetailsResponse,
   updateSelectedCustomerDetails,
   getNavigateFunctions,
+  CreateReturnRequest,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
@@ -60,6 +61,12 @@ export interface ReturnDetailsHeaderProps {
   userType?: string;
   skuCount?: number;
   getReturnDetails?: () => void;
+  lrNumber: string;
+  lrDate: string;
+  noOfBoxes: number;
+  vehicleDetails: string;
+  goodsReceivedDate: string;
+  setLRError?: (value: boolean) => void;
 }
 
 export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
@@ -79,6 +86,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   updateLines,
   userType,
   getReturnDetails,
+  lrDate,
+  lrNumber,
+  noOfBoxes,
+  vehicleDetails,
+  goodsReceivedDate,
+  setLRError,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -192,7 +205,13 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       status: status,
       returnOrderId: returnId,
       lines: allLines,
+      lrNumber: lrNumber,
+      lrDate: lrDate,
+      noOfBoxes: noOfBoxes,
+      vehicleDetails: vehicleDetails,
+      goodsReceivedDate: goodsReceivedDate,
     });
+    setLRError && setLRError(false);
   };
 
   const onCreate = () => {
@@ -222,13 +241,18 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     });
     const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
-    let payload: any = {
+    let payload: CreateReturnRequest = {
       sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
       importSource: importSource,
       orderPlacedAt: moment().format('YYYY/MM/DD'),
       lines: [...newLines, ...oldLines],
       headDivisionId: headDivisionId,
+      lrNumber: lrNumber,
+      lrDate: lrDate,
+      noOfBoxes: noOfBoxes,
+      vehicleDetails: vehicleDetails,
+      goodsReceivedDate: goodsReceivedDate,
     };
     if (selectedPrincipal?.type === 'P' && !isCfa) {
       payload = { ...payload, cfaId: cfaId };
@@ -293,14 +317,22 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       );
       goBack();
     } else if (updateResponse.isError) {
-      dispatch(
-        showToast({
-          message: (updateResponse.error as any)?.data?.message,
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
+      if (
+        (updateResponse?.error as any)?.data?.message &&
+        (updateResponse?.error as any)?.data?.message?.includes('mandatory')
+      ) {
+        setIsEdit && setIsEdit(true);
+        setLRError && setLRError(true);
+      } else {
+        dispatch(
+          showToast({
+            message: (updateResponse.error as any)?.data?.message,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      }
     }
   }, [updateResponse]);
 
@@ -357,6 +389,23 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
             id
           )}?customerId=${customerId}`
+        );
+      }
+    } else if (createResponse.isError) {
+      if (
+        (createResponse?.error as any)?.data?.message &&
+        (createResponse?.error as any)?.data?.message?.includes('required')
+      ) {
+        setIsEdit && setIsEdit(true);
+        setLRError && setLRError(true);
+      } else {
+        dispatch(
+          showToast({
+            message: (createResponse.error as any)?.data?.message,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
         );
       }
     }

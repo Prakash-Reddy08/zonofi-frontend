@@ -13,6 +13,7 @@ import {
   getFormattedAmount,
   Strings,
   colors,
+  ColumnConfig,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -55,6 +56,7 @@ interface OtherReturnDetailsScreenProps {
   updateDetails?: (newStatus: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
   goBack: () => void;
+  setLRError?: (value: boolean) => void;
 }
 
 export const OtherReturnDetailsScreen: React.FC<
@@ -73,6 +75,7 @@ export const OtherReturnDetailsScreen: React.FC<
   updateDetails,
   updateLines,
   goBack,
+  setLRError
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -93,8 +96,36 @@ export const OtherReturnDetailsScreen: React.FC<
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] =
     useState<CreateReturnData[]>(returnLines);
-  const columnsConfigKey = returnDetails?.status === 'CREDIT_NOTE_GENERATED' ? 'ReturnNoteGenerated' : 'ReturnDetails'
-  const columnConfig = UseTableConfigSelector(columnsConfigKey); 
+
+  const getFilteredColumns = (columns: Record<any, ColumnConfig>): Record<any, ColumnConfig> => {
+     const status = returnDetails?.status;
+     const obj = {} 
+     switch (status) {
+      case 'CREDIT_NOTE_GENERATED' :
+        return columns
+      case 'ACKNOWLEDGED_BY_COMPANY':  
+       Object.entries(columns).forEach(([key, value]) => {
+        if(value?.status?.includes('ACKNOWLEDGED_BY_COMPANY') || !value?.status){
+          obj[key] = value
+        } else {
+          return
+        }
+        })
+       return obj 
+      default :
+      Object.entries(columns).forEach(([key, value]) => {
+        if(value?.status?.includes('CREDIT_NOTE_GENERATED') || value?.status?.includes('ACKNOWLEDGED_BY_COMPANY')){
+          return
+        } else {
+          obj[key] = value
+        }
+        })
+       return obj 
+     }
+     }
+     
+  const columnConfig = UseTableConfigSelector('ReturnDetails'); 
+  const filteredColumnsByStatus = getFilteredColumns(columnConfig)
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const handleKeyEnter = () => {
@@ -173,8 +204,15 @@ export const OtherReturnDetailsScreen: React.FC<
         updateDetails={updateDetails}
         updateLines={updateLines}
         userType={returnDetails?.userType}
+        lrDate={returnDetails?.lrDate}
+        lrNumber={returnDetails?.lrNumber}
+        noOfBoxes={returnDetails?.noOfBoxes}
+        vehicleDetails={returnDetails?.vehicleDetails}
+        goodsReceivedDate={returnDetails?.goodsReceivedDate}
+        setLRError={setLRError}
       />
       <ReturnDetailsSummary
+        isEdit={isEdit}
         status={returnDetails?.status}
         custErpRONumber={returnDetails?.custErpRONumber}
         skuCount={returnDetails?.skucount?.toString()}
@@ -186,6 +224,13 @@ export const OtherReturnDetailsScreen: React.FC<
         returnAmt={returnDetails?.grossTotal}
         source={returnDetails?.importSource}
         headDivisionName={returnDetails?.headDivisionName}
+        lrDetails={{
+          lrNumber: returnDetails?.lrNumber,
+          lrDate: returnDetails?.lrDate,
+          noOfBoxes: returnDetails?.noOfBoxes,
+          vehicleDetails: returnDetails?.vehicleDetails,
+          goodsReceivedDate: returnDetails?.goodsReceivedDate,
+        }}
       />
       <LinearGradientCard
         cardStyle={{
@@ -239,7 +284,7 @@ export const OtherReturnDetailsScreen: React.FC<
                   setSortBy={setSortBy}
                   sortDirection={sortDirection}
                   setSortDirection={setSortDirection}
-                  columnConfig={columnConfig}
+                  columnConfig={filteredColumnsByStatus}
                 />
               ) : (
                 <EmptyView

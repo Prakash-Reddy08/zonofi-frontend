@@ -724,7 +724,7 @@ const SalesInvoiceScreen: React.FC = () => {
           style={{
             fontSize: 24,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            fontFamily: theme.fontConfig.bold.fontFamily,
             marginLeft: 10,
           }}
         >
@@ -773,7 +773,7 @@ const SalesInvoiceScreen: React.FC = () => {
               open: openCalender,
               setOpen: setOpenCalender,
             }}
-            heading={{ text: 'Invoices' }}
+            heading={{ text: '' }}
             pagination={{
               startRecord: startRecord,
               endRecord: endRecord,

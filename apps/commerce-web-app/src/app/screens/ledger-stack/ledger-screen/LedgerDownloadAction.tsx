@@ -62,7 +62,7 @@ export const LedgerDownloadAction: React.FC<Props> = ({ downLoadOptions }) => {
           ]}
           type={'antdesign'}
           name={'download'}
-          color={'#4481B4'}
+          color={colors.gray.color}
           size={20}
         />
       }
@@ -75,12 +75,11 @@ export const LedgerDownloadAction: React.FC<Props> = ({ downLoadOptions }) => {
             style={{
               fontFamily: theme.fontConfig.bold.fontFamily,
               fontSize: 16,
-              textDecorationLine: 'underline',
               textAlign: 'center',
               paddingBottom: 10,
             }}
           >
-            Ledger Report
+           Download Ledger Report
           </Text>
           <CheckListItem
             listItem={{
@@ -123,7 +122,7 @@ export const LedgerDownloadAction: React.FC<Props> = ({ downLoadOptions }) => {
             style={{
               paddingVertical: 8,
               borderRadius: 4,
-              width: 150,
+              marginHorizontal: 8
             }}
             textStyle={[
               {

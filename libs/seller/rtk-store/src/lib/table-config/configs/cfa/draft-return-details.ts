@@ -9,6 +9,7 @@ export const cfaDraftReturnConfig: Record<
     name: 'Product Title & SKU Code',
     field: 'multiLine',
   },
+  returnCoNo: {name: 'Return Co No.', status: ['CREDIT_NOTE_GENERATED', 'ACKNOWLEDGED_BY_COMPANY']},
   pts: {
     name: 'P. PTS',
     sortField: 'pts',
@@ -22,6 +23,22 @@ export const cfaDraftReturnConfig: Record<
     name: 'Qty',
     alignment: 'flex-end',
     sortField: 'qty',
+  },
+  creditNoteNumber: {
+    name: 'Credit Note Number',
+    field: 'creditNoteNumber',
+    status: ['CREDIT_NOTE_GENERATED']
+  },
+  creditNoteDate: {
+    name: 'Credit Note Date',
+    field: 'creditNoteDate',
+    status: ['CREDIT_NOTE_GENERATED']
+  },
+  creditNoteAmount: {
+    name: 'Credit Note Amount',
+    field: 'creditNoteAmount',
+    alignment: 'flex-end',
+    status: ['CREDIT_NOTE_GENERATED']
   },
   type: { name: 'Type', sortField: '' },
   status: { name: 'Status' },

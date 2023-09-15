@@ -82,17 +82,34 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
-    const filteredProduct = orderLines?.find(
-      (line: POLineData) =>
-        (line?.productVariantId === selectedOrderId ||
-          line.product.sku === selectedOrderId ||
-          line?.product?.productVariantId === selectedOrderId) &&
-        (fromCart
-          ? line.orderLineId === selectedOrder?.orderLineId ||
-            line.id === selectedOrder?.poFileLineId ||
-            line.id === selectedOrder?.orderLineId
-          : true)
-    );
+
+    let filteredProduct;
+    if (fromCart) {
+      filteredProduct = orderLines?.find(
+        (line: POLineData) =>
+          (line?.productVariantId === selectedOrderId ||
+            line.product.sku === selectedOrderId ||
+            line?.product?.productVariantId === selectedOrderId) &&
+          (fromCart
+            ? line.orderLineId === selectedOrder?.orderLineId ||
+              line.id === selectedOrder?.poFileLineId ||
+              line.id === selectedOrder?.orderLineId
+            : true)
+      );
+    } else {
+      filteredProduct = orderLines?.find(
+        (line: POLineData) =>
+          (line?.productVariantId === selectedOrderId ||
+            line.product.sku === selectedOrderId ||
+            line?.product?.productVariantId === selectedOrderId) &&
+          (fromCart
+            ? line.orderLineId === selectedOrder?.orderLineId ||
+              line.id === selectedOrder?.poFileLineId ||
+              line.id === selectedOrder?.orderLineId
+            : true) &&
+          line.modeOfOrder === 'manual'
+      );
+    }
     setLoader(false);
     return {
       quantity: filteredProduct?.quantity || 0,

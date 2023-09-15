@@ -10,6 +10,7 @@ import {
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../Assets';
 import {
+  PrincipalInvite,
   dispatch,
   getLinkedWorkspaces,
   getWorkspaceId,
@@ -19,9 +20,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 
-export interface InviteSuccessProps {}
+export interface InviteSuccessProps {
+  selectedInvite: PrincipalInvite;
+}
 
-export const InviteSuccess: React.FC<InviteSuccessProps> = ({}) => {
+export const InviteSuccess: React.FC<InviteSuccessProps> = ({
+  selectedInvite,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const navigate = useNavigate();
@@ -32,20 +37,23 @@ export const InviteSuccess: React.FC<InviteSuccessProps> = ({}) => {
   const updateSelectedPrincipalData = async () => {
     setIsLoading(true);
     let response = await fetchWorkspace().unwrap();
+    let selectedPrincipal = response[0]?.principal?.filter(
+      (item) => item?.inviteId === selectedInvite?.id
+    );
     dispatch(
       updateSelectedPrincipal({
-        customerName: response[0]?.principal[0]?.spaceName,
-        id: response[0]?.principal[0]?.id,
-        inviteId: response[0]?.principal[0]?.inviteId,
-        principalWorkspaceId: response[0]?.principal[0]?.principalWorkspaceId,
-        spaceName: response[0]?.principal[0]?.spaceName,
+        customerName: selectedPrincipal[0]?.spaceName,
+        id: selectedPrincipal[0]?.id,
+        inviteId: selectedPrincipal[0]?.inviteId,
+        principalWorkspaceId: selectedPrincipal[0]?.principalWorkspaceId,
+        spaceName: selectedPrincipal[0]?.spaceName,
         workspaceId: workspaceId,
       })
     );
     setIsLoading(false);
     navigate(
       CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(
-        response[0].principal[0].spaceName
+        selectedPrincipal[0]?.spaceName
       )
     );
   };
@@ -78,7 +86,10 @@ export const InviteSuccess: React.FC<InviteSuccessProps> = ({}) => {
             { ...theme.fontConfig.regular, color: colors.eerieBlack.teritiary },
           ]}
         >
-          {Strings.CONNECTED_SUCCESSFULLY.replace('X', 'Abbott')}
+          {Strings.CONNECTED_SUCCESSFULLY.replace(
+            'X',
+            selectedInvite?.senderWorkspace?.spaceName
+          )}
         </Text>
       </View>
       <View style={[styles.buttons]}>
@@ -99,7 +110,11 @@ export const InviteSuccess: React.FC<InviteSuccessProps> = ({}) => {
         </TouchableOpacity>
         <Button
           variant={'gradient'}
-          text={isLoading ? 'Please wait...' : 'Visit Store'}
+          text={
+            isLoading
+              ? 'Please wait...'
+              : `Visit ${selectedInvite?.senderWorkspace?.spaceName} Store`
+          }
           disabled={isLoading}
           onPress={updateSelectedPrincipalData}
           gradientColors={Object.values(theme.gradientButton)}

@@ -34,7 +34,7 @@ export const TopHeader = () => {
             color: '#808285',
           }}
         >
-          Welcome to PharmaConnect 2.0
+          Welcome to PharmConnect 2.0
         </Text>
       </View>
       <View style={[styles.flexRow, styles.gap10]}>
