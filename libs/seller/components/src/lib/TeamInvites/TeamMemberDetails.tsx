@@ -69,7 +69,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const [saveActive, setSaveActive] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [roles, setRoles] = useState<string[]>();
-  const [isEdit, setIsEdit] = useState(actionType ?? false)
+  const [isEdit, setIsEdit] = useState(actionType ?? false);
   const workspace = useAppSelector(getWorkspace);
   const [emailTimeId, setEmailTimeId] = useState<NodeJS.Timeout>();
   const [phoneTimeId, setPhoneTimeId] = useState<NodeJS.Timeout>();
@@ -89,11 +89,10 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     fullName: teamMember?.name,
     mobileNumber: teamMember?.mobile.slice(3, teamMember?.mobile?.length),
     emailAdress: teamMember?.email,
-    roles: [
+    roles:
       teamMember?.teamMemberRole?.length > 0
-        ? teamMember?.teamMemberRole[0]?.title
-        : 'Member',
-    ],
+        ? teamMember?.teamMemberRole?.map((x) => x.title)
+        : ['Member'],
     type: teamMember?.userType,
   });
   const [isEmailEdit, setIsEmailEdit] = useState(false);
@@ -101,7 +100,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
 
   // const userTypeOptions = ['CFA', 'Sales', 'Member'];
   const userTypeOptions = ['CFA', 'Member'];
-  const userTypesOpt = ['Member (Default)'];
+  const userTypesOpt = ['Member'];
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
   const pickImage = async () => {
     const media = await pickImagesWeb();
@@ -230,8 +229,6 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   React.useEffect(() => {
     if (
       teamDetails?.fullName?.length > 1 &&
-      teamDetails?.mobileNumber?.length >= 10 &&
-      handleEmailValidation() &&
       !_.isEmpty(teamDetails?.roles) &&
       !_.isEmpty(teamDetails?.type)
     ) {
@@ -370,8 +367,8 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           titleInActiveSize={18}
           disabled={!isEdit}
         />
-        <View style={styles.flexRow}>
-          <View style={{ flexDirection: 'column' }}>
+        <View style={[styles.flexRow, { width: '100%' }]}>
+          <View style={[{ flexDirection: 'column', width: '50%', marginRight: '1%' }]}>
             <Text
               style={{
                 fontSize: 14,
@@ -394,12 +391,15 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               containerStyles={[
                 styles.selectContainerStyle,
                 {
+                  width: '98%',
                   marginTop: 20,
                   marginRight: 18,
                   paddingLeft: 13,
+
                   borderColor: isEdit ? theme.input.border : 'transparent',
                 },
               ]}
+              multiSelectStyle={{width: '94%'}}
               disabled={!isEdit}
               labelStyles={{
                 color: isEdit ? theme.input.placeHolder : '#808285',
@@ -421,27 +421,31 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               onOpen={() => {}}
             />
           </View>
-
-          <SelectDropDown
-            data={workspace?.isSeller ? userTypeOptions : userTypesOpt}
-            title="Type"
-            containerStyles={[
-              styles.selectContainerStyle,
-              { borderColor: isEdit ? theme.input.border : 'transparent' },
-            ]}
-            disabled={!isEdit}
-            dropDownContainerStyles={[styles.dropDownContainerStyles]}
-            showDropdown={typeDropDownShown}
-            setShowDropdown={setTypeDropDownShown}
-            selectedValue={teamDetails?.type}
-            labelStyles={{
-              color: isEdit ? theme.input.placeHolder : '#808285',
-            }}
-            changeSelected={(v: UserType) => {
-              setTeamDetails({ ...teamDetails, type: v });
-            }}
-            onOpen={() => {}}
-          />
+          <View style={{ width: '50%' }}>
+            <SelectDropDown
+              data={workspace?.isSeller ? userTypeOptions : userTypesOpt}
+              title="Type"
+              containerStyles={[
+                styles.selectContainerStyle,
+                {
+                  borderColor: isEdit ? theme.input.border : 'transparent',
+                  width: '98%',
+                },
+              ]}
+              disabled={!isEdit}
+              dropDownContainerStyles={[styles.dropDownContainerStyles]}
+              showDropdown={typeDropDownShown}
+              setShowDropdown={setTypeDropDownShown}
+              selectedValue={teamDetails?.type}
+              labelStyles={{
+                color: isEdit ? theme.input.placeHolder : '#808285',
+              }}
+              changeSelected={(v: UserType) => {
+                setTeamDetails({ ...teamDetails, type: v });
+              }}
+              onOpen={() => {}}
+            />
+          </View>
         </View>
         <View
           style={{
@@ -702,7 +706,7 @@ const styles = StyleSheet.create({
   },
   selectContainerStyle: {
     height: 50,
-    width: 215,
+
     marginTop: 20,
     paddingRight: 6,
   },
