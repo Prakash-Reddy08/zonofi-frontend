@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
   ClaimAddInfo,
@@ -17,12 +17,8 @@ import Icon from 'react-native-easy-icon';
 
 interface FeedsListItem {
   item: Event;
-  entityTypes: EntityType[];
 }
-export const FeedsListItem: React.FC<FeedsListItem> = ({
-  item,
-  entityTypes,
-}) => {
+export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
   const getSubTitle = (entity: string) => {
     let sub = '';
     if (entity === EntityType.Claim) {
@@ -39,14 +35,14 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
       <View
         style={[globalStyles.p4, globalStyles.borderRd8, globalStyles.mR16]}
       >
-        <FeedsItemIcon addInfo={item.addInfo} entityType={item.entity} />
+        <FeedsItemIcon addInfo={item.addInfo} />
         {!item.isRead && (
           <Icon
             name="dot-single"
             type="entypo"
             color="red"
             size={25}
-            style={{ position: 'absolute', right: -6, top: -6 }}
+            style={styles.dot}
           />
         )}
       </View>
@@ -54,10 +50,10 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
         <Text
           style={[
             globalStyles.poppinSemiBold12,
+            globalStyles.flexWrap,
+            globalStyles.flexShrink1,
             {
               color: colors['lightTheme'].textPrimary,
-              flexWrap: 'wrap',
-              flexShrink: 1,
             },
           ]}
         >
@@ -85,3 +81,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  dot: { position: 'absolute', right: -6, top: -6 },
+});

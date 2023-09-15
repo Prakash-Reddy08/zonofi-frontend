@@ -7,18 +7,26 @@ import React, { Ref, forwardRef } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import { EntityType } from '@zonofi/seller-rtk-store';
+import {
+  EntityType,
+  dispatch,
+  updateHomePageLastRefreshedDateTime,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useEventsPagination } from '../helpers';
 import { FeedsListItem } from './feeds-list-item';
+import moment from 'moment';
+import { Strings } from '../constants';
 
 interface FeedsModal {
   entityTypes: EntityType[];
 }
+const CLOSE_ICON_SIZE = 23;
 export const FeedsModal = forwardRef(
   (props: FeedsModal, sref: Ref<BottomSheetModal>) => {
     const { entityTypes } = props;
-    const { notifications, onFetchNewData } = useEventsPagination(entityTypes);
+    const { notifications, onFetchNewData, markAllAsRead } =
+      useEventsPagination(entityTypes);
     const snapPoints = React.useMemo(() => ['75%', '96%'], []);
     const activeOffsetY = [-250, 250];
     return (
@@ -43,22 +51,25 @@ export const FeedsModal = forwardRef(
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              Feeds
+              {Strings.FEEDS}
             </Text>
             <View style={[globalStyles.flexRowAlCenter]}>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={markAllAsRead}>
                 <Text
                   style={[
                     globalStyles.poppinSemiBold14,
                     { color: colors['lightTheme'].brandiesBlue },
                   ]}
                 >
-                  Mark as Read
+                  {Strings.MARK_READ}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[globalStyles.mL10]}
                 onPress={() => {
+                  dispatch(
+                    updateHomePageLastRefreshedDateTime(moment().valueOf())
+                  );
                   sref.current?.dismiss();
                 }}
               >
@@ -66,7 +77,7 @@ export const FeedsModal = forwardRef(
                   name="close"
                   type="antdesign"
                   color={colors['lightTheme'].grey}
-                  size={23}
+                  size={CLOSE_ICON_SIZE}
                 />
               </TouchableOpacity>
             </View>
@@ -75,13 +86,9 @@ export const FeedsModal = forwardRef(
           <BottomSheetFlatList
             data={notifications}
             renderItem={({ item }) => (
-              <FeedsListItem
-                item={item}
-                key={item.id}
-                entityTypes={entityTypes}
-              />
+              <FeedsListItem item={item} key={item.id} />
             )}
-            ItemSeparatorComponent={() => <View style={{ marginTop: 21 }} />}
+            ItemSeparatorComponent={() => <View style={[globalStyles.mT21]} />}
             onEndReached={onFetchNewData}
             extraData={notifications}
           />

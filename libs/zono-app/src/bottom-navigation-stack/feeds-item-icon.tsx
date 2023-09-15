@@ -7,78 +7,21 @@ import {
 import React from 'react';
 import { SVGS } from '../assets';
 import { getTypedArg } from '../helpers';
+import _ from 'lodash';
 
 interface FeedsItemIconProps {
   addInfo: any;
-  entityType: string;
 }
 
-export const FeedsItemIcon: React.FC<FeedsItemIconProps> = ({
-  addInfo,
-  entityType,
-}) => {
-  const cases = {
-    [EntityType.Order]: (addInfo: any) => {
-      const addInfoT = getTypedArg<OrderAddInfo>(addInfo);
-      return getOrderIcons(addInfoT.status);
-    },
-
-    [EntityType.Claim]: (addInfo: any) => {
-      const addInfoT = getTypedArg<ClaimAddInfo>(addInfo);
-      return getClaimIcons(addInfoT.status);
-    },
-
-    default: () => {
-      return null;
-    },
-  };
-  const getIcons = (entityType: string, addInfo: any) => {
-    if (cases[entityType]) {
-      return cases[entityType](addInfo);
+export const FeedsItemIcon: React.FC<FeedsItemIconProps> = ({ addInfo }) => {
+  const getIcons = (status: string) => {
+    if (!_.isNil(SVGS[status])) {
+      const SVG = SVGS[status];
+      return <SVG />;
     } else {
-      return cases[entityType]('default');
-    }
-  };
-  const getOrderIcons = (status: string) => {
-    switch (status) {
-      case OrderStatus.CREATED:
-        return <SVGS.Created />;
-      case OrderStatus.ADDING_ITEMS:
-        return <SVGS.AddingItems />;
-      case OrderStatus.SHIPPED:
-        return <SVGS.Shipped />;
-      case OrderStatus.CANCELLED:
-        return <SVGS.Cancelled />;
-      case OrderStatus.CONFIRMED:
-        return <SVGS.Confirmed />;
-      case OrderStatus.BILLED:
-        return <SVGS.Billed />;
-      case OrderStatus.WAITING_FOR_CONFIRMATION:
-        return <SVGS.WaitingForCNF />;
-      default:
-        return <SVGS.Created />;
+      return <SVGS.Created />;
     }
   };
 
-  const getClaimIcons = (status: string) => {
-    switch (status) {
-      case OrderStatus.CREATED:
-        return <SVGS.Created />;
-      case OrderStatus.ADDING_ITEMS:
-        return <SVGS.AddingItems />;
-      case OrderStatus.SHIPPED:
-        return <SVGS.Shipped />;
-      case OrderStatus.CANCELLED:
-        return <SVGS.Cancelled />;
-      case OrderStatus.CONFIRMED:
-        return <SVGS.Confirmed />;
-      case OrderStatus.BILLED:
-        return <SVGS.Billed />;
-      case OrderStatus.WAITING_FOR_CONFIRMATION:
-        return <SVGS.WaitingForCNF />;
-      default:
-        return <SVGS.Created />;
-    }
-  };
-  return getIcons(entityType, addInfo);
+  return getIcons(addInfo?.status);
 };

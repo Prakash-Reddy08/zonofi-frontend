@@ -234,5 +234,7 @@
   "X_APPROVED": "Congratulations! The X has been successfully approved!",
   "RETURNS_INVOICE": "The invoice has been generated",
   "REUTRNS_REJECTED": "Oh! The Return has been rejected",
-  "RETURNS_INREVIEW": "The Return is in review"
+  "RETURNS_INREVIEW": "The Return is in review",
+  "FEEDS": "Feeds",
+  "MARK_READ": "Mark as Read"
 }

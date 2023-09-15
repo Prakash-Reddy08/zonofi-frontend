@@ -35,6 +35,8 @@ import Created from './notifications/created.svg';
 import PartiallyShipped from './notifications/partially-shipped.svg';
 import Shipped from './notifications/shipped.svg';
 import WaitingForCNF from './notifications/waiting-for-cnf.svg';
+import Invoice from './notifications/invoice.svg';
+import InReview from './notifications/in-review.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -71,7 +73,12 @@ export const SVGS = {
   Cancelled: Cancelled,
   Confirmed: Confirmed,
   Created: Created,
+  SubmittedByCustomer: Created,
+  Approved: Created,
+  SubmittedBySales: Created,
   PartiallyShipped: PartiallyShipped,
   Shipped: Shipped,
   WaitingForCNF: WaitingForCNF,
+  InReview: InReview,
+  Invoice: Invoice,
 };

@@ -42,7 +42,7 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
       );
       setNotifications(appliedNotifications);
     }
-  }, [events]);
+  }, [events, lastRefreshedDateTime]);
 
   const getEventsFromServer = async () => {
     await fetchEvents({
@@ -62,12 +62,17 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
 
   const applyReadNotification = (data: any) => {
     return data?.map((item) => {
-      console.log(moment(lastRefreshedDateTime).diff(item?.date), 'WHY');
       return {
         ...item,
-        isRead: moment(lastRefreshedDateTime).diff(item?.date) < 0,
+        isRead: moment(lastRefreshedDateTime).diff(item?.date) > 0,
       };
     });
+  };
+
+  const markAllAsRead = () => {
+    const temp = notifications;
+    temp.map((val) => (val.isRead = true));
+    setNotifications([...temp]);
   };
 
   const onFetchNewData = () => {
@@ -76,5 +81,5 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
     }
   };
 
-  return { notifications, onFetchNewData };
+  return { notifications, onFetchNewData, markAllAsRead };
 };

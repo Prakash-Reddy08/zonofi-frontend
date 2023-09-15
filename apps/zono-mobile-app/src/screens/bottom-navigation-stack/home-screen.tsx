@@ -15,15 +15,12 @@ import {
 } from '@zonofi/zono-app';
 import {
   EntityType,
-  dispatch,
   getSelectedPrincipalAccount,
-  updateHomePageLastRefreshedDateTime,
   useAppSelector,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import moment from 'moment';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'PrincipalSideBarStack'>
@@ -41,10 +38,6 @@ export const HomeScreen: React.FC<
       },
     });
   }, [navigation]);
-
-  React.useEffect(() => {
-    dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
-  }, []);
 
   const navigateToOrders = () => {
     navigation.navigate(ZONOAPPROUTES.ORDERS_SCREEN);

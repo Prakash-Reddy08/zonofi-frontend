@@ -125,6 +125,9 @@ export const globalStyles = StyleSheet.create({
   flexWrap: {
     flexWrap: 'wrap',
   },
+  flexShrink1: {
+    flexShrink: 1,
+  },
   alignSelfCenter: {
     alignSelf: 'center',
   },
@@ -224,6 +227,7 @@ export const globalStyles = StyleSheet.create({
     marginTop: 8,
   },
   mT4: { marginTop: 4 },
+  mT21: { marginTop: 21 },
   mL12: { marginLeft: 12 },
   mL2: { marginLeft: 2 },
   mL40: {
