@@ -11,3 +11,4 @@ export * from './header-with-sub';
 export * from './track-po-card';
 export * from './orders-screen-header';
 export * from './section-slider-all';
+export * from './feeds-modal';

@@ -1,0 +1,85 @@
+import {
+  EntityType,
+  Event,
+  getEvents,
+  getHomePageLastRefreshedDateTime,
+  getSelectedPrincipalAccount,
+  useAppSelector,
+  useLazyGetEventsQuery,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import moment from 'moment';
+import React from 'react';
+
+export const useEventsPagination = (entityTypes: EntityType[]) => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = selectedPrincipal.workspaceId;
+
+  const events = useAppSelector(getEvents);
+  const lastRefreshedDateTime = useAppSelector(
+    getHomePageLastRefreshedDateTime
+  );
+
+  const [notifications, setNotifications] = React.useState<Event[]>([]);
+  const [pageNo, setPageNo] = React.useState(1);
+  const [fetchEvents, response] = useLazyGetEventsQuery();
+
+  const [stopFetching, setStopFetching] = React.useState(false);
+
+  React.useEffect(() => {
+    if (workspaceId) {
+      getEventsFromServer();
+    }
+  }, [workspaceId, pageNo]);
+
+  React.useEffect(() => {
+    if (!_.isUndefined(events) && !_.isEmpty(events)) {
+      const eventValues: any = _.flatten(Object.values(events));
+      const appliedNotifications: Event[] = applyReadNotification(
+        !_.isUndefined(entityTypes)
+          ? eventValues?.filter((x) => entityTypes.includes(x.entity))
+          : eventValues
+      );
+      setNotifications(appliedNotifications);
+    }
+  }, [events, lastRefreshedDateTime]);
+
+  const getEventsFromServer = async () => {
+    await fetchEvents({
+      workspaceId: selectedPrincipal.workspaceId,
+      params: {
+        startDate: moment().format('MM-DD-YYYY'),
+        pageNo: pageNo,
+      },
+    });
+  };
+
+  React.useEffect(() => {
+    if (_.isEmpty(response.data)) {
+      setStopFetching(true);
+    }
+  }, [response]);
+
+  const applyReadNotification = (data: any) => {
+    return data?.map((item) => {
+      return {
+        ...item,
+        isRead: moment(lastRefreshedDateTime).diff(item?.date) > 0,
+      };
+    });
+  };
+
+  const markAllAsRead = () => {
+    const temp = notifications;
+    temp.map((val) => (val.isRead = true));
+    setNotifications([...temp]);
+  };
+
+  const onFetchNewData = () => {
+    if (!stopFetching) {
+      setPageNo(pageNo + 1);
+    }
+  };
+
+  return { notifications, onFetchNewData, markAllAsRead };
+};

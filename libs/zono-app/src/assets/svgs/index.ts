@@ -26,6 +26,17 @@ import PharmarackLogo from './pharmarackLogo.svg';
 import PharmarackHorizontal from './pharmarackHorizontal.svg';
 import PharmarackVertical from './pharmarackVertical.svg';
 import Verified from './verified.svg';
+import CheckMark from './checkmark.svg';
+import AddingItems from './notifications/adding-items.svg';
+import Billed from './notifications/billed.svg';
+import Cancelled from './notifications/cancelled.svg';
+import Confirmed from './notifications/confirmed.svg';
+import Created from './notifications/created.svg';
+import PartiallyShipped from './notifications/partially-shipped.svg';
+import Shipped from './notifications/shipped.svg';
+import WaitingForCNF from './notifications/waiting-for-cnf.svg';
+import Invoice from './notifications/invoice.svg';
+import InReview from './notifications/in-review.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -56,4 +67,18 @@ export const SVGS = {
   PharmarackHorizontal: PharmarackHorizontal,
   PharmarackVertical: PharmarackVertical,
   Verified: Verified,
+  CheckMark: CheckMark,
+  AddingItems: AddingItems,
+  Billed: Billed,
+  Cancelled: Cancelled,
+  Confirmed: Confirmed,
+  Created: Created,
+  SubmittedByCustomer: Created,
+  Approved: Created,
+  SubmittedBySales: Created,
+  PartiallyShipped: PartiallyShipped,
+  Shipped: Shipped,
+  WaitingForCNF: WaitingForCNF,
+  InReview: InReview,
+  Invoice: Invoice,
 };

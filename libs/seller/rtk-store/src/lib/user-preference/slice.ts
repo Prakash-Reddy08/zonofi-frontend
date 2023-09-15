@@ -138,7 +138,7 @@ export const initialUserPreferenceState: userPreferenceState = {
     },
   },
   dayBookLastRefreshedDateTime: null,
-  homePageLastRefreshedDateTime: null,
+  homePageLastRefreshedDateTime: 0,
   channelsLastRefreshedDateTime: null,
   threadsLastRefreshedDateTime: null,
   selectedPrincipalAccount: {

@@ -125,6 +125,9 @@ export const globalStyles = StyleSheet.create({
   flexWrap: {
     flexWrap: 'wrap',
   },
+  flexShrink1: {
+    flexShrink: 1,
+  },
   alignSelfCenter: {
     alignSelf: 'center',
   },
@@ -224,6 +227,7 @@ export const globalStyles = StyleSheet.create({
     marginTop: 8,
   },
   mT4: { marginTop: 4 },
+  mT21: { marginTop: 21 },
   mL12: { marginLeft: 12 },
   mL2: { marginLeft: 2 },
   mL40: {
@@ -416,6 +420,10 @@ export const globalStyles = StyleSheet.create({
     borderWidth: 1,
   },
   /*  ---  Fonts --- */
+  poppinRegular8: {
+    ...fonts.poppinsRegular,
+    fontSize: 8,
+  },
   poppinRegular10: {
     ...fonts.poppinsRegular,
     fontSize: 10,
@@ -456,6 +464,10 @@ export const globalStyles = StyleSheet.create({
     ...fonts.poppinsMedium,
     fontSize: 16,
   },
+  poppinSemiBold13: {
+    fontSize: 13,
+    ...fonts.poppinsSemiBold,
+  },
   poppinSemiBold14: {
     fontSize: 14,
     ...fonts.poppinsSemiBold,
@@ -469,7 +481,7 @@ export const globalStyles = StyleSheet.create({
     ...fonts.poppinsSemiBold,
   },
   poppinSemiBold12: {
-    fontSize: 10,
+    fontSize: 12,
     ...fonts.poppinsSemiBold,
   },
   poppinSemiBold16: {

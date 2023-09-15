@@ -3,6 +3,7 @@ import { BottomNavigationStackNavProps } from '../../navigation';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
+  FeedsModal,
   IconTextBox,
   LedgerInfoScroll,
   OrdersAndDashboardInfo,
@@ -13,15 +14,31 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import {
+  EntityType,
   getSelectedPrincipalAccount,
   useAppSelector,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'PrincipalSideBarStack'>
 > = ({ navigation }) => {
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const handlePresentModalPress = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+
+  React.useLayoutEffect(() => {
+    //@ts-ignore
+    navigation.setParams({
+      onPressFeeds: () => {
+        handlePresentModalPress();
+      },
+    });
+  }, [navigation]);
+
   const navigateToOrders = () => {
     navigation.navigate(ZONOAPPROUTES.ORDERS_SCREEN);
   };
@@ -114,6 +131,10 @@ export const HomeScreen: React.FC<
           navigateToOrders={navigateToOrders}
           navigateToReturns={navigateToReturns}
           navigateToInvoices={() => {}}
+        />
+        <FeedsModal
+          ref={bottomSheetModalRef}
+          entityTypes={[EntityType.Order, EntityType.Claim]}
         />
       </ScrollView>
     </LinearGradient>

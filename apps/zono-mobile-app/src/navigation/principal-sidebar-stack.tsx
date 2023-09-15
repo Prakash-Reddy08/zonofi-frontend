@@ -18,10 +18,16 @@ export const PrincipalSideBarStack: React.FC<DrawerProps> = () => {
         name={ZONOAPPROUTES.HOME_SCREEN}
         component={HomeScreen}
         options={{
-          header: ({ navigation }) => {
+          header: ({ navigation, route }) => {
             return (
               <PrincipalSideBarStackHeader
-                navigateToFeeds={() => {}}
+                navigateToFeeds={() => {
+                  //@ts-ignore
+                  if (route.params?.onPressFeeds) {
+                    //@ts-ignore
+                    route.params?.onPressFeeds();
+                  }
+                }}
                 openDrawer={() => {
                   navigation.openDrawer();
                 }}
