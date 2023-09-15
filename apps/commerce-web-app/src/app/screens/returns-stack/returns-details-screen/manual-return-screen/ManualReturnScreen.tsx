@@ -35,7 +35,6 @@ import {
   Modal,
   Button,
   InputField,
-  DateTimePicker,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -47,15 +46,8 @@ import {
 import _, { sum } from 'lodash';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import moment from 'moment';
-import { DateField, DesktopDatePicker } from '@mui/x-date-pickers';
+import { DateField } from '@mui/x-date-pickers';
 import dayjs from 'dayjs';
-import { parse } from 'date-fns';
-import { ThemeProvider, createTheme } from '@mui/material';
-import { DatePickerInput } from 'rc-datepicker';
-import { DatePickerModal } from 'react-native-paper-dates';
-import { DateRangePicker } from 'react-date-range';
 
 interface ManualReturnScreenProps {
   isEdit: boolean;
