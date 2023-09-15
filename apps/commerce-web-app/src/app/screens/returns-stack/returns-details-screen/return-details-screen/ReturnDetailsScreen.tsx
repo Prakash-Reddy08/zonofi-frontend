@@ -67,6 +67,7 @@ export const ReturnDetailScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const isMountRef = useRef<boolean>(true);
+  const [lrError, setLRError] = useState(false);
 
   const updateDetails = (val: Partial<FetchReturnOrderDetailsResponse>) => {
     setReturnDetails((prevState) => {
@@ -247,6 +248,8 @@ export const ReturnDetailScreen: React.FC = () => {
       returnDetails={returnDetails}
       goBack={goBack}
       getReturnDetails={getReturnDetails}
+      lrError={lrError}
+      setLRError={setLRError}
     />
   ) : (
     <OtherReturnDetailsScreen
@@ -263,6 +266,7 @@ export const ReturnDetailScreen: React.FC = () => {
       updateLines={updateLines}
       updateDetails={updateDetails}
       goBack={goBack}
+      setLRError={setLRError}
     />
   );
 };

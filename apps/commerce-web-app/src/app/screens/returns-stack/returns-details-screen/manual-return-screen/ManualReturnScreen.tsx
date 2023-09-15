@@ -63,6 +63,8 @@ interface ManualReturnScreenProps {
   updateLines?: (val: ReturnOrderLine[]) => void;
   goBack: () => void;
   getReturnDetails: () => void;
+  lrError?: boolean;
+  setLRError?: (value: boolean) => void;
 }
 
 export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
@@ -75,6 +77,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   updateLines,
   goBack,
   getReturnDetails,
+  lrError,
+  setLRError
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -626,9 +630,20 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           <Text style={[styles.messageTitle, { ...theme.fontConfig.bold }]}>
             Add LR & Vehicle Details
           </Text>
-          <Text style={[styles.messageDesc, { ...theme.fontConfig.regular }]}>
-            Help us with lory receipt and vehicle details.
-          </Text>
+          {lrError ? (
+            <Text
+              style={[
+                styles.messageDesc,
+                { ...theme.fontConfig.regular, color: colors.persianRed.color },
+              ]}
+            >
+              Please fill the mandatory fields
+            </Text>
+          ) : (
+            <Text style={[styles.messageDesc, { ...theme.fontConfig.regular }]}>
+              Help us with lory receipt and vehicle details.
+            </Text>
+          )}
         </View>
         <View style={styles.details}>
           <View style={styles.detailsRow1}>
@@ -677,6 +692,18 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     );
   };
 
+  useEffect(() => {
+    if (lrError) {
+      setShowLRModal(true);
+    }
+  }, [lrError]);
+
+  useEffect(() => {
+    if (!lrError) {
+      setShowLRModal(false);
+    }
+  }, []);
+
   return (
     <View style={styles.container}>
       <ReturnDetailsHeader
@@ -702,6 +729,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         noOfBoxes={returnDetails?.noOfBoxes}
         vehicleDetails={returnDetails?.vehicleDetails}
         goodsReceivedDate={returnDetails?.goodsReceivedDate}
+        setLRError={setLRError}
       />
       <ReturnDetailsSummary
         isEdit={isEdit}
