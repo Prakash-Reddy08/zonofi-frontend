@@ -28,6 +28,7 @@ import {
   updateSearchKey,
   updateSearchActive,
   OrderData,
+  getSearchActive,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -48,8 +49,10 @@ export const CfaOrderScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const searchTerm = useAppSelector(getSearchKey);
+  const searchActive = useAppSelector(getSearchActive);
 
   const [fetch, response] = useListOrdersMutation();
+  const [fetchSearch, responseSearch] = useListOrdersMutation();
 
   const [filteredData, setFilteredData] = useState<OrderData[]>([]);
 
@@ -68,7 +71,6 @@ export const CfaOrderScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('orderPlacedAt');
   const [sortDirection, setSortDirection] = useState('DESC');
   const [wfcCount, setWFCCount] = useState(0);
-  const [showSearchCard, setShowSearchCard] = useState(true);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [filterEmpty, setFilterEmpty] = useState(false);
 
@@ -87,7 +89,7 @@ export const CfaOrderScreen: React.FC = () => {
     );
   };
 
-  const fetchCfaOrdersList = () => {
+  const fetchCfaOrdersList = (type?: string) => {
     const commonOptions = {
       params: {
         customerWorkspaceId: selectedPrincipal.customerId,
@@ -104,6 +106,7 @@ export const CfaOrderScreen: React.FC = () => {
         includeInvoice: true,
         includeCustomer: true,
         includeStatus: true,
+        searchKeyword: searchTerm,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
           'YYYY-MM-DD'
         ),
@@ -120,10 +123,14 @@ export const CfaOrderScreen: React.FC = () => {
       dispatchFilters: Object.keys(appliedFilters)?.length === 0,
     };
 
-    fetch(commonOptions);
+    if (type === 'search') {
+      fetchSearch(commonOptions);
+    } else {
+      fetch(commonOptions);
+    }
   };
 
-  const getWFCOrders = () => {
+  const getWFCOrders = (type?: string) => {
     const commonOptions = {
       params: {
         customerWorkspaceId: selectedPrincipal.customerId,
@@ -140,6 +147,7 @@ export const CfaOrderScreen: React.FC = () => {
         includeInvoice: true,
         includeCustomer: true,
         includeStatus: true,
+        searchKeyword: searchTerm,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
           'YYYY-MM-DD'
         ),
@@ -153,7 +161,11 @@ export const CfaOrderScreen: React.FC = () => {
       dispatchFilters: Object.keys(appliedFilters)?.length === 0,
     };
 
-    return fetch(commonOptions);
+    if (type === 'search') {
+      fetchSearch(commonOptions);
+    } else {
+      return fetch(commonOptions);
+    }
   };
 
   const renderSearchCard = (item: any, searchKey: string) => {
@@ -256,21 +268,16 @@ export const CfaOrderScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    if (searchTerm.length !== 0) {
-      setFilteredData(
-        response?.data?.order?.filter((item) => {
-          return (
-            item?.orderMetaData?.refOrderNumber
-              ?.toLowerCase()
-              .includes(searchTerm.toLowerCase()) ||
-            item?.poFile?.poNumber?.includes(searchTerm)
-          );
-        })
-      );
+    if (selectedTab === 0) {
+      fetchCfaOrdersList('search');
     } else {
-      setFilteredData(response?.data?.order);
+      getWFCOrders('search');
     }
   }, [searchTerm]);
+
+  useEffect(() => {
+    setFilteredData(responseSearch?.data?.order);
+  }, [responseSearch]);
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -340,12 +347,16 @@ export const CfaOrderScreen: React.FC = () => {
             setOpen: setOpenCalender,
           }}
           search={{
-            showSearchCard: false,
+            showSearchCard: searchActive,
             renderSearchCard: renderSearchCard,
-            searchData: [],
-            handleKeyEnter: () => {},
-            isLoading: false,
-            onCancelSearch: () => dispatch(updateSearchKey('')),
+            searchData: filteredData,
+            handleKeyEnter: () =>
+              selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders(),
+            isLoading: responseSearch?.isLoading,
+            onCancelSearch: () => {
+              dispatch(updateSearchKey(''));
+              selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders();
+            },
             placeholderText:
               'Search by Order Number, PO Number and Company Order Number',
           }}
@@ -366,9 +377,9 @@ export const CfaOrderScreen: React.FC = () => {
         <View style={{ zIndex: -1, flex: 1 }}>
           {response?.isLoading ? (
             <LoadingSpinner size={'large'} />
-          ) : !_.isEmpty(filteredData) ? (
+          ) : !_.isEmpty(response?.data?.order) ? (
             <OrdersList
-              data={filteredData}
+              data={response?.data?.order}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}

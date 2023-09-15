@@ -206,6 +206,7 @@ export const OrderScreen: React.FC = () => {
       if (type === 'search') {
         fetchSearch(params);
       } else {
+        dispatch(updateSearchActive(false));
         fetch(params);
       }
     }
@@ -312,6 +313,7 @@ export const OrderScreen: React.FC = () => {
     if (type === 'search') {
       fetchPoSearch(params);
     } else {
+      dispatch(updateSearchActive(false));
       fetchPo(params);
     }
   };
@@ -635,9 +637,16 @@ export const OrderScreen: React.FC = () => {
             renderSearchCard:
               selectedTab === 0 ? renderSearchCard : renderPoSearchCard,
             searchData: filteredData,
-            handleKeyEnter: () => {},
+            handleKeyEnter: () =>
+              selectedTab === 0 ? getOrders() : fetchPoList(),
             showSearchCard: searchActive,
-            onCancelSearch: () => dispatch(updateSearchKey('')),
+            onCancelSearch: () => {
+              dispatch(updateSearchKey(''));
+              selectedTab === 0 ? getOrders() : fetchPoList();
+            },
+            isLoading:
+              orderSearchResponse?.isLoading ||
+              poOrderSearchResponse?.isLoading,
             placeholderText:
               selectedTab === 0
                 ? 'Search by Order Number, PO Number and Company Order Number'
