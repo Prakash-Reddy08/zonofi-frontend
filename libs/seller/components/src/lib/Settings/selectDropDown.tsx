@@ -23,7 +23,7 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { getTag } from '../TeamInvites/TeamInviteList'
+import { getTag } from '../TeamInvites/TeamInviteList';
 
 const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWeb() ? 12 : 16;
@@ -85,7 +85,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   const [isFieldActive, setIsFieldActive] = useState<boolean>(false);
 
   const [options, setOptions] = useState<string[]>(optionList);
-
+  
   const handleFocus = () => {
     if (!isFieldActive) {
       setIsFieldActive(true);
@@ -153,21 +153,27 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
             ]}
           >
             <View style={{ width: '94%' }}>
-                <Animated.Text
-                  style={[
-                    _returnAnimatedTitleStyles(),
-                    styles.dropDownTextInputStyle,
-                    fontConfig.default.segoeRegular,
-                    {
-                      color: theme.input.placeHolder,
-                    },
-                    labelStyles,
-                  ]}
-                >
-                  {title}
-                </Animated.Text>
+              <Animated.Text
+                style={[
+                  _returnAnimatedTitleStyles(),
+                  styles.dropDownTextInputStyle,
+                  fontConfig.default.segoeRegular,
+                  {
+                    color: theme.input.placeHolder,
+                  },
+                  labelStyles,
+                ]}
+              >
+                {title}
+              </Animated.Text>
               {multiSelect && !_.isEmpty(options) ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', width: 173, }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    width: 173,
+                  }}
+                >
                   <ScrollView
                     showsHorizontalScrollIndicator={true}
                     keyboardShouldPersistTaps="always"
@@ -254,14 +260,22 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   key={index}
                   style={[styles.dropDownListStyle]}
                   onPress={() => {
-                    multiSelect
-                      ? changeSelectedOptions(
-                          [...options, label].filter(
-                            (each, index, array) =>
-                              array.indexOf(each) === index
+                    if (multiSelect) {
+                      const isIncludes = options?.includes(label)
+                      if (isIncludes) {
+                        setOptions(options.filter((x => x!== label)))
+                        changeSelectedOptions(options?.filter((x) => x !== label));
+                      } else {
+                       changeSelectedOptions(
+                            [...options, label].filter(
+                              (each, index, array) =>
+                                array.indexOf(each) === index
+                            )
                           )
-                        )
-                      : changeSelected(label);
+                      }
+                    } else {
+                      changeSelected(label);
+                    }
                     !multiOption && setShowDropdown(false);
                   }}
                 >
