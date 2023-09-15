@@ -15,7 +15,7 @@ import React, {
   useMemo,
   useCallback,
 } from 'react';
-import {LedgerList} from '@zonofi/commerce-ledger-stack';
+import { LedgerList } from '@zonofi/commerce-ledger-stack';
 import { isEmpty } from 'lodash';
 import {
   CustomerRecordsEntity,
@@ -56,6 +56,8 @@ import { LedgerActionHeader } from './LedgerActionHeader';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { LedgerSearchCard } from './LedgerSearchCard';
+import { TouchableOpacity } from 'react-native';
+import { LedgerDownloadAction } from './LedgerDownloadAction';
 
 const defaultDateRange = {
   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -118,6 +120,7 @@ export const LedgerScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('transactionDate');
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
+  const [openCalender, setOpenCalender] = useState(false);
 
   const [dateSelectionRange, setDateSelectionRange] = useState(
     location.state?.dateSelectionRange ?? defaultDateRange
@@ -175,6 +178,16 @@ export const LedgerScreen: React.FC = () => {
     appliedFilters,
   ]);
 
+  const ledgerDownLoadOptions = useMemo(
+    () => ({
+      ...commonPayload,
+      searchKey,
+      pageNo,
+      pageSize,
+    }),
+    [commonPayload, searchKey, pageNo, pageSize]
+  );
+  
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -410,6 +423,18 @@ export const LedgerScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    const selectedDateFilters = appliedFilters?.calendarInputItem
+      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+      : [];
+    if (isEmpty(selectedDateFilters)) {
+      setDateSelectionRange({
+        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        endDate: new Date(moment().format('YYYY-MM-DD')),
+      });
+    }
+  }, [appliedFilters?.calendarInputItem]);
+
+  useEffect(() => {
     if (summaryResponse?.isSuccess && summaryResponse?.data) {
       const customer = summaryResponse?.data?.customers[0];
       setSummaryData({
@@ -423,29 +448,7 @@ export const LedgerScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
-      <LedgerActionHeader
-        ledgerDownLoadOptions={{
-          ...commonPayload,
-          searchKey,
-          pageNo,
-          pageSize,
-        }}
-        dateSelectionRange={dateSelectionRange}
-        setDateSelectionRange={setDateSelectionRange}
-      />
-      <SummaryCardHeader
-        heading={'Ledger'}
-        // extraCard={
-        //   <SummaryDetailCard
-        //     toPay={ledgerSummaryData?.closingBalance ?? 0}
-        //     totalCreditLimit={
-        //       (ledgerSummaryData?.closingBalance ?? 0) +
-        //       (ledgerSummaryData?.creditAmount ?? 0)
-        //     }
-        //   />
-        // }
-        cards={cards}
-      />
+      <SummaryCardHeader heading={'Ledger'} cards={cards} />
       <LinearGradientCard
         cardStyle={{
           marginTop: 0,
@@ -455,9 +458,9 @@ export const LedgerScreen: React.FC = () => {
         }}
       >
         <CustomHeader
-          heading={{ text: 'Transactions' }}
+          heading={{ text: '' }}
           left={['heading']}
-          right={['search', 'filter', 'pagination']}
+          right={['search', 'filter', 'calendar', 'other', 'pagination']}
           pagination={{
             startRecord: isZonoIndiaV1
               ? ledgerTransactionResponse?.data?.startRecord ?? 0
@@ -492,57 +495,19 @@ export const LedgerScreen: React.FC = () => {
               setPageNo(1);
             },
           }}
+          calendar={{
+            dateSelectionRange: dateSelectionRange,
+            setDateSelectionRange: setDateSelectionRange,
+            open: openCalender,
+            setOpen: setOpenCalender,
+          }}
+          extraJSXElements={[
+            <TouchableOpacity style={{ justifyContent: 'center' }}>
+              <LedgerDownloadAction downLoadOptions={ledgerDownLoadOptions} />
+            </TouchableOpacity>,
+          ]}
         />
         <AppliedSmartFilterView />
-        {/* <LinearGradientCard
-          cardStyle={{
-            borderRadius: 4,
-            overflow: 'hidden',
-            height: '100%',
-          }}
-        >
-          {customersResponse.isFetching ||
-          ledgerTransactionResponse.isFetching ? (
-            <LoadingSpinner size={'large'} />
-          ) : _.isEmpty(customersResponse.data?.customers) &&
-            _.isEmpty(principalWorkspaceDetails?.customerId) ? (
-            <LedgerEmptyElement setOpenModal={setOpenModal} />
-          ) : (
-            <>
-              <LedgerHeader
-                setOpenModal={setOpenModal}
-                selectedCustomer={selectedCustomer}
-                dateSelectionRange={dateSelectionRange}
-                setDateSelectionRange={setDateSelectionRange}
-                startRecord={
-                  isZonoIndiaV1
-                    ? ledgerTransactionResponse?.data?.startRecord ?? 0
-                    : response?.data?.startRecord ?? 0
-                }
-                endRecord={
-                  isZonoIndiaV1
-                    ? ledgerTransactionResponse?.data?.endRecord ?? 0
-                    : response?.data?.endRecord ?? 0
-                }
-                totalRecords={
-                  isZonoIndiaV1
-                    ? ledgerTransactionResponse?.data?.totalCount ?? 0
-                    : response?.data?.totalPartyAccountBook ?? 0
-                }
-                pageNo={pageNo}
-                lastPage={Math.ceil(
-                  isZonoIndiaV1
-                    ? ledgerTransactionResponse?.data?.totalCount
-                    : response?.data?.totalPartyAccountBook / pageSize
-                )}
-                setPageNo={setPageNo}
-                voucherTypes={
-                  ledgerTransactionResponse?.data?.voucherTypes ?? []
-                }
-                summaryData={ledgerBalanceResponse?.data || summaryData}
-                setSelectedFilter={setSelectedFilter}
-                selectedFilter={selectedFilter}
-              /> */}
         {customersResponse.isFetching ||
         ledgerTransactionResponse.isFetching ||
         response.isLoading ? (
@@ -567,20 +532,6 @@ export const LedgerScreen: React.FC = () => {
             subHeader={''}
           />
         )}
-        {/* </>
-          )} */}
-        {/* {selectedCustomer?.id && (
-            <SearchCustomerModal
-              openModal={openModal}
-              onClose={() => setOpenModal(false)}
-              initialSelectedCustomerId={selectedCustomer.id}
-              customerList={customersResponse.data?.customers}
-              onSelectCustomer={onSelectCustomer}
-              searchKey={newSearchKey}
-              setSearchKey={setNewSearchKey}
-            />
-          )} */}
-        {/* </LinearGradientCard> */}
       </LinearGradientCard>
     </View>
   );
