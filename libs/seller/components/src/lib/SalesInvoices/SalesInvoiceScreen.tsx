@@ -38,6 +38,7 @@ import {
   getAppliedFilters,
   getConfigByTableKey,
   getDateFilters,
+  getSelectedPrincipal,
   getSearchKey,
   getWorkspaceId,
   Invoice,
@@ -56,6 +57,7 @@ import {
   useLazyGetInvoiceListQuery,
   useTriggerShareEventMutation,
   useUploadCSVFileMutation,
+  useDownloadOrderInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   downloadText,
@@ -70,6 +72,11 @@ import { mapSummaryStatusToInitialIdInvoice } from '../Invoices';
 import CustomFooter from './customFooter';
 import Icon from 'react-native-easy-icon';
 
+interface searchInvoice {
+  workspaceId: string;
+  searchKey: string;
+  inviteId?: string;
+}
 interface SelectState {
   value: string;
   selected: boolean;
@@ -106,6 +113,7 @@ const SalesInvoiceScreen: React.FC = () => {
       loading: false,
       error: '',
     });
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [uploadInvoiceHistory, setUploadInvoiceHistory] = useState<any[]>([]);
   const [latestInvoice, setLatestInvoice] = useState<any>(null);
   const [templateBody, setTemplatebody] = useState('');
@@ -121,7 +129,14 @@ const SalesInvoiceScreen: React.FC = () => {
     sortDirection: 'DESC',
     sortBy: 'invoiceDate',
   });
+
   const loggedInUserType = useGetLoggedInUserType();
+
+  const sellerId =
+    loggedInUserType === 'distributor'
+      ? selectedPrincipal.principalWorkspaceId
+      : workspaceId;
+
   useEffect(() => {
     if (invoicesResponse?.isSuccess && invoicesResponse?.data) {
       setStartRecord(invoicesResponse?.data?.startRecord);
@@ -157,6 +172,8 @@ const SalesInvoiceScreen: React.FC = () => {
   const [showAddNumberModal, setShowAddNumberModal] = useState(false);
   const [isTemplateLoading, setIsTemplateLoading] = useState(false);
   const [downloadInvoiceDetailsPdf] = useLazyDownloadInvoiceDetailsQuery();
+  const [downloadInvoice, downloadInvoiceRequest] =
+    useDownloadOrderInvoiceMutation();
 
   const [loaders, setLoaders] = useState({
     pdf: false,
@@ -276,8 +293,11 @@ const SalesInvoiceScreen: React.FC = () => {
       pageSize: 20,
       sortBy: sortBy,
       sortDirection: sortDirection,
-      workspaceId: workspaceId,
+      workspaceId: sellerId,
     };
+    if (loggedInUserType === 'distributor') {
+      requestObject.inviteId = selectedPrincipal.inviteId;
+    }
 
     if (routeNameToCode(routeName)) {
       requestObject.invoiceStatus = routeNameToCode(routeName);
@@ -423,16 +443,37 @@ const SalesInvoiceScreen: React.FC = () => {
       pdf: true,
       id,
     }));
-    const response = await downloadInvoiceDetailsPdf(id);
-
-    if (response.isSuccess) {
+    try {
+      const response = await downloadInvoice({
+        workspaceId: sellerId,
+        body: {
+          invoiceIds: [id],
+          downloadType: 'IL',
+          downloadFormat: 'text/csv',
+          startDate: '',
+          endDate: '',
+        },
+      });
+      //@ts-ignore
+      if (response?.data) {
+        //@ts-ignore
+        const blob = new Blob([response?.data], {
+          type: 'text/csv',
+        });
+        const filename = `${id}.csv`;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
       setLoaders((loaders) => ({
         ...loaders,
         pdf: false,
         id,
       }));
-      downloadPdf(response.data, `${id}.pdf`);
-    } else {
+    } catch (error) {
       setLoaders((loaders) => ({
         ...loaders,
         pdf: false,
@@ -606,10 +647,14 @@ const SalesInvoiceScreen: React.FC = () => {
   };
 
   const getInvoicesSearchList = (eventType) => {
-    const payloadObj = {
-      workspaceId: workspaceId,
+    const payloadObj: searchInvoice = {
+      workspaceId: sellerId,
       searchKey: searchText,
     };
+    if (loggedInUserType === 'distributor') {
+      payloadObj.inviteId = selectedPrincipal.inviteId;
+    }
+
     if (eventType === 'searchTerm') {
       getPaymentInvoicesSearchList(payloadObj);
     } else {
@@ -728,7 +773,7 @@ const SalesInvoiceScreen: React.FC = () => {
               open: openCalender,
               setOpen: setOpenCalender,
             }}
-            heading={{ text: '' }}
+            heading={{ text: 'Invoices' }}
             pagination={{
               startRecord: startRecord,
               endRecord: endRecord,
@@ -997,3 +1042,4 @@ const styles = EStyleSheet.create({
 });
 
 export default SalesInvoiceScreen;
+
