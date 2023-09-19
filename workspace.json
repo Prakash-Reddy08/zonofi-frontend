@@ -47,6 +47,8 @@
     "seller-web-app": "apps/seller-web-app",
     "seller-web-app-e2e": "apps/seller-web-app-e2e",
     "shared": "libs/shared",
+    "support-web-app": "apps/support-web-app",
+    "support-web-app-e2e": "apps/support-web-app-e2e",
     "web-app": "apps/web-app",
     "web-app-e2e": "apps/web-app-e2e",
     "zono-money": "libs/zono-money",
