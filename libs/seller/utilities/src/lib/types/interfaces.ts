@@ -175,3 +175,5 @@ export interface NavigationParams {
   infoPrincipalWorkspaceId?: string;
   channelId?: string;
 }
+
+export type loggedInUserType = 'principal' | 'distributor' | 'cfa' | 'support';
