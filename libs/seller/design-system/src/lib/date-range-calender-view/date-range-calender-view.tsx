@@ -78,7 +78,7 @@ export const CalendarComponent: React.FC<Props> = ({
 const styles = StyleSheet.create({
   icon: {
     borderRadius: 6,
-    padding: 6,
+    padding: 4,
     borderWidth: 1,
   },
   margin: {
