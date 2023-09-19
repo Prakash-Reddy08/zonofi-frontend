@@ -44,7 +44,7 @@ export default (props) => {
     phone.slice(3)
   );
 
-  const userType = useGetLoggedInUserType()
+  const userType = useGetLoggedInUserType();
 
   const onChangeText = (v, callBack) => {
     setIsSaveActive(true);
@@ -96,7 +96,7 @@ export default (props) => {
         style={{
           fontSize: 16,
           marginTop: isWebPlatform ? 12 : 0,
-          color: theme.enableEdit ?  '#9295A5' : theme.text.primary,
+          color: theme.enableEdit ? '#9295A5' : theme.text.primary,
           fontFamily: theme.fontConfig.semiBold.fontFamily,
         }}
       >
@@ -216,33 +216,37 @@ export default (props) => {
             </Text>
           )}
         </View>
-        {userType === 'distributor' ? <View style={{ flexDirection: 'column' }}>
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border, marginBottom: 0 },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: '#BFC0C2' },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: '#BFC0C2', paddingTop: isWeb() ? 8 : 3 },
-            ]}
-            title="Distributer Code"
-            // onChangeCountryCode={v => v}
-            value={userDetails?.data?.sellerWorkspace?.code}
-            disabled={true}
-            editable={false}
-            onChangeText={(v) => v}
-          />
-        </View> : null}
+        {userType === 'distributor' ? (
+          <View style={{ flexDirection: 'column' }}>
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                { borderColor: theme.input.border, marginBottom: 0 },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: '#BFC0C2' },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: '#BFC0C2' },
+              ]}
+              title="Distributer Code"
+              // onChangeCountryCode={v => v}
+              value={
+                userDetails?.data?.invite?.inviteDetails?.distributorCode ?? ''
+              }
+              disabled={true}
+              editable={false}
+              onChangeText={(v) => v}
+            />
+          </View>
+        ) : null}
       </View>
       {!isWebPlatform && renderButton()}
     </View>
