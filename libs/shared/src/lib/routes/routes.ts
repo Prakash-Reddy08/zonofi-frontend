@@ -96,7 +96,7 @@ export const ALL_ROUTES: any = {
   IMPORTS: { path: '/admin/imports', permissions: [] },
   FIRM_DETAILS: { path: '/admin/myAccount/firmDetails', permissions: [] },
   CREDENTIALS: { path: '/admin/myAccount/credentials', permissions: [] },
-  CONFIGURATIONS: {path: '/admin/configurations', permissions: []},
+  CONFIGURATIONS: { path: '/admin/configurations', permissions: [] },
   PAYMENTS: { path: '/admin/myAccount/payments', permissions: [] },
   NOTIFICATIONS: { path: '/admin/myAccount/notifications', permissions: [] },
   ZONO_MONEY_BASE_ROUTE: { path: '/admin/payments', permissions: [] },
@@ -166,16 +166,14 @@ export const ALL_ROUTES: any = {
       `/admin/principal/${principalName.split(' ').join('-')}/claims`,
     permissions: ['claim_read'],
   },
-  INVOICES_LIST: {path: '/admin/sales/invoices', permissions: ['order_read']},
+  INVOICES_LIST: { path: '/admin/sales/invoices', permissions: ['order_read'] },
   INVOICES_LIST_COMMERCE: {
     path: '/admin/principal/:principal/invoices/',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/invoices`,
     permissions: ['order_read'],
   },
-  INVOICES_LIST_CFA:  '/admin/invoices', 
-
-
+  INVOICES_LIST_CFA: '/admin/invoices',
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -192,7 +190,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/principal/:principal/ledgers',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/ledgers`,
-    permissions: ['ledger_write'],
+    permissions: ['ledger_read'],
   },
   PRODUCTS_LIST: {
     path: '/admin/principal/:principal/products',
@@ -278,7 +276,6 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
         .join('-')}/create-return/upload`,
     permissions: ['claim_write'],
   },
-  
 
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
 };

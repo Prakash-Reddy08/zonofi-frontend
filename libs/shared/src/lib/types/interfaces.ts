@@ -67,10 +67,8 @@ export type CfaReturnDetailsColumnKey =
   | 'status'
   | 'cfaRemarks';
 
-
 export type CustomerReturnsAllColumnKey =
   | 'returnOrderNo'
-  | 'erpOrderNumber'
   | 'returnCoNo'
   | 'date'
   | 'status'
@@ -78,7 +76,8 @@ export type CustomerReturnsAllColumnKey =
   | 'batchCount'
   | 'cfaName'
   | 'headDivisionName'
-  | 'download';
+  | 'download'
+  | 'debitNote';
 
 export type ReturnsDraftColumnKey =
   | 'returnOrderNo'
@@ -94,7 +93,6 @@ export type ReturnsDraftColumnKey =
 
 export type CfaReturnsAllColumnKey =
   | 'returnOrderNo'
-  | 'erpOrderNumber'
   | 'returnCoNo'
   | 'date'
   | 'status'
@@ -102,7 +100,8 @@ export type CfaReturnsAllColumnKey =
   | 'batchCount'
   | 'customerName'
   | 'headDivisionName'
-  | 'download';
+  | 'download'
+  | 'debitNote';
 
 export type TrackPOColumnKey =
   | 'poNo'
@@ -120,10 +119,17 @@ export type TrackPOColumnKey =
 
 export type CustomerTeamInvitesColumnKey = 'user' | 'role' | 'status';
 
-export type CFATeamInvitesColumnKey =  'user' | 'role' | 'divisionsCFALocation' | 'status';
+export type CFATeamInvitesColumnKey =
+  | 'user'
+  | 'role'
+  | 'divisionsCFALocation'
+  | 'status';
 
-export type PrincipalTeamInvitesColumnKey =   'user' | 'role' | 'divisionsCFALocation' | 'status';
-
+export type PrincipalTeamInvitesColumnKey =
+  | 'user'
+  | 'role'
+  | 'divisionsCFALocation'
+  | 'status';
 
 export type PrincipalOrdersColumnKey =
   | 'orderNo'
@@ -406,7 +412,7 @@ export type LedgerColumnKey =
   | 'balance'
   | 'action';
 
-export type InvoicesColumnKey = 
+export type InvoicesColumnKey =
   | 'invoiceNumber'
   | 'invoiceDate'
   | 'status'
@@ -414,7 +420,7 @@ export type InvoicesColumnKey =
   | 'invoiceAmount'
   | 'amountPaid'
   | 'paymentId'
-  | 'action'  
+  | 'action';
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -451,7 +457,7 @@ export type TableKey =
   | 'cfaTeamInvites'
   | 'ledger'
   | 'returnsDraft'
-  | 'invoices'
+  | 'invoices';
 
 export type BankAccountColumnKey =
   | 'bankName'

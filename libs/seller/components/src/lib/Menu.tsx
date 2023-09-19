@@ -141,8 +141,8 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
                   : user.workspaceRoles[1]
                 : user?.workspaceRoles?.length > 0 &&
                   user.workspaceRoles[0] === 'adm'
-                  ? 'Admin'
-                  : user.workspaceRoles[0]}
+                ? 'Admin'
+                : user.workspaceRoles[0]}
             </Text>
           </View>
         </View>

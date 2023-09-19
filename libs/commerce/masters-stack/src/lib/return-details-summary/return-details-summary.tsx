@@ -49,12 +49,13 @@ export interface ReturnDetailsSummaryProps {
   documentDate?: string;
   setShowLRModal?: (value: boolean) => void;
   lrDetails?: LRDetails;
+  debitNote?: string;
 }
 
 export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   isEdit,
   status,
-  custErpRONumber,
+  debitNote,
   createdByName,
   createdAt,
   source = 'manual',
@@ -103,9 +104,9 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
 
   const summaryData: Summary[] = [
     {
-      id: 'erpReturnNo',
-      heading: 'Customer RO',
-      value: custErpRONumber && custErpRONumber != '' ? custErpRONumber : '-',
+      id: '',
+      heading: 'Debit Note',
+      value: debitNote && debitNote != '' ? debitNote : '-',
     },
     {
       id: 'createdOn',
