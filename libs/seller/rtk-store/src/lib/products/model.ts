@@ -76,7 +76,7 @@ export interface ProductSKUsRequest {
 }
 
 export interface ProductVariants {
-  facets: any[];
+  facets: Facets[];
   taxCategory: ProductsTaxCategory;
   enabled?: boolean;
   price: number;

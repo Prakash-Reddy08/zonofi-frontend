@@ -12,6 +12,8 @@ import { getFormattedAmount } from '../helpers';
 import _ from 'lodash';
 import { SchemesListItem } from './schemes-list-item';
 import { PromotionTag } from './promotion-tag';
+import { DetailsAccordian } from './details-accordian';
+import { ExpandableText } from '../common';
 
 interface ProductDetailsTabProps {
   productDetails?: ProductVariants;
@@ -20,6 +22,10 @@ interface ProductDetailsTabProps {
 export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
   productDetails,
 }) => {
+  const facet = productDetails?.facets?.length
+    ? productDetails?.facets[0]
+    : undefined;
+
   return (
     <ScrollView style={[globalStyles.mH12]}>
       <View
@@ -59,6 +65,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         >
           {productDetails?.name}
         </Text>
+        <ExpandableText text={productDetails?.shortDescription} />
         <View
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT25]}
         >
@@ -284,6 +291,19 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           />
         </View>
       </View>
+      {facet && (
+        <DetailsAccordian
+          title={Strings.FACETS}
+          info={[
+            {
+              header: facet?.name,
+              value: facet?.values?.length
+                ? facet?.values[0]?.facetValue || ''
+                : '',
+            },
+          ]}
+        />
+      )}
     </ScrollView>
   );
 };
