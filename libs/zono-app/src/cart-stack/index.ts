@@ -18,3 +18,5 @@ export * from './order-details-checkout-modal';
 export * from './carts-screen-header';
 export * from './cart-action-button';
 export * from './promotion-item';
+export * from './products-view';
+export * from './schemes-view';

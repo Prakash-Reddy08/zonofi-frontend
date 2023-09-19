@@ -215,6 +215,7 @@ export const useGetProductsList = ({
       appliedFilters.searchInputItem,
       sortBy,
       sortDirection,
+      skuCode
     ])
   );
 
