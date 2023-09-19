@@ -15,11 +15,17 @@ import {
 } from '@zonofi/zono-app';
 import { PrincipalSideBarStack } from './principal-sidebar-stack';
 import { StyleSheet } from 'react-native';
+import {
+  getActivePOOrderLines,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type TabProps = {};
 
 export const BottomNavigationStack: React.FC<TabProps> = () => {
+  const cartCount = useAppSelector(getActivePOOrderLines)?.length;
+
   return (
     <Tab.Navigator
       screenOptions={{
@@ -50,6 +56,7 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
         options={{
           tabBarLabel: Strings.CART,
           tabBarIcon: ({ focused }) => <SVGS.Cart />,
+          ...(cartCount > 0 ? { tabBarBadge: cartCount } : {}),
         }}
       />
       <Tab.Screen

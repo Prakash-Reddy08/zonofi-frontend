@@ -94,6 +94,7 @@ export const PoDetailsScreen: React.FC<
         primaryButtonOnPress={onDeletePo}
         importSource={foundPoDetail?.importSource}
         skuCount={deleteLines?.length}
+        isLoading={poDeleteResponse?.isLoading}
       />
     </SafeAreaView>
   );

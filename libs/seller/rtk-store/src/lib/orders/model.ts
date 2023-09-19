@@ -408,7 +408,7 @@ export interface getOrderDetailsRequest {
 
 export interface ListOrderResponse {
   order: OrderData[];
-  status: Status;
+  status: Status[];
   facets: Facet[];
   totalRecords: number;
   startRecord: number;
@@ -650,12 +650,7 @@ export interface OrderLineMetaData {
 }
 
 export interface Status {
-  MODIFYING: string;
-  CANCELLED: string;
-  CONFIRMED: string;
-  BILLED: string;
-  PAYMENT_AUTHORIZED: string;
-  WAITING_FOR_CONFIRMATION: string;
+  status: string;
 }
 
 export interface Facet {
@@ -698,6 +693,7 @@ export interface ListOrderRequest {
     includeOrderLineHistory?: boolean;
     includeCFA?: boolean;
     includeDivision?: boolean;
+    includeStatus?: boolean;
   };
   dispatchFilters?: boolean;
 }

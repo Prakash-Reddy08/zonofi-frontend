@@ -1,11 +1,5 @@
 import { View } from 'react-native';
-import Animated, {
-  SharedValue,
-  measure,
-  runOnUI,
-  useAnimatedStyle,
-} from 'react-native-reanimated';
-import { globalStyles } from '../styles';
+import { SharedValue, measure, runOnUI } from 'react-native-reanimated';
 import { TouchableOpacity } from 'react-native';
 
 interface AccordionTouchableProps {

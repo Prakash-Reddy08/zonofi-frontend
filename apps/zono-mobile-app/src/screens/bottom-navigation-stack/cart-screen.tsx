@@ -347,6 +347,11 @@ export const CartScreen: React.FC<
           if (modalVisibility?.deleteModal) onManualDelete();
           else onCheckout();
         }}
+        isLoading={
+          modalVisibility?.deleteModal
+            ? manualOrderDeleteResponse?.isLoading
+            : checkoutResponse?.isLoading
+        }
         skuCount={skuCount}
         importSource={Object.keys(orderType)[selectedTab]}
         selectedOrdersCount={selectedPos?.length}

@@ -6,6 +6,7 @@ import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { useMemo } from 'react';
 import { ImportSourceEnum } from '../types';
+import { ActivityIndicator } from 'react-native-paper';
 
 interface CheckoutModalProps {
   isVisible: boolean;
@@ -15,6 +16,7 @@ interface CheckoutModalProps {
   importSource?: string;
   skuCount?: number;
   selectedOrdersCount?: number;
+  isLoading?: boolean;
 }
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
@@ -25,6 +27,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   skuCount = 0,
   selectedOrdersCount = 0,
   importSource = ImportSourceEnum.MANUAL,
+  isLoading,
 }) => {
   const successColors = [
     colors['lightTheme'].jordyBlue,
@@ -167,6 +170,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 globalStyles.borderRd8,
                 { borderColor: colors['lightTheme'].crayolaBlue },
               ]}
+              disabled={isLoading}
             >
               <Text
                 style={[
@@ -192,15 +196,23 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       : colors['lightTheme'].red,
                 },
               ]}
+              disabled={isLoading}
             >
-              <Text
-                style={[
-                  globalStyles.poppinBold16,
-                  { color: colors['lightTheme'].textTertiary },
-                ]}
-              >
-                {variant === 'success' ? 'Check Out' : 'Delete'}
-              </Text>
+              {isLoading ? (
+                <ActivityIndicator
+                  size={'small'}
+                  color={colors['lightTheme'].white}
+                />
+              ) : (
+                <Text
+                  style={[
+                    globalStyles.poppinBold16,
+                    { color: colors['lightTheme'].textTertiary },
+                  ]}
+                >
+                  {variant === 'success' ? 'Check Out' : 'Delete'}
+                </Text>
+              )}
             </TouchableOpacity>
           </View>
         </View>

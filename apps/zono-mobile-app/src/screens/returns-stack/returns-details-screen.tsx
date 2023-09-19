@@ -83,10 +83,7 @@ export const ReturnDetailsScreen: React.FC<
       ]}
     >
       <ReturnDetailsSummary summary={response?.data} />
-      <IconButtonGroup
-        onFirstItemPress={handlePresentModalPress}
-        isReturn={true}
-      />
+      <IconButtonGroup onFirstItemPress={handlePresentModalPress} />
       <View
         style={[
           globalStyles.borderRd8,

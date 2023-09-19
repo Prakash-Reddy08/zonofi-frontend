@@ -9,6 +9,7 @@ import {
 import { OrderStackNavProps } from '../../navigation';
 import {
   IconButtonGroup,
+  InvoiceDownloadModal,
   ListInputItemOptions,
   OrderInformationDetailsCard,
   OrderedProductsListItem,
@@ -16,6 +17,7 @@ import {
   Strings,
   SvgStepperElement,
   colors,
+  downloadCSVFile,
   getSelectedFilterIds,
   globalStyles,
   titleTruncate,
@@ -35,6 +37,7 @@ import {
   updateSearchKey,
   useAppSelector,
   useGetOrderDetailsMutation,
+  useLazyDownloadOrderDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 
 const svgPaths = [
@@ -92,6 +95,7 @@ export const OrderDetailsScreen: React.FC<
 
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
   const searchModalRef = React.useRef<BottomSheetModal>(null);
 
   // variables
@@ -108,6 +112,13 @@ export const OrderDetailsScreen: React.FC<
     console.log('handleSheetChanges', index);
   }, []);
 
+  const showInvoiceDownloadModal = React.useCallback(() => {
+    downloadInvoiceModalRef?.current?.present();
+  }, []);
+
+  const hideInvoiceDownloadModal = React.useCallback(() => {
+    downloadInvoiceModalRef?.current?.close();
+  }, []);
   const showSearchModal = () => {
     searchModalRef?.current?.present();
   };
@@ -141,6 +152,8 @@ export const OrderDetailsScreen: React.FC<
   };
 
   const [fetch, response] = useGetOrderDetailsMutation();
+  const [downloadSummary, downloadSummaryResponse] =
+    useLazyDownloadOrderDetailsQuery();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -203,6 +216,23 @@ export const OrderDetailsScreen: React.FC<
 
   const { searchedData } = useGetSearchedData(initialSearchData, searchTerm);
 
+  const downloadOrderSummary = () => {
+    downloadSummary({
+      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      orderId: orderId.toString(),
+      customerId: selectedPrincipal?.inviteId,
+    });
+  };
+
+  useEffect(() => {
+    if (downloadSummaryResponse?.isSuccess && downloadSummaryResponse?.data) {
+      downloadCSVFile(
+        `${response?.data?.refOrderNumber}`,
+        downloadSummaryResponse?.data
+      );
+    }
+  }, [downloadSummaryResponse]);
+
   return (
     <ScrollView
       style={[
@@ -211,7 +241,10 @@ export const OrderDetailsScreen: React.FC<
       ]}
     >
       <OrderInformationDetailsCard summary={response?.data} />
-      <IconButtonGroup onFirstItemPress={handlePresentModalPress} />
+      <IconButtonGroup
+        onFirstItemPress={handlePresentModalPress}
+        onSecondItemPress={showInvoiceDownloadModal}
+      />
       {
         <View
           style={[
@@ -325,6 +358,14 @@ export const OrderDetailsScreen: React.FC<
           ))}
         </View>
       </BottomSheetModal>
+      <InvoiceDownloadModal
+        ref={downloadInvoiceModalRef}
+        onClose={hideInvoiceDownloadModal}
+        invoices={response?.data?.invoiceSummary?.invoices}
+        orderNo={response?.data?.refOrderNumber}
+        downloadOrderSummary={downloadOrderSummary}
+        orderSummaryLoading={downloadSummaryResponse?.isFetching}
+      />
       <SearchModal
         ref={searchModalRef}
         onSearchClose={() => {

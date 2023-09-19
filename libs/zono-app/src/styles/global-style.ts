@@ -415,6 +415,10 @@ export const globalStyles = StyleSheet.create({
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
   },
+  topBorderR24: {
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+  },
   borderSolid: {
     borderStyle: 'solid',
     borderWidth: 1,

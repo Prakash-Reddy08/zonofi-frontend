@@ -6,11 +6,11 @@ import { IconWithTextButton } from './icon-with-text-button';
 
 interface IconButtonGroupProps {
   onFirstItemPress?: () => void;
-  isReturn?: boolean;
+  onSecondItemPress?: () => void;
 }
 export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
   onFirstItemPress,
-  isReturn = false,
+  onSecondItemPress,
 }) => {
   return (
     <View
@@ -19,7 +19,7 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
         globalStyles.mH12,
         globalStyles.pV16,
         globalStyles.pH20,
-        globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.flexRowAlCenterJcSpaceAr,
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
@@ -38,19 +38,7 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
         iconBackgroundColor={colors['lightTheme'].antiqueWhite}
       />
       <IconWithTextButton
-        textColor={colors['lightTheme'].crayolaBlue}
-        text={isReturn ? Strings.PRINT_RETURN : Strings.VIEW_INV}
-        icon={
-          <Icon
-            type={isReturn ? 'feather' : 'ionicon'}
-            name={isReturn ? 'printer' : 'eye-outline'}
-            color={colors['lightTheme'].crayolaBlue}
-            size={20}
-          />
-        }
-        iconBackgroundColor={colors['lightTheme'].brandiesBlue10PercentOpacity}
-      />
-      <IconWithTextButton
+        onPress={onSecondItemPress}
         textColor={colors['lightTheme'].palmLeaf}
         text={Strings.SAVE_INV}
         icon={

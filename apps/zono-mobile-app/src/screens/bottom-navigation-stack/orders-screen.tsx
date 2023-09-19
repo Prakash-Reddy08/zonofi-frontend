@@ -121,6 +121,7 @@ export const OrdersScreen: React.FC<
           includeProductInfo: true,
           includeCFA: true,
           includeDivision: true,
+          includeStatus: true,
           startDate: moment(dateSelectionRange?.startDate?.toString()).format(
             'YYYY-MM-DD'
           ),

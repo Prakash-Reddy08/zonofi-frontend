@@ -119,13 +119,11 @@ export const ordersApi = Api.injectEndpoints({
                 })
               );
               const statusObject = response.data.status;
-              const statusInputItems = Object.entries(statusObject).map(
-                ([value, id]) => ({
-                  id,
-                  value,
-                  selected: false,
-                })
-              );
+              const statusInputItems = statusObject.map((value) => ({
+                id: value.status,
+                value: value.status,
+                selected: false,
+              }));
               dispatch(
                 addListInputItems({
                   inputItems: statusInputItems,
@@ -537,11 +535,11 @@ export const ordersApi = Api.injectEndpoints({
     }),
     downloadOrderDetails: builder.query<
       string,
-      { orderId: string; workspaceId: string }
+      { orderId: string; workspaceId: string; customerId: string }
     >({
       query(args) {
         return {
-          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV`,
+          url: `order/download/${args.workspaceId}?orderId=${args.orderId}&downloadContentType=CSV&customerId=${args.customerId}`,
           method: 'GET',
           responseHandler: (response) => response.text(),
         };
@@ -549,7 +547,11 @@ export const ordersApi = Api.injectEndpoints({
     }),
     downloadOrderInvoice: builder.mutation<
       string,
-      { workspaceId: string; body: DownloadOrderInvoiceRequest }
+      {
+        workspaceId: string;
+        body: DownloadOrderInvoiceRequest;
+        allInvoices?: boolean;
+      }
     >({
       query(args) {
         return {

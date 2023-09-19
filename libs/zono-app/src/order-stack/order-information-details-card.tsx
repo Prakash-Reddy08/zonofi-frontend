@@ -8,7 +8,7 @@ import { OrderLedgerAccordion } from './order-ledger-accordion';
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount, titleTruncate } from '../helpers';
 
 interface OrderInformationDetailsCardProps {
   summary?: CreateOrderResponse;
@@ -66,9 +66,12 @@ export const OrderInformationDetailsCard: React.FC<
                   { color: colors['lightTheme'].brandiesBlue },
                 ]}
               >
-                {summary?.createdByName ||
-                  orderedUserTypeLookup[summary?.userType || ''] ||
-                  '-'}
+                {titleTruncate(
+                  summary?.createdByName ||
+                    orderedUserTypeLookup[summary?.userType || ''] ||
+                    '-',
+                  17
+                )}
               </Text>
               <Icon
                 name="right"

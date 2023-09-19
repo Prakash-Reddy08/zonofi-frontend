@@ -1,18 +1,20 @@
-import { Text, View } from 'react-native';
+import { StyleProp, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 
 interface HeaderWithSubProps {
   header: string;
   sub: string;
+  headerColor?: string;
   subColor?: string;
   subPositionEnd?: boolean;
-  headerFontStyle?: Object;
-  subFontStyle?: Object;
-  containerStyle?: Object[];
+  headerFontStyle?: StyleProp<TextStyle>;
+  subFontStyle?: StyleProp<TextStyle>;
+  containerStyle?: StyleProp<ViewStyle>;
 }
 export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
   header,
   sub,
+  headerColor = colors['lightTheme'].textSecondary,
   subColor = colors['lightTheme'].textPrimary,
   subPositionEnd = true,
   headerFontStyle = globalStyles.poppinMedium12,
@@ -25,7 +27,7 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
         style={[
           headerFontStyle,
           {
-            color: colors['lightTheme'].textSecondary,
+            color: headerColor,
           },
         ]}
       >
