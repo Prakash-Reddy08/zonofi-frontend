@@ -33,6 +33,7 @@ import {
 import moment from 'moment';
 import {
   useGetIsUserPermitted,
+  useGetLoggedInUserType,
   UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
 import {
@@ -279,6 +280,8 @@ export const CfaOrderScreen: React.FC = () => {
     setFilteredData(responseSearch?.data?.order);
   }, [responseSearch]);
 
+  const loggedInUserType = useGetLoggedInUserType();
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <View
@@ -298,7 +301,9 @@ export const CfaOrderScreen: React.FC = () => {
         >
           Orders
         </Text>
-        {isUserPermitted && <CreateOrderDropdown isCfa={true} />}
+        {isUserPermitted && loggedInUserType === 'cfa' && (
+          <CreateOrderDropdown isCfa={true} />
+        )}
       </View>
       <LinearGradientCard
         cardStyle={{
