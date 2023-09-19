@@ -136,7 +136,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   }, [open]);
 
   const convertToCamelCase = (snakeCase: string) => {
-    console.log('name68', snakeCase)
     return snakeCase.toLowerCase().replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
   };
 

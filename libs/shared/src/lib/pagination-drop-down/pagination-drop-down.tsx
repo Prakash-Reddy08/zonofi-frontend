@@ -206,6 +206,7 @@ const styles = StyleSheet.create({
     maxHeight: hp(30),
     position: 'absolute',
     width: '100%',
+    minWidth: 110,
     borderColor: colors.manatee.color,
     borderRadius: 6,
     shadowColor: '#000000',

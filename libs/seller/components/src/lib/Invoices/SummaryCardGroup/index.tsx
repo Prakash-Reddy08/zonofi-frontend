@@ -48,15 +48,10 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
         if (SummaryCards) {
           return SummaryCards.summaryCard.map((value) => {
             return (
-              <Pressable
+              <View
                 key={(Math.random() * 100).toString()}
-                onPressIn={() => {
-                  getSelectedStatusId(value.id);
-                }}
                 style={{marginHorizontal: 10}}
-                onPress={() => {
-                  getSelectedStatusId(value.id);
-                }}
+
               >
                 <SummaryCard
                   key={(Math.random() * 100).toString()}
@@ -64,7 +59,7 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
                   summaryType={value.id}
                   selectedId={selectedStatusId}
                 />
-              </Pressable>
+              </View>
             );
           });
         }

@@ -124,7 +124,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
                 marginLeft: 10,
               }}
             >
-              Bill To
+              Billed
             </Text>
             <DetailsItem
               heading={paymentData?.buyer?.name}
@@ -202,7 +202,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
                   marginRight: 2,
                 }}
               >
-                {extended ? 'Hide Details' : 'More Details'}
+                {extended ? 'Hide Details' : 'Show Details'}
               </Text>
               <Icon
                 name={extended ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}

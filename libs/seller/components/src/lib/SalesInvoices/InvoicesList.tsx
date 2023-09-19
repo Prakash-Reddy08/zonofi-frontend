@@ -46,6 +46,7 @@ interface InvoicesListProps {
   handleNavigate: (id: string) => void;
   handleDownload: (id: string) => void;
   loaders: Loaders;
+  sellerId: string;
 }
 
 enum PaymentCodes {
@@ -138,12 +139,12 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   setSelectedIds,
   handleDownload,
   loaders,
+  sellerId
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [downloadInvoiceDetailsPdf] = useLazyDownloadInvoiceDetailsQuery();
   const [modal, setModal] = useState(false);
-  const workspaceId = useAppSelector(getWorkspaceId);
   const [toast, setToast] = useState(false);
   const [toastMessage, setToastMessage] = useState<ToastObj>();
   const [selectedId, setSelectedId] = useState('');
@@ -266,7 +267,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         inviteId={
           invoicesList?.find((x) => x.id === selectedId)?.inviteId ?? ''
         }
+        sellerId={sellerId}
         loaders={loaders}
+
       />
       <Toast
         open={toast}
