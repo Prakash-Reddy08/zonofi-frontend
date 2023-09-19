@@ -1,11 +1,5 @@
 import React, { useEffect } from 'react';
-import {
-  FlatList,
-  Image,
-  Modal,
-  StyleSheet,
-  Text,
-} from 'react-native';
+import { FlatList, Image, Modal, StyleSheet, Text } from 'react-native';
 import Drawer from 'react-modern-drawer';
 import { useContext, useState } from 'react';
 import { ThemeContext } from '@zonofi/shared';
@@ -101,7 +95,7 @@ export const FeedDrawer: React.FC<FeedDrawer> = ({ open, onCloseDrawer }) => {
         }}
         overlayOpacity={0.2}
       >
-        <View style={{ height: '100%' }}>
+        <View style={{ height: '100%', paddingHorizontal: 16 }}>
           <View style={styles.header}>
             <Text
               style={{

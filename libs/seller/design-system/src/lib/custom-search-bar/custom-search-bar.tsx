@@ -14,6 +14,7 @@ import {
   StyleSheet,
   TextInput,
   Text,
+  Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
@@ -277,12 +278,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         ]}
       >
         <View style={[styles.inputBox]}>
-          <Icon
-            type={'feather'}
-            name={'search'}
-            size={20}
-            style={{ marginRight: 10 }}
-            color={colors.gray.primary}
+          <Image
+            source={{ uri: Z_SVGS.SearchNew }}
+            style={{ width: 32, height: 32 }}
           />
           {multipleKeys &&
             searchList?.map((item: string) => (

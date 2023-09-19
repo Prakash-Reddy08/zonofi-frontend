@@ -375,7 +375,7 @@ export const PrincipalCard: React.FC<Props> = ({
           )}
           <div
             style={{ cursor: 'pointer' }}
-            onClick={() => navigateToPrincipalScreen('Ledgers')}
+            onClick={() => navigateToPrincipalScreen('Products')}
             onMouseEnter={() => setIsPrincipalHover(true)}
             onMouseLeave={() => setIsPrincipalHover(false)}
           >

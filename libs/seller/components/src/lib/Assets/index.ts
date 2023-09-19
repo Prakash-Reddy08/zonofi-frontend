@@ -131,6 +131,8 @@ import DivisionsTabIcon from './svgs/divisionsTabIcon.svg';
 import PaymentsNavIcon from './svgs/payments_nav.svg';
 import PharmConnectIcon from './svgs/pharma.svg';
 import OTPIcon from './svgs/otp.svg';
+import Notification from './svgs/Notification.svg';
+import NotificationUnread from './svgs/NotificationUnread.svg';
 import SettingsIcon from './svgs/settingsIcon.svg';
 import DivisionsIcon from './svgs/divisionsIcon.svg';
 import ConfigureIcon from './svgs/ConfigureIcon.svg';
@@ -275,6 +277,8 @@ export const SVGS = {
   PaymentsNavIcon: PaymentsNavIcon,
   PharmConnectIcon: PharmConnectIcon,
   OTPIcon: OTPIcon,
+  Notification: Notification,
+  NotificationUnread: NotificationUnread,
   SettingsIcon: SettingsIcon,
   DivisionsIcon: DivisionsIcon,
   SchemesIcon: SchemesIcon,

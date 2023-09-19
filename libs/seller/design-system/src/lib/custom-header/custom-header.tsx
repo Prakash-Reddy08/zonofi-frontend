@@ -3,14 +3,12 @@ import {
   colors,
   ColumnFilter,
   ColumnKey,
-  CustomPopUp,
   KeyboardItemMetaData,
   Pagination,
   ThemeContext,
 } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
@@ -23,8 +21,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
-import DateRangeCalendar from '../data-range-calendar/data-range-calendar';
 import _ from 'lodash';
+import { Z_SVGS } from '../assets';
+import { CalendarComponent } from '../date-range-calender-view/date-range-calender-view';
 
 export type HeaderFeatures =
   | 'heading'
@@ -85,7 +84,7 @@ export interface CustomHeaderProps {
     placeholderText?: string;
     multipleKeys?: boolean;
     custom?: React.ReactChild;
-    searchKeyboardHandler?: boolean
+    searchKeyboardHandler?: boolean;
   };
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
@@ -154,11 +153,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             ]}
             onPress={() => dispatch(updateSearchActive(true))}
           >
-            <Icon
-              name="search"
-              type="feather"
-              size={20}
-              color={colors.gray.primary}
+            <Image
+              source={{ uri: Z_SVGS.SearchNew }}
+              style={{ width: 32, height: 32 }}
             />
           </TouchableOpacity>
         ) : null,
@@ -201,41 +198,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'calendar',
       content: calendar ? (
-        <CustomPopUp
-          icon={
-            <View
-              style={[
-                styles.icon,
-                styles.margin,
-                {
-                  backgroundColor: iconViewColor,
-                  borderColor: iconViewColor,
-                },
-              ]}
-            >
-              <Icon
-                type={'antdesign'}
-                name={'calendar'}
-                size={16}
-                color={theme.filter.text}
-              />
-            </View>
-          }
-          event="click"
-          arrow={false}
-          onOpen={() => calendar.setOpen(true)}
-          onClose={() => calendar.setOpen(false)}
-          content={
-            calendar.open ? (
-              <DateRangeCalendar
-                closeDialog={() => calendar.setOpen(false)}
-                startDate={calendar.dateSelectionRange?.startDate}
-                endDate={calendar.dateSelectionRange?.endDate}
-                setDateSelectionRange={calendar.setDateSelectionRange}
-              />
-            ) : undefined
-          }
-        />
+        <CalendarComponent iconViewColor={iconViewColor} calendar={calendar} />
       ) : null,
     },
     {
@@ -301,13 +264,21 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           />
         ) : (
           left?.map((x, i) => {
-            return <React.Fragment key={i}>{features.find((item) => item.id === x)?.content}</React.Fragment>
+            return (
+              <React.Fragment key={i}>
+                {features.find((item) => item.id === x)?.content}
+              </React.Fragment>
+            );
           })
         )}
       </View>
       <View style={styles.right}>
         {right?.map((x, i) => {
-          return <React.Fragment key={i}>{features.find((item) => item.id === x)?.content}</React.Fragment>;
+          return (
+            <React.Fragment key={i}>
+              {features.find((item) => item.id === x)?.content}
+            </React.Fragment>
+          );
         })}
       </View>
     </View>
@@ -346,7 +317,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   margin: {
-    marginHorizontal: 7,
+    marginHorizontal: 6,
   },
 });
 
