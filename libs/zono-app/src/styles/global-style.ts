@@ -7,9 +7,6 @@ export const globalStyles = StyleSheet.create({
   flex1: {
     flex: 1,
   },
-  flex: {
-    flex: 1,
-  },
   flex40Percent: {
     flex: 0.4,
   },
@@ -37,6 +34,10 @@ export const globalStyles = StyleSheet.create({
   flexRowAlCenter: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  flexRowAlFlexEnd: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
   },
   flexRowJcCenter: {
     flexDirection: 'row',
@@ -407,6 +408,10 @@ export const globalStyles = StyleSheet.create({
   borderR42: {
     borderRadius: 42,
   },
+  bottomBorderR8: {
+    borderBottomLeftRadius: 8,
+    borderBottomRightRadius: 8,
+  },
   bottomBorderR12: {
     borderBottomLeftRadius: 12,
     borderBottomRightRadius: 12,
@@ -571,4 +576,5 @@ export const globalStyles = StyleSheet.create({
     shadowRadius: 20,
     backgroundColor: '#fff',
   },
+  textUnderline: { textDecorationLine: 'underline' },
 });

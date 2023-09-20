@@ -1,12 +1,7 @@
 import React, { Ref, forwardRef } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { Divider } from 'react-native-paper';
 import { SearchBar } from './search-bar';
 import Icon from 'react-native-easy-icon';

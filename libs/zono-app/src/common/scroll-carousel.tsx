@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import { forwardRef } from 'react';
-import { Dimensions, ScrollView, View } from 'react-native';
+import { Dimensions, ScrollView } from 'react-native';
 
 interface ScrollCarouselProps {
   onScroll?: (index: number) => void;
