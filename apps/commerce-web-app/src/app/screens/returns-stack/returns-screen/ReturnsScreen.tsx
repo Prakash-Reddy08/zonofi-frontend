@@ -172,7 +172,7 @@ export const ReturnsScreen: React.FC = () => {
       );
     } else if (loggedInUserType === 'principal') {
       navigate(
-        `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
+        `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
           id
         )}?customerId=${customerId}`,
         {
