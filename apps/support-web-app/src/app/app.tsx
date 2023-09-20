@@ -1,4 +1,4 @@
-// import { persistor, store } from '@zonofi/seller-rtk-store';
+import { persistor, store } from '@zonofi/seller-rtk-store';
 import { Provider } from 'react-redux';
 // import { PersistGate } from 'redux-persist/integration/react';
 
