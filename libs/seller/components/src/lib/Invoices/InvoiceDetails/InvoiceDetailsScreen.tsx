@@ -13,6 +13,8 @@ import ProvideContactModal, { CustomerData } from '../ProvideContactModal';
 import {
   BillDetail,
   Invoice,
+  getWorkspaceId,
+  useAppSelector,
   useLazyDownloadInvoiceDetailsQuery,
   useLazyGetCommunicationTemplateQuery,
   useLazyGetCustomerInviteDetailsQuery,
@@ -56,6 +58,7 @@ const InvoiceDetailsScreen = () => {
   const [editedBody, setEditedBody] = useState('');
   const [showAddNumberModal, setShowAddNumberModal] = useState(false);
   const [searchParams] = useSearchParams();
+  const workspaceId =  useAppSelector(getWorkspaceId)
 
   useEffect(() => {
     if (searchParams.get('id')) {
@@ -71,7 +74,7 @@ const InvoiceDetailsScreen = () => {
     //   includePayment: true,
     // };
     const invoiceId = searchParams.get('id') ?? '';
-    const response = await getPaymentInvoiceById(invoiceId);
+    const response = await getPaymentInvoiceById({workspaceId, inviteId: invoiceId});
 
     if (response && response.isSuccess && response.data) {
       setData(response.data);
@@ -82,7 +85,7 @@ const InvoiceDetailsScreen = () => {
 
   const getInviteData = async () => {
     const inviteId = searchParams.get('inviteId');
-    const response = await getInviteDetails({ inviteId: inviteId });
+    const response = await getInviteDetails({inviteId});
     if (response && response.isSuccess && response.data) {
       const responseData = response.data;
       const billData: BillDetail = {

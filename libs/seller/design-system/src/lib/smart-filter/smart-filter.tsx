@@ -118,6 +118,21 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.invoiceStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.invoiceStatus,
+                inputItems: [
+                  { id: 'PD', value: 'Paid', selected: false, eitherOr: true},
+                  { id: 'P', value: 'Pending', selected: false, eitherOr: true},
+                  { id: 'PP', value: 'Partially paid', selected: false, eitherOr: true},
+                  { id: 'C', value: 'Cancelled', selected: false, eitherOr: true},
+                  { id: 'OD', value: 'Over due', selected: false, eitherOr: true},
+                  { id: 'UD', value: 'Un Paid', selected: false, eitherOr: true},
+                ],
+              })
+            );
+            break;    
           case ListInputItemOptions.activeStatus:
             salesPage &&
               dispatch(

@@ -33,6 +33,7 @@ export interface InvoiceDetailsDrawer {
   inviteId: string;
   handleDownload: (id: string) => void;
   loaders: Loaders;
+  sellerId: string;
 }
 
 export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
@@ -41,19 +42,20 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
   selectedId,
   inviteId,
   handleDownload,
-  loaders
+  loaders,
+  sellerId
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [getPaymentInvoiceById, response ] = useLazyGetInvoiceDetailsQuery();
   const [getInviteDetails, inviteResponse] = useLazyGetCustomerInviteDetailsQuery();
   const [isHovered, setIsHovered] = useState(false);
-
+  const workspaceId =  useAppSelector(getWorkspaceId)
 
   React.useEffect(() => {
     if (selectedId?.length > 0) {
-      getPaymentInvoiceById(selectedId)
-      getInviteDetails({ inviteId})
+      getPaymentInvoiceById({workspaceId, inviteId: selectedId})
+      getInviteDetails({inviteId})
     }
   },[selectedId])
 
