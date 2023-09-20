@@ -8,6 +8,7 @@ import {
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -162,7 +163,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         { state: location.state }
       );
     } else if (loggedInUserType === 'principal') {
-      navigate(PRINCIPAL_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
+      navigate(CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
         state: location.state,
       });
     }
