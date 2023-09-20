@@ -1,13 +1,5 @@
 import { SVGS } from '@zonofi/seller-components';
-import {
-  PRINCIPAL_COMMERCE_APP_ROUTES,
-  ALL_ROUTES,
-  PERMISSIONS_LIST,
-  CFA_COMMERCE_APP_ROUTES,
-  CUSTOMER_COMMERCE_APP_ROUTES,
-  CFA_ROUTES,
-} from '@zonofi/shared';
-import { HomeLayout } from '../../../screens';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 export const supportSidebarList = [
   {
@@ -15,17 +7,19 @@ export const supportSidebarList = [
     name: 'Home',
     icon: SVGS.HomeIcon,
     layout: '/admin',
+    disabled: true,
   },
   {
     path: ALL_ROUTES.SUPPORT_CUSTOMERS_LIST.path,
     name: 'Customers',
-    icon: SVGS.HomeIcon,
+    icon: SVGS.CustomersSideBarIcon,
     layout: '/admin',
   },
   {
     path: ALL_ROUTES.SUPPORT_REPORTS_LIST.path,
     name: 'Reports',
-    icon: SVGS.HomeIcon,
+    icon: SVGS.ReportsSideBarIcon,
     layout: '/admin',
+    disabled: true,
   },
 ];

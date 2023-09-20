@@ -15,7 +15,7 @@ import {
   ClaimsAppWebView,
   LoginLayout,
   SalesInvoicesLayout,
-  AppsSubscriptionLayout,
+  SupportWebApp,
 } from '../../screens';
 import {
   dispatch,
@@ -37,6 +37,7 @@ import BaseLayout from './baseLayout';
 
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import {
+  loggedInUserType,
   useGetConnectedPOD,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
@@ -61,6 +62,11 @@ const AppNavigator: React.FC = () => {
   const shouldHeaderBeRendered = determineShouldHeaderBeRendered(
     location,
     loggedInUserType
+  );
+
+  const shouldSupportAppBeRendered = determineShouldSupportAppBeRendered(
+    loggedInUserType,
+    location
   );
   const token = useAppSelector(getToken);
   const shouldCommunicationAppBeRendered =
@@ -103,6 +109,8 @@ const AppNavigator: React.FC = () => {
         />
       ) : shouldCommunicationAppBeRendered ? (
         <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+      ) : shouldSupportAppBeRendered ? (
+        <BaseLayout header={false} component={<SupportWebApp />} />
       ) : (
         <Routes>
           {onboardingRoutes.map((route) =>
@@ -274,6 +282,16 @@ function determineShouldSettingsHeaderBeRendered(location, loggedInUserType) {
     matching = true;
   }
   return matching;
+}
+
+function determineShouldSupportAppBeRendered(
+  loggedInUserType: loggedInUserType,
+  location
+) {
+  if (loggedInUserType === 'support') {
+    return true;
+  }
+  return false;
 }
 
 export default AppNavigator;
