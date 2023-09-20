@@ -138,14 +138,12 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const convertToCamelCase = (snakeCase: string) => {
     return snakeCase.toLowerCase().replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
   };
-
   const convertCamelCaseToRegularCase = (name: string) => {
     let value;
     let name__ = name;
   
     if (name.includes('-')) {
       name__ = convertToCamelCase(name);
-      console.log('name68', name__);
     }
     if (name__.includes('_')) {
       value = name__?.replace(/^_*(.)|_+(.)/g, (s, c, d) =>
@@ -165,6 +163,12 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       })
       .replace(/\s+/g, '');
   };
+
+  const camelToKebab = (str: string) =>  {
+    const val = camelCase(str);
+    return val.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+    
+  }
 
   const generateSettings = (obj: ConfigSetting, name: string) => {
     const nameOfSetting = convertCamelCaseToRegularCase(name);
@@ -344,7 +348,12 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         const regexPattern = new RegExp('true');
         value = regexPattern.test(value.toLowerCase());
       } else {
-        value = camelCase(value);
+        if (module === ConfigModule.ORDER) {
+          value = camelToKebab(value)
+        } else {
+          value = camelCase(value);
+        }
+
       }
       hierarchy = x.hierarchy;
       //@ts-ignore
