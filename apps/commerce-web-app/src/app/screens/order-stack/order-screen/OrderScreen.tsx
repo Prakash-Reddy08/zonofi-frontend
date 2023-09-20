@@ -34,6 +34,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   TableKey,
+  CFA_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -120,7 +121,7 @@ export const OrderScreen: React.FC = () => {
       );
     } else if (loggedInUserType === 'principal') {
       navigate(
-        `${PRINCIPAL_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
+        `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
           id
         )}?customerId=${customerId}`,
         {
@@ -145,11 +146,12 @@ export const OrderScreen: React.FC = () => {
           state: { selectedTab, pageNo, pageSize, appliedFilters },
         }
       );
-    } else if (loggedInUserType === 'principal') {
-      navigate(PRINCIPAL_COMMERCE_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(id), {
-        state: { selectedTab, pageNo, pageSize, appliedFilters },
-      });
     }
+    // else if (loggedInUserType === 'principal') {
+    //   navigate(CFA_COMMERCE_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(id), {
+    //     state: { selectedTab, pageNo, pageSize, appliedFilters },
+    //   });
+    // }
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
