@@ -45,7 +45,7 @@ export const DetailsAccordian: React.FC<DetailsAccordianProps> = ({
   };
 
   return (
-    <>
+    <React.Fragment>
       <View
         style={[
           globalStyles.pV12,
@@ -132,6 +132,6 @@ export const DetailsAccordian: React.FC<DetailsAccordianProps> = ({
           ))}
         </View>
       </AccordionT>
-    </>
+    </React.Fragment>
   );
 };
