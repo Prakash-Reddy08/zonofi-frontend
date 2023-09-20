@@ -4,6 +4,7 @@ import { getActivePOOrderLines } from '../../orders';
 import { useAppSelector } from '../../root';
 import {
   ListInputItemOptions,
+  StringInputItem,
   StringInputItemOptions,
   getAppliedFilters,
   getPaginationKey,
@@ -21,6 +22,7 @@ interface useGetSchemesListProps {
   pageNo: number;
   sortBy: string;
   sortDirection: string;
+  resetPageNo: () => void;
 }
 export const useGetSchemesList = ({
   fetchSchemes,
@@ -28,6 +30,7 @@ export const useGetSchemesList = ({
   pageNo,
   sortBy,
   sortDirection,
+  resetPageNo,
 }: useGetSchemesListProps) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
@@ -121,12 +124,13 @@ export const useGetSchemesList = ({
       promotionType: selectedSchemeType,
     };
 
-    const skuCode = stringInputItem?.[StringInputItemOptions.skuCode] || '';
+    const skuCode = appliedFilters?.stringInputItem
+      ? (appliedFilters?.stringInputItem as StringInputItem)[
+          StringInputItemOptions.skuCode
+        ]
+      : '';
 
-    if (
-      !listInputItem ||
-      (!stringInputItem && !appliedFilters?.[StringInputItemOptions.skuCode])
-    ) {
+    if (!listInputItem || (!stringInputItem && !skuCode)) {
       getData(filterResult, [], [], skuCode, true, startDate, endDate);
     } else {
       getData(
@@ -152,18 +156,23 @@ export const useGetSchemesList = ({
     });
   };
 
+  useEffect(() => {
+    if (pageNo === 1) {
+      setSchemeFilters();
+    } else {
+      resetPageNo();
+    }
+  }, [
+    appliedFilters,
+    appliedFilters.listInputItem,
+    appliedFilters.stringInputItem,
+    appliedFilters.searchInputItem,
+  ]);
+
   useFocusEffect(
     useCallback(() => {
       setSchemeFilters();
-    }, [
-      pageNo,
-      appliedFilters,
-      appliedFilters.listInputItem,
-      appliedFilters.stringInputItem,
-      appliedFilters.searchInputItem,
-      sortBy,
-      sortDirection,
-    ])
+    }, [pageNo, sortBy, sortDirection])
   );
 
   useEffect(() => {

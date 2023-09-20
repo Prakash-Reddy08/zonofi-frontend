@@ -34,7 +34,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
-  const { config, paginate, pageNo, nextPage, stopPagination } =
+  const { config, paginate, pageNo, nextPage, stopPagination, resetPageNo } =
     usePagination();
 
   const { productsData } = useGetProductsList({
@@ -43,14 +43,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     pageNo: pageNo,
     sortBy: sortField.field,
     sortDirection: sortField.direction,
+    resetPageNo: resetPageNo,
   });
 
   const handleEndReached = () => {
-    if (
-      !_.isEmpty(fetchProductsResponse?.data) &&
-      searchKey === '' &&
-      Object.keys(appliedFilters)?.length === 0
-    ) {
+    if (!_.isEmpty(fetchProductsResponse?.data) && searchKey === '') {
       nextPage();
     }
   };

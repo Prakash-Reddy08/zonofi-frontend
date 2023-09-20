@@ -52,11 +52,17 @@ export const usePagination = () => {
     };
     setConfig(updated);
   };
+
+  const resetPageNo = () => {
+    setPage(1);
+  };
+
   return {
     paginate,
     config: config,
     pageNo: page,
     nextPage,
     stopPagination,
+    resetPageNo,
   };
 };

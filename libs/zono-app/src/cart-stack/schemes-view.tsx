@@ -35,7 +35,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
-  const { config, paginate, pageNo, nextPage, stopPagination } =
+  const { config, paginate, pageNo, nextPage, stopPagination, resetPageNo } =
     usePagination();
 
   const { schemesData } = useGetSchemesList({
@@ -44,14 +44,11 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     pageNo: pageNo,
     sortBy: sortField.field,
     sortDirection: sortField.direction,
+    resetPageNo: resetPageNo,
   });
 
   const handleEndReached = () => {
-    if (
-      !_.isEmpty(fetchSchemesResponse?.data) &&
-      searchKey === '' &&
-      Object.keys(appliedFilters)?.length === 0
-    ) {
+    if (!_.isEmpty(fetchSchemesResponse?.data) && searchKey === '') {
       nextPage();
     }
   };
