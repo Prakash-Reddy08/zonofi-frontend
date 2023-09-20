@@ -216,14 +216,14 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     const submitOnEnter = (event: any) => {
-      if (event.key === 'Enter') {
+      if (event.key === 'Enter' && !isOTPInputEmpty && !locked) {
         onSubmit();
       }
     };
-    if (!isOTPInputEmpty && !locked) {
-      document.addEventListener('keydown', (event) => submitOnEnter(event));
-      document.removeEventListener('keydown', (event) => submitOnEnter(event));
-    }
+    document.addEventListener('keydown', submitOnEnter);
+    return () => {
+      document.removeEventListener('keydown', submitOnEnter);
+    };
   }, [isOTPInputEmpty, locked]);
 
   const onSubmit = () => {

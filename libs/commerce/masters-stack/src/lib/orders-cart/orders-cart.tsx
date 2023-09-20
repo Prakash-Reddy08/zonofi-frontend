@@ -292,24 +292,39 @@ export const OrdersCart: React.FC = () => {
               defaultMOQ={line?.product?.MOQ}
             />
           ) : POFile && POFile?.freshdeskTicketId ? (
-            <Text
-              style={{
-                color: theme.status.success,
-                fontFamily: theme.fontConfig.boldItalic.fontFamily,
-                fontSize: 12,
-              }}
-            >
-              Ticket Created
-              <Icon
-                type="antdesign"
-                name="checkcircle"
-                size={14}
+            <>
+              <Text
                 style={{
-                  color: '#6BBE4D',
-                  marginLeft: 6,
+                  color: theme.status.success,
+                  fontFamily: theme.fontConfig.boldItalic.fontFamily,
+                  fontSize: 12,
                 }}
-              />
-            </Text>
+              >
+                Ticket Created
+                <Icon
+                  type="antdesign"
+                  name="checkcircle"
+                  size={14}
+                  style={{
+                    color: '#6BBE4D',
+                    marginLeft: 6,
+                  }}
+                />
+              </Text>
+              {!_.isEmpty(line?.errorMessage) ? (
+                <Text
+                  style={{
+                    color: theme.status.danger,
+                    fontSize: 10,
+                    ...theme.fontConfig.bold,
+                    textAlign: 'right',
+                  }}
+                  numberOfLines={2}
+                >
+                  {line?.errorMessage}
+                </Text>
+              ) : null}
+            </>
           ) : (
             <FindAndMapProduct
               mappingData={{
