@@ -393,6 +393,7 @@ export interface PaymentDetailsRequest {
 export interface PaymentIdRequest {
   paymentId: string;
   includeSettlement: boolean;
+  workspaceId: string;
 }
 
 export interface PaymentSummaryDetailsRequest {
