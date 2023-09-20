@@ -333,3 +333,7 @@ export const getZonoMoneyRoute = (r1: string, r2?: string) => {
   }
   return '';
 };
+
+export const SUPPORT_USER_ROUTES = {
+  CUSTOMERS_LIST: '/support/customers',
+};
