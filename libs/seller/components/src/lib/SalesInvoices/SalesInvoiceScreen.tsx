@@ -437,7 +437,7 @@ const SalesInvoiceScreen: React.FC = () => {
     }));
     try {
       const response = await downloadInvoice({
-        workspaceId: ,
+        workspaceId: sellerId,
         body: {
           invoiceIds: [id],
           downloadType: 'IL',
