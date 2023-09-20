@@ -342,7 +342,7 @@ const SalesInvoiceScreen: React.FC = () => {
           'YYYY-MM-DD'
         )} 00:00:00`,
       },
-      workspaceId: workspaceId,
+      workspaceId: sellerId,
     });
     if (response) {
       if (response.isSuccess) {
@@ -437,7 +437,7 @@ const SalesInvoiceScreen: React.FC = () => {
     }));
     try {
       const response = await downloadInvoice({
-        workspaceId: sellerId,
+        workspaceId: ,
         body: {
           invoiceIds: [id],
           downloadType: 'IL',
