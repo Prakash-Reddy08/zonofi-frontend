@@ -123,7 +123,6 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           <AnimatedSearchBar
             onPress={() => {
               dispatch(updateSearchKey(''));
-              // setPageNo();
               setSwap(true);
             }}
             recentSearchType={
