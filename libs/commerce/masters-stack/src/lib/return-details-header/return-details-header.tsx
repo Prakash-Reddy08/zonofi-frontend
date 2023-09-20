@@ -130,7 +130,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   );
 
   const isSubmitReturnDisabled = (returnLines: any) => {
-    console.log(returnLines, 'return lines debug');
     return !returnLines.find((item: any) => item.productVariant.id);
   };
 
@@ -204,6 +203,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       customerId: customerId || selectedCustomer?.id,
       status: status,
       returnOrderId: returnId,
+      headDivisionId: headDivisionId,
+      importSource: importSource,
       lines: allLines,
       lrNumber: lrNumber,
       lrDate: lrDate,

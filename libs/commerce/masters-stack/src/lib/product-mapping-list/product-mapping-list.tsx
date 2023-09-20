@@ -541,6 +541,20 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                 style={styles.mappedIcon}
               />
             </Text>
+            {currentRowData?.mappingErrorMessage &&
+            !_.isEmpty(currentRowData?.mappingErrorMessage) ? (
+              <Text
+                style={{
+                  color: theme.status.danger,
+                  fontSize: 10,
+                  ...theme.fontConfig.bold,
+                  textAlign: 'right',
+                }}
+                numberOfLines={2}
+              >
+                {currentRowData?.mappingErrorMessage}
+              </Text>
+            ) : null}
           </div>
         );
       } else {
