@@ -127,6 +127,7 @@ const PaymentsDetailsScreen = () => {
     const requestObject: PaymentIdRequest = {
       paymentId: id,
       includeSettlement: true,
+      workspaceId: workspaceId,
     };
     const response = await getPaymentsTransactionsDataRecordById(requestObject);
     if (response && response.isSuccess && response.data) {
