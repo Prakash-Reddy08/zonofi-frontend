@@ -1,0 +1,34 @@
+diff --git a/node_modules/react-native-chart-kit/dist/AbstractChart.js b/node_modules/react-native-chart-kit/dist/AbstractChart.js
+index bb8b4cb..f6ecdb0 100644
+--- a/node_modules/react-native-chart-kit/dist/AbstractChart.js
++++ b/node_modules/react-native-chart-kit/dist/AbstractChart.js
+@@ -81,11 +81,14 @@ var AbstractChart = /** @class */ (function (_super) {
+             }
+         };
+         _this.renderHorizontalLines = function (config) {
+-            var count = config.count, width = config.width, height = config.height, paddingTop = config.paddingTop, paddingRight = config.paddingRight, _a = config.verticalLabelsHeightPercentage, verticalLabelsHeightPercentage = _a === void 0 ? DEFAULT_X_LABELS_HEIGHT_PERCENTAGE : _a;
++            var count = config.count, width = config.width, height = config.height, paddingTop = config.paddingTop, paddingRight = config.paddingRight || 0, _a = config.verticalLabelsHeightPercentage, verticalLabelsHeightPercentage = _a === void 0 ? DEFAULT_X_LABELS_HEIGHT_PERCENTAGE : _a;
+             var basePosition = height * verticalLabelsHeightPercentage;
++            var _e = _this.props, _h = _e.yLabelsOffset, yLabelsOffset = _h === void 0 ? 12 : _h;
++
+             return __spreadArrays(new Array(count + 1)).map(function (_, i) {
++                var x = paddingRight + yLabelsOffset + 10
+                 var y = (basePosition / count) * i + paddingTop;
+-                return (<Line key={Math.random()} x1={paddingRight} y1={y} x2={width} y2={y} {..._this.getPropsForBackgroundLines()}/>);
++                return (<Line key={Math.random()} x1={x} y1={y} x2={width} y2={y} {..._this.getPropsForBackgroundLines()}/>);
+             });
+         };
+         _this.renderHorizontalLine = function (config) {
+diff --git a/node_modules/react-native-chart-kit/dist/BarChart.js b/node_modules/react-native-chart-kit/dist/BarChart.js
+index dabc147..030a780 100644
+--- a/node_modules/react-native-chart-kit/dist/BarChart.js
++++ b/node_modules/react-native-chart-kit/dist/BarChart.js
+@@ -92,7 +92,7 @@ var BarChart = /** @class */ (function (_super) {
+                 var barWidth = 32 * _this.getBarPercentage();
+                 return (<Text key={Math.random()} x={paddingRight +
+                     (i * (width - paddingRight)) / data.length +
+-                    barWidth / 1} y={((baseHeight - barHeight) / 4) * 3 + paddingTop - 1} fill={_this.props.chartConfig.color(0.6)} fontSize="12" textAnchor="middle">
++                    barWidth / 1} y={((baseHeight - barHeight) / 4) * 3 + paddingTop + 20} fill={_this.props.chartConfig.color(0.6)} fontSize="12" textAnchor="middle">
+           {renderLabel(data[i])}
+         </Text>);
+             });
