@@ -9,6 +9,7 @@ import {
   useAppSelector,
   useLazyFilterTeamMembersListQuery,
   getWorkspaceId,
+  getWorkspace
 } from '@zonofi/seller-rtk-store';
 import { TeamInvitesHeader } from './TeamInvitesHeader';
 import { TeamInvitesList } from './TeamInviteList';
@@ -21,6 +22,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const { theme } = currentTheme;
   const columnConfig = UseTableConfigSelector('TeamInvites');
   const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceData = useAppSelector(getWorkspace)
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyFilterTeamMembersListQuery();
   const [filteredTeamMember, setFilteredTeamMembers] = useState([]);
@@ -71,7 +73,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
         goBack={() => {
           // navigation.goBack();
         }}
-        headerTitle={'Manage Teams'}
+        headerTitle={workspaceData?.role === 'member' ? 'Teams' : 'Manage Teams'}
         titleDiscription={
           'Create and efficiently manage teams for streamlined collaboration.'
         }

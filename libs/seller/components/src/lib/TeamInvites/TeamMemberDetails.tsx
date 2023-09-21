@@ -368,7 +368,11 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           disabled={!isEdit}
         />
         <View style={[styles.flexRow, { width: '100%' }]}>
-          <View style={[{ flexDirection: 'column', width: '50%', marginRight: '1%' }]}>
+          <View
+            style={[
+              { flexDirection: 'column', width: '50%', marginRight: '1%' },
+            ]}
+          >
             <Text
               style={{
                 fontSize: 14,
@@ -399,7 +403,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
                   borderColor: isEdit ? theme.input.border : 'transparent',
                 },
               ]}
-              multiSelectStyle={{width: '94%'}}
+              multiSelectStyle={{ width: '94%' }}
               disabled={!isEdit}
               labelStyles={{
                 color: isEdit ? theme.input.placeHolder : '#808285',
@@ -513,27 +517,30 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {isMobileEdit ? (
-              <TouchableOpacity onPress={() => updateMobileNumber()}>
-                <Icon
-                  name="checkcircle"
-                  type="antdesign"
-                  size={20}
-                  color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
-                  style={{ marginLeft: 0 }}
-                />
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                onPress={() => {
-                  setPhoneStatus({ message: '', isError: false });
-                  !_.isUndefined(phoneTimeId) && clearTimeout(phoneTimeId);
-                  setIsMobileEdit(true);
-                }}
-              >
-                <Z_SVGS.PencilIcon />
-              </TouchableOpacity>
-            )}
+            {workspace?.role !== 'member' &&
+              (isMobileEdit ? (
+                <TouchableOpacity onPress={() => updateMobileNumber()}>
+                  <Icon
+                    name="checkcircle"
+                    type="antdesign"
+                    size={20}
+                    color={
+                      theme?.enableEdit ? colors?.manatee.color : '#4481B4'
+                    }
+                    style={{ marginLeft: 0 }}
+                  />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  onPress={() => {
+                    setPhoneStatus({ message: '', isError: false });
+                    !_.isUndefined(phoneTimeId) && clearTimeout(phoneTimeId);
+                    setIsMobileEdit(true);
+                  }}
+                >
+                  <Z_SVGS.PencilIcon />
+                </TouchableOpacity>
+              ))}
           </View>
           {!_.isEmpty(phoneStatus.message) && (
             <Text
@@ -592,27 +599,30 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {isEmailEdit ? (
-              <TouchableOpacity onPress={() => updateEmailId()}>
-                <Icon
-                  name="checkcircle"
-                  type="antdesign"
-                  size={20}
-                  color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
-                  style={{ marginLeft: 0 }}
-                />
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                onPress={() => {
-                  setEmailStatus({ message: '', isError: false });
-                  !_.isUndefined(emailTimeId) && clearTimeout(emailTimeId);
-                  setIsEmailEdit(true);
-                }}
-              >
-                <Z_SVGS.PencilIcon />
-              </TouchableOpacity>
-            )}
+            {workspace?.role !== 'member' &&
+              (isEmailEdit ? (
+                <TouchableOpacity onPress={() => updateEmailId()}>
+                  <Icon
+                    name="checkcircle"
+                    type="antdesign"
+                    size={20}
+                    color={
+                      theme?.enableEdit ? colors?.manatee.color : '#4481B4'
+                    }
+                    style={{ marginLeft: 0 }}
+                  />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  onPress={() => {
+                    setEmailStatus({ message: '', isError: false });
+                    !_.isUndefined(emailTimeId) && clearTimeout(emailTimeId);
+                    setIsEmailEdit(true);
+                  }}
+                >
+                  <Z_SVGS.PencilIcon />
+                </TouchableOpacity>
+              ))}
           </View>
           <Text
             style={[
@@ -634,20 +644,22 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           </Text>
         </View>
       </View>
-      <View style={styles.button}>
-        <Button
-          variant={'gradient'}
-          text={isEdit ? 'Save Changes' : 'Edit Details'}
-          onPress={() => {
-            !isEdit ? setIsEdit(true) : saveChanges();
-          }}
-          gradientColors={Object.values(theme.gradientButton)}
-          textStyle={[
-            styles.buttonText,
-            { fontFamily: theme.fontConfig.regular.fontFamily },
-          ]}
-        />
-      </View>
+      {workspace?.role !== 'member' && (
+        <View style={styles.button}>
+          <Button
+            variant={'gradient'}
+            text={isEdit ? 'Save Changes' : 'Edit Details'}
+            onPress={() => {
+              !isEdit ? setIsEdit(true) : saveChanges();
+            }}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              styles.buttonText,
+              { fontFamily: theme.fontConfig.regular.fontFamily },
+            ]}
+          />
+        </View>
+      )}
     </View>
   );
 };

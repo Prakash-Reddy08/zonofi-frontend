@@ -5,6 +5,7 @@ import {
   useLazyGetAllLocationsQuery,
   useUpdateTeamMemberInviteMutation,
   TeamMember,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
 import SelectDropDown from '../Settings/selectDropDown';
@@ -37,6 +38,7 @@ export const CFA: React.FC<CFAProps> = ({
   const [selectedCFA, setSelectedCFA] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [CFAList, setCFAList] = useState<string[]>([]);
+  const workspaceData = useAppSelector(getWorkspace);
   const [CFA_, setCFA] = useState([]);
   const saveChanges = () => {
     updateTeamMember({
@@ -193,7 +195,8 @@ export const CFA: React.FC<CFAProps> = ({
           )}
         </View>
       </View>
-      <View style={styles.button}>
+      {workspaceData?.role !== 'member' && (
+        <View style={styles.button}>
         <Button
           variant={'gradient'}
           text={isEdit ? 'Save Changes' : 'Assign CFA'}
@@ -207,6 +210,8 @@ export const CFA: React.FC<CFAProps> = ({
           ]}
         />
       </View>
+      )}
+      
     </View>
   );
 };
