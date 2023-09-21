@@ -23,7 +23,7 @@ export const CartActionButton: React.FC<CartActionButtonProps> = ({
       PoFileTemplateStatus.ORDER_CREATED,
     ] as string[]
   ).includes(status) ? (
-    <AddToCart selectedOrder={selectedOrder} fromCart={true} />
+    <AddToCart selectedOrder={selectedOrder} variant="cart" />
   ) : freshDeskTicketId ? (
     <View style={[globalStyles.flexRowAlCenter]}>
       <Text

@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { CartStackNavProps } from '../../navigation';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  SafeAreaView,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
 import {
   colors,
   globalStyles,
@@ -11,6 +17,9 @@ import {
   getFormattedAmount,
   HeaderWithInfo,
   ACTUAL_WIDTH,
+  ACTUAL_HEIGHT,
+  AddToCart,
+  SchemeTypes,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import {
@@ -23,6 +32,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
+import moment from 'moment';
 
 export const SchemeDetailsScreen: React.FC<
   CartStackNavProps<'SchemeDetailsScreen'>
@@ -73,304 +83,338 @@ export const SchemeDetailsScreen: React.FC<
     }
   }, [fetchSchemeDetailsResponse, responseXSKUs]);
 
+  const isBuyXGetY = schemeDetails?.promotionType === SchemeTypes.BUYXGETY;
+
+  const cartProduct = {
+    id: Number(
+      JSON.parse(
+        isBuyXGetY
+          ? schemeDetails?.variantIdsX ?? '[0]'
+          : schemeDetails?.productVariantIds ?? '[0]'
+      )[0]
+    ),
+    baseUom: schemeDetails?.baseUom ? schemeDetails?.baseUom : '-',
+    minOrderQty: isBuyXGetY
+      ? Number(schemeDetails?.qtyXFrom)
+      : schemeDetails?.minimumQty ?? 1,
+    maxOrderQty: isBuyXGetY
+      ? Number(schemeDetails?.qtyXTo)
+      : schemeDetails?.maximumQty ?? 100,
+    packSize: schemeDetails?.packSize ?? '1',
+  };
+
   return (
-    <View
+    <SafeAreaView
       style={[
-        globalStyles.flex1,
         {
-          width: ACTUAL_WIDTH,
-          backgroundColor: colors['lightTheme'].brightGray,
+          backgroundColor: colors['lightTheme'].tertiary,
         },
       ]}
     >
-      {fetchSchemeDetailsResponse?.isLoading || responseXSKUs?.isLoading ? (
-        <ActivityIndicator
-          color={colors?.lightTheme?.grey75Opacity}
-          size={'large'}
-          style={[
-            globalStyles.flexColumnAlCenter,
-            globalStyles.posAbsolute,
-            globalStyles.posTop0,
-            globalStyles.posBottom0,
-            globalStyles.posLeft0,
-            globalStyles.posRight0,
-            globalStyles.transparentBG,
-            {
-              zIndex: 9999,
-            },
-          ]}
-        />
-      ) : null}
-      <ScrollView style={[globalStyles.mH12]}>
-        <View
-          style={[
-            globalStyles.flexColumn,
-            globalStyles.pH12,
-            globalStyles.pV16,
-            globalStyles.borderRd8,
-            globalStyles.mT12,
-            { backgroundColor: colors['lightTheme'].secondary },
-          ]}
-        >
-          <View style={[globalStyles.flexRowAlCenter]}>
+      <View
+        style={[
+          globalStyles.flexColAlCenterJcSpaceBetn,
+          { height: ACTUAL_HEIGHT * 0.87 },
+        ]}
+      >
+        <ScrollView style={[{ width: ACTUAL_WIDTH }, globalStyles.pH12]}>
+          <View
+            style={[
+              globalStyles.flexColumn,
+              globalStyles.pH12,
+              globalStyles.pV16,
+              globalStyles.borderRd8,
+              globalStyles.mT12,
+              { backgroundColor: colors['lightTheme'].secondary },
+            ]}
+          >
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Text
+                style={[
+                  globalStyles.poppinMedium10,
+                  { color: colors['lightTheme'].grey },
+                ]}
+              >
+                {schemeDetails?.sku}
+              </Text>
+              <View
+                style={[
+                  globalStyles.flexRowAlCenterJcCenter,
+                  globalStyles.p4,
+                  globalStyles.borderRd4,
+                  globalStyles.mL10,
+                  {
+                    backgroundColor:
+                      colors['lightTheme'].magentaViolet10Opacity,
+                  },
+                ]}
+              >
+                <Icon name="pricetag-outline" type="ionicon" size={8} />
+                <Text
+                  style={[
+                    globalStyles.poppinSemiBold10,
+                    globalStyles.mL4,
+                    { color: colors['lightTheme'].magentaViolet },
+                  ]}
+                >
+                  {Strings.NEW}
+                </Text>
+              </View>
+            </View>
             <Text
               style={[
-                globalStyles.poppinMedium10,
-                { color: colors['lightTheme'].grey },
+                globalStyles.poppinSemiBold16,
+                globalStyles.mV5,
+                { color: colors['lightTheme'].crayolaBlue },
               ]}
             >
-              {schemeDetails?.sku}
+              {schemeDetails?.name}
             </Text>
             <View
               style={[
-                globalStyles.flexRowAlCenterJcCenter,
-                globalStyles.p4,
-                globalStyles.borderRd4,
-                globalStyles.mL10,
-                {
-                  backgroundColor: colors['lightTheme'].magentaViolet10Opacity,
-                },
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.mT25,
               ]}
             >
-              <Icon name="pricetag-outline" type="ionicon" size={8} />
+              <HeaderWithInfo
+                amount={Number(schemeDetails?.pts) / 100}
+                firstSub={Strings.PTS}
+                secondSub={'18% GST is applicable'}
+              />
+              <HeaderWithInfo
+                amount={10}
+                firstSub={Strings.YOUR_MARGIN}
+                secondSub={Strings.X_PERCENT.replace('X', '12')}
+              />
+              <HeaderWithInfo
+                amount={productDetails?.stock}
+                firstSub={Strings.CRR_STOCK}
+                secondSub={Strings.PACK_SIZE_X.replace(
+                  'X',
+                  productDetails?.packSize.toString()
+                )}
+                stock={true}
+              />
+            </View>
+          </View>
+
+          <View
+            style={[
+              globalStyles.borderRd8,
+              globalStyles.mT12,
+              { backgroundColor: colors['lightTheme'].secondary },
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.poppinSemiBold16,
+                globalStyles.p12,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {Strings.SCHEMES}
+            </Text>
+            <View style={[globalStyles.p12]}>
+              {productDetails?.promotions?.map((item, index) => (
+                <SchemesListItem
+                  item={item}
+                  dataLength={productDetails?.promotions?.length}
+                  index={index}
+                />
+              ))}
+            </View>
+            <View
+              style={[
+                globalStyles.flexRowAlCenter,
+                globalStyles.p8,
+                { backgroundColor: colors['lightTheme'].lightGoldernRod },
+              ]}
+            >
+              <Icon
+                type="foundation"
+                name="info"
+                color={colors['lightTheme'].metallicSunburst}
+                size={14}
+              />
               <Text
                 style={[
-                  globalStyles.poppinSemiBold10,
-                  globalStyles.mL4,
-                  { color: colors['lightTheme'].magentaViolet },
+                  globalStyles.poppinMedium10,
+                  globalStyles.mL8,
+                  { color: colors['lightTheme'].metallicSunburst },
                 ]}
               >
-                NEW
+                {Strings.SCHEME_AUTO_APPLIED}
               </Text>
             </View>
           </View>
-          <Text
-            style={[
-              globalStyles.poppinSemiBold16,
-              globalStyles.mV5,
-              { color: colors['lightTheme'].crayolaBlue },
-            ]}
-          >
-            {schemeDetails?.name}
-          </Text>
-          <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT25]}
-          >
-            <HeaderWithInfo
-              amount={Number(schemeDetails?.pts) / 100}
-              firstSub={Strings.PTS}
-              secondSub={'18% GST is applicable'}
-            />
-            <HeaderWithInfo
-              amount={10}
-              firstSub={Strings.YOUR_MARGIN}
-              secondSub={Strings.X_PERCENT.replace('X', '12')}
-            />
-            <HeaderWithInfo
-              amount={productDetails?.stock}
-              firstSub={Strings.CRR_STOCK}
-              secondSub={Strings.PACK_SIZE_X.replace(
-                'X',
-                productDetails?.packSize.toString()
-              )}
-              stock={true}
-            />
-          </View>
-        </View>
 
-        <View
-          style={[
-            globalStyles.borderRd8,
-            globalStyles.mT12,
-            { backgroundColor: colors['lightTheme'].secondary },
-          ]}
-        >
-          <Text
-            style={[
-              globalStyles.poppinSemiBold16,
-              globalStyles.p12,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          >
-            {Strings.SCHEMES}
-          </Text>
-          <View style={[globalStyles.p12]}>
-            {productDetails?.promotions?.map((item, index) => (
-              <SchemesListItem
-                item={item}
-                dataLength={productDetails?.promotions?.length}
-                index={index}
-              />
-            ))}
-          </View>
           <View
             style={[
-              globalStyles.flexRowAlCenter,
-              globalStyles.p8,
-              { backgroundColor: colors['lightTheme'].lightGoldernRod },
+              globalStyles.p12,
+              globalStyles.borderRd8,
+              globalStyles.mT12,
+              { backgroundColor: colors['lightTheme'].secondary },
             ]}
           >
-            <Icon
-              type="foundation"
-              name="info"
-              color={colors['lightTheme'].metallicSunburst}
-              size={14}
-            />
             <Text
               style={[
-                globalStyles.poppinMedium10,
-                globalStyles.mL8,
-                { color: colors['lightTheme'].metallicSunburst },
+                globalStyles.poppinSemiBold16,
+                { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              {Strings.SCHEME_AUTO_APPLIED}
+              {Strings.PROD_IDF_PRICN}
             </Text>
-          </View>
-        </View>
-
-        <View
-          style={[
-            globalStyles.p12,
-            globalStyles.borderRd8,
-            globalStyles.mT12,
-            { backgroundColor: colors['lightTheme'].secondary },
-          ]}
-        >
-          <Text
-            style={[
-              globalStyles.poppinSemiBold16,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          >
-            {Strings.PROD_IDF_PRICN}
-          </Text>
-          <View
-            style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mT16]}
-          >
-            <View style={[globalStyles.flexColumnAlFlexStart]}>
-              <HeaderWithSub
-                header={Strings.UPC}
-                sub={productDetails?.upcCode || '-'}
-                headerFontStyle={globalStyles.poppinMedium10}
-                subFontStyle={globalStyles.poppinRegular14}
-                subPositionEnd={false}
-              />
-              <HeaderWithSub
-                header={Strings.CATEGORY}
-                sub={'-'}
-                headerFontStyle={globalStyles.poppinMedium10}
-                subFontStyle={globalStyles.poppinRegular14}
-                subPositionEnd={false}
-              />
-            </View>
-            <View style={[globalStyles.flexColumnAlFlexStart]}>
-              <HeaderWithSub
-                header={Strings.HSN_CODE}
-                sub={productDetails?.hsnCode || '-'}
-                headerFontStyle={globalStyles.poppinMedium10}
-                subFontStyle={globalStyles.poppinRegular14}
-                subPositionEnd={false}
-              />
-              <View>
-                <Text
-                  style={[
-                    globalStyles.poppinMedium10,
-                    { color: colors['lightTheme'].grey },
-                  ]}
-                >
-                  {Strings.COLL}
-                </Text>
-                <View style={[globalStyles.flexRowAlCenter]}>
-                  {productDetails?.collections?.map((x) => (
-                    <SalesTag text={x} />
-                  ))}
+            <View
+              style={[
+                globalStyles.flexRowAlStartJcSpaceBetn,
+                globalStyles.mT16,
+              ]}
+            >
+              <View style={[globalStyles.flexColumnAlFlexStart]}>
+                <HeaderWithSub
+                  header={Strings.UPC}
+                  sub={productDetails?.upcCode || '-'}
+                  headerFontStyle={globalStyles.poppinMedium10}
+                  subFontStyle={globalStyles.poppinRegular14}
+                  subPositionEnd={false}
+                />
+                <HeaderWithSub
+                  header={Strings.CATEGORY}
+                  sub={'-'}
+                  headerFontStyle={globalStyles.poppinMedium10}
+                  subFontStyle={globalStyles.poppinRegular14}
+                  subPositionEnd={false}
+                />
+              </View>
+              <View style={[globalStyles.flexColumnAlFlexStart]}>
+                <HeaderWithSub
+                  header={Strings.HSN_CODE}
+                  sub={productDetails?.hsnCode || '-'}
+                  headerFontStyle={globalStyles.poppinMedium10}
+                  subFontStyle={globalStyles.poppinRegular14}
+                  subPositionEnd={false}
+                />
+                <View>
+                  <Text
+                    style={[
+                      globalStyles.poppinMedium10,
+                      { color: colors['lightTheme'].grey },
+                    ]}
+                  >
+                    {Strings.COLL}
+                  </Text>
+                  <View style={[globalStyles.flexRowAlCenter]}>
+                    {productDetails?.collections?.map((x) => (
+                      <SalesTag text={x} />
+                    ))}
+                  </View>
                 </View>
               </View>
+              <View style={[globalStyles.flexColumnAlFlexStart]}>
+                <HeaderWithSub
+                  header={Strings.DIVSN}
+                  sub={
+                    !_.isEmpty(productDetails?.division)
+                      ? productDetails?.division[0]?.name
+                      : '-'
+                  }
+                  headerFontStyle={globalStyles.poppinMedium10}
+                  subFontStyle={globalStyles.poppinRegular14}
+                />
+              </View>
             </View>
-            <View style={[globalStyles.flexColumnAlFlexStart]}>
+            <Divider style={[globalStyles.divider, globalStyles.mT12]} />
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
               <HeaderWithSub
-                header={Strings.DIVSN}
+                header={Strings.PTR}
+                sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
+                headerFontStyle={globalStyles.poppinMedium10}
+                subFontStyle={globalStyles.poppinRegular14}
+              />
+              <HeaderWithSub
+                header={Strings.MRP}
+                sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
+                headerFontStyle={globalStyles.poppinMedium10}
+                subFontStyle={globalStyles.poppinRegular14}
+                subPositionEnd={false}
+                containerStyle={[globalStyles.mL40]}
+              />
+            </View>
+          </View>
+
+          <View
+            style={[
+              globalStyles.borderRd8,
+              globalStyles.mT12,
+              globalStyles.mB12,
+              { backgroundColor: colors['lightTheme'].secondary },
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.poppinSemiBold16,
+                globalStyles.p12,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {Strings.BASE_UNIT_PACK_SIZE}
+            </Text>
+
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.p12,
+              ]}
+            >
+              <HeaderWithSub
+                header={Strings.BASE_UOM}
+                sub={productDetails?.baseUom || '-'}
+                headerFontStyle={globalStyles.poppinMedium10}
+                subFontStyle={globalStyles.poppinRegular14}
+                subPositionEnd={false}
+              />
+              <HeaderWithSub
+                header={Strings.PACK_SIZE.replace(':', '')}
+                sub={Strings.PCS_X.replace(
+                  'X',
+                  productDetails?.packSize?.toString()
+                )}
+                headerFontStyle={globalStyles.poppinMedium10}
+                subFontStyle={globalStyles.poppinRegular14}
+                subPositionEnd={false}
+              />
+              <HeaderWithSub
+                header={Strings.BOX_QTY}
                 sub={
-                  !_.isEmpty(productDetails?.division)
-                    ? productDetails?.division[0]?.name
+                  productDetails?.packingInfo
+                    ? Strings.BOX_X.replace('X', productDetails?.packingInfo)
                     : '-'
                 }
                 headerFontStyle={globalStyles.poppinMedium10}
                 subFontStyle={globalStyles.poppinRegular14}
+                subPositionEnd={false}
               />
             </View>
           </View>
-          <Divider style={[globalStyles.divider, globalStyles.mT12]} />
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
-            <HeaderWithSub
-              header={Strings.PTR}
-              sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
-            />
-            <HeaderWithSub
-              header={Strings.MRP}
-              sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
-              subPositionEnd={false}
-              containerStyle={[globalStyles.mL40]}
-            />
-          </View>
-        </View>
-
+        </ScrollView>
         <View
           style={[
-            globalStyles.borderRd8,
-            globalStyles.mT12,
-            globalStyles.mB12,
+            globalStyles.width100,
+            globalStyles.p12,
+            globalStyles.topBorderR8,
             { backgroundColor: colors['lightTheme'].secondary },
           ]}
         >
-          <Text
-            style={[
-              globalStyles.poppinSemiBold16,
-              globalStyles.p12,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          >
-            {Strings.BASE_UNIT_PACK_SIZE}
-          </Text>
-
-          <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.p12]}
-          >
-            <HeaderWithSub
-              header={Strings.BASE_UOM}
-              sub={productDetails?.baseUom || '-'}
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
-              subPositionEnd={false}
-            />
-            <HeaderWithSub
-              header={Strings.PACK_SIZE.replace(':', '')}
-              sub={Strings.PCS_X.replace(
-                'X',
-                productDetails?.packSize?.toString()
-              )}
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
-              subPositionEnd={false}
-            />
-            <HeaderWithSub
-              header={Strings.BOX_QTY}
-              sub={
-                productDetails?.packingInfo
-                  ? Strings.BOX_X.replace('X', productDetails?.packingInfo)
-                  : '-'
-              }
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
-              subPositionEnd={false}
-            />
-          </View>
+          <AddToCart
+            selectedOrder={cartProduct}
+            isDisabled={
+              moment(schemeDetails?.endsAt).isBefore(moment()) ||
+              moment(schemeDetails?.startsAt).isAfter(moment())
+            }
+            variant="details"
+          />
         </View>
-      </ScrollView>
-    </View>
+      </View>
+    </SafeAreaView>
   );
 };

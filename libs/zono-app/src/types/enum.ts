@@ -87,7 +87,7 @@ export enum ReturnStatusEnum {
 
 export enum SchemeTypes {
   BUYXGETY = 'buy_x_get_y_free',
-  PRODUCTDISCOUNT = 'products_percentage_discount',
+  PRODUCTDISCOUNT = 'product_discount',
 }
 
 export enum AllReturnTypes {

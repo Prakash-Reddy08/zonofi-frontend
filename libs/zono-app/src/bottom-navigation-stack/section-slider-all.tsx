@@ -1,19 +1,15 @@
 import {
-  Dimensions,
-  LayoutAnimation,
   Pressable,
   StyleProp,
   StyleSheet,
   Text,
   View,
-  ViewProps,
   ViewStyle,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { PanGestureHandler } from 'react-native-gesture-handler';
 import Animated, {
   SharedValue,
-  interpolate,
   runOnJS,
   useAnimatedGestureHandler,
   withSpring,
@@ -54,15 +50,12 @@ export const SectionSliderAll: React.FC<SectionSliderAllProps> = ({
 }) => {
   const measurements = getSliderSelectedWidth(safeMargins, texts.length);
   const [text, setText] = React.useState(texts[0]);
-  const setThText = () => {
-    setText(texts[2]);
-  };
   const animatedGestureHandler = useAnimatedGestureHandler({
     onActive: (ev) => {
       sharedValue.value = ev.translationX;
     },
     onEnd: (ev) => {
-      runOnJS(setThText);
+      runOnJS(sideEffects);
       for (let i = 0; i < texts.length; i++) {
         if (
           ev.translationX >
@@ -111,9 +104,9 @@ export const SectionSliderAll: React.FC<SectionSliderAllProps> = ({
           key={Math.random() * index}
           onPress={() => {
             setText(texts[index]);
+            runOnJS(sideEffects)(index);
             const selected_width = measurements.selectedWidth * index;
             sharedValue.value = withSpring(selected_width);
-            runOnJS(sideEffects)(index);
           }}
         >
           <Text

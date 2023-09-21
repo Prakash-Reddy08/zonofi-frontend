@@ -19,8 +19,9 @@ export const ScrollCarousel = forwardRef(
         disableIntervalMomentum
         decelerationRate={'fast'}
         bounces
+        pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onScroll={(event) => {
+        onScrollEndDrag={(event) => {
           if (!_.isUndefined(onScroll)) {
             const index = event.nativeEvent.contentOffset.x / ACTUAL_WIDTH;
             onScroll(Math.ceil(index));

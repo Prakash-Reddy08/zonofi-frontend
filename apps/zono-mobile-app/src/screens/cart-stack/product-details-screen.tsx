@@ -10,6 +10,7 @@ import {
   ProductDetailsTab,
   ProductOtherDetailsTab,
   Strings,
+  AddToCart,
   ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import {
@@ -65,6 +66,8 @@ export const ProductDetailsScreen: React.FC<
     });
   }, [selectedPrincipal]);
 
+  const product = response?.data?.products[0]?.productVariants[0];
+
   return (
     <SafeAreaView
       style={[
@@ -106,15 +109,11 @@ export const ProductDetailsScreen: React.FC<
             }}
           >
             <View style={[{ width: ACTUAL_WIDTH }, globalStyles.mB5]}>
-              <ProductDetailsTab
-                productDetails={response?.data?.products[0]?.productVariants[0]}
-              />
+              <ProductDetailsTab productDetails={product} />
             </View>
 
             <View style={{ width: ACTUAL_WIDTH }}>
-              <ProductOtherDetailsTab
-                productDetails={response?.data?.products[0]?.productVariants[0]}
-              />
+              <ProductOtherDetailsTab productDetails={product} />
             </View>
           </ScrollCarousel>
         </View>
@@ -126,25 +125,7 @@ export const ProductDetailsScreen: React.FC<
             { backgroundColor: colors['lightTheme'].secondary },
           ]}
         >
-          <TouchableOpacity
-            style={[
-              globalStyles.borderRd8,
-              { backgroundColor: colors['lightTheme'].crayolaBlue },
-            ]}
-          >
-            <Text
-              style={[
-                globalStyles.poppinBold16,
-                globalStyles.pV12,
-                {
-                  color: colors['lightTheme'].textTertiary,
-                },
-                globalStyles.textAlignCenter,
-              ]}
-            >
-              {Strings.ADD_TO_CART}
-            </Text>
-          </TouchableOpacity>
+          <AddToCart selectedOrder={product} variant="details" />
         </View>
       </View>
     </SafeAreaView>

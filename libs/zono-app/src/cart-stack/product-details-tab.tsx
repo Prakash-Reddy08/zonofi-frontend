@@ -65,7 +65,9 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         >
           {productDetails?.name}
         </Text>
-        <ExpandableText text={productDetails?.shortDescription} />
+        {!_.isEmpty(productDetails?.shortDescription) && (
+          <ExpandableText text={productDetails?.shortDescription} />
+        )}
         <View
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT25]}
         >

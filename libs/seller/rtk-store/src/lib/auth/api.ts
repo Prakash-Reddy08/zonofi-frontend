@@ -32,11 +32,12 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
-    getUser: build.query<User, void>({
-      query: () => {
+    getUser: build.query<User, any>({
+      query: (args) => {
         return {
           url: 'users/me',
           method: 'GET',
+          params: args,
         };
       },
     }),

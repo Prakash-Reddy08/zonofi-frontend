@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CartStackNavProps } from '../../navigation';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   AnimatedSearchBar,
@@ -15,10 +15,12 @@ import {
   SortDirection,
   SortField,
   Strings,
+  SuggestedProductsView,
   ZONOAPPROUTES,
   colors,
   discountSchemesFilter,
   freeQtySchemesFilter,
+  getSliderSelectedWidth,
   globalStyles,
   ptsProductsFilter,
   ptsSchemesFilter,
@@ -83,6 +85,8 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
     products: 1,
     schemes: 1,
   });
+
+  const measurements = getSliderSelectedWidth(SAFE_MARGINS, 3);
 
   const onNextClick = (index: number) => {
     sliderRef?.current?.scrollTo({
@@ -167,6 +171,10 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
     });
   }, [selectedTab, swap]);
 
+  const onChangeTab = (index: number) => {
+    setSelectedTab(index);
+  };
+
   useEffect(() => {
     if (!fetchProductsResponse?.isLoading && fetchProductsResponse?.data) {
       if (
@@ -244,18 +252,12 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
         <ScrollCarousel
           ref={sliderRef}
           onScroll={(index) => {
-            if (index === 0) {
-              x.value = withSpring(0);
-              setSelectedTab(index);
-            }
-
-            if (index === 1) {
-              x.value = withSpring(WIDTH / 2);
-              setSelectedTab(index);
-            }
+            const selectedWidth = measurements.selectedWidth * index;
+            x.value = withSpring(selectedWidth);
+            onChangeTab(index);
           }}
         >
-          <View style={{ width: ACTUAL_WIDTH }}>
+          <View key={1} style={{ width: ACTUAL_WIDTH }}>
             {productsList?.length === 0 && !fetchProductsResponse?.isLoading ? (
               <EmptyStateView
                 icon={<SVGS.NoProduct />}
@@ -301,7 +303,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
             ) : null}
           </View>
 
-          <View style={{ width: ACTUAL_WIDTH }}>
+          <View key={2} style={{ width: ACTUAL_WIDTH }}>
             {schemesList?.length === 0 && !fetchSchemesResponse?.isLoading ? (
               <EmptyStateView
                 icon={<SVGS.NoProduct />}
@@ -344,6 +346,16 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
                 ]}
               />
             ) : null}
+          </View>
+          <View style={{ width: ACTUAL_WIDTH }}>
+            <SuggestedProductsView
+              navigateToOrder={() =>
+                // @ts-ignore
+                navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+                  screen: ZONOAPPROUTES.CART_SCREEN,
+                })
+              }
+            />
           </View>
         </ScrollCarousel>
       ) : selectedTab === 0 ? (
