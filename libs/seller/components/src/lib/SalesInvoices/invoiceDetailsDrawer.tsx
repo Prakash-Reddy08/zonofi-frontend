@@ -54,7 +54,7 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
 
   React.useEffect(() => {
     if (selectedId?.length > 0) {
-      getPaymentInvoiceById({workspaceId, inviteId: selectedId})
+      getPaymentInvoiceById({workspaceId: sellerId, inviteId: selectedId})
       getInviteDetails({inviteId})
     }
   },[selectedId])
@@ -115,8 +115,6 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
                     </Text>
                     {getStatus(response?.data?.invoiceStatus, theme)}
                   </Text>
-     
-
                 {isHovered ? (
                   <img
                     src={SVGS.HoverActive}
@@ -134,7 +132,6 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
                 )}
               </View>
             </View>
-
         )}
         <View
           style={[

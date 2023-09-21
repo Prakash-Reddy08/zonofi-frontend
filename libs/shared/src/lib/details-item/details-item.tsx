@@ -3,6 +3,7 @@ import React, { useContext } from 'react';
 import _ from 'lodash';
 import { Font } from '../types';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { Divider } from 'react-native-paper';
 
 /* eslint-disable-next-line */
 export interface DetailsItemProps {
@@ -17,6 +18,7 @@ export interface DetailsItemProps {
   padding?: boolean;
   headingColor?: string;
   underline?: boolean;
+  horizontalLine?: boolean;
 }
 
 export const DetailsItem: React.FC<DetailsItemProps> = ({
@@ -31,6 +33,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   padding,
   headingColor,
   underline = false,
+  horizontalLine = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -71,6 +74,16 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
         </Text>
       ) : null}
       {list && <View>{list}</View>}
+      {horizontalLine && (
+        <Divider
+          style={{
+            backgroundColor: '#DFE0E0',
+            height: 48,
+            width: 1,
+            marginHorizontal: 4,
+          }}
+        />
+      )}
     </View>
   );
 };

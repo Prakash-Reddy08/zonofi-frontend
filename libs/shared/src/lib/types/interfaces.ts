@@ -420,7 +420,9 @@ export type InvoicesColumnKey =
   | 'invoiceAmount'
   | 'amountPaid'
   | 'paymentId'
-  | 'action';
+  | 'action'
+  | 'orderNumber'
+  | 'coNumber';
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'

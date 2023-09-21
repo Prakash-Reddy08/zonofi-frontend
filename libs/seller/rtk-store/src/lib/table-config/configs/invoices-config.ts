@@ -35,6 +35,12 @@ export const InvoicesConfig: Record<InvoicesColumnKey, ColumnConfig> = {
   paymentId: {
     name: 'Payment ID',
   },
+  orderNumber: {
+    name: 'Order Number',
+  },
+  coNumber: {
+    name: 'CO Number',
+  },
   action: {
     name: '',
     alignment: 'center',

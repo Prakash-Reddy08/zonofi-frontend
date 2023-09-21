@@ -216,6 +216,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         amountPaid: item?.paidAmount,
         paymentId:
           item?.payments?.length > 0 ? item.payments[0]?.paymentRefCode : '',
+        orderNumber : '',
+        coNumber: '',
         action: (
           <TouchableOpacity onPress={() => handleDownload(item?.id)}>
             {loaders?.id === item?.id && loaders?.pdf ? (

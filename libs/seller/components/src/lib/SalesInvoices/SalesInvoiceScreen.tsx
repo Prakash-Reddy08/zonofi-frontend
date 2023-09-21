@@ -27,6 +27,7 @@ import {
   ALL_ROUTES,
   Button,
   LoadingSpinner,
+  TableKey,
   downloadPdf,
 } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
@@ -57,7 +58,8 @@ import {
   useDownloadOrderInvoiceMutation,
   getWorkspace,
   getLinkedWorkspaces,
-  getSelectedPrincipalAccount
+  getSelectedPrincipalAccount,
+  updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
 import {
   downloadText,
@@ -113,7 +115,7 @@ const SalesInvoiceScreen: React.FC = () => {
       loading: false,
       error: '',
     });
-    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [uploadInvoiceHistory, setUploadInvoiceHistory] = useState<any[]>([]);
   const [latestInvoice, setLatestInvoice] = useState<any>(null);
   const [templateBody, setTemplatebody] = useState('');
@@ -135,8 +137,8 @@ const SalesInvoiceScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
 
   const sellerId = ['principal', 'cfa'].includes(loggedInUserType)
-  ? workspaceData?.id
-  : linkedWorkspace?.principalWorkspaceId
+    ? workspaceData?.id
+    : linkedWorkspace?.principalWorkspaceId;
 
   useEffect(() => {
     if (invoicesResponse?.isSuccess && invoicesResponse?.data) {
@@ -191,7 +193,6 @@ const SalesInvoiceScreen: React.FC = () => {
 
   const columnConfig = useAppSelector(getConfigByTableKey('invoices'));
 
-
   useEffect(() => {
     if (appliedFilters) {
       filterInvoices(appliedFilters);
@@ -199,7 +200,6 @@ const SalesInvoiceScreen: React.FC = () => {
   }, [appliedFilters]);
 
   const filterInvoices = (filters: FilterInputs) => {
-    
     const pendingAmount =
       filters?.arithmeticOperatorInputItem &&
       filters?.arithmeticOperatorInputItem[
@@ -282,10 +282,10 @@ const SalesInvoiceScreen: React.FC = () => {
       workspaceId: sellerId,
     };
     const invoiceStatus =
-    appliedFilters?.listInputItem &&
-    appliedFilters?.listInputItem[ListInputItemOptions.invoiceStatus]
-      ?.filter((x) => x.selected)[0]?.id
-      
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.invoiceStatus]?.filter(
+        (x) => x.selected
+      )[0]?.id;
 
     if (loggedInUserType === 'distributor') {
       requestObject.inviteId = selectedPrincipal.inviteId;
@@ -308,7 +308,6 @@ const SalesInvoiceScreen: React.FC = () => {
       };
     }
 
-    
     getPaymentInvoiceRecords(requestObject);
   };
 
@@ -695,6 +694,10 @@ const SalesInvoiceScreen: React.FC = () => {
     navigate(`/admin/payments/invoices/details?id=${id}&inviteId=${inviteId}`);
   };
 
+  const additionalColumns = Object.keys(columnConfig)
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -757,9 +760,7 @@ const SalesInvoiceScreen: React.FC = () => {
               'pagination',
             ]}
             filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.invoiceStatus,
-              ],
+              listInputItemOptions: [ListInputItemOptions.invoiceStatus],
               stringInputItemOptions: [],
             }}
             calendar={{
@@ -788,6 +789,17 @@ const SalesInvoiceScreen: React.FC = () => {
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by customer name, Invoice Number',
             }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                dispatch(
+                  updateColumnToggleState({
+                    key: 'invoices',
+                    toggleColumn: val.key,
+                  })
+                );
+              },
+            }}
           />
         </View>
         <AppliedSmartFilterView />
@@ -796,7 +808,12 @@ const SalesInvoiceScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : listData?.length > 0 ? (
-          <View style={{ height: loggedInUserType !== 'distributor' ? '80.6vh' : '73vh', zIndex: -2 }}>
+          <View
+            style={{
+              height: loggedInUserType !== 'distributor' ? '80.6vh' : '73vh',
+              zIndex: -2,
+            }}
+          >
             <InvoicesList
               sellerId={sellerId}
               invoicesList={listData ?? []}
@@ -1038,4 +1055,3 @@ const styles = EStyleSheet.create({
 });
 
 export default SalesInvoiceScreen;
-
