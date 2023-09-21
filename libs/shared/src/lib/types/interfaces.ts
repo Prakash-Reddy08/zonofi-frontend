@@ -916,6 +916,7 @@ export interface Theme {
     condensedRegular: Font;
     condensedSemiBold: Font;
     firaSansRegular: Font;
+    segoeUISemiBold: Font;
   };
 }
 

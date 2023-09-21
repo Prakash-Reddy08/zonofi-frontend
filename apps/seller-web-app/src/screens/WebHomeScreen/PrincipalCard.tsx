@@ -373,23 +373,33 @@ export const PrincipalCard: React.FC<Props> = ({
           ) : (
             <Avatar title={principal.spaceName} size={40} />
           )}
-          <div
-            style={{ cursor: 'pointer' }}
-            onClick={() => navigateToPrincipalScreen('Products')}
-            onMouseEnter={() => setIsPrincipalHover(true)}
-            onMouseLeave={() => setIsPrincipalHover(false)}
-          >
-            <Text
-              style={{
-                ...theme.fontConfig.semiBold,
-                fontSize: 20,
-                paddingLeft: 10,
-                textDecorationLine: isPrincipalHover ? 'underline' : 'none',
-              }}
+          <View style={{ marginLeft: 10 }}>
+            <div
+              style={{ cursor: 'pointer' }}
+              onClick={() => navigateToPrincipalScreen('Products')}
+              onMouseEnter={() => setIsPrincipalHover(true)}
+              onMouseLeave={() => setIsPrincipalHover(false)}
             >
-              {principal.spaceName}
+              <Text
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  fontSize: 20,
+                  textDecorationLine: isPrincipalHover ? 'underline' : 'none',
+                }}
+              >
+                {principal.spaceName}
+              </Text>
+            </div>
+            <Text
+              style={[
+                styles.distributorCode,
+                theme.fontConfig.segoeUISemiBold,
+                { color: colors.gray.opacity80 },
+              ]}
+            >
+              {customerSummary?.distributerCode ?? ''}
             </Text>
-          </div>
+          </View>
         </View>
         <View
           style={[styles.flexRow, { justifyContent: 'flex-end', width: '30%' }]}
@@ -579,5 +589,11 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
     flexDirection: 'row',
+  },
+  distributorCode: {
+    textAlign: 'left',
+    fontSize: 12,
+    lineHeight: 16,
+    opacity: 0.8,
   },
 });
