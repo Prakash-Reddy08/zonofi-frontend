@@ -45,6 +45,7 @@ import {
   dispatch,
   showToast,
 } from '@zonofi/seller-rtk-store';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface Details {
   id: string;
@@ -136,12 +137,14 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   }, [open]);
 
   const convertToCamelCase = (snakeCase: string) => {
-    return snakeCase.toLowerCase().replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
+    return snakeCase
+      .toLowerCase()
+      .replace(/-([a-z])/g, (_, group1) => group1.toUpperCase());
   };
   const convertCamelCaseToRegularCase = (name: string) => {
     let value;
     let name__ = name;
-  
+
     if (name.includes('-')) {
       name__ = convertToCamelCase(name);
     }
@@ -164,11 +167,10 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       .replace(/\s+/g, '');
   };
 
-  const camelToKebab = (str: string) =>  {
+  const camelToKebab = (str: string) => {
     const val = camelCase(str);
     return val.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-    
-  }
+  };
 
   const generateSettings = (obj: ConfigSetting, name: string) => {
     const nameOfSetting = convertCamelCaseToRegularCase(name);
@@ -177,7 +179,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     let key = 0;
     const settingsValues = obj?.options?.map((x: any) => {
       key += 1;
-      const val =  convertCamelCaseToRegularCase(x.toString());
+      const val = convertCamelCaseToRegularCase(x.toString());
       const obj = { id: `${key}`, mainText: val };
       return obj;
     });
@@ -205,7 +207,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           (y) =>
             y.mainText ===
             convertCamelCaseToRegularCase(
-                //@ts-ignore
+              //@ts-ignore
               configDetailsRes?.data?.config[x].toString()
             )
         )[0];
@@ -349,11 +351,10 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         value = regexPattern.test(value.toLowerCase());
       } else {
         if (module === ConfigModule.ORDER) {
-          value = camelToKebab(value)
+          value = camelToKebab(value);
         } else {
           value = camelCase(value);
         }
-
       }
       hierarchy = x.hierarchy;
       //@ts-ignore
@@ -381,7 +382,9 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     }
     createConfigSettings(payload);
   };
-
+  const isUserAllowedToUpdateWorkspaceSettings = useGetIsUserPermitted([
+    'workspace_write',
+  ]);
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -555,6 +558,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
             <Button
               variant={'gradient'}
               text={'Save Changes'}
+              disabled={!isUserAllowedToUpdateWorkspaceSettings}
               onPress={onSaveChanges}
               style={styles.button}
               gradientColors={['#4481B4', '#22415A']}
