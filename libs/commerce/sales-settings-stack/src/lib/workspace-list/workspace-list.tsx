@@ -1,4 +1,11 @@
-import { colors, fontConfig, ReactTable, ThemeContext, titleTruncate } from '@zonofi/shared';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import {
+  colors,
+  fontConfig,
+  ReactTable,
+  ThemeContext,
+  titleTruncate,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -20,6 +27,10 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const isUserAllowedToUpdateWorkspaceSettings = useGetIsUserPermitted([
+    'workspace_write',
+  ]);
+
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -154,8 +165,15 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
               justifyContent: 'flex-start',
               width: '7vw',
               alignItems: 'center',
+              cursor: isUserAllowedToUpdateWorkspaceSettings
+                ? 'pointer'
+                : 'not-allowed',
             }}
-            onClick={() => onOpenDrawer(data)}
+            onClick={() => {
+              if (isUserAllowedToUpdateWorkspaceSettings) {
+                onOpenDrawer(data);
+              }
+            }}
           >
             <p
               style={{
