@@ -267,7 +267,7 @@ export const OrdersCart: React.FC = () => {
       total: line?.proratedLinePriceWithTax
         ? `${getFormattedAmount(Number(line?.proratedLinePriceWithTax) / 100)}`
         : '-',
-      moq: line.status === 'UNMAPPED' ? '-' : line?.product?.MOQ,
+      moq: line.status === 'ORDER_CREATED' ? line?.product?.MOQ : '-',
       quantity: line.quantity,
       action: (
         <View

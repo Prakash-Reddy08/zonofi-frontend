@@ -764,6 +764,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             )
         )}
         skuCount={
+          returnDetails?.skucount ??
           new Set(
             returnLines
               ?.filter((x) => !x.deleted)
