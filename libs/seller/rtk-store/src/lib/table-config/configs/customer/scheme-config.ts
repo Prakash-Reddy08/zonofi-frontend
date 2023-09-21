@@ -20,7 +20,7 @@ export const customerSchemeConfig: Record<
   schemeType: { name: 'Scheme Type', field: 'textWithImage' },
   pts: {
     name: 'PTS',
-    sortField: 'ProductPrice',
+    sortField: 'pts',
     alignment: 'flex-end',
   },
   minQty: {
@@ -30,12 +30,12 @@ export const customerSchemeConfig: Record<
   },
   freeQty: {
     name: 'Free Qty',
-    sortField: 'freeQty',
+    sortField: 'qtyY',
     alignment: 'flex-end',
   },
   discount: {
     name: 'Discount',
-    sortField: 'discount',
+    sortField: 'discountPercentage',
     alignment: 'flex-end',
   },
   addToCart: {

@@ -187,7 +187,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const orderLines = useAppSelector(getActivePOOrderLines);
 
   const getRowCellDataMap = (data: ProductVariants[]) => {
-  
     return data.map((product, index) => {
       const productInACart =
         orderLines.find(
@@ -233,7 +232,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       selectedIds.filter((x) => x !== product?.id)
                     );
                     setSelectedRows(
-                      selectedIds.filter((x) => x !== product?.id)
+                      selectedRows.filter((x) => x !== product?.id)
                     );
                   } else {
                     setSelectedIds([...selectedIds, product?.id]);
@@ -542,14 +541,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textDecorationLine: 'line-through',
     opacity: 0.7,
-    textAlign:'right'
+    textAlign: 'right',
   },
   notStrikedText: {
     fontSize: 12,
     // textDecorationLine: 'line-through',
     marginLeft: 3,
     opacity: 0.7,
-    textAlign:'right',
+    textAlign: 'right',
   },
   marginWrapper: {
     color: '#24118A',

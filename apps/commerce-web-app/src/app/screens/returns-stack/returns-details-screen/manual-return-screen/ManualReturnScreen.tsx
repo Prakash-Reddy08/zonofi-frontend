@@ -768,12 +768,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           new Set(
             returnLines
               ?.filter((x) => !x.deleted)
-              ?.map((product) => product.productVariant.id)
+              ?.map((product) => product.selectedBatch)
           ).size !== 0
             ? new Set(
                 returnLines
                   ?.filter((x) => !x.deleted)
-                  ?.map((product) => product.productVariant.id)
+                  ?.map((product) => product.selectedBatch)
               ).size.toString()
             : '-'
         }
