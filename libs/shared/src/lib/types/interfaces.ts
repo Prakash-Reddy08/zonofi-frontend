@@ -246,6 +246,13 @@ export type ProductsColumnKey =
   | 'moq'
   | 'addToCart';
 
+export type DivisionColumnKey =
+  | 'name'
+  | 'divisionCode'
+  | 'headerDivisionName'
+  | 'headerDivisionCode'
+  | 'noOfCustomers';
+
 export type CustomersColumnKey =
   | 'customerName'
   | 'status'
@@ -457,7 +464,8 @@ export type TableKey =
   | 'cfaTeamInvites'
   | 'ledger'
   | 'returnsDraft'
-  | 'invoices';
+  | 'invoices'
+  | 'divisions';
 
 export type BankAccountColumnKey =
   | 'bankName'

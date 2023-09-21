@@ -54,35 +54,34 @@ export const ClaimEmptyState = () => {
           }
         </Text>
 
-        <View style={styles.button}>
-          <TouchableOpacity
-            style={{
-              backgroundColor: '#4481B4',
-              borderRadius: 4,
-              width: '100%',
-              height: '100%',
-            }}
-            disabled={
-              connectedPOD.pod === 'pharmConnect' &&
-              loggedInUserType === 'principal'
-            }
-            onPress={() => {
-              handleNavigate(selectedPrincipal?.inviteId);
-            }}
-          >
-            <Text
-              style={{
-                color: colors.white.color,
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                flex: 1,
-              }}
-            >
-              Create Return
-            </Text>
-          </TouchableOpacity>
-        </View>
+        {connectedPOD.pod === 'pharmConnect' &&
+          loggedInUserType !== 'principal' && (
+            <View style={styles.button}>
+              <TouchableOpacity
+                style={{
+                  backgroundColor: '#4481B4',
+                  borderRadius: 4,
+                  width: '100%',
+                  height: '100%',
+                }}
+                onPress={() => {
+                  handleNavigate(selectedPrincipal?.inviteId);
+                }}
+              >
+                <Text
+                  style={{
+                    color: colors.white.color,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    flex: 1,
+                  }}
+                >
+                  Create Return
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
       </View>
     </View>
   );

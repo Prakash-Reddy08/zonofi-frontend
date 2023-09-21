@@ -1,6 +1,10 @@
 import { Division } from '@zonofi/seller-rtk-store';
 import {
+  AllInclusiveTable,
   colors,
+  ColumnConfig,
+  ColumnKey,
+  DivisionColumnKey,
   ReactTable,
   ThemeContext,
   titleTruncate,
@@ -9,15 +13,17 @@ import React, { useContext } from 'react';
 import { View, Image, TouchableOpacity } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { ActivityIndicator } from 'react-native-paper';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface DivisionListProps {
   data: Division[];
-  setSortBy?: (value: string) => void;
-  sortDirection?: string;
-  setSortDirection?: (value: string) => void;
-  sortBy?: string;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
+  sortBy: string;
   isLoading?: boolean;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
 }
 
 export const DivisionList: React.FC<DivisionListProps> = ({
@@ -26,6 +32,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
   sortDirection,
   setSortDirection,
   sortBy,
+  columnConfig,
   isLoading,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -124,139 +131,160 @@ export const DivisionList: React.FC<DivisionListProps> = ({
       </div>
     );
   };
-  const columns = [
-    {
-      id: 'name',
-      Header: () => tableHeader('Division Name'),
-      accessor: (data: Division) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '15vw',
-              paddingLeft: 10,
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {titleTruncate(data.name, 30)}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'code',
-      Header: () => tableHeader('Division Code'),
-      accessor: (data: Division) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '9vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.code}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'state',
-      Header: () => tableHeader('Header Division Name'),
-      accessor: (data: Division) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-start',
-              width: '6vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.headDivision?.name}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'subDivisions',
-      Header: () => tableHeader('Header Division Code'),
-      accessor: (data: Division) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-              width: '12vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.headDivision?.code}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'customers',
-      Header: () => tableHeader('No. of Customers'),
-      accessor: (data: Division) => {
-        return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-              width: '9vw',
-            }}
-          >
-            <p
-              style={{
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              }}
-            >
-              {data?.numberOfCustomer}
-            </p>
-          </div>
-        );
-      },
-    },
-  ];
+
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.SortIcon
+  );
+
+  // const columns = [
+  //   {
+  //     id: 'name',
+  //     Header: () => tableHeader('Division Name'),
+  //     accessor: (data: Division) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-start',
+  //             width: '15vw',
+  //             paddingLeft: 10,
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {titleTruncate(data.name, 30)}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'code',
+  //     Header: () => tableHeader('Division Code'),
+  //     accessor: (data: Division) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-start',
+  //             width: '9vw',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.code}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'state',
+  //     Header: () => tableHeader('Header Division Name'),
+  //     accessor: (data: Division) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-start',
+  //             width: '6vw',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.headDivision?.name}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'subDivisions',
+  //     Header: () => tableHeader('Header Division Code'),
+  //     accessor: (data: Division) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-end',
+  //             width: '12vw',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.headDivision?.code}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     id: 'customers',
+  //     Header: () => tableHeader('No. of Customers'),
+  //     accessor: (data: Division) => {
+  //       return (
+  //         <div
+  //           style={{
+  //             display: 'flex',
+  //             flexDirection: 'row',
+  //             justifyContent: 'flex-end',
+  //             width: '9vw',
+  //           }}
+  //         >
+  //           <p
+  //             style={{
+  //               fontSize: 16,
+  //               color: theme.text.primary,
+  //               fontFamily: theme.fontConfig.regular.fontFamily,
+  //             }}
+  //           >
+  //             {data?.numberOfCustomer}
+  //           </p>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  // ];
+
+  const getRowCellDataMap = (data: Division[]) => {
+    return data.map((division, index) => {
+      return {
+        name: division.name,
+        divisionCode: division.code,
+        headerDivisionName: division?.headDivision?.name,
+        headerDivisionCode: division?.headDivision?.code,
+        noOfCustomers: division?.numberOfCustomer || '-',
+      };
+    });
+  };
 
   return (
     <View style={{ flex: 1, height: '90vh' }}>
@@ -272,13 +300,12 @@ export const DivisionList: React.FC<DivisionListProps> = ({
           }}
         />
       ) : (
-        <ReactTable
+        <AllInclusiveTable
           columns={columns}
-          data={data ?? []}
-          isCustomer={false}
-          navigation={() => {}}
-          padding={5}
-          rowBorder={true}
+          data={getRowCellDataMap(data ?? [])}
+          // containerRef={containerRef}
+          // currentActiveIndex={currentActiveIndex}
+          // listItemRefs={listItemRefs}
         />
       )}
     </View>
