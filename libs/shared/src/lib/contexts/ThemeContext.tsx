@@ -287,11 +287,11 @@ const appTheme: AppTheme = {
     returnTooltipTags: {
       accepted: {
         color: colors.munsellGreen.primary,
-        text: colors.munsellGreen.primary
+        text: colors.munsellGreen.primary,
       },
       rejected: {
         text: colors.venetianRed.color,
-        color:colors.venetianRed.color,
+        color: colors.venetianRed.color,
       },
       templateNotFound: {
         text: colors.persianRed.color,
@@ -300,7 +300,7 @@ const appTheme: AppTheme = {
       ticketCreated: {
         text: colors.royalOrange.color,
         color: colors.royalOrange.color,
-      }
+      },
     },
     returnStatusTags: {
       draft: {
@@ -404,6 +404,10 @@ const appTheme: AppTheme = {
       firaSansRegular: {
         fontFamily: 'Fira Sans, Regular',
         fontWeight: '500' as const,
+      },
+      segoeUISemiBold: {
+        fontFamily: 'Segoe UI',
+        fontWeight: '600' as const,
       },
     },
   },
@@ -695,11 +699,11 @@ const appTheme: AppTheme = {
     returnTooltipTags: {
       accepted: {
         color: colors.munsellGreen.primary,
-        text: colors.munsellGreen.primary
+        text: colors.munsellGreen.primary,
       },
       rejected: {
         text: colors.venetianRed.color,
-        color:colors.venetianRed.color,
+        color: colors.venetianRed.color,
       },
       templateNotFound: {
         text: colors.persianRed.color,
@@ -708,7 +712,7 @@ const appTheme: AppTheme = {
       ticketCreated: {
         text: colors.royalOrange.color,
         color: colors.royalOrange.color,
-      }
+      },
     },
     returnStatusTags: {
       draft: {
@@ -816,6 +820,10 @@ const appTheme: AppTheme = {
         fontFamily: 'Fira Sans, Regular',
         fontWeight: '500' as const,
       },
+      segoeUISemiBold: {
+        fontFamily: 'Segoe UI',
+        fontWeight: '600' as const,
+      },
     },
   },
 };
@@ -827,7 +835,7 @@ export interface ThemeContextInterface {
 
 export const ThemeContext = createContext<ThemeContextInterface>({
   theme: appTheme.dark,
-  toggleTheme: () => { },
+  toggleTheme: () => {},
 });
 
 interface ProviderProps {
