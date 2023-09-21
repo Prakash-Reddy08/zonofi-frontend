@@ -404,7 +404,7 @@ export const OrderDetailsScreen: React.FC = () => {
         selectedIds={selectedIds}
         onReorder={onReorder}
         isReordering={addToCartAPIResponse?.isLoading}
-        showReOrderIcon={true}
+        showReOrderIcon={loggedInUserType !== 'principal' ? true : false}
       />
       <Toast
         open={toast}
