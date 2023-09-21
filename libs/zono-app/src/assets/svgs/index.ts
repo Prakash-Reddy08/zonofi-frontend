@@ -37,6 +37,10 @@ import Shipped from './notifications/shipped.svg';
 import WaitingForCNF from './notifications/waiting-for-cnf.svg';
 import Invoice from './notifications/invoice.svg';
 import InReview from './notifications/in-review.svg';
+import HomeInActive from './home_inactive.svg';
+import ReturnInActive from './return_inactive.svg';
+import CartInActive from './cart_inactive.svg';
+import OrderInActive from './order_inactive.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -81,4 +85,8 @@ export const SVGS = {
   WaitingForCNF: WaitingForCNF,
   InReview: InReview,
   Invoice: Invoice,
+  HomeInActive: HomeInActive,
+  CartInActive: CartInActive,
+  ReturnInActive: ReturnInActive,
+  OrderInActive: OrderInActive,
 };

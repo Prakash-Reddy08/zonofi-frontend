@@ -3,7 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
-import ReactNativeBlobUtil from 'react-native-blob-util';
+// import ReactNativeBlobUtil from 'react-native-blob-util';
 
 interface InvoiceItemProps {
   invoiceNo: string;
@@ -19,23 +19,23 @@ export const InvoiceItem: React.FC<InvoiceItemProps> = ({
   disabled = false,
 }) => {
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
-  const filePath = `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/${invoiceNo}.csv`;
-  const checkFileExists = async () => {
-    const fileExists = await ReactNativeBlobUtil.fs.exists(filePath);
-    setIsFileExists(fileExists);
-  };
+  // const filePath = `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/${invoiceNo}.csv`;
+  // const checkFileExists = async () => {
+  //   const fileExists = await ReactNativeBlobUtil.fs.exists(filePath);
+  //   setIsFileExists(fileExists);
+  // };
 
-  const onPressViewDocument = () => {
-    if (isFileExists) {
-      ReactNativeBlobUtil.android.actionViewIntent(filePath, 'text/csv');
-    } else {
-      onDownload();
-    }
-  };
+  // const onPressViewDocument = () => {
+  //   if (isFileExists) {
+  //     ReactNativeBlobUtil.android.actionViewIntent(filePath, 'text/csv');
+  //   } else {
+  //     onDownload();
+  //   }
+  // };
 
-  useEffect(() => {
-    checkFileExists();
-  }, [invoiceNo, isLoading]);
+  // useEffect(() => {
+  //   checkFileExists();
+  // }, [invoiceNo, isLoading]);
 
   return (
     <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV6]}>
@@ -48,7 +48,7 @@ export const InvoiceItem: React.FC<InvoiceItemProps> = ({
         {invoiceNo}
       </Text>
       <TouchableOpacity
-        onPress={onPressViewDocument}
+        // onPress={onPressViewDocument}
         disabled={disabled && isLoading}
       >
         {isLoading ? (

@@ -26,6 +26,7 @@
     "start-seller-web-app:prod": "npx env-cmd -f .env.seller.prod nx serve seller-web-app",
     "open:android": "open -a '/Applications/Android Studio.app'",
     "seller:android": "nx run-android seller-native-app",
+    "zono-mobile-app:ios:clean": "cd apps/zono-mobile-app/ios && rm -rf ~/Library/Caches/CocoaPods && rm -rf Pods && rm -rf ~/Library/Developer/Xcode/DerivedData/* && pod cache clean --all && pod deintegrate && pod setup && pod install && cd ../../../",
     "start-seller-android:qa": "nx run-android seller-native-app --variant=qadebug",
     "build-seller-android:qa": "nx run-android seller-native-app --variant=qarelease",
     "start-seller-android:prod": "nx run-android seller-native-app --variant=productiondebug",

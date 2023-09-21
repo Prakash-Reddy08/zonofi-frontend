@@ -9,6 +9,7 @@ import {
 import {
   SVGS,
   Strings,
+  TabBarX,
   ZONOAPPROUTES,
   colors,
   globalStyles,
@@ -28,6 +29,7 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
 
   return (
     <Tab.Navigator
+      tabBar={(props) => <TabBarX bottomTabBarProps={props} />}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors['lightTheme'].secondary,
