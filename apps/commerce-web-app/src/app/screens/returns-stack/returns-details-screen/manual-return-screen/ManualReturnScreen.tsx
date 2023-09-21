@@ -1,5 +1,6 @@
 import {
   CreateReturnSearch,
+  HeadDivisionDropDown,
   ReturnDetailsHeader,
   ReturnDetailsSummary,
   ReturnDraftList,
@@ -103,6 +104,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     vehicleDetails: returnDetails?.vehicleDetails,
     goodsReceivedDate: returnDetails?.goodsReceivedDate,
   });
+  const [openHeadDivisionModal, setOpenHeadDivisionModal] = useState(false);
 
   const customerId = useMemo(
     () =>
@@ -125,11 +127,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
 
   const batchSearch = async (pvIds: number[]) => {
     setSearchLoading(true);
-    const isSearch = !_.isUndefined(searchKeyList);
     const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
-    const allPvIds = returnLines
-      .filter((x) => x.batches?.length < 2)
-      .map((x) => x.productVariant.id);
     const allValues = new Set();
 
     let temp: CreateReturnData[] = returnLines;
@@ -664,6 +662,63 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     }
   }, [lrError]);
 
+  const headDivisionCard = () => {
+    return (
+      <View>
+        <View style={{ alignItems: 'center' }}>
+          <Text
+            style={{
+              ...theme.fontConfig.bold,
+              color: theme.text.primary,
+              fontSize: 22,
+              lineHeight: 25,
+              textAlign: 'center',
+            }}
+          >
+            {'Header Division Selection'}
+          </Text>
+          <Text
+            style={{
+              ...theme.fontConfig.regular,
+              color: theme.text.primary,
+              fontSize: 16,
+              lineHeight: 19,
+              marginTop: 10,
+              textAlign: 'center',
+            }}
+          >
+            {'Please select Header Division to continue'}
+          </Text>
+        </View>
+        <View style={{ marginVertical: 50 }}>
+          <HeadDivisionDropDown />
+        </View>
+        <Button
+          disabled={_.isEmpty(selectedHeadDivison.id)}
+          variant={!_.isEmpty(selectedHeadDivison.id) ? 'gradient' : 'plain'}
+          plainColor={theme.disabledButton.background}
+          gradientColors={Object.values(theme.gradientFilter)}
+          text={'Continue'}
+          textStyle={{
+            ...theme.fontConfig.bold,
+            fontSize: 16,
+            color: !_.isEmpty(selectedHeadDivison.id)
+              ? colors.white.color
+              : theme.disabledButton.text,
+          }}
+          outerStyle={{}}
+          onPress={() => setOpenHeadDivisionModal(false)}
+        />
+      </View>
+    );
+  };
+
+  useEffect(() => {
+    if (isEdit && _.isNull(returnDetails?.headDivisionId)) {
+      setOpenHeadDivisionModal(true);
+    }
+  }, [returnDetails]);
+
   return (
     <View style={styles.container}>
       <ReturnDetailsHeader
@@ -677,6 +732,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         headDivisionId={
           returnDetails?.headDivisionId || selectedHeadDivison?.id
         }
+        importSource={returnDetails?.importSource || 'manual'}
         returnLines={returnLines}
         refNumber={returnDetails?.refOrderNumber}
         customerId={returnDetails?.customerId}
@@ -797,15 +853,18 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         </View>
       </LinearGradientCard>
       <Modal
-        open={showLRModal}
+        open={showLRModal || openHeadDivisionModal}
         onClickClose={() => {
-          setLRError(false);
+          openHeadDivisionModal ? setIsEdit(false) : setLRError(false);
           setShowLRModal(false);
         }}
-        modalContent={LRDetailsCard()}
+        modalContent={
+          openHeadDivisionModal ? headDivisionCard() : LRDetailsCard()
+        }
         customModalStyle={{
           paddingHorizontal: '4rem',
           paddingVertical: '3rem',
+          minWidth: '30%',
         }}
         customModalCloseButtonStyle={{
           color: '#9295A5',
