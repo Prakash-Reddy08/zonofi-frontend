@@ -165,14 +165,9 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
               justifyContent: 'flex-start',
               width: '7vw',
               alignItems: 'center',
-              cursor: isUserAllowedToUpdateWorkspaceSettings
-                ? 'pointer'
-                : 'not-allowed',
             }}
             onClick={() => {
-              if (isUserAllowedToUpdateWorkspaceSettings) {
-                onOpenDrawer(data);
-              }
+              onOpenDrawer(data);
             }}
           >
             <p
