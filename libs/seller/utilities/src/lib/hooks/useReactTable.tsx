@@ -37,7 +37,7 @@ export const useReactTableCell = (
   sortDirection: string,
   setSortDirection: (value: string) => void,
   sortIcon: any,
-  handleNavigate: any,
+  handleNavigate?: any,
   checkboxData?: { checkboxIcon: string; handleCheckboxClick: () => void },
   headerIcon?: any,
   SVGS?: any

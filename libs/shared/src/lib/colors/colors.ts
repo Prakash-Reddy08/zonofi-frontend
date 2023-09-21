@@ -94,7 +94,12 @@ export const colors = {
   },
   cadetGrey: { color: '#98A5AC' },
   blueGreenLinearGradient: { firstColor: '#50c9ff', secondColor: '#007ab2' },
-  gray: { color: '#808080', primary: '#808285', opacity10: '#8082851A' },
+  gray: {
+    color: '#808080',
+    primary: '#808285',
+    opacity10: '#8082851A',
+    opacity80: '#808285CC',
+  },
   arsenic: {
     primary: '#3E454A',
     secondary: '#373A46',
