@@ -41,6 +41,11 @@ import HomeInActive from './home_inactive.svg';
 import ReturnInActive from './return_inactive.svg';
 import CartInActive from './cart_inactive.svg';
 import OrderInActive from './order_inactive.svg';
+import Invoices from './invoices.svg';
+import Settings from './settings.svg';
+import MyAccount from './my-account.svg';
+import Help from './help.svg';
+import RaiseTicket from './raise-ticket.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -89,4 +94,9 @@ export const SVGS = {
   CartInActive: CartInActive,
   ReturnInActive: ReturnInActive,
   OrderInActive: OrderInActive,
+  Invoices: Invoices,
+  Settings: Settings,
+  MyAccount: MyAccount,
+  Help: Help,
+  RaiseTicket: RaiseTicket,
 };

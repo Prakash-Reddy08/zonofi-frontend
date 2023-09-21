@@ -33,7 +33,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 import { getFormattedDate, useAppSelector } from '@zonofi/seller-utilities';
-import RNFetchBlob from 'rn-fetch-blob';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import Share from 'react-native-share';
 
 /* eslint-disable-next-line */
@@ -131,7 +131,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
     url: string
     // setLoading: (state: boolean) => void
   ) => {
-    const { config, fs } = RNFetchBlob;
+    const { config, fs } = ReactNativeBlobUtil;
     let RootDir = fs.dirs.DownloadDir;
     let options = {
       fileCache: true,

@@ -18,8 +18,6 @@ import {
   fontConfig,
   downloadFile,
 } from '@zonofi/shared';
-// import Share from 'react-native-share';
-// import RNFetchBlob from 'rn-fetch-blob';
 import Icon from 'react-native-easy-icon';
 import { SVGS, downloadType } from '@zonofi/commerce-design-system';
 import {
