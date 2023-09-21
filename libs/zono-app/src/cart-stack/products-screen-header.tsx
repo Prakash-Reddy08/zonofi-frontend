@@ -6,7 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
-import { SectionSlider } from '../bottom-navigation-stack';
+import { SectionSliderAll } from '../bottom-navigation-stack';
 import { Strings } from '../constants';
 
 interface ProductsScreenHeaderProps {
@@ -19,7 +19,7 @@ interface ProductsScreenHeaderProps {
 }
 const ICON_SIZE = 25;
 const ICON_SIZE_1 = 28;
-const SAFE_MARGINS = 120;
+const SAFE_MARGINS = 100;
 export const ProductsScreenHeader: React.FC<ProductsScreenHeaderProps> = ({
   x,
   goBack,
@@ -42,16 +42,19 @@ export const ProductsScreenHeader: React.FC<ProductsScreenHeaderProps> = ({
             color={colors['lightTheme'].secondary}
           />
         </TouchableOpacity>
-        <View>
-          <SectionSlider
+        <View style={[globalStyles.alignSelfCenter]}>
+          <SectionSliderAll
             sharedValue={x}
             sideEffects={onNextClick}
             height={32}
             safeMargins={SAFE_MARGINS}
-            firstSectionText="Products"
-            secondSectionText="Schemes"
-            slideTextColor={colors['lightTheme'].textTertiary}
-            sliderTextColor={colors['lightTheme'].crayolaBlue}
+            texts={[Strings.PRODUCTS, Strings.SCHEMES, Strings.RECOMMEND]}
+            slideTextColor={colors['lightTheme'].grey}
+            sliderTextColor={colors['lightTheme'].textTertiary}
+            slideBackgroundColor={colors['lightTheme'].secondary}
+            sliderBackgroundColor={colors['lightTheme'].crayolaBlue}
+            selectedTab={selectedTab}
+            containerStyle={[globalStyles.mV12]}
           />
         </View>
       </View>

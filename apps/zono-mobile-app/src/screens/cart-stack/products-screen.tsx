@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CartStackNavProps } from '../../navigation';
-import { View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   AnimatedSearchBar,
@@ -12,9 +12,12 @@ import {
   SortDirection,
   SortField,
   Strings,
+  SuggestedProductsView,
+  ZONOAPPROUTES,
   colors,
   discountSchemesFilter,
   freeQtySchemesFilter,
+  getSliderSelectedWidth,
   globalStyles,
   ptsProductsFilter,
   ptsSchemesFilter,
@@ -55,6 +58,8 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
 
   const sliderRef = React.useRef(null);
 
+  const measurements = getSliderSelectedWidth(SAFE_MARGINS, 3);
+
   const onNextClick = (index: number) => {
     sliderRef?.current?.scrollTo({
       x: ACTUAL_WIDTH * index,
@@ -94,6 +99,10 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
       direction: SortDirection.ASCENDING,
     });
   }, [selectedTab, swap]);
+
+  const onChangeTab = (index: number) => {
+    setSelectedTab(index);
+  };
 
   useEffect(() => {
     sliderRef?.current?.scrollTo({
@@ -148,15 +157,9 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
         <ScrollCarousel
           ref={sliderRef}
           onScroll={(index) => {
-            if (index === 0) {
-              x.value = withSpring(0);
-              setSelectedTab(index);
-            }
-
-            if (index === 1) {
-              x.value = withSpring(WIDTH / 2);
-              setSelectedTab(index);
-            }
+            const selectedWidth = measurements.selectedWidth * index;
+            x.value = withSpring(selectedWidth);
+            onChangeTab(index);
           }}
         >
           <View style={{ width: ACTUAL_WIDTH }}>
@@ -165,6 +168,16 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
 
           <View style={{ width: ACTUAL_WIDTH }}>
             <SchemesView navigation={navigation} sortField={sortField} />
+          </View>
+          <View style={{ width: ACTUAL_WIDTH }}>
+            <SuggestedProductsView
+              navigateToOrder={() =>
+                // @ts-ignore
+                navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+                  screen: ZONOAPPROUTES.CART_SCREEN,
+                })
+              }
+            />
           </View>
         </ScrollCarousel>
       ) : selectedTab === 0 ? (

@@ -80,6 +80,7 @@
     "react-native-countdown-component": "*",
     "lottie-react-native": "*",
     "rn-fetch-blob": "*",
-    "react-native-blob-util": "*"
+    "react-native-blob-util": "*",
+    "victory-native": "*"
   }
 }

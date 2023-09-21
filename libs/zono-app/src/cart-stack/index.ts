@@ -20,3 +20,4 @@ export * from './cart-action-button';
 export * from './promotion-item';
 export * from './products-view';
 export * from './schemes-view';
+export * from './suggested-products-view';

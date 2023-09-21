@@ -26,11 +26,8 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
 
   const promotionType = schemeItem.promotionType;
 
-  const isBuyXGetY =
-    promotionType === SchemeTypes.BUYXGETY || promotionType === 'buy_x_get_y';
-  const isProductDiscount =
-    promotionType === 'product_discount' ||
-    promotionType === SchemeTypes.PRODUCTDISCOUNT;
+  const isBuyXGetY = promotionType === SchemeTypes.BUYXGETY;
+  const isProductDiscount = promotionType === SchemeTypes.PRODUCTDISCOUNT;
 
   return (
     <ThreeVerticalSectionsCard
@@ -167,6 +164,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
               moment(schemeItem.endsAt).isBefore(moment()) ||
               moment(schemeItem.startsAt).isAfter(moment())
             }
+            variant="list"
           />
         </View>
       }

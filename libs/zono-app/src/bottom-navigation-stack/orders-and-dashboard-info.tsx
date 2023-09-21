@@ -1,29 +1,22 @@
 import { Dimensions, View } from 'react-native';
 import { SectionSlider } from './section-slider';
-
-import Carousel from 'react-native-reanimated-carousel';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
 import React, { useEffect } from 'react';
 import { LatestInvoiceCard } from './latest-invoice-card';
 import { LatestReturnCard } from './latest-return-card';
-import { BarChart } from 'react-native-chart-kit';
 import { ScrollCarousel } from '../common';
 import { ACTUAL_WIDTH } from '../constants';
 import { LatestOrderCard } from './latest-order-card';
 import {
-  getLinkedWorkspaces,
-  getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
   getSelectedPrincipalAccount,
-  getUserData,
   useAppSelector,
   useGetReturnsMutation,
   useLazyGetLatestOrderQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import _ from 'lodash';
-import { ChartConfig } from 'react-native-chart-kit/dist/HelperTypes';
-import { globalStyles } from '../styles';
+import { useGetLoggedInUserType } from '../helpers';
+import { SalesBarChart } from './sales-bar-chart';
+import { ProductsPieChart } from './products-pie-chart';
 
 const SAFE_MARGINS = 32;
 const WIDTH = Dimensions.get('screen').width - SAFE_MARGINS;
@@ -34,61 +27,19 @@ interface OrdersAndDashboardInfoProps {
   navigateToInvoices: () => void;
 }
 
-type loggedInUserType = 'principal' | 'distributor' | 'cfa';
-
 export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   navigateToInvoices,
   navigateToOrders,
   navigateToReturns,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const loggedInUserType = getLoggedInUserType();
+  const loggedInUserType = useGetLoggedInUserType();
   const [fetchLatestOrder, fetchLatestOrderResponse] =
     useLazyGetLatestOrderQuery();
   const [fetchLatestReturn, fetchLatestReturnResponse] =
     useGetReturnsMutation();
 
-  const chartConfig: ChartConfig = {
-    backgroundGradientFrom: '#ffffff',
-    backgroundGradientFromOpacity: 1,
-    backgroundGradientTo: '#ffffff',
-    backgroundColor: 'transparent',
-    backgroundGradientToOpacity: 1,
-    fillShadowGradientFrom: '#4481B4',
-    fillShadowGradientFromOpacity: 1,
-    fillShadowGradientTo: '#93CEFFFC',
-    fillShadowGradientToOpacity: 1,
-    color: (opacity) => `#1D1D22`,
-    strokeWidth: 1, // optional, default 3
-    barPercentage: 1.1,
-    decimalPlaces: 0,
-    useShadowColorFromDataset: false,
-    propsForDots: {
-      r: '',
-    },
-    propsForBackgroundLines: {
-      stroke: '#DFE0E0',
-      strokeDasharray: '',
-    },
-    propsForVerticalLabels: {
-      ...globalStyles.poppinRegular12,
-    },
-    propsForHorizontalLabels: {
-      ...globalStyles.poppinRegular12,
-    },
-    barRadius: 2,
-  };
-
   const cfaView = loggedInUserType === 'cfa';
-  const screenWidth = Dimensions.get('screen').width;
-  const data = {
-    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-    datasets: [
-      {
-        data: [23, 18, 22, 19],
-      },
-    ],
-  };
   const x = useSharedValue(0);
   const sliderRef = React.useRef(null);
   const onNextClick = (index: number) => {
@@ -100,7 +51,6 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   };
 
   useEffect(() => {
-    console.log(selectedPrincipal, 'SELECTED');
     fetchLatestOrder({
       sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
       customerId: selectedPrincipal.inviteId,
@@ -184,35 +134,10 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             width: ACTUAL_WIDTH - 32,
           }}
         >
-          <BarChart
-            data={data}
-            width={screenWidth - 32}
-            height={330}
-            yAxisLabel=""
-            yAxisSuffix="%"
-            chartConfig={chartConfig}
-            fromZero
-            segments={6}
-            showBarTops={false}
-            style={{
-              borderRadius: 8,
-              marginTop: 15,
-            }}
-            showValuesOnTopOfBars
-          />
+          <ProductsPieChart />
+          <SalesBarChart />
         </View>
       </ScrollCarousel>
     </View>
   );
-};
-
-export const getLoggedInUserType = (): loggedInUserType => {
-  const userData = useAppSelector(getUserData);
-  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-
-  if (userData.inviteUserType === 'CFA') {
-    return 'cfa';
-  }
-
-  return _.isEmpty(linkedWorkSpaces) ? 'principal' : 'distributor';
 };

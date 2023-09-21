@@ -352,7 +352,7 @@ export const CartScreen: React.FC<
             ? manualOrderDeleteResponse?.isLoading
             : checkoutResponse?.isLoading
         }
-        skuCount={skuCount}
+        skuCount={modalVisibility?.deleteModal ? deleteLines.length : skuCount}
         importSource={Object.keys(orderType)[selectedTab]}
         selectedOrdersCount={selectedPos?.length}
       />
