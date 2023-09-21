@@ -350,6 +350,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   useEffect(() => {
     if (keyboardItemMetaData?.keyboardEditQty) {
+      setQuantity(product?.quantity);
       inputRef.current?.focus();
       setIsEdit(true);
     } else {
@@ -542,7 +543,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               textAlign: 'center',
             }}
           >
-            Qty can’t be below than product MOQ
+            Qty can’t be below product MOQ
           </Text>
         </View>
       )}

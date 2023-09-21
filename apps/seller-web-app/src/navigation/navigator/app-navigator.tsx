@@ -6,6 +6,7 @@ import {
   useLocation,
   matchRoutes,
   Outlet,
+  useNavigate,
 } from 'react-router-dom';
 import {
   CommerceWebApp,
@@ -20,9 +21,14 @@ import {
 import {
   dispatch,
   getIsAuthenticated,
+  getLinkedWorkspaces,
+  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
   getToken,
   getUserPermissions,
   getUserRoles,
+  updatePrincipalWorkspaceDetails,
+  updateSelectedPrincipal,
   useAppSelector,
   userApi,
 } from '@zonofi/seller-rtk-store';
@@ -53,10 +59,63 @@ const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const connectedPOD = useGetConnectedPOD();
   const location = useLocation();
+  const navigate = useNavigate();
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
     location
   );
+
+  if (shouldCommerceAppBeRendered) {
+    if (loggedInUserType === 'distributor') {
+      const url = location.pathname;
+      const urlParts = url.split('/');
+      const principalIndex = urlParts.indexOf('principal');
+
+      if (principalIndex !== -1 && principalIndex < urlParts.length - 1) {
+        const name = urlParts[principalIndex + 1];
+        let foundPrincipal = linkedWorkSpaces?.find((item) => {
+          return item?.spaceName == name;
+        });
+        console.log('foundPrincipal: ', foundPrincipal);
+        if (foundPrincipal) {
+          if (
+            selectedPrincipalAccount.spaceName === '' ||
+            selectedPrincipalAccount.spaceName !== foundPrincipal?.spaceName
+          ) {
+            dispatch(
+              updateSelectedPrincipal({
+                customerName: foundPrincipal.spaceName,
+                id: foundPrincipal.id,
+                inviteId: foundPrincipal.inviteId,
+                principalWorkspaceId: foundPrincipal.principalWorkspaceId,
+                spaceName: foundPrincipal.spaceName,
+                workspaceId: foundPrincipal.clientWorkspaceId,
+                referenceNumber: 0,
+              })
+            );
+            dispatch(
+              updatePrincipalWorkspaceDetails({
+                sellerId: foundPrincipal.principalWorkspaceId,
+                customerId: foundPrincipal.clientWorkspaceId,
+                type: '',
+                inviteId: foundPrincipal.inviteId,
+                id: foundPrincipal.id,
+                isCfa: false,
+                spaceName: foundPrincipal.spaceName,
+              })
+            );
+          }
+        } else {
+          navigate(ALL_ROUTES.HOME_PAGE.path);
+        }
+      } else {
+        navigate(ALL_ROUTES.HOME_PAGE.path);
+      }
+    }
+  }
 
   const shouldHeaderBeRendered = determineShouldHeaderBeRendered(
     location,
@@ -201,7 +260,13 @@ const RequireAuth = () => {
   const location = useLocation();
 
   if (!isAuthenticated) {
-    return <Navigate to={'/login'} replace state={{ from: location }} />;
+    return (
+      <Navigate
+        to={'/login'}
+        replace
+        state={{ refUrl: location?.state?.from?.pathname }}
+      />
+    );
   }
 
   return <Outlet />;

@@ -14,6 +14,7 @@ export const LoginScreen: React.FC = () => {
       state: {
         value: value,
         isMobile: isMobile,
+        from: location?.state?.refUrl
       },
     });
   };

@@ -72,7 +72,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
     const params: UploadReturnFileRequest = {
       customerId: selectedPrincipal.inviteId || selectedCustomer?.id,
       importSource: 'upload',
-      parserType: 'C2D_ORDER',
+      parserType: 'C2D_RETURNS',
       cfaId: isCfa ? '' : selectedCfa?.id,
       headDivisionId: selectedHeadDivison?.id,
     };
