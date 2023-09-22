@@ -405,6 +405,18 @@ export const OrderDetailsScreen: React.FC = () => {
       })
     );
   }, [response]);
+  
+
+  console.log('data47', response?.data)
+
+  const listInputItems =  Number(response?.data?.discount) === 0 ? [
+    ListInputItemOptions.invoice,
+    ListInputItemOptions.divisions,
+  ] : [
+    ListInputItemOptions.invoice,
+    ListInputItemOptions.divisions,
+    ListInputItemOptions.scheme,
+  ]
 
   const reorderFailList = () => {
     return (
@@ -496,11 +508,7 @@ export const OrderDetailsScreen: React.FC = () => {
               right={['search', 'filter', 'columns']}
               heading={{ text: 'Order Details' }}
               filter={{
-                listInputItemOptions: [
-                  ListInputItemOptions.invoice,
-                  ListInputItemOptions.scheme,
-                  ListInputItemOptions.divisions,
-                ],
+                listInputItemOptions: listInputItems,
                 stringInputItemOptions: [],
               }}
               search={{

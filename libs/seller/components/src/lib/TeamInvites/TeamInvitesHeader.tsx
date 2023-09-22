@@ -31,6 +31,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 import { Toast, ToastType } from '@zonofi/seller-design-system';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
   userCount: number;
@@ -62,6 +63,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspace = useAppSelector(getWorkspace);
   const userRole = workspace?.role;
+  const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
+    'team_member_write',
+  ]);
+  
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
     fullName: '',
     mobileNumber: '',
@@ -105,6 +110,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [selectedCFAS, setSelectedCFAS] = useState<string[]>([]);
 
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
+  
 
   useEffect(() => {
     if (rolesResponse?.data?.roles) {
@@ -880,7 +886,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             },
           ]}
         >
-          {userRole === 'member' ? 'Teams' : 'Manage Teams'}
+          {isUserAllowedToUpdateTeamMember ? 'Manage Teams' : 'Teams'}
         </Text>
         <Text
           style={[
@@ -933,7 +939,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             </TouchableOpacity>
           )}
         </View>
-        {userRole !== 'member' && (
+        {isUserAllowedToUpdateTeamMember && (
           <TouchableOpacity>
             <Popup
               ref={popupRef}

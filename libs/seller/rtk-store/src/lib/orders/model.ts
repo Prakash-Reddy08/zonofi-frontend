@@ -994,6 +994,7 @@ export interface PoFile {
   lines?: POLineData[];
   orderState?: string;
   createdBy?: string;
+  isMapped?: boolean;
   freshdeskTicketId?: number | null;
   // orderLines?: POLineData[];
 }

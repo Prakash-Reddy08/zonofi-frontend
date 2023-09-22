@@ -19,7 +19,7 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
-import { pickImagesWeb } from '@zonofi/seller-utilities';
+import { pickImagesWeb, useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   ThemeContext,
   imageTitle,
@@ -105,6 +105,9 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const pickImage = async () => {
     const media = await pickImagesWeb();
   };
+  const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
+    'team_member_write',
+  ]);
 
   React.useEffect(() => {
     if (!_.isEmpty(emailStatus?.message)) {
@@ -281,7 +284,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
         <TouchableOpacity
           style={styles.imageStyle}
           onPress={() => {
-            pickImage();
+            isUserAllowedToUpdateTeamMember && pickImage();
           }}
         >
           {teamMember?.profilePic ? (
@@ -317,15 +320,17 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               </Text>
             </View>
           )}
-
-          <View
-            style={[
-              styles.addImageStyle,
-              { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
-            ]}
-          >
-            <Z_SVGS.PencilIcon />
-          </View>
+          { isUserAllowedToUpdateTeamMember && (
+              <View
+              style={[
+                styles.addImageStyle,
+                { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
+              ]}
+            >
+              <Z_SVGS.PencilIcon />
+            </View>
+          )}
+        
         </TouchableOpacity>
         <Text
           style={{
@@ -517,7 +522,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {workspace?.role !== 'member' &&
+            {isUserAllowedToUpdateTeamMember &&
               (isMobileEdit ? (
                 <TouchableOpacity onPress={() => updateMobileNumber()}>
                   <Icon
@@ -599,7 +604,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {workspace?.role !== 'member' &&
+            {isUserAllowedToUpdateTeamMember &&
               (isEmailEdit ? (
                 <TouchableOpacity onPress={() => updateEmailId()}>
                   <Icon
@@ -644,7 +649,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           </Text>
         </View>
       </View>
-      {workspace?.role !== 'member' && (
+      {isUserAllowedToUpdateTeamMember && (
         <View style={styles.button}>
           <Button
             variant={'gradient'}
