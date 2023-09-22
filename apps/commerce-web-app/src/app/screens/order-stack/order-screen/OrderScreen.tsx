@@ -192,7 +192,7 @@ export const OrderScreen: React.FC = () => {
           endDate: moment(dateSelectionRange?.endDate?.toString()).format(
             'YYYY-MM-DD'
           ),
-          searchKeyword: searchTerm,
+          searchKeyword: type === 'enter' || type === 'search' ? searchTerm : '',
           filterModel: {
             divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
@@ -206,9 +206,10 @@ export const OrderScreen: React.FC = () => {
           Object.keys(appliedFilters)?.length === 0 ? true : false,
       };
       if (type === 'search') {
+        setShowSearchCard(true);
         fetchSearch(params);
       } else {
-        dispatch(updateSearchActive(false));
+        setShowSearchCard(false);
         fetch(params);
       }
     }
@@ -313,9 +314,10 @@ export const OrderScreen: React.FC = () => {
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     };
     if (type === 'search') {
+      setShowSearchCard(true);
       fetchPoSearch(params);
     } else {
-      dispatch(updateSearchActive(false));
+      setShowSearchCard(false);
       fetchPo(params);
     }
   };
@@ -640,8 +642,8 @@ export const OrderScreen: React.FC = () => {
               selectedTab === 0 ? renderSearchCard : renderPoSearchCard,
             searchData: filteredData,
             handleKeyEnter: () =>
-              selectedTab === 0 ? getOrders() : fetchPoList(),
-            showSearchCard: searchActive,
+              selectedTab === 0 ? getOrders('enter') : fetchPoList(),
+            showSearchCard: showSearchCard,
             onCancelSearch: () => {
               dispatch(updateSearchKey(''));
               selectedTab === 0 ? getOrders() : fetchPoList();

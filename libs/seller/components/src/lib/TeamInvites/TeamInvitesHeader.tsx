@@ -61,6 +61,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [saveActive, setSaveActive] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspace = useAppSelector(getWorkspace);
+  const userRole = workspace?.role;
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
     fullName: '',
     mobileNumber: '',
@@ -161,6 +162,16 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     }
   };
 
+  const validateCFA = () => {
+    const isCfa = teamDetails?.type === 'CFA' ? selectedCFAS?.length > 0 : true;
+    return isCfa;
+  };
+  const validateDivision = () => {
+    const isDivision =
+      teamDetails?.type === 'Sales' ? selectedDivision?.length > 0 : true;
+    return isDivision;
+  };
+
   useEffect(() => {
     if (
       teamDetails?.fullName?.length > 2 &&
@@ -168,13 +179,15 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       handleEmailValidation() &&
       teamDetails?.employeeCode?.length > 3 &&
       !_.isEmpty(teamDetails?.roles) &&
-      !_.isEmpty(teamDetails?.type)
+      !_.isEmpty(teamDetails?.type) &&
+      validateCFA() &&
+      validateDivision()
     ) {
       setSaveActive(true);
     } else {
       setSaveActive(false);
     }
-  }, [teamDetails]);
+  }, [teamDetails, selectedCFAS, selectedDivisions]);
 
   useEffect(() => {
     if (
@@ -235,8 +248,8 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
     ) {
       setSelectedDivisions([]);
       setSelectedCFAS([]);
-      setDivisions([])
-      SetCFA([])
+      setDivisions([]);
+      SetCFA([]);
       setPopupActive(true);
       setIsCreated(true);
       setToastMessage({
@@ -259,7 +272,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       )
         setEmailError('email ID already exist');
     }
-
   }, [updateTeamMemberResponse]);
 
   const renderContent = (header: string, text: string, isIcon: boolean) => {
@@ -360,7 +372,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             paddingHorizontal: 2,
           }}
         >
-          {title}
+          {`${title}*`}
         </Text>
         <ScrollView
           showsHorizontalScrollIndicator={true}
@@ -868,7 +880,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             },
           ]}
         >
-          Manage Teams
+          {userRole === 'member' ? 'Teams' : 'Manage Teams'}
         </Text>
         <Text
           style={[
@@ -921,51 +933,53 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             </TouchableOpacity>
           )}
         </View>
-        <TouchableOpacity>
-          <Popup
-            ref={popupRef}
-            trigger={
-              <View style={{ marginRight: 30 }}>
-                <LinearGradient
-                  colors={['#4481B4', '#22415A']}
-                  start={{ y: 0.0, x: 0.0 }}
-                  end={{ y: 0.0, x: 1.0 }}
-                  style={[styles.linearGradient, { height: 36, width: 135 }]}
-                >
-                  <View style={[styles.button2]}>
-                    <Text style={{ color: '#fff', letterSpacing: 0 }}>
-                      + Add Member
-                    </Text>
-                  </View>
-                </LinearGradient>
-              </View>
-            }
-            open={openModal}
-            onOpen={() => setOpenModal(true)}
-            on={['click']}
-            onClose={() => {
-              setOpenModal(false);
-              setEmailError('');
-              setPhoneError('');
-              if (isCreated) {
-                setIsCreated(false);
-                setTeamDetails({
-                  fullName: '',
-                  mobileNumber: '',
-                  emailAdress: '',
-                  roles: ['Member'],
-                  type: '',
-                  employeeCode: '',
-                });
+        {userRole !== 'member' && (
+          <TouchableOpacity>
+            <Popup
+              ref={popupRef}
+              trigger={
+                <View style={{ marginRight: 30 }}>
+                  <LinearGradient
+                    colors={['#4481B4', '#22415A']}
+                    start={{ y: 0.0, x: 0.0 }}
+                    end={{ y: 0.0, x: 1.0 }}
+                    style={[styles.linearGradient, { height: 36, width: 135 }]}
+                  >
+                    <View style={[styles.button2]}>
+                      <Text style={{ color: '#fff', letterSpacing: 0 }}>
+                        + Add Member
+                      </Text>
+                    </View>
+                  </LinearGradient>
+                </View>
               }
-            }}
-            closeOnDocumentClick={popupActive}
-            position={['bottom right', 'bottom left', 'top center']}
-            contentStyle={{ zIndex: 420000 }}
-          >
-            {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
-          </Popup>
-        </TouchableOpacity>
+              open={openModal}
+              onOpen={() => setOpenModal(true)}
+              on={['click']}
+              onClose={() => {
+                setOpenModal(false);
+                setEmailError('');
+                setPhoneError('');
+                if (isCreated) {
+                  setIsCreated(false);
+                  setTeamDetails({
+                    fullName: '',
+                    mobileNumber: '',
+                    emailAdress: '',
+                    roles: ['Member'],
+                    type: '',
+                    employeeCode: '',
+                  });
+                }
+              }}
+              closeOnDocumentClick={popupActive}
+              position={['bottom right', 'bottom left', 'top center']}
+              contentStyle={{ zIndex: 420000 }}
+            >
+              {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
+            </Popup>
+          </TouchableOpacity>
+        )}
       </View>
       <Toast
         open={toastMessage?.title?.length > 0 && toast}

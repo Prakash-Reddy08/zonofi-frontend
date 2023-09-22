@@ -175,11 +175,10 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
         <TabItem
           iconName="person-add-alt-1"
           iconType="material"
-          text="Manage Teams"
+          text={workspaceData?.role === 'member' ? 'Teams' : 'Manage Teams'}
           onPress={() => navigate(ALL_ROUTES.TEAM_INVITES_LIST.path)}
           disabled={disabled}
         />
-
         <TabItem
           iconName="md-settings"
           iconType="ionicon"
