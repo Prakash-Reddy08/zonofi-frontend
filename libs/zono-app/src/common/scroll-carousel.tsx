@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import { forwardRef } from 'react';
-import { Dimensions, ScrollView, View } from 'react-native';
+import { Dimensions, ScrollView } from 'react-native';
 
 interface ScrollCarouselProps {
   onScroll?: (index: number) => void;
@@ -19,8 +19,9 @@ export const ScrollCarousel = forwardRef(
         disableIntervalMomentum
         decelerationRate={'fast'}
         bounces
+        pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onScroll={(event) => {
+        onScrollEndDrag={(event) => {
           if (!_.isUndefined(onScroll)) {
             const index = event.nativeEvent.contentOffset.x / ACTUAL_WIDTH;
             onScroll(Math.ceil(index));

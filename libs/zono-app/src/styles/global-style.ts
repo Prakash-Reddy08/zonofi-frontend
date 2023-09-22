@@ -7,9 +7,6 @@ export const globalStyles = StyleSheet.create({
   flex1: {
     flex: 1,
   },
-  flex: {
-    flex: 1,
-  },
   flex40Percent: {
     flex: 0.4,
   },
@@ -37,6 +34,10 @@ export const globalStyles = StyleSheet.create({
   flexRowAlCenter: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  flexRowAlFlexEnd: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
   },
   flexRowJcCenter: {
     flexDirection: 'row',
@@ -71,6 +72,10 @@ export const globalStyles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  flexColJcSpaceBetn: {
+    flexDirection: 'column',
+    justifyContent: 'space-between',
   },
   flexColAlCenterJcSpaceEve: {
     flexDirection: 'column',
@@ -122,6 +127,11 @@ export const globalStyles = StyleSheet.create({
     alignItems: 'flex-start',
     flexDirection: 'row',
   },
+  flexRowAlFlexEndJcSpaceBetn: {
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+  },
   flexWrap: {
     flexWrap: 'wrap',
   },
@@ -170,6 +180,9 @@ export const globalStyles = StyleSheet.create({
   },
   mB24: {
     marginBottom: 24,
+  },
+  mB30: {
+    marginBottom: 30,
   },
   m8: {
     margin: 8,
@@ -236,6 +249,7 @@ export const globalStyles = StyleSheet.create({
   mL60: { marginLeft: 60 },
   mT10: { marginTop: 10 },
   mT25: { marginTop: 25 },
+  mT30: { marginTop: 30 },
   mH4: { marginHorizontal: 4 },
   mH12: { marginHorizontal: 12 },
   mH10: { marginHorizontal: 10 },
@@ -266,6 +280,9 @@ export const globalStyles = StyleSheet.create({
   },
   p12: {
     padding: 12,
+  },
+  p16: {
+    padding: 16,
   },
   p24: {
     padding: 24,
@@ -415,6 +432,10 @@ export const globalStyles = StyleSheet.create({
   },
   borderR42: {
     borderRadius: 42,
+  },
+  bottomBorderR8: {
+    borderBottomLeftRadius: 8,
+    borderBottomRightRadius: 8,
   },
   bottomBorderR12: {
     borderBottomLeftRadius: 12,
@@ -572,6 +593,7 @@ export const globalStyles = StyleSheet.create({
   textAlignCenter: {
     textAlign: 'center',
   },
+  textAlignRight: { textAlign: 'right' },
   elevatedBackdrop: {
     elevation: 5, // Android elevation for shadow
     shadowColor: '#000',
@@ -591,4 +613,5 @@ export const globalStyles = StyleSheet.create({
 
     elevation: 23,
   },
+  textUnderline: { textDecorationLine: 'underline' },
 });

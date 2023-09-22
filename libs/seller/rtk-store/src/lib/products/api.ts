@@ -11,6 +11,10 @@ import {
   ProductsRequestParams,
   TaxCategoryResponse,
   AddDivisionsToProductResponse,
+  RecommendedProductsResponse,
+  RecommendedProductsBody,
+  RecommendedProducts,
+  UpdateRecommendedProductRequest,
 } from './model';
 
 export const productsApi = Api.injectEndpoints({
@@ -179,6 +183,31 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    recommendedProducts: builder.mutation<
+      RecommendedProductsResponse,
+      {
+        workspaceId: string;
+        body: RecommendedProductsBody;
+      }
+    >({
+      query: (args) => {
+        return {
+          url: `commerce-v2/recommended-products/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+        };
+      },
+    }),
+    updateRecommendedProduct: builder.mutation<
+      RecommendedProducts,
+      UpdateRecommendedProductRequest
+    >({
+      query: (args) => ({
+        url: `commerce-v2/recommended-product/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -188,5 +217,7 @@ export const {
   usePostProductDetailsMutation,
   useLazyGetTaxCategoryQuery,
   useAddDivisionsToProductMutation,
-  useGetCfaProductsListMutation
+  useGetCfaProductsListMutation,
+  useRecommendedProductsMutation,
+  useUpdateRecommendedProductMutation,
 } = productsApi;

@@ -19,6 +19,7 @@ interface useGetProductsListProps {
   pageNo: number;
   sortBy: string;
   sortDirection: string;
+  resetPageNo: any;
 }
 export const useGetProductsList = ({
   fetchProducts,
@@ -26,6 +27,7 @@ export const useGetProductsList = ({
   pageNo,
   sortBy,
   sortDirection,
+  resetPageNo,
 }: useGetProductsListProps) => {
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -204,18 +206,23 @@ export const useGetProductsList = ({
     }
   };
 
+  useEffect(() => {
+    if (pageNo === 1) {
+      getProducts();
+    } else {
+      resetPageNo();
+    }
+  }, [
+    appliedFilters,
+    appliedFilters.listInputItem,
+    appliedFilters.stringInputItem,
+    appliedFilters.searchInputItem,
+  ]);
+
   useFocusEffect(
     useCallback(() => {
       getProducts();
-    }, [
-      pageNo,
-      appliedFilters,
-      appliedFilters.listInputItem,
-      appliedFilters.stringInputItem,
-      appliedFilters.searchInputItem,
-      sortBy,
-      sortDirection,
-    ])
+    }, [pageNo, sortBy, sortDirection, skuCode])
   );
 
   useEffect(() => {

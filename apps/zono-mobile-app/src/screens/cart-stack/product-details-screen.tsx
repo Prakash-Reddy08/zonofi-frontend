@@ -10,6 +10,8 @@ import {
   ProductDetailsTab,
   ProductOtherDetailsTab,
   Strings,
+  AddToCart,
+  ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import {
   SafeAreaView,
@@ -64,82 +66,67 @@ export const ProductDetailsScreen: React.FC<
     });
   }, [selectedPrincipal]);
 
+  const product = response?.data?.products[0]?.productVariants[0];
+
   return (
     <SafeAreaView
       style={[
-        globalStyles.flexColAlCenterJcSpaceBetn,
         {
           backgroundColor: colors['lightTheme'].tertiary,
         },
       ]}
     >
-      <View style={[globalStyles.flexColAlCenterJcCenter]}>
-        <View style={[globalStyles.mB15]}>
-          <SectionSlider
-            sharedValue={x}
-            sideEffects={onNextClick}
-            height={32}
-            safeMargins={SAFE_MARGINS}
-            firstSectionText="Details"
-            secondSectionText="Other Details"
-            slideTextColor={colors['lightTheme'].grey}
-            sliderTextColor={colors['lightTheme'].textTertiary}
-            slideBackgroundColor={colors['lightTheme'].secondary}
-            sliderBackgroundColor={colors['lightTheme'].crayolaBlue}
-          />
-        </View>
-        <ScrollCarousel
-          ref={sliderRef}
-          onScroll={(index) => {
-            if (index === 0) {
-              x.value = withSpring(0);
-            }
-            if (index === 1) {
-              x.value = withSpring(WIDTH / 2);
-            }
-          }}
-        >
-          <View style={{ width: ACTUAL_WIDTH }}>
-            <ProductDetailsTab
-              productDetails={response?.data?.products[0]?.productVariants[0]}
-            />
-          </View>
-
-          <View style={{ width: ACTUAL_WIDTH }}>
-            <ProductOtherDetailsTab
-              productDetails={response?.data?.products[0]?.productVariants[0]}
-            />
-          </View>
-        </ScrollCarousel>
-      </View>
       <View
         style={[
-          {
-            position: 'absolute',
-            bottom: 0,
-            width: '100%',
-            backgroundColor: 'white',
-          },
-          globalStyles.p12,
-          globalStyles.topBorderR8,
+          globalStyles.flexColAlCenterJcSpaceBetn,
+          { height: ACTUAL_HEIGHT * 0.78 },
         ]}
       >
-        <TouchableOpacity
+        <View style={[globalStyles.flexColumnAlCenter]}>
+          <View style={[globalStyles.mB15]}>
+            <SectionSlider
+              sharedValue={x}
+              sideEffects={onNextClick}
+              height={32}
+              safeMargins={SAFE_MARGINS}
+              firstSectionText="Details"
+              secondSectionText="Other Details"
+              slideTextColor={colors['lightTheme'].grey}
+              sliderTextColor={colors['lightTheme'].textTertiary}
+              slideBackgroundColor={colors['lightTheme'].secondary}
+              sliderBackgroundColor={colors['lightTheme'].crayolaBlue}
+            />
+          </View>
+          <ScrollCarousel
+            ref={sliderRef}
+            onScroll={(index) => {
+              if (index === 0) {
+                x.value = withSpring(0);
+              }
+              if (index === 1) {
+                x.value = withSpring(WIDTH / 2);
+              }
+            }}
+          >
+            <View style={[{ width: ACTUAL_WIDTH }, globalStyles.mB5]}>
+              <ProductDetailsTab productDetails={product} />
+            </View>
+
+            <View style={{ width: ACTUAL_WIDTH }}>
+              <ProductOtherDetailsTab productDetails={product} />
+            </View>
+          </ScrollCarousel>
+        </View>
+        <View
           style={[
-            globalStyles.borderRd8,
-            { backgroundColor: colors['lightTheme'].crayolaBlue },
+            globalStyles.width100,
+            globalStyles.p12,
+            globalStyles.topBorderR8,
+            { backgroundColor: colors['lightTheme'].secondary },
           ]}
         >
-          <Text
-            style={[
-              globalStyles.poppinBold16,
-              globalStyles.pV12,
-              { alignSelf: 'center', color: colors['lightTheme'].textTertiary },
-            ]}
-          >
-            {Strings.ADD_TO_CART}
-          </Text>
-        </TouchableOpacity>
+          <AddToCart selectedOrder={product} variant="details" />
+        </View>
       </View>
     </SafeAreaView>
   );

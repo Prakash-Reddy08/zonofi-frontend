@@ -15,6 +15,7 @@ import { Divider } from 'react-native-paper';
 interface CongratulationsCartModalProps {
   ordersCount?: number;
   navigateToOrders?: () => void;
+  isRecommended?: boolean;
 }
 
 export const CongratulationsCartModal = forwardRef(
@@ -27,7 +28,7 @@ export const CongratulationsCartModal = forwardRef(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-    const { ordersCount = 0, navigateToOrders } = props;
+    const { ordersCount = 0, navigateToOrders, isRecommended = false } = props;
     return (
       <BottomSheetModal
         ref={ref}
@@ -61,18 +62,25 @@ export const CongratulationsCartModal = forwardRef(
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              {Strings.CONGRATULATIONS}
+              {isRecommended
+                ? Strings.PRODUCTS_ADDED_TO_CART
+                : Strings.CONGRATULATIONS}
             </Text>
             <Text
               style={[
                 globalStyles.poppinMedium14,
+                globalStyles.textAlignCenter,
                 { color: colors['lightTheme'].grey },
               ]}
             >
               <Text style={[{ color: colors['lightTheme'].textPrimary }]}>
-                {`${ordersCount} ${Strings.ORDERS}`}
+                {isRecommended
+                  ? Strings.X_RECOMM_PROD.replace('X', ordersCount.toString())
+                  : `${ordersCount} ${Strings.ORDERS}`}
               </Text>
-              {Strings.CREATED_SUBMITTED_SUCCESS}
+              {isRecommended
+                ? Strings.ADDED_SUCCESSFULLY
+                : Strings.CREATED_SUBMITTED_SUCCESS}
             </Text>
           </View>
           <View>

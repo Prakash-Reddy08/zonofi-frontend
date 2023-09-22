@@ -159,7 +159,7 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
               {getFormattedAmount((item.price ?? 0) / 100)}
             </Text>
           </View>
-          <AddToCart selectedOrder={item} />
+          <AddToCart selectedOrder={item} variant="list" />
         </View>
       }
     />

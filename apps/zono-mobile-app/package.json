@@ -79,6 +79,7 @@
     "react-native-confirmation-code-field": "*",
     "react-native-countdown-component": "*",
     "lottie-react-native": "*",
-    "react-native-blob-util": "*"
+    "react-native-blob-util": "*",
+    "victory-native": "*"
   }
 }

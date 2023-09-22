@@ -22,3 +22,4 @@ export * from './add-to-cart';
 export * from './slider-selected-width';
 export * from './checkbox';
 export * from './search-modal';
+export * from './expandable-text';

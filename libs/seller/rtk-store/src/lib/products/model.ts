@@ -76,7 +76,7 @@ export interface ProductSKUsRequest {
 }
 
 export interface ProductVariants {
-  facets: any[];
+  facets: Facets[];
   taxCategory: ProductsTaxCategory;
   enabled?: boolean;
   price: number;
@@ -481,4 +481,58 @@ export interface CfaState {
   gstStatecode: string;
   createdDate: string;
   updatedDate: string;
+}
+
+export interface RecommendedProducts {
+  productVariantId: number;
+  skuCode: string;
+  productTitle: string;
+  currentStock: number;
+  marginValue: string;
+  marginPercentage: string;
+  unitSalePrice: string;
+  unitPrice: string;
+  taxCategory: string;
+  taxApplied: string;
+  unitPriceWithTax: string;
+  linePrice: string;
+  linePriceWithTax: string;
+  packSize: number;
+  recommendedQty: number;
+  adjustments?: Adjustment[];
+  sales: number;
+}
+export interface RecommendedProductsResponse {
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  recommendedProducts: RecommendedProducts[];
+}
+
+export interface Adjustment {
+  promotionId: number;
+  lineDiscount: number;
+  promotionCode: string;
+  promotionType: string;
+  minQty: number;
+  freeQty: number;
+  discountConfigured: string;
+}
+export interface RecommendedProductsBody {
+  inventoryDays?: number;
+  multiplier?: number;
+  fulFillmentLocationId?: string;
+  divisionIds?: string[];
+  customerId: string;
+}
+
+export interface UpdateRecommendedProductRequest {
+  workspaceId: string;
+  body: {
+    sku: string;
+    quantity: number;
+    fulFillmentLocationId: string;
+    stock: number;
+    sales: number;
+  };
 }

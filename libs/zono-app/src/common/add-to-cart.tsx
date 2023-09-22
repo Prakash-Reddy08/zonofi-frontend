@@ -22,16 +22,16 @@ import { CartAction, ImportSourceEnum, InputKeyboardType } from '../types';
 
 interface AddToCartProps {
   selectedOrder: any;
-  fromCart?: boolean;
   defaultMOQ?: number;
   isDisabled?: boolean;
+  variant?: 'cart' | 'list' | 'details';
 }
 
 export const AddToCart: React.FC<AddToCartProps> = ({
   selectedOrder,
-  fromCart = false,
   defaultMOQ = 1,
   isDisabled = false,
+  variant = 'list',
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
@@ -49,7 +49,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         (line?.productVariantId === selectedOrderId ||
           line.product.sku === selectedOrderId ||
           line?.product?.productVariantId === selectedOrderId) &&
-        (fromCart
+        (variant === 'cart'
           ? line.orderLineId === selectedOrder?.orderLineId ||
             line.id === selectedOrder?.poFileLineId ||
             line.id === selectedOrder?.orderLineId
@@ -58,11 +58,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     setLoader(false);
     return {
       quantity: filteredProduct?.quantity || 0,
-      importSource: fromCart
-        ? filteredProduct?.modeOfOrder || ImportSourceEnum.MANUAL
-        : ImportSourceEnum.MANUAL,
+      importSource:
+        variant === 'cart'
+          ? filteredProduct?.modeOfOrder || ImportSourceEnum.MANUAL
+          : ImportSourceEnum.MANUAL,
     };
-  }, [fromCart, orderLines, selectedOrder]);
+  }, [variant, orderLines, selectedOrder]);
 
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
 
@@ -168,15 +169,85 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     [sendPostRequest, qtyMultiplier]
   );
 
+  const styles = {
+    deleteIcon:
+      variant === 'cart'
+        ? globalStyles.pB40
+        : variant === 'details' && globalStyles.flex40Percent,
+    addToCartButton:
+      variant === 'details'
+        ? { ...globalStyles.pV12, ...globalStyles.borderRd8 }
+        : { ...globalStyles.pV6, ...globalStyles.borderRd4 },
+    addToCartText:
+      variant === 'details'
+        ? globalStyles.poppinBold16
+        : globalStyles.poppinSemiBold14,
+    alignment:
+      variant === 'details'
+        ? globalStyles.flexRowAlCenterJcSpaceBetn
+        : globalStyles.flexRowAlCenter,
+  };
+
+  const DeleteButton = () => {
+    return (
+      <TouchableOpacity
+        onPress={() => changeQuantityToCart(CartAction.remove)}
+        style={[globalStyles.alignItemsCenter, styles.deleteIcon]}
+      >
+        <Icon
+          type="feather"
+          name="trash-2"
+          color={colors['lightTheme'].grey}
+          size={22}
+        />
+      </TouchableOpacity>
+    );
+  };
+
+  const QuantityButton = ({ type }) => {
+    return (
+      <TouchableOpacity
+        style={[
+          globalStyles.padding7,
+          globalStyles.borderRd3,
+          globalStyles.alignItemsCenter,
+          variant === 'details' && globalStyles.flex1,
+          {
+            backgroundColor: moqError
+              ? colors['lightTheme'].grey25Opacity
+              : colors['lightTheme'].crayolaBlue,
+          },
+        ]}
+        disabled={isLoading}
+        onPress={() =>
+          changeQuantityToCart(
+            type === 'minus' ? CartAction.delete : CartAction.add
+          )
+        }
+      >
+        <Icon
+          name={type}
+          type="antdesign"
+          color={
+            moqError ? colors['lightTheme'].grey : colors['lightTheme'].white
+          }
+          size={22}
+        />
+      </TouchableOpacity>
+    );
+  };
+
   return product.quantity === 0 ? (
     loader ? (
-      <ActivityIndicator color={colors['lightTheme'].grey} size={20} />
+      <ActivityIndicator
+        color={colors['lightTheme'].grey}
+        size={variant === 'details' ? 40 : 20}
+      />
     ) : (
       <TouchableOpacity
         style={[
           globalStyles.pH12,
-          globalStyles.pV6,
-          globalStyles.borderRd4,
+          styles.addToCartButton,
           { backgroundColor: colors['lightTheme'].crayolaBlue },
         ]}
         onPress={() => sendPostRequest(minOrderQty)}
@@ -184,7 +255,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       >
         <Text
           style={[
-            globalStyles.poppinSemiBold14,
+            globalStyles.textAlignCenter,
+            styles.addToCartText,
             { color: colors['lightTheme'].textTertiary },
           ]}
         >
@@ -195,33 +267,22 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   ) : (
     <View
       style={
-        fromCart
-          ? globalStyles.flexColumnAlFlexEnd
-          : globalStyles.flexRowAlCenter
+        variant === 'cart' ? globalStyles.flexColumnAlFlexEnd : styles.alignment
       }
     >
-      {fromCart && (
-        <TouchableOpacity
-          onPress={() => changeQuantityToCart(CartAction.remove)}
-          style={[globalStyles.alignItemsCenter, globalStyles.pB40]}
-        >
-          <Icon
-            type="feather"
-            name="trash-2"
-            color={colors['lightTheme'].grey}
-            size={22}
-          />
-        </TouchableOpacity>
-      )}
-      <View style={[globalStyles.flexRowAlCenter]}>
+      {variant === 'cart' && <DeleteButton />}
+      <View
+        style={[styles.alignment, variant === 'details' && globalStyles.flex1]}
+      >
         {isLoading && (
           <ActivityIndicator color={colors['lightTheme'].grey} size={20} />
         )}
         <View
           style={[
-            globalStyles.flexRowAlCenter,
+            styles.alignment,
             globalStyles.borderRd4,
             globalStyles.borderSolid,
+            variant === 'details' && globalStyles.flex1,
             {
               borderColor: moqError
                 ? colors['lightTheme'].red
@@ -229,31 +290,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             },
           ]}
         >
-          <TouchableOpacity
+          <QuantityButton type={'minus'} />
+          <View
             style={[
-              globalStyles.padding7,
-              globalStyles.borderRd3,
-              {
-                backgroundColor: moqError
-                  ? colors['lightTheme'].grey25Opacity
-                  : colors['lightTheme'].crayolaBlue,
-              },
+              globalStyles.pH13,
+              variant === 'details' && globalStyles.flex1,
             ]}
-            disabled={isLoading}
-            onPress={() => changeQuantityToCart(CartAction.delete)}
           >
-            <Icon
-              name="minus"
-              type="antdesign"
-              color={
-                moqError
-                  ? colors['lightTheme'].grey
-                  : colors['lightTheme'].white
-              }
-              size={22}
-            />
-          </TouchableOpacity>
-          <View style={[globalStyles.pH13]}>
             <TextInput
               onChangeText={(value) => {
                 setIsEdit(true);
@@ -264,6 +307,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               style={[
                 globalStyles.poppinBold14,
                 globalStyles.padding0,
+                globalStyles.textAlignCenter,
                 {
                   color: isLoading
                     ? colors['lightTheme'].grey
@@ -277,39 +321,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               keyboardType={InputKeyboardType.NUMBER}
             />
           </View>
-          <TouchableOpacity
-            style={[
-              globalStyles.padding7,
-              globalStyles.borderRd3,
-              {
-                backgroundColor: colors['lightTheme'].crayolaBlue,
-              },
-            ]}
-            disabled={isLoading}
-            onPress={() => changeQuantityToCart(CartAction.add)}
-          >
-            <Icon
-              name="plus"
-              type="antdesign"
-              color={colors['lightTheme'].white}
-              size={22}
-            />
-          </TouchableOpacity>
+          <QuantityButton type={'plus'} />
         </View>
       </View>
-      {!fromCart && (
-        <TouchableOpacity
-          onPress={() => changeQuantityToCart(CartAction.remove)}
-          style={[globalStyles.alignItemsCenter]}
-        >
-          <Icon
-            type="feather"
-            name="trash-2"
-            color={colors['lightTheme'].grey}
-            size={22}
-          />
-        </TouchableOpacity>
-      )}
+      {variant !== 'cart' && <DeleteButton />}
     </View>
   );
 };
