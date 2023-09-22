@@ -48,11 +48,12 @@ import {
   ProductDetailsDrawer,
   OrdersDetailsSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
+  ToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
@@ -81,10 +82,13 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [toast, setToast] = useState(false);
+  const [reorderFailToast, setReorderFailToast] = useState(false);
   const path = location?.pathname?.split('/');
   const orderId = Number(path[path.length - 1]);
+
+  const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
   const [sortDirection, setSortDirection] = useState('DESC');
 
@@ -290,7 +294,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [downloadOrderDetails, downloadOrderDetailsResponse] =
     useLazyDownloadOrderDetailsQuery();
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (downloadOrderDetailsResponse?.status === 'fulfilled') {
       const blob = new Blob([downloadOrderDetailsResponse?.data], {
         type: 'text/csv',
@@ -360,18 +364,38 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (
       addToCartAPIResponse?.isSuccess &&
-      !addToCartAPIResponse?.isUninitialized &&
-      addToCartAPIResponse?.data?.errors.length === 0
+      !addToCartAPIResponse?.isUninitialized
     ) {
-      setToast(true);
+      if (addToCartAPIResponse?.data?.orders.length !== 0) {
+        setToast(true);
+      }
+      if (addToCartAPIResponse?.data?.errors.length !== 0) {
+        let failedProducts = [];
+        addToCartAPIResponse?.data?.errors?.forEach((error) => {
+          let errStatus = error.msg;
+          let pvId = error.productVariantId;
+          let product = response?.data?.lines?.find((line) => {
+            return line?.productVariant?.id === Number(pvId);
+          });
+          failedProducts.push({
+            name: product?.productVariant?.translations[0].name,
+            status: errStatus,
+          });
+        });
+        setReorderFailProducts(failedProducts);
+        setReorderFailToast(true);
+      }
     }
   }, [addToCartAPIResponse]);
 
   useEffect(() => {
-    if (toast) {
-      setTimeout(() => setToast(false), 5000);
+    if (toast || reorderFailToast) {
+      setTimeout(() => {
+        setToast(false);
+        setReorderFailToast(false);
+      }, 5000);
     }
-  }, [toast]);
+  }, [toast, reorderFailToast]);
 
   useEffect(() => {
     dispatch(
@@ -381,6 +405,27 @@ export const OrderDetailsScreen: React.FC = () => {
       })
     );
   }, [response]);
+
+  const reorderFailList = () => {
+    return (
+      <View style={{ height: 80, overflow: 'scroll' }}>
+        {reorderFailProducts?.map((item, index) => {
+          return (
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                color: '#808285',
+                fontSize: 13,
+                marginBottom: 2,
+              }}
+            >
+              {index + 1}. {item?.name} - {item?.status}
+            </Text>
+          );
+        })}
+      </View>
+    );
+  };
 
   return (
     <LinearGradient
@@ -410,11 +455,26 @@ export const OrderDetailsScreen: React.FC = () => {
         open={toast}
         setToast={() => setToast(false)}
         onButtonClick={() => dispatch(toggleCartModal())}
-        title={'Re-ordered products are moved to Cart!'}
+        title={`Re-ordered ${
+          addToCartAPIResponse?.data?.orders[0]?.orderLine?.length ?? ''
+        } products are moved to Cart!`}
         description={`Your re-ordered items have been successfully added to your cart.
         Review and proceed with check out to place the order.`}
         buttonText={'Review Cart'}
         showButton={true}
+      />
+      <Toast
+        open={reorderFailToast}
+        setToast={() => setReorderFailToast(false)}
+        onButtonClick={() => {}}
+        title={
+          reorderFailProducts?.length + " products can't be added to Cart!"
+        }
+        description={`Below are the list are products not added to cart.`}
+        buttonText={''}
+        showButton={false}
+        toastType={ToastType.ERROR}
+        extraComponents={reorderFailList()}
       />
       <OrderDetailsSummary
         summary={response?.data}
