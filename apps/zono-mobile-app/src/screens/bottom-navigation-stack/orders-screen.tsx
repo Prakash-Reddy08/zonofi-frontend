@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import { ActivityIndicator, View } from 'react-native';
 import {
@@ -42,6 +42,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
+import { useFocusEffect } from '@react-navigation/native';
 
 const SLIDER_MARGIN = 60;
 const SLIDER_HEIGHT = 32;
@@ -102,93 +103,104 @@ export const OrdersScreen: React.FC<
     bottomSheetModalRef.current?.present();
   }, []);
 
-  useEffect(() => {
-    if (selectedTab === 0) {
-      fetchOrders({
-        params: {
-          customerWorkspaceId: selectedPrincipal.workspaceId,
-          workspaceId: selectedPrincipal.principalWorkspaceId,
-        },
-        body: {
-          workspaceId: selectedPrincipal.principalWorkspaceId,
-          customerId: selectedPrincipal.inviteId,
-          pageNo: pageNo.orders,
-          pageSize: pageSize,
-          sortBy: sortField.field,
-          sortDirection: sortField.direction,
-          includeSummary: true,
-          includeInvoice: true,
-          includeProductInfo: true,
-          includeCFA: true,
-          includeDivision: true,
-          includeStatus: true,
-          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
-          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
-          filterModel: {
-            divisionIds: getSelectedFilterIds(
-              appliedFilters,
-              ListInputItemOptions.divisions
+  useFocusEffect(
+    useCallback(() => {
+      if (selectedTab === 0) {
+        fetchOrders({
+          params: {
+            customerWorkspaceId: selectedPrincipal.workspaceId,
+            workspaceId: selectedPrincipal.principalWorkspaceId,
+          },
+          body: {
+            workspaceId: selectedPrincipal.principalWorkspaceId,
+            customerId: selectedPrincipal.inviteId,
+            pageNo: pageNo.orders,
+            pageSize: pageSize,
+            sortBy: sortField.field,
+            sortDirection: sortField.direction,
+            includeSummary: true,
+            includeInvoice: true,
+            includeProductInfo: true,
+            includeCFA: true,
+            includeDivision: true,
+            includeStatus: true,
+            startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+              'YYYY-MM-DD'
             ),
-            cfaIds: getSelectedFilterIds(
-              appliedFilters,
-              ListInputItemOptions.cfa
+            endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+              'YYYY-MM-DD'
             ),
-            status: getSelectedFilterIds(
+            filterModel: {
+              divisionIds: getSelectedFilterIds(
+                appliedFilters,
+                ListInputItemOptions.divisions
+              ),
+              cfaIds: getSelectedFilterIds(
+                appliedFilters,
+                ListInputItemOptions.cfa
+              ),
+              status: getSelectedFilterIds(
+                appliedFilters,
+                ListInputItemOptions.orderStatus
+              ),
+            },
+            searchKeyword: searchTerm,
+          },
+          dispatchFilters:
+            Object.keys(appliedFilters)?.length === 0 ? true : false,
+        });
+      } else {
+        fetchPo({
+          workspaceId: selectedPrincipal?.principalWorkspaceId,
+          body: {
+            customerId: selectedPrincipal?.inviteId,
+            pageNo: pageNo.trackPo,
+            pageSize: pageSize,
+            sortDirection: sortField.direction,
+            sortBy: sortField.field,
+            includeSummary: true,
+            searchKey: searchTerm,
+            startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+              'YYYY-MM-DD'
+            ),
+            endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+              'YYYY-MM-DD'
+            ),
+            orderStates: getSelectedFilterIds(
               appliedFilters,
               ListInputItemOptions.orderStatus
             ),
+            filterParams: [
+              ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
+              ...getSelectedFilterIds(
+                appliedFilters,
+                ListInputItemOptions.divisions
+              ),
+            ],
           },
-          searchKeyword: searchTerm,
-        },
-        dispatchFilters:
-          Object.keys(appliedFilters)?.length === 0 ? true : false,
-      });
-    } else {
-      fetchPo({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
-        body: {
-          customerId: selectedPrincipal?.inviteId,
-          pageNo: pageNo.trackPo,
-          pageSize: pageSize,
-          sortDirection: sortField.direction,
-          sortBy: sortField.field,
-          includeSummary: true,
-          searchKey: searchTerm,
-          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
-          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
-          orderStates: getSelectedFilterIds(
-            appliedFilters,
-            ListInputItemOptions.orderStatus
-          ),
-          filterParams: [
-            ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
-            ...getSelectedFilterIds(
-              appliedFilters,
-              ListInputItemOptions.divisions
-            ),
-          ],
-        },
-        dispatchFilters:
-          Object.keys(appliedFilters)?.length === 0 ? true : false,
-      });
-    }
-  }, [
-    selectedTab,
-    appliedFilters,
-    selectedPrincipal,
-    pageNo,
-    searchTerm,
-    sortField,
-    dateSelectionRange,
-  ]);
+          dispatchFilters:
+            Object.keys(appliedFilters)?.length === 0 ? true : false,
+        });
+      }
+    }, [
+      selectedTab,
+      appliedFilters,
+      selectedPrincipal,
+      pageNo,
+      searchTerm,
+      sortField,
+      dateSelectionRange,
+    ])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+        dispatch(updateSearchKey(''));
+      };
+    }, [])
+  );
 
   const handleEndReached = (selectedTab: number) => {
     if (selectedTab === 0) {

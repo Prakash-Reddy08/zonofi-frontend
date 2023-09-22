@@ -13,6 +13,7 @@ import {
   ListInputItemOptions,
   OrderInformationDetailsCard,
   OrderedProductsListItem,
+  RNSmartFilter,
   SearchModal,
   Strings,
   SvgStepperElement,
@@ -25,11 +26,12 @@ import {
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { BlurView } from '@react-native-community/blur';
 import {
+  clearAppliedFilter,
   dispatch,
   getAppliedFilters,
   getSearchKey,
@@ -39,6 +41,7 @@ import {
   useGetOrderDetailsMutation,
   useLazyDownloadOrderDetailsQuery,
 } from '@zonofi/seller-rtk-store';
+import { useFocusEffect } from '@react-navigation/native';
 
 const svgPaths = [
   {
@@ -95,6 +98,7 @@ export const OrderDetailsScreen: React.FC<
 
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const filterModalRef = React.useRef<BottomSheetModal>(null);
   const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
   const searchModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -119,6 +123,11 @@ export const OrderDetailsScreen: React.FC<
   const hideInvoiceDownloadModal = React.useCallback(() => {
     downloadInvoiceModalRef?.current?.close();
   }, []);
+
+  const showFilterModal = React.useCallback(() => {
+    filterModalRef.current?.present();
+  }, []);
+
   const showSearchModal = () => {
     searchModalRef?.current?.present();
   };
@@ -163,44 +172,55 @@ export const OrderDetailsScreen: React.FC<
   const [sortBy, setSortBy] = useState('pts');
   const [sortDirection, setSortDirection] = useState('DESC');
 
-  useEffect(() => {
-    const selectedScheme = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.scheme
-    )[0];
-    const selectedInvoice = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.invoice
-    )[0];
-    const divisionIds = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.divisions
-    );
+  useFocusEffect(
+    useCallback(() => {
+      const selectedScheme = getSelectedFilterIds(
+        appliedFilters,
+        ListInputItemOptions.scheme
+      )[0];
+      const selectedInvoice = getSelectedFilterIds(
+        appliedFilters,
+        ListInputItemOptions.invoice
+      )[0];
+      const divisionIds = getSelectedFilterIds(
+        appliedFilters,
+        ListInputItemOptions.divisions
+      );
 
-    const filter = {
-      ...(selectedScheme ? { scheme: selectedScheme } : {}),
-      ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
-      divisionIds,
-    };
+      const filter = {
+        ...(selectedScheme ? { scheme: selectedScheme } : {}),
+        ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
+        divisionIds,
+      };
 
-    const body = {
-      filter,
-      includeInvoice: true,
-      includeTax: true,
-      includeCustomer: cfaView,
-      includePromotions: true,
-      sortBy,
-      sortDirection,
-      customerId: selectedPrincipal?.inviteId,
-    };
+      const body = {
+        filter,
+        includeInvoice: true,
+        includeTax: true,
+        includeCustomer: cfaView,
+        includePromotions: true,
+        sortBy,
+        sortDirection,
+        customerId: selectedPrincipal?.inviteId,
+      };
 
-    fetch({
-      workspaceId,
-      orderId,
-      dispatchFilters: Object.keys(appliedFilters).length === 0,
-      body,
-    });
-  }, [selectedPrincipal, appliedFilters, orderId]);
+      fetch({
+        workspaceId,
+        orderId,
+        dispatchFilters: Object.keys(appliedFilters).length === 0,
+        body,
+      });
+    }, [selectedPrincipal, appliedFilters, orderId])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+        dispatch(updateSearchKey(''));
+      };
+    }, [])
+  );
 
   const initialSearchData = useMemo(() => {
     return response?.data?.lines?.map((line) => {
@@ -272,7 +292,7 @@ export const OrderDetailsScreen: React.FC<
                   color={colors['lightTheme'].grey}
                 />
               </TouchableOpacity>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={showFilterModal}>
                 <Icon
                   name="sliders"
                   type="font-awesome"
@@ -396,6 +416,14 @@ export const OrderDetailsScreen: React.FC<
             invoicedItems={item?.invoiceLineSummary?.totalQty}
           />
         ))}
+      />
+      <RNSmartFilter
+        ref={filterModalRef}
+        listInputItemOptions={[
+          ListInputItemOptions.divisions,
+          ListInputItemOptions.invoice,
+          ListInputItemOptions.scheme,
+        ]}
       />
     </ScrollView>
   );

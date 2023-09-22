@@ -1,32 +1,43 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ReturnStackNavProps } from '../../navigation';
 import { ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import {
   IconButtonGroup,
+  RNSmartFilter,
   ReturnBatchItem,
   ReturnDetailsSummary,
+  SearchModal,
   Strings,
   colors,
   globalStyles,
+  useGetSearchedData,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  ListInputItemOptions,
+  clearAppliedFilter,
+  dispatch,
   getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
+  updateSearchKey,
   useAppSelector,
   useGetReturnDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const ReturnDetailsScreen: React.FC<
   ReturnStackNavProps<'ReturnDetailsScreen'>
 > = ({ route }) => {
   const returnId = route.params?.id;
+  const searchKey = useAppSelector(getSearchKey);
 
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const searchModalRef = React.useRef<BottomSheetModal>(null);
+  const filterModalRef = React.useRef<BottomSheetModal>(null);
 
   // variables
   const snapPoints = React.useMemo(() => ['50%', '90%'], []);
@@ -40,6 +51,16 @@ export const ReturnDetailsScreen: React.FC<
   }, []);
   const handleSheetChanges = React.useCallback((index: number) => {
     console.log('handleSheetChanges', index);
+  }, []);
+
+  const showSearchModal = () => {
+    searchModalRef?.current?.present();
+  };
+  const hideSearchModal = () => {
+    searchModalRef?.current?.dismiss();
+  };
+  const showFilterModal = React.useCallback(() => {
+    filterModalRef.current?.present();
   }, []);
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -71,9 +92,35 @@ export const ReturnDetailsScreen: React.FC<
     }
   };
 
-  useEffect(() => {
-    getReturnDetails();
-  }, [selectedPrincipal, returnId, sortBy, sortDirection]);
+  useFocusEffect(
+    useCallback(() => {
+      getReturnDetails();
+    }, [selectedPrincipal, returnId, sortBy, sortDirection])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+        dispatch(updateSearchKey(''));
+      };
+    }, [])
+  );
+
+  const initialSearchData = useMemo(() => {
+    return response?.data?.lines?.map((line) => {
+      return {
+        ...line,
+        matchKeys: [
+          line?.productVariant?.sku,
+          line?.productVariant?.name,
+          line?.batchNumber,
+        ],
+      };
+    });
+  }, [response?.data?.lines]);
+
+  const { searchedData } = useGetSearchedData(initialSearchData, searchKey);
 
   return (
     <ScrollView
@@ -104,7 +151,10 @@ export const ReturnDetailsScreen: React.FC<
             {Strings.RETURN_BATCHES}
           </Text>
           <View style={[globalStyles.flexRowAlCenter]}>
-            <TouchableOpacity style={[globalStyles.mR12]}>
+            <TouchableOpacity
+              style={[globalStyles.mR12]}
+              onPress={showSearchModal}
+            >
               <Icon
                 type="evilicon"
                 name="search"
@@ -112,7 +162,7 @@ export const ReturnDetailsScreen: React.FC<
                 color={colors['lightTheme'].grey}
               />
             </TouchableOpacity>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={showFilterModal}>
               <Icon
                 name="sliders"
                 type="font-awesome"
@@ -127,6 +177,25 @@ export const ReturnDetailsScreen: React.FC<
           <ReturnBatchItem item={item} />
         ))}
       </View>
+      <SearchModal
+        ref={searchModalRef}
+        onSearchClose={() => {
+          hideSearchModal();
+          dispatch(updateSearchKey(''));
+        }}
+        searchPlaceholder={Strings.SEARCH_SKU_PROD_TITLE}
+        searchList={searchedData?.map((item) => (
+          <ReturnBatchItem item={item} />
+        ))}
+      />
+      <RNSmartFilter
+        ref={filterModalRef}
+        listInputItemOptions={[
+          ListInputItemOptions.batchCategory,
+          ListInputItemOptions.returnType,
+          ListInputItemOptions.returnLineStatus,
+        ]}
+      />
     </ScrollView>
   );
 };

@@ -9,6 +9,7 @@ import {
   ListInputItemOptions,
   OrderLedgerDetails,
   PoLinesList,
+  RNSmartFilter,
   SearchBar,
   Strings,
   colors,
@@ -18,9 +19,10 @@ import {
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import {
+  clearAppliedFilter,
   dispatch,
   getAppliedFilters,
   getSearchKey,
@@ -30,6 +32,8 @@ import {
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { useFocusEffect } from '@react-navigation/native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const TrackPODetailsScreen: React.FC<
   OrderStackNavProps<'TrackPODetailsScreen'>
@@ -44,6 +48,8 @@ export const TrackPODetailsScreen: React.FC<
   const workspaceId = selectedPrincipal?.principalWorkspaceId;
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('pts');
+
+  const filterModalRef = React.useRef<BottomSheetModal>(null);
 
   const initialSearchData = useMemo(() => {
     return response?.data?.lines?.map((line) => {
@@ -61,49 +67,64 @@ export const TrackPODetailsScreen: React.FC<
 
   const { searchedData } = useGetSearchedData(initialSearchData, searchKey);
 
-  useEffect(() => {
-    if (workspaceId && poFileId) {
-      fetch({
-        workspaceId,
-        body: {
-          pofileId: poFileId,
-          includeInvoice: true,
-          includePromotion: true,
-          includeTax: true,
-          filter: {
-            divisionIds: getSelectedFilterIds(
-              appliedFilters,
-              ListInputItemOptions.divisions
-            ),
-            status: getSelectedFilterIds(
-              appliedFilters,
-              ListInputItemOptions.orderStatus
-            ),
-            scheme:
-              getSelectedFilterIds(
+  useFocusEffect(
+    useCallback(() => {
+      if (workspaceId && poFileId) {
+        fetch({
+          workspaceId,
+          body: {
+            pofileId: poFileId,
+            includeInvoice: true,
+            includePromotion: true,
+            includeTax: true,
+            filter: {
+              divisionIds: getSelectedFilterIds(
                 appliedFilters,
-                ListInputItemOptions.scheme
-              )?.[0] ?? '',
-            invoice:
-              getSelectedFilterIds(
+                ListInputItemOptions.divisions
+              ),
+              status: getSelectedFilterIds(
                 appliedFilters,
-                ListInputItemOptions.invoice
-              )?.[0] ?? '',
+                ListInputItemOptions.orderStatus
+              ),
+              scheme:
+                getSelectedFilterIds(
+                  appliedFilters,
+                  ListInputItemOptions.scheme
+                )?.[0] ?? '',
+              invoice:
+                getSelectedFilterIds(
+                  appliedFilters,
+                  ListInputItemOptions.invoice
+                )?.[0] ?? '',
+            },
+            sortBy,
+            sortDirection,
           },
-          sortBy,
-          sortDirection,
-        },
-        dispatchFilters: Object.keys(appliedFilters)?.length === 0,
-      });
-    }
-  }, [
-    workspaceId,
-    poFileId,
-    sortDirection,
-    sortBy,
-    appliedFilters,
-    sortDirection,
-  ]);
+          dispatchFilters: Object.keys(appliedFilters)?.length === 0,
+        });
+      }
+    }, [
+      workspaceId,
+      poFileId,
+      sortDirection,
+      sortBy,
+      appliedFilters,
+      sortDirection,
+    ])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+        dispatch(updateSearchKey(''));
+      };
+    }, [])
+  );
+
+  const showFilterModal = React.useCallback(() => {
+    filterModalRef.current?.present();
+  }, []);
 
   return (
     <View style={[globalStyles.flex1]}>
@@ -259,7 +280,7 @@ export const TrackPODetailsScreen: React.FC<
                   color={colors['lightTheme'].grey}
                 />
               </TouchableOpacity>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={showFilterModal}>
                 <Icon
                   name="sliders"
                   type="font-awesome"
@@ -336,6 +357,15 @@ export const TrackPODetailsScreen: React.FC<
           </ScrollView>
         </Animated.View>
       )}
+      <RNSmartFilter
+        ref={filterModalRef}
+        listInputItemOptions={[
+          ListInputItemOptions.divisions,
+          ListInputItemOptions.orderStatus,
+          ListInputItemOptions.invoice,
+          ListInputItemOptions.scheme,
+        ]}
+      />
     </View>
   );
 };

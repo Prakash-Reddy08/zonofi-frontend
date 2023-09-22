@@ -78,6 +78,24 @@ export const useSmartFilter = () => {
         { id: 'OverStock', value: 'Over Stock', eitherOr: true },
         { id: 'Available', value: 'Available', eitherOr: true },
       ],
+      [ListInputItemOptions.invoice]: [
+        { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
+        {
+          id: 'notInvoiced',
+          value: 'Not Invoiced',
+          selected: false,
+          eitherOr: true,
+        },
+      ],
+      [ListInputItemOptions.scheme]: [
+        { id: 'Applied', value: 'Applied', selected: false, eitherOr: true },
+        {
+          id: 'NotApplied',
+          value: 'Not Applied',
+          selected: false,
+          eitherOr: true,
+        },
+      ],
     };
 
     listInputItemOptions?.forEach((option) => {

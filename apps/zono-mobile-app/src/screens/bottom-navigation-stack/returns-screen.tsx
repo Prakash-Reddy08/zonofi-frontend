@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import { Text, TouchableOpacity, View } from 'react-native';
 import {
@@ -25,9 +25,12 @@ import { FlatList } from 'react-native';
 import {
   ListInputItemOptions,
   ReturnOrder,
+  clearAppliedFilter,
+  dispatch,
   getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
+  updateSearchKey,
   useAppSelector,
   useGetReturnsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -35,6 +38,7 @@ import moment from 'moment';
 import _ from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useFocusEffect } from '@react-navigation/native';
 
 const ICON_SIZE = 28;
 export const ReturnsScreen: React.FC<
@@ -53,7 +57,7 @@ export const ReturnsScreen: React.FC<
     direction: SortDirection;
   }>({
     field: 'date',
-    direction: SortDirection.ASCENDING,
+    direction: SortDirection.DESCENDING,
   });
 
   const [dateSelectionRange, setDateSelectionRange] = useState({
@@ -86,70 +90,81 @@ export const ReturnsScreen: React.FC<
     }
   }, [selectedPrincipal, appliedFilters, dateSelectionRange, searchTerm]);
 
-  useEffect(() => {
-    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-    const getSelectedValues = (key) =>
-      getSelectedFilterValues(appliedFilters, key);
+  useFocusEffect(
+    useCallback(() => {
+      const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+      const getSelectedValues = (key) =>
+        getSelectedFilterValues(appliedFilters, key);
 
-    const handleSearchAndReturns = () => {
-      const selectedImportSources = getSelectedValues(
-        ListInputItemOptions.returnType
-      );
-      const selectedCfa = getSelectedIds(ListInputItemOptions.cfa);
-      const selectedStatus = getSelectedValues(
-        ListInputItemOptions.returnStatus
-      );
+      const handleSearchAndReturns = () => {
+        const selectedImportSources = getSelectedValues(
+          ListInputItemOptions.returnType
+        );
+        const selectedCfa = getSelectedIds(ListInputItemOptions.cfa);
+        const selectedStatus = getSelectedValues(
+          ListInputItemOptions.returnStatus
+        );
 
-      const filters = {
-        ...(selectedImportSources.length > 0
-          ? { importSources: selectedImportSources }
-          : {}),
-        ...(selectedCfa.length > 0 ? { cfaIds: selectedCfa } : {}),
-        ...(selectedStatus.length > 0 ? { status: selectedStatus } : {}),
+        const filters = {
+          ...(selectedImportSources.length > 0
+            ? { importSources: selectedImportSources }
+            : {}),
+          ...(selectedCfa.length > 0 ? { cfaIds: selectedCfa } : {}),
+          ...(selectedStatus.length > 0 ? { status: selectedStatus } : {}),
+        };
+
+        const body = {
+          includeProduct: false,
+          includeSummary: true,
+          includeImportSources: true,
+          includeStatus: true,
+          includecfaIds: true,
+          pageNo: page,
+          pageSize: 20,
+          searchKeyword: searchTerm,
+          sortBy: sortField?.field,
+          sortDirection: sortField?.direction,
+          customerId: selectedPrincipal.inviteId,
+          userType: cfaView ? 'CFA' : customerView ? 'C' : '',
+          filters: filters,
+          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+            'YYYY-MM-DD'
+          ),
+        };
+        if (searchTerm.length === 0 || searchTerm.length > 2) {
+          fetch({
+            workSpaceId: selectedPrincipal.principalWorkspaceId,
+            body: body,
+            dispatchFilters: Object.keys(appliedFilters)?.length === 0,
+          });
+        }
       };
 
-      const body = {
-        includeProduct: false,
-        includeSummary: true,
-        includeImportSources: true,
-        includeStatus: true,
-        includecfaIds: true,
-        pageNo: page,
-        pageSize: 20,
-        searchKeyword: searchTerm,
-        sortBy: sortField?.field,
-        sortDirection: sortField?.direction,
-        customerId: selectedPrincipal.inviteId,
-        userType: cfaView ? 'CFA' : customerView ? 'C' : '',
-        filters: filters,
-        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
-      };
-      if (searchTerm.length === 0 || searchTerm.length > 2) {
-        fetch({
-          workSpaceId: selectedPrincipal.principalWorkspaceId,
-          body: body,
-          dispatchFilters: Object.keys(appliedFilters)?.length === 0,
-        });
+      if (!stopFetching) {
+        handleSearchAndReturns();
       }
-    };
+    }, [
+      sortField,
+      page,
+      searchTerm,
+      selectedPrincipal,
+      dateSelectionRange,
+      appliedFilters,
+      cfaView,
+    ])
+  );
 
-    if (!stopFetching) {
-      handleSearchAndReturns();
-    }
-  }, [
-    sortField,
-    page,
-    searchTerm,
-    selectedPrincipal,
-    dateSelectionRange,
-    appliedFilters,
-    cfaView,
-  ]);
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+        dispatch(updateSearchKey(''));
+      };
+    }, [])
+  );
 
   useEffect(() => {
     if (response.isSuccess) {
