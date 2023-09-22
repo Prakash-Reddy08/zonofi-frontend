@@ -748,6 +748,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         setLRError={setLRError}
       />
       <ReturnDetailsSummary
+        debitNote={returnDetails?.customerRefInvoiceNumber}
         isEdit={isEdit}
         status={returnDetails?.status || 'DRAFT'}
         createdByName={returnDetails?.createdByName || 'You'}
