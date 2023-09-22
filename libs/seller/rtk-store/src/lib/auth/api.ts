@@ -85,6 +85,15 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    getUserV2: build.query<User, any>({
+      query: (args) => {
+        return {
+          url: 'users/me/v2',
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
     getUserPermissions: build.mutation<
       UserPermissionsResponse[],
       UserPermissionsRequest
@@ -180,6 +189,7 @@ export const {
   useVerifyOTPPrincipalInviteMutation,
   useUpdateFCMTokenMutation,
   useLazyGetUserQuery,
+  useLazyGetUserV2Query,
   useGetUserQuery,
   useLoginOnBehalfMutation,
   useUpdateUserMutation,
