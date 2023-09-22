@@ -9,6 +9,7 @@ import {
 import {
   SVGS,
   Strings,
+  TabBar,
   ZONOAPPROUTES,
   colors,
   globalStyles,
@@ -17,19 +18,27 @@ import { PrincipalSideBarStack } from './principal-sidebar-stack';
 import { StyleSheet } from 'react-native';
 import {
   getActivePOOrderLines,
+  getBottomTabBarHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import React from 'react';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type TabProps = {};
 
 export const BottomNavigationStack: React.FC<TabProps> = () => {
   const cartCount = useAppSelector(getActivePOOrderLines)?.length;
-
+  const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
+  const bottomInsets = React.useMemo(
+    () => bottomTabBarHeight,
+    [bottomTabBarHeight]
+  );
   return (
     <Tab.Navigator
+      tabBar={(props) => <TabBar bottomTabBarProps={props} />}
       screenOptions={{
         headerShown: false,
+
         tabBarActiveTintColor: colors['lightTheme'].secondary,
         tabBarInactiveTintColor: colors['lightTheme'].grey,
         tabBarStyle: [
@@ -45,6 +54,9 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
       <Tab.Screen
         name={ZONOAPPROUTES.PRINCIPAL_SIDEBAR_STACK}
         component={PrincipalSideBarStack}
+        initialParams={{
+          bottomInsets: bottomInsets,
+        }}
         options={{
           tabBarLabel: Strings.HOME,
           tabBarIcon: ({ focused }) => <SVGS.Home />,
@@ -53,6 +65,9 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
       <Tab.Screen
         name={ZONOAPPROUTES.CART_SCREEN}
         component={CartScreen}
+        initialParams={{
+          bottomInsets: bottomInsets,
+        }}
         options={{
           tabBarLabel: Strings.CART,
           tabBarIcon: ({ focused }) => <SVGS.Cart />,
@@ -70,6 +85,9 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
       <Tab.Screen
         name={ZONOAPPROUTES.ORDERS_SCREEN}
         component={OrdersScreen}
+        initialParams={{
+          bottomInsets: bottomInsets,
+        }}
         options={{
           tabBarLabel: Strings.ORDERS,
           tabBarIcon: ({ focused }) => <SVGS.Orders />,
@@ -78,6 +96,9 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
       <Tab.Screen
         name={ZONOAPPROUTES.RETURNS_SCREEN}
         component={ReturnsScreen}
+        initialParams={{
+          bottomInsets: bottomInsets,
+        }}
         options={{
           tabBarLabel: Strings.RETURNS,
           tabBarIcon: ({ focused }) => <SVGS.Returns />,

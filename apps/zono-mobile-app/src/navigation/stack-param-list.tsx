@@ -53,12 +53,22 @@ export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
  * @property MoreOptionsScreen - Represents the MoreOptions screen with no navigation parameters.
  */
 export type BottomNavigationStackParamList = {
-  PrincipalSideBarStack: undefined;
-  CartScreen: undefined;
-  OrdersScreen: undefined;
-  ReturnsScreen: undefined;
+  PrincipalSideBarStack: {
+    bottomInsets: number;
+  };
+  CartScreen: {
+    bottomInsets: number;
+  };
+  OrdersScreen: {
+    bottomInsets: number;
+  };
+  ReturnsScreen: {
+    bottomInsets: number;
+  };
   MoreOptionsScreen: undefined;
-  QuickLinksStack: undefined;
+  QuickLinksStack: {
+    bottomInsets: number;
+  };
 };
 
 /**

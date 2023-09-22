@@ -42,6 +42,7 @@ import {
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { useFocusEffect } from '@react-navigation/native';
 
 const SAFE_MARGINS = 24;
 const WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
@@ -51,7 +52,7 @@ enum VIEWS {
 }
 export const CartScreen: React.FC<
   BottomNavigationStackNavProps<'CartScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const x = useSharedValue(0);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
@@ -129,8 +130,13 @@ export const CartScreen: React.FC<
 
   React.useEffect(() => {
     getCartList();
-    showOrderDetailsCheckOutModal();
   }, [selectedPrincipal]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      showOrderDetailsCheckOutModal();
+    }, [])
+  );
 
   React.useEffect(() => {
     if (swap === VIEWS.MAIN) {
@@ -233,6 +239,9 @@ export const CartScreen: React.FC<
         globalStyles.flex1,
         {
           backgroundColor: colors['lightTheme'].tertiary,
+          marginBottom: route?.params?.bottomInsets
+            ? route.params.bottomInsets
+            : 0,
         },
       ]}
     >

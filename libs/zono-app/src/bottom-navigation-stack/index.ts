@@ -12,5 +12,6 @@ export * from './track-po-card';
 export * from './orders-screen-header';
 export * from './section-slider-all';
 export * from './feeds-modal';
+export * from './tab-bar';
 export * from './sales-bar-chart';
 export * from './products-pie-chart';

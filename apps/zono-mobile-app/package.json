@@ -79,7 +79,6 @@
     "react-native-confirmation-code-field": "*",
     "react-native-countdown-component": "*",
     "lottie-react-native": "*",
-    "rn-fetch-blob": "*",
     "react-native-blob-util": "*",
     "victory-native": "*"
   }
