@@ -66,7 +66,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                   fontSize: 16,
                   ...theme.fontConfig.regular,
                   color: theme.text.primary,
-                  width: '70%',
+                  width: '90%',
                   textAlign: 'center',
                 }}
               >
