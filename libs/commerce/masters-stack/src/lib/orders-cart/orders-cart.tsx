@@ -291,7 +291,7 @@ export const OrdersCart: React.FC = () => {
               minWidth={150}
               defaultMOQ={line?.product?.MOQ}
             />
-          ) : POFile && POFile?.freshdeskTicketId ? (
+          ) : POFile && POFile?.freshdeskTicketId && POFile.isMapped ? (
             <>
               <Text
                 style={{
