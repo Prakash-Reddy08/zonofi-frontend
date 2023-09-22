@@ -720,7 +720,7 @@ export interface PoListOrderRequest {
   includeOrderInvoices?: boolean;
   includeSummary?: boolean;
   searchKey?: string;
-  orderStates?: string[];
+  orderState?: string[];
   filterParams?: string[];
   startDate?: string;
   endDate?: string;

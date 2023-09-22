@@ -17,6 +17,8 @@ import {
   LoginLayout,
   SalesInvoicesLayout,
   AppsSubscriptionLayout,
+  LoginScreen,
+  OtpScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -62,6 +64,7 @@ const AppNavigator: React.FC = () => {
   const navigate = useNavigate();
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
@@ -145,6 +148,22 @@ const AppNavigator: React.FC = () => {
     }
   }, [token, userRoles]);
 
+  if (
+    !isAuthenticated &&
+    !(
+      location.pathname === ALL_ROUTES.LOGIN.path ||
+      location.pathname === ALL_ROUTES.OTP.path
+    )
+  ) {
+    return (
+      <Navigate
+        to={ALL_ROUTES.LOGIN.path}
+        replace
+        state={{ refUrl: location.pathname + location.search }}
+      />
+    );
+  }
+
   return (
     <>
       <FavIcon connectedPOD={connectedPOD.pod} />
@@ -175,79 +194,75 @@ const AppNavigator: React.FC = () => {
               <Route path={'/login'} element={<LoginLayout />} />
             )
           )}
-          <Route element={<RequireAuth />}>
-            {settingsRoutes.map((route) => (
-              <Route
-                key={route.value}
-                path={route.value}
-                element={<BaseLayout component={<route.element />} />}
-              />
-            ))}
-            {miscSellerAppRoutes.map((route) => (
-              <Route
-                key={route.value}
-                path={route.value}
-                element={<BaseLayout component={<route.element />} />}
-              />
-            ))}
-            {zonoMoneyRoutes.map((route) => (
-              <Route
-                key={route.value[0]}
-                path={getZonoMoneyRoute(route.value[0], route.value[1])}
-                element={
-                  <BaseLayout header={false} component={<route.element />} />
-                }
-              />
-            ))}
+          {/* <Route element={<RequireAuth />}> */}
+          {settingsRoutes.map((route) => (
+            <Route
+              key={route.value}
+              path={route.value}
+              element={<BaseLayout component={<route.element />} />}
+            />
+          ))}
+          {miscSellerAppRoutes.map((route) => (
+            <Route
+              key={route.value}
+              path={route.value}
+              element={<BaseLayout component={<route.element />} />}
+            />
+          ))}
+          {zonoMoneyRoutes.map((route) => (
+            <Route
+              key={route.value[0]}
+              path={getZonoMoneyRoute(route.value[0], route.value[1])}
+              element={
+                <BaseLayout header={false} component={<route.element />} />
+              }
+            />
+          ))}
 
-            {/* ZONO APP CASES */}
-            <Route
-              path={ALL_ROUTES.CLAIMS_LIST.path}
-              element={
-                <BaseLayout header={true} component={<ClaimsAppWebView />} />
-              }
-            />
+          {/* ZONO APP CASES */}
+          <Route
+            path={ALL_ROUTES.CLAIMS_LIST.path}
+            element={
+              <BaseLayout header={true} component={<ClaimsAppWebView />} />
+            }
+          />
 
-            <Route
-              path={
-                ALL_ROUTES.COMMERCE_BASE_ROUTE.path +
-                ALL_ROUTES.CHEQUE_BOOK.path
-              }
-              element={
-                <BaseLayout
-                  header={true}
-                  component={<ChequeBookPartyListLayout />}
-                />
-              }
-            />
-            <Route
-              path={ALL_ROUTES.ORDER_LIST.path}
-              element={
-                <BaseLayout header={true} component={<OrdersAppWebView />} />
-              }
-            />
-            <Route
-              path={ALL_ROUTES.INVOICES_LIST.path}
-              element={
-                <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-              }
-            />
-            <Route
-              path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
-              element={
-                <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-              }
-            />
-            <Route
-              path={ALL_ROUTES.INVOICES_LIST_CFA}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<SalesInvoicesLayout />}
-                />
-              }
-            />
-          </Route>
+          <Route
+            path={
+              ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.CHEQUE_BOOK.path
+            }
+            element={
+              <BaseLayout
+                header={true}
+                component={<ChequeBookPartyListLayout />}
+              />
+            }
+          />
+          <Route
+            path={ALL_ROUTES.ORDER_LIST.path}
+            element={
+              <BaseLayout header={true} component={<OrdersAppWebView />} />
+            }
+          />
+          <Route
+            path={ALL_ROUTES.INVOICES_LIST.path}
+            element={
+              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+            }
+          />
+          <Route
+            path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
+            element={
+              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+            }
+          />
+          <Route
+            path={ALL_ROUTES.INVOICES_LIST_CFA}
+            element={
+              <BaseLayout header={false} component={<SalesInvoicesLayout />} />
+            }
+          />
+          {/* </Route> */}
         </Routes>
       )}
       <OrdersCart />

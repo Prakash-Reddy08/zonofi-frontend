@@ -60,6 +60,8 @@ export type permissions =
   | '';
 
 export const ALL_ROUTES: any = {
+  LOGIN: { path: '/login' }, // Onboarding Route
+  OTP: { path: '/otp' }, // Onboarding Route
   HOME_PAGE: { path: '/admin/home', permissions: ['po_write'] },
   REPORTS_PAGE: { path: '/admin/reports', permissions: [] },
   SELECT_PRINCIPAL_PAGE: {
