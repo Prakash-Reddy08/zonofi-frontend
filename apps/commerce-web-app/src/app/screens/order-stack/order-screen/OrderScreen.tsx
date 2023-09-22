@@ -304,7 +304,7 @@ export const OrderScreen: React.FC = () => {
         endDate: moment(dateSelectionRange?.endDate?.toString()).format(
           'YYYY-MM-DD'
         ),
-        orderStates: getSelectedIds(ListInputItemOptions.orderStatus),
+        orderState: getSelectedIds(ListInputItemOptions.orderStatus),
         filterParams: [
           ...getSelectedIds(ListInputItemOptions.cfa),
           ...getSelectedIds(ListInputItemOptions.divisions),
