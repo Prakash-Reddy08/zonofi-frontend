@@ -11,7 +11,7 @@ export const cfaSchemeConfig: Record<
   schemeType: { name: 'Scheme Type', field: 'textWithImage' },
   pts: {
     name: 'PTS',
-    sortField: 'pts',
+    sortField: 'ProductPrice',
     alignment: 'flex-end',
   },
   minQty: {
@@ -21,12 +21,12 @@ export const cfaSchemeConfig: Record<
   },
   freeQty: {
     name: 'Free Qty',
-    sortField: 'qtyY',
+    sortField: 'freeQty',
     alignment: 'flex-end',
   },
   discount: {
     name: 'Discount',
-    sortField: 'discountPercentage',
+    sortField: 'discount',
     alignment: 'flex-end',
   },
 };
