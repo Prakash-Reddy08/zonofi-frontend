@@ -15,7 +15,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted, useReactTableCell } from '@zonofi/seller-utilities';
 import TeamMemberDetailsDrawer from './TeamMemberDetailsDrawer';
 import {
   TeamMember,
@@ -23,7 +23,6 @@ import {
   useAppSelector,
   useUpdateTeamMemberInviteMutation,
   UserType,
-  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import WarningModal from '../Settings/warningModal';
@@ -181,7 +180,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const userType = useGetLoggedInUserType();
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
-  const workspaceData = useAppSelector(getWorkspace);
+  const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
+    'team_member_write',
+  ]);
+
 
   React.useEffect(() => {
     if (toast) {
@@ -614,7 +616,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           </View>
         ) : (
           <View style={styles.container3}>
-            {workspaceData?.role !== 'member' ? (
+            {isUserAllowedToUpdateTeamMember ? (
               <TouchableOpacity
                 style={[
                   styles.buttonStyle,
@@ -761,7 +763,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             <View style={{ minWidth: 140 }}>
               {renderMemberStatus(item?.inviteStatus)}
             </View>
-            {workspaceData?.role !== 'member' &&
+            {isUserAllowedToUpdateTeamMember &&
               renderCustomPopup(item, item.userType === 'CFA')}
           </>
         ),
