@@ -5,6 +5,7 @@ import {
   useLazyGetDivisionsQuery,
   Division_,
   useAssignTeamMemberToDivisionMutation,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
 import SelectDropDown from '../Settings/selectDropDown';
@@ -40,6 +41,7 @@ export const Divisions: React.FC<DivisionsProps> = ({
   const [searchInput, setSearchInput] = useState('');
   const [divisionsList, setDivisionsList] = useState<string[]>([]);
   const [divisions_, setDivisions] = useState([]);
+  const workspaceData = useAppSelector(getWorkspace);
   const saveChanges = () => {
     assignTeamMember({
       teamMemberId,
@@ -188,20 +190,22 @@ export const Divisions: React.FC<DivisionsProps> = ({
           )}
         </View>
       </View>
-      <View style={styles.button}>
-        <Button
-          variant={'gradient'}
-          text={isEdit ? 'Save Changes' : 'Assign Divisions'}
-          onPress={() => {
-            !isEdit ? setIsEdit(true) : saveChanges();
-          }}
-          gradientColors={Object.values(theme.gradientButton)}
-          textStyle={[
-            styles.buttonText,
-            { fontFamily: theme.fontConfig.regular.fontFamily },
-          ]}
-        />
-      </View>
+      {workspaceData?.role !== 'member' && (
+        <View style={styles.button}>
+          <Button
+            variant={'gradient'}
+            text={isEdit ? 'Save Changes' : 'Assign Divisions'}
+            onPress={() => {
+              !isEdit ? setIsEdit(true) : saveChanges();
+            }}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              styles.buttonText,
+              { fontFamily: theme.fontConfig.regular.fontFamily },
+            ]}
+          />
+        </View>
+      )}
     </View>
   );
 };
