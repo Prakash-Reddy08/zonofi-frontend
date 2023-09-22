@@ -24,7 +24,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'PrincipalSideBarStack'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
@@ -77,6 +77,11 @@ export const HomeScreen: React.FC<
         colors['lightTheme'].secondary,
       ]}
       locations={[0, 0.4, 1]}
+      style={{
+        marginBottom: route?.params?.bottomInsets
+          ? route.params.bottomInsets
+          : 0,
+      }}
     >
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={[globalStyles.mT12]}>

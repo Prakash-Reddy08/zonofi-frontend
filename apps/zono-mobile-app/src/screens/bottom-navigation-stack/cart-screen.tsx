@@ -52,7 +52,7 @@ enum VIEWS {
 }
 export const CartScreen: React.FC<
   BottomNavigationStackNavProps<'CartScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const x = useSharedValue(0);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
@@ -239,6 +239,9 @@ export const CartScreen: React.FC<
         globalStyles.flex1,
         {
           backgroundColor: colors['lightTheme'].tertiary,
+          marginBottom: route?.params?.bottomInsets
+            ? route.params.bottomInsets
+            : 0,
         },
       ]}
     >

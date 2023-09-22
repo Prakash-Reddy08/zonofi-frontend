@@ -50,7 +50,7 @@ const BUTTON_WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
 
 export const OrdersScreen: React.FC<
   BottomNavigationStackNavProps<'OrdersScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const [fetchPo, poResponse] = useListPoOrdersMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -229,6 +229,9 @@ export const OrdersScreen: React.FC<
         globalStyles.flex1,
         {
           backgroundColor: colors['lightTheme'].tertiary,
+          marginBottom: route?.params?.bottomInsets
+            ? route.params.bottomInsets
+            : 0,
         },
       ]}
     >

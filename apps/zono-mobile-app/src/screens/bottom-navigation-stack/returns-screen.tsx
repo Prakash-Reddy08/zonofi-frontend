@@ -39,7 +39,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 const ICON_SIZE = 28;
 export const ReturnsScreen: React.FC<
   BottomNavigationStackNavProps<'ReturnsScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const [fetch, response] = useGetReturnsMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchTerm = useAppSelector(getSearchKey);
@@ -171,6 +171,9 @@ export const ReturnsScreen: React.FC<
         globalStyles.flex1,
         {
           backgroundColor: colors['lightTheme'].tertiary,
+          marginBottom: route?.params?.bottomInsets
+            ? route.params.bottomInsets
+            : 0,
         },
       ]}
     >

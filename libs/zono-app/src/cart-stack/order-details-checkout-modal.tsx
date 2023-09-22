@@ -4,11 +4,7 @@ import BottomSheet, {
 } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
 import { OrderDetailsAccordion } from './order-details-accordion';
-import {
-  PoSummary,
-  getBottomTabBarHeight,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { PoSummary } from '@zonofi/seller-rtk-store';
 import { StyleSheet } from 'react-native';
 import { colors } from '../styles';
 
@@ -21,11 +17,7 @@ interface OrderDetailsCheckoutModalProps {
 export const OrderDetailsCheckoutModal = forwardRef(
   (props: OrderDetailsCheckoutModalProps, ref: Ref<BottomSheet>) => {
     const { onPress, orderSummary, disableCheckout } = props;
-    const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
-    const bottomInsets = React.useMemo(
-      () => bottomTabBarHeight,
-      [bottomTabBarHeight]
-    );
+
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -43,7 +35,6 @@ export const OrderDetailsCheckoutModal = forwardRef(
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
         style={styles.shadowEffect}
-        bottomInset={bottomInsets}
       >
         <BottomSheetView onLayout={handleContentLayout}>
           <OrderDetailsAccordion
