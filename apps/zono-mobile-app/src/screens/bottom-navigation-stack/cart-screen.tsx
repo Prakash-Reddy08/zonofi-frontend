@@ -42,6 +42,7 @@ import {
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { useFocusEffect } from '@react-navigation/native';
 
 const SAFE_MARGINS = 24;
 const WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
@@ -129,8 +130,13 @@ export const CartScreen: React.FC<
 
   React.useEffect(() => {
     getCartList();
-    showOrderDetailsCheckOutModal();
   }, [selectedPrincipal]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      showOrderDetailsCheckOutModal();
+    }, [])
+  );
 
   React.useEffect(() => {
     if (swap === VIEWS.MAIN) {

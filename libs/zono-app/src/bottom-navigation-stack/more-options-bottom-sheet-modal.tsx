@@ -1,0 +1,103 @@
+import BottomSheet, {
+  BottomSheetBackdropProps,
+  BottomSheetView,
+  TouchableOpacity,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
+import React, { Ref, forwardRef } from 'react';
+import { globalStyles } from '../styles';
+import { BlurBackground } from '../common';
+import { Text, View } from 'react-native';
+import { SVGS } from '../assets';
+import { Strings } from '../constants';
+import {
+  getBottomTabBarHeight,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+
+interface MoreOptionBottomSheetModalProps {
+  onChange: (index: number) => void;
+  activeIndex: number;
+}
+
+const MoreOptionsTypes = {
+  INVOICES: Strings.INVOICES,
+  SETTINGS: Strings.SETTINGS,
+  MYACCOUNT: Strings.MY_ACC,
+  HELP: Strings.HELP,
+  RAISE_TICKET: Strings.RAISE_TICKET,
+};
+
+export const MoreOptionBottomSheetModal = forwardRef(
+  (props: MoreOptionBottomSheetModalProps, ref: Ref<BottomSheet>) => {
+    const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
+    const bottomInsets = React.useMemo(
+      () => bottomTabBarHeight,
+      [bottomTabBarHeight]
+    );
+    const { onChange, activeIndex } = props;
+    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const {
+      animatedHandleHeight,
+      animatedSnapPoints,
+      animatedContentHeight,
+      handleContentLayout,
+    } = useBottomSheetDynamicSnapPoints(snapPoints);
+
+    const Blur = React.useCallback(
+      (props: BottomSheetBackdropProps) => {
+        return activeIndex !== -1 && <BlurBackground />;
+      },
+      [activeIndex]
+    );
+
+    const moreOptionsConfig = Object.values(MoreOptionsTypes).map((val) => {
+      return {
+        icon: SVGS[val],
+        label: val.replace(/([A-Z])/g, ' $1').trim(),
+      };
+    });
+
+    return (
+      <BottomSheet
+        ref={ref}
+        index={-1}
+        snapPoints={animatedSnapPoints}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
+        style={[globalStyles.shadowEffect]}
+        bottomInset={bottomInsets}
+        onChange={onChange}
+        backdropComponent={Blur}
+        enablePanDownToClose
+      >
+        <BottomSheetView onLayout={handleContentLayout}>
+          <View style={[globalStyles.pB40, globalStyles.pT16]}>
+            <Text
+              style={[
+                globalStyles.poppinSemiBold14,
+                globalStyles.alignSelfCenter,
+                globalStyles.pB20,
+              ]}
+            >
+              {Strings.MORE_OPTIONS}
+            </Text>
+            <View style={[globalStyles.flexRowAlCenterJcSpaceAr]}>
+              {moreOptionsConfig.map((val) => (
+                <TouchableOpacity
+                  style={[
+                    globalStyles.alignItemsCenter,
+                    globalStyles.justifyContentCenter,
+                  ]}
+                >
+                  {<val.icon />}
+                  <Text style={[globalStyles.poppinMedium10]}>{val.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        </BottomSheetView>
+      </BottomSheet>
+    );
+  }
+);

@@ -27,6 +27,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   runTour: false,
   selectedCartTab: OrderImportSourceEnum.MANUAL,
   activeKeyboardHandler: null,
+  bottomTabBarHeight: 0,
 };
 
 export const miscellaneousSlice = createSlice({
@@ -117,6 +118,11 @@ export const miscellaneousSlice = createSlice({
     updateActiveKeyboardHandler(state, action: PayloadAction<any>) {
       state.activeKeyboardHandler = action.payload;
     },
+    updateBottomTabBarHeight(state, action: PayloadAction<number>) {
+      if (state.bottomTabBarHeight !== action.payload) {
+        state.bottomTabBarHeight = action.payload;
+      }
+    },
   },
 });
 
@@ -140,6 +146,7 @@ export const {
   updateRunTour,
   updateCartTab,
   updateActiveKeyboardHandler,
+  updateBottomTabBarHeight,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -215,4 +222,9 @@ export const getSelectedCartTab = createSelector(
 export const getActiveKeyboardHandler = createSelector(
   getMiscellaneousSliceState,
   (state) => state.activeKeyboardHandler
+);
+
+export const getBottomTabBarHeight = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.bottomTabBarHeight
 );
