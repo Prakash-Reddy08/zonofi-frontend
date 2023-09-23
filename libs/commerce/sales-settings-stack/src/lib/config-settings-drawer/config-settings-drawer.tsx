@@ -96,6 +96,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     selectedDate: '',
     id: '',
   });
+  const [updateSettings, setUpdatedSettings] = useState<configSettings[]>([]);
   const [configSettingsList, setConfigSettingsList] = useState<
     configSettings[]
   >([]);
@@ -230,7 +231,9 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           type: ErrorVariants.SUCCESS,
         })
       );
+      setUpdatedSettings([])
       onClose();
+
     } else if (configSchemaRes?.isError) {
       dispatch(
         showToast({
@@ -240,6 +243,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           type: ErrorVariants.DANGER,
         })
       );
+      setUpdatedSettings([])
       onClose();
     }
   }, [createConfigSettingsRes]);
@@ -339,10 +343,10 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       isEdit: false,
     }));
     setConfigSettingsList(newConfigSettings);
-    const updatedSettings: Config = {};
+    let updatedSettings: Config = {};
     let value: any;
     let hierarchy: any;
-    configSettingsList?.map((x) => {
+    updateSettings?.map((x) => {
       value = x.settingValue.mainText;
       if (Number(value)) {
         value = Number(value);
@@ -357,8 +361,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         }
       }
       hierarchy = x.hierarchy;
-      //@ts-ignore
-      updatedSettings[x.setting] = value;
+      updatedSettings = { ...updatedSettings, [x.setting]: value };
       return null;
     });
     const payload: CreateConfigSettingsRequest = {
@@ -385,11 +388,13 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const isUserAllowedToUpdateWorkspaceSettings = useGetIsUserPermitted([
     'workspace_write',
   ]);
+
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
         open={open}
         onClose={() => {
+          setUpdatedSettings([])
           onClose();
         }}
         direction="right"
@@ -402,6 +407,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       >
         <TouchableOpacity
           onPress={() => {
+            setUpdatedSettings([])
             onClose();
           }}
           style={[styles.blur, { height: Dimensions.get('screen').height }]}
@@ -409,7 +415,10 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         <DrawerHeader
           header={Strings.MANAGE_SETTINGS}
           subHeader={!_.isEmpty(selectedId) ? details?.title ?? '' : ''}
-          onClose={onClose}
+          onClose={() => {
+            setUpdatedSettings([])
+            onClose();
+          }}
         />
         <View
           style={[
@@ -465,17 +474,29 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
               const onSetSettingsName = (id: string, obj: dropDown[]) => {
                 const val = obj.filter((s) => s.id === id)[0];
 
-                const newConfigSettings = configSettingsList.map((y) =>
+                const newConfigSettings: configSettings[] = configSettingsList
+                  .filter((y) => y.id === x.id)
+                  .map((z) => ({ ...z, settingName: val }));
+                const stateConfigSettings = configSettingsList.map((y) =>
                   y.id === x.id ? { ...y, settingName: val } : y
                 );
-                setConfigSettingsList(newConfigSettings);
+                if (!_.isUndefined(updateSettings)) {
+                  setUpdatedSettings([...updateSettings, ...newConfigSettings]);
+                }
+                setConfigSettingsList(stateConfigSettings);
               };
               const onSetSettingsValue = (id: string, obj: dropDown[]) => {
                 const val = obj.filter((s) => s.id === id)[0];
-                const newConfigSettings = configSettingsList.map((y) =>
+                const newConfigSettings: configSettings[] = configSettingsList
+                  .filter((y) => y.id === x.id)
+                  .map((z) => ({ ...z, settingValue: val }));
+                const stateConfigSettings = configSettingsList.map((y) =>
                   y.id === x.id ? { ...y, settingValue: val } : y
                 );
-                setConfigSettingsList(newConfigSettings);
+                if (!_.isUndefined(updateSettings)) {
+                  setUpdatedSettings([...updateSettings, ...newConfigSettings]);
+                }
+                setConfigSettingsList(stateConfigSettings);
               };
               return (
                 <View>
