@@ -389,7 +389,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     'workspace_write',
   ]);
 
-  console.log('updateSettings', updateSettings);
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
