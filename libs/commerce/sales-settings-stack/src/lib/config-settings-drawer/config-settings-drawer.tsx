@@ -231,7 +231,9 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           type: ErrorVariants.SUCCESS,
         })
       );
+      setUpdatedSettings([])
       onClose();
+
     } else if (configSchemaRes?.isError) {
       dispatch(
         showToast({
@@ -241,6 +243,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           type: ErrorVariants.DANGER,
         })
       );
+      setUpdatedSettings([])
       onClose();
     }
   }, [createConfigSettingsRes]);
@@ -392,6 +395,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       <Drawer
         open={open}
         onClose={() => {
+          setUpdatedSettings([])
           onClose();
         }}
         direction="right"
@@ -404,6 +408,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       >
         <TouchableOpacity
           onPress={() => {
+            setUpdatedSettings([])
             onClose();
           }}
           style={[styles.blur, { height: Dimensions.get('screen').height }]}
@@ -411,7 +416,10 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         <DrawerHeader
           header={Strings.MANAGE_SETTINGS}
           subHeader={!_.isEmpty(selectedId) ? details?.title ?? '' : ''}
-          onClose={onClose}
+          onClose={() => {
+            setUpdatedSettings([])
+            onClose();
+          }}
         />
         <View
           style={[
