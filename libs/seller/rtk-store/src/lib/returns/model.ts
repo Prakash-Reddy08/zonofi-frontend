@@ -347,6 +347,8 @@ export interface UpdateReturnRequest {
   vehicleDetails?: string;
   lrNumber?: string;
   lrDate?: string;
+  headDivisionId?: string;
+  importSource?: string;
 }
 
 export interface UpdateReturnLine {

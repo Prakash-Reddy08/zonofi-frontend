@@ -53,6 +53,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [ticketModal, setTicketModal] = useState(false);
   const [proceedToCartWarningModal, setProceedToCartWarningModal] =
     useState(false);
+  const [duplicateProductsModal, setDuplicateProductsModal] = useState(false);
   const [activeMappingRowData, setActiveMappingRowData] =
     useState<MappingData>();
   const [selectedTab, setSelectedTab] = useState(0);
@@ -145,13 +146,22 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
   }, [addToCartAPIResponse]);
 
-  const addToCartButton = () => {
-    if (unMappedCount > 0) {
+  const addToCartButton = (checkUnmapped: boolean) => {
+    if (checkUnmapped && unMappedCount > 0 && !ticketCreated) {
       setProceedToCartWarningModal(!proceedToCartWarningModal);
       return;
-    } else {
-      addItemsToCart();
     }
+    const PVIds: any = [];
+    checkedProducts?.forEach((element: any) => {
+      if (element?.isMapped && element?.unitQuantity !== 0) {
+        PVIds.push(element?.productVariantId);
+      }
+    });
+    if (new Set(PVIds).size !== PVIds.length) {
+      setDuplicateProductsModal(true);
+      return;
+    }
+    addItemsToCart();
   };
 
   const addItemsToCart = () => {
@@ -374,6 +384,85 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                 ? 'Please wait...'
                 : 'Proceed to Cart'
             }
+            onPress={() => addToCartButton(false)}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              {
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              },
+              { ...styles.warningModalButton },
+            ]}
+            outerStyle={styles.warningModalButtonOuterStyle}
+          />
+        </View>
+      </View>
+    );
+  };
+  const renderDuplicateProductsModal = () => {
+    return (
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
+            <Image
+              source={{ uri: SVGS.WarningSymbol }}
+              style={{
+                height: 100,
+                width: 100,
+              }}
+            />
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Warning!
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {`Duplicate SKU's found. We will be deleting them.`}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.warningModalButtonContainer}>
+          <TouchableOpacity
+            style={[styles.warningModalReturnButton]}
+            onPress={() => {
+              setDuplicateProductsModal(!duplicateProductsModal);
+            }}
+          >
+            <Text
+              style={[
+                styles.ticketButtonText,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Cancel
+            </Text>
+          </TouchableOpacity>
+          <Button
+            variant={'gradient'}
+            text={
+              addToCartAPIResponse?.isLoading ? 'Please wait...' : 'Proceed'
+            }
             onPress={addItemsToCart}
             gradientColors={Object.values(theme.gradientButton)}
             textStyle={[
@@ -541,6 +630,20 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                 style={styles.mappedIcon}
               />
             </Text>
+            {currentRowData?.mappingErrorMessage &&
+            !_.isEmpty(currentRowData?.mappingErrorMessage) ? (
+              <Text
+                style={{
+                  color: theme.status.danger,
+                  fontSize: 10,
+                  ...theme.fontConfig.bold,
+                  textAlign: 'right',
+                }}
+                numberOfLines={2}
+              >
+                {currentRowData?.mappingErrorMessage}
+              </Text>
+            ) : null}
           </div>
         );
       } else {
@@ -907,14 +1010,22 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         />
       </View>
       <Modal
-        open={ticketModal || proceedToCartWarningModal}
+        open={
+          ticketModal || proceedToCartWarningModal || duplicateProductsModal
+        }
         onClickClose={() =>
           ticketModal
             ? setTicketModal(!ticketModal)
+            : duplicateProductsModal
+            ? setDuplicateProductsModal(!duplicateProductsModal)
             : setProceedToCartWarningModal(!proceedToCartWarningModal)
         }
         modalContent={
-          ticketModal ? renderTicketModal() : renderAddToCartModal()
+          ticketModal
+            ? renderTicketModal()
+            : duplicateProductsModal
+            ? renderDuplicateProductsModal()
+            : renderAddToCartModal()
         }
         customModalStyle={{
           width: '30%',
@@ -961,7 +1072,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           text={
             addToCartAPIResponse?.isLoading ? 'Please wait...' : 'Add to Cart'
           }
-          onPress={addToCartButton}
+          onPress={() => addToCartButton(true)}
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
             {

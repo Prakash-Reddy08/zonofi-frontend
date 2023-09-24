@@ -267,7 +267,7 @@ export const OrdersCart: React.FC = () => {
       total: line?.proratedLinePriceWithTax
         ? `${getFormattedAmount(Number(line?.proratedLinePriceWithTax) / 100)}`
         : '-',
-      moq: line?.product?.MOQ ?? 0,
+      moq: line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? line?.product?.MOQ : '-',
       quantity: line.quantity,
       action: (
         <View
@@ -293,24 +293,46 @@ export const OrdersCart: React.FC = () => {
             />
           ) : POFile && POFile?.freshdeskTicketId ? (
             <>
-              <Text
-                style={{
-                  color: theme.status.success,
-                  fontFamily: theme.fontConfig.boldItalic.fontFamily,
-                  fontSize: 12,
-                }}
-              >
-                Ticket Created
-                <Icon
-                  type="antdesign"
-                  name="checkcircle"
-                  size={14}
+              {POFile && POFile?.freshdeskTicketId && POFile.isMapped ? (
+                <Text
                   style={{
-                    color: '#6BBE4D',
-                    marginLeft: 6,
+                    color: theme.status.success,
+                    fontFamily: theme.fontConfig.boldItalic.fontFamily,
+                    fontSize: 12,
                   }}
-                />
-              </Text>
+                >
+                  Ticket Resolved
+                  <Icon
+                    type="antdesign"
+                    name="checkcircle"
+                    size={14}
+                    style={{
+                      color: '#6BBE4D',
+                      marginLeft: 6,
+                    }}
+                  />
+                </Text>
+              ) : (
+                <Text
+                  style={{
+                    color: theme.status.success,
+                    fontFamily: theme.fontConfig.boldItalic.fontFamily,
+                    fontSize: 12,
+                  }}
+                >
+                  Ticket Created
+                  <Icon
+                    type="antdesign"
+                    name="checkcircle"
+                    size={14}
+                    style={{
+                      color: '#6BBE4D',
+                      marginLeft: 6,
+                    }}
+                  />
+                </Text>
+              )}
+
               {!_.isEmpty(line?.errorMessage) ? (
                 <Text
                   style={{

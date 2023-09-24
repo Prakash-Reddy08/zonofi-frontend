@@ -54,6 +54,7 @@ export default (props) => {
   const [dlDocument, dlDocumentRes] = useLazyGetDocumentsQuery();
   const [username, setUsername] = useState('');
   const [emailId, setEmailId] = useState('');
+  
   const [contentType, setContentType] = useState('');
   const theme2 = useTheme() as any;
   const { colors, fonts, fontSize } = theme2;
@@ -108,7 +109,7 @@ export default (props) => {
     [DocumentSubType.GST]: false,
   });
   const workspaceData = useAppSelector(getWorkspace);
-  console.log('workspaceData', workspaceData);
+
   useEffect(() => {
     const payload = {
       documentType: 'customer',
@@ -429,6 +430,7 @@ export default (props) => {
               }
               docType={'GST_doc.pdf'}
               input={true}
+              edit={workspaceData?.role === 'member' && userType === 'cfa' ? false : true}
               onDownload={() => onDownload(DocumentSubType.GST, gstDocument)}
             />
           </View>

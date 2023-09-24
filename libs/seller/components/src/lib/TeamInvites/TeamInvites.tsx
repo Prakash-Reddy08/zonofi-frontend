@@ -5,14 +5,16 @@ import { ActivityIndicator, View, Text } from 'react-native';
 import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 import Header from './Header';
 import {
-  getConfigByTableKey,
   useAppSelector,
   useLazyFilterTeamMembersListQuery,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { TeamInvitesHeader } from './TeamInvitesHeader';
 import { TeamInvitesList } from './TeamInviteList';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetIsUserPermitted,
+} from '@zonofi/seller-utilities';
 interface TeamInvitesProps {}
 
 export const TeamInvites: React.FC<TeamInvitesProps> = () => {
@@ -25,6 +27,9 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     useLazyFilterTeamMembersListQuery();
   const [filteredTeamMember, setFilteredTeamMembers] = useState([]);
   const [isSearchEnter, setIsSearchEnter] = useState(false);
+  const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
+    'team_member_write',
+  ]);
 
   const fetchTeams = () => {
     fetchTeamMembers({ workspaceId });
@@ -71,7 +76,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
         goBack={() => {
           // navigation.goBack();
         }}
-        headerTitle={'Manage Teams'}
+        headerTitle={isUserAllowedToUpdateTeamMember ? 'Manage Teams' : 'Teams'}
         titleDiscription={
           'Create and efficiently manage teams for streamlined collaboration.'
         }

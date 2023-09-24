@@ -1,6 +1,6 @@
 import {
   getPrincipalWorkspaceDetails,
-  useLazyGetUserQuery,
+  useLazyGetUserV2Query,
   useAppSelector,
   updateSelectedCfa,
   dispatch,
@@ -14,7 +14,7 @@ import React, { useEffect, useState } from 'react';
 export interface CfaDropDownProps {}
 
 export const CfaDropDown: React.FC<CfaDropDownProps> = () => {
-  const [fetch, response] = useLazyGetUserQuery();
+  const [fetch, response] = useLazyGetUserV2Query();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCfa = useAppSelector(getSelectedCfa);
   const [requiredList, setRequiredList] = useState<DropDownOptions[]>([]);

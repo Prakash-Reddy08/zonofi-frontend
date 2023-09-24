@@ -209,7 +209,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 4,
         marginVertical: 10,
-        height: 144,
+        minHeight: 144,
         padding: 10,
       }}
     >

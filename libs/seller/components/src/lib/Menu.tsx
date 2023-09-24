@@ -14,7 +14,7 @@ import {
   useLogoutMutation,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted, useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { ThemeContext, colors, ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import ProtectedTouchableOpacity from './ProtectedTouchableOpacity/protected-touchable-opacity';
@@ -38,6 +38,9 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
   const hierarchyList = getHierarchyItems();
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const [logout] = useLogoutMutation();
+  const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
+    'team_member_write',
+  ]);
 
   React.useEffect(() => {
     if (workspaceData) {
@@ -175,11 +178,10 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
         <TabItem
           iconName="person-add-alt-1"
           iconType="material"
-          text="Manage Teams"
+          text={isUserAllowedToUpdateTeamMember ? 'Manage Teams' : 'Teams'}
           onPress={() => navigate(ALL_ROUTES.TEAM_INVITES_LIST.path)}
           disabled={disabled}
         />
-
         <TabItem
           iconName="md-settings"
           iconType="ionicon"

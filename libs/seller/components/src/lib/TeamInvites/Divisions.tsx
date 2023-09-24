@@ -11,6 +11,7 @@ import SelectDropDown from '../Settings/selectDropDown';
 import { ThemeContext, Button, fontConfig, colors } from '@zonofi/shared';
 import { ToastObj, getTag } from './TeamInviteList';
 import { ToastType } from '@zonofi/seller-design-system';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface DivisionsProps {
   divisions: Division_[];
@@ -40,6 +41,10 @@ export const Divisions: React.FC<DivisionsProps> = ({
   const [searchInput, setSearchInput] = useState('');
   const [divisionsList, setDivisionsList] = useState<string[]>([]);
   const [divisions_, setDivisions] = useState([]);
+  const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
+    'team_member_write',
+  ]);
+  
   const saveChanges = () => {
     assignTeamMember({
       teamMemberId,
@@ -188,20 +193,22 @@ export const Divisions: React.FC<DivisionsProps> = ({
           )}
         </View>
       </View>
-      <View style={styles.button}>
-        <Button
-          variant={'gradient'}
-          text={isEdit ? 'Save Changes' : 'Assign Divisions'}
-          onPress={() => {
-            !isEdit ? setIsEdit(true) : saveChanges();
-          }}
-          gradientColors={Object.values(theme.gradientButton)}
-          textStyle={[
-            styles.buttonText,
-            { fontFamily: theme.fontConfig.regular.fontFamily },
-          ]}
-        />
-      </View>
+      {isUserAllowedToUpdateTeamMember && (
+        <View style={styles.button}>
+          <Button
+            variant={'gradient'}
+            text={isEdit ? 'Save Changes' : 'Assign Divisions'}
+            onPress={() => {
+              !isEdit ? setIsEdit(true) : saveChanges();
+            }}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              styles.buttonText,
+              { fontFamily: theme.fontConfig.regular.fontFamily },
+            ]}
+          />
+        </View>
+      )}
     </View>
   );
 };

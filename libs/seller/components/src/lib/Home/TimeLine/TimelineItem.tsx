@@ -79,7 +79,7 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({ item }) => {
                 selectedPrincipal.spaceName
               )
             );
-          } else if (loggedInUserType === 'cfa') {
+          } else {
             navigate(
               `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
                 addInfo.orderId
@@ -169,7 +169,7 @@ export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({ item }) => {
                 selectedPrincipal.spaceName
               )
             );
-          } else if (loggedInUserType === 'cfa') {
+          } else {
             navigate(
               `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
                 addInfo.returnOrderId

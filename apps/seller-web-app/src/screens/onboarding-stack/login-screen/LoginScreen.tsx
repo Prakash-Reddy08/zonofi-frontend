@@ -1,19 +1,36 @@
 import { LoginForm, OnboardingForm } from '@zonofi/seller-auth-stack';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import React from 'react';
-import { getIsInvite, useAppSelector } from '@zonofi/seller-rtk-store';
-import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  getIsAuthenticated,
+  getIsInvite,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 export const LoginScreen: React.FC = () => {
   const isInvite = useAppSelector(getIsInvite);
   const navigate = useNavigate();
   const location = useLocation();
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
+
+  if (isAuthenticated) {
+    return (
+      <Navigate
+        to={ALL_ROUTES.HOME_PAGE.path}
+        replace
+        state={{ refUrl: location.pathname + location.search }}
+      />
+    );
+  }
 
   const navigateToOtpScreen = (value: string, isMobile?: boolean) => {
     navigate('/otp', {
       state: {
         value: value,
         isMobile: isMobile,
+        from: location?.state?.refUrl,
       },
     });
   };
