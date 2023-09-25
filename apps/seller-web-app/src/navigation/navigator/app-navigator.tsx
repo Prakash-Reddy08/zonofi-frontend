@@ -56,6 +56,7 @@ import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
+import SuperAdminWebApp from '../../screens/AppsWebView/super-admin-web-app/super-admin-web-app';
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -165,108 +166,109 @@ const AppNavigator: React.FC = () => {
   }
 
   return (
-    <>
-      <FavIcon connectedPOD={connectedPOD.pod} />
-      {shouldCommerceAppBeRendered ? (
-        <BaseLayout
-          header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
-          settingsHeader={shouldSettingsHeaderBeRendered}
-          configSettingsHeader={[
-            PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS,
-            PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS,
-            PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS,
-            PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS,
-          ].includes(location.pathname)}
-          component={<CommerceWebApp />}
-        />
-      ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
-      ) : (
-        <Routes>
-          {onboardingRoutes.map((route) =>
-            connectedPOD.pod === 'pharmConnect' ? (
-              <Route
-                key={route.value}
-                path={route.value}
-                element={<route.element />}
-              />
-            ) : (
-              <Route path={'/login'} element={<LoginLayout />} />
-            )
-          )}
-          {/* <Route element={<RequireAuth />}> */}
-          {settingsRoutes.map((route) => (
-            <Route
-              key={route.value}
-              path={route.value}
-              element={<BaseLayout component={<route.element />} />}
-            />
-          ))}
-          {miscSellerAppRoutes.map((route) => (
-            <Route
-              key={route.value}
-              path={route.value}
-              element={<BaseLayout component={<route.element />} />}
-            />
-          ))}
-          {zonoMoneyRoutes.map((route) => (
-            <Route
-              key={route.value[0]}
-              path={getZonoMoneyRoute(route.value[0], route.value[1])}
-              element={
-                <BaseLayout header={false} component={<route.element />} />
-              }
-            />
-          ))}
+    // <>
+    //   <FavIcon connectedPOD={connectedPOD.pod} />
+    //   {shouldCommerceAppBeRendered ? (
+    //     <BaseLayout
+    //       header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
+    //       settingsHeader={shouldSettingsHeaderBeRendered}
+    //       configSettingsHeader={[
+    //         PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS,
+    //         PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS,
+    //         PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS,
+    //         PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS,
+    //       ].includes(location.pathname)}
+    //       component={<CommerceWebApp />}
+    //     />
+    //   ) : shouldCommunicationAppBeRendered ? (
+    //     <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+    //   ) : (
+    //     <Routes>
+    //       {onboardingRoutes.map((route) =>
+    //         connectedPOD.pod === 'pharmConnect' ? (
+    //           <Route
+    //             key={route.value}
+    //             path={route.value}
+    //             element={<route.element />}
+    //           />
+    //         ) : (
+    //           <Route path={'/login'} element={<LoginLayout />} />
+    //         )
+    //       )}
+    //       {/* <Route element={<RequireAuth />}> */}
+    //       {settingsRoutes.map((route) => (
+    //         <Route
+    //           key={route.value}
+    //           path={route.value}
+    //           element={<BaseLayout component={<route.element />} />}
+    //         />
+    //       ))}
+    //       {miscSellerAppRoutes.map((route) => (
+    //         <Route
+    //           key={route.value}
+    //           path={route.value}
+    //           element={<BaseLayout component={<route.element />} />}
+    //         />
+    //       ))}
+    //       {zonoMoneyRoutes.map((route) => (
+    //         <Route
+    //           key={route.value[0]}
+    //           path={getZonoMoneyRoute(route.value[0], route.value[1])}
+    //           element={
+    //             <BaseLayout header={false} component={<route.element />} />
+    //           }
+    //         />
+    //       ))}
 
-          {/* ZONO APP CASES */}
-          <Route
-            path={ALL_ROUTES.CLAIMS_LIST.path}
-            element={
-              <BaseLayout header={true} component={<ClaimsAppWebView />} />
-            }
-          />
+    //       {/* ZONO APP CASES */}
+    //       <Route
+    //         path={ALL_ROUTES.CLAIMS_LIST.path}
+    //         element={
+    //           <BaseLayout header={true} component={<ClaimsAppWebView />} />
+    //         }
+    //       />
 
-          <Route
-            path={
-              ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.CHEQUE_BOOK.path
-            }
-            element={
-              <BaseLayout
-                header={true}
-                component={<ChequeBookPartyListLayout />}
-              />
-            }
-          />
-          <Route
-            path={ALL_ROUTES.ORDER_LIST.path}
-            element={
-              <BaseLayout header={true} component={<OrdersAppWebView />} />
-            }
-          />
-          <Route
-            path={ALL_ROUTES.INVOICES_LIST.path}
-            element={
-              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-            }
-          />
-          <Route
-            path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
-            element={
-              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-            }
-          />
-          <Route
-            path={ALL_ROUTES.INVOICES_LIST_CFA}
-            element={
-              <BaseLayout header={false} component={<SalesInvoicesLayout />} />
-            }
-          />
-          {/* </Route> */}
-        </Routes>
-      )}
-      <OrdersCart />
-    </>
+    //       <Route
+    //         path={
+    //           ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.CHEQUE_BOOK.path
+    //         }
+    //         element={
+    //           <BaseLayout
+    //             header={true}
+    //             component={<ChequeBookPartyListLayout />}
+    //           />
+    //         }
+    //       />
+    //       <Route
+    //         path={ALL_ROUTES.ORDER_LIST.path}
+    //         element={
+    //           <BaseLayout header={true} component={<OrdersAppWebView />} />
+    //         }
+    //       />
+    //       <Route
+    //         path={ALL_ROUTES.INVOICES_LIST.path}
+    //         element={
+    //           <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+    //         }
+    //       />
+    //       <Route
+    //         path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
+    //         element={
+    //           <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+    //         }
+    //       />
+    //       <Route
+    //         path={ALL_ROUTES.INVOICES_LIST_CFA}
+    //         element={
+    //           <BaseLayout header={false} component={<SalesInvoicesLayout />} />
+    //         }
+    //       />
+    //       {/* </Route> */}
+    //     </Routes>
+    //   )}
+    //   <OrdersCart />
+    // </>
+    <SuperAdminWebApp />
   );
 };
 
