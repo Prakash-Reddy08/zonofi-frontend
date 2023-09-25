@@ -711,4 +711,5 @@ export interface CustomerDetailsData {
   customerName: string;
   isActive: boolean;
   status: string;
+  telephone: string;
 }

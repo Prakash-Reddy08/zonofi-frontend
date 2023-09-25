@@ -44,7 +44,7 @@ interface InvoicesListProps {
   setSelectedIds: Dispatch<SetStateAction<string[]>>;
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
-  handleDownload: (id: string) => void;
+  handleDownload: (id: string, docNumber: string) => void;
   loaders: Loaders;
   sellerId: string;
 }
@@ -217,7 +217,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         paymentId:
           item?.payments?.length > 0 ? item.payments[0]?.paymentRefCode : '',
         action: (
-          <TouchableOpacity onPress={() => handleDownload(item?.id)}>
+          <TouchableOpacity onPress={() => handleDownload(item?.id, item?.docNumber)}>
             {loaders?.id === item?.id && loaders?.pdf ? (
               <ActivityIndicator
                 color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}

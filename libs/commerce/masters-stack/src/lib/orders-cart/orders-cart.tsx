@@ -252,6 +252,10 @@ export const OrdersCart: React.FC = () => {
       pts: line?.unitPrice
         ? `${getFormattedAmount(Number(line?.unitPrice) / 100)}`
         : '-',
+      discountedUnitPrice:
+        line?.discountedUnitPrice < line?.unitPrice
+          ? `${getFormattedAmount(Number(line?.discountedUnitPrice) / 100)}`
+          : '-',
       tax: `${getFormattedAmount(
         (Number(line.linePriceWithTax) - Number(line.linePrice)) / 100
       )} ${

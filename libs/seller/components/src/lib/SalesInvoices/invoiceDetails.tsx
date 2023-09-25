@@ -26,7 +26,7 @@ import { Loaders } from './invoiceDetailsDrawer';
 export interface InvoiceDetailsProps {
   invoiceDetails: Invoice;
   paymentData: CustomerInviteResponse;
-  handleDownload: (id: string) => void;
+  handleDownload: (id: string, docNumber: string) => void;
   loaders: Loaders;
 }
 
@@ -222,7 +222,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
               }}
             />
             <TouchableOpacity
-              onPress={() => handleDownload(invoiceDetails?.id)}
+              onPress={() => handleDownload(invoiceDetails?.id, invoiceDetails?.docNumber)}
               style={{ flexDirection: 'row', alignItems: 'center' }}
             >
               {loaders?.id === invoiceDetails?.id && loaders?.pdf ? (
