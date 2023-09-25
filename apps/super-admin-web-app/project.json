@@ -53,8 +53,8 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "hmr": true,
-        "port": 4201
+        "hmr": false,
+        "port": 4205
       },
       "configurations": {
         "development": {
@@ -86,7 +86,9 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "port": 4201
+        "port": 4205,
+        "watch": true,
+        "parallel": true
       },
       "configurations": {
         "development": {
