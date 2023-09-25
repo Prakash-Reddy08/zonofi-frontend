@@ -138,6 +138,8 @@ import DivisionsIcon from './svgs/divisionsIcon.svg';
 import ConfigureIcon from './svgs/ConfigureIcon.svg';
 import HierarchyIcon from './svgs/HierarchyIcon.svg';
 import SchemesIcon from './svgs/SchemesIcon.svg';
+import CustomersSideBarIcon from './svgs/CustomersSideBarIcon.svg';
+import ReportsSideBarIcon from './svgs/ReportsSideBarIcon.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -284,4 +286,6 @@ export const SVGS = {
   SchemesIcon: SchemesIcon,
   ConfigureIcon: ConfigureIcon,
   HierarchyIcon: HierarchyIcon,
+  CustomersSideBarIcon: CustomersSideBarIcon,
+  ReportsSideBarIcon: ReportsSideBarIcon,
 };

@@ -20,12 +20,12 @@ import {
   LoginScreen,
   OtpScreen,
   SuperAdminWebApp,
+  SupportWebApp,
 } from '../../screens';
 import {
   dispatch,
   getIsAuthenticated,
   getLinkedWorkspaces,
-  getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getToken,
   getUserPermissions,
@@ -46,6 +46,7 @@ import BaseLayout from './baseLayout';
 
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import {
+  loggedInUserType,
   useGetConnectedPOD,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
@@ -125,6 +126,11 @@ const AppNavigator: React.FC = () => {
     location,
     loggedInUserType
   );
+
+  const shouldSupportAppBeRendered = determineShouldSupportAppBeRendered(
+    loggedInUserType,
+    location
+  );
   const token = useAppSelector(getToken);
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
@@ -166,6 +172,7 @@ const AppNavigator: React.FC = () => {
   }
 
   return (
+    <SuperAdminWebApp />
     // <>
     //   <FavIcon connectedPOD={connectedPOD.pod} />
     //   {shouldCommerceAppBeRendered ? (
@@ -182,6 +189,8 @@ const AppNavigator: React.FC = () => {
     //     />
     //   ) : shouldCommunicationAppBeRendered ? (
     //     <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+    //   ) : shouldSupportAppBeRendered ? (
+    //     <BaseLayout header={false} component={<SupportWebApp />} />
     //   ) : (
     //     <Routes>
     //       {onboardingRoutes.map((route) =>
@@ -219,6 +228,7 @@ const AppNavigator: React.FC = () => {
     //           }
     //         />
     //       ))}
+
     //       {/* ZONO APP CASES */}
     //       <Route
     //         path={ALL_ROUTES.CLAIMS_LIST.path}
@@ -226,6 +236,7 @@ const AppNavigator: React.FC = () => {
     //           <BaseLayout header={true} component={<ClaimsAppWebView />} />
     //         }
     //       />
+
     //       <Route
     //         path={
     //           ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.CHEQUE_BOOK.path
@@ -266,7 +277,6 @@ const AppNavigator: React.FC = () => {
     //   )}
     //   <OrdersCart />
     // </>
-    <SuperAdminWebApp />
   );
 };
 
@@ -354,6 +364,16 @@ function determineShouldSettingsHeaderBeRendered(location, loggedInUserType) {
     matching = true;
   }
   return matching;
+}
+
+function determineShouldSupportAppBeRendered(
+  loggedInUserType: loggedInUserType,
+  location
+) {
+  if (loggedInUserType === 'support') {
+    return true;
+  }
+  return false;
 }
 
 export default AppNavigator;
