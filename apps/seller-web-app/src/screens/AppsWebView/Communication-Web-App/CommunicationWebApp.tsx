@@ -13,9 +13,9 @@ import React, { Suspense, useEffect, useState, useContext } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 
-const CommunicationWebApp = React.lazy(
-  () => import('communication-web-app/Module')
-);
+// const CommunicationWebApp = React.lazy(
+//   () => import('communication-web-app/Module')
+// );
 
 export const CommunicationWebAppScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -62,7 +62,7 @@ export const CommunicationWebAppScreen: React.FC = () => {
       >
         <View style={{ flexDirection: 'row', height: '100vh' }}>
           <View style={{ width: showTimeLine ? '60vw' : '95vw', zIndex: 999 }}>
-            <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} />
+            {/* <CommunicationWebApp workspaceId={workspace.id} tokens={tokens} /> */}
           </View>
 
           {showTimeLine && (

@@ -1,13 +1,14 @@
-const deps = require('./../../../../../package.json').dependencies;
+/**
+ * @type {import('@nrwl/react/module-federation').ModuleFederationConfig}
+ **/
+const shared = (arg1, arg2) => arg2;
 
-module.exports = {
+const moduleFederationConfig = {
   name: 'super-admin-web-app',
   exposes: {
     './Module': './src/remote-entry.ts',
   },
-  shared: {
-    ...deps,
-    react: { singleton: true, requiredVersion: deps.react },
-    'react-dom': { singleton: true, requiredVersion: deps['react-dom'] },
-  },
+  shared: shared('react', { eager: true }),
 };
+
+module.exports = moduleFederationConfig;

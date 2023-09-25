@@ -1,6 +1,9 @@
 module.exports = {
   name: 'seller-web-app',
-  remotes: ['communication-web-app', 'commerce-web-app', 'super-admin-web-app'],
+  remotes: [
+    // 'communication-web-app', 'commerce-web-app',
+    'super-admin-web-app',
+  ],
   shared: (libraryName, libraryConfig) => {
     if (
       [

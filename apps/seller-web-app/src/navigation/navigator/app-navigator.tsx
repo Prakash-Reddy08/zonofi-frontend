@@ -19,6 +19,7 @@ import {
   AppsSubscriptionLayout,
   LoginScreen,
   OtpScreen,
+  SuperAdminWebApp,
 } from '../../screens';
 import {
   dispatch,
@@ -56,7 +57,6 @@ import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
-import SuperAdminWebApp from '../../screens/AppsWebView/super-admin-web-app/super-admin-web-app';
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -219,7 +219,6 @@ const AppNavigator: React.FC = () => {
     //           }
     //         />
     //       ))}
-
     //       {/* ZONO APP CASES */}
     //       <Route
     //         path={ALL_ROUTES.CLAIMS_LIST.path}
@@ -227,7 +226,6 @@ const AppNavigator: React.FC = () => {
     //           <BaseLayout header={true} component={<ClaimsAppWebView />} />
     //         }
     //       />
-
     //       <Route
     //         path={
     //           ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.CHEQUE_BOOK.path

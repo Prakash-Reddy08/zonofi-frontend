@@ -20,7 +20,7 @@
           "apps/super-admin-web-app/src/favicon.ico",
           "apps/super-admin-web-app/src/assets"
         ],
-        "styles": ["apps/super-admin-web-app/src/styles.css"],
+        "styles": [],
         "scripts": [],
         "webpackConfig": "apps/super-admin-web-app/webpack.config.js"
       },
@@ -53,8 +53,8 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "hmr": false,
-        "port": 4205
+        "hmr": true,
+        "port": 4202
       },
       "configurations": {
         "development": {
@@ -86,9 +86,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "port": 4205,
-        "watch": true,
-        "parallel": true
+        "port": 4202
       },
       "configurations": {
         "development": {
