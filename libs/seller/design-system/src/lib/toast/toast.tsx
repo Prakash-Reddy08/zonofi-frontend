@@ -18,8 +18,8 @@ export interface ToastProps {
   description: string;
   showButton?: boolean;
   buttonText?: string;
-  color?: string;
   toastType?: ToastType;
+  extraComponents?: any;
 }
 
 export const Toast = ({
@@ -31,6 +31,7 @@ export const Toast = ({
   showButton,
   buttonText,
   toastType,
+  extraComponents,
 }: ToastProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -62,7 +63,7 @@ export const Toast = ({
         <Text
           style={{
             ...theme.fontConfig.bold,
-            color: theme.text.primary,
+            color: renderColor(toastType ?? ToastType.SUCCESS),
             fontSize: 16,
             marginBottom: 10,
           }}
@@ -87,6 +88,7 @@ export const Toast = ({
       >
         {description}
       </div>
+      {extraComponents}
       {showButton ? (
         <View
           style={{
@@ -131,7 +133,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 25,
     paddingVertical: 15,
     paddingBottom: 20,
-    borderLeftColor: '#6BBE4D',
     borderLeftWidth: 5,
     borderRadius: 6,
     zIndex: 4200000,

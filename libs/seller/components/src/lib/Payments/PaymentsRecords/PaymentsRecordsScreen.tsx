@@ -196,6 +196,7 @@ const PaymentsRecordsScreen: React.FC = () => {
     const requestObject: PaymentIdRequest = {
       paymentId: id,
       includeSettlement: true,
+      workspaceId: workspaceId,
     };
     await getPaymentsTransactionsDataRecordById(requestObject);
     if (paymentById && paymentById.isSuccess && paymentById.data) {

@@ -39,6 +39,7 @@ import {
 } from '@zonofi/shared';
 import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const AppNavigator = () => {
   const location = useLocation();
@@ -59,6 +60,8 @@ export const AppNavigator = () => {
 
     return <Children />;
   };
+
+  const loggedInUserType = useGetLoggedInUserType();
 
   return (
     <>
@@ -154,7 +157,7 @@ export const AppNavigator = () => {
           path,
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
-            CfaOrderScreen
+            loggedInUserType === 'cfa' ? CfaOrderScreen : OrderScreen
           ),
         }))
       )}
@@ -282,7 +285,6 @@ export const AppNavigator = () => {
           })
         )
       )}
-      
     </>
   );
 };

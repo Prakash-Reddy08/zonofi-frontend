@@ -19,6 +19,7 @@ export enum ListInputItemOptions {
   cfa = 'CFAs',
   orderStatus = 'Order Status',
   invoice = 'Invoice',
+  invoiceStatus = 'Invoice Status',
   scheme = 'Scheme',
   cfaCustomers = 'Customers',
   importSources = 'Import Sources',

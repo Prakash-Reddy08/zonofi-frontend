@@ -99,11 +99,13 @@ const Customers: React.FC = () => {
   const isCfaReturnsToManualOrUploadReturnFlow =
     parentPath && parentPath === '/admin/returns';
 
-  const [createReturnType, setCreateReturnType] = useState(isCfaReturnsToManualOrUploadReturnFlow
-    ? location.pathname.includes('manual')
-      ? 'manual'
-      : 'upload'
-    : '');
+  const [createReturnType, setCreateReturnType] = useState(
+    isCfaReturnsToManualOrUploadReturnFlow
+      ? location.pathname.includes('manual')
+        ? 'manual'
+        : 'upload'
+      : ''
+  );
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
@@ -311,7 +313,7 @@ const Customers: React.FC = () => {
     getCustomerSearchList('keyEnter');
     // buildData()
   };
-   
+
   React.useEffect(() => {
     setShowSearchCard(true);
     getCustomerSearchList('searchTerm');
@@ -345,8 +347,6 @@ const Customers: React.FC = () => {
   const handleNavigate = () => {
     // navigate(-1);
   };
-
-
 
   let selectedConfig = columnConfig;
   if (
@@ -391,147 +391,136 @@ const Customers: React.FC = () => {
         end={{ y: 1.0, x: 0.0 }}
         style={{
           flex: 1,
-          height: '100%',
           margin: 10,
-          marginTop: 8,
+          marginTop:
+            isCfaOrdersToManualOrderFlow ||
+            isCfaReturnsToManualOrUploadReturnFlow
+              ? 0
+              : 8,
           borderRadius: 4,
         }}
       >
-        <View style={{ height: '8%' }}>
-          <CustomHeader
-            left={['heading']}
-            right={['search', 'filter', 'break', 'pagination']}
-            heading={{
-              text: isCfaReturnsToManualOrUploadReturnFlow
-                ? 'Find customer & create return'
-                : isCfaOrdersToManualOrderFlow
-                ? 'Find Customer & add to cart'
-                : isLedgerFlow
-                ? 'Select Cutomer & Go to Ledger'
-                : 'Customers',
-            }}
-            pagination={{
-              startRecord: startRecord,
-              endRecord: endRecord,
-              totalRecords: totalCount,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(totalCount / pageSize),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
-            filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.divisions,
-                ListInputItemOptions.groups,
-                ListInputItemOptions.customerStatus,
-                ListInputItemOptions.onboardingStatus,
-              ],
-              stringInputItemOptions: [
-                StringInputItemOptions.customerCode,
-                StringInputItemOptions.mobileNumber,
-              ],
-              sales: editIcon,
-            }}
-            search={{
-              handleKeyEnter: handleKeyEnter,
-              renderSearchCard: renderSearchCard,
-              searchData: customerSearchListRes?.data?.customers ?? [],
-              showSearchCard: showSearchCard,
-              isLoading: customerSearchListRes?.isLoading,
-              placeholderText:
-                'Search by Customer Name, Customer Code, Mobile Number',
-            }}
-          />
-        </View>
-        <View style={{ height: '92%', zIndex: -1 }}>
-          <AppliedSmartFilterView />
-          {response?.isFetching ? (
-            <View style={{ flex: 1, height: '100vh' }}>
-              <ActivityIndicator
-                color={'#9295A5'}
-                animating
-                size={'large'}
-                style={{
-                  flex: 1,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              />
-            </View>
-          ) : (
-            <View
+        <CustomHeader
+          left={['heading']}
+          right={['search', 'filter', 'break', 'pagination']}
+          heading={{
+            text: isCfaReturnsToManualOrUploadReturnFlow
+              ? 'Find customer & create return'
+              : isCfaOrdersToManualOrderFlow
+              ? 'Find Customer & add to cart'
+              : isLedgerFlow
+              ? 'Select Cutomer & Go to Ledger'
+              : 'Customers',
+          }}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: totalCount,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(totalCount / pageSize),
+            pageSize: pageSize,
+            setPageSize: onSelectPage,
+          }}
+          filter={{
+            listInputItemOptions: [
+              ListInputItemOptions.divisions,
+              ListInputItemOptions.groups,
+              ListInputItemOptions.customerStatus,
+              ListInputItemOptions.onboardingStatus,
+            ],
+            stringInputItemOptions: [
+              StringInputItemOptions.customerCode,
+              StringInputItemOptions.mobileNumber,
+            ],
+            sales: editIcon,
+          }}
+          search={{
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: renderSearchCard,
+            searchData: customerSearchListRes?.data?.customers ?? [],
+            showSearchCard: showSearchCard,
+            isLoading: customerSearchListRes?.isLoading,
+            placeholderText:
+              'Search by Customer Name, Customer Code, Mobile Number',
+          }}
+        />
+        <AppliedSmartFilterView />
+        {response?.isFetching ? (
+          <View style={{ flex: 1, height: '100vh' }}>
+            <ActivityIndicator
+              color={'#9295A5'}
+              animating
+              size={'large'}
               style={{
-                display: 'flex',
-                width: '100%',
-                height: '100%',
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
               }}
-            >
-              {response?.data?.customers?.length === 0 && !isEmptyView ? (
-                response?.isSuccess && (
-                  <EmptyView
-                    image={PNGS.People}
-                    header={'No customers added'}
-                    subHeader={' '}
-                    action={{ text: 'Add Customer', function: () => { } }}
-                  />
-                )
-              ) : isEmptyView ? (
-                <EmptyView
-                  image={SVGS.NoSearchResults}
-                  header={'No Search Results Found.'}
-                  subHeader={' '}
-                />
-              ) : (
-                <CustomersData
-                  customersList={listData}
-                  buildData={buildData}
-                  pageNo={pageNo}
-                  columns={columns}
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  columnConfig={columnConfig}
-                  setColumnConfig={updateIsAdditional}
-                  navigate={navigate}
-                  isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
-                  isLedgerFlow={isLedgerFlow}
-                  isCfaReturnsToManualOrUploadReturnFlow={
-                    isCfaReturnsToManualOrUploadReturnFlow
-                  }
-                  setSelectedId={setSelectedId}
-                  setIsCustomerDetailsDrawerOpen={
-                    setIsCustomerDetailsDrawerOpen
-                  }
-                  setOpenSelectionModal={setOpenSelectionModal}
-                  setCreateReturnType={setCreateReturnType}
-                />
-              )}
-            </View>
-          )}
-        </View>
+            />
+          </View>
+        ) : response?.data?.customers?.length === 0 && !isEmptyView ? (
+          response?.isSuccess && (
+            <EmptyView
+              image={PNGS.People}
+              header={'No customers added'}
+              subHeader={' '}
+              action={{ text: 'Add Customer', function: () => {} }}
+            />
+          )
+        ) : isEmptyView ? (
+          <EmptyView
+            image={SVGS.NoSearchResults}
+            header={'No Search Results Found.'}
+            subHeader={' '}
+          />
+        ) : (
+          <View style={{ zIndex: -1, flex: 1 }}>
+            <CustomersData
+              customersList={listData}
+              buildData={buildData}
+              pageNo={pageNo}
+              columns={columns}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              setColumnConfig={updateIsAdditional}
+              navigate={navigate}
+              isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
+              isLedgerFlow={isLedgerFlow}
+              isCfaReturnsToManualOrUploadReturnFlow={
+                isCfaReturnsToManualOrUploadReturnFlow
+              }
+              setSelectedId={setSelectedId}
+              setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
+              setOpenSelectionModal={setOpenSelectionModal}
+              setCreateReturnType={setCreateReturnType}
+            />
+          </View>
+        )}
       </LinearGradient>
       <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
       />
-        <CfaSelectionModal
-          open={openSelectionModal}
-          onClose={() => [
-            setOpenSelectionModal(false),
-            dispatch(updateCreateReturnFromHome(false)),
-          ]}
-          onSubmit={() => {
-            if (createReturnType === 'manual') {
-              navigateFunctions.navigateToCustomerCreateManualReturn();
-            } else if (createReturnType === 'upload') {
-              navigateFunctions.navigateToCustomerCreateUploadReturn();
-            }
-            dispatch(updateHeaderVisible(false));
-            setOpenSelectionModal(false);
-          }}
-        />
+      <CfaSelectionModal
+        open={openSelectionModal}
+        onClose={() => [
+          setOpenSelectionModal(false),
+          dispatch(updateCreateReturnFromHome(false)),
+        ]}
+        onSubmit={() => {
+          if (createReturnType === 'manual') {
+            navigateFunctions.navigateToCustomerCreateManualReturn();
+          } else if (createReturnType === 'upload') {
+            navigateFunctions.navigateToCustomerCreateUploadReturn();
+          }
+          dispatch(updateHeaderVisible(false));
+          setOpenSelectionModal(false);
+        }}
+      />
     </>
   );
 };

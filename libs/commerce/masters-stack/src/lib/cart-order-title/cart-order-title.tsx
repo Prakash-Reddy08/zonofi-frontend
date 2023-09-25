@@ -202,13 +202,22 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             borderless={true}
           />
         )}
-        {item?.status !== 'PARSING_FAILED' && item?.freshdeskTicketId && (
+        {item?.freshdeskTicketId && item?.isMapped ? (
           <Tag
-            style={theme.orderStatusTags.cancelled}
-            label={'TICKET CREATED'}
+            style={theme.orderStatusTags.submitted}
+            label={'TICKET RESOLVED'}
             letterSpacing={true}
             borderless={true}
           />
+        ) : (
+          item?.status !== 'PARSING_FAILED' && item?.freshdeskTicketId && (
+            <Tag
+              style={theme.orderStatusTags.cancelled}
+              label={'TICKET CREATED'}
+              letterSpacing={true}
+              borderless={true}
+            />
+          )
         )}
         {item?.freshdeskTicketId && (
           <OrderStatusTags

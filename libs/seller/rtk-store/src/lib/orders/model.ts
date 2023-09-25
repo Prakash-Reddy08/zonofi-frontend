@@ -720,7 +720,7 @@ export interface PoListOrderRequest {
   includeOrderInvoices?: boolean;
   includeSummary?: boolean;
   searchKey?: string;
-  orderStates?: string[];
+  orderState?: string[];
   filterParams?: string[];
   startDate?: string;
   endDate?: string;
@@ -994,6 +994,7 @@ export interface PoFile {
   lines?: POLineData[];
   orderState?: string;
   createdBy?: string;
+  isMapped?: boolean;
   freshdeskTicketId?: number | null;
   // orderLines?: POLineData[];
 }

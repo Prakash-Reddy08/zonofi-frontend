@@ -77,7 +77,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
             poFileId={item.id}
             item={item}
             columnConfig={columnConfig!}
-            skuCount={orderDataLinesLength}
+            skuCount={item.lines?.length ?? 0}
             orderData={item.lines ?? []}
             getGroupedLineData={getGroupedLineData}
           />

@@ -37,6 +37,7 @@ export const PaymentDetailsScreen: React.FC = () => {
     fetch({
       paymentId: paymentId,
       includeSettlement: true,
+      workspaceId: principalWorkspaceDetails.customerId,
     });
   }, []);
 

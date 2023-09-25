@@ -32,7 +32,7 @@ import {
   TeamInvite,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -73,7 +73,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
   const [getTeamInvites] = useLazyGetTeamInviteQuery()
-
+  const location = useLocation();
 
   useEffect(() => {
     if ((isMobile && !customerMobile) || isFocused) {
@@ -210,20 +210,24 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
+      if(location?.state?.from){
+        navigateToFunc(location?.state?.from);
+      } else {
+        navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
+      }
     }
   }, [isAuthenticated]);
 
   useEffect(() => {
     const submitOnEnter = (event: any) => {
-      if (event.key === 'Enter') {
+      if (event.key === 'Enter' && !isOTPInputEmpty && !locked) {
         onSubmit();
       }
     };
-    if (!isOTPInputEmpty && !locked) {
-      document.addEventListener('keydown', (event) => submitOnEnter(event));
-      document.removeEventListener('keydown', (event) => submitOnEnter(event));
-    }
+    document.addEventListener('keydown', submitOnEnter);
+    return () => {
+      document.removeEventListener('keydown', submitOnEnter);
+    };
   }, [isOTPInputEmpty, locked]);
 
   const onSubmit = () => {

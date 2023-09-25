@@ -65,6 +65,8 @@ export const ALL_ROUTES: any = {
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
   SUPPORT_REPORTS_LIST: { path: '/support/reports', permissions: [] },
 
+  LOGIN: { path: '/login' }, // Onboarding Route
+  OTP: { path: '/otp' }, // Onboarding Route
   REPORTS_PAGE: { path: '/admin/reports', permissions: [] },
   SELECT_PRINCIPAL_PAGE: {
     path: '/admin/principal/select-principal',

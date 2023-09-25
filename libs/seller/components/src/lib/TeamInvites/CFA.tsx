@@ -11,6 +11,7 @@ import SelectDropDown from '../Settings/selectDropDown';
 import { ThemeContext, Button, fontConfig, colors } from '@zonofi/shared';
 import { ToastObj, getTag } from './TeamInviteList';
 import { ToastType } from '@zonofi/seller-design-system';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface CFAProps {
   teamMember: TeamMember;
@@ -38,6 +39,10 @@ export const CFA: React.FC<CFAProps> = ({
   const [searchInput, setSearchInput] = useState('');
   const [CFAList, setCFAList] = useState<string[]>([]);
   const [CFA_, setCFA] = useState([]);
+  const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
+    'team_member_write',
+  ]);
+  
   const saveChanges = () => {
     updateTeamMember({
       inviteId: teamMember?.id,
@@ -193,7 +198,8 @@ export const CFA: React.FC<CFAProps> = ({
           )}
         </View>
       </View>
-      <View style={styles.button}>
+      {isUserAllowedToUpdateTeamMember && (
+        <View style={styles.button}>
         <Button
           variant={'gradient'}
           text={isEdit ? 'Save Changes' : 'Assign CFA'}
@@ -207,6 +213,8 @@ export const CFA: React.FC<CFAProps> = ({
           ]}
         />
       </View>
+      )}
+      
     </View>
   );
 };

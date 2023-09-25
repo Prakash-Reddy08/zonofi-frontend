@@ -31,9 +31,6 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 6,
         paddingLeft: 15,
-        borderColor: getBorderColor(selectedId, summaryType, theme),
-        borderStyle: 'solid',
-        borderWidth: 1,
         paddingVertical: 15,
       }}
     >

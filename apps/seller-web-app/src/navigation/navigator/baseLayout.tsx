@@ -8,6 +8,7 @@ import {
   getCurrentWorkspaceId,
   getLinkedWorkspaces,
   getUser,
+  getUserData,
   removeEvents,
   selectWorkspace,
   updateSearchActive,
@@ -58,6 +59,7 @@ export interface BaseLayoutProps {
 const WorkspaceList = () => {
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
+  const user = useAppSelector(getUserData);
   return (
     <>
       {workspaces?.map((workspace, key) => {
@@ -83,10 +85,10 @@ const WorkspaceList = () => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}
-              userName={workspace.spaceName}
+              userName={user.firstName}
               source={workspace?.profilePic ?? ''}
               skipDownload={true}
-              title={imageTitle(workspace.spaceName, 1)}
+              title={imageTitle(user.firstName, 1)}
               titleStyle={{
                 fontSize: 28,
                 alignSelf: 'center',
