@@ -23,13 +23,13 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import {
-  POLineData,
   dispatch,
   getActivePOOrderLines,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   showToast,
   useAppSelector,
+  useDeleteFromActiveOrderMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -62,6 +62,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   keyboardItemMetaData,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
+  const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -81,42 +82,41 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const inputRef = useRef(null) as any;
 
   const product = useMemo(() => {
-    const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
+    const selectedOrderId = selectedOrder.id || selectedOrder.product?.sku;
+    const filteredProduct = orderLines?.find((line) => {
+      const isMatching =
+        line?.productVariantId === selectedOrderId ||
+        line.product?.sku === selectedOrderId ||
+        line?.product?.productVariantId === selectedOrderId;
 
-    let filteredProduct;
-    if (fromCart) {
-      filteredProduct = orderLines?.find(
-        (line: POLineData) =>
-          (line?.productVariantId === selectedOrderId ||
-            line.product.sku === selectedOrderId ||
-            line?.product?.productVariantId === selectedOrderId) &&
-          (fromCart
-            ? line.orderLineId === selectedOrder?.orderLineId ||
-              line.id === selectedOrder?.poFileLineId ||
-              line.id === selectedOrder?.orderLineId
-            : true)
-      );
-    } else {
-      filteredProduct = orderLines?.find(
-        (line: POLineData) =>
-          (line?.productVariantId === selectedOrderId ||
-            line.product.sku === selectedOrderId ||
-            line?.product?.productVariantId === selectedOrderId) &&
-          (fromCart
-            ? line.orderLineId === selectedOrder?.orderLineId ||
-              line.id === selectedOrder?.poFileLineId ||
-              line.id === selectedOrder?.orderLineId
-            : true) &&
-          line.modeOfOrder === 'manual'
-      );
-    }
+      if (fromCart) {
+        return (
+          isMatching &&
+          (line.orderLineId === selectedOrder.orderLineId ||
+            line.id === selectedOrder.poFileLineId ||
+            line.id === selectedOrder.orderLineId)
+        );
+      } else {
+        return isMatching && line.modeOfOrder === 'manual';
+      }
+    });
+
     setLoader(false);
-    return {
-      quantity: filteredProduct?.quantity || 0,
-      importSource: fromCart
-        ? filteredProduct?.modeOfOrder || 'manual'
-        : 'manual',
-    };
+
+    if (filteredProduct) {
+      const { quantity, modeOfOrder, orderId, orderLineId } = filteredProduct;
+      return {
+        quantity,
+        importSource: fromCart ? modeOfOrder : 'manual',
+        orderId,
+        orderLineId,
+      };
+    } else {
+      return {
+        quantity: 0,
+        importSource: 'manual',
+      };
+    }
   }, [fromCart, orderLines, selectedOrder]);
 
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
@@ -154,7 +154,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     [selectedOrder]
   );
 
-  const isLoading = useMemo(() => response.isLoading, [response]);
+  const isLoading = useMemo(
+    () => response.isLoading || deleteResponse?.isLoading,
+    [response, deleteResponse]
+  );
 
   const sendPostRequest = useCallback(
     (quantity: number) => {
@@ -189,6 +192,18 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     ]
   );
 
+  const deleteRequest = useCallback(() => {
+    setLoader(true);
+    !isLoading &&
+      deleteLine({
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+        lines: [
+          { orderId: product?.orderId, orderLineId: product?.orderLineId },
+        ],
+      });
+  }, [deleteLine, isLoading, selectedPrincipal, product, selectedCustomer]);
+
   const updateQuantity = useCallback(
     (value: number) => {
       const qty = Math.ceil(value / qtyMultiplier) * qtyMultiplier;
@@ -220,13 +235,15 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const changeQuantityToCart = useCallback(
     (action: Action) => {
       const quantity = getQuantity(action);
-      if (action !== Action.remove && quantity < minOrderQty) {
+      if (action === Action.remove) {
+        deleteRequest();
+      } else if (quantity < minOrderQty) {
         setMoqError(true);
       } else {
         sendPostRequest(quantity);
       }
     },
-    [getQuantity, minOrderQty, sendPostRequest]
+    [deleteRequest, getQuantity, minOrderQty, sendPostRequest]
   );
 
   const handleKeyPress = (e: any) => {
@@ -292,52 +309,70 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     );
   };
 
+  const dispatchToast = (
+    message: string,
+    status: string,
+    type: ErrorVariants
+  ) => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message,
+        responseStatus: status,
+        type,
+      })
+    );
+  };
+
   useEffect(() => {
     if (
       response?.isSuccess &&
       response?.data?.errors &&
       !_.isEmpty(response?.data?.errors)
     ) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${response?.data?.errors[0]?.msg}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-      setOpenWarningModal(false);
-    } else if (
-      response?.isSuccess &&
-      _.isEmpty(response?.data?.errors) &&
-      response?.originalArgs &&
-      response?.originalArgs?.body.lines[0]?.quantity === 0
-    ) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Product removed from the cart successfully!',
-          responseStatus: 'SUCCESS',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
-      setOpenWarningModal(false);
-      keyboardItemMetaData?.keyboardCallback(
-        keyboardItemMetaData?.keyboardListIndex,
-        'delete'
+      dispatchToast(
+        `${response?.data?.errors[0]?.msg}`,
+        'WARNING',
+        ErrorVariants.WARNING
       );
     } else if (response?.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${(response?.error as any)?.data?.message}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
+      dispatchToast(
+        `${(response?.error as any)?.data?.message}`,
+        'WARNING',
+        ErrorVariants.WARNING
       );
-      setOpenWarningModal(false);
     }
+    setOpenWarningModal(false);
   }, [response]);
+
+  useEffect(() => {
+    if (deleteResponse?.isSuccess && deleteResponse?.data) {
+      if (!_.isEmpty(deleteResponse?.data?.error)) {
+        dispatchToast(
+          `${deleteResponse?.data?.error[0]}`,
+          'WARNING',
+          ErrorVariants.WARNING
+        );
+      } else {
+        dispatchToast(
+          'Product removed from the cart successfully!',
+          'SUCCESS',
+          ErrorVariants.SUCCESS
+        );
+        keyboardItemMetaData?.keyboardCallback(
+          keyboardItemMetaData?.keyboardListIndex,
+          'delete'
+        );
+      }
+    } else if (deleteResponse?.isError) {
+      dispatchToast(
+        `${(deleteResponse?.error as any)?.data?.message}`,
+        'WARNING',
+        ErrorVariants.WARNING
+      );
+    }
+    setOpenWarningModal(false);
+  }, [deleteResponse]);
 
   useEffect(() => {
     if (keyboardItemMetaData?.keyboardAddToCart) {
@@ -428,7 +463,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         <Text style={[theme.fontConfig.regular, styles.uomText]}>
           {!response?.isLoading && baseUOM}
         </Text>
-        {response?.isLoading && !tabInput && (
+        {isLoading && !tabInput && (
           <ActivityIndicator
             color={theme?.text.primary}
             size={16}
