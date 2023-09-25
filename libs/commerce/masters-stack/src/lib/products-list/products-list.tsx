@@ -232,7 +232,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       selectedIds.filter((x) => x !== product?.id)
                     );
                     setSelectedRows(
-                      selectedRows.filter((x) => x !== product?.id)
+                      selectedRows.filter((x) => x?.id !== product?.id)
                     );
                   } else {
                     setSelectedIds([...selectedIds, product?.id]);

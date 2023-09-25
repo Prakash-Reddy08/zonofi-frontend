@@ -23,7 +23,12 @@ import {
   useGetLoggedInUserType,
   useNavigateByUserType,
 } from '@zonofi/seller-utilities';
-import { getSelectedFilterIds, useComponentDidUpdate } from '@zonofi/shared';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  getSelectedFilterIds,
+  useComponentDidUpdate,
+} from '@zonofi/shared';
 
 const getDefaultSortedLines = (
   lines: ReturnOrderLine[],
@@ -45,7 +50,6 @@ export const ReturnDetailScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
   const loggedInUserType = useGetLoggedInUserType();
-  const navigateByUserType = useNavigateByUserType();
 
   const [fetch, response] = useGetReturnDetailsMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -204,15 +208,21 @@ export const ReturnDetailScreen: React.FC = () => {
     dispatch(updateSearchKeyList([]));
     dispatch(updateSearchActive(false));
 
-    const navigationData = navigateByUserType(
-      loggedInUserType,
-      [selectedPrincipal.spaceName],
-      location,
-      'RETURNS_LIST'
-    );
-
-    if (navigationData) {
-      navigate(navigationData.route, { state: navigationData.state });
+    if (loggedInUserType === 'distributor') {
+      navigate(
+        CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(
+          selectedPrincipal.spaceName
+        ),
+        {
+          state: location.state,
+        }
+      );
+    } else if (loggedInUserType === 'principal') {
+      navigate(CFA_COMMERCE_APP_ROUTES.RETURNS_LIST, {
+        state: location.state,
+      });
+    } else {
+      navigate(CFA_COMMERCE_APP_ROUTES.RETURNS_LIST, { state: location.state });
     }
   };
 

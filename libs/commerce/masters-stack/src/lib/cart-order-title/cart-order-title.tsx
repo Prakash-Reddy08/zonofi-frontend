@@ -142,14 +142,24 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           <TouchableOpacity
             style={{ flexDirection: 'row', padding: 16, alignItems: 'center' }}
             onPress={() => setOpenWarningModal(true)}
+            disabled={item?.freshdeskTicketId ? true : false}
           >
             <CustomSvg
               svg={SVGS.DeleteIcon}
-              colors={{ fill: theme.text.primary }}
+              colors={{
+                fill: item?.freshdeskTicketId
+                  ? theme.disabledButton.text
+                  : theme.text.primary,
+              }}
             />
             <Text
               style={[
-                { color: theme.text.primary, ...theme.fontConfig.semiBold },
+                {
+                  color: item?.freshdeskTicketId
+                    ? theme.disabledButton.text
+                    : theme.text.primary,
+                  ...theme.fontConfig.semiBold,
+                },
                 { fontSize: 16, lineHeight: 21, paddingLeft: 8 },
               ]}
             >
@@ -210,7 +220,8 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             borderless={true}
           />
         ) : (
-          item?.status !== 'PARSING_FAILED' && item?.freshdeskTicketId && (
+          item?.status !== 'PARSING_FAILED' &&
+          item?.freshdeskTicketId && (
             <Tag
               style={theme.orderStatusTags.cancelled}
               label={'TICKET CREATED'}

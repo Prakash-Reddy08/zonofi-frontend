@@ -64,7 +64,21 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
               marginTop: 5,
             }}
           >
-            {`PTS: ${data.pts} ${data.savings !== '-' ? '| Savings: ' : ''}`}
+            {data?.discountedUnitPrice !== '-' ? (
+              <Text style={{ marginRight: 5 }}>
+                PTS:
+                <Text
+                  style={{ textDecorationLine: 'line-through', marginRight: 5 }}
+                >
+                  {data.pts}
+                </Text>
+                {data?.discountedUnitPrice}
+              </Text>
+            ) : (
+              `PTS: ${data.pts} `
+            )}
+
+            {`${data.savings !== '-' ? '| Savings: ' : ''}`}
             {data.savings !== '-' ? (
               <Text
                 style={{

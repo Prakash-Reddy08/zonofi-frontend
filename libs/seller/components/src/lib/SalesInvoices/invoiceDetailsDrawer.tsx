@@ -31,7 +31,7 @@ export interface InvoiceDetailsDrawer {
   editableView?: boolean;
   selectedId: string;
   inviteId: string;
-  handleDownload: (id: string) => void;
+  handleDownload: (id: string, docNumber: string) => void;
   loaders: Loaders;
   sellerId: string;
 }

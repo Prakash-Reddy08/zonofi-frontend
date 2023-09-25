@@ -1022,7 +1022,7 @@ export interface POLineData {
   linePriceWithTax: string;
   discountedLinePrice: string;
   discountedLinePriceWithTax: string;
-  unitPrice: string;
+  unitPrice: number;
   CFA: string;
   quantity: number;
   divisionId: string;
@@ -1035,6 +1035,7 @@ export interface POLineData {
   CFAId: string;
   modeOfOrder: string;
   schemeType: string;
+  discountedUnitPrice: number,
   taxCategory?: string;
   errorMessage?: string;
 }
@@ -1328,6 +1329,7 @@ export interface CartPOFileDisplayData {
   moq: number;
   quantity: number;
   action: JSX.Element;
+  discountedUnitPrice: string;
 }
 
 export interface DownloadOrderInvoiceRequest {
