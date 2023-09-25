@@ -259,6 +259,7 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilteredData(response?.data?.lines);
       setFilterEmpty(false);
     } else {
+      setFilteredData([]);
       setFilterEmpty(true);
     }
   }, [response, appliedFilters]);
@@ -406,8 +407,6 @@ export const OrderDetailsScreen: React.FC = () => {
     );
   }, [response]);
   
-
-  console.log('data47', response?.data)
 
   const listInputItems =  Number(response?.data?.discount) === 0 ? [
     ListInputItemOptions.invoice,
