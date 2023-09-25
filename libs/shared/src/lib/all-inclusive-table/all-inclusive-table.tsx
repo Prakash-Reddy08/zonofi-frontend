@@ -114,7 +114,7 @@ export const AllInclusiveTable = (props: any) => {
       paddingLeft: 12,
       paddingRight: 12,
       backgroundColor: row?.original?.isParent
-        ? 'rgba(68, 129, 180, 0.15)'
+        ? '#cbdceb'
         : isSelected
         ? '#E1F9DC'
         : evenRow
