@@ -40,11 +40,11 @@ interface InvoicesListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   setSortBy: (value: string) => void;
   sortDirection: string;
-  selectedIds: string[];
-  setSelectedIds: Dispatch<SetStateAction<string[]>>;
+  selectedIds: { id: any; docNumber: any }[];
+  setSelectedIds: Dispatch<SetStateAction<{}[]>>;
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
-  handleDownload: (id: string) => void;
+  handleDownload: (id: string, docNumber: string) => void;
   loaders: Loaders;
   sellerId: string;
 }
@@ -139,7 +139,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   setSelectedIds,
   handleDownload,
   loaders,
-  sellerId
+  sellerId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -160,7 +160,11 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       if (selectedIds?.length === invoicesList?.length) {
         setSelectedIds([]);
       } else {
-        setSelectedIds(invoicesList?.map((invoice) => invoice.id));
+        setSelectedIds(
+          invoicesList?.map((invoice) => {
+            return { id: invoice.id, docNumber: invoice.docNumber };
+          })
+        );
       }
     },
   };
@@ -180,9 +184,14 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
             image={
               <TouchableOpacity
                 onPress={() => {
-                  selectedIds?.includes(item?.id)
-                    ? setSelectedIds(selectedIds.filter((x) => x !== item?.id))
-                    : setSelectedIds([...selectedIds, item?.id]);
+                  selectedIds?.some((obj) => obj.id === item?.id)
+                    ? setSelectedIds(
+                        selectedIds.filter((x) => x.id !== item?.id)
+                      )
+                    : setSelectedIds([
+                        ...selectedIds,
+                        { id: item?.id, docNumber: item?.docNumber },
+                      ]);
                 }}
                 style={{
                   paddingRight: 20,
@@ -191,7 +200,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
               >
                 <Image
                   source={{
-                    uri: selectedIds.includes(item.id)
+                    uri: selectedIds.some((obj) => obj.id === item.id)
                       ? Z_SVGS.Checked
                       : Z_SVGS.DefaultCheck,
                   }}
@@ -218,7 +227,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
           item?.payments?.length > 0 ? item.payments[0]?.paymentRefCode : '',
         orderNumber : item?.refOrderNumber ?? '-',
         action: (
-          <TouchableOpacity onPress={() => handleDownload(item?.id)}>
+          <TouchableOpacity
+            onPress={() => handleDownload(item?.id, item?.docNumber)}
+          >
             {loaders?.id === item?.id && loaders?.pdf ? (
               <ActivityIndicator
                 color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}

@@ -169,6 +169,7 @@ export const OrdersCart: React.FC = () => {
       poFileLineId: line.id,
       importSource: line.modeOfOrder,
       productId: line.productVariantId || line.product.productVariantId || 0,
+      orderId: line.orderId,
       orderLineId: line.orderLineId,
       skuCode: {
         title: line.product.sku,
@@ -251,6 +252,10 @@ export const OrdersCart: React.FC = () => {
       pts: line?.unitPrice
         ? `${getFormattedAmount(Number(line?.unitPrice) / 100)}`
         : '-',
+      discountedUnitPrice:
+        line?.discountedUnitPrice < line?.unitPrice
+          ? `${getFormattedAmount(Number(line?.discountedUnitPrice) / 100)}`
+          : '-',
       tax: `${getFormattedAmount(
         (Number(line.linePriceWithTax) - Number(line.linePrice)) / 100
       )} ${
@@ -267,7 +272,10 @@ export const OrdersCart: React.FC = () => {
       total: line?.proratedLinePriceWithTax
         ? `${getFormattedAmount(Number(line?.proratedLinePriceWithTax) / 100)}`
         : '-',
-      moq: line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? line?.product?.MOQ : '-',
+      moq:
+        line.status === 'MAPPED' || line.status === 'ORDER_CREATED'
+          ? line?.product?.MOQ
+          : '-',
       quantity: line.quantity,
       action: (
         <View

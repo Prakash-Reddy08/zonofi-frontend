@@ -141,8 +141,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     if (!isCfa) {
       return false;
     }
+    let onlyMappedLines = returnLines.filter(
+      (line) => line?.selectedBatch?.id !== ''
+    );
     let temp: CreateReturnData[] = [];
-    returnLines?.forEach((item) => {
+    onlyMappedLines?.forEach((item) => {
       const { status, returnType, selectedBatch, deleted } = item;
       const found = temp?.filter(
         (x) =>
@@ -155,7 +158,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         temp = [...temp, item];
       }
     });
-    return temp.length !== returnLines.length;
+    return temp.length !== onlyMappedLines.length;
   };
 
   const disableButton =

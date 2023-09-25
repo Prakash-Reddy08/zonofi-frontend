@@ -28,7 +28,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             </View>
             <DetailsItem
               heading={'Phone Number'}
-              value={customerDetails?.phoneNumber}
+              value={`+91 ${customerDetails?.phoneNumber?.substring(3)}`}
             />
           </View>
           <DetailsItem heading={'Email Id'} value={customerDetails?.emailId} />
@@ -56,7 +56,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             </View>
             <DetailsItem
               heading={'Telephone Number'}
-              value={customerDetails?.phoneNumber}
+              value={`+91 ${customerDetails?.telephone?.substring(3)}`}
             />
           </View>
         </View>

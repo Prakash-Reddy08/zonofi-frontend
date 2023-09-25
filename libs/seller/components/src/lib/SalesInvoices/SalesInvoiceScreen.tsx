@@ -59,7 +59,7 @@ import {
   getWorkspace,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
-  updateColumnToggleState,
+  updateColumnToggleState,,
 } from '@zonofi/seller-rtk-store';
 import {
   downloadText,
@@ -189,7 +189,9 @@ const SalesInvoiceScreen: React.FC = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [sortDirection, setSortDirection] = useState('DESC');
-  const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<string[]>([]);
+  const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<
+    { id: any; docNumber: any }[]
+  >([]);
 
   const columnConfig = useAppSelector(getConfigByTableKey('invoices'));
 
@@ -428,7 +430,7 @@ const SalesInvoiceScreen: React.FC = () => {
     }
   };
 
-  const handleDownload = async (id: string) => {
+  const handleDownload = async (id: string, docNumber: string) => {
     setLoaders((loaders) => ({
       ...loaders,
       pdf: true,
@@ -451,7 +453,7 @@ const SalesInvoiceScreen: React.FC = () => {
         const blob = new Blob([response?.data], {
           type: 'text/csv',
         });
-        const filename = `${id}.csv`;
+        const filename = `${docNumber}.csv`;
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
@@ -856,7 +858,8 @@ const SalesInvoiceScreen: React.FC = () => {
                 text={'Download'}
                 onPress={() => {
                   selectedInvoiceIds?.map(
-                    async (id) => await handleDownload(id)
+                    async (invoice) =>
+                      await handleDownload(invoice.id, invoice.docNumber)
                   );
                 }}
                 gradientColors={Object.values(theme.gradientButton)}
