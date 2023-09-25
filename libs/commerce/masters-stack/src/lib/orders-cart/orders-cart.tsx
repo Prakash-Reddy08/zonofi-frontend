@@ -169,6 +169,7 @@ export const OrdersCart: React.FC = () => {
       poFileLineId: line.id,
       importSource: line.modeOfOrder,
       productId: line.productVariantId || line.product.productVariantId || 0,
+      orderId: line.orderId,
       orderLineId: line.orderLineId,
       skuCode: {
         title: line.product.sku,

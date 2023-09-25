@@ -451,7 +451,6 @@ const SalesInvoiceScreen: React.FC = () => {
         const blob = new Blob([response?.data], {
           type: 'text/csv',
         });
-        console.log('blob: ', blob);
         const filename = `${docNumber}.csv`;
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
