@@ -139,9 +139,9 @@ export interface ActiveOrderSummary {
   totalTaxAmount: number;
 }
 
-export interface ShippingAddress { }
+export interface ShippingAddress {}
 
-export interface BillingAddress { }
+export interface BillingAddress {}
 
 // export interface OrderLine {
 //   createdAt: string;
@@ -312,7 +312,7 @@ export interface FulfillmentLocation {
   state: StateData;
 }
 
-export interface PhysicalAddressData { }
+export interface PhysicalAddressData {}
 
 export interface StateData {
   id: string;
@@ -1312,6 +1312,7 @@ export interface CartPOFileDisplayData {
   poFileLineId: string;
   importSource: string;
   productId: number;
+  orderId: number;
   orderLineId: number;
   skuCode: {
     title: string | number;
@@ -1417,4 +1418,15 @@ export interface CustomFields {
   cf_workspaceid: string;
   cf_distributorcode: string;
   cf_ponumber: string;
+}
+
+export interface DeleteLinesRequest {
+  customerId: string;
+  sellerWorkspaceId: string;
+  lines: DeletedLine[];
+}
+
+export interface DeletedLine {
+  orderId: number;
+  orderLineId: number;
 }

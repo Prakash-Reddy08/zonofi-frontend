@@ -134,6 +134,7 @@ export const PrincipalCard: React.FC<Props> = ({
       inviteId: principal.inviteId,
       startDate: moment(defaultDateRange.startDate).format('YYYY-MM-DD'),
       endDate: moment(defaultDateRange.endDate).format('YYYY-MM-DD'),
+      includeOpeningBalance: true,
     });
   }, []);
 

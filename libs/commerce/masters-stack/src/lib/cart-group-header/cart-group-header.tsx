@@ -16,10 +16,10 @@ import {
   showToast,
   useAppSelector,
   useDeletePoFileMutation,
-  useUpdateActiveOrderItemMutation,
   CartPOFileDisplayData,
   getSelectedCartTab,
   getSelectedCustomerDetails,
+  useDeleteFromActiveOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
@@ -63,104 +63,69 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   const [deletePoFile, deletePoFileRes] = useDeletePoFileMutation();
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const labelColor = labelColors[hash(title, labelColors.length)];
-  const [post, response] = useUpdateActiveOrderItemMutation();
+  const [deleteOrderLines, deleteLinesRes] = useDeleteFromActiveOrderMutation();
   const selectedTab = useAppSelector(getSelectedCartTab);
 
-  const isProductDeleted = (response: any): boolean => {
-    if (response?.originalArgs) {
-      const deletedLines = !_.isEmpty(response?.originalArgs.body.lines)
-        ? response?.originalArgs.body.lines
-        : null;
-
-      return deletedLines && deletedLines[0]?.quantity === 0 ? true : false;
-    }
-    return false;
+  const dispatchToast = (
+    message: string,
+    status: string,
+    type: ErrorVariants
+  ) => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message,
+        responseStatus: status,
+        type,
+      })
+    );
   };
 
   React.useEffect(() => {
     if (deletePoFileRes?.isSuccess && deletePoFileRes.data.success) {
-      setOpenWarningModal(false);
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Po File removed from the cart successfully!',
-          responseStatus: 'SUCCESS',
-          type: ErrorVariants.SUCCESS,
-        })
+      dispatchToast(
+        'Po File removed from the cart successfully!',
+        'SUCCESS',
+        ErrorVariants.SUCCESS
       );
+      setOpenWarningModal(false);
     } else if (
       deletePoFileRes?.isSuccess &&
       deletePoFileRes?.data?.success &&
       _.isEmpty(deletePoFileRes?.data?.success)
     ) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${deletePoFileRes?.data?.message}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
+      dispatchToast(
+        `${deletePoFileRes?.data?.message}`,
+        'WARNING',
+        ErrorVariants.WARNING
       );
     }
   }, [deletePoFileRes]);
 
   React.useEffect(() => {
-    if (
-      response?.isSuccess &&
-      response?.data?.errors &&
-      !_.isEmpty(response?.data?.errors)
-    ) {
-      setOpenWarningModal(false);
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${response?.data?.errors[0]?.msg}${response?.data?.errors[0]?.productVariantId}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    } else if (
-      response?.isSuccess &&
-      response?.data?.errors &&
-      _.isEmpty(response?.data?.errors) &&
-      isProductDeleted(response)
-    ) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Products removed from the cart successfully!',
-          responseStatus: 'SUCCESS',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
-      setOpenWarningModal(false);
-    } else if (response?.isError) {
-      setOpenWarningModal(false);
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${(response?.error as any)?.data?.message}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
+    if (deleteLinesRes?.isSuccess && deleteLinesRes?.data) {
+      if (!_.isEmpty(deleteLinesRes?.data?.error)) {
+        dispatchToast(
+          `${deleteLinesRes?.data?.error[0]}`,
+          'WARNING',
+          ErrorVariants.WARNING
+        );
+      } else {
+        dispatchToast(
+          'Product removed from the cart successfully!',
+          'SUCCESS',
+          ErrorVariants.SUCCESS
+        );
+      }
+    } else if (deleteLinesRes?.isError) {
+      dispatchToast(
+        `${(deleteLinesRes?.error as any)?.data?.message}`,
+        'WARNING',
+        ErrorVariants.WARNING
       );
     }
-  }, [response]);
-
-  const product = useMemo(() => {
-    const selectedOrderIds = data.map((x) => x.productId);
-    const orderLineIds = data.map((x) => x.orderLineId);
-    const filteredProduct = data?.find(
-      (x: CartPOFileDisplayData) =>
-        selectedOrderIds.includes(x?.productId) &&
-        orderLineIds.includes(x.orderLineId)
-    );
-
-    return {
-      quantity: filteredProduct?.quantity || 0,
-      importSource: filteredProduct?.importSource || 'manual',
-    };
-  }, [data]);
+    setOpenWarningModal(false);
+  }, [deleteLinesRes]);
 
   const warningMessage = useMemo(
     () => (
@@ -181,17 +146,13 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   };
 
   const onDeleteManualOrders = () => {
-    post({
+    deleteOrderLines({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
-      body: {
-        customerId: selectedPrincipal?.inviteId || selectedCustomer.id,
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-        source: product.importSource,
-        lines: data?.flatMap((x) => ({
-          productVariantId: x?.productId,
-          quantity: 0,
-        })),
-      },
+      customerId: selectedPrincipal?.inviteId,
+      lines: data.map((x) => ({
+        orderId: x?.orderId,
+        orderLineId: x?.orderLineId,
+      })),
     });
   };
 

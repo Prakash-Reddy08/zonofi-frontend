@@ -1,5 +1,4 @@
 import { Api } from '../api/root-api';
-import _ from 'lodash';
 import {
   CreateOrderRequest,
   CreateOrderResponse,
@@ -33,6 +32,7 @@ import {
   DownloadOrderRequest,
   CreateTicketRequest,
   CreateTicketResponse,
+  DeleteLinesRequest,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 
@@ -128,7 +128,7 @@ export const ordersApi = Api.injectEndpoints({
                   id: value?.status,
                   value: value?.status,
                   selected: false,
-                }
+                };
               });
               dispatch(
                 addListInputItems({
@@ -193,13 +193,14 @@ export const ordersApi = Api.injectEndpoints({
                 })
               );
 
-              const statusInputItems = response?.data?.summary?.orderStates
-                .split(',')
-                .map((status) => ({
-                  id: status,
-                  value: status,
-                  selected: false,
-                }));
+              const statusInputItems =
+                response?.data?.summary?.orderStates
+                  ?.split(',')
+                  .map((status) => ({
+                    id: status,
+                    value: status,
+                    selected: false,
+                  })) || [];
               dispatch(
                 addListInputItems({
                   inputItems: statusInputItems,
@@ -358,6 +359,20 @@ export const ordersApi = Api.injectEndpoints({
         method: 'POST',
         body: args.body,
       }),
+      invalidatesTags: ['ActiveOrder'],
+    }),
+    deleteFromActiveOrder: builder.mutation<
+      { error: string[]; msg: string },
+      DeleteLinesRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId } = arg;
+        return {
+          url: `commerce-v2/orders/deleteLines/${sellerWorkspaceId}`,
+          method: 'POST',
+          body: arg,
+        };
+      },
       invalidatesTags: ['ActiveOrder'],
     }),
     getLatestOrdersDetails: builder.query<
@@ -619,4 +634,5 @@ export const {
   useDownloadOrderInvoiceMutation,
   useLazyDownloadOrderDataQuery,
   useCreateTicketForUnmappedMutation,
+  useDeleteFromActiveOrderMutation,
 } = ordersApi;
