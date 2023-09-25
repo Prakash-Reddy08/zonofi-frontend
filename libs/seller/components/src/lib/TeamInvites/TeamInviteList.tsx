@@ -15,7 +15,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted, useReactTableCell } from '@zonofi/seller-utilities';
 import TeamMemberDetailsDrawer from './TeamMemberDetailsDrawer';
 import {
   TeamMember,
@@ -44,7 +44,6 @@ enum ActionType {
   DELETE_USER = 'Delete User',
   NONE = '',
 }
-
 
 const getBackgrounds = (enableEdit: boolean) => {
   return enableEdit
@@ -80,9 +79,8 @@ export const getTag = (
   enableEdit: boolean,
   isEdit?: boolean | string,
   onDelete?: () => void,
-  theme?: any,
+  theme?: any
 ) => {
-  
   const backGrounds = getBackgrounds(enableEdit);
   const bgColor = backGrounds[hash(mainText, backGrounds.length)];
   return (
@@ -98,10 +96,8 @@ export const getTag = (
         { width: 'auto', height: 18 },
       ]}
     >
-
-
-{mainText?.length < (17) ? (
-          <Text
+      {mainText?.length < 17 ? (
+        <Text
           style={[
             styles.tagText,
             //@ts-ignore
@@ -110,37 +106,38 @@ export const getTag = (
         >
           {titleTruncate(mainText, truncate)}
         </Text>
-        ) : (
-          <Popup
-            trigger={
-              <Text
+      ) : (
+        <Popup
+          trigger={
+            <Text
               style={[
                 styles.tagText,
                 //@ts-ignore
                 { color: enableEdit ? colors.white.color : bgColor?.color },
               ]}
             >
-               {titleTruncate(
-                  mainText ?? '-',
-                  17
-                )}
+              {titleTruncate(mainText ?? '-', 17)}
             </Text>
-            }
-            arrowStyle={{ color: 'transparent' }}
-            on={['hover', 'focus']}
-          >
-            <Text
-              style={[
-                styles.tagText,
+          }
+          arrowStyle={{ color: 'transparent' }}
+          on={['hover', 'focus']}
+        >
+          <Text
+            style={[
+              styles.tagText,
+
+              {
                 //@ts-ignore
-                { color: enableEdit ? colors.white.color : bgColor?.color, backgroundColor: enableEdit ? bgColor : bgColor.background,
-                },
-              ]}
-            >
-               {mainText}
-            </Text>
-          </Popup>
-        )}
+                color: enableEdit ? colors.white.color : bgColor?.color,
+                //@ts-ignore
+                backgroundColor: enableEdit ? bgColor : bgColor.background,
+              },
+            ]}
+          >
+            {mainText}
+          </Text>
+        </Popup>
+      )}
       {isEdit && (
         <TouchableOpacity
           style={styles.circle}
@@ -166,7 +163,6 @@ export interface ToastObj {
 export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
   columnConfig,
-  fetchTeams,
 }) => {
   const [selectedTab, setSelectedTab] = useState(0);
   const currentTheme = useContext(ThemeContext);
@@ -184,6 +180,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const userType = useGetLoggedInUserType();
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
+  const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
+    'team_member_write',
+  ]);
+
 
   React.useEffect(() => {
     if (toast) {
@@ -549,7 +549,14 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     {itemsList
                       .slice(0, maxLimit)
                       .map((item) =>
-                        getTag(item[key], truncate, theme?.enableEdit, false, () => null, theme)
+                        getTag(
+                          item[key],
+                          truncate,
+                          theme?.enableEdit,
+                          false,
+                          () => null,
+                          theme
+                        )
                       )}
                   </View>
                   {itemsList.length > maxLimit && (
@@ -609,26 +616,38 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           </View>
         ) : (
           <View style={styles.container3}>
-            <TouchableOpacity
-              style={[
-                styles.buttonStyle,
-                {
-                  backgroundColor: theme.enableEdit
-                    ? 'rgb(33, 34, 43)'
-                    : '#4481B41A',
-                  borderColor: theme.enableEdit ? '#474747' : '#4481B480',
-                },
-              ]}
-              onPress={() => {
-                setSelectedMember(
-                  teamInvitesList?.filter(
-                    (x: TeamMember) => x.id === item.id
-                  )[0]
-                );
-                setSelectedTab(1);
-                setModal(true);
-              }}
-            >
+            {isUserAllowedToUpdateTeamMember ? (
+              <TouchableOpacity
+                style={[
+                  styles.buttonStyle,
+                  {
+                    backgroundColor: theme.enableEdit
+                      ? 'rgb(33, 34, 43)'
+                      : '#4481B41A',
+                    borderColor: theme.enableEdit ? '#474747' : '#4481B480',
+                  },
+                ]}
+                onPress={() => {
+                  setSelectedMember(
+                    teamInvitesList?.filter(
+                      (x: TeamMember) => x.id === item.id
+                    )[0]
+                  );
+                  setSelectedTab(1);
+                  setModal(true);
+                }}
+              >
+                <Text
+                  style={{
+                    color: theme.enableEdit ? theme.input.label : '#4481B4',
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    fontSize: 16,
+                  }}
+                >
+                  {key === 'name' ? '+ Assign Divisions' : '+ Assign CFA'}
+                </Text>
+              </TouchableOpacity>
+            ) : (
               <Text
                 style={{
                   color: theme.enableEdit ? theme.input.label : '#4481B4',
@@ -636,9 +655,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                   fontSize: 16,
                 }}
               >
-                {key === 'name' ? '+ Assign Divisions' : '+ Assign CFA'}
+                -
               </Text>
-            </TouchableOpacity>
+            )}
           </View>
         )}
       </View>
@@ -705,7 +724,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     },
                   ]}
                 >
-                  {item?.mobile ? `${item?.mobile?.slice(3)} ` : ''}{' '}
+                  {item?.mobile
+                    ? `+${item?.mobile?.slice(1, 3)}${item?.mobile?.slice(3)} `
+                    : ''}{' '}
                 </Text>
                 <Text
                   style={[
@@ -742,7 +763,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             <View style={{ minWidth: 140 }}>
               {renderMemberStatus(item?.inviteStatus)}
             </View>
-            {renderCustomPopup(item, item.userType === 'CFA')}
+            {isUserAllowedToUpdateTeamMember &&
+              renderCustomPopup(item, item.userType === 'CFA')}
           </>
         ),
       };
@@ -767,7 +789,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         open={modal}
         setToast={setToast}
         setToastMessage={setToastMessage}
-        onClose={() => {setModal(false); setActionType(ActionType.NONE);}}
+        onClose={() => {
+          setModal(false);
+          setActionType(ActionType.NONE);
+        }}
         teamMember={selectedTeamMember}
         selectedTab={selectedTab}
         setSelectedTab={setSelectedTab}

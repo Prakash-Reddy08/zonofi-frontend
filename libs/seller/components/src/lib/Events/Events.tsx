@@ -11,8 +11,14 @@ import SingleDayEvent from './SingleDayEvent';
 import MonthView from './MonthView';
 import DayView from './DayView';
 import Header from './Header';
-import { imageTitle, isWeb, titleTruncate } from '@zonofi/shared';
+import {
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  imageTitle,
+  isWeb,
+  titleTruncate,
+} from '@zonofi/shared';
 import { AnalyticsService } from '@zonofi/seller-utilities';
+import { useNavigate } from 'react-router-dom';
 
 const isWebPlatform = isWeb();
 const pixelRatio = PixelRatio.get();
@@ -41,6 +47,7 @@ const Events = (props) => {
   const isDayView = timelineView === 'day';
 
   const getTime = (date) => moment(date).format('hh:mm a');
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!(isDayView && !isWebPlatform)) {
@@ -115,6 +122,7 @@ const Events = (props) => {
   };
 
   const gotoOrderScreen = async (channelId, orderId) => {
+    navigate(CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(orderId));
     //@ts-ignore
     // let channelObj = channelsOperations.getChannelById(channelId);
     //   if (!_isEmpty(channelObj)) {

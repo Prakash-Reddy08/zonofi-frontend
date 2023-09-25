@@ -39,9 +39,13 @@ import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import SuccessModal from '../success-modal/success-modal';
 import ConfirmationModal from '../confirmation-modal/confirmation-modal';
 import _ from 'lodash';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import { downloadReturnOrder } from '../download-return-order/download-return-order';
 import { useNavigate } from 'react-router-dom';
+import { ProtectedTouchableOpacity } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {
@@ -130,7 +134,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   );
 
   const isSubmitReturnDisabled = (returnLines: any) => {
-    console.log(returnLines, 'return lines debug');
     return !returnLines.find((item: any) => item.productVariant.id);
   };
 
@@ -204,6 +207,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       customerId: customerId || selectedCustomer?.id,
       status: status,
       returnOrderId: returnId,
+      headDivisionId: headDivisionId,
+      importSource: importSource,
       lines: allLines,
       lrNumber: lrNumber,
       lrDate: lrDate,
@@ -425,52 +430,58 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       getReturnDetails && getReturnDetails();
     }
   }, [updateResponse]);
-
+  const isUserPermittedToUpdateReturns = useGetIsUserPermitted(['claim_write']);
   const hoverButton = (
     id: number,
     text: string,
     icon: string,
     onPress?: () => void,
     disabled?: boolean
-  ) => (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderRadius: 4,
-        paddingTop: 8,
-        paddingBottom: 8,
-        paddingRight: 12,
-        paddingLeft: 12,
-        marginRight: 6,
-        marginLeft: 6,
-        borderWidth: 1,
-        opacity: disabled ? 0.3 : 1,
-        backgroundColor:
-          id === hoverId ? colors.steelBlue.opacity10 : 'transparent',
-        borderColor:
-          id === hoverId ? colors.steelBlue.opacity50 : 'transparent',
-        cursor: disabled ? 'default' : 'pointer',
-      }}
-      onMouseEnter={() => setHoverId(id)}
-      onMouseLeave={() => setHoverId(-1)}
-      onClick={disabled ? () => null : onPress}
-    >
-      <CustomSvg svg={icon} colors={{ fill: theme.filter.highlight }} />
-      <Text
+  ) => {
+    if (!isUserPermittedToUpdateReturns && text !== 'Download') {
+      return null;
+    }
+
+    return (
+      <div
         style={{
-          ...theme.fontConfig.regular,
-          fontSize: 16,
-          color: theme.filter.highlight,
-          lineHeight: 21,
-          marginLeft: 8,
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderRadius: 4,
+          paddingTop: 8,
+          paddingBottom: 8,
+          paddingRight: 12,
+          paddingLeft: 12,
+          marginRight: 6,
+          marginLeft: 6,
+          borderWidth: 1,
+          opacity: disabled ? 0.3 : 1,
+          backgroundColor:
+            id === hoverId ? colors.steelBlue.opacity10 : 'transparent',
+          borderColor:
+            id === hoverId ? colors.steelBlue.opacity50 : 'transparent',
+          cursor: disabled ? 'default' : 'pointer',
         }}
+        onMouseEnter={() => setHoverId(id)}
+        onMouseLeave={() => setHoverId(-1)}
+        onClick={disabled ? () => null : onPress}
       >
-        {text}
-      </Text>
-    </div>
-  );
+        <CustomSvg svg={icon} colors={{ fill: theme.filter.highlight }} />
+        <Text
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: 16,
+            color: theme.filter.highlight,
+            lineHeight: 21,
+            marginLeft: 8,
+          }}
+        >
+          {text}
+        </Text>
+      </div>
+    );
+  };
 
   const actionButton = (
     text: string,
@@ -479,39 +490,48 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     onPress?: () => void,
     isLoading?: boolean
   ) => (
-    <TouchableOpacity
-      style={{
-        backgroundColor: disabled
-          ? theme.disabledButton.background
-          : backgroundColor,
-        ...styles.button,
-      }}
-      disabled={disabled || isLoading}
-      onPress={onPress}
-    >
-      {isLoading ? (
-        <LoadingSpinner size={'small'} color={colors.white.color} />
-      ) : (
-        <>
-          <Text
-            style={{
-              ...theme.fontConfig.bold,
-              fontSize: 16,
-              color: disabled ? theme.disabledButton.text : colors.white.color,
-            }}
-          >
-            {text}
-          </Text>
-          <Icon
-            type="material"
-            name="check-circle"
-            color={disabled ? theme.disabledButton.text : colors.white.color}
-            size={16}
-            style={{ marginLeft: 8 }}
-          />
-        </>
-      )}
-    </TouchableOpacity>
+    <ProtectedTouchableOpacity
+      permissions={['claim_write']}
+      children={
+        <TouchableOpacity
+          style={{
+            backgroundColor: disabled
+              ? theme.disabledButton.background
+              : backgroundColor,
+            ...styles.button,
+          }}
+          disabled={disabled || isLoading}
+          onPress={onPress}
+        >
+          {isLoading ? (
+            <LoadingSpinner size={'small'} color={colors.white.color} />
+          ) : (
+            <>
+              <Text
+                style={{
+                  ...theme.fontConfig.bold,
+                  fontSize: 16,
+                  color: disabled
+                    ? theme.disabledButton.text
+                    : colors.white.color,
+                }}
+              >
+                {text}
+              </Text>
+              <Icon
+                type="material"
+                name="check-circle"
+                color={
+                  disabled ? theme.disabledButton.text : colors.white.color
+                }
+                size={16}
+                style={{ marginLeft: 8 }}
+              />
+            </>
+          )}
+        </TouchableOpacity>
+      }
+    ></ProtectedTouchableOpacity>
   );
 
   const rightButtons = (returnLines: any) => {
@@ -572,7 +592,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                     {hoverButton(1, 'Delete', SVGS.DeleteIcon, () =>
                       setDeleteWarning(true)
                     )}
-                    <View style={styles.vDivider} />
+                    {isUserPermittedToUpdateReturns && (
+                      <View style={styles.vDivider} />
+                    )}
                   </>
                 ) : null}
                 {hoverButton(
@@ -617,7 +639,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
                 {hoverButton(0, 'Delete', SVGS.DeleteIcon, () =>
                   setDeleteWarning(true)
                 )}
-                <View style={styles.vDivider} />
+                {isUserPermittedToUpdateReturns && (
+                  <View style={styles.vDivider} />
+                )}{' '}
                 {hoverButton(
                   1,
                   'Edit',

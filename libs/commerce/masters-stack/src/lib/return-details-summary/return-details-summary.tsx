@@ -340,7 +340,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         '-'
       ),
     },
-    { id: 'skuCount', heading: 'SKU Count', value: skuCount ?? '-' },
+    { id: 'skuCount', heading: 'Batch Count', value: skuCount ?? '-' },
     {
       id: 'returnAmount',
       heading: 'Return Goods Value',

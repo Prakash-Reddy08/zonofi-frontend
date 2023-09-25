@@ -677,6 +677,7 @@ export interface CustomerSummaryResponse {
   pendingDeliveryOrders: number;
   creationDate: string;
   code: string;
+  distributerCode?: string;
 }
 
 export interface CustomerSummaryRequest {

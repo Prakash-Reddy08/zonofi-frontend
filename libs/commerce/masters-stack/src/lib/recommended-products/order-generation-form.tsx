@@ -10,7 +10,7 @@ import {
   RecommendedProductsBody,
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyGetUserQuery,
+  useLazyGetUserV2Query,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -114,7 +114,7 @@ export const OrderGenerationForm = ({
   setSelectedDivision,
 }: Props) => {
   const { theme } = useContext(ThemeContext);
-  const [getUserInfo, getUserInfoResponse] = useLazyGetUserQuery();
+  const [getUserInfo, getUserInfoResponse] = useLazyGetUserV2Query();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [cfaList, setCfaList] = useState<DropDownOptions[]>([]);
   const [divisionList, setDivisionList] = useState<DropDownOptions[]>([]);

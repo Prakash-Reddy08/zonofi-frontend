@@ -536,3 +536,8 @@ export interface InvoiceReportsGraphData {
 }
 
 export type InvoiceReportsGraphDataResponse = Array<InvoiceReportsGraphData>;
+
+export interface InvoiceDetailsRequest {
+  workspaceId: string;
+  inviteId: string;
+}

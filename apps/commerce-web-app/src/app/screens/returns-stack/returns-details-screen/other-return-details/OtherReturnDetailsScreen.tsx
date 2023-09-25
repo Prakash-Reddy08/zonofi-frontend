@@ -23,7 +23,6 @@ import {
   FetchReturnOrderDetailsResponse,
   CreateReturnData,
   ReturnOrderLine,
-  getSearchActive,
   getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -208,6 +207,7 @@ export const OtherReturnDetailsScreen: React.FC<
         goBack={goBack}
         cfaId={returnDetails?.cfaId}
         returnLines={returnLines}
+        importSource={returnDetails?.importSource}
         customerId={returnDetails?.customerId}
         updateDetails={updateDetails}
         updateLines={updateLines}

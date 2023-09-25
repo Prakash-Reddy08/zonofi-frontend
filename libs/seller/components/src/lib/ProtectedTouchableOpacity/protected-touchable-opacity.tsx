@@ -5,7 +5,7 @@ import _ from 'lodash';
 
 interface ProtectedTouchableOpacityProps {
   disabled?: boolean;
-  onPress: () => void;
+  onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
   permissions?: string[];

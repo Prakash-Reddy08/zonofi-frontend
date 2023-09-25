@@ -350,6 +350,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   useEffect(() => {
     if (keyboardItemMetaData?.keyboardEditQty) {
+      setQuantity(product?.quantity);
       inputRef.current?.focus();
       setIsEdit(true);
     } else {
@@ -527,8 +528,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           style={{
             backgroundColor: theme.status.danger,
             borderRadius: 4,
-            paddingHorizontal: 2,
-            paddingVertical: 1,
+            paddingHorizontal: '0.5vw',
+            paddingVertical: '0.2vh',
             alignItems: 'center',
             position: 'absolute',
             top: '80%',
@@ -537,12 +538,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           <Text
             style={{
               ...theme.fontConfig.semiBold,
-              fontSize: 14,
+              fontSize: 10,
               color: colors.white.color,
               textAlign: 'center',
             }}
           >
-            Qty can’t be below than product MOQ
+            Qty can’t be below product MOQ
           </Text>
         </View>
       )}

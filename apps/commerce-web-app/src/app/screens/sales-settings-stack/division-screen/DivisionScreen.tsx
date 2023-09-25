@@ -11,6 +11,7 @@ import {
   dispatch,
   Division,
   getAppliedFilters,
+  getConfigByTableKey,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -49,7 +50,7 @@ export const DivisionScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
-
+  const coluumnConfig = useAppSelector(getConfigByTableKey('divisions'));
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const getData = (filter?: { stateId: any }) => {
@@ -248,6 +249,7 @@ export const DivisionScreen: React.FC = () => {
                 ? searchEnterResponse?.isLoading
                 : response?.isLoading
             }
+            columnConfig={coluumnConfig}
           />
         ) : (
           <EmptyView
