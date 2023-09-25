@@ -38,42 +38,44 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          marginVertical: padding ? 8 : 16,
-        },
-      ]}
-    >
-      <Text
+    <View style={{flexDirection: 'row', alignItems: 'center'}}>
+      <View
         style={[
-          headingFont ?? theme.fontConfig.bold,
+          styles.container,
           {
-            color: headingColor ?? theme.text.primary,
-            paddingBottom: padding ? 0 : 4,
-            fontSize: headingFontSize ?? 12,
+            marginVertical: padding ? 8 : 16,
           },
-          _.isUndefined(headingColor) && { opacity: 0.4 },
         ]}
       >
-        {heading}
-      </Text>
-      {!_.isNull(value) || !_.isUndefined(value) ? (
         <Text
           style={[
-            valueFont ?? theme.fontConfig.regular,
+            headingFont ?? theme.fontConfig.bold,
             {
-              color: textColor ?? theme.text.primary,
-              fontSize: valueFontSize ?? 16,
-              textDecorationLine: underline ? 'underline' : 'none',
+              color: headingColor ?? theme.text.primary,
+              paddingBottom: padding ? 0 : 4,
+              fontSize: headingFontSize ?? 12,
             },
+            _.isUndefined(headingColor) && { opacity: 0.4 },
           ]}
         >
-          {value}
+          {heading}
         </Text>
-      ) : null}
-      {list && <View>{list}</View>}
+        {!_.isNull(value) || !_.isUndefined(value) ? (
+          <Text
+            style={[
+              valueFont ?? theme.fontConfig.regular,
+              {
+                color: textColor ?? theme.text.primary,
+                fontSize: valueFontSize ?? 16,
+                textDecorationLine: underline ? 'underline' : 'none',
+              },
+            ]}
+          >
+            {value}
+          </Text>
+        ) : null}
+        {list && <View>{list}</View>}
+      </View>
       {horizontalLine && (
         <Divider
           style={{
@@ -81,6 +83,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
             height: 48,
             width: 1,
             marginHorizontal: 4,
+            marginLeft: '34%',
           }}
         />
       )}

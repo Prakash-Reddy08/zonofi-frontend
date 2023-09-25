@@ -204,20 +204,19 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
             }
             isHyperLink={true}
             navigate={() => {
-              setSelectedId(item?.id);
-              setModal(true);
+              handleNavigate(item?.id)
             }}
           />
         ),
         invoiceDate: moment(item?.invoiceDate).format('Do MMM, YYYY'),
+        coNumber: item?.erpOrderNmber ?? '-',
         status: getStatus(item?.invoiceStatus, theme),
         dueDate: moment(item?.dueDate).format('Do MMM, YYYY'),
         invoiceAmount: item?.invoiceAmount,
         amountPaid: item?.paidAmount,
         paymentId:
           item?.payments?.length > 0 ? item.payments[0]?.paymentRefCode : '',
-        orderNumber : '',
-        coNumber: '',
+        orderNumber : item?.refOrderNumber ?? '-',
         action: (
           <TouchableOpacity onPress={() => handleDownload(item?.id)}>
             {loaders?.id === item?.id && loaders?.pdf ? (
@@ -271,7 +270,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         }
         sellerId={sellerId}
         loaders={loaders}
-
       />
       <Toast
         open={toast}

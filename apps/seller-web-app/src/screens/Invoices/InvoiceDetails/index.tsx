@@ -14,6 +14,7 @@ export const InvoiceDetailsLayout = () => {
       end={{ y: 1.0, x: 0.0 }}
       style={styles.linearGradient}
     >
+      
       <InvoiceDetailsScreen />
     </LinearGradient>
   );

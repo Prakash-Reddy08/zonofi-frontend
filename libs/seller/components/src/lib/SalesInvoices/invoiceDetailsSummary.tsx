@@ -1,7 +1,4 @@
-import {
-  CustomerInviteResponse,
-  Invoice,
-} from '@zonofi/seller-rtk-store';
+import { CustomerInviteResponse, Invoice } from '@zonofi/seller-rtk-store';
 import {
   LoadingSpinner,
   ThemeContext,
@@ -11,12 +8,10 @@ import {
 import React, { useContext, useRef, useState } from 'react';
 import { View, Text } from 'react-native';
 
-
 /* eslint-disable-next-line */
 export interface InvoiceDetailsSummaryProps {
   invoiceDetails: Invoice;
   paymentData: CustomerInviteResponse;
-  isCfaView: boolean;
 }
 
 interface SummaryItem {
@@ -34,7 +29,6 @@ interface SummaryItem {
 export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
   invoiceDetails,
   paymentData,
-  isCfaView,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -85,11 +79,13 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
           Number(invoiceDetails?.paidAmount) ?? 0
       ),
       horizontalLine: true,
+      size: 2,
     },
     {
       id: 'invoiceRaisedBy',
       header: 'Invoice Raised By',
       value: paymentData?.seller?.name,
+      size: 2,
       list: (
         <Text
           style={{
@@ -100,7 +96,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
         >{`Phone No: +${paymentData?.seller?.phone?.slice(
           1,
           3
-        )}} ${paymentData?.seller?.phone?.slice(
+        )} ${paymentData?.seller?.phone?.slice(
           3,
           paymentData?.seller?.phone?.length
         )}`}</Text>
@@ -110,6 +106,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
       id: 'billedTo',
       header: 'Billed To',
       value: paymentData?.buyer?.name,
+      size: 2,
       list: (
         <Text
           style={{
@@ -120,25 +117,24 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
         >{`Phone No: +${paymentData?.buyer?.phone?.slice(
           1,
           3
-        )}} ${paymentData?.buyer?.phone?.slice(
+        )} ${paymentData?.buyer?.phone?.slice(
           3,
           paymentData?.buyer?.phone?.length
         )}`}</Text>
       ),
     },
-  
   ];
 
   const lowerSection: SummaryItem[] = [
     {
       id: 'orderNumber',
       header: 'Order Number',
-      value: '',
+      value: invoiceDetails?.refOrderNumber ?? '-',
     },
     {
       id: 'coNumber',
       header: 'CO Number',
-      value: '',
+      value: invoiceDetails?.erpOrderNmber ?? '-',
     },
   ];
 
@@ -168,6 +164,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
           textColor={item.color}
           valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
           list={item.list}
+          horizontalLine={item.horizontalLine}
         />
       </View>
     );
@@ -181,7 +178,8 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 4,
         marginVertical: 10,
-        height: 144,
+        marginHorizontal: 10,
+        height: 164,
         padding: 10,
       }}
     >
@@ -189,9 +187,10 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
         <LoadingSpinner size={'large'} />
       ) : (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            {upperSection
-              .map((item) => displayData(item))}
+          <View
+            style={{ flexDirection: 'row', alignItems: 'center', height: 82 }}
+          >
+            {upperSection.map((item) => displayData(item))}
           </View>
           <View
             style={{
@@ -201,7 +200,14 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
               marginHorizontal: 10,
             }}
           />
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              height: 82,
+              marginTop: -14,
+            }}
+          >
             {lowerSection.map((item) => displayData(item))}
           </View>
         </>

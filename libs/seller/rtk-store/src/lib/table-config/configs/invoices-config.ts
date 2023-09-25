@@ -1,6 +1,6 @@
 import { ColumnConfig, InvoicesColumnKey } from '@zonofi/shared';
 
-export const InvoicesConfig: Record<InvoicesColumnKey, ColumnConfig> = {
+export const invoicesConfig: Record<InvoicesColumnKey, ColumnConfig> = {
   invoiceNumber: {
     name: 'Invoice Number',
     isCheckboxField: true,
@@ -11,10 +11,12 @@ export const InvoicesConfig: Record<InvoicesColumnKey, ColumnConfig> = {
     sortField: 'invoiceDate',
     alignment: 'flex-end',
   },
+  coNumber: {
+    name: 'CO Number',
+  },
   status: {
     name: 'Status',
     isComponent: true,
-    
   },
   dueDate: {
     name: 'Due Date',
@@ -26,7 +28,6 @@ export const InvoicesConfig: Record<InvoicesColumnKey, ColumnConfig> = {
     sortField: 'invoiceAmount',
     alignment: 'flex-end',
   },
-
   amountPaid: {
     name: 'Amount Paid',
     sortField: 'paidAmount',
@@ -38,9 +39,7 @@ export const InvoicesConfig: Record<InvoicesColumnKey, ColumnConfig> = {
   orderNumber: {
     name: 'Order Number',
   },
-  coNumber: {
-    name: 'CO Number',
-  },
+
   action: {
     name: '',
     alignment: 'center',

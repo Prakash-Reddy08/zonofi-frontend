@@ -27,6 +27,8 @@ export interface Invoice {
   invoiceDate: string;
   dueDate: string;
   invoiceAmount: number;
+  invoiceAmountWithAdjustment: number;
+  invoiceAmountBase: number;
   paidAmount: number;
   irn: string;
   customerName: string;
@@ -45,6 +47,9 @@ export interface Invoice {
   locationId?: string;
   payments: InvPayment[];
   paymentDate?: string;
+  outStandingAmount: number;
+  refOrderNumber: string;
+  erpOrderNmber?: string;
 }
 
 export interface CustomersEntity {

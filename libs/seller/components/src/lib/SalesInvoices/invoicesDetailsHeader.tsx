@@ -51,7 +51,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           type={'entypo'}
           name={'chevron-thin-left'}
           style={{ marginRight: 12 }}
-          onPress={goBack}
+          onPress={() => goBack()}
           size={16}
         />
         <Text
@@ -60,7 +60,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             fontSize: 16,
             fontFamily: theme.fontConfig.regular.fontFamily,
           }}
-          onPress={goBack}
+          onPress={() => goBack()}
         >
           {value}
         </Text>
@@ -75,7 +75,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                 fontSize: 16,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
-              onPress={goBack}
+              onPress={() => goBack()}
             >
               {paymentStatus}
             </Text>
@@ -102,6 +102,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
               color: theme.enableEdit ? theme.text.primary : '#4481B4',
               fontFamily: theme.fontConfig.regular.fontFamily,
               fontSize: 16,
+              marginLeft: -10,
             }}
           >
             Download
@@ -120,6 +121,7 @@ const styles = StyleSheet.create({
     height: 56,
     alignItems: 'center',
     paddingHorizontal: 10,
+    marginHorizontal: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },

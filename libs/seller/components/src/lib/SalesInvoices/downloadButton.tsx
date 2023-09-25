@@ -22,7 +22,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
   fromTable = false,
   onSubmit,
   invoices,
-  summaryText = 'Order Summary',
+  summaryText = 'Invoice Summary',
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

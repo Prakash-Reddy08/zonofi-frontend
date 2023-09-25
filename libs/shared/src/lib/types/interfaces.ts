@@ -430,6 +430,15 @@ export type InvoicesColumnKey =
   | 'action'
   | 'orderNumber'
   | 'coNumber';
+
+  export type InvoiceDetailsColumnKey =
+  | 'paymentId'
+  | 'paidOn'
+  | 'paymentDetails'
+  | 'amountPaid'
+  | 'amountCleared'
+  | 'action';
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -467,7 +476,8 @@ export type TableKey =
   | 'ledger'
   | 'returnsDraft'
   | 'invoices'
-  | 'divisions';
+  | 'divisions'
+  | 'invoiceDetails';
 
 export type BankAccountColumnKey =
   | 'bankName'
