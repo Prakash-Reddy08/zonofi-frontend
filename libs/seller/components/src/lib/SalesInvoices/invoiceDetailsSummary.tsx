@@ -1,4 +1,8 @@
-import { CustomerInviteResponse, Invoice } from '@zonofi/seller-rtk-store';
+import {
+  CustomerInviteResponse,
+  InvPayment,
+  Invoice,
+} from '@zonofi/seller-rtk-store';
 import {
   LoadingSpinner,
   ThemeContext,
@@ -6,18 +10,21 @@ import {
   currencyFormat,
 } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
-import { View, Text } from 'react-native';
-
+import { View, Text, Image } from 'react-native';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import Popup from 'reactjs-popup';
+import Icon from 'react-native-easy-icon';
 /* eslint-disable-next-line */
 export interface InvoiceDetailsSummaryProps {
   invoiceDetails: Invoice;
   paymentData: CustomerInviteResponse;
+  isLoading: boolean;
 }
 
 interface SummaryItem {
   id: string;
   header: string;
-  value: string;
+  value: string | number | JSX.Element;
   color?: string;
   underline?: boolean;
   size?: number;
@@ -29,19 +36,22 @@ interface SummaryItem {
 export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
   invoiceDetails,
   paymentData,
+  isLoading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const [openModal, setOpenModal] = useState(false);
   const ref = useRef(null) as any;
+  const popupRef = useRef() as any;
   const [width, setWidth] = useState(0);
   const handleLayout = () => {
     ref.current?.measure((_x: any, _y: any, width: any, _height: any) => {
       setWidth(width);
     });
   };
-
-  const formatDate = (inputDate: string) => {
+  const balanceAmount =
+    Number(invoiceDetails?.invoiceAmount) - Number(invoiceDetails?.paidAmount);
+  const formatDate = (inputDate: string | Date) => {
     const date = new Date(inputDate);
     return `${date.getDate().toString().padStart(2, '0')}/${(
       date.getMonth() + 1
@@ -49,13 +59,128 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
       .toString()
       .padStart(2, '0')}/${date.getFullYear()}`;
   };
+
+  const getContent = (header, text) => (
+    <View style={{ flexDirection: 'column' }}>
+      <Text
+        style={[
+          {
+            fontSize: 12,
+            color: theme.enableEdit ? theme.input.label : '#808285',
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+          },
+        ]}
+      >
+        {header}
+      </Text>
+      <Text
+        style={{
+          color: theme.text.primary,
+          fontSize: 16,
+          marginTop: 2,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+        }}
+      >
+        {text}
+      </Text>
+    </View>
+  );
+
+  const renderContent = (paymentObj: InvPayment) => {
+    return (
+      <View
+        style={{
+          marginTop: 10,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          width: '100%',
+        }}
+      >
+        {getContent('Received On', formatDate(paymentObj.paymenDate))}
+        {getContent('Txn Id', paymentObj.paymentRefCode)}
+        {getContent('Amount', currencyFormat.format(paymentObj.amountPaid))}
+      </View>
+    );
+  };
+
+  const renderRecivedAmount = () => (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Text
+        style={{
+          fontSize: 16,
+          color: '#4F9E52',
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          marginRight: 4,
+        }}
+      >
+        {currencyFormat.format(Number(invoiceDetails?.paidAmount))}
+      </Text>
+      {invoiceDetails?.payments?.length > 0 && (
+        <Popup
+          ref={popupRef}
+          trigger={
+            <View>
+              <Icon
+                name="info"
+                type="foundation"
+                size={16}
+                color={openModal ? '#4481B4' : '#BFC0C2'}
+              />
+            </View>
+          }
+          open={openModal}
+          onOpen={() => setOpenModal(true)}
+          on={['focus', 'hover']}
+          onClose={() => setOpenModal(false)}
+          position={['bottom left', 'bottom center']}
+          contentStyle={{ zIndex: 420000 }}
+        >
+          <View
+            style={{
+              backgroundColor: theme?.menu?.background,
+              borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+              height: 'auto',
+              width: 372,
+              shadowColor: '#00000029',
+              shadowOffset: {
+                width: 0,
+                height: 3,
+              },
+              flexDirection: 'column',
+              shadowOpacity: 0.6,
+              shadowRadius: 6,
+              padding: 20,
+              borderRadius: 8,
+            }}
+          >
+            <Text
+              style={[
+                {
+                  fontSize: 12,
+                  color: '#808285',
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                },
+              ]}
+            >
+              RECEIVED AMOUNT
+            </Text>
+            <View style={{ flexDirection: 'column' }}>
+              {invoiceDetails?.payments.map((item) => renderContent(item))}
+            </View>
+          </View>
+        </Popup>
+      )}
+    </View>
+  );
+
   const upperSection: SummaryItem[] = [
     {
       id: 'invoiceAmount',
       header: 'Invoice Amount',
       value: currencyFormat.format(invoiceDetails?.invoiceAmount),
-      color: '#4481B4',
-      size: 1,
+      size: 1.5,
+      bold: true,
       list: (
         <Text
           style={{
@@ -69,27 +194,56 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
     {
       id: 'receivedAmount',
       header: 'Received Amount',
-      value: currencyFormat.format(Number(invoiceDetails?.paidAmount)) ?? '0',
+      value: renderRecivedAmount(),
+      color: '#4F9E52',
+      list: (
+        <Text
+          style={{
+            color: theme.enableEdit ? theme.input.label : '#808285',
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontSize: 12,
+          }}
+        >
+          {invoiceDetails?.payments?.length > 0
+            ? `Last Received On ${formatDate(
+                invoiceDetails?.payments[invoiceDetails?.payments?.length - 1]
+                  .paymenDate
+              )}`
+            : ''}
+        </Text>
+      ),
+      size: 1.5,
     },
     {
       id: 'balanceAmount',
       header: 'Balance Amount',
-      value: currencyFormat.format(
-        Number(invoiceDetails?.invoiceAmount) -
-          Number(invoiceDetails?.paidAmount) ?? 0
+      value: currencyFormat.format(balanceAmount),
+      list: (
+        <Text
+          style={{
+            color: theme.enableEdit ? theme.input.label : '#808285',
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontSize: 12,
+          }}
+        >
+          {balanceAmount === 0
+            ? ''
+            : `Due By ${formatDate(invoiceDetails?.dueDate)}`}
+        </Text>
       ),
-      horizontalLine: true,
-      size: 2,
+      size: 1.5,
+      color: '#F08943',
     },
     {
       id: 'invoiceRaisedBy',
       header: 'Invoice Raised By',
       value: paymentData?.seller?.name,
-      size: 2,
+      bold: true,
+      size: 1.5,
       list: (
         <Text
           style={{
-            color: theme.text.primary,
+            color: theme.enableEdit ? theme.input.label : '#808285',
             fontFamily: theme.fontConfig.regular.fontFamily,
             fontSize: 12,
           }}
@@ -102,40 +256,27 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
         )}`}</Text>
       ),
     },
-    {
-      id: 'billedTo',
-      header: 'Billed To',
-      value: paymentData?.buyer?.name,
-      size: 2,
-      list: (
-        <Text
-          style={{
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontSize: 12,
-          }}
-        >{`Phone No: +${paymentData?.buyer?.phone?.slice(
-          1,
-          3
-        )} ${paymentData?.buyer?.phone?.slice(
-          3,
-          paymentData?.buyer?.phone?.length
-        )}`}</Text>
-      ),
-    },
-  ];
-
-  const lowerSection: SummaryItem[] = [
-    {
-      id: 'orderNumber',
-      header: 'Order Number',
-      value: invoiceDetails?.refOrderNumber ?? '-',
-    },
-    {
-      id: 'coNumber',
-      header: 'CO Number',
-      value: invoiceDetails?.erpOrderNmber ?? '-',
-    },
+    // {
+    //   id: 'billedTo',
+    //   header: 'Billed To',
+    //   value: paymentData?.buyer?.name,
+    //   size: 2,
+    //   list: (
+    //     <Text
+    //       style={{
+    //         color: theme.text.primary,
+    //         fontFamily: theme.fontConfig.regular.fontFamily,
+    //         fontSize: 12,
+    //       }}
+    //     >{`Phone No: +${paymentData?.buyer?.phone?.slice(
+    //       1,
+    //       3
+    //     )} ${paymentData?.buyer?.phone?.slice(
+    //       3,
+    //       paymentData?.buyer?.phone?.length
+    //     )}`}</Text>
+    //   ),
+    // },
   ];
 
   const itemWidth = 1500 / 8;
@@ -178,39 +319,19 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 4,
         marginVertical: 10,
+        padding: 8,
         marginHorizontal: 10,
-        height: 164,
-        padding: 10,
+        height: 92,
       }}
     >
-      {width === 0 ? (
+      {isLoading ? (
         <LoadingSpinner size={'large'} />
       ) : (
-        <>
-          <View
-            style={{ flexDirection: 'row', alignItems: 'center', height: 82 }}
-          >
-            {upperSection.map((item) => displayData(item))}
-          </View>
-          <View
-            style={{
-              height: 1,
-              backgroundColor: theme.table.highlight,
-              marginVertical: 6,
-              marginHorizontal: 10,
-            }}
-          />
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              height: 82,
-              marginTop: -14,
-            }}
-          >
-            {lowerSection.map((item) => displayData(item))}
-          </View>
-        </>
+        <View
+          style={{ flexDirection: 'row', alignItems: 'flex-start', height: 82 }}
+        >
+          {upperSection.map((item) => displayData(item))}
+        </View>
       )}
     </View>
   );

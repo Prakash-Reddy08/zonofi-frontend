@@ -4,8 +4,6 @@ import { View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
 import {
-  Invoice,
-  CustomerInviteResponse,
   useAppSelector,
   getConfigByTableKey,
   getWorkspaceId,
@@ -15,13 +13,21 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   useDownloadOrderInvoiceMutation,
+  dispatch,
+  updateColumnToggleState,
+  updateSearchKey,
+  getSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { Loaders } from './invoiceDetailsDrawer';
 import { InvoicesDetailsList } from './invoicesDetailsList';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { OrderDetailsHeader } from './invoicesDetailsHeader';
 import { InvoiceDetailsSummary } from './invoiceDetailsSummary';
+import {
+  CustomHeader,
+  AppliedSmartFilterView,
+} from '@zonofi/seller-design-system';
+import InvoiceDetailsSearchCard from './invoiceDetailsSearchCard';
 
 export interface InvoiceDetailsProps {}
 
@@ -34,10 +40,14 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const navigate = useNavigate();
+  const [pageSize, setPageSize] = useState(20);
+  const searchText = useAppSelector(getSearchKey);
+  const [pageNo, setPageNo] = useState(1);
+  const [startRecord, setStartRecord] = useState(0);
+  const [endRecord, setEndRecord] = useState(20);
+  const [totalCount, setTotalCount] = useState(0);
 
-
-
-  console.log()
+  const [showSearchCard, setShowSearchCard] = useState(true);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [searchParams] = useSearchParams();
   const loggedInUserType = useGetLoggedInUserType();
@@ -54,6 +64,19 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
 
   const [download, downloadResponse] = useDownloadOrderInvoiceMutation();
 
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <InvoiceDetailsSearchCard
+        InvoiceDate={item?.invoiceDate}
+        docNumber={item?.docNumber}
+        customerName={item?.customerName}
+        dueOn={''}
+        dueDate={item?.dueDate}
+        invoiceAmount={item?.invoiceAmount}
+      />
+    );
+  };
+
   const getData = () => {
     const inviteId = searchParams.get('inviteId');
     getPaymentInvoiceById({
@@ -62,6 +85,19 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
     });
     getInviteDetails({ inviteId });
   };
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+  };
+
+  const additionalColumns = Object.keys(columnConfig)
+  .filter((key) => columnConfig[key].isAdditional)
+  .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   React.useEffect(() => {
     if (downloadResponse?.isSuccess) {
@@ -130,6 +166,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
       <InvoiceDetailsSummary
         invoiceDetails={response?.data}
         paymentData={inviteResponse?.data}
+        isLoading={response?.isLoading || inviteResponse?.isLoading}
       />
       <LinearGradient
         colors={[
@@ -140,26 +177,62 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
         end={{ y: 1.0, x: 0.0 }}
         style={{
           height: '100%',
-          margin: 10,
-          marginTop: 8,
+          marginHorizontal: 10,
           borderRadius: 4,
         }}
       >
-        <View style={{ height: '7%', flexDirection: 'row', alignItems: 'center' }}>
-          <Text
-            style={{
-              fontSize: 24,
-              color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              marginLeft: 10,
+        <View style={{ height: '8%', paddingTop: '10'  }}>
+          <CustomHeader
+            left={['heading']}
+            right={[
+              'search',
+              'filter',
+              'columns',
+              'calendar',
+              'other',
+              'pagination',
+            ]}
+            filter={{
+              listInputItemOptions: [],
+              stringInputItemOptions: [],
             }}
-          >
-            Payment History
-          </Text>
+            heading={{ text: 'Invoices' }}
+            pagination={{
+              startRecord: startRecord,
+              endRecord: endRecord,
+              totalRecords: totalCount,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(totalCount / pageSize),
+              pageSize: pageSize,
+              setPageSize: onSelectPage,
+            }}
+            search={{
+              renderSearchCard: renderSearchCard,
+              handleKeyEnter: handleKeyEnter,
+              showSearchCard: showSearchCard,
+              searchData: [],
+              isLoading: false,
+              onCancelSearch: () => dispatch(updateSearchKey('')),
+              placeholderText: 'Search by Order No, SKU Code',
+            }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                dispatch(
+                  updateColumnToggleState({
+                    key: 'invoiceDetails',
+                    toggleColumn: val.key,
+                  })
+                );
+              },
+            }}
+          />
         </View>
+        <AppliedSmartFilterView />
         <InvoicesDetailsList
           columnConfig={columnConfig}
-          paymentsList={response?.data?.payments ?? []}
+          invoiceLineData={[]}
           sortDirection={sortDirection}
           setSortDirection={setSortDirection}
           setSortBy={setSortBy}

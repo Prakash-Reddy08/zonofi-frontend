@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { SalesInvoiceScreen } from '@zonofi/seller-components';
+import { SalesInvoicesScreen  } from '@zonofi/seller-components';
 import { ThemeContext } from '@zonofi/shared';
 
 export const SalesInvoicesLayout = () => {
@@ -20,7 +20,7 @@ export const SalesInvoicesLayout = () => {
         height: '100%',
       }}
     >
-      <SalesInvoiceScreen />
+      <SalesInvoicesScreen  />
     </LinearGradient>
   );
 };

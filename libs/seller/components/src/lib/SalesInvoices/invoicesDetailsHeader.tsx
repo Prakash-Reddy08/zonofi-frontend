@@ -17,7 +17,6 @@ import {
 import Icon from 'react-native-easy-icon';
 import { getStatus } from './InvoicesList';
 import DownloadButton from './downloadButton';
-import { SVGS } from '@zonofi/commerce-design-system';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsHeaderProps {

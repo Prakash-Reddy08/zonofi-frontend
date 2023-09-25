@@ -9,13 +9,10 @@ import {
 } from '@zonofi/shared';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-// import InvoiceDetailsDrawer from './InvoiceDetailsDrawer';
-import { InvPayment } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { Loaders } from './invoiceDetailsDrawer';
 
 interface InvoicesDetailsListProps {
-  paymentsList: InvPayment[];
+  invoiceLineData: any[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
   setSortBy: (value: string) => void;
   sortDirection: string;
@@ -31,7 +28,7 @@ export interface ToastObj {
 }
 
 export const InvoicesDetailsList: React.FC<InvoicesDetailsListProps> = ({
-  paymentsList,
+  invoiceLineData,
   columnConfig,
   setSortBy,
   sortDirection,
@@ -51,37 +48,23 @@ export const InvoicesDetailsList: React.FC<InvoicesDetailsListProps> = ({
     }
   }, [toast]);
 
-  const getRowCellDataMap = (paymentsList: InvPayment[]) => {
-    return paymentsList.map((item: InvPayment) => {
+
+  const getRowCellDataMap = (invoiceLineData: any[]) => {
+    return invoiceLineData.map((item: any) => {
       return {
-        paymentId: item.paymentRefCode ?? '',
-        paidOn: moment(item?.paymenDate).format('Do MMM, YYYY'),
-        paymentDetails: item.paymentType,
-        amountPaid: item?.amountPaid,
-        amountCleared: item?.amountCleared,
-        action: (
-          <TouchableOpacity onPress={() => handleDownload(item?.id)}>
-            {loaders?.id === item?.id && loaders?.pdf ? (
-              <ActivityIndicator
-                color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
-                size={'small'}
-                style={{
-                  flex: 1,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              />
-            ) : (
-              <Image
-                source={{ uri: Z_SVGS.DownloadGrey }}
-                style={{
-                  width: 16,
-                  height: 16,
-                }}
-              />
-            )}
-          </TouchableOpacity>
-        ),
+        orderNo: item?.amountCleared,
+        poNo: item?.amountCleared,
+        skuCode: item?.amountCleared,
+        productTitle: item?.amountPaid,
+        pts: item?.amountCleared,
+        mrp: item?.amountCleared,
+        batchAndExpiryDate: item?.amountCleared,
+        orderedQuantity: item?.amountCleared,
+        invoicedQuantity: item?.amountCleared,
+        invoicedAmount: item?.amountCleared,
+        freeQuantity: item?.amountCleared,
+        bouncedQuantity: item?.amountCleared,
+        coNo: item?.amountCleared,
       };
     });
   };
@@ -99,7 +82,7 @@ export const InvoicesDetailsList: React.FC<InvoicesDetailsListProps> = ({
     <View style={{ flex: 1, zIndex: -1 }}>
       <AllInclusiveTable
         columns={columns}
-        data={getRowCellDataMap(paymentsList ?? []) ?? []}
+        data={getRowCellDataMap(invoiceLineData ?? []) ?? []}
       />
       <Toast
         open={toast}

@@ -135,6 +135,7 @@ import Calender from './svgs/Calender.svg';
 import FilterNew from './svgs/FilterNew.svg';
 import SearchNew from './svgs/SearchNew.svg';
 import DownloadNew from './svgs/DownloadNew.svg';
+import InfoIcon from './svgs/infoIcon.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -272,7 +273,8 @@ export const Z_SVGS = {
   Calender: Calender,
   FilterNew: FilterNew,
   SearchNew: SearchNew,
-  DownloadNew: DownloadNew
+  DownloadNew: DownloadNew,
+  InfoIcon: InfoIcon,
 };
 export const Z_PNGS = {
   TourIntro: TourIntro,

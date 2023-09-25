@@ -1,7 +1,6 @@
 import React, {
   useContext,
   useState,
-  useRef,
   Dispatch,
   SetStateAction,
 } from 'react';
@@ -25,15 +24,11 @@ import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 // import InvoiceDetailsDrawer from './InvoiceDetailsDrawer';
 import {
-  getWorkspaceId,
-  useLazyDownloadInvoiceDetailsQuery,
-  useAppSelector,
   Invoice,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { CheckboxNavigate } from '@zonofi/shared';
 import { InvoiceDetailsDrawer, Loaders } from './invoiceDetailsDrawer';
-import { AlertMessage } from '../AlertMessage';
 
 interface InvoicesListProps {
   invoicesList: Invoice[];
@@ -46,7 +41,6 @@ interface InvoicesListProps {
   handleNavigate: (id: string) => void;
   handleDownload: (id: string, docNumber: string) => void;
   loaders: Loaders;
-  sellerId: string;
 }
 
 enum PaymentCodes {
@@ -139,15 +133,10 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   setSelectedIds,
   handleDownload,
   loaders,
-  sellerId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [downloadInvoiceDetailsPdf] = useLazyDownloadInvoiceDetailsQuery();
-  const [modal, setModal] = useState(false);
   const [toast, setToast] = useState(false);
-  const [toastMessage, setToastMessage] = useState<ToastObj>();
-  const [selectedId, setSelectedId] = useState('');
 
   const checkboxData = {
     checkboxIcon:
@@ -270,25 +259,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(invoicesList ?? []) ?? []}
-      />
-      <InvoiceDetailsDrawer
-        open={modal}
-        closeDrawer={() => setModal(false)}
-        selectedId={selectedId}
-        handleDownload={handleDownload}
-        inviteId={
-          invoicesList?.find((x) => x.id === selectedId)?.inviteId ?? ''
-        }
-        sellerId={sellerId}
-        loaders={loaders}
-      />
-      <Toast
-        open={toast}
-        setToast={() => setToast(false)}
-        showButton={false}
-        title={toastMessage?.title}
-        description={toastMessage?.message}
-        toastType={toastMessage?.title}
       />
     </View>
   );

@@ -22,13 +22,9 @@ import {
 } from '../Invoices/ProvideContactModal';
 import { InvoicesList } from './InvoicesList';
 import ShareModal from '../Invoices/ShareModal';
-import { STRINGS } from '../Invoices/strings';
 import {
-  ALL_ROUTES,
   Button,
   LoadingSpinner,
-  TableKey,
-  downloadPdf,
 } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
@@ -47,9 +43,7 @@ import {
   updateSearchKey,
   UploadTypes,
   useAppSelector,
-  useLazyDownloadInvoiceDetailsQuery,
   useLazyGetBatchesListQuery,
-  useLazyGetBatchLogsQuery,
   useLazyGetCommunicationTemplateQuery,
   useLazyGetDaybookSummaryQuery,
   useLazyGetInvoiceListQuery,
@@ -59,7 +53,7 @@ import {
   getWorkspace,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
-  updateColumnToggleState,,
+  updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
 import {
   downloadText,
@@ -70,7 +64,6 @@ import {
   CustomHeader,
   AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
-import { mapSummaryStatusToInitialIdInvoice } from '../Invoices';
 import CustomFooter from './customFooter';
 import Icon from 'react-native-easy-icon';
 
@@ -84,7 +77,7 @@ interface SelectState {
   selected: boolean;
 }
 
-const SalesInvoiceScreen: React.FC = () => {
+const SalesInvoicesScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getPaymentInvoiceRecords, invoicesResponse] =
     useLazyGetInvoiceListQuery();
@@ -99,7 +92,6 @@ const SalesInvoiceScreen: React.FC = () => {
   const [uploadInvoices, uploadResponse] = useUploadCSVFileMutation();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [getBatchLogs] = useLazyGetBatchLogsQuery();
   const selectedDateFilters = useAppSelector(getDateFilters);
   const date = selectedDateFilters[SelectedDateFilterType.SALES_INVOICE];
   const navigate = useNavigate();
@@ -130,9 +122,6 @@ const SalesInvoiceScreen: React.FC = () => {
     (x) => x.id === selectedPrincipal?.id
   );
   const { theme } = currentTheme;
-  const [sortValue, setSortValue] = useState({
-    sortBy: 'invoiceDate',
-  });
 
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -147,15 +136,6 @@ const SalesInvoiceScreen: React.FC = () => {
       setTotalCount(invoicesResponse?.data?.totalInvoices);
     }
   }, [invoicesResponse]);
-
-  const [searchDocText, setSearchDocText] = useState({
-    text: '',
-    type: '',
-  });
-  const [searchCustomerText, setSearchCustomerText] = useState({
-    text: '',
-    type: '',
-  });
   const [pageNo, setPageNo] = useState(1);
   const [isUploaded, setIsUploaded] = useState(false);
   const [sortBy, setSortBy] = useState('invoiceDate');
@@ -174,7 +154,6 @@ const SalesInvoiceScreen: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showAddNumberModal, setShowAddNumberModal] = useState(false);
   const [isTemplateLoading, setIsTemplateLoading] = useState(false);
-  const [downloadInvoiceDetailsPdf] = useLazyDownloadInvoiceDetailsQuery();
   const [downloadInvoice, downloadInvoiceRequest] =
     useDownloadOrderInvoiceMutation();
 
@@ -235,11 +214,7 @@ const SalesInvoiceScreen: React.FC = () => {
     setPendingAmountOperation(pendingAmountOperation);
   };
 
-  const navigateToInvoiceImports = () => {
-    navigate(`${ALL_ROUTES.IMPORTS.path}?taskType=InvoiceMaster`);
-  };
 
-  const routeName = mapSummaryStatusToInitialIdInvoice(selectedStatusId);
 
   const renderSearchCard = (item: Invoice, searchKey: string) => {
     return (
@@ -254,20 +229,6 @@ const SalesInvoiceScreen: React.FC = () => {
     );
   };
 
-  const routeNameToCode = (routeName: string) => {
-    switch (routeName) {
-      case 'all':
-        return '';
-      case 'paid':
-        return 'PD';
-      case 'unPaid':
-        return 'UD';
-      case 'overDue':
-        return 'OD';
-      default:
-        return '';
-    }
-  };
 
   const fetchInvoices = () => {
     let requestObject: PaymentInvoicesPayloadProps = {
@@ -317,9 +278,6 @@ const SalesInvoiceScreen: React.FC = () => {
     fetchInvoices();
   }, [
     dateSelectionRange,
-    sortValue,
-    searchDocText,
-    searchCustomerText,
     pageNo,
     selectedStatusId,
     customerCode,
@@ -521,9 +479,9 @@ const SalesInvoiceScreen: React.FC = () => {
         return rv;
       }, {});
 
-      Object.keys(groupByData).map((d) => {
+      Object.keys(groupByData).forEach((d) => {
         let j = groupByData[d]?.length ?? 0;
-        groupByData[d].map((gd) => {
+        groupByData[d].forEach((gd) => {
           gd = { ...gd, batch: `Batch ${j--}`, no: ++i };
           // gd.batch = 'Batch ' + j--;
           // gd.no = ++i;
@@ -545,56 +503,9 @@ const SalesInvoiceScreen: React.FC = () => {
     setLatestInvoice(latestItem && latestItem.length > 0 ? data[0] : null);
   };
 
-  const downloadBatchLogCsv = async (batchId) => {
-    const response = await getBatchLogs({
-      batchId: batchId,
-      workspaceId: workspaceId,
-    });
-    const logs = Object.keys(response).map((r) => response[r]);
-    const csvData = await convertToCsv([].concat(...logs));
-    downloadText(csvData, `${batchId}.csv`);
-  };
-
-  const convertToCsv = async (json: any) => {
-    const heading = Object.keys(json[0]).join(',');
-    const body = json
-      .map((j) =>
-        Object.values(j)
-          .map((d) =>
-            typeof d === 'string'
-              ? `"${d.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')}"`
-              : d
-          )
-          .join(',')
-      )
-      .join('\n');
-    return `${heading}\n${body}`;
-  };
-
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
-  };
-
-  const navigateToInvoiceHelpSection = () => {
-    navigate(ALL_ROUTES.INVOICE_HELP.path);
-  };
-
-  const moreOptionsEventHandler = (eventName: string, customerData) => {
-    if (eventName === STRINGS.SHARE) {
-      setIsShare(true);
-      setCommunicationEvent('SHARE');
-    } else {
-      setIsShare(false);
-      setCommunicationEvent('REMINDER');
-    }
-    setInvoiceId(customerData.id);
-    setCustomerDetails({
-      name: customerData.customerName,
-      inviteId: customerData.inviteId,
-      workspaceId: customerData.workspaceId,
-    });
-    setShowModal(true);
   };
 
   const getCommunicationMessageData = async () => {
@@ -671,7 +582,6 @@ const SalesInvoiceScreen: React.FC = () => {
     setIsLoading(true);
     setShowSearchCard(false);
     getInvoicesSearchList('keyEnter');
-    // buildData()
   };
 
   useEffect(() => {
@@ -817,7 +727,6 @@ const SalesInvoiceScreen: React.FC = () => {
             }}
           >
             <InvoicesList
-              sellerId={sellerId}
               invoicesList={listData ?? []}
               columnConfig={columnConfig}
               sortDirection={sortDirection}
@@ -1057,4 +966,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-export default SalesInvoiceScreen;
+export default SalesInvoicesScreen;
