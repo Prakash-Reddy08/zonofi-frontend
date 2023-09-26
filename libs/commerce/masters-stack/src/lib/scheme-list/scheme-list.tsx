@@ -150,9 +150,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         });
       });
     }
-    if (tempArr && tempArr[0]) {
-      tempArr[0].keyboardEditQty = true;
-    }
     setSearchItemMetaData(tempArr);
   }, [schemes, schemes[0]?.id]);
 
