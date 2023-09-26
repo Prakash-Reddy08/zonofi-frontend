@@ -151,9 +151,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         });
       });
     }
-    if (tempArr && tempArr[0]) {
-      tempArr[0].keyboardEditQty = true;
-    }
     setSearchItemMetaData(tempArr);
   }, [data, data[0]?.name]);
 
