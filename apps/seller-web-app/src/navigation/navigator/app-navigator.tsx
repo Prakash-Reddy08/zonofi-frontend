@@ -131,6 +131,9 @@ const AppNavigator: React.FC = () => {
     loggedInUserType,
     location
   );
+
+  const shouldSuperAdminAppBeRendered =
+    determineShouldSuperAdminAppBeRendered(loggedInUserType);
   const token = useAppSelector(getToken);
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
@@ -172,7 +175,6 @@ const AppNavigator: React.FC = () => {
   }
 
   return (
-    // <SuperAdminWebApp />
     <>
       <FavIcon connectedPOD={connectedPOD.pod} />
       {shouldCommerceAppBeRendered ? (
@@ -191,6 +193,8 @@ const AppNavigator: React.FC = () => {
         <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
       ) : shouldSupportAppBeRendered ? (
         <BaseLayout header={false} component={<SupportWebApp />} />
+      ) : shouldSuperAdminAppBeRendered ? (
+        <BaseLayout header={false} component={<SuperAdminWebApp />} />
       ) : (
         <Routes>
           {onboardingRoutes.map((route) =>
@@ -204,75 +208,79 @@ const AppNavigator: React.FC = () => {
               <Route path={'/login'} element={<LoginLayout />} />
             )
           )}
-          {/* <Route element={<RequireAuth />}> */}
-          {settingsRoutes.map((route) => (
+          <Route element={<RequireAuth />}>
+            {settingsRoutes.map((route) => (
+              <Route
+                key={route.value}
+                path={route.value}
+                element={<BaseLayout component={<route.element />} />}
+              />
+            ))}
+            {miscSellerAppRoutes.map((route) => (
+              <Route
+                key={route.value}
+                path={route.value}
+                element={<BaseLayout component={<route.element />} />}
+              />
+            ))}
+            {zonoMoneyRoutes.map((route) => (
+              <Route
+                key={route.value[0]}
+                path={getZonoMoneyRoute(route.value[0], route.value[1])}
+                element={
+                  <BaseLayout header={false} component={<route.element />} />
+                }
+              />
+            ))}
+
+            {/* ZONO APP CASES */}
             <Route
-              key={route.value}
-              path={route.value}
-              element={<BaseLayout component={<route.element />} />}
-            />
-          ))}
-          {miscSellerAppRoutes.map((route) => (
-            <Route
-              key={route.value}
-              path={route.value}
-              element={<BaseLayout component={<route.element />} />}
-            />
-          ))}
-          {zonoMoneyRoutes.map((route) => (
-            <Route
-              key={route.value[0]}
-              path={getZonoMoneyRoute(route.value[0], route.value[1])}
+              path={ALL_ROUTES.CLAIMS_LIST.path}
               element={
-                <BaseLayout header={false} component={<route.element />} />
+                <BaseLayout header={true} component={<ClaimsAppWebView />} />
               }
             />
-          ))}
 
-          {/* ZONO APP CASES */}
-          <Route
-            path={ALL_ROUTES.CLAIMS_LIST.path}
-            element={
-              <BaseLayout header={true} component={<ClaimsAppWebView />} />
-            }
-          />
-
-          <Route
-            path={
-              ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.CHEQUE_BOOK.path
-            }
-            element={
-              <BaseLayout
-                header={true}
-                component={<ChequeBookPartyListLayout />}
-              />
-            }
-          />
-          <Route
-            path={ALL_ROUTES.ORDER_LIST.path}
-            element={
-              <BaseLayout header={true} component={<OrdersAppWebView />} />
-            }
-          />
-          <Route
-            path={ALL_ROUTES.INVOICES_LIST.path}
-            element={
-              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-            }
-          />
-          <Route
-            path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
-            element={
-              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-            }
-          />
-          <Route
-            path={ALL_ROUTES.INVOICES_LIST_CFA}
-            element={
-              <BaseLayout header={false} component={<SalesInvoicesLayout />} />
-            }
-          />
-          {/* </Route> */}
+            <Route
+              path={
+                ALL_ROUTES.COMMERCE_BASE_ROUTE.path +
+                ALL_ROUTES.CHEQUE_BOOK.path
+              }
+              element={
+                <BaseLayout
+                  header={true}
+                  component={<ChequeBookPartyListLayout />}
+                />
+              }
+            />
+            <Route
+              path={ALL_ROUTES.ORDER_LIST.path}
+              element={
+                <BaseLayout header={true} component={<OrdersAppWebView />} />
+              }
+            />
+            <Route
+              path={ALL_ROUTES.INVOICES_LIST.path}
+              element={
+                <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+              }
+            />
+            <Route
+              path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
+              element={
+                <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+              }
+            />
+            <Route
+              path={ALL_ROUTES.INVOICES_LIST_CFA}
+              element={
+                <BaseLayout
+                  header={false}
+                  component={<SalesInvoicesLayout />}
+                />
+              }
+            />
+          </Route>
         </Routes>
       )}
       <OrdersCart />
@@ -371,6 +379,15 @@ function determineShouldSupportAppBeRendered(
   location
 ) {
   if (loggedInUserType === 'support') {
+    return true;
+  }
+  return false;
+}
+
+function determineShouldSuperAdminAppBeRendered(
+  loggedInUserType: loggedInUserType
+) {
+  if (loggedInUserType === 'super-admin') {
     return true;
   }
   return false;

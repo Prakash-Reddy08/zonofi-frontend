@@ -1,25 +1,35 @@
 import { SVGS } from '@zonofi/seller-components';
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 
 export const superAdminSideBarList = [
   {
-    path: ALL_ROUTES.SUPPORT_HOME_PAGE.path,
+    path: 'sdsd',
     name: 'Home',
     icon: SVGS.HomeIcon,
-    layout: '/admin',
     disabled: true,
   },
   {
-    path: ALL_ROUTES.SUPPORT_CUSTOMERS_LIST.path,
-    name: 'Customers',
-    icon: SVGS.CustomersSideBarIcon,
-    layout: '/admin',
+    path: 'sdsd',
+    name: 'Ops Metrics',
+    icon: SHARED_SVGS.opsMetricsSideBarIcon,
+    disabled: true,
   },
   {
-    path: ALL_ROUTES.SUPPORT_REPORTS_LIST.path,
-    name: 'Reports',
-    icon: SVGS.ReportsSideBarIcon,
-    layout: '/admin',
+    path: 'sdsd',
+    name: 'Customers',
+    icon: SHARED_SVGS.CustomersSideBarIcon,
+  },
+  {
+    path: 'ssdd',
+    name: 'Roles and Access',
+    icon: SHARED_SVGS.rolesAndAccessSideBarIcon,
+    disabled: true,
+  },
+
+  {
+    path: 'sdsd',
+    name: 'Support Users',
+    icon: SHARED_SVGS.supportUsersSideBarIcon,
     disabled: true,
   },
 ];

@@ -9,17 +9,17 @@ export const supportSidebarList = [
     layout: '/admin',
     disabled: true,
   },
-  {
-    path: ALL_ROUTES.SUPPORT_CUSTOMERS_LIST.path,
-    name: 'Customers',
-    icon: SVGS.CustomersSideBarIcon,
-    layout: '/admin',
-  },
-  {
-    path: ALL_ROUTES.SUPPORT_REPORTS_LIST.path,
-    name: 'Reports',
-    icon: SVGS.ReportsSideBarIcon,
-    layout: '/admin',
-    disabled: true,
-  },
+  // {
+  //   path: ALL_ROUTES.SUPPORT_CUSTOMERS_LIST.path,
+  //   name: 'Customers',
+  //   icon: SVGS.CustomersSideBarIcon,
+  //   layout: '/admin',
+  // },
+  // {
+  //   path: ALL_ROUTES.SUPPORT_REPORTS_LIST.path,
+  //   name: 'Reports',
+  //   icon: SVGS.ReportsSideBarIcon,
+  //   layout: '/admin',
+  //   disabled: true,
+  // },
 ];

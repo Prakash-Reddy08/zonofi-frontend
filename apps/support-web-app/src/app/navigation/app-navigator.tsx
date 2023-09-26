@@ -4,8 +4,6 @@ import { CustomersScreen } from '../screens';
 import { SUPPORT_USER_ROUTES } from '@zonofi/shared';
 
 export const AppNavigator = () => {
-  const location = useLocation();
-  console.log(location, ' I am the location support');
   return (
     <Routes>
       <Route

@@ -7,7 +7,6 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_ROUTES,
 } from '@zonofi/shared';
-import { HomeLayout } from '../../../screens';
 
 export const principalSideBarList = [
   {
@@ -16,14 +15,6 @@ export const principalSideBarList = [
     icon: SVGS.HomeIcon,
     layout: '/admin',
   },
-  // {
-  //   path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
-  //   permissions: PERMISSIONS_LIST.CHANNELS.permissions,
-  //   name: 'Channels',
-  //   icon: SVGS.ChannelsIcon,
-  //   sideHighlightPathKey: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
-  //   disable: false,
-  // },
   {
     path: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,

@@ -5,7 +5,7 @@ import Popup from 'reactjs-popup';
 import { Checkbox, List, Searchbar } from 'react-native-paper';
 import { colors } from '../colors/colors';
 import { ColumnKey } from '../types';
-import { SVGS } from '../assets';
+import { SHARED_SVGS } from '../assets';
 /* eslint-disable-next-line */
 export interface ColumnFilterProps {
   columns: any[];
@@ -62,7 +62,7 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
             ]}
           >
             <Image
-              source={{ uri: SVGS.CustomColumns }}
+              source={{ uri: SHARED_SVGS.CustomColumns }}
               style={{ width: 32, height: 32 }}
             />
           </View>

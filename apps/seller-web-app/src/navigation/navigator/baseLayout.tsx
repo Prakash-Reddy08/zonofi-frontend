@@ -16,12 +16,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, imageTitle } from '@zonofi/shared';
-import React, {
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   TouchableOpacity,
   Text,
@@ -104,9 +99,11 @@ const WorkspaceList = () => {
 
 const RenderAppSidebar = (navigate) => {
   const user = getUser();
-  const isCfa = user?.inviteUserType === 'CFA';
   const loggedInUser = useGetLoggedInUserType();
   const connectedPOD = useGetConnectedPOD();
+  // const isCfa = user?.inviteUserType === 'CFA';
+
+  const isCfa = loggedInUser !== 'distributor'; /// NEED TO IMPROVE NAMING HERE
 
   const screensList = sideBar(loggedInUser, connectedPOD.pod);
   const currentTheme = useContext(ThemeContext);
@@ -257,7 +254,8 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
     if (
       getWindowHeight() < 900 &&
       loggedInUserType !== 'distributor' &&
-      loggedInUserType !== 'support'
+      loggedInUserType !== 'support' &&
+      loggedInUserType !== 'super-admin'
     ) {
       setShowScrollArrow(true);
     }

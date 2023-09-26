@@ -1,17 +1,16 @@
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import React from 'react';
-import styles from './app.module.css';
-import NxWelcome from './nx-welcome';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import { Provider } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
+import { persistor, store } from '@zonofi/seller-rtk-store';
+import { AppNavigator } from './navigation/app-navigator';
 
 export function App() {
-  const connectedPOD = useGetConnectedPOD();
   return (
-    <>
-      {/* <NxWelcome title="super-admin-web-app" /> */}
-      {connectedPOD.pod}
-      <div />
-    </>
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        <AppNavigator />
+      </PersistGate>
+    </Provider>
   );
 }
 
