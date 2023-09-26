@@ -23,6 +23,8 @@ import {
   InputItem,
   ListInputItemOptions,
   StringInputItemOptions,
+  updateSearchActive,
+  updateSearchKey,
   updateSelectedCustomerDetails,
   useAppSelector,
   useLazyGetCustomerListQuery,
@@ -305,6 +307,8 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
   );
 
   const goBack = () => {
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
     navigate(ROUTES.CFA_ORDER_LIST);
   };
 
@@ -374,7 +378,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
           />
           <AppliedSmartFilterView />
         </View>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, zIndex: -1 }}>
           {response?.isFetching ? (
             <ActivityIndicator
               color={'#9295A5'}
