@@ -13,6 +13,7 @@
           "test",
           "e2e"
         ],
+        "parallel": 5,
         "accessToken": "MmZmYWNjNTUtZTJkZC00OGVmLTkzYjctMDI0MzgzYWU3NTBmfHJlYWQtd3JpdGU="
       }
     }
