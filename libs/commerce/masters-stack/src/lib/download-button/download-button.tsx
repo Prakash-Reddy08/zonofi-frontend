@@ -83,13 +83,14 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
       }}
       padding={'15px'}
       content={
-        <View style={styles.containtContainer}>
+        <View>
           <Text
             style={{
               color: '#808285',
               height: 16,
               letterSpacing: 2,
               fontSize: 16,
+              ...theme.fontConfig.regular,
             }}
           >
             Download
@@ -147,9 +148,6 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
 };
 
 const styles = StyleSheet.create({
-  containtContainer: {
-    paddingLeft: 10,
-  },
   button: {
     paddingVertical: 4,
     borderRadius: 6,
