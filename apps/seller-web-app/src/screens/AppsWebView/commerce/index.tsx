@@ -23,9 +23,9 @@ const CommerceWebApp: React.FC = () => {
   );
   const loggedInUserType = useGetLoggedInUserType();
 
-  // const CommerceWebApp = React.lazy(
-  //   async () => await import('commerce-web-app/Module')
-  // );
+  const CommerceWebApp = React.lazy(
+    async () => await import('commerce-web-app/Module')
+  );
 
   return (
     <LinearGradient
@@ -39,7 +39,7 @@ const CommerceWebApp: React.FC = () => {
           </View>
         }
       >
-        {/* <CommerceWebApp
+        <CommerceWebApp
           token={token}
           clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
           transactionType={loggedInUserType === 'principal' ? 'S' : 'P'}
@@ -52,7 +52,7 @@ const CommerceWebApp: React.FC = () => {
           }
           isCfa={loggedInUserType === 'cfa'}
           spaceName={linkedWorkspace?.spaceName}
-        /> */}
+        />
       </Suspense>
     </LinearGradient>
   );

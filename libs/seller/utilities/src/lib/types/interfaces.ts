@@ -176,4 +176,9 @@ export interface NavigationParams {
   channelId?: string;
 }
 
-export type loggedInUserType = 'principal' | 'distributor' | 'cfa' | 'support';
+export type loggedInUserType =
+  | 'principal'
+  | 'distributor'
+  | 'cfa'
+  | 'support'
+  | 'super-admin';

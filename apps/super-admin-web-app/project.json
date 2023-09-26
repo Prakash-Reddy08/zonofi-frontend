@@ -54,7 +54,7 @@
       "options": {
         "buildTarget": "super-admin-web-app:build",
         "hmr": true,
-        "port": 4202
+        "port": 4203
       },
       "configurations": {
         "development": {
@@ -86,7 +86,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "port": 4202
+        "port": 4203
       },
       "configurations": {
         "development": {

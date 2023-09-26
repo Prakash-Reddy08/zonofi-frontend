@@ -19,7 +19,6 @@ import { ThemeContext, colors, imageTitle } from '@zonofi/shared';
 import React, {
   useContext,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from 'react';

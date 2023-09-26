@@ -62,7 +62,6 @@
         "hmr": false,
         "port": 4200,
         "parallel": true
-
       },
       "configurations": {
         "production": {
@@ -108,5 +107,10 @@
     }
   },
   "tags": [],
-  "implicitDependencies": ["communication-web-app", "commerce-web-app"]
+  "implicitDependencies": [
+    "communication-web-app",
+    "commerce-web-app",
+    "support-web-app",
+    "super-admin-web-app"
+  ]
 }
