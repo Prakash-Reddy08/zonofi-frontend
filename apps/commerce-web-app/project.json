@@ -22,7 +22,6 @@
         ],
         "styles": [],
         "scripts": [],
-        "parallel": true,
         "webpackConfig": "apps/commerce-web-app/webpack.js"
       },
       "configurations": {
@@ -44,8 +43,8 @@
             }
           ],
           "optimization": {
-            "scripts": false,
-            "styles": false
+            "scripts": true,
+            "styles": true
           },
           "outputHashing": "all",
           "sourceMap": false,
@@ -60,8 +59,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "hmr": false,
-        "parallel": true,
+        "hmr": true,
         "host": "https://d1ikh6xygnjws8.cloudfront.net",
         "port": 443
       },
@@ -94,8 +92,6 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "watch": false,
-        "parallel": true,
         "host": "https://d1ikh6xygnjws8.cloudfront.net",
         "port": 443
       },
