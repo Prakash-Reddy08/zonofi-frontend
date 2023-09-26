@@ -1,11 +1,7 @@
 import React, { useContext, useState } from 'react';
 import {
-  colors,
-  CustomSvg,
   LinearGradientCard,
-  OrderStatusEnum,
   ThemeContext,
-  CustomPopUp,
 } from '@zonofi/shared';
 import {
   View,

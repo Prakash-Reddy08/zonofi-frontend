@@ -655,12 +655,11 @@ const SalesInvoicesScreen: React.FC = () => {
         end={{ y: 1.0, x: 0.0 }}
         style={{
           height: '100%',
-          margin: 10,
-          marginTop: 8,
+          marginHorizontal: 10,
           borderRadius: 4,
         }}
       >
-        <View style={{ height: '8%' }}>
+        <View style={{ height: '7%', marginTop: 7  }}>
           <CustomHeader
             left={['heading']}
             right={[

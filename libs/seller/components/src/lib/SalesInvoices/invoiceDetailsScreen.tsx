@@ -96,8 +96,8 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   };
 
   const additionalColumns = Object.keys(columnConfig)
-  .filter((key) => columnConfig[key].isAdditional)
-  .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   React.useEffect(() => {
     if (downloadResponse?.isSuccess) {
@@ -181,7 +181,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
           borderRadius: 4,
         }}
       >
-        <View style={{ height: '8%', paddingTop: '10'  }}>
+        <View style={{ height: '7%', marginTop: 7 }}>
           <CustomHeader
             left={['heading']}
             right={[
@@ -196,7 +196,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
               listInputItemOptions: [],
               stringInputItemOptions: [],
             }}
-            heading={{ text: 'Invoices' }}
+            heading={{ text: 'Invoiced Items' }}
             pagination={{
               startRecord: startRecord,
               endRecord: endRecord,
@@ -214,7 +214,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
               searchData: [],
               isLoading: false,
               onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Order No, SKU Code',
+              placeholderText: 'Search by Product Title, SKU Code',
             }}
             columnsFilter={{
               columns: additionalColumns,

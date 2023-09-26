@@ -38,6 +38,9 @@ export const invoicesConfig: Record<InvoicesColumnKey, ColumnConfig> = {
   },
   orderNumber: {
     name: 'Order Number',
+    isComponent: true,
+    isAdditional: true,
+    isVisible: false,
   },
 
   action: {

@@ -48,7 +48,7 @@ export interface Invoice {
   payments: InvPayment[];
   paymentDate?: string;
   outStandingAmount: number;
-  refOrderNumber: string;
+  refOrderNumber: string[];
   erpOrderNmber?: string;
 }
 

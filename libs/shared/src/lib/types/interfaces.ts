@@ -432,19 +432,21 @@ export type InvoicesColumnKey =
   | 'coNumber';
 
   export type InvoiceDetailsColumnKey =
-  | 'orderNo'
-  | 'poNo'
   | 'skuCode'
   | 'productTitle'
-  | 'pts'
-  | 'mrp'
   | 'batchAndExpiryDate'
+  | 'pts'
   | 'orderedQuantity'
   | 'invoicedQuantity'
+  | 'schemeSavings'
+  | 'taxAmount'
   | 'invoicedAmount'
+  | 'orderId'
+  | 'poNo'
+  | 'coNo'
+  | 'mrp'
   | 'freeQuantity'
   | 'bouncedQuantity'
-  | 'coNo'
   ; 
 
 export type TableKey =

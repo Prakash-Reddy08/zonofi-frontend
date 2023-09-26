@@ -4,7 +4,6 @@ import { SearchCard } from '@zonofi/seller-design-system';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 
 export interface InvoiceDetailsSearchCardProps {

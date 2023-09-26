@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { TouchableOpacity, View, Image, ActivityIndicator } from 'react-native';
+import {  View,} from 'react-native';
 import {
   ThemeContext,
   AllInclusiveTable,
@@ -48,23 +48,24 @@ export const InvoicesDetailsList: React.FC<InvoicesDetailsListProps> = ({
     }
   }, [toast]);
 
-
   const getRowCellDataMap = (invoiceLineData: any[]) => {
     return invoiceLineData.map((item: any) => {
       return {
-        orderNo: item?.amountCleared,
-        poNo: item?.amountCleared,
-        skuCode: item?.amountCleared,
-        productTitle: item?.amountPaid,
-        pts: item?.amountCleared,
-        mrp: item?.amountCleared,
+        skuCode: item?.skuCode,
+        productTitle: item?.productTitle,
         batchAndExpiryDate: item?.amountCleared,
-        orderedQuantity: item?.amountCleared,
-        invoicedQuantity: item?.amountCleared,
-        invoicedAmount: item?.amountCleared,
-        freeQuantity: item?.amountCleared,
-        bouncedQuantity: item?.amountCleared,
-        coNo: item?.amountCleared,
+        pts: item?.pts,
+        orderedQuantity: item?.orderedQty,
+        invoicedQuantity: item?.invoicedQty,
+        schemeSavings: item.schemeSavings,
+        taxAmount: item?.taxAmount,
+        invoicedAmount: item?.invoicedAmount,
+        orderId: item?.orderId,
+        poNo: item?.poNo,
+        coNo: item?.coNo,
+        mrp: item?.mrp,
+        freeQuantity: item?.freeQty,
+        bouncedQuantity: item?.bouncedQty,
       };
     });
   };
