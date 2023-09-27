@@ -257,6 +257,12 @@ const appTheme: AppTheme = {
         text: colors.darkCornflowerBlue.color,
         borderRadius: 32,
       },
+      dterp: {
+        backgroundColor: colors.azureishWhite.color,
+        borderColor: colors.darkCornflowerBlue.opacity20,
+        text: colors.darkCornflowerBlue.color,
+        borderRadius: 32,
+      },
     },
     orderStatusTags: {
       submitted: {
@@ -664,6 +670,12 @@ const appTheme: AppTheme = {
         borderRadius: 32,
       },
       manual: {
+        backgroundColor: colors.azureishWhite.color,
+        borderColor: colors.darkCornflowerBlue.opacity20,
+        text: colors.darkCornflowerBlue.color,
+        borderRadius: 32,
+      },
+      dterp: {
         backgroundColor: colors.azureishWhite.color,
         borderColor: colors.darkCornflowerBlue.opacity20,
         text: colors.darkCornflowerBlue.color,

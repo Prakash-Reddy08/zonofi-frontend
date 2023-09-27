@@ -70,7 +70,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     },
     {
       id: 'orderVia',
-      header: 'Mode of Order',
+      header: 'Import Source',
       value: summary?.poFile?.importSource ?? 'manual',
     },
     {
