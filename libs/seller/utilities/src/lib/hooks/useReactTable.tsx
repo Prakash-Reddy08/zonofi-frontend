@@ -343,6 +343,10 @@ export const useReactTableCell = (
             disabled={value?.disabledClick}
             onSelect={(id) => value.onSelect(data?.row.original?.id, id)}
             error={value?.error}
+            disableActiveOptionSetting={
+              value?.disableActiveOptionSetting || false
+            }
+            typeColumnValue={original['type']}
           />
         ) : null;
       case 'textinput':
