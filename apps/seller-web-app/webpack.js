@@ -60,6 +60,14 @@ module.exports = new Promise((resolve) => {
             },
           },
           {
+            test: /\.(png|jpg|gif|svg)$/,
+            loader: require.resolve('file-loader'),
+            options: {
+              esModule: false,
+              name: 'static/media/[path][name].[ext]',
+            },
+          },
+          {
             test: /\.otf$/,
             loader: require.resolve('file-loader'),
             options: {
@@ -100,6 +108,7 @@ module.exports = new Promise((resolve) => {
                 loader: 'thread-loader',
                 options: {
                   // Number of worker threads to use, default is the number of CPU cores
+                  workers: require('os').cpus.length,
                   workerParallelJobs: 2000,
                   poolRespawn: false,
                   poolTimeout: 4000,

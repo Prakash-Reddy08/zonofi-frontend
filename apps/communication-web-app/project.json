@@ -88,8 +88,7 @@
         "buildTarget": "communication-web-app:build",
         "host": "https://dl0q0x2ypdmdd.cloudfront.net",
         "port": 443,
-        "watch": true,
-        "parallel": true
+        "watch": true
       },
       "configurations": {
         "development": {
