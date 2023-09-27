@@ -380,7 +380,11 @@ function determineShouldSupportAppBeRendered(
   loggedInUserType: loggedInUserType,
   location
 ) {
-  if (loggedInUserType === 'support' && location !== ALL_ROUTES.LOGIN) {
+  if (
+    loggedInUserType === 'support' &&
+    location.pathname !== ALL_ROUTES.LOGIN.path &&
+    location.pathname !== ALL_ROUTES.OTP.path
+  ) {
     return true;
   }
   return false;

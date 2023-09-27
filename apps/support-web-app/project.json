@@ -53,7 +53,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
-        "hmr": true,
+        "hmr": false,
         "port": 4202
       },
       "configurations": {

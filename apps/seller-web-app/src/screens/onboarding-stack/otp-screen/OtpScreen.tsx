@@ -19,9 +19,10 @@ export const OtpScreen: React.FC = () => {
     navigate('/addMobile', { state: { email: email } });
   };
   const navigateToTeamInviteAccept = (inviteDetails: TeamInvite) => {
-    navigate('/team-member-accept-invite', { state: { inviteDetails: inviteDetails } });
+    navigate('/team-member-accept-invite', {
+      state: { inviteDetails: inviteDetails },
+    });
   };
-
 
   React.useEffect(() => {
     const handleBeforeUnload = (e) => {
@@ -55,6 +56,7 @@ export const OtpScreen: React.FC = () => {
         navigateToLogin={navigateToLogin}
         navigateToAddMobile={navigateToAddMobile}
         navigateToTeamInviteAccept={navigateToTeamInviteAccept}
+        navigateFunc={navigate}
       />
     </PatternedBackdrop>
   );

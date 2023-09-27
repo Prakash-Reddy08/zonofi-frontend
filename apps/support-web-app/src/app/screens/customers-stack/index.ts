@@ -1,1 +1,1 @@
-export * from './customers-screen/customers-screen';
+export * from './support-customers-screen/support-customers-screen';

@@ -1,4 +1,9 @@
-import { ALL_ROUTES, Strings } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  Strings,
+  SUPER_ADMIN_ROUTES,
+  SUPPORT_USER_ROUTES,
+} from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
@@ -42,6 +47,7 @@ export interface OtpFormProps {
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
   navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
+  navigateFunc: (path: string) => void;
 }
 
 const TIMEOUT = 30;
@@ -53,7 +59,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigate,
   navigateToLogin,
   navigateToAddMobile,
-  navigateToTeamInviteAccept
+  navigateToTeamInviteAccept,
+  navigateFunc,
 }) => {
   const isFocused = true;
   const [otp, setOtp] = useState('');
@@ -72,7 +79,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const userId = useAppSelector(getUser).id;
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
-  const [getTeamInvites] = useLazyGetTeamInviteQuery()
+  const [getTeamInvites] = useLazyGetTeamInviteQuery();
   const location = useLocation();
 
   useEffect(() => {
@@ -132,6 +139,12 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       } else {
         if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
+        } else if (verifyUserResponse.data.role === 'support') {
+          dispatch(authenticate());
+          navigateFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+        } else if (verifyUserResponse.data.role === 'admin') {
+          dispatch(authenticate());
+          navigateFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           fetchWorkspaces();
         }
@@ -147,10 +160,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       ? customerMobile
         ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
         : sendUserOtp({
-          authChannel: 'mobile',
-          mobile: `091${value}`,
-          userId: userId,
-        })
+            authChannel: 'mobile',
+            mobile: `091${value}`,
+            userId: userId,
+          })
       : sendOtp({ authChannel: 'email', email: value });
     setOtp('');
     setKey(key + 1);
@@ -191,16 +204,19 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       if (!_.isEmpty(workspaces.data)) {
         dispatch(authenticate());
       } else {
-        getTeamInvites().unwrap().then((response) => {
-          if (response && !_.isEmpty(response)) {
-            navigateToTeamInviteAccept && navigateToTeamInviteAccept(response?.[0]);
-          } else {
+        getTeamInvites()
+          .unwrap()
+          .then((response) => {
+            if (response && !_.isEmpty(response)) {
+              navigateToTeamInviteAccept &&
+                navigateToTeamInviteAccept(response?.[0]);
+            } else {
+              navigate();
+            }
+          })
+          .catch((e) => {
             navigate();
-          }
-        }).catch((e) => {
-          navigate();
-        });
-
+          });
       }
     }
   }, [workspaces]);
@@ -210,7 +226,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     if (isAuthenticated) {
-      if(location?.state?.from){
+      if (location?.state?.from) {
         navigateToFunc(location?.state?.from);
       } else {
         navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
@@ -233,10 +249,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const onSubmit = () => {
     isMobile === true
       ? verifyUser({
-        authChannel: 'mobile',
-        mobile: `091${value}`,
-        otp: otp,
-      })
+          authChannel: 'mobile',
+          mobile: `091${value}`,
+          otp: otp,
+        })
       : verifyUser({ authChannel: 'email', email: value, otp: otp });
   };
 
@@ -263,8 +279,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             <Text style={[styles.regular24, { paddingVertical: 10 }]}>
               {isMobile === true
                 ? `${Strings.MOBILE_PREFIX} ${value.slice(0, 5)} ${value.slice(
-                  5
-                )}`
+                    5
+                  )}`
                 : value}
             </Text>
             {isMobile && !customerMobile && (
