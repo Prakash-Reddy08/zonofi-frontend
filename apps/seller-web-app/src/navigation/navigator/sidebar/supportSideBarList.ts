@@ -1,5 +1,5 @@
 import { SVGS } from '@zonofi/seller-components';
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 
 export const supportSidebarList = [
   {
@@ -12,13 +12,13 @@ export const supportSidebarList = [
   {
     path: ALL_ROUTES.SUPPORT_CUSTOMERS_LIST.path,
     name: 'Customers',
-    icon: SVGS.CustomersSideBarIcon,
+    icon: SHARED_SVGS.CustomersSideBarIcon,
     layout: '/admin',
   },
   {
     path: ALL_ROUTES.SUPPORT_REPORTS_LIST.path,
     name: 'Reports',
-    icon: SVGS.ReportsSideBarIcon,
+    icon: SHARED_SVGS.ReportsSideBarIcon,
     layout: '/admin',
     disabled: true,
   },

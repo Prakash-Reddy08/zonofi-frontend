@@ -2,3 +2,4 @@ export { default as customersSideBarIcon } from './customersSideBarIcon.svg';
 export { default as opsMetricsSideBarIcon } from './opsMetricsSideBarIcon.svg';
 export { default as rolesAndAccessSideBarIcon } from './rolesAndAccessSideBarIcon.svg';
 export { default as supportUsersSideBarIcon } from './supportUsersSideBarIcon.svg';
+export { default as reportsSideBarIcon } from './reportsSideBarIcon.svg';
