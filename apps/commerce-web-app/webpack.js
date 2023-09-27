@@ -74,7 +74,6 @@ module.exports = new Promise((resolve) => {
                 loader: 'thread-loader',
                 options: {
                   // Number of worker threads to use, default is the number of CPU cores
-                  workers: 12,
                   workerParallelJobs: 2000,
                   poolRespawn: false,
                   poolTimeout: 4000,

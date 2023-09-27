@@ -39,6 +39,7 @@
     "android:fc:prod-release": "nx run-android field-collection-native-app --variant=productionrelease",
     "android:fc:prod-debug": "nx run-android field-collection-native-app --variant=productiondebug",
     "postinstall": "patch-package",
+    "install-and-build": "yarn install && npx env-cmd -f .env.seller.pharma.qa nx build seller-web-app",
     "build-seller-web-app:qa": "npx env-cmd -f .env.seller.qa nx build seller-web-app",
     "build-seller-web-app-pharma:qa": "npx env-cmd -f .env.seller.pharma.qa nx build seller-web-app",
     "build-seller-web-app-pharma:uat": "npx env-cmd -f .env.seller.pharma.uat nx build seller-web-app",
