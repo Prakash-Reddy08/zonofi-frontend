@@ -14,6 +14,7 @@ import {
   canAddChild,
   getReturnRowStyle,
   getReturnType,
+  loggedInUserType,
   typeList,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
@@ -47,6 +48,7 @@ export interface ReturnDraftListProps {
   headDivisionId: string;
   customerId: string;
   isEdit?: boolean;
+  loggedInUserType?: loggedInUserType;
 }
 
 export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
@@ -55,7 +57,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   setData,
   isEdit = true,
   customerId,
-  headDivisionId
+  headDivisionId,
+  loggedInUserType,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -293,7 +296,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     includeInvoice: true,
                     customerId: customerId,
                     doPartialSearch: false,
-                    headDivisionId: headDivisionId
+                    headDivisionId: headDivisionId,
                   })
                     .unwrap()
                     .then((res) => {
@@ -557,6 +560,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               isEdit ? (
                 {
                   list: statusList,
+                  disableActiveOptionSetting:
+                    loggedInUserType === 'cfa' ? ['IP', 'NR'] : false,
                   disable: true,
                   selectedValue:
                     statusList.find((x) => x.id === item.status) ||

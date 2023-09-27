@@ -29,6 +29,7 @@ import {
   updateSearchActive,
   OrderData,
   getSearchActive,
+  ListOrderRequest,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -91,7 +92,7 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   const fetchCfaOrdersList = (type?: string) => {
-    const commonOptions = {
+    const commonOptions: ListOrderRequest = {
       params: {
         customerWorkspaceId: selectedPrincipal.customerId,
         workspaceId: selectedPrincipal.sellerId,
@@ -108,7 +109,7 @@ export const CfaOrderScreen: React.FC = () => {
         includeCustomer: true,
         includeStatus: true,
         includeCFA: true,
-        includeDivisions: true,
+        includeDivision: true,
         searchKeyword: searchTerm,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
           'YYYY-MM-DD'
@@ -151,7 +152,7 @@ export const CfaOrderScreen: React.FC = () => {
         includeCustomer: true,
         includeStatus: true,
         includeCFA: true,
-        includeDivisions: true,
+        includeDivision: true,
         searchKeyword: searchTerm,
         startDate: moment(dateSelectionRange?.startDate.toString()).format(
           'YYYY-MM-DD'

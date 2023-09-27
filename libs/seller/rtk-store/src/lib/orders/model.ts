@@ -695,9 +695,11 @@ export interface ListOrderRequest {
       divisionIds?: string[];
       cfaIds?: string[];
       status?: string[];
+      customerIds?: string[];
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
+    includeCustomer?: boolean;
     includeInvoice?: boolean;
     includeOrderHistory?: boolean;
     includeOrderLineHistory?: boolean;

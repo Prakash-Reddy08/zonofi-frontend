@@ -22,6 +22,7 @@ import {
   PoFile,
   OrderData,
   getSearchActive,
+  ListOrderRequest,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -167,7 +168,7 @@ export const OrderScreen: React.FC = () => {
 
   const getOrders = (type?: string) => {
     if (selectedPrincipal.sellerId && pageNo && pageSize) {
-      const params = {
+      const params: ListOrderRequest = {
         params: {
           customerWorkspaceId: selectedPrincipal.customerId,
           workspaceId: selectedPrincipal.sellerId,

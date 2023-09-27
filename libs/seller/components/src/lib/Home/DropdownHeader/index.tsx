@@ -140,7 +140,7 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
               )}
             </View>
           </Pressable>
-          {!isCfa ? (
+          {/* {!isCfa ? (
             <CartButton
               navigateToUploadOrderFilePath={() =>
                 selectedPrincialName &&
@@ -162,7 +162,7 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
               isLoading={response?.isFetching}
               tourRef={tourRefCart}
             />
-          ) : null}
+          ) : null} */}
         </View>
         {showDropdown && linkedWorkSpaces?.length > 0 && (
           <View style={styles.dropDownList}>
