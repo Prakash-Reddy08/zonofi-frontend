@@ -29,7 +29,11 @@ export interface Invoice {
   invoiceAmount: number;
   invoiceAmountWithAdjustment: number;
   invoiceAmountBase: number;
+  LRNumber: string;
+  LRDate: null | string;
+  lines: InvoiceLine[];
   paidAmount: number;
+  taxApplied : number;
   irn: string;
   customerName: string;
   docType: string;
@@ -353,6 +357,26 @@ export interface InvPayment {
   instrumentDate: string;
   instrumentNumber: string;
 }
+
+export interface InvoiceLine {
+  sku: string;
+    invoicedQuantity: number;
+    freeQuantity: null | number;
+    listPriceWithTax: number;
+    lineTotalWithTax: number;
+    SGSTAmount: number;
+    CGSTAmount: number;
+    IGSTAmount: number;
+    lineDiscount: number;
+    batchId: string;
+    name: string;
+    skuCode: string;
+    PTR: number;
+    PTS: number;
+    batchCode: string;
+    batchExpiryDate: string;
+    taxApplied: number;
+} 
 
 export interface CommunicationRequest {
   workspaceId: string;

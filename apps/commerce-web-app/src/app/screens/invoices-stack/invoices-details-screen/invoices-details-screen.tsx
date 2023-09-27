@@ -17,6 +17,7 @@ import {
   updateColumnToggleState,
   updateSearchKey,
   getSearchKey,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   InvoiceDetailsList,
@@ -54,15 +55,9 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [searchParams] = useSearchParams();
   const loggedInUserType = useGetLoggedInUserType();
-  const workspaceData = useAppSelector(getWorkspace);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
-    (x) => x.id === selectedPrincipal?.id
-  );
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [sortDirection, setSortDirection] = useState('DESC');
-  const principalWorkspaceId = ['principal', 'cfa'].includes(loggedInUserType)
-    ? workspaceData?.id
-    : linkedWorkspace?.principalWorkspaceId;
   const invoiceId = searchParams.get('id') ?? '';
 
   const [download, downloadResponse] = useDownloadOrderInvoiceMutation();
@@ -83,7 +78,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   const getData = () => {
     const inviteId = searchParams.get('inviteId');
     getPaymentInvoiceById({
-      workspaceId: principalWorkspaceId,
+      workspaceId: selectedPrincipal.sellerId,
       inviteId: invoiceId,
     });
     getInviteDetails({ inviteId });
@@ -122,7 +117,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
 
   const onDownload = () =>
     download({
-      workspaceId: principalWorkspaceId,
+      workspaceId: selectedPrincipal.sellerId,
       body: {
         invoiceIds: [invoiceId],
         downloadType: 'IL',
@@ -229,7 +224,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
         <AppliedSmartFilterView />
         <InvoiceDetailsList
           columnConfig={columnConfig}
-          invoiceLineData={[]}
+          invoiceLineData={response?.data?.lines}
           sortDirection={sortDirection}
           setSortDirection={setSortDirection}
           setSortBy={setSortBy}

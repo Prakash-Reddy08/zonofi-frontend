@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import {  View,} from 'react-native';
+import { View } from 'react-native';
 import {
   ThemeContext,
   AllInclusiveTable,
@@ -9,10 +9,10 @@ import {
 } from '@zonofi/shared';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-
+import { InvoiceLine } from '@zonofi/seller-rtk-store';
 
 interface InvoiceDetailsListProps {
-  invoiceLineData: any[];
+  invoiceLineData: InvoiceLine[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
   setSortBy: (value: string) => void;
   sortDirection: string;
@@ -40,24 +40,24 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
     }
   }, [toast]);
 
-  const getRowCellDataMap = (invoiceLineData: any[]) => {
-    return invoiceLineData.map((item: any) => {
+  const getRowCellDataMap = (invoiceLineData: InvoiceLine[]) => {
+    return invoiceLineData.map((item: InvoiceLine) => {
       return {
         skuCode: item?.skuCode,
-        productTitle: item?.productTitle,
-        batchAndExpiryDate: item?.amountCleared,
-        pts: item?.pts,
-        orderedQuantity: item?.orderedQty,
-        invoicedQuantity: item?.invoicedQty,
-        schemeSavings: item.schemeSavings,
-        taxAmount: item?.taxAmount,
-        invoicedAmount: item?.invoicedAmount,
-        orderId: item?.orderId,
-        poNo: item?.poNo,
-        coNo: item?.coNo,
-        mrp: item?.mrp,
-        freeQuantity: item?.freeQty,
-        bouncedQuantity: item?.bouncedQty,
+        productTitle: item?.name,
+        batchAndExpiryDate: item?.batchExpiryDate,
+        pts: item?.PTS,
+        orderedQuantity: '',
+        invoicedQuantity: item?.invoicedQuantity,
+        schemeSavings: item.lineDiscount,
+        taxAmount: item?.taxApplied,
+        invoicedAmount: item?.listPriceWithTax,
+        orderId: '',
+        poNo: '',
+        coNo: '',
+        mrp: '',
+        freeQuantity: item?.freeQuantity,
+        bouncedQuantity: '',
       };
     });
   };
@@ -81,4 +81,4 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
   );
 };
 
-export default InvoiceDetailsList
+export default InvoiceDetailsList;

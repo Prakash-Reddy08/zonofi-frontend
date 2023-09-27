@@ -10,9 +10,10 @@ import {
   currencyFormat,
 } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
-import { View, Text, } from 'react-native';
+import { View, Text } from 'react-native';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
+import _ from 'lodash';
 export interface InvoiceDetailsSummaryProps {
   invoiceDetails: Invoice;
   paymentData: CustomerInviteResponse;
@@ -39,9 +40,9 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [openModal, setOpenModal] = useState(false);
-  const [modal, setModal] = useState(false)
-   const ref = useRef(null) as any;
-  const invoiceAmountPopupRef =  useRef(null) as any;
+  const [modal, setModal] = useState(false);
+  const ref = useRef(null) as any;
+  const invoiceAmountPopupRef = useRef(null) as any;
   const popupRef = useRef() as any;
   const [width, setWidth] = useState(0);
   const handleLayout = () => {
@@ -49,7 +50,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
       setWidth(width);
     });
   };
-  
+
   const balanceAmount =
     Number(invoiceDetails?.invoiceAmount) - Number(invoiceDetails?.paidAmount);
   const formatDate = (inputDate: string | Date) => {
@@ -61,7 +62,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
       .padStart(2, '0')}/${date.getFullYear()}`;
   };
 
-  const getContent = (header, text) => (
+  const getContent = (header: string, text: string) => (
     <View style={{ flexDirection: 'column' }}>
       <Text
         style={[
@@ -142,7 +143,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
               backgroundColor: theme?.menu?.background,
               borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
               height: 'auto',
-              minWidth:  372,
+              minWidth: 372,
               width: 'auto',
               shadowColor: '#00000029',
               shadowOffset: {
@@ -188,63 +189,73 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
       >
         {currencyFormat.format(invoiceDetails?.invoiceAmount)}
       </Text>
-        <Popup
-          ref={invoiceAmountPopupRef}
-          trigger={
-            <View>
-              <Icon
-                name="info"
-                type="foundation"
-                size={16}
-                color={openModal ? '#4481B4' : '#BFC0C2'}
-              />
-            </View>
-          }
-          open={openModal}
-          onOpen={() => setOpenModal(true)}
-          on={['focus', 'hover']}
-          onClose={() => setOpenModal(false)}
-          position={['bottom left', 'bottom center']}
-          contentStyle={{ zIndex: 420000 }}
+      <Popup
+        ref={invoiceAmountPopupRef}
+        trigger={
+          <View>
+            <Icon
+              name="info"
+              type="foundation"
+              size={16}
+              color={openModal ? '#4481B4' : '#BFC0C2'}
+            />
+          </View>
+        }
+        open={openModal}
+        onOpen={() => setOpenModal(true)}
+        on={['focus', 'hover']}
+        onClose={() => setOpenModal(false)}
+        position={['bottom left', 'bottom center']}
+        contentStyle={{ zIndex: 420000 }}
+      >
+        <View
+          style={{
+            backgroundColor: theme?.menu?.background,
+            borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+            height: 153,
+            minWidth: 152,
+            width: 'auto',
+            shadowColor: '#00000029',
+            shadowOffset: {
+              width: 0,
+              height: 3,
+            },
+            flexDirection: 'column',
+            shadowOpacity: 0.6,
+            shadowRadius: 6,
+            padding: 12,
+            borderRadius: 8,
+          }}
         >
+          <Text
+            style={[
+              {
+                fontSize: 12,
+                color: '#808285',
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              },
+            ]}
+          >
+            INVOICE AMOUNT
+          </Text>
           <View
             style={{
-              backgroundColor: theme?.menu?.background,
-              borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-              height:  153,
-              minWidth: 152,
-              width: 'auto',
-              shadowColor: '#00000029',
-              shadowOffset: {
-                width: 0,
-                height: 3,
-              },
               flexDirection: 'column',
-              shadowOpacity: 0.6,
-              shadowRadius: 6,
-              padding: 12,
-              borderRadius: 8,
+              marginTop: 8,
+              height: '70%',
+              justifyContent: 'space-between',
             }}
           >
-            <Text
-              style={[
-                {
-                  fontSize: 12,
-                  color: '#808285',
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                },
-              ]}
-            >
-              INVOICE AMOUNT
-            </Text>
-            <View style={{ flexDirection: 'column', marginTop: 8, height: '70%', justifyContent: 'space-between' }}>
-              {getContent('Invoice Amount', currencyFormat.format(invoiceDetails?.invoiceAmount))}
-              {getContent('Tax', '₹ 47,323')}
-            </View>
+            {getContent(
+              'Invoice Amount',
+              currencyFormat.format(invoiceDetails?.invoiceAmount)
+            )}
+            {getContent('Tax', '₹ 47,323')}
           </View>
-        </Popup>
+        </View>
+      </Popup>
     </View>
-  )
+  );
 
   const upperSection: SummaryItem[] = [
     {
@@ -331,7 +342,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
     {
       id: 'lrNumber',
       header: 'LR Number',
-      value: paymentData?.buyer?.name,
+      value: invoiceDetails?.LRNumber,
       size: 2,
       list: (
         <Text
@@ -340,7 +351,11 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
             fontFamily: theme.fontConfig.regular.fontFamily,
             fontSize: 12,
           }}
-        >{`LR Date ${formatDate(invoiceDetails?.invoiceDate)}`}</Text>
+        >
+          {!_.isNull(invoiceDetails?.LRDate)
+            ? `LR Date ${formatDate(invoiceDetails?.LRDate)}`
+            : ''}
+        </Text>
       ),
     },
   ];
