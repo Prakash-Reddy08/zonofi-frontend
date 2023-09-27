@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   card: {
-    width: '30%',
+    width: '32%',
     shadowColor: '#000000',
     shadowOpacity: 0.1,
     shadowRadius: 20,

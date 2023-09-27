@@ -46,9 +46,11 @@ import {
 } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DateField } from '@mui/x-date-pickers';
 import dayjs from 'dayjs';
+import MuiModal from '@mui/material/Modal';
 
 interface ManualReturnScreenProps {
   isEdit: boolean;
@@ -537,7 +539,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         {date ? (
           <View style={{ paddingTop: 8 }}>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateField
+              <DatePicker
+                disableFuture
                 label={heading}
                 value={value ? dayjs(value) : null}
                 onChange={(newValue) => {
@@ -595,7 +598,13 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
 
   const LRDetailsCard = () => {
     return (
-      <View>
+      <View
+        style={{
+          backgroundColor: colors.zonoWhite.color,
+          borderRadius: 10,
+          padding: 40,
+        }}
+      >
         <View style={styles.message}>
           <Text style={[styles.messageTitle, { ...theme.fontConfig.bold }]}>
             Add LR & Vehicle Details
@@ -650,6 +659,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             {
               ...theme.fontConfig.bold,
               color: colors.white.color,
+              textAlign: 'center',
             },
           ]}
           outerStyle={{}}
@@ -858,13 +868,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         </View>
       </LinearGradientCard>
       <Modal
-        open={showLRModal || openHeadDivisionModal}
+        open={openHeadDivisionModal}
         onClickClose={() => {
-          openHeadDivisionModal ? setIsEdit(false) : setLRError(false);
-          setShowLRModal(false);
+          setIsEdit(false) 
         }}
         modalContent={
-          openHeadDivisionModal ? headDivisionCard() : LRDetailsCard()
+           headDivisionCard()
         }
         customModalStyle={{
           paddingHorizontal: '4rem',
@@ -875,6 +884,21 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           color: '#9295A5',
         }}
       />
+      <MuiModal
+        sx={{
+          width: 548,
+          height: 495,
+          top: '20%',
+          left: '35%',
+        }}
+        open={showLRModal}
+        onClose={() => {
+          setLRError(false);
+          setShowLRModal(false);
+        }}
+      >
+        {LRDetailsCard()}
+      </MuiModal>
     </View>
   );
 };
@@ -904,7 +928,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  message: {},
+  message: {
+    flexDirection: 'column',
+    alignItems: 'center',
+  },
   messageTitle: {
     fontSize: 22,
     marginBottom: 10,
