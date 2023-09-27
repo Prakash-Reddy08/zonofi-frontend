@@ -365,6 +365,7 @@ export enum OrderImportSourceEnum {
   UPLOAD = `upload`,
   EMAIL = 'e-mail',
   MANUAL = 'manual',
+  DTERP = 'dt-erp',
 }
 
 export enum ReturnsTooltipTagsEnum {
