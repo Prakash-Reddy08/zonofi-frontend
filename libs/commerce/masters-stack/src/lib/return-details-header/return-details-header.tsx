@@ -326,15 +326,15 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       goBack();
     } else if (updateResponse.isError) {
       if (
-        (updateResponse?.error as any)?.data?.message &&
-        (updateResponse?.error as any)?.data?.message?.includes('mandatory')
+        (updateResponse?.error as any)?.data?.message?.error &&
+        (updateResponse?.error as any)?.data?.message?.error?.includes('mandatory')
       ) {
         setIsEdit && setIsEdit(true);
         setLRError && setLRError(true);
       } else {
         dispatch(
           showToast({
-            message: (updateResponse.error as any)?.data?.message,
+            message: (updateResponse.error as any)?.data?.message?.error,
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
