@@ -11,10 +11,12 @@ import {
   OrderScreen,
   OrderDetailsScreen,
   SchemesScreen,
+  InvoicesScreen,
   LedgerScreen,
   ProductsScreen,
   DivisionsScreen,
   PoOrderDetailsScreen,
+  InvoiceDetailsScreen,
   UploadOrderProductsMappingScreen,
   CustomersScreen,
   CfaOrderScreen,
@@ -123,6 +125,20 @@ export const AppNavigator = () => {
           ),
         }))
       )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.INVOICES_LIST,
+          CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_LIST.path,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_LIST.permissions,
+            InvoicesScreen
+          ),
+        }))
+      )}
+
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
@@ -179,6 +195,7 @@ export const AppNavigator = () => {
           ),
         }))
       )}
+
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
@@ -192,6 +209,20 @@ export const AppNavigator = () => {
           ),
         }))
       )}
+
+      {useRoutes(
+        [
+          CFA_COMMERCE_APP_ROUTES.INVOICE_VIEW_DETAILS,
+          CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_VIEW_DETAILS.path,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_VIEW_DETAILS.permissions,
+            InvoiceDetailsScreen
+          ),
+        }))
+      )}
+
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER].map((path) => ({
           path,

@@ -85,7 +85,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
     });
     getInviteDetails({ inviteId });
   };
-
+  
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -192,10 +192,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
               'other',
               'pagination',
             ]}
-            filter={{
-              listInputItemOptions: [],
-              stringInputItemOptions: [],
-            }}
             heading={{ text: 'Invoiced Items' }}
             pagination={{
               startRecord: startRecord,
