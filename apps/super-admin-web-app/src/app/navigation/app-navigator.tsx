@@ -1,11 +1,12 @@
 import React from 'react';
 import { Route, Routes } from 'react-router-dom';
-import { SUPPORT_USER_ROUTES } from '@zonofi/shared';
+import { SUPER_ADMIN_ROUTES } from '@zonofi/shared';
+import { RolesScreen } from '../screens';
 
 export const AppNavigator = () => {
   return (
     <Routes>
-      <Route path={SUPPORT_USER_ROUTES.CUSTOMERS_LIST} element={<></>} />
+      <Route path={SUPER_ADMIN_ROUTES.ROLES_LIST} element={<RolesScreen />} />
     </Routes>
   );
 };

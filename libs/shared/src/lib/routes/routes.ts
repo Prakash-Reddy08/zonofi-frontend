@@ -339,3 +339,7 @@ export const getZonoMoneyRoute = (r1: string, r2?: string) => {
 export const SUPPORT_USER_ROUTES = {
   CUSTOMERS_LIST: '/support/customers',
 };
+
+export const SUPER_ADMIN_ROUTES = {
+  ROLES_LIST: '/admin/roles',
+};

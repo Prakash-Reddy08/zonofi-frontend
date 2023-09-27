@@ -4,6 +4,7 @@ import {
   opsMetricsSideBarIcon,
   rolesAndAccessSideBarIcon,
   supportUsersSideBarIcon,
+  reportsSideBarIcon,
 } from './svgs/side-bar-icons';
 
 export const SHARED_SVGS = {
@@ -12,4 +13,5 @@ export const SHARED_SVGS = {
   opsMetricsSideBarIcon: opsMetricsSideBarIcon,
   rolesAndAccessSideBarIcon: rolesAndAccessSideBarIcon,
   supportUsersSideBarIcon: supportUsersSideBarIcon,
+  reportsSideBarIcon: reportsSideBarIcon,
 };

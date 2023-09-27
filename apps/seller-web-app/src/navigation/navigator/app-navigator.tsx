@@ -132,8 +132,10 @@ const AppNavigator: React.FC = () => {
     location
   );
 
-  const shouldSuperAdminAppBeRendered =
-    determineShouldSuperAdminAppBeRendered(loggedInUserType);
+  const shouldSuperAdminAppBeRendered = determineShouldSuperAdminAppBeRendered(
+    loggedInUserType,
+    location
+  );
   const token = useAppSelector(getToken);
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
@@ -378,16 +380,27 @@ function determineShouldSupportAppBeRendered(
   loggedInUserType: loggedInUserType,
   location
 ) {
-  if (loggedInUserType === 'support') {
+  if (loggedInUserType === 'support' && location !== ALL_ROUTES.LOGIN) {
     return true;
   }
   return false;
 }
 
 function determineShouldSuperAdminAppBeRendered(
-  loggedInUserType: loggedInUserType
+  loggedInUserType: loggedInUserType,
+  location
 ) {
-  if (loggedInUserType === 'super-admin') {
+  console.log(
+    loggedInUserType,
+    location,
+    ALL_ROUTES.LOGIN.path,
+    'locationlocationlocation'
+  );
+  if (
+    loggedInUserType === 'super-admin' &&
+    location.pathname !== ALL_ROUTES.LOGIN.path &&
+    location.pathname !== ALL_ROUTES.OTP.path
+  ) {
     return true;
   }
   return false;

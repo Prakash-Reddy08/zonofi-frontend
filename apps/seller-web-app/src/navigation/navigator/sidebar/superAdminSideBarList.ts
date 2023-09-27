@@ -1,5 +1,5 @@
 import { SVGS } from '@zonofi/seller-components';
-import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, SUPER_ADMIN_ROUTES } from '@zonofi/shared';
 
 export const superAdminSideBarList = [
   {
@@ -20,7 +20,7 @@ export const superAdminSideBarList = [
     icon: SHARED_SVGS.CustomersSideBarIcon,
   },
   {
-    path: 'ssdd',
+    path: SUPER_ADMIN_ROUTES.ROLES_LIST,
     name: 'Roles and Access',
     icon: SHARED_SVGS.rolesAndAccessSideBarIcon,
     disabled: true,
