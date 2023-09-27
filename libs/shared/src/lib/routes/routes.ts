@@ -293,7 +293,7 @@ export const PERMISSIONS_LIST = {
     permissions: ['invoice_read'],
   },
   REPORTS_LIST: {
-    permissions: ['report_read'],
+    permissions: [],
   },
   CHANNELS: {
     permissions: ['channel_read'],

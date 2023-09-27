@@ -79,10 +79,10 @@ export const principalSideBarList = [
     name: 'Settings',
     icon: SVGS.SettingsIcon,
   },
-  {
-    path: CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
-    permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
-    name: 'Divisions',
-    icon: SVGS.DivisionsIcon,
-  },
+  // {
+  //   path: CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
+  //   permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
+  //   name: 'Divisions',
+  //   icon: SVGS.DivisionsIcon,
+  // },
 ];
