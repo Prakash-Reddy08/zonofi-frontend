@@ -21,7 +21,6 @@
           "apps/seller-web-app/src/assets"
         ],
         "progress": true,
-        "parallel": true,
         "webpackConfig": "apps/seller-web-app/webpack.js"
       },
       "configurations": {
@@ -60,9 +59,7 @@
         "buildTarget": "seller-web-app:build",
         "watch": false,
         "hmr": false,
-        "port": 4200,
-        "parallel": true
-
+        "port": 4200
       },
       "configurations": {
         "production": {
@@ -94,8 +91,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "seller-web-app:build",
-        "port": 4200,
-        "parallel": true
+        "port": 4200
       },
       "configurations": {
         "development": {
