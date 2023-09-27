@@ -5,15 +5,19 @@ import { SVGS } from '@zonofi/seller-components';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { Text } from 'react-native';
-import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
+import { dispatch, getWorkspace, updateHomePageLastRefreshedDateTime, useAppSelector } from '@zonofi/seller-rtk-store';
 import { FeedDrawer } from './FeedDrawer';
+import moment from 'moment';
 
 export const TopHeader = () => {
   const { theme } = useContext(ThemeContext);
   const workspaceData = useAppSelector(getWorkspace);
   const connectedPOD = useGetConnectedPOD();
   const [isOpen, setIsOpen] = useState(false);
-
+  const onOpenFeed = () => {
+    dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
+    setIsOpen(true)
+  }
   return (
     <View
       style={[
@@ -38,7 +42,7 @@ export const TopHeader = () => {
         </Text>
       </View>
       <View style={[styles.flexRow, styles.gap10]}>
-        <TouchableOpacity style={styles.bellIcon} onPress={() => setIsOpen(true)}>
+        <TouchableOpacity style={styles.bellIcon} onPress={onOpenFeed}>
          <Image
            source={{ uri: SVGS.Notification }}
            style={{

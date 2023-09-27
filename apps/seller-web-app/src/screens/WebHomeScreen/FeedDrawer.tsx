@@ -1,5 +1,12 @@
 import React, { useEffect } from 'react';
-import { FlatList, Image, Modal, StyleSheet, Text } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Image,
+  Modal,
+  StyleSheet,
+  Text,
+} from 'react-native';
 import Drawer from 'react-modern-drawer';
 import { useContext, useState } from 'react';
 import { ThemeContext } from '@zonofi/shared';
@@ -130,6 +137,12 @@ export const FeedDrawer: React.FC<FeedDrawer> = ({ open, onCloseDrawer }) => {
                 />
               )}
               onEndReached={onFetchNewData}
+              onEndReachedThreshold={0.0001}
+              ListFooterComponent={
+                (response.isLoading || response.isFetching) && (
+                  <ActivityIndicator size={'large'} color={'grey'} />
+                )
+              }
               extraData={data}
             />
           )}
