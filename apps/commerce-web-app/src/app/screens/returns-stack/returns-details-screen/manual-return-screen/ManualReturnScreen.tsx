@@ -125,6 +125,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     headDivisionId: returnDetails?.headDivisionId || selectedHeadDivison?.id,
   };
 
+  const loggedInUserType = useGetLoggedInUserType();
+
   const batchSearch = async (pvIds: number[]) => {
     setSearchLoading(true);
     const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
@@ -850,6 +852,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               headDivisionId={
                 returnDetails?.headDivisionId || selectedHeadDivison?.id
               }
+              loggedInUserType={loggedInUserType}
             />
           )}
         </View>
