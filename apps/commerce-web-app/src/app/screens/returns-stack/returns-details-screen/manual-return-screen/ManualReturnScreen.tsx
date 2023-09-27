@@ -889,7 +889,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           width: 548,
           height: 495,
           top: '20%',
-          left: '30%',
+          left: '35%',
         }}
         open={showLRModal}
         onClose={() => {
