@@ -30,10 +30,10 @@ export const customerHeaderNavigationMap = (connectedPOD) => [
   {
     text: 'Invoices',
     navigationProps: ALL_ROUTES.INVOICES_LIST_COMMERCE,
-  },  
-  {
-    text: 'Cheque Book',
-    navigationProps: ALL_ROUTES.CHEQUE_BOOK,
-    disabled: true,
   },
+  // {
+  //   text: 'Cheque Book',
+  //   navigationProps: ALL_ROUTES.CHEQUE_BOOK,
+  //   disabled: true,
+  // },
 ];
