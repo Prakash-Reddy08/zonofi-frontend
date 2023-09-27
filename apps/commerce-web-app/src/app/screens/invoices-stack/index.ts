@@ -1,2 +1,2 @@
-export * from './invoices-screen/invoices-screen';
-export * from './invoices-details-screen/invoices-details-screen';
+export * from './invoices-screen/invoicesScreen';
+export * from './invoices-details-screen/invoicesDetailsScreen';

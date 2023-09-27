@@ -6,12 +6,8 @@ import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
 import {
   useAppSelector,
   getConfigByTableKey,
-  getWorkspaceId,
   useLazyGetInvoiceDetailsQuery,
   useLazyGetCustomerInviteDetailsQuery,
-  getWorkspace,
-  getLinkedWorkspaces,
-  getSelectedPrincipalAccount,
   useDownloadOrderInvoiceMutation,
   dispatch,
   updateColumnToggleState,
