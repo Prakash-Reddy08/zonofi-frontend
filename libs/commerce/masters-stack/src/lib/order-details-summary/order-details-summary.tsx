@@ -59,7 +59,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           : '-') ?? '-',
       color: '#4481B4',
       underline: !_.isUndefined(summary?.poFile) && !_.isEmpty(summary?.poFile),
-      size: isCfaView ? 1 : 2,
+      size: 1,
     },
     {
       id: 'orderDate',
