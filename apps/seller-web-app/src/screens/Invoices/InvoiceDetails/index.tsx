@@ -1,4 +1,4 @@
-import { InvoiceDetailsScreen } from '@zonofi/seller-components';
+import { InvoicesDetailsScreen } from '@zonofi/seller-components';
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -15,7 +15,7 @@ export const InvoiceDetailsLayout = () => {
       style={styles.linearGradient}
     >
       
-      <InvoiceDetailsScreen />
+      <InvoicesDetailsScreen />
     </LinearGradient>
   );
 };
