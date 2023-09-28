@@ -20,6 +20,7 @@
           "apps/commerce-web-app/src/favicon.ico",
           "apps/commerce-web-app/src/assets"
         ],
+        "progress": true,
         "styles": [],
         "scripts": [],
         "webpackConfig": "apps/commerce-web-app/webpack.js"
@@ -59,7 +60,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "hmr": true,
+        "hmr": false,
         "host": "https://d1ikh6xygnjws8.cloudfront.net",
         "port": 443
       },
@@ -92,6 +93,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce-web-app:build",
+        "watch": false,
         "host": "https://d1ikh6xygnjws8.cloudfront.net",
         "port": 443
       },

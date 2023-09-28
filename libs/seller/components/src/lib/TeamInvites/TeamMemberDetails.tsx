@@ -91,7 +91,9 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     emailAdress: teamMember?.email,
     roles:
       teamMember?.teamMemberRole?.length > 0
-        ? teamMember?.teamMemberRole?.map((x) => x.title)
+        ? teamMember?.teamMemberRole
+            ?.map((x) => x?.title)
+            ?.filter((y) => y?.length > 0)
         : ['Member'],
     type: teamMember?.userType,
   });
@@ -320,8 +322,8 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               </Text>
             </View>
           )}
-          { isUserAllowedToUpdateTeamMember && (
-              <View
+          {isUserAllowedToUpdateTeamMember && (
+            <View
               style={[
                 styles.addImageStyle,
                 { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
@@ -330,7 +332,6 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               <Z_SVGS.PencilIcon />
             </View>
           )}
-        
         </TouchableOpacity>
         <Text
           style={{

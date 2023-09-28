@@ -61,7 +61,7 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     },
     {
       id: 'orderVia',
-      header: 'Mode of Order',
+      header: 'Import Source',
       value: summary?.importSource ?? 'manual',
     },
     {

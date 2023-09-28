@@ -17,6 +17,7 @@ import {
   useLazyGetCustomerSummaryQuery,
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
+import './style.css';
 
 export const WebHomeScreen = () => {
   const { theme } = useContext(ThemeContext);
@@ -111,14 +112,7 @@ export const WebHomeScreen = () => {
           {' '}
           Connected Principals ({linkedWorkspaces?.length ?? 0}){' '}
         </Text>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '30% 30% 30%',
-            justifyContent: 'space-between',
-            overflowY: 'auto',
-          }}
-        >
+        <div className={'principalCardContainer'}>
           {linkedWorkspaces?.map((item) => (
             <PrincipalCard
               principal={item}

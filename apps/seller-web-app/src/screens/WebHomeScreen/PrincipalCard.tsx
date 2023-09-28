@@ -81,11 +81,12 @@ const MiniCard: React.FC<MiniCard> = ({
       onMouseLeave={handleMouseLeave}
       onClick={navigate}
     >
-      <View style={{ width: '70%' }}>
+      <View style={{ width: '80%' }}>
         <Text style={{ ...theme.fontConfig.semiBold, fontSize: 14 }}>
           {count}
         </Text>
         <Text
+          numberOfLines={2}
           style={{
             fontSize: 12,
             paddingTop: 5,
@@ -134,6 +135,7 @@ export const PrincipalCard: React.FC<Props> = ({
       inviteId: principal.inviteId,
       startDate: moment(defaultDateRange.startDate).format('YYYY-MM-DD'),
       endDate: moment(defaultDateRange.endDate).format('YYYY-MM-DD'),
+      includeOpeningBalance: true,
     });
   }, []);
 

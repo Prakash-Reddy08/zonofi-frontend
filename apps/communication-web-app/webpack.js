@@ -80,7 +80,7 @@ module.exports = new Promise((resolve) => {
                 loader: 'thread-loader',
                 options: {
                   // Number of worker threads to use, default is the number of CPU cores
-                  workers: 12,
+                  workers: require('os').cpus.length,
                   workerParallelJobs: 2000,
                   poolRespawn: false,
                   poolTimeout: 4000,
@@ -91,22 +91,13 @@ module.exports = new Promise((resolve) => {
               {
                 loader: require.resolve('babel-loader'),
                 options: {
-                  cacheDirectory: true,
                   presets: [
                     [
                       '@nrwl/react/babel',
                       {
-                        runtime: "automatic",
-                        importSource: "react",
-                        useBuiltIns: "usage",
+                        runtime: 'automatic',
+                        useBuiltIns: 'usage',
                         loose: true,
-                        decorators: {
-                          decoratorsBeforeExport: true,
-                          legacy: false
-                        },
-                        classProperties: {
-                          loose: false
-                        }
                       },
                     ],
                     [
@@ -115,7 +106,7 @@ module.exports = new Promise((resolve) => {
                         useBuiltIns: 'entry',
                         loose: true,
                         shippedProposals: true,
-                        corejs: 3
+                        corejs: 3,
                       },
                     ],
                     '@babel/preset-react',
@@ -135,9 +126,7 @@ module.exports = new Promise((resolve) => {
                         },
                       },
                     ],
-                    ['@babel/plugin-proposal-private-methods',
-                      { loose: true }
-                    ],
+                    ['@babel/plugin-proposal-private-methods', { loose: true }],
                     [
                       '@babel/plugin-proposal-private-property-in-object',
                       { loose: true },
@@ -154,7 +143,7 @@ module.exports = new Promise((resolve) => {
                   ],
                 },
               },
-            ]
+            ],
           }
         );
       }

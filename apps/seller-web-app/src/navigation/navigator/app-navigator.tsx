@@ -28,7 +28,6 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getToken,
-  getUserPermissions,
   getUserRoles,
   updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
@@ -81,8 +80,8 @@ const AppNavigator: React.FC = () => {
 
       if (principalIndex !== -1 && principalIndex < urlParts.length - 1) {
         const name = urlParts[principalIndex + 1];
-        let foundPrincipal = linkedWorkSpaces?.find((item) => {
-          return item?.spaceName == name;
+        const foundPrincipal = linkedWorkSpaces?.find((item) => {
+          return item?.spaceName === name;
         });
         console.log('foundPrincipal: ', foundPrincipal);
         if (foundPrincipal) {
@@ -162,10 +161,7 @@ const AppNavigator: React.FC = () => {
 
   if (
     !isAuthenticated &&
-    !(
-      location.pathname === ALL_ROUTES.LOGIN.path ||
-      location.pathname === ALL_ROUTES.OTP.path
-    )
+    !onboardingRoutes.map(({ value }) => value).includes(location.pathname)
   ) {
     return (
       <Navigate
@@ -199,16 +195,16 @@ const AppNavigator: React.FC = () => {
         <BaseLayout header={false} component={<SuperAdminWebApp />} />
       ) : (
         <Routes>
-          {onboardingRoutes.map((route) =>
-            connectedPOD.pod === 'pharmConnect' ? (
+          {connectedPOD.pod === 'pharmConnect' ? (
+            onboardingRoutes.map((route) => (
               <Route
                 key={route.value}
                 path={route.value}
                 element={<route.element />}
               />
-            ) : (
-              <Route path={'/login'} element={<LoginLayout />} />
-            )
+            ))
+          ) : (
+            <Route path={'/login'} element={<LoginLayout />} />
           )}
           <Route element={<RequireAuth />}>
             {settingsRoutes.map((route) => (

@@ -26,7 +26,7 @@ export const InVoiceItem = ({
       const blob = new Blob([downloadInvoiceRequest?.data], {
         type: 'text/csv',
       });
-      const filename = `${invoice.id}.csv`;
+      const filename = `${invoice.invoiceNumber}.csv`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;

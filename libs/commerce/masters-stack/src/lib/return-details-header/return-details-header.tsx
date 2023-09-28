@@ -141,8 +141,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     if (!isCfa) {
       return false;
     }
+    let onlyMappedLines = returnLines.filter(
+      (line) => line?.selectedBatch?.id !== ''
+    );
     let temp: CreateReturnData[] = [];
-    returnLines?.forEach((item) => {
+    onlyMappedLines?.forEach((item) => {
       const { status, returnType, selectedBatch, deleted } = item;
       const found = temp?.filter(
         (x) =>
@@ -155,7 +158,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         temp = [...temp, item];
       }
     });
-    return temp.length !== returnLines.length;
+    return temp.length !== onlyMappedLines.length;
   };
 
   const disableButton =
@@ -323,15 +326,15 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       goBack();
     } else if (updateResponse.isError) {
       if (
-        (updateResponse?.error as any)?.data?.message &&
-        (updateResponse?.error as any)?.data?.message?.includes('mandatory')
+        (updateResponse?.error as any)?.data?.message?.error &&
+        (updateResponse?.error as any)?.data?.message?.error?.includes('mandatory')
       ) {
         setIsEdit && setIsEdit(true);
         setLRError && setLRError(true);
       } else {
         dispatch(
           showToast({
-            message: (updateResponse.error as any)?.data?.message,
+            message: (updateResponse.error as any)?.data?.message?.error,
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',

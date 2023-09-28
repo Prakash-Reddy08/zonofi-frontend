@@ -26,6 +26,8 @@ export interface SearchDropDownProps {
   backgroundColor?: string;
   borderless?: boolean;
   error?: string;
+  disableActiveOptionSetting?: Array<string> | undefined;
+  typeColumnValue?: Record<any, any>;
 }
 
 export const SearchDropDown: React.FC<SearchDropDownProps> = ({
@@ -37,6 +39,8 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
   backgroundColor,
   borderless = false,
   error,
+  disableActiveOptionSetting,
+  typeColumnValue,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -116,8 +120,20 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
         x.mainText.toLowerCase().includes(searchKey.toLowerCase())
       );
     }
+
+    if (disableActiveOptionSetting && typeColumnValue) {
+      if (
+        disableActiveOptionSetting.includes(
+          typeColumnValue?.['selectedValue']?.id
+        )
+      ) {
+        searchOptionList = optionList.filter(
+          (item) => item.mainText === 'Rejected'
+        );
+      }
+    }
     setOptions(searchOptionList);
-  }, [optionList, searchKey]);
+  }, [optionList, searchKey, disableActiveOptionSetting, typeColumnValue]);
 
   const renderItem = (item: DropDownOptions) => {
     const textStyle = item.textStyle ?? {

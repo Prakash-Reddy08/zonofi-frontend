@@ -76,9 +76,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const goBack = () => {
     if (loggedInUserType === 'distributor') {
-      navigate(CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.path, {
-        state: location.state,
-      });
+      navigate(
+        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(selectedPrincipalName),
+        {
+          state: location.state,
+        }
+      );
     }
   };
 

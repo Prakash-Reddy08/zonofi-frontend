@@ -22,6 +22,7 @@
         ],
         "styles": [],
         "scripts": [],
+        "progress": true,
         "webpackConfig": "apps/communication-web-app/webpack.js"
       },
       "configurations": {
@@ -61,8 +62,7 @@
           "buildTarget": "communication-web-app:build:development"
         },
         "production": {
-          "buildTarget": "communication-web-app:build:production",
-          "hmr": false
+          "buildTarget": "communication-web-app:build:production"
         }
       }
     },

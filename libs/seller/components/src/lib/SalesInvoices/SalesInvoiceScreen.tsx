@@ -57,7 +57,7 @@ import {
   useDownloadOrderInvoiceMutation,
   getWorkspace,
   getLinkedWorkspaces,
-  getSelectedPrincipalAccount
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import {
   downloadText,
@@ -113,7 +113,7 @@ const SalesInvoiceScreen: React.FC = () => {
       loading: false,
       error: '',
     });
-    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [uploadInvoiceHistory, setUploadInvoiceHistory] = useState<any[]>([]);
   const [latestInvoice, setLatestInvoice] = useState<any>(null);
   const [templateBody, setTemplatebody] = useState('');
@@ -135,8 +135,8 @@ const SalesInvoiceScreen: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
 
   const sellerId = ['principal', 'cfa'].includes(loggedInUserType)
-  ? workspaceData?.id
-  : linkedWorkspace?.principalWorkspaceId
+    ? workspaceData?.id
+    : linkedWorkspace?.principalWorkspaceId;
 
   useEffect(() => {
     if (invoicesResponse?.isSuccess && invoicesResponse?.data) {
@@ -187,10 +187,11 @@ const SalesInvoiceScreen: React.FC = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [sortDirection, setSortDirection] = useState('DESC');
-  const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<string[]>([]);
+  const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<
+    { id: any; docNumber: any }[]
+  >([]);
 
   const columnConfig = useAppSelector(getConfigByTableKey('invoices'));
-
 
   useEffect(() => {
     if (appliedFilters) {
@@ -199,7 +200,6 @@ const SalesInvoiceScreen: React.FC = () => {
   }, [appliedFilters]);
 
   const filterInvoices = (filters: FilterInputs) => {
-    
     const pendingAmount =
       filters?.arithmeticOperatorInputItem &&
       filters?.arithmeticOperatorInputItem[
@@ -282,10 +282,10 @@ const SalesInvoiceScreen: React.FC = () => {
       workspaceId: sellerId,
     };
     const invoiceStatus =
-    appliedFilters?.listInputItem &&
-    appliedFilters?.listInputItem[ListInputItemOptions.invoiceStatus]
-      ?.filter((x) => x.selected)[0]?.id
-      
+      appliedFilters?.listInputItem &&
+      appliedFilters?.listInputItem[ListInputItemOptions.invoiceStatus]?.filter(
+        (x) => x.selected
+      )[0]?.id;
 
     if (loggedInUserType === 'distributor') {
       requestObject.inviteId = selectedPrincipal.inviteId;
@@ -308,7 +308,6 @@ const SalesInvoiceScreen: React.FC = () => {
       };
     }
 
-    
     getPaymentInvoiceRecords(requestObject);
   };
 
@@ -429,7 +428,7 @@ const SalesInvoiceScreen: React.FC = () => {
     }
   };
 
-  const handleDownload = async (id: string) => {
+  const handleDownload = async (id: string, docNumber: string) => {
     setLoaders((loaders) => ({
       ...loaders,
       pdf: true,
@@ -452,7 +451,7 @@ const SalesInvoiceScreen: React.FC = () => {
         const blob = new Blob([response?.data], {
           type: 'text/csv',
         });
-        const filename = `${id}.csv`;
+        const filename = `${docNumber}.csv`;
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
@@ -757,9 +756,7 @@ const SalesInvoiceScreen: React.FC = () => {
               'pagination',
             ]}
             filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.invoiceStatus,
-              ],
+              listInputItemOptions: [ListInputItemOptions.invoiceStatus],
               stringInputItemOptions: [],
             }}
             calendar={{
@@ -796,7 +793,12 @@ const SalesInvoiceScreen: React.FC = () => {
             <LoadingSpinner size={'large'} />
           </View>
         ) : listData?.length > 0 ? (
-          <View style={{ height: loggedInUserType !== 'distributor' ? '80.6vh' : '73vh', zIndex: -2 }}>
+          <View
+            style={{
+              height: loggedInUserType !== 'distributor' ? '80.6vh' : '73vh',
+              zIndex: -2,
+            }}
+          >
             <InvoicesList
               sellerId={sellerId}
               invoicesList={listData ?? []}
@@ -839,7 +841,8 @@ const SalesInvoiceScreen: React.FC = () => {
                 text={'Download'}
                 onPress={() => {
                   selectedInvoiceIds?.map(
-                    async (id) => await handleDownload(id)
+                    async (invoice) =>
+                      await handleDownload(invoice.id, invoice.docNumber)
                   );
                 }}
                 gradientColors={Object.values(theme.gradientButton)}
@@ -1038,4 +1041,3 @@ const styles = EStyleSheet.create({
 });
 
 export default SalesInvoiceScreen;
-

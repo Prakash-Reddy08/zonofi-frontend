@@ -855,6 +855,7 @@ export interface Theme {
     upload: TagStyle;
     email: TagStyle;
     manual: TagStyle;
+    dterp: TagStyle;
   };
   returnTooltipTags: {
     accepted: TooltipStyle;

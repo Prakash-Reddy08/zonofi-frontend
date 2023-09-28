@@ -2,11 +2,12 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomSvg, ThemeContext, CustomPopUp, colors } from '@zonofi/shared';
 import React, { useContext, useState, useRef } from 'react';
 import { FlatList } from 'react-native';
-import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Text, TouchableOpacity, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { InVoiceItem } from './invoice-item';
 import { isEmpty } from 'lodash';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface DownloadButtonProps {
@@ -51,12 +52,14 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
           ]}
         >
           {fromTable ? (
-            <Icon
-              type={'antdesign'}
-              name={'download'}
-              color={'#4481B4'}
-              size={16}
-            />
+             <Image
+             source={{ uri: SVGS.Download }}
+             style={{
+               width: 18,
+               height: 18,
+               marginRight: 4,
+             }}
+           />
           ) : (
             <CustomSvg
               svg={SVGS.Download}
@@ -83,13 +86,14 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
       }}
       padding={'15px'}
       content={
-        <View style={styles.containtContainer}>
+        <View>
           <Text
             style={{
               color: '#808285',
               height: 16,
               letterSpacing: 2,
               fontSize: 16,
+              ...theme.fontConfig.regular,
             }}
           >
             Download
@@ -105,13 +109,14 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
               alignItems: 'center',
             }}
           >
-            <Icon
-              type={'antdesign'}
-              name={'download'}
-              color={theme.text.primary}
-              size={16}
-              style={{ marginRight: 5 }}
-            />
+             <Image
+                source={{ uri: Z_SVGS.DownloadGrey }}
+                style={{
+                  width: 16,
+                  height: 16,
+                  marginRight: 4,
+                }}
+              />
             <Text
               style={{
                 color: theme.text.primary,
@@ -147,9 +152,6 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
 };
 
 const styles = StyleSheet.create({
-  containtContainer: {
-    paddingLeft: 10,
-  },
   button: {
     paddingVertical: 4,
     borderRadius: 6,
