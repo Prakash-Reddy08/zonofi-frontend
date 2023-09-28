@@ -173,7 +173,7 @@ export default (props) => {
                 marginLeft: 16,
               }}
             >
-              This mobile is been used for login
+              This mobile is used for login
             </Text>
           )}
         </View>
@@ -212,7 +212,7 @@ export default (props) => {
                 marginLeft: 16,
               }}
             >
-              This email is been used for login
+              This email is used for login
             </Text>
           )}
         </View>

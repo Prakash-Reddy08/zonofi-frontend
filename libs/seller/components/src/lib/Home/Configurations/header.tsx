@@ -34,7 +34,7 @@ export const Header = () => {
               },
             ]}
           >
-            Configurations
+            Apps & Concent
           </Text>
           <Text
             style={[
@@ -45,7 +45,7 @@ export const Header = () => {
               },
             ]}
           >
-            These configurations are principal specific.
+            These Apps & Concent are principal specific.
           </Text>
         </View>
       </View>

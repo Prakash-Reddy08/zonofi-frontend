@@ -51,8 +51,9 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
     });
   };
 
-  const balanceAmount =
-    Number(invoiceDetails?.invoiceAmount) - Number(invoiceDetails?.paidAmount);
+  const balanceAmount = !_.isUndefined(invoiceDetails?.paidAmount) &&
+    !_.isNull(invoiceDetails?.paidAmount) && !_.isNull(invoiceDetails?.invoiceAmount) ?
+    Number(invoiceDetails?.invoiceAmount) -  Number(invoiceDetails?.paidAmount) : Number(invoiceDetails?.invoiceAmount);
   const formatDate = (inputDate: string | Date) => {
     const date = new Date(inputDate);
     return `${date.getDate().toString().padStart(2, '0')}/${(
@@ -99,9 +100,9 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
           width: '100%',
         }}
       >
-        {getContent('Received On', formatDate(paymentObj.paymenDate))}
-        {getContent('Txn Id', paymentObj.paymentRefCode)}
-        {getContent('Amount', currencyFormat.format(paymentObj.amountPaid))}
+        {getContent('Received On', formatDate(paymentObj?.paymenDate))}
+        {getContent('Txn Id', paymentObj?.paymentRefCode)}
+        {getContent('Amount', currencyFormat.format(paymentObj?.amountPaid))}
       </View>
     );
   };
@@ -116,7 +117,10 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
           marginRight: 4,
         }}
       >
-        {currencyFormat.format(Number(invoiceDetails?.paidAmount))}
+        {!_.isUndefined(invoiceDetails?.paidAmount) &&
+        !_.isNull(invoiceDetails?.paidAmount)
+          ? currencyFormat.format(Number(invoiceDetails?.paidAmount))
+          : '₹ 0.00'}
       </Text>
       {invoiceDetails?.payments?.length > 0 && (
         <Popup
@@ -250,7 +254,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
               'Invoice Amount',
               currencyFormat.format(invoiceDetails?.invoiceAmount)
             )}
-            {getContent('Tax', '₹ 47,323')}
+            {getContent('Tax', currencyFormat.format(invoiceDetails?.taxApplied))}
           </View>
         </View>
       </Popup>
@@ -310,7 +314,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
           }}
         >
           {balanceAmount === 0
-            ? ''
+            ? '-'
             : `Due By ${formatDate(invoiceDetails?.dueDate)}`}
         </Text>
       ),

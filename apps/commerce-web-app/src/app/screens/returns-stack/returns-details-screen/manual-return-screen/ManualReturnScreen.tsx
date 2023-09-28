@@ -611,7 +611,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             </Text>
           ) : (
             <Text style={[styles.messageDesc, { ...theme.fontConfig.regular }]}>
-              Help us with lory receipt and vehicle details.
+              Help us with lorry receipt and vehicle details.
             </Text>
           )}
         </View>

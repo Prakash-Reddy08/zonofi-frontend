@@ -11,15 +11,12 @@ import {
   useDownloadOrderInvoiceMutation,
   dispatch,
   updateColumnToggleState,
-  updateSearchKey,
-  getSearchKey,
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   InvoiceDetailsList,
   InvoiceDetailsHeader,
   InvoiceDetailsSummary,
-  InvoiceDetailsSearchCard,
 } from '@zonofi/commerce-masters-stack';
 
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -36,19 +33,12 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   const columnConfig = useAppSelector(getConfigByTableKey('invoiceDetails'));
   const [getPaymentInvoiceById, response] = useLazyGetInvoiceDetailsQuery();
   const [getInviteDetails, inviteResponse] =
-    useLazyGetCustomerInviteDetailsQuery();
+   useLazyGetCustomerInviteDetailsQuery();
   const [sortBy, setSortBy] = useState('invoiceDate');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const navigate = useNavigate();
-  const [pageSize, setPageSize] = useState(20);
-  const searchText = useAppSelector(getSearchKey);
-  const [pageNo, setPageNo] = useState(1);
-  const [startRecord, setStartRecord] = useState(0);
-  const [endRecord, setEndRecord] = useState(20);
-  const [totalCount, setTotalCount] = useState(0);
 
-  const [showSearchCard, setShowSearchCard] = useState(true);
   const [searchParams] = useSearchParams();
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -57,19 +47,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   const invoiceId = searchParams.get('id') ?? '';
 
   const [download, downloadResponse] = useDownloadOrderInvoiceMutation();
-
-  const renderSearchCard = (item: any, searchKey: string) => {
-    return (
-      <InvoiceDetailsSearchCard
-        InvoiceDate={item?.invoiceDate}
-        docNumber={item?.docNumber}
-        customerName={item?.customerName}
-        dueOn={''}
-        dueDate={item?.dueDate}
-        invoiceAmount={item?.invoiceAmount}
-      />
-    );
-  };
 
   const getData = () => {
     const inviteId = searchParams.get('inviteId');
@@ -80,14 +57,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
     getInviteDetails({ inviteId });
   };
 
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
-
-  const handleKeyEnter = () => {
-    setShowSearchCard(false);
-  };
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
@@ -177,33 +146,9 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
           <CustomHeader
             left={['heading']}
             right={[
-              'search',
-              'filter',
               'columns',
-              'calendar',
-              'other',
-              'pagination',
             ]}
             heading={{ text: 'Invoiced Items' }}
-            pagination={{
-              startRecord: startRecord,
-              endRecord: endRecord,
-              totalRecords: totalCount,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(totalCount / pageSize),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
-            search={{
-              renderSearchCard: renderSearchCard,
-              handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
-              searchData: [],
-              isLoading: false,
-              onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by Product Title, SKU Code',
-            }}
             columnsFilter={{
               columns: additionalColumns,
               setColumns: (val) => {
@@ -217,7 +162,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
             }}
           />
         </View>
-        <AppliedSmartFilterView />
+        {/* <AppliedSmartFilterView /> */}
         <InvoiceDetailsList
           columnConfig={columnConfig}
           invoiceLineData={response?.data?.lines}
