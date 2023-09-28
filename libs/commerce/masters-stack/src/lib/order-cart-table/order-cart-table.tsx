@@ -260,6 +260,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     <>
       <AllInclusiveTable
         columns={columns}
+        wrapperClassName="fixActionColumn"
         data={groupedData}
         ExpandableComponent={CfaView}
         isExpandable={true}
