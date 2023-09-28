@@ -116,6 +116,8 @@ import UserAccessIcon from './svgs/useAccess';
 import DivisionsIcon from './svgs/divisions';
 import DivisionActive from './svgs/divisionsActive.svg';
 import UserAccessActive from './svgs/userAccessActive.svg';
+import DTERPLarge from './svgs/dterpLarge.svg';
+import DTERP from './svgs/dterp.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -231,7 +233,8 @@ export const SVGS = {
   DivisionsIcon: DivisionsIcon,
   DivisionActive: DivisionActive,
   UserAccessActive: UserAccessActive,
-
+  DTERP: DTERP,
+  DTERPLarge: DTERPLarge,
 };
 
 export const PNGS = {

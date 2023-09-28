@@ -324,4 +324,6 @@ export const colors = {
   blueYonder: { color: '#53799F', opacity5: '#53799F0D' },
   sonicSilver: { color: '#797A7C' },
   antiqueWhite: { color: '#F9E9D4', opacity40: '#F9E9D466' },
+  hollyHock: { color: '#853071', opacity20: '#85307150' },
+  allMadeUp: { color: '#eed3e8' },
 };
