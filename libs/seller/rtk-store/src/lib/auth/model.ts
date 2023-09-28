@@ -135,7 +135,8 @@ export interface FCMTokenResponse {
 }
 
 export interface loginOnBehalfRequest {
-  mobile: string;
+  mobile?: string;
+  workspaceId?: string;
 }
 
 export interface UserSendOtpRequest {

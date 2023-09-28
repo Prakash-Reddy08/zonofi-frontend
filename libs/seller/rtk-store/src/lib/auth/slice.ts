@@ -60,6 +60,9 @@ export const userSlice = createSlice({
     updateToken(state, action: PayloadAction<string>) {
       state.token = action.payload;
     },
+    updateRefreshToken(state, action: PayloadAction<string>) {
+      state.refreshToken = action.payload;
+    },
     onAuthSuccess(state, action: PayloadAction<User>) {
       state.userData = {
         ...action.payload,
@@ -179,6 +182,7 @@ export const {
   updateLastMessageTimeToken,
   storeFCMToken,
   updateToken,
+  updateRefreshToken,
   addToken,
   updateUser,
   updateIsInvite,

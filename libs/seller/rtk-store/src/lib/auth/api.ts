@@ -18,7 +18,12 @@ import {
   SubscriptionRequest,
   SubscriptionResponse,
 } from './model';
-import { updateOtpValue, updateUserRoles } from './slice';
+import {
+  updateOtpValue,
+  updateRefreshToken,
+  updateToken,
+  updateUserRoles,
+} from './slice';
 
 export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -45,21 +50,6 @@ export const userApi = Api.injectEndpoints({
           .then((response) => {
             response?.data?.workspaceRoles &&
               dispatch(updateUserRoles(response?.data?.workspaceRoles));
-            // setTimeout(() => {
-            //   if (!_.isEmpty(response?.data?.workspaceRoles)) {
-            //     dispatch(
-            //       userApi.endpoints.getUserPermissions.initiate({
-            //         roleSlugs: response?.data?.workspaceRoles || [],
-            //       })
-            //     );
-            //   } else {
-            //     dispatch(
-            //       userApi.endpoints.getUserPermissions.initiate({
-            //         roleSlugs: response?.data?.workspaceRoles || [],
-            //       })
-            //     );
-            //   }
-            // }, 0);
           })
           .catch((x) => {
             console.error(x);
@@ -122,6 +112,12 @@ export const userApi = Api.injectEndpoints({
           body: loginOnBehalfRequest,
           method: 'POST',
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(updateToken(response.data.token));
+          dispatch(updateRefreshToken(response.data.refreshToken));
+        });
       },
     }),
     updateUser: build.mutation<any, any>({

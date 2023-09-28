@@ -465,7 +465,8 @@ export type TableKey =
   | 'ledger'
   | 'returnsDraft'
   | 'invoices'
-  | 'divisions';
+  | 'divisions'
+  | 'supportCustomers';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -480,6 +481,12 @@ export type UPIIdColumnKey =
   | 'phoneNumber'
   | 'UPIAccountHolderName'
   | 'settings';
+
+export type SupportCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'select'
+  | 'role';
 
 export interface ColumnConfig {
   name: string;

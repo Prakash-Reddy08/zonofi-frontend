@@ -17,6 +17,7 @@ import {
   ProductDeletePopUp,
   SearchDropDown,
   TextInputComponent,
+  AvatarName,
 } from '@zonofi/shared';
 import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
@@ -33,10 +34,10 @@ import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig>,
-  setSortBy: (value: string) => void,
-  sortDirection: string,
-  setSortDirection: (value: string) => void,
-  sortIcon: any,
+  setSortBy?: (value: string) => void,
+  sortDirection?: string,
+  setSortDirection?: (value: string) => void,
+  sortIcon?: any,
   handleNavigate?: any,
   checkboxData?: { checkboxIcon: string; handleCheckboxClick: () => void },
   headerIcon?: any,
@@ -280,6 +281,16 @@ export const useReactTableCell = (
             companyName={value.companyName}
             profilePic={value.profilePic}
             status={value.status}
+            onClick={value.onClick}
+            textStyle={value?.textStyle}
+            textOverflowLimit={value?.textOverflowLimit}
+          />
+        );
+      case 'avatarName':
+        return (
+          <AvatarName
+            companyName={value.companyName}
+            profilePic={value.profilePic}
             onClick={value.onClick}
             textStyle={value?.textStyle}
             textOverflowLimit={value?.textOverflowLimit}
