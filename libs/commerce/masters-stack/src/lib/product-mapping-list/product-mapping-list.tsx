@@ -841,18 +841,18 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     //   },
     //   maxWidth: '7%',
     // },
-    {
-      id: 'packSize',
-      Header: () => tableHeader('Pack Size'),
-      accessor: (data: MappingData) => {
-        return renderCellData(
-          data.isMapped && data.packSize ? data.packSize : '-',
-          'packSize',
-          data
-        );
-      },
-      maxWidth: '5%',
-    },
+    // {
+    //   id: 'packSize',
+    //   Header: () => tableHeader('Pack Size'),
+    //   accessor: (data: MappingData) => {
+    //     return renderCellData(
+    //       data.isMapped && data.packSize ? data.packSize : '-',
+    //       'packSize',
+    //       data
+    //     );
+    //   },
+    //   maxWidth: '5%',
+    // },
     {
       id: 'status',
       Header: () => tableHeader(''),
