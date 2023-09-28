@@ -234,6 +234,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
               size={12}
               style={{
                 marginLeft: 6,
+                lineHeight: 1.8
               }}
               color={colors.steelBlue.color}
             />
