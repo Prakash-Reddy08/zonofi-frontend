@@ -16,6 +16,7 @@ export interface CartTabsProps {
   variant: 'continuous' | 'separated';
   uploadOrders: number;
   emailOrders: number;
+  dterpOrders: number;
   onChangeTab: (id: OrderImportSourceEnum) => void;
 }
 
@@ -23,6 +24,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
   variant,
   uploadOrders,
   emailOrders,
+  dterpOrders,
   onChangeTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -36,6 +38,8 @@ export const CartTabs: React.FC<CartTabsProps> = ({
         ? theme.orderTypeTags.upload
         : id === OrderImportSourceEnum.EMAIL
         ? theme.orderTypeTags.email
+        : id === OrderImportSourceEnum.DTERP
+        ? theme.orderTypeTags.dterp
         : null;
 
     if (!_.isNull(badgeStyles) && count !== 0) {
@@ -72,6 +76,12 @@ export const CartTabs: React.FC<CartTabsProps> = ({
       title: 'Email Order',
       total: emailOrders,
       type: OrderImportSourceEnum.EMAIL,
+    },
+    {
+      icon: SVGS.DTERPLarge,
+      title: 'DT-ERP',
+      total: dterpOrders,
+      type: OrderImportSourceEnum.DTERP,
     },
   ];
 
