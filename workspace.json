@@ -49,6 +49,8 @@
     "shared": "libs/shared",
     "super-admin-web-app": "apps/super-admin-web-app",
     "super-admin-web-app-e2e": "apps/super-admin-web-app-e2e",
+    "support": "libs/support",
+    "support-components": "libs/support/components",
     "support-web-app": "apps/support-web-app",
     "support-web-app-e2e": "apps/support-web-app-e2e",
     "web-app": "apps/web-app",

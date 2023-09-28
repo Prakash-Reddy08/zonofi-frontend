@@ -5,6 +5,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { CustomHeader } from '@zonofi/seller-design-system';
+import { SupportCustomersList } from '@zonofi/support-components';
 
 const Customers: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -24,7 +25,7 @@ const Customers: React.FC = () => {
           zIndex: -1,
         }}
       >
-        test
+        <SupportCustomersList />
       </LinearGradientCard>
     </ListingPageBaseLayout>
   );
