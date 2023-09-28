@@ -334,6 +334,7 @@ export type CartColumnKey =
   | 'tax'
   | 'savings'
   | 'total'
+  | 'packSize'
   | 'moq'
   | 'action';
 

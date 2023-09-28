@@ -1297,6 +1297,7 @@ export interface MappingData {
   minQty?: number;
   source?: string;
   mappingErrorMessage?: string;
+  packSize?: string;
 }
 
 export interface DeletePoFileRequest {
