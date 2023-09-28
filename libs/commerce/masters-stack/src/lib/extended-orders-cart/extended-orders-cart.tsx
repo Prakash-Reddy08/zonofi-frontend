@@ -95,6 +95,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       return b.uploadedDate.localeCompare(a.uploadedDate);
     });
   }, [cartData]);
+  
   const emailOrders = useMemo(() => {
     const emailData = cartData.filter(
       (x) => x.importSource === OrderImportSourceEnum.EMAIL
@@ -103,10 +104,20 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       return b.uploadedDate.localeCompare(a.uploadedDate);
     });
   }, [cartData]);
+  
+  const dterpOrders = useMemo(() => {
+    const dterpData = cartData.filter(
+      (x) => x.importSource === OrderImportSourceEnum.DTERP
+    );
+    return dterpData.sort((a, b) => {
+      return b.uploadedDate.localeCompare(a.uploadedDate);
+    });
+  }, [cartData]);
 
   const getOrderData = useCallback(() => {
     if (selectedTab === OrderImportSourceEnum.MANUAL) return manualOrders;
     if (selectedTab === OrderImportSourceEnum.UPLOAD) return uploadOrders;
+    if (selectedTab === OrderImportSourceEnum.DTERP) return dterpOrders;
     return emailOrders;
   }, [selectedTab, cartData]);
 
@@ -226,6 +237,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             variant="separated"
             uploadOrders={uploadOrders.length}
             emailOrders={emailOrders.length}
+            dterpOrders={dterpOrders.length}
             onChangeTab={onChangeTab}
           />
         </View>
@@ -247,7 +259,9 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
                 ? manualOrders
                 : selectedTab === OrderImportSourceEnum.UPLOAD
                 ? uploadOrders
-                : emailOrders
+                : selectedTab === OrderImportSourceEnum.EMAIL
+                ? emailOrders
+                : dterpOrders
             }
             sort={sort}
             setSort={setSort}

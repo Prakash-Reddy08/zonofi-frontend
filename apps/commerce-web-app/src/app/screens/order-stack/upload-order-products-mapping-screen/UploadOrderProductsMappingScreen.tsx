@@ -78,10 +78,13 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   useEffect(() => {
     if (uploadFileResponse?.isError) {
       let errData = (uploadFileResponse?.error as any)?.data;
-      if (errData?.message.includes('PO File with same name already exists')) {
+      if (
+        errData?.message?.stack?.includes(
+          'PO File with same name already exists\n'
+        )
+      ) {
         setErrorMessage(Strings.UPLOAD_ORDER_FILE_ALREADY_USED);
       } else if (errData?.variables?.message.includes('Template not found')) {
-        // let msg = `${errData?.variables?.message}. \nA ticket has been created. <Text>Please do not upload the same file for the next 48hrs.</Text>`;
         let msg = (
           <Text>
             {errData?.variables?.message}. A ticket has been created.{' '}
@@ -90,6 +93,8 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
         );
         setErrorMessage(msg);
         setTicketCreated(true);
+      } else {
+        setErrorMessage('Something went wrong!');
       }
       setRedirectToMapping(false);
       setUploadErrorModal(true);
