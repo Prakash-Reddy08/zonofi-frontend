@@ -1,5 +1,5 @@
 import { AllInclusiveTable, colors } from '@zonofi/shared';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { dummyData } from './dummyData';
 import { default as pic1 } from './company-images/1.png';
 import { default as pic2 } from './company-images/2.png';
@@ -24,6 +24,7 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
 }) => {
   const [onLoginOnBehalf, onLoginOnBehalfResponse] = useLoginOnBehalfMutation();
   const [fetchWorkspaces, workspaceResponse] = useLazyGetWorkspaceQuery();
+  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     if (onLoginOnBehalfResponse.isSuccess) {
@@ -52,6 +53,7 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
           ),
           isHyperLink: true,
           navigate: () => {
+            // setModalOpen(true);
             onLoginOnBehalf({
               workspaceId: 'dfeeb69f-a5c7-4b4a-b34d-435ace903021',
             });
@@ -67,7 +69,7 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
         columns={columns}
         data={getRowCellDataMap(dummyData ?? []) ?? []}
       />
-      <LoginOnBehalfModal />
+      <LoginOnBehalfModal modalOpen={modalOpen} setModalOpen={setModalOpen} />
     </>
   );
 };

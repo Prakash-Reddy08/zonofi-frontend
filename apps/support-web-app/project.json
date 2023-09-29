@@ -54,7 +54,7 @@
       "options": {
         "buildTarget": "support-web-app:build",
         "hmr": false,
-        "port": 4202
+        "port": 4204
       },
       "configurations": {
         "development": {
@@ -86,7 +86,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
-        "port": 4202
+        "port": 4204
       },
       "configurations": {
         "development": {

@@ -1,12 +1,14 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
+  Avatar,
   AvatarName,
   Button,
   colors,
   fontConfig,
   Strings,
+  ThemeContext,
 } from '@zonofi/shared';
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -18,21 +20,56 @@ import { default as profilePic } from './../../support-customers-stack/support-c
 type Props = {};
 
 export const LoginOnBehalfContent: React.FC<Props> = () => {
+  const { theme } = useContext(ThemeContext);
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
           <img src={Z_SVGS.PharmarackVertical} />
           <Text style={styles.regular16}>
-            Cofirm before you are logging on behalf of different user
+            Confirm before you are logging on behalf of different user
           </Text>
         </View>
         <View style={styles.center}>
-          <AvatarName
-            companyName={dummyData[0].companyName}
-            onClick={() => {}}
-            profilePic={profilePic}
-          />
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingBottom: 5,
+              paddingTop: 5,
+              marginLeft: '10px',
+              justifyContent: 'center',
+            }}
+          >
+            <span style={{ textDecoration: 'none', marginRight: 12 }}>
+              <Avatar
+                title={dummyData[1].companyName}
+                cfa={true}
+                profileUrl={profilePic}
+                size={48}
+              />
+            </span>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontSize: 24,
+                  whiteSpace: 'nowrap',
+                  textDecoration: 'underline',
+                  color: theme.table.underline,
+                }}
+              >
+                {dummyData[1].companyName}
+              </span>
+            </div>
+          </div>
         </View>
       </View>
       <Button
@@ -62,7 +99,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
-  center: { alignItems: 'center', paddingVertical: hp(1.5) },
+  center: { alignItems: 'center', textAlign: 'left', paddingVertical: hp(1.5) },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
   digitBackgroundStyle: {
     backgroundColor: 'transparent',
@@ -76,6 +113,7 @@ const styles = StyleSheet.create({
     color: colors.eerieBlack.teritiary,
     paddingVertical: hp(1),
     textAlign: 'center',
+    marginTop: 10,
   },
   bold20: {
     fontSize: 20,

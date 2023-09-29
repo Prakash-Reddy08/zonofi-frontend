@@ -1,15 +1,20 @@
 import { Modal } from '@zonofi/shared';
-import React from 'react';
+import React, { Dispatch, SetStateAction, useState } from 'react';
 import { LoginOnBehalfContent } from '../login-on-behalf-modal-content/login-on-behalf-modal-content';
 
-type Props = {};
+type Props = {
+  modalOpen: boolean;
+  setModalOpen: Dispatch<SetStateAction<boolean>>;
+};
 
-export const LoginOnBehalfModal = (props: Props) => {
+export const LoginOnBehalfModal = ({ modalOpen, setModalOpen }: Props) => {
   return (
     <Modal
-      open={true}
+      open={modalOpen}
       modalContent={<LoginOnBehalfContent />}
-      onClickClose={() => {}}
+      onClickClose={() => {
+        setModalOpen(false);
+      }}
     ></Modal>
   );
 };

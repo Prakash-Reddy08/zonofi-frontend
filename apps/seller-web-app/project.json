@@ -106,7 +106,6 @@
   "implicitDependencies": [
     "communication-web-app",
     "commerce-web-app",
-    "support-web-app",
-    "super-admin-web-app"
+    "support-web-app"
   ]
 }

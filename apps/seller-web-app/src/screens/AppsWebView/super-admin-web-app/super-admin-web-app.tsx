@@ -23,9 +23,9 @@ const SuperAdminWebApp: React.FC = () => {
   );
   const loggedInUserType = useGetLoggedInUserType();
 
-  const SuperAdminWebApp = React.lazy(
-    async () => await import('super-admin-web-app/Module')
-  );
+  // const SuperAdminWebApp = React.lazy(
+  //   async () => await import('super-admin-web-app/Module')
+  // );
 
   return (
     <LinearGradient
@@ -39,7 +39,7 @@ const SuperAdminWebApp: React.FC = () => {
           </View>
         }
       >
-        <SuperAdminWebApp
+        {/* <SuperAdminWebApp
           token={token}
           clientWorkspaceId={linkedWorkspace?.clientWorkspaceId}
           transactionType={loggedInUserType === 'principal' ? 'S' : 'P'}
@@ -52,7 +52,7 @@ const SuperAdminWebApp: React.FC = () => {
           }
           isCfa={loggedInUserType === 'cfa'}
           spaceName={linkedWorkspace?.spaceName}
-        />
+        /> */}
       </Suspense>
     </LinearGradient>
   );
