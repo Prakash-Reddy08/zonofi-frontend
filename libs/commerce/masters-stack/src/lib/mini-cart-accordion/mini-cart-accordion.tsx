@@ -133,7 +133,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
           subHeader={`You don't have any ${
             selectedTab === OrderImportSourceEnum.UPLOAD
               ? 'Upload Orders'
-              : 'Email Orders'
+              : selectedTab === OrderImportSourceEnum.EMAIL ? 'Email Orders' : 'DT-ERP'
           }`}
         />
       )}

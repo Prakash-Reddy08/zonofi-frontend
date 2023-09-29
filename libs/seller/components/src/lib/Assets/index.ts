@@ -15,6 +15,7 @@ import ZonoSettingsLogo from './pngs/ZonoSettingsLogo.png';
 import ZonoLogoSimple from './pngs/ZonoLogoSimple.png';
 import ZonoLogo from './pngs/ZonoLogo.png';
 import ReturnIcon from './pngs/ReturnIcon.png';
+import HomeBannerPNG from './pngs/homeBannerImage.png';
 import ArrowNavigate from './svgs/arrowNavigate.svg';
 import BackArrowLT from './svgs/backArrowlight.svg';
 import BackArrowDT from './svgs/backArrowdark.svg';
@@ -50,7 +51,6 @@ import FileUploadSVG from './svgs/fileUpload.svg';
 import GooglePay from './svgs/google_pay.svg';
 import HelpIcon from './svgs/helpIcon.svg';
 import HelpInformation from './svgs/helpInformation.svg';
-import HomeBanner from './svgs/homeBannerImage.svg';
 import HomeIcon from './svgs/Home.svg';
 import InvoiceDoc from './svgs/invoice_doc.svg';
 import LargeGreyInvoicesDoc from './svgs/large_grey_invoices_doc_icon.svg';
@@ -161,6 +161,7 @@ export const PNGS = {
   SearchDirectory: SearchDirectory,
   People: People,
   ReturnIcon: ReturnIcon,
+  HomeBanner: HomeBannerPNG,
 };
 
 export const SVGS = {
@@ -200,7 +201,6 @@ export const SVGS = {
   HelpIcon: HelpIcon,
   HelpInformation: HelpInformation,
   HomeIcon: HomeIcon,
-  HomeBanner: HomeBanner,
   InvoiceDoc: InvoiceDoc,
   LargeGreyInvoicesDoc: LargeGreyInvoicesDoc,
   LeftArrowCircleIcon: LeftArrowCircleIcon,

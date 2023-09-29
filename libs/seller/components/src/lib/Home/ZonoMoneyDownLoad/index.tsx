@@ -61,7 +61,7 @@ const ZonoMoneyDownLoad = () => {
           </View>
         </View>
         <View style={styles.flex}>
-          <img src={SVGS.HomeBanner} />
+          <img src={PNGS.HomeBanner} />
         </View>
         <View style={styles.icon}>
           <TouchableOpacity onPress={CloseModal}>
