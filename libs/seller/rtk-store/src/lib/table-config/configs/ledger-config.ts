@@ -26,7 +26,7 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
     alignment: 'flex-end',
     headerExtra: {
       type: 'info',
-      details: 'Credited amount: Payment transaction',
+      details: 'Credited amount: Invoice & Debit Note Transaction',
       title: 'CREDITED',
     },
   },
@@ -35,7 +35,7 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
     alignment: 'flex-end',
     headerExtra: {
       type: 'info',
-      details: 'Debited amount: Invoice transaction',
+      details: 'Debited amount: Payment & Credit Note Transaction',
       title: 'DEBITED',
     },
   },
