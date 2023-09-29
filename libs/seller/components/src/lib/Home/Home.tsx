@@ -559,6 +559,9 @@ const Home = () => {
                       />
                     </View>
                   </View>
+                <View style={styles.download}>
+                  <ZonoMoneyDownLoad />
+                </View>
                 </>
               ) : (
                 <View style={styles.download}>
