@@ -54,7 +54,8 @@
       "options": {
         "buildTarget": "support-web-app:build",
         "hmr": false,
-        "port": 4204
+        "host": "https://d154v5l99r0g82.cloudfront.net",
+        "port": 443
       },
       "configurations": {
         "development": {
@@ -86,7 +87,8 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
-        "port": 4204
+        "host": "https://d154v5l99r0g82.cloudfront.net",
+        "port": 443
       },
       "configurations": {
         "development": {
