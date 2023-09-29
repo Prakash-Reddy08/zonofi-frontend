@@ -1,3 +1,7 @@
+export * from './lib/gst-validation-form/gst-validation-form';
+export * from './lib/terms-and-conditions-modal/terms-and-conditions-modal';
+export * from './lib/get-started/get-started';
+export * from './lib/get-started-image-card/get-started-image-card';
 export * from './lib/otp-lock-message/otp-lock-message';
 export * from './lib/onboarding-form/onboarding-form';
 export * from './lib/add-mobile-form/add-mobile-form';
