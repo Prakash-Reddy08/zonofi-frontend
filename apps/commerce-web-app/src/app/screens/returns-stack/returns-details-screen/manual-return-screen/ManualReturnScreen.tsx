@@ -636,12 +636,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
 
     const disableButton =
       _.isEmpty(LRDetails.lrNumber) ||
-      _.isEmpty(LRDetails.noOfBoxes) ||
+      (LRDetails.noOfBoxes === 0 ? false : !LRDetails.noOfBoxes) ||
       _.isEmpty(LRDetails.lrDate) ||
       lrDateError ||
       (isCFA && _.isEmpty(LRDetails.goodsReceivedDate)) ||
       goodsReceivedDateError;
-
+      
     return (
       <View
         style={{
