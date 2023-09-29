@@ -1,6 +1,8 @@
 import {
   AddMobileScreen,
   FirmDetailsScreen,
+  GetStartedScreen,
+  GstValidationScreen,
   InviteLoadingScreen,
   LoginScreen,
   OtpScreen,
@@ -36,6 +38,14 @@ const onboardingRoutes = [
   {
     value: '/team-member-accept-invite',
     element: TeamMemberAcceptInviteScreen,
+  },
+  {
+    value: '/get-started',
+    element: GetStartedScreen,
+  },
+  {
+    value: '/gst',
+    element: GstValidationScreen,
   },
 ];
 
