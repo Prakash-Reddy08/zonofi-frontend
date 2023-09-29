@@ -179,6 +179,14 @@ export const fontConfig = {
       fontFamily: 'Segoe-UI-BoldItalic',
       fontWeight: '700' as '700',
     },
+    segoeSemiBold: {
+      fontFamily: 'Segoe-UI-SemiBold',
+      fontWeight: '600' as '600',
+    },
+    segoeSemiLight: {
+      fontFamily: 'Segoe-UI-SemiLight',
+      fontWeight: '300' as '300',
+    },
     barlowBold: {
       fontFamily: 'Barlow-Bold',
       fontWeight: '700' as '700',

@@ -42,6 +42,7 @@ export interface OtpFormProps {
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
   navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
+  navigateToGetStarted?: () => void;
 }
 
 const TIMEOUT = 30;
@@ -53,7 +54,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigate,
   navigateToLogin,
   navigateToAddMobile,
-  navigateToTeamInviteAccept
+  navigateToTeamInviteAccept,
+  navigateToGetStarted,
 }) => {
   const isFocused = true;
   const [otp, setOtp] = useState('');
@@ -72,7 +74,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const userId = useAppSelector(getUser).id;
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
-  const [getTeamInvites] = useLazyGetTeamInviteQuery()
+  const [getTeamInvites] = useLazyGetTeamInviteQuery();
   const location = useLocation();
 
   useEffect(() => {
@@ -147,10 +149,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       ? customerMobile
         ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
         : sendUserOtp({
-          authChannel: 'mobile',
-          mobile: `091${value}`,
-          userId: userId,
-        })
+            authChannel: 'mobile',
+            mobile: `091${value}`,
+            userId: userId,
+          })
       : sendOtp({ authChannel: 'email', email: value });
     setOtp('');
     setKey(key + 1);
@@ -191,16 +193,19 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       if (!_.isEmpty(workspaces.data)) {
         dispatch(authenticate());
       } else {
-        getTeamInvites().unwrap().then((response) => {
-          if (response && !_.isEmpty(response)) {
-            navigateToTeamInviteAccept && navigateToTeamInviteAccept(response?.[0]);
-          } else {
+        getTeamInvites()
+          .unwrap()
+          .then((response) => {
+            if (response && !_.isEmpty(response)) {
+              navigateToTeamInviteAccept &&
+                navigateToTeamInviteAccept(response?.[0]);
+            } else {
+              navigateToGetStarted && navigateToGetStarted();
+            }
+          })
+          .catch((e) => {
             navigate();
-          }
-        }).catch((e) => {
-          navigate();
-        });
-
+          });
       }
     }
   }, [workspaces]);
@@ -210,7 +215,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     if (isAuthenticated) {
-      if(location?.state?.from){
+      if (location?.state?.from) {
         navigateToFunc(location?.state?.from);
       } else {
         navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
@@ -233,10 +238,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const onSubmit = () => {
     isMobile === true
       ? verifyUser({
-        authChannel: 'mobile',
-        mobile: `091${value}`,
-        otp: otp,
-      })
+          authChannel: 'mobile',
+          mobile: `091${value}`,
+          otp: otp,
+        })
       : verifyUser({ authChannel: 'email', email: value, otp: otp });
   };
 
@@ -252,7 +257,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackVertical} />
+          <img src={Z_SVGS.PharmarackVertical} alt="" />
         </View>
         <View style={styles.center}>
           <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3} </Text>
@@ -263,8 +268,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             <Text style={[styles.regular24, { paddingVertical: 10 }]}>
               {isMobile === true
                 ? `${Strings.MOBILE_PREFIX} ${value.slice(0, 5)} ${value.slice(
-                  5
-                )}`
+                    5
+                  )}`
                 : value}
             </Text>
             {isMobile && !customerMobile && (
