@@ -1,5 +1,5 @@
 /* eslint-disable-next-line */
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
@@ -12,6 +12,7 @@ import {
   dispatch,
   updateColumnToggleState,
   getPrincipalWorkspaceDetails,
+  InvoiceLine,
 } from '@zonofi/seller-rtk-store';
 import {
   InvoiceDetailsList,
@@ -33,11 +34,12 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   const columnConfig = useAppSelector(getConfigByTableKey('invoiceDetails'));
   const [getPaymentInvoiceById, response] = useLazyGetInvoiceDetailsQuery();
   const [getInviteDetails, inviteResponse] =
-   useLazyGetCustomerInviteDetailsQuery();
+    useLazyGetCustomerInviteDetailsQuery();
   const [sortBy, setSortBy] = useState('invoiceDate');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const navigate = useNavigate();
+  const [invoiceLines, setInvoiceLines] = useState<InvoiceLine[]>([]);
 
   const [searchParams] = useSearchParams();
   const loggedInUserType = useGetLoggedInUserType();
@@ -79,6 +81,26 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
     () => downloadResponse.isLoading,
     [downloadResponse]
   );
+
+
+  const getSortingList = (sortBy) => {
+    let sortList;
+    if (sortDirection === 'DESC') {
+      sortList = invoiceLines.slice().sort((a, b) => b[sortBy] - a[sortBy]);
+    } else {
+      sortList = invoiceLines.slice().sort((a, b) => a[sortBy] - b[sortBy]);
+    }
+    setInvoiceLines(sortList)
+  };
+
+  useEffect(() => {
+    getSortingList(sortBy)
+  },[sortBy, sortDirection])
+
+  useEffect(() => {
+    if (response?.data && response?.isSuccess)
+    setInvoiceLines(response?.data?.lines)
+  },[response])
 
   const onDownload = () =>
     download({
@@ -145,9 +167,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
         <View style={{ height: '7%', marginTop: 7 }}>
           <CustomHeader
             left={['heading']}
-            right={[
-              'columns',
-            ]}
+            right={['columns']}
             heading={{ text: 'Invoiced Items' }}
             columnsFilter={{
               columns: additionalColumns,
@@ -165,7 +185,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
         {/* <AppliedSmartFilterView /> */}
         <InvoiceDetailsList
           columnConfig={columnConfig}
-          invoiceLineData={response?.data?.lines}
+          invoiceLineData={invoiceLines}
           sortDirection={sortDirection}
           setSortDirection={setSortDirection}
           setSortBy={setSortBy}

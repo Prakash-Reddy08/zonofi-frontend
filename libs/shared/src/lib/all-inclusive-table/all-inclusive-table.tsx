@@ -75,6 +75,7 @@ export const AllInclusiveTable = (props: any) => {
     containerRef = null,
     currentActiveIndex = -1,
     listItemRefs,
+    isFixed,
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -91,11 +92,8 @@ export const AllInclusiveTable = (props: any) => {
   });
 
   const getRowStyle = (evenRow: boolean, row: any) => {
-
-    const styleObj =  {
-      backgroundColor: evenRow
-        ? 'transparent'
-        : theme.table.secondRow,
+    const styleObj = {
+      backgroundColor: evenRow ? 'transparent' : theme.table.secondRow,
       ...getStylesForExpdableRow({
         isExpandable,
         rowDepth: row.depth,
@@ -104,9 +102,9 @@ export const AllInclusiveTable = (props: any) => {
       }),
       ...(row?.original?.style ? row?.original.style : {}),
     };
-    
+
     return styleObj;
-  }
+  };
 
   const getCellStyle = (evenRow: boolean, isSelected: boolean, row: any) => {
     const styleObj = {
@@ -121,7 +119,6 @@ export const AllInclusiveTable = (props: any) => {
         ? theme.dropDown.background
         : theme.table.secondRow,
     };
-
     return styleObj;
   };
 
@@ -169,7 +166,7 @@ export const AllInclusiveTable = (props: any) => {
         style={{
           borderSpacing: 0,
           width: '100%',
-          borderCollapse: 'collapse'
+          borderCollapse: 'collapse',
         }}
       >
         <thead
@@ -210,6 +207,8 @@ export const AllInclusiveTable = (props: any) => {
           {tableInstance.getRowModel().rows.map((row, index) => {
             const evenRow = index % 2 === 0;
             const isSelected = currentActiveIndex === index;
+            const fixedRowStyles = index === 0 &&
+              isFixed && { position: 'sticky', zIndex: 9999, top: 49 };
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td>
@@ -220,7 +219,7 @@ export const AllInclusiveTable = (props: any) => {
               <>
                 <tr
                   key={row.id}
-                  style={getRowStyle(evenRow, row)}
+                  style={{ ...getRowStyle(evenRow, row), ...fixedRowStyles }}
                   ref={(ref) =>
                     listItemRefs ? (listItemRefs.current[index] = ref) : ref
                   }

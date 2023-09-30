@@ -1,6 +1,5 @@
 import { ColumnConfig, InvoiceDetailsColumnKey } from '@zonofi/shared';
 
-
 export const invoiceDetailsConfig: Record<InvoiceDetailsColumnKey, ColumnConfig> = {
   skuCode: {
     name: 'SKU Code',
@@ -12,36 +11,37 @@ export const invoiceDetailsConfig: Record<InvoiceDetailsColumnKey, ColumnConfig>
   },
   batchAndExpiryDate: {
     name: 'Batch / Expiry Date',
+    isComponent: true
   },
   pts: {
     name: 'PTS',
-    sortField: 'pts',
+    sortField: 'PTS',
     alignment: 'flex-end',
   },
   orderedQuantity: {
     name: 'Ordered Qty',
-    sortField: 'orderedQty',
+    sortField: 'orderedQuantity',
     alignment: 'flex-end',
   },
   invoicedQuantity: {
     name: 'Invoiced Qty',
-    sortField: 'invoicedQty',
+    sortField: 'invoicedQuantity',
     alignment: 'flex-end',
   },
   schemeSavings: {
     name: 'Scheme Savings',
-    sortField: 'schemeSavings',
+    sortField: 'lineDiscount',
     alignment: 'flex-end',
   },
   taxAmount: {
     name: 'Tax Amt.',
-    sortField: 'taxAmt',
+    sortField: 'lineTotalWithTax',
     alignment: 'flex-end',
   },
   invoicedAmount: {
     name: 'Invoiced Amt.',
     isComponent: true,
-    sortField: 'invoicedAmt',
+    sortField: 'listPriceWithTax',
     alignment: 'flex-end',
   },
   orderId: {
@@ -62,7 +62,7 @@ export const invoiceDetailsConfig: Record<InvoiceDetailsColumnKey, ColumnConfig>
   },
   mrp: {
     name: 'MRP',
-    sortField: 'mrp',
+    sortField: 'MRP',
     alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
@@ -70,14 +70,14 @@ export const invoiceDetailsConfig: Record<InvoiceDetailsColumnKey, ColumnConfig>
 
   freeQuantity: {
     name: 'Free Qty',
-    sortField: 'freeQty',
+    sortField: 'freeQuantity',
     alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,
   },
   bouncedQuantity: {
     name: 'Bounced Qty',
-    sortField: 'bouncedQty',
+    sortField: 'bouncedQuantity',
     alignment: 'flex-end',
     isAdditional: true,
     isVisible: false,

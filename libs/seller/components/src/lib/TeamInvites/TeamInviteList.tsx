@@ -11,11 +11,15 @@ import {
   hash,
   fontConfig,
   CustomPopUp,
+  Button,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
-import { useGetIsUserPermitted, useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import TeamMemberDetailsDrawer from './TeamMemberDetailsDrawer';
 import {
   TeamMember,
@@ -23,6 +27,7 @@ import {
   useAppSelector,
   useUpdateTeamMemberInviteMutation,
   UserType,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import WarningModal from '../Settings/warningModal';
@@ -180,10 +185,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const userType = useGetLoggedInUserType();
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
+  const inviteId = useAppSelector(getUserData)?.inviteId;
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
-
 
   React.useEffect(() => {
     if (toast) {
@@ -272,7 +277,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const renderMemberStatus = (inviteStatus: string) => {
     switch (inviteStatus) {
       case InviteStatus.ACCEPT:
-        return 'Invite Accepted';
+        return 'Accepted';
       case InviteStatus.NOT_INVITED:
         return 'Not Invited';
       case InviteStatus.PENDING:
@@ -616,7 +621,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           </View>
         ) : (
           <View style={styles.container3}>
-            {isUserAllowedToUpdateTeamMember ? (
+            {isUserAllowedToUpdateTeamMember && item?.id !== inviteId ? (
               <TouchableOpacity
                 style={[
                   styles.buttonStyle,
@@ -724,11 +729,21 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     },
                   ]}
                 >
-                  {item?.mobile
-                    ? `+${item?.mobile?.slice(1, 3)}${item?.mobile?.slice(3)} `
-                    : ''}{' '}
+                  {`${
+                    item?.mobile
+                      ? `+${item?.mobile?.slice(1, 3)}${item?.mobile?.slice(
+                          3
+                        )} `
+                      : ''
+                  }${item?.userType ? ` | ${item?.userType}` : ''} ${
+                    item.inviteType === 'teamowner' ? '| Team Owner' : ''
+                  }${
+                    item?.id === inviteId 
+                      ? ' | self'
+                      : ''
+                  }`}
                 </Text>
-                <Text
+                {/* <Text
                   style={[
                     styles.text,
                     {
@@ -739,8 +754,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     },
                   ]}
                 >
-                  {item?.userType ? ` | ${item?.userType}` : ''}
-                </Text>
+                  {}
+                </Text> */}
               </View>
             </View>
           </View>
@@ -761,9 +776,11 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         status: (
           <>
             <View style={{ minWidth: 140 }}>
-              {renderMemberStatus(item?.inviteStatus)}
+              {item?.inviteType !== 'teamowner' &&
+                renderMemberStatus(item?.inviteStatus)}
             </View>
             {isUserAllowedToUpdateTeamMember &&
+              item?.inviteType !== 'teamowner' && inviteId !== item?.id &&
               renderCustomPopup(item, item.userType === 'CFA')}
           </>
         ),
@@ -784,6 +801,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(teamInvitesList ?? []) ?? []}
+        isFixed={true}
       />
       <TeamMemberDetailsDrawer
         open={modal}
@@ -954,5 +972,11 @@ const styles = StyleSheet.create({
   statusText: {
     color: '#fff',
     fontSize: 12,
+  },
+  button: {
+    paddingVertical: 10,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    marginLeft: 30
   },
 });

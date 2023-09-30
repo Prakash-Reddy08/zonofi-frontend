@@ -5,6 +5,7 @@ import {
   useLazyGetDivisionsQuery,
   Division_,
   useAssignTeamMemberToDivisionMutation,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
 import SelectDropDown from '../Settings/selectDropDown';
@@ -44,7 +45,8 @@ export const Divisions: React.FC<DivisionsProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
-  
+  const inviteId = useAppSelector(getUserData)?.inviteId;
+
   const saveChanges = () => {
     assignTeamMember({
       teamMemberId,
@@ -114,17 +116,19 @@ export const Divisions: React.FC<DivisionsProps> = ({
   return (
     <View style={styles.container}>
       <View style={{ width: '100%' }}>
-        <Text
-          style={{
-            fontSize: 16,
-            marginTop: 12,
-            marginBottom: 3,
-            color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-          }}
-        >
-          Select Divisions
-        </Text>
+        {isUserAllowedToUpdateTeamMember &&  inviteId !== teamMemberId &&(
+          <Text
+            style={{
+              fontSize: 16,
+              marginTop: 12,
+              marginBottom: 3,
+              color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            }}
+          >
+            Select Divisions
+          </Text>
+        )}
         <View
           style={[
             styles.border,
@@ -193,7 +197,7 @@ export const Divisions: React.FC<DivisionsProps> = ({
           )}
         </View>
       </View>
-      {isUserAllowedToUpdateTeamMember && (
+      {isUserAllowedToUpdateTeamMember && inviteId !== teamMemberId &&(
         <View style={styles.button}>
           <Button
             variant={'gradient'}

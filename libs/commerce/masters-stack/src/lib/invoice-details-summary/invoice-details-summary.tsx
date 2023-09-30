@@ -51,9 +51,6 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
     });
   };
 
-  const balanceAmount = !_.isUndefined(invoiceDetails?.paidAmount) &&
-    !_.isNull(invoiceDetails?.paidAmount) && !_.isNull(invoiceDetails?.invoiceAmount) ?
-    Number(invoiceDetails?.invoiceAmount) -  Number(invoiceDetails?.paidAmount) : Number(invoiceDetails?.invoiceAmount);
   const formatDate = (inputDate: string | Date) => {
     const date = new Date(inputDate);
     return `${date.getDate().toString().padStart(2, '0')}/${(
@@ -62,6 +59,34 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
       .toString()
       .padStart(2, '0')}/${date.getFullYear()}`;
   };
+
+  const invoiceAmount =
+    !_.isUndefined(invoiceDetails?.invoiceAmount) &&
+    !_.isNull(invoiceDetails?.invoiceAmount)
+      ? currencyFormat.format(invoiceDetails?.invoiceAmount)
+      : '₹ 0.00';
+
+  const balanceAmount =
+    !_.isUndefined(invoiceDetails?.paidAmount) &&
+    !_.isNull(invoiceDetails?.paidAmount) &&
+    !_.isNull(invoiceDetails?.invoiceAmount)
+      ? currencyFormat.format(
+          Number(invoiceDetails?.invoiceAmount) -
+            Number(invoiceDetails?.paidAmount)
+        )
+      : invoiceAmount;
+
+  const invoiceDate =
+    !_.isNull(invoiceDetails?.invoiceDate) &&
+    !_.isUndefined(invoiceDetails?.invoiceDate)
+      ? formatDate(invoiceDetails?.invoiceDate)
+      : '-';
+
+  const dueDate =
+    !_.isNull(invoiceDetails?.dueDate) &&
+    !_.isUndefined(invoiceDetails?.dueDate)
+      ? formatDate(invoiceDetails?.dueDate)
+      : '';
 
   const getContent = (header: string, text: string) => (
     <View style={{ flexDirection: 'column' }}>
@@ -191,7 +216,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
           marginRight: 4,
         }}
       >
-        {currencyFormat.format(invoiceDetails?.invoiceAmount)}
+        {invoiceAmount}
       </Text>
       <Popup
         ref={invoiceAmountPopupRef}
@@ -254,7 +279,10 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
               'Invoice Amount',
               currencyFormat.format(invoiceDetails?.invoiceAmount)
             )}
-            {getContent('Tax', currencyFormat.format(invoiceDetails?.taxApplied))}
+            {getContent(
+              'Tax',
+              currencyFormat.format(invoiceDetails?.taxApplied)
+            )}
           </View>
         </View>
       </Popup>
@@ -275,7 +303,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
             fontFamily: theme.fontConfig.regular.fontFamily,
             fontSize: 12,
           }}
-        >{`Invoiced On ${formatDate(invoiceDetails?.invoiceDate)}`}</Text>
+        >{`Invoiced On ${invoiceDate}`}</Text>
       ),
     },
     {
@@ -304,7 +332,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
     {
       id: 'balanceAmount',
       header: 'Balance Amount',
-      value: currencyFormat.format(balanceAmount),
+      value: balanceAmount,
       list: (
         <Text
           style={{
@@ -313,9 +341,12 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
             fontSize: 12,
           }}
         >
-          {balanceAmount === 0
+          {Math.floor(
+            Number(invoiceDetails?.invoiceAmount) -
+              Number(invoiceDetails?.paidAmount)
+          ) === 0
             ? '-'
-            : `Due By ${formatDate(invoiceDetails?.dueDate)}`}
+            : dueDate?.length > 0 && `Due By ${dueDate}`}
         </Text>
       ),
       size: 1.5,
@@ -346,7 +377,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
     {
       id: 'lrNumber',
       header: 'LR Number',
-      value: invoiceDetails?.LRNumber,
+      value: invoiceDetails?.LRNumber ?? '-',
       size: 2,
       list: (
         <Text
@@ -356,7 +387,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
             fontSize: 12,
           }}
         >
-          {!_.isNull(invoiceDetails?.LRDate)
+          {!_.isNull(invoiceDetails?.LRDate) && !_.isUndefined(invoiceDetails?.LRDate)
             ? `LR Date ${formatDate(invoiceDetails?.LRDate)}`
             : ''}
         </Text>

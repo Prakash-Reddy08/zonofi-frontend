@@ -72,7 +72,7 @@ const MiniCard: React.FC<MiniCard> = ({
     justifyContent: 'space-between',
     cursor: 'pointer',
   };
-
+ 
   return (
     <div
       key={key}

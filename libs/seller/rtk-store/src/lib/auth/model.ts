@@ -36,6 +36,7 @@ export interface User {
   inviteUserType?: string;
   customerCFADivisions?: ICfaDivision[];
   inviteDetails?: any;
+  inviteId?: string;
 }
 export interface ICfaDivision {
   id: string;

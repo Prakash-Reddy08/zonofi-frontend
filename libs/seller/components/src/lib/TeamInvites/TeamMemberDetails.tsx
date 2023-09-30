@@ -9,6 +9,7 @@ import {
   useUpdateTeamMemberInviteMutation,
   useUpdateTeamEmailMutation,
   useUpdateTeamMobileMutation,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/seller-design-system';
 import {
@@ -97,6 +98,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   });
   const [isEmailEdit, setIsEmailEdit] = useState(false);
   const [isMobileEdit, setIsMobileEdit] = useState(false);
+  const inviteId = useAppSelector(getUserData)?.inviteId;
 
   // const userTypeOptions = ['CFA', 'Sales', 'Member'];
   const userTypeOptions = ['CFA', 'Member'];
@@ -283,9 +285,9 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       <View style={{ width: '100%' }}>
         <TouchableOpacity
           style={styles.imageStyle}
-          onPress={() => {
-            isUserAllowedToUpdateTeamMember && pickImage();
-          }}
+          // onPress={() => {
+          //   isUserAllowedToUpdateTeamMember && pickImage();
+          // }}
         >
           {teamMember?.profilePic ? (
             <Image
@@ -320,7 +322,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               </Text>
             </View>
           )}
-          { isUserAllowedToUpdateTeamMember && (
+          {/* { isUserAllowedToUpdateTeamMember && (
               <View
               style={[
                 styles.addImageStyle,
@@ -329,7 +331,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
             >
               <Z_SVGS.PencilIcon />
             </View>
-          )}
+          )} */}
         
         </TouchableOpacity>
         <Text
@@ -522,7 +524,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {isUserAllowedToUpdateTeamMember &&
+            {isUserAllowedToUpdateTeamMember && teamMember?.id !== inviteId &&
               (isMobileEdit ? (
                 <TouchableOpacity onPress={() => updateMobileNumber()}>
                   <Icon
@@ -604,7 +606,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {isUserAllowedToUpdateTeamMember &&
+            {isUserAllowedToUpdateTeamMember && teamMember?.id !== inviteId &&
               (isEmailEdit ? (
                 <TouchableOpacity onPress={() => updateEmailId()}>
                   <Icon
@@ -649,7 +651,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           </Text>
         </View>
       </View>
-      {isUserAllowedToUpdateTeamMember && (
+      {isUserAllowedToUpdateTeamMember && teamMember?.id !== inviteId && (
         <View style={styles.button}>
           <Button
             variant={'gradient'}

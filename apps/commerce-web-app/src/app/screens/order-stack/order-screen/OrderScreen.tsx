@@ -155,7 +155,7 @@ export const OrderScreen: React.FC = () => {
           state: { selectedTab, pageNo, pageSize, appliedFilters },
         }
       );
-    }
+    } 
     // else if (loggedInUserType === 'principal') {
     //   navigate(CFA_COMMERCE_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(id), {
     //     state: { selectedTab, pageNo, pageSize, appliedFilters },
