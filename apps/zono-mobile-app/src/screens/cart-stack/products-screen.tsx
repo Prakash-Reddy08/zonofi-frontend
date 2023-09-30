@@ -67,6 +67,8 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
       animated: true,
     });
 
+    console.log(index, 'INDEXXX');
+
     setSelectedTab(index);
   };
 
@@ -157,8 +159,9 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
         <ScrollCarousel
           ref={sliderRef}
           onScroll={(index) => {
+            console.log('popppppppxxxx');
             const selectedWidth = measurements.selectedWidth * index;
-            x.value = withSpring(selectedWidth);
+            // x.value = withSpring(selectedWidth);
             onChangeTab(index);
           }}
         >
