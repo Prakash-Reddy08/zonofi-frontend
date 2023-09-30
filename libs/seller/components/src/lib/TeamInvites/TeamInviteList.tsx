@@ -621,7 +621,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           </View>
         ) : (
           <View style={styles.container3}>
-            {isUserAllowedToUpdateTeamMember && item?.id !== inviteId ? (
+            {isUserAllowedToUpdateTeamMember &&
+            item?.id !== inviteId &&
+            item.inviteType !== 'teamowner' ? (
               <TouchableOpacity
                 style={[
                   styles.buttonStyle,
@@ -737,11 +739,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       : ''
                   }${item?.userType ? ` | ${item?.userType}` : ''} ${
                     item.inviteType === 'teamowner' ? '| Team Owner' : ''
-                  }${
-                    item?.id === inviteId 
-                      ? ' | self'
-                      : ''
-                  }`}
+                  }${item?.id === inviteId ? ' | self' : ''}`}
                 </Text>
                 {/* <Text
                   style={[
@@ -780,7 +778,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                 renderMemberStatus(item?.inviteStatus)}
             </View>
             {isUserAllowedToUpdateTeamMember &&
-              item?.inviteType !== 'teamowner' && inviteId !== item?.id &&
+              item?.inviteType !== 'teamowner' &&
+              inviteId !== item?.id &&
               renderCustomPopup(item, item.userType === 'CFA')}
           </>
         ),
@@ -977,6 +976,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 6,
     paddingHorizontal: 10,
-    marginLeft: 30
+    marginLeft: 30,
   },
 });

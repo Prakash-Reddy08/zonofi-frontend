@@ -334,7 +334,6 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               <Z_SVGS.PencilIcon />
             </View>
           )} */}
-        
         </TouchableOpacity>
         <Text
           style={{
@@ -526,7 +525,9 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {isUserAllowedToUpdateTeamMember && teamMember?.id !== inviteId &&
+            {isUserAllowedToUpdateTeamMember &&
+              teamMember?.id !== inviteId &&
+              teamMember.inviteType !== 'teamowner' &&
               (isMobileEdit ? (
                 <TouchableOpacity onPress={() => updateMobileNumber()}>
                   <Icon
@@ -608,7 +609,9 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {isUserAllowedToUpdateTeamMember && teamMember?.id !== inviteId &&
+            {isUserAllowedToUpdateTeamMember &&
+              teamMember?.id !== inviteId &&
+              teamMember.inviteType !== 'teamowner' &&
               (isEmailEdit ? (
                 <TouchableOpacity onPress={() => updateEmailId()}>
                   <Icon
@@ -653,22 +656,24 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           </Text>
         </View>
       </View>
-      {isUserAllowedToUpdateTeamMember && teamMember?.id !== inviteId && (
-        <View style={styles.button}>
-          <Button
-            variant={'gradient'}
-            text={isEdit ? 'Save Changes' : 'Edit Details'}
-            onPress={() => {
-              !isEdit ? setIsEdit(true) : saveChanges();
-            }}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              styles.buttonText,
-              { fontFamily: theme.fontConfig.regular.fontFamily },
-            ]}
-          />
-        </View>
-      )}
+      {isUserAllowedToUpdateTeamMember &&
+        teamMember?.id !== inviteId &&
+        teamMember.inviteType !== 'teamowner' && (
+          <View style={styles.button}>
+            <Button
+              variant={'gradient'}
+              text={isEdit ? 'Save Changes' : 'Edit Details'}
+              onPress={() => {
+                !isEdit ? setIsEdit(true) : saveChanges();
+              }}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                styles.buttonText,
+                { fontFamily: theme.fontConfig.regular.fontFamily },
+              ]}
+            />
+          </View>
+        )}
     </View>
   );
 };
