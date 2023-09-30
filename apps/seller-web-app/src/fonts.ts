@@ -235,8 +235,12 @@ export const fonts = `
     font-family: 'Barlow-SemiBold';
     src: url(${require('./assets/fonts/Barlow-SemiBold.ttf')}) format('truetype');
   }
-    @font-face {
+  @font-face {
     font-family: 'Segoe-UI-SemiBold';
     src: url(${require('./assets/fonts/Segoe-UI-SemiBold.ttf')}) format('truetype');
+  }
+  @font-face {
+    font-family: 'Segoe-UI-SemiLight';
+    src: url(${require('./assets/fonts/Segoe-UI-SemiLight.ttf')}) format('truetype');
   }
   `;

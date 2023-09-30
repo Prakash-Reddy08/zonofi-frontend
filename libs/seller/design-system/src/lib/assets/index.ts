@@ -135,6 +135,13 @@ import Calender from './svgs/Calender.svg';
 import FilterNew from './svgs/FilterNew.svg';
 import SearchNew from './svgs/SearchNew.svg';
 import DownloadNew from './svgs/DownloadNew.svg';
+import CloseIcon from './svgs/closeIcon.svg';
+import GSLedger from './svgs/GS_Ledger.svg';
+import GSManagement from './svgs/GS_Management.svg';
+import GSOrders from './svgs/GS_Order.svg';
+import GSProducts from './svgs/GS_Product.svg';
+import GSReturns from './svgs/GS_Return.svg';
+import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 
 export const Z_SVGS = {
@@ -275,6 +282,13 @@ export const Z_SVGS = {
   SearchNew: SearchNew,
   DownloadNew: DownloadNew,
   InfoIcon: InfoIcon,
+  CloseIcon: CloseIcon,
+  GSLedger: GSLedger,
+  GSManagement: GSManagement,
+  GSOrders: GSOrders,
+  GSProducts: GSProducts,
+  GSReturns: GSReturns,
+  GSSchemes: GSSchemes,
 };
 export const Z_PNGS = {
   TourIntro: TourIntro,

@@ -562,9 +562,7 @@ export const OrderScreen: React.FC = () => {
 
   useEffect(() => {
     if (response?.isSuccess && !response?.isUninitialized) {
-      if (response?.data?.order?.length !== 0) {
-        setOrdersList(response?.data?.order);
-      }
+      setOrdersList(response?.data?.order);
     }
   }, [response]);
 

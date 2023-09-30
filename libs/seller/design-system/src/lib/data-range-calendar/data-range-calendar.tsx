@@ -19,6 +19,11 @@ export interface DateRangeCalenderProps {
   setDateSelectionRange: (value: { startDate: Date; endDate: Date }) => void;
   closeDialog: () => void;
   isGlobal?: boolean;
+  defaultDateRange?: {
+    startDate: Date;
+    endDate: Date;
+  };
+  maxDate?: Date,
 }
 
 export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
@@ -27,6 +32,8 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
   setDateSelectionRange,
   closeDialog,
   isGlobal = true,
+  defaultDateRange,
+  maxDate,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -207,6 +214,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           classNames={{
             monthAndYearPickers: 'drcMonthDateYearPickers',
           }}
+          maxDate={maxDate}
         />
         <View
           style={{
@@ -263,10 +271,12 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
             }}
             onPress={() => {
               setSelectionRange({
-                startDate: new Date(
-                  moment().subtract(30, 'days').format('YYYY-MM-DD')
-                ),
-                endDate: new Date(moment().format('YYYY-MM-DD')),
+                startDate:
+                  defaultDateRange?.startDate ??
+                  new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+                endDate:
+                  defaultDateRange?.endDate ??
+                  new Date(moment().format('YYYY-MM-DD')),
                 key: 'selection',
               });
             }}

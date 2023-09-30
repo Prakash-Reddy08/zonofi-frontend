@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import {
   getLinkedWorkspaces,
@@ -21,6 +21,7 @@ import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { DateRangeCalendar } from '@zonofi/seller-design-system';
+import { PopupActions } from 'reactjs-popup/dist/types';
 
 interface DateRange {
   startDate: Date;
@@ -59,7 +60,7 @@ const DisplayCard: React.FC<DisplayCard> = ({
   fontSize,
 }) => {
   const [open, setOpen] = useState(false);
-
+  const popupRef = useRef<PopupActions>();
   const calenderTextContent = useMemo(
     () =>
       checkIsEqualTime(defaultDateRange, cardInfo.dateRange)
@@ -108,6 +109,7 @@ const DisplayCard: React.FC<DisplayCard> = ({
           style={[styles.flexRow, styles.alignCenter, styles.justifyBetween]}
         >
           <CustomPopUp
+            popupRef={popupRef}
             icon={
               <View
                 style={[
@@ -147,18 +149,19 @@ const DisplayCard: React.FC<DisplayCard> = ({
             }
             event="click"
             arrow={false}
-            onOpen={() => setOpen(true)}
-            onClose={() => setOpen(false)}
             content={
-              open && (
-                <DateRangeCalendar
-                  closeDialog={() => setOpen(false)}
-                  startDate={cardInfo.dateRange?.startDate}
-                  endDate={cardInfo.dateRange?.endDate}
-                  setDateSelectionRange={cardInfo.setDateRange}
-                  isGlobal={false}
-                />
-              )
+              <DateRangeCalendar
+                closeDialog={() => {
+                  setOpen(false);
+                  popupRef.current?.close();
+                }}
+                startDate={cardInfo.dateRange?.startDate}
+                endDate={cardInfo.dateRange?.endDate}
+                setDateSelectionRange={cardInfo.setDateRange}
+                isGlobal={false}
+                defaultDateRange={defaultDateRange}
+                maxDate={new Date()}
+              />
             }
           />
         </TouchableOpacity>
@@ -198,7 +201,7 @@ export const CustomerInfoHeader = () => {
 
     fetchCumulativeOrders({
       customerWorkspaceId: workspaceId,
-      principalWorkspaceId:linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+      principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
       body: {
         startDate: formattedStartDate,
         endDate: formattedEndDate,
@@ -216,7 +219,7 @@ export const CustomerInfoHeader = () => {
 
     fetCumulativeReturns({
       customerWorkspaceId: workspaceId,
-      principalWorkspaceId:linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+      principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
       body: {
         startDate: formattedStartDate,
         endDate: formattedEndDate,
@@ -442,7 +445,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   card: {
-    width: '30%',
+    width: '32%',
     shadowColor: '#000000',
     shadowOpacity: 0.1,
     shadowRadius: 20,

@@ -22,7 +22,6 @@
         ],
         "styles": [],
         "scripts": [],
-        "parallel": true,
         "webpackConfig": "apps/commerce-web-app/webpack.js"
       },
       "configurations": {
@@ -61,7 +60,6 @@
       "options": {
         "buildTarget": "commerce-web-app:build",
         "hmr": false,
-        "parallel": true,
         "host": "https://d1ikh6xygnjws8.cloudfront.net",
         "port": 443
       },
@@ -94,8 +92,6 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "watch": false,
-        "parallel": true,
         "host": "https://d1ikh6xygnjws8.cloudfront.net",
         "port": 443
       },

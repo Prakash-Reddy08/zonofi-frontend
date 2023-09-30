@@ -61,8 +61,7 @@
           "buildTarget": "communication-web-app:build:development"
         },
         "production": {
-          "buildTarget": "communication-web-app:build:production",
-          "hmr": false
+          "buildTarget": "communication-web-app:build:production"
         }
       }
     },
@@ -87,9 +86,7 @@
       "options": {
         "buildTarget": "communication-web-app:build",
         "host": "https://dl0q0x2ypdmdd.cloudfront.net",
-        "port": 443,
-        "watch": true,
-        "parallel": true
+        "port": 443
       },
       "configurations": {
         "development": {

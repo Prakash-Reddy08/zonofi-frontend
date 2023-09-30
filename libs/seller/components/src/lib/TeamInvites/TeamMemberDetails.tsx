@@ -92,7 +92,9 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     emailAdress: teamMember?.email,
     roles:
       teamMember?.teamMemberRole?.length > 0
-        ? teamMember?.teamMemberRole?.map((x) => x.title)
+        ? teamMember?.teamMemberRole
+            ?.map((x) => x?.title)
+            ?.filter((y) => y?.length > 0)
         : ['Member'],
     type: teamMember?.userType,
   });

@@ -458,7 +458,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     },
     {
       id: 'mode',
-      heading: 'Mode of Return',
+      heading: 'Import Source',
       value: (
         <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
           <OrderTypeTag

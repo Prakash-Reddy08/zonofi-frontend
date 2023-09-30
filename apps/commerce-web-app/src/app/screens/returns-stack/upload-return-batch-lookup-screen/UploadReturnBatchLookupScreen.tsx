@@ -91,14 +91,18 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   useEffect(() => {
     if (uploadFileResponse?.isError) {
       setRedirectToMapping(false);
-      let errData = (uploadFileResponse?.error as any)?.data;
-      if (errData?.message?.toLowerCase().includes('ticket')) {
-        setErrorMessage(Strings.UPLOAD_RETURN_TICKET_CREATED);
-        setTicketId(
-          errData?.message?.split('-')[errData?.message?.split('-').length - 1]
-        );
-      } else {
-        setErrorMessage(errData?.message);
+      try {
+        let errData = (uploadFileResponse?.error as any)?.data;
+        if (errData?.message?.stack?.toLowerCase().includes('ticket')) {
+          setErrorMessage(Strings.UPLOAD_RETURN_TICKET_CREATED);
+          setTicketId(
+            errData?.message?.stack?.split('-')[1]?.trim()?.split('\n')[0]
+          );
+        } else {
+          setErrorMessage('Something went wrong');
+        }
+      } catch (err) {
+        setErrorMessage('Something went wrong');
       }
       setUploadErrorModal(true);
     }
@@ -302,7 +306,10 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       )}
       <Modal
         open={uploadErrorModal}
-        onClickClose={() => setUploadErrorModal(false)}
+        onClickClose={() => {
+          cancelUpload();
+          setUploadErrorModal(false);
+        }}
         modalContent={renderUploadErrorModal()}
         customModalStyle={{
           width: '30%',

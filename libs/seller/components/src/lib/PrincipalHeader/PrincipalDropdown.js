@@ -9,15 +9,18 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-utilities';
-import { dispatch, updateSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../Assets';
 import { ThemeContext } from '@zonofi/shared';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const PrincipalDropDown = (props) => {
   const { linkedWorkSpaces, selectedLinkedWorkSpace, show, setShow, disable } =
     props;
   const currentTheme = useContext(ThemeContext);
+  const location = useLocation();
   const { theme } = currentTheme;
+  const navigateTo = useNavigate();
+
   return (
     <View>
       {disable ? (
@@ -143,17 +146,14 @@ const PrincipalDropDown = (props) => {
                       },
                     ]}
                     onPress={() => {
-                      dispatch(
-                        updateSelectedPrincipal({
-                          customerName: el.spaceName,
-                          id: el.id,
-                          inviteId: el.inviteId,
-                          principalWorkspaceId: el.principalWorkspaceId,
-                          spaceName: el.spaceName,
-                          workspaceId: el?.clientWorkspaceId,
-                        })
-                      );
                       setShow(!show);
+                      // app navigator component is handling principal updation based on url
+                      navigateTo(
+                        location.pathname.replace(
+                          selectedLinkedWorkSpace.spaceName,
+                          el.spaceName
+                        )
+                      );
                     }}
                   >
                     <View

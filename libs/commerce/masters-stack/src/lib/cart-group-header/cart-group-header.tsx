@@ -148,7 +148,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   const onDeleteManualOrders = () => {
     deleteOrderLines({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
-      customerId: selectedPrincipal?.inviteId,
+      customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
       lines: data.map((x) => ({
         orderId: x?.orderId,
         orderLineId: x?.orderLineId,

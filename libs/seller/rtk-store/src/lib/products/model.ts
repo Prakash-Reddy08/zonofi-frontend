@@ -7,7 +7,7 @@ export interface Products {
   totalActive?: number;
   totalInactive?: number;
   totalUnderPromotions?: number;
-  divisionSummary: Divisions[];
+  divisionSummary: ProductDivisionSummary[];
   cfaSummary: CfaSummary[];
   status?: string;
   statusCode?: number;
@@ -15,24 +15,15 @@ export interface Products {
 }
 
 export interface CfaSummary {
-  id: string;
-  createdDate: any;
-  updatedDate?: string;
-  fulfillmentLocationCode: string;
-  physicalAddress: any;
-  supplierName: string;
-  fulfillmentAddress: any;
-  GSTNumber: string;
-  businessPan: any;
-  postalCode: any;
-  isActive: boolean;
-  workspaceId: string;
-  stateId: any;
-  country: any;
-  cityId: any;
-  phone: any;
-  email: any;
-  state: any;
+  cfaCode: string
+  cfaId: string
+  supplierName: string
+}
+
+export interface ProductDivisionSummary {
+  divisionCode: string
+  divisionId: string
+  name: string
 }
 
 export interface Facets {

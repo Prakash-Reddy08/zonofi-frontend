@@ -60,6 +60,12 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
       svgRight: SVGS.Info,
       theme: theme.orderTypeTags.email,
     },
+    [OrderImportSourceEnum.DTERP]: {
+      label: `DT-ERP`,
+      svg: SVGS.DTERP,
+      svgRight: SVGS.Info,
+      theme: theme.orderTypeTags.dterp,
+    },
   };
 
   const config = orderTypeConfig[type];

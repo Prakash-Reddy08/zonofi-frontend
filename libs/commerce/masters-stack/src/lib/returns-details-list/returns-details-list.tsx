@@ -80,6 +80,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             fontSize: 10,
             color: color,
             lineHeight: 16,
+            marginLeft: 3
           }}
         >
           {text}

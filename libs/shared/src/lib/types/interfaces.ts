@@ -334,6 +334,7 @@ export type CartColumnKey =
   | 'tax'
   | 'savings'
   | 'total'
+  | 'packSize'
   | 'moq'
   | 'action';
 
@@ -877,6 +878,7 @@ export interface Theme {
     upload: TagStyle;
     email: TagStyle;
     manual: TagStyle;
+    dterp: TagStyle;
   };
   returnTooltipTags: {
     accepted: TooltipStyle;

@@ -272,6 +272,7 @@ export const OrdersCart: React.FC = () => {
       total: line?.proratedLinePriceWithTax
         ? `${getFormattedAmount(Number(line?.proratedLinePriceWithTax) / 100)}`
         : '-',
+      packSize: line?.product?.packSize ?? '-',
       moq:
         line.status === 'MAPPED' || line.status === 'ORDER_CREATED'
           ? line?.product?.MOQ
@@ -301,59 +302,59 @@ export const OrdersCart: React.FC = () => {
             />
           ) : POFile && POFile?.freshdeskTicketId ? (
             <>
-              {POFile && POFile?.freshdeskTicketId && POFile.isMapped ? (
-                <Text
-                  style={{
-                    color: theme.status.success,
-                    fontFamily: theme.fontConfig.boldItalic.fontFamily,
-                    fontSize: 12,
+              {POFile &&
+              POFile?.freshdeskTicketId &&
+              POFile.isMapped &&
+              line.status === 'UNMAPPED' ? (
+                <FindAndMapProduct
+                  mappingData={{
+                    id: line.id,
+                    poFileId: poFileId,
+                    distributorErpSku: line.product.sku.toString(),
+                    distributorProductName: line.product.description,
+                    pts: Number(line.unitPrice),
+                    source: line.modeOfOrder,
+                    currentStock: line.quantity,
+                    mappingErrorMessage: line.errorMessage,
                   }}
-                >
-                  Ticket Resolved
-                  <Icon
-                    type="antdesign"
-                    name="checkcircle"
-                    size={14}
-                    style={{
-                      color: '#6BBE4D',
-                      marginLeft: 6,
-                    }}
-                  />
-                </Text>
+                  fromCart={true}
+                  lines={POlines}
+                />
               ) : (
-                <Text
-                  style={{
-                    color: theme.status.success,
-                    fontFamily: theme.fontConfig.boldItalic.fontFamily,
-                    fontSize: 12,
-                  }}
-                >
-                  Ticket Created
-                  <Icon
-                    type="antdesign"
-                    name="checkcircle"
-                    size={14}
+                <>
+                  <Text
                     style={{
-                      color: '#6BBE4D',
-                      marginLeft: 6,
+                      color: theme.status.success,
+                      fontFamily: theme.fontConfig.boldItalic.fontFamily,
+                      fontSize: 12,
                     }}
-                  />
-                </Text>
+                  >
+                    Ticket Created
+                    <Icon
+                      type="antdesign"
+                      name="checkcircle"
+                      size={14}
+                      style={{
+                        color: '#6BBE4D',
+                        marginLeft: 6,
+                      }}
+                    />
+                  </Text>
+                  {!_.isEmpty(line?.errorMessage) && (
+                    <Text
+                      style={{
+                        color: theme.status.danger,
+                        fontSize: 10,
+                        ...theme.fontConfig.bold,
+                        textAlign: 'right',
+                      }}
+                      numberOfLines={2}
+                    >
+                      {line?.errorMessage}
+                    </Text>
+                  )}
+                </>
               )}
-
-              {!_.isEmpty(line?.errorMessage) ? (
-                <Text
-                  style={{
-                    color: theme.status.danger,
-                    fontSize: 10,
-                    ...theme.fontConfig.bold,
-                    textAlign: 'right',
-                  }}
-                  numberOfLines={2}
-                >
-                  {line?.errorMessage}
-                </Text>
-              ) : null}
             </>
           ) : (
             <FindAndMapProduct

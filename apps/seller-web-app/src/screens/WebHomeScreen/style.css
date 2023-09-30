@@ -1,0 +1,18 @@
+
+  .principalCardContainer  {
+    display: grid;
+    grid-template-columns: 32% 32% 32%;
+    justify-content: space-between;
+    overflow-y: auto;
+   }
+
+   @media screen and (min-width: 1920px) {
+    .principalCardContainer  {
+     display: grid;
+     grid-template-columns: 24% 24% 24% 24%;
+     justify-content: space-between;
+     overflow-y: auto;
+    }
+   }
+ 
+  
