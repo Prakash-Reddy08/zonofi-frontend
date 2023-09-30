@@ -138,6 +138,7 @@ import DivisionsIcon from './svgs/divisionsIcon.svg';
 import ConfigureIcon from './svgs/ConfigureIcon.svg';
 import HierarchyIcon from './svgs/HierarchyIcon.svg';
 import SchemesIcon from './svgs/SchemesIcon.svg';
+import HomeIconNew from './svgs/HomeIconNew.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -199,6 +200,7 @@ export const SVGS = {
   HelpIcon: HelpIcon,
   HelpInformation: HelpInformation,
   HomeIcon: HomeIcon,
+  HomeIconNew: HomeIconNew,
   InvoiceDoc: InvoiceDoc,
   LargeGreyInvoicesDoc: LargeGreyInvoicesDoc,
   LeftArrowCircleIcon: LeftArrowCircleIcon,

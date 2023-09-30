@@ -13,7 +13,7 @@ export const principalSideBarList = [
   {
     path: ALL_ROUTES.HOME_PAGE.path,
     name: 'Home',
-    icon: SVGS.HomeIcon,
+    icon: SVGS.HomeIconNew,
     layout: '/admin',
   },
   // {

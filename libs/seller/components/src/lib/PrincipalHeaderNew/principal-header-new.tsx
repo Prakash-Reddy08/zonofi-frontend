@@ -166,7 +166,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
               />
             </View>
           )}
-          <View style={styles.tabView}>
+          {/* <View style={styles.tabView}>
             {navigationMap.map((item) => {
               const mapValue = item;
               const { navigationProps, text } = mapValue;
@@ -190,7 +190,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
                 />
               );
             })}
-          </View>
+          </View> */}
         </View>
         {loggedInUserType === 'distributor' && (
           <CartButton

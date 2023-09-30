@@ -16,14 +16,31 @@ import {
   useAppSelector,
   useLazyGetCustomerSummaryQuery,
   useLazyGetPrincipalInviteQuery,
+  getSelectedPrincipalAccount,
+  dispatch,
+  updateSelectedPrincipal,
+  updatePrincipalWorkspaceDetails,
+  getUserData,
+  getWorkspace,
+  useLazyGetLatestOrderQuery,
 } from '@zonofi/seller-rtk-store';
 import './style.css';
+import _ from 'lodash';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 export const WebHomeScreen = () => {
   const { theme } = useContext(ThemeContext);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
+  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
+  const workspace = useAppSelector(getWorkspace);
+  const connectedPOD = useAppSelector(useGetConnectedPOD).pod;
+
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetch, response] = useLazyGetLatestOrderQuery();
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+
   const [fetchCustomerSummary, customerSummaryResponse] =
     useLazyGetCustomerSummaryQuery();
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
@@ -32,6 +49,16 @@ export const WebHomeScreen = () => {
   const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>(null);
   const [modalActive, setModalActive] = useState(false);
 
+  const loadOrders = () => {
+    const payload = {
+      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      sellerWorkspaceId: selectedLinkedWorkSpace?.principalWorkspaceId,
+      customerId: selectedLinkedWorkSpace?.inviteId,
+      requestedTotalItems: 1,
+    };
+
+    // fetch(payload);
+  };
   // const inviteSuccess = (id: string) => {
   //   const newList = pendingInvites.filter((x) => x.id !== id);
   //   setPendingInvites(newList);
@@ -39,12 +66,40 @@ export const WebHomeScreen = () => {
 
   useEffect(() => {
     fetchPrincipalInvites();
+    loadOrders();
 
-    fetchCustomerSummary({
-      customerWorkspaceId: workspaceId,
-      principalWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? '',
-    });
+    // fetchCustomerSummary({
+    //   customerWorkspaceId: workspaceId,
+    //   principalWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? '',
+    // });
   }, []);
+
+  React.useEffect(() => {
+    if (!_.isEmpty(linkedWorkspaces) && !selectedLinkedWorkSpace.id) {
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: linkedWorkspaces[0].spaceName,
+          id: linkedWorkspaces[0].id,
+          inviteId: linkedWorkspaces[0].inviteId,
+          principalWorkspaceId: linkedWorkspaces[0].principalWorkspaceId,
+          spaceName: linkedWorkspaces[0].spaceName,
+          workspaceId: linkedWorkspaces[0].clientWorkspaceId,
+          referenceNumber: 0,
+        })
+      );
+      dispatch(
+        updatePrincipalWorkspaceDetails({
+          sellerId: linkedWorkspaces[0].principalWorkspaceId,
+          customerId: linkedWorkspaces[0].clientWorkspaceId,
+          type: '',
+          inviteId: linkedWorkspaces[0].inviteId,
+          id: linkedWorkspaces[0].id,
+          isCfa: isCfa,
+          spaceName: linkedWorkspaces[0].spaceName,
+        })
+      );
+    }
+  }, [workspace?.id]);
 
   useEffect(() => {
     if (
@@ -57,6 +112,44 @@ export const WebHomeScreen = () => {
       setPendingInvites(principalInvite);
     }
   }, [fetchPrincipalInvitesResponse]);
+  const isNewUserView = false;
+  // !_.isEmpty(linkedWorkSpaces) &&
+  // !response?.isLoading &&
+  // !response?.data?.id &&
+  // !response?.isError;
+
+  const newUserHomeBody = () => (
+    <View>
+      {/* <hr style={{ border: '0.5px solid grey', width: '100%' }}></hr> */}
+    </View>
+  );
+
+  const homeBody = () => (
+    <>
+      <Text
+        style={[
+          {
+            ...theme.fontConfig.semiBold,
+            fontSize: 20,
+            paddingHorizontal: 20,
+          },
+        ]}
+      >
+        {' '}
+        Connected Principals ({linkedWorkspaces?.length ?? 0}){' '}
+      </Text>
+      <div className={'principalCardContainer'}>
+        {linkedWorkspaces?.map((item) => (
+          <PrincipalCard
+            principal={item}
+            customerSummary={customerSummaryResponse?.data?.find(
+              (x) => x?.workspaceId === item?.principalWorkspaceId
+            )}
+          />
+        ))}
+      </div>
+    </>
+  );
 
   return (
     <LinearGradient
@@ -100,28 +193,7 @@ export const WebHomeScreen = () => {
             }}
           />
         ) : null}
-        <Text
-          style={[
-            {
-              ...theme.fontConfig.semiBold,
-              fontSize: 20,
-              paddingHorizontal: 20,
-            },
-          ]}
-        >
-          {' '}
-          Connected Principals ({linkedWorkspaces?.length ?? 0}){' '}
-        </Text>
-        <div className={'principalCardContainer'}>
-          {linkedWorkspaces?.map((item) => (
-            <PrincipalCard
-              principal={item}
-              customerSummary={customerSummaryResponse?.data?.find(
-                (x) => x?.workspaceId === item?.principalWorkspaceId
-              )}
-            />
-          ))}
-        </div>
+        {/* {isNewUserView ? newUserHomeBody() : homeBody()} */}
       </View>
       {modalActive && selectedInvite && (
         <AcceptInviteModal

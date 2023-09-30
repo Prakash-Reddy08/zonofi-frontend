@@ -7,6 +7,8 @@ import {
   getBrowseProductsStatus,
   getCurrentWorkspaceId,
   getLinkedWorkspaces,
+  getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
   getUser,
   getUserData,
   removeEvents,
@@ -105,9 +107,14 @@ const WorkspaceList = () => {
 
 const RenderAppSidebar = (navigate) => {
   const user = getUser();
-  const isCfa = user?.inviteUserType === 'CFA';
+  const isCfa = user?.inviteUserType === 'CFA' || true;
   const loggedInUser = useGetLoggedInUserType();
   const connectedPOD = useGetConnectedPOD();
+  const selectedPrincipalName = false;
+
+  const selectedPrincipalName2 = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
 
   const screensList = sideBar(loggedInUser, connectedPOD.pod);
   const currentTheme = useContext(ThemeContext);
@@ -126,69 +133,129 @@ const RenderAppSidebar = (navigate) => {
     path: string,
     name: string,
     icon: string,
-    sideHighlightPathKey?: string
+    isPenultimateElement: boolean,
+    isHomeIcon: boolean,
+    sideHighlightPathKey?: string,
+    type?: string
   ) => {
     if (path === 'sales' && loggedInUserType === 'distributor') return null;
     if (path === 'principal' && loggedInUserType === 'principal') return null;
-
+    if (typeof path !== 'string' && type === 'dynamic') {
+      //@ts-ignore
+      path = path(selectedPrincipalName2);
+    }
+    const isDistributor = loggedInUserType === 'distributor';
+    console.log(isPenultimateElement, isDistributor, 'this is a test');
     return (
-      <View
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexDirection: 'row',
-          flex: 1,
-        }}
-      >
+      <View>
         <View
-          style={[
-            {
-              width: isCfa ? 60 : 60,
-              backgroundColor:
-                currentPath.includes(path) ||
-                currentPath.includes(sideHighlightPathKey)
-                  ? theme.sideBar.foreground
-                  : 'transparent',
-              justifyContent: 'center',
-              alignItems: 'center',
-              paddingVertical: 8,
-            },
-            !isCfa && { borderRadius: 6 },
-          ]}
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'row',
+            flex: 1,
+          }}
         >
-          <View>
-            <Image
-              source={{ uri: icon }}
+          <View
+            style={[
+              {
+                width: isCfa ? 60 : 60,
+                backgroundColor:
+                  currentPath.includes(path) ||
+                  currentPath.includes(sideHighlightPathKey)
+                    ? theme.sideBar.foreground
+                    : 'transparent',
+                justifyContent: 'center',
+                alignItems: 'center',
+                paddingVertical: 8,
+              },
+              !isCfa && { borderRadius: 6 },
+            ]}
+          >
+            <View>
+              <Image
+                source={{ uri: icon }}
+                style={{
+                  alignSelf: 'center',
+                  padding: 3,
+                  height: 24,
+                  width: 24,
+                }}
+              />
+              {isHomeIcon && isDistributor ? (
+                <Text
+                  style={[
+                    {
+                      color: theme.opacity.primary,
+                      textAlign: 'center',
+                      opacity: 0,
+                    },
+                    isCfa
+                      ? { fontSize: 10, ...theme.fontConfig.bold }
+                      : { fontSize: 12, ...theme.fontConfig.regular },
+                  ]}
+                >
+                  {name}
+                </Text>
+              ) : (
+                <Text
+                  style={[
+                    {
+                      color: theme.opacity.primary,
+                      textAlign: 'center',
+                    },
+                    isCfa
+                      ? { fontSize: 10, ...theme.fontConfig.bold }
+                      : { fontSize: 12, ...theme.fontConfig.regular },
+                  ]}
+                >
+                  {name}
+                </Text>
+              )}
+            </View>
+          </View>
+          {isCfa && currentPath.includes(path) && (
+            <View
               style={{
-                alignSelf: 'center',
-                padding: 3,
-                height: 24,
-                width: 24,
+                width: 4,
+                backgroundColor: colors.royalOrange.color,
+                height: '100%',
               }}
             />
-            <Text
-              style={[
-                {
-                  color: theme.opacity.primary,
-                  textAlign: 'center',
-                },
-                isCfa
-                  ? { fontSize: 10, ...theme.fontConfig.bold }
-                  : { fontSize: 12, ...theme.fontConfig.regular },
-              ]}
-            >
-              {name}
-            </Text>
-          </View>
+          )}
         </View>
-        {isCfa && currentPath.includes(path) && (
+        {isDistributor && isPenultimateElement && (
+          <hr style={{ border: '1px solid white', width: '80%' }}></hr>
+        )}
+        {isDistributor && isHomeIcon && (
           <View
-            style={{
-              width: 4,
-              backgroundColor: colors.royalOrange.color,
-              height: '100%',
-            }}
-          />
+            style={[
+              {
+                width: '65px',
+                backgroundColor: 'grey',
+                justifyContent: 'center',
+                alignItems: 'center',
+                paddingVertical: 8,
+              },
+              !isCfa && { borderRadius: 6 },
+            ]}
+          >
+            <View>
+              <Text
+                style={[
+                  {
+                    color: theme.opacity.primary,
+                    textAlign: 'center',
+                  },
+                  isCfa
+                    ? { fontSize: 10, ...theme.fontConfig.bold }
+                    : { fontSize: 12, ...theme.fontConfig.regular },
+                ]}
+              >
+                {selectedPrincipalName2}
+              </Text>
+            </View>
+          </View>
         )}
       </View>
     );
@@ -201,8 +268,11 @@ const RenderAppSidebar = (navigate) => {
     ) {
       // dispatch(updateIsZonoMoneyState(true));
     }
-    if (!prop.disable) {
+    if (!prop.disable && prop.type !== 'dynamic') {
       navigate(prop.path);
+    }
+    if (!prop.disable && prop.type === 'dynamic') {
+      navigate(prop.path(selectedPrincipalName || selectedPrincipalName2));
     }
     dispatch(clearAppliedFilter());
     dispatch(updateSearchKey(''));
@@ -219,6 +289,9 @@ const RenderAppSidebar = (navigate) => {
   }, [currPath, isBrowseProducts]);
 
   return screensList.map((prop, key) => {
+    console.log(key, screensList.length, 'i am the test');
+    const isPenultimateElement = prop.name === 'Ledger';
+    const isHomeIcon = prop.name === 'Home';
     return (
       <ProtectedTouchableOpacity
         key={key}
@@ -228,7 +301,10 @@ const RenderAppSidebar = (navigate) => {
           prop.path,
           prop.name,
           prop.icon,
-          prop.sideHighlightPathKey
+          isPenultimateElement,
+          isHomeIcon,
+          prop.sideHighlightPathKey,
+          prop.type
         )}
         permissions={prop.permissions}
       ></ProtectedTouchableOpacity>
@@ -255,7 +331,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   }
 
   useEffect(() => {
-    if (getWindowHeight() < 950 && loggedInUserType !== 'distributor') {
+    if (getWindowHeight() < 950) {
       setShowScrollArrow(true);
     }
   }, []);
@@ -283,31 +359,6 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
           {RenderAppSidebar(navigate)}
         </ScrollView>
 
-        {showScrollArrow && (
-          <TouchableOpacity
-            style={{
-              paddingTop: 12,
-              borderRadius: 4,
-            }}
-            onPress={() => {
-              if (scrollViewRef.current && !scrolledToEnd) {
-                scrollViewRef.current.scrollToEnd();
-                setScrolledToEnd(true);
-              } else if (scrollViewRef.current) {
-                scrollViewRef.current.scrollTo({ y: 0, animated: true });
-                setScrolledToEnd(false);
-              }
-            }}
-          >
-            <Icon
-              type="font-awesome"
-              name={scrolledToEnd ? 'chevron-up' : 'chevron-down'}
-              size={10}
-              color="#fff"
-            />
-          </TouchableOpacity>
-        )}
-
         {/* Non native approach/web approach */}
         {/* <div
           style={{
@@ -328,10 +379,56 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
               paddingRight: 10
             }}
           >
+            {RenderAppSideba* <div
+          style={{
+            height: '70%',
+            width: '100%',
+            overflow: 'hidden',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'stretch',
+              position: 'relative',
+              height: '100%',
+              width: '100%',
+              overflow: 'overlay',
+              paddingRight: 10
+            }}
+          >
             {RenderAppSidebar(navigate)}
+          </div>
+        </div> *r(navigate)}
           </div>
         </div> */}
         <View style={styles.sideBarBottom}>
+          {showScrollArrow && (
+            <TouchableOpacity
+              style={{
+                paddingTop: 12,
+                borderRadius: 4,
+              }}
+              onPress={() => {
+                if (scrollViewRef.current && !scrolledToEnd) {
+                  scrollViewRef.current.scrollToEnd();
+                  setScrolledToEnd(true);
+                } else if (scrollViewRef.current) {
+                  scrollViewRef.current.scrollTo({ y: 0, animated: true });
+                  setScrolledToEnd(false);
+                }
+              }}
+            >
+              <Icon
+                type="font-awesome"
+                name={scrolledToEnd ? 'chevron-up' : 'chevron-down'}
+                size={10}
+                color="#fff"
+              />
+            </TouchableOpacity>
+          )}
+
           <Tooltip disabled={false} />
           <WorkspaceList />
         </View>
@@ -362,6 +459,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     marginBottom: 15,
     alignItems: 'center',
-    height: '25%',
+    // height: '25%',
   },
 });
