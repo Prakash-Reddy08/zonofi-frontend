@@ -168,9 +168,9 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
         />
 
         <TabItem
-          iconName="person-add-alt-1"
-          iconType="material"
-          text="Configurations"
+          iconName="download-box"
+          iconType="material-community"
+          text="Apps & Concent"
           onPress={() => navigate(ALL_ROUTES.CONFIGURATIONS.path)}
           disabled={undefined}
         />
@@ -311,10 +311,12 @@ const styles = EStyleSheet.create({
     borderRadius: '6rem',
   },
   tabStyles: {
-    paddingHorizontal: '12rem',
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
+    width: '100%',
+    marginHorizontal: 0,
+    paddingHorizontal: 15
   },
   divider: {
     width: '90%',

@@ -72,7 +72,7 @@ const MiniCard: React.FC<MiniCard> = ({
     justifyContent: 'space-between',
     cursor: 'pointer',
   };
-
+ 
   return (
     <div
       key={key}
@@ -222,7 +222,9 @@ export const PrincipalCard: React.FC<Props> = ({
         break;
       case 'Invoices':
         navigate(
-          ALL_ROUTES.INVOICES_LIST_COMMERCE.method(principal.spaceName),
+          CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_LIST.method(
+            principal.spaceName
+          ),
           state
         );
         break;

@@ -1,75 +1,48 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-
-import SummaryCardGroup from '../Invoices/SummaryCardGroup';
-import { InvoicesSearchCard } from './invoicesSearchCard';
 import {
+  InvoicesList,
+  InvoiceSummaryCardGroup,
+  InvoicesSearchCard,
+  InvoiceSummaryCardType,
   InvoicePaymentSummaryStatus,
-  InvoiceSummaryCardGroupType,
-} from '../Invoices/types/enum';
+} from '@zonofi/commerce-masters-stack';
+
 import moment from 'moment-timezone';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
-import { SVGS } from '../Assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { UploadInvoiceKeyMapper } from '../Invoices/types/constants';
-import { AlertMessage } from '../AlertMessage';
-import { EmptyStateView } from '../ZonoMoneyCustomers/EmptyStateView';
+
 import {
-  CustomerData,
-  ProvideContactModal,
-} from '../Invoices/ProvideContactModal';
-import { InvoicesList } from './InvoicesList';
-import ShareModal from '../Invoices/ShareModal';
-import { STRINGS } from '../Invoices/strings';
-import {
-  ALL_ROUTES,
   Button,
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
   LoadingSpinner,
-  downloadPdf,
 } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
-  ArithmeticOperatorInputOptions,
   dispatch,
-  FilterInputs,
   getAppliedFilters,
   getConfigByTableKey,
-  getDateFilters,
   getSearchKey,
-  getWorkspaceId,
   Invoice,
   ListInputItemOptions,
   PaymentInvoicesPayloadProps,
-  SelectedDateFilterType,
   updateSearchKey,
-  UploadTypes,
   useAppSelector,
-  useLazyDownloadInvoiceDetailsQuery,
-  useLazyGetBatchesListQuery,
-  useLazyGetBatchLogsQuery,
-  useLazyGetCommunicationTemplateQuery,
   useLazyGetDaybookSummaryQuery,
   useLazyGetInvoiceListQuery,
-  useTriggerShareEventMutation,
-  useUploadCSVFileMutation,
   useDownloadOrderInvoiceMutation,
-  getWorkspace,
-  getLinkedWorkspaces,
-  getSelectedPrincipalAccount,
+  updateColumnToggleState,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import {
-  downloadText,
-  getCSVDocumentAsync,
-  ThemeContext,
-} from '@zonofi/shared';
+import { ThemeContext, AlertMessage } from '@zonofi/shared';
 import {
   CustomHeader,
   AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
-import { mapSummaryStatusToInitialIdInvoice } from '../Invoices';
-import CustomFooter from './customFooter';
+import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 
 interface searchInvoice {
@@ -77,66 +50,35 @@ interface searchInvoice {
   searchKey: string;
   inviteId?: string;
 }
-interface SelectState {
-  value: string;
-  selected: boolean;
-}
 
-const SalesInvoiceScreen: React.FC = () => {
-  const workspaceId = useAppSelector(getWorkspaceId);
+export const InvoicesScreen: React.FC = () => {
   const [getPaymentInvoiceRecords, invoicesResponse] =
     useLazyGetInvoiceListQuery();
   const [getPaymentInvoicesSearchList, searchResponse] =
     useLazyGetInvoiceListQuery();
   const [getPaymentInvoicesSearchEnterList, searchEnterResponse] =
     useLazyGetInvoiceListQuery();
-  const [getPaymentAggregationResults] = useLazyGetDaybookSummaryQuery();
-  const [getUploadInvoiceHistory] = useLazyGetBatchesListQuery();
-  const [getCommunicationTemplate] = useLazyGetCommunicationTemplateQuery();
-  const [triggerShareEvent, response] = useTriggerShareEventMutation();
-  const [uploadInvoices, uploadResponse] = useUploadCSVFileMutation();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [getBatchLogs] = useLazyGetBatchLogsQuery();
-  const selectedDateFilters = useAppSelector(getDateFilters);
-  const date = selectedDateFilters[SelectedDateFilterType.SALES_INVOICE];
   const navigate = useNavigate();
-  const [selectState, setSelectState] = useState<SelectState[]>([]);
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
   const [summaryCardGroupData, setSummaryCardGroupData] =
-    useState<InvoiceSummaryCardGroupType>();
-  const [selectedStatusId, setSelectedStatusId] = useState('Total');
-  const workspaceData = useAppSelector(getWorkspace);
+    useState<InvoiceSummaryCardType>();
   const [paymentAggregationGroupLoading, setPaymentAggregationGroupLoading] =
     useState({
       loading: false,
       error: '',
     });
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [uploadInvoiceHistory, setUploadInvoiceHistory] = useState<any[]>([]);
-  const [latestInvoice, setLatestInvoice] = useState<any>(null);
-  const [templateBody, setTemplatebody] = useState('');
+  const [getPaymentAggregationResults] = useLazyGetDaybookSummaryQuery();
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const [customerCode, setCustomerCode] = useState();
-  const [customerIds, setCustomerIds] = useState([]);
-  const [customerGroupId, setCustomerGroupId] = useState([]);
-  const [pendingAmount, setPendingAmount] = useState('');
-  const [pendingAmountOperation, setPendingAmountOperation] = useState('');
   const currentTheme = useContext(ThemeContext);
-  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
-    (x) => x.id === selectedPrincipal?.id
-  );
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = selectedPrincipal.spaceName;
   const { theme } = currentTheme;
-  const [sortValue, setSortValue] = useState({
-    sortBy: 'invoiceDate',
-  });
 
   const loggedInUserType = useGetLoggedInUserType();
 
-  const sellerId = ['principal', 'cfa'].includes(loggedInUserType)
-    ? workspaceData?.id
-    : linkedWorkspace?.principalWorkspaceId;
 
   useEffect(() => {
     if (invoicesResponse?.isSuccess && invoicesResponse?.data) {
@@ -145,36 +87,13 @@ const SalesInvoiceScreen: React.FC = () => {
       setTotalCount(invoicesResponse?.data?.totalInvoices);
     }
   }, [invoicesResponse]);
-
-  const [searchDocText, setSearchDocText] = useState({
-    text: '',
-    type: '',
-  });
-  const [searchCustomerText, setSearchCustomerText] = useState({
-    text: '',
-    type: '',
-  });
   const [pageNo, setPageNo] = useState(1);
-  const [isUploaded, setIsUploaded] = useState(false);
   const [sortBy, setSortBy] = useState('invoiceDate');
-  const [showModal, setShowModal] = useState(false);
   const searchText = useAppSelector(getSearchKey);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(20);
   const [totalCount, setTotalCount] = useState(0);
-  const [customerDetails, setCustomerDetails] = useState<CustomerData>();
-  const [isShare, setIsShare] = useState(true);
-  const [invoiceId, setInvoiceId] = useState('');
-  const [communicationType, setCommunicationType] = useState('EMAIL');
-  const [communicationEvent, setCommunicationEvent] = useState('');
-  const [subjectText, setSubjectText] = useState('');
-  const [bodyText, setBodyText] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [showAddNumberModal, setShowAddNumberModal] = useState(false);
-  const [isTemplateLoading, setIsTemplateLoading] = useState(false);
-  const [downloadInvoiceDetailsPdf] = useLazyDownloadInvoiceDetailsQuery();
-  const [downloadInvoice, downloadInvoiceRequest] =
-    useDownloadOrderInvoiceMutation();
+  const [downloadInvoice] = useDownloadOrderInvoiceMutation();
 
   const [loaders, setLoaders] = useState({
     pdf: false,
@@ -193,52 +112,6 @@ const SalesInvoiceScreen: React.FC = () => {
 
   const columnConfig = useAppSelector(getConfigByTableKey('invoices'));
 
-  useEffect(() => {
-    if (appliedFilters) {
-      filterInvoices(appliedFilters);
-    }
-  }, [appliedFilters]);
-
-  const filterInvoices = (filters: FilterInputs) => {
-    const pendingAmount =
-      filters?.arithmeticOperatorInputItem &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.value === 0 &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.operator === 'lt'
-        ? ''
-        : filters?.arithmeticOperatorInputItem
-        ? filters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.pendingPayment
-          ]?.value.toString()
-        : '';
-    const pendingAmountOperation =
-      filters?.arithmeticOperatorInputItem &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.value === 0 &&
-      filters?.arithmeticOperatorInputItem[
-        ArithmeticOperatorInputOptions.pendingPayment
-      ]?.operator === 'lt'
-        ? ''
-        : filters?.arithmeticOperatorInputItem
-        ? filters?.arithmeticOperatorInputItem[
-            ArithmeticOperatorInputOptions.pendingPayment
-          ]?.operator
-        : '';
-    setPageNo(1);
-    setPendingAmount(pendingAmount);
-    setPendingAmountOperation(pendingAmountOperation);
-  };
-
-  const navigateToInvoiceImports = () => {
-    navigate(`${ALL_ROUTES.IMPORTS.path}?taskType=InvoiceMaster`);
-  };
-
-  const routeName = mapSummaryStatusToInitialIdInvoice(selectedStatusId);
-
   const renderSearchCard = (item: Invoice, searchKey: string) => {
     return (
       <InvoicesSearchCard
@@ -250,21 +123,6 @@ const SalesInvoiceScreen: React.FC = () => {
         invoiceAmount={item?.invoiceAmount}
       />
     );
-  };
-
-  const routeNameToCode = (routeName: string) => {
-    switch (routeName) {
-      case 'all':
-        return '';
-      case 'paid':
-        return 'PD';
-      case 'unPaid':
-        return 'UD';
-      case 'overDue':
-        return 'OD';
-      default:
-        return '';
-    }
   };
 
   const fetchInvoices = () => {
@@ -279,7 +137,7 @@ const SalesInvoiceScreen: React.FC = () => {
       pageSize,
       sortBy: sortBy,
       sortDirection: sortDirection,
-      workspaceId: sellerId,
+      workspaceId: selectedPrincipal.sellerId,
     };
     const invoiceStatus =
       appliedFilters?.listInputItem &&
@@ -289,16 +147,6 @@ const SalesInvoiceScreen: React.FC = () => {
 
     if (loggedInUserType === 'distributor') {
       requestObject.inviteId = selectedPrincipal.inviteId;
-    }
-
-    if (pendingAmount?.length > 0) {
-      requestObject = { pendingAmount: pendingAmount, ...requestObject };
-    }
-    if (pendingAmountOperation?.length > 0) {
-      requestObject = {
-        pendingAmountOperation: pendingAmountOperation,
-        ...requestObject,
-      };
     }
 
     if (invoiceStatus?.length > 0) {
@@ -315,16 +163,7 @@ const SalesInvoiceScreen: React.FC = () => {
     fetchInvoices();
   }, [
     dateSelectionRange,
-    sortValue,
-    searchDocText,
-    searchCustomerText,
     pageNo,
-    selectedStatusId,
-    customerCode,
-    customerIds,
-    customerGroupId,
-    pendingAmount,
-    pendingAmountOperation,
     sortBy,
     sortDirection,
     pageSize,
@@ -341,7 +180,7 @@ const SalesInvoiceScreen: React.FC = () => {
           'YYYY-MM-DD'
         )} 00:00:00`,
       },
-      workspaceId: sellerId,
+      workspaceId: selectedPrincipal.sellerId,
     });
     if (response) {
       if (response.isSuccess) {
@@ -385,49 +224,6 @@ const SalesInvoiceScreen: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    setPaymentAggregationGroupLoading({
-      error: '',
-      loading: true,
-    });
-    setTimeout(() => {
-      if (!_.isUndefined(date)) {
-        getPaymentAggregationResultsFromServer();
-      }
-    }, 200);
-  }, [date?.type]);
-
-  const handlePaymentInvoiceUpload = async () => {
-    const fileUploadResult = await pickPaymentInvoiceDocuments();
-    const notAllowedStatuses = ['PRPD', 'PAID'];
-    //@ts-ignore
-    if (fileUploadResult.type !== 'fail') {
-      if (
-        //@ts-ignore
-        fileUploadResult.output.some((file: { data: any[] }) =>
-          file.data.some((d) => notAllowedStatuses.includes(d.invoiceStatus))
-        )
-      ) {
-        AlertMessage(
-          'Invoice Upload Issue',
-          'Please upload invoices which are not paid yet'
-        );
-      } else {
-        //@ts-ignore
-        fileUploadResult.output.forEach(async (file) => {
-          await uploadInvoices({
-            workspaceId: workspaceId,
-            records: file.data,
-            fileName: file.name,
-            uploadType: UploadTypes.invoices,
-          });
-        });
-      }
-    } else {
-      AlertMessage('Invoice Upload Issue', 'Please upload csv file only');
-    }
-  };
-
   const handleDownload = async (id: string, docNumber: string) => {
     setLoaders((loaders) => ({
       ...loaders,
@@ -436,7 +232,7 @@ const SalesInvoiceScreen: React.FC = () => {
     }));
     try {
       const response = await downloadInvoice({
-        workspaceId: sellerId,
+        workspaceId: selectedPrincipal.sellerId,
         body: {
           invoiceIds: [id],
           downloadType: 'IL',
@@ -477,169 +273,14 @@ const SalesInvoiceScreen: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    if (uploadResponse.isSuccess) {
-      onSuccess();
-    }
-  }, [uploadResponse]);
-
-  const onSuccess = () => {
-    buildUploadInvoiceData();
-    AlertMessage('Invoice Upload', 'Upload Started', true);
-  };
-
-  const pickPaymentInvoiceDocuments = async () => {
-    const result = await getCSVDocumentAsync({
-      type: 'text/csv',
-      multiple: false,
-      convertHeaderToCamelCase: true,
-      mapper: UploadInvoiceKeyMapper,
-    });
-    return result;
-  };
-
-  const buildUploadInvoiceData = async () => {
-    setIsUploaded(!isUploaded);
-    const payloadObj: any = {
-      workspaceId: workspaceId,
-      taskType: 'InvoiceMaster',
-    };
-    let data;
-    try {
-      data = await getUploadInvoiceHistory(payloadObj).unwrap();
-    } catch (error) {
-      console.error(error);
-    }
-    const finalData = [];
-    let i = 0;
-    if (data) {
-      const groupByData = data.data.reduce((rv, x) => {
-        (rv[moment(x['creationTime']).format('DD:MM:YYYY')] =
-          rv[moment(x['creationTime']).format('DD:MM:YYYY')] || []).push(x);
-        return rv;
-      }, {});
-
-      Object.keys(groupByData).map((d) => {
-        let j = groupByData[d]?.length ?? 0;
-        groupByData[d].map((gd) => {
-          gd = { ...gd, batch: `Batch ${j--}`, no: ++i };
-          // gd.batch = 'Batch ' + j--;
-          // gd.no = ++i;
-          finalData.push(gd);
-        });
-      });
-    }
-
-    setUploadInvoiceHistory(finalData);
-    const latestItem = finalData.sort(function (a: any, b: any) {
-      // Sort by count
-      const dStatus = a.status - b.status;
-      if (dStatus) return dStatus;
-
-      // If there is a tie, sort by year
-      const dLastUpdatedTime = a.lastUpdatedTime - b.lastUpdatedTime;
-      return dLastUpdatedTime;
-    });
-    setLatestInvoice(latestItem && latestItem.length > 0 ? data[0] : null);
-  };
-
-  const downloadBatchLogCsv = async (batchId) => {
-    const response = await getBatchLogs({
-      batchId: batchId,
-      workspaceId: workspaceId,
-    });
-    const logs = Object.keys(response).map((r) => response[r]);
-    const csvData = await convertToCsv([].concat(...logs));
-    downloadText(csvData, `${batchId}.csv`);
-  };
-
-  const convertToCsv = async (json: any) => {
-    const heading = Object.keys(json[0]).join(',');
-    const body = json
-      .map((j) =>
-        Object.values(j)
-          .map((d) =>
-            typeof d === 'string'
-              ? `"${d.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')}"`
-              : d
-          )
-          .join(',')
-      )
-      .join('\n');
-    return `${heading}\n${body}`;
-  };
-
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
   };
 
-  const navigateToInvoiceHelpSection = () => {
-    navigate(ALL_ROUTES.INVOICE_HELP.path);
-  };
-
-  const moreOptionsEventHandler = (eventName: string, customerData) => {
-    if (eventName === STRINGS.SHARE) {
-      setIsShare(true);
-      setCommunicationEvent('SHARE');
-    } else {
-      setIsShare(false);
-      setCommunicationEvent('REMINDER');
-    }
-    setInvoiceId(customerData.id);
-    setCustomerDetails({
-      name: customerData.customerName,
-      inviteId: customerData.inviteId,
-      workspaceId: customerData.workspaceId,
-    });
-    setShowModal(true);
-  };
-
-  const getCommunicationMessageData = async () => {
-    setIsTemplateLoading(true);
-    const invoiceIds = selectState
-      .filter((item) => {
-        if (item.selected === true) {
-          return item;
-        } else {
-          return null;
-        }
-      })
-      ?.map((x) => x.value);
-    const payloadObj = {
-      workspaceId: workspaceId,
-      invoiceId: invoiceIds[0],
-      communicationType: 'SMS',
-      communicationEvent: 'REMINDER',
-    };
-    const response = await getCommunicationTemplate(payloadObj);
-    if (response.isSuccess) {
-      setTemplatebody(response.data?.body ?? '');
-      setIsTemplateLoading(false);
-    }
-  };
-
-  const handleShareClick = async (canSend = true) => {
-    if (canSend) {
-      const payloadObj = {
-        invoiceIds: [invoiceId],
-        communicationType: communicationType,
-        communicationEvent: communicationEvent,
-        workspaceId: customerDetails.workspaceId,
-      };
-
-      await triggerShareEvent(payloadObj);
-      if (response.isSuccess) {
-        setShowModal(false);
-        setCommunicationType('EMAIL');
-        AlertMessage('Success', 'Message sent successfully', true);
-      }
-    }
-  };
-
   const getInvoicesSearchList = (eventType) => {
     const payloadObj: searchInvoice = {
-      workspaceId: sellerId,
+      workspaceId: selectedPrincipal.sellerId,
       searchKey: searchText,
     };
     if (loggedInUserType === 'distributor') {
@@ -654,7 +295,6 @@ const SalesInvoiceScreen: React.FC = () => {
         x.data?.invoices && setIsSearchShow(true);
       });
     }
-    setIsLoading(false);
   };
 
   React.useEffect(() => {
@@ -666,11 +306,19 @@ const SalesInvoiceScreen: React.FC = () => {
   }, [searchText]);
 
   const handleKeyEnter = () => {
-    setIsLoading(true);
     setShowSearchCard(false);
     getInvoicesSearchList('keyEnter');
-    // buildData()
   };
+
+  useEffect(() => {
+    setPaymentAggregationGroupLoading({
+      error: '',
+      loading: true,
+    });
+    setTimeout(() => {
+      getPaymentAggregationResultsFromServer();
+    }, 200);
+  }, [appliedFilters]);
 
   useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem
@@ -691,8 +339,22 @@ const SalesInvoiceScreen: React.FC = () => {
 
   const navigateDetailPage = (id: string) => {
     const inviteId = listData?.find((x) => x.id === id)?.inviteId ?? '';
-    navigate(`/admin/payments/invoices/details?id=${id}&inviteId=${inviteId}`);
+    loggedInUserType === 'distributor'
+      ? navigate(
+          CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_VIEW_DETAILS.method(
+            id,
+            inviteId,
+            selectedPrincipalName
+          )
+        )
+      : navigate(
+          CFA_COMMERCE_ROUTES_VARIABLES.INVOICE_VIEW_DETAILS(id, inviteId)
+        );
   };
+
+  const additionalColumns = Object.keys(columnConfig)
+    .filter((key) => columnConfig[key].isAdditional)
+    .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   return (
     <LinearGradient
@@ -708,7 +370,10 @@ const SalesInvoiceScreen: React.FC = () => {
       <View
         style={[
           styles.summaryCard,
-          { marginTop: loggedInUserType !== 'distributor' ? 8 : 0 },
+          {
+            marginTop: loggedInUserType !== 'distributor' ? 8 : 0,
+            marginBottom: 8,
+          },
         ]}
       >
         <Text
@@ -721,11 +386,7 @@ const SalesInvoiceScreen: React.FC = () => {
         >
           Invoices
         </Text>
-        <SummaryCardGroup
-          getSelectedStatusId={(selectedStatusId) => {
-            setSelectedStatusId(selectedStatusId);
-          }}
-          selectedStatusId={selectedStatusId}
+        <InvoiceSummaryCardGroup
           LoadingStatus={paymentAggregationGroupLoading}
           SummaryCards={summaryCardGroupData}
         />
@@ -739,12 +400,11 @@ const SalesInvoiceScreen: React.FC = () => {
         end={{ y: 1.0, x: 0.0 }}
         style={{
           height: '100%',
-          margin: 10,
-          marginTop: 8,
+          marginHorizontal: 10,
           borderRadius: 4,
         }}
       >
-        <View style={{ height: '8%' }}>
+        <View style={{ height: '7%', marginTop: 7 }}>
           <CustomHeader
             left={['heading']}
             right={[
@@ -785,6 +445,17 @@ const SalesInvoiceScreen: React.FC = () => {
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by customer name, Invoice Number',
             }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                dispatch(
+                  updateColumnToggleState({
+                    key: 'invoices',
+                    toggleColumn: val.key,
+                  })
+                );
+              },
+            }}
           />
         </View>
         <AppliedSmartFilterView />
@@ -800,7 +471,6 @@ const SalesInvoiceScreen: React.FC = () => {
             }}
           >
             <InvoicesList
-              sellerId={sellerId}
               invoicesList={listData ?? []}
               columnConfig={columnConfig}
               sortDirection={sortDirection}
@@ -814,17 +484,12 @@ const SalesInvoiceScreen: React.FC = () => {
             />
           </View>
         ) : (
-          <EmptyStateView
-            link={SVGS.WarningSymbol}
-            title={'At the moment, there are no invoices.'}
+          <EmptyView
+            image={SVGS.NoSchemeIcon}
+            header={'No invoices available.'}
+            subHeader={''}
           />
         )}
-        {/* <UploadInvoicesFloatingNav
-          navigationToImports={navigateToInvoiceImports}
-          handlePaymentInvoiceUpload={handlePaymentInvoiceUpload}
-          navigateToInvoiceHelpSection={navigateToInvoiceHelpSection}
-        /> */}
-
         {selectedInvoiceIds?.length > 0 && (
           <CustomFooter
             left={
@@ -866,31 +531,7 @@ const SalesInvoiceScreen: React.FC = () => {
                 isLoading={loaders?.pdf}
               />
             }
-          />
-        )}
-
-        {showModal && (
-          <ShareModal
-            customerDetails={customerDetails}
-            setCommunicationType={setCommunicationType}
-            communicationType={communicationType}
-            getCommunicationMessageData={getCommunicationMessageData}
-            handleShareClick={handleShareClick}
-            showShareModal={showModal}
-            setShowShareModal={setShowModal}
-            isShare={isShare}
-            subjectText={subjectText}
-            bodyText={bodyText}
-            isLoading={isLoading}
-            setShowAddNumberModal={setShowAddNumberModal}
-          />
-        )}
-        {showAddNumberModal && (
-          <ProvideContactModal
-            showModal={showAddNumberModal}
-            setShowModal={setShowAddNumberModal}
-            handleShareClick={handleShareClick}
-            customerData={customerDetails}
+            top={'80%'}
           />
         )}
       </LinearGradient>
@@ -1040,4 +681,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-export default SalesInvoiceScreen;
+export default InvoicesScreen;

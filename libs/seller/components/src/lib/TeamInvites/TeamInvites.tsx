@@ -8,6 +8,7 @@ import {
   useAppSelector,
   useLazyFilterTeamMembersListQuery,
   getWorkspaceId,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { TeamInvitesHeader } from './TeamInvitesHeader';
 import { TeamInvitesList } from './TeamInviteList';
@@ -30,6 +31,10 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+
+  const inviteId = useAppSelector(getUserData)?.inviteId;
+
+  console.log('user', inviteId);
 
   const fetchTeams = () => {
     fetchTeamMembers({ workspaceId });
@@ -62,6 +67,20 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const teamsList = isSearchEnter
     ? filteredTeamMember
     : teamMembersResponse?.data;
+
+  const getSortedList = () => {
+    const teamOwner = teamsList?.find((x) => x?.inviteType === 'teamowner');
+    const filteredList = teamsList?.filter(
+      (x) => x?.inviteType !== 'teamowner'
+    );
+    if (teamOwner?.id === inviteId) {
+      return teamsList?.length > 0 ? [teamOwner, ...filteredList] : [];
+    } else {
+      const user = teamsList?.find((x) => x?.id === inviteId);
+      const remainingList = filteredList?.filter((x) => x.id !== inviteId);
+      return teamsList?.length > 0 ? [teamOwner, user, ...remainingList] : [];
+    }
+  };
 
   return (
     <LinearGradient
@@ -141,7 +160,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
             ) : (
               <View style={{ height: '80vh' }}>
                 <TeamInvitesList
-                  teamInvitesList={teamsList ?? []}
+                  teamInvitesList={getSortedList() ?? []}
                   columnConfig={columnConfig}
                   fetchTeams={fetchTeams}
                 />

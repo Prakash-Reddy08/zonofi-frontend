@@ -1,22 +1,18 @@
 /* eslint-disable-next-line */
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
-  useAppSelector,
   useLazyGetInvoiceDetailsQuery,
   useLazyGetCustomerInviteDetailsQuery,
-  useLazyDownloadInvoiceDetailsQuery,
-  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
   LoadingSpinner,
   ThemeContext,
 } from '@zonofi/shared';
-import _ from 'lodash';
 import { getStatus } from './InvoicesList';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import Drawer from 'react-modern-drawer';
-import { StyleSheet, View, Text, Modal, Image } from 'react-native';
+import { StyleSheet, View, Text, Modal } from 'react-native';
 import InvoiceDetails from './invoiceDetails';
 
 export interface Loaders  {
@@ -50,11 +46,10 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
   const [getPaymentInvoiceById, response ] = useLazyGetInvoiceDetailsQuery();
   const [getInviteDetails, inviteResponse] = useLazyGetCustomerInviteDetailsQuery();
   const [isHovered, setIsHovered] = useState(false);
-  const workspaceId =  useAppSelector(getWorkspaceId)
 
   React.useEffect(() => {
     if (selectedId?.length > 0) {
-      getPaymentInvoiceById({workspaceId, inviteId: selectedId})
+      getPaymentInvoiceById({workspaceId: sellerId, inviteId: selectedId})
       getInviteDetails({inviteId})
     }
   },[selectedId])
@@ -115,8 +110,6 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
                     </Text>
                     {getStatus(response?.data?.invoiceStatus, theme)}
                   </Text>
-     
-
                 {isHovered ? (
                   <img
                     src={SVGS.HoverActive}
@@ -134,7 +127,6 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
                 )}
               </View>
             </View>
-
         )}
         <View
           style={[

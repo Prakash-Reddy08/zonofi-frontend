@@ -27,7 +27,13 @@ export interface Invoice {
   invoiceDate: string;
   dueDate: string;
   invoiceAmount: number;
+  invoiceAmountWithAdjustment: number;
+  invoiceAmountBase: number;
+  LRNumber: string;
+  LRDate: null | string;
+  lines: InvoiceLine[];
   paidAmount: number;
+  taxApplied: number;
   irn: string;
   customerName: string;
   docType: string;
@@ -45,6 +51,9 @@ export interface Invoice {
   locationId?: string;
   payments: InvPayment[];
   paymentDate?: string;
+  outStandingAmount: number;
+  refOrderNumber: string[];
+  erpOrderNmber?: string;
 }
 
 export interface CustomersEntity {
@@ -347,6 +356,43 @@ export interface InvPayment {
   upiId: string;
   instrumentDate: string;
   instrumentNumber: string;
+}
+
+const nfnjd = {
+            "lineDiscount": 0,
+            "batchId": "",
+            "PTR": 10000,
+            "PTS": 9000,
+            "MRP": 95046,
+            "name": "CREON 40000  CAPSULES 10'S",
+            "skuCode": "2030000491",
+            "refOrderNumber": "MANKD-4557",
+            "trackPONumber": "0509202306",
+            "taxApplied": 31.14
+}
+
+export interface InvoiceLine {
+  erpOrderNumber: string;
+  refOrderNumber: string;
+  trackPONumber: string;
+  sku: string;
+  invoicedQuantity: number;
+  freeQuantity: null | number;
+  listPriceWithTax: number;
+  lineTotalWithTax: number;
+  SGSTAmount: number;
+  CGSTAmount: number;
+  IGSTAmount: number;
+  lineDiscount: number;
+  batchId: string;
+  name: string;
+  skuCode: string;
+  PTR: number;
+  PTS: number;
+  MRP: number;
+  batchCode: string;
+  batchExpiryDate: string;
+  taxApplied: number;
 }
 
 export interface CommunicationRequest {

@@ -5,6 +5,7 @@ import {
   useLazyGetAllLocationsQuery,
   useUpdateTeamMemberInviteMutation,
   TeamMember,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
 import SelectDropDown from '../Settings/selectDropDown';
@@ -42,7 +43,8 @@ export const CFA: React.FC<CFAProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
-  
+  const inviteId = useAppSelector(getUserData)?.inviteId;
+
   const saveChanges = () => {
     updateTeamMember({
       inviteId: teamMember?.id,
@@ -111,17 +113,22 @@ export const CFA: React.FC<CFAProps> = ({
   return (
     <View style={styles.container}>
       <View style={{ width: '100%' }}>
-        <Text
-          style={{
-            fontSize: 16,
-            marginTop: 12,
-            marginBottom: 3,
-            color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-          }}
-        >
-          Select CFA Location
-        </Text>
+        {isUserAllowedToUpdateTeamMember &&
+          inviteId !== teamMember.id &&
+          teamMember.inviteType !== 'teamowner' && (
+            <Text
+              style={{
+                fontSize: 16,
+                marginTop: 12,
+                marginBottom: 3,
+                color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              }}
+            >
+              Select CFA Location
+            </Text>
+          )}
+
         <View
           style={[
             styles.border,
@@ -198,23 +205,24 @@ export const CFA: React.FC<CFAProps> = ({
           )}
         </View>
       </View>
-      {isUserAllowedToUpdateTeamMember && (
-        <View style={styles.button}>
-        <Button
-          variant={'gradient'}
-          text={isEdit ? 'Save Changes' : 'Assign CFA'}
-          onPress={() => {
-            !isEdit ? setIsEdit(true) : saveChanges();
-          }}
-          gradientColors={Object.values(theme.gradientButton)}
-          textStyle={[
-            styles.buttonText,
-            { fontFamily: theme.fontConfig.regular.fontFamily },
-          ]}
-        />
-      </View>
-      )}
-      
+      {isUserAllowedToUpdateTeamMember &&
+        inviteId !== teamMember.id &&
+        teamMember.inviteType !== 'teamowner' && (
+          <View style={styles.button}>
+            <Button
+              variant={'gradient'}
+              text={isEdit ? 'Save Changes' : 'Assign CFA'}
+              onPress={() => {
+                !isEdit ? setIsEdit(true) : saveChanges();
+              }}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                styles.buttonText,
+                { fontFamily: theme.fontConfig.regular.fontFamily },
+              ]}
+            />
+          </View>
+        )}
     </View>
   );
 };

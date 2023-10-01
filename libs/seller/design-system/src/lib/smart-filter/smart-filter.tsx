@@ -123,16 +123,41 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.invoiceStatus,
                 inputItems: [
-                  { id: 'PD', value: 'Paid', selected: false, eitherOr: true},
-                  { id: 'P', value: 'Pending', selected: false, eitherOr: true},
-                  { id: 'PP', value: 'Partially paid', selected: false, eitherOr: true},
-                  { id: 'C', value: 'Cancelled', selected: false, eitherOr: true},
-                  { id: 'OD', value: 'Over due', selected: false, eitherOr: true},
-                  { id: 'UD', value: 'Un Paid', selected: false, eitherOr: true},
+                  { id: 'PD', value: 'Paid', selected: false, eitherOr: true },
+                  {
+                    id: 'P',
+                    value: 'Pending',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'PP',
+                    value: 'Partially paid',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'C',
+                    value: 'Cancelled',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'OD',
+                    value: 'Over due',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'UD',
+                    value: 'Un Paid',
+                    selected: false,
+                    eitherOr: true,
+                  },
                 ],
               })
             );
-            break;    
+            break;
           case ListInputItemOptions.activeStatus:
             salesPage &&
               dispatch(
@@ -757,6 +782,13 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               variant="gradient"
               gradientColors={Object.values(theme.gradientFilter)}
               text={'Apply Filter'}
+              style={styles.button}
+              textStyle={[
+                styles.buttonText,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                },
+              ]}
               onPress={() => {
                 dispatch(updateAppliedFilters());
                 ref?.current?.close();
@@ -833,5 +865,16 @@ const styles = StyleSheet.create({
   listStyle: {
     maxHeight: 125,
     flexWrap: 'wrap',
+  },
+  button: {
+    height: 35,
+    borderRadius: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 14,
   },
 });
