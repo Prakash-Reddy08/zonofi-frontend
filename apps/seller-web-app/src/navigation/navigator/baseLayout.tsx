@@ -166,7 +166,7 @@ const RenderAppSidebar = (navigate) => {
                 width: 24,
               }}
             />
-            <Text
+            {/* <Text
               style={[
                 {
                   color: theme.opacity.primary,
@@ -178,7 +178,7 @@ const RenderAppSidebar = (navigate) => {
               ]}
             >
               {name}
-            </Text>
+            </Text> */}
           </View>
         </View>
         {isCfa && currentPath.includes(path) && (
@@ -336,6 +336,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
           <WorkspaceList />
         </View>
       </View>
+
       <View style={{ flex: 1 }}>
         {header && !configSettingsHeader && <PrincipalHeaderNew />}
         {settingsHeader && !configSettingsHeader && <SalesSettingsHeader />}
@@ -356,6 +357,15 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     marginVertical: 8,
     marginLeft: 10,
+    flex: 0.07,
+  },
+  sideBar2: {
+    justifyContent: 'space-between',
+    paddingTop: 20,
+    alignItems: 'center',
+    borderRadius: 4,
+    marginVertical: 8,
+    marginLeft: 0,
     flex: 0.07,
   },
   sideBarBottom: {

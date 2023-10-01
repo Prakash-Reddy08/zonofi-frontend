@@ -36,7 +36,7 @@ import {
   getZonoMoneyRoute,
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import BaseLayout from './baseLayout';
+import BaseLayout from './base-layout/base-layout-new';
 
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import {

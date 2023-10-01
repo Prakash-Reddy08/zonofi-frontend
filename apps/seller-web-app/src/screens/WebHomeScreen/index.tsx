@@ -16,12 +16,20 @@ import {
   useAppSelector,
   useLazyGetCustomerSummaryQuery,
   useLazyGetPrincipalInviteQuery,
+  getSelectedPrincipalAccount,
+  updateSelectedPrincipal,
+  updatePrincipalWorkspaceDetails,
+  getWorkspace,
+  dispatch,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import './style.css';
+import _ from 'lodash';
 
 export const WebHomeScreen = () => {
   const { theme } = useContext(ThemeContext);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
+  const workspace = useAppSelector(getWorkspace);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchCustomerSummary, customerSummaryResponse] =
@@ -31,6 +39,10 @@ export const WebHomeScreen = () => {
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
   const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>(null);
   const [modalActive, setModalActive] = useState(false);
+
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
+
+  const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
 
   // const inviteSuccess = (id: string) => {
   //   const newList = pendingInvites.filter((x) => x.id !== id);
@@ -45,6 +57,33 @@ export const WebHomeScreen = () => {
       principalWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? '',
     });
   }, []);
+
+  React.useEffect(() => {
+    if (!_.isEmpty(linkedWorkspaces) && !selectedLinkedWorkSpace.id) {
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: linkedWorkspaces[0].spaceName,
+          id: linkedWorkspaces[0].id,
+          inviteId: linkedWorkspaces[0].inviteId,
+          principalWorkspaceId: linkedWorkspaces[0].principalWorkspaceId,
+          spaceName: linkedWorkspaces[0].spaceName,
+          workspaceId: linkedWorkspaces[0].clientWorkspaceId,
+          referenceNumber: 0,
+        })
+      );
+      dispatch(
+        updatePrincipalWorkspaceDetails({
+          sellerId: linkedWorkspaces[0].principalWorkspaceId,
+          customerId: linkedWorkspaces[0].clientWorkspaceId,
+          type: '',
+          inviteId: linkedWorkspaces[0].inviteId,
+          id: linkedWorkspaces[0].id,
+          isCfa: isCfa,
+          spaceName: linkedWorkspaces[0].spaceName,
+        })
+      );
+    }
+  }, [workspace?.id]);
 
   useEffect(() => {
     if (

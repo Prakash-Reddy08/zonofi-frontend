@@ -1,0 +1,244 @@
+/* eslint-disable react/jsx-no-useless-fragment */
+import { transformOrigin } from '@shopify/react-native-skia';
+import {
+  CustomAvatar,
+  ProtectedTouchableOpacity,
+  Tooltip,
+} from '@zonofi/seller-components';
+import {
+  clearAppliedFilter,
+  clearSession,
+  dispatch,
+  getAllWorkspaces,
+  getCurrentWorkspaceId,
+  getUserData,
+  removeEvents,
+  selectWorkspace,
+  updateSearchActive,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { imageTitle, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
+import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { useNavigate } from 'react-router-dom';
+import { sideBarLeft } from './sidebar-left-list/sidebar-left';
+
+type Props = {};
+
+const WorkspaceList = () => {
+  const workspaces = getAllWorkspaces();
+  const workspaceId = getCurrentWorkspaceId();
+  const user = useAppSelector(getUserData);
+  return (
+    <>
+      {workspaces?.map((workspace, key) => {
+        return (
+          <TouchableOpacity
+            key={key}
+            style={{
+              justifyContent: 'center',
+              marginTop: 15,
+            }}
+            onPress={() => {
+              dispatch(selectWorkspace(workspace));
+              dispatch(clearSession());
+              dispatch(removeEvents());
+            }}
+          >
+            <CustomAvatar
+              style={{
+                opacity: workspaceId === workspace.id ? 1 : 0.5,
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+              userName={user.firstName}
+              source={workspace?.profilePic ?? ''}
+              skipDownload={true}
+              title={imageTitle(user.firstName, 1)}
+              titleStyle={{
+                fontSize: 28,
+                alignSelf: 'center',
+                fontFamily: 'Fira Sans, sans-serif',
+                fontWeight: '900',
+              }}
+            />
+          </TouchableOpacity>
+        );
+      })}
+    </>
+  );
+};
+
+const SideBarLeft = (props: Props) => {
+  const { theme } = useContext(ThemeContext);
+  const loggedInUser = useGetLoggedInUserType();
+  const navigate = useNavigate();
+
+  const renderAppSideBar = () => {
+    const sideBarList = sideBarLeft(loggedInUser);
+
+    const handleSideBarEntityClick = (prop) => {
+      if (!prop.disable) {
+        navigate(prop.path);
+      }
+      dispatch(clearAppliedFilter());
+      dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
+    };
+
+    const renderSideBarButton = (
+      displayText: string,
+      icon: string,
+      iconHighlightPaths: Array<string>,
+      key: number
+    ) => {
+      const isHighlighted = key === 1 ?? true;
+
+      return (
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'row',
+            flex: 1,
+          }}
+        >
+          <View
+            style={[
+              {
+                width: 65,
+                backgroundColor: isHighlighted
+                  ? theme.sideBar.background2
+                  : 'transparent',
+                // backgroundColor:
+                //   currentPath.includes(path) ||
+                //   currentPath.includes(sideHighlightPathKey)
+                //     ? theme.sideBar.foreground
+                //     : 'transparent',
+                justifyContent: 'center',
+                alignItems: 'center',
+                paddingVertical: 8,
+              },
+              { borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
+            ]}
+          >
+            <View>
+              <Image
+                source={{ uri: icon }}
+                style={{
+                  alignSelf: 'center',
+                  padding: 3,
+                  height: 24,
+                  width: 24,
+                }}
+              />
+              <Text
+                // id={`sidebarDisplayText${key}`}
+                style={{
+                  color: theme.opacity.primary,
+                  textAlign: 'center',
+                  // transform: 'rotate(-90deg)',
+                  fontSize: 10,
+                  ...theme.fontConfig.bold,
+                  // paddingRight: 20,
+                }}
+                // style={[
+                //   {
+                //     color: theme.opacity.primary,
+                //     textAlign: 'center',
+
+                //     transform: [{ rotate: '-90deg' }],
+                //   },
+                //   { fontSize: 10, ...theme.fontConfig.bold },
+                // ]}
+              >
+                {displayText}
+              </Text>
+            </View>
+          </View>
+          {/* {isCfa && currentPath.includes(path) && (
+          <View
+            style={{
+              width: 4,
+              backgroundColor: colors.royalOrange.color,
+              height: '100%',
+            }}
+          />
+        )} */}
+        </View>
+      );
+    };
+
+    return sideBarList.map((prop, key) => {
+      return (
+        <>
+          <ProtectedTouchableOpacity
+            key={key}
+            style={{ marginHorizontal: 0, marginTop: 8 }}
+            onPress={() => handleSideBarEntityClick(prop)}
+            children={renderSideBarButton(
+              prop.displayText,
+              prop.icon,
+              prop.iconHighlightPaths,
+              key
+            )}
+            // permissions={prop.permissions}
+          ></ProtectedTouchableOpacity>
+        </>
+      );
+    });
+  };
+
+  return (
+    <View
+      style={[
+        styles.sideBar,
+        {
+          backgroundColor: theme.sideBar.background,
+          minWidth: 65,
+          maxWidth: 65,
+        },
+      ]}
+    >
+      <ScrollView
+        style={{ height: '75%' }}
+        showsVerticalScrollIndicator={false}
+      >
+        {renderAppSideBar()}
+      </ScrollView>
+
+      <View style={styles.sideBarBottom}>
+        <Tooltip disabled={false} />
+
+        <WorkspaceList />
+      </View>
+    </View>
+  );
+};
+
+export default SideBarLeft;
+
+const styles = StyleSheet.create({
+  sideBar: {
+    justifyContent: 'space-between',
+    paddingTop: 20,
+    alignItems: 'center',
+    borderTopLeftRadius: 4,
+    borderBottomLeftRadius: 4,
+    marginVertical: 8,
+    marginLeft: 10,
+    flex: 0.07,
+  },
+  sideBarBottom: {
+    justifyContent: 'flex-end',
+    marginBottom: 15,
+    alignItems: 'center',
+    height: '25%',
+  },
+});

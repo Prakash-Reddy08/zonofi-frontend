@@ -1,0 +1,164 @@
+import { CustomAvatar } from '@zonofi/seller-components';
+import {
+  getLinkedWorkspaces,
+  getSelectedPrincipalAccount,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { imageTitle, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import Icon from 'react-native-easy-icon';
+import './styles.css';
+import Popup from 'reactjs-popup';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+
+type Props = {};
+
+const PrincipalSelectionDropDownButton = (props: Props) => {
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
+  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
+
+  const { theme } = useContext(ThemeContext);
+
+  const popupTriggerContent = (
+    <div>
+      <div
+        className="principalDropdownButton"
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexDirection: 'row',
+          flex: 1,
+        }}
+      >
+        <div
+          style={{
+            width: 65,
+            justifyContent: 'center',
+            alignItems: 'center',
+            paddingTop: 8,
+            paddingBottom: 8,
+            display: 'flex',
+            flexDirection: 'row',
+          }}
+        >
+          <CustomAvatar
+            style={styles.avatar}
+            userName={selectedLinkedWorkSpace?.customerName}
+            source={''}
+            title={imageTitle(selectedLinkedWorkSpace?.customerName, 1)}
+          />
+          <Icon type="antdesign" color={'#fff'} size={10} name="right" />
+        </div>
+      </div>
+    </div>
+  );
+
+  const popupContent = (
+    <ScrollView
+      style={{
+        maxHeight: 300,
+        width: 202,
+        shadowColor: '#000000',
+        shadowOpacity: 0.2,
+        shadowRadius: 6,
+        shadowOffset: { height: 5, width: 5 },
+        // position: 'absolute',
+        backgroundColor: theme.header.primary,
+        borderColor: '#C9CCD680',
+        borderWidth: 1,
+        borderRadius: 4,
+        paddingTop: 8,
+      }}
+    >
+      {linkedWorkspaces?.map((el) => {
+        return (
+          <TouchableOpacity
+            key={el?.id}
+            style={[
+              styles.dropDownListStyle,
+              {
+                backgroundColor:
+                  selectedLinkedWorkSpace?.id === el.id && '#4481B41F',
+              },
+            ]}
+            onPress={() => {
+              // setShow(!show);
+              // // app navigator component is handling principal updation based on url
+              // navigateTo(
+              //   location.pathname.replace(
+              //     selectedLinkedWorkSpace.spaceName,
+              //     el.spaceName
+              //   )
+              // );
+            }}
+          >
+            <View
+              style={[
+                {
+                  // color: theme.text.primary,
+                  flexDirection: 'row',
+                  // width: '89%',
+                  height: 54,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  // gap: 7,
+                },
+              ]}
+            >
+              <CustomAvatar
+                style={styles.avatar}
+                userName={el.spaceName}
+                //@ts-ignore
+                source={el.icon ?? ''}
+                title={imageTitle(el.spaceName, 1)}
+              />
+              <Text
+                numberOfLines={2}
+                style={[
+                  styles.selectedText,
+                  {
+                    width: '75%',
+                    fontSize: 15,
+                    ...theme.fontConfig.bold,
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                  },
+                ]}
+              >
+                {el.spaceName}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        );
+      })}
+    </ScrollView>
+  );
+  return (
+    <div>
+      <Popup
+        arrow={false}
+        position="bottom left"
+        trigger={popupTriggerContent}
+        offsetX={65}
+        offsetY={-54}
+        on="click"
+      >
+        {popupContent}
+      </Popup>
+    </div>
+  );
+};
+
+export default PrincipalSelectionDropDownButton;
+
+const styles = EStyleSheet.create({
+  avatar: {
+    width: 30,
+    height: 30,
+    borderRadius: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 3,
+  },
+});
