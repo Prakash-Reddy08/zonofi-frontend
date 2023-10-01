@@ -236,24 +236,24 @@ const AppNavigator: React.FC = () => {
               <BaseLayout header={true} component={<OrdersAppWebView />} />
             }
           />
-          <Route
+          {/* <Route
             path={ALL_ROUTES.INVOICES_LIST.path}
             element={
               <BaseLayout header={true} component={<SalesInvoicesLayout />} />
             }
-          />
-          <Route
+          /> */}
+          {/* <Route
             path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
             element={
               <BaseLayout header={true} component={<SalesInvoicesLayout />} />
             }
-          />
-          <Route
+          /> */}
+          {/* <Route
             path={ALL_ROUTES.INVOICES_LIST_CFA}
             element={
               <BaseLayout header={false} component={<SalesInvoicesLayout />} />
             }
-          />
+          /> */}
           {/* </Route> */}
         </Routes>
       )}
@@ -319,7 +319,7 @@ function determineShouldHeaderBeRendered(location, loggedInUserType) {
   // FOR DT CASE
   if (loggedInUserType === 'distributor') {
     if (
-      ['orders', 'ledgers', 'schemes', 'products', 'returns'].includes(
+      ['orders', 'ledgers', 'schemes', 'products', 'returns', 'invoices'].includes(
         location.pathname.split('/').slice(-1)[0]
       )
     ) {

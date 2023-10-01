@@ -98,6 +98,7 @@ export const TeamMemberDetailsDrawer: React.FC<
         <Divisions
           divisions={teamMember?.divisions}
           teamMemberId={teamMember?.id}
+          inviteType={teamMember?.inviteType}
           setToastMessage={setToastMessage}
           setToast={setToast}
           closeDrawer={() => {

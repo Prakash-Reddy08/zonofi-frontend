@@ -428,7 +428,28 @@ export type InvoicesColumnKey =
   | 'invoiceAmount'
   | 'amountPaid'
   | 'paymentId'
-  | 'action';
+  | 'action'
+  | 'orderNumber'
+  | 'coNumber';
+
+  export type InvoiceDetailsColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'batchAndExpiryDate'
+  | 'pts'
+  | 'orderedQuantity'
+  | 'invoicedQuantity'
+  | 'schemeSavings'
+  | 'taxAmount'
+  | 'invoicedAmount'
+  | 'orderId'
+  | 'poNo'
+  | 'coNo'
+  | 'mrp'
+  | 'freeQuantity'
+  | 'bouncedQuantity'
+  ; 
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -466,7 +487,8 @@ export type TableKey =
   | 'ledger'
   | 'returnsDraft'
   | 'invoices'
-  | 'divisions';
+  | 'divisions'
+  | 'invoiceDetails';
 
 export type BankAccountColumnKey =
   | 'bankName'

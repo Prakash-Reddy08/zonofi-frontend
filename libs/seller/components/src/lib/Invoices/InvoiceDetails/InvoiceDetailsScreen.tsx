@@ -26,7 +26,7 @@ import {
 import { ThemeContext, downloadPdf } from '@zonofi/shared';
 import { useSearchParams } from 'react-router-dom';
 
-const InvoiceDetailsScreen = () => {
+const InvoicesDetailsScreen = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [getInviteDetails] = useLazyGetCustomerInviteDetailsQuery();
@@ -296,4 +296,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-export default InvoiceDetailsScreen;
+export default InvoicesDetailsScreen;

@@ -33,9 +33,13 @@ export const CFA_COMMERCE_APP_ROUTES = {
   CUSTOMERS_LIST: '/admin/customers',
   DIVISIONS_LIST: '/admin/divisions',
   RETURNS_VIEW_DETAILS: '/admin/returns/:id',
+  INVOICES_LIST: '/admin/invoices',
+  INVOICE_VIEW_DETAILS: '/admin/invoices/details',
 };
 
 export const CFA_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/orders/${id}`,
   RETURNS_VIEW_DETAILS: (id: number) => `/admin/returns/${id}`,
+  INVOICE_VIEW_DETAILS: (id: string, inviteId: string) =>
+    `/admin/invoices/details?id=${id}&inviteId=${inviteId}`,
 };

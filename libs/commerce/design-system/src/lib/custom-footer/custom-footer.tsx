@@ -10,18 +10,20 @@ import {
 export interface CustomFooterProps {
   left: JSX.Element;
   right: JSX.Element;
+  top?: string;
 }
 
-export const CustomFooter: React.FC<CustomFooterProps> = ({ left, right }) => {
+export const CustomFooter: React.FC<CustomFooterProps> = ({ left, right, top }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
     <View
       style={{
-        zIndex: 9999,
+        zIndex: 999999,
         width: wp(91),
         height: hp(7),
         borderRadius: 6,
+        top,
         backgroundColor: theme.feed.background,
         // marginHorizontal: wp(1),
         justifyContent: 'space-between',

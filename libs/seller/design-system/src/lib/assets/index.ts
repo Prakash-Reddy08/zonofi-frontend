@@ -142,6 +142,7 @@ import GSOrders from './svgs/GS_Order.svg';
 import GSProducts from './svgs/GS_Product.svg';
 import GSReturns from './svgs/GS_Return.svg';
 import GSSchemes from './svgs/GS_Schemes.svg';
+import InfoIcon from './svgs/infoIcon.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -280,6 +281,7 @@ export const Z_SVGS = {
   FilterNew: FilterNew,
   SearchNew: SearchNew,
   DownloadNew: DownloadNew,
+  InfoIcon: InfoIcon,
   CloseIcon: CloseIcon,
   GSLedger: GSLedger,
   GSManagement: GSManagement,

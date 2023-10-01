@@ -15,7 +15,7 @@ export const cfaTeamInvitesConfig: Record<CFATeamInvitesColumnKey, ColumnConfig>
     isComponent: true
   },
   status: {
-    name: 'Status',
+    name: 'Invite Status',
     isComponent: true
   }
 };
