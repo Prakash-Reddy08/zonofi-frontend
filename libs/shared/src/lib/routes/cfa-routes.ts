@@ -39,7 +39,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
 
 export const CFA_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/orders/${id}`,
-  RETURNS_VIEW_DETAILS: (id: number) => `/admin/returns${id}`,
+  RETURNS_VIEW_DETAILS: (id: number) => `/admin/returns/${id}`,
   INVOICE_VIEW_DETAILS: (id: string, inviteId: string) =>
     `/admin/invoices/details?id=${id}&inviteId=${inviteId}`,
 };
