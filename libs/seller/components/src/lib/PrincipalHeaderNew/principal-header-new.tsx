@@ -80,7 +80,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     navigate(path);
     clearAllFilters();
   };
-  
+
   const PrincipalTab = ({
     onPress,
     selected,
@@ -212,7 +212,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
             isLoading={response?.isFetching}
           />
         )}
-        
+
         {loggedInUserType === 'principal' && (
           <Popup
             ref={ref}

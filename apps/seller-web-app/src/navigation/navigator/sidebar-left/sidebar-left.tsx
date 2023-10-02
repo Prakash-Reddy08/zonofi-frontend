@@ -11,6 +11,7 @@ import {
   dispatch,
   getAllWorkspaces,
   getCurrentWorkspaceId,
+  getSelectedPrincipalAccount,
   getUserData,
   removeEvents,
   selectWorkspace,
@@ -23,10 +24,19 @@ import { imageTitle, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { sideBarLeft } from './sidebar-left-list/sidebar-left';
 
 type Props = {};
+
+interface SideBarButtonProps {
+  displayText: string;
+  icon: string;
+  iconHighlightPaths: string[];
+  key: number;
+  path?: any;
+  dynamicIconHighlightPaths?: any;
+}
 
 const WorkspaceList = () => {
   const workspaces = getAllWorkspaces();
@@ -79,6 +89,10 @@ const SideBarLeft = (props: Props) => {
   const { theme } = useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
+  const location = useLocation();
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
 
   const renderAppSideBar = () => {
     const sideBarList = sideBarLeft(loggedInUser);
@@ -92,13 +106,30 @@ const SideBarLeft = (props: Props) => {
       dispatch(updateSearchActive(false));
     };
 
-    const renderSideBarButton = (
-      displayText: string,
-      icon: string,
-      iconHighlightPaths: Array<string>,
-      key: number
-    ) => {
-      const isHighlighted = key === 1 ?? true;
+    const renderSideBarButton = ({
+      displayText,
+      icon,
+      iconHighlightPaths,
+      key,
+      path,
+      dynamicIconHighlightPaths,
+    }: SideBarButtonProps) => {
+      let isHighlighted = false;
+
+      if (
+        iconHighlightPaths &&
+        iconHighlightPaths.includes(location.pathname)
+      ) {
+        isHighlighted = true;
+      }
+
+      if (dynamicIconHighlightPaths) {
+        const highlightedPathList = dynamicIconHighlightPaths.map((item) =>
+          item(selectedPrincipalName)
+        );
+        if (highlightedPathList.includes(location.pathname))
+          isHighlighted = true;
+      }
 
       return (
         <View
@@ -182,12 +213,14 @@ const SideBarLeft = (props: Props) => {
             key={key}
             style={{ marginHorizontal: 0, marginTop: 8 }}
             onPress={() => handleSideBarEntityClick(prop)}
-            children={renderSideBarButton(
-              prop.displayText,
-              prop.icon,
-              prop.iconHighlightPaths,
-              key
-            )}
+            children={renderSideBarButton({
+              displayText: prop.displayText,
+              icon: prop.icon,
+              iconHighlightPaths: prop.iconHighlightPaths,
+              key,
+              path: prop.path,
+              dynamicIconHighlightPaths: prop.dynamicIconHighlightPaths,
+            })}
             // permissions={prop.permissions}
           ></ProtectedTouchableOpacity>
         </>

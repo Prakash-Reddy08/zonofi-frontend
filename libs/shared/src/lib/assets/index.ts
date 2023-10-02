@@ -12,6 +12,7 @@ import sidebarNotificationIcon from './svgs/sidebar-notification-icon.svg';
 import sidebarPaymentsIcon from './svgs/sidebar-payments-icon.svg';
 import sidebarTeamIcon from './svgs/sidebar-team-icon.svg';
 import sidebarAppsAndConcentIcon from './svgs/sidebar-apps-and-content-icon.svg';
+import sidebarReturnsIcon from './svgs/sidebar-returns-icon.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -28,4 +29,5 @@ export const SHARED_SVGS = {
   sidebarPaymentsIcon,
   sidebarTeamIcon,
   sidebarAppsAndConcentIcon,
+  sidebarReturnsIcon,
 };

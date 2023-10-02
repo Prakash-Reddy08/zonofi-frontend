@@ -11,12 +11,16 @@ import Icon from 'react-native-easy-icon';
 import './styles.css';
 import Popup from 'reactjs-popup';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 type Props = {};
 
 const PrincipalSelectionDropDownButton = (props: Props) => {
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
+
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const { theme } = useContext(ThemeContext);
 
@@ -29,6 +33,7 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
           justifyContent: 'center',
           flexDirection: 'row',
           flex: 1,
+          marginLeft: 3,
         }}
       >
         <div
@@ -68,7 +73,7 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
         borderColor: '#C9CCD680',
         borderWidth: 1,
         borderRadius: 4,
-        paddingTop: 8,
+        paddingTop: 6,
       }}
     >
       {linkedWorkspaces?.map((el) => {
@@ -85,12 +90,12 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
             onPress={() => {
               // setShow(!show);
               // // app navigator component is handling principal updation based on url
-              // navigateTo(
-              //   location.pathname.replace(
-              //     selectedLinkedWorkSpace.spaceName,
-              //     el.spaceName
-              //   )
-              // );
+              navigate(
+                location.pathname.replace(
+                  selectedLinkedWorkSpace.spaceName,
+                  el.spaceName
+                )
+              );
             }}
           >
             <View
@@ -99,7 +104,7 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
                   // color: theme.text.primary,
                   flexDirection: 'row',
                   // width: '89%',
-                  height: 54,
+                  height: 46,
                   justifyContent: 'center',
                   alignItems: 'center',
                   // gap: 7,
@@ -140,9 +145,10 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
         arrow={false}
         position="bottom left"
         trigger={popupTriggerContent}
-        offsetX={65}
+        offsetX={68}
         offsetY={-54}
-        on="click"
+        on={['hover', 'click']}
+        closeOnDocumentClick
       >
         {popupContent}
       </Popup>

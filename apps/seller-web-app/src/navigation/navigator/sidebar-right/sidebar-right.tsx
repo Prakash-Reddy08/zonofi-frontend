@@ -3,8 +3,10 @@ import { ProtectedTouchableOpacity } from '@zonofi/seller-components';
 import {
   clearAppliedFilter,
   dispatch,
+  getSelectedPrincipalAccount,
   updateSearchActive,
   updateSearchKey,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { colors, ThemeContext } from '@zonofi/shared';
@@ -12,8 +14,11 @@ import React, { useContext } from 'react';
 import { Image, StyleSheet, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { SvgUri } from 'react-native-svg';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
+import { sideBarLeft } from '../sidebar-left/sidebar-left-list/sidebar-left';
 import PrincipalSelectionDropDownButton from './sidebar-right-map/principal-selection-deopdown-button/principal-selection-dropdown-button';
+import { SidebarRightItem } from './sidebar-right-map/sidebar-right-customer-map';
 import { sidebarRightMap } from './sidebar-right-map/sidebar-right-map';
 
 type Props = {};
@@ -22,27 +27,51 @@ const SidebarRight = (props: Props) => {
   const { theme } = useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
+  const location = useLocation();
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
+  const selectedSidebarKey = useGetSelectedSidebarKey();
 
   const renderAppSideBar = () => {
     const list = sidebarRightMap(loggedInUser);
-    const sideBarList = list.principals;
+
+    const sideBarList = list[selectedSidebarKey];
 
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable) {
         navigate(prop.path);
+      }
+      if (prop.pathMethod) {
+        navigate(prop.pathMethod(selectedPrincipalName));
       }
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
     };
 
-    const renderSideBarButton = (
-      displayText: string,
-      Icon: string,
-      iconHighlightPaths: Array<string>,
-      key: number
-    ) => {
-      const isHighlighted = key === 3 ?? true;
+    const renderSideBarButton = (sidebarData: SidebarRightItem) => {
+      let isHighlighted = false;
+      const currentPath = location.pathname;
+
+      const { icon, path, pathMethod, displayText } = sidebarData;
+      if (
+        pathMethod &&
+        currentPath.includes(pathMethod(selectedPrincipalName))
+      ) {
+        isHighlighted = true;
+      }
+
+      if (path && currentPath.includes(path)) {
+        isHighlighted = true;
+      }
+
+      console.log(
+        isHighlighted,
+        sidebarData,
+        currentPath.includes(path),
+        'this is a test'
+      );
 
       return (
         <View
@@ -74,7 +103,7 @@ const SidebarRight = (props: Props) => {
           >
             <View>
               <Image
-                source={{ uri: Icon }}
+                source={{ uri: icon }}
                 style={{
                   alignSelf: 'center',
                   padding: 3,
@@ -113,9 +142,10 @@ const SidebarRight = (props: Props) => {
         </View>
       );
     };
-    const isPrincipalsSelected = true;
 
-    return sideBarList.map((prop, key) => {
+    const isPrincipalsSelected = selectedSidebarKey === 'principals';
+
+    return sideBarList?.map((prop, key) => {
       return (
         <>
           {isPrincipalsSelected && key === 0 && (
@@ -125,12 +155,7 @@ const SidebarRight = (props: Props) => {
             key={key}
             style={{ marginHorizontal: 0, marginTop: 8 }}
             onPress={() => handleSideBarEntityClick(prop)}
-            children={renderSideBarButton(
-              prop.displayText,
-              prop.icon,
-              prop.iconHighlightPaths,
-              key
-            )}
+            children={renderSideBarButton(prop)}
             // permissions={prop.permissions}
           ></ProtectedTouchableOpacity>
         </>

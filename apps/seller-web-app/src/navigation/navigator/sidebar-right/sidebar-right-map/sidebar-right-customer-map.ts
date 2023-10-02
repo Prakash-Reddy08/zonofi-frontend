@@ -2,13 +2,14 @@ import { SVGS } from '@zonofi/seller-components';
 import {
   ALL_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  getZonoMoneyRoute,
   PERMISSIONS_LIST,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
 
-interface SidebarRightItem {
-  pathMethod?: string;
+export interface SidebarRightItem {
+  pathMethod?: any;
   path?: string;
   permissions: string[];
   displayText: string;
@@ -43,7 +44,7 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     pathMethod: CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method,
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.permissions,
     displayText: 'Returns',
-    icon: SVGS.OrdersTabIcon,
+    icon: SHARED_SVGS.sidebarReturnsIcon,
   },
   {
     pathMethod: ALL_ROUTES.INVOICES_LIST_COMMERCE.method,
@@ -67,6 +68,10 @@ export const sidebarRightCustomerMap: SidebarRightMap = {
       displayText: 'Payments',
       permissions: [],
       icon: SVGS.PaymentsNavIcon,
+      path: getZonoMoneyRoute(
+        ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+        ALL_ROUTES.DAYBOOK_DETAILS.path
+      ),
     },
     {
       displayText: 'Reports',
@@ -80,36 +85,43 @@ export const sidebarRightCustomerMap: SidebarRightMap = {
       displayText: 'Account',
       permissions: [],
       icon: SHARED_SVGS.sidebarMyAccountIcon,
+      path: ALL_ROUTES.FIRM_DETAILS.path,
     },
     {
       displayText: 'Team',
       permissions: [],
       icon: SHARED_SVGS.sidebarTeamIcon,
+      path: ALL_ROUTES.TEAM_INVITES_LIST.path,
     },
     {
       displayText: 'GST Portal',
       permissions: [],
       icon: SHARED_SVGS.sidebarGstPortalIcon,
+      path: ALL_ROUTES.CREDENTIALS.path,
     },
     {
       displayText: 'Payments',
       permissions: [],
       icon: SHARED_SVGS.sidebarPaymentsIcon,
+      path: ALL_ROUTES.PAYMENTS.path,
     },
     {
       displayText: 'Notification',
       permissions: [],
       icon: SHARED_SVGS.sidebarNotificationIcon,
+      path: ALL_ROUTES.NOTIFICATIONS.path,
     },
     {
       displayText: 'Apps & Concent',
       permissions: [],
       icon: SHARED_SVGS.sidebarAppsAndConcentIcon,
+      path: ALL_ROUTES.CONFIGURATIONS.path,
     },
     {
       displayText: 'Import History',
       permissions: [],
-      icon: SHARED_SVGS.sidebarMyAccountIcon,
+      icon: SHARED_SVGS.sidebarImportIcon,
+      path: ALL_ROUTES.IMPORTS.path,
     },
   ],
 };
