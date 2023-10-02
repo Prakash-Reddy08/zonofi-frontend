@@ -1,22 +1,16 @@
-import { Strings, ThemeContext } from "@zonofi/shared";
-import React, { MutableRefObject, useContext } from "react";
-import {
-  Text,
-  TouchableOpacity,
-  View,
-  StyleSheet,
-  FlatList,
-} from "react-native";
-import { PNGS, SVGS } from "../../Assets";
-import { useLinkTo } from "@react-navigation/native";
-import StepIndicatorComponent from "../OrderStatusSteps/StepIndicatorComponent";
-import { Divider } from "react-native-paper";
+import { Strings, ThemeContext } from '@zonofi/shared';
+import React, { MutableRefObject, useContext } from 'react';
+import { Text, View, StyleSheet } from 'react-native';
+import { PNGS, SVGS } from '../../Assets';
+import { useLinkTo } from '@react-navigation/native';
+import StepIndicatorComponent from '../OrderStatusSteps/StepIndicatorComponent';
+import { Divider } from 'react-native-paper';
 
-export interface DistributorDashboardProps{
-  tourRef: MutableRefObject<any>;
+export interface DistributorDashboardProps {
+  tourRef?: MutableRefObject<any>;
 }
 
-const DistributorDashboard = ({tourRef}:DistributorDashboardProps) => {
+const DistributorDashboard = ({ tourRef }: DistributorDashboardProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -25,33 +19,33 @@ const DistributorDashboard = ({tourRef}:DistributorDashboardProps) => {
   const data = [
     {
       imageName: SVGS.Directory,
-      imageTag: "Ledger",
-      navigation: "ledger",
+      imageTag: 'Ledger',
+      navigation: 'ledger',
     },
     {
       imageName: SVGS.InventoryIcon,
-      imageTag: "Products",
-      navigation: "products",
+      imageTag: 'Products',
+      navigation: 'products',
     },
     {
       imageName: SVGS.SaleIcon,
-      imageTag: "Schemes",
-      navigation: "schemes",
+      imageTag: 'Schemes',
+      navigation: 'schemes',
     },
     {
       imageName: SVGS.InvoiceIcon,
-      imageTag: "Payments",
-      navigation: "checkBook",
+      imageTag: 'Payments',
+      navigation: 'checkBook',
     },
     {
       imageName: SVGS.BillIcon,
-      imageTag: "Orders",
-      navigation: "orders",
+      imageTag: 'Orders',
+      navigation: 'orders',
     },
     {
       imageName: SVGS.CheckList,
-      imageTag: "Claims",
-      navigation: "claims",
+      imageTag: 'Claims',
+      navigation: 'claims',
     },
   ];
 
@@ -68,7 +62,6 @@ const DistributorDashboard = ({tourRef}:DistributorDashboardProps) => {
             borderTopLeftRadius: 8,
             borderTopRightRadius: 8,
           },
-          ,
           styles.header,
         ]}
       >
@@ -110,7 +103,7 @@ const DistributorDashboard = ({tourRef}:DistributorDashboardProps) => {
               backgroundColor: theme.dropDown.background,
               borderBottomLeftRadius: 8,
               borderBottomRightRadius: 8,
-              alignItems: "center",
+              alignItems: 'center',
             },
             styles.StepIndicatorView,
           ]}
@@ -120,10 +113,11 @@ const DistributorDashboard = ({tourRef}:DistributorDashboardProps) => {
             src={PNGS.SearchDirectory}
             height={200}
             style={{ marginRight: 100 }}
+            alt=""
           />
         </View>
       </View>
-      <View
+      {/* <View
         style={[
           styles.header,
           {
@@ -153,15 +147,15 @@ const DistributorDashboard = ({tourRef}:DistributorDashboardProps) => {
             renderItem={({ item }) => {
               return (
                 <TouchableOpacity onPress={() => onPress(item)}>
-                  <View style={{ alignItems: "center" }}>
+                  <View style={{ alignItems: 'center' }}>
                     <View
                       style={{
                         height: 50,
                         width: 50,
                         borderRadius: 25,
-                        backgroundColor: "#4481B426",
-                        alignItems: "center",
-                        justifyContent: "center",
+                        backgroundColor: '#4481B426',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       }}
                     >
                       <img
@@ -185,67 +179,67 @@ const DistributorDashboard = ({tourRef}:DistributorDashboardProps) => {
             }}
           />
         </View>
-      </View>
+      </View> */}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    display: "flex",
-    width: "100%",
-    height:
-      window.innerHeight <= 700
-        ? "96.5%"
-        : window.innerHeight <= 900
-        ? "98%"
-        : "99.5%",
-    paddingTop: 5,
-    marginTop: "45px",
+    display: 'flex',
+    width: '98%',
+    // height:
+    //   window.innerHeight <= 700
+    //     ? '96.5%'
+    //     : window.innerHeight <= 900
+    //     ? '98%'
+    //     : '99.5%',
+    // paddingTop: 5,
+    // marginTop: '45px',
   },
   header: {
-    display: "flex",
-    paddingTop: "15px",
+    display: 'flex',
+    paddingTop: '15px',
     // marginBottom: '0.25vh',
-    paddingBottom: "5px",
-    paddingHorizontal: "10px",
+    paddingBottom: '5px',
+    paddingHorizontal: '10px',
   },
   textView: {
-    display: "flex",
-    alignContent: "center",
+    display: 'flex',
+    alignContent: 'center',
   },
   quickLinks: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-around",
-    width: "100%",
-    paddingVertical: "20px",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    width: '100%',
+    paddingVertical: '20px',
   },
   orderSteps: {
-    display: "flex",
-    paddingBottom: "15px",
-    flexDirection: "row",
+    display: 'flex',
+    paddingBottom: '15px',
+    flexDirection: 'row',
   },
   linkHeaderText: {
-    fontWeight: "bold",
-    paddingTop: "20px",
+    fontWeight: 'bold',
+    paddingTop: '20px',
   },
   StepIndicatorView: {
-    width: "100%",
-    display: "flex",
-    flexDirection: "row",
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'row',
     paddingHorizontal: 10,
     paddingBottom: 10,
   },
-  PlaceOrderText: { fontSize: 12, paddingLeft: "10px", paddingTop: "10px" },
+  PlaceOrderText: { fontSize: 12, paddingLeft: '10px', paddingTop: '10px' },
   placeOrderHeader: {
-    textAlignVertical: "center",
+    textAlignVertical: 'center',
     fontSize: 14,
-    paddingLeft: "10px",
+    paddingLeft: '10px',
   },
   divider: {
-    width: "100%",
-    height: "1.5px",
+    width: '100%',
+    height: '1.5px',
   },
 });
 
