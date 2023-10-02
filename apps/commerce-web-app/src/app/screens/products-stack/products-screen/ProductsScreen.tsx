@@ -493,9 +493,11 @@ export const ProductsScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        <View style={{ paddingVertical: 10, paddingHorizontal: cfaView ? 0 : 20 }}>
+        <View
+          style={{ paddingVertical: 10, paddingHorizontal: cfaView ? 0 : 20 }}
+        >
           <CustomHeader
-            left={['heading', 'tabs']}
+            left={['heading', userType === 'distributor' ? 'tabs' : null]}
             right={headerRight}
             heading={{ text: 'Products' }}
             pagination={{

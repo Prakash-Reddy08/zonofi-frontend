@@ -777,7 +777,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           >
             <SmartFilterAccordion list={accordionList()} />
           </ScrollView>
-          <View style={{ paddingRight: 10 }}>
+          <View
+            style={{
+              paddingTop: 10,
+              justifyContent: 'center',
+            }}
+          >
             <Button
               variant="gradient"
               gradientColors={Object.values(theme.gradientFilter)}
@@ -821,8 +826,7 @@ const styles = StyleSheet.create({
   },
   container: {
     borderRadius: 6,
-    paddingLeft: 10,
-    paddingRight: 5,
+    paddingHorizontal: 10,
     paddingVertical: 15,
     borderWidth: 1,
     minWidth: 443,

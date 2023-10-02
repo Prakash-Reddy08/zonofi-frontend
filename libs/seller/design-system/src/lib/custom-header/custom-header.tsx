@@ -206,8 +206,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: pagination ? (
         <View
           style={[
-            styles.icon,
-            styles.margin,
             {
               backgroundColor: iconViewColor,
               borderColor: iconViewColor,

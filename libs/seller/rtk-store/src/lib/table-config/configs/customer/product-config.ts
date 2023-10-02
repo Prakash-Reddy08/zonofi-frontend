@@ -27,7 +27,7 @@ export const customerProductConfig: Record<
   packSize: { name: 'Pack Size', alignment: 'flex-end' },
   scheme: { name: 'Scheme', isVisible: false },
   addToCart: {
-    name: 'Action',
+    name: '',
     field: 'addToCart',
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
   },
