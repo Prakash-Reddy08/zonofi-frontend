@@ -7,27 +7,31 @@ import { colors } from '../colors/colors';
 /* eslint-disable-next-line */
 export interface cfaCustomersListProps {
   options: { icon: JSX.Element; text: string; action: () => void }[];
+  alignment: string;
 }
 
 export const CfaCustomersListOptions: React.FC<cfaCustomersListProps> = ({
   options,
+  alignment,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
     <Popup
       trigger={
-        <span
-          style={{
-            marginLeft: 'auto',
-            color: '#9295a5',
-            fontSize: 24,
-            cursor: 'pointer',
-          }}
-        >
-          {' '}
-          &#8942;{' '}
-        </span>
+        <div style={{ display: 'flex', paddingRight: 16, justifyContent: alignment }}>
+          <span
+            style={{
+              marginLeft: 'auto',
+              color: '#9295a5',
+              fontSize: 24,
+              cursor: 'pointer',
+            }}
+          >
+            {' '}
+            &#8942;{' '}
+          </span>
+        </div>
       }
       position={['bottom right', 'bottom left', 'bottom center']}
       on={['hover', 'focus']}

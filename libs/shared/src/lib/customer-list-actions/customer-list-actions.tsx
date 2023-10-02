@@ -1,5 +1,5 @@
 import { useLinkTo } from '@react-navigation/native';
-import  React, { useContext } from 'react';
+import React, { useContext } from 'react';
 import { TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
@@ -12,6 +12,7 @@ export interface CustomerListActionsProps {
   fetchCustomerStatus: any;
   setEditGroupModal: any;
   setData: any;
+  alignment: string;
 }
 
 export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
@@ -20,6 +21,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
   fetchCustomerStatus,
   setEditGroupModal,
   setData,
+  alignment,
 }) => {
   const linkTo = useLinkTo();
 
@@ -42,7 +44,8 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
       >
         <TouchableOpacity
           onPress={() =>
-            inviteViaEmail && inviteViaEmail({
+            inviteViaEmail &&
+            inviteViaEmail({
               inviteId,
               senderWorkspaceId,
               reInviteType: 'EMAIL',
@@ -73,7 +76,8 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() =>
-            inviteViaEmail && inviteViaEmail({
+            inviteViaEmail &&
+            inviteViaEmail({
               inviteId,
               senderWorkspaceId,
               reInviteType: 'SMS',
@@ -200,63 +204,105 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
     const inviteId = item?.id;
     const isActive = item?.isActive === 1 ? true : false;
     return (
-      <div>
-        <Popup
-          trigger={
-            <span
-              style={{
-                color: '#9295a5',
-                fontSize: 24,
-                cursor: 'pointer'
-              }}
-            >
-              {' '}
-              &#8942;{' '}
-            </span>
-          }
-          position={['bottom right', 'bottom left', 'bottom center']}
-          on={['hover', 'focus']}
-          closeOnDocumentClick
-          nested
-        >
-          <div
+      <Popup
+        trigger={
+          <span
             style={{
-              backgroundColor: theme.graphs.header,
-              paddingLeft: 15,
-              paddingRight: 15,
-              paddingBottom: 15,
-              paddingTop: 15,
-              borderRadius: 4,
-              width: 188,
+              color: '#9295a5',
+              fontSize: 24,
+              cursor: 'pointer',
             }}
+          >
+            {' '}
+            &#8942;{' '}
+          </span>
+        }
+        position={['bottom right', 'bottom left', 'bottom center']}
+        on={['hover', 'focus']}
+        closeOnDocumentClick
+        nested
+      >
+        <div
+          style={{
+            backgroundColor: theme.graphs.header,
+            paddingLeft: 15,
+            paddingRight: 15,
+            paddingBottom: 15,
+            paddingTop: 15,
+            borderRadius: 4,
+            width: 188,
+          }}
+        >
+          <p
+            style={{
+              fontSize: 12,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              color: '#9295a5',
+              letterSpacing: 1,
+            }}
+          >
+            MORE OPTIONS
+          </p>
+          {item.status === 'N' &&
+            renderInviteOptions(inviteId, senderWorkspaceId)}
+          {item.status === 'P' &&
+            renderReInviteOptions(inviteId, senderWorkspaceId)}
+
+          <TouchableOpacity
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              height: '32px',
+            }}
+            onPress={() =>
+              fetchCustomerStatus &&
+              fetchCustomerStatus({
+                workspaceId: item?.id,
+                isActive: !isActive,
+              })
+            }
           >
             <p
               style={{
-                fontSize: 12,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: '#9295a5',
-                letterSpacing: 1,
+                fontSize: 14,
+                color: theme.text.primary,
+                fontFamily: 'Fira Sans',
+                fontWeight: 'bolder',
               }}
             >
-              MORE OPTIONS
+              {item?.isActive === 1 ? `De-active User` : `Active User`}
             </p>
-            {item.status === 'N' &&
-              renderInviteOptions(inviteId, senderWorkspaceId)}
-            {item.status === 'P' &&
-              renderReInviteOptions(inviteId, senderWorkspaceId)}
+          </TouchableOpacity>
 
+          <TouchableOpacity
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              height: '32px',
+            }}
+            onPress={() => onNavigationToGroup(item)}
+          >
+            <p
+              style={{
+                fontSize: 14,
+                color: theme.text.primary,
+                fontFamily: 'Fira Sans',
+                fontWeight: 'bolder',
+              }}
+            >
+              Assign to a Group
+            </p>
+          </TouchableOpacity>
+          {item?.customerGroups && item?.customerGroups?.length > 0 && (
             <TouchableOpacity
+              onPress={() => {
+                setEditGroupModal(true);
+                setData(item);
+              }}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                height: '32px',
               }}
-              onPress={() =>
-                fetchCustomerStatus && fetchCustomerStatus({
-                  workspaceId: item?.id,
-                  isActive: !isActive,
-                })
-              }
             >
               <p
                 style={{
@@ -266,71 +312,25 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                   fontWeight: 'bolder',
                 }}
               >
-                {item?.isActive === 1 ? `De-active User` : `Active User`}
+                Edit Assigned Groups
               </p>
             </TouchableOpacity>
-
-            <TouchableOpacity
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                height: '32px',
-              }}
-              onPress={() => onNavigationToGroup(item)}
-            >
-              <p
-                style={{
-                  fontSize: 14,
-                  color: theme.text.primary,
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 'bolder',
-                }}
-              >
-                Assign to a Group
-              </p>
-            </TouchableOpacity>
-            {item?.customerGroups && item?.customerGroups?.length > 0 && (
-              <TouchableOpacity
-                onPress={() => {
-                  setEditGroupModal(true);
-                  setData(item);
-                }}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                }}
-              >
-                <p
-                  style={{
-                    fontSize: 14,
-                    color: theme.text.primary,
-                    fontFamily: 'Fira Sans',
-                    fontWeight: 'bolder',
-                  }}
-                >
-                  Edit Assigned Groups
-                </p>
-              </TouchableOpacity>
-            )}
-          </div>
-        </Popup>
-      </div>
+          )}
+        </div>
+      </Popup>
     );
   };
   return (
     <div
       style={{
-        alignItems: 'center',
-        padding: '5px 16px',
-        textAlign: 'center',
-        width: '100%',
         display: 'flex',
         flexDirection: 'row',
+        justifyContent: alignment,
       }}
     >
       {renderPopOver(rowData)}
     </div>
   );
-}
+};
 
 export default CustomerListActions;

@@ -145,7 +145,7 @@ export const Pagination: React.FC<PaginationProps> = ({
         <View
           style={{
             justifyContent: 'center',
-            minWidth: 120,
+            minWidth: 80,
             marginHorizontal: 'auto'
           }}
         >
