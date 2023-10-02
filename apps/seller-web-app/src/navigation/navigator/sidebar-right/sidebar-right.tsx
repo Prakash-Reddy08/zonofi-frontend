@@ -9,7 +9,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { colors, ThemeContext } from '@zonofi/shared';
+import { colors, CustomSvg, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Image, StyleSheet, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -66,13 +66,6 @@ const SidebarRight = (props: Props) => {
         isHighlighted = true;
       }
 
-      console.log(
-        isHighlighted,
-        sidebarData,
-        currentPath.includes(path),
-        'this is a test'
-      );
-
       return (
         <View
           style={{
@@ -101,18 +94,20 @@ const SidebarRight = (props: Props) => {
               { borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
             ]}
           >
-            <View>
-              <Image
-                source={{ uri: icon }}
-                style={{
-                  alignSelf: 'center',
-                  padding: 3,
-                  height: 24,
-                  width: 24,
-                  overlayColor: isHighlighted
-                    ? colors.royalOrange.color
-                    : undefined,
-                }}
+            <Text
+              style={{
+                textAlign: 'center',
+              }}
+            >
+              <CustomSvg
+                colors={
+                  isHighlighted
+                    ? { fill: colors.royalOrange.color }
+                    : { fill: theme.primary }
+                }
+                width={24}
+                height={24}
+                svg={icon}
               />
               <Text
                 style={{
@@ -126,11 +121,9 @@ const SidebarRight = (props: Props) => {
               >
                 {displayText}
               </Text>
-            </View>
+            </Text>
           </View>
           {isHighlighted && (
-            // currentPath.includes(path)
-            // &&
             <View
               style={{
                 width: 6,

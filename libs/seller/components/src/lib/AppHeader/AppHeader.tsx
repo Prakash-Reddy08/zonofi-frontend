@@ -151,6 +151,22 @@ export const AppHeader = ({ selectedSidebarKey }) => {
     );
   };
 
+  const profilePopup = () => {
+    return (
+      <Popup
+        arrow={false}
+        position="bottom left"
+        trigger={ImageContainer}
+        offsetX={68}
+        offsetY={-54}
+        on={['hover']}
+        closeOnDocumentClick
+      >
+        {profilePopup}
+      </Popup>
+    );
+  };
+
   const renderHeaderRight = () => {
     return (
       <View
@@ -181,7 +197,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             }}
           />
         </TouchableOpacity>
-        {ImageContainer()}
+        {profilePopup()}
       </View>
     );
   };
