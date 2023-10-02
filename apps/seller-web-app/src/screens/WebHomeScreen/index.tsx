@@ -4,10 +4,10 @@ import { useContext } from 'react';
 import { FlatList, StyleSheet, Text } from 'react-native';
 import { View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { TopHeader } from './TopHeader';
-import { CustomerInfoHeader } from './CustomerInfoHeader';
+// import { TopHeader } from './TopHeader';
+// import { CustomerInfoHeader } from './CustomerInfoHeader';
 import { AcceptInviteModal, PendingInvite } from '@zonofi/seller-components';
-import { PrincipalCard } from './PrincipalCard';
+// import { PrincipalCard } from './PrincipalCard';
 import {
   PrincipalInvite,
   getLinkedWorkspaces,
@@ -108,8 +108,8 @@ export const WebHomeScreen = () => {
       }}
     >
       <View style={[styles.gap20, { flex: 1, marginTop: 30 }]}>
-        <TopHeader />
-        <CustomerInfoHeader />
+        {/* <TopHeader />
+        <CustomerInfoHeader /> */}
         {pendingInvites.length ? (
           <FlatList
             horizontal
@@ -152,14 +152,14 @@ export const WebHomeScreen = () => {
           Connected Principals ({linkedWorkspaces?.length ?? 0}){' '}
         </Text>
         <div className={'principalCardContainer'}>
-          {linkedWorkspaces?.map((item) => (
-            <PrincipalCard
-              principal={item}
-              customerSummary={customerSummaryResponse?.data?.find(
-                (x) => x?.workspaceId === item?.principalWorkspaceId
-              )}
-            />
-          ))}
+          {/* {linkedWorkspaces?.map((item) => (
+            // <PrincipalCard
+            //   principal={item}
+            //   customerSummary={customerSummaryResponse?.data?.find(
+            //     (x) => x?.workspaceId === item?.principalWorkspaceId
+            //   )}
+            // />
+          ))} */}
         </div>
       </View>
       {modalActive && selectedInvite && (

@@ -85,37 +85,31 @@ const SidebarRight = (props: Props) => {
                     backgroundColor: hovered ? '#ffffff33' : 'transparent',
                     justifyContent: 'center',
                     alignItems: 'center',
-                    paddingVertical: 16,
+                    paddingVertical: 14,
                   },
                 ]}
               >
+                <CustomSvg
+                  colors={
+                    isHighlighted
+                      ? { fill: colors.royalOrange.color }
+                      : { fill: theme.primary }
+                  }
+                  width={24}
+                  height={24}
+                  svg={icon}
+                />
                 <Text
                   style={{
+                    color: isHighlighted
+                      ? colors.royalOrange.color
+                      : theme.opacity.primary,
                     textAlign: 'center',
+                    fontSize: 10,
+                    ...theme.fontConfig.bold,
                   }}
                 >
-                  <CustomSvg
-                    colors={
-                      isHighlighted
-                        ? { fill: colors.royalOrange.color }
-                        : { fill: theme.primary }
-                    }
-                    width={24}
-                    height={24}
-                    svg={icon}
-                  />
-                  <Text
-                    style={{
-                      color: isHighlighted
-                        ? colors.royalOrange.color
-                        : theme.opacity.primary,
-                      textAlign: 'center',
-                      fontSize: 10,
-                      ...theme.fontConfig.bold,
-                    }}
-                  >
-                    {displayText}
-                  </Text>
+                  {displayText}
                 </Text>
               </View>
               {isHighlighted && (
