@@ -181,7 +181,7 @@ export default SidebarRight;
 const styles = StyleSheet.create({
   sideBar: {
     justifyContent: 'space-between',
-    paddingTop: 20,
+    paddingTop: 0,
     alignItems: 'center',
     borderTopRightRadius: 4,
     borderBottomRightRadius: 4,

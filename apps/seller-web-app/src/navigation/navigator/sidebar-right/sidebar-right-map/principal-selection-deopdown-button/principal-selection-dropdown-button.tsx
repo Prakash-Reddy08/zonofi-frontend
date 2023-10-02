@@ -27,58 +27,6 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
 
   const { theme } = useContext(ThemeContext);
 
-  const popupTriggerContent = (
-    <Hoverable>
-      {({ hovered }) => (
-        <div>
-          <div
-            style={{
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexDirection: 'row',
-              flex: 1,
-              marginLeft: 1,
-              backgroundColor: hovered ? '#ffffff33' : 'transparent',
-            }}
-            onClick={() => setpopupOpen(true)}
-          >
-            <div
-              style={{
-                width: 65,
-                justifyContent: 'center',
-                alignItems: 'center',
-                paddingTop: 8,
-                paddingBottom: 8,
-                display: 'flex',
-                flexDirection: 'row',
-              }}
-            >
-              <CustomAvatar
-                style={styles.avatar}
-                userName={selectedLinkedWorkSpace?.customerName}
-                source={''}
-                title={imageTitle(selectedLinkedWorkSpace?.customerName, 1)}
-              />
-              {/* <Icon type="antdesign" color={'#fff'} size={10} name="right" /> */}
-            </div>
-          </div>
-          <Popup
-            arrow={false}
-            position="right center"
-            trigger={<></>}
-            open={popupOpen}
-            offsetX={68}
-            offsetY={-54}
-            on={['hover', 'click']}
-            closeOnDocumentClick
-          >
-            {popupContent}
-          </Popup>
-        </div>
-      )}
-    </Hoverable>
-  );
-
   const popupContent = (
     <ScrollView
       style={{
@@ -159,6 +107,59 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
       })}
     </ScrollView>
   );
+
+  const popupTriggerContent = (
+    // <Hoverable>
+    //   {({ hovered }) => (
+    <div>
+      <div
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexDirection: 'row',
+          flex: 1,
+          marginLeft: 1,
+          // backgroundColor: hovered ? '#ffffff33' : 'transparent',
+        }}
+        onClick={() => setpopupOpen(true)}
+      >
+        <div
+          style={{
+            width: 65,
+            justifyContent: 'center',
+            alignItems: 'center',
+            paddingTop: 8,
+            paddingBottom: 8,
+            display: 'flex',
+            flexDirection: 'row',
+          }}
+        >
+          <CustomAvatar
+            style={styles.avatar}
+            userName={selectedLinkedWorkSpace?.customerName}
+            source={''}
+            title={imageTitle(selectedLinkedWorkSpace?.customerName, 1)}
+          />
+          {/* <Icon type="antdesign" color={'#fff'} size={10} name="right" /> */}
+        </div>
+      </div>
+      <Popup
+        arrow={false}
+        position="right center"
+        trigger={<></>}
+        open={popupOpen}
+        offsetX={68}
+        offsetY={-54}
+        on={['hover', 'click']}
+        closeOnDocumentClick
+      >
+        {popupContent}
+      </Popup>
+    </div>
+    //   )}
+    // </Hoverable>
+  );
+
   return <div>{popupTriggerContent}</div>;
 };
 

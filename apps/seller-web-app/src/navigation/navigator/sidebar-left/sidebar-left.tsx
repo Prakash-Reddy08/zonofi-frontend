@@ -154,7 +154,7 @@ const SideBarLeft = (props: Props) => {
                 //     : 'transparent',
                 justifyContent: 'center',
                 alignItems: 'center',
-                paddingVertical: 8,
+                paddingVertical: 15,
               },
               { borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
             ]}
@@ -263,7 +263,7 @@ export default SideBarLeft;
 const styles = StyleSheet.create({
   sideBar: {
     justifyContent: 'space-between',
-    paddingTop: 20,
+    paddingTop: 0,
     alignItems: 'center',
     borderTopLeftRadius: 4,
     borderBottomLeftRadius: 4,
