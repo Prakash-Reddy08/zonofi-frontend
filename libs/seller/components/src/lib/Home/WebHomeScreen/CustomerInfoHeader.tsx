@@ -115,8 +115,7 @@ const DisplayCard: React.FC<DisplayCard> = ({
                 style={[
                   styles.flexRow,
                   styles.justifyBetween,
-                  styles.gap10,
-                  { alignItems: 'center' },
+                  { paddingHorizontal: 10, alignItems: 'center' },
                 ]}
               >
                 <View>
@@ -308,7 +307,12 @@ export const CustomerInfoHeader = () => {
 
   return (
     <View
-      style={[styles.flexRow, styles.justifyBetween, styles.width100Percent]}
+      style={[
+        styles.flexRow,
+        styles.justifyBetween,
+        styles.width100Percent,
+        { marginVertical: 24 },
+      ]}
     >
       <View
         style={[
@@ -339,8 +343,14 @@ export const CustomerInfoHeader = () => {
               size={70}
             />
           )}
-          <View style={[styles.gap1, { paddingLeft: 20 }]}>
-            <View style={[styles.flexRow, styles.alignCenter, styles.gap10]}>
+          <View style={[{ paddingLeft: 20 }]}>
+            <View
+              style={[
+                styles.flexRow,
+                styles.alignCenter,
+                { paddingRight: 10, paddingVertical: 1 },
+              ]}
+            >
               <Icon
                 name="account"
                 type="material-community"
@@ -353,7 +363,13 @@ export const CustomerInfoHeader = () => {
                 {userData?.firstName ? userData.firstName : 'N/A'}
               </Text>
             </View>
-            <View style={[styles.flexRow, styles.alignCenter, styles.gap10]}>
+            <View
+              style={[
+                styles.flexRow,
+                styles.alignCenter,
+                { paddingRight: 10, paddingVertical: 1 },
+              ]}
+            >
               <Icon
                 name="phone"
                 type="entypo"
@@ -364,7 +380,13 @@ export const CustomerInfoHeader = () => {
                 userData?.mobile?.slice(3) ?? ''
               }`}</Text>
             </View>
-            <View style={[styles.flexRow, styles.alignCenter, styles.gap10]}>
+            <View
+              style={[
+                styles.flexRow,
+                styles.alignCenter,
+                { paddingRight: 10, paddingVertical: 1 },
+              ]}
+            >
               <Icon
                 name="mail"
                 type="entypo"
@@ -428,18 +450,6 @@ const styles = StyleSheet.create({
   },
   alignCenter: {
     alignItems: 'center',
-  },
-  gap20: {
-    //@ts-ignore
-    gap: 20,
-  },
-  gap10: {
-    //@ts-ignore
-    gap: 10,
-  },
-  gap1: {
-    //@ts-ignore
-    gap: 1,
   },
   width100Percent: {
     width: '100%',

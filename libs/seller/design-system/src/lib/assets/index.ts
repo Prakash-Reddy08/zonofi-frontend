@@ -143,6 +143,8 @@ import GSProducts from './svgs/GS_Product.svg';
 import GSReturns from './svgs/GS_Return.svg';
 import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
+import Help from './svgs/help.svg';
+import LogoutCircle from './svgs/logout.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -289,6 +291,8 @@ export const Z_SVGS = {
   GSProducts: GSProducts,
   GSReturns: GSReturns,
   GSSchemes: GSSchemes,
+  Help: Help,
+  LogoutCircle: LogoutCircle,
 };
 export const Z_PNGS = {
   TourIntro: TourIntro,
