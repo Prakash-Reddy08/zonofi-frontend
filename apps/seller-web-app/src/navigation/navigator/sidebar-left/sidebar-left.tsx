@@ -1,5 +1,5 @@
 /* eslint-disable react/jsx-no-useless-fragment */
-import { transformOrigin } from '@shopify/react-native-skia';
+import { rotate, transformOrigin } from '@shopify/react-native-skia';
 import {
   CustomAvatar,
   ProtectedTouchableOpacity,
@@ -159,17 +159,29 @@ const SideBarLeft = (props: Props) => {
               { borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
             ]}
           >
-            <View>
+            <View style={{ alignItems: 'center' }}>
               <Image
                 source={{ uri: icon }}
                 style={{
                   alignSelf: 'center',
                   padding: 3,
+                  marginBottom: 5,
                   height: 24,
                   width: 24,
                 }}
               />
-              <Text
+              {isHighlighted && (
+                <div
+                  style={{
+                    color: theme.opacity.primary,
+                    textAlign: 'center',
+                    fontSize: 10,
+                    writingMode: 'vertical-lr',
+                    transform: 'rotate(180deg)',
+                    ...theme.fontConfig.bold,
+                  }}
+                >
+                  {/* <Text
                 // id={`sidebarDisplayText${key}`}
                 style={{
                   color: theme.opacity.primary,
@@ -188,9 +200,11 @@ const SideBarLeft = (props: Props) => {
                 //   },
                 //   { fontSize: 10, ...theme.fontConfig.bold },
                 // ]}
-              >
-                {displayText}
-              </Text>
+              > */}
+                  {displayText}
+                  {/* </Text> */}
+                </div>
+              )}
             </View>
           </View>
           {/* {isCfa && currentPath.includes(path) && (
