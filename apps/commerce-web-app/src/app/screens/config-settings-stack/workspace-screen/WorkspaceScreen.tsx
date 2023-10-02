@@ -147,13 +147,13 @@ export const WorkspaceScreen: React.FC = () => {
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View style={{ height: '100%' }}>
+            <View style={{ paddingHorizontal: 20 }}>
               <CustomHeader {...filters} />
-              <WorkspaceList
-                data={filteredData?.length > 0 ? filteredData : data}
-                onOpenDrawer={onOpenDrawer}
-              />
             </View>
+            <WorkspaceList
+              data={filteredData?.length > 0 ? filteredData : data}
+              onOpenDrawer={onOpenDrawer}
+            />
           </LinearGradientCard>
           <ConfigSettingsDrawer
             open={open}

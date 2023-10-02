@@ -164,7 +164,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
           borderRadius: 4,
         }}
       >
-        <View style={{ height: '7%', marginTop: 7 }}>
+        <View style={{ height: '7%', marginTop: 7, paddingHorizontal: 20 }}>
           <CustomHeader
             left={['heading']}
             right={['columns']}

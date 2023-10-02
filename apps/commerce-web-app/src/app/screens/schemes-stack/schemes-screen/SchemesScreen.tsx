@@ -377,14 +377,12 @@ export const SchemesScreen: React.FC = () => {
           borderRadius: 4,
           overflow: 'hidden',
           flex: 1,
-          marginHorizontal: 8,
-          marginBottom: 8,
-          padding: 8,
+          margin: 8,
           paddingTop: 0,
           height: '100%',
         }}
       >
-        <View style={{ paddingVertical: 10 }}>
+        <View style={{ paddingVertical: 10, paddingHorizontal: cfaView ? 0 : 20 }}>
           <CustomHeader
             left={['heading']}
             right={headerRight}

@@ -22,6 +22,7 @@ export const CfaCustomersListOptions: React.FC<cfaCustomersListProps> = ({
             marginLeft: 'auto',
             color: '#9295a5',
             fontSize: 24,
+            cursor: 'pointer',
           }}
         >
           {' '}

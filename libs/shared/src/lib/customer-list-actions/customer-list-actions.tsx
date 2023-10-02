@@ -205,9 +205,9 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
           trigger={
             <span
               style={{
-                marginLeft: 'auto',
                 color: '#9295a5',
                 fontSize: 24,
+                cursor: 'pointer'
               }}
             >
               {' '}
@@ -326,7 +326,6 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
         width: '100%',
         display: 'flex',
         flexDirection: 'row',
-        marginLeft: 30,
       }}
     >
       {renderPopOver(rowData)}
