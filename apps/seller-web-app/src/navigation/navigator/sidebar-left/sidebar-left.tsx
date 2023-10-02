@@ -193,15 +193,6 @@ const SideBarLeft = (props: Props) => {
               </Text>
             </View>
           </View>
-          {/* {isCfa && currentPath.includes(path) && (
-          <View
-            style={{
-              width: 4,
-              backgroundColor: colors.royalOrange.color,
-              height: '100%',
-            }}
-          />
-        )} */}
         </View>
       );
     };
@@ -247,8 +238,6 @@ const SideBarLeft = (props: Props) => {
       </ScrollView>
 
       <View style={styles.sideBarBottom}>
-        <Tooltip disabled={false} />
-
         <WorkspaceList />
       </View>
     </View>

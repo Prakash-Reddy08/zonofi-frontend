@@ -5,13 +5,14 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { imageTitle, ThemeContext } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import './styles.css';
 import Popup from 'reactjs-popup';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { Hoverable } from 'react-native-web-hover';
 
 type Props = {};
 
@@ -22,41 +23,60 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [popupOpen, setpopupOpen] = useState(false);
+
   const { theme } = useContext(ThemeContext);
 
   const popupTriggerContent = (
-    <div>
-      <div
-        className="principalDropdownButton"
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexDirection: 'row',
-          flex: 1,
-          marginLeft: 3,
-        }}
-      >
-        <div
-          style={{
-            width: 65,
-            justifyContent: 'center',
-            alignItems: 'center',
-            paddingTop: 8,
-            paddingBottom: 8,
-            display: 'flex',
-            flexDirection: 'row',
-          }}
-        >
-          <CustomAvatar
-            style={styles.avatar}
-            userName={selectedLinkedWorkSpace?.customerName}
-            source={''}
-            title={imageTitle(selectedLinkedWorkSpace?.customerName, 1)}
-          />
-          <Icon type="antdesign" color={'#fff'} size={10} name="right" />
+    <Hoverable>
+      {({ hovered }) => (
+        <div>
+          <div
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexDirection: 'row',
+              flex: 1,
+              marginLeft: 1,
+              backgroundColor: hovered ? '#ffffff33' : 'transparent',
+            }}
+            onClick={() => setpopupOpen(true)}
+          >
+            <div
+              style={{
+                width: 65,
+                justifyContent: 'center',
+                alignItems: 'center',
+                paddingTop: 8,
+                paddingBottom: 8,
+                display: 'flex',
+                flexDirection: 'row',
+              }}
+            >
+              <CustomAvatar
+                style={styles.avatar}
+                userName={selectedLinkedWorkSpace?.customerName}
+                source={''}
+                title={imageTitle(selectedLinkedWorkSpace?.customerName, 1)}
+              />
+              {/* <Icon type="antdesign" color={'#fff'} size={10} name="right" /> */}
+            </div>
+          </div>
+          <Popup
+            arrow={false}
+            position="right center"
+            trigger={<></>}
+            open={popupOpen}
+            offsetX={68}
+            offsetY={-54}
+            on={['hover', 'click']}
+            closeOnDocumentClick
+          >
+            {popupContent}
+          </Popup>
         </div>
-      </div>
-    </div>
+      )}
+    </Hoverable>
   );
 
   const popupContent = (
@@ -139,29 +159,15 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
       })}
     </ScrollView>
   );
-  return (
-    <div>
-      <Popup
-        arrow={false}
-        position="bottom left"
-        trigger={popupTriggerContent}
-        offsetX={68}
-        offsetY={-54}
-        on={['hover', 'click']}
-        closeOnDocumentClick
-      >
-        {popupContent}
-      </Popup>
-    </div>
-  );
+  return <div>{popupTriggerContent}</div>;
 };
 
 export default PrincipalSelectionDropDownButton;
 
 const styles = EStyleSheet.create({
   avatar: {
-    width: 30,
-    height: 30,
+    width: 35,
+    height: 35,
     borderRadius: '100%',
     alignItems: 'center',
     justifyContent: 'center',
