@@ -15,7 +15,6 @@ import {
   ChequeBookPartyListLayout,
   ClaimsAppWebView,
   LoginLayout,
-  SalesInvoicesLayout,
 } from '../../screens';
 import {
   dispatch,

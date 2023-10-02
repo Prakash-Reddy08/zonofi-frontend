@@ -98,9 +98,12 @@ const DisplayCard: React.FC<DisplayCard> = ({
           key={cardInfo.details[0].key}
           heading={cardInfo.details[0].heading}
           value={cardInfo.details[0].value}
-          valueFontSize={fontSize}
+          headingFontSize={fontSize - 2}
+          valueFontSize={fontSize + 8}
           textColor={theme.text.primary}
+          headingFont={theme.fontConfig.regular}
           valueFont={theme.fontConfig.bold}
+          padding={true}
         />
       </View>
       {/* left section */}
@@ -118,14 +121,6 @@ const DisplayCard: React.FC<DisplayCard> = ({
                   { paddingHorizontal: 10, alignItems: 'center' },
                 ]}
               >
-                <View>
-                  <Icon
-                    type={'antdesign'}
-                    name={'calendar'}
-                    size={16}
-                    color={theme.filter.text}
-                  />
-                </View>
                 <Text
                   numberOfLines={1}
                   style={{
@@ -136,11 +131,11 @@ const DisplayCard: React.FC<DisplayCard> = ({
                 >
                   {calenderTextContent}
                 </Text>
-                <View>
+                <View style={{ marginLeft: 4 }}>
                   <Icon
-                    type={'antdesign'}
-                    name={open ? 'caretup' : 'caretdown'}
-                    size={12}
+                    type={'entypo'}
+                    name={open ? 'chevron-thin-up' : 'chevron-thin-down'}
+                    size={14}
                     color={colors.manatee.color}
                   />
                 </View>
@@ -168,9 +163,12 @@ const DisplayCard: React.FC<DisplayCard> = ({
           key={cardInfo.details[1].key}
           heading={cardInfo.details[1].heading}
           value={cardInfo.details[1].value}
-          valueFontSize={fontSize}
+          headingFontSize={fontSize - 2}
+          valueFontSize={fontSize + 8}
           textColor={theme.text.primary}
+          headingFont={theme.fontConfig.regular}
           valueFont={theme.fontConfig.bold}
+          padding={true}
         />
       </View>
     </View>
@@ -311,7 +309,7 @@ export const CustomerInfoHeader = () => {
         styles.flexRow,
         styles.justifyBetween,
         styles.width100Percent,
-        { marginVertical: 24 },
+        { marginVertical: 12 },
       ]}
     >
       <View
