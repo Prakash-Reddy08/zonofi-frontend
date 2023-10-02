@@ -100,15 +100,15 @@ const CustomAvatar = (props) => {
           ) : (
             <Text
               style={[
-                theme.fontConfig.bold,
-                //@ts-ignore
-                themeOld.fontSize.h3,
+                theme.fontConfig.light,
+
                 titleStyle,
                 {
                   //@ts-ignore
                   color: title ? themeOld.colors.white : bgColor,
                   alignItems: 'center',
                   justifyContent: 'center',
+                  fontSize: 12,
                 },
               ]}
             >

@@ -1,9 +1,8 @@
 import React, { useContext } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { Home } from '@zonofi/seller-components';
+import { Home, WebHomeScreen } from '@zonofi/seller-components';
 import { ThemeContext } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { WebHomeScreen } from '../WebHomeScreen';
 
 export const HomeLayout = () => {
   const currentTheme = useContext(ThemeContext);

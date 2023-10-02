@@ -14,6 +14,7 @@ import React, { useContext } from 'react';
 import { Image, StyleSheet, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { SvgUri } from 'react-native-svg';
+import { Hoverable } from 'react-native-web-hover';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
 import { sideBarLeft } from '../sidebar-left/sidebar-left-list/sidebar-left';
@@ -67,72 +68,70 @@ const SidebarRight = (props: Props) => {
       }
 
       return (
-        <View
-          style={{
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'row',
-            flex: 1,
-          }}
-        >
-          <View
-            style={[
-              {
-                width: 65,
-                // backgroundColor: isHighlighted
-                //   ? theme.sideBar.background2
-                //   : 'transparent',
-                // backgroundColor:
-                //   currentPath.includes(path) ||
-                //   currentPath.includes(sideHighlightPathKey)
-                //     ? theme.sideBar.foreground
-                //     : 'transparent',
-                justifyContent: 'center',
-                alignItems: 'center',
-                paddingVertical: 8,
-              },
-              { borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
-            ]}
-          >
-            <Text
-              style={{
-                textAlign: 'center',
-              }}
-            >
-              <CustomSvg
-                colors={
-                  isHighlighted
-                    ? { fill: colors.royalOrange.color }
-                    : { fill: theme.primary }
-                }
-                width={24}
-                height={24}
-                svg={icon}
-              />
-              <Text
-                style={{
-                  color: isHighlighted
-                    ? colors.royalOrange.color
-                    : theme.opacity.primary,
-                  textAlign: 'center',
-                  fontSize: 10,
-                  ...theme.fontConfig.bold,
-                }}
-              >
-                {displayText}
-              </Text>
-            </Text>
-          </View>
-          {isHighlighted && (
+        <Hoverable>
+          {({ hovered }) => (
             <View
               style={{
-                width: 6,
-                backgroundColor: colors.royalOrange.color,
-                height: '100%',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexDirection: 'row',
+                flex: 1,
               }}
-            />
+            >
+              <View
+                style={[
+                  {
+                    width: 65,
+                    backgroundColor: hovered ? '#ffffff33' : 'transparent',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    paddingVertical: 16,
+                  },
+                ]}
+              >
+                <Text
+                  style={{
+                    textAlign: 'center',
+                  }}
+                >
+                  <CustomSvg
+                    colors={
+                      isHighlighted
+                        ? { fill: colors.royalOrange.color }
+                        : { fill: theme.primary }
+                    }
+                    width={24}
+                    height={24}
+                    svg={icon}
+                  />
+                  <Text
+                    style={{
+                      color: isHighlighted
+                        ? colors.royalOrange.color
+                        : theme.opacity.primary,
+                      textAlign: 'center',
+                      fontSize: 10,
+                      ...theme.fontConfig.bold,
+                    }}
+                  >
+                    {displayText}
+                  </Text>
+                </Text>
+              </View>
+              {isHighlighted && (
+                <View
+                  style={{
+                    width: 5,
+                    backgroundColor: colors.royalOrange.color,
+                    height: '100%',
+                    position: 'absolute',
+                    right: 0,
+                  }}
+                />
+              )}
+            </View>
           )}
-        </View>
+        </Hoverable>
       );
     };
 
@@ -146,7 +145,7 @@ const SidebarRight = (props: Props) => {
           )}
           <ProtectedTouchableOpacity
             key={key}
-            style={{ marginHorizontal: 0, marginTop: 8 }}
+            style={{ marginHorizontal: 0, marginTop: 0 }}
             onPress={() => handleSideBarEntityClick(prop)}
             children={renderSideBarButton(prop)}
             // permissions={prop.permissions}
