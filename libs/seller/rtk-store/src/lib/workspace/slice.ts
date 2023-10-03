@@ -34,8 +34,8 @@ export const initialWorkspaceState: workspaceState = {
     client: [],
     principal: [],
     role: '',
-    isBuyer: true,
-    isSeller: false,
+    isBuyer: false,
+    isSeller: true,
   },
   workspaces: [],
   selectedPrincipal: {
@@ -86,15 +86,19 @@ export const workspaceSlice = createSlice({
       state.workspace.isPaymentInvoicesAvailable = action.payload;
     },
     updateBrowseProducts(state, action: PayloadAction<boolean>) {
-      state.browseProducts = action.payload
-    }
+      state.browseProducts = action.payload;
+    },
   },
 });
 
 export const workspaceReducer = workspaceSlice.reducer;
 
-export const { addWorkspace, selectPrincipal, selectWorkspace ,updateBrowseProducts} =
-  workspaceSlice.actions;
+export const {
+  addWorkspace,
+  selectPrincipal,
+  selectWorkspace,
+  updateBrowseProducts,
+} = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
   rootState[WORKSPACE_FEATURE_KEY];
@@ -133,4 +137,4 @@ export const getWorkspaces = createSelector(
 export const getBrowseProductsStatus = createSelector(
   getWorkspaceState,
   (state) => state.browseProducts
-)
+);

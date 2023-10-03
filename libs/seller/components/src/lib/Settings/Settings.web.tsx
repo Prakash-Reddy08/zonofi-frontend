@@ -8,9 +8,7 @@ import GSTProfile from './GSTProfile/Container';
 import NotificationSettings from './CustomSettings/Container';
 import { PaymentSettingsWeb } from './CustomSettings/PaymentSettingsWeb';
 import { useLocation } from 'react-router-dom';
-import {
-  NOTIFICATION_SETTINGS,
-} from './constants';
+import { NOTIFICATION_SETTINGS } from './constants';
 import SidebarWeb from './sidebar.web';
 import { SettingHeaderWeb } from './header.web';
 import { Environment, getConfigValue, ALL_ROUTES } from '@zonofi/shared';
@@ -44,14 +42,14 @@ export default (props) => {
 
   return (
     <>
-      <SettingHeaderWeb
+      {/* <SettingHeaderWeb
         isSaveActive={isSaveActive}
         onSaveClick={onSaveClick}
         onCancelClick={onCancelClick}
         show={activeTab === NOTIFICATION_SETTINGS}
-      />
-      <View style={{ flexDirection: 'row', height: '100%',}}>
-        <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} />
+      /> */}
+      <View style={{ flexDirection: 'row', height: '100%' }}>
+        {/* <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} /> */}
         {path?.pathname === ALL_ROUTES.FIRM_DETAILS.path && (
           <FirmDetails
             setIsLoading={setIsLoading}

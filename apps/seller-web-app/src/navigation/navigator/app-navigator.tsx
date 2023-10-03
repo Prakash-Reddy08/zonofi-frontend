@@ -15,7 +15,6 @@ import {
   ChequeBookPartyListLayout,
   ClaimsAppWebView,
   LoginLayout,
-  SalesInvoicesLayout,
 } from '../../screens';
 import {
   dispatch,
@@ -36,7 +35,7 @@ import {
   getZonoMoneyRoute,
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import BaseLayout from './baseLayout';
+import BaseLayout from './base-layout/base-layout-new';
 
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import {
@@ -128,9 +127,16 @@ const AppNavigator: React.FC = () => {
 
   useUpdateNavigateMethodsInStore();
   const userRoles = useAppSelector(getUserRoles);
+  useEffect(() => {
+    console.log(location, ' i am the path');
+    if (location.pathname === '/') {
+      navigate(ALL_ROUTES.HOME_PAGE.path);
+    }
+  }, []);
 
   useEffect(() => {
-    console.log(token, 'token is updating');
+    console.log(token, location.pathname, 'token is updating');
+
     if (token && !_.isEmpty(token)) {
       console.log(token, 'token is dispatching');
 
@@ -191,7 +197,9 @@ const AppNavigator: React.FC = () => {
             <Route
               key={route.value}
               path={route.value}
-              element={<BaseLayout component={<route.element />} />}
+              element={
+                <BaseLayout header={true} component={<route.element />} />
+              }
             />
           ))}
           {miscSellerAppRoutes.map((route) => (
@@ -206,7 +214,7 @@ const AppNavigator: React.FC = () => {
               key={route.value[0]}
               path={getZonoMoneyRoute(route.value[0], route.value[1])}
               element={
-                <BaseLayout header={false} component={<route.element />} />
+                <BaseLayout header={true} component={<route.element />} />
               }
             />
           ))}
@@ -319,9 +327,14 @@ function determineShouldHeaderBeRendered(location, loggedInUserType) {
   // FOR DT CASE
   if (loggedInUserType === 'distributor') {
     if (
-      ['orders', 'ledgers', 'schemes', 'products', 'returns', 'invoices'].includes(
-        location.pathname.split('/').slice(-1)[0]
-      )
+      [
+        'orders',
+        'ledgers',
+        'schemes',
+        'products',
+        'returns',
+        'invoices',
+      ].includes(location.pathname.split('/').slice(-1)[0])
     ) {
       matching = true;
     }

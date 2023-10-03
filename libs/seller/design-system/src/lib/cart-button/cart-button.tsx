@@ -175,7 +175,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
                 type="entypo"
                 name="shopping-cart"
                 color={colors.white.color}
-                size={30}
+                size={18}
               />
               <View
                 style={{

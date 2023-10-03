@@ -90,7 +90,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
         flex: 1,
       }}
     >
-      <Header
+      {/* <Header
         goBack={() => {
           // navigation.goBack();
         }}
@@ -98,7 +98,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
         titleDiscription={
           'Create and efficiently manage teams for streamlined collaboration.'
         }
-      />
+      /> */}
 
       <LinearGradientCard
         cardStyle={{

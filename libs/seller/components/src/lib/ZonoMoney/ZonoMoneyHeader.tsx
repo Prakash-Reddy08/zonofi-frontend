@@ -45,64 +45,65 @@ const ZonoMoneyHeader: React.FC = () => {
   );
 
   return (
-    <View style={[styles.mainView, { backgroundColor: theme.header.primary }]}>
-      <Animated.View>
-        <View style={styles.animatedMainView}>
-          <View style={styles.tabView}>
-            <Tab
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
-                ALL_ROUTES.DAYBOOK_DETAILS.path
-              )}
-              selected={['details', 'collection', 'due', 'deposited'].includes(
-                routeName
-              )}
-              text={'Dashboard'}
-            />
-            <Tab
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.CUSTOMER_BASE_ROUTE.path,
-                ALL_ROUTES.CUSTOMER_LIST.path
-              )}
-              selected={[
-                'list',
-                'profile',
-                'ledger',
-                'invoice',
-                'transaction',
-                'accountDetails',
-              ].includes(routeName)}
-              text={'Customers'}
-            />
-            <Tab
-              path={getZonoMoneyRoute(
-                ALL_ROUTES.INVOICE_BASE_ROUTE.path,
-                ALL_ROUTES.ALL_INVOICES.path
-              )}
-              selected={['all', 'paid', 'unPaid', 'overDue'].includes(
-                routeName
-              )}
-              text={'Invoices'}
-            />
-            <Tab
-              path={getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS.path)}
-              selected={['transactions'].includes(routeName)}
-              text={'Payments'}
-            />
-            <Tab
-              path={getZonoMoneyRoute(ALL_ROUTES.SETTLEMENTS.path)}
-              selected={['settlements'].includes(routeName)}
-              text={'Settlements'}
-            />
-            <Tab
-              path={getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS.path)}
-              selected={['receivingPayments'].includes(routeName)}
-              text={'Received'}
-            />
-          </View>
-        </View>
-      </Animated.View>
-    </View>
+    // <View style={[styles.mainView, { backgroundColor: theme.header.primary }]}>
+    //   <Animated.View>
+    //     <View style={styles.animatedMainView}>
+    //       <View style={styles.tabView}>
+    //         <Tab
+    //           path={getZonoMoneyRoute(
+    //             ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+    //             ALL_ROUTES.DAYBOOK_DETAILS.path
+    //           )}
+    //           selected={['details', 'collection', 'due', 'deposited'].includes(
+    //             routeName
+    //           )}
+    //           text={'Dashboard'}
+    //         />
+    //         <Tab
+    //           path={getZonoMoneyRoute(
+    //             ALL_ROUTES.CUSTOMER_BASE_ROUTE.path,
+    //             ALL_ROUTES.CUSTOMER_LIST.path
+    //           )}
+    //           selected={[
+    //             'list',
+    //             'profile',
+    //             'ledger',
+    //             'invoice',
+    //             'transaction',
+    //             'accountDetails',
+    //           ].includes(routeName)}
+    //           text={'Customers'}
+    //         />
+    //         <Tab
+    //           path={getZonoMoneyRoute(
+    //             ALL_ROUTES.INVOICE_BASE_ROUTE.path,
+    //             ALL_ROUTES.ALL_INVOICES.path
+    //           )}
+    //           selected={['all', 'paid', 'unPaid', 'overDue'].includes(
+    //             routeName
+    //           )}
+    //           text={'Invoices'}
+    //         />
+    //         <Tab
+    //           path={getZonoMoneyRoute(ALL_ROUTES.TRANSACTIONS.path)}
+    //           selected={['transactions'].includes(routeName)}
+    //           text={'Payments'}
+    //         />
+    //         <Tab
+    //           path={getZonoMoneyRoute(ALL_ROUTES.SETTLEMENTS.path)}
+    //           selected={['settlements'].includes(routeName)}
+    //           text={'Settlements'}
+    //         />
+    //         <Tab
+    //           path={getZonoMoneyRoute(ALL_ROUTES.RECEIVING_PAYMENTS.path)}
+    //           selected={['receivingPayments'].includes(routeName)}
+    //           text={'Received'}
+    //         />
+    //       </View>
+    //     </View>
+    //   </Animated.View>
+    // </View>
+    <></>
   );
 };
 

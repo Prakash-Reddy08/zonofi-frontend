@@ -13,7 +13,6 @@ import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { View } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { SVGS, TimelineItem } from '@zonofi/seller-components';
 import moment from 'moment';
 import {
   getEvents,
@@ -24,6 +23,8 @@ import {
   useLazyGetEventsQuery,
 } from '@zonofi/seller-rtk-store';
 import _, { isEmpty } from 'lodash';
+import { TimelineItem } from '../TimeLine';
+import { SVGS } from '../../Assets';
 
 interface FeedDrawer {
   open: boolean;
