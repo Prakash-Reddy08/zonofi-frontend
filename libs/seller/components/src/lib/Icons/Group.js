@@ -1,7 +1,10 @@
-import * as React from 'react';
+import React, {useContext} from 'react';
+import { ThemeContext } from '@zonofi/shared';
 import Svg, { Defs, ClipPath, Path, G } from 'react-native-svg';
 
 function Group({ iconView }) {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <Svg
       xmlns="http://www.w3.org/2000/svg"
@@ -11,10 +14,10 @@ function Group({ iconView }) {
     >
       <Defs>
         <ClipPath id="a">
-          <Path data-name="Rectangle 26821" fill="#fff" d="M0 0H46V34H0z" />
+          <Path data-name="Rectangle 26821" fill={theme.text.primary} d="M0 0H46V34H0z" />
         </ClipPath>
       </Defs>
-      <G data-name="Group 115888" clipPath="url(#a)" fill="#fff">
+      <G data-name="Group 115888" clipPath="url(#a)" fill={theme.text.primary}>
         <Path
           data-name="Path 198823"
           d="M86.842 57.906A6.123 6.123 0 1193 51.783a6.149 6.149 0 01-6.161 6.123m0-11.288a5.165 5.165 0 105.2 5.165 5.187 5.187 0 00-5.2-5.165"
