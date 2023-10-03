@@ -10,12 +10,14 @@ import {
   APP_IDS,
 } from '@zonofi/seller-rtk-store';
 import { AppItem } from './appItem';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface AppsSubscriptionProps {}
 
 export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const loggedInUserType = useGetLoggedInUserType();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getAppSubscriptions, appSubscriptionResponse] =
     useLazyUserSubscriptionQuery();
@@ -41,12 +43,15 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
     }
   };
 
+  const width =  loggedInUserType === 'distributor' ? '98.6%' : '83.5%'
+  const marginTop =  loggedInUserType === 'distributor' ? 0 : 20
+
   return (
-    <LinearGradientCard cardStyle={styles.cardStyle}>
+    <LinearGradientCard cardStyle={[styles.cardStyle, {width, marginTop}]}>
       <Text
         style={[
           {
-            fontSize: 20,
+            fontSize: 16,
             color: theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           },
@@ -73,6 +78,7 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
           style={[
             styles.appContainer,
             {
+              width: loggedInUserType === 'distributor' ? '100%' : '98%',
               borderColor: theme.enableEdit ? theme.input.border : '#DFE0E0',
               height: 72.8 * appSubscriptionResponse?.data?.length,
             },
@@ -117,7 +123,7 @@ const styles = EStyleSheet.create({
     paddingTop: 10,
     paddingHorizontal: 20,
     width: '83.5%',
-    height: '96%',
+    height: '99%',
     borderRadius: 4,
     position: 'relative',
     zIndex: 0,
@@ -128,7 +134,7 @@ const styles = EStyleSheet.create({
   appContainer: {
     // height: 364,
     marginTop: 15,
-    width: '98%',
+    width: '100%',
     display: 'flex',
     borderRadius: 4,
     borderColor: '#DFE0E0',
