@@ -27,6 +27,7 @@ export interface UserAuthState {
   userPermissions: string[];
   userRoles: string[];
   otpPayloadValue: any;
+  loginTime: number;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -51,6 +52,7 @@ export const initialUserAuthState: UserAuthState = {
   userPermissions: [],
   userRoles: [],
   otpPayloadValue: {}, // for accept invite cfa case
+  loginTime: 0,
 };
 
 export const userSlice = createSlice({
@@ -125,6 +127,9 @@ export const userSlice = createSlice({
         item?.permissions?.map((permission) => permission.slug)
       );
     },
+    updateLoginTime(state, action: PayloadAction<number>) {
+      state.loginTime = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -184,6 +189,7 @@ export const {
   updateIsInvite,
   updateUserRoles,
   updateOtpValue,
+  updateLoginTime,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -233,4 +239,9 @@ export const getUserRoles = createSelector(
 export const getOtpPayloadValue = createSelector(
   getUserAuthState,
   (state) => state.otpPayloadValue
+);
+
+export const getLoginTime = createSelector(
+  getUserAuthState,
+  (state) => state.loginTime
 );

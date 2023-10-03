@@ -1,11 +1,16 @@
 import React, { useContext, useMemo } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
-import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getLoginTime,
+  getUserData,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { Avatar, ThemeContext, colors } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { handleResize } from '../helpers';
+import moment from 'moment';
 
 const Info = ({ icon = <View />, text = '', fontStyle = {} }) => (
   <View style={[styles.flexRow, styles.alignCenter, { marginVertical: 2 }]}>
@@ -21,6 +26,14 @@ export const CustomerInfoCard: React.FC = () => {
   const userData = useAppSelector(getUserData);
   const navigate = useNavigate();
   const fontSize = useMemo(() => handleResize(), [window.innerWidth]);
+  const lastLoginTime = moment(useAppSelector(getLoginTime));
+  let formattedDatetime;
+
+  if (moment().isSame(moment(lastLoginTime), 'day')) {
+    formattedDatetime = 'Today, ' + moment(lastLoginTime).format('hh:mm A');
+  } else {
+    formattedDatetime = moment(lastLoginTime).format('DD MMM YY, hh:mm A');
+  }
 
   return (
     <View
@@ -52,7 +65,7 @@ export const CustomerInfoCard: React.FC = () => {
         ) : (
           <Avatar
             title={userData?.firstName ? userData.firstName : 'N/A'}
-            size={72}
+            size={60}
           />
         )}
         <View style={[{ paddingLeft: 20 }]}>
@@ -132,7 +145,7 @@ export const CustomerInfoCard: React.FC = () => {
             color: theme.text.primary,
           }}
         >
-          {`Last login : Today, 03:32 PM`}
+          {`Last login : ${formattedDatetime}`}
         </Text>
         <TouchableOpacity
           onPress={() => navigate('/admin/myAccount/firmDetails')}

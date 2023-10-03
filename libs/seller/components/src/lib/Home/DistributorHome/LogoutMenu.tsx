@@ -68,15 +68,17 @@ export const LogoutMenu: React.FC<any> = (props) => {
           />
         ) : (
           <View
-            style={[
-              styles.icon,
-              {
-                backgroundColor: theme.primary,
-                borderColor: props.isHeader
-                  ? theme.horizontalLine.primary
-                  : theme.horizontalLine.primary,
-              },
-            ]}
+            style={
+              props.showBorder && [
+                styles.icon,
+                {
+                  backgroundColor: theme.primary,
+                  borderColor: props.isHeader
+                    ? theme.horizontalLine.primary
+                    : theme.horizontalLine.primary,
+                },
+              ]
+            }
           >
             <Image source={{ uri: SVGS.User, height: 24, width: 24 }} />
           </View>
