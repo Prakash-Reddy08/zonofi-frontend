@@ -123,6 +123,10 @@ const SideBarLeft = (props: Props) => {
         isHighlighted = true;
       }
 
+      if (selectedSideBarKey === 'sales' && key === 'sales') {
+        isHighlighted = true;
+      }
+
       if (
         iconHighlightPaths &&
         iconHighlightPaths.includes(location.pathname)

@@ -10,7 +10,10 @@ import {
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useGetConnectedPOD, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetConnectedPOD,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import { colors, CustomSvg, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Image, StyleSheet, View, Text } from 'react-native';
@@ -18,7 +21,10 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { SvgUri } from 'react-native-svg';
 import { Hoverable } from 'react-native-web-hover';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useGetFilteredSideBarKey, useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
+import {
+  useGetFilteredSideBarKey,
+  useGetSelectedSidebarKey,
+} from '../helpers/get-selected-sidebar-key';
 import { sideBarLeft } from '../sidebar-left/sidebar-left-list/sidebar-left';
 import PrincipalSelectionDropDownButton from './sidebar-right-map/principal-selection-deopdown-button/principal-selection-dropdown-button';
 import { SidebarRightItem } from './sidebar-right-map/sidebar-right-customer-map';
@@ -40,32 +46,26 @@ const SidebarRight = (props: Props) => {
   const kycStatus = useAppSelector(getKycStatus);
   const connectedPOD = useGetConnectedPOD();
   const isApproved = kycStatus === 'APPROVED';
-  
+
   const getFilteredSideBarKey = (settings: SidebarRightItem[]) => {
     return settings?.filter((item) => {
       if (item?.displayText === 'GST Portal') {
-       return  workspace?.isSeller &&  item
+        return workspace?.isSeller && item;
       } else if (item?.displayText === 'Payments') {
-        return isApproved && item
+        return isApproved && item;
       } else if (item?.displayText === 'Import History') {
-        return connectedPOD.pod !== 'pharmConnect' && item
+        return connectedPOD.pod !== 'pharmConnect' && item;
       } else {
-        return item
+        return item;
       }
-    })
-  }
-  
-
-
-
-
-
+    });
+  };
 
   const renderAppSideBar = () => {
     const obj = sidebarRightMap(loggedInUser);
 
-    const settings = getFilteredSideBarKey(obj?.settings)
-    const filteredObj = { ...obj, settings}
+    const settings = getFilteredSideBarKey(obj?.settings);
+    const filteredObj = { ...obj, settings };
 
     const sideBarList = filteredObj[selectedSidebarKey];
     const handleSideBarEntityClick = (prop) => {
@@ -113,12 +113,12 @@ const SidebarRight = (props: Props) => {
               <View
                 style={[
                   {
-                    width: 68,
+                    width: 70,
                     backgroundColor: hovered ? '#ffffff33' : 'transparent',
                     justifyContent: 'center',
                     alignItems: 'center',
                     paddingVertical: 10,
-                    borderRadius:4,
+                    borderRadius: 4,
                   },
                 ]}
               >
