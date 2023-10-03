@@ -1,0 +1,59 @@
+import {
+  ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  getZonoMoneyRoute,
+  SHARED_SVGS,
+} from '@zonofi/shared';
+import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
+
+interface SidebarItem {
+  displayText: string;
+  icon: any; // Adjust the type of 'icon' accordingly based on SHARED_SVGS
+  iconHighlightPaths?: any[]; // Adjust the type of 'iconHighlightPaths' accordingly
+  key: CustomerLeftSidebarKeys;
+  path?: any;
+  dynamicIconHighlightPaths?: any[]; // Adjust the type of 'iconHighlightPaths' accordingly
+}
+
+export const sidebarLeftPrincipalList: SidebarItem[] = [
+  {
+    displayText: '',
+    icon: SHARED_SVGS.SidebarHomeIcon,
+    iconHighlightPaths: [],
+    key: 'home',
+    path: ALL_ROUTES.HOME_PAGE.path,
+  },
+  {
+    displayText: 'Sales',
+    icon: SHARED_SVGS.SidebarSalesIcon,
+    iconHighlightPaths: [
+      ...Object.values(CFA_COMMERCE_APP_ROUTES),
+      ...ALL_ROUTES.HOME_PAGE.path,
+    ],
+    key: 'sales',
+    path: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+  },
+  {
+    displayText: 'Reports',
+    icon: SHARED_SVGS.SidebarReportsIcon,
+    iconHighlightPaths: [],
+    key: 'reports',
+    // path: ALL_ROUTES.REPORTS_LIST,
+  },
+  {
+    displayText: 'Settings',
+    icon: SHARED_SVGS.SidebarSettingsIcon,
+    iconHighlightPaths: [
+      ALL_ROUTES.FIRM_DETAILS.path,
+      ALL_ROUTES.TEAM_INVITES_LIST.path,
+      ALL_ROUTES.CREDENTIALS.path,
+      ALL_ROUTES.PAYMENTS.path,
+      ALL_ROUTES.CONFIGURATIONS.path,
+      ALL_ROUTES.IMPORTS.path,
+      ALL_ROUTES.NOTIFICATIONS.path,
+    ],
+    key: 'settings',
+    path: ALL_ROUTES.FIRM_DETAILS.path,
+  },
+];

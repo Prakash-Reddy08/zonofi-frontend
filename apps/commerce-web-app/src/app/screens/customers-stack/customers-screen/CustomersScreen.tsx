@@ -400,7 +400,7 @@ const Customers: React.FC = () => {
           borderRadius: 4,
         }}
       >
-        <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
+        <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
           <CustomHeader
             left={['heading']}
             right={['search', 'filter', 'break', 'pagination']}

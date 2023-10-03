@@ -1,13 +1,13 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { SendPaymentsIcon, PaymentsMethod, Group, BonusPoints } from '../Icons';
-import { Strings } from './constants';
-import { ALL_ROUTES, isWeb } from '@zonofi/shared';
+import { Strings } from '../Payments';
+import { ALL_ROUTES, ThemeContext, isWeb } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
 import { useNavigate } from 'react-router-dom';
-
+import { Button } from 'react-native-paper';
 
 const iconView = {
   width: 51,
@@ -16,34 +16,31 @@ const iconView = {
 
 const isWebPlatform = isWeb();
 const GetStarted = () => {
-  const theme = useTheme() as any;
-  const { colors, fonts, fontSize } = theme;
+  const theme1 = useTheme() as any;
+  const { colors, fonts, fontSize } = theme1;
   const styles = makeStyles(colors);
   const navigate = useNavigate();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
 
   const handleClick = () => {
-    navigate(ALL_ROUTES.EKYC_DETAILS.path);
+    // navigate(ALL_ROUTES.EKYC_DETAILS.path);
   };
 
   const getStartedButton = () => {
     return (
       <LinearGradient
-        colors={['#50c9ff', '#007ab2']}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 0.0, x: 1.0 }}
-        style={
-          isWebPlatform ? styles.linearGradient : styles.linearGradientMobile
-        }
+      colors={['#4481B4', '#22415A']}
+      style={styles.gradientContainer}
+    >
+      <Button
+        uppercase={false}
+        onPress={() => handleClick()}
+        style={styles.buttonContainer}
       >
-        <TouchableOpacity
-          onPress={() => {
-            handleClick();
-          }}
-          style={styles.startButtonContainer}
-        >
-          <Text style={styles.buttonTitle}>{Strings.GET_STARTED}</Text>
-        </TouchableOpacity>
-      </LinearGradient>
+        <Text style={styles.text}>{Strings.GET_STARTED}</Text>
+      </Button>
+    </LinearGradient>
     );
   };
 
@@ -51,7 +48,7 @@ const GetStarted = () => {
     return (
       <View style={styles.singleStepContainer}>
         <View>{children}</View>
-        <Text style={styles.singleStepTitle}>{text}</Text>
+        <Text style={[styles.singleStepTitle, {color: theme.text.primary, fontFamily: theme.fontConfig.semiBold.fontFamily}]}>{text}</Text>
       </View>
     );
   };
@@ -64,8 +61,8 @@ const GetStarted = () => {
             : styles.topContainerViewMobile
         }
       >
-        <Text style={styles.headerTitle}>{Strings.GET_STARTED_HEADER}</Text>
-        <Text style={styles.headerSubTitle}>
+        <Text style={[styles.headerTitle,{color: theme.text.primary, fontFamily: theme.fontConfig.semiBold.fontFamily,}]}>{Strings.GET_STARTED_HEADER}</Text>
+        <Text style={[styles.headerSubTitle, {color: theme.text.primary,  fontFamily: theme.fontConfig.regular.fontFamily}]}>
           {Strings.GET_STARTED_SUB_HEADER}
         </Text>
         <View style={styles.stepsContainer}>
@@ -102,13 +99,11 @@ const makeStyles = (colors: any) =>
       flex: 1,
     },
     singleStepTitle: {
-      color: colors.white,
       opacity: 1,
       textAlign: 'left',
       width: '75%',
       fontSize: '14rem',
       lineHeight: '17rem',
-      fontWeight: 'bold',
       marginLeft: '17rem',
     },
     topContainerView: {
@@ -132,21 +127,18 @@ const makeStyles = (colors: any) =>
       fontWeight: 'bold',
     },
     headerSubTitle: {
-      color: colors.white,
-      opacity: 1,
       textAlign: 'center',
       fontSize: '14rem',
       lineHeight: '22rem',
-      fontWeight: '200',
       letterSpacing: 0,
       marginTop: '17.3rem',
-      width: isWebPlatform ? '50%' : '95%',
+      width: '50',
     },
     headerTitle: {
-      color: colors.white,
+      fontSize: 18,
+      marginBottom: 3,
       opacity: 1,
       textAlign: 'center',
-      fontSize: isWebPlatform ? '26rem' : '22rem',
       fontWeight: 'bold',
       letterSpacing: 0,
     },
@@ -184,6 +176,21 @@ const makeStyles = (colors: any) =>
       display: 'flex',
       justifyContent: 'center',
       alignItems: 'center',
+    },
+    gradientContainer: {
+      height: 33,
+      borderRadius: 6,
+      justifyContent: 'center',
+    },
+    buttonContainer: {
+      height: 33,
+      borderRadius: 6,
+      justifyContent: 'center',
+    },
+    text: {
+      fontSize: 12,
+      fontFamily: 'Fira Sans, SemiBold',
+      color: '#FFFFFF',
     },
   });
 

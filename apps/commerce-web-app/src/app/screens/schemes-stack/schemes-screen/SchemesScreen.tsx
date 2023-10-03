@@ -368,11 +368,7 @@ export const SchemesScreen: React.FC = () => {
   return (
     <>
       <LinearGradientCard
-        colors={
-          cfaView
-            ? Object.values(theme.linearGradient)
-            : Object.values(theme.table.linearGradient)
-        }
+        colors={Object.values(theme.table.linearGradient)}
         cardStyle={{
           borderRadius: 4,
           overflow: 'hidden',
@@ -382,7 +378,7 @@ export const SchemesScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        <View style={{ paddingVertical: 10, paddingHorizontal: cfaView ? 0 : 20 }}>
+        <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
           <CustomHeader
             left={['heading']}
             right={headerRight}

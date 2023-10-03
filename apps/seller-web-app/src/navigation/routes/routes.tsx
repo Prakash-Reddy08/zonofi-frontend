@@ -51,8 +51,7 @@ function Routes() {
 
   console.log(loggedInUserType, 'I am the logged in user type');
 
-  if (loggedInUserType === 'distributor') return <AppNavigator />;
-  return <AppNavigatorOld />;
+  return <AppNavigator />;
 }
 
 export default Routes;

@@ -480,11 +480,7 @@ export const ProductsScreen: React.FC = () => {
   return (
     <>
       <LinearGradientCard
-        colors={
-          cfaView
-            ? Object.values(theme.linearGradient)
-            : Object.values(theme.table.linearGradient)
-        }
+        colors={Object.values(theme.table.linearGradient)}
         cardStyle={{
           flex: 1,
           borderRadius: 4,
@@ -494,7 +490,7 @@ export const ProductsScreen: React.FC = () => {
         }}
       >
         <View
-          style={{ paddingVertical: 10, paddingHorizontal: cfaView ? 0 : 20 }}
+          style={{ paddingVertical: 8, paddingHorizontal: 12 }}
         >
           <CustomHeader
             left={['heading', userType === 'distributor' ? 'tabs' : null]}
@@ -530,14 +526,14 @@ export const ProductsScreen: React.FC = () => {
             filter={{
               stringInputItemOptions: [
                 StringInputItemOptions.skuCode,
-                StringInputItemOptions.composition,
+                // StringInputItemOptions.composition,
               ],
               listInputItemOptions: [
                 ListInputItemOptions.activeStatus,
                 ListInputItemOptions.divisions,
                 ListInputItemOptions.collections,
-                ListInputItemOptions.cfaInventory,
-                ListInputItemOptions.stockLevel,
+                // ListInputItemOptions.cfaInventory,
+                // ListInputItemOptions.stockLevel,
                 ListInputItemOptions.cfa,
                 ListInputItemOptions.schemeType,
               ],

@@ -148,7 +148,7 @@ export const useReactTableCell = (
       standardHeaderStyle: {
         display: 'flex',
         flexDirection: 'row',
-        justifyContent: 'flex-start',
+        justifyContent: alignment ? alignment : 'flex-start',
         alignItems: 'center',
       },
       standardHeaderTextStyle: {
