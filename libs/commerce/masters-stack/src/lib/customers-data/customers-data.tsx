@@ -344,7 +344,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
-  const getRowCellDataMap = (customersList: CustomerData[]) => {
+  const getRowCellDataMap = (customersList: CustomerData[])  => {
     return customersList.map((item: CustomerData) => {
       return {
         customerName: {
@@ -356,6 +356,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             setIsCustomerDetailsDrawerOpen &&
               setIsCustomerDetailsDrawerOpen(true);
           },
+          textOverflowLimit: 40
         },
         status: {
           isActive: item.isActive,

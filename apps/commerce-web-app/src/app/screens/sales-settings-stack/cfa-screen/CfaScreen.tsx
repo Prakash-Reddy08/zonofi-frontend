@@ -217,6 +217,7 @@ export const CfaScreen: React.FC = () => {
         <View
           style={{
             zIndex: 99999,
+            paddingHorizontal: 20,
           }}
         >
           <CustomHeader
@@ -248,8 +249,8 @@ export const CfaScreen: React.FC = () => {
               isLoading: SearchResponse?.isLoading,
             }}
           />
+          <AppliedSmartFilterView />
         </View>
-        <AppliedSmartFilterView />
         {response?.isLoading ? (
           <View style={{ height: '100vh' }}>
             <View

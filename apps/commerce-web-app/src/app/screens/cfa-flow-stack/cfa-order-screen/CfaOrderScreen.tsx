@@ -195,6 +195,7 @@ export const CfaOrderScreen: React.FC = () => {
           handleNavigate(item?.id?.toString(), item?.customerId)
         }
         orderId={item?.id}
+        customerId={item?.customerId}
       />
     );
   };
@@ -316,73 +317,75 @@ export const CfaOrderScreen: React.FC = () => {
           flex: 1,
         }}
       >
-        <CustomHeader
-          left={['tabs']}
-          right={[
-            'search',
-            'filter',
-            'columns',
-            'calendar',
-            'break',
-            'pagination',
-          ]}
-          filter={{
-            listInputItemOptions: [
-              ListInputItemOptions.cfa,
-              ListInputItemOptions.divisions,
-              ListInputItemOptions.orderStatus,
-              ListInputItemOptions.cfaCustomers,
-            ],
-            stringInputItemOptions: [],
-          }}
-          pagination={{
-            startRecord: response?.data?.startRecord ?? 0,
-            endRecord: response?.data?.endRecord ?? 0,
-            totalRecords: response?.data?.totalRecords ?? 0,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(response?.data?.totalRecords / pageSize),
-            pageSize: pageSize,
-            setPageSize: onSelectPage,
-          }}
-          tabs={{
-            setSelectedTab: setSelectedTab,
-            selectedTab: selectedTab,
-            tabContent: tabs,
-          }}
-          calendar={{
-            dateSelectionRange: dateSelectionRange,
-            setDateSelectionRange: setDateSelectionRange,
-            open: openCalender,
-            setOpen: setOpenCalender,
-          }}
-          search={{
-            showSearchCard: searchActive,
-            renderSearchCard: renderSearchCard,
-            searchData: filteredData,
-            handleKeyEnter: () =>
-              selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders(),
-            isLoading: responseSearch?.isLoading,
-            onCancelSearch: () => {
-              dispatch(updateSearchKey(''));
-              selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders();
-            },
-            placeholderText:
-              'Search by Order Number, PO Number and Company Order Number',
-          }}
-          columnsFilter={{
-            columns: additionalColumns,
-            setColumns: (val) => {
-              dispatch(
-                updateColumnToggleState({
-                  key: 'cfaOrders',
-                  toggleColumn: val.key,
-                })
-              );
-            },
-          }}
-        />
-        <AppliedSmartFilterView />
+        <View style={{ paddingHorizontal: 20 }}>
+          <CustomHeader
+            left={['tabs']}
+            right={[
+              'search',
+              'filter',
+              'columns',
+              'calendar',
+              'break',
+              'pagination',
+            ]}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.cfa,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.orderStatus,
+                ListInputItemOptions.cfaCustomers,
+              ],
+              stringInputItemOptions: [],
+            }}
+            pagination={{
+              startRecord: response?.data?.startRecord ?? 0,
+              endRecord: response?.data?.endRecord ?? 0,
+              totalRecords: response?.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(response?.data?.totalRecords / pageSize),
+              pageSize: pageSize,
+              setPageSize: onSelectPage,
+            }}
+            tabs={{
+              setSelectedTab: setSelectedTab,
+              selectedTab: selectedTab,
+              tabContent: tabs,
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            search={{
+              showSearchCard: searchActive,
+              renderSearchCard: renderSearchCard,
+              searchData: filteredData,
+              handleKeyEnter: () =>
+                selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders(),
+              isLoading: responseSearch?.isLoading,
+              onCancelSearch: () => {
+                dispatch(updateSearchKey(''));
+                selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders();
+              },
+              placeholderText:
+                'Search by Order Number, PO Number and Company Order Number',
+            }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                dispatch(
+                  updateColumnToggleState({
+                    key: 'cfaOrders',
+                    toggleColumn: val.key,
+                  })
+                );
+              },
+            }}
+          />
+          <AppliedSmartFilterView />
+        </View>
 
         <View style={{ zIndex: -1, flex: 1 }}>
           {response?.isLoading ? (

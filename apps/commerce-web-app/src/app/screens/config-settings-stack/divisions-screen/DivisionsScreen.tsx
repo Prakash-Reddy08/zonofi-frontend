@@ -188,7 +188,7 @@ export const DivisionsScreen: React.FC = () => {
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View style={{ height: '100%' }}>
+            <View style={{ height: '100%', paddingHorizontal: 20 }}>
               <CustomHeader
                 left={['heading']}
                 right={['search', 'filter', 'break', 'pagination']}
@@ -215,16 +215,16 @@ export const DivisionsScreen: React.FC = () => {
                 }}
               />
               <AppliedSmartFilterView />
-              {divisionRes?.data?.totalRecords > 0 ? (
-                <DivisionsList data={data} onOpenDrawer={onOpenDrawer} />
-              ) : (
-                <EmptyView
-                  image={SVGS.NoCFA}
-                  header={'No Divisions Available.'}
-                  subHeader={''}
-                />
-              )}
             </View>
+            {divisionRes?.data?.totalRecords > 0 ? (
+              <DivisionsList data={data} onOpenDrawer={onOpenDrawer} />
+            ) : (
+              <EmptyView
+                image={SVGS.NoCFA}
+                header={'No Divisions Available.'}
+                subHeader={''}
+              />
+            )}
           </LinearGradientCard>
 
           <ConfigSettingsDrawer

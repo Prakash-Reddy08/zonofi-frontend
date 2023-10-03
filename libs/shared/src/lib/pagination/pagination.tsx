@@ -125,10 +125,9 @@ export const Pagination: React.FC<PaginationProps> = ({
             size={16}
           />
         </TouchableOpacity>
-        <View style={{ marginLeft: 15 }}>
+        <View style={styles.pageOfPages}>
           <Text
             style={[
-              styles.text,
               {
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -146,7 +145,8 @@ export const Pagination: React.FC<PaginationProps> = ({
         <View
           style={{
             justifyContent: 'center',
-            marginLeft: 15,
+            minWidth: 80,
+            marginHorizontal: 'auto'
           }}
         >
           <PaginationDropDown
@@ -165,6 +165,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
+    minWidth: 280,
   },
   enable: {
     justifyContent: 'space-around',
@@ -172,6 +173,11 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 14,
+  },
+  pageOfPages: {
+    minWidth: 125,
+    justifyContent: 'center',
+    textAlign: 'center',
   },
 });
 

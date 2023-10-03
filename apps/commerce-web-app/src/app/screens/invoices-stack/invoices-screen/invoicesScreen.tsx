@@ -370,8 +370,7 @@ export const InvoicesScreen: React.FC = () => {
         style={[
           styles.summaryCard,
           {
-            marginTop: loggedInUserType !== 'distributor' ? 8 : 0,
-            marginBottom: 8,
+            margin: 8,
           },
         ]}
       >
@@ -380,7 +379,6 @@ export const InvoicesScreen: React.FC = () => {
             fontSize: 24,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             fontFamily: theme.fontConfig.bold.fontFamily,
-            marginLeft: 10,
           }}
         >
           Invoices
@@ -399,11 +397,11 @@ export const InvoicesScreen: React.FC = () => {
         end={{ y: 1.0, x: 0.0 }}
         style={{
           height: '100%',
-          marginHorizontal: 10,
+          marginHorizontal: 8,
           borderRadius: 4,
         }}
       >
-        <View style={{ height: '7%', marginTop: 7 }}>
+        <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
             left={[]}
             right={[
@@ -424,7 +422,6 @@ export const InvoicesScreen: React.FC = () => {
               open: openCalender,
               setOpen: setOpenCalender,
             }}
-            heading={{ text: 'Invoices' }}
             pagination={{
               startRecord: startRecord,
               endRecord: endRecord,
@@ -456,8 +453,8 @@ export const InvoicesScreen: React.FC = () => {
               },
             }}
           />
+          <AppliedSmartFilterView />
         </View>
-        <AppliedSmartFilterView />
         {invoicesResponse?.isLoading || searchEnterResponse?.isLoading ? (
           <View style={{ height: '88vh' }}>
             <LoadingSpinner size={'large'} />
@@ -665,6 +662,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderRadius: 20,
+    minHeight: 85,
   },
   invoiceTable: {
     // backgroundColor: Colors.zonoBlackishShade,

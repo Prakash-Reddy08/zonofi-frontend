@@ -428,12 +428,10 @@ export const SearchAndAddProductsScreen: React.FC = () => {
           overflow: 'hidden',
           flex: 1,
           marginHorizontal: 8,
-          padding: 8,
-          paddingTop: 0,
           height: '100%',
         }}
       >
-        <View style={{ paddingVertical: 10 }}>
+        <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
             left={['heading']}
             right={['search', 'filter', 'break', 'pagination']}
@@ -584,12 +582,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
   },
   headerContainer: {
-    marginVertical: 10,
-    paddingVertical: '1%',
     borderRadius: 6,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginHorizontal: 10,
+    margin: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 15,
   },
   backIconStyle: {
     alignItems: 'center',
