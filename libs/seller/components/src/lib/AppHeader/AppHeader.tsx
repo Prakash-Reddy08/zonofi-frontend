@@ -18,6 +18,7 @@ import {
   getPrincipalWorkspaceDetails,
   useLazyListCartQuery,
   updateHomePageLastRefreshedDateTime,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
@@ -48,9 +49,16 @@ const renderHeaderTitle = (
   selectedSidebarKey,
   loggedInUserType,
   theme,
-  selectedPrincipalName
+  selectedPrincipalName,
+  workspace
 ) => {
-  // if (loggedInUserType === 'distributor') return <>I am the Distrubutor</>;
+  let displayText =
+    selectedSidebarKey === 'principals'
+      ? selectedPrincipalName
+      : sidebarKeyDisplayTextMap[selectedSidebarKey];
+  if (loggedInUserType !== 'distributor' && selectedSidebarKey === 'sales') {
+    displayText = workspace;
+  }
   return (
     <Text
       style={[
@@ -63,9 +71,7 @@ const renderHeaderTitle = (
         },
       ]}
     >
-      {selectedSidebarKey === 'principals'
-        ? selectedPrincipalName
-        : sidebarKeyDisplayTextMap[selectedSidebarKey]}
+      {displayText}
     </Text>
   );
 };
@@ -82,6 +88,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const workspace = useAppSelector(getWorkspace);
   const [isOpen, setIsOpen] = useState(false);
 
   const principalWorkspaceDetails = useAppSelector(
@@ -196,6 +203,51 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             }}
           />
         </TouchableOpacity>
+        {loggedInUserType === 'principal' && (
+          <Popup
+            trigger={
+              <View style={styles.bellIcon}>
+                <Icon
+                  type={'entypo'}
+                  name={'dots-three-vertical'}
+                  color={'#9295A5'}
+                  size={18}
+                />
+              </View>
+            }
+            on={['click']}
+            position={['bottom center', 'top center']}
+            closeOnDocumentClick
+            arrowStyle={{ color: theme.highlight.secondary }}
+            closeOnEscape
+          >
+            <View
+              style={{
+                backgroundColor: theme.highlight.secondary,
+                paddingHorizontal: 20,
+                paddingVertical: 10,
+              }}
+            >
+              <TouchableOpacity
+                onPress={() => {
+                  navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS);
+                  //@ts-ignore
+                  ref.current && ref?.current?.close();
+                }}
+              >
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontSize: 14,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                >
+                  Settings
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </Popup>
+        )}
         <LogoutMenu isHeader />
 
         {/* {profilePopup()} */}
@@ -229,30 +281,33 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             selectedSidebarKey,
             loggedInUserType,
             theme,
-            selectedPrincipalName
+            selectedPrincipalName,
+            workspace.spaceName
           )}
         </View>
         <View style={{ display: 'flex', flexDirection: 'row' }}>
-          <View style={{ marginRight: 24 }}>
-            <CartButton
-              navigateToUploadOrderFilePath={() =>
-                navigate(
-                  CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
-                    selectedPrincipalName
+          {loggedInUserType !== 'principal' && (
+            <View style={{ marginRight: 24 }}>
+              <CartButton
+                navigateToUploadOrderFilePath={() =>
+                  navigate(
+                    CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
+                      selectedPrincipalName
+                    )
                   )
-                )
-              }
-              navigateToSearchAndOrderPath={() =>
-                navigate(
-                  CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
-                    selectedPrincipalName
+                }
+                navigateToSearchAndOrderPath={() =>
+                  navigate(
+                    CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
+                      selectedPrincipalName
+                    )
                   )
-                )
-              }
-              summary={response?.data?.summary}
-              isLoading={response?.isFetching}
-            />
-          </View>
+                }
+                summary={response?.data?.summary}
+                isLoading={response?.isFetching}
+              />
+            </View>
+          )}
           {renderHeaderRight()}
         </View>
       </View>
