@@ -12,3 +12,4 @@ export { default as ZonoMoneyDownLoad } from './ZonoMoneyDownLoad';
 export * from './Configurations';
 export * from './AcceptInviteModal';
 export * from './DistributorHome';
+export * from './CompanyHome';

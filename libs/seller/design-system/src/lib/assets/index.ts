@@ -145,6 +145,13 @@ import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import Help from './svgs/help.svg';
 import LogoutCircle from './svgs/logout.svg';
+import ActionNeeded from './svgs/action_needed.svg';
+import BilledOrders from './svgs/billed_orders.svg';
+import ReturnsCreditNote from './svgs/cn_returns.svg';
+import DeliveredOrders from './svgs/delivered_orders.svg';
+import PoOrders from './svgs/po_icon.svg';
+import NewReturns from './svgs/returns_new.svg';
+import ShippedOrders from './svgs/shipped_orders.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -293,6 +300,13 @@ export const Z_SVGS = {
   GSSchemes: GSSchemes,
   Help: Help,
   LogoutCircle: LogoutCircle,
+  ActionNeeded: ActionNeeded,
+  BilledOrders: BilledOrders,
+  ReturnsCreditNote: ReturnsCreditNote,
+  NewReturns: NewReturns,
+  PoOrders: PoOrders,
+  ShippedOrders: ShippedOrders,
+  DeliveredOrders: DeliveredOrders,
 };
 export const Z_PNGS = {
   TourIntro: TourIntro,
