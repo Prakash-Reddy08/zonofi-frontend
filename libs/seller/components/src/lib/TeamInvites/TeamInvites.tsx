@@ -15,6 +15,7 @@ import { TeamInvitesList } from './TeamInviteList';
 import {
   UseTableConfigSelector,
   useGetIsUserPermitted,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 interface TeamInvitesProps {}
 
@@ -31,6 +32,14 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+
+  const userType = useGetLoggedInUserType();
+
+
+  const marginTop =  userType === 'distributor' ? 0 : 20;
+
+  const width =  userType === 'distributor' ? '98.6%' : '83.5%';
+  const height = userType === 'distributor' ? '99%' : '87%'
 
   const inviteId = useAppSelector(getUserData)?.inviteId;
 
@@ -102,13 +111,13 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
 
       <LinearGradientCard
         cardStyle={{
-          width: '99%',
-          height: '87%',
           borderRadius: 4,
           marginHorizontal: 10,
           position: 'relative',
           zIndex: 0,
-          marginTop: 20,
+          marginTop,
+          width,
+          height,
         }}
       >
         <TeamInvitesHeader
@@ -157,7 +166,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
                 </Text>
               </View>
             ) : (
-              <View style={{ height: '80vh' }}>
+              <View style={{ height: '80vh', marginHorizontal: 10 }}>
                 <TeamInvitesList
                   teamInvitesList={getSortedList() ?? []}
                   columnConfig={columnConfig}

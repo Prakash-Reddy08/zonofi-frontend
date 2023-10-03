@@ -65,7 +65,7 @@ const renderHeaderTitle = (
       style={[
         styles.heading,
         {
-          fontFamily: theme.fontConfig.bold.fontFamily,
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
           color: theme.text.primary,
           fontSize: 24,
         },
@@ -184,16 +184,19 @@ export const AppHeader = ({ selectedSidebarKey }) => {
           alignItems: 'center',
         }}
       >
-        <Icon
-          type="ionicon"
-          name="help-circle-outline"
-          color={colors.gray.primary}
-          size={35}
-          style={{
-            ...styles['iconStyle'],
-            ...styles.bellIcon,
-          }}
-        />
+        <TouchableOpacity>
+          <Icon
+            type="ionicon"
+            name="help-circle-outline"
+            color={colors.gray.primary}
+            size={35}
+            style={{
+              ...styles['iconStyle'],
+              ...styles.bellIcon,
+            }}
+          />
+        </TouchableOpacity>
+
         <TouchableOpacity style={styles.bellIcon} onPress={onOpenFeed}>
           <Image
             source={{ uri: SVGS.Notification }}
@@ -268,7 +271,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             flexDirection: 'row',
             borderRadius: 4,
             margin: 8,
-            marginBottom: 0,
+            marginBottom: 10,
             padding: 12,
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -285,9 +288,22 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             workspace.spaceName
           )}
         </View>
+
         <View style={{ display: 'flex', flexDirection: 'row' }}>
+          {renderHeaderRight()}
           {loggedInUserType !== 'principal' && (
-            <View style={{ marginRight: 24 }}>
+            <View
+              style={{
+                width: 1,
+                height: 40,
+                marginHorizontal: 10,
+                backgroundColor: theme.filter.divider,
+              }}
+            />
+          )}
+
+          {loggedInUserType !== 'principal' && (
+            <View style={{ marginTop: 2 }}>
               <CartButton
                 navigateToUploadOrderFilePath={() =>
                   navigate(
@@ -308,7 +324,6 @@ export const AppHeader = ({ selectedSidebarKey }) => {
               />
             </View>
           )}
-          {renderHeaderRight()}
         </View>
       </View>
       <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)} />

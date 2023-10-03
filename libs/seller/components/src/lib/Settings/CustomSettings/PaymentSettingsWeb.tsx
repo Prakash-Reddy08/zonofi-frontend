@@ -34,6 +34,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
 import GetStarted from './GetStarted';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 const isWebPlatform = isWeb();
 
@@ -66,6 +67,11 @@ export const PaymentSettingsWeb: React.FC = () => {
   const [isSaveActive, setIsSaveActive] = useState(false);
 
   const [openModal, setOpenModal] = useState(false);
+
+  const userType = useGetLoggedInUserType();
+  const width =  userType === 'distributor' ? '98.6%' : '83.5%';
+  const marginTop =  userType === 'distributor' ? 0 : 20;
+  const height = userType === 'distributor' ? '99%' : '96%'
 
   const columnConfig = useAppSelector(getConfigByTableKey('bankAccounts'));
   const upiColumnConfig = useAppSelector(getConfigByTableKey('upiIds'));
@@ -149,7 +155,7 @@ export const PaymentSettingsWeb: React.FC = () => {
   };
 
   return (
-    <LinearGradientCard cardStyle={styles.modalContent}>
+    <LinearGradientCard cardStyle={[styles.modalContent, {width, marginTop, height}]}>
       <ScrollView
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.container}

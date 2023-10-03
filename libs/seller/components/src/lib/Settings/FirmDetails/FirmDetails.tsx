@@ -35,6 +35,7 @@ import {
   ADDRESS_DETAILS,
   CURRENCY_TIME,
   HIERARCHY,
+  FIRM_DETAILS,
   FIRM_LICENSE_DETAILS,
   OTHER_DETAILS,
 } from '../constants';
@@ -54,16 +55,18 @@ export default (props) => {
   const [dlDocument, dlDocumentRes] = useLazyGetDocumentsQuery();
   const [username, setUsername] = useState('');
   const [emailId, setEmailId] = useState('');
-  
+
   const [contentType, setContentType] = useState('');
   const theme2 = useTheme() as any;
   const { colors, fonts, fontSize } = theme2;
   const currentTheme = useContext(ThemeContext);
-  const userType = useGetLoggedInUserType();
   const { theme } = currentTheme;
-  const [modal, setModal] = useState<boolean>(false)
-  const width =  userType === 'distributor' ? '98.6%' : '83.5%';
-  const marginTop =  userType === 'distributor' ? 0 : 20;
+  const [modal, setModal] = useState<boolean>(false);
+
+  const userType = useGetLoggedInUserType();
+  const width = userType === 'distributor' ? '98.6%' : '83.5%';
+  const marginTop = userType === 'distributor' ? 0 : 20;
+  const height = userType === 'distributor' ? '99%' : '96%';
   const {
     gst,
     name,
@@ -144,7 +147,6 @@ export default (props) => {
       setFileUploaded({ ...fileUploaded, [DocumentSubType.GST]: true });
     }
   }, [gstDocumentRes]);
-
 
   const onChangeText = (v, callBack) => {
     console.log(v, '#####');
@@ -248,28 +250,9 @@ export default (props) => {
   };
 
   return (
-    <LinearGradientCard cardStyle={[styles.cardStyle,{ width, marginTop}]}>
-      <Text
-        style={[
-          fonts.reglar,
-          {
-            fontSize: 20,
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-          },
-        ]}
-      >
-        Personal & Firm Details
-      </Text>
-      <Text
-        style={{
-          color: theme.enableEdit ? theme.text.primary : '#808285',
-          fontSize: 14,
-          marginTop: 2,
-        }}
-      >
-        Add and modify your personal and firm details
-      </Text>
+    <LinearGradientCard
+      cardStyle={[styles.cardStyle, { width, marginTop, height }]}
+    >
       <ScrollView
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="always"
@@ -285,6 +268,19 @@ export default (props) => {
             : true
         }
       >
+        <Text
+          style={[
+            fonts.reglar,
+            {
+              fontSize: 16,
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              marginBottom: 10,
+            },
+          ]}
+        >
+          Personal Details
+        </Text>
         <UserProfile
           setIsLoading={setIsLoading}
           userData={userData}
@@ -317,7 +313,7 @@ export default (props) => {
               marginBottom: 20,
             }}
           >
-            {GST_NAME}
+            {FIRM_DETAILS}
           </Text>
           <View
             style={{ flexDirection: 'row', width: '100%', flexWrap: 'wrap' }}
@@ -432,7 +428,11 @@ export default (props) => {
               }
               docType={'GST_doc.pdf'}
               input={true}
-              edit={workspaceData?.role === 'member' && userType === 'cfa' ? false : true}
+              edit={
+                workspaceData?.role === 'member' && userType === 'cfa'
+                  ? false
+                  : true
+              }
               onDownload={() => onDownload(DocumentSubType.GST, gstDocument)}
             />
           </View>
@@ -610,7 +610,7 @@ export default (props) => {
                 containerStyle={[
                   styles.inputContainerStyle,
                   theme2.fonts.regular,
-                  { borderColor: theme.input.border, maxWidth: 192.5, },
+                  { borderColor: theme.input.border, maxWidth: 192.5 },
                 ]}
                 placeholderTextstyle={[
                   theme2.fonts.regular,
@@ -622,7 +622,7 @@ export default (props) => {
                 textInputStyles={[
                   styles.textInputStyle,
                   fontConfig.default.segoeRegular,
-                  { color: '#BFC0C2'},
+                  { color: '#BFC0C2' },
                 ]}
                 overflow
                 editable={false}
@@ -788,7 +788,6 @@ const styles = EStyleSheet.create({
     marginRight: 'auto',
     borderRadius: 5,
     marginTop: isWebPlatform ? 20 : 30,
-    paddingTop: 10,
     paddingHorizontal: 20,
     width: '83.5%',
     height: '99%',
@@ -821,6 +820,7 @@ const styles = EStyleSheet.create({
   container: {
     width: '100%',
     marginBottom: '40rem',
+    paddingTop: 20,
   },
   container2: {
     flexDirection: 'row',

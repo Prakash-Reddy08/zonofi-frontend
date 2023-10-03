@@ -6,6 +6,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useTheme, Button } from 'react-native-paper';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import { CheckBox, CheckBoxGreen } from '../../Icons';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   fontConfig,
   ThemeContext,
@@ -37,6 +38,10 @@ export default (props) => {
     setIsSaveActive(true);
     callBack(v);
   };
+  const userType = useGetLoggedInUserType();
+  const width =  userType === 'distributor' ? '98.6%' : '83.5%';
+  const marginTop =  userType === 'distributor' ? 0 : 20;
+  const height = userType === 'distributor' ? '99%' : '96%'
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -88,7 +93,7 @@ export default (props) => {
 
   return (
     <>
-      <LinearGradientCard cardStyle={styles.modalContent}>
+      <LinearGradientCard cardStyle={[styles.modalContent, {height, width, marginTop}]}>
         <Text
           style={{
             fontSize: 16,

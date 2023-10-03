@@ -14,6 +14,7 @@ import useDaybookPage from './DateFilter/custom-hooks/getDaybookScreen';
 import DayPickerModal from './DateFilter/DayPickerModal/DayPickerModal';
 import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
 import { updateDateFilters } from './helpers/helpers';
+import { GetStarted } from '../Payments';
 import {
   getDateFilters,
   useAppSelector,
@@ -21,6 +22,7 @@ import {
   SelectedDateFilterType,
   dispatch,
   getWorkspaceId,
+  getKycStatus,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 
@@ -32,6 +34,8 @@ const Daybook = () => {
   const date = selectedDateFilters[SelectedDateFilterType.DAYBOOK];
   const { getDateFilter } = useDaybookPage(date);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const kycStatus = useAppSelector(getKycStatus);
+  const isApproved = kycStatus === 'APPROVED';
 
   const updateDaybookFilterInfo = (startDate, endDate, selectedId) => {
     updateDateFilters(
@@ -83,32 +87,40 @@ const Daybook = () => {
         height: '100%',
       }}
     >
-      <View style={styles.header}>
-        <ZonoMoneyHeader />
-        <Header
-          getDateSelectedId={(dateSelectedId) => {
-            getDateFilter(
-              dateSelectedId,
-              setOpenDatePickerModal,
-              updateDaybookFilterInfo,
-              openDatePickerModal
-            );
-          }}
-          selectedId={date.type}
-          selectedDay={getSelectedDay()}
-        />
-      </View>
-      <View style={styles.detailsContainer}>
-        <TimeLine workSpaceId={workspaceId} headerText={'Payment Updates'} />
-        <View style={styles.details}>
-          <DaybookSummary workspaceId={workspaceId} />
-          <View style={styles.middileContainer}>
-            <DueByCustomer workspaceID={workspaceId} />
-            <Collection workSpaceId={workspaceId} />
+      {isApproved ? (
+        <>
+          <View style={styles.header}>
+            <ZonoMoneyHeader />
+            <Header
+              getDateSelectedId={(dateSelectedId) => {
+                getDateFilter(
+                  dateSelectedId,
+                  setOpenDatePickerModal,
+                  updateDaybookFilterInfo,
+                  openDatePickerModal
+                );
+              }}
+              selectedId={date.type}
+              selectedDay={getSelectedDay()}
+            />
           </View>
-          <DueByRoute workspaceID={workspaceId} />
-        </View>
-      </View>
+          <View style={styles.detailsContainer}>
+            <TimeLine
+              workSpaceId={workspaceId}
+              headerText={'Payment Updates'}
+            />
+            <View style={styles.details}>
+              <DaybookSummary workspaceId={workspaceId} />
+              <View style={styles.middileContainer}>
+                <DueByCustomer workspaceID={workspaceId} />
+                <Collection workSpaceId={workspaceId} />
+              </View>
+              <DueByRoute workspaceID={workspaceId} />
+            </View>
+          </View>
+        </>
+      ) : <GetStarted />}
+
       {openDatePickerModal && (
         <DayPickerModal
           openDialog={openDatePickerModal}
@@ -130,7 +142,7 @@ const styles = EStyleSheet.create({
     width: '98.5%',
     marginTop: 10,
     marginLeft: 10,
-    borderRadius:'4px',
+    borderRadius: '4px',
   },
   detailsContainer: {
     display: 'flex',
