@@ -76,6 +76,7 @@ export const AllInclusiveTable = (props: any) => {
     currentActiveIndex = -1,
     listItemRefs,
     isFixed,
+    customStyles,
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -186,8 +187,8 @@ export const AllInclusiveTable = (props: any) => {
                     textAlign: 'left',
                     paddingLeft: 12,
                     paddingRight: 20,
-                    borderTop: `2px solid ${theme.table.highlight}`,
-                    borderBottom: `2px solid ${theme.table.highlight}`,
+                    borderTop:  customStyles?.borderTop  ?? `2px solid ${theme.table.highlight}`,
+                    borderBottom: customStyles?.borderBottom ?? `2px solid ${theme.table.highlight}`,
                     minWidth: 100,
                     backgroundColor: theme.dropDown.background,
                   }}
