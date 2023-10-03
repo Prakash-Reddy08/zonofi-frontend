@@ -35,8 +35,7 @@ import {
   getZonoMoneyRoute,
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import * as BaseLayoutNew from './base-layout/base-layout-new';
-import BaseLayout, * as BaseLayoutOld from './baseLayout';
+import BaseLayout from './base-layout/base-layout-new';
 
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import {
@@ -161,13 +160,6 @@ const AppNavigator: React.FC = () => {
         state={{ refUrl: location.pathname + location.search }}
       />
     );
-  }
-  let BaseLayout;
-
-  if (loggedInUserType !== 'distributor') {
-    BaseLayout = BaseLayoutOld;
-  } else {
-    BaseLayout = BaseLayoutNew;
   }
 
   return (
