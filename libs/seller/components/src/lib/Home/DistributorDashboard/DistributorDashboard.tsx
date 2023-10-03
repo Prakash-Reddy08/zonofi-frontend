@@ -187,7 +187,7 @@ const DistributorDashboard = ({ tourRef }: DistributorDashboardProps) => {
 const styles = StyleSheet.create({
   container: {
     display: 'flex',
-    width: '98%',
+    width: '100%',
     // height:
     //   window.innerHeight <= 700
     //     ? '96.5%'

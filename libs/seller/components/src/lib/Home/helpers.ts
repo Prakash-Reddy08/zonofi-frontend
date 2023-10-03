@@ -107,16 +107,16 @@ export const getClaimType = (type: string, irn: string) => {
 };
 
 export const getPaymentMode = (paymentMode: string) => {
-  let keys = Object.keys(HomePaymentMode).filter(
+  const keys = Object.keys(HomePaymentMode).filter(
     (x) => HomePaymentMode[x] === paymentMode
   );
   return keys.length > 0
     ? keys[0]
-      ?.split('_')
-      .map((x) => {
-        return `${x.charAt(0).toUpperCase()}${x.slice(1).toLowerCase()}`;
-      })
-      .join(' ')
+        ?.split('_')
+        .map((x) => {
+          return `${x.charAt(0).toUpperCase()}${x.slice(1).toLowerCase()}`;
+        })
+        .join(' ')
     : null;
 };
 export const toTitleCase = (text: string) => {
@@ -129,3 +129,46 @@ export const toTitleCase = (text: string) => {
     ?.join(' ');
   return formattedText;
 };
+
+export interface FontSizes {
+  xl: number;
+  lg: number;
+  md: number;
+  sm: number;
+  xs: number;
+}
+
+export const defaultFontSizes: FontSizes = {
+  xl: 28,
+  lg: 24,
+  md: 20,
+  sm: 18,
+  xs: 16,
+};
+
+export function handleResize() {
+  const initVal: FontSizes = {
+    xl: 0,
+    lg: 0,
+    md: 0,
+    sm: 0,
+    xs: 0,
+  };
+  const adjustedFontSizes = (diff: number) =>
+    Object.keys(defaultFontSizes).reduce<FontSizes>((acc, key) => {
+      acc[key] = defaultFontSizes[key] - diff;
+      return acc;
+    }, initVal);
+
+  if (window.innerWidth >= 1900) {
+    return defaultFontSizes;
+  } else if (window.innerWidth < 1900 && window.innerWidth >= 1750) {
+    return adjustedFontSizes(2);
+  } else if (window.innerWidth < 1750 && window.innerWidth >= 1550) {
+    return adjustedFontSizes(3);
+  } else if (window.innerWidth < 1550 && window.innerWidth >= 1300) {
+    return adjustedFontSizes(4);
+  } else {
+    return adjustedFontSizes(5);
+  }
+}
