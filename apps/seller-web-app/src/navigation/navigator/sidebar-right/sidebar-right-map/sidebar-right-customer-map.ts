@@ -14,6 +14,7 @@ export interface SidebarRightItem {
   permissions: string[];
   displayText: string;
   iconHighlightPaths?: [];
+  visible?: boolean;
   icon: any; // Adjust the type of 'icon' accordingly based on SVGS
 }
 
@@ -98,6 +99,7 @@ export const sidebarRightCustomerMap: SidebarRightMap = {
       permissions: [],
       icon: SHARED_SVGS.sidebarGstPortalIcon,
       path: ALL_ROUTES.CREDENTIALS.path,
+
     },
     {
       displayText: 'Payments',

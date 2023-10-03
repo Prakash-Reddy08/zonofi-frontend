@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { Home, WebHomeScreen } from '@zonofi/seller-components';
+import { Home, DistributorHome } from '@zonofi/seller-components';
 import { ThemeContext } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
@@ -9,7 +9,7 @@ export const HomeLayout = () => {
   const { theme } = currentTheme;
   const userType = useGetLoggedInUserType();
   return userType === 'distributor' ? (
-    <WebHomeScreen />
+    <DistributorHome />
   ) : (
     <LinearGradient
       colors={Object.values(theme.linearGradient)}

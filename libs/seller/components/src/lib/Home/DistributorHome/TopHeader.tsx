@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { ThemeContext, colors } from '@zonofi/shared';
@@ -14,6 +14,8 @@ import moment from 'moment';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { SVGS } from '../../Assets';
 import { LogoutMenu } from './LogoutMenu';
+import { handleResize } from '../helpers';
+import _ from 'lodash';
 
 export const TopHeader = () => {
   const { theme } = useContext(ThemeContext);
@@ -25,6 +27,8 @@ export const TopHeader = () => {
     setIsOpen(true);
   };
 
+  const fontSize = useMemo(() => handleResize(), [window.innerWidth]);
+
   return (
     <View
       style={[
@@ -35,13 +39,13 @@ export const TopHeader = () => {
       ]}
     >
       <View>
-        <Text style={{ ...theme.fontConfig.semiBold, fontSize: 24 }}>
-          {`Hello ${workspaceData.spaceName}`}
+        <Text style={{ ...theme.fontConfig.semiBold, fontSize: fontSize?.xl }}>
+          {`Hello, ${_.startCase(_.camelCase(workspaceData.spaceName))}`}
         </Text>
         <Text
           style={{
             ...theme.fontConfig.semiBold,
-            fontSize: 16,
+            fontSize: fontSize?.md,
             color: '#808285',
           }}
         >

@@ -31,7 +31,6 @@ import {
   useLazyGetPaymentPreferencesQuery,
   useUpdatePaymentPreferencesMutation,
   getConfigByTableKey,
-  getKycStatus,
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
 import GetStarted from './GetStarted';
@@ -65,17 +64,11 @@ export const PaymentSettingsWeb: React.FC = () => {
   const [selectedAccountType, setSelectedAccountType] = useState<AccountType>();
   const [open, setOpen] = useState(false);
   const [isSaveActive, setIsSaveActive] = useState(false);
-  const kycStatus = useAppSelector(getKycStatus);
 
   const [openModal, setOpenModal] = useState(false);
 
   const columnConfig = useAppSelector(getConfigByTableKey('bankAccounts'));
   const upiColumnConfig = useAppSelector(getConfigByTableKey('upiIds'));
-
-  console.log('status', kycStatus);
-
-  const isApproved = kycStatus === 'APPROVED';
-
   useEffect(() => {
     if (workspaceId) {
       getData();
@@ -162,252 +155,239 @@ export const PaymentSettingsWeb: React.FC = () => {
         contentContainerStyle={styles.container}
         scrollEnabled={!open}
       >
-        {isApproved ? (
-          <>
-            <Text
-              style={{
-                fontSize: 16,
-                color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                marginBottom: 3,
-              }}
-            >
-              Payments Settings
-            </Text>
-            <Text
-              style={[
-                styles.text2,
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                },
-              ]}
-            >
-              Configure payment receiving methods for your firm
-            </Text>
-            <View
-              style={[
-                styles.preferenceView,
-                {
-                  borderColor: theme.enableEdit
-                    ? theme.input.border
-                    : '#DFE0E0',
-                },
-              ]}
-            >
-              <PreferenceSelectionCard
-                icon={<BhimUpi height="32" width="32" />}
-                paymentType={PaymentMode.UPI}
-                isSelected={settings?.upi}
-                onChange={setPaymentPreferences}
-                text={
-                  'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
-                }
+        <Text
+          style={{
+            fontSize: 16,
+            color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            marginBottom: 3,
+          }}
+        >
+          Payments Settings
+        </Text>
+        <Text
+          style={[
+            styles.text2,
+            {
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            },
+          ]}
+        >
+          Configure payment receiving methods for your firm
+        </Text>
+        <View
+          style={[
+            styles.preferenceView,
+            {
+              borderColor: theme.enableEdit ? theme.input.border : '#DFE0E0',
+            },
+          ]}
+        >
+          <PreferenceSelectionCard
+            icon={<BhimUpi height="32" width="32" />}
+            paymentType={PaymentMode.UPI}
+            isSelected={settings?.upi}
+            onChange={setPaymentPreferences}
+            text={
+              'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
+            }
+          />
+          <PreferenceSelectionCard
+            icon={
+              <Image
+                source={{ uri: Z_SVGS.NetBankingIcon }}
+                style={{ height: 32, width: 32 }}
               />
-              <PreferenceSelectionCard
-                icon={
-                  <Image
-                    source={{ uri: Z_SVGS.NetBankingIcon }}
-                    style={{ height: 32, width: 32 }}
-                  />
-                }
-                paymentType={PaymentMode.Net_Banking}
-                isSelected={settings?.netBanking}
-                onChange={setPaymentPreferences}
-                text={
-                  "This payment mode enables your customer to pay through various banks integrated into ZONO's payment platform. Please be notified that transaction commission will be charged by the banks while settling money to you for this facility"
-                }
+            }
+            paymentType={PaymentMode.Net_Banking}
+            isSelected={settings?.netBanking}
+            onChange={setPaymentPreferences}
+            text={
+              "This payment mode enables your customer to pay through various banks integrated into ZONO's payment platform. Please be notified that transaction commission will be charged by the banks while settling money to you for this facility"
+            }
+          />
+          <PreferenceSelectionCard
+            icon={
+              <Image
+                source={{ uri: Z_SVGS.CreditCardIcon }}
+                style={{ height: 32, width: 32 }}
               />
-              <PreferenceSelectionCard
-                icon={
-                  <Image
-                    source={{ uri: Z_SVGS.CreditCardIcon }}
-                    style={{ height: 32, width: 32 }}
-                  />
-                }
-                paymentType={PaymentMode.Credit_Card}
-                isSelected={settings?.creditCard}
-                onChange={setPaymentPreferences}
-                text={
-                  'Enable this payment mode if you are looking to provide the option of credit card payments to your customer. Please be notified that transaction commission will be charged by the credit card platforms while settling money to you for this facility'
-                }
+            }
+            paymentType={PaymentMode.Credit_Card}
+            isSelected={settings?.creditCard}
+            onChange={setPaymentPreferences}
+            text={
+              'Enable this payment mode if you are looking to provide the option of credit card payments to your customer. Please be notified that transaction commission will be charged by the credit card platforms while settling money to you for this facility'
+            }
+          />
+          <PreferenceSelectionCard
+            icon={
+              <Image
+                source={{ uri: Z_SVGS.DebitCardIcon }}
+                style={{ height: 32, width: 32 }}
               />
-              <PreferenceSelectionCard
-                icon={
-                  <Image
-                    source={{ uri: Z_SVGS.DebitCardIcon }}
-                    style={{ height: 32, width: 32 }}
-                  />
-                }
-                paymentType={PaymentMode.Debit_Card}
-                isSelected={settings?.debitCard}
-                onChange={setPaymentPreferences}
-                text={
-                  'Enable this payment mode if you are looking to provide the option of debit card payments to your customer. Please be notified that transaction commission will be charged by the debit card platforms and banks while settling money to you for this facility'
-                }
+            }
+            paymentType={PaymentMode.Debit_Card}
+            isSelected={settings?.debitCard}
+            onChange={setPaymentPreferences}
+            text={
+              'Enable this payment mode if you are looking to provide the option of debit card payments to your customer. Please be notified that transaction commission will be charged by the debit card platforms and banks while settling money to you for this facility'
+            }
+          />
+          <PreferenceSelectionCard
+            icon={
+              <Image
+                source={{ uri: Z_SVGS.WalletIcon }}
+                style={{ height: 32, width: 32 }}
               />
-              <PreferenceSelectionCard
-                icon={
-                  <Image
-                    source={{ uri: Z_SVGS.WalletIcon }}
-                    style={{ height: 32, width: 32 }}
-                  />
-                }
-                paymentType={PaymentMode.Wallet}
-                isSelected={settings?.wallet}
-                onChange={setPaymentPreferences}
-                text={
-                  'The payment mode enables your customer to pay using their existing wallets created with our integrated wallet partners e.g. Paytm, Mobiquick and the bank wallets'
-                }
-              />
-            </View>
-            {!_.isEmpty(userData?.customerBankDetails) && (
-              <View
+            }
+            paymentType={PaymentMode.Wallet}
+            isSelected={settings?.wallet}
+            onChange={setPaymentPreferences}
+            text={
+              'The payment mode enables your customer to pay using their existing wallets created with our integrated wallet partners e.g. Paytm, Mobiquick and the bank wallets'
+            }
+          />
+        </View>
+        {!_.isEmpty(userData?.customerBankDetails) && (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <View>
+              <Text
                 style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
+                  fontSize: 16,
+                  color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  marginBottom: 3,
+                  marginTop: 20,
                 }}
               >
-                <View>
+                Manage My Accounts
+              </Text>
+              <Text
+                style={[
+                  styles.text2,
+                  {
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  },
+                ]}
+              >
+                All payments received through payment collection infra will be
+                settled to your default bank account
+              </Text>
+            </View>
+            <Popup
+              trigger={
+                <View
+                  style={[
+                    styles.buttonStyle,
+                    {
+                      backgroundColor: theme.enableEdit
+                        ? 'rgb(33, 34, 43)'
+                        : '#4481B41A',
+                      borderColor: theme.enableEdit ? '#474747' : '#4481B480',
+                    },
+                  ]}
+                >
                   <Text
                     style={{
-                      fontSize: 16,
-                      color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-                      fontFamily: theme.fontConfig.semiBold.fontFamily,
-                      marginBottom: 3,
-                      marginTop: 20,
+                      color: theme.enableEdit ? theme.input.label : '#4481B4',
+                      fontFamily: theme.fontConfig.medium.fontFamily,
                     }}
                   >
-                    Manage My Accounts
-                  </Text>
-                  <Text
-                    style={[
-                      styles.text2,
-                      {
-                        fontFamily: theme.fontConfig.semiBold.fontFamily,
-                      },
-                    ]}
-                  >
-                    All payments received through payment collection infra will
-                    be settled to your default bank account
+                    + Add Account
                   </Text>
                 </View>
-                <Popup
-                  trigger={
-                    <View
-                      style={[
-                        styles.buttonStyle,
-                        {
-                          backgroundColor: theme.enableEdit
-                            ? 'rgb(33, 34, 43)'
-                            : '#4481B41A',
-                          borderColor: theme.enableEdit
-                            ? '#474747'
-                            : '#4481B480',
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={{
-                          color: theme.enableEdit
+              }
+              onOpen={() => setOpen(true)}
+              onClose={() => setOpen(false)}
+              arrowStyle={{
+                color: theme.enableEdit ? '#808285' : 'transparent',
+              }}
+              position={['bottom left', 'bottom right', 'top center']}
+            >
+              <View
+                style={[
+                  styles.popupContainer,
+                  {
+                    borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
+                    backgroundColor: theme.enableEdit
+                      ? '#21222b'
+                      : theme.primary,
+                  },
+                ]}
+              >
+                <TouchableOpacity
+                  style={[
+                    styles.subContainer,
+                    {
+                      backgroundColor:
+                        selectedAccountType === AccountType.BANK_ACCOUNT
+                          ? theme.enableEdit
                             ? theme.input.label
-                            : '#4481B4',
-                          fontFamily: theme.fontConfig.medium.fontFamily,
-                        }}
-                      >
-                        + Add Account
-                      </Text>
-                    </View>
-                  }
-                  onOpen={() => setOpen(true)}
-                  onClose={() => setOpen(false)}
-                  arrowStyle={{
-                    color: theme.enableEdit ? '#808285' : 'transparent',
+                            : '#4481B41A'
+                          : 'transparent',
+                    },
+                  ]}
+                  onPress={() => {
+                    setSelectedAccountType(AccountType.BANK_ACCOUNT);
+                    setOpenModal(true);
                   }}
-                  position={['bottom left', 'bottom right', 'top center']}
                 >
-                  <View
-                    style={[
-                      styles.popupContainer,
-
-                      {
-                        borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
-                        backgroundColor: theme.enableEdit
-                          ? '#21222b'
-                          : theme.primary,
-                      },
-                    ]}
+                  <Text
+                    style={{
+                      color:
+                        selectedAccountType === AccountType.BANK_ACCOUNT
+                          ? theme.enableEdit
+                            ? '#fff'
+                            : '#4481B4'
+                          : theme.enableEdit
+                          ? theme.input.label
+                          : '#1D1D22',
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    }}
                   >
-                    <TouchableOpacity
-                      style={[
-                        styles.subContainer,
-                        {
-                          backgroundColor:
-                            selectedAccountType === AccountType.BANK_ACCOUNT
-                              ? theme.enableEdit
-                                ? theme.input.label
-                                : '#4481B41A'
-                              : 'transparent',
-                        },
-                      ]}
-                      onPress={() => {
-                        setSelectedAccountType(AccountType.BANK_ACCOUNT);
-                        setOpenModal(true);
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color:
-                            selectedAccountType === AccountType.BANK_ACCOUNT
-                              ? theme.enableEdit
-                                ? '#fff'
-                                : '#4481B4'
-                              : theme.enableEdit
-                              ? theme.input.label
-                              : '#1D1D22',
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        }}
-                      >
-                        Add Bank Account
-                      </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[
-                        styles.subContainer,
-                        {
-                          backgroundColor:
-                            selectedAccountType === AccountType.UPI_ID
-                              ? theme.enableEdit
-                                ? theme.input.label
-                                : '#4481B41A'
-                              : 'transparent',
-                        },
-                      ]}
-                      onPress={() => setSelectedAccountType(AccountType.UPI_ID)}
-                    >
-                      <Text
-                        style={{
-                          color:
-                            selectedAccountType === AccountType.UPI_ID
-                              ? theme.enableEdit
-                                ? '#fff'
-                                : '#4481B4'
-                              : theme.enableEdit
-                              ? theme.input.label
-                              : '#1D1D22',
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        }}
-                      >
-                        Add UPI ID
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </Popup>
+                    Add Bank Account
+                  </Text>
+                </TouchableOpacity>
+                {/* <TouchableOpacity
+                  style={[
+                    styles.subContainer,
+                    {
+                      backgroundColor:
+                        selectedAccountType === AccountType.UPI_ID
+                          ? theme.enableEdit
+                            ? theme.input.label
+                            : '#4481B41A'
+                          : 'transparent',
+                    },
+                  ]}
+                  onPress={() => setSelectedAccountType(AccountType.UPI_ID)}
+                >
+                  <Text
+                    style={{
+                      color:
+                        selectedAccountType === AccountType.UPI_ID
+                          ? theme.enableEdit
+                            ? '#fff'
+                            : '#4481B4'
+                          : theme.enableEdit
+                          ? theme.input.label
+                          : '#1D1D22',
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    }}
+                  >
+                    Add UPI ID
+                  </Text>
+                </TouchableOpacity> */}
               </View>
-            )}
-          </>
-        ) : (
-          <GetStarted />
+            </Popup>
+          </View>
         )}
 
         {bankDetails?.data?.bankAccounts.length > 0 ? (
@@ -441,12 +421,10 @@ export const PaymentSettingsWeb: React.FC = () => {
             columnConfig={upiColumnConfig}
           />
         </View> */}
-        {renderButton()}
+
+      {renderButton()}
       </ScrollView>
-        <AddBankAccountModal
-          openModal={openModal}
-          setOpenModal={setOpenModal}
-        />
+      <AddBankAccountModal openModal={openModal} setOpenModal={setOpenModal} />
     </LinearGradientCard>
   );
 };

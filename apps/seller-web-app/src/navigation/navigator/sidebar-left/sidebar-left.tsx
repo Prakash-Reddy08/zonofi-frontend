@@ -150,7 +150,7 @@ const SideBarLeft = (props: Props) => {
           <View
             style={[
               {
-                width: 65,
+                width: 48,
                 backgroundColor: isHighlighted
                   ? theme.sideBar.background2
                   : 'transparent',
@@ -161,7 +161,7 @@ const SideBarLeft = (props: Props) => {
                 //     : 'transparent',
                 justifyContent: 'center',
                 alignItems: 'center',
-                paddingVertical: 20,
+                paddingVertical: isHighlighted ? 20 : 8,
               },
               { borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
             ]}
@@ -180,12 +180,12 @@ const SideBarLeft = (props: Props) => {
               {isHighlighted && (
                 <div
                   style={{
-                    color: theme.opacity.primary,
+                    color: theme.primary,
                     textAlign: 'center',
-                    fontSize: 14,
+                    fontSize: 12,
                     writingMode: 'vertical-lr',
                     transform: 'rotate(180deg)',
-                    ...theme.fontConfig.bold,
+                    ...theme.fontConfig.semiBold,
                   }}
                 >
                   {/* <Text
@@ -246,8 +246,8 @@ const SideBarLeft = (props: Props) => {
         styles.sideBar,
         {
           backgroundColor: theme.sideBar.background,
-          minWidth: 65,
-          maxWidth: 65,
+          minWidth: 48,
+          maxWidth: 48,
         },
       ]}
     >
