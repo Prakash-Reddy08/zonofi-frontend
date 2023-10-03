@@ -690,6 +690,7 @@ export interface Theme {
   sideBar: {
     background: string;
     foreground: string;
+    background2: string;
   };
   feed: {
     background: string;
@@ -843,6 +844,7 @@ export interface Theme {
   gradientButton: object;
   button: {
     primary: string;
+    hover: string;
   };
   gradientFilter: object;
   menu: {

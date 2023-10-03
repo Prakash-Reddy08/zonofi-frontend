@@ -34,7 +34,6 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
 
   const inviteId = useAppSelector(getUserData)?.inviteId;
 
-  console.log('user', inviteId);
 
   const fetchTeams = () => {
     fetchTeamMembers({ workspaceId });
@@ -91,7 +90,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
         flex: 1,
       }}
     >
-      <Header
+      {/* <Header
         goBack={() => {
           // navigation.goBack();
         }}
@@ -99,7 +98,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
         titleDiscription={
           'Create and efficiently manage teams for streamlined collaboration.'
         }
-      />
+      /> */}
 
       <LinearGradientCard
         cardStyle={{

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { useReduxDevToolsExtension } from '@react-navigation/devtools';
 import {
   NavigationService,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 
 import moment from 'moment-timezone';
@@ -12,11 +13,12 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import AppNavigator from '../navigator/app-navigator';
-
+import AppNavigatorOld from '../navigator/app-navigator-old';
 
 function Routes() {
   const workspaceData = useAppSelector(getWorkspace);
   const navigatorRef = React.useRef();
+  const loggedInUserType = useGetLoggedInUserType();
 
   useReduxDevToolsExtension(navigatorRef);
 
@@ -47,10 +49,10 @@ function Routes() {
     }
   }, [workspaceData?.id]);
 
+  console.log(loggedInUserType, 'I am the logged in user type');
 
-  return <AppNavigator />;
+  if (loggedInUserType === 'distributor') return <AppNavigator />;
+  return <AppNavigatorOld />;
 }
-
-
 
 export default Routes;

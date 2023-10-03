@@ -31,8 +31,10 @@ import {
   useLazyGetPaymentPreferencesQuery,
   useUpdatePaymentPreferencesMutation,
   getConfigByTableKey,
+  getKycStatus,
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
+import GetStarted from './GetStarted';
 
 const isWebPlatform = isWeb();
 
@@ -63,11 +65,16 @@ export const PaymentSettingsWeb: React.FC = () => {
   const [selectedAccountType, setSelectedAccountType] = useState<AccountType>();
   const [open, setOpen] = useState(false);
   const [isSaveActive, setIsSaveActive] = useState(false);
+  const kycStatus = useAppSelector(getKycStatus);
 
   const [openModal, setOpenModal] = useState(false);
 
   const columnConfig = useAppSelector(getConfigByTableKey('bankAccounts'));
   const upiColumnConfig = useAppSelector(getConfigByTableKey('upiIds'));
+
+  console.log('status', kycStatus);
+
+  const isApproved = kycStatus === 'APPROVED';
 
   useEffect(() => {
     if (workspaceId) {
@@ -78,34 +85,6 @@ export const PaymentSettingsWeb: React.FC = () => {
   const getData = async () => {
     await getBankDetails({ id: workspaceId, isUsedForCashBack: true });
   };
-
-  // const accountDetails = [
-  //   {
-  //     bankName: 'HDFC Bank',
-  //     isDefault: true,
-  //     accountNumber: '***********9023',
-  //     accountHolderName: 'Sridhar Enterprises',
-  //     IFSCCode: 'HDFC0003796',
-  //     alias: 'HDFC Bannk',
-  //   },
-  //   {
-  //     bankName: 'Kotak Mahindra Bank',
-  //     isDefault: false,
-  //     accountNumber: '***********7429',
-  //     accountHolderName: 'Sridhar Enterprises',
-  //     IFSCCode: 'KKBK0003796',
-  //     alias: 'Kotak Bank',
-  //   },
-  // ];
-
-  const upiDetails = [
-    {
-      UPIId: 'sridhar.enterprises1@okaxisbank',
-      phoneNumber: '+91 8429429502',
-      UPIAccountHolderName: 'Sridhar Enterprises',
-      isDefault: false,
-    },
-  ];
 
   const setPaymentPreferences = async (type: string, isSelected: boolean) => {
     setIsSaveActive(true);
@@ -183,98 +162,109 @@ export const PaymentSettingsWeb: React.FC = () => {
         contentContainerStyle={styles.container}
         scrollEnabled={!open}
       >
-        <Text
-          style={{
-            fontSize: 16,
-            color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-            marginBottom: 3,
-          }}
-        >
-          Payments Settings
-        </Text>
-        <Text
-          style={[
-            styles.text2,
-            {
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            },
-          ]}
-        >
-          Configure payment receiving methods for your firm
-        </Text>
-        <View
-          style={[
-            styles.preferenceView,
-            { borderColor: theme.enableEdit ? theme.input.border : '#DFE0E0' },
-          ]}
-        >
-          <PreferenceSelectionCard
-            icon={<BhimUpi height="32" width="32" />}
-            paymentType={PaymentMode.UPI}
-            isSelected={settings?.upi}
-            onChange={setPaymentPreferences}
-            text={
-              'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
-            }
-          />
-          <PreferenceSelectionCard
-            icon={
-              <Image
-                source={{ uri: Z_SVGS.NetBankingIcon }}
-                style={{ height: 32, width: 32 }}
+        {isApproved ? (
+          <>
+            <Text
+              style={{
+                fontSize: 16,
+                color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                marginBottom: 3,
+              }}
+            >
+              Payments Settings
+            </Text>
+            <Text
+              style={[
+                styles.text2,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                },
+              ]}
+            >
+              Configure payment receiving methods for your firm
+            </Text>
+            <View
+              style={[
+                styles.preferenceView,
+                {
+                  borderColor: theme.enableEdit
+                    ? theme.input.border
+                    : '#DFE0E0',
+                },
+              ]}
+            >
+              <PreferenceSelectionCard
+                icon={<BhimUpi height="32" width="32" />}
+                paymentType={PaymentMode.UPI}
+                isSelected={settings?.upi}
+                onChange={setPaymentPreferences}
+                text={
+                  'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
+                }
               />
-            }
-            paymentType={PaymentMode.Net_Banking}
-            isSelected={settings?.netBanking}
-            onChange={setPaymentPreferences}
-            text={
-              "This payment mode enables your customer to pay through various banks integrated into ZONO's payment platform. Please be notified that transaction commission will be charged by the banks while settling money to you for this facility"
-            }
-          />
-          <PreferenceSelectionCard
-            icon={
-              <Image
-                source={{ uri: Z_SVGS.CreditCardIcon }}
-                style={{ height: 32, width: 32 }}
+              <PreferenceSelectionCard
+                icon={
+                  <Image
+                    source={{ uri: Z_SVGS.NetBankingIcon }}
+                    style={{ height: 32, width: 32 }}
+                  />
+                }
+                paymentType={PaymentMode.Net_Banking}
+                isSelected={settings?.netBanking}
+                onChange={setPaymentPreferences}
+                text={
+                  "This payment mode enables your customer to pay through various banks integrated into ZONO's payment platform. Please be notified that transaction commission will be charged by the banks while settling money to you for this facility"
+                }
               />
-            }
-            paymentType={PaymentMode.Credit_Card}
-            isSelected={settings?.creditCard}
-            onChange={setPaymentPreferences}
-            text={
-              'Enable this payment mode if you are looking to provide the option of credit card payments to your customer. Please be notified that transaction commission will be charged by the credit card platforms while settling money to you for this facility'
-            }
-          />
-          <PreferenceSelectionCard
-            icon={
-              <Image
-                source={{ uri: Z_SVGS.DebitCardIcon }}
-                style={{ height: 32, width: 32 }}
+              <PreferenceSelectionCard
+                icon={
+                  <Image
+                    source={{ uri: Z_SVGS.CreditCardIcon }}
+                    style={{ height: 32, width: 32 }}
+                  />
+                }
+                paymentType={PaymentMode.Credit_Card}
+                isSelected={settings?.creditCard}
+                onChange={setPaymentPreferences}
+                text={
+                  'Enable this payment mode if you are looking to provide the option of credit card payments to your customer. Please be notified that transaction commission will be charged by the credit card platforms while settling money to you for this facility'
+                }
               />
-            }
-            paymentType={PaymentMode.Debit_Card}
-            isSelected={settings?.debitCard}
-            onChange={setPaymentPreferences}
-            text={
-              'Enable this payment mode if you are looking to provide the option of debit card payments to your customer. Please be notified that transaction commission will be charged by the debit card platforms and banks while settling money to you for this facility'
-            }
-          />
-          <PreferenceSelectionCard
-            icon={
-              <Image
-                source={{ uri: Z_SVGS.WalletIcon }}
-                style={{ height: 32, width: 32 }}
+              <PreferenceSelectionCard
+                icon={
+                  <Image
+                    source={{ uri: Z_SVGS.DebitCardIcon }}
+                    style={{ height: 32, width: 32 }}
+                  />
+                }
+                paymentType={PaymentMode.Debit_Card}
+                isSelected={settings?.debitCard}
+                onChange={setPaymentPreferences}
+                text={
+                  'Enable this payment mode if you are looking to provide the option of debit card payments to your customer. Please be notified that transaction commission will be charged by the debit card platforms and banks while settling money to you for this facility'
+                }
               />
-            }
-            paymentType={PaymentMode.Wallet}
-            isSelected={settings?.wallet}
-            onChange={setPaymentPreferences}
-            text={
-              'The payment mode enables your customer to pay using their existing wallets created with our integrated wallet partners e.g. Paytm, Mobiquick and the bank wallets'
-            }
-          />
-        </View>
+              <PreferenceSelectionCard
+                icon={
+                  <Image
+                    source={{ uri: Z_SVGS.WalletIcon }}
+                    style={{ height: 32, width: 32 }}
+                  />
+                }
+                paymentType={PaymentMode.Wallet}
+                isSelected={settings?.wallet}
+                onChange={setPaymentPreferences}
+                text={
+                  'The payment mode enables your customer to pay using their existing wallets created with our integrated wallet partners e.g. Paytm, Mobiquick and the bank wallets'
+                }
+              />
+            </View>
+          </>
+        ) : (
+          <GetStarted />
+        )}
+
         {!_.isEmpty(userData?.customerBankDetails) && (
           <View
             style={{
@@ -382,7 +372,7 @@ export const PaymentSettingsWeb: React.FC = () => {
                     Add Bank Account
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                   style={[
                     styles.subContainer,
                     {
@@ -411,11 +401,12 @@ export const PaymentSettingsWeb: React.FC = () => {
                   >
                     Add UPI ID
                   </Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
               </View>
             </Popup>
           </View>
         )}
+
         {bankDetails?.data?.bankAccounts.length > 0 ? (
           <View style={styles.detailsView}>
             <BankAccountList
@@ -431,7 +422,7 @@ export const PaymentSettingsWeb: React.FC = () => {
               style={{
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                textAlign: 'center'
+                textAlign: 'center',
               }}
             >
               No Bank accounts Added
@@ -447,7 +438,8 @@ export const PaymentSettingsWeb: React.FC = () => {
             columnConfig={upiColumnConfig}
           />
         </View> */}
-        {renderButton()}
+
+        {isApproved && renderButton()}
       </ScrollView>
       <AddBankAccountModal openModal={openModal} setOpenModal={setOpenModal} />
     </LinearGradientCard>
