@@ -56,10 +56,10 @@ const data = [
   },
 ];
 interface Props {
-  data: any[],
-   columnConfig: any
+  data: any[];
+  columnConfig: any;
 }
-export const TopSellingItems: React.FC<Props> = ( {data, columnConfig}) => {
+export const TopSellingItems: React.FC<Props> = ({ data, columnConfig }) => {
   const { theme } = useContext(ThemeContext);
   const Header = () => {
     return (
@@ -103,7 +103,7 @@ export const TopSellingItems: React.FC<Props> = ( {data, columnConfig}) => {
   const percentageComponent = (item: any) => {
     return (
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Text>{item.saleAmount}</Text>
+        <Text style={{ marginRight: 5 }}>{item.saleAmount}</Text>
         <Text
           style={[
             {
@@ -129,7 +129,7 @@ export const TopSellingItems: React.FC<Props> = ( {data, columnConfig}) => {
     return data?.map((item) => ({
       skuCode: item.skuCode,
       productTitle: item.productTitle,
-      saleAmount:  percentageComponent(item),
+      saleAmount: percentageComponent(item),
     }));
   };
 
@@ -146,10 +146,10 @@ export const TopSellingItems: React.FC<Props> = ( {data, columnConfig}) => {
     <View style={[styles.container]}>
       <Header />
       <AllInclusiveTable
-      customStyles={{
-        borderBottom: '1px solid #616976',
-        borderTop: ''
-      }}
+        customStyles={{
+          borderBottom: '1px solid #616976',
+          borderTop: '',
+        }}
         columns={columns}
         data={getRowCellDataMap(data) ?? []}
       />
