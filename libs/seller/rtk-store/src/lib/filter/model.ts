@@ -1,5 +1,5 @@
 export enum ListInputItemOptions {
-  customers = 'customers',
+  customers = 'Customers',
   status = 'status',
   routes = 'Routes',
   products = 'products',

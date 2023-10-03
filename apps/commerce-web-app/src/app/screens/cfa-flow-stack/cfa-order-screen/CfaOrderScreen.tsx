@@ -161,7 +161,10 @@ export const CfaOrderScreen: React.FC = () => {
           'YYYY-MM-DD'
         ),
         filterModel: {
+          divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+          cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: ['SubmittedByCustomer'],
+          customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
         },
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0,

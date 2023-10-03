@@ -180,6 +180,7 @@ export const OrderScreen: React.FC = () => {
           pageSize: pageSize,
           sortBy: sortBy,
           sortDirection: sortDirection,
+          includeCustomer: true,
           includeSummary: true,
           includeInvoice: true,
           includeStatus: true,
@@ -195,6 +196,7 @@ export const OrderScreen: React.FC = () => {
             divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
+            customerIds: getSelectedIds(ListInputItemOptions.customers),
           },
           includeProductInfo: true,
           includeCFA: true,
@@ -623,6 +625,7 @@ export const OrderScreen: React.FC = () => {
                 ListInputItemOptions.cfa,
                 ListInputItemOptions.divisions,
                 ListInputItemOptions.orderStatus,
+                ListInputItemOptions.customers,
               ],
               stringInputItemOptions: [],
             }}
@@ -702,7 +705,7 @@ export const OrderScreen: React.FC = () => {
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
             response?.isLoading || ordersEnterlistResponse?.isLoading ? (
-              <View style={{ height: '100vh' }}>
+              <View style={{ flex: 1 }}>
                 <LoadingSpinner size={'large'} />
               </View>
             ) : !_.isEmpty(ordersList) ? (
@@ -729,7 +732,7 @@ export const OrderScreen: React.FC = () => {
               />
             )
           ) : responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (
-            <View style={{ height: '100vh' }}>
+            <View style={{ flex: 1 }}>
               <LoadingSpinner size={'large'} />
             </View>
           ) : !_.isEmpty(poList) ? (
