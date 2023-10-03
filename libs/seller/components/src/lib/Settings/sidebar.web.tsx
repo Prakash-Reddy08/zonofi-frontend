@@ -14,7 +14,11 @@ import { AnalyticsService } from '@zonofi/seller-utilities';
 import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
 import { Hoverable } from 'react-native-web-hover';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { getWorkspace, useAppSelector, getKycStatus } from '@zonofi/seller-rtk-store';
+import {
+  getWorkspace,
+  useAppSelector,
+  getKycStatus,
+} from '@zonofi/seller-rtk-store';
 
 export default (props) => {
   const theme2 = useTheme() as any;
@@ -25,7 +29,7 @@ export default (props) => {
   const { theme } = currentTheme;
   const navigate = useNavigate();
   const userType = useGetLoggedInUserType();
-  const kycStatus = useAppSelector(getKycStatus)
+  const kycStatus = useAppSelector(getKycStatus);
   const isFirmDetailsActive = activeTab === FIRM_DETAILS;
   const isPaymentActive = activeTab === PAYMENTS;
   const isGSTProfileActive = activeTab === GSTPROFILE;
@@ -36,6 +40,7 @@ export default (props) => {
   const settingsFont = isSettingsActive ? fonts.semiBold : fonts.regular;
   const userprofileFont = isPaymentActive ? fonts.semiBold : fonts.regular;
 
+  const isApproved = kycStatus === 'APPROVED';
 
   const TabItem = ({ text, onPress, isShow, detailsActive, font }) => {
     return isShow ? (
@@ -111,7 +116,7 @@ export default (props) => {
           navigate(ALL_ROUTES.PAYMENTS.path);
           setActiveTab(PAYMENTS);
         }}
-        isShow={userType !== 'cfa'}
+        isShow={userType !== 'cfa' && isApproved}
         detailsActive={isPaymentActive}
         font={userprofileFont}
       />

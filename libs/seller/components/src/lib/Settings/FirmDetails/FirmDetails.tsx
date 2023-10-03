@@ -62,6 +62,8 @@ export default (props) => {
   const userType = useGetLoggedInUserType();
   const { theme } = currentTheme;
   const [modal, setModal] = useState<boolean>(false)
+  const width =  userType === 'distributor' ? '98.6%' : '83.5%';
+  const marginTop =  userType === 'distributor' ? 0 : 20;
   const {
     gst,
     name,
@@ -246,7 +248,7 @@ export default (props) => {
   };
 
   return (
-    <LinearGradientCard cardStyle={styles.cardStyle}>
+    <LinearGradientCard cardStyle={[styles.cardStyle,{ width, marginTop}]}>
       <Text
         style={[
           fonts.reglar,
@@ -789,7 +791,7 @@ const styles = EStyleSheet.create({
     paddingTop: 10,
     paddingHorizontal: 20,
     width: '83.5%',
-    height: '96%',
+    height: '99%',
     borderRadius: 4,
     // marginHorizontal: 10,
     position: 'relative',
