@@ -1338,7 +1338,7 @@ export interface CartPOFileDisplayData {
 
 export interface DownloadOrderInvoiceRequest {
   invoiceIds: string[];
-  includePayment:boolean;
+  includePayment?:boolean;
   downloadType: string;
   downloadFormat: string;
   startDate: string;
