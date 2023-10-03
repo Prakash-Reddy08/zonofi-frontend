@@ -182,7 +182,7 @@ const SideBarLeft = (props: Props) => {
                   style={{
                     color: theme.opacity.primary,
                     textAlign: 'center',
-                    fontSize: 10,
+                    fontSize: 14,
                     writingMode: 'vertical-lr',
                     transform: 'rotate(180deg)',
                     ...theme.fontConfig.bold,
