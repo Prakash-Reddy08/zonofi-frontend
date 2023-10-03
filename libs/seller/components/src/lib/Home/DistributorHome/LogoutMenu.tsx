@@ -5,7 +5,7 @@ import {
   logOut,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { CustomPopUp, Tag, ThemeContext, colors } from '@zonofi/shared';
+import { CustomPopUp, Tag, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -34,14 +34,7 @@ export const LogoutMenu: React.FC<any> = (props) => {
         : '#4481B41F'
       : 'transparent';
 
-  const getTextColor = (hovered, theme) =>
-    hovered
-      ? theme.enableEdit
-        ? colors.white.color
-        : colors.steelBlue.color
-      : theme.text.primary;
-
-  const Item = ({ icon, text }) => (
+  const Item = ({ icon, text, onPress }) => (
     <Hoverable>
       {({ hovered }) => (
         <TouchableOpacity
@@ -49,10 +42,7 @@ export const LogoutMenu: React.FC<any> = (props) => {
             styles.item,
             { backgroundColor: getBackgroundColor(hovered, theme) },
           ]}
-          onPress={() => {
-            dispatch(logOut());
-            navigate('/login');
-          }}
+          onPress={onPress}
         >
           {icon}
           <Text
@@ -151,6 +141,7 @@ export const LogoutMenu: React.FC<any> = (props) => {
               />
             }
             text={theme.enableEdit ? 'Light Theme' : 'Dark Theme'}
+            onPress={toggleTheme}
           />
           <Item
             icon={
@@ -160,6 +151,10 @@ export const LogoutMenu: React.FC<any> = (props) => {
               />
             }
             text={'Logout'}
+            onPress={() => {
+              dispatch(logOut());
+              navigate('/login');
+            }}
           />
         </View>
       }

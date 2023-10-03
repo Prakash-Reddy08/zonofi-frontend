@@ -10,7 +10,6 @@ import {
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import {
-  ALL_ROUTES,
   Avatar,
   Button,
   CUSTOMER_COMMERCE_APP_ROUTES,
