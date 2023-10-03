@@ -78,5 +78,6 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
   },
   download: {
     name: '',
+    alignment: 'flex-end',
   },
 };

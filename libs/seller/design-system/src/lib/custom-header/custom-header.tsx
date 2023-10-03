@@ -183,8 +183,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: columnsFilter ? (
         <View
           style={[
-            styles.icon,
-            styles.margin,
             {
               backgroundColor: iconViewColor,
               borderColor: iconViewColor,

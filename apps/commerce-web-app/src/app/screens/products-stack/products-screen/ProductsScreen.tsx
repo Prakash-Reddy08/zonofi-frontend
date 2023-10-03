@@ -480,11 +480,7 @@ export const ProductsScreen: React.FC = () => {
   return (
     <>
       <LinearGradientCard
-        colors={
-          cfaView
-            ? Object.values(theme.linearGradient)
-            : Object.values(theme.table.linearGradient)
-        }
+        colors={Object.values(theme.table.linearGradient)}
         cardStyle={{
           flex: 1,
           borderRadius: 4,
@@ -494,7 +490,7 @@ export const ProductsScreen: React.FC = () => {
         }}
       >
         <View
-          style={{ paddingVertical: 8, paddingHorizontal: cfaView ? 0 : 12 }}
+          style={{ paddingVertical: 8, paddingHorizontal: 12 }}
         >
           <CustomHeader
             left={['heading', userType === 'distributor' ? 'tabs' : null]}

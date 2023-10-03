@@ -187,7 +187,7 @@ export const LedgerScreen: React.FC = () => {
     }),
     [commonPayload, searchKey, pageNo, pageSize]
   );
-  
+
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -457,56 +457,60 @@ export const LedgerScreen: React.FC = () => {
           zIndex: -1,
         }}
       >
-        <CustomHeader
-          heading={{ text: '' }}
-          left={['heading']}
-          right={['search', 'filter', 'calendar', 'other', 'pagination']}
-          pagination={{
-            startRecord: isZonoIndiaV1
-              ? ledgerTransactionResponse?.data?.startRecord ?? 0
-              : response?.data?.startRecord ?? 0,
-            endRecord: isZonoIndiaV1
-              ? ledgerTransactionResponse?.data?.endRecord ?? 0
-              : response?.data?.endRecord ?? 0,
-            totalRecords: isZonoIndiaV1
-              ? ledgerTransactionResponse?.data?.totalCount ?? 0
-              : response?.data?.totalPartyAccountBook ?? 0,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(
-              isZonoIndiaV1
-                ? ledgerTransactionResponse?.data?.totalCount
-                : response?.data?.totalPartyAccountBook / pageSize
-            ),
-            pageSize: pageSize,
-            setPageSize: onSelectPage,
-          }}
-          filter={{
-            listInputItemOptions: [ListInputItemOptions.ledgerTransactionType],
-          }}
-          search={{
-            renderSearchCard,
-            searchData: searchResponse?.data?.partyAccountBook,
-            showSearchCard: showSearchCard,
-            handleKeyEnter: handleKeyEnter,
-            isLoading: searchResponse?.isLoading,
-            placeholderText: 'Search by Document Number',
-            onCancelSearch: () => {
-              setPageNo(1);
-            },
-          }}
-          calendar={{
-            dateSelectionRange: dateSelectionRange,
-            setDateSelectionRange: setDateSelectionRange,
-            open: openCalender,
-            setOpen: setOpenCalender,
-          }}
-          extraJSXElements={[
-            <TouchableOpacity style={{ justifyContent: 'center' }}>
-              <LedgerDownloadAction downLoadOptions={ledgerDownLoadOptions} />
-            </TouchableOpacity>,
-          ]}
-        />
+        <View style={{ paddingHorizontal: 12 }}>
+          <CustomHeader
+            heading={{ text: '' }}
+            left={['heading']}
+            right={['search', 'filter', 'calendar', 'other', 'pagination']}
+            pagination={{
+              startRecord: isZonoIndiaV1
+                ? ledgerTransactionResponse?.data?.startRecord ?? 0
+                : response?.data?.startRecord ?? 0,
+              endRecord: isZonoIndiaV1
+                ? ledgerTransactionResponse?.data?.endRecord ?? 0
+                : response?.data?.endRecord ?? 0,
+              totalRecords: isZonoIndiaV1
+                ? ledgerTransactionResponse?.data?.totalCount ?? 0
+                : response?.data?.totalPartyAccountBook ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(
+                isZonoIndiaV1
+                  ? ledgerTransactionResponse?.data?.totalCount
+                  : response?.data?.totalPartyAccountBook / pageSize
+              ),
+              pageSize: pageSize,
+              setPageSize: onSelectPage,
+            }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.ledgerTransactionType,
+              ],
+            }}
+            search={{
+              renderSearchCard,
+              searchData: searchResponse?.data?.partyAccountBook,
+              showSearchCard: showSearchCard,
+              handleKeyEnter: handleKeyEnter,
+              isLoading: searchResponse?.isLoading,
+              placeholderText: 'Search by Document Number',
+              onCancelSearch: () => {
+                setPageNo(1);
+              },
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            extraJSXElements={[
+              <TouchableOpacity style={{ justifyContent: 'center' }}>
+                <LedgerDownloadAction downLoadOptions={ledgerDownLoadOptions} />
+              </TouchableOpacity>,
+            ]}
+          />
+        </View>
         <AppliedSmartFilterView />
         {customersResponse.isFetching ||
         ledgerTransactionResponse.isFetching ||

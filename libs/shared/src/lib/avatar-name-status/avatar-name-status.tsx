@@ -86,8 +86,6 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
         style={{
           display: 'flex',
           flexDirection: 'column',
-          width: '12rem',
-          maxWidth: '85%',
         }}
       >
         {props?.companyName?.length < (props?.textOverflowLimit ?? 12) ? (
@@ -95,7 +93,6 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
             style={{
               fontFamily: theme.fontConfig.regular.fontFamily,
               fontSize: 16,
-              width: '12rem',
               whiteSpace: 'nowrap',
               textDecoration: 'underline',
               color: theme.table.underline,
@@ -111,7 +108,6 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
                 style={{
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   fontSize: 16,
-                  width: '12rem',
                   overflow: 'hidden',
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
