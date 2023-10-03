@@ -161,7 +161,7 @@ const SideBarLeft = (props: Props) => {
                 //     : 'transparent',
                 justifyContent: 'center',
                 alignItems: 'center',
-                paddingVertical: 15,
+                paddingVertical: 20,
               },
               { borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
             ]}
