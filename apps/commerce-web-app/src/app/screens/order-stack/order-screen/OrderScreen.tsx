@@ -362,6 +362,7 @@ export const OrderScreen: React.FC = () => {
           handleNavigate(item?.id?.toString(), item?.customerId)
         }
         orderId={item?.id}
+        customerId={item?.customerId}
       />
     );
   };
