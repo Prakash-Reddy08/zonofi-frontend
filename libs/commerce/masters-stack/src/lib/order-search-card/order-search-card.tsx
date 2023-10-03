@@ -33,6 +33,7 @@ export interface OrderSearchCardProps {
   handleNavigate: (id: number) => void;
   orderId: string;
   refOrderNumber: string;
+  customerId?: string;
 }
 
 export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
@@ -48,7 +49,8 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
   enableDivider,
   handleNavigate,
   orderId,
-  refOrderNumber
+  refOrderNumber,
+  customerId
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -181,7 +183,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
               downloadOrderDetails({
                 workspaceId: selectedPrincipal?.sellerId,
                 orderId,
-                customerId: selectedPrincipal?.customerId
+                customerId: customerId || selectedPrincipal?.customerId
               });
             }}
           >
