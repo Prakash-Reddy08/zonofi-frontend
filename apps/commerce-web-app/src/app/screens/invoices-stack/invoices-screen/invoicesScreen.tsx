@@ -236,6 +236,7 @@ export const InvoicesScreen: React.FC = () => {
           invoiceIds: [id],
           downloadType: 'IL',
           downloadFormat: 'text/csv',
+          includePayment: true,
           startDate: '',
           endDate: '',
         },
