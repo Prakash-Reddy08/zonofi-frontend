@@ -11,7 +11,6 @@ import { AlertMessage } from '../../AlertMessage';
 import CustomSetting from './CustomSetting';
 import { isWeb } from '@zonofi/shared';
 import { NotificationSettings } from './NotificationSettings';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 const isWebPlatform = isWeb();
 
 const Container = (props) => {
@@ -24,9 +23,6 @@ const Container = (props) => {
     workspaceData?.businessDetails?.isAutoInvoiceComm ?? true
   );
   const [isSaveActive, setIsSaveActive] = useState(false);
-  const userType = useGetLoggedInUserType();
-  const width =  userType === 'distributor' ? '98.6%' : '83.5%';
-
   const userPreferenceData = useAppSelector(getUserPreferencesState);
   const activeTab = userPreferenceData?.selectedPreferences?.activeTab;
 
@@ -52,7 +48,7 @@ const Container = (props) => {
   }, [response]);
 
   return (
-    <View style={{width}}>
+    <View style={{width : '98.6%'}}>
       {isWebPlatform ? (
         <NotificationSettings />
       ) : (

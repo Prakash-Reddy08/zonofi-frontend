@@ -33,8 +33,6 @@ import {
   getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
-import GetStarted from './GetStarted';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 const isWebPlatform = isWeb();
 
@@ -67,11 +65,6 @@ export const PaymentSettingsWeb: React.FC = () => {
   const [isSaveActive, setIsSaveActive] = useState(false);
 
   const [openModal, setOpenModal] = useState(false);
-
-  const userType = useGetLoggedInUserType();
-  const width =  userType === 'distributor' ? '98.6%' : '83.5%';
-  const marginTop =  userType === 'distributor' ? 0 : 20;
-  const height = userType === 'distributor' ? '99%' : '96%'
 
   const columnConfig = useAppSelector(getConfigByTableKey('bankAccounts'));
   const upiColumnConfig = useAppSelector(getConfigByTableKey('upiIds'));
@@ -155,7 +148,7 @@ export const PaymentSettingsWeb: React.FC = () => {
   };
 
   return (
-    <LinearGradientCard cardStyle={[styles.modalContent, {width, marginTop, height}]}>
+    <LinearGradientCard cardStyle={[styles.modalContent]}>
       <ScrollView
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.container}
@@ -438,10 +431,10 @@ const styles = StyleSheet.create({
   modalContent: {
     marginLeft: 10,
     marginRight: 'auto',
-    marginTop: isWebPlatform ? 20 : 30,
+    marginTop: isWebPlatform ? 0 : 30,
     paddingHorizontal: 30,
-    width: '83.5%',
-    height: '96%',
+    width: '98.6%',
+    height: '99%',
     borderRadius: 5,
     marginHorizontal: 10,
     position: 'relative',
@@ -511,7 +504,7 @@ const styles = StyleSheet.create({
     marginRight: 20,
   },
   popupContainer: {
-    height: 86,
+    height: 43,
     width: 191,
     borderRadius: 4,
     borderStyle: 'solid',
