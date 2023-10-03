@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect, useRef } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import { TouchableOpacity, View, Text, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -20,10 +20,7 @@ import {
   updateHomePageLastRefreshedDateTime,
 } from '@zonofi/seller-rtk-store';
 import {
-  ALL_ROUTES_VARIABLES,
   ThemeContext,
-  ALL_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   colors,
 } from '@zonofi/shared';
@@ -37,8 +34,8 @@ import {
 import Popup from 'reactjs-popup';
 import moment from 'moment';
 import { SVGS } from '../Assets';
-import { FeedDrawer } from '../Home/WebHomeScreen/FeedDrawer';
-import { LogoutMenu } from '../Home/WebHomeScreen/LogoutMenu';
+import { FeedDrawer } from '../Home/DistributorHome/FeedDrawer';
+import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
