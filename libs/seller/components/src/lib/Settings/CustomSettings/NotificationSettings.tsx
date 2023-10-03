@@ -23,6 +23,7 @@ import {
   AppId,
   Notification_,
 } from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 const isWebPlatform = isWeb();
 
@@ -36,6 +37,20 @@ export const NotificationSettings: React.FC = () => {
   const { theme } = currentTheme;
   const [open, setOpen] = useState(false);
   const [isSaveActive, setIsSaveActive] = useState(false);
+  const userType = useGetLoggedInUserType();
+
+  const isDistributor = userType === 'distributor';
+  const marginTop = userType === 'distributor' ? 0 : 20;
+
+  const orderText = isDistributor
+    ? 'Stay in the loop with seamless order updates, tailored to your preferences.'
+    : 'Fine-tune order update notifications to align with your business requirement';
+  const returnText = isDistributor
+    ? 'Keep your returns hassle-free with real-time updates, set up your notification preferences.'
+    : 'Refine return notifications and establish customised preferences to cater brand-specific requirements';
+
+  const width = userType === 'distributor' ? '116.5%' : '98%';
+  const height = userType === 'distributor' ? '99%' : '96%';
 
   const APP_IDS = [
     NotificationType.SELECT_ALL_UPDATES,
@@ -47,12 +62,11 @@ export const NotificationSettings: React.FC = () => {
       case AppId.order:
         return NotificationType.ORDER_UPDATES;
       case AppId.claim:
-        return NotificationType.RETURNS_UPDATES;  
+        return NotificationType.RETURNS_UPDATES;
       default:
         return item;
     }
   };
-
 
   const notifications_ = APP_IDS.map((appId) => ({
     notificationType: getNotificationType(appId),
@@ -77,37 +91,49 @@ export const NotificationSettings: React.FC = () => {
   const updateNotification = (
     items: Notification_[],
     setNotifications: React.Dispatch<React.SetStateAction<Notification_[]>>,
-    partyType: PartyType,
+    partyType: PartyType
   ) => {
     const notificationList = items?.map((x) => {
       let obj: Notification_;
       if (!x?.isDisabled) {
         notificationsResponse?.data?.NotificationPreferences?.forEach((y) => {
-          if (y?.appId === x?.appId && y?.partyType === partyType ) {
-              obj = {
-                ...x,
-                emailSelected: y?.isEmail,
-                webSelected: y?.isWeb,
-                smsSelected: y?.isSms,
-                appSelected: y?.isNative,
-              };
+          if (y?.appId === x?.appId && y?.partyType === partyType) {
+            obj = {
+              ...x,
+              emailSelected: y?.isEmail,
+              webSelected: y?.isWeb,
+              smsSelected: y?.isSms,
+              appSelected: y?.isNative,
+            };
           }
         });
-        return !_.isUndefined(obj) ? obj : x.appId === NotificationType.SELECT_ALL_UPDATES ? x : null
-      } else  {
+        return !_.isUndefined(obj)
+          ? obj
+          : x.appId === NotificationType.SELECT_ALL_UPDATES
+          ? x
+          : null;
+      } else {
         return x;
       }
     });
-    setNotifications(notificationList.filter(x => x !== null));
+    setNotifications(notificationList.filter((x) => x !== null));
   };
 
   React.useEffect(() => {
     if (notificationsResponse?.data?.NotificationPreferences) {
       notificationsResponse?.data?.NotificationPreferences?.forEach((x) => {
         if (x.partyType === PartyType.BUYER) {
-          updateNotification(buyerNotifications, setBuyerNotifications, PartyType.BUYER);
+          updateNotification(
+            buyerNotifications,
+            setBuyerNotifications,
+            PartyType.BUYER
+          );
         } else if (x.partyType === PartyType.SELLER) {
-          updateNotification(sellerNotifications, setSellerNotifications, PartyType.SELLER);
+          updateNotification(
+            sellerNotifications,
+            setSellerNotifications,
+            PartyType.SELLER
+          );
         }
       });
     }
@@ -207,15 +233,29 @@ export const NotificationSettings: React.FC = () => {
               },
             ]}
           >
-            Save Changes 
+            Save Changes
           </Text>
         </Button>
       </LinearGradient>
     );
   };
 
+  const getDescription = (appId) => {
+    switch (appId) {
+      case AppId.claim:
+        return orderText;
+      case AppId.order:
+        return returnText;
+      default:
+        return '';
+        break;
+    }
+  };
+
   return (
-    <LinearGradientCard cardStyle={styles.modalContent}>
+    <LinearGradientCard
+      cardStyle={[styles.modalContent, { marginTop, height }]}
+    >
       <ScrollView
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.container}
@@ -226,7 +266,6 @@ export const NotificationSettings: React.FC = () => {
             fontSize: 16,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
-            marginBottom: 3,
           }}
         >
           Notification Settings
@@ -235,7 +274,8 @@ export const NotificationSettings: React.FC = () => {
           style={[
             styles.text2,
             {
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              marginTop: 2,
             },
           ]}
         >
@@ -265,6 +305,7 @@ export const NotificationSettings: React.FC = () => {
                     ? theme.input.border
                     : '#DFE0E0',
                   height: 72.8 * sellerNotifications?.length,
+                  width,
                 },
               ]}
             >
@@ -272,6 +313,7 @@ export const NotificationSettings: React.FC = () => {
                 <NotificationItem
                   notificationList={sellerNotifications}
                   notificationType={getNotificationType(item.appId)}
+                  notificationDescription={getDescription(item?.appId)}
                   setNotification={(item) => {
                     setIsSaveActive(true);
                     updateNotificationsList(
@@ -308,13 +350,15 @@ export const NotificationSettings: React.FC = () => {
                     ? theme.input.border
                     : '#DFE0E0',
                   height: 72.8 * buyerNotifications?.length,
+                  width,
                 },
               ]}
             >
-              {buyerNotifications?.map((item : Notification_) => (
+              {buyerNotifications?.map((item: Notification_) => (
                 <NotificationItem
                   notificationList={buyerNotifications}
                   notificationType={getNotificationType(item.appId)}
+                  notificationDescription={getDescription(item?.appId)}
                   setNotification={(item) => {
                     setIsSaveActive(true);
                     updateNotificationsList(
@@ -338,7 +382,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     marginRight: 'auto',
     marginTop: isWebPlatform ? 20 : 30,
-    paddingHorizontal: 30,
+    paddingHorizontal: 20,
     width: '100%',
     height: '96%',
     borderRadius: 5,
@@ -347,7 +391,7 @@ const styles = StyleSheet.create({
     zIndex: 0,
   },
   text2: {
-    fontSize: 12,
+    fontSize: 14,
     color: '#808285',
     marginBottom: 20,
   },
@@ -357,7 +401,7 @@ const styles = StyleSheet.create({
   },
   container: {
     borderRadius: 5,
-    marginTop: 25,
+    marginTop: 20,
     width: '75vw',
     marginBottom: '2%',
   },

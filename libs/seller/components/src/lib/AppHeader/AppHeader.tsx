@@ -59,7 +59,7 @@ const renderHeaderTitle = (
       style={[
         styles.heading,
         {
-          fontFamily: theme.fontConfig.bold.fontFamily,
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
           color: theme.text.primary,
           fontSize: 24,
           marginLeft: 12,
@@ -180,16 +180,19 @@ export const AppHeader = ({ selectedSidebarKey }) => {
           alignItems: 'center',
         }}
       >
-        <Icon
-          type="ionicon"
-          name="help-circle-outline"
-          color={colors.gray.primary}
-          size={35}
-          style={{
-            ...styles['iconStyle'],
-            ...styles.bellIcon,
-          }}
-        />
+        <TouchableOpacity>
+          <Icon
+            type="ionicon"
+            name="help-circle-outline"
+            color={colors.gray.primary}
+            size={35}
+            style={{
+              ...styles['iconStyle'],
+              ...styles.bellIcon,
+            }}
+          />
+        </TouchableOpacity>
+
         <TouchableOpacity style={styles.bellIcon} onPress={onOpenFeed}>
           <Image
             source={{ uri: SVGS.Notification }}
@@ -235,8 +238,18 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             selectedPrincipalName
           )}
         </View>
+
         <View style={{ display: 'flex', flexDirection: 'row' }}>
-          <View style={{ marginRight: 24 }}>
+          {renderHeaderRight()}
+          <View
+            style={{
+              width: 1,
+              height: 40,
+              marginHorizontal: 10,
+              backgroundColor: theme.filter.divider,
+            }}
+          />
+          <View style={{ marginTop: 2 }}>
             <CartButton
               navigateToUploadOrderFilePath={() =>
                 navigate(
@@ -256,7 +269,6 @@ export const AppHeader = ({ selectedSidebarKey }) => {
               isLoading={response?.isFetching}
             />
           </View>
-          {renderHeaderRight()}
         </View>
       </View>
       <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)} />

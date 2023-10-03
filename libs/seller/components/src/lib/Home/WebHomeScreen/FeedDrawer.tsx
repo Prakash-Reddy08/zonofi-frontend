@@ -111,7 +111,7 @@ export const FeedDrawer: React.FC<FeedDrawer> = ({ open, onCloseDrawer }) => {
                 fontSize: 22,
               }}
             >
-              Feed
+              Feeds
             </Text>
             <div
               onMouseEnter={handlePressIn}

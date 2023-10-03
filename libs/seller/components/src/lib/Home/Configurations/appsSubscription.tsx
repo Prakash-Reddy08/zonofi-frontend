@@ -45,9 +45,10 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
 
   const width =  loggedInUserType === 'distributor' ? '98.6%' : '83.5%'
   const marginTop =  loggedInUserType === 'distributor' ? 0 : 20
+  const height = loggedInUserType === 'distributor' ? '99%' : '96%'
 
   return (
-    <LinearGradientCard cardStyle={[styles.cardStyle, {width, marginTop}]}>
+    <LinearGradientCard cardStyle={[styles.cardStyle, {width, marginTop, height}]}>
       <Text
         style={[
           {
@@ -64,6 +65,7 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
           color: theme.enableEdit ? theme.text.primary : '#808285',
           fontSize: 14,
           marginTop: 2,
+          fontFamily: theme.fontConfig.regular.fontFamily,
         }}
       >
         In order to unable or disable APP modules for CFA and Distributors.
@@ -120,7 +122,7 @@ const styles = EStyleSheet.create({
     marginLeft: 10,
     marginRight: 'auto',
     marginTop: 20,
-    paddingTop: 10,
+    paddingTop: 20,
     paddingHorizontal: 20,
     width: '83.5%',
     height: '99%',
@@ -133,7 +135,7 @@ const styles = EStyleSheet.create({
   },
   appContainer: {
     // height: 364,
-    marginTop: 15,
+    marginTop: 20,
     width: '100%',
     display: 'flex',
     borderRadius: 4,

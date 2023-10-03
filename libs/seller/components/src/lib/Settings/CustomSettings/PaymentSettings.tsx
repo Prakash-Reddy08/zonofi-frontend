@@ -34,6 +34,7 @@ export const PaymentSettings: React.FC = () => {
   const [get, getResponse] = useLazyGetPaymentPreferencesQuery();
   const [update, updateResponse] = useUpdatePaymentPreferencesMutation();
   const [getBankDetails, bankDetails] = useLazyGetBankAccountsQuery();
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -46,6 +47,8 @@ export const PaymentSettings: React.FC = () => {
   const getData = async () => {
     await getBankDetails({ id: workspaceId, isUsedForCashBack: true });
   };
+
+
 
   const setPaymentPreferences = async (type: string, isSelected: boolean) => {
     if (!_.isEmpty(workspaceId)) {
