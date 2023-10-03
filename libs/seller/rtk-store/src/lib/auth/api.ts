@@ -18,7 +18,8 @@ import {
   SubscriptionRequest,
   SubscriptionResponse,
 } from './model';
-import { updateOtpValue, updateUserRoles } from './slice';
+import { updateLoginTime, updateOtpValue, updateUserRoles } from './slice';
+import moment from 'moment';
 
 export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -45,6 +46,7 @@ export const userApi = Api.injectEndpoints({
           .then((response) => {
             response?.data?.workspaceRoles &&
               dispatch(updateUserRoles(response?.data?.workspaceRoles));
+            dispatch(updateLoginTime(moment().valueOf()));
             // setTimeout(() => {
             //   if (!_.isEmpty(response?.data?.workspaceRoles)) {
             //     dispatch(
