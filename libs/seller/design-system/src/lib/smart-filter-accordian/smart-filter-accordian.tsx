@@ -6,7 +6,7 @@ import { ThemeContext, colors } from '@zonofi/shared';
 
 interface AccordionProps {
   list: {
-    title: string;
+    title: any;
     type: string;
     icon?: React.ReactChild;
     contents: React.ReactNode;

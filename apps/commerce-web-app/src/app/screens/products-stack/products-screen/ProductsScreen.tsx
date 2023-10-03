@@ -494,7 +494,7 @@ export const ProductsScreen: React.FC = () => {
         }}
       >
         <View
-          style={{ paddingVertical: 10, paddingHorizontal: cfaView ? 0 : 12 }}
+          style={{ paddingVertical: 8, paddingHorizontal: cfaView ? 0 : 12 }}
         >
           <CustomHeader
             left={['heading', userType === 'distributor' ? 'tabs' : null]}

@@ -144,9 +144,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ) : !isSearchActive ? (
           <TouchableOpacity
             style={[
-              styles.icon,
-              styles.margin,
               {
+                paddingHorizontal: 5,
                 backgroundColor: iconViewColor,
                 borderColor: iconViewColor,
               },
@@ -163,7 +162,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'filter',
       content: filter ? (
-        <View style={styles.margin}>
+        <View
+          style={{
+            paddingHorizontal: 5,
+          }}
+        >
           <SmartFilter
             listInputItemOptions={filter.listInputItemOptions}
             stringInputItemOptions={filter.stringInputItemOptions}

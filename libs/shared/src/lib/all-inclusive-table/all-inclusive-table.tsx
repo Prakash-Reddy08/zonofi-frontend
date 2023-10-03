@@ -110,7 +110,7 @@ export const AllInclusiveTable = (props: any) => {
     const styleObj = {
       textAlign: 'left',
       paddingLeft: 12,
-      paddingRight: 12,
+      paddingRight: 20,
       backgroundColor: row?.original?.isParent
         ? '#cbdceb'
         : isSelected
@@ -185,7 +185,7 @@ export const AllInclusiveTable = (props: any) => {
                   style={{
                     textAlign: 'left',
                     paddingLeft: 12,
-                    paddingRight: 12,
+                    paddingRight: 20,
                     borderTop: `2px solid ${theme.table.highlight}`,
                     borderBottom: `2px solid ${theme.table.highlight}`,
                     minWidth: 100,

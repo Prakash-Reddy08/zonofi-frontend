@@ -72,7 +72,6 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
         alignItems: 'center',
         paddingBottom: 5,
         paddingTop: 5,
-        marginLeft: '10px',
       }}
     >
       <span style={{ textDecoration: 'none', marginRight: 12 }}>

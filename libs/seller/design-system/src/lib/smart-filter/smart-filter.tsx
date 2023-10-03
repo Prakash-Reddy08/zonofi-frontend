@@ -720,6 +720,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               flexDirection: 'row',
               justifyContent: 'space-between',
               alignItems: 'center',
+              paddingHorizontal: 8,
             }}
           >
             <Text
@@ -765,7 +766,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           </ScrollView>
           <View
             style={{
-              paddingTop: 10,
+              paddingHorizontal: 8,
+              paddingTop: 15,
               justifyContent: 'center',
             }}
           >
@@ -812,13 +814,14 @@ const styles = StyleSheet.create({
   },
   container: {
     borderRadius: 6,
-    padding: 15,
     borderWidth: 1,
-    width: 430,
+    width: 400,
     borderStyle: 'solid',
     shadowColor: '#0000000A',
     shadowOffset: { width: 0, height: 0 },
     shadowRadius: 20,
+    padding: 10,
+    paddingBottom: 12,
   },
   semiBoldText: {
     fontSize: 12,
@@ -835,7 +838,7 @@ const styles = StyleSheet.create({
   },
   inputBox: {
     borderColor: '#ECF2F7',
-    width: '100%',
+    width: '50%',
     borderRadius: 4,
     borderWidth: 0.5,
     padding: 10,
