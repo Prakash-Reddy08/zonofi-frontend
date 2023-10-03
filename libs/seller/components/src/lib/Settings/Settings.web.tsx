@@ -42,14 +42,14 @@ export default (props) => {
 
   return (
     <>
-      {/* <SettingHeaderWeb
+      <SettingHeaderWeb
         isSaveActive={isSaveActive}
         onSaveClick={onSaveClick}
         onCancelClick={onCancelClick}
         show={activeTab === NOTIFICATION_SETTINGS}
-      /> */}
+      />
       <View style={{ flexDirection: 'row', height: '100%' }}>
-        {/* <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} /> */}
+        <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} />
         {path?.pathname === ALL_ROUTES.FIRM_DETAILS.path && (
           <FirmDetails
             setIsLoading={setIsLoading}

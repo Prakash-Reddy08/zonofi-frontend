@@ -260,154 +260,151 @@ export const PaymentSettingsWeb: React.FC = () => {
                 }
               />
             </View>
-            {!_.isEmpty(userData?.customerBankDetails) && (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <View>
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-                      fontFamily: theme.fontConfig.semiBold.fontFamily,
-                      marginBottom: 3,
-                      marginTop: 20,
-                    }}
-                  >
-                    Manage My Accounts
-                  </Text>
-                  <Text
-                    style={[
-                      styles.text2,
-                      {
-                        fontFamily: theme.fontConfig.semiBold.fontFamily,
-                      },
-                    ]}
-                  >
-                    All payments received through payment collection infra will
-                    be settled to your default bank account
-                  </Text>
-                </View>
-                <Popup
-                  trigger={
-                    <View
-                      style={[
-                        styles.buttonStyle,
-                        {
-                          backgroundColor: theme.enableEdit
-                            ? 'rgb(33, 34, 43)'
-                            : '#4481B41A',
-                          borderColor: theme.enableEdit
-                            ? '#474747'
-                            : '#4481B480',
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={{
-                          color: theme.enableEdit
-                            ? theme.input.label
-                            : '#4481B4',
-                          fontFamily: theme.fontConfig.medium.fontFamily,
-                        }}
-                      >
-                        + Add Account
-                      </Text>
-                    </View>
-                  }
-                  onOpen={() => setOpen(true)}
-                  onClose={() => setOpen(false)}
-                  arrowStyle={{
-                    color: theme.enableEdit ? '#808285' : 'transparent',
-                  }}
-                  position={['bottom left', 'bottom right', 'top center']}
-                >
-                  <View
-                    style={[
-                      styles.popupContainer,
-
-                      {
-                        borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
-                        backgroundColor: theme.enableEdit
-                          ? '#21222b'
-                          : theme.primary,
-                      },
-                    ]}
-                  >
-                    <TouchableOpacity
-                      style={[
-                        styles.subContainer,
-                        {
-                          backgroundColor:
-                            selectedAccountType === AccountType.BANK_ACCOUNT
-                              ? theme.enableEdit
-                                ? theme.input.label
-                                : '#4481B41A'
-                              : 'transparent',
-                        },
-                      ]}
-                      onPress={() => {
-                        setSelectedAccountType(AccountType.BANK_ACCOUNT);
-                        setOpenModal(true);
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color:
-                            selectedAccountType === AccountType.BANK_ACCOUNT
-                              ? theme.enableEdit
-                                ? '#fff'
-                                : '#4481B4'
-                              : theme.enableEdit
-                              ? theme.input.label
-                              : '#1D1D22',
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        }}
-                      >
-                        Add Bank Account
-                      </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[
-                        styles.subContainer,
-                        {
-                          backgroundColor:
-                            selectedAccountType === AccountType.UPI_ID
-                              ? theme.enableEdit
-                                ? theme.input.label
-                                : '#4481B41A'
-                              : 'transparent',
-                        },
-                      ]}
-                      onPress={() => setSelectedAccountType(AccountType.UPI_ID)}
-                    >
-                      <Text
-                        style={{
-                          color:
-                            selectedAccountType === AccountType.UPI_ID
-                              ? theme.enableEdit
-                                ? '#fff'
-                                : '#4481B4'
-                              : theme.enableEdit
-                              ? theme.input.label
-                              : '#1D1D22',
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        }}
-                      >
-                        Add UPI ID
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </Popup>
-              </View>
-            )}
           </>
         ) : (
           <GetStarted />
+        )}
+
+        {!_.isEmpty(userData?.customerBankDetails) && (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <View>
+              <Text
+                style={{
+                  fontSize: 16,
+                  color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  marginBottom: 3,
+                  marginTop: 20,
+                }}
+              >
+                Manage My Accounts
+              </Text>
+              <Text
+                style={[
+                  styles.text2,
+                  {
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  },
+                ]}
+              >
+                All payments received through payment collection infra will be
+                settled to your default bank account
+              </Text>
+            </View>
+            <Popup
+              trigger={
+                <View
+                  style={[
+                    styles.buttonStyle,
+                    {
+                      backgroundColor: theme.enableEdit
+                        ? 'rgb(33, 34, 43)'
+                        : '#4481B41A',
+                      borderColor: theme.enableEdit ? '#474747' : '#4481B480',
+                    },
+                  ]}
+                >
+                  <Text
+                    style={{
+                      color: theme.enableEdit ? theme.input.label : '#4481B4',
+                      fontFamily: theme.fontConfig.medium.fontFamily,
+                    }}
+                  >
+                    + Add Account
+                  </Text>
+                </View>
+              }
+              onOpen={() => setOpen(true)}
+              onClose={() => setOpen(false)}
+              arrowStyle={{
+                color: theme.enableEdit ? '#808285' : 'transparent',
+              }}
+              position={['bottom left', 'bottom right', 'top center']}
+            >
+              <View
+                style={[
+                  styles.popupContainer,
+
+                  {
+                    borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
+                    backgroundColor: theme.enableEdit
+                      ? '#21222b'
+                      : theme.primary,
+                  },
+                ]}
+              >
+                <TouchableOpacity
+                  style={[
+                    styles.subContainer,
+                    {
+                      backgroundColor:
+                        selectedAccountType === AccountType.BANK_ACCOUNT
+                          ? theme.enableEdit
+                            ? theme.input.label
+                            : '#4481B41A'
+                          : 'transparent',
+                    },
+                  ]}
+                  onPress={() => {
+                    setSelectedAccountType(AccountType.BANK_ACCOUNT);
+                    setOpenModal(true);
+                  }}
+                >
+                  <Text
+                    style={{
+                      color:
+                        selectedAccountType === AccountType.BANK_ACCOUNT
+                          ? theme.enableEdit
+                            ? '#fff'
+                            : '#4481B4'
+                          : theme.enableEdit
+                          ? theme.input.label
+                          : '#1D1D22',
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    }}
+                  >
+                    Add Bank Account
+                  </Text>
+                </TouchableOpacity>
+                {/* <TouchableOpacity
+                  style={[
+                    styles.subContainer,
+                    {
+                      backgroundColor:
+                        selectedAccountType === AccountType.UPI_ID
+                          ? theme.enableEdit
+                            ? theme.input.label
+                            : '#4481B41A'
+                          : 'transparent',
+                    },
+                  ]}
+                  onPress={() => setSelectedAccountType(AccountType.UPI_ID)}
+                >
+                  <Text
+                    style={{
+                      color:
+                        selectedAccountType === AccountType.UPI_ID
+                          ? theme.enableEdit
+                            ? '#fff'
+                            : '#4481B4'
+                          : theme.enableEdit
+                          ? theme.input.label
+                          : '#1D1D22',
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    }}
+                  >
+                    Add UPI ID
+                  </Text>
+                </TouchableOpacity> */}
+              </View>
+            </Popup>
+          </View>
         )}
 
         {bankDetails?.data?.bankAccounts.length > 0 ? (
@@ -441,12 +438,10 @@ export const PaymentSettingsWeb: React.FC = () => {
             columnConfig={upiColumnConfig}
           />
         </View> */}
-        {renderButton()}
+
+        {isApproved && renderButton()}
       </ScrollView>
-        <AddBankAccountModal
-          openModal={openModal}
-          setOpenModal={setOpenModal}
-        />
+      <AddBankAccountModal openModal={openModal} setOpenModal={setOpenModal} />
     </LinearGradientCard>
   );
 };
