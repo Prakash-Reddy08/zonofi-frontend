@@ -451,7 +451,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         ? storeFilterInputs?.searchInputItem.searchTerm
                         : ''
                     }
-                    containerStyles={{ width: 416 }}
+                    containerStyles={{ width: '100%' }}
                     setSearchTerm={(value) => {
                       dispatch(
                         updateListSearchInputItem({
@@ -476,14 +476,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     ? storeFilterInputs?.searchInputItem.listInputItem[key]
                     : storeFilterInputs?.listInputItem[key]
                 }
+                // horizontal={true}
                 extraData={storeFilterInputs?.listInputItem[key]}
-                numColumns={
-                  storeFilterInputs?.searchInputItem.listInputItem[key]
-                    ?.length > 3 ||
-                  storeFilterInputs?.listInputItem[key]?.length > 3
-                    ? 2
-                    : 3
-                }
+                numColumns={2}
+                // style={styles.listStyle}
                 renderItem={({ item }) => (
                   <SmartFilterCheckListItem
                     key={listKey}
@@ -515,17 +511,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     }}
                     listItem={item}
                     containerStyle={{
-                      width:
-                        storeFilterInputs?.searchInputItem.listInputItem[key]
-                          ?.length > 3 ||
-                        storeFilterInputs?.listInputItem[key]?.length > 3
-                          ? '50%'
-                          : 'auto',
+                      flex: 1,
                     }}
                   />
                 )}
-                style={styles.listStyle}
-                // contentContainerStyle={styles.contentStyle}
               />
             </>
           ),
@@ -555,7 +544,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 styles.inputBox,
                 {
                   borderColor: theme.enableEdit ? '#3e414a' : '#cdd7fa',
-                  width: 416,
+                  width: '100%',
                 },
               ]}
             >
@@ -730,7 +719,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             style={{
               flexDirection: 'row',
               justifyContent: 'space-between',
-              paddingRight: 10,
+              alignItems: 'center',
             }}
           >
             <Text
@@ -756,9 +745,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   fontSize: 14,
                   fontFamily: theme.fontConfig.bold.fontFamily,
                   color: theme.filter.tick,
-                  paddingTop: 10,
-                  paddingBottom: 20,
-                  marginRight: 6,
                 }}
               >
                 Clear Filter
@@ -826,10 +812,9 @@ const styles = StyleSheet.create({
   },
   container: {
     borderRadius: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 15,
+    padding: 15,
     borderWidth: 1,
-    minWidth: 443,
+    width: 430,
     borderStyle: 'solid',
     shadowColor: '#0000000A',
     shadowOffset: { width: 0, height: 0 },
@@ -839,8 +824,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     letterSpacing: 1,
-    paddingTop: 10,
-    paddingBottom: 20,
   },
   paymentIncludeText: {
     fontSize: 12,
@@ -852,7 +835,7 @@ const styles = StyleSheet.create({
   },
   inputBox: {
     borderColor: '#ECF2F7',
-    width: 443,
+    width: '100%',
     borderRadius: 4,
     borderWidth: 0.5,
     padding: 10,

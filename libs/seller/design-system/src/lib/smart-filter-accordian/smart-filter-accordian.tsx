@@ -24,7 +24,6 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
         style={{
           flexDirection: 'column',
           flexWrap: 'wrap',
-          marginTop: -13,
         }}
       >
         {list?.map((item, index) => (
@@ -57,7 +56,6 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                       ? 'rgb(52, 53, 62)'
                       : theme.primary,
                     padding: 0,
-                    marginTop: -10,
                   }}
                   // right={() => (
                   //   <Icon
@@ -138,7 +136,7 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                             : 'caret-down'
                         }
                         color={colors.manatee.color}
-                        size={30}
+                        size={18}
                       />
                     )}
                     onPress={item.onPress}
@@ -168,7 +166,11 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { marginTop: -4, width: '100%' },
+  container: {
+    width: '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
   titleStyle: {
     fontSize: 14,
     // fontFamily: 'Fira Sans',

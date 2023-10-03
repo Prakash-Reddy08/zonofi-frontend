@@ -13,7 +13,7 @@ export enum ListInputItemOptions {
   groups = 'Groups',
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
-  collections = 'Category',
+  collections = 'Collections',
   cfaInventory = 'CFA Inventory',
   stockLevel = 'Stock Level',
   cfa = 'CFAs',
