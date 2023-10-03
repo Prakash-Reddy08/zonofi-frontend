@@ -169,10 +169,7 @@ export const DivisionScreen: React.FC = () => {
 
   return (
     <LinearGradientCard
-      colors={
-        cfaView
-          ? Object.values(theme.linearGradient)
-          : Object.values(theme.table.linearGradient)
+      colors={Object.values(theme.table.linearGradient)
       }
       cardStyle={{
         borderRadius: 4,
@@ -183,7 +180,7 @@ export const DivisionScreen: React.FC = () => {
       }}
     >
       <View
-        style={{ paddingVertical: 10, paddingHorizontal: cfaView ? 0 : 20 }}
+        style={{ paddingVertical: 10, paddingHorizontal: 20 }}
       >
         <CustomHeader
           left={['heading']}

@@ -31,5 +31,6 @@ export const cfaReturnsConfig: Record<CfaReturnsAllColumnKey, ColumnConfig> = {
   },
   download: {
     name: '',
+    alignment: 'flex-end',
   },
 };

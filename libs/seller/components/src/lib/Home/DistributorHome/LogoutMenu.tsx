@@ -86,7 +86,7 @@ export const LogoutMenu: React.FC<any> = (props) => {
       arrow={false}
       position={'bottom right'}
       content={
-        <View style={{ backgroundColor: theme.primary }}>
+        <View style={{ backgroundColor: theme.primary, borderRadius: 6 }}>
           <View style={styles.container}>
             <Text
               style={[

@@ -108,5 +108,6 @@ export const principalOrderConfig: Record<
   },
   download: {
     name: '',
+    alignment: 'flex-end',
   },
 };

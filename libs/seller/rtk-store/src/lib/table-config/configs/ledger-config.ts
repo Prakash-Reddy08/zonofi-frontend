@@ -50,6 +50,6 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
   },
   action: {
     name: '',
-    alignment: 'center',
+    alignment: 'flex-end',
   },
 };

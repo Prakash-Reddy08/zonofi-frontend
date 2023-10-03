@@ -198,7 +198,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       ];
 
       if (product.isSpecial) {
-        allOffers = ['isSpecial', ...allOffers];
+        // allOffers = ['isSpecial', ...allOffers];
       }
 
       const additionalOffers = allOffers.slice(2);
