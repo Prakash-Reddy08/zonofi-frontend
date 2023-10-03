@@ -15,7 +15,6 @@ import { TeamInvitesList } from './TeamInviteList';
 import {
   UseTableConfigSelector,
   useGetIsUserPermitted,
-  useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 interface TeamInvitesProps {}
 
@@ -33,13 +32,6 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     'team_member_write',
   ]);
 
-  const userType = useGetLoggedInUserType();
-
-
-  const marginTop =  userType === 'distributor' ? 0 : 20;
-
-  const width =  userType === 'distributor' ? '98.6%' : '83.5%';
-  const height = userType === 'distributor' ? '99%' : '87%'
 
   const inviteId = useAppSelector(getUserData)?.inviteId;
 
@@ -115,9 +107,9 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           marginHorizontal: 10,
           position: 'relative',
           zIndex: 0,
-          marginTop,
-          width,
-          height,
+          marginTop: 0,
+          width : '98.6%',
+          height: '99%',
         }}
       >
         <TeamInvitesHeader

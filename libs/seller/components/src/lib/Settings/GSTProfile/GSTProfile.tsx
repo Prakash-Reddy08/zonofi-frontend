@@ -6,7 +6,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useTheme, Button } from 'react-native-paper';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import { CheckBox, CheckBoxGreen } from '../../Icons';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   fontConfig,
   ThemeContext,
@@ -38,10 +37,6 @@ export default (props) => {
     setIsSaveActive(true);
     callBack(v);
   };
-  const userType = useGetLoggedInUserType();
-  const width =  userType === 'distributor' ? '98.6%' : '83.5%';
-  const marginTop =  userType === 'distributor' ? 0 : 20;
-  const height = userType === 'distributor' ? '99%' : '96%'
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -93,13 +88,13 @@ export default (props) => {
 
   return (
     <>
-      <LinearGradientCard cardStyle={[styles.modalContent, {height, width, marginTop}]}>
+      <LinearGradientCard cardStyle={[styles.modalContent]}>
         <Text
           style={{
             fontSize: 16,
             color: theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
-            marginVertical: 10,
+            marginBottom: 2,
           }}
         >
           GST Portal Credentials
@@ -246,10 +241,10 @@ const styles = EStyleSheet.create({
     marginLeft: 10,
     marginRight: 'auto',
     borderRadius: 5,
-    marginTop: isWebPlatform ? 20 : 30,
+    marginTop: isWebPlatform ? 0 : 30,
     padding: 20,
-    width: '83.5%',
-    height: '96%',
+    width: '98.6%',
+    height: '99%',
     borderRadius: 4,
     marginHorizontal: 10,
     position: 'relative',

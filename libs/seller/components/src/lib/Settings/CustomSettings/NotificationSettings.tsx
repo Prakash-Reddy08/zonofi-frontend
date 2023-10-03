@@ -40,7 +40,6 @@ export const NotificationSettings: React.FC = () => {
   const userType = useGetLoggedInUserType();
 
   const isDistributor = userType === 'distributor';
-  const marginTop = userType === 'distributor' ? 0 : 20;
 
   const orderText = isDistributor
     ? 'Stay in the loop with seamless order updates, tailored to your preferences.'
@@ -49,8 +48,7 @@ export const NotificationSettings: React.FC = () => {
     ? 'Keep your returns hassle-free with real-time updates, set up your notification preferences.'
     : 'Refine return notifications and establish customised preferences to cater brand-specific requirements';
 
-  const width = userType === 'distributor' ? '116.5%' : '98%';
-  const height = userType === 'distributor' ? '99%' : '96%';
+
 
   const APP_IDS = [
     NotificationType.SELECT_ALL_UPDATES,
@@ -254,7 +252,7 @@ export const NotificationSettings: React.FC = () => {
 
   return (
     <LinearGradientCard
-      cardStyle={[styles.modalContent, { marginTop, height }]}
+      cardStyle={[styles.modalContent]}
     >
       <ScrollView
         showsHorizontalScrollIndicator={false}
@@ -305,7 +303,7 @@ export const NotificationSettings: React.FC = () => {
                     ? theme.input.border
                     : '#DFE0E0',
                   height: 72.8 * sellerNotifications?.length,
-                  width,
+                  width : '116.5%',
                 },
               ]}
             >
@@ -350,7 +348,7 @@ export const NotificationSettings: React.FC = () => {
                     ? theme.input.border
                     : '#DFE0E0',
                   height: 72.8 * buyerNotifications?.length,
-                  width,
+                  width : '116.5%',
                 },
               ]}
             >
@@ -381,10 +379,10 @@ const styles = StyleSheet.create({
   modalContent: {
     marginLeft: 10,
     marginRight: 'auto',
-    marginTop: isWebPlatform ? 20 : 30,
+    marginTop: isWebPlatform ? 0 : 30,
     paddingHorizontal: 20,
     width: '100%',
-    height: '96%',
+    height: '99%',
     borderRadius: 5,
     marginHorizontal: 10,
     position: 'relative',

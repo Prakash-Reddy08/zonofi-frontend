@@ -64,9 +64,6 @@ export default (props) => {
   const [modal, setModal] = useState<boolean>(false);
 
   const userType = useGetLoggedInUserType();
-  const width = userType === 'distributor' ? '98.6%' : '83.5%';
-  const marginTop = userType === 'distributor' ? 0 : 20;
-  const height = userType === 'distributor' ? '99%' : '96%';
   const {
     gst,
     name,
@@ -149,7 +146,7 @@ export default (props) => {
   }, [gstDocumentRes]);
 
   const onChangeText = (v, callBack) => {
-    console.log(v, '#####');
+  console.log(v, '#####');
     setIsSaveActive(true);
     callBack(v);
     setShowCurrency(false);
@@ -251,7 +248,7 @@ export default (props) => {
 
   return (
     <LinearGradientCard
-      cardStyle={[styles.cardStyle, { width, marginTop, height }]}
+      cardStyle={[styles.cardStyle]}
     >
       <ScrollView
         showsHorizontalScrollIndicator={false}
@@ -787,9 +784,9 @@ const styles = EStyleSheet.create({
     marginLeft: 10,
     marginRight: 'auto',
     borderRadius: 5,
-    marginTop: isWebPlatform ? 20 : 30,
+    marginTop: isWebPlatform ? 0 : 30,
     paddingHorizontal: 20,
-    width: '83.5%',
+    width: '98.6%',
     height: '99%',
     borderRadius: 4,
     // marginHorizontal: 10,
