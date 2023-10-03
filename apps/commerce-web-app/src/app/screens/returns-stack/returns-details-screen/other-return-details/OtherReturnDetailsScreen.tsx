@@ -251,28 +251,30 @@ export const OtherReturnDetailsScreen: React.FC<
           <LoadingSpinner size={'large'} />
         ) : (
           <>
-            <CustomHeader
-              left={['heading']}
-              right={['search', 'filter', 'calendar', 'columns']}
-              heading={{ text: 'Return Details' }}
-              filter={{
-                listInputItemOptions: [
-                  ListInputItemOptions.batchCategory,
-                  ListInputItemOptions.returnType,
-                  ListInputItemOptions.returnLineStatus,
-                ],
-              }}
-              search={{
-                renderSearchCard: null,
-                searchData: [],
-                handleKeyEnter: () => {},
-                showSearchCard: false,
-                onCancelSearch: () => {},
-                placeholderText:
-                  'Search by Batch Number, Product Title and SKU Code.',
-              }}
-            />
-            <AppliedSmartFilterView />
+            <View style={{ paddingHorizontal: 20 }}>
+              <CustomHeader
+                left={['heading']}
+                right={['search', 'filter', 'calendar', 'columns']}
+                heading={{ text: 'Return Details' }}
+                filter={{
+                  listInputItemOptions: [
+                    ListInputItemOptions.batchCategory,
+                    ListInputItemOptions.returnType,
+                    ListInputItemOptions.returnLineStatus,
+                  ],
+                }}
+                search={{
+                  renderSearchCard: null,
+                  searchData: [],
+                  handleKeyEnter: () => {},
+                  showSearchCard: false,
+                  onCancelSearch: () => {},
+                  placeholderText:
+                    'Search by Batch Number, Product Title and SKU Code.',
+                }}
+              />
+              <AppliedSmartFilterView />
+            </View>
             <View style={{ zIndex: -1, flex: 1 }}>
               <View style={styles.banner}>
                 <Text style={[theme.fontConfig.regular, styles.bannerText]}>

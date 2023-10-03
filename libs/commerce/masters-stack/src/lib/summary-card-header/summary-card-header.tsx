@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     flexDirection: 'row',
-    paddingBottom: 8,
+    marginVertical: 8
   },
   heading: {
     fontSize: 24,

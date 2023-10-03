@@ -39,7 +39,7 @@ export const customerSchemeConfig: Record<
     alignment: 'flex-end',
   },
   addToCart: {
-    name: 'Action',
+    name: '',
     field: 'addToCart',
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
   },

@@ -148,7 +148,7 @@ export const useReactTableCell = (
       standardHeaderStyle: {
         display: 'flex',
         flexDirection: 'row',
-        justifyContent: alignment ? alignment : 'flex-start',
+        justifyContent: 'flex-start',
         alignItems: 'center',
       },
       standardHeaderTextStyle: {
@@ -259,7 +259,12 @@ export const useReactTableCell = (
           />
         );
       case 'cfaCustomersListOptions':
-        return <CfaCustomersListOptions options={value} />;
+        return (
+          <CfaCustomersListOptions
+            options={value}
+            alignment={alignment || 'flex-end'}
+          />
+        );
       case 'customerListActions':
         return (
           <CustomerListActions
@@ -268,6 +273,7 @@ export const useReactTableCell = (
             inviteViaEmail={value.inviteViaEmail}
             setEditGroupModal={value.setEditGroupModal}
             setData={value.setData}
+            alignment={alignment || 'flex-end'}
           />
         );
       case 'customerGroups':

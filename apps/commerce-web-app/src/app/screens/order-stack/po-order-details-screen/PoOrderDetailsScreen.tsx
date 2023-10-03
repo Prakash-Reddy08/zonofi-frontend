@@ -46,6 +46,7 @@ import {
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { View } from 'react-native';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -294,42 +295,44 @@ export const PoOrderDetailsScreen: React.FC = () => {
           <LoadingSpinner size={'large'} />
         ) : (
           <>
-            <CustomHeader
-              heading={{ text: 'Purchase Order Details' }}
-              left={['heading']}
-              right={['search', 'filter', 'columns']}
-              filter={{
-                listInputItemOptions: [
-                  ListInputItemOptions.invoice,
-                  ListInputItemOptions.scheme,
-                  ListInputItemOptions.divisions,
-                  ListInputItemOptions.orderStatus,
-                ],
-                stringInputItemOptions: [],
-              }}
-              columnsFilter={{
-                columns: additionalColumns,
-                setColumns: (val) => {
-                  dispatch(
-                    updateColumnToggleState({
-                      key: 'trackPODetails',
-                      toggleColumn: val.key,
-                    })
-                  );
-                },
-              }}
-              search={{
-                renderSearchCard: renderSearchCard,
-                searchData: [],
-                handleKeyEnter: () => {},
-                showSearchCard: false,
-                isLoading: false,
-                onCancelSearch: () => dispatch(updateSearchKey('')),
-                placeholderText:
-                  'Search by SKU, CO Number, Product Title and Order Number',
-              }}
-            />
-            <AppliedSmartFilterView />
+            <View style={{ paddingHorizontal: 20 }}>
+              <CustomHeader
+                heading={{ text: 'Purchase Order Details' }}
+                left={['heading']}
+                right={['search', 'filter', 'columns']}
+                filter={{
+                  listInputItemOptions: [
+                    ListInputItemOptions.invoice,
+                    ListInputItemOptions.scheme,
+                    ListInputItemOptions.divisions,
+                    ListInputItemOptions.orderStatus,
+                  ],
+                  stringInputItemOptions: [],
+                }}
+                columnsFilter={{
+                  columns: additionalColumns,
+                  setColumns: (val) => {
+                    dispatch(
+                      updateColumnToggleState({
+                        key: 'trackPODetails',
+                        toggleColumn: val.key,
+                      })
+                    );
+                  },
+                }}
+                search={{
+                  renderSearchCard: renderSearchCard,
+                  searchData: [],
+                  handleKeyEnter: () => {},
+                  showSearchCard: false,
+                  isLoading: false,
+                  onCancelSearch: () => dispatch(updateSearchKey('')),
+                  placeholderText:
+                    'Search by SKU, CO Number, Product Title and Order Number',
+                }}
+              />
+              <AppliedSmartFilterView />
+            </View>
             {!_.isEmpty(filteredData) ? (
               <PoOrderDetailsList
                 data={filteredData}

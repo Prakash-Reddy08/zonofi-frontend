@@ -174,10 +174,10 @@ export const CustomersGroupsScreen: React.FC = () => {
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View style={{ height: '100%' }}>
+            <View style={{ paddingHorizontal: 20 }}>
               <CustomHeader {...filters} />
-              <CustomersGroupsList data={data_} onOpenDrawer={onOpenDrawer} />
             </View>
+            <CustomersGroupsList data={data_} onOpenDrawer={onOpenDrawer} />
           </LinearGradientCard>
           <ConfigSettingsDrawer
             open={open}

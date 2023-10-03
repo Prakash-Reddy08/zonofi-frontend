@@ -222,7 +222,7 @@ export const ConfigCustomersScreen: React.FC = () => {
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View style={{ height: '100%' }}>
+            <View style={{ paddingHorizontal: 20 }}>
               <CustomHeader
                 left={['heading']}
                 right={['search', 'break', 'pagination']}
@@ -244,8 +244,8 @@ export const ConfigCustomersScreen: React.FC = () => {
                   pageSize: pageSize,
                 }}
               />
-              <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
             </View>
+            <CustomersList data={data} onOpenDrawer={onOpenDrawer} />
           </LinearGradientCard>
           <ConfigSettingsDrawer
             open={open}

@@ -28,6 +28,7 @@ export const cfaCustomerConfig: Record<CfaCustomersColumnKey, ColumnConfig> = {
   cfaAction: {
     name: '',
     field: 'cfaCustomersListOptions',
+    alignment: 'flex-end',
     permissions: [
       ...CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
       ...CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.permissions,
