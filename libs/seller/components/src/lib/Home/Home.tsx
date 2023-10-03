@@ -745,6 +745,7 @@ const styles = EStyleSheet.create({
     flex: 1,
     marginLeft: 10,
     zIndex: -1,
+    marginTop: 8,
   },
   videoContainer: {
     display: 'flex',
