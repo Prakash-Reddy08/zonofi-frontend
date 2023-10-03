@@ -1,7 +1,10 @@
-import * as React from 'react';
+import React, {useContext} from 'react';
+import { ThemeContext } from '@zonofi/shared';
 import Svg, { G, Path, Text, TSpan } from 'react-native-svg';
 
 function PaymentsMethod({ iconView }) {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <Svg
       xmlns="http://www.w3.org/2000/svg"
@@ -9,7 +12,7 @@ function PaymentsMethod({ iconView }) {
       height={iconView.height}
       viewBox="0 0 47.893 33.065"
     >
-      <G data-name="Payment Method" fill="#fff">
+      <G data-name="Payment Method" fill={theme.text.primary}>
         <Path
           data-name="Path 2013"
           d="M1662.348 2425.255a.3.3 0 00-.3-.289l-.432.005-.006-.42a.3.3 0 00-.6.008l.006.42h-.431a.292.292 0 10.008.583l.432-.005.005.419a.3.3 0 00.6-.007l-.006-.42.431-.006a.294.294 0 00.293-.288z"

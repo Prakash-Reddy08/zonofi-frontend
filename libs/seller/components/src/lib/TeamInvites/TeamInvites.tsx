@@ -34,7 +34,6 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
 
   const inviteId = useAppSelector(getUserData)?.inviteId;
 
-  console.log('user', inviteId);
 
   const fetchTeams = () => {
     fetchTeamMembers({ workspaceId });

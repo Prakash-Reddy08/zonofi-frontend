@@ -8,6 +8,7 @@ import { ALL_ROUTES, isWeb } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
 import { useNavigate } from 'react-router-dom';
 
+
 const iconView = {
   width: 51,
   height: 35,

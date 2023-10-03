@@ -328,7 +328,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               height: 32,
               width: 32,
             },
-            openOptionsId === item.id && {
+            openOptionsId === item?.id && {
               ...theme.filterButton.selected,
               borderWidth: 1,
             },
@@ -520,7 +520,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   );
 
   const renderItems = (itemsList, item, key, truncate, maxLimit) => {
-    if (item.id === selectedDivisionId) {
+    if (item?.id === selectedDivisionId) {
       maxLimit = itemsList?.length;
     }
     return (
@@ -551,8 +551,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       maxWidth: 440,
                     }}
                   >
-                    {itemsList
-                      .slice(0, maxLimit)
+                    {itemsList?.slice(0, maxLimit)
                       .map((item) =>
                         getTag(
                           item[key],
@@ -564,7 +563,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                         )
                       )}
                   </View>
-                  {itemsList.length > maxLimit && (
+                  {itemsList?.length > maxLimit && (
                     <TouchableOpacity
                       onPress={() => {
                         setSelectedDivisionId(
@@ -609,7 +608,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                               },
                             ]}
                           >
-                            {`+ ${itemsList.length - maxLimit}`}
+                            {`+ ${itemsList?.length - maxLimit}`}
                           </Text>
                         </View>
                       )}
@@ -623,7 +622,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           <View style={styles.container3}>
             {isUserAllowedToUpdateTeamMember &&
             item?.id !== inviteId &&
-            item.inviteType !== 'teamowner' ? (
+            item?.inviteType !== 'teamowner' ? (
               <TouchableOpacity
                 style={[
                   styles.buttonStyle,
@@ -738,7 +737,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                         )} `
                       : ''
                   }${item?.userType ? ` | ${item?.userType}` : ''} ${
-                    item.inviteType === 'teamowner' ? '| Team Owner' : ''
+                    item?.inviteType === 'teamowner' ? '| Team Owner' : ''
                   }${item?.id === inviteId ? ' | self' : ''}`}
                 </Text>
                 {/* <Text
@@ -760,15 +759,15 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         ),
         role: item?.teamMemberRole?.map((x) => x?.title).join(', '),
         divisionsCFALocation:
-          item.userType === UserType.MEMBER ? (
+          item?.userType === UserType.MEMBER ? (
             '-'
-          ) : item.userType === UserType.CFA ? (
+          ) : item?.userType === UserType.CFA ? (
             <View style={styles.container3}>
-              {renderItems(item.cfas, item, 'supplierName', 20, 3)}
+              {renderItems(item?.cfas, item, 'supplierName', 20, 3)}
             </View>
           ) : (
             <View style={styles.container3}>
-              {renderItems(item.divisions, item, 'name', 12, 6)}
+              {renderItems(item?.divisions, item, 'name', 12, 6)}
             </View>
           ),
         status: (
@@ -780,7 +779,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             {isUserAllowedToUpdateTeamMember &&
               item?.inviteType !== 'teamowner' &&
               inviteId !== item?.id &&
-              renderCustomPopup(item, item.userType === 'CFA')}
+              renderCustomPopup(item, item?.userType === 'CFA')}
           </>
         ),
       };
