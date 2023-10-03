@@ -14,9 +14,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, getFormattedAmount } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Animated } from 'react-native';
 import moment from 'moment';
 import { DisplayCard } from './DisplayCard';
 import { TopHeader } from './TopHeader';
@@ -33,6 +33,7 @@ const defaultDateRange = {
 
 export const DistributorHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
+  const scrollPosition = useRef(new Animated.Value(0)).current;
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
@@ -170,21 +171,26 @@ export const DistributorHome: React.FC = () => {
   }, []);
 
   return (
-    <ScrollView>
-      <LinearGradient
-        colors={Object.values(theme.linearGradient)}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
-        style={{
-          flex: 1,
-          paddingHorizontal: 15,
-          paddingVertical: 8,
-        }}
+    <LinearGradient
+      colors={Object.values(theme.linearGradient)}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      style={{
+        flex: 1,
+        paddingHorizontal: 15,
+        paddingVertical: 8,
+      }}
+    >
+      <TopHeader scrollPosition={scrollPosition} />
+      <Animated.ScrollView
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
+          { useNativeDriver: false }
+        )}
+        contentInsetAdjustmentBehavior="automatic"
       >
-        <TopHeader />
         <View
           style={{
-            paddingTop: 24,
             paddingBottom: 12,
             flexDirection: 'row',
             justifyContent: 'space-between',
@@ -261,8 +267,8 @@ export const DistributorHome: React.FC = () => {
             </div>
           </View>
         )}
-      </LinearGradient>
-    </ScrollView>
+      </Animated.ScrollView>
+    </LinearGradient>
   );
 };
 
