@@ -10,7 +10,6 @@ import {
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import {
-  ALL_ROUTES,
   Avatar,
   Button,
   CUSTOMER_COMMERCE_APP_ROUTES,
@@ -72,7 +71,7 @@ const MiniCard: React.FC<MiniCard> = ({
     justifyContent: 'space-between',
     cursor: 'pointer',
   };
- 
+
   return (
     <div
       key={key}
@@ -122,17 +121,17 @@ export const PrincipalCard: React.FC<Props> = ({
   const [isPrincipalHover, setIsPrincipalHover] = useState(false);
   useEffect(() => {
     fetchListCart({
-      workspaceId: principal.principalWorkspaceId ?? '',
+      workspaceId: principal?.principalWorkspaceId ?? '',
       body: {
-        customerId: principal.inviteId ?? '',
+        customerId: principal?.inviteId ?? '',
         includeActiveOrders: true,
         includeSummary: true,
       },
     });
 
     fetchSummary({
-      sellerWorkspaceId: principal.principalWorkspaceId,
-      inviteId: principal.inviteId,
+      sellerWorkspaceId: principal?.principalWorkspaceId,
+      inviteId: principal?.inviteId,
       startDate: moment(defaultDateRange.startDate).format('YYYY-MM-DD'),
       endDate: moment(defaultDateRange.endDate).format('YYYY-MM-DD'),
       includeOpeningBalance: true,
@@ -142,21 +141,21 @@ export const PrincipalCard: React.FC<Props> = ({
   const updateSelectedPrincipalData = () => {
     dispatch(
       updateSelectedPrincipal({
-        customerName: principal.spaceName,
-        id: principal.id,
-        inviteId: principal.inviteId,
-        principalWorkspaceId: principal.principalWorkspaceId,
-        spaceName: principal.spaceName,
+        customerName: principal?.spaceName,
+        id: principal?.id,
+        inviteId: principal?.inviteId,
+        principalWorkspaceId: principal?.principalWorkspaceId,
+        spaceName: principal?.spaceName,
         workspaceId: principal?.clientWorkspaceId,
       })
     );
 
     dispatch(
       updatePrincipalWorkspaceDetails({
-        spaceName: principal.spaceName,
-        id: principal.id,
-        inviteId: principal.inviteId,
-        sellerId: principal.principalWorkspaceId,
+        spaceName: principal?.spaceName,
+        id: principal?.id,
+        inviteId: principal?.inviteId,
+        sellerId: principal?.principalWorkspaceId,
         customerId: principal?.clientWorkspaceId,
         isCfa: false,
       })
@@ -168,7 +167,7 @@ export const PrincipalCard: React.FC<Props> = ({
     switch (screen) {
       case 'Orders':
         navigate(
-          CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(principal.spaceName),
+          CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(principal?.spaceName),
           {
             state,
           }
@@ -176,46 +175,56 @@ export const PrincipalCard: React.FC<Props> = ({
         break;
       case 'Schemes':
         navigate(
-          CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.method(principal.spaceName),
+          CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.method(
+            principal?.spaceName
+          ),
           state
         );
         break;
       case 'Ledgers':
         navigate(
-          CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.method(principal.spaceName),
+          CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.method(
+            principal?.spaceName
+          ),
           state
         );
         break;
       case 'Products':
         navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(
-            principal.spaceName
+            principal?.spaceName
           ),
           state
         );
         break;
       case 'Returns':
         navigate(
-          CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(principal.spaceName),
+          CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(
+            principal?.spaceName
+          ),
           state
         );
         break;
       case 'Manual Order':
         navigate(
-          CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(principal.spaceName),
+          CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
+            principal?.spaceName
+          ),
           state
         );
         break;
       case 'Upload Order':
         navigate(
-          CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(principal.spaceName),
+          CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
+            principal?.spaceName
+          ),
           state
         );
         break;
       case 'Recommended Order':
         navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method(
-            principal.spaceName
+            principal?.spaceName
           ),
           state
         );
@@ -223,7 +232,7 @@ export const PrincipalCard: React.FC<Props> = ({
       case 'Invoices':
         navigate(
           CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_LIST.method(
-            principal.spaceName
+            principal?.spaceName
           ),
           state
         );
@@ -363,7 +372,7 @@ export const PrincipalCard: React.FC<Props> = ({
         ]}
       >
         <View style={[styles.flexRow, { width: '60%' }]}>
-          {principal.profilePic?.length > 0 ? (
+          {principal?.profilePic?.length > 0 ? (
             <Image
               source={{ uri: principal?.profilePic }}
               style={{
@@ -375,7 +384,7 @@ export const PrincipalCard: React.FC<Props> = ({
               }}
             />
           ) : (
-            <Avatar title={principal.spaceName} size={40} />
+            <Avatar title={principal?.spaceName || ''} size={40} />
           )}
           <View style={{ marginLeft: 10 }}>
             <div
@@ -391,7 +400,7 @@ export const PrincipalCard: React.FC<Props> = ({
                   textDecorationLine: isPrincipalHover ? 'underline' : 'none',
                 }}
               >
-                {principal.spaceName}
+                {principal?.spaceName}
               </Text>
             </div>
             <Text

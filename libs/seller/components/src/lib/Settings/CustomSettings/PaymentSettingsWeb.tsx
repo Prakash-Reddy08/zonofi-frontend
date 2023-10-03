@@ -33,6 +33,7 @@ import {
   getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
+import GetStarted from './GetStarted';
 
 const isWebPlatform = isWeb();
 
@@ -68,7 +69,6 @@ export const PaymentSettingsWeb: React.FC = () => {
 
   const columnConfig = useAppSelector(getConfigByTableKey('bankAccounts'));
   const upiColumnConfig = useAppSelector(getConfigByTableKey('upiIds'));
-
   useEffect(() => {
     if (workspaceId) {
       getData();
@@ -78,34 +78,6 @@ export const PaymentSettingsWeb: React.FC = () => {
   const getData = async () => {
     await getBankDetails({ id: workspaceId, isUsedForCashBack: true });
   };
-
-  // const accountDetails = [
-  //   {
-  //     bankName: 'HDFC Bank',
-  //     isDefault: true,
-  //     accountNumber: '***********9023',
-  //     accountHolderName: 'Sridhar Enterprises',
-  //     IFSCCode: 'HDFC0003796',
-  //     alias: 'HDFC Bannk',
-  //   },
-  //   {
-  //     bankName: 'Kotak Mahindra Bank',
-  //     isDefault: false,
-  //     accountNumber: '***********7429',
-  //     accountHolderName: 'Sridhar Enterprises',
-  //     IFSCCode: 'KKBK0003796',
-  //     alias: 'Kotak Bank',
-  //   },
-  // ];
-
-  const upiDetails = [
-    {
-      UPIId: 'sridhar.enterprises1@okaxisbank',
-      phoneNumber: '+91 8429429502',
-      UPIAccountHolderName: 'Sridhar Enterprises',
-      isDefault: false,
-    },
-  ];
 
   const setPaymentPreferences = async (type: string, isSelected: boolean) => {
     setIsSaveActive(true);
@@ -206,7 +178,9 @@ export const PaymentSettingsWeb: React.FC = () => {
         <View
           style={[
             styles.preferenceView,
-            { borderColor: theme.enableEdit ? theme.input.border : '#DFE0E0' },
+            {
+              borderColor: theme.enableEdit ? theme.input.border : '#DFE0E0',
+            },
           ]}
         >
           <PreferenceSelectionCard
@@ -340,7 +314,6 @@ export const PaymentSettingsWeb: React.FC = () => {
               <View
                 style={[
                   styles.popupContainer,
-
                   {
                     borderColor: theme.enableEdit ? '#474747' : '#C9CCD680',
                     backgroundColor: theme.enableEdit
@@ -382,7 +355,7 @@ export const PaymentSettingsWeb: React.FC = () => {
                     Add Bank Account
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                   style={[
                     styles.subContainer,
                     {
@@ -411,11 +384,12 @@ export const PaymentSettingsWeb: React.FC = () => {
                   >
                     Add UPI ID
                   </Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
               </View>
             </Popup>
           </View>
         )}
+
         {bankDetails?.data?.bankAccounts.length > 0 ? (
           <View style={styles.detailsView}>
             <BankAccountList
@@ -431,7 +405,7 @@ export const PaymentSettingsWeb: React.FC = () => {
               style={{
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                textAlign: 'center'
+                textAlign: 'center',
               }}
             >
               No Bank accounts Added
@@ -447,7 +421,8 @@ export const PaymentSettingsWeb: React.FC = () => {
             columnConfig={upiColumnConfig}
           />
         </View> */}
-        {renderButton()}
+
+      {renderButton()}
       </ScrollView>
       <AddBankAccountModal openModal={openModal} setOpenModal={setOpenModal} />
     </LinearGradientCard>

@@ -1,0 +1,227 @@
+/* eslint-disable react/jsx-no-useless-fragment */
+import { ProtectedTouchableOpacity } from '@zonofi/seller-components';
+import {
+  clearAppliedFilter,
+  dispatch,
+  getKycStatus,
+  getSelectedPrincipalAccount,
+  getWorkspace,
+  updateSearchActive,
+  updateSearchKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useGetConnectedPOD, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { colors, CustomSvg, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
+import { Image, StyleSheet, View, Text } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { SvgUri } from 'react-native-svg';
+import { Hoverable } from 'react-native-web-hover';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useGetFilteredSideBarKey, useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
+import { sideBarLeft } from '../sidebar-left/sidebar-left-list/sidebar-left';
+import PrincipalSelectionDropDownButton from './sidebar-right-map/principal-selection-deopdown-button/principal-selection-dropdown-button';
+import { SidebarRightItem } from './sidebar-right-map/sidebar-right-customer-map';
+import { sidebarRightMap } from './sidebar-right-map/sidebar-right-map';
+
+type Props = {};
+
+const SidebarRight = (props: Props) => {
+  const { theme } = useContext(ThemeContext);
+  const loggedInUser = useGetLoggedInUserType();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const selectedPrincipalName = useAppSelector(
+    getSelectedPrincipalAccount
+  ).spaceName;
+  const selectedSidebarKey = useGetSelectedSidebarKey();
+  const workspace = useAppSelector(getWorkspace);
+
+  const kycStatus = useAppSelector(getKycStatus);
+  const connectedPOD = useGetConnectedPOD();
+  const isApproved = kycStatus === 'APPROVED';
+  
+  const getFilteredSideBarKey = (settings: SidebarRightItem[]) => {
+    return settings?.filter((item) => {
+      if (item?.displayText === 'GST Portal') {
+       return  workspace?.isSeller &&  item
+      } else if (item?.displayText === 'Payments') {
+        return isApproved && item
+      } else if (item?.displayText === 'Import History') {
+        return connectedPOD.pod !== 'pharmConnect' && item
+      } else {
+        return item
+      }
+    })
+  }
+  
+
+
+
+
+
+
+  const renderAppSideBar = () => {
+    const obj = sidebarRightMap(loggedInUser);
+
+    const settings = getFilteredSideBarKey(obj?.settings)
+    const filteredObj = { ...obj, settings}
+
+    const sideBarList = filteredObj[selectedSidebarKey];
+    const handleSideBarEntityClick = (prop) => {
+      if (!prop.disable) {
+        navigate(prop.path);
+      }
+      if (prop.pathMethod) {
+        navigate(prop.pathMethod(selectedPrincipalName));
+      }
+      dispatch(clearAppliedFilter());
+      dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
+    };
+
+    const renderSideBarButton = (
+      sidebarData: SidebarRightItem,
+      isPrincipalsSelected
+    ) => {
+      let isHighlighted = false;
+      const currentPath = location.pathname;
+
+      const { icon, path, pathMethod, displayText } = sidebarData;
+      if (
+        pathMethod &&
+        currentPath.includes(pathMethod(selectedPrincipalName))
+      ) {
+        isHighlighted = true;
+      }
+
+      if (path && currentPath.includes(path)) {
+        isHighlighted = true;
+      }
+
+      return (
+        <Hoverable>
+          {({ hovered }) => (
+            <View
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexDirection: 'row',
+                flex: 1,
+              }}
+            >
+              <View
+                style={[
+                  {
+                    width: 68,
+                    backgroundColor: hovered ? '#ffffff33' : 'transparent',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    paddingVertical: 10,
+                    borderRadius:4,
+                  },
+                ]}
+              >
+                <CustomSvg
+                  colors={
+                    isHighlighted
+                      ? { fill: colors.royalOrange.color }
+                      : { fill: theme.primary }
+                  }
+                  width={24}
+                  height={24}
+                  svg={icon}
+                />
+                <Text
+                  style={{
+                    color: isHighlighted
+                      ? colors.royalOrange.color
+                      : theme.opacity.primary,
+                    textAlign: 'center',
+                    fontSize: 12,
+                    ...theme.fontConfig.semiBold,
+                  }}
+                >
+                  {displayText}
+                </Text>
+              </View>
+              {/* {isHighlighted && (
+                <View
+                  style={{
+                    width: 5,
+                    backgroundColor: colors.royalOrange.color,
+                    height: '100%',
+                    position: 'absolute',
+                    right: 0,
+                  }}
+                />
+              )} */}
+            </View>
+          )}
+        </Hoverable>
+      );
+    };
+
+    const isPrincipalsSelected = selectedSidebarKey === 'principals';
+
+    return sideBarList?.map((prop, key) => {
+      return (
+        <>
+          {isPrincipalsSelected && key === 0 && (
+            <PrincipalSelectionDropDownButton />
+          )}
+          <ProtectedTouchableOpacity
+            key={key}
+            style={{ marginHorizontal: 0, marginTop: 0 }}
+            onPress={() => handleSideBarEntityClick(prop)}
+            children={renderSideBarButton(prop, isPrincipalsSelected)}
+            // permissions={prop.permissions}
+          ></ProtectedTouchableOpacity>
+        </>
+      );
+    });
+  };
+
+  return (
+    <View
+      style={[
+        styles.sideBar,
+        {
+          backgroundColor: theme.sideBar.background2,
+          minWidth: 70,
+          maxWidth: 70,
+          paddingTop: 10,
+          paddingBottom: 10,
+        },
+      ]}
+    >
+      <ScrollView
+        style={{ height: '75%' }}
+        showsVerticalScrollIndicator={false}
+      >
+        {renderAppSideBar()}
+      </ScrollView>
+    </View>
+  );
+};
+
+export default SidebarRight;
+
+const styles = StyleSheet.create({
+  sideBar: {
+    justifyContent: 'space-between',
+    paddingTop: 0,
+    alignItems: 'center',
+    borderTopRightRadius: 4,
+    borderBottomRightRadius: 4,
+    marginVertical: 8,
+    marginLeft: 0,
+    flex: 0.07,
+  },
+  sideBarBottom: {
+    justifyContent: 'flex-end',
+    marginBottom: 15,
+    alignItems: 'center',
+    height: '25%',
+  },
+});

@@ -1,7 +1,10 @@
-import * as React from 'react';
+import React, {useContext} from 'react';
+import { ThemeContext } from '@zonofi/shared';
 import Svg, { G, Path } from 'react-native-svg';
 
 function BonusPoints({ iconView }) {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   return (
     <Svg
       xmlns="http://www.w3.org/2000/svg"
@@ -9,7 +12,7 @@ function BonusPoints({ iconView }) {
       height={iconView.height}
       viewBox="0 0 52 36.296"
     >
-      <G data-name="Bonus Points" fill="#fff">
+      <G data-name="Bonus Points" fill={theme.text.primary}>
         <Path
           data-name="Path 2212"
           d="M1329.906 2708.763a.352.352 0 00-.355-.35l-.508.007-.006-.508a.353.353 0 00-.706.009l.007.508-.508.006a.353.353 0 00.01.706l.507-.006.007.507a.353.353 0 00.706-.009l-.007-.507.508-.007a.351.351 0 00.345-.356z"
