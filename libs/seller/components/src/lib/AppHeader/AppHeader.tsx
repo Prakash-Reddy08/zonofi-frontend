@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect, useRef } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import { TouchableOpacity, View, Text, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -18,14 +18,13 @@ import {
   getPrincipalWorkspaceDetails,
   useLazyListCartQuery,
   updateHomePageLastRefreshedDateTime,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import {
-  ALL_ROUTES_VARIABLES,
   ThemeContext,
-  ALL_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   colors,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
@@ -37,8 +36,8 @@ import {
 import Popup from 'reactjs-popup';
 import moment from 'moment';
 import { SVGS } from '../Assets';
-import { FeedDrawer } from '../Home/WebHomeScreen/FeedDrawer';
-import { LogoutMenu } from '../Home/WebHomeScreen/LogoutMenu';
+import { FeedDrawer } from '../Home/DistributorHome/FeedDrawer';
+import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
@@ -51,9 +50,16 @@ const renderHeaderTitle = (
   selectedSidebarKey,
   loggedInUserType,
   theme,
-  selectedPrincipalName
+  selectedPrincipalName,
+  workspace
 ) => {
-  // if (loggedInUserType === 'distributor') return <>I am the Distrubutor</>;
+  let displayText =
+    selectedSidebarKey === 'principals'
+      ? selectedPrincipalName
+      : sidebarKeyDisplayTextMap[selectedSidebarKey];
+  if (loggedInUserType !== 'distributor' && selectedSidebarKey === 'sales') {
+    displayText = workspace;
+  }
   return (
     <Text
       style={[
@@ -62,13 +68,10 @@ const renderHeaderTitle = (
           fontFamily: theme.fontConfig.semiBold.fontFamily,
           color: theme.text.primary,
           fontSize: 24,
-          marginLeft: 12,
         },
       ]}
     >
-      {selectedSidebarKey === 'principals'
-        ? selectedPrincipalName
-        : sidebarKeyDisplayTextMap[selectedSidebarKey]}
+      {displayText}
     </Text>
   );
 };
@@ -85,6 +88,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
   const [show, setShow] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const workspace = useAppSelector(getWorkspace);
   const [isOpen, setIsOpen] = useState(false);
 
   const principalWorkspaceDetails = useAppSelector(
@@ -202,6 +206,51 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             }}
           />
         </TouchableOpacity>
+        {loggedInUserType === 'principal' && (
+          <Popup
+            trigger={
+              <View style={styles.bellIcon}>
+                <Icon
+                  type={'entypo'}
+                  name={'dots-three-vertical'}
+                  color={'#9295A5'}
+                  size={18}
+                />
+              </View>
+            }
+            on={['click']}
+            position={['bottom center', 'top center']}
+            closeOnDocumentClick
+            arrowStyle={{ color: theme.highlight.secondary }}
+            closeOnEscape
+          >
+            <View
+              style={{
+                backgroundColor: theme.highlight.secondary,
+                paddingHorizontal: 20,
+                paddingVertical: 10,
+              }}
+            >
+              <TouchableOpacity
+                onPress={() => {
+                  navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS);
+                  //@ts-ignore
+                  ref.current && ref?.current?.close();
+                }}
+              >
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontSize: 14,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  }}
+                >
+                  Settings
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </Popup>
+        )}
         <LogoutMenu isHeader />
 
         {/* {profilePopup()} */}
@@ -222,53 +271,59 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             flexDirection: 'row',
             borderRadius: 4,
             margin: 8,
-            padding: 8,
-            paddingVertical: 12,
+            marginBottom: 0,
+            padding: 12,
             alignItems: 'center',
             justifyContent: 'space-between',
           },
           { backgroundColor: theme.header.primary },
         ]}
       >
-        <View style={[{ flexDirection: 'row', marginRight: 20 }]}>
+        <View style={[{ flexDirection: 'row' }]}>
           {renderHeaderTitle(
             selectedSidebarKey,
             loggedInUserType,
             theme,
-            selectedPrincipalName
+            selectedPrincipalName,
+            workspace.spaceName
           )}
         </View>
 
         <View style={{ display: 'flex', flexDirection: 'row' }}>
           {renderHeaderRight()}
-          <View
-            style={{
-              width: 1,
-              height: 40,
-              marginHorizontal: 10,
-              backgroundColor: theme.filter.divider,
-            }}
-          />
-          <View style={{ marginTop: 2 }}>
-            <CartButton
-              navigateToUploadOrderFilePath={() =>
-                navigate(
-                  CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
-                    selectedPrincipalName
-                  )
-                )
-              }
-              navigateToSearchAndOrderPath={() =>
-                navigate(
-                  CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
-                    selectedPrincipalName
-                  )
-                )
-              }
-              summary={response?.data?.summary}
-              isLoading={response?.isFetching}
+          {loggedInUserType !== 'principal' && (
+            <View
+              style={{
+                width: 1,
+                height: 40,
+                marginHorizontal: 10,
+                backgroundColor: theme.filter.divider,
+              }}
             />
-          </View>
+          )}
+
+          {loggedInUserType !== 'principal' && (
+            <View style={{ marginTop: 2 }}>
+              <CartButton
+                navigateToUploadOrderFilePath={() =>
+                  navigate(
+                    CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
+                      selectedPrincipalName
+                    )
+                  )
+                }
+                navigateToSearchAndOrderPath={() =>
+                  navigate(
+                    CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
+                      selectedPrincipalName
+                    )
+                  )
+                }
+                summary={response?.data?.summary}
+                isLoading={response?.isFetching}
+              />
+            </View>
+          )}
         </View>
       </View>
       <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)} />

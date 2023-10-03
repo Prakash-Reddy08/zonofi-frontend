@@ -52,6 +52,7 @@ import ReactPlayer from 'react-player';
 import Joyride, { Step } from 'react-joyride';
 import { Z_PNGS } from '@zonofi/seller-design-system';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import { AppHeader } from '../AppHeader/AppHeader';
 
 const Home = () => {
   const currentTheme = useContext(ThemeContext);
@@ -406,14 +407,15 @@ const Home = () => {
         />
       ) : null}
       <View style={styles.container}>
-        <DropdownHeader
+        <AppHeader selectedSidebarKey={'sales'} />
+        {/* <DropdownHeader
           linkedWorkSpaces={linkedWorkSpaces}
           selectedLinkedWorkSpace={selectedLinkedWorkSpace}
           disableDropDown={_.isEmpty(linkedWorkSpaces)}
           customerName={workspace?.spaceName}
           tourRefPrincipal={tour1}
           tourRefCart={tour5}
-        />
+        /> */}
         <View style={styles.scrollContainer}>
           <ScrollView
             style={[
@@ -743,6 +745,7 @@ const styles = EStyleSheet.create({
     flex: 1,
     marginLeft: 10,
     zIndex: -1,
+    marginTop: 8,
   },
   videoContainer: {
     display: 'flex',

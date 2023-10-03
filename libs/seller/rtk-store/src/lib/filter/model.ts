@@ -1,5 +1,5 @@
 export enum ListInputItemOptions {
-  customers = 'customers',
+  customers = 'Customers',
   status = 'status',
   routes = 'Routes',
   products = 'products',
@@ -13,7 +13,7 @@ export enum ListInputItemOptions {
   groups = 'Groups',
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
-  collections = 'Category',
+  collections = 'Collections',
   cfaInventory = 'CFA Inventory',
   stockLevel = 'Stock Level',
   cfa = 'CFAs',

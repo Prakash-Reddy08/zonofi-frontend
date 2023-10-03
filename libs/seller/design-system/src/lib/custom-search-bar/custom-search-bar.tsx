@@ -350,11 +350,11 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
                 backgroundColor: theme.enableEdit
                   ? theme.table.card
                   : colors.white.color,
-                width: wp(90),
+                width: '100%',
               },
             ]}
           >
-            {isLoading ? (
+            {true ? (
               <View style={{ alignItems: 'center', justifyContent: 'center' }}>
                 <LoadingSpinner size={'large'} />
               </View>
@@ -425,13 +425,13 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               searchText.length > 2 && (
                 <View
                   style={{
-                    width: wp(90),
+                    width: '100%',
                     height: hp(55),
                   }}
                 >
                   <EmptyView
                     image={Z_SVGS.NoSearchResults}
-                    header={'No Search Results Found.'}
+                    header={'No Search Results Found'}
                     subHeader={' '}
                   />
                 </View>
@@ -460,18 +460,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     height: '100%',
-    padding: 5,
+    paddingHorizontal: 5,
   },
   searchDropDown: {
     position: 'absolute',
-    marginTop: 40,
+    marginTop: 44,
     borderRadius: 6,
     shadowColor: '#000000',
     shadowOffset: {
       width: 0,
       height: 3,
     },
-    shadowOpacity: 0.29,
+    shadowOpacity: 0.2,
     shadowRadius: 10,
     elevation: 3,
   },

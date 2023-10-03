@@ -145,8 +145,7 @@ export const Pagination: React.FC<PaginationProps> = ({
         <View
           style={{
             justifyContent: 'center',
-            minWidth: 80,
-            marginHorizontal: 'auto'
+            marginLeft: 'auto'
           }}
         >
           <PaginationDropDown
@@ -165,7 +164,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    minWidth: 280,
+    minWidth: 270,
   },
   enable: {
     justifyContent: 'space-around',

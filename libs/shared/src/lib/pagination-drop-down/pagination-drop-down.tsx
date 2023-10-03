@@ -94,7 +94,21 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
       <FlatList
         data={options}
         renderItem={({ item }) => (
-          <CheckListItem
+          <>
+            <TouchableOpacity onPress={() => onItemPress(item.id)}>
+              <Text
+                style={[
+                  styles.listItem,
+                  {
+                    color: theme.text.primary,
+                    ...theme.fontConfig.regular,
+                  },
+                ]}
+              >
+                {item.mainText}
+              </Text>
+            </TouchableOpacity>
+            {/* <CheckListItem
             listItem={{
               id: item.id,
               value: item.mainText,
@@ -102,9 +116,9 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
             onPress={onItemPress}
             selectedIds={selectedItem}
             showCheckIcon={false}
-          />
+            /> */}
+          </>
         )}
-        contentContainerStyle={{ paddingLeft: 10 }}
         scrollEnabled={true}
         nestedScrollEnabled={true}
         showsVerticalScrollIndicator={false}
@@ -136,7 +150,6 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
       >
         <View
           style={{
-            paddingRight: 10,
             backgroundColor: focus
               ? theme.enableEdit
                 ? 'rgb(33, 34, 43)'
@@ -200,19 +213,24 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     alignItems: 'center',
     flexDirection: 'row',
-    paddingHorizontal: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    minWidth: 100,
+    justifyContent: 'space-between'
   },
   list: {
-    maxHeight: hp(30),
     position: 'absolute',
     width: '100%',
-    minWidth: 110,
     borderColor: colors.manatee.color,
     borderRadius: 6,
     shadowColor: '#000000',
-    shadowRadius: 4,
-    shadowOffset: { height: 4, width: 0 },
+    shadowRadius: 8,
+    shadowOffset: { height: 3, width: -1 },
     shadowOpacity: 0.5,
+  },
+  listItem: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
   },
   overlay: {
     width: '100%',

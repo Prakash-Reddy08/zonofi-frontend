@@ -4,21 +4,21 @@ import { ThemeContext } from '@zonofi/shared';
 import SummaryCard from '../summary-card/summary-card';
 /* eslint-disable-next-line */
 
-interface Cards{
-  heading:string,
-  value:string,
-  color:string,
+interface Cards {
+  heading: string;
+  value: string;
+  color: string;
 }
 export interface SummaryCardHeaderProps {
   heading: string;
-  cards:Cards[];
+  cards: Cards[];
   extraCard?: React.ReactNode;
 }
 
 export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
   heading,
   cards,
-  extraCard
+  extraCard,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -39,7 +39,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {extraCard && extraCard}
         {cards.map((x, index) => (
-          <View style={{ marginLeft: index === cards.length - 1 ? 10 : 15 }} key={index}>
+          <View style={{ marginLeft: 10 }} key={index}>
             <SummaryCard
               heading={x.heading}
               value={x.value}
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     flexDirection: 'row',
-    marginVertical: 8
+    marginVertical: 8,
   },
   heading: {
     fontSize: 24,

@@ -30,7 +30,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
         }}
       >
         <View>
-          <Image source={{ uri: image }} style={{ width: 50, height: 56 }} />
+          <Image source={{ uri: image }} style={{ width: 56, height: 56 }} />
         </View>
         <View
           style={{

@@ -155,8 +155,7 @@ const styles = StyleSheet.create({
   button: {
     paddingVertical: 4,
     borderRadius: 6,
-    paddingHorizontal: 15,
-    marginHorizontal: 7,
+    paddingHorizontal: 10,
     borderWidth: 1,
   },
 });

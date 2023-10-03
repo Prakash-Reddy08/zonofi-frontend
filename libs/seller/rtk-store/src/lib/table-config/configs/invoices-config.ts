@@ -45,6 +45,6 @@ export const invoicesConfig: Record<InvoicesColumnKey, ColumnConfig> = {
 
   action: {
     name: '',
-    alignment: 'center',
+    alignment: 'flex-end',
   },
 };

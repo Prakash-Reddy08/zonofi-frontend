@@ -142,7 +142,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             textDecoration: 'none',
             color: theme.text.primary,
           },
-          textOverflowLimit: 15,
+          textOverflowLimit: 40
         },
         download: (
           <ReturnOrderDownLoadComponent
