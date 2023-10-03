@@ -68,7 +68,6 @@ const renderHeaderTitle = (
           fontFamily: theme.fontConfig.bold.fontFamily,
           color: theme.text.primary,
           fontSize: 24,
-          marginLeft: 12,
         },
       ]}
     >
@@ -269,15 +268,15 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             flexDirection: 'row',
             borderRadius: 4,
             margin: 8,
-            padding: 8,
-            paddingVertical: 12,
+            marginBottom: 0,
+            padding: 12,
             alignItems: 'center',
             justifyContent: 'space-between',
           },
           { backgroundColor: theme.header.primary },
         ]}
       >
-        <View style={[{ flexDirection: 'row', marginRight: 20 }]}>
+        <View style={[{ flexDirection: 'row' }]}>
           {renderHeaderTitle(
             selectedSidebarKey,
             loggedInUserType,

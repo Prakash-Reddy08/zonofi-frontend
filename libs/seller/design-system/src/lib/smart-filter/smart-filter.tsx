@@ -796,11 +796,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    paddingVertical: 4,
     borderRadius: 6,
-    marginVertical: 10,
     paddingHorizontal: 4,
-    marginHorizontal: 7,
     borderWidth: 1,
   },
   lightText: {
