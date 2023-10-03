@@ -21,10 +21,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { imageTitle, ThemeContext } from '@zonofi/shared';
+import { truncate } from 'fs/promises';
 import React, { useContext } from 'react';
 import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
 import { sideBarLeft } from './sidebar-left-list/sidebar-left';
 
 type Props = {};
@@ -33,7 +35,7 @@ interface SideBarButtonProps {
   displayText: string;
   icon: string;
   iconHighlightPaths: string[];
-  key: number;
+  key: any;
   path?: any;
   dynamicIconHighlightPaths?: any;
 }
@@ -93,6 +95,7 @@ const SideBarLeft = (props: Props) => {
   const selectedPrincipalName = useAppSelector(
     getSelectedPrincipalAccount
   ).spaceName;
+  const selectedSideBarKey = useGetSelectedSidebarKey();
 
   const renderAppSideBar = () => {
     const sideBarList = sideBarLeft(loggedInUser);
@@ -115,6 +118,10 @@ const SideBarLeft = (props: Props) => {
       dynamicIconHighlightPaths,
     }: SideBarButtonProps) => {
       let isHighlighted = false;
+      //@ts-ignore
+      if (selectedSideBarKey === 'principals' && key === 'principals') {
+        isHighlighted = true;
+      }
 
       if (
         iconHighlightPaths &&
@@ -222,7 +229,7 @@ const SideBarLeft = (props: Props) => {
               displayText: prop.displayText,
               icon: prop.icon,
               iconHighlightPaths: prop.iconHighlightPaths,
-              key,
+              key: prop.key,
               path: prop.path,
               dynamicIconHighlightPaths: prop.dynamicIconHighlightPaths,
             })}

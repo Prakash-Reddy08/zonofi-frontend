@@ -79,7 +79,6 @@ export const InvoicesScreen: React.FC = () => {
 
   const loggedInUserType = useGetLoggedInUserType();
 
-
   useEffect(() => {
     if (invoicesResponse?.isSuccess && invoicesResponse?.data) {
       setStartRecord(invoicesResponse?.data?.startRecord);
@@ -406,7 +405,7 @@ export const InvoicesScreen: React.FC = () => {
       >
         <View style={{ height: '7%', marginTop: 7 }}>
           <CustomHeader
-            left={['heading']}
+            left={[]}
             right={[
               'search',
               'filter',

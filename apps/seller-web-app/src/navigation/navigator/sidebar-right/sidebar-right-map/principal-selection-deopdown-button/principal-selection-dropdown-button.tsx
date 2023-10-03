@@ -1,7 +1,10 @@
 import { CustomAvatar } from '@zonofi/seller-components';
 import {
+  dispatch,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
+  updatePrincipalWorkspaceDetails,
+  updateSelectedPrincipal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomPopUp, imageTitle, ThemeContext } from '@zonofi/shared';
@@ -15,6 +18,12 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Hoverable } from 'react-native-web-hover';
 
 type Props = {};
+
+function toTitleCase(str) {
+  return str.replace(/\w\S*/g, function (txt) {
+    return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+  });
+}
 
 const PrincipalSelectionDropDownButton = (props: Props) => {
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
@@ -58,6 +67,30 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
             onPress={() => {
               // setShow(!show);
               // // app navigator component is handling principal updation based on url
+
+              dispatch(
+                updateSelectedPrincipal({
+                  customerName: el.spaceName,
+                  id: el.id,
+                  inviteId: el.inviteId,
+                  principalWorkspaceId: el.principalWorkspaceId,
+                  spaceName: el.spaceName,
+                  workspaceId: el.clientWorkspaceId,
+                })
+              );
+              console.log('im updating 3');
+
+              dispatch(
+                updatePrincipalWorkspaceDetails({
+                  sellerId: el.principalWorkspaceId,
+                  customerId: el.clientWorkspaceId,
+                  type: '',
+                  inviteId: el.inviteId,
+                  id: el.id,
+                  isCfa: false,
+                  spaceName: el.spaceName,
+                })
+              );
               navigate(
                 location.pathname.replace(
                   selectedLinkedWorkSpace.spaceName,
@@ -80,11 +113,12 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
               ]}
             >
               <CustomAvatar
-                style={styles.avatar}
+                style={[styles.avatar, { marginLeft: 16 }]}
                 userName={el.spaceName}
                 //@ts-ignore
                 source={el.icon ?? ''}
                 title={imageTitle(el.spaceName, 1)}
+                isDark
               />
               <Text
                 numberOfLines={2}
@@ -93,13 +127,14 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
                   {
                     width: '75%',
                     fontSize: 15,
-                    ...theme.fontConfig.bold,
-                    justifyContent: 'center',
-                    textAlign: 'center',
+                    ...theme.fontConfig.light,
+                    justifyContent: 'flex-start',
+                    marginLeft: 12,
+                    // textAlign: 'center',
                   },
                 ]}
               >
-                {el.spaceName}
+                {toTitleCase(el.spaceName)}
               </Text>
             </View>
           </TouchableOpacity>
@@ -139,10 +174,13 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
             flexDirection: 'row',
             flex: 1,
             marginLeft: 1,
-            backgroundColor: true ? '#ffffff33' : 'transparent',
+            backgroundColor: popupOpen ? '#ffffff33' : 'transparent',
           }}
           onMouseEnter={() => setpopupOpen(true)}
+          onMouseLeave={() => setpopupOpen(false)}
         >
+          {/* <Hoverable>
+            {({ hovered }) => ( */}
           <div
             style={{
               width: 65,
@@ -152,6 +190,7 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
               paddingBottom: 8,
               display: 'flex',
               flexDirection: 'row',
+              cursor: 'pointer',
             }}
           >
             <CustomAvatar
@@ -159,9 +198,12 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
               userName={selectedLinkedWorkSpace?.customerName}
               source={''}
               title={imageTitle(selectedLinkedWorkSpace?.customerName, 1)}
+              isDark
             />
             {/* <Icon type="antdesign" color={'#fff'} size={10} name="right" /> */}
           </div>
+          {/* )}
+          </Hoverable> */}
         </div>
       }
       event={'hover'}

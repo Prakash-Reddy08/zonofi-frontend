@@ -51,7 +51,10 @@ const SidebarRight = (props: Props) => {
       dispatch(updateSearchActive(false));
     };
 
-    const renderSideBarButton = (sidebarData: SidebarRightItem) => {
+    const renderSideBarButton = (
+      sidebarData: SidebarRightItem,
+      isPrincipalsSelected
+    ) => {
       let isHighlighted = false;
       const currentPath = location.pathname;
 
@@ -141,7 +144,7 @@ const SidebarRight = (props: Props) => {
             key={key}
             style={{ marginHorizontal: 0, marginTop: 0 }}
             onPress={() => handleSideBarEntityClick(prop)}
-            children={renderSideBarButton(prop)}
+            children={renderSideBarButton(prop, isPrincipalsSelected)}
             // permissions={prop.permissions}
           ></ProtectedTouchableOpacity>
         </>

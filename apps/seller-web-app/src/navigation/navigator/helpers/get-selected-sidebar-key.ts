@@ -14,6 +14,14 @@ export const useGetSelectedSidebarKey = () => {
   const selectedPrincipalName = useAppSelector(
     getSelectedPrincipalAccount
   ).spaceName;
+
+  console.log(location.pathname.split('/'), 'I am the location');
+
+  const splitLocation = location.pathname.split('/');
+
+  if (splitLocation[2] === 'principal') {
+    return 'principals';
+  }
   //@ts-ignore
   return leftSidebarList.find((item) => {
     const { iconHighlightPaths, dynamicIconHighlightPaths } = item;

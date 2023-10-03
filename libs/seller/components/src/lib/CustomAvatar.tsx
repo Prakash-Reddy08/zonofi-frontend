@@ -27,7 +27,7 @@ const CustomAvatar = (props) => {
     }
   }, [source]);
   const [uri, setUri] = useState('');
-  const colors = [
+  let colors = [
     //@ts-ignore
     themeOld.colors.listItemColor1,
     //@ts-ignore
@@ -51,6 +51,10 @@ const CustomAvatar = (props) => {
     //@ts-ignore
     themeOld.colors.listItemColor11,
   ];
+  if (props.isDark) {
+    //@ts-ignore
+    colors = themeOld.colors.bgInnerColorsList;
+  }
   const downloadMedia = async () => {
     let mediaItem = { ...source };
     if (source.userID) {

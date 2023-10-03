@@ -37,6 +37,8 @@ import {
 import Popup from 'reactjs-popup';
 import moment from 'moment';
 import { SVGS } from '../Assets';
+import { FeedDrawer } from '../Home/WebHomeScreen/FeedDrawer';
+import { LogoutMenu } from '../Home/WebHomeScreen/LogoutMenu';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
@@ -197,7 +199,9 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             }}
           />
         </TouchableOpacity>
-        {profilePopup()}
+        <LogoutMenu isHeader />
+
+        {/* {profilePopup()} */}
       </View>
     );
   };
@@ -255,6 +259,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
           {renderHeaderRight()}
         </View>
       </View>
+      <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)} />
     </LinearGradient>
   );
 };

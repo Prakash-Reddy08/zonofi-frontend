@@ -17,7 +17,7 @@ import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 
-export const LogoutMenu: React.FC = () => {
+export const LogoutMenu: React.FC<any> = (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme, toggleTheme } = currentTheme;
 
@@ -82,7 +82,9 @@ export const LogoutMenu: React.FC = () => {
               styles.icon,
               {
                 backgroundColor: theme.primary,
-                borderColor: theme.horizontalLine.primary,
+                borderColor: props.isHeader
+                  ? theme.horizontalLine.primary
+                  : theme.horizontalLine.primary,
               },
             ]}
           >
