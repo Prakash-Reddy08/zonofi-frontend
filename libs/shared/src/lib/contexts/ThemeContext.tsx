@@ -417,6 +417,10 @@ const appTheme: AppTheme = {
         fontFamily: 'Segoe UI',
         fontWeight: '600' as const,
       },
+      segoeUIBold: {
+        fontFamily: 'Segoe UI',
+        fontWeight: '900' as const
+      }
     },
   },
 
@@ -841,6 +845,10 @@ const appTheme: AppTheme = {
         fontFamily: 'Segoe UI',
         fontWeight: '600' as const,
       },
+      segoeUIBold: {
+        fontFamily: 'Segoe UI',
+        fontWeight: '900' as const
+      }
     },
   },
 };
