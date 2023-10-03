@@ -14,15 +14,18 @@ import { AnalyticsService } from '@zonofi/seller-utilities';
 import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
 import { Hoverable } from 'react-native-web-hover';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { getWorkspace, useAppSelector, getKycStatus } from '@zonofi/seller-rtk-store';
 
 export default (props) => {
   const theme2 = useTheme() as any;
   const { fonts } = theme2;
   const { activeTab, setActiveTab } = props;
   const currentTheme = useContext(ThemeContext);
+  const workspace = useAppSelector(getWorkspace);
   const { theme } = currentTheme;
   const navigate = useNavigate();
   const userType = useGetLoggedInUserType();
+  const kycStatus = useAppSelector(getKycStatus)
   const isFirmDetailsActive = activeTab === FIRM_DETAILS;
   const isPaymentActive = activeTab === PAYMENTS;
   const isGSTProfileActive = activeTab === GSTPROFILE;
@@ -33,6 +36,41 @@ export default (props) => {
   const settingsFont = isSettingsActive ? fonts.semiBold : fonts.regular;
   const userprofileFont = isPaymentActive ? fonts.semiBold : fonts.regular;
 
+
+  const TabItem = ({ text, onPress, isShow, detailsActive, font }) => {
+    return isShow ? (
+      <Hoverable>
+        {({ hovered }) => (
+          <TouchableOpacity
+            onPress={() => onPress()}
+            style={[
+              styles.button,
+              {
+                backgroundColor:
+                  hovered || detailsActive
+                    ? theme.enableEdit
+                      ? '#1A1B23'
+                      : theme.linearGradient.secondary
+                    : '',
+              },
+            ]}
+          >
+            <View
+              style={{
+                width: '100%',
+                padding: 5,
+              }}
+            >
+              <Text style={[styles.title, font, { color: theme.text.primary }]}>
+                {text}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        )}
+      </Hoverable>
+    ) : null;
+  };
+
   return (
     <View
       style={[
@@ -42,172 +80,56 @@ export default (props) => {
         },
       ]}
     >
-      <Hoverable>
-        {({ hovered }) => (
-          <TouchableOpacity
-            style={[
-              styles.button,
-              {
-                backgroundColor:
-                  hovered || isFirmDetailsActive
-                    ? theme.enableEdit
-                      ? '#1A1B23'
-                      : theme.linearGradient.secondary
-                    : '',
-                marginTop: 15,
-              },
-            ]}
-            onPress={() => {
-              setActiveTab(FIRM_DETAILS);
-              navigate(ALL_ROUTES.FIRM_DETAILS.path);
-              AnalyticsService.logEvent({
-                category: 'Setting',
-                action: 'firm_details',
-              });
-            }}
-          >
-            <View
-              style={{
-                width: '100%',
-                padding: 5,
-              }}
-            >
-              <Text
-                style={[
-                  styles.title,
-                  firmDetailsFont,
-                  { color: theme.text.primary },
-                ]}
-              >
-                Personal & Firm Details
-              </Text>
-            </View>
-          </TouchableOpacity>
-        )}
-      </Hoverable>
-      {userType === 'distributor' && (
-        <Hoverable>
-          {({ hovered }) => (
-            <TouchableOpacity
-              style={[
-                styles.button,
-                {
-                  backgroundColor:
-                    hovered || isGSTProfileActive
-                      ? theme.enableEdit
-                        ? '#1A1B23'
-                        : theme.linearGradient.secondary
-                      : '',
-                },
-              ]}
-              onPress={() => {
-                setActiveTab(GSTPROFILE);
-                navigate(ALL_ROUTES.CREDENTIALS.path);
-              }}
-            >
-              <View
-                style={{
-                  width: '100%',
-                  padding: 5,
-                }}
-              >
-                <Text
-                  style={[
-                    styles.title,
-                    GSTProfileFont,
-                    { color: theme.text.primary },
-                  ]}
-                >
-                  GST Portal Credentials
-                </Text>
-              </View>
-            </TouchableOpacity>
-          )}
-        </Hoverable>
-      )}
-      {userType !== 'cfa' && (
-        <Hoverable>
-          {({ hovered }) => (
-            <TouchableOpacity
-              onPress={() => {
-                navigate(ALL_ROUTES.PAYMENTS.path);
-                setActiveTab(PAYMENTS);
-              }}
-              style={[
-                styles.button,
-                {
-                  backgroundColor:
-                    hovered || isPaymentActive
-                      ? theme.enableEdit
-                        ? '#1A1B23'
-                        : theme.linearGradient.secondary
-                      : '',
-                },
-              ]}
-            >
-              <View
-                style={{
-                  width: '100%',
-                  padding: 5,
-                }}
-              >
-                <Text
-                  style={[
-                    styles.title,
-                    userprofileFont,
-                    { color: theme.text.primary },
-                  ]}
-                >
-                  Payment Settings
-                </Text>
-              </View>
-            </TouchableOpacity>
-          )}
-        </Hoverable>
-      )}
+      <TabItem
+        text={'Personal & Firm Details'}
+        onPress={() => {
+          setActiveTab(FIRM_DETAILS);
+          navigate(ALL_ROUTES.FIRM_DETAILS.path);
+          AnalyticsService.logEvent({
+            category: 'Setting',
+            action: 'firm_details',
+          });
+        }}
+        isShow={true}
+        detailsActive={isFirmDetailsActive}
+        font={firmDetailsFont}
+      />
+      <TabItem
+        text={'GST Portal Credentials'}
+        onPress={() => {
+          setActiveTab(GSTPROFILE);
+          navigate(ALL_ROUTES.CREDENTIALS.path);
+        }}
+        isShow={workspace?.isSeller}
+        detailsActive={isGSTProfileActive}
+        font={GSTProfileFont}
+      />
 
-      <Hoverable>
-        {({ hovered }) => (
-          <TouchableOpacity
-            style={[
-              styles.button,
-              {
-                backgroundColor:
-                  hovered || isSettingsActive
-                    ? theme.enableEdit
-                      ? '#1A1B23'
-                      : theme.linearGradient.secondary
-                    : '',
-              },
-            ]}
-            onPress={() => {
-              setActiveTab(NOTIFICATION_SETTINGS);
-              navigate(ALL_ROUTES.NOTIFICATIONS.path);
-              AnalyticsService.logEvent({
-                category: 'Setting',
-                action: 'settings',
-              });
-            }}
-          >
-            <View
-              style={{
-                width: '100%',
-                padding: 5,
-              }}
-            >
-              <Text
-                style={[
-                  styles.title,
-                  settingsFont,
-                  { color: theme.text.primary },
-                ]}
-              >
-                Notification Settings
-              </Text>
-            </View>
-          </TouchableOpacity>
-        )}
-      </Hoverable>
+      <TabItem
+        text={'Payment Settings'}
+        onPress={() => {
+          navigate(ALL_ROUTES.PAYMENTS.path);
+          setActiveTab(PAYMENTS);
+        }}
+        isShow={userType !== 'cfa'}
+        detailsActive={isPaymentActive}
+        font={userprofileFont}
+      />
+
+      <TabItem
+        text={'Notification Settings'}
+        onPress={() => {
+          setActiveTab(NOTIFICATION_SETTINGS);
+          navigate(ALL_ROUTES.NOTIFICATIONS.path);
+          AnalyticsService.logEvent({
+            category: 'Setting',
+            action: 'settings',
+          });
+        }}
+        isShow={true}
+        detailsActive={isSettingsActive}
+        font={settingsFont}
+      />
     </View>
   );
 };
