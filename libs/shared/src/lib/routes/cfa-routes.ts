@@ -35,7 +35,9 @@ export const CFA_COMMERCE_APP_ROUTES = {
   RETURNS_VIEW_DETAILS: '/admin/returns/:id',
   INVOICES_LIST: '/admin/invoices',
   INVOICE_VIEW_DETAILS: '/admin/invoices/details',
+};
 
+export const CFA_COMMERCE_APP_ROUTES_SETTINGS = {
   //SETTINGS
   CFA_SETTINGS: '/admin/sales/settings/cfa',
   DIVISION_SETTINGS: '/admin/sales/settings/divisions',
