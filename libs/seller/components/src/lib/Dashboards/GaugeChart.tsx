@@ -3,21 +3,24 @@ import { PieChart, Pie, Label, Cell, Text } from 'recharts';
 import { WrapperChartComponent } from './WrapperComponent';
 import React, { useContext } from 'react';
 import { ThemeContext, colors } from '@zonofi/shared';
-export const GaugeChart = ({ value }) => {
- const {theme } = useContext(ThemeContext);
+export const GaugeChart = () => {
+  const { theme } = useContext(ThemeContext);
+  const value1 = 75;
+  const value2 = 24;
   const data1 = [
-    { value, color: 'lightblue' },
-    { value: 100 - value, color: '#ADD219' },
+    { value: value1, color: '#ADD219' },
+    { value: 100 - value1, color: '#F3F4F6' },
   ];
   const data2 = [
-    { value: 24, color: 'lightblue' },
-    { value: 74, color: '#F39C26' },
+    { value: value2, color:  '#F39C26'  },
+    { value: 100 - value2, color: '#F3F4F6' },
   ];
+
   const childComponent = () => {
     return (
-      <View style={{ flexDirection: 'row', marginHorizontal: 20 }}>
+      <View style={{ flexDirection: 'row', justifyContent:'space-between' }}>
         <View>
-          <PieChart width={200} height={90}>
+          <PieChart  width={250} height={300}>
             <Pie
               data={data1}
               dataKey="value"
@@ -31,7 +34,7 @@ export const GaugeChart = ({ value }) => {
                 <Cell key={`cell-${index}`} fill={entry.color} />
               ))}
               <Label
-                value={`${value}%`}
+                value={`${value1}%`}
                 position="center"
                 style={{ fontSize: '24px' }}
               />
@@ -43,22 +46,23 @@ export const GaugeChart = ({ value }) => {
               dominantBaseline="middle"
               fontSize={24}
             >
-              {`${value}% `}
-            </Text>
-            <Text
-              x={250}
-              y={150}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fontSize={24}
-            >
-              {'Fulfilment Rate'}
+              {`${value1}% `}
             </Text>
           </PieChart>
-          <RNText style={{...theme.fontConfig.regular, fontSize: 14, color: colors.gray.color, textAlign: 'center'}}> Fulfilment Rate</RNText>
+          <RNText
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: 18,
+              color: colors.gray.color,
+              textAlign: 'center',
+            }}
+          >
+            {' '}
+            Fulfilment Rate
+          </RNText>
         </View>
         <View>
-          <PieChart width={200} height={90}>
+          <PieChart width={250} height={300}>
             <Pie
               data={data2}
               dataKey="value"
@@ -72,7 +76,7 @@ export const GaugeChart = ({ value }) => {
                 <Cell key={`cell-${index}`} fill={entry.color} />
               ))}
               <Label
-                value={`${24}%`}
+                value={`${value2}%`}
                 position="center"
                 style={{ fontSize: '24px' }}
               />
@@ -84,19 +88,20 @@ export const GaugeChart = ({ value }) => {
               dominantBaseline="middle"
               fontSize={24}
             >
-              {`${24}%`}
-            </Text>
-            <Text
-              x={200}
-              y={200}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fontSize={24}
-            >
-              {'Fulfilment Rate'}
+              {`${value2}%`}
             </Text>
           </PieChart>
-          <RNText style={{...theme.fontConfig.regular, fontSize: 14, color: colors.gray.color, textAlign: 'center'}}> Bounced Rate</RNText>
+          <RNText
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: 18,
+              color: colors.gray.color,
+              textAlign: 'center',
+            }}
+          >
+            {' '}
+            Bounced Rate
+          </RNText>
         </View>
       </View>
     );

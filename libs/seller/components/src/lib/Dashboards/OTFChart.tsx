@@ -9,6 +9,12 @@ import {
 } from 'recharts';
 import { WrapperChartComponent } from './WrapperComponent';
 import React, { useMemo } from 'react';
+const data = [
+  { name: 'Cart', pv: 1500 },
+  { name: 'Submitted', pv: 1000 },
+  { name: 'Invoiced', pv: 500 },
+  { name: 'Shipped', pv: 250 },
+];
 
 export const OTIFChart = () => {
   return (
@@ -20,13 +26,6 @@ export const OTIFChart = () => {
 };
 
 const colors = ['#00AAE7', '#ADD219', '#5156D2', '#75E0A3'];
-
-const data = [
-  { name: 'Cart', pv: 1500 },
-  { name: 'Submitted', pv: 1000 },
-  { name: 'Invoiced', pv: 500 },
-  { name: 'Shipped', pv: 250 },
-];
 
 const YAxisLeftTick = ({ y, payload: { value } }) => {
   return (
@@ -70,7 +69,7 @@ const SimpleBarChart = ({ data, yKey, xKey }) => {
   );
 
   return (
-    <ResponsiveContainer width={'100%'} height={'100%'} debounce={50}>
+    <ResponsiveContainer width={'100%'} height={300} debounce={50}>
       <BarChart
         data={data}
         layout="vertical"

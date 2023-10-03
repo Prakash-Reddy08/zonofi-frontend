@@ -55,7 +55,11 @@ const data = [
     },
   },
 ];
-export const TopSellingItems = () => {
+interface Props {
+  data: any[],
+   columnConfig: any
+}
+export const TopSellingItems: React.FC<Props> = ( {data, columnConfig}) => {
   const { theme } = useContext(ThemeContext);
   const Header = () => {
     return (
@@ -94,21 +98,6 @@ export const TopSellingItems = () => {
         </View>
       </View>
     );
-  };
-
-  const Table = () => {
-    return <Text> This is table</Text>;
-  };
-
-  const columnConfig = {
-    skuCode: {
-      name: 'SKU',
-      isHyperlink: true,
-    },
-    productTitle: {
-      name: 'Product Title',
-    },
-    saleAmount: { name: 'Sale Amount', alignment: 'flex-end' },
   };
 
   const percentageComponent = (item: any) => {
