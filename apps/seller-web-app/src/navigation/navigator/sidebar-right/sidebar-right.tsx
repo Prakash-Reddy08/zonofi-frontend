@@ -3,12 +3,14 @@ import { ProtectedTouchableOpacity } from '@zonofi/seller-components';
 import {
   clearAppliedFilter,
   dispatch,
+  getKycStatus,
   getSelectedPrincipalAccount,
+  getWorkspace,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { useGetConnectedPOD, useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { colors, CustomSvg, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Image, StyleSheet, View, Text } from 'react-native';
@@ -16,7 +18,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { SvgUri } from 'react-native-svg';
 import { Hoverable } from 'react-native-web-hover';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
+import { useGetFilteredSideBarKey, useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
 import { sideBarLeft } from '../sidebar-left/sidebar-left-list/sidebar-left';
 import PrincipalSelectionDropDownButton from './sidebar-right-map/principal-selection-deopdown-button/principal-selection-dropdown-button';
 import { SidebarRightItem } from './sidebar-right-map/sidebar-right-customer-map';
@@ -33,12 +35,39 @@ const SidebarRight = (props: Props) => {
     getSelectedPrincipalAccount
   ).spaceName;
   const selectedSidebarKey = useGetSelectedSidebarKey();
+  const workspace = useAppSelector(getWorkspace);
+
+  const kycStatus = useAppSelector(getKycStatus);
+  const connectedPOD = useGetConnectedPOD();
+  const isApproved = kycStatus === 'APPROVED';
+  
+  const getFilteredSideBarKey = (settings: SidebarRightItem[]) => {
+    return settings?.filter((item) => {
+      if (item?.displayText === 'GST Portal') {
+       return  workspace?.isSeller &&  item
+      } else if (item?.displayText === 'Payments') {
+        return isApproved && item
+      } else if (item?.displayText === 'Import History') {
+        return connectedPOD.pod !== 'pharmConnect' && item
+      } else {
+        return item
+      }
+    })
+  }
+  
+
+
+
+
+
 
   const renderAppSideBar = () => {
-    const list = sidebarRightMap(loggedInUser);
+    const obj = sidebarRightMap(loggedInUser);
 
-    const sideBarList = list[selectedSidebarKey];
+    const settings = getFilteredSideBarKey(obj?.settings)
+    const filteredObj = { ...obj, settings}
 
+    const sideBarList = filteredObj[selectedSidebarKey];
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable) {
         navigate(prop.path);
@@ -84,11 +113,12 @@ const SidebarRight = (props: Props) => {
               <View
                 style={[
                   {
-                    width: 65,
+                    width: 68,
                     backgroundColor: hovered ? '#ffffff33' : 'transparent',
                     justifyContent: 'center',
                     alignItems: 'center',
-                    paddingVertical: 14,
+                    paddingVertical: 10,
+                    borderRadius:4,
                   },
                 ]}
               >
@@ -108,14 +138,14 @@ const SidebarRight = (props: Props) => {
                       ? colors.royalOrange.color
                       : theme.opacity.primary,
                     textAlign: 'center',
-                    fontSize: 10,
-                    ...theme.fontConfig.bold,
+                    fontSize: 12,
+                    ...theme.fontConfig.semiBold,
                   }}
                 >
                   {displayText}
                 </Text>
               </View>
-              {isHighlighted && (
+              {/* {isHighlighted && (
                 <View
                   style={{
                     width: 5,
@@ -125,7 +155,7 @@ const SidebarRight = (props: Props) => {
                     right: 0,
                   }}
                 />
-              )}
+              )} */}
             </View>
           )}
         </Hoverable>
@@ -158,8 +188,10 @@ const SidebarRight = (props: Props) => {
         styles.sideBar,
         {
           backgroundColor: theme.sideBar.background2,
-          minWidth: 65,
-          maxWidth: 65,
+          minWidth: 70,
+          maxWidth: 70,
+          paddingTop: 10,
+          paddingBottom: 10,
         },
       ]}
     >
