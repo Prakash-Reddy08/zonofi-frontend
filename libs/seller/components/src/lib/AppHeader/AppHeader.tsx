@@ -24,6 +24,7 @@ import {
   ThemeContext,
   CUSTOMER_COMMERCE_APP_ROUTES,
   colors,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
