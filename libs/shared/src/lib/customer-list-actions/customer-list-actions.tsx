@@ -14,6 +14,7 @@ export interface CustomerListActionsProps {
   setEditGroupModal: any;
   setData: any;
   alignment: string;
+  setOpenShareLinkModal: any;
 }
 
 export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
@@ -23,6 +24,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
   setEditGroupModal,
   setData,
   alignment,
+  setOpenShareLinkModal,
 }) => {
   const linkTo = useLinkTo();
 
@@ -315,6 +317,27 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
               </Text>
             </TouchableOpacity>
           )}
+          {item?.isActive && item?.status !== 'N' ? (
+            <TouchableOpacity
+              style={{
+                marginBottom: 5,
+              }}
+              onPress={() => {
+                setData(item);
+                setOpenShareLinkModal();
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: theme.text.primary,
+                  ...theme.fontConfig.semiBold,
+                }}
+              >
+                Share Link
+              </Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
       </Popup>
     );

@@ -272,6 +272,7 @@ export const useReactTableCell = (
             fetchCustomerStatus={value.fetchCustomerStatus}
             inviteViaEmail={value.inviteViaEmail}
             setEditGroupModal={value.setEditGroupModal}
+            setOpenShareLinkModal={value.setOpenShareLinkModal}
             setData={value.setData}
             alignment={alignment || 'flex-end'}
           />
