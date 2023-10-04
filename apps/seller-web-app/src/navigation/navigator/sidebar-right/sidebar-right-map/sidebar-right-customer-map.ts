@@ -80,19 +80,26 @@ export const sidebarRightCustomerMap: SidebarRightMap = {
       icon: SVGS.ReportsIcon,
     },
   ],
-  reports: [  {
-    displayText: 'OTIP',
-    permissions: [],
-    icon: SVGS.OtipIcon,
-    path: ALL_ROUTES.REPORTS_PAGE.path,
-  }, 
-  {
-    displayText: 'Stock & Sales',
-    permissions: [],
-    icon: SVGS.StocksIcon,
-    path: '',
-  }
-],
+  reports: [
+    {
+      displayText: 'Dashboard',
+      permissions: [],
+      icon: SVGS.Dashboard,
+      path: ALL_ROUTES.REPORTS_PAGE.path,
+    },
+    {
+      displayText: 'OTIF',
+      permissions: [],
+      icon: SVGS.OtipIcon,
+      path: '',
+    },
+    {
+      displayText: 'Stock & Sales',
+      permissions: [],
+      icon: SVGS.StocksIcon,
+      path: '',
+    },
+  ],
   settings: [
     {
       displayText: 'Account',
@@ -111,7 +118,6 @@ export const sidebarRightCustomerMap: SidebarRightMap = {
       permissions: [],
       icon: SHARED_SVGS.sidebarGstPortalIcon,
       path: ALL_ROUTES.CREDENTIALS.path,
-
     },
     {
       displayText: 'Payments',

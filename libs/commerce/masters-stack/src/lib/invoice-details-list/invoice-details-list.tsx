@@ -97,7 +97,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
           </View>
         ),
         pts: item?.PTS ?? '-',
-        orderedQuantity: '',
+        orderedQuantity: item?.orderedQuantity ?? '-',
         invoicedQuantity: item?.invoicedQuantity ?? '-',
         schemeSavings: item.lineDiscount ?? '-',
         taxAmount: item?.lineTotalWithTax ?? '-',

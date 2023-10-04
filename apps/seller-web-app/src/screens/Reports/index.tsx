@@ -1,10 +1,9 @@
 import React, { useContext } from 'react';
 import { Dimensions, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { AppHeader, Reports, SalesReport } from '@zonofi/seller-components';
+import { AppHeader, SalesReport } from '@zonofi/seller-components';
 import { ThemeContext } from '@zonofi/shared';
 import { useGetSelectedSidebarKey } from '../../navigation/navigator';
-
 
 export const ReportsLayout = () => {
   const { width, height } = Dimensions.get('window');
@@ -18,17 +17,15 @@ export const ReportsLayout = () => {
 
   const selectedSidebarKey = useGetSelectedSidebarKey();
 
-
   return (
-      <LinearGradient
+    <LinearGradient
       style={{ display: 'flex', flexDirection: 'row', flex: 1 }}
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
       <View style={{ flex: 1 }}>
-          <AppHeader selectedSidebarKey={selectedSidebarKey} />
-          <SalesReport />
+        <AppHeader selectedSidebarKey={selectedSidebarKey} />
+        <SalesReport />
       </View>
     </LinearGradient>
-   
   );
 };

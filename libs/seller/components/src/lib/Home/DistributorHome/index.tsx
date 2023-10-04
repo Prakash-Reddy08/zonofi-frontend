@@ -1,4 +1,5 @@
 import {
+  PrincipalInvite,
   dispatch,
   getLinkedWorkspaces,
   getSelectedPrincipal,
@@ -11,12 +12,13 @@ import {
   useGetCumulativeOrdersMutation,
   useGetCumulativeReturnsMutation,
   useLazyGetCustomerSummaryQuery,
+  useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, getFormattedAmount } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { View, Text, StyleSheet, Animated } from 'react-native';
+import { View, Text, StyleSheet, Animated, FlatList } from 'react-native';
 import moment from 'moment';
 import { DisplayCard } from './DisplayCard';
 import { TopHeader } from './TopHeader';
@@ -25,6 +27,8 @@ import { PrincipalCard } from './PrincipalCard';
 import ReactPlayer from 'react-player';
 import DistributorDashboard from '../DistributorDashboard/DistributorDashboard';
 import './style.css';
+import PendingInvite from '../../PendingInvite/PendingInvite';
+import { AcceptInviteModal } from '../AcceptInviteModal';
 
 const defaultDateRange = {
   startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
@@ -41,6 +45,9 @@ export const DistributorHome: React.FC = () => {
   const [orderTimeRange, setOrderTimeRange] = useState(defaultDateRange);
   const [returnTimeRange, setReturnTimeRange] = useState(defaultDateRange);
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
+  const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>(null);
+  const [modalActive, setModalActive] = useState(false);
 
   const [fetchCumulativeOrders, cumulativeOrdersResponse] =
     useGetCumulativeOrdersMutation();
@@ -48,8 +55,11 @@ export const DistributorHome: React.FC = () => {
     useGetCumulativeReturnsMutation();
   const [fetchCustomerSummary, customerSummaryResponse] =
     useLazyGetCustomerSummaryQuery();
+  const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
+    useLazyGetPrincipalInviteQuery();
 
   useEffect(() => {
+    fetchPrincipalInvites();
     fetchCustomerSummary({
       customerWorkspaceId: workspaceId,
       principalWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? '',
@@ -170,6 +180,18 @@ export const DistributorHome: React.FC = () => {
     }
   }, []);
 
+  useEffect(() => {
+    if (
+      fetchPrincipalInvitesResponse?.isSuccess &&
+      fetchPrincipalInvitesResponse?.data
+    ) {
+      const principalInvite = fetchPrincipalInvitesResponse?.data?.filter((i) =>
+        ['P', 'N', 'pending'].includes(i.status)
+      );
+      setPendingInvites(principalInvite);
+    }
+  }, [fetchPrincipalInvitesResponse]);
+
   return (
     <LinearGradient
       colors={Object.values(theme.linearGradient)}
@@ -201,7 +223,35 @@ export const DistributorHome: React.FC = () => {
             return <DisplayCard cardInfo={details} key={index} />;
           })}
         </View>
-
+        {pendingInvites.length ? (
+          <FlatList
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            data={pendingInvites}
+            style={{ minHeight: 80, maxHeight: 90 }}
+            renderItem={({ item, index }) => {
+              return (
+                <View key={index} style={{ paddingRight: 10 }}>
+                  <PendingInvite
+                    principalName={item?.senderWorkspace?.spaceName}
+                    setInviteVisible={(id) => {
+                      setPendingInvites(
+                        pendingInvites.filter((x) => x.id !== id)
+                      );
+                    }}
+                    selectedId={item.id}
+                    onAcceptInvite={(id) => {
+                      setSelectedInvite(
+                        pendingInvites.find((x) => x.id === id)
+                      );
+                      setModalActive(true);
+                    }}
+                  />
+                </View>
+              );
+            }}
+          />
+        ) : null}{' '}
         {Number(cumulativeOrdersResponse?.data?.totalOrders) === 0 ? (
           <View
             style={{ flexDirection: 'row', justifyContent: 'space-between' }}
@@ -268,6 +318,13 @@ export const DistributorHome: React.FC = () => {
           </View>
         )}
       </Animated.ScrollView>
+      {modalActive && selectedInvite && (
+        <AcceptInviteModal
+          setModalActive={setModalActive}
+          selectedInvite={selectedInvite}
+          fetchPrincipalInvites={fetchPrincipalInvites}
+        />
+      )}
     </LinearGradient>
   );
 };
