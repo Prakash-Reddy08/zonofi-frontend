@@ -41,7 +41,7 @@ import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
-  sales: 'Seller Account',
+  sales: 'Sales Account',
   settings: 'Platform Settings',
   reports: 'Reports',
 };
@@ -62,14 +62,11 @@ const renderHeaderTitle = (
   }
   return (
     <Text
-      style={[
-        styles.heading,
-        {
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
-          color: theme.text.primary,
-          fontSize: 24,
-        },
-      ]}
+      style={{
+        ...theme.fontConfig.bold,
+        color: theme.text.primary,
+        fontSize: 16,
+      }}
     >
       {displayText}
     </Text>
@@ -189,9 +186,8 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             type="ionicon"
             name="help-circle-outline"
             color={colors.gray.primary}
-            size={35}
+            size={24}
             style={{
-              ...styles['iconStyle'],
               ...styles.bellIcon,
             }}
           />
@@ -201,8 +197,8 @@ export const AppHeader = ({ selectedSidebarKey }) => {
           <Image
             source={{ uri: SVGS.Notification }}
             style={{
-              height: 35,
-              width: 35,
+              height: 24,
+              width: 24,
             }}
           />
         </TouchableOpacity>
@@ -214,7 +210,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
                   type={'entypo'}
                   name={'dots-three-vertical'}
                   color={'#9295A5'}
-                  size={18}
+                  size={24}
                 />
               </View>
             }
@@ -228,7 +224,6 @@ export const AppHeader = ({ selectedSidebarKey }) => {
               style={{
                 backgroundColor: theme.highlight.secondary,
                 paddingHorizontal: 20,
-                paddingVertical: 10,
               }}
             >
               <TouchableOpacity
@@ -263,7 +258,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 0.0, x: 0.0 }}
-      style={{ zIndex: 999 }}
+      // style={{ zIndex: 999 }}
     >
       <View
         style={[
@@ -272,7 +267,8 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             borderRadius: 4,
             margin: 8,
             marginBottom: 0,
-            padding: 12,
+            paddingHorizontal: 12,
+            paddingVertical: 8,
             alignItems: 'center',
             justifyContent: 'space-between',
           },
@@ -291,39 +287,39 @@ export const AppHeader = ({ selectedSidebarKey }) => {
 
         <View style={{ display: 'flex', flexDirection: 'row' }}>
           {renderHeaderRight()}
-          {loggedInUserType !== 'principal' && (
-            <View
-              style={{
-                width: 1,
-                height: 40,
-                marginHorizontal: 10,
-                backgroundColor: theme.filter.divider,
-              }}
-            />
-          )}
-
-          {loggedInUserType !== 'principal' && (
-            <View style={{ marginTop: 2 }}>
-              <CartButton
-                navigateToUploadOrderFilePath={() =>
-                  navigate(
-                    CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
-                      selectedPrincipalName
-                    )
-                  )
-                }
-                navigateToSearchAndOrderPath={() =>
-                  navigate(
-                    CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
-                      selectedPrincipalName
-                    )
-                  )
-                }
-                summary={response?.data?.summary}
-                isLoading={response?.isFetching}
-              />
-            </View>
-          )}
+          {loggedInUserType === 'distributor' &&
+            selectedSidebarKey === 'principals' && (
+              <>
+                <View
+                  style={{
+                    width: 1,
+                    // height: 40,
+                    marginHorizontal: 10,
+                    backgroundColor: theme.filter.divider,
+                  }}
+                />
+                <View style={{ marginTop: 2 }}>
+                  <CartButton
+                    navigateToUploadOrderFilePath={() =>
+                      navigate(
+                        CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
+                          selectedPrincipalName
+                        )
+                      )
+                    }
+                    navigateToSearchAndOrderPath={() =>
+                      navigate(
+                        CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
+                          selectedPrincipalName
+                        )
+                      )
+                    }
+                    summary={response?.data?.summary}
+                    isLoading={response?.isFetching}
+                  />
+                </View>
+              </>
+            )}
         </View>
       </View>
       <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)} />
