@@ -101,7 +101,13 @@ export const ALL_ROUTES: any = {
   CONFIGURATIONS: { path: '/admin/configurations', permissions: [] },
   PAYMENTS: { path: '/admin/myAccount/payments', permissions: [] },
   NOTIFICATIONS: { path: '/admin/myAccount/notifications', permissions: [] },
+  
   ZONO_MONEY_BASE_ROUTE: { path: '/admin/payments', permissions: [] },
+  CUSTOMER_SETTINGS: {path: '/admin/customer-config',permissions : []},
+  WORKSPACE_SETTINGS: {path: '/admin/workspace-config', permissions : []},
+  DIVISION_CONFIGURATION_SETTINGS: {path: '/admin/division-config',  permissions : []},
+  CUSTOMER_GROUP_SETTINGS: {path: '/admin/customer-group-config', permissions : []},
+  
   DAYBOOK_BASE_ROUTE: { path: 'daybook', permissions: [] },
   DAYBOOK_DETAILS: { path: 'details', permissions: [] },
   COLLECTION: { path: 'collection', permissions: [] },

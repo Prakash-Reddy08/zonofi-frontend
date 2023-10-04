@@ -35,16 +35,17 @@ export const CFA_COMMERCE_APP_ROUTES = {
   RETURNS_VIEW_DETAILS: '/admin/returns/:id',
   INVOICES_LIST: '/admin/invoices',
   INVOICE_VIEW_DETAILS: '/admin/invoices/details',
+  
 };
 
 export const CFA_COMMERCE_APP_ROUTES_SETTINGS = {
   //SETTINGS
-  CFA_SETTINGS: '/admin/sales/settings/cfa',
-  DIVISION_SETTINGS: '/admin/sales/settings/divisions',
-  CUSTOMER_SETTINGS: '/admin/sales/settings/customer-config',
-  WORKSPACE_SETTINGS: '/admin/sales/settings/workspace-config',
-  DIVISION_CONFIGURATION_SETTINGS: '/admin/sales/settings/division-config',
-  CUSTOMER_GROUP_SETTINGS: '/admin/sales/settings/customer-group-config',
+  CFA_SETTINGS: '/admin/cfa',
+  DIVISION_SETTINGS: '/admin/divisions',
+  CUSTOMER_SETTINGS: '/admin/customer-config',
+  WORKSPACE_SETTINGS: '/admins/workspace-config',
+  DIVISION_CONFIGURATION_SETTINGS: '/admin/division-config',
+  CUSTOMER_GROUP_SETTINGS: '/admins/customer-group-config',
 };
 
 export const CFA_COMMERCE_ROUTES_VARIABLES = {

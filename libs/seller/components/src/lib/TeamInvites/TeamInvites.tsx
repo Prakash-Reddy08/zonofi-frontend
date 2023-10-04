@@ -107,7 +107,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           marginHorizontal: 10,
           position: 'relative',
           zIndex: 0,
-          marginTop: 0,
+          marginTop: 10,
           width : '98.6%',
           height: '99%',
         }}

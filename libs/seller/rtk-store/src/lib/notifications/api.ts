@@ -16,6 +16,7 @@ export const notificationsApi = Api.injectEndpoints({
             params: {},
           };
         },
+        providesTags: ['Notifications']
       }
     ),
     updateNotifications: builder.mutation<
@@ -29,7 +30,9 @@ export const notificationsApi = Api.injectEndpoints({
           body: Request,
         };
       },
+      invalidatesTags: ['Notifications']
     }),
+    
   }),
 });
 

@@ -14,7 +14,7 @@ import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
-import { colors, CustomSvg, ThemeContext } from '@zonofi/shared';
+import { ALL_ROUTES, colors, CustomSvg, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Image, StyleSheet, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -22,7 +22,7 @@ import { SvgUri } from 'react-native-svg';
 import { Hoverable } from 'react-native-web-hover';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  useGetFilteredSideBarKey,
+
   useGetSelectedSidebarKey,
 } from '../helpers/get-selected-sidebar-key';
 import { sideBarLeft } from '../sidebar-left/sidebar-left-list/sidebar-left';
@@ -95,6 +95,18 @@ const SidebarRight = (props: Props) => {
         isHighlighted = true;
       }
 
+      if (displayText === 'Config Settings') {
+        const isIncludes = [ 
+          ALL_ROUTES.CUSTOMER_SETTINGS.path,
+          ALL_ROUTES.WORKSPACE_SETTINGS.path,
+          ALL_ROUTES.DIVISION_CONFIGURATION_SETTINGS.path,
+          ALL_ROUTES.CUSTOMER_GROUP_SETTINGS.path
+        ].includes(currentPath)
+        if (isIncludes) {
+          isHighlighted = true;
+        }
+      }
+
       if (path && currentPath.includes(path)) {
         isHighlighted = true;
       }
@@ -133,7 +145,7 @@ const SidebarRight = (props: Props) => {
                   svg={icon}
                 />
                 <Text
-                  style={{
+                  style={{  
                     color: isHighlighted
                       ? colors.royalOrange.color
                       : theme.opacity.primary,

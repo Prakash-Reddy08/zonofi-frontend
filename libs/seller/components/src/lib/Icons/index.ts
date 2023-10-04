@@ -68,3 +68,7 @@ export { default as UserComplete } from './UserComplete';
 export { default as Watch } from './Watch';
 export { default as ZonoMoneyIcon } from './ZonoMoneyIcon';
 export { default as ZonoMoneySelected } from './ZonoMoneySelected';
+export {default as AccountIcon} from './AccountIcon';
+export {default as HelpIcon} from './HelpIcon';
+export {default as NotificationActiveIcon} from './NotificationActiveIcon';
+export {default as NotificationIcon} from './NotificationIcon';
