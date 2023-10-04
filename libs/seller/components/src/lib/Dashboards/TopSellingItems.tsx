@@ -58,15 +58,16 @@ const data = [
 interface Props {
   data: any[];
   columnConfig: any;
+  headerText: string;
 }
-export const TopSellingItems: React.FC<Props> = ({ data, columnConfig }) => {
+export const TopSellingItems: React.FC<Props> = ({ data, columnConfig, headerText }) => {
   const { theme } = useContext(ThemeContext);
   const Header = () => {
     return (
       <View style={[styles.header]}>
         <Text style={{ ...theme.fontConfig.segoeUIBold, fontSize: 14 }}>
           {' '}
-          Top 5 Moving Products
+         {headerText}
         </Text>
         <View style={[styles.headerRightSection]}>
           <View style={{ flexDirection: 'row' }}>

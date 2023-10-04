@@ -97,7 +97,7 @@ const SimpleBarChart = ({ data, yKey, xKey }) => {
             transform: `translate(${maxTextWidth + BAR_AXIS_SPACE}, 0)`,
           }}
         />
-        <Bar dataKey={yKey} minPointSize={2}>
+        <Bar barSize={30} dataKey={yKey} minPointSize={2}>
           {data.map((d, idx) => {
             return (
               <Cell

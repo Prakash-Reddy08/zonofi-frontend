@@ -1,10 +1,19 @@
 import { ThemeContext } from '@zonofi/shared';
-import React, { useContext } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import React, { useContext, useRef } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ConsolidatedDataStrip } from './consolidated-data-strip';
-import { DistributorReturnsChart, GaugeChart, OTIFChart, SalesReportChart, TopSellingItems } from '../../Dashboards';
-const productsData  = [
+import {
+  DistributorReturnsChart,
+  GaugeChart,
+  OTIFChart,
+  SalesReportChart,
+  TopSellingItems,
+} from '../../Dashboards';
+import { FlatList } from 'react-native';
+import { Animated } from 'react-native';
+import { TopHeader } from '../DistributorHome/TopHeader';
+const productsData = [
   {
     skuCode: '2030000110',
     productTitle: 'NEO MERCAZOLE',
@@ -71,20 +80,28 @@ const schemeColumnConfig = {
     name: 'Scheme Name',
   },
   saleAmount: { name: 'Sale Amount', alignment: 'flex-end' },
-}
+};
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
+  const scrollPosition = useRef(new Animated.Value(0)).current;
   return (
-    <ScrollView>
-      <LinearGradient
-        colors={Object.values(theme.linearGradient)}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
-        style={{
-          flex: 1,
-          paddingHorizontal: 15,
-          paddingVertical: 8,
-        }}
+    <LinearGradient
+      colors={Object.values(theme.linearGradient)}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      style={{
+        flex: 1,
+        paddingHorizontal: 15,
+        paddingVertical: 8,
+      }}
+    >
+      <TopHeader scrollPosition={scrollPosition} />
+      <Animated.ScrollView
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
+          { useNativeDriver: false }
+        )}
+        contentInsetAdjustmentBehavior="automatic"
       >
         <ConsolidatedDataStrip />
         <View>
@@ -100,7 +117,7 @@ export const CompanyHome: React.FC = () => {
           >
             Matrics
           </Text>
-          <div
+          {/* <div
             style={{
               display: 'grid',
               gap: 20,
@@ -108,16 +125,45 @@ export const CompanyHome: React.FC = () => {
               justifyContent: 'space-between',
               overflowY: 'auto',
             }}
-          >
-            {/* <GaugeChart /> */}
-            <SalesReportChart/>
-            <OTIFChart />
-            <TopSellingItems data={productsData} columnConfig={productcolumnConfig} />
-            <TopSellingItems data={productsData} columnConfig={schemeColumnConfig}/>
-            <DistributorReturnsChart/>
-          </div>
+          > */}
+          {/* <GaugeChart /> */}
+          <FlatList
+            contentContainerStyle={[
+              {
+                justifyContent: 'space-between',
+              },
+              styles.gap20,
+            ]}
+            columnWrapperStyle={[styles.gap20]}
+            data={[
+              <SalesReportChart />,
+              <OTIFChart />,
+              <TopSellingItems
+                headerText="Top 5 Moving Products"
+                data={productsData}
+                columnConfig={productcolumnConfig}
+              />,
+              <TopSellingItems
+                headerText="Top 5 Schemes"
+                data={productsData}
+                columnConfig={schemeColumnConfig}
+              />,
+              <DistributorReturnsChart />,
+            ]}
+            numColumns={2}
+            renderItem={({ item }) => item}
+          />
+
+          {/* </div> */}
         </View>
-      </LinearGradient>
-    </ScrollView>
+      </Animated.ScrollView>
+    </LinearGradient>
   );
 };
+
+const styles = StyleSheet.create({
+  gap20: {
+    // @ts-ignore
+    gap: 20,
+  },
+});

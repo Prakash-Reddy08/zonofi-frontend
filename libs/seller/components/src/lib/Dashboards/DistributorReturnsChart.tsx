@@ -33,12 +33,12 @@ export const DistributorReturnsChart = () => {
     <WrapperChartComponent
       headerText="Top 12 Distributors Returns"
       component={
-        <ResponsiveContainer width={'100%'} height={300} debounce={50}>
+        <ResponsiveContainer width={'100%'} height={400} debounce={50}>
           <BarChart data={data}>
             <CartesianGrid />
             <XAxis dataKey="name" fontSize={10} interval={0} />
             <YAxis />
-            <Bar dataKey="x" stackId="a" fill="#5995C7">
+            <Bar animationDuration={2000} isAnimationActive={true} animationEasing='ease-out' barSize={40} dataKey="x" stackId="a" fill="#5995C7">
               <LabelList
                 dataKey="x"
                 position="inside"
@@ -46,7 +46,7 @@ export const DistributorReturnsChart = () => {
                 fontSize={12}
               />
             </Bar>
-            <Bar dataKey="y" stackId="a" fill="#93CEFF">
+            <Bar  animationDuration={2000} isAnimationActive={true} dataKey="y" stackId="a" fill="#93CEFF">
               <LabelList
                 dataKey="y"
                 position="inside"
@@ -54,7 +54,7 @@ export const DistributorReturnsChart = () => {
                 fontSize={12}
               />
             </Bar>
-            <Bar dataKey="z" stackId="a" fill="#D8EDFF">
+            <Bar  animationDuration={2000} isAnimationActive={true} dataKey="z" stackId="a" fill="#D8EDFF">
               <LabelList
                 dataKey="z"
                 position="inside"

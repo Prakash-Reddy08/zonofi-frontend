@@ -25,6 +25,7 @@ export * from './lib/NewChat';
 export * from './lib/Onboarding';
 export * from './lib/Payments';
 export * from './lib/Reports';
+export * from './lib/SalesReport';
 export * from './lib/SentTeamInviteList';
 export * from './lib/Settings';
 export * from './lib/SuccessInviteScreen';
