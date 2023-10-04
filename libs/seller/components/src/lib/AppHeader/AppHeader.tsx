@@ -43,7 +43,7 @@ const sidebarKeyDisplayTextMap = {
   principals: '',
   sales: 'Seller Account',
   settings: 'Platform Settings',
-  reports: '',
+  reports: 'Reports',
 };
 
 const renderHeaderTitle = (
