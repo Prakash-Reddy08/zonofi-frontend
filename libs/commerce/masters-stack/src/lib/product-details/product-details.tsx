@@ -45,10 +45,15 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           backgroundColor: type ? '#EFFBDA' : 'transparent',
         }}
       >
-        {icon && <Image source={{ uri: icon }} style={{ padding: 3 }} />}
+        {icon && (
+          <Image
+            source={{ uri: icon }}
+            style={{ width: 10, height: 8, marginRight: 5 }}
+          />
+        )}
         <Text
           style={{
-            fontSize: 10,
+            fontSize: 12,
             color: type ? '#7AA049' : theme.text.primary,
           }}
           numberOfLines={2}
@@ -84,11 +89,15 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
                 <DetailsItem
                   heading={'Division'}
                   list={
-                    <View style={{ flexDirection: 'row' }}>
-                      {productDetails?.division?.map((x) =>
-                        getTag(x?.name, undefined, true)
-                      )}
-                    </View>
+                    productDetails?.division?.length !== 0 ? (
+                      <View style={{ flexDirection: 'row' }}>
+                        {productDetails?.division?.map((x) =>
+                          getTag(x?.name, undefined, true)
+                        )}
+                      </View>
+                    ) : (
+                      <Text>-</Text>
+                    )
                   }
                 />
               </View>
@@ -200,6 +209,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           style={{
             flexDirection: 'row',
             flexWrap: 'wrap',
+            paddingLeft: 10,
           }}
         >
           <Text
@@ -321,8 +331,9 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 20,
-    height: '77vh',
+    paddingHorizontal: 10,
+    paddingVertical: 20,
+    flex: 1,
   },
   margin: { marginVertical: 25 },
   row: {

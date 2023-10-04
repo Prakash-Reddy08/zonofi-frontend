@@ -175,7 +175,7 @@ export interface GetScheme {
   pts: number | string;
   ptr: number;
   mrp: number | string | null;
-  upc: string;
+  upc: any;
   maximumQty: number | string;
   freeQty?: string;
   cfaDetails: SchemeCfa[];
