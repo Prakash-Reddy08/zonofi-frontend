@@ -139,10 +139,11 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'invoicedItems',
       header: 'Invoiced Items',
-      value: `${isFinite(Number(summary?.invoiceSummary?.invoicedItem))
+      value: `${
+        isFinite(Number(summary?.invoiceSummary?.invoicedItem))
           ? summary?.invoiceSummary?.invoicedItem
           : 0
-        } Of ${isFinite(Number(summary?.skucount)) ? summary?.skucount : 0}`,
+      } Of ${isFinite(Number(summary?.skucount)) ? summary?.skucount : 0}`,
       bold: true,
     },
     {
@@ -163,10 +164,13 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       <View
         key={item?.id}
         style={[
-          { width: itemWidth * size },
+          // { width: itemWidth * size },
           item.id === 'netOrderValue' && {
             borderRightWidth: 1,
             borderRightColor: theme.table.highlight,
+          },
+          {
+            flex: 1,
           },
         ]}
       >
@@ -183,14 +187,14 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
                 />
               </View>
             }
-            padding={true}
+            padding={false}
             headingFont={theme.fontConfig.bold}
           />
         ) : (
           <DetailsItem
             heading={item.header}
             value={item.value}
-            padding={true}
+            padding={false}
             headingFont={theme.fontConfig.bold}
             underline={item.underline}
             textColor={item.color}
@@ -210,7 +214,8 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         borderRadius: 4,
         marginVertical: 10,
         minHeight: 144,
-        padding: 10,
+        paddingVertical: 10,
+        paddingHorizontal: 8,
       }}
     >
       {width === 0 ? (

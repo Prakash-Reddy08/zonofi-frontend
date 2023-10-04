@@ -56,9 +56,9 @@ export const sidebarLeftCustomerList: SidebarItem[] = [
   {
     displayText: 'Reports',
     icon: SHARED_SVGS.SidebarReportsIcon,
-    iconHighlightPaths: [],
+    iconHighlightPaths: [ALL_ROUTES.REPORTS_PAGE.path],
     key: 'reports',
-    // path: ALL_ROUTES.REPORTS_LIST,
+    path: ALL_ROUTES.REPORTS_PAGE.path,
   },
   {
     displayText: 'Settings',

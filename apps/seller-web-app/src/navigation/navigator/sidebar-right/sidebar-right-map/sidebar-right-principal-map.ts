@@ -78,7 +78,19 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
   sales: mapValueForPrinipalsAndHome,
   home: mapValueForPrinipalsAndHome,
   principals: [],
-  reports: [],
+  reports: [  {
+    displayText: 'OTIP',
+    permissions: [],
+    icon: SVGS.OtipIcon,
+    path: ALL_ROUTES.REPORTS_PAGE.path,
+  }, 
+  {
+    displayText: 'Stock & Sales',
+    permissions: [],
+    icon: SVGS.StocksIcon,
+    path: '',
+  }
+],
   settings: [
     {
       displayText: 'Account',

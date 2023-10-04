@@ -682,8 +682,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             {icon ?? (
               <CustomSvg
                 svg={Z_SVGS.FilterNew}
-                height={32}
-                width={32}
+                height={30}
+                width={30}
                 colors={{
                   fill: highlight ? theme.filter.highlight : theme.filter.text,
                 }}
@@ -797,7 +797,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 const styles = StyleSheet.create({
   filterButton: {
     borderRadius: 6,
-    paddingHorizontal: 4,
     borderWidth: 1,
   },
   lightText: {

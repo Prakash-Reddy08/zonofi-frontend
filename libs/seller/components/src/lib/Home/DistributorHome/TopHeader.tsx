@@ -9,7 +9,7 @@ import {
 import { ThemeContext, colors } from '@zonofi/shared';
 import {
   dispatch,
-  getWorkspace,
+  getUserData,
   updateHomePageLastRefreshedDateTime,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -26,7 +26,7 @@ interface Props {
 
 export const TopHeader: React.FC<Props> = ({ scrollPosition }) => {
   const { theme } = useContext(ThemeContext);
-  const workspaceData = useAppSelector(getWorkspace);
+  const userData = useAppSelector(getUserData);
   const [isOpen, setIsOpen] = useState(false);
   const onOpenFeed = () => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
@@ -106,7 +106,7 @@ export const TopHeader: React.FC<Props> = ({ scrollPosition }) => {
             }}
           >
             {`${scrollValue === 0 ? `Hello, ` : ''}${_.startCase(
-              _.camelCase(workspaceData.spaceName)
+              _.camelCase(userData?.firstName)
             )}`}
           </Animated.Text>
           {scrollValue === 0 && (
