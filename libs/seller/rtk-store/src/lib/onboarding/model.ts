@@ -42,3 +42,69 @@ export interface ERPDetails {
   createdDate: Date;
   updatedDate: Date;
 }
+
+export interface ShareInviteResponse {
+  id: string;
+  phone: string;
+  phone2: string;
+  inviteType: string;
+  userType: any;
+  isActive: boolean;
+  isArchive: boolean;
+  senderUserId: string;
+  invitedUserId: string;
+  senderWorkspaceId: string;
+  invitedWorkspaceId: string;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+  inviteDetails: InviteDetails;
+}
+
+ interface InviteDetails {
+  id: string;
+  inviteId: string;
+  name: string;
+  email: string;
+  companyName: string;
+  gstin: string;
+  businessPAN: string;
+  distributorCode: string;
+  postalCode: string;
+  physicalAddress: PhysicalAddress;
+  shippingAddress: ShippingAddress;
+  distributorChannel: string;
+  CSTNumber: string;
+  telephone: string;
+  token: string;
+  cityId: string;
+  districtId: string;
+  cityName: string;
+  createdDate: string;
+  updatedDate: string;
+  dlExpiry: string;
+  dlNumber: string;
+  grossCreditLimit: number;
+  creditLimitPeriod: number;
+  tags: string;
+  fulfillmentLocationCode: string;
+  countryId: string;
+  stateId: string;
+}
+
+interface PhysicalAddress {
+  address1: string;
+  address2: string;
+}
+
+interface ShippingAddress {
+  shippingAddress1: string;
+  shippingAddress2: string;
+}
+
+export interface ShareInviteRequest {
+   customerId: string;
+   params: {
+    includeInviteDetails?: boolean;
+   }
+}
