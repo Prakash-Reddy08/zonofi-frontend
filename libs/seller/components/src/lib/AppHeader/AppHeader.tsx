@@ -1,10 +1,11 @@
 import React, { useState, useContext, useEffect } from 'react';
-import { TouchableOpacity, View, Text, Image } from 'react-native';
+import { TouchableOpacity, View, Text, Image, Linking } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
+import Clipboard from '@react-native-clipboard/clipboard';
 import {
   dispatch,
   getSelectedPrincipalAccount,
@@ -19,15 +20,17 @@ import {
   useLazyListCartQuery,
   updateHomePageLastRefreshedDateTime,
   getWorkspace,
+  getEvents,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
   CUSTOMER_COMMERCE_APP_ROUTES,
   colors,
   PRINCIPAL_COMMERCE_APP_ROUTES,
+  CustomPopUp,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { CartButton } from '@zonofi/seller-design-system';
+import { CartButton, Z_SVGS } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useGetConnectedPOD,
@@ -38,6 +41,8 @@ import moment from 'moment';
 import { SVGS } from '../Assets';
 import { FeedDrawer } from '../Home/DistributorHome/FeedDrawer';
 import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
+import { HelpIcon, NotificationActiveIcon, NotificationIcon } from '../Icons';
+import { Hoverable } from 'react-native-web-hover';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
@@ -76,6 +81,10 @@ const renderHeaderTitle = (
   );
 };
 
+const handleCopy = async (text: string) => {
+  Clipboard.setString(text);
+};
+
 export const AppHeader = ({ selectedSidebarKey }) => {
   const theme1 = useTheme() as any;
   const { fonts, fontSize } = theme1;
@@ -90,6 +99,8 @@ export const AppHeader = ({ selectedSidebarKey }) => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const workspace = useAppSelector(getWorkspace);
   const [isOpen, setIsOpen] = useState(false);
+  const events = useAppSelector(getEvents);
+  const [active, setActive] = useState(true);
 
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -173,6 +184,15 @@ export const AppHeader = ({ selectedSidebarKey }) => {
     );
   };
 
+  const renderCopy = (text) => (
+    <TouchableOpacity
+      onPress={() => handleCopy(text)}
+      style={{ height: 20, width: 20, marginLeft: 5, marginTop: 5 }}
+    >
+      <Image source={{ uri: Z_SVGS.Copy }} style={styles.iconStyles} />
+    </TouchableOpacity>
+  );
+
   const renderHeaderRight = () => {
     return (
       <View
@@ -185,26 +205,194 @@ export const AppHeader = ({ selectedSidebarKey }) => {
         }}
       >
         <TouchableOpacity>
-          <Icon
-            type="ionicon"
-            name="help-circle-outline"
-            color={colors.gray.primary}
-            size={35}
-            style={{
-              ...styles['iconStyle'],
-              ...styles.bellIcon,
-            }}
-          />
+          <Hoverable>
+            {({ hovered }) => (
+              <View style={{ flexDirection: 'column' }}>
+                <CustomPopUp
+                  icon={
+                    <View
+                      style={{
+                        backgroundColor:
+                          hovered || !active
+                            ? theme.filterButton.selected.backgroundColor
+                            : theme.filterButton.unselected.backgroundColor,
+                        borderColor:
+                          hovered || !active
+                            ? theme.filterButton.selected.borderColor
+                            : theme.filterButton.unselected.borderColor,
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderRadius: 8,
+                        padding: 2,
+                        marginRight: 10,
+                      }}
+                    >
+                      <HelpIcon
+                        activeColor={hovered || !active ? '#4481B4' : '#808285'}
+                      />
+                    </View>
+                  }
+                  onOpen={() => setActive(false)}
+                  onClose={() => setActive(true)}
+                  event="click"
+                  arrow={false}
+                  position={'bottom right'}
+                  content={
+                    <View
+                      style={{
+                        backgroundColor: theme?.menu?.background,
+                        borderRadius: 6,
+                        elevation: 3,
+                        shadowColor: '#00000029',
+                        shadowOffset: {
+                          width: 0,
+                          height: 3,
+                        },
+                        shadowOpacity: 0.6,
+                        shadowRadius: 6,
+                        padding: 16,
+                        flexDirection: 'column',
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: theme.text.primary,
+                          fontSize: 16,
+                          fontFamily: theme.fontConfig.semiBold.fontFamily,
+                        }}
+                      >
+                        Contact us:
+                      </Text>
+                      <View
+                        style={{ flexDirection: 'row', alignItems: 'center' }}
+                      >
+                        <Text
+                          style={{
+                            color: theme.text.primary,
+                            fontSize: 14,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                            marginRight: 4,
+                          }}
+                        >
+                          Email:
+                        </Text>
+                        <TouchableOpacity
+                          onPress={() =>
+                            Linking.openURL(
+                              'support.pharmconnect@pharmarack.com'
+                            )
+                          }
+                        >
+                          <Text
+                            style={{
+                              color: theme.table.underline,
+                              fontSize: 14,
+                              textDecorationLine: 'underline',
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              textDecorationColor: theme.table.underline,
+                            }}
+                          >
+                            support.pharmconnect@pharmarack.com
+                          </Text>
+                        </TouchableOpacity>
+                        {renderCopy('support.pharmconnect@pharmarack.com')}
+                      </View>
+                      <View
+                        style={{ flexDirection: 'row', alignItems: 'center' }}
+                      >
+                        <Text
+                          style={{
+                            color: theme.text.primary,
+                            fontSize: 14,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                            marginRight: 4,
+                          }}
+                        >
+                          Phone:
+                        </Text>
+                        <TouchableOpacity>
+                          <Text
+                            style={{
+                              color: theme.table.underline,
+                              fontSize: 14,
+                              textDecorationLine: 'underline',
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              textDecorationColor: theme.table.underline,
+                            }}
+                          >
+                            020-67660000
+                          </Text>
+                        </TouchableOpacity>
+                        {renderCopy('020-67660000')}
+                      </View>
+                    </View>
+                  }
+                />
+                {hovered && active && (
+                  <Text
+                    style={[
+                      styles.toolTip,
+                      {
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        backgroundColor: theme?.menu?.background,
+                      },
+                    ]}
+                  >
+                    Help
+                  </Text>
+                )}
+              </View>
+            )}
+          </Hoverable>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.bellIcon} onPress={onOpenFeed}>
-          <Image
-            source={{ uri: SVGS.Notification }}
-            style={{
-              height: 35,
-              width: 35,
-            }}
-          />
+          <Hoverable>
+            {({ hovered }) => (
+              <View style={{flexDirection: 'column', height: 'auto'}}>
+                <View
+                  style={{
+                    backgroundColor:
+                      hovered || isOpen
+                        ? theme.filterButton.selected.backgroundColor
+                        : theme.filterButton.unselected.backgroundColor,
+                    borderColor:
+                      hovered || isOpen
+                        ? theme.filterButton.selected.borderColor
+                        : theme.filterButton.unselected.borderColor,
+                    borderWidth: 1,
+                    borderStyle: 'solid',
+                    borderRadius: 8,
+                    padding: 2,
+                  }}
+                >
+                  {events?.length > 0 ? (
+                    <NotificationActiveIcon
+                      activeColor={hovered || isOpen ? '#4481B4' : '#808285'}
+                    />
+                  ) : (
+                    <NotificationIcon
+                      activeColor={hovered || isOpen ? '#4481B4' : '#808285'}
+                    />
+                  )}
+                </View>
+                {hovered && (
+                  <Text
+                    style={[
+                      styles.toolTip,
+                      {
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        backgroundColor: theme?.menu?.background,
+                        left: -5
+                      },
+                    ]}
+                  >
+                    Feeds
+                  </Text>
+                )}
+              </View>
+            )}
+          </Hoverable>
         </TouchableOpacity>
         {loggedInUserType === 'principal' && (
           <Popup
@@ -295,8 +483,9 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             <View
               style={{
                 width: 1,
-                height: 40,
-                marginHorizontal: 10,
+                height: 32,
+                marginHorizontal: 20,
+                alignSelf: 'center',
                 backgroundColor: theme.filter.divider,
               }}
             />
@@ -487,5 +676,26 @@ const styles = EStyleSheet.create({
   },
   bellIcon: {
     marginRight: 12,
+  },
+  toolTip: {
+    color: '#808285',
+    fontSize: 14,
+    position: 'absolute',
+    top: 40,
+    left: -3,
+    padding: 8,
+    borderRadius: 1,
+    elevation: 3,
+    shadowColor: '#00000029',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
+  },
+  iconStyles: {
+    width: 13,
+    height: 16,
   },
 });

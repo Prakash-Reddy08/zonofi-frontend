@@ -24,7 +24,7 @@ import {
   getWorkspaceId,
   getKycStatus,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
 
 const Daybook = () => {
   const currentTheme = useContext(ThemeContext);
@@ -119,7 +119,11 @@ const Daybook = () => {
             </View>
           </View>
         </>
-      ) : <GetStarted />}
+      ) : (
+        <LinearGradientCard cardStyle={styles.cardStyle}>
+          <GetStarted />
+        </LinearGradientCard>
+      )}
 
       {openDatePickerModal && (
         <DayPickerModal
@@ -165,6 +169,18 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 10,
+  },
+  cardStyle: {
+    marginLeft: 10,
+    marginRight: 'auto',
+    marginTop: 0,
+    paddingTop: 20,
+    paddingHorizontal: 20,
+    width: '98.6%',
+    height: '99%',
+    borderRadius: 4,
+    position: 'relative',
+    zIndex: 0,
   },
 });
 

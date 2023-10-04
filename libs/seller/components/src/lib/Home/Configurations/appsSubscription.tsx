@@ -41,7 +41,6 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
     }
   };
 
-
   return (
     <LinearGradientCard cardStyle={[styles.cardStyle]}>
       <Text

@@ -20,7 +20,7 @@ import {
   InvoiceDetailsSummary,
 } from '@zonofi/commerce-masters-stack';
 
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 import {
@@ -43,6 +43,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
 
   const [searchParams] = useSearchParams();
   const loggedInUserType = useGetLoggedInUserType();
+  const location = useLocation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [sortDirection, setSortDirection] = useState('DESC');
@@ -58,7 +59,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
     });
     getInviteDetails({ inviteId });
   };
-
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
@@ -82,7 +82,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
     [downloadResponse]
   );
 
-
   const getSortingList = (sortBy) => {
     let sortList;
     if (sortDirection === 'DESC') {
@@ -90,17 +89,17 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
     } else {
       sortList = invoiceLines.slice().sort((a, b) => a[sortBy] - b[sortBy]);
     }
-    setInvoiceLines(sortList)
+    setInvoiceLines(sortList);
   };
 
   useEffect(() => {
-    getSortingList(sortBy)
-  },[sortBy, sortDirection])
+    getSortingList(sortBy);
+  }, [sortBy, sortDirection]);
 
   useEffect(() => {
     if (response?.data && response?.isSuccess)
-    setInvoiceLines(response?.data?.lines)
-  },[response])
+      setInvoiceLines(response?.data?.lines);
+  }, [response]);
 
   const onDownload = () =>
     download({
@@ -137,9 +136,18 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
         title={response?.data?.docNumber}
         goBack={() => {
           if (loggedInUserType === 'distributor') {
-            ALL_ROUTES.INVOICES_LIST_COMMERCE.method('Invoices');
+            navigate(
+              ALL_ROUTES.INVOICES_LIST_COMMERCE.method(
+                selectedPrincipal?.spaceName
+              ),
+              {
+                state: location.state,
+              }
+            );
           } else {
-            navigate(`${ALL_ROUTES.INVOICES_LIST_CFA}`);
+            navigate(`${ALL_ROUTES.INVOICES_LIST_CFA}`, {
+              state: location.state,
+            });
           }
         }}
         status={response?.data?.invoiceStatus}
