@@ -282,6 +282,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
             <View
               style={{
                 backgroundColor: colors.white.color,
+                opacity: 0.3,
                 width: 1,
                 height: 33,
               }}

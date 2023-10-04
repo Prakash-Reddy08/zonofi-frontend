@@ -220,6 +220,7 @@ export const LogoutMenu: React.FC<any> = (props) => {
                   },
                   shadowOpacity: 0.6,
                   shadowRadius: 6,
+                  zIndex: 420000,
                 }}
               >
                 Profile

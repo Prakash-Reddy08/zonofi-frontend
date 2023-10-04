@@ -309,6 +309,7 @@ export type OrderDetailsColumnKey =
   | 'numberOfBouncedItems'
   | 'valueOfBouncedItems'
   // | 'erpOrderNumber'
+  | 'invoiceNumber'
   | 'CO';
 
 export type TrackPODetailsColumnKey =

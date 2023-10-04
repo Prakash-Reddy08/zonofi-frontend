@@ -46,23 +46,3 @@ export const useGetSelectedSidebarKey = () => {
     }
   })?.key;
 };
-
-export const useGetFilteredSideBarKey = (settings: SidebarRightItem[]) => {
-  const loggedInUser = useGetLoggedInUserType();
-  const workspace = useAppSelector(getWorkspace);
-  const kycStatus = useAppSelector(getKycStatus);
-  const connectedPOD = useGetConnectedPOD();
-  const isApproved = kycStatus === 'APPROVED';
-
-  return settings?.filter((item) => {
-    if (item?.displayText === 'GST Portal') {
-      return workspace?.isSeller && item;
-    } else if (item?.displayText === 'Payments') {
-      return isApproved && item;
-    } else if (item?.displayText === 'Import History') {
-      return connectedPOD.pod !== 'pharmConnect' && item;
-    } else {
-      return item;
-    }
-  });
-};

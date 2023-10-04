@@ -431,7 +431,7 @@ const styles = StyleSheet.create({
   modalContent: {
     marginLeft: 10,
     marginRight: 'auto',
-    marginTop: isWebPlatform ? 0 : 30,
+    marginTop: isWebPlatform ? 10 : 30,
     paddingHorizontal: 30,
     width: '98.6%',
     height: '99%',

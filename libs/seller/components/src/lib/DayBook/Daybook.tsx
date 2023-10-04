@@ -15,6 +15,7 @@ import DayPickerModal from './DateFilter/DayPickerModal/DayPickerModal';
 import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
 import { updateDateFilters } from './helpers/helpers';
 import { GetStarted } from '../Payments';
+import { PaymentsHelpSection } from './PaymentHelpSection/PaymentsHelpSection';
 import {
   getDateFilters,
   useAppSelector,
@@ -121,7 +122,7 @@ const Daybook = () => {
         </>
       ) : (
         <LinearGradientCard cardStyle={styles.cardStyle}>
-          <GetStarted />
+          <PaymentsHelpSection  />
         </LinearGradientCard>
       )}
 
@@ -173,7 +174,7 @@ const styles = EStyleSheet.create({
   cardStyle: {
     marginLeft: 10,
     marginRight: 'auto',
-    marginTop: 0,
+    marginTop: 10,
     paddingTop: 20,
     paddingHorizontal: 20,
     width: '98.6%',

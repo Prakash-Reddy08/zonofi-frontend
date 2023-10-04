@@ -4,7 +4,7 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   // COMMERCE APP
   CUSTOMERS_LIST: '/admin/sales/customers',
   LEDGERS_LIST: '/admin/sales/ledgers/customers/:id',
-  LEDGERS_CUSTOMER_LIST: '/admin/sales/ledgers/customers',
+  LEDGERS_CUSTOMER_LIST: '/admin/sales/lnfigedgers/customers',
   LEDGERS_PAYMENT_DETAILS:
     '/admin/sales/ledgers/customers/:id/paymentDetails/:paymentId',
   PRODUCTS_LIST: '/admin/sales/products',
@@ -19,10 +19,10 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
 
   CFA_SETTINGS: '/admin/sales/settings/cfa',
   DIVISION_SETTINGS: '/admin/sales/settings/divisions',
-  CUSTOMER_SETTINGS: '/admin/sales/settings/customer-config',
-  WORKSPACE_SETTINGS: '/admin/sales/settings/workspace-config',
-  DIVISION_CONFIGURATION_SETTINGS: '/admin/sales/settings/division-config',
-  CUSTOMER_GROUP_SETTINGS: '/admin/sales/settings/customer-group-config',
+  CUSTOMER_SETTINGS: '/admin/customer-config',
+  WORKSPACE_SETTINGS: '/admin/workspace-config',
+  DIVISION_CONFIGURATION_SETTINGS: '/admin/division-config',
+  CUSTOMER_GROUP_SETTINGS: '/admin/customer-group-config',
 };
 
 export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {

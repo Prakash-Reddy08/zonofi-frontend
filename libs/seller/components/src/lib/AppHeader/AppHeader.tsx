@@ -72,7 +72,7 @@ const renderHeaderTitle = (
         {
           fontFamily: theme.fontConfig.semiBold.fontFamily,
           color: theme.text.primary,
-          fontSize: 24,
+          fontSize: 20,
         },
       ]}
     >
@@ -476,6 +476,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             workspace.spaceName
           )}
         </View>
+        
 
         <View style={{ display: 'flex', flexDirection: 'row' }}>
           {renderHeaderRight()}
@@ -682,6 +683,7 @@ const styles = EStyleSheet.create({
     fontSize: 14,
     position: 'absolute',
     top: 40,
+    zInedx: 4200,
     left: -3,
     padding: 8,
     borderRadius: 1,
