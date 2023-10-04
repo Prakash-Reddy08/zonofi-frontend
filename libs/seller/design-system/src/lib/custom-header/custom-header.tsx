@@ -154,7 +154,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           >
             <Image
               source={{ uri: Z_SVGS.SearchNew }}
-              style={{ width: 32, height: 32 }}
+              style={{ width: 30, height: 30 }}
             />
           </TouchableOpacity>
         ) : null,

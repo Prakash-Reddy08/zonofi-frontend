@@ -81,9 +81,11 @@ const schemeColumnConfig = {
   },
   saleAmount: { name: 'Sale Amount', alignment: 'flex-end' },
 };
+
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const scrollPosition = useRef(new Animated.Value(0)).current;
+
   return (
     <LinearGradient
       colors={Object.values(theme.linearGradient)}
@@ -115,46 +117,27 @@ export const CompanyHome: React.FC = () => {
               },
             ]}
           >
-            Matrics
+            Metrics
           </Text>
-          {/* <div
-            style={{
-              display: 'grid',
-              gap: 20,
-              gridTemplateColumns: '49% 49%',
-              justifyContent: 'space-between',
-              overflowY: 'auto',
-            }}
-          > */}
-          {/* <GaugeChart /> */}
-          <FlatList
-            contentContainerStyle={[
-              {
-                justifyContent: 'space-between',
-              },
-              styles.gap20,
-            ]}
-            columnWrapperStyle={[styles.gap20]}
-            data={[
-              <SalesReportChart />,
-              <OTIFChart />,
+          <View style={styles.gap20}>
+            <View style={[{ flexDirection: 'row' }, styles.gap20]}>
+              <SalesReportChart />
+              <OTIFChart />
+            </View>
+            <View style={[{ flexDirection: 'row' }, styles.gap20]}>
               <TopSellingItems
                 headerText="Top 5 Moving Products"
                 data={productsData}
                 columnConfig={productcolumnConfig}
-              />,
+              />
               <TopSellingItems
                 headerText="Top 5 Schemes"
                 data={productsData}
                 columnConfig={schemeColumnConfig}
-              />,
-              <DistributorReturnsChart />,
-            ]}
-            numColumns={2}
-            renderItem={({ item }) => item}
-          />
-
-          {/* </div> */}
+              />
+            </View>
+            <DistributorReturnsChart scrollPosition={scrollPosition} />,
+          </View>
         </View>
       </Animated.ScrollView>
     </LinearGradient>
