@@ -354,7 +354,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
               },
             ]}
           >
-            {true ? (
+            {isLoading ? (
               <View style={{ alignItems: 'center', justifyContent: 'center' }}>
                 <LoadingSpinner size={'large'} />
               </View>

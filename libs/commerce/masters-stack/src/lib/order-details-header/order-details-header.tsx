@@ -133,7 +133,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         <Icon
           type={'entypo'}
           name={'chevron-thin-left'}
-          style={{ marginRight: 12 }}
+          style={{ marginRight: 6 }}
           onPress={goBack}
           size={16}
         />
@@ -216,18 +216,18 @@ const styles = StyleSheet.create({
     // marginHorizontal: 10,
     height: 56,
     alignItems: 'center',
-    paddingHorizontal: 10,
+    paddingLeft: 16,
+    paddingRight: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   left: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
   },
   right: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingRight: 5,
   },
   button: {
     paddingVertical: 9,

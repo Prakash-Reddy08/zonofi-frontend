@@ -506,7 +506,7 @@ export const OrderDetailsScreen: React.FC = () => {
           <LoadingSpinner size={'large'} />
         ) : (
           <>
-            <View style={{ paddingHorizontal: 20 }}>
+            <View style={{ paddingLeft: 18, paddingRight: 12 }}>
               <CustomHeader
                 left={['heading']}
                 right={['search', 'filter', 'columns']}
