@@ -56,15 +56,11 @@ interface Props {
 }
 
 const getErrorMessage = (errorMessage: string | undefined) => {
-  if (!errorMessage) {
-    return 'Error occured';
-  }
-
   if (errorMessage === 'skuCodes are required') {
     return 'Products are not found';
   }
 
-  return errorMessage;
+  return  'Error occured';
 };
 
 const SkuCodeAndProductTitleCell = ({
@@ -191,7 +187,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
           showToast({
             canDisplay: true,
             message: `${
-              (updatedRecProductRes?.error as any)?.data?.message ?? 'Error!'
+              (updatedRecProductRes?.error as any)?.data?.message?.stack ?? 'Error!'
             }`,
             responseStatus: 'WARNING',
             type: ErrorVariants.WARNING,
@@ -412,7 +408,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
       {isError && isEmpty(data) && !isProductsReset && (
         <EmptyView
           image={SVGS.NoProducts}
-          header={getErrorMessage(error?.data?.message)}
+          header={getErrorMessage(error?.data?.message?.stack)}
         />
       )}{' '}
       {(isUninitialized || isProductsReset) && (
