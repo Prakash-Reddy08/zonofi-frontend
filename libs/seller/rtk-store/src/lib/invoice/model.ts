@@ -393,6 +393,7 @@ export interface InvoiceLine {
   batchCode: string;
   batchExpiryDate: string;
   taxApplied: number;
+  orderedQuantity?: number;
 }
 
 export interface CommunicationRequest {
