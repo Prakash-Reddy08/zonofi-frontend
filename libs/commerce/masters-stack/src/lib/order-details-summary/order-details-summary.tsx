@@ -36,6 +36,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const loggedInUserType = useGetLoggedInUserType();
 
   const orderedUserTypeLookup: { [key: string]: string } = {
     C: 'Customer',

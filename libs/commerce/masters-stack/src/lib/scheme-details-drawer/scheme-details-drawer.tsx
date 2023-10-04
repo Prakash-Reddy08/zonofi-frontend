@@ -87,12 +87,12 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         promotionType: scheme?.promotionType,
         id: scheme?.id,
         packSize: product?.packSize ?? 0,
-        baseUom: product?.baseUom ?? '-',
+        baseUom: product?.baseUom !== '' && product?.baseUom ? product?.baseUom : '-',
         boxQty: product?.packingInfo ?? '-',
         pts: scheme?.pts ?? '-',
         ptr: product?.PTR ?? 0,
-        mrp: product?.MRP ?? '-',
-        upc: product.upcCode ?? '-',
+        mrp: product?.MRP ? product?.MRP : '-',
+        upc: product?.upcCode !== '' && product?.upcCode ? product?.upcCode : '-',
         cfaDetails: scheme?.cfaDetails ?? [],
         schemeMinQty: scheme?.minimumQty ?? 0,
         schemeMaxQty: scheme?.maximumQty ?? 0,
@@ -128,7 +128,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         />
       ),
       tabView: (
-        <View style={{ marginTop: '2%' }}>
+        <>
           {data && (
             <SchemeDetails
               schemeDetails={data}
@@ -136,7 +136,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
               isCfa={cfaView}
             />
           )}
-        </View>
+        </>
       ),
     },
     {
@@ -170,13 +170,13 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         open={open}
         onClose={onClose}
         direction="right"
-        style={
-          // styles.drawer,
-          {
-            backgroundColor: theme.drawer.background,
-            width: '35%',
-          }
-        }
+        style={{
+          backgroundColor: theme.drawer.background,
+          width: '35%',
+          zIndex: 999999,
+          display: 'flex',
+          flexDirection: 'column',
+        }}
         overlayOpacity={0.5}
       >
         {response?.isLoading || responseXSKUs?.isLoading ? (
@@ -184,14 +184,7 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View
-            style={{
-              flex: 1,
-              height: '100%',
-              paddingBottom: '2%',
-              // paddingHorizontal: '2%',
-            }}
-          >
+          <>
             <SchemeDrawerHeader
               closeDrawer={onClose}
               schemeName={response?.data?.id || ''}
@@ -202,17 +195,15 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
             {principalWorkspaceDetails.type === 'S' ? (
               <TabNavigator TabList={tabs} />
             ) : (
-              <View style={{ marginTop: '2%' }}>
-                {data && (
-                  <SchemeDetails
-                    schemeDetails={data}
-                    isPrincipal={false}
-                    isCfa={cfaView}
-                  />
-                )}
-              </View>
+              data && (
+                <SchemeDetails
+                  schemeDetails={data}
+                  isPrincipal={false}
+                  isCfa={cfaView}
+                />
+              )
             )}
-          </View>
+          </>
         )}
       </Drawer>
     </Modal>

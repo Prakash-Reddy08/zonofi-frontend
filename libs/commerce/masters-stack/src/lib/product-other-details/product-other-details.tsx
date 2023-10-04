@@ -139,9 +139,9 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    // marginHorizontal: 25,
-    paddingHorizontal: 20,
-    height: '77vh',
+    paddingHorizontal: 10,
+    paddingVertical: 20,
+    flex: 1,
   },
   margin: { marginVertical: 25 },
   row: {
