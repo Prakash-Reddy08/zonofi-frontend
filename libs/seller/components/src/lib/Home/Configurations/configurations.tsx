@@ -16,17 +16,14 @@ export const Configurations: React.FC<ConfigurationsProps> = () => {
   const loggedInUserType = useGetLoggedInUserType();
   return (
     <>
-      {loggedInUserType !== 'distributor' && <Header />}
+      {/* <Header /> */}
       <View
         style={{
           flexDirection: 'row',
-          height: loggedInUserType === 'distributor' ? '100%' : '90%',
+          height: '100%',
         }}
       >
-        {loggedInUserType !== 'distributor' && (
-          <SideBar activeTab={activeTab} setActiveTab={setActiveTab} />
-        )}
-
+        {/* <SideBar activeTab={activeTab} setActiveTab={setActiveTab} /> */}
         {path?.pathname === ALL_ROUTES.CONFIGURATIONS.path && (
           <AppsSubscription />
         )}

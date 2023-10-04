@@ -6,9 +6,9 @@ import { ThemeContext } from '@zonofi/shared';
 import { Notification_, NotificationType } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 
-
 interface NotificationItemProps {
   notificationType: NotificationType | any;
+  notificationDescription: string;
   notificationList: Notification_[];
   setNotification: (item: Notification_[]) => void;
 }
@@ -23,6 +23,7 @@ export enum Notifications {
 export const NotificationItem: React.FC<NotificationItemProps> = ({
   notificationType,
   notificationList,
+  notificationDescription,
   setNotification,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -180,7 +181,10 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         <Text
           style={[
             styles.text,
-            { color: theme.enableEdit ? theme.input.label : '#808285' },
+            {
+              color: theme.enableEdit ? theme.input.label : '#808285',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
           ]}
         >
           {type}
@@ -253,7 +257,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         },
       ]}
     >
-      <View style={[styles.row, { width: '25%' }]}>
+      <View style={[styles.row, { width: '50%' }]}>
         <Switch
           value={notification?.isSelected}
           onValueChange={() =>
@@ -265,26 +269,43 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
             styles.switch,
             {
               backgroundColor: notification?.isSelected ? '#4481B4' : '#808285',
+
             },
           ]}
           color="#fff"
           trackColor={{ false: '#808285', true: '#4481B4' }}
           thumbColor={theme.enableEdit ? '#ededed' : '#fff'}
         />
+        <View style={{flexDirection: 'column', width: '100%'}}>
         <Text
           style={[
             styles.notificationType,
             {
               color: theme.enableEdit ? '#ededed' : theme.text.primary,
-              fontFamily:
-                notificationType !== NotificationType.SELECT_ALL_UPDATES
-                  ? 'Fira Sans, Bold'
-                  : '',
-            },
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            }
+                
           ]}
         >
           {notificationType}
         </Text>
+        <Text
+          style={[
+            styles.notificationType,
+            {
+              color: theme.enableEdit ? '#ededed' : 'rgb(128, 130, 133)',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              width: '100%',
+              fontSize: 12,
+            }
+                
+          ]}
+        >
+          {notificationDescription}
+        </Text>
+
+        </View>
+        
       </View>
       <View style={styles.container2}>
         {notificationType !== NotificationType.SELECT_ALL_UPDATES &&
@@ -329,7 +350,7 @@ const styles = StyleSheet.create({
   container2: {
     justifyContent: 'space-around',
     alignItems: 'center',
-    width: '75%',
+    width: '50%',
     height: '100%',
     flexDirection: 'row',
   },

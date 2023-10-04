@@ -32,6 +32,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     'team_member_write',
   ]);
 
+
   const inviteId = useAppSelector(getUserData)?.inviteId;
 
 
@@ -102,13 +103,13 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
 
       <LinearGradientCard
         cardStyle={{
-          width: '99%',
-          height: '87%',
           borderRadius: 4,
           marginHorizontal: 10,
           position: 'relative',
           zIndex: 0,
-          marginTop: 20,
+          marginTop: 0,
+          width : '98.6%',
+          height: '99%',
         }}
       >
         <TeamInvitesHeader
@@ -157,7 +158,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
                 </Text>
               </View>
             ) : (
-              <View style={{ height: '80vh' }}>
+              <View style={{ height: '80vh', marginHorizontal: 10 }}>
                 <TeamInvitesList
                   teamInvitesList={getSortedList() ?? []}
                   columnConfig={columnConfig}

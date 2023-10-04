@@ -80,7 +80,19 @@ export const sidebarRightCustomerMap: SidebarRightMap = {
       icon: SVGS.ReportsIcon,
     },
   ],
-  reports: [],
+  reports: [  {
+    displayText: 'OTIP',
+    permissions: [],
+    icon: SVGS.OtipIcon,
+    path: ALL_ROUTES.REPORTS_PAGE.path,
+  }, 
+  {
+    displayText: 'Stock & Sales',
+    permissions: [],
+    icon: SVGS.StocksIcon,
+    path: '',
+  }
+],
   settings: [
     {
       displayText: 'Account',

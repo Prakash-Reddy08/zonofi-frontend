@@ -26,6 +26,11 @@ export const useGetSelectedSidebarKey = () => {
   if (splitLocation[2] === 'principal') {
     return 'principals';
   }
+  if (loggedInUser === 'principal' || loggedInUser === 'cfa') {
+    if (['orders', 'returns'].includes(splitLocation[2])) {
+      return 'sales';
+    }
+  }
   //@ts-ignore
   return leftSidebarList.find((item) => {
     const { iconHighlightPaths, dynamicIconHighlightPaths } = item;
@@ -42,8 +47,7 @@ export const useGetSelectedSidebarKey = () => {
   })?.key;
 };
 
-
-export const useGetFilteredSideBarKey = (settings: SidebarRightItem[] ) => {
+export const useGetFilteredSideBarKey = (settings: SidebarRightItem[]) => {
   const loggedInUser = useGetLoggedInUserType();
   const workspace = useAppSelector(getWorkspace);
   const kycStatus = useAppSelector(getKycStatus);
@@ -52,14 +56,13 @@ export const useGetFilteredSideBarKey = (settings: SidebarRightItem[] ) => {
 
   return settings?.filter((item) => {
     if (item?.displayText === 'GST Portal') {
-     return  workspace?.isSeller &&  item
+      return workspace?.isSeller && item;
     } else if (item?.displayText === 'Payments') {
-      return isApproved && item
+      return isApproved && item;
     } else if (item?.displayText === 'Import History') {
-      return connectedPOD.pod !== 'pharmConnect' && item
+      return connectedPOD.pod !== 'pharmConnect' && item;
     } else {
-      return item
+      return item;
     }
-  })
-
-}
+  });
+};

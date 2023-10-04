@@ -877,7 +877,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   return (
     <View style={styles.container}>
-      <View style={styles.flexColumn}>
+      <View style={[styles.flexColumn, {margin: 10, marginTop: 20}]}>
         <Text
           style={[
             styles.text,
@@ -1015,10 +1015,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   text: {
-    fontSize: 20,
+    fontSize: 16,
   },
   text2: {
-    fontSize: 16,
+    fontSize: 14,
   },
   searchContainer: {
     borderWidth: 1,
