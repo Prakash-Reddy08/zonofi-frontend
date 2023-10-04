@@ -336,7 +336,6 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               submitResponse.data &&
               selectedTab !== 2 &&
               (productInACart === 0 ? (
-                // rgb(1 1 1 / 14%) 0px -6px 6px 0px
                 <View
                   style={{
                     paddingHorizontal: 20,
