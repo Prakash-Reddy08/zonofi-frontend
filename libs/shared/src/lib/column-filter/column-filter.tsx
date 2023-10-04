@@ -83,10 +83,9 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
             title={
               <Text
                 style={[
-                  //  { ...theme.fontConfig.semiBold},
+                  { ...theme.fontConfig.semiBold },
                   {
                     color: colors.manatee.color,
-                    fontFamily: 'Segoe UI',
                     fontSize: 15,
                   },
                 ]}
@@ -174,7 +173,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
     // paddingHorizontal: 10,
-    paddingVertical: 15,
+    paddingBottom: 15,
     width: 250,
     borderWidth: 1,
     overflowY: 'scroll',

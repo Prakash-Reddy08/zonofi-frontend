@@ -153,7 +153,8 @@ export type PrincipalOrdersColumnKey =
   | 'invoicedItems'
   | 'invoicedValue'
   | 'orderValue'
-  | 'headerDivision';
+  | 'headerDivision'
+  | 'customerName';
 
 export type CustomerOrdersColumnKey =
   | 'orderNo'

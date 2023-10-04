@@ -33,7 +33,6 @@ import {
   getConfigByTableKey,
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
-import GetStarted from './GetStarted';
 
 const isWebPlatform = isWeb();
 
@@ -149,7 +148,7 @@ export const PaymentSettingsWeb: React.FC = () => {
   };
 
   return (
-    <LinearGradientCard cardStyle={styles.modalContent}>
+    <LinearGradientCard cardStyle={[styles.modalContent]}>
       <ScrollView
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.container}
@@ -432,10 +431,10 @@ const styles = StyleSheet.create({
   modalContent: {
     marginLeft: 10,
     marginRight: 'auto',
-    marginTop: isWebPlatform ? 20 : 30,
+    marginTop: isWebPlatform ? 0 : 30,
     paddingHorizontal: 30,
-    width: '83.5%',
-    height: '96%',
+    width: '98.6%',
+    height: '99%',
     borderRadius: 5,
     marginHorizontal: 10,
     position: 'relative',
@@ -505,7 +504,7 @@ const styles = StyleSheet.create({
     marginRight: 20,
   },
   popupContainer: {
-    height: 86,
+    height: 43,
     width: 191,
     borderRadius: 4,
     borderStyle: 'solid',

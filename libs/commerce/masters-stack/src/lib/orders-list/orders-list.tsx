@@ -65,7 +65,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             workspaceId: selectedPrincipal?.sellerId,
             orderId,
             fileName: refOrderNumber,
-            customerId: customerId || selectedCustomer?.id || selectedPrincipal?.inviteId
+            customerId:
+              customerId || selectedCustomer?.id || selectedPrincipal?.inviteId,
           });
         }}
         id={0}
@@ -89,7 +90,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         status: (
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
-        coNo: item?.erpOrderNumber ??'-',
+        coNo: item?.erpOrderNumber ?? '-',
         skuCount: item.skucount,
         orderedValue: getFormattedAmount(Number(item.totalWithTax)),
         orderSaving: getFormattedAmount(Number(item.discount)),
@@ -130,6 +131,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           profilePic: '',
           status: '',
           onClick: () => {},
+          textOverflowLimit: 100,
         },
         customerId: item?.customerId,
       };
@@ -142,6 +144,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         return 'SUBMITTED';
       case 'APPROVED':
         return 'APPROVED BY CFA';
+      case 'WaitingForCNF':
+        return 'WAITING FOR CNF';
       default:
         return status;
     }
