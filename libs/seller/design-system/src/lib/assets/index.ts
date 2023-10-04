@@ -314,7 +314,7 @@ export const Z_SVGS = {
   DeliveredOrders: DeliveredOrders,
   Payments: Payments,
   Collections: Collections,
-  Reconciles : Reconciles
+  Reconciles : Reconciles,
   CopyLinkBlue: CopyLinkBlue,
   CopyLinkGray: CopyLinkGray
 };
