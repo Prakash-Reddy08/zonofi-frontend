@@ -30,7 +30,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
           styles.heading,
           {
             color: theme.text.primary,
-            fontFamily: theme.fontConfig.bold.fontFamily,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
           },
         ]}
       >
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   heading: {
-    fontSize: 24,
+    fontSize: 20,
     paddingLeft: 12
   },
 });

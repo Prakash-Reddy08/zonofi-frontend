@@ -10,6 +10,7 @@ import React, { useContext, useRef, useState } from 'react';
 import { View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _, { isFinite } from 'lodash';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsSummaryProps {
@@ -35,6 +36,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const loggedInUserType = useGetLoggedInUserType();
 
   const ref = useRef(null) as any;
   const [width, setWidth] = useState(0);
@@ -160,37 +162,21 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     const bold = item.bold ?? false;
     const size = item.size ?? 1;
 
-    return (
-      <View
-        key={item?.id}
-        style={[
-          // { width: itemWidth * size },
-          item.id === 'netOrderValue' && {
-            borderRightWidth: 1,
-            borderRightColor: theme.table.highlight,
-          },
-          {
-            flex: 1,
-          },
-        ]}
-      >
-        {item.id === 'orderVia' ? (
-          <DetailsItem
-            heading={item.header}
-            list={
-              <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-                <OrderTypeTag
-                  type={item.value}
-                  category="Order"
-                  fileDateTime={summary?.documentDate}
-                  downloadFile={onDownload}
-                />
-              </View>
-            }
-            padding={false}
-            headingFont={theme.fontConfig.bold}
-          />
-        ) : (
+    if (item.id === 'netOrderValue') {
+      return (
+        <View
+          key={item?.id}
+          style={[
+            // { width: itemWidth * size },
+            item.id === 'netOrderValue' && {
+              borderRightWidth: 1,
+              borderRightColor: theme.table.highlight,
+            },
+            {
+              flex: 1,
+            },
+          ]}
+        >
           <DetailsItem
             heading={item.header}
             value={item.value}
@@ -200,8 +186,36 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             textColor={item.color}
             valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
           />
-        )}
-      </View>
+        </View>
+      );
+    }
+
+    return item.id === 'orderVia' ? (
+      <DetailsItem
+        heading={item.header}
+        list={
+          <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
+            <OrderTypeTag
+              type={item.value}
+              category="Order"
+              fileDateTime={summary?.documentDate}
+              downloadFile={onDownload}
+            />
+          </View>
+        }
+        padding={false}
+        headingFont={theme.fontConfig.bold}
+      />
+    ) : (
+      <DetailsItem
+        heading={item.header}
+        value={item.value}
+        padding={false}
+        headingFont={theme.fontConfig.bold}
+        underline={item.underline}
+        textColor={item.color}
+        valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
+      />
     );
   };
 
@@ -222,9 +236,11 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         <LoadingSpinner size={'large'} />
       ) : (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
             {upperSection
-              .filter((x) => (!isCfaView ? x.id !== 'distributor' : x))
+              .filter((x) =>
+                loggedInUserType === 'distributor' ? x.id !== 'distributor' : x
+              )
               .map((item) => displayData(item))}
           </View>
           <View
@@ -235,7 +251,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
               marginHorizontal: 10,
             }}
           />
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
             {lowerSection.map((item) => displayData(item))}
           </View>
         </>

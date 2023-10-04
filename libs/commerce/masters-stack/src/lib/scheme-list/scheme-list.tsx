@@ -316,6 +316,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       containerRef={containerRef}
       currentActiveIndex={currentActiveIndex}
       listItemRefs={listItemRefs}
+      wrapperClassName="fixActionColumn"
     />
   );
 };

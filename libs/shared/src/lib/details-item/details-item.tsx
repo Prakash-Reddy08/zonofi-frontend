@@ -38,12 +38,13 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View style={{flexDirection: 'row', alignItems: 'center'}}>
+    <>
       <View
         style={[
           styles.container,
           {
             marginVertical: padding ? 8 : 16,
+            flex: 1
           },
         ]}
       >
@@ -87,7 +88,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
           }}
         />
       )}
-    </View>
+    </>
   );
 };
 
