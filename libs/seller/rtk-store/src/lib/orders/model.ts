@@ -920,48 +920,48 @@ export interface UploadOrderFileRequest {
 }
 
 export interface UploadOrderFileResponse {
-  sequence: number;
-  poFileId: string;
-  distributorErpSku: string;
-  boxQuantity: number;
-  caseQuantity: number;
-  unitQuantity: number;
-  packing: string;
-  freeQty: number;
-  isDivisionCFAMappingNotExist: null;
-  distributorProductName: string;
-  principalProductName: string;
-  isMapped: boolean;
-  manualMappingSync: boolean;
-  mappedBy: string;
-  manualMappingResponse: string;
-  status: string;
-  principalErpSku: null | string;
+  sequence?: number;
+  poFileId?: string;
+  distributorErpSku?: string;
+  boxQuantity?: number;
+  caseQuantity?: number;
+  unitQuantity?: number;
+  packing?: string;
+  freeQty?: number;
+  isDivisionCFAMappingNotExist?: null;
+  distributorProductName?: string;
+  principalProductName?: string;
+  isMapped?: boolean;
+  manualMappingSync?: boolean;
+  mappedBy?: string;
+  manualMappingResponse?: string;
+  status?: string;
+  principalErpSku?: null | string;
   errorMessage?: string;
-  distributorProductCode: null;
-  divisionCode: null | string;
-  cfaCode: null | string;
-  boxPacking: null | string;
-  casePacking: null | string;
-  mrp: null;
-  ptr: number | null;
-  pts: number | null;
-  composition: null | string;
-  hsnCode: null | string;
-  category: null | string;
-  locked: null | string;
-  divisionName: null | string;
-  gstClassification: null | string;
-  conversionQty: null;
-  currentStock: number | null | string;
-  currentStockDate: null | string;
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  isLocked: boolean;
-  isNew: boolean;
-  isSpecial: boolean;
-  isTaxExempted: boolean;
+  distributorProductCode?: null;
+  divisionCode?: null | string;
+  cfaCode?: null | string;
+  boxPacking?: null | string;
+  casePacking?: null | string;
+  mrp?: null;
+  ptr?: number | null;
+  pts?: number | null;
+  composition?: null | string;
+  hsnCode?: null | string;
+  category?: null | string;
+  locked?: null | string;
+  divisionName?: null | string;
+  gstClassification?: null | string;
+  conversionQty?: null;
+  currentStock?: number | null | string;
+  currentStockDate?: null | string;
+  id?: string;
+  createdDate?: string;
+  updatedDate?: string;
+  isLocked?: boolean;
+  isNew?: boolean;
+  isSpecial?: boolean;
+  isTaxExempted?: boolean;
   productVariantId?: number;
   minQty?: number;
 }
@@ -1282,13 +1282,13 @@ export interface POInvoice {
 }
 
 export interface MappingData {
-  id: string;
-  distributorErpSku: string;
+  id?: string;
+  distributorErpSku?: string;
   principalErpSku?: string;
   principalProductName?: string;
-  distributorProductName: string;
+  distributorProductName?: string;
   isMapped?: boolean;
-  poFileId: string;
+  poFileId?: string;
   productVariantId?: number;
   unitQuantity?: number;
   freeQty?: number;
@@ -1298,6 +1298,14 @@ export interface MappingData {
   source?: string;
   mappingErrorMessage?: string;
   packSize?: string;
+  skuCode?: string;
+  productTitle?: string;
+  dtProductTitle?: string;
+  orderedQty?: string;
+  moq?: string,
+  offer_free?: string,
+  status?: string,
+
 }
 
 export interface DeletePoFileRequest {

@@ -15,3 +15,4 @@ export * from './ledger-config';
 export * from './returns-draft-config';
 export * from './invoices-config';
 export * from './division-config';
+export * from './product-mapping-config';

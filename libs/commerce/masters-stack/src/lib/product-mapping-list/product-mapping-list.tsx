@@ -6,11 +6,14 @@ import {
   Modal,
   ThemeContext,
   OrderImportSourceEnum,
+  AllInclusiveTable,
+  getFormattedAmount,
 } from '@zonofi/shared';
 import { TouchableOpacity } from 'react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { data  as dummyData} from './dummyData';
 import {
   ErrorVariants,
   MappingData,
@@ -18,6 +21,7 @@ import {
   ProductVariants,
   UploadOrderFileResponse,
   dispatch,
+  getConfigByTableKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getSelectedCustomerDetails,
@@ -32,7 +36,10 @@ import {
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import _ from 'lodash';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface ProductMappingListProps {
@@ -68,6 +75,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
   const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
+
+  const [selectedIds, setSelectedIds] = useState<UploadOrderFileResponse[]>([]);
+  const [selectedRows, setSelectedRows] = useState<UploadOrderFileResponse[]>([]);
   const [createTicketAPI, createTicketAPIResponse] =
     useCreateTicketForUnmappedMutation();
   const [ticketCreated, setTicketCreated] = useState(false);
@@ -105,6 +115,30 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       );
     }
   }, [data]);
+
+  const getRowCellDataMap = (customersList: MappingData[]) => {
+    return customersList.map((item: MappingData) => {
+      return {
+        skuCode: {
+          title: item?.principalErpSku ?? '-',
+          image: (
+            renderCellData('-', 'checkbox', item)
+          ),
+          isHyperLink: true,
+          // navigate: () => {
+            // setIsOpen(true);
+            // setSelectedId(Number(item?.productVariant?.id));
+          // },
+        },
+        productTitle: item?.principalProductName,
+        dtProductTitle: item?.distributorProductName,
+        pts: item.pts ? getFormattedAmount(item.pts) : '-',
+        currentStock: item.currentStock,
+        orderedQty: item.orderedQty,
+        status: renderCellData(item.isMapped ?? false, 'status', item),
+      };
+    });
+  };
 
   useEffect(() => {
     if (mappedResponse) {
@@ -732,6 +766,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               setCheckedProducts([...checkedProducts, currentRowData]);
             }
           }}
+          style={{
+            paddingRight: 20,
+            paddingLeft: 5,
+          }}
         >
           <Image
             source={{
@@ -761,6 +799,30 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         <Text style={setTextStyle()}>{value}</Text>
       </div>
     );
+  };
+
+  const checkboxData = {
+    checkboxIcon:
+      checkedProducts?.length > 0
+        ? checkedProducts?.length === dummyData?.length
+          ? SVGS.Checked
+          : SVGS.Neutral
+        : SVGS.DefaultCheck,
+    handleCheckboxClick: () => {
+      const temp = dummyData
+        ?.filter((x: any) => x?.id)
+        ?.map((x: any) => x?.id);
+      const tempRow = dummyData?.filter((x: any) => x?.id);
+      if (checkedProducts?.length !== 0) {
+        setSelectedIds([]);
+        setSelectedRows([]);
+        setCheckedProducts([])
+      } else {
+        setSelectedIds(temp);
+        setSelectedRows(tempRow);
+        setCheckedProducts(tempRow)
+      }
+    },
   };
 
   const columns = [
@@ -862,6 +924,18 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       maxWidth: '100%',
     },
   ];
+
+  const columnConfig = useAppSelector(getConfigByTableKey('productsMapping'));
+
+  const columnsSet = useReactTableCell(
+    columnConfig,
+    () => ({}),
+    '',
+    () => ({}),
+    SVGS.SortIcon,
+    () => ({}),
+    checkboxData,
+  );
 
   useEffect(() => {
     const searchterm: string = searchTerm?.toLowerCase() ?? '';
@@ -1001,7 +1075,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       />
       <View style={[styles.table]}>
         <ReactTable
-          data={filteredData ?? []}
+          data={dummyData ?? []}
           columns={columns}
           bordered={true}
           tableStyle={{ width: '100%' }}
@@ -1019,6 +1093,12 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           isCustomer={false}
           navigation={() => {}}
           rowBorder={true}
+        />
+      </View>
+      <View style={[styles.table]}>
+        <AllInclusiveTable
+          columns={columnsSet}
+          data={getRowCellDataMap(dummyData)}
         />
       </View>
       <Modal

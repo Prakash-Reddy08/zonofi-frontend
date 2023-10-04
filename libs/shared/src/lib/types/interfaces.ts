@@ -350,6 +350,15 @@ export type CustomerProductColumnKey =
   | 'packSize'
   | 'addToCart';
 
+  export type ProductsMappingColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'dtProductTitle'
+  | 'pts'
+  | 'currentStock'
+  | 'orderedQty'
+  | 'status';  
+
 export type CfaProductColumnKey =
   | 'skuCode'
   | 'status'
@@ -466,7 +475,8 @@ export type TableKey =
   | 'ledger'
   | 'returnsDraft'
   | 'invoices'
-  | 'divisions';
+  | 'divisions'
+  | 'productsMapping';
 
 export type BankAccountColumnKey =
   | 'bankName'
