@@ -200,7 +200,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               navigateToTeamInviteAccept &&
                 navigateToTeamInviteAccept(response?.[0]);
             } else {
-              navigateToGetStarted && navigateToGetStarted();
+              // navigateToGetStarted && navigateToGetStarted();
+              navigate();
             }
           })
           .catch((e) => {
