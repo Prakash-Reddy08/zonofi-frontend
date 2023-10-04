@@ -235,6 +235,7 @@ export const colors = {
     color: '#4481B4',
     opacity10: '#4481B41A',
     opacity50: '#4481B480',
+    opacity20: '#4481B433',
   },
   blueGray: { color: '#5995C7' },
   winterGreenDream: { color: '#49917c', primary: '#46917C' },
