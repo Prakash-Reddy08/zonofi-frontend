@@ -9,6 +9,8 @@ import {
 } from 'recharts';
 import { WrapperChartComponent } from './WrapperComponent';
 import React, { useMemo } from 'react';
+import { Text } from 'react-native-svg';
+
 const data = [
   { name: 'Cart', pv: 1500 },
   { name: 'Submitted', pv: 1000 },
@@ -29,18 +31,11 @@ const colors = ['#00AAE7', '#ADD219', '#5156D2', '#75E0A3'];
 
 const YAxisLeftTick = ({ y, payload: { value } }) => {
   return (
-    <ChartText
-      x={0}
-      y={y}
-      textAnchor="start"
-      verticalAnchor="middle"
-      scaleToFit
-    >
+    <Text x={10} y={y} textAnchor="start" alignmentBaseline="text-after-edge">
       {value}
-    </ChartText>
+    </Text>
   );
 };
-
 let ctx;
 
 export const measureText14HelveticaNeue = (text) => {
@@ -102,7 +97,7 @@ const SimpleBarChart = ({ data, yKey, xKey }) => {
             return (
               <Cell
                 key={d[xKey]}
-                style={{ padding: 50}}
+                style={{ padding: 50 }}
                 fill={colors[idx]}
               />
             );

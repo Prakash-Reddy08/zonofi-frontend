@@ -41,7 +41,6 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
     }
   };
 
-
   return (
     <LinearGradientCard cardStyle={[styles.cardStyle]}>
       <Text
@@ -116,7 +115,7 @@ const styles = EStyleSheet.create({
   cardStyle: {
     marginLeft: 10,
     marginRight: 'auto',
-    marginTop: 0,
+    marginTop: 10,
     paddingTop: 20,
     paddingHorizontal: 20,
     width: '98.6%',

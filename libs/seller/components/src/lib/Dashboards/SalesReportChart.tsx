@@ -85,7 +85,8 @@ export const SalesReportChart = () => {
               stroke="#93CEFF"
               fill="#4481B4"
               fillOpacity={0.2}
-              isAnimationActive={false}
+              isAnimationActive={true}
+              animationDuration={2000}
             />
           </AreaChart>
         </ResponsiveContainer>

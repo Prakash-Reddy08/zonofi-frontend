@@ -32,6 +32,10 @@ export const sidebarLeftPrincipalList: SidebarItem[] = [
     iconHighlightPaths: [
       ...Object.values(CFA_COMMERCE_APP_ROUTES),
       ...ALL_ROUTES.HOME_PAGE.path,
+      ALL_ROUTES.CUSTOMER_SETTINGS.path,
+      ALL_ROUTES.WORKSPACE_SETTINGS.path,
+      ALL_ROUTES.DIVISION_CONFIGURATION_SETTINGS.path,
+      ALL_ROUTES.CUSTOMER_GROUP_SETTINGS.path
     ],
     key: 'sales',
     path: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
