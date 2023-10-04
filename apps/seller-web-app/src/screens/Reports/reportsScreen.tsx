@@ -5,7 +5,11 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import { GaugeChart, OTIFChart } from 'libs/seller/components/src/lib/Dashboards';
+import {
+  GaugeChart,
+  OTIFChart,
+  ReceiveOrderChart,
+} from 'libs/seller/components/src/lib/Dashboards';
 
 const NewReports = () => {
   const currentTheme = useContext(ThemeContext);
@@ -32,31 +36,55 @@ const NewReports = () => {
   };
   return (
     <>
-   <View style={{width: '100%', padding: 15}}> 
-    <Text style={[{paddingVertical: 20, textAlign: 'center', color: "#FF0000", backgroundColor: '#FFD9D9', borderRadius: 4}, { ...theme.fontConfig.segoeUISemiBold, fontSize: 16}]}>Please note that the following reports are based on sample data and do not reflect actual working results. We are working on it and will be live soon.</Text>
-   </View>
-   <View style={{width: '100%', padding: 15, display: 'flex', flexDirection: 'column', justifyContent: 'space-between'}}> 
-     <View>
-     <Text style={[{ ...theme.fontConfig.segoeUISemiBold, fontSize: 24}]}>
-    OTIF Report
-     </Text>
-     </View>
-     <div
-            style={{
-              display: 'grid',
-              gap: 20,
-              gridTemplateColumns: '49% 49%',
-              justifyContent: 'space-between',
-              overflowY: 'auto',
-              marginTop: 15,
-            }}
-          >
-            {/* <GaugeChart /> */}
-            <OTIFChart />
-            <GaugeChart/>
-          </div>
-   </View>
-</>
+      <View style={{ width: '100%', padding: 15 }}>
+        <Text
+          style={[
+            {
+              paddingVertical: 20,
+              textAlign: 'center',
+              color: '#FF0000',
+              backgroundColor: '#FFD9D9',
+              borderRadius: 4,
+            },
+            { ...theme.fontConfig.segoeUISemiBold, fontSize: 16 },
+          ]}
+        >
+          Please note that the following reports are based on sample data and do
+          not reflect actual working results. We are working on it and will be
+          live soon.
+        </Text>
+      </View>
+      <View
+        style={{
+          width: '100%',
+          padding: 15,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+        }}
+      >
+        <View>
+          <Text style={[{ ...theme.fontConfig.segoeUISemiBold, fontSize: 24 }]}>
+            OTIF Report
+          </Text>
+        </View>
+        <div
+          style={{
+            display: 'grid',
+            gap: 20,
+            gridTemplateColumns: '49% 49%',
+            justifyContent: 'space-between',
+            overflowY: 'auto',
+            marginTop: 15,
+          }}
+        >
+          {/* <GaugeChart /> */}
+          <OTIFChart />
+          <GaugeChart />
+          <ReceiveOrderChart />
+        </div>
+      </View>
+    </>
   );
 };
 const styles = StyleSheet.create({
