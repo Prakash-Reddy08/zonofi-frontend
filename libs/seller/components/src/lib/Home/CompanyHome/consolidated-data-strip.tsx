@@ -1,7 +1,7 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ThemeContext } from '@zonofi/shared';
 import { max } from 'lodash';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { FlatList, Image, Text, View } from 'react-native';
 
 interface Data {
@@ -12,6 +12,7 @@ interface Data {
 
 export const ConsolidatedDataStrip: React.FC = () => {
   const { theme } = useContext(ThemeContext);
+  const [width, setWidth] = useState(0);
 
   const consolidatedData: Data[] = [
     { heading: 'New Orders', icon: Z_SVGS.PoOrders, value: 24 },
@@ -29,13 +30,13 @@ export const ConsolidatedDataStrip: React.FC = () => {
 
   const Card = ({ item }) => {
     const { heading, icon, value } = item;
-    const width = window.innerWidth / 8;
+    const itemWidth = max([width / 7.5, 150]);
     return (
       <View
         style={{
           backgroundColor: theme.primary,
           borderRadius: 4,
-          width: max([width, 150]),
+          width: itemWidth,
           height: 100,
           padding: 16,
           justifyContent: 'space-between',
@@ -75,7 +76,7 @@ export const ConsolidatedDataStrip: React.FC = () => {
   };
 
   return (
-    <View>
+    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
       <Text
         style={[
           theme.fontConfig.bold,
