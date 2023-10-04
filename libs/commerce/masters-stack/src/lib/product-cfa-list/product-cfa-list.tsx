@@ -33,10 +33,10 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
   const [cfaDetails, setCfaDetails] = useState(data);
   useEffect(() => {
     if (value !== '') {
-      let result = data?.filter(
+      const result = data?.filter(
         (x) =>
           x?.supplierName.toLowerCase().includes(value.toLowerCase()) ||
-          x?.fulfillmentLocationCode.toLowerCase().includes(value.toLowerCase())
+          (x?.cfaCode && x?.cfaCode.toLowerCase().includes(value.toLowerCase()))
       );
       setCfaDetails(result);
     } else {
@@ -59,7 +59,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
       }
     };
     const sortByList = ['Current Stock'];
-    let paddingLeft = headerText === 'CFA Name & ID' ? 8 : 0;
+    const paddingLeft = headerText === 'CFA Name & ID' ? 8 : 0;
     return (
       <div
         style={{
@@ -126,7 +126,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
                 marginBottom: 3,
               }}
             >
-              {`#${data?.fulfillmentLocationCode}`}
+              {`#${data?.cfaCode}`}
             </p>
           </div>
         );
@@ -210,16 +210,14 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
             />
           </View>
           {!_.isEmpty(cfaDetails) ? (
-            <>
-              <ReactTable
+            <ReactTable
                 columns={columns}
                 data={cfaDetails ?? []}
                 isCustomer={false}
                 navigation={() => {}}
                 padding={6}
               />
-            </>
-          ) : (
+          ) : cfaDetails?.length === 0 && value  ? (
             <View
               style={{
                 justifyContent: 'center',
@@ -231,10 +229,10 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
                 image={SVGS.NoCFA}
                 header={`No CFAs are linked to the ${type}`}
                 subHeader={''}
-                action={{ text: 'Clear search', function: () => {} }}
+                action={{ text: 'Clear search', function: () => setValue('') }}
               />
             </View>
-          )}
+          ): null}
         </>
       )}
     </View>

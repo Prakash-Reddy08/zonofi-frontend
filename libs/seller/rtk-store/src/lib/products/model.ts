@@ -444,6 +444,7 @@ export interface Cfa {
   cityName: string;
   state: CfaState;
   email: string;
+  cfaCode?: string;
 }
 
 export interface CfaState {
