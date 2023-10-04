@@ -5,6 +5,8 @@ import {
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
+import { MutableRefObject } from 'react';
+import { DtTourSidebarLeftRefs } from '../../base-layout/base-layout-new';
 
 interface SidebarItem {
   displayText: string;
@@ -13,66 +15,76 @@ interface SidebarItem {
   key: CustomerLeftSidebarKeys;
   path?: any;
   dynamicIconHighlightPaths?: any[]; // Adjust the type of 'iconHighlightPaths' accordingly
+  tourRef?: MutableRefObject<any>;
 }
 
-export const sidebarLeftCustomerList: SidebarItem[] = [
-  {
-    displayText: '',
-    icon: SHARED_SVGS.SidebarHomeIcon,
-    iconHighlightPaths: [],
-    key: 'home',
-    path: ALL_ROUTES.HOME_PAGE.path,
-  },
-  {
-    displayText: 'Principals',
-    icon: SHARED_SVGS.SidebarPrincipalsIcon,
-    dynamicIconHighlightPaths: [
-      CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method,
-      CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.method,
-      CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method,
-      CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method,
-      CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_LIST.method,
-      CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.method,
-    ],
-    iconHighlightPaths: [ALL_ROUTES.HOME_PAGE.path],
-    path: ALL_ROUTES.HOME_PAGE.path,
-    key: 'principals',
-  },
-  {
-    displayText: 'Sales',
-    icon: SHARED_SVGS.SidebarSalesIcon,
-    iconHighlightPaths: [
-      getZonoMoneyRoute(
+export const getSidebarLeftCustomerList = (tourRefs: DtTourSidebarLeftRefs) => {
+  const sidebarLeftCustomerList: SidebarItem[] = [
+    {
+      displayText: '',
+      icon: SHARED_SVGS.SidebarHomeIcon,
+      iconHighlightPaths: [],
+      key: 'home',
+      path: ALL_ROUTES.HOME_PAGE.path,
+      tourRef: tourRefs?.dt_home,
+    },
+    {
+      displayText: 'Principals',
+      icon: SHARED_SVGS.SidebarPrincipalsIcon,
+      dynamicIconHighlightPaths: [
+        CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method,
+        CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.method,
+        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method,
+        CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method,
+        CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_LIST.method,
+        CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.method,
+      ],
+      iconHighlightPaths: [ALL_ROUTES.HOME_PAGE.path],
+      path: ALL_ROUTES.HOME_PAGE.path,
+      key: 'principals',
+      tourRef: tourRefs?.dt_principals,
+    },
+    {
+      displayText: 'Sales',
+      icon: SHARED_SVGS.SidebarSalesIcon,
+      iconHighlightPaths: [
+        getZonoMoneyRoute(
+          ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
+          ALL_ROUTES.DAYBOOK_DETAILS.path
+        ),
+      ],
+      key: 'sales',
+      path: getZonoMoneyRoute(
         ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
         ALL_ROUTES.DAYBOOK_DETAILS.path
       ),
-    ],
-    key: 'sales',
-    path: getZonoMoneyRoute(
-      ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
-      ALL_ROUTES.DAYBOOK_DETAILS.path
-    ),
-  },
-  {
-    displayText: 'Reports',
-    icon: SHARED_SVGS.SidebarReportsIcon,
-    iconHighlightPaths: [ALL_ROUTES.REPORTS_PAGE.path],
-    key: 'reports',
-    path: ALL_ROUTES.REPORTS_PAGE.path,
-  },
-  {
-    displayText: 'Settings',
-    icon: SHARED_SVGS.SidebarSettingsIcon,
-    iconHighlightPaths: [
-      ALL_ROUTES.FIRM_DETAILS.path,
-      ALL_ROUTES.TEAM_INVITES_LIST.path,
-      ALL_ROUTES.CREDENTIALS.path,
-      ALL_ROUTES.PAYMENTS.path,
-      ALL_ROUTES.CONFIGURATIONS.path,
-      ALL_ROUTES.IMPORTS.path,
-      ALL_ROUTES.NOTIFICATIONS.path,
-    ],
-    key: 'settings',
-    path: ALL_ROUTES.FIRM_DETAILS.path,
-  },
-];
+      tourRef: tourRefs?.dt_sales,
+    },
+    {
+      displayText: 'Reports',
+      icon: SHARED_SVGS.SidebarReportsIcon,
+      iconHighlightPaths: [ALL_ROUTES.REPORTS_PAGE.path],
+      key: 'reports',
+      path: ALL_ROUTES.REPORTS_PAGE.path,
+      tourRef: tourRefs?.dt_reports,
+    },
+    {
+      displayText: 'Settings',
+      icon: SHARED_SVGS.SidebarSettingsIcon,
+      iconHighlightPaths: [
+        ALL_ROUTES.FIRM_DETAILS.path,
+        ALL_ROUTES.TEAM_INVITES_LIST.path,
+        ALL_ROUTES.CREDENTIALS.path,
+        ALL_ROUTES.PAYMENTS.path,
+        ALL_ROUTES.CONFIGURATIONS.path,
+        ALL_ROUTES.IMPORTS.path,
+        ALL_ROUTES.NOTIFICATIONS.path,
+      ],
+      key: 'settings',
+      path: ALL_ROUTES.FIRM_DETAILS.path,
+      tourRef: tourRefs?.dt_profile_settings,
+    },
+  ];
+
+  return sidebarLeftCustomerList;
+};

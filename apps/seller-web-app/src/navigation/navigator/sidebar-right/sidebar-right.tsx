@@ -29,10 +29,13 @@ import { sideBarLeft } from '../sidebar-left/sidebar-left-list/sidebar-left';
 import PrincipalSelectionDropDownButton from './sidebar-right-map/principal-selection-deopdown-button/principal-selection-dropdown-button';
 import { SidebarRightItem } from './sidebar-right-map/sidebar-right-customer-map';
 import { sidebarRightMap } from './sidebar-right-map/sidebar-right-map';
+import { DtTourSidebarRightRefs } from '../base-layout/base-layout-new';
 
-type Props = {};
+interface SideBarRightProps {
+  tourRefs: DtTourSidebarRightRefs;
+}
 
-const SidebarRight = (props: Props) => {
+const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   const { theme } = useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
@@ -180,7 +183,9 @@ const SidebarRight = (props: Props) => {
       return (
         <>
           {isPrincipalsSelected && key === 0 && (
-            <PrincipalSelectionDropDownButton />
+            <PrincipalSelectionDropDownButton
+              dt_tour_ref={tourRefs.dt_principal_selection}
+            />
           )}
           <ProtectedTouchableOpacity
             key={key}

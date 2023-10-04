@@ -38,7 +38,6 @@ import {
   PrincipalInvite,
   updatePrincipalWorkspaceDetails,
   getUserData,
-  getTourState,
   getSelectedPrincipal,
   getPrincipalWorkspaceDetails,
   useLazyGetLatestOrdersDetailsQuery,
@@ -109,17 +108,13 @@ const Home = () => {
   const tour3 = useRef(null);
   const tour4 = useRef(null);
   const tour5 = useRef(null);
-  // const runTour = useAppSelector(getTourState);
-
-  const [runTour, setRunTour] = useState(useAppSelector(getTourState));
 
   useEffect(() => {
     if (!response?.isUninitialized) {
       if (response?.isSuccess) {
         !_.isEmpty(linkedWorkSpaces) &&
           !response?.data?.id &&
-          !response?.isError &&
-          setRunTour(true);
+          !response?.isError
       }
     }
   }, [response, linkedWorkSpaces]);
@@ -387,7 +382,7 @@ const Home = () => {
     >
       {!principalWorkspaceDetails?.isCfa ? (
         <Joyride
-          run={runTour}
+          run={false}
           steps={tourSteps}
           continuous
           disableScrolling

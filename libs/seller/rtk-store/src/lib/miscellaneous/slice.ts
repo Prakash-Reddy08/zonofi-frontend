@@ -30,7 +30,6 @@ export const initialMiscellaneousState: Miscellaneous = {
   retryPolicies: {},
   navigateFromChannel: '',
   headerVisible: true,
-  runTour: false,
   selectedCartTab: OrderImportSourceEnum.MANUAL,
   isZonoMoney: false,
   activeKeyboardHandler: () => {},
@@ -127,9 +126,6 @@ export const miscellaneousSlice = createSlice({
     updateHeaderVisible(state, action: PayloadAction<boolean>) {
       state.headerVisible = action.payload;
     },
-    updateRunTour(state, action: PayloadAction<boolean>) {
-      state.runTour = action.payload;
-    },
     updateCartTab(state, action: PayloadAction<OrderImportSourceEnum>) {
       state.selectedCartTab = action.payload;
     },
@@ -162,7 +158,6 @@ export const {
   updateRetryPolicy,
   updateChannelNavigation,
   updateHeaderVisible,
-  updateRunTour,
   updateCartTab,
   updateIsZonoMoneyState,
   updateActiveKeyboardHandler,
@@ -227,11 +222,6 @@ export const getChannelNavigation = createSelector(
 export const getHeaderVisibleState = createSelector(
   getMiscellaneousSliceState,
   (state) => state?.headerVisible
-);
-
-export const getTourState = createSelector(
-  getMiscellaneousSliceState,
-  (state) => state?.runTour
 );
 
 export const getSelectedCartTab = createSelector(

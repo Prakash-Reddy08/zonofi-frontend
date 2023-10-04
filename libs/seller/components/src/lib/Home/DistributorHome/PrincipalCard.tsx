@@ -362,7 +362,7 @@ export const PrincipalCard: React.FC<Props> = ({
     );
   };
   return (
-    <View style={styles.container}>
+    <View style={styles.container} nativeID='dt-tour-principal-card'>
       <View
         style={[
           styles.flexRow,

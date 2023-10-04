@@ -8,7 +8,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomPopUp, imageTitle, ThemeContext } from '@zonofi/shared';
-import React, { useContext, useState } from 'react';
+import React, { MutableRefObject, useContext, useState } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import './styles.css';
@@ -17,7 +17,9 @@ import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Hoverable } from 'react-native-web-hover';
 
-type Props = {};
+interface PrincipalSelectionDropDownButtonProps {
+  dt_tour_ref: MutableRefObject<any>;
+}
 
 function toTitleCase(str) {
   return str.replace(/\w\S*/g, function (txt) {
@@ -25,7 +27,9 @@ function toTitleCase(str) {
   });
 }
 
-const PrincipalSelectionDropDownButton = (props: Props) => {
+const PrincipalSelectionDropDownButton = ({
+  dt_tour_ref,
+}: PrincipalSelectionDropDownButtonProps) => {
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
 
@@ -192,6 +196,7 @@ const PrincipalSelectionDropDownButton = (props: Props) => {
               flexDirection: 'row',
               cursor: 'pointer',
             }}
+            ref={dt_tour_ref}
           >
             <CustomAvatar
               style={styles.avatar}

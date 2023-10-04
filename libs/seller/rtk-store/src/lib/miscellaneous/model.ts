@@ -43,7 +43,6 @@ export interface Miscellaneous {
   headerVisible?: boolean;
   selectedCustomer?: string;
   version?: string;
-  runTour?: boolean;
   selectedCartTab: OrderImportSourceEnum;
   isZonoMoney: boolean;
   activeKeyboardHandler: (keyboardEvent: KeyboardEvent) => void;
