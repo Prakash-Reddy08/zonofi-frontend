@@ -271,7 +271,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             flexDirection: 'row',
             borderRadius: 4,
             margin: 8,
-            marginBottom: 10,
+            marginBottom: 0,
             padding: 12,
             alignItems: 'center',
             justifyContent: 'space-between',
