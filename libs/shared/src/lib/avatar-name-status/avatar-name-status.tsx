@@ -90,10 +90,12 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
       >
         {props?.companyName?.length < (props?.textOverflowLimit ?? 12) ? (
           <span
+            onClick={() =>  props.onClick()}
             style={{
               fontFamily: theme.fontConfig.regular.fontFamily,
               fontSize: 16,
               whiteSpace: 'nowrap',
+              cursor: 'pointer',
               textDecoration: 'underline',
               color: theme.table.underline,
               ...(props.textStyle ? props.textStyle : {}),
