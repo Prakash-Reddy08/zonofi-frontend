@@ -137,7 +137,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
         title={response?.data?.docNumber}
         goBack={() => {
           if (loggedInUserType === 'distributor') {
-            ALL_ROUTES.INVOICES_LIST_COMMERCE.method('Invoices');
+            navigate(ALL_ROUTES.INVOICES_LIST_COMMERCE.method(selectedPrincipal?.spaceName));
           } else {
             navigate(`${ALL_ROUTES.INVOICES_LIST_CFA}`);
           }

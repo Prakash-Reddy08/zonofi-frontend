@@ -8,7 +8,7 @@ import {
   KeyboardItemMetaData,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import _ from 'lodash';
+import _, { isNumber } from 'lodash';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
@@ -433,6 +433,12 @@ export const ProductsScreen: React.FC = () => {
       dispatch(clearAppliedFilter());
     }
   }, [selectedTab]);
+
+  useEffect(() => {
+    if (isNumber(location.state?.selectedTab)) {
+      setSelectedTab(location.state?.selectedTab);
+    }
+  }, [location.state]);
 
   const renderSearchCard = (
     item: any,
