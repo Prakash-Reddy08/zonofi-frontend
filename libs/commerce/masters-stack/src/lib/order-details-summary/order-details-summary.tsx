@@ -11,6 +11,7 @@ import { View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _, { isFinite } from 'lodash';
 import DetailsSummaryWrapper from '../details-summary-wrapper/details-summary-wrapper';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsSummaryProps {
@@ -198,7 +199,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     <DetailsSummaryWrapper
       data={{
         upper: upperSection?.filter((x) =>
-          !isCfaView ? x.id !== 'distributor' : x
+          loggedInUserType === 'distributor' ? x.id !== 'distributor' : x
         ),
         middle: [],
         lower: lowerSection,
