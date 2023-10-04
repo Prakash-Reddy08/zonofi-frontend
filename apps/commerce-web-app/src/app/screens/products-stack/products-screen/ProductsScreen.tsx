@@ -189,7 +189,8 @@ export const ProductsScreen: React.FC = () => {
     let composition = '';
     if (appliedFilters) {
       composition = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.composition] ||
+          ''
         : '';
       setCompositionKey(composition);
       const skuCode = appliedFilters?.stringInputItem
@@ -489,9 +490,7 @@ export const ProductsScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        <View
-          style={{ paddingVertical: 8, paddingHorizontal: 12 }}
-        >
+        <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
           <CustomHeader
             left={['heading', userType === 'distributor' ? 'tabs' : null]}
             right={headerRight}
