@@ -5,10 +5,9 @@ import {
   useAcceptTeamInviteMutation,
   useLazyGetWorkspaceQuery,
   useAppSelector,
-  getOtpPayloadValue,
-  useVerifyOTPMutation,
-  getOtp,
-  getUserData,
+  getToken,
+  useRegenerateTokenMutation,
+  getRefreshToken,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, Button, colors, fontConfig } from '@zonofi/shared';
 import _ from 'lodash';
@@ -28,13 +27,14 @@ interface TeamMemberInviteAcceptCardParams {
 export const TeamMemberInviteAcceptCard: React.FC<
   TeamMemberInviteAcceptCardParams
 > = ({ inviteDetails }) => {
-  const [acceptInvite] = useAcceptTeamInviteMutation();
-  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
-  const [verifyOtp] = useVerifyOTPMutation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const otpPayload = useAppSelector(getOtpPayloadValue);
+  const [acceptInvite] = useAcceptTeamInviteMutation();
+  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+  const [regenerateToken] = useRegenerateTokenMutation();
+  const token = useAppSelector(getToken);
+  const refreshToken = useAppSelector(getRefreshToken);
 
   return (
     <View style={styles.outerContainer}>
@@ -60,7 +60,8 @@ export const TeamMemberInviteAcceptCard: React.FC<
         <View style={styles.center}>
           <Text style={styles.regular16}>
             PharmConnect 2.0 work best when you are a part of a team. Accept the
-            invite and start collaborating with your team members from {inviteDetails?.senderWorkspace?.spaceName}.
+            invite and start collaborating with your team members from{' '}
+            {inviteDetails?.senderWorkspace?.spaceName}.
           </Text>
         </View>
       </View>
@@ -75,11 +76,16 @@ export const TeamMemberInviteAcceptCard: React.FC<
             ?.unwrap()
             ?.then((acceptInviteResponse) => {
               if (acceptInviteResponse.success) {
-                verifyOtp(otpPayload);
                 fetchWorkspaces()
                   .unwrap()
                   ?.then((workspaceResponse) => {
                     if (workspaceResponse && !_.isEmpty(workspaceResponse)) {
+                      if (token && refreshToken) {
+                        regenerateToken({
+                          token: token,
+                          refreshToken: refreshToken,
+                        });
+                      }
                       dispatch(authenticate());
                       navigate(ALL_ROUTES.HOME_PAGE.path, { replace: true });
                     }

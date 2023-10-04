@@ -146,6 +146,16 @@ export const userApi = Api.injectEndpoints({
           method: 'POST',
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            response?.data?.workspaceRoles &&
+              dispatch(updateUserRoles(response?.data?.workspaceRoles));
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
     }),
     userSendOtp: build.mutation<SendOTPResponse, UserSendOtpRequest>({
       query(arg) {

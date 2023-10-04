@@ -210,7 +210,9 @@ export const ProductsScreen: React.FC = () => {
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
       const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
       const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
-      const findCollections = selectedFilters.find((x) => x[0] === 'Category');
+      const findCollections = selectedFilters.find(
+        (x) => x[0] === 'Collections'
+      );
       const findInventories = selectedFilters.find(
         (x) => x[0] === 'CFA Inventory'
       );
