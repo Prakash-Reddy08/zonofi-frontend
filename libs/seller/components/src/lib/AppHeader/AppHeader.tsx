@@ -46,7 +46,7 @@ import { Hoverable } from 'react-native-web-hover';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
-  sales: 'Seller Account',
+  sales: 'Sales Account',
   settings: 'Platform Settings',
   reports: 'Reports',
 };
@@ -402,7 +402,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
                   type={'entypo'}
                   name={'dots-three-vertical'}
                   color={'#9295A5'}
-                  size={18}
+                  size={24}
                 />
               </View>
             }
@@ -416,7 +416,6 @@ export const AppHeader = ({ selectedSidebarKey }) => {
               style={{
                 backgroundColor: theme.highlight.secondary,
                 paddingHorizontal: 20,
-                paddingVertical: 10,
               }}
             >
               <TouchableOpacity
@@ -451,7 +450,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 0.0, x: 0.0 }}
-      style={{ zIndex: 999 }}
+      // style={{ zIndex: 999 }}
     >
       <View
         style={[
@@ -460,7 +459,8 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             borderRadius: 4,
             margin: 8,
             marginBottom: 0,
-            padding: 12,
+            paddingHorizontal: 12,
+            paddingVertical: 8,
             alignItems: 'center',
             justifyContent: 'space-between',
           },

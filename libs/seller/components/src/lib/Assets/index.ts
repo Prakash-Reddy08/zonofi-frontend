@@ -142,7 +142,8 @@ import Help from './svgs/Help.svg';
 import AccountIcon from './svgs/Account.svg';
 import NotificationActiveIcon from  './svgs/NotificationActive.svg';
 import OtipIcon from './svgs/otip.svg';
-import StocksIcon from './svgs/stocks.svg'
+import StocksIcon from './svgs/stocks.svg';
+import Dashboard from './svgs/dashboard.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -293,5 +294,6 @@ export const SVGS = {
   NotificationActiveIcon: NotificationActiveIcon,
   AccountIcon: AccountIcon,
   OtipIcon: OtipIcon,
-  StocksIcon: StocksIcon
+  StocksIcon: StocksIcon,
+  Dashboard: Dashboard,
 };

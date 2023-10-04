@@ -109,12 +109,8 @@ export const CompanyHome: React.FC = () => {
         <View>
           <Text
             style={[
-              {
-                ...theme.fontConfig.semiBold,
-                fontSize: 20,
-                paddingHorizontal: 20,
-                paddingBottom: 10,
-              },
+              theme.fontConfig.bold,
+              { color: theme.text.primary, fontSize: 16, marginVertical: 16 },
             ]}
           >
             Metrics

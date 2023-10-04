@@ -48,6 +48,7 @@ export const SchemeDetailsSection: React.FC<SchemeDetailsSectionProps> = ({
 const styles = StyleSheet.create({
   heading: {
     fontSize: 16,
+    paddingLeft: 10
   },
 });
 

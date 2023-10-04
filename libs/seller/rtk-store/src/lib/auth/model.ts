@@ -110,6 +110,11 @@ export interface SendOTPResponse {
 export interface UserTokens {
   token: string;
   refreshToken: string;
+  id?: string;
+  workspaceId?: string;
+  workspaceRoles?: string[];
+  cfaIDs?: string[];
+  inviteUserType?: string;
 }
 
 export interface FCMTokenRequest {

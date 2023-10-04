@@ -1,6 +1,5 @@
 import {
   PoSummary,
-  clearAppliedFilter,
   dispatch,
   getActivePOOrderLines,
   getPrincipalWorkspaceDetails,
@@ -13,8 +12,6 @@ import {
   getUserPermissions,
 } from '@zonofi/seller-rtk-store';
 import {
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   CustomPopUp,
   LoadingSpinner,
   ThemeContext,
@@ -149,7 +146,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={{
-          height: 35,
+          height: 32,
           width:
             navigateToSearchAndOrderPath && navigateToUploadOrderFilePath
               ? 85

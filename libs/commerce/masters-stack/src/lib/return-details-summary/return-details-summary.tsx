@@ -2,14 +2,14 @@ import {
   CustomPopUp,
   CustomSvg,
   DetailsItem,
-  LoadingSpinner,
   Strings,
   ThemeContext,
   colors,
   getFormattedAmount,
+  titleTruncate,
 } from '@zonofi/shared';
-import React, { useContext, useRef, useState } from 'react';
-import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import React, { useContext } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
@@ -17,6 +17,7 @@ import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { CustomEllipsis } from '@zonofi/seller-components';
 import { SVGS } from '@zonofi/commerce-design-system';
+import DetailsSummaryWrapper from '../details-summary-wrapper/details-summary-wrapper';
 
 interface LRDetails {
   lrNumber?: string;
@@ -28,7 +29,7 @@ interface LRDetails {
 
 interface Summary {
   id: string;
-  heading: string;
+  header: string;
   value: string | JSX.Element;
   underline?: boolean;
   color?: string;
@@ -70,29 +71,21 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const ref = useRef(null) as any;
-  const [width, setWidth] = useState(0);
-  const handleLayout = () => {
-    ref.current?.measure((_x: any, _y: any, width: any, _height: any) => {
-      setWidth(width);
-    });
-  };
   const user = useGetLoggedInUserType();
   const isCfa = user === 'cfa';
   const isPrincipal = user === 'principal';
 
-  const displayData = (item: Summary, index: number) => {
+  const displayData = (item: Summary) => {
     return !_.isString(item.value) ? (
       <DetailsItem
-        heading={item.heading}
+        heading={item.header}
         list={item.value}
         headingColor={theme.filter.text}
         headingFont={theme.fontConfig.regular}
       />
     ) : (
       <DetailsItem
-        heading={item.heading}
+        heading={item.header}
         value={item.value}
         headingColor={theme.filter.text}
         underline={item.underline}
@@ -105,30 +98,29 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   const summaryData: Summary[] = [
     {
       id: '',
-      heading: 'Debit Note',
+      header: 'Debit Note',
       value: debitNote && debitNote != '' ? debitNote : '-',
     },
     {
       id: 'createdOn',
-      heading: 'Return Created on',
+      header: 'Return Created on',
       value: createdAt ? moment(createdAt).format('DD/MM/YYYY, hh:mm A') : '-',
     },
     {
       id: 'submittedOn',
-      heading: 'Return Submitted on',
+      header: 'Return Submitted on',
       value: documentDate
         ? moment(documentDate).format('DD/MM/YYYY, hh:mm A')
         : '-',
     },
     {
       id: 'createdBy',
-      heading: 'Return Created By',
-      value: <CustomEllipsis content={createdByName ?? 'You'} />,
-      // createdByName ?? 'You',
+      header: 'Return Created By',
+      value: titleTruncate(createdByName ?? 'You', 20),
     },
     {
       id: 'lrDetails',
-      heading: 'LR Number & Vehicle Details',
+      header: 'LR Number & Vehicle Details',
       value: isEdit ? (
         lrDetails?.lrNumber ? (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -340,10 +332,10 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         '-'
       ),
     },
-    { id: 'skuCount', heading: 'Batch Count', value: skuCount ?? '-' },
+    { id: 'skuCount', header: 'Batch Count', value: skuCount ?? '-' },
     {
       id: 'returnAmount',
-      heading: 'Return Goods Value',
+      header: 'Return Goods Value',
       value: (
         <View
           style={{
@@ -415,7 +407,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     },
     {
       id: 'cfa',
-      heading:
+      header:
         isCfa || isPrincipal
           ? 'DT Name & Header Division'
           : 'CFA Name & Header Division',
@@ -458,7 +450,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     },
     {
       id: 'mode',
-      heading: 'Import Source',
+      header: 'Import Source',
       value: (
         <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
           <OrderTypeTag
@@ -473,41 +465,18 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   ];
 
   return (
-    <View
-      ref={ref}
-      onLayout={handleLayout}
-      style={{
-        backgroundColor: theme.table.linearGradient.primary,
-        borderRadius: 4,
-        marginBottom: 10,
-        minHeight: 76,
-        paddingVertical: 7,
-        paddingHorizontal: 10,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
+    <DetailsSummaryWrapper
+      data={{
+        upper:
+          status === 'DRAFT' && source === 'manual'
+            ? summaryData.slice(1, 5)
+            : summaryData.slice(0, 5),
+        middle: [],
+        lower: summaryData.slice(5),
       }}
-    >
-      {width === 0 ? (
-        <LoadingSpinner size={'large'} />
-      ) : status === 'DRAFT' && source === 'manual' ? (
-        <FlatList
-          data={summaryData.slice(1)}
-          numColumns={5}
-          renderItem={({ item }) => (
-            <View style={{ width: '20vw' }}>{displayData(item, 1)}</View>
-          )}
-        />
-      ) : (
-        <FlatList
-          data={summaryData}
-          numColumns={5}
-          renderItem={({ item }) => (
-            <View style={{ width: '20vw' }}>{displayData(item, 1)}</View>
-          )}
-        />
-      )}
-    </View>
+      displayItem={displayData}
+      divider={{ level1: false, level2: false }}
+    />
   );
 };
 

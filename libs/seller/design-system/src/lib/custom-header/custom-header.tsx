@@ -116,9 +116,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           style={[
             styles.heading,
             {
-              fontFamily: theme.fontConfig.bold.fontFamily,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
               color: theme.text.primary,
-              fontSize: heading.fontSize ?? 24,
+              fontSize: heading.fontSize ?? 20,
             },
           ]}
         >

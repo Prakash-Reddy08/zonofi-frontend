@@ -155,6 +155,8 @@ import ShippedOrders from './svgs/shipped_orders.svg';
 import Payments from './svgs/payments.svg';
 import Collections from './svgs/collections.svg';
 import Reconciles from './svgs/reconcile1.svg'
+import CopyLinkBlue from './svgs/copyBlue.svg';
+import CopyLinkGray from './svgs/copyGray.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -313,6 +315,8 @@ export const Z_SVGS = {
   Payments: Payments,
   Collections: Collections,
   Reconciles : Reconciles
+  CopyLinkBlue: CopyLinkBlue,
+  CopyLinkGray: CopyLinkGray
 };
 export const Z_PNGS = {
   TourIntro: TourIntro,

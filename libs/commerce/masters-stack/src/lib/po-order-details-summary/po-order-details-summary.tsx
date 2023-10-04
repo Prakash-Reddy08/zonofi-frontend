@@ -1,15 +1,11 @@
-import React, { useContext, useRef, useState } from 'react';
-import {
-  ThemeContext,
-  getFormattedAmount,
-  DetailsItem,
-  LoadingSpinner,
-} from '@zonofi/shared';
+import React, { useContext } from 'react';
+import { ThemeContext, getFormattedAmount, DetailsItem } from '@zonofi/shared';
 import { View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import { PoOrderDetailsResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { isFinite } from 'lodash';
+import _, { isFinite } from 'lodash';
+import DetailsSummaryWrapper from '../details-summary-wrapper/details-summary-wrapper';
 
 export interface PoOrderDetailsSummaryProps {
   summary: PoOrderDetailsResponse;
@@ -19,7 +15,7 @@ export interface PoOrderDetailsSummaryProps {
 interface SummaryItem {
   id: string;
   header: string;
-  value: string;
+  value: string | JSX.Element;
   color?: string;
   underline?: boolean;
   bold?: boolean;
@@ -31,14 +27,6 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const ref = useRef(null) as any;
-  const [width, setWidth] = useState(0);
-  const handleLayout = () => {
-    ref.current?.measure((_x: any, _y: any, width: any, _height: any) => {
-      setWidth(width);
-    });
-  };
 
   const totalOrderValue =
     Number(summary?.totalWithTax) -
@@ -156,81 +144,53 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     },
   ];
 
-  const itemWidth = 1500 / 6;
-
-  const displayData = (data: SummaryItem[]) => {
-    return (
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        {data.map((item) => {
-          const bold = item.bold ?? false;
-          return (
-            <View style={{ width: itemWidth }}>
-              {item.id === 'orderVia' ? (
-                <DetailsItem
-                  heading={item.header}
-                  list={
-                    <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-                      <OrderTypeTag
-                        type={item.value}
-                        category="Order"
-                        fileDateTime={summary?.uploadedDate}
-                        downloadFile={onDownload}
-                      />
-                    </View>
-                  }
-                  padding={true}
-                  headingFont={theme.fontConfig.bold}
+  const displayData = (item: SummaryItem) => {
+    const bold = item.bold ?? false;
+    return _.isString(item.value) ? (
+      <View>
+        {item.id === 'orderVia' ? (
+          <DetailsItem
+            heading={item.header}
+            list={
+              <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
+                <OrderTypeTag
+                  type={item.value}
+                  category="Order"
+                  fileDateTime={summary?.uploadedDate}
+                  downloadFile={onDownload}
                 />
-              ) : (
-                <DetailsItem
-                  heading={item.header}
-                  value={item.value}
-                  padding={true}
-                  headingFont={theme.fontConfig.bold}
-                  underline={item.underline}
-                  textColor={item.color}
-                  valueFont={
-                    bold ? theme.fontConfig.bold : theme.fontConfig.regular
-                  }
-                />
-              )}
-            </View>
-          );
-        })}
+              </View>
+            }
+            padding={true}
+            headingFont={theme.fontConfig.bold}
+          />
+        ) : (
+          <DetailsItem
+            heading={item.header}
+            value={item.value}
+            padding={true}
+            headingFont={theme.fontConfig.bold}
+            underline={item.underline}
+            textColor={item.color}
+            valueFont={bold ? theme.fontConfig.bold : theme.fontConfig.regular}
+          />
+        )}
       </View>
+    ) : (
+      <View />
     );
   };
 
   return (
-    <View
-      ref={ref}
-      onLayout={handleLayout}
-      style={{
-        backgroundColor: theme.table.linearGradient.primary,
-        borderRadius: 4,
-        marginVertical: 10,
-        height: 196,
-        padding: 10,
+    <DetailsSummaryWrapper
+      data={{
+        upper: summaryLine1,
+        middle: summaryLine2,
+        lower: summaryLine3,
       }}
-    >
-      {width === 0 ? (
-        <LoadingSpinner size={'large'} />
-      ) : (
-        <>
-          {displayData(summaryLine1)}
-          <View
-            style={{
-              height: 1,
-              backgroundColor: theme.table.highlight,
-              marginVertical: 6,
-              marginHorizontal: 10,
-            }}
-          />
-          {displayData(summaryLine2)}
-          {displayData(summaryLine3)}
-        </>
-      )}
-    </View>
+      displayItem={displayData}
+      divider={{ level1: true, level2: false }}
+    />
   );
 };
 
