@@ -1,62 +1,52 @@
 /* eslint-disable react/jsx-no-useless-fragment */
-import {
-  clearAppliedFilter,
-  clearSession,
-  dispatch,
-  getAllWorkspaces,
-  getBrowseProductsStatus,
-  getCurrentWorkspaceId,
-  getLinkedWorkspaces,
-  getUser,
-  getUserData,
-  removeEvents,
-  selectWorkspace,
-  updateSearchActive,
-  updateSearchKey,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors, imageTitle } from '@zonofi/shared';
+import { Strings, ThemeContext, colors } from '@zonofi/shared';
 import React, {
+  MutableRefObject,
   useContext,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
-import {
-  TouchableOpacity,
-  Text,
-  View,
-  Image,
-  StyleSheet,
-  ScrollView,
-} from 'react-native';
+import { Text, View, StyleSheet, ScrollView, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
 import {
   ConfigSettingsHeader,
-  CustomAvatar,
-  PrincipalHeaderNew,
-  ProtectedTouchableOpacity,
   SalesSettingsHeader,
-  Tooltip,
   AppHeader,
 } from '@zonofi/seller-components';
-import { sideBar } from '../sidebar/sideBar';
 import { useNavigate } from 'react-router-dom';
-import {
-  useGetConnectedPOD,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
-import Icon from 'react-native-easy-icon';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { PrimarySideBar } from '../primary-sidebar/primary-sidebar';
 import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
+import Joyride, { Step } from 'react-joyride';
+import { Z_PNGS } from '@zonofi/seller-design-system';
+import {
+  dispatch,
+  getTourState,
+  getTourStateNew,
+  getWorkspace,
+  updateRunTour,
+  updateRunTourNew,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export interface BaseLayoutProps {
   component: any;
   header?: boolean;
   settingsHeader?: boolean;
   configSettingsHeader?: boolean;
+}
+
+export interface DtTourSidebarLeftRefs {
+  dt_home: MutableRefObject<any>;
+  dt_principals: MutableRefObject<any>;
+  dt_sales: MutableRefObject<any>;
+  dt_reports: MutableRefObject<any>;
+  dt_profile_settings: MutableRefObject<any>;
+}
+export interface DtTourSidebarRightRefs {
+  dt_principal_selection: MutableRefObject<any>;
 }
 
 const BaseLayout: React.FC<BaseLayoutProps> = ({
@@ -66,15 +56,53 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   configSettingsHeader,
 }) => {
   const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const navigate = useNavigate();
   const scrollViewRef = useRef<ScrollView>(null);
   const [showScrollArrow, setShowScrollArrow] = useState(false);
   const [scrolledToEnd, setScrolledToEnd] = useState(false);
   const loggedInUserType = useGetLoggedInUserType();
-
   const selectedSidebarKey = useGetSelectedSidebarKey();
+  const workspace = useAppSelector(getWorkspace);
 
-  const { theme } = currentTheme;
+  const tour1 = useRef(null);
+  const tour2 = useRef(null);
+  const tour3 = useRef(null);
+  const tour4 = useRef(null);
+  const tour5 = useRef(null);
+  const tour6 = useRef(null);
+  const tour7 = useRef(null);
+  const tour8 = useRef(null);
+
+  const renderTourToolTipContent = (title: string, description: string) => {
+    return (
+      <View style={{ flexDirection: 'column' }}>
+        <Text
+          style={{
+            fontFamily: theme.fontConfig.medium.fontFamily,
+            fontSize: 18,
+            paddingBottom: 15,
+            textAlign: 'left',
+          }}
+        >
+          {title}
+        </Text>
+        <Text
+          style={{
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            textAlign: 'left',
+          }}
+        >
+          {description}
+        </Text>
+      </View>
+    );
+  };
+  const runTourFromState = useAppSelector(getTourStateNew);
+
+  const [runTour, setRunTour] = useState(runTourFromState);
+  const [tourSteps, setTourSteps] = useState<Step[]>([]);
+
   function getWindowHeight() {
     return window.innerHeight;
   }
@@ -83,6 +111,163 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
     if (getWindowHeight() < 950 && loggedInUserType !== 'distributor') {
       setShowScrollArrow(true);
     }
+    setTourSteps([
+      {
+        target: 'body',
+        content: (
+          <View>
+            <Image
+              source={{ uri: Z_PNGS.TourIntro }}
+              style={{ width: 337, height: 171 }}
+            />
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                fontSize: 18,
+                paddingTop: 15,
+                textAlign: 'left',
+              }}
+            >
+              Welcome, {workspace?.spaceName}
+            </Text>
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                paddingTop: 15,
+                textAlign: 'left',
+              }}
+            >
+              {Strings.TOUR_INTRO_TITLE}
+            </Text>
+          </View>
+        ),
+        locale: {
+          skip: <strong aria-label="skip">Skip</strong>,
+          next: (
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              }}
+            >
+              Let's Go!
+            </Text>
+          ),
+        },
+        placement: 'center',
+        disableBeacon: true,
+      },
+      {
+        target: tour1.current,
+        content: renderTourToolTipContent('Home', Strings.DT_TOUR_INTRO_STEP_1),
+        placement: 'right-start',
+        locale: {
+          back: 'Previous',
+        },
+      },
+      {
+        target: tour2.current,
+        content: renderTourToolTipContent(
+          'Principals',
+          Strings.DT_TOUR_INTRO_STEP_2
+        ),
+        placement: 'right-start',
+        locale: {
+          back: 'Previous',
+        },
+      },
+      {
+        target: tour3.current,
+        content: renderTourToolTipContent(
+          'Sales',
+          Strings.DT_TOUR_INTRO_STEP_3
+        ),
+        placement: 'right-start',
+        locale: {
+          back: 'Previous',
+        },
+      },
+      {
+        target: tour4.current,
+        content: renderTourToolTipContent(
+          'Reports',
+          Strings.DT_TOUR_INTRO_STEP_4
+        ),
+        placement: 'right-start',
+        locale: {
+          back: 'Previous',
+        },
+      },
+      {
+        target: tour5.current,
+        content: renderTourToolTipContent(
+          'Profile Settings',
+          Strings.DT_TOUR_INTRO_STEP_5
+        ),
+        placement: 'right-start',
+        locale: {
+          back: 'Previous',
+        },
+      },
+      {
+        target: tour6.current,
+        content: renderTourToolTipContent(
+          'Principal Selection',
+          Strings.DT_TOUR_INTRO_STEP_6
+        ),
+        placement: 'right-start',
+        // locale: {
+        //   back: 'Previous',
+        // },
+        locale: {
+          last: (
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              }}
+            >
+              Done
+            </Text>
+          ),
+          back: 'Previous',
+        },
+      },
+      // {
+      //   target: tour7.current,
+      //   content: renderTourToolTipContent(
+      //     'Feeds',
+      //     Strings.DT_TOUR_INTRO_STEP_7
+      //   ),
+      //   placement: 'right-start',
+      //   locale: {
+      //     back: 'Previous',
+      //   },
+      // },
+      // {
+      //   target: tour8.current,
+      //   content: renderTourToolTipContent(
+      //     'Principal Card',
+      //     Strings.DT_TOUR_INTRO_STEP_8
+      //   ),
+      //   locale: {
+      //     last: (
+      //       <Text
+      //         style={{
+      //           fontFamily: theme.fontConfig.medium.fontFamily,
+      //           color: colors.white.color,
+      //         }}
+      //       >
+      //         Done
+      //       </Text>
+      //     ),
+      //     back: 'Previous',
+      //   },
+      //   floaterProps: {
+      //     placement: 'left-start',
+      //   },
+      // },
+    ]);
   }, []);
 
   return (
@@ -90,7 +275,16 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
       style={{ display: 'flex', flexDirection: 'row', flex: 1 }}
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
-      <PrimarySideBar />
+      <PrimarySideBar
+        leftSidebarTourRefs={{
+          dt_home: tour1,
+          dt_principals: tour2,
+          dt_sales: tour3,
+          dt_reports: tour4,
+          dt_profile_settings: tour5,
+        }}
+        rightSidebarTourRefs={{ dt_principal_selection: tour6 }}
+      />
 
       <View style={{ flex: 1 }}>
         {header && !configSettingsHeader && (
@@ -100,6 +294,28 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
         {configSettingsHeader && <ConfigSettingsHeader />}
         {component}
       </View>
+
+      {loggedInUserType === 'distributor' ? (
+        <Joyride
+          run={runTour && location.pathname === '/admin/home'}
+          steps={tourSteps}
+          continuous
+          disableScrolling
+          debug
+          showProgress
+          styles={{
+            options: {
+              zIndex: 9999999999,
+              primaryColor: '#22415A',
+            },
+          }}
+          callback={(data) => {
+            if (data.action === 'reset') {
+              dispatch(updateRunTourNew(false));
+            }
+          }}
+        />
+      ) : null}
     </LinearGradient>
   );
 };

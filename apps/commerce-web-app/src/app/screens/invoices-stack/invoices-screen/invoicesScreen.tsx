@@ -377,9 +377,9 @@ export const InvoicesScreen: React.FC = () => {
       >
         <Text
           style={{
-            fontSize: 24,
+            fontSize: 20,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-            fontFamily: theme.fontConfig.bold.fontFamily,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
         >
           Invoices

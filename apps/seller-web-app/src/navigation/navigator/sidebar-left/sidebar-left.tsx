@@ -22,14 +22,17 @@ import {
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { imageTitle, ThemeContext } from '@zonofi/shared';
 import { truncate } from 'fs/promises';
-import React, { useContext } from 'react';
+import React, { MutableRefObject, useContext } from 'react';
 import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
 import { sideBarLeft } from './sidebar-left-list/sidebar-left';
+import { DtTourSidebarLeftRefs } from '../base-layout/base-layout-new';
 
-type Props = {};
+interface SideBarLeftProps {
+  tourRefs: DtTourSidebarLeftRefs;
+}
 
 interface SideBarButtonProps {
   displayText: string;
@@ -38,6 +41,7 @@ interface SideBarButtonProps {
   key: any;
   path?: any;
   dynamicIconHighlightPaths?: any;
+  ref?: MutableRefObject<any>;
 }
 
 const WorkspaceList = () => {
@@ -87,7 +91,7 @@ const WorkspaceList = () => {
   );
 };
 
-const SideBarLeft = (props: Props) => {
+const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
   const { theme } = useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
@@ -98,7 +102,7 @@ const SideBarLeft = (props: Props) => {
   const selectedSideBarKey = useGetSelectedSidebarKey();
 
   const renderAppSideBar = () => {
-    const sideBarList = sideBarLeft(loggedInUser);
+    const sideBarList = sideBarLeft(loggedInUser, tourRefs);
 
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable) {
@@ -116,6 +120,7 @@ const SideBarLeft = (props: Props) => {
       key,
       path,
       dynamicIconHighlightPaths,
+      ref,
     }: SideBarButtonProps) => {
       let isHighlighted = false;
       //@ts-ignore
@@ -170,7 +175,7 @@ const SideBarLeft = (props: Props) => {
               { borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
             ]}
           >
-            <View style={{ alignItems: 'center' }}>
+            <View style={{ alignItems: 'center' }} ref={ref}>
               <Image
                 source={{ uri: icon }}
                 style={{
@@ -236,6 +241,7 @@ const SideBarLeft = (props: Props) => {
               key: prop.key,
               path: prop.path,
               dynamicIconHighlightPaths: prop.dynamicIconHighlightPaths,
+              ref: prop.tourRef,
             })}
             // permissions={prop.permissions}
           ></ProtectedTouchableOpacity>

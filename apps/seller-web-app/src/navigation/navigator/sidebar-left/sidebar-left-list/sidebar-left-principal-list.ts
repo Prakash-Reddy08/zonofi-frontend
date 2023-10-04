@@ -6,6 +6,7 @@ import {
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
+import { MutableRefObject } from 'react';
 
 interface SidebarItem {
   displayText: string;
@@ -14,6 +15,7 @@ interface SidebarItem {
   key: CustomerLeftSidebarKeys;
   path?: any;
   dynamicIconHighlightPaths?: any[]; // Adjust the type of 'iconHighlightPaths' accordingly
+  ref?: MutableRefObject<any>;
 }
 
 export const sidebarLeftPrincipalList: SidebarItem[] = [
@@ -40,7 +42,6 @@ export const sidebarLeftPrincipalList: SidebarItem[] = [
     iconHighlightPaths: [ALL_ROUTES.REPORTS_PAGE.path],
     key: 'reports',
     path: ALL_ROUTES.REPORTS_PAGE.path,
-
   },
   {
     displayText: 'Settings',

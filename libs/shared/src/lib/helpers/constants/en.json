@@ -732,5 +732,14 @@
   "AGREE_T_AND_C": "By clicking on “I Accept”, you agree to our ",
   "VERIFY_AND_AGREE": "By clicking on “Verify”, you agree to our ",
   "YOU_ARE_NOW_CONNECTED": "Your are now Connected",
-  "CONNECTED_SUCCESSFULLY": "We have successfully connected to X and now you can browse and order for your store."
+  "CONNECTED_SUCCESSFULLY": "We have successfully connected to X and now you can browse and order for your store.",
+  "DT_TOUR_INTRO_TITLE": "",
+  "DT_TOUR_INTRO_STEP_1": "Home page serves as the landing page, providing access to a wide range of features that can be customised to meet your specific business needs.",
+  "DT_TOUR_INTRO_STEP_2": "Access your principal specific modules from this section.",
+  "DT_TOUR_INTRO_STEP_3": "Payments Module & Sales Reports can be accessed from Sales section.",
+  "DT_TOUR_INTRO_STEP_4": "A quick access to the graphical representation of data in the form of reports such as OTIF, Stock & Sales etc.,",
+  "DT_TOUR_INTRO_STEP_5": "Manage your platform settings such as Teams Creation, Notifications etc., from this section.",
+  "DT_TOUR_INTRO_STEP_6": "Manage your multiple principals in single platform. Simply choose your principal from the dropdown menu and get started.",
+  "DT_TOUR_INTRO_STEP_7": "Your dynamic information hub keep you updated and informed about your real time distribution business activities.",
+  "DT_TOUR_INTRO_STEP_8": "A quick preview and actionable card with Principal related details."
 }
