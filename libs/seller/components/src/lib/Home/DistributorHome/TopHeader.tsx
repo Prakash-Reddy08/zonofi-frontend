@@ -144,6 +144,7 @@ export const TopHeader: React.FC<Props> = ({ scrollPosition }) => {
                 height: 24,
                 width: 24,
               }}
+              nativeID='dt-tour-feed'
             />
           </TouchableOpacity>
           <LogoutMenu showBorder={scrollValue === 0} />

@@ -219,7 +219,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       if (location?.state?.from) {
         navigateToFunc(location?.state?.from);
       } else {
-        navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
+        navigateToFunc(ALL_ROUTES.HOME_PAGE.path, { state: { runTour: true } });
       }
     }
   }, [isAuthenticated]);

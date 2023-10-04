@@ -304,7 +304,7 @@ export const CfaOrderScreen: React.FC = () => {
         <Text
           style={{
             ...theme.fontConfig.bold,
-            fontSize: 24,
+            fontSize: 20,
             color: theme.text.primary,
           }}
         >

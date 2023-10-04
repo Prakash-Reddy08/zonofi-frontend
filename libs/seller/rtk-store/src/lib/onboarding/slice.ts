@@ -11,7 +11,6 @@ export interface OnboardingState {
   location: string[];
   userCreationValid: boolean;
   userCreationFormValues: FormValue[];
-  runTourNew?: boolean;
 }
 
 export const initialOnboardingState: OnboardingState = {
@@ -20,7 +19,6 @@ export const initialOnboardingState: OnboardingState = {
   location: [],
   userCreationValid: false,
   userCreationFormValues: [],
-  runTourNew: true,
 };
 
 export const onboardingSlice = createSlice({
@@ -42,9 +40,6 @@ export const onboardingSlice = createSlice({
     updateUserCreationFormValues(state, action: PayloadAction<FormValue[]>) {
       state.userCreationFormValues = action.payload;
     },
-    updateRunTourNew(state, action: PayloadAction<boolean>) {
-      state.runTourNew = action.payload;
-    },
   },
 });
 
@@ -56,7 +51,6 @@ export const {
   updateLocation,
   updateUserCreationValid,
   updateUserCreationFormValues,
-  updateRunTourNew
 } = onboardingSlice.actions;
 
 export const getOnboardingSliceState = (
@@ -86,9 +80,4 @@ export const getUserCreationValid = createSelector(
 export const getUserCreationFormValues = createSelector(
   getOnboardingSliceState,
   (state) => state.userCreationFormValues
-);
-
-export const getTourStateNew = createSelector(
-  getOnboardingSliceState,
-  (state) => state?.runTourNew
 );

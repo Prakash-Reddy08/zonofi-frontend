@@ -4,6 +4,7 @@ import React, {
   MutableRefObject,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -15,7 +16,7 @@ import {
   SalesSettingsHeader,
   AppHeader,
 } from '@zonofi/seller-components';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { PrimarySideBar } from '../primary-sidebar/primary-sidebar';
 import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
@@ -23,11 +24,7 @@ import Joyride, { Step } from 'react-joyride';
 import { Z_PNGS } from '@zonofi/seller-design-system';
 import {
   dispatch,
-  getTourState,
-  getTourStateNew,
   getWorkspace,
-  updateRunTour,
-  updateRunTourNew,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -65,14 +62,18 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   const selectedSidebarKey = useGetSelectedSidebarKey();
   const workspace = useAppSelector(getWorkspace);
 
+  const location = useLocation();
+  const runTour = useMemo(() => {
+    return location?.state?.runTour ?? false;
+  }, []);
+  const [tourSteps, setTourSteps] = useState<Step[]>([]);
+
   const tour1 = useRef(null);
   const tour2 = useRef(null);
   const tour3 = useRef(null);
   const tour4 = useRef(null);
   const tour5 = useRef(null);
   const tour6 = useRef(null);
-  const tour7 = useRef(null);
-  const tour8 = useRef(null);
 
   const renderTourToolTipContent = (title: string, description: string) => {
     return (
@@ -98,10 +99,6 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
       </View>
     );
   };
-  const runTourFromState = useAppSelector(getTourStateNew);
-
-  const [runTour, setRunTour] = useState(runTourFromState);
-  const [tourSteps, setTourSteps] = useState<Step[]>([]);
 
   function getWindowHeight() {
     return window.innerHeight;
@@ -216,9 +213,28 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
           Strings.DT_TOUR_INTRO_STEP_6
         ),
         placement: 'right-start',
-        // locale: {
-        //   back: 'Previous',
-        // },
+        locale: {
+          back: 'Previous',
+        },
+      },
+      {
+        target: '#dt-tour-feed',
+        content: renderTourToolTipContent(
+          'Feeds',
+          Strings.DT_TOUR_INTRO_STEP_7
+        ),
+        placement: 'bottom-end',
+        locale: {
+          back: 'Previous',
+        },
+      },
+      {
+        target: '#dt-tour-principal-card',
+        content: renderTourToolTipContent(
+          'Principal Card',
+          Strings.DT_TOUR_INTRO_STEP_8
+        ),
+        placement: 'right-start',
         locale: {
           last: (
             <Text
@@ -233,40 +249,6 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
           back: 'Previous',
         },
       },
-      // {
-      //   target: tour7.current,
-      //   content: renderTourToolTipContent(
-      //     'Feeds',
-      //     Strings.DT_TOUR_INTRO_STEP_7
-      //   ),
-      //   placement: 'right-start',
-      //   locale: {
-      //     back: 'Previous',
-      //   },
-      // },
-      // {
-      //   target: tour8.current,
-      //   content: renderTourToolTipContent(
-      //     'Principal Card',
-      //     Strings.DT_TOUR_INTRO_STEP_8
-      //   ),
-      //   locale: {
-      //     last: (
-      //       <Text
-      //         style={{
-      //           fontFamily: theme.fontConfig.medium.fontFamily,
-      //           color: colors.white.color,
-      //         }}
-      //       >
-      //         Done
-      //       </Text>
-      //     ),
-      //     back: 'Previous',
-      //   },
-      //   floaterProps: {
-      //     placement: 'left-start',
-      //   },
-      // },
     ]);
   }, []);
 
@@ -309,11 +291,11 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
               primaryColor: '#22415A',
             },
           }}
-          callback={(data) => {
-            if (data.action === 'reset') {
-              dispatch(updateRunTourNew(false));
-            }
-          }}
+          // callback={(data) => {
+          //   if (data.action === 'reset') {
+          //     dispatch(updateRunTour(false));
+          //   }
+          // }}
         />
       ) : null}
     </LinearGradient>
