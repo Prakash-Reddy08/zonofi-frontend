@@ -538,6 +538,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(customersList ?? []) ?? []}
+        wrapperClassName="fixActionColumn"
       />
       {inviteSuccessModal && renderModal()}
       {editGroupModal && renderAddTeamModal()}

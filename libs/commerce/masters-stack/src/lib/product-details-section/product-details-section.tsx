@@ -18,19 +18,17 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
   const { theme } = currentTheme;
   return (
     <View>
-      <View>
-        <Text
-          style={[
-            styles.heading,
-            {
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              color: theme.text.primary,
-            },
-          ]}
-        >
-          {heading}
-        </Text>
-      </View>
+      <Text
+        style={[
+          styles.heading,
+          {
+            fontFamily: theme.fontConfig.bold.fontFamily,
+            color: theme.text.primary,
+          },
+        ]}
+      >
+        {heading}
+      </Text>
       {value}
       {divider && (
         <Divider
@@ -48,6 +46,7 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
 const styles = StyleSheet.create({
   heading: {
     fontSize: 16,
+    paddingLeft: 10
   },
 });
 

@@ -152,20 +152,22 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
     ) {
       const data = submitResponse?.data?.products[0]?.productVariants[0];
       setProductDetails({
-        title: data?.name ?? '-',
-        shortTitle: data?.shortName ?? '-',
-        description: data?.shortDescription ?? '-',
-        sku: data?.sku ?? '-',
-        hsn: data?.hsnCode ?? '-',
+        title: data?.name !== '' ? data?.name : '-',
+        shortTitle: data?.shortName !== '' ? data?.shortName : '-',
+        description:
+          data?.shortDescription !== '' ? data?.shortDescription : '-',
+        sku: data?.sku !== '' ? data?.sku : '-',
+        hsn: data?.hsnCode !== '' ? data?.hsnCode : '-',
         price: (data?.price / 100).toFixed(2) ?? '-',
         // msrp: 0,
         sortOrder: data?.sortOrder ?? 0,
         minOrderQty: data?.minOrderQty ?? 0,
         maxOrderQty: data?.maxOrderQty ?? 0,
         qtyMultiplier: data?.qtyMultiplier ?? 0,
-        warranty: data?.warrentyInformation ?? '-',
-        condition: data?.condition ?? '-',
-        baseUom: data?.baseUom ?? '-',
+        warranty:
+          data?.warrentyInformation !== '' ? data?.warrentyInformation : '-',
+        condition: data?.condition !== '' ? data?.condition : '-',
+        baseUom: data?.baseUom !== '' ? data?.baseUom : '-',
         packSize: data?.packSize ?? 0,
         grossWeight: data?.grossWeight ?? 0,
         netWeight: data?.netWeight ?? 0,
@@ -173,12 +175,12 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         taxCategory: data?.taxCategory?.id ?? 0,
         taxCategoryName: data?.taxCategory?.name ?? '-',
         facets: data?.facets ?? [],
-        division: data?.division ?? [],
+        division: data?.division?.length !== 0 ? data?.division : [],
         collections: data?.collections ?? [],
         cfa: data?.cfas ?? [],
         MRP: (data?.MRP / 100).toFixed(2) ?? '-',
         packingInfo: data?.packingInfo ?? '-',
-        upc: data?.upcCode ?? '-',
+        upc: data?.upcCode !== '' ? data?.upcCode : '-',
         PTR: data?.PTR ?? 0,
         stock: data?.stock,
         ZINS: data?.ZINS,
@@ -239,12 +241,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         />
       ),
       tabView: (
-        <View style={{ marginTop: '2%' }}>
-          <ProductOtherDetails
-            productDetails={productDetails}
-            enableIcon={enableIcon}
-          />
-        </View>
+        <ProductOtherDetails
+          productDetails={productDetails}
+          enableIcon={enableIcon}
+        />
       ),
     },
     {
@@ -278,6 +278,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           backgroundColor: theme.drawer.background,
           width: '35%',
           zIndex: 999999,
+          display: 'flex',
+          flexDirection: 'column',
         }}
         overlayOpacity={0.2}
       >
@@ -286,47 +288,44 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
-          <View style={{ flex: 1, justifyContent: 'space-between' }}>
+          <>
             <View
               style={[
-                styles.flex,
-                { backgroundColor: theme.drawer.header, height: '5%' },
-              ]}
-            >
-              <View
-                style={{
-                  display: 'flex',
+                {
+                  backgroundColor: theme.drawer.header,
                   flexDirection: 'row',
                   justifyContent: 'space-between',
                   paddingHorizontal: 20,
                   paddingTop: 10,
-                }}
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    fontSize: 20,
+                  },
+                ]}
               >
-                <Text
-                  style={[
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.bold.fontFamily,
-                      fontSize: 22,
-                    },
-                  ]}
-                >
-                  {`${productDetails?.sku} - SKU Code`}
-                </Text>
-                {isHovered ? (
-                  <img
-                    src={SVGS.HoverActive}
-                    onMouseLeave={handlePressOut}
-                    onClick={() => closeDrawer()}
-                  />
-                ) : (
-                  <img
-                    src={SVGS.Default}
-                    onMouseEnter={handlePressIn}
-                    onClick={() => closeDrawer()}
-                  />
-                )}
-              </View>
+                {`${productDetails?.sku} - SKU Code`}
+              </Text>
+              {isHovered ? (
+                <img
+                  src={SVGS.HoverActive}
+                  onMouseLeave={handlePressOut}
+                  onClick={() => closeDrawer()}
+                  style={{ cursor: 'pointer' }}
+                />
+              ) : (
+                <img
+                  src={SVGS.Default}
+                  onMouseEnter={handlePressIn}
+                  onClick={() => closeDrawer()}
+                  style={{ cursor: 'pointer' }}
+                />
+              )}
             </View>
             <TabNavigator
               TabList={salesView ? tabs : tabs.slice(0, 2)}
@@ -337,7 +336,16 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
               submitResponse.data &&
               selectedTab !== 2 &&
               (productInACart === 0 ? (
-                <View style={{ paddingHorizontal: 20 }}>
+                // rgb(1 1 1 / 14%) 0px -6px 6px 0px
+                <View
+                  style={{
+                    paddingHorizontal: 20,
+                    shadowColor: '#000000',
+                    shadowOffset: { height: -6, width: 0 },
+                    shadowOpacity: 0.1,
+                    shadowRadius: 6,
+                  }}
+                >
                   <Button
                     onPress={onSubmit}
                     variant="gradient"
@@ -368,6 +376,10 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     flexDirection: 'row',
+                    shadowColor: '#000000',
+                    shadowOffset: { height: -6, width: 0 },
+                    shadowOpacity: 0.1,
+                    shadowRadius: 6,
                     borderTopWidth: 1,
                     borderStyle: 'solid',
                     borderColor: theme.enableEdit
@@ -398,7 +410,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                   </View>
                 </View>
               ))}
-          </View>
+          </>
         )}
       </Drawer>
     </Modal>
