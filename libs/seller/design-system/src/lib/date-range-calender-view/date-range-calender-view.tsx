@@ -43,7 +43,7 @@ export const CalendarComponent: React.FC<Props> = ({
           >
             <Image
               source={{ uri: Z_SVGS.Calender }}
-              style={{ height: 32, width: 32 }}
+              style={{ height: 30, width: 30 }}
             />
           </View>
         }
