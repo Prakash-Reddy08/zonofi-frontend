@@ -107,6 +107,8 @@ export const ALL_ROUTES: any = {
   WORKSPACE_SETTINGS: {path: '/admin/workspace-config', permissions : []},
   DIVISION_CONFIGURATION_SETTINGS: {path: '/admin/division-config',  permissions : []},
   CUSTOMER_GROUP_SETTINGS: {path: '/admin/customer-group-config', permissions : []},
+
+  CFA_SETTINGS: {path: '/admin/cfa', permissions: []},
   
   DAYBOOK_BASE_ROUTE: { path: 'daybook', permissions: [] },
   DAYBOOK_DETAILS: { path: 'details', permissions: [] },
@@ -182,6 +184,7 @@ export const ALL_ROUTES: any = {
     permissions: ['order_read'],
   },
   INVOICES_LIST_CFA: '/admin/invoices',
+
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -306,6 +309,9 @@ export const PERMISSIONS_LIST = {
   },
   DIVISIONS_LIST: {
     permissions: ['division_read'],
+  },
+  CFA_LIST: {
+    permissions: ['cfa_read'],
   },
   INVOICES_LIST: {
     permissions: ['invoice_read'],
