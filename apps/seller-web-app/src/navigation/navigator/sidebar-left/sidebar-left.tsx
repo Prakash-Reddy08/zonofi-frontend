@@ -209,7 +209,8 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
                 <View
                   style={{
                     marginTop: displayText === '' ? 8 : 0,
-                  }}
+                    marginBottom: displayText === '' ? 3 : 0,
+                   }}
                 >
                   <Image
                     source={{
