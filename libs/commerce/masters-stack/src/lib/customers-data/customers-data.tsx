@@ -608,6 +608,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               borderWidth: 1,
               borderRadius: 8,
               padding: 10,
+              minWidth: 400
             },
           ]}
         >
