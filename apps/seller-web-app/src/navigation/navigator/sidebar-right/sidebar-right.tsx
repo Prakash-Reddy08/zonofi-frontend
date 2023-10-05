@@ -21,10 +21,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { SvgUri } from 'react-native-svg';
 import { Hoverable } from 'react-native-web-hover';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
-
-  useGetSelectedSidebarKey,
-} from '../helpers/get-selected-sidebar-key';
+import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
 import { sideBarLeft } from '../sidebar-left/sidebar-left-list/sidebar-left';
 import PrincipalSelectionDropDownButton from './sidebar-right-map/principal-selection-deopdown-button/principal-selection-dropdown-button';
 import { SidebarRightItem } from './sidebar-right-map/sidebar-right-customer-map';
@@ -68,7 +65,14 @@ const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     const obj = sidebarRightMap(loggedInUser);
 
     const settings = getFilteredSideBarKey(obj?.settings);
-    const filteredObj = { ...obj, settings };
+    const sales =
+      loggedInUser === 'cfa'
+        ? obj?.sales?.filter(
+            (x) =>
+              x.displayText !== 'CFA' && x.displayText !== 'Config Settings'
+          )
+        : obj?.sales;
+    const filteredObj = { ...obj, sales, settings };
 
     const sideBarList = filteredObj[selectedSidebarKey];
     const handleSideBarEntityClick = (prop) => {
@@ -99,12 +103,12 @@ const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       }
 
       if (displayText === 'Config Settings') {
-        const isIncludes = [ 
+        const isIncludes = [
           ALL_ROUTES.CUSTOMER_SETTINGS.path,
           ALL_ROUTES.WORKSPACE_SETTINGS.path,
           ALL_ROUTES.DIVISION_CONFIGURATION_SETTINGS.path,
-          ALL_ROUTES.CUSTOMER_GROUP_SETTINGS.path
-        ].includes(currentPath)
+          ALL_ROUTES.CUSTOMER_GROUP_SETTINGS.path,
+        ].includes(currentPath);
         if (isIncludes) {
           isHighlighted = true;
         }
@@ -148,7 +152,7 @@ const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                   svg={icon}
                 />
                 <Text
-                  style={{  
+                  style={{
                     color: isHighlighted
                       ? colors.royalOrange.color
                       : theme.opacity.primary,
