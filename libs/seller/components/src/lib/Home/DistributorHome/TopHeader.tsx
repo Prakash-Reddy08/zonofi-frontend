@@ -13,12 +13,14 @@ import {
   updateHomePageLastRefreshedDateTime,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { FeedDrawer } from './FeedDrawer';
+import { FeedDrawer } from '../../Feeds/FeedDrawer';
 import moment from 'moment';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { SVGS } from '../../Assets';
 import { LogoutMenu } from './LogoutMenu';
 import _ from 'lodash';
+import { HelpMenu } from '../../HelpMenu';
+import { FeedsButton } from '../../Feeds';
 
 interface Props {
   scrollPosition: Animated.Value;
@@ -78,8 +80,8 @@ export const TopHeader: React.FC<Props> = ({ scrollPosition }) => {
     <Animated.View
       style={{
         height: animatedStyles.headerHeight,
-        paddingTop: 8,
-        paddingBottom: 2,
+        marginTop: 8,
+        marginBottom: 2,
       }}
     >
       <Animated.View
@@ -87,6 +89,7 @@ export const TopHeader: React.FC<Props> = ({ scrollPosition }) => {
           styles.flexRow,
           styles.justifyBetween,
           styles.width100Percent,
+          scrollValue !== 0 && styles.shadow,
           {
             alignItems: 'center',
             backgroundColor: animatedStyles.backgroundColor,
@@ -121,35 +124,11 @@ export const TopHeader: React.FC<Props> = ({ scrollPosition }) => {
             </Animated.Text>
           )}
         </View>
-        <View style={[styles.flexRow, styles.gap10]}>
-          <TouchableOpacity
-            style={scrollValue === 0 && styles.bellIcon}
-            disabled={true}
-          >
-            <Image
-              source={{ uri: Z_SVGS.Help }}
-              style={{
-                height: 24,
-                width: 24,
-              }}
-            />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={scrollValue === 0 && styles.bellIcon}
-            onPress={onOpenFeed}
-          >
-            <Image
-              source={{ uri: SVGS.Notification }}
-              style={{
-                height: 24,
-                width: 24,
-              }}
-              nativeID='dt-tour-feed'
-            />
-          </TouchableOpacity>
+        <View style={[styles.flexRow, styles.gap10, { alignItems: 'center' }]}>
+          <HelpMenu showBorder={scrollValue === 0} />
+          <FeedsButton showBorder={scrollValue === 0} nativeId="dt-tour-feed" />
           <LogoutMenu showBorder={scrollValue === 0} />
         </View>
-        <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)} />
       </Animated.View>
     </Animated.View>
   );
@@ -178,5 +157,15 @@ const styles = StyleSheet.create({
     borderColor: colors.lightGrey.secondColor,
     borderWidth: 1,
     borderRadius: 8,
+  },
+  shadow: {
+    elevation: 3,
+    shadowColor: '#00000029',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
   },
 });

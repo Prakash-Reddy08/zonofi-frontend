@@ -99,7 +99,7 @@ export const InvoiceSummaryCardGroup: React.FC<InvoiceSummaryCardGroupProps> = (
           fontWeight: 'bold',
         }}
       >
-        {currencyFormat.format(Number(amount) ?? 0)}
+        {currencyFormat.format(Number(amount) ?? 0).replace('₹', '₹ ')}
       </Text>
     </View>
   );

@@ -23,8 +23,8 @@ import {
   useLazyGetEventsQuery,
 } from '@zonofi/seller-rtk-store';
 import _, { isEmpty } from 'lodash';
-import { TimelineItem } from '../TimeLine';
-import { SVGS } from '../../Assets';
+import { TimelineItem } from '../Home/TimeLine';
+import { SVGS } from '../Assets';
 
 interface FeedDrawer {
   open: boolean;

@@ -114,6 +114,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     divisionIds: string[];
     statusFilter: string;
     collectionIds: string[];
+    cfaIds: string[];
   }) => {
     const checkNewFilters =
       filter?.inventoryFilter === '' && filter?.stockFilter === '';
@@ -129,6 +130,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         body: {
           includeFacets: true,
           includeDivisions: true,
+          includeCfas: true,
           skuCode: skuCode,
           sortDirection: sortDirection,
           sortBy: sortBy,
@@ -149,12 +151,15 @@ export const SearchAndAddProductsScreen: React.FC = () => {
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedDivisions: any[] = [];
+      let selectedCFAs: any[] = [];
       let selectedStatus: any;
       let selectedCollections: any;
       let selectedInventories: any[] = [];
       let selectedStocks: any[] = [];
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
       const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
+      const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
+
       const findCollections = selectedFilters.find((x) => x[0] === 'Category');
       const findInventories = selectedFilters.find(
         (x) => x[0] === 'CFA Inventory'
@@ -169,6 +174,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         ? findInventories[1]
         : [];
       selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
+      selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
 
       selectedFilters
         .filter(
@@ -200,6 +206,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         divisionIds: selectedDivisions
           .filter((x) => x.selected)
           .map((x) => x.id),
+        cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
         collectionIds: finalCollections,
       };
       getData(filterResult);
@@ -208,6 +215,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         inventoryFilter: '',
         stockFilter: '',
         divisionIds: [],
+        cfaIds: [],
         statusFilter: '',
         collectionIds: [],
       });
@@ -458,6 +466,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
                 ListInputItemOptions.activeStatus,
                 ListInputItemOptions.cfaInventory,
                 ListInputItemOptions.stockLevel,
+                ListInputItemOptions.cfa,
               ],
             }}
             search={{
