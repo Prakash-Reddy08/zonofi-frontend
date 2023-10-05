@@ -34,8 +34,7 @@ export default (props) => {
   const deleteRef = useRef();
   const [actionType, setActionType] = useState<ActionType>();
   const [profileModal, setProfileModal] = useState(false);
-  const {setIsSaveActive, setContentType, userData} =
-    props;
+  const { setIsSaveActive, setContentType, userData } = props;
   const theme2 = useTheme() as any;
   const { fonts } = theme2;
   const [getProfile, profileResponse] = useLazyGetDocumentsQuery();
@@ -88,7 +87,7 @@ export default (props) => {
         RemoveFromS3(x?.url);
       });
     }
-    setOpenWarningModal(false)
+    setOpenWarningModal(false);
   };
 
   const renderWarningMessage = (
@@ -105,7 +104,6 @@ export default (props) => {
       arrow={false}
       position={['bottom left']}
       open={profileModal}
-      boxShadow="noone"
       onOpen={() => {
         props?.setModal(true);
         setProfileModal(true);
@@ -181,7 +179,7 @@ export default (props) => {
                 setOpenWarningModal(true);
                 setWarningMessage('Are you sure, want to change profile');
               } else {
-                pickImage()
+                pickImage();
               }
               if (!isWeb()) {
                 setIsActionSheet(true);
@@ -232,7 +230,7 @@ export default (props) => {
       type: media[0]?.mime,
     };
     await UploadToS3(presignedUrl, { ...mediaItem }, onUploadProgress);
-    setOpenWarningModal(false)
+    setOpenWarningModal(false);
   };
 
   return (
@@ -345,10 +343,7 @@ export default (props) => {
         warningText={actionType === ActionType.UPDATE ? '' : undefined}
         warningMessage={renderWarningMessage}
         buttonText={
-          actionType === ActionType.DELETE
-            ? 'delete'
-            : 'change profile'
-
+          actionType === ActionType.DELETE ? 'delete' : 'change profile'
         }
         onClose={() => setOpenWarningModal(false)}
         deleteHandler={() => {
