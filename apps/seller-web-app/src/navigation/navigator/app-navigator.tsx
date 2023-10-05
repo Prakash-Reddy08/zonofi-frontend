@@ -150,11 +150,11 @@ const AppNavigator: React.FC = () => {
     if (token && !_.isEmpty(token)) {
       console.log(token, 'token is dispatching');
 
-      dispatch(
-        userApi.endpoints.getUserPermissions.initiate({
-          roleSlugs: userRoles || [],
-        })
-      );
+      // dispatch(
+      //   userApi.endpoints.getUserPermissions.initiate({
+      //     roleSlugs: userRoles || [],
+      //   })
+      // );
       // dispatch(getUserPermissions({ roleSlugs: userRoles || [] }));
     }
   }, [token, userRoles]);

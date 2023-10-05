@@ -3,7 +3,7 @@ import { cfaSideBarList } from './cfaSideBarList';
 import { customerSideBarList } from './customerSideBarList';
 import { principalSideBarList } from './principalSideBarList';
 import { supportSidebarList } from './supportSideBarList';
-import { superAdminSideBarList } from './superAdminSideBarList';
+// import { superAdminSideBarList } from './superAdminSideBarList';
 
 export const sideBar = (
   loggedInUser: loggedInUserType,
@@ -14,7 +14,8 @@ export const sideBar = (
     distributor: customerSideBarList(connectedPOD),
     principal: principalSideBarList,
     support: supportSidebarList,
-    "super-admin": superAdminSideBarList,
+    'super-admin': null,
+    // "super-admin": superAdminSideBarList,
   };
   return sidebarMap[loggedInUser];
 };

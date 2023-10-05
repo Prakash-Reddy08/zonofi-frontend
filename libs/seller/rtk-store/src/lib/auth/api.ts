@@ -36,6 +36,33 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    getMappedWorkspacesForSupportUser: build.mutation<any, any>({
+      query(arg) {
+        return {
+          url: `admin/user/${arg.supportUserId}`,
+          method: 'GET',
+        };
+      },
+      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      //   queryFulfilled
+      //     .then((response) => {
+      //       console.log('this is verify otp response', response);
+      //       if (response?.data?.role === 'support') {
+      //         dispatch(
+      //           userApi.endpoints.getMappedWorkspacesForSupportUser.initiate({
+      //             supportUserId: response?.data?.id,
+      //           })
+      //         );
+      //       }
+
+      //       !_.isEmpty(response?.data?.workspaceRoles) &&
+      //         dispatch(updateUserRoles(response?.data?.workspaceRoles));
+      //     })
+      //     .catch((x) => {
+      //       console.error(x);
+      //     });
+      // },
+    }),
     verifyOTP: build.mutation<User, VerifyOTPRequest>({
       query: (VerifyOTPRequest) => {
         dispatch(updateOtpValue(VerifyOTPRequest));
@@ -48,7 +75,23 @@ export const userApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
-            response?.data?.workspaceRoles &&
+            console.log('this is verify otp response', response);
+            if (response?.data?.role === 'support') {
+              dispatch(
+                userApi.endpoints.getMappedWorkspacesForSupportUser.initiate({
+                  supportUserId: response?.data?.id,
+                })
+              );
+            }
+            if (response?.data?.role !== 'support') {
+              dispatch(
+                userApi.endpoints.getUserPermissions.initiate({
+                  roleSlugs: response?.data?.workspaceRoles || [],
+                })
+              );
+            }
+
+            !_.isEmpty(response?.data?.workspaceRoles) &&
               dispatch(updateUserRoles(response?.data?.workspaceRoles));
           })
           .catch((x) => {
@@ -195,4 +238,5 @@ export const {
   useLazyUserSubscriptionQuery,
   useGetUserPermissionsMutation,
   useSubscribeAppMutation,
+  useGetMappedWorkspacesForSupportUserMutation,
 } = userApi;

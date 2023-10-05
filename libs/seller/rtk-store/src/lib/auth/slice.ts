@@ -7,6 +7,7 @@ import {
   UserTokens,
   User,
   UserPermissionsResponse,
+  MappedWorskpaceForSupportResponse,
 } from './model';
 import { RootState } from '../root';
 import { CreateUserResponse } from '../onboarding';
@@ -27,6 +28,7 @@ export interface UserAuthState {
   userPermissions: string[];
   userRoles: string[];
   otpPayloadValue: any;
+  mappingDataForSupportUser: MappedWorskpaceForSupportResponse;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -51,6 +53,17 @@ export const initialUserAuthState: UserAuthState = {
   userPermissions: [],
   userRoles: [],
   otpPayloadValue: {}, // for accept invite cfa case
+  mappingDataForSupportUser: {
+    id: '',
+    firstName: '',
+    lastName: null,
+    email: '',
+    mobile: '',
+    role: '',
+    workspaceRoles: [],
+    statusCode: 0,
+    responseStatus: '',
+  },
 };
 
 export const userSlice = createSlice({
@@ -128,6 +141,9 @@ export const userSlice = createSlice({
         item?.permissions?.map((permission) => permission.slug)
       );
     },
+    updateMappingDataForSupportUser(state, action: any) {
+      state.mappingDataForSupportUser = action?.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -168,6 +184,12 @@ export const userSlice = createSlice({
         userSlice.caseReducers.updateUserPermissions(state, action);
       }
     );
+    builder.addMatcher(
+      userApi.endpoints.getMappedWorkspacesForSupportUser.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.updateMappingDataForSupportUser(state, action);
+      }
+    );
   },
 });
 
@@ -188,6 +210,7 @@ export const {
   updateIsInvite,
   updateUserRoles,
   updateOtpValue,
+  updateUserPermissions,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -237,4 +260,9 @@ export const getUserRoles = createSelector(
 export const getOtpPayloadValue = createSelector(
   getUserAuthState,
   (state) => state.otpPayloadValue
+);
+
+export const getMappingDataForSupportUser = createSelector(
+  getUserAuthState,
+  (state) => state.mappingDataForSupportUser
 );

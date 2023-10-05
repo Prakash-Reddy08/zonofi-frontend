@@ -1,5 +1,13 @@
 import _ from 'lodash';
 
+export const SUPPORT_USER_ROUTES: any = {
+  CUSTOMERS_LIST: '/support/customers',
+};
+
+export const SUPER_ADMIN_ROUTES: any = {
+  ROLES_LIST: '/admin/roles',
+};
+
 export type allRoutesType = {
   [key: string]: { path: string; permissions: Array<permissions> };
 };
@@ -334,12 +342,4 @@ export const getZonoMoneyRoute = (r1: string, r2?: string) => {
     return path;
   }
   return '';
-};
-
-export const SUPPORT_USER_ROUTES = {
-  CUSTOMERS_LIST: '/support/customers',
-};
-
-export const SUPER_ADMIN_ROUTES = {
-  ROLES_LIST: '/admin/roles',
 };

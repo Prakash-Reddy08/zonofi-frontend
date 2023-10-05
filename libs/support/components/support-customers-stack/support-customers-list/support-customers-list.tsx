@@ -1,4 +1,4 @@
-import { AllInclusiveTable, colors } from '@zonofi/shared';
+import { AllInclusiveTable, ALL_ROUTES, colors } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { dummyData } from './dummyData';
 import { default as pic1 } from './company-images/1.png';
@@ -8,12 +8,16 @@ import { default as pic4 } from './company-images/4.png';
 import Icon from 'react-native-easy-icon';
 import {
   clearSession,
+  getMappingDataForSupportUser,
+  MappedWorskpaceForSupportResponse,
   updateSelectedPrincipal,
+  useAppSelector,
   useLazyGetWorkspaceQuery,
   useLoginOnBehalfMutation,
 } from '@zonofi/seller-rtk-store';
 import { dispatch } from 'd3';
 import { LoginOnBehalfModal } from '../../login-on-behalf-modal-stack';
+import { Navigate, useNavigate } from 'react-router-dom';
 const dummyImageData = [pic1, pic2, pic3, pic4];
 interface CustomerListProps {
   columns: any;
@@ -25,6 +29,8 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
   const [onLoginOnBehalf, onLoginOnBehalfResponse] = useLoginOnBehalfMutation();
   const [fetchWorkspaces, workspaceResponse] = useLazyGetWorkspaceQuery();
   const [modalOpen, setModalOpen] = useState(false);
+  const mappedWorspaceData = useAppSelector(getMappingDataForSupportUser);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (onLoginOnBehalfResponse.isSuccess) {
@@ -32,15 +38,23 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
     }
   }, [onLoginOnBehalfResponse]);
 
-  const getRowCellDataMap = (customersList) => {
-    return customersList.map((item: any, index) => {
+  useEffect(() => {
+    if (workspaceResponse.isSuccess) {
+      // navigate(ALL_ROUTES.HOME_PAGE);
+    }
+  }, [workspaceResponse]);
+
+  const getRowCellDataMap = (
+    mappedWorspaceData: MappedWorskpaceForSupportResponse
+  ) => {
+    return mappedWorspaceData.workspaceRoles.map((workspaceRole, index) => {
       return {
         customerName: {
-          companyName: item.companyName,
+          companyName: workspaceRole.workspace.spaceName,
           profilePic: dummyImageData[index % 4],
         },
-        customerCode: item.companyCode,
-        role: item.role,
+        customerCode: workspaceRole.workspace.code,
+        role: workspaceRole.workspaceRole.title,
         select: {
           title: 'Select',
           image: (
@@ -55,7 +69,7 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
           navigate: () => {
             // setModalOpen(true);
             onLoginOnBehalf({
-              workspaceId: 'dfeeb69f-a5c7-4b4a-b34d-435ace903021',
+              workspaceId: workspaceRole.workspace.id,
             });
           },
         },
@@ -67,7 +81,7 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
     <>
       <AllInclusiveTable
         columns={columns}
-        data={getRowCellDataMap(dummyData ?? []) ?? []}
+        data={getRowCellDataMap(mappedWorspaceData)}
       />
       <LoginOnBehalfModal modalOpen={modalOpen} setModalOpen={setModalOpen} />
     </>
