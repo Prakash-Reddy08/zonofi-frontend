@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   BarChart,
   Bar,
@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import { WrapperChartComponent } from './WrapperComponent';
 import { Animated } from 'react-native';
+import { ThemeContext } from '@zonofi/shared';
 
 interface Props {
   scrollPosition: Animated.Value;
@@ -21,7 +22,7 @@ export const DistributorReturnsChart: React.FC<Props> = ({
 }) => {
   const [isAnimationActive, setIsAnimationActive] = React.useState(false);
   const [position, setPosition] = React.useState(0);
-
+  const { theme } = useContext(ThemeContext);
   const data = [
     { name: 'Pankaj', x: 42, y: 23, z: 122, total: 187 },
     { name: 'Arun', x: 22, y: 3, z: 73, total: 98 },
@@ -63,9 +64,20 @@ export const DistributorReturnsChart: React.FC<Props> = ({
       component={
         <ResponsiveContainer width={'100%'} height={400} debounce={50}>
           <BarChart data={data}>
-            <CartesianGrid />
-            <XAxis dataKey="name" fontSize={10} interval={0} />
-            <YAxis />
+            <CartesianGrid vertical={false} />
+            <XAxis
+              style={{ ...theme.fontConfig.regular, fontSize: 12 }}
+              tickLine={false}
+              axisLine={false}
+              dataKey="name"
+              fontSize={10}
+              interval={0}
+            />
+            <YAxis
+              tickLine={false}
+              style={{ ...theme.fontConfig.regular, fontSize: 12 }}
+              axisLine={false}
+            />
             <Bar barSize={40} dataKey="x" stackId="a" fill="#5995C7">
               <LabelList
                 dataKey="x"

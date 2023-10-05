@@ -20,7 +20,7 @@ export const WrapperChartComponent: React.FC<Props> = ({
   const Header = () => {
     return (
       <View style={[styles.header]}>
-        <Text style={{ ...theme.fontConfig.segoeUIBold, fontSize: 14 }}>
+        <Text style={{ ...theme.fontConfig.bold, fontSize: 14 }}>
           {' '}
           {headerText}
         </Text>
@@ -28,7 +28,7 @@ export const WrapperChartComponent: React.FC<Props> = ({
           <View style={{ flexDirection: 'row' }}>
             <Text
               style={{
-                ...theme.fontConfig.segoeUISemiBold,
+                ...theme.fontConfig.semiBold,
                 fontSize: 14,
                 color: colors.steelBlue.color,
               }}

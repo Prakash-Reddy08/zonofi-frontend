@@ -3,69 +3,21 @@ import { AllInclusiveTable, ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { SVGS } from '../Assets';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
 
-const data = [
-  {
-    skuCode: '2030000110',
-    productTitle: 'NEO MERCAZOLE',
-    saleAmount: '134.6 Lakh',
-    change: {
-      percent: '1.2%',
-      increase: true,
-    },
-  },
-  {
-    skuCode: '2030000110',
-    productTitle: 'NEO MERCAZOLE',
-    saleAmount: '164 Lakh ',
-    change: {
-      percent: '1.2%',
-      increase: true,
-    },
-  },
-  {
-    skuCode: '2030000110',
-    productTitle: 'NEO MERCAZOLE',
-    saleAmount: '154.7 Lakh',
-    change: {
-      percent: '1.2%',
-      increase: true,
-    },
-  },
-  {
-    skuCode: '2030000110',
-    productTitle: 'NEO MERCAZOLE',
-    saleAmount: '164.7 Lakh',
-    change: {
-      percent: '1.2%',
-      increase: true,
-    },
-  },
-  {
-    skuCode: '2030000110',
-    productTitle: 'NEO MERCAZOLE',
-    saleAmount: '164.8 Lakh',
-    change: {
-      percent: '1.2%',
-      increase: false,
-    },
-  },
-];
 interface Props {
   data: any[];
   columnConfig: any;
   headerText: string;
 }
+
 export const TopSellingItems: React.FC<Props> = ({ data, columnConfig, headerText }) => {
   const { theme } = useContext(ThemeContext);
   const Header = () => {
     return (
       <View style={[styles.header]}>
-        <Text style={{ ...theme.fontConfig.segoeUIBold, fontSize: 14 }}>
+        <Text style={{ ...theme.fontConfig.bold, fontSize: 14 }}>
           {' '}
          {headerText}
         </Text>
@@ -73,7 +25,7 @@ export const TopSellingItems: React.FC<Props> = ({ data, columnConfig, headerTex
           <View style={{ flexDirection: 'row' }}>
             <Text
               style={{
-                ...theme.fontConfig.segoeUISemiBold,
+                ...theme.fontConfig.semiBold,
                 fontSize: 14,
                 color: colors.steelBlue.color,
               }}
@@ -108,7 +60,7 @@ export const TopSellingItems: React.FC<Props> = ({ data, columnConfig, headerTex
         <Text
           style={[
             {
-              ...theme.fontConfig.segoeUISemiBold,
+              ...theme.fontConfig.semiBold,
               fontSize: 14,
               color: item?.change.increase ? '#33BE00' : '#FF0000',
               marginRight: 5,
@@ -148,7 +100,7 @@ export const TopSellingItems: React.FC<Props> = ({ data, columnConfig, headerTex
       <Header />
       <AllInclusiveTable
         customStyles={{
-          borderBottom: '1px solid #616976',
+          borderBottom: '1px solid #BFC0C2',
           borderTop: '',
         }}
         columns={columns}

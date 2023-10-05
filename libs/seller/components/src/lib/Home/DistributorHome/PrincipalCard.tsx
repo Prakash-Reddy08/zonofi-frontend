@@ -406,7 +406,7 @@ export const PrincipalCard: React.FC<Props> = ({
             <Text
               style={[
                 styles.distributorCode,
-                theme.fontConfig.segoeUISemiBold,
+                theme.fontConfig.semiBold,
                 { color: colors.gray.opacity80 },
               ]}
             >

@@ -152,8 +152,8 @@ export const useReactTableCell = (
         alignItems: 'center',
       },
       standardHeaderTextStyle: {
-        fontSize: 14,
-        color: colors.manatee.color,
+        fontSize: headerConfig.headerFontSize ?? 14,
+        color: headerConfig.headerColor ?? colors.manatee.color,
         fontFamily: theme.fontConfig.bold.fontFamily,
         whiteSpace: 'nowrap',
         marginBlockStart: '1em',
