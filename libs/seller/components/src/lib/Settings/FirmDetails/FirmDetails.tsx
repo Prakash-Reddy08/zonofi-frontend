@@ -17,6 +17,7 @@ import {
   getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import {
   ThemeContext,
   fontConfig,
@@ -55,6 +56,7 @@ export default (props) => {
   const [dlDocument, dlDocumentRes] = useLazyGetDocumentsQuery();
   const [username, setUsername] = useState('');
   const [emailId, setEmailId] = useState('');
+  const connectedPOD = useGetConnectedPOD();
 
   const [contentType, setContentType] = useState('');
   const theme2 = useTheme() as any;
@@ -146,7 +148,7 @@ export default (props) => {
   }, [gstDocumentRes]);
 
   const onChangeText = (v, callBack) => {
-  console.log(v, '#####');
+    console.log(v, '#####');
     setIsSaveActive(true);
     callBack(v);
     setShowCurrency(false);
@@ -247,9 +249,7 @@ export default (props) => {
   };
 
   return (
-    <LinearGradientCard
-      cardStyle={[styles.cardStyle]}
-    >
+    <LinearGradientCard cardStyle={[styles.cardStyle]}>
       <ScrollView
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="always"
@@ -727,48 +727,54 @@ export default (props) => {
           </View>
         </View>
         <View>
-          <Text
-            style={{
-              fontSize: 16,
-              marginVertical: 20,
-              color: theme.enableEdit ? theme.input.label : '#808285',
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            }}
-          >
-            {HIERARCHY}
-          </Text>
-          <View style={styles.container2}>
-            <SelectDropDown
-              data={hierarchyData}
-              title="Communication Hierarchy"
-              showDropdown={showHierarchy && hiearachyData}
-              setShowDropdown={setShowHierarchy}
-              containerStyles={styles.selectContainerStyle}
-              dropDownContainerStyles={styles.dropDownContainerStyles}
-              selectedValue={hierarchyName}
-              changeSelected={(v) => onChangeText(v, setHierarchyName)}
-              onOpen={() => {
-                setShowCurrency(false);
-                setShowState(false);
-                setShowTimeZone(false);
-              }}
-            />
-            <SelectDropDown
-              data={hierarchyData}
-              containerStyles={styles.selectContainerStyle}
-              dropDownContainerStyles={styles.dropDownContainerStyles}
-              title="Routes Hierarchy"
-              showDropdown={showRoutesHierarchy && hiearachyData}
-              setShowDropdown={setShowRoutesHierarchy}
-              selectedValue={routesHierarchyName}
-              changeSelected={(v) => onChangeText(v, setRoutesHieararchyName)}
-              onOpen={() => {
-                setShowCurrency(false);
-                setShowState(false);
-                setShowTimeZone(false);
-              }}
-            />
-          </View>
+          {connectedPOD?.pod === 'Zono' && (
+            <>
+              <Text
+                style={{
+                  fontSize: 16,
+                  marginVertical: 20,
+                  color: theme.enableEdit ? theme.input.label : '#808285',
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                }}
+              >
+                {HIERARCHY}
+              </Text>
+              <View style={styles.container2}>
+                <SelectDropDown
+                  data={hierarchyData}
+                  title="Communication Hierarchy"
+                  showDropdown={showHierarchy && hiearachyData}
+                  setShowDropdown={setShowHierarchy}
+                  containerStyles={styles.selectContainerStyle}
+                  dropDownContainerStyles={styles.dropDownContainerStyles}
+                  selectedValue={hierarchyName}
+                  changeSelected={(v) => onChangeText(v, setHierarchyName)}
+                  onOpen={() => {
+                    setShowCurrency(false);
+                    setShowState(false);
+                    setShowTimeZone(false);
+                  }}
+                />
+                <SelectDropDown
+                  data={hierarchyData}
+                  containerStyles={styles.selectContainerStyle}
+                  dropDownContainerStyles={styles.dropDownContainerStyles}
+                  title="Routes Hierarchy"
+                  showDropdown={showRoutesHierarchy && hiearachyData}
+                  setShowDropdown={setShowRoutesHierarchy}
+                  selectedValue={routesHierarchyName}
+                  changeSelected={(v) =>
+                    onChangeText(v, setRoutesHieararchyName)
+                  }
+                  onOpen={() => {
+                    setShowCurrency(false);
+                    setShowState(false);
+                    setShowTimeZone(false);
+                  }}
+                />
+              </View>
+            </>
+          )}
         </View>
         {renderButton()}
       </ScrollView>
