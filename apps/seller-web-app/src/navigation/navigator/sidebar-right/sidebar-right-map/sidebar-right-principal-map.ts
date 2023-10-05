@@ -67,6 +67,12 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     icon: SVGS.LedgerTabIcon,
   },
   {
+    path: CFA_COMMERCE_APP_ROUTES.CFA_LIST,
+    displayText: 'CFA',
+    permissions: PERMISSIONS_LIST.CFA_LIST.permissions,
+    icon: SVGS.Cfa,
+  },
+  {
     path: CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
     permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
     displayText: 'Divisions',

@@ -238,6 +238,15 @@ export const AppNavigator = () => {
           ),
         }))
       )}
+        {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.CFA_LIST].map((path) => ({
+          path,
+          element: permissionWrapper(
+            PERMISSIONS_LIST.CFA_LIST.permissions,
+            CfaScreen,
+          ),
+        }))
+      )}
       {useRoutes(
         [
           CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.path,

@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     width: '99%',
     height: '98%',
-    borderRadius: 10,
+    borderRadius: 4,
     marginHorizontal: 10,
     marginBottom: 10,
     marginTop: 10,

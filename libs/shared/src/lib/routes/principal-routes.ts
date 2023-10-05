@@ -17,7 +17,7 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   RETURNS_LIST: '/admin/sales/returns',
   RETURNS_VIEW_DETAILS: '/admin/sales/returns/:id',
 
-  CFA_SETTINGS: '/admin/sales/settings/cfa',
+  CFA_SETTINGS: '/admin/sales/setting/cfa',
   DIVISION_SETTINGS: '/admin/sales/settings/divisions',
   CUSTOMER_SETTINGS: '/admin/customer-config',
   WORKSPACE_SETTINGS: '/admin/workspace-config',
