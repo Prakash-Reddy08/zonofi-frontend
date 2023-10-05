@@ -30,7 +30,7 @@ export const ConsolidatedDataStrip: React.FC = () => {
 
   const Card = ({ item }) => {
     const { heading, icon, value } = item;
-    const itemWidth = max([width / 7.5, 150]);
+    const itemWidth = max([(width - 48) / 7, 150]);
     return (
       <View
         style={{
