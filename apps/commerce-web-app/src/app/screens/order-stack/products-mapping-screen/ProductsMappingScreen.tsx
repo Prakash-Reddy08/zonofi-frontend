@@ -84,7 +84,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
             </Text>
           </View>
           <View style={styles.contentSectionTwo}>
-            {/* {mappingProducts ? (
+            {mappingProducts ? (
               <>
                 <Icon
                   type="ionicon"
@@ -104,14 +104,14 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                   Mapping Products ...
                 </Text>
               </>
-            ) : ( */}
+            ) : (
               <ProductMappingList
                 data={data}
                 goBack={goBack}
                 unMappedCount={unMappedCount}
                 setUnMappedCount={setUnMappedCount}
               />
-            {/* )} */}
+             )} 
           </View>
         </View>
       </View>

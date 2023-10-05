@@ -34,7 +34,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   const [uploadAPI, uploadFileResponse] = useUploadOrderFileMutation();
   const [fileUploaded, setFileUploaded] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
-  const [redirectToMapping, setRedirectToMapping] = useState(true);
+  const [redirectToMapping, setRedirectToMapping] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [uploadErrorModal, setUploadErrorModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState<any>('');

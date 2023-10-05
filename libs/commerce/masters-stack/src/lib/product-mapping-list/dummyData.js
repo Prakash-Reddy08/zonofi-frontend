@@ -14,11 +14,11 @@ export const data = [
       id: '12123'
     },
     {
-      skuCode: 'OPIASD57A',
+      principalErpSku: 'OPIASD57A',
       productTitle: 'two',
       dtProductTitle: 'two',
       pts: 15,
-      currentStock: '-',
+      currentStock: '24',
       orderedQty: '-',
       moq: 'two',
       offer_free: '1',
@@ -28,11 +28,11 @@ export const data = [
       id: '121233'
     },
     {
-      skuCode: 'SDFA325FV',
+      principalErpSku: 'SDFA325FV',
       productTitle: 'three',
       dtProductTitle: 'three',
       pts: 10,
-      currentStock: '-',
+      currentStock: '12',
       orderedQty: '-',
       moq: 'three',
       offer_free: '-',
@@ -42,11 +42,11 @@ export const data = [
       id: '12154'
     },
     {
-      skuCode: 'USF4G67J8',
+      principalErpSku: 'USF4G67J8',
       productTitle: 'three',
       dtProductTitle: 'three',
       pts: 12,
-      currentStock: '-',
+      currentStock: '16',
       orderedQty: '-',
       moq: 'three',
       offer_free: '-',
@@ -56,7 +56,7 @@ export const data = [
       id: '154'
     },
     {
-      skuCode: 'MKSU792H6',
+      principalErpSku: 'MKSU792H6',
       productTitle: 'three',
       dtProductTitle: 'three',
       pts: 12,
@@ -70,7 +70,7 @@ export const data = [
       id: '15498'
     },
     {
-      skuCode: 'LKOI980LJ',
+      principalErpSku: 'LKOI980LJ',
       productTitle: 'three',
       dtProductTitle: 'three',
       pts: 8,
@@ -84,7 +84,7 @@ export const data = [
       id: '1509'
     },
     {
-      skuCode: 'OPIASD57A',
+      principalErpSku: 'OPIASD57A',
       productTitle: 'two',
       dtProductTitle: 'two',
       pts: 25,
@@ -98,7 +98,7 @@ export const data = [
       id: '3409'
     },
     {
-      skuCode: 'TYUWE6ASD',
+      principalErpSku: 'TYUWE6ASD',
       productTitle: 'one',
       dtProductTitle: 'one',
       pts: 14,
@@ -112,11 +112,11 @@ export const data = [
       id: '34092'
     },
     {
-      skuCode: 'OPIASD57A',
+      principalErpSku: 'OPIASD57A',
       productTitle: 'two',
       dtProductTitle: 'two',
       pts: 15,
-      currentStock: '-',
+      currentStock: '16',
       orderedQty: '-',
       moq: 'two',
       offer_free: '1',
@@ -126,11 +126,11 @@ export const data = [
       id: '34062'
     },
     {
-      skuCode: 'SDFA325FV',
+      principalErpSku: 'SDFA325FV',
       productTitle: 'three',
       dtProductTitle: 'three',
       pts: 15,
-      currentStock: '-',
+      currentStock: '17',
       orderedQty: '-',
       moq: 'three',
       offer_free: '-',
@@ -140,11 +140,11 @@ export const data = [
       id: '9062'
     },
     {
-      skuCode: 'USF4G67J8',
+      principalErpSku: 'USF4G67J8',
       productTitle: 'three',
       dtProductTitle: 'three',
       pts: 10,
-      currentStock: '-',
+      currentStock: '12',
       orderedQty: '-',
       moq: 'three',
       offer_free: '-',
@@ -154,7 +154,7 @@ export const data = [
       id: '2362'
     },
     {
-      skuCode: 'TYUWE6ASD',
+      principalErpSku: 'TYUWE6ASD',
       productTitle: 'one',
       dtProductTitle: 'one',
       pts: 14,
@@ -168,7 +168,7 @@ export const data = [
       id: '7362'
     },
     {
-      skuCode: 'OPIASD57A',
+      principalErpSku: 'OPIASD57A',
       productTitle: 'two',
       dtProductTitle: 'two',
       pts: 15,
@@ -182,11 +182,11 @@ export const data = [
       id: '79862'
     },
     {
-      skuCode: 'SDFA325FV',
+      principalErpSku: 'SDFA325FV',
       productTitle: 'three',
       dtProductTitle: 'three',
       pts: 18,
-      currentStock: '-',
+      currentStock: '18',
       orderedQty: '-',
       moq: 'three',
       offer_free: '-',
@@ -196,11 +196,11 @@ export const data = [
       id: '99862'
     },
     {
-      skuCode: 'USF4G67J8',
+      principalErpSku: 'USF4G67J8',
       productTitle: 'three',
       dtProductTitle: 'three',
       pts: 13,
-      currentStock: '-',
+      currentStock: '19',
       orderedQty: '-',
       moq: 'three',
       offer_free: '-',
@@ -210,7 +210,7 @@ export const data = [
       id: '9902'
     },
     {
-      skuCode: 'TYUWE6ASD',
+      principalErpSku: 'TYUWE6ASD',
       productTitle: 'one',
       dtProductTitle: 'one',
       pts: 1,
@@ -224,11 +224,11 @@ export const data = [
       id: '6902'
     },
     {
-      skuCode: 'OPIASD57A',
+      principalErpSku: 'OPIASD57A',
       productTitle: 'two',
       dtProductTitle: 'two',
       pts: 15,
-      currentStock: '-',
+      currentStock: '31',
       orderedQty: 'two',
       moq: 'two',
       offer_free: '1',
@@ -238,11 +238,11 @@ export const data = [
       id: '2302'
     },
     {
-      skuCode: 'SDFA325FV',
+      principalErpSku: 'SDFA325FV',
       productTitle: 'three',
       dtProductTitle: 'three',
       pts: 14,
-      currentStock: '-',
+      currentStock: '23',
       orderedQty: '-',
       moq: 'three',
       offer_free: '-',
@@ -252,11 +252,11 @@ export const data = [
       id: '21302'
     },
     {
-      skuCode: 'USF4G67J8',
+      principalErpSku: 'USF4G67J8',
       productTitle: 'three',
       dtProductTitle: 'three',
       pts: 2,
-      currentStock: '-',
+      currentStock: '15',
       orderedQty: '-',
       moq: 'three',
       offer_free: '-',
@@ -266,7 +266,7 @@ export const data = [
       id: '219402'
     },
     {
-      skuCode: 'TYUWE6ASD',
+      principalErpSku: 'TYUWE6ASD',
       productTitle: 'one',
       dtProductTitle: 'one',
       pts: 5,
@@ -280,11 +280,11 @@ export const data = [
       id: '569402'
     },
     {
-      skuCode: 'OPIASD57A',
+      principalErpSku: 'OPIASD57A',
       productTitle: 'two',
       dtProductTitle: 'two',
       pts: 15,
-      currentStock: '-',
+      currentStock: '32',
       orderedQty: '-',
       moq: 'two',
       offer_free: '1',
@@ -294,11 +294,11 @@ export const data = [
       id: '21'
     },
     {
-      skuCode: 'SDFA325FV',
+      principalErpSku: 'SDFA325FV',
       productTitle: 'three',
       dtProductTitle: 'three',
       pts: 16,
-      currentStock: '-',
+      currentStock: '15',
       orderedQty: '-',
       moq: 'three',
       offer_free: '-',
@@ -308,11 +308,11 @@ export const data = [
       id: '402'
     },
     {
-      skuCode: 'USF4G67J8',
+      principalErpSku: 'USF4G67J8',
       productTitle: 'three',
       dtProductTitle: 'three',
       pts: 17,
-      currentStock: '-',
+      currentStock: '12',
       orderedQty: '-',
       moq: 'three',
       offer_free: '-',
