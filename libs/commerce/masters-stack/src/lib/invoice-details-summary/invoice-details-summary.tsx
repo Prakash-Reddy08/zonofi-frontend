@@ -63,7 +63,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
   const invoiceAmount =
     !_.isUndefined(invoiceDetails?.invoiceAmount) &&
     !_.isNull(invoiceDetails?.invoiceAmount)
-      ? currencyFormat.format(invoiceDetails?.invoiceAmount)
+      ? currencyFormat.format(invoiceDetails?.invoiceAmount).replace('₹', '₹ ')
       : '₹ 0.00';
 
   const balanceAmount =
@@ -73,7 +73,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
       ? currencyFormat.format(
           Number(invoiceDetails?.invoiceAmount) -
             Number(invoiceDetails?.paidAmount)
-        )
+        ).replace('₹', '₹ ')
       : invoiceAmount;
 
   const invoiceDate =
@@ -127,7 +127,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
       >
         {getContent('Received On', formatDate(paymentObj?.paymenDate))}
         {getContent('Txn Id', paymentObj?.paymentRefCode)}
-        {getContent('Amount', currencyFormat.format(paymentObj?.amountPaid))}
+        {getContent('Amount', currencyFormat.format(paymentObj?.amountPaid).replace('₹', '₹ '))}
       </View>
     );
   };
@@ -144,7 +144,7 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
       >
         {!_.isUndefined(invoiceDetails?.paidAmount) &&
         !_.isNull(invoiceDetails?.paidAmount)
-          ? currencyFormat.format(Number(invoiceDetails?.paidAmount))
+          ? currencyFormat.format(Number(invoiceDetails?.paidAmount)).replace('₹', '₹ ')
           : '₹ 0.00'}
       </Text>
       {invoiceDetails?.payments?.length > 0 && (
@@ -277,11 +277,11 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
           >
             {getContent(
               'Invoice Amount',
-              currencyFormat.format(invoiceDetails?.invoiceAmount)
+              currencyFormat.format(invoiceDetails?.invoiceAmount).replace('₹', '₹ ')
             )}
             {getContent(
               'Tax',
-              currencyFormat.format(invoiceDetails?.taxApplied)
+              currencyFormat.format(invoiceDetails?.taxApplied).replace('₹', '₹ ')
             )}
           </View>
         </View>

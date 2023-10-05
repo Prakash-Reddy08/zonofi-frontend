@@ -48,11 +48,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const currentTheme = useContext(ThemeContext);
     const { theme } = currentTheme;
-    const popupRef = useRef() as any
-    const [openModal, setOpenModal] = useState(false)
+    const popupRef = useRef() as any;
+    const [openModal, setOpenModal] = useState({ open: false, id: '' });
 
-
-    const renderinvoiceNumbers = (invoiceNumberList: string[]) => {
+    const renderinvoiceNumbers = (invoiceNumberList: string[], id: string) => {
       return invoiceNumberList?.length > 0 ? (
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text
@@ -89,10 +88,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                     </Text>
                   </View>
                 }
-                open={openModal}
-                onOpen={() => setOpenModal(true)}
+                open={openModal.open && openModal.id === id}
+                onOpen={() => setOpenModal({ open: true, id })}
                 on={['focus', 'hover']}
-                onClose={() => setOpenModal(false)}
+                onClose={() => setOpenModal({ open: false, id: '' })}
                 position={['bottom left', 'bottom center']}
                 contentStyle={{ zIndex: 420000 }}
               >
@@ -137,7 +136,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         '-'
       );
     };
-  
 
     return orderItems.map((item) => {
       return {
@@ -258,7 +256,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         headerDivision: item?.orderLineMetaData?.headDivisonName,
         cfaName: item?.orderLineMetaData?.cfa,
         actualNumberOfPlacedItems: item?.quantity || '-',
-        invoiceNumber: renderinvoiceNumbers(item?.invoiceLineSummary?.invoiceLines?.map((x) => x.invoiceNumber)),
+        invoiceNumber: renderinvoiceNumbers(
+          item?.invoiceLineSummary?.invoiceLines?.map((x) => x.invoiceNumber),
+          item?.id?.toString()
+        ),
         numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
         numberOfBouncedItems:
           item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0),
