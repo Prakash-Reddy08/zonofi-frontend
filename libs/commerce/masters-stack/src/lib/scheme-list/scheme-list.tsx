@@ -189,7 +189,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       const productInACart =
         orderLines.find((x: POLineData) => Number(x?.promotionId) === item?.id)
           ?.quantity || 0;
-      console.log('item', item);
+
       return {
         id: item?.id,
         schemeCode: item?.id,
