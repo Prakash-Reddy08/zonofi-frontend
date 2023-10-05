@@ -102,12 +102,12 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
         schemeSavings: item.lineDiscount ?? '-',
         taxAmount: item?.taxApplied ?? '-',
         invoicedAmount: item?.lineTotalWithTax ?? '-',
-        orderId: '',
+        orderId: item?.refOrderNumber ?? '-',
         poNo: item?.trackPONumber ?? '-',
         coNo: !_.isEmpty(item?.erpOrderNumber) ? item?.erpOrderNumber : '-',
         mrp: item?.MRP ?? '-',
         freeQuantity: item?.freeQuantity ?? '-',
-        bouncedQuantity: '',
+        bouncedQuantity: item?.bouncedQuantity ?? '-',
       };
     });
   };
