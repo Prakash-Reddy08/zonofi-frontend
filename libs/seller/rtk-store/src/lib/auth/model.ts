@@ -36,6 +36,7 @@ export interface User {
   inviteUserType?: string;
   customerCFADivisions?: ICfaDivision[];
   inviteDetails?: any;
+  inviteId?: string;
 }
 export interface ICfaDivision {
   id: string;
@@ -109,6 +110,11 @@ export interface SendOTPResponse {
 export interface UserTokens {
   token: string;
   refreshToken: string;
+  id?: string;
+  workspaceId?: string;
+  workspaceRoles?: string[];
+  cfaIDs?: string[];
+  inviteUserType?: string;
 }
 
 export interface FCMTokenRequest {

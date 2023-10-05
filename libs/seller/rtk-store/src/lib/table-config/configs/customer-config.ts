@@ -28,6 +28,7 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   action: {
     name: '',
     field: 'customerListActions',
+    alignment: 'flex-end',
     permissions: [
       ...CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
       ...CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.permissions,

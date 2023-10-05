@@ -19,6 +19,11 @@ export interface DateRangeCalenderProps {
   setDateSelectionRange: (value: { startDate: Date; endDate: Date }) => void;
   closeDialog: () => void;
   isGlobal?: boolean;
+  defaultDateRange?: {
+    startDate: Date;
+    endDate: Date;
+  };
+  maxDate?: Date;
 }
 
 export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
@@ -27,6 +32,8 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
   setDateSelectionRange,
   closeDialog,
   isGlobal = true,
+  defaultDateRange,
+  maxDate,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -142,7 +149,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
               style={{
                 paddingLeft: 10,
                 color: theme.text.primary,
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+                ...theme.fontConfig.semiBold,
               }}
             >
               {moment(selectionRange.startDate).format('DD MMMM YYYY')} -{' '}
@@ -153,9 +160,9 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
             <Text
               style={{
                 color: '#82807f',
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
                 fontSize: 14,
                 marginRight: 6,
+                ...theme.fontConfig.semiBold,
               }}
             >
               Selected:
@@ -163,7 +170,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
             <Text
               style={{
                 color: theme.text.primary,
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
+                ...theme.fontConfig.semiBold,
                 fontSize: 14,
                 marginRight: 10,
               }}
@@ -207,6 +214,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           classNames={{
             monthAndYearPickers: 'drcMonthDateYearPickers',
           }}
+          maxDate={maxDate}
         />
         <View
           style={{
@@ -246,11 +254,10 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
               style={{
                 paddingLeft: 25,
                 color: '#4481B4',
-                fontFamily: 'Segoe UI, Bold',
                 fontSize: 14,
                 textAlign: 'center',
-                fontWeight: '600',
                 textDecorationLine: 'underline',
+                ...theme.fontConfig.semiBold,
               }}
             >
               Today
@@ -263,10 +270,12 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
             }}
             onPress={() => {
               setSelectionRange({
-                startDate: new Date(
-                  moment().subtract(30, 'days').format('YYYY-MM-DD')
-                ),
-                endDate: new Date(moment().format('YYYY-MM-DD')),
+                startDate:
+                  defaultDateRange?.startDate ??
+                  new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+                endDate:
+                  defaultDateRange?.endDate ??
+                  new Date(moment().format('YYYY-MM-DD')),
                 key: 'selection',
               });
             }}
@@ -275,11 +284,10 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
               style={{
                 paddingLeft: 25,
                 color: '#4481B4',
-                fontFamily: 'Segoe UI, Bold',
                 fontSize: 14,
                 textAlign: 'center',
-                fontWeight: '600',
                 textDecorationLine: 'underline',
+                ...theme.fontConfig.semiBold,
               }}
             >
               Clear
@@ -304,9 +312,9 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
               <Text
                 style={{
                   color: '#82807f',
-                  fontFamily: 'Segoe UI, Bold',
                   fontSize: 14,
                   textAlign: 'center',
+                  ...theme.fontConfig.semiBold,
                 }}
               >
                 Cancel
@@ -329,9 +337,9 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
                 <Text
                   style={{
                     color: 'white',
-                    fontFamily: 'Segoe UI, Bold',
                     fontSize: 14,
                     textAlign: 'center',
+                    ...theme.fontConfig.semiBold,
                   }}
                 >
                   Done

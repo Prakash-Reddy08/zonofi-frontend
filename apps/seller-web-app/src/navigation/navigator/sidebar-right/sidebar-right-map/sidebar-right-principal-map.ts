@@ -1,0 +1,150 @@
+import { SVGS } from '@zonofi/seller-components';
+import {
+  ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  getZonoMoneyRoute,
+  PERMISSIONS_LIST,
+  SHARED_SVGS,
+} from '@zonofi/shared';
+import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
+
+export interface SidebarRightItem {
+  pathMethod?: any;
+  path?: string;
+  permissions: string[];
+  displayText: string;
+  iconHighlightPaths?: [];
+  icon: any; // Adjust the type of 'icon' accordingly based on SVGS
+}
+
+type SidebarRightMap = {
+  [key in CustomerLeftSidebarKeys]: SidebarRightItem[];
+};
+
+const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
+  {
+    path: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+    permissions: CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+    displayText: 'Products',
+    icon: SVGS.ProductsTabIcon,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
+    permissions: CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.permissions,
+    displayText: 'Schemes',
+    icon: SVGS.SchemesIcon,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+    permissions: PERMISSIONS_LIST.CUSTOMERS_LIST.permissions,
+    displayText: 'Customers',
+    icon: SVGS.CustomersTabIcon,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
+    permissions: CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
+    displayText: 'Orders',
+    icon: SVGS.OrdersTabIcon,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
+    permissions: CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.permissions,
+    displayText: 'Returns',
+    icon: SHARED_SVGS.sidebarReturnsIcon,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.INVOICES_LIST,
+    displayText: 'Invoices',
+    icon: SVGS.InvoiceTabIcon,
+    permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
+    displayText: 'Ledger',
+    permissions: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
+    icon: SVGS.LedgerTabIcon,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.CFA_LIST,
+    displayText: 'CFA',
+    permissions: PERMISSIONS_LIST.CFA_LIST.permissions,
+    icon: SVGS.Cfa,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
+    permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
+    displayText: 'Divisions',
+    icon: SVGS.DivisionsTabIcon,
+  },
+  {
+    displayText: 'Config Settings',
+    permissions: [],
+    icon:  SHARED_SVGS.sidebarConfigSettingsIcon,
+    path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
+  },
+];
+
+export const sidebarRightPrincipalMap: SidebarRightMap = {
+  sales: mapValueForPrinipalsAndHome,
+  home: mapValueForPrinipalsAndHome,
+  principals: [],
+  reports: [  {
+    displayText: 'OTIP',
+    permissions: [],
+    icon: SVGS.OtipIcon,
+    path: ALL_ROUTES.REPORTS_PAGE.path,
+  }, 
+  {
+    displayText: 'Stock & Sales',
+    permissions: [],
+    icon: SVGS.StocksIcon,
+    path: '',
+  }
+],
+  settings: [
+    {
+      displayText: 'Account',
+      permissions: [],
+      icon: SHARED_SVGS.sidebarMyAccountIcon,
+      path: ALL_ROUTES.FIRM_DETAILS.path,
+    },
+    {
+      displayText: 'Team',
+      permissions: [],
+      icon: SHARED_SVGS.sidebarTeamIcon,
+      path: ALL_ROUTES.TEAM_INVITES_LIST.path,
+    },
+    {
+      displayText: 'GST Portal',
+      permissions: [],
+      icon: SHARED_SVGS.sidebarGstPortalIcon,
+      path: ALL_ROUTES.CREDENTIALS.path,
+    },
+    {
+      displayText: 'Payments',
+      permissions: [],
+      icon: SHARED_SVGS.sidebarPaymentsIcon,
+      path: ALL_ROUTES.PAYMENTS.path,
+    },
+    {
+      displayText: 'Notification',
+      permissions: [],
+      icon: SHARED_SVGS.sidebarNotificationIcon,
+      path: ALL_ROUTES.NOTIFICATIONS.path,
+    },
+    {
+      displayText: 'Apps & Concent',
+      permissions: [],
+      icon: SHARED_SVGS.sidebarAppsAndConcentIcon,
+      path: ALL_ROUTES.CONFIGURATIONS.path,
+    },
+    {
+      displayText: 'Import History',
+      permissions: [],
+      icon: SHARED_SVGS.sidebarImportIcon,
+      path: ALL_ROUTES.IMPORTS.path,
+    },
+  ],
+};

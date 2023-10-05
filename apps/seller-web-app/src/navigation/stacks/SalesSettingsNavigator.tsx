@@ -15,7 +15,6 @@ const ConfigStackScreen = () => {
       initialRouteName="workspace"
       screenOptions={{
         title: 'ConfigSettings',
-        header: () => <ConfigSettingsHeader />,
       }}
     >
       <configSettingsStack.Screen name="workspace" component={CommerceWebApp} />

@@ -70,6 +70,12 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     isAdditional: true,
     isVisible: false,
   },
+  invoiceNumber: {
+    name: "Invoice Number",
+    isAdditional: true,
+    isVisible: false,
+    isComponent: true,
+  },
   // recommendedOrderValue: {
   //   name: 'Recommended Order Value',
   //   isAdditional: true,

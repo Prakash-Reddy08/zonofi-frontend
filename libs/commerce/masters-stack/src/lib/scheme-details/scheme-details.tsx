@@ -71,66 +71,58 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
     [orderLines, schemeDetails]
   );
 
-  const offer_details = schemeDetails.slabs.map((slab)=>{
+  const offer_details = schemeDetails.slabs.map((slab) => {
     let MinQty;
     let MaxQty;
     let FreeQty;
-    slab?.args.forEach((e)=> {
-      if(e.name.includes("qtyXFrom") || e.name.includes("minimumQty")){
-        MinQty = e.value.toString()
+    slab?.args.forEach((e) => {
+      if (e.name.includes('qtyXFrom') || e.name.includes('minimumQty')) {
+        MinQty = e.value.toString();
       }
-      if(e.name.includes("qtyXTo") || e.name.includes("maximumQty")){
-        MaxQty =e.value.toString();
+      if (e.name.includes('qtyXTo') || e.name.includes('maximumQty')) {
+        MaxQty = e.value.toString();
       }
-      if(e.name.includes("qtyY")|| e.name.includes("discount")){
+      if (e.name.includes('qtyY') || e.name.includes('discount')) {
         FreeQty = e.value.toString();
       }
-    })
+    });
     return (
-        <View style={styles.row}>
-          <View style={styles.container3}>
-            <SchemeDetailsItem
-              heading={'Min Qty'}
-              value={
-                !_.isUndefined(MinQty)
-                  ? MinQty
-                  : ''
-              }
-            />
-          </View>
-          <View style={styles.container3}>
-            <SchemeDetailsItem
-              heading={'Max Qty'}
-              value={
-                !_.isUndefined(MaxQty)
-                  ? MaxQty
-                  : ''
-              }
-            />
-          </View>
-          <View style={styles.container3}>
-            <SchemeDetailsItem
-              heading={
-                schemeDetails?.promotionType === 'product_discount' ||
-                schemeDetails?.promotionType === 'products_percentage_discount'
-                  ? 'Discount'
-                  : 'Free Qty'
-              }
-              value={
-                schemeDetails?.promotionType === 'product_discount' ||
-                schemeDetails?.promotionType === 'products_percentage_discount'
-                  ? `${FreeQty}%`
-                  : FreeQty + ' PCS'
-              }
-              textStyles={{
-                color: '#F08943',
-                fontStyle: 'italic',
-                fontFamily: 'Segoe-UI-Bold',
-              }}
-            />
-          </View>
+      <View style={styles.row}>
+        <View style={styles.container3}>
+          <SchemeDetailsItem
+            heading={'Min Qty'}
+            value={!_.isUndefined(MinQty) ? MinQty : ''}
+          />
         </View>
-      )
+        <View style={styles.container3}>
+          <SchemeDetailsItem
+            heading={'Max Qty'}
+            value={!_.isUndefined(MaxQty) ? MaxQty : ''}
+          />
+        </View>
+        <View style={styles.container3}>
+          <SchemeDetailsItem
+            heading={
+              schemeDetails?.promotionType === 'product_discount' ||
+              schemeDetails?.promotionType === 'products_percentage_discount'
+                ? 'Discount'
+                : 'Free Qty'
+            }
+            value={
+              schemeDetails?.promotionType === 'product_discount' ||
+              schemeDetails?.promotionType === 'products_percentage_discount'
+                ? `${FreeQty}%`
+                : FreeQty + ' PCS'
+            }
+            textStyles={{
+              color: '#F08943',
+              fontStyle: 'italic',
+              fontFamily: 'Segoe-UI-Bold',
+            }}
+          />
+        </View>
+      </View>
+    );
   });
 
   const data = [
@@ -251,7 +243,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
     {
       heading: 'Offer Details',
       value: [...offer_details],
-      divider: true
+      divider: true,
     },
     {
       heading: 'Product Details',
@@ -290,7 +282,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
               <SchemeDetailsItem
                 heading={'MRP'}
                 value={
-                  schemeDetails?.mrp
+                  schemeDetails?.mrp !== '-'
                     ? `₹ ${(Number(schemeDetails?.mrp) / 100 ?? 0).toFixed(2)}`
                     : `-`
                 }
@@ -341,8 +333,11 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
   return (
     <>
       <ScrollView
-        style={styles.container}
-        contentContainerStyle={{ height: '80vh' }}
+        style={{
+          paddingHorizontal: 10,
+          paddingVertical: 20,
+          flex: 1,
+        }}
       >
         {data.map((item) => (
           <SchemeDetailsSection
@@ -361,6 +356,12 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
               text={'Add to Cart'}
               onPress={() => onSubmit()}
               gradientColors={Object.values(theme.gradientButton)}
+              outerStyle={{ marginVertical: 8 }}
+              style={{
+                paddingVertical: 16,
+                paddingHorizontal: 40,
+                borderRadius: 6,
+              }}
               textStyle={[
                 styles.buttonText,
                 { fontFamily: theme.fontConfig.semiBold.fontFamily },
@@ -372,17 +373,17 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
           <View
             style={{
               paddingBottom: 10,
-              shadowColor: '#0000000D',
-              shadowOpacity: 0.5,
-              shadowOffset: { width: 0, height: 2 },
-              shadowRadius: 4,
-              borderTopWidth: 1,
-              borderStyle: 'solid',
-              borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
               paddingHorizontal: 20,
               alignItems: 'center',
               justifyContent: 'space-between',
               flexDirection: 'row',
+              shadowColor: '#000000',
+              shadowOffset: { height: -6, width: 0 },
+              shadowOpacity: 0.1,
+              shadowRadius: 6,
+              borderTopWidth: 1,
+              borderStyle: 'solid',
+              borderColor: theme.enableEdit ? 'rgb(41, 41, 51)' : '#C9CCD680',
             }}
           >
             <Text
@@ -466,8 +467,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   button: {
-    paddingHorizontal: '2%',
-    paddingVertical: '1%',
+    paddingHorizontal: 20,
+    shadowColor: '#000000',
+    shadowOffset: { height: -6, width: 0 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
   },
 });
 

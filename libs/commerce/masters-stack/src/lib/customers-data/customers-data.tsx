@@ -1,5 +1,13 @@
 import React, { useContext, useState } from 'react';
-import { TouchableOpacity, View, Text, Modal } from 'react-native';
+import {
+  TouchableOpacity,
+  View,
+  Text,
+  Modal,
+  TextInput,
+  StyleSheet,
+} from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
 import { GroupOperations } from '../GroupOperations';
 import {
   ThemeContext,
@@ -21,10 +29,13 @@ import {
   openCartModal,
   useAppSelector,
   getNavigateFunctions,
+  useLazyGetShareInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
-
+import { Modal as RNModal } from '@zonofi/shared';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { Image } from 'react-native';
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -66,13 +77,16 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   setSelectedId,
   isCfaReturnsToManualOrUploadReturnFlow,
   setOpenSelectionModal,
-  setCreateReturnType
+  setCreateReturnType,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
+
+  const [shareInvite, shareInviteResponse] = useLazyGetShareInviteQuery();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
   const [data, setData] = useState<CustomerData>();
+  console.log(data);
   const [editGroupModal, setEditGroupModal] = useState(false);
-
+  const [openShareLinkModal, setOpenShareLinkModal] = useState(false);
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
   React.useEffect(() => {
@@ -356,6 +370,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             setIsCustomerDetailsDrawerOpen &&
               setIsCustomerDetailsDrawerOpen(true);
           },
+          textOverflowLimit: 40,
         },
         status: {
           isActive: item.isActive,
@@ -416,6 +431,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           inviteViaEmail: inviteViaEmail,
           setEditGroupModal: (val: any) => setEditGroupModal(val),
           setData: (val: any) => setData(val),
+          setOpenShareLinkModal: () => {
+            shareInvite({
+              customerId: item?.id ?? '',
+              params: {
+                includeInviteDetails: true,
+              },
+            });
+            setOpenShareLinkModal(true);
+          },
         },
         cfaAction: [
           {
@@ -469,7 +493,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   name: item.name ?? '',
                 })
               );
-              setCreateReturnType && setCreateReturnType('manual')
+              setCreateReturnType && setCreateReturnType('manual');
               setOpenSelectionModal && setOpenSelectionModal(true);
             },
           },
@@ -488,7 +512,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   name: item.name ?? '',
                 })
               );
-              setCreateReturnType && setCreateReturnType('upload')
+              setCreateReturnType && setCreateReturnType('upload');
               setOpenSelectionModal && setOpenSelectionModal(true);
             },
           },
@@ -532,14 +556,170 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     });
   };
 
+  const copyToClipboard = (data: string) => {
+    Clipboard.setString(data);
+  };
+
+  const inviteLinkMobile = React.useMemo(() => data?.phone ?? '', [data]);
+  const inviteLinkEmail = React.useMemo(() => data?.email ?? '', [data]);
+
+  const shareInviteUrllink = React.useMemo(() => {
+    return `https://app-qa.beta.pharmconnect.com/onboarding?token=${
+      shareInviteResponse?.data?.inviteDetails?.token ?? ''
+    }`;
+  }, [shareInviteResponse]);
+
+  const shareLinkedInputStyle = {
+    ...theme.fontConfig.regular,
+    fontSize: 16,
+    color: colors.eerieBlack.teritiary,
+  };
+  const shareLinkContent = () => {
+    return (
+      <View style={styles.shareLinkContainer}>
+        <Text
+          numberOfLines={1}
+          style={{
+            ...theme.fontConfig.segoeUIBold,
+            fontSize: 16,
+            color: colors.eerieBlack.teritiary,
+          }}
+        >
+          Share invite with a link
+        </Text>
+        <Text
+          numberOfLines={1}
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: 12,
+            color: colors.gray.primary,
+            marginBottom: 10,
+          }}
+        >
+          Copy and share the below link with the customer
+        </Text>
+
+        <View
+          style={[
+            styles.inputContainer,
+            {
+              backgroundColor: colors.steelBlue.opacity10,
+              borderColor: '#29346200',
+              borderWidth: 1,
+              borderRadius: 8,
+              padding: 10,
+            },
+          ]}
+        >
+          <TextInput
+            style={[styles.linkInput, shareLinkedInputStyle]}
+            value={shareInviteUrllink}
+            editable={false}
+          />
+          <TouchableOpacity onPress={() => copyToClipboard(shareInviteUrllink)}>
+            <Image
+              source={{ uri: Z_SVGS.CopyLinkBlue }}
+              style={{
+                width: 20,
+                height: 24,
+              }}
+            />
+          </TouchableOpacity>
+        </View>
+
+        <Text
+          style={[
+            styles.subHeader,
+            { ...theme.fontConfig.segoeUIBold, fontSize: 12 },
+          ]}
+        >
+          Mobile Number (Login Id)
+        </Text>
+        <View style={styles.inputContainer}>
+          <TextInput
+            style={[styles.dataInput, shareLinkedInputStyle]}
+            value={inviteLinkMobile}
+            editable={false}
+          />
+          <TouchableOpacity onPress={() => copyToClipboard(inviteLinkMobile)}>
+            <Image
+              source={{ uri: Z_SVGS.CopyLinkGray }}
+              style={{ width: 20, height: 24 }}
+            />
+          </TouchableOpacity>
+        </View>
+
+        <Text
+          style={[
+            styles.subHeader,
+            { ...theme.fontConfig.segoeUIBold, fontSize: 12 },
+          ]}
+        >
+          Email Address (Login Id)
+        </Text>
+        <View style={styles.inputContainer}>
+          <TextInput
+            style={[styles.dataInput, shareLinkedInputStyle]}
+            value={inviteLinkEmail}
+            editable={false}
+          />
+          <TouchableOpacity onPress={() => copyToClipboard(inviteLinkEmail)}>
+            <Image
+              source={{ uri: Z_SVGS.CopyLinkGray }}
+              style={{ width: 20, height: 24 }}
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
   return (
     <>
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(customersList ?? []) ?? []}
+        wrapperClassName="fixActionColumn"
       />
       {inviteSuccessModal && renderModal()}
       {editGroupModal && renderAddTeamModal()}
+      <RNModal
+        open={openShareLinkModal}
+        onClickClose={() => setOpenShareLinkModal(false)}
+        modalContent={shareLinkContent()}
+      />
     </>
   );
 };
+
+const styles = StyleSheet.create({
+  shareLinkContainer: {
+    padding: 20,
+    backgroundColor: 'white',
+    borderRadius: 8,
+    alignSelf: 'center',
+  },
+  header: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 15,
+  },
+  subHeader: {
+    textAlign: 'left',
+    color: colors.eerieBlack.opacity40,
+    marginTop: 15,
+    marginBottom: 5,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+  },
+  linkInput: {
+    flex: 2,
+    marginRight: 10,
+  },
+  dataInput: {
+    flex: 1,
+    color: 'black',
+    marginRight: 10,
+    borderColor: 'transparent',
+  },
+});

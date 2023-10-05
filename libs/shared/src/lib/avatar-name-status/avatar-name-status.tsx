@@ -72,7 +72,6 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
         alignItems: 'center',
         paddingBottom: 5,
         paddingTop: 5,
-        marginLeft: '10px',
       }}
     >
       <span style={{ textDecoration: 'none', marginRight: 12 }}>
@@ -87,17 +86,16 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
         style={{
           display: 'flex',
           flexDirection: 'column',
-          width: '12rem',
-          maxWidth: '85%',
         }}
       >
         {props?.companyName?.length < (props?.textOverflowLimit ?? 12) ? (
           <span
+            onClick={() =>  props.onClick()}
             style={{
               fontFamily: theme.fontConfig.regular.fontFamily,
               fontSize: 16,
-              width: '12rem',
               whiteSpace: 'nowrap',
+              cursor: 'pointer',
               textDecoration: 'underline',
               color: theme.table.underline,
               ...(props.textStyle ? props.textStyle : {}),
@@ -112,7 +110,6 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
                 style={{
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   fontSize: 16,
-                  width: '12rem',
                   overflow: 'hidden',
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',

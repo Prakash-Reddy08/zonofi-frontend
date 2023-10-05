@@ -19,9 +19,12 @@ export const principalOrderConfig: Record<
   coNo: { name: 'CO No.' },
   skuCount: {
     name: 'SKU Count',
-
     sortField: 'skuCount',
     alignment: 'flex-end',
+  },
+  customerName: {
+    name: 'Customer Name',
+    field: 'avatarNameStatus',
   },
   orderedValue: {
     name: 'Ordered Amt',
@@ -108,5 +111,6 @@ export const principalOrderConfig: Record<
   },
   download: {
     name: '',
+    alignment: 'flex-end',
   },
 };

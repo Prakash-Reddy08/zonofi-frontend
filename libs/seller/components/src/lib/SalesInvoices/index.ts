@@ -1,4 +1,3 @@
-export { default as SalesInvoiceScreen } from './SalesInvoiceScreen';
-export { SalesInvoiceTableColumns } from './SalesInvoiceTable';
-export { default as SalesInvoiceDateFilter } from './SalesInvoiceDateFilter';
+export { default as SalesInvoicesScreen } from './salesInvoicesScreen'
+export { default as InvoiceDateFilter } from './invoiceDateFilter'
 export { default as useSalesInvoicePage } from './custom-hooks/getSalesInvoiceScreen';

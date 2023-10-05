@@ -101,7 +101,15 @@ export const ALL_ROUTES: any = {
   CONFIGURATIONS: { path: '/admin/configurations', permissions: [] },
   PAYMENTS: { path: '/admin/myAccount/payments', permissions: [] },
   NOTIFICATIONS: { path: '/admin/myAccount/notifications', permissions: [] },
+  
   ZONO_MONEY_BASE_ROUTE: { path: '/admin/payments', permissions: [] },
+  CUSTOMER_SETTINGS: {path: '/admin/customer-config',permissions : []},
+  WORKSPACE_SETTINGS: {path: '/admin/workspace-config', permissions : []},
+  DIVISION_CONFIGURATION_SETTINGS: {path: '/admin/division-config',  permissions : []},
+  CUSTOMER_GROUP_SETTINGS: {path: '/admin/customer-group-config', permissions : []},
+
+  CFA_SETTINGS: {path: '/admin/cfa', permissions: []},
+  
   DAYBOOK_BASE_ROUTE: { path: 'daybook', permissions: [] },
   DAYBOOK_DETAILS: { path: 'details', permissions: [] },
   COLLECTION: { path: 'collection', permissions: [] },
@@ -176,6 +184,7 @@ export const ALL_ROUTES: any = {
     permissions: ['order_read'],
   },
   INVOICES_LIST_CFA: '/admin/invoices',
+
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -269,7 +278,6 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName.split(' ').join('-')}/returns/${id}`,
     permissions: ['claim_read'],
   },
-
   UPLOAD_RETURN: {
     path: '/admin/principal/:principal/create-return/upload',
     method: (principalName: string) =>
@@ -278,7 +286,20 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
         .join('-')}/create-return/upload`,
     permissions: ['claim_write'],
   },
-
+  INVOICES_LIST: {
+    path: '/admin/principal/:principal/invoices',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/invoices`,
+    permissions: ['invoice_read'],
+  },
+  INVOICES_VIEW_DETAILS: {
+    path: '/admin/principal/:principal/invoices/details',
+    method: (id: string, inviteId: string, principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/invoices/details?id=${id}&inviteId=${inviteId}`,
+    permissions: ['invoice_read'],
+  },
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
 };
 
@@ -288,6 +309,9 @@ export const PERMISSIONS_LIST = {
   },
   DIVISIONS_LIST: {
     permissions: ['division_read'],
+  },
+  CFA_LIST: {
+    permissions: ['cfa_read'],
   },
   INVOICES_LIST: {
     permissions: ['invoice_read'],

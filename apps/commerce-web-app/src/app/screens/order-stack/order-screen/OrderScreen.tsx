@@ -180,6 +180,7 @@ export const OrderScreen: React.FC = () => {
           pageSize: pageSize,
           sortBy: sortBy,
           sortDirection: sortDirection,
+          includeCustomer: true,
           includeSummary: true,
           includeInvoice: true,
           includeStatus: true,
@@ -195,6 +196,7 @@ export const OrderScreen: React.FC = () => {
             divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
+            customerIds: getSelectedIds(ListInputItemOptions.customers),
           },
           includeProductInfo: true,
           includeCFA: true,
@@ -362,6 +364,7 @@ export const OrderScreen: React.FC = () => {
           handleNavigate(item?.id?.toString(), item?.customerId)
         }
         orderId={item?.id}
+        customerId={item?.customerId}
       />
     );
   };
@@ -606,100 +609,103 @@ export const OrderScreen: React.FC = () => {
           flex: 1,
         }}
       >
-        <CustomHeader
-          left={loggedInUserType === 'distributor' ? ['tabs'] : []}
-          right={[
-            'search',
-            'filter',
-            'columns',
-            'calendar',
-            'other',
-            'pagination',
-          ]}
-          filter={{
-            listInputItemOptions: [
-              ListInputItemOptions.cfa,
-              ListInputItemOptions.divisions,
-              ListInputItemOptions.orderStatus,
-            ],
-            stringInputItemOptions: [],
-          }}
-          heading={{ text: 'Orders' }}
-          pagination={{
-            startRecord: getPaginationField('startRecord'),
-            endRecord: getPaginationField('endRecord'),
-            totalRecords: getPaginationField('totalRecords'),
-            setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
-            pageNo: selectedTab === 0 ? pageNo : poPageNo,
-            lastPage: Math.ceil(
-              getPaginationField('totalRecords') /
-                (selectedTab === 0 ? pageSize : poPageSize)
-            ),
-            pageSize: selectedTab === 0 ? pageSize : poPageSize,
-            setPageSize: onSelectPage,
-          }}
-          tabs={{
-            setSelectedTab: setSelectedTab,
-            selectedTab: selectedTab,
-            tabContent: tabs,
-          }}
-          calendar={{
-            dateSelectionRange: dateSelectionRange,
-            setDateSelectionRange: setDateSelectionRange,
-            open: openCalender,
-            setOpen: setOpenCalender,
-          }}
-          columnsFilter={{
-            columns: additionalColumns,
-            setColumns: (val) => {
-              const userTypeConfigMap: Record<string, TableKey> = {
-                principal: 'principalOrders',
-                distributor: 'customerOrders',
-                cfa: 'cfaOrders',
-              };
-              dispatch(
-                updateColumnToggleState({
-                  key:
-                    selectedTab === 0
-                      ? userTypeConfigMap[loggedInUserType]
-                      : 'trackPO',
-                  toggleColumn: val.key,
-                })
-              );
-            },
-          }}
-          search={{
-            renderSearchCard:
-              selectedTab === 0 ? renderSearchCard : renderPoSearchCard,
-            searchData: filteredData,
-            handleKeyEnter: () =>
-              selectedTab === 0 ? getOrders('enter') : fetchPoList('enter'),
-            showSearchCard: showSearchCard,
-            onCancelSearch: () => {
-              dispatch(updateSearchKey(''));
-              setIsSearchShow(false);
-              selectedTab === 0 ? getOrders() : fetchPoList();
-            },
-            isLoading:
-              orderSearchResponse?.isLoading ||
-              poOrderSearchResponse?.isLoading,
-            placeholderText:
-              selectedTab === 0
-                ? 'Search by Order Number, PO Number and Company Order Number'
-                : 'Search by PO Number',
-          }}
-          extraJSXElements={
-            useGetLoggedInUserType() === 'distributor' &&
-            isUserPermittedToCreateOrder
-              ? [<CreateOrderDropdown />]
-              : null
-          }
-        />
-        <AppliedSmartFilterView />
+        <View style={{ paddingHorizontal: 20 }}>
+          <CustomHeader
+            left={loggedInUserType === 'distributor' ? ['tabs'] : []}
+            right={[
+              'search',
+              'filter',
+              'columns',
+              'calendar',
+              'other',
+              'pagination',
+            ]}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.cfa,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.orderStatus,
+                ListInputItemOptions.customers,
+              ],
+              stringInputItemOptions: [],
+            }}
+            heading={{ text: 'Orders' }}
+            pagination={{
+              startRecord: getPaginationField('startRecord'),
+              endRecord: getPaginationField('endRecord'),
+              totalRecords: getPaginationField('totalRecords'),
+              setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
+              pageNo: selectedTab === 0 ? pageNo : poPageNo,
+              lastPage: Math.ceil(
+                getPaginationField('totalRecords') /
+                  (selectedTab === 0 ? pageSize : poPageSize)
+              ),
+              pageSize: selectedTab === 0 ? pageSize : poPageSize,
+              setPageSize: onSelectPage,
+            }}
+            tabs={{
+              setSelectedTab: setSelectedTab,
+              selectedTab: selectedTab,
+              tabContent: tabs,
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                const userTypeConfigMap: Record<string, TableKey> = {
+                  principal: 'principalOrders',
+                  distributor: 'customerOrders',
+                  cfa: 'cfaOrders',
+                };
+                dispatch(
+                  updateColumnToggleState({
+                    key:
+                      selectedTab === 0
+                        ? userTypeConfigMap[loggedInUserType]
+                        : 'trackPO',
+                    toggleColumn: val.key,
+                  })
+                );
+              },
+            }}
+            search={{
+              renderSearchCard:
+                selectedTab === 0 ? renderSearchCard : renderPoSearchCard,
+              searchData: filteredData,
+              handleKeyEnter: () =>
+                selectedTab === 0 ? getOrders('enter') : fetchPoList('enter'),
+              showSearchCard: showSearchCard,
+              onCancelSearch: () => {
+                dispatch(updateSearchKey(''));
+                setIsSearchShow(false);
+                selectedTab === 0 ? getOrders() : fetchPoList();
+              },
+              isLoading:
+                orderSearchResponse?.isLoading ||
+                poOrderSearchResponse?.isLoading,
+              placeholderText:
+                selectedTab === 0
+                  ? 'Search by Order Number, PO Number and Company Order Number'
+                  : 'Search by PO Number',
+            }}
+            extraJSXElements={
+              useGetLoggedInUserType() === 'distributor' &&
+              isUserPermittedToCreateOrder
+                ? [<CreateOrderDropdown />]
+                : null
+            }
+          />
+          <AppliedSmartFilterView />
+        </View>
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
             response?.isLoading || ordersEnterlistResponse?.isLoading ? (
-              <View style={{ height: '100vh' }}>
+              <View style={{ flex: 1 }}>
                 <LoadingSpinner size={'large'} />
               </View>
             ) : !_.isEmpty(ordersList) ? (
@@ -726,7 +732,7 @@ export const OrderScreen: React.FC = () => {
               />
             )
           ) : responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (
-            <View style={{ height: '100vh' }}>
+            <View style={{ flex: 1 }}>
               <LoadingSpinner size={'large'} />
             </View>
           ) : !_.isEmpty(poList) ? (

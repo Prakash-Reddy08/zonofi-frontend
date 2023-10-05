@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+     import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -34,7 +34,7 @@ export const Header = () => {
               },
             ]}
           >
-            Configurations
+            Apps & Concent
           </Text>
           <Text
             style={[
@@ -45,7 +45,7 @@ export const Header = () => {
               },
             ]}
           >
-            These configurations are principal specific.
+            These Apps & Concent are principal specific.
           </Text>
         </View>
       </View>

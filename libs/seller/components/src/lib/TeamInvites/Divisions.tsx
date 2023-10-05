@@ -5,6 +5,7 @@ import {
   useLazyGetDivisionsQuery,
   Division_,
   useAssignTeamMemberToDivisionMutation,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
 import SelectDropDown from '../Settings/selectDropDown';
@@ -16,6 +17,7 @@ import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 interface DivisionsProps {
   divisions: Division_[];
   teamMemberId: string;
+  inviteType: string;
   closeDrawer: () => void;
   setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
   setToast: (val: boolean) => void;
@@ -24,6 +26,7 @@ interface DivisionsProps {
 export const Divisions: React.FC<DivisionsProps> = ({
   divisions,
   teamMemberId,
+  inviteType,
   closeDrawer,
   setToastMessage,
   setToast,
@@ -44,7 +47,8 @@ export const Divisions: React.FC<DivisionsProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
-  
+  const inviteId = useAppSelector(getUserData)?.inviteId;
+
   const saveChanges = () => {
     assignTeamMember({
       teamMemberId,
@@ -114,17 +118,21 @@ export const Divisions: React.FC<DivisionsProps> = ({
   return (
     <View style={styles.container}>
       <View style={{ width: '100%' }}>
-        <Text
-          style={{
-            fontSize: 16,
-            marginTop: 12,
-            marginBottom: 3,
-            color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-          }}
-        >
-          Select Divisions
-        </Text>
+        {isUserAllowedToUpdateTeamMember &&
+          inviteId !== teamMemberId &&
+          inviteType !== 'teamowner' && (
+            <Text
+              style={{
+                fontSize: 16,
+                marginTop: 12,
+                marginBottom: 3,
+                color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              }}
+            >
+              Select Divisions
+            </Text>
+          )}
         <View
           style={[
             styles.border,
@@ -193,22 +201,24 @@ export const Divisions: React.FC<DivisionsProps> = ({
           )}
         </View>
       </View>
-      {isUserAllowedToUpdateTeamMember && (
-        <View style={styles.button}>
-          <Button
-            variant={'gradient'}
-            text={isEdit ? 'Save Changes' : 'Assign Divisions'}
-            onPress={() => {
-              !isEdit ? setIsEdit(true) : saveChanges();
-            }}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              styles.buttonText,
-              { fontFamily: theme.fontConfig.regular.fontFamily },
-            ]}
-          />
-        </View>
-      )}
+      {isUserAllowedToUpdateTeamMember &&
+        inviteId !== teamMemberId &&
+        inviteType !== 'teamowner' && (
+          <View style={styles.button}>
+            <Button
+              variant={'gradient'}
+              text={isEdit ? 'Save Changes' : 'Assign Divisions'}
+              onPress={() => {
+                !isEdit ? setIsEdit(true) : saveChanges();
+              }}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                styles.buttonText,
+                { fontFamily: theme.fontConfig.regular.fontFamily },
+              ]}
+            />
+          </View>
+        )}
     </View>
   );
 };

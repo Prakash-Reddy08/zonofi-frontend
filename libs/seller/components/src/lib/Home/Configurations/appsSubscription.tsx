@@ -42,11 +42,11 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
   };
 
   return (
-    <LinearGradientCard cardStyle={styles.cardStyle}>
+    <LinearGradientCard cardStyle={[styles.cardStyle]}>
       <Text
         style={[
           {
-            fontSize: 20,
+            fontSize: 16,
             color: theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           },
@@ -59,6 +59,7 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
           color: theme.enableEdit ? theme.text.primary : '#808285',
           fontSize: 14,
           marginTop: 2,
+          fontFamily: theme.fontConfig.regular.fontFamily,
         }}
       >
         In order to unable or disable APP modules for CFA and Distributors.
@@ -73,6 +74,7 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
           style={[
             styles.appContainer,
             {
+              width:  '100%' ,
               borderColor: theme.enableEdit ? theme.input.border : '#DFE0E0',
               height: 72.8 * appSubscriptionResponse?.data?.length,
             },
@@ -113,11 +115,11 @@ const styles = EStyleSheet.create({
   cardStyle: {
     marginLeft: 10,
     marginRight: 'auto',
-    marginTop: 20,
-    paddingTop: 10,
+    marginTop: 10,
+    paddingTop: 20,
     paddingHorizontal: 20,
-    width: '83.5%',
-    height: '96%',
+    width: '98.6%',
+    height: '99%',
     borderRadius: 4,
     position: 'relative',
     zIndex: 0,
@@ -127,8 +129,8 @@ const styles = EStyleSheet.create({
   },
   appContainer: {
     // height: 364,
-    marginTop: 15,
-    width: '98%',
+    marginTop: 20,
+    width: '100%',
     display: 'flex',
     borderRadius: 4,
     borderColor: '#DFE0E0',

@@ -109,5 +109,6 @@ export const customerOrderConfig: Record<
   },
   download: {
     name: '',
+    alignment: 'flex-end',
   },
 };

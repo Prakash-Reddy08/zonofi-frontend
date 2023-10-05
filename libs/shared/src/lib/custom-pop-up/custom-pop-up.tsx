@@ -1,14 +1,14 @@
 import { View } from 'react-native';
 import Popup from 'reactjs-popup';
 import React from 'react';
-import { PopupPosition } from 'reactjs-popup/dist/types';
+import { EventType, PopupPosition } from 'reactjs-popup/dist/types';
 import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
 export interface CustomPopUpProps {
   icon: JSX.Element;
   iconStyles?: object;
-  event: 'click' | 'hover' | 'focus' | 'right-click';
+  event: EventType | EventType[];
   content?: JSX.Element;
   height?: number;
   width?: number;
@@ -21,12 +21,12 @@ export interface CustomPopUpProps {
     borderRadius?: number;
     borderStyle?: 'dashed' | 'dotted' | 'solid';
   };
-  onOpen?: () => void;
+  onOpen?: (event?: React.SyntheticEvent<Element, Event> | undefined) => void;
   onClose?: () => void;
   popupRef?: any;
   position?: PopupPosition | PopupPosition[];
   open?: boolean;
-  boxShadow?: string;
+  boxShadow?: boolean;
 }
 
 export const CustomPopUp: React.FC<CustomPopUpProps> = ({
@@ -45,19 +45,18 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   popupRef,
   position,
   open,
-  boxShadow,
+  boxShadow = true,
 }) => {
   return (
     <View>
       <Popup
         ref={popupRef}
         trigger={<View style={iconStyles}>{icon}</View>}
-        on={[event]}
+        on={event}
         position={position ?? ['bottom center', 'bottom right', 'bottom left']}
         closeOnDocumentClick
         contentStyle={{
           zIndex: 99999,
-          boxShadow: boxShadow ?? '0px 2px 4px #00000014',
         }}
         arrowStyle={{
           color: color,
@@ -80,6 +79,8 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
               alignItems: 'center',
               height: height,
               width: width,
+            },
+            boxShadow && {
               shadowColor: colors.black.color,
               shadowOpacity: 0.08,
               shadowRadius: 12,

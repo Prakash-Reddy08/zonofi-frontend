@@ -125,7 +125,6 @@ export const customersSlice = createSlice({
 
       //@ts-ignore
       state.outStandingCustomers = updatedCustomers;
-      console.log('outStandingCustomers', state.outStandingCustomers);
     },
     addRemindersData(state, action: PayloadAction<ReminderRecord[]>) {
       const data = action.payload;

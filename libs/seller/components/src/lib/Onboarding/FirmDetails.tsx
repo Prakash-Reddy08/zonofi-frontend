@@ -27,6 +27,8 @@ const FirmDetails = (props: any) => {
   if (status === 'A') {
     AlertMessage('Invite Accepted!!!', 'Invite has been already accepted.');
   }
+
+
   return (
     <View
       style={{

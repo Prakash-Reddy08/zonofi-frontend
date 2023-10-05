@@ -8,6 +8,7 @@ import {
   useAppSelector,
   useLazyFilterTeamMembersListQuery,
   getWorkspaceId,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { TeamInvitesHeader } from './TeamInvitesHeader';
 import { TeamInvitesList } from './TeamInviteList';
@@ -30,6 +31,10 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+
+
+  const inviteId = useAppSelector(getUserData)?.inviteId;
+
 
   const fetchTeams = () => {
     fetchTeamMembers({ workspaceId });
@@ -63,6 +68,20 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     ? filteredTeamMember
     : teamMembersResponse?.data;
 
+  const getSortedList = () => {
+    const teamOwner = teamsList?.find((x) => x?.inviteType === 'teamowner');
+    const filteredList = teamsList?.filter(
+      (x) => x?.inviteType !== 'teamowner'
+    );
+    if (teamOwner?.id === inviteId) {
+      return teamsList?.length > 0 ? [teamOwner, ...filteredList] : [];
+    } else {
+      const user = teamsList?.find((x) => x?.id === inviteId);
+      const remainingList = filteredList?.filter((x) => x.id !== inviteId);
+      return teamsList?.length > 0 ? [teamOwner, user, ...remainingList] : [];
+    }
+  };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -72,7 +91,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
         flex: 1,
       }}
     >
-      <Header
+      {/* <Header
         goBack={() => {
           // navigation.goBack();
         }}
@@ -80,17 +99,17 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
         titleDiscription={
           'Create and efficiently manage teams for streamlined collaboration.'
         }
-      />
+      /> */}
 
       <LinearGradientCard
         cardStyle={{
-          width: '99%',
-          height: '87%',
           borderRadius: 4,
           marginHorizontal: 10,
           position: 'relative',
           zIndex: 0,
-          marginTop: 20,
+          marginTop: 10,
+          width : '98.6%',
+          height: '99%',
         }}
       >
         <TeamInvitesHeader
@@ -139,9 +158,9 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
                 </Text>
               </View>
             ) : (
-              <View style={{ height: '80vh' }}>
+              <View style={{ height: '80vh', marginHorizontal: 10 }}>
                 <TeamInvitesList
-                  teamInvitesList={teamsList ?? []}
+                  teamInvitesList={getSortedList() ?? []}
                   columnConfig={columnConfig}
                   fetchTeams={fetchTeams}
                 />

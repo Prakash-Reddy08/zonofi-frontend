@@ -417,12 +417,10 @@ export const AppliedSmartFilterView: React.FC = () => {
     <>
       <View
         style={{
-          width: '98.4%',
           height: 1,
           backgroundColor: theme.enableEdit
             ? 'transparent'
             : theme.filter.divider,
-          marginLeft: 11,
         }}
       />
       <View
@@ -471,7 +469,6 @@ export const AppliedSmartFilterView: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingLeft: 25,
     flexDirection: 'row',
     alignItems: 'center',
     height: 44,

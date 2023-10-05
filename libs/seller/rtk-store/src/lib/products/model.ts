@@ -332,10 +332,10 @@ export interface ProductDetailsInputData {
   PTR?: number;
   title: string;
   shortTitle: string;
-  description: string;
+  description: any;
   sku: string;
-  upc: string;
-  hsn: string;
+  upc: any;
+  hsn: any;
   price: string;
   msrp?: number;
   sortOrder: number;
@@ -344,7 +344,7 @@ export interface ProductDetailsInputData {
   qtyMultiplier: number;
   warranty: string;
   condition: string;
-  baseUom: string;
+  baseUom: any;
   packSize: number;
   grossWeight: number;
   netWeight: number;
@@ -444,6 +444,7 @@ export interface Cfa {
   cityName: string;
   state: CfaState;
   email: string;
+  cfaCode?: string;
 }
 
 export interface CfaState {

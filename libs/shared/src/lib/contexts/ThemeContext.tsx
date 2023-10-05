@@ -31,6 +31,7 @@ const appTheme: AppTheme = {
     },
     sideBar: {
       background: colors.gunMetal.teritiary,
+      background2: '#285376',
       foreground: colors.queenBlue.primary,
     },
     feed: {
@@ -160,6 +161,7 @@ const appTheme: AppTheme = {
     gradientFilter: colors.blueGreenLinearGradient,
     button: {
       primary: colors.onyx.color,
+      hover: '#ffffff33',
     },
     opacity: {
       primary: colors.zonoWhite.opacity80,
@@ -415,6 +417,10 @@ const appTheme: AppTheme = {
         fontFamily: 'Segoe UI',
         fontWeight: '600' as const,
       },
+      segoeUIBold: {
+        fontFamily: 'Segoe UI',
+        fontWeight: '900' as const
+      }
     },
   },
 
@@ -429,6 +435,7 @@ const appTheme: AppTheme = {
       primary: colors.eerieBlack.teritiary,
       secondary: colors.indigo.color,
     },
+
     dropDown: {
       background: colors.white.color,
       primary: colors.antiFlashWhite.color,
@@ -446,6 +453,7 @@ const appTheme: AppTheme = {
     sideBar: {
       background: colors.steelBlue.color,
       foreground: colors.blueGray.color,
+      background2: '#285376',
     },
     feed: {
       background: colors.white.color,
@@ -613,6 +621,7 @@ const appTheme: AppTheme = {
     gradientButton: colors.darkBlueLinearGradient,
     button: {
       primary: colors.gainsBoro.primary,
+      hover: '#ffffff33',
     },
     opacity: {
       primary: colors.zonoWhite.opacity80,
@@ -836,6 +845,10 @@ const appTheme: AppTheme = {
         fontFamily: 'Segoe UI',
         fontWeight: '600' as const,
       },
+      segoeUIBold: {
+        fontFamily: 'Segoe UI',
+        fontWeight: '900' as const
+      }
     },
   },
 };

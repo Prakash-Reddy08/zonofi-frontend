@@ -473,7 +473,7 @@ export const ReturnsScreen: React.FC = () => {
           <Text
             style={{
               ...theme.fontConfig.bold,
-              fontSize: 24,
+              fontSize: 20,
               color: theme.text.primary,
             }}
           >
@@ -496,70 +496,72 @@ export const ReturnsScreen: React.FC = () => {
           flex: 1,
         }}
       >
-        <CustomHeader
-          left={principalView ? [] : ['tabs']}
-          right={[
-            'search',
-            'filter',
-            'columns',
-            'calendar',
-            'other',
-            'pagination',
-          ]}
-          filter={{
-            listInputItemOptions: [
-              ListInputItemOptions.cfa,
-              ListInputItemOptions.importSources,
-              ListInputItemOptions.returnStatus,
-            ],
-            stringInputItemOptions: [],
-          }}
-          heading={{ text: 'Returns' }}
-          pagination={{
-            startRecord: response?.data?.startRecord ?? 0,
-            endRecord: response?.data?.endRecord ?? 0,
-            totalRecords: response?.data?.totalRecords ?? 0,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(response?.data?.totalRecords / pageSize ?? 0),
-            pageSize: pageSize,
-            setPageSize: onSelectPage,
-          }}
-          tabs={{
-            setSelectedTab: setSelectedTab,
-            selectedTab: selectedTab,
-            tabContent: tabs,
-          }}
-          calendar={{
-            dateSelectionRange: dateSelectionRange,
-            setDateSelectionRange: setDateSelectionRange,
-            open: openCalender,
-            setOpen: setOpenCalender,
-          }}
-          extraJSXElements={
-            !cfaView &&
-            selectedPrincipal.type === 'P' &&
-            isUserPermittedToCreateReturn
-              ? [
-                  <CommonHeaderButtonDropdown
-                    title="Create Return"
-                    data={btnsDropDownList}
-                    navigatePage={navigatePage}
-                    isCfa={false}
-                  />,
-                ]
-              : undefined
-          }
-          search={{
-            renderSearchCard: renderReturnSearchCard,
-            searchData: searchReturns?.returnOrders,
-            handleKeyEnter: handleKeyEnter,
-            showSearchCard: showSearchCard,
-            placeholderText:
-              'Search by Return Order Number and ERP Order Number',
-          }}
-        />
-        <AppliedSmartFilterView />
+        <View style={{ paddingHorizontal: 20 }}>
+          <CustomHeader
+            left={principalView ? [] : ['tabs']}
+            right={[
+              'search',
+              'filter',
+              'columns',
+              'calendar',
+              'other',
+              'pagination',
+            ]}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.cfa,
+                ListInputItemOptions.importSources,
+                ListInputItemOptions.returnStatus,
+              ],
+              stringInputItemOptions: [],
+            }}
+            heading={{ text: 'Returns' }}
+            pagination={{
+              startRecord: response?.data?.startRecord ?? 0,
+              endRecord: response?.data?.endRecord ?? 0,
+              totalRecords: response?.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(response?.data?.totalRecords / pageSize ?? 0),
+              pageSize: pageSize,
+              setPageSize: onSelectPage,
+            }}
+            tabs={{
+              setSelectedTab: setSelectedTab,
+              selectedTab: selectedTab,
+              tabContent: tabs,
+            }}
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            extraJSXElements={
+              !cfaView &&
+              selectedPrincipal.type === 'P' &&
+              isUserPermittedToCreateReturn
+                ? [
+                    <CommonHeaderButtonDropdown
+                      title="Create Return"
+                      data={btnsDropDownList}
+                      navigatePage={navigatePage}
+                      isCfa={false}
+                    />,
+                  ]
+                : undefined
+            }
+            search={{
+              renderSearchCard: renderReturnSearchCard,
+              searchData: searchReturns?.returnOrders,
+              handleKeyEnter: handleKeyEnter,
+              showSearchCard: showSearchCard,
+              placeholderText:
+                'Search by Return Order Number and ERP Order Number',
+            }}
+          />
+          <AppliedSmartFilterView />
+        </View>
         <View style={{ zIndex: -1, flex: 1 }}>
           {isLoading ? (
             <View style={{ height: '100vh' }}>

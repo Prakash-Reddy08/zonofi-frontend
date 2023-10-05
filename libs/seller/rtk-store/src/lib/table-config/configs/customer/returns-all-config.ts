@@ -34,5 +34,6 @@ export const customerReturnsConfig: Record<
   },
   download: {
     name: '',
+    alignment: 'flex-end',
   },
 };

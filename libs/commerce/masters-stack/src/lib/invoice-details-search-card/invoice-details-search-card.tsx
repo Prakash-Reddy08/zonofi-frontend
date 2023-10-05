@@ -1,0 +1,63 @@
+/* eslint-disable-next-line */
+import React from 'react';
+import { SearchCard } from '@zonofi/seller-design-system';
+import { ThemeContext } from '@zonofi/shared';
+import { useContext } from 'react';
+import { View, Text } from 'react-native';
+import moment from 'moment';
+
+export interface InvoiceDetailsSearchCardProps {
+  customerName: string;
+  InvoiceDate: string;
+  docNumber: string;
+  enableDivider?: boolean;
+  dueOn: string;
+  dueDate: string;
+  invoiceAmount: number;
+}
+
+export const InvoiceDetailsSearchCard: React.FC<InvoiceDetailsSearchCardProps> = ({
+  customerName,
+  InvoiceDate,
+  docNumber,
+  enableDivider,
+  dueOn,
+  dueDate,
+  invoiceAmount,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  return (
+    <SearchCard
+      left={
+        <View style={{ height: 35 }}>
+          <Text
+            style={{
+              fontSize: 16,
+              paddingBottom: 8,
+              color: theme.text.primary,
+              fontWeight: '600',
+              height: 20,
+              marginTop: -4,
+            }}
+          >
+            {customerName}
+          </Text>
+          <Text
+            style={{
+              fontSize: 12,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              color: theme.text.primary,
+            }}
+          >{` docNumber: ${docNumber} | InvoiceDate: ${moment(
+            InvoiceDate
+          ).format('Do MMM, YYYY')} | invoiceAmount: ${invoiceAmount}`}</Text>
+        </View>
+      }
+      enableDivider={enableDivider}
+    />
+  );
+};
+
+export default InvoiceDetailsSearchCard;

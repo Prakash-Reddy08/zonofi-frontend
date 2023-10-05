@@ -51,6 +51,9 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import dayjs from 'dayjs';
 import MuiModal from '@mui/material/Modal';
+import { DateValidationError } from '@mui/x-date-pickers/models';
+import moment from 'moment';
+import Icon from 'react-native-easy-icon';
 
 interface ManualReturnScreenProps {
   isEdit: boolean;
@@ -521,7 +524,9 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     heading: string,
     value: string | number,
     type: string,
-    date?: boolean
+    date?: boolean,
+    setError?: any,
+    errorMessage?: any
   ) => {
     return (
       <View
@@ -543,6 +548,13 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 disableFuture
                 label={heading}
                 value={value ? dayjs(value) : null}
+                maxDate={dayjs(new Date())}
+                onError={(newError) => setError(newError)}
+                slotProps={{
+                  textField: {
+                    helperText: errorMessage,
+                  },
+                }}
                 onChange={(newValue) => {
                   setLRDetails((prevState) => {
                     return {
@@ -597,14 +609,58 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   };
 
   const LRDetailsCard = () => {
+    const [lrDateError, setLRDateError] = useState<DateValidationError>();
+    const [goodsReceivedDateError, setGoodsReceivedDateError] =
+      useState<DateValidationError>();
+
+    const setErrorMesssage = (error: DateValidationError) => {
+      switch (error) {
+        case 'disableFuture': {
+          return `Please select a date before ${moment()
+            .add(1, 'days')
+            .format('DD/MM/YYYY')}`;
+        }
+        case 'invalidDate': {
+          return 'Your date is not valid';
+        }
+        default: {
+          return '';
+        }
+      }
+    };
+
+    const lrErrorerrorMessage = setErrorMesssage(lrDateError);
+    const goodsReceivedDateErrorMessage = setErrorMesssage(
+      goodsReceivedDateError
+    );
+
+    const disableButton =
+      _.isEmpty(LRDetails.lrNumber) ||
+      (LRDetails.noOfBoxes === 0 ? false : !LRDetails.noOfBoxes) ||
+      _.isEmpty(LRDetails.lrDate) ||
+      lrDateError ||
+      (isCFA && _.isEmpty(LRDetails.goodsReceivedDate)) ||
+      goodsReceivedDateError;
+      
     return (
       <View
         style={{
           backgroundColor: colors.zonoWhite.color,
           borderRadius: 10,
-          padding: 40,
+          paddingTop: 10,
+          paddingHorizontal: 40,
+          paddingBottom: 40,
         }}
       >
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+          <Icon
+            onPress={() => setShowLRModal(false)}
+            type="antdesign"
+            name="closecircleo"
+            size={25}
+            style={{ color: '#9295A5' }}
+          />
+        </View>
         <View style={styles.message}>
           <Text style={[styles.messageTitle, { ...theme.fontConfig.bold }]}>
             Add LR & Vehicle Details
@@ -620,14 +676,21 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             </Text>
           ) : (
             <Text style={[styles.messageDesc, { ...theme.fontConfig.regular }]}>
-              Help us with lory receipt and vehicle details.
+              Help us with lorry receipt and vehicle details.
             </Text>
           )}
         </View>
         <View style={styles.details}>
           <View style={styles.detailsRow1}>
             {renderInput('LR Number*', LRDetails?.lrNumber, 'lrNumber')}
-            {renderInput('LR Date*', LRDetails?.lrDate, 'lrDate', true)}
+            {renderInput(
+              'LR Date*',
+              LRDetails?.lrDate,
+              'lrDate',
+              true,
+              setLRDateError,
+              lrErrorerrorMessage
+            )}
           </View>
           <View style={styles.detailsRow2}>
             {renderInput('No. of Boxes*', LRDetails?.noOfBoxes, 'noOfBoxes')}
@@ -636,7 +699,9 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 'Goods Received Date*',
                 LRDetails?.goodsReceivedDate,
                 'goodsReceivedDate',
-                true
+                true,
+                setGoodsReceivedDateError,
+                goodsReceivedDateErrorMessage
               )}
           </View>
           <View style={styles.detailsRow3}>
@@ -649,16 +714,19 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         </View>
 
         <Button
-          variant="gradient"
+          variant={disableButton ? 'plain' : 'gradient'}
           text={'Save'}
           onPress={saveLRDetails}
-          disabled={!LRDetails?.lrNumber?.length}
+          disabled={Boolean(disableButton)}
+          plainColor={theme.disabledButton.background}
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
             styles.buttonText,
             {
               ...theme.fontConfig.bold,
-              color: colors.white.color,
+              color: disableButton
+                ? theme.disabledButton.text
+                : colors.white.color,
               textAlign: 'center',
             },
           ]}
@@ -781,12 +849,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           new Set(
             returnLines
               ?.filter((x) => !x.deleted)
-              ?.map((product) => product.selectedBatch)
+              ?.map((product) => product.selectedBatch.batchCode)
           ).size !== 0
             ? new Set(
                 returnLines
                   ?.filter((x) => !x.deleted)
-                  ?.map((product) => product.selectedBatch)
+                  ?.map((product) => product.selectedBatch.batchCode)
               ).size.toString()
             : '-'
         }
@@ -870,11 +938,9 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       <Modal
         open={openHeadDivisionModal}
         onClickClose={() => {
-          setIsEdit(false) 
+          setIsEdit(false);
         }}
-        modalContent={
-           headDivisionCard()
-        }
+        modalContent={headDivisionCard()}
         customModalStyle={{
           paddingHorizontal: '4rem',
           paddingVertical: '3rem',

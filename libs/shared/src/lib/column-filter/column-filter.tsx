@@ -5,7 +5,7 @@ import Popup from 'reactjs-popup';
 import { Checkbox, List, Searchbar } from 'react-native-paper';
 import { colors } from '../colors/colors';
 import { ColumnKey } from '../types';
-import { SVGS } from '../assets';
+import { SHARED_SVGS } from '../assets';
 /* eslint-disable-next-line */
 export interface ColumnFilterProps {
   columns: any[];
@@ -62,8 +62,8 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
             ]}
           >
             <Image
-              source={{ uri: SVGS.CustomColumns }}
-              style={{ width: 32, height: 32 }}
+              source={{ uri: SHARED_SVGS.CustomColumns }}
+              style={{ width: 30, height: 30 }}
             />
           </View>
         }
@@ -74,7 +74,7 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
             {
               backgroundColor: theme?.communication?.sideListBackground,
               borderColor: theme.columnFilter.border,
-              width: '15vw',
+              // width: '15vw',
               maxHeight: '50vh',
             },
           ]}
@@ -83,11 +83,10 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
             title={
               <Text
                 style={[
-                  //  { ...theme.fontConfig.semiBold},
+                  { ...theme.fontConfig.semiBold },
                   {
                     color: colors.manatee.color,
-                    fontFamily: 'Segoe UI',
-                    fontSize: 15,
+                    fontSize: 13,
                   },
                 ]}
               >
@@ -174,8 +173,8 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
     // paddingHorizontal: 10,
-    paddingVertical: 15,
-    width: 250,
+    paddingBottom: 15,
+    // width: 250,
     borderWidth: 1,
     overflowY: 'scroll',
   },
@@ -192,7 +191,6 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
   },
   icon: {
-    padding: 4,
     borderRadius: 6,
     borderWidth: 1,
   },

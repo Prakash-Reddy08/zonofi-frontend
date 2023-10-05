@@ -259,7 +259,12 @@ export const useReactTableCell = (
           />
         );
       case 'cfaCustomersListOptions':
-        return <CfaCustomersListOptions options={value} />;
+        return (
+          <CfaCustomersListOptions
+            options={value}
+            alignment={alignment || 'flex-end'}
+          />
+        );
       case 'customerListActions':
         return (
           <CustomerListActions
@@ -267,7 +272,9 @@ export const useReactTableCell = (
             fetchCustomerStatus={value.fetchCustomerStatus}
             inviteViaEmail={value.inviteViaEmail}
             setEditGroupModal={value.setEditGroupModal}
+            setOpenShareLinkModal={value.setOpenShareLinkModal}
             setData={value.setData}
+            alignment={alignment || 'flex-end'}
           />
         );
       case 'customerGroups':

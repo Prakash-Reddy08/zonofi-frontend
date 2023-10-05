@@ -10,11 +10,12 @@ import {
   colors,
   ThemeContext,
 } from '@zonofi/shared';
-import { Image, View } from 'react-native';
+import { Image, View, Text } from 'react-native';
 import { LineData } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
+import Popup from 'reactjs-popup';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
@@ -47,6 +48,94 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const currentTheme = useContext(ThemeContext);
     const { theme } = currentTheme;
+    const popupRef = useRef() as any;
+    const [openModal, setOpenModal] = useState({ open: false, id: '' });
+
+    const renderinvoiceNumbers = (invoiceNumberList: string[], id: string) => {
+      return invoiceNumberList?.length > 0 ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text
+            style={{
+              fontSize: 14,
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              marginRight: 3,
+            }}
+          >
+            {invoiceNumberList[0]}
+          </Text>
+          {invoiceNumberList?.length > 1 && (
+            <TouchableOpacity>
+              <Popup
+                ref={popupRef}
+                trigger={
+                  <View>
+                    <Text
+                      style={[
+                        {
+                          fontSize: 13,
+                          padding: 3,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          color: theme.enableEdit
+                            ? colors.manatee.color
+                            : '#4481B4',
+                          textDecorationLine: 'underline',
+                          textDecorationColor: '#4481B4',
+                        },
+                      ]}
+                    >
+                      {`+ ${invoiceNumberList.length - 1}`}
+                    </Text>
+                  </View>
+                }
+                open={openModal.open && openModal.id === id}
+                onOpen={() => setOpenModal({ open: true, id })}
+                on={['focus', 'hover']}
+                onClose={() => setOpenModal({ open: false, id: '' })}
+                position={['bottom left', 'bottom center']}
+                contentStyle={{ zIndex: 420000 }}
+              >
+                <View
+                  style={{
+                    backgroundColor: theme?.menu?.background,
+                    borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+                    height: 'auto',
+                    width: 'auto',
+                    shadowColor: '#00000029',
+                    shadowOffset: {
+                      width: 0,
+                      height: 3,
+                    },
+                    flexDirection: 'column',
+                    shadowOpacity: 0.6,
+                    shadowRadius: 6,
+                    padding: 8,
+                    borderRadius: 8,
+                  }}
+                >
+                  {invoiceNumberList?.map((x) => (
+                    <Text
+                      style={[
+                        {
+                          fontSize: 12,
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          marginBottom: 4,
+                        },
+                      ]}
+                    >
+                      {x}
+                    </Text>
+                  ))}
+                </View>
+              </Popup>
+            </TouchableOpacity>
+          )}
+        </View>
+      ) : (
+        '-'
+      );
+    };
 
     return orderItems.map((item) => {
       return {
@@ -84,51 +173,50 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           },
         },
         productTitle: {
-          text: (
-            <>
-              {item?.productVariant?.translations[0]?.name?.length > 20 ? (
-                <CustomPopUp
-                  icon={
-                    <p
-                      style={{
-                        fontSize: 16,
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                        padding: 0,
-                        margin: 0,
-                        marginBottom: 3,
-                      }}
-                    >
-                      {titleTruncate(
-                        item?.productVariant?.translations[0]?.name ?? '-',
-                        20
-                      )}
-                    </p>
-                  }
-                  arrow={true}
-                  color={'#9399B0'}
-                  event={'hover'}
-                  content={
-                    <span
-                      style={{
-                        color: colors.white.color,
-                        fontSize: 16,
-                        ...theme.fontConfig.regular,
-                      }}
-                    >
-                      {item?.productVariant?.translations[0]?.name}
-                    </span>
-                  }
-                  padding={'10px'}
-                  border={{
-                    borderRadius: 3,
-                  }}
-                />
-              ) : (
-                item?.productVariant?.translations[0]?.name
-              )}
-            </>
-          ),
+          text: item?.productVariant?.translations[0]?.name,
+          // <>
+          //   {item?.productVariant?.translations[0]?.name?.length > 20 ? (
+          //     <CustomPopUp
+          //       icon={
+          //         <p
+          //           style={{
+          //             fontSize: 16,
+          //             color: theme.text.primary,
+          //             fontFamily: theme.fontConfig.regular.fontFamily,
+          //             padding: 0,
+          //             margin: 0,
+          //             marginBottom: 3,
+          //           }}
+          //         >
+          //           {titleTruncate(
+          //             item?.productVariant?.translations[0]?.name ?? '-',
+          //             20
+          //           )}
+          //         </p>
+          //       }
+          //       arrow={true}
+          //       color={'#9399B0'}
+          //       event={'hover'}
+          //       content={
+          //         <span
+          //           style={{
+          //             color: colors.white.color,
+          //             fontSize: 16,
+          //             ...theme.fontConfig.regular,
+          //           }}
+          //         >
+          //           {item?.productVariant?.translations[0]?.name}
+          //         </span>
+          //       }
+          //       padding={'10px'}
+          //       border={{
+          //         borderRadius: 3,
+          //       }}
+          //     />
+          //   ) : (
+          //     item?.productVariant?.translations[0]?.name
+          //   )}
+          // </>
           promotionId:
             item?.promotionIds && !_.isEmpty(item?.promotionIds)
               ? Number(item?.promotionIds[0])
@@ -168,6 +256,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         headerDivision: item?.orderLineMetaData?.headDivisonName,
         cfaName: item?.orderLineMetaData?.cfa,
         actualNumberOfPlacedItems: item?.quantity || '-',
+        invoiceNumber: renderinvoiceNumbers(
+          item?.invoiceLineSummary?.invoiceLines?.map((x) => x.invoiceNumber),
+          item?.id?.toString()
+        ),
         numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
         numberOfBouncedItems:
           item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0),

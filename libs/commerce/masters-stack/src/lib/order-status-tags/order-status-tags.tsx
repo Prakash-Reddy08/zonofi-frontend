@@ -45,6 +45,8 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
         return 'TEMPLATE NOT FOUND';
       case OrderStatusEnum.WAITING_FOR_CONFIRMATION_:
         return 'WAITING FOR CONFIRMATION';
+      case OrderStatusEnum.WAITING_FOR_CONFIRMATION:
+        return 'WAITING FOR CNF';
       case OrderStatusEnum.TICKET_CREATED:
         return 'TICKET CREATED';
       case OrderStatusEnum.BILLED:
@@ -68,6 +70,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
         return theme.orderStatusTags.submitted;
       case 'ORDER CREATED':
       case 'WAITING FOR CONFIRMATION':
+      case 'WAITING FOR CNF':
       case 'TICKET CREATED':
         return theme.orderStatusTags.waiting;
       case 'REJECTED BY CFA':

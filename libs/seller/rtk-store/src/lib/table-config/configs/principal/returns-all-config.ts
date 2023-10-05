@@ -26,7 +26,7 @@ export const principalReturnsConfig: Record<
     alignment: 'flex-end',
   },
   customerName: {
-    name: 'DT Name',
+    name: 'Customer Name',
     field: 'avatarNameStatus',
   },
   headDivisionName: {
@@ -34,5 +34,6 @@ export const principalReturnsConfig: Record<
   },
   download: {
     name: '',
+    alignment: 'flex-end',
   },
 };

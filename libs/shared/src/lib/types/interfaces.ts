@@ -153,7 +153,8 @@ export type PrincipalOrdersColumnKey =
   | 'invoicedItems'
   | 'invoicedValue'
   | 'orderValue'
-  | 'headerDivision';
+  | 'headerDivision'
+  | 'customerName';
 
 export type CustomerOrdersColumnKey =
   | 'orderNo'
@@ -308,6 +309,7 @@ export type OrderDetailsColumnKey =
   | 'numberOfBouncedItems'
   | 'valueOfBouncedItems'
   // | 'erpOrderNumber'
+  | 'invoiceNumber'
   | 'CO';
 
 export type TrackPODetailsColumnKey =
@@ -437,7 +439,28 @@ export type InvoicesColumnKey =
   | 'invoiceAmount'
   | 'amountPaid'
   | 'paymentId'
-  | 'action';
+  | 'action'
+  | 'orderNumber'
+  | 'coNumber';
+
+  export type InvoiceDetailsColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'batchAndExpiryDate'
+  | 'pts'
+  | 'orderedQuantity'
+  | 'invoicedQuantity'
+  | 'schemeSavings'
+  | 'taxAmount'
+  | 'invoicedAmount'
+  | 'orderId'
+  | 'poNo'
+  | 'coNo'
+  | 'mrp'
+  | 'freeQuantity'
+  | 'bouncedQuantity'
+  ; 
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -476,7 +499,8 @@ export type TableKey =
   | 'returnsDraft'
   | 'invoices'
   | 'divisions'
-  | 'productsMapping';
+  | 'productsMapping'
+  | 'invoiceDetails';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -678,6 +702,7 @@ export interface Theme {
   sideBar: {
     background: string;
     foreground: string;
+    background2: string;
   };
   feed: {
     background: string;
@@ -831,6 +856,7 @@ export interface Theme {
   gradientButton: object;
   button: {
     primary: string;
+    hover: string;
   };
   gradientFilter: object;
   menu: {
@@ -929,6 +955,7 @@ export interface Theme {
     condensedSemiBold: Font;
     firaSansRegular: Font;
     segoeUISemiBold: Font;
+    segoeUIBold: Font;
   };
 }
 

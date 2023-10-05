@@ -123,16 +123,41 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.invoiceStatus,
                 inputItems: [
-                  { id: 'PD', value: 'Paid', selected: false, eitherOr: true},
-                  { id: 'P', value: 'Pending', selected: false, eitherOr: true},
-                  { id: 'PP', value: 'Partially paid', selected: false, eitherOr: true},
-                  { id: 'C', value: 'Cancelled', selected: false, eitherOr: true},
-                  { id: 'OD', value: 'Over due', selected: false, eitherOr: true},
-                  { id: 'UD', value: 'Un Paid', selected: false, eitherOr: true},
+                  { id: 'PD', value: 'Paid', selected: false, eitherOr: true },
+                  {
+                    id: 'P',
+                    value: 'Pending',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'PP',
+                    value: 'Partially paid',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'C',
+                    value: 'Cancelled',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'OD',
+                    value: 'Over due',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'UD',
+                    value: 'Un Paid',
+                    selected: false,
+                    eitherOr: true,
+                  },
                 ],
               })
             );
-            break;    
+            break;
           case ListInputItemOptions.activeStatus:
             salesPage &&
               dispatch(
@@ -426,7 +451,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         ? storeFilterInputs?.searchInputItem.searchTerm
                         : ''
                     }
-                    containerStyles={{ width: 416 }}
+                    containerStyles={{ width: '100%' }}
                     setSearchTerm={(value) => {
                       dispatch(
                         updateListSearchInputItem({
@@ -451,14 +476,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     ? storeFilterInputs?.searchInputItem.listInputItem[key]
                     : storeFilterInputs?.listInputItem[key]
                 }
+                // horizontal={true}
                 extraData={storeFilterInputs?.listInputItem[key]}
-                numColumns={
-                  storeFilterInputs?.searchInputItem.listInputItem[key]
-                    ?.length > 3 ||
-                  storeFilterInputs?.listInputItem[key]?.length > 3
-                    ? 2
-                    : 3
-                }
+                numColumns={2}
+                // style={styles.listStyle}
                 renderItem={({ item }) => (
                   <SmartFilterCheckListItem
                     key={listKey}
@@ -490,17 +511,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     }}
                     listItem={item}
                     containerStyle={{
-                      width:
-                        storeFilterInputs?.searchInputItem.listInputItem[key]
-                          ?.length > 3 ||
-                        storeFilterInputs?.listInputItem[key]?.length > 3
-                          ? '50%'
-                          : 'auto',
+                      flex: 1,
                     }}
                   />
                 )}
-                style={styles.listStyle}
-                // contentContainerStyle={styles.contentStyle}
               />
             </>
           ),
@@ -530,7 +544,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 styles.inputBox,
                 {
                   borderColor: theme.enableEdit ? '#3e414a' : '#cdd7fa',
-                  width: 416,
+                  width: '100%',
                 },
               ]}
             >
@@ -668,8 +682,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             {icon ?? (
               <CustomSvg
                 svg={Z_SVGS.FilterNew}
-                height={32}
-                width={32}
+                height={30}
+                width={30}
                 colors={{
                   fill: highlight ? theme.filter.highlight : theme.filter.text,
                 }}
@@ -705,7 +719,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             style={{
               flexDirection: 'row',
               justifyContent: 'space-between',
-              paddingRight: 10,
+              alignItems: 'center',
+              paddingHorizontal: 8,
             }}
           >
             <Text
@@ -731,9 +746,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   fontSize: 14,
                   fontFamily: theme.fontConfig.bold.fontFamily,
                   color: theme.filter.tick,
-                  paddingTop: 10,
-                  paddingBottom: 20,
-                  marginRight: 6,
                 }}
               >
                 Clear Filter
@@ -752,11 +764,24 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           >
             <SmartFilterAccordion list={accordionList()} />
           </ScrollView>
-          <View style={{ paddingRight: 10 }}>
+          <View
+            style={{
+              paddingHorizontal: 8,
+              paddingTop: 15,
+              justifyContent: 'center',
+            }}
+          >
             <Button
               variant="gradient"
               gradientColors={Object.values(theme.gradientFilter)}
               text={'Apply Filter'}
+              style={styles.button}
+              textStyle={[
+                styles.buttonText,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                },
+              ]}
               onPress={() => {
                 dispatch(updateAppliedFilters());
                 ref?.current?.close();
@@ -771,11 +796,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    paddingVertical: 4,
     borderRadius: 6,
-    marginVertical: 10,
-    paddingHorizontal: 4,
-    marginHorizontal: 7,
     borderWidth: 1,
   },
   lightText: {
@@ -789,22 +810,19 @@ const styles = StyleSheet.create({
   },
   container: {
     borderRadius: 6,
-    paddingLeft: 10,
-    paddingRight: 5,
-    paddingVertical: 15,
     borderWidth: 1,
-    minWidth: 443,
+    width: 400,
     borderStyle: 'solid',
     shadowColor: '#0000000A',
     shadowOffset: { width: 0, height: 0 },
     shadowRadius: 20,
+    padding: 10,
+    paddingBottom: 12,
   },
   semiBoldText: {
     fontSize: 12,
     fontWeight: '600',
     letterSpacing: 1,
-    paddingTop: 10,
-    paddingBottom: 20,
   },
   paymentIncludeText: {
     fontSize: 12,
@@ -816,7 +834,7 @@ const styles = StyleSheet.create({
   },
   inputBox: {
     borderColor: '#ECF2F7',
-    width: 443,
+    width: '50%',
     borderRadius: 4,
     borderWidth: 0.5,
     padding: 10,
@@ -833,5 +851,16 @@ const styles = StyleSheet.create({
   listStyle: {
     maxHeight: 125,
     flexWrap: 'wrap',
+  },
+  button: {
+    height: 35,
+    borderRadius: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 14,
   },
 });

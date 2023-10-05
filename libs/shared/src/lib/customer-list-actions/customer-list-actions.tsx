@@ -1,9 +1,10 @@
 import { useLinkTo } from '@react-navigation/native';
-import  React, { useContext } from 'react';
-import { TouchableOpacity } from 'react-native';
+import React, { useContext } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
 export interface CustomerListActionsProps {
@@ -12,6 +13,8 @@ export interface CustomerListActionsProps {
   fetchCustomerStatus: any;
   setEditGroupModal: any;
   setData: any;
+  alignment: string;
+  setOpenShareLinkModal: any;
 }
 
 export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
@@ -20,6 +23,8 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
   fetchCustomerStatus,
   setEditGroupModal,
   setData,
+  alignment,
+  setOpenShareLinkModal,
 }) => {
   const linkTo = useLinkTo();
 
@@ -28,21 +33,21 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
 
   const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
     return (
-      <div
+      <View
         style={{
-          backgroundColor: theme.graphs.header,
-          paddingLeft: 15,
-          paddingRight: 15,
-          paddingBottom: 15,
-          borderRadius: 4,
-          width: 188,
-          display: 'flex',
-          flexDirection: 'column',
+          backgroundColor: theme.tag,
+          shadowColor: colors.black.color,
+          shadowOpacity: 0.29,
+          shadowRadius: 12,
+          shadowOffset: { height: 4, width: 0 },
+          borderRadius: 6,
+          padding: 12,
         }}
       >
         <TouchableOpacity
           onPress={() =>
-            inviteViaEmail && inviteViaEmail({
+            inviteViaEmail &&
+            inviteViaEmail({
               inviteId,
               senderWorkspaceId,
               reInviteType: 'EMAIL',
@@ -57,23 +62,24 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
           <Icon
             type="antdesign"
             name="mail"
-            style={{ fontSize: 18, marginRight: 10 }}
+            style={{ fontSize: 16, marginRight: 10 }}
             color={theme.text.primary}
           />
-          <span
+          <Text
             style={{
               fontSize: 14,
-              fontFamily: 'Fira Sans',
-              fontWeight: 'bolder',
               color: theme.text.primary,
+              ...theme.fontConfig.semiBold,
+              marginBottom: 5,
             }}
           >
             Invite with email
-          </span>
+          </Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() =>
-            inviteViaEmail && inviteViaEmail({
+            inviteViaEmail &&
+            inviteViaEmail({
               inviteId,
               senderWorkspaceId,
               reInviteType: 'SMS',
@@ -88,21 +94,21 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
           <Icon
             type="antdesign"
             name="message1"
-            color={'#fff'}
-            style={{ fontSize: 18, marginRight: 10 }}
+            style={{ fontSize: 16, marginRight: 10 }}
+            color={theme.text.primary}
           />
-          <span
+          <Text
             style={{
               fontSize: 14,
-              fontFamily: 'Fira Sans',
-              fontWeight: 'bolder',
               color: theme.text.primary,
+              ...theme.fontConfig.semiBold,
+              marginBottom: 5,
             }}
           >
             Invite with SMS
-          </span>
+          </Text>
         </TouchableOpacity>
-      </div>
+      </View>
     );
   };
 
@@ -110,34 +116,35 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
     return (
       <Popup
         trigger={
-          <div
+          <View
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               padding: '8px, 0px',
               zIndex: 2,
+              //@ts-ignore
               cursor: 'pointer',
             }}
           >
-            <Icon
+            {/* <Icon
               type="feather"
               name="user-plus"
               color={theme.text.primary}
               style={{ fontSize: 15, marginRight: 7 }}
-            />
-            <span
+            /> */}
+            <Text
               style={{
                 fontSize: 14,
-                fontFamily: 'Fira Sans',
-                fontWeight: 'bolder',
                 color: theme.text.primary,
+                ...theme.fontConfig.semiBold,
+                marginBottom: 5,
               }}
             >
               Invite
-            </span>
-          </div>
+            </Text>
+          </View>
         }
-        position={['bottom right']}
+        position={['left top']}
         on={['click']}
         closeOnDocumentClick
       >
@@ -153,34 +160,35 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
     return (
       <Popup
         trigger={
-          <div
+          <View
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               padding: '8px, 0px',
               zIndex: 2,
+              //@ts-ignore
               cursor: 'pointer',
             }}
           >
-            <Icon
+            {/* <Icon
               type="feather"
               name="user-plus"
               color={theme.text.primary}
               style={{ fontSize: 15, marginRight: 7 }}
-            />
-            <span
+            /> */}
+            <Text
               style={{
                 fontSize: 14,
-                fontFamily: 'Fira Sans',
-                fontWeight: 'bolder',
                 color: theme.text.primary,
+                ...theme.fontConfig.semiBold,
+                marginBottom: 5,
               }}
             >
               Re-Invite
-            </span>
-          </div>
+            </Text>
+          </View>
         }
-        position={['bottom right']}
+        position={['left top']}
         on={['click']}
         closeOnDocumentClick
       >
@@ -200,138 +208,152 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
     const inviteId = item?.id;
     const isActive = item?.isActive === 1 ? true : false;
     return (
-      <div>
-        <Popup
-          trigger={
-            <span
-              style={{
-                marginLeft: 'auto',
-                color: '#9295a5',
-                fontSize: 24,
-              }}
-            >
-              {' '}
-              &#8942;{' '}
-            </span>
-          }
-          position={['bottom right', 'bottom left', 'bottom center']}
-          on={['hover', 'focus']}
-          closeOnDocumentClick
-          nested
-        >
-          <div
+      <Popup
+        trigger={
+          <span
             style={{
-              backgroundColor: theme.graphs.header,
-              paddingLeft: 15,
-              paddingRight: 15,
-              paddingBottom: 15,
-              paddingTop: 15,
-              borderRadius: 4,
-              width: 188,
+              color: '#9295a5',
+              fontSize: 24,
+              cursor: 'pointer',
             }}
           >
-            <p
+            &#8942;
+          </span>
+        }
+        position={['left top']}
+        on={['hover']}
+        closeOnDocumentClick
+        nested
+      >
+        <View
+          style={{
+            backgroundColor: theme.tag,
+            shadowColor: colors.black.color,
+            shadowOpacity: 0.29,
+            shadowRadius: 12,
+            shadowOffset: { height: 4, width: 0 },
+            borderRadius: 6,
+            padding: 12,
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 12,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              color: '#9295a5',
+              marginBottom: 8,
+            }}
+          >
+            More Options
+          </Text>
+
+          {item.status === 'N' &&
+            renderInviteOptions(inviteId, senderWorkspaceId)}
+
+          {item.status === 'P' &&
+            renderReInviteOptions(inviteId, senderWorkspaceId)}
+
+          <TouchableOpacity
+            style={{
+              marginBottom: 5,
+            }}
+            onPress={() =>
+              fetchCustomerStatus &&
+              fetchCustomerStatus({
+                workspaceId: item?.id,
+                isActive: !isActive,
+              })
+            }
+          >
+            <Text
+              style={[
+                {
+                  fontSize: 14,
+                  color: theme.text.primary,
+                  ...theme.fontConfig.semiBold,
+                },
+              ]}
+            >
+              {item?.isActive === 1 ? `De-active User` : `Active User`}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={{
+              marginBottom: 5,
+            }}
+            onPress={() => onNavigationToGroup(item)}
+          >
+            <Text
               style={{
-                fontSize: 12,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: '#9295a5',
-                letterSpacing: 1,
+                fontSize: 14,
+                color: theme.text.primary,
+                ...theme.fontConfig.semiBold,
               }}
             >
-              MORE OPTIONS
-            </p>
-            {item.status === 'N' &&
-              renderInviteOptions(inviteId, senderWorkspaceId)}
-            {item.status === 'P' &&
-              renderReInviteOptions(inviteId, senderWorkspaceId)}
+              Assign to a Group
+            </Text>
+          </TouchableOpacity>
 
+          {item?.customerGroups && item?.customerGroups?.length > 0 && (
             <TouchableOpacity
+              onPress={() => {
+                setEditGroupModal(true);
+                setData(item);
+              }}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                height: '32px',
               }}
-              onPress={() =>
-                fetchCustomerStatus && fetchCustomerStatus({
-                  workspaceId: item?.id,
-                  isActive: !isActive,
-                })
-              }
             >
-              <p
+              <Text
                 style={{
                   fontSize: 14,
                   color: theme.text.primary,
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 'bolder',
+                  ...theme.fontConfig.semiBold,
                 }}
               >
-                {item?.isActive === 1 ? `De-active User` : `Active User`}
-              </p>
+                Edit Assigned Groups
+              </Text>
             </TouchableOpacity>
-
+          )}
+          {item?.isActive && item?.status !== 'N' ? (
             <TouchableOpacity
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                height: '32px',
+                marginBottom: 5,
               }}
-              onPress={() => onNavigationToGroup(item)}
+              onPress={() => {
+                setData(item);
+                setOpenShareLinkModal();
+              }}
             >
-              <p
+              <Text
                 style={{
                   fontSize: 14,
                   color: theme.text.primary,
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 'bolder',
+                  ...theme.fontConfig.semiBold,
                 }}
               >
-                Assign to a Group
-              </p>
+                Share Link
+              </Text>
             </TouchableOpacity>
-            {item?.customerGroups && item?.customerGroups?.length > 0 && (
-              <TouchableOpacity
-                onPress={() => {
-                  setEditGroupModal(true);
-                  setData(item);
-                }}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                }}
-              >
-                <p
-                  style={{
-                    fontSize: 14,
-                    color: theme.text.primary,
-                    fontFamily: 'Fira Sans',
-                    fontWeight: 'bolder',
-                  }}
-                >
-                  Edit Assigned Groups
-                </p>
-              </TouchableOpacity>
-            )}
-          </div>
-        </Popup>
-      </div>
+          ) : null}
+        </View>
+      </Popup>
     );
   };
+
   return (
     <div
       style={{
-        alignItems: 'center',
-        padding: '5px 16px',
-        textAlign: 'center',
-        width: '100%',
         display: 'flex',
         flexDirection: 'row',
-        marginLeft: 30,
+        justifyContent: alignment,
       }}
     >
       {renderPopOver(rowData)}
     </div>
   );
-}
+};
 
 export default CustomerListActions;

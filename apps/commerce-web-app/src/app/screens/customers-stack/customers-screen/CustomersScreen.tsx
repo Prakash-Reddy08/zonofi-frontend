@@ -391,7 +391,7 @@ const Customers: React.FC = () => {
         end={{ y: 1.0, x: 0.0 }}
         style={{
           flex: 1,
-          margin: 10,
+          margin: 8,
           marginTop:
             isCfaOrdersToManualOrderFlow ||
             isCfaReturnsToManualOrUploadReturnFlow
@@ -400,52 +400,54 @@ const Customers: React.FC = () => {
           borderRadius: 4,
         }}
       >
-        <CustomHeader
-          left={['heading']}
-          right={['search', 'filter', 'break', 'pagination']}
-          heading={{
-            text: isCfaReturnsToManualOrUploadReturnFlow
-              ? 'Find customer & create return'
-              : isCfaOrdersToManualOrderFlow
-              ? 'Find Customer & add to cart'
-              : isLedgerFlow
-              ? 'Select Cutomer & Go to Ledger'
-              : 'Customers',
-          }}
-          pagination={{
-            startRecord: startRecord,
-            endRecord: endRecord,
-            totalRecords: totalCount,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(totalCount / pageSize),
-            pageSize: pageSize,
-            setPageSize: onSelectPage,
-          }}
-          filter={{
-            listInputItemOptions: [
-              ListInputItemOptions.divisions,
-              ListInputItemOptions.groups,
-              ListInputItemOptions.customerStatus,
-              ListInputItemOptions.onboardingStatus,
-            ],
-            stringInputItemOptions: [
-              StringInputItemOptions.customerCode,
-              StringInputItemOptions.mobileNumber,
-            ],
-            sales: editIcon,
-          }}
-          search={{
-            handleKeyEnter: handleKeyEnter,
-            renderSearchCard: renderSearchCard,
-            searchData: customerSearchListRes?.data?.customers ?? [],
-            showSearchCard: showSearchCard,
-            isLoading: customerSearchListRes?.isLoading,
-            placeholderText:
-              'Search by Customer Name, Customer Code, Mobile Number',
-          }}
-        />
-        <AppliedSmartFilterView />
+        <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
+          <CustomHeader
+            left={['heading']}
+            right={['search', 'filter', 'break', 'pagination']}
+            heading={{
+              text: isCfaReturnsToManualOrUploadReturnFlow
+                ? 'Find customer & create return'
+                : isCfaOrdersToManualOrderFlow
+                ? 'Find Customer & add to cart'
+                : isLedgerFlow
+                ? 'Select Customer & Go to Ledger'
+                : 'Customers',
+            }}
+            pagination={{
+              startRecord: startRecord,
+              endRecord: endRecord,
+              totalRecords: totalCount,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(totalCount / pageSize),
+              pageSize: pageSize,
+              setPageSize: onSelectPage,
+            }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.groups,
+                ListInputItemOptions.customerStatus,
+                ListInputItemOptions.onboardingStatus,
+              ],
+              stringInputItemOptions: [
+                StringInputItemOptions.customerCode,
+                StringInputItemOptions.mobileNumber,
+              ],
+              sales: editIcon,
+            }}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: renderSearchCard,
+              searchData: customerSearchListRes?.data?.customers ?? [],
+              showSearchCard: showSearchCard,
+              isLoading: customerSearchListRes?.isLoading,
+              placeholderText:
+                'Search by Customer Name, Customer Code, Mobile Number',
+            }}
+          />
+          <AppliedSmartFilterView />
+        </View>
         {response?.isFetching ? (
           <View style={{ flex: 1, height: '100vh' }}>
             <ActivityIndicator
