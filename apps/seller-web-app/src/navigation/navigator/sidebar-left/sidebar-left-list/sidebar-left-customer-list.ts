@@ -14,6 +14,7 @@ interface SidebarItem {
   iconHighlightPaths?: any[]; // Adjust the type of 'iconHighlightPaths' accordingly
   key: CustomerLeftSidebarKeys;
   path?: any;
+  dynamicPath?: any;
   dynamicIconHighlightPaths?: any[]; // Adjust the type of 'iconHighlightPaths' accordingly
   tourRef?: MutableRefObject<any>;
 }
@@ -40,7 +41,7 @@ export const getSidebarLeftCustomerList = (tourRefs: DtTourSidebarLeftRefs) => {
         CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.method,
       ],
       iconHighlightPaths: [ALL_ROUTES.HOME_PAGE.path],
-      path: ALL_ROUTES.HOME_PAGE.path,
+      dynamicPath: CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method,
       key: 'principals',
       tourRef: tourRefs?.dt_principals,
     },
