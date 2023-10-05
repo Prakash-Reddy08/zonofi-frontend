@@ -413,14 +413,6 @@ const appTheme: AppTheme = {
         fontFamily: 'Fira Sans, Regular',
         fontWeight: '500' as const,
       },
-      segoeUISemiBold: {
-        fontFamily: 'Segoe UI',
-        fontWeight: '600' as const,
-      },
-      segoeUIBold: {
-        fontFamily: 'Segoe UI',
-        fontWeight: '900' as const
-      }
     },
   },
 
@@ -841,14 +833,6 @@ const appTheme: AppTheme = {
         fontFamily: 'Fira Sans, Regular',
         fontWeight: '500' as const,
       },
-      segoeUISemiBold: {
-        fontFamily: 'Segoe UI',
-        fontWeight: '600' as const,
-      },
-      segoeUIBold: {
-        fontFamily: 'Segoe UI',
-        fontWeight: '900' as const
-      }
     },
   },
 };

@@ -1,85 +1,148 @@
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext, useRef } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ConsolidatedDataStrip } from './consolidated-data-strip';
 import {
   DistributorReturnsChart,
-  GaugeChart,
   OTIFChart,
   SalesReportChart,
   TopSellingItems,
 } from '../../Dashboards';
-import { FlatList } from 'react-native';
-import { Animated } from 'react-native';
 import { TopHeader } from '../DistributorHome/TopHeader';
-const productsData = [
+const mockDataProducts = [
   {
-    skuCode: '2030000110',
-    productTitle: 'NEO MERCAZOLE',
-    saleAmount: '134.6 Lakh',
+    skuCode: 'ELH45JRBGX',
+    productTitle: 'Azithromycin',
+    saleAmount: '₹ 134.53 Lakh',
     change: {
       percent: '1.2%',
       increase: true,
     },
   },
   {
-    skuCode: '2030000110',
-    productTitle: 'NEO MERCAZOLE',
-    saleAmount: '164 Lakh ',
+    skuCode: 'RR0AQAJTG5',
+    productTitle: 'Cefotaxime',
+    saleAmount: '₹ 130.83 Lakh',
     change: {
-      percent: '1.2%',
+      percent: '1.0%',
       increase: true,
     },
   },
   {
-    skuCode: '2030000110',
-    productTitle: 'NEO MERCAZOLE',
-    saleAmount: '154.7 Lakh',
+    skuCode: 'WK1614FT52',
+    productTitle: 'Cetirizine',
+    saleAmount: '₹ 128.38 Lakh',
     change: {
-      percent: '1.2%',
+      percent: '1.8%',
       increase: true,
     },
   },
   {
-    skuCode: '2030000110',
-    productTitle: 'NEO MERCAZOLE',
-    saleAmount: '164.7 Lakh',
+    skuCode: 'N12D76VE38',
+    productTitle: 'Diethylcarbamazine',
+    saleAmount: '₹ 98.38 Lakh',
     change: {
-      percent: '1.2%',
-      increase: true,
-    },
-  },
-  {
-    skuCode: '2030000110',
-    productTitle: 'NEO MERCAZOLE',
-    saleAmount: '164.8 Lakh',
-    change: {
-      percent: '1.2%',
+      percent: '1.5%',
       increase: false,
     },
   },
+  {
+    skuCode: 'ERRONGRO80',
+    productTitle: 'Paracetamol',
+    saleAmount: '₹ 64.94 Lakh',
+    change: {
+      percent: '2.1%',
+      increase: true,
+    },
+  },
 ];
+const mockDataSchemes = [
+  {
+    skuCode: 'D0E8A7',
+    productTitle: 'Summer sale',
+    saleAmount: '₹ 134.53 Lakh',
+    change: {
+      percent: '132%',
+      increase: true,
+    },
+  },
+  {
+    skuCode: 'UEFKQP',
+    productTitle: 'July Month Sale',
+    saleAmount: '₹ 130.83 Lakh',
+    change: {
+      percent: '212%',
+      increase: true,
+    },
+  },
+  {
+    skuCode: 'YNL6AV',
+    productTitle: 'Any product 5% off',
+    saleAmount: '₹ 128.38 Lakh',
+    change: {
+      percent: '98%',
+      increase: true,
+    },
+  },
+  {
+    skuCode: 'TOF8LP',
+    productTitle: 'Diethylcarbamazine',
+    saleAmount: '₹ 98.38 Lakh',
+    change: {
+      percent: '139%',
+      increase: true,
+    },
+  },
+  {
+    skuCode: 'KZIAWW',
+    productTitle: 'Paracetamol',
+    saleAmount: '₹ 64.94 Lakh',
+    change: {
+      percent: '148%',
+      increase: true,
+    },
+  },
+];
+
 const productcolumnConfig = {
   skuCode: {
     name: 'SKU',
+    headerColor: '#616976',
+    headerFontSize: 12,
     isHyperlink: true,
   },
   productTitle: {
     name: 'Product Title',
+    headerFontSize: 12,
+    headerColor: '#616976',
   },
-  saleAmount: { name: 'Sale Amount', alignment: 'flex-end' },
+  saleAmount: {
+    name: 'Sale Amount',
+    alignment: 'flex-end',
+    headerFontSize: 12,
+    headerColor: '#616976',
+  },
 };
 
 const schemeColumnConfig = {
   skuCode: {
     name: 'Scheme Code',
+    headerFontSize: 12,
+    headerColor: '#616976',
     isHyperlink: true,
   },
   productTitle: {
+    headerColor: '#616976',
+    headerFontSize: 12,
     name: 'Scheme Name',
   },
-  saleAmount: { name: 'Sale Amount', alignment: 'flex-end' },
+  saleAmount: {
+    name: 'Sale Amount',
+    alignment: 'flex-end',
+    headerFontSize: 12,
+    headerColor: '#616976',
+  },
 };
 
 export const CompanyHome: React.FC = () => {
@@ -123,16 +186,16 @@ export const CompanyHome: React.FC = () => {
             <View style={[{ flexDirection: 'row' }, styles.gap20]}>
               <TopSellingItems
                 headerText="Top 5 Moving Products"
-                data={productsData}
+                data={mockDataProducts}
                 columnConfig={productcolumnConfig}
               />
               <TopSellingItems
                 headerText="Top 5 Schemes"
-                data={productsData}
+                data={mockDataSchemes}
                 columnConfig={schemeColumnConfig}
               />
             </View>
-            <DistributorReturnsChart scrollPosition={scrollPosition} />,
+            <DistributorReturnsChart scrollPosition={scrollPosition} />
           </View>
         </View>
       </Animated.ScrollView>

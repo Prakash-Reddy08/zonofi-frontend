@@ -580,7 +580,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         <Text
           numberOfLines={1}
           style={{
-            ...theme.fontConfig.segoeUIBold,
+            ...theme.fontConfig.bold,
             fontSize: 16,
             color: colors.eerieBlack.teritiary,
           }}
@@ -608,6 +608,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               borderWidth: 1,
               borderRadius: 8,
               padding: 10,
+              minWidth: 400
             },
           ]}
         >
@@ -630,7 +631,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         <Text
           style={[
             styles.subHeader,
-            { ...theme.fontConfig.segoeUIBold, fontSize: 12 },
+            { ...theme.fontConfig.bold, fontSize: 12 },
           ]}
         >
           Mobile Number (Login Id)
@@ -652,7 +653,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         <Text
           style={[
             styles.subHeader,
-            { ...theme.fontConfig.segoeUIBold, fontSize: 12 },
+            { ...theme.fontConfig.bold, fontSize: 12 },
           ]}
         >
           Email Address (Login Id)

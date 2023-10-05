@@ -526,6 +526,8 @@ export interface ColumnConfig {
   isComponent?: boolean;
   handleCheckboxClick?: () => void;
   color?: string;
+  headerColor?: string;
+  headerFontSize?: number;
   headerExtra?: {
     type: string;
     title: string;
@@ -944,8 +946,6 @@ export interface Theme {
     condensedRegular: Font;
     condensedSemiBold: Font;
     firaSansRegular: Font;
-    segoeUISemiBold: Font;
-    segoeUIBold: Font;
   };
 }
 

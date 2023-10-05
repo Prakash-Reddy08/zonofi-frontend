@@ -1,15 +1,15 @@
+import React, { useContext, useMemo } from 'react';
 import {
   Bar,
   BarChart,
   Cell,
   ResponsiveContainer,
-  Text as ChartText,
   XAxis,
   YAxis,
+  CartesianGrid,
 } from 'recharts';
 import { WrapperChartComponent } from './WrapperComponent';
-import React, { useMemo } from 'react';
-import { Text } from 'react-native-svg';
+import { ThemeContext } from '@zonofi/shared';
 
 const data = [
   { name: 'Cart', pv: 1500 },
@@ -29,19 +29,13 @@ export const OTIFChart = () => {
 
 const colors = ['#00AAE7', '#ADD219', '#5156D2', '#75E0A3'];
 
-const YAxisLeftTick = ({ y, payload: { value } }) => {
-  return (
-    <Text x={10} y={y} textAnchor="start" alignmentBaseline="text-after-edge">
-      {value}
-    </Text>
-  );
-};
+
 let ctx;
 
-export const measureText14HelveticaNeue = (text) => {
+const measureText12SegoeUI = (text) => {
   if (!ctx) {
     ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = "14px 'Helvetica Neue";
+    ctx.font = "12px 'Segoe-UI";
   }
 
   return ctx.measureText(text).width;
@@ -50,11 +44,13 @@ export const measureText14HelveticaNeue = (text) => {
 const BAR_AXIS_SPACE = 10;
 
 const SimpleBarChart = ({ data, yKey, xKey }) => {
+  const { theme } = useContext(ThemeContext);
+
   const maxTextWidth = useMemo(
     () =>
       data.reduce((acc, cur) => {
         const value = cur[yKey];
-        const width = measureText14HelveticaNeue(value.toLocaleString());
+        const width = measureText12SegoeUI(value.toLocaleString());
         if (width > acc) {
           return width;
         }
@@ -68,16 +64,23 @@ const SimpleBarChart = ({ data, yKey, xKey }) => {
       <BarChart
         data={data}
         layout="vertical"
-        margin={{ left: 50, right: maxTextWidth + BAR_AXIS_SPACE }}
+        margin={{ left: 10, right: maxTextWidth + BAR_AXIS_SPACE }}
       >
-        <XAxis hide axisLine={false} type="number" />
+        <CartesianGrid horizontal={false} />
+        <XAxis
+          hide
+          axisLine={false}
+          tickLine={false}
+          type="number"
+          style={{ ...theme.fontConfig.regular, fontSize: 12 }}
+        />
         <YAxis
           yAxisId={0}
           dataKey={xKey}
           type="category"
           axisLine={false}
           tickLine={false}
-          tick={YAxisLeftTick}
+          style={{ ...theme.fontConfig.regular, fontSize: 12 }}
         />
         <YAxis
           orientation="right"
@@ -91,15 +94,12 @@ const SimpleBarChart = ({ data, yKey, xKey }) => {
           tick={{
             transform: `translate(${maxTextWidth + BAR_AXIS_SPACE}, 0)`,
           }}
+          style={{ ...theme.fontConfig.regular, fontSize: 12 }}
         />
         <Bar barSize={30} dataKey={yKey} minPointSize={2}>
           {data.map((d, idx) => {
             return (
-              <Cell
-                key={d[xKey]}
-                style={{ padding: 50 }}
-                fill={colors[idx]}
-              />
+              <Cell key={d[xKey]} style={{ padding: 50 }} fill={colors[idx]} />
             );
           })}
         </Bar>

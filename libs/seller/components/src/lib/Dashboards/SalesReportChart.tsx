@@ -1,5 +1,4 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
-import * as React from 'react';
+import React, { useContext } from 'react';
 import {
   AreaChart,
   Area,
@@ -10,9 +9,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { curveCardinal } from 'd3-shape';
-import { ThemeContext, colors } from '@zonofi/shared';
-import { Z_SVGS } from '@zonofi/seller-design-system';
-import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '@zonofi/shared';
 import { WrapperChartComponent } from './WrapperComponent';
 
 const data = [
@@ -60,6 +57,7 @@ const data = [
 const cardinal = curveCardinal.tension(0);
 
 export const SalesReportChart = () => {
+  const { theme } = useContext(ThemeContext);
   return (
     <WrapperChartComponent
       headerText="Sales Report"
@@ -74,9 +72,19 @@ export const SalesReportChart = () => {
               bottom: 0,
             }}
           >
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" />
-            <YAxis dataKey="lv" />
+            <CartesianGrid vertical={false} />
+            <XAxis
+              style={{ ...theme.fontConfig.regular, fontSize: 12 }}
+              dataKey="name"
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis
+              style={{ ...theme.fontConfig.regular, fontSize: 12 }}
+              dataKey="lv"
+              axisLine={false}
+              tickLine={false}
+            />
             <Tooltip />
             <Area
               dot={{ stroke: '#4481B4', strokeWidth: 2 }}
@@ -94,30 +102,3 @@ export const SalesReportChart = () => {
     />
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 10,
-    backgroundColor: colors.zonoWhite.color,
-    borderWidth: 1,
-    borderColor: '#DFE0E0',
-    borderRadius: 8,
-  },
-
-  header: {
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 10,
-    paddingRight: 20,
-    paddingLeft: 20,
-  },
-
-  headerRightSection: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 10,
-  },
-});
