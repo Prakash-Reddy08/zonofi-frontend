@@ -84,7 +84,7 @@ export const invoiceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          console.log('success')
+          console.log('success');
           dispatch(getOutstandingCustomerList(data));
         } catch (err) {
           console.log(err, 'dispatchErr');
@@ -149,7 +149,7 @@ export const invoiceApi = Api.injectEndpoints({
         return {
           url: `invoiceservice/invoice/${workspaceId}?includePayment=true`,
           method: 'GET',
-          params: params
+          params: params,
         };
       },
     }),
@@ -202,7 +202,7 @@ export const invoiceApi = Api.injectEndpoints({
         return {
           url: `${getConfigValue(
             'API_ENDPOINT_INTEGRATION'
-          )}api/reports/get-invoice-aging-report`,
+          )}api/reports/get-invoice-aging-report-test`,
           method: 'GET',
           params: params,
         };
@@ -216,7 +216,7 @@ export const invoiceApi = Api.injectEndpoints({
         return {
           url: `${getConfigValue(
             'API_ENDPOINT_INTEGRATION'
-          )}api/reports/get-daily-invoice-reports`,
+          )}api/reports/get-daily-invoice-reports-test`,
           method: 'GET',
           params: params,
         };

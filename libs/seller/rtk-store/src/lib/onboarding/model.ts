@@ -8,8 +8,11 @@ export interface CreateUserResponse {
   firstName: string;
   id: string;
   email?: string;
-  updatedAt: string;
-  isProfileUpdate: boolean;
+  updatedAt?: string;
+  isProfileUpdate?: boolean;
+  mobile?: string;
+  workspaceRoles: any;
+  role?: string;
 }
 
 export interface InviteViaEmailRequest {

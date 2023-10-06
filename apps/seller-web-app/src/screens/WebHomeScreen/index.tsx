@@ -40,10 +40,10 @@ export const WebHomeScreen = () => {
   useEffect(() => {
     fetchPrincipalInvites();
 
-    fetchCustomerSummary({
-      customerWorkspaceId: workspaceId,
-      principalWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? '',
-    });
+    // fetchCustomerSummary({
+    //   customerWorkspaceId: workspaceId,
+    //   principalWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? '',
+    // });
   }, []);
 
   useEffect(() => {

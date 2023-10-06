@@ -8,16 +8,20 @@ import { default as pic4 } from './company-images/4.png';
 import Icon from 'react-native-easy-icon';
 import {
   clearSession,
+  CreateUserResponse,
+  dispatch,
   getMappingDataForSupportUser,
   MappedWorskpaceForSupportResponse,
   updateSelectedPrincipal,
+  updateUser,
   useAppSelector,
+  useGetUserPermissionsMutation,
   useLazyGetWorkspaceQuery,
   useLoginOnBehalfMutation,
+  WorkspaceRoleEntry,
 } from '@zonofi/seller-rtk-store';
-import { dispatch } from 'd3';
 import { LoginOnBehalfModal } from '../../login-on-behalf-modal-stack';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 const dummyImageData = [pic1, pic2, pic3, pic4];
 interface CustomerListProps {
   columns: any;
@@ -28,19 +32,73 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
 }) => {
   const [onLoginOnBehalf, onLoginOnBehalfResponse] = useLoginOnBehalfMutation();
   const [fetchWorkspaces, workspaceResponse] = useLazyGetWorkspaceQuery();
+  const [fetchUserPermissions] = useGetUserPermissionsMutation();
   const [modalOpen, setModalOpen] = useState(false);
+  const [selectedUserData, setSelectedUserData] = useState<WorkspaceRoleEntry>({
+    startDate: '',
+    endDate: '',
+    cfaId: '',
+    userType: '',
+    workspace: {
+      id: '',
+      spaceName: '',
+      code: null,
+      location: null,
+      address: null,
+      userId: '',
+      createdDate: '',
+      updatedDate: '',
+      updatedBy: null,
+      profilePic: null,
+      timeZone: '',
+      isBuyer: false,
+      isSeller: false,
+      defaultCurrencyCode: '',
+      isoLanguageCode: null,
+      isoCountryCode: '',
+    },
+    workspaceRole: {
+      id: '',
+      createdDate: '',
+      updatedDate: '',
+      title: '',
+      slug: '',
+      isActive: false,
+      description: '',
+      isSeller: false,
+      isBuyer: false,
+      parentRoleId: null,
+    },
+  });
+
   const mappedWorspaceData = useAppSelector(getMappingDataForSupportUser);
   const navigate = useNavigate();
 
   useEffect(() => {
     if (onLoginOnBehalfResponse.isSuccess) {
-      fetchWorkspaces();
+      setTimeout(() => {
+        fetchWorkspaces();
+      }, 290);
     }
   }, [onLoginOnBehalfResponse]);
 
   useEffect(() => {
+    console.log(workspaceResponse, 'workspaceResponse');
     if (workspaceResponse.isSuccess) {
-      // navigate(ALL_ROUTES.HOME_PAGE);
+      console.log('I am navigating', ALL_ROUTES.HOME_PAGE, navigate);
+      navigate(ALL_ROUTES.HOME_PAGE.path);
+      const userData: CreateUserResponse = {
+        id: '',
+        mobile: '',
+        firstName: selectedUserData.workspace.spaceName,
+        workspaceRoles: [selectedUserData.workspaceRole.slug],
+        role: '',
+      };
+      fetchUserPermissions({
+        roleSlugs: [selectedUserData.workspaceRole.slug],
+      });
+
+      dispatch(updateUser(userData));
     }
   }, [workspaceResponse]);
 
@@ -67,10 +125,8 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
           ),
           isHyperLink: true,
           navigate: () => {
-            // setModalOpen(true);
-            onLoginOnBehalf({
-              workspaceId: workspaceRole.workspace.id,
-            });
+            setModalOpen(true);
+            setSelectedUserData(workspaceRole);
           },
         },
       };
@@ -83,7 +139,13 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
         columns={columns}
         data={getRowCellDataMap(mappedWorspaceData)}
       />
-      <LoginOnBehalfModal modalOpen={modalOpen} setModalOpen={setModalOpen} />
+      <LoginOnBehalfModal
+        onConfirm={() =>
+          onLoginOnBehalf({ workspaceId: selectedUserData.workspace.id })
+        }
+        modalOpen={modalOpen}
+        setModalOpen={setModalOpen}
+      />
     </>
   );
 };

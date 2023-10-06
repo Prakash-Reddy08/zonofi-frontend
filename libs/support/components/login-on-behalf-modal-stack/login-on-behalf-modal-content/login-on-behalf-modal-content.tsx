@@ -17,9 +17,9 @@ import {
 import { dummyData } from './../../support-customers-stack/support-customers-list/dummyData';
 import { default as profilePic } from './../../support-customers-stack/support-customers-list/company-images/1.png';
 
-type Props = {};
+type Props = { onConfirm: () => void };
 
-export const LoginOnBehalfContent: React.FC<Props> = () => {
+export const LoginOnBehalfContent: React.FC<Props> = ({ onConfirm }) => {
   const { theme } = useContext(ThemeContext);
   return (
     <View style={styles.outerContainer}>
@@ -84,7 +84,7 @@ export const LoginOnBehalfContent: React.FC<Props> = () => {
             color: colors.white.color,
           },
         ]}
-        onPress={() => {}}
+        onPress={() => onConfirm()}
       />
     </View>
   );

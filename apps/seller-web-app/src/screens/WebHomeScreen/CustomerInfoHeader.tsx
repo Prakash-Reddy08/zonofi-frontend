@@ -199,14 +199,14 @@ export const CustomerInfoHeader = () => {
       'YYYY-MM-DD'
     );
 
-    fetchCumulativeOrders({
-      customerWorkspaceId: workspaceId,
-      principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
-      body: {
-        startDate: formattedStartDate,
-        endDate: formattedEndDate,
-      },
-    });
+    // fetchCumulativeOrders({
+    //   customerWorkspaceId: workspaceId,
+    //   principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+    //   body: {
+    //     startDate: formattedStartDate,
+    //     endDate: formattedEndDate,
+    //   },
+    // });
   }, [orderTimeRange]);
 
   useEffect(() => {
@@ -217,14 +217,14 @@ export const CustomerInfoHeader = () => {
       'YYYY-MM-DD'
     );
 
-    fetCumulativeReturns({
-      customerWorkspaceId: workspaceId,
-      principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
-      body: {
-        startDate: formattedStartDate,
-        endDate: formattedEndDate,
-      },
-    });
+    // fetCumulativeReturns({
+    //   customerWorkspaceId: workspaceId,
+    //   principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+    //   body: {
+    //     startDate: formattedStartDate,
+    //     endDate: formattedEndDate,
+    //   },
+    // });
   }, [returnTimeRange]);
 
   const summary = useMemo(

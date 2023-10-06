@@ -77,6 +77,8 @@ export const userSlice = createSlice({
       state.refreshToken = action.payload;
     },
     onAuthSuccess(state, action: PayloadAction<User>) {
+      console.log('auth success is happening on login on behalf', action);
+      console.log(action);
       state.userData = {
         ...action.payload,
         inviteUserType:
@@ -164,10 +166,10 @@ export const userSlice = createSlice({
     //     userSlice.caseReducers.onAuthSuccess(state, action);
     //   }
     // );
-    builder.addMatcher(
-      userApi.endpoints.loginOnBehalf.matchFulfilled,
-      (state, action) => userSlice.caseReducers.onAuthSuccess(state, action)
-    );
+    // builder.addMatcher(
+    // userApi.endpoints.loginOnBehalf.matchFulfilled,
+    // (state, action) => userSlice.caseReducers.onAuthSuccess(state, action)
+    // );
     builder.addMatcher(
       userApi.endpoints.regenerateToken.matchFulfilled,
       (state, action) => userSlice.caseReducers.onRefreshToken(state, action)

@@ -223,7 +223,7 @@ interface WorkspaceRole {
   parentRoleId: string | null;
 }
 
-interface WorkspaceRoleEntry {
+export interface WorkspaceRoleEntry {
   startDate: string;
   endDate: string;
   cfaId: string | null;
