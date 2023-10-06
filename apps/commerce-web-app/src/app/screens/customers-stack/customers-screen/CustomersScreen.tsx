@@ -123,10 +123,6 @@ const Customers: React.FC = () => {
   };
 
   React.useEffect(() => {
-    setPageNo(1);
-  }, [searchText]);
-
-  React.useEffect(() => {
     if (searchText.length === 0) {
       setIsSearchShow(false);
       buildData();
@@ -136,6 +132,10 @@ const Customers: React.FC = () => {
   React.useEffect(() => {
     buildData();
   }, [pageNo, pageSize, appliedFilters]);
+
+  React.useEffect(() => {
+    setPageNo(1);
+  }, [appliedFilters]);
 
   React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
@@ -310,6 +310,7 @@ const Customers: React.FC = () => {
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
+    setPageNo(1);
     getCustomerSearchList('keyEnter');
     // buildData()
   };

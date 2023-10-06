@@ -153,7 +153,7 @@ export const useReactTableCell = (
         alignItems: 'center',
       },
       standardHeaderTextStyle: {
-        color: colors.manatee.color,
+        color: headerConfig.headerColor ?? colors.manatee.color,
         fontFamily: theme.fontConfig.bold.fontFamily,
         whiteSpace: 'nowrap',
         marginBlockStart: '1em',

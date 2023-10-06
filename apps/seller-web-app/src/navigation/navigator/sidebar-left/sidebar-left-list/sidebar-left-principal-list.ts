@@ -14,6 +14,7 @@ interface SidebarItem {
   iconHighlightPaths?: any[]; // Adjust the type of 'iconHighlightPaths' accordingly
   key: CustomerLeftSidebarKeys;
   path?: any;
+  dynamicPath?: any;
   dynamicIconHighlightPaths?: any[]; // Adjust the type of 'iconHighlightPaths' accordingly
   ref?: MutableRefObject<any>;
 }
@@ -22,7 +23,9 @@ export const sidebarLeftPrincipalList: SidebarItem[] = [
   {
     displayText: '',
     icon: SHARED_SVGS.SidebarHomeIcon,
-    iconHighlightPaths: [],
+    iconHighlightPaths: [
+      ALL_ROUTES.HOME_PAGE.path
+    ],
     key: 'home',
     path: ALL_ROUTES.HOME_PAGE.path,
   },

@@ -19,6 +19,7 @@ import {
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import LinearGradient from 'react-native-linear-gradient';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { imageTitle, ThemeContext } from '@zonofi/shared';
 import { truncate } from 'fs/promises';
@@ -40,6 +41,7 @@ interface SideBarButtonProps {
   iconHighlightPaths: string[];
   key: any;
   path?: any;
+  dynamicPath?: any;
   dynamicIconHighlightPaths?: any;
   ref?: MutableRefObject<any>;
 }
@@ -105,7 +107,9 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
     const sideBarList = sideBarLeft(loggedInUser, tourRefs);
 
     const handleSideBarEntityClick = (prop) => {
-      if (!prop.disable) {
+      if ( !prop.disable && prop?.dynamicPath) {
+        navigate(prop.dynamicPath(selectedPrincipalName))
+      } else if (!prop.disable) {
         navigate(prop.path);
       }
       dispatch(clearAppliedFilter());
@@ -146,6 +150,10 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
         if (highlightedPathList.includes(location.pathname))
           isHighlighted = true;
       }
+      if (displayText === '' && location.pathname?.includes('home')) {
+        isHighlighted = true;
+      }
+      const isHome = path?.includes('home') && displayText !== 'Principals' && isHighlighted;
 
       return (
         <View
@@ -160,9 +168,10 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
             style={[
               {
                 width: 48,
-                backgroundColor: isHighlighted
-                  ? theme.sideBar.background2
-                  : 'transparent',
+                backgroundColor:
+                  isHighlighted && displayText !== ''
+                    ? theme.sideBar.background2
+                    : 'transparent',
                 // backgroundColor:
                 //   currentPath.includes(path) ||
                 //   currentPath.includes(sideHighlightPathKey)
@@ -170,22 +179,54 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
                 //     : 'transparent',
                 justifyContent: 'center',
                 alignItems: 'center',
-                paddingVertical: isHighlighted ? 20 : 8,
+                paddingVertical: isHighlighted && displayText !== '' ? 20 : 8,
               },
               { borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
             ]}
           >
             <View style={{ alignItems: 'center' }} ref={ref}>
-              <Image
-                source={{ uri: icon }}
-                style={{
-                  alignSelf: 'center',
-                  padding: 3,
-                  marginBottom: 5,
-                  height: 24,
-                  width: 24,
-                }}
-              />
+              {isHome ? (
+                <LinearGradient
+                  colors={['#f08a00', '#ffc474']}
+                  start={{ y: 1.0, x: 0.0 }}
+                  end={{ y: 0.0, x: 0.0 }}
+                  style={styles.linearGradient}
+                >
+                  <Image
+                    source={{
+                      uri: icon,
+                    }}
+                    style={{
+                      alignSelf: 'center',
+                      padding: 0,
+                      marginBottom: 0,
+                      height: 24,
+                      width: 24,
+                    }}
+                  />
+                </LinearGradient>
+              ) : (
+                <View
+                  style={{
+                    marginTop: displayText === '' ? 8 : 0,
+                    marginBottom: displayText === '' ? 3 : 0,
+                   }}
+                >
+                  <Image
+                    source={{
+                      uri: icon,
+                    }}
+                    style={{
+                      alignSelf: 'center',
+                      padding: 3,
+                      marginBottom: 5,
+                      height: 24,
+                      width: 24,
+                    }}
+                  />
+                </View>
+              )}
+
               {isHighlighted && (
                 <div
                   style={{
@@ -293,5 +334,13 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     alignItems: 'center',
     height: '25%',
+  },
+  linearGradient: {
+    height: 40,
+    width: 40,
+    borderRadius: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

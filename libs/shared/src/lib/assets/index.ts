@@ -1,4 +1,5 @@
 import CustomColumns from './svgs/CustomColumns.svg';
+import Email from './svgs/email.svg';
 import SidebarPrincipalsIcon from './svgs/sidebar-principals-icon.svg';
 import SidebarReportsIcon from './svgs/sidebar-reports-icon.svg';
 import SidebarSalesIcon from './svgs/sidebar-sales-icon.svg';
@@ -13,16 +14,20 @@ import sidebarPaymentsIcon from './svgs/sidebar-payments-icon.svg';
 import sidebarTeamIcon from './svgs/sidebar-team-icon.svg';
 import sidebarAppsAndConcentIcon from './svgs/sidebar-apps-and-content-icon.svg';
 import sidebarReturnsIcon from './svgs/sidebar-returns-icon.svg';
-import sidebarConfigSettingsIcon from './svgs/sidebar-config-settings.svg'
+import sidebarConfigSettingsIcon from './svgs/sidebar-config-settings.svg';
+import sidebarHomeActiveIcon from './svgs/sidebar-home-active-icon.svg'
+import Sms from './svgs/sms.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
+  Email,
   SidebarPrincipalsIcon,
   SidebarReportsIcon,
   SidebarSalesIcon,
   SidebarSettingsIcon,
   SidebarHomeIcon,
   sidebarHomeIcon,
+  sidebarHomeActiveIcon,
   sidebarGstPortalIcon,
   sidebarImportIcon,
   sidebarMyAccountIcon,
@@ -32,4 +37,5 @@ export const SHARED_SVGS = {
   sidebarAppsAndConcentIcon,
   sidebarReturnsIcon,
   sidebarConfigSettingsIcon,
+  Sms
 };

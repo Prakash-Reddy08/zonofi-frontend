@@ -1,57 +1,27 @@
-import { View, Text as RNText } from 'react-native';
-import { PieChart, Pie, Label, Cell, Text } from 'recharts';
+import { View, Text } from 'react-native';
 import { WrapperChartComponent } from './WrapperComponent';
 import React, { useContext } from 'react';
 import { ThemeContext, colors } from '@zonofi/shared';
+import { PieChart } from './PieChart';
 export const GaugeChart = () => {
   const { theme } = useContext(ThemeContext);
-  const value1 = 75;
-  const value2 = 24;
-  const data1 = [
-    { value: value1, color: '#ADD219' },
-    { value: 100 - value1, color: '#F3F4F6' },
+  const fulfillmentData = [
+    { value: 75, color: '#ADD219' },
+    { value: 25, color: '#F3F4F6' },
   ];
-  const data2 = [
-    { value: value2, color:  '#F39C26'  },
-    { value: 100 - value2, color: '#F3F4F6' },
+  const bouncedData = [
+    { value: 24, color: '#F39C26' },
+    { value: 76, color: '#F3F4F6' },
   ];
 
   const childComponent = () => {
     return (
-      <View style={{ flexDirection: 'row', justifyContent:'space-between' }}>
+      // @ts-ignore
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 20 }}>
         <View>
-          <PieChart  width={250} height={300}>
-            <Pie
-              data={data1}
-              dataKey="value"
-              startAngle={180}
-              endAngle={0}
-              innerRadius="60%"
-              outerRadius="100%"
-              isAnimationActive={false}
-            >
-              {data1.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
-              ))}
-              <Label
-                value={`${value1}%`}
-                position="center"
-                style={{ fontSize: '24px' }}
-              />
-            </Pie>
-            <Text
-              x={200}
-              y={150}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fontSize={24}
-            >
-              {`${value1}% `}
-            </Text>
-          </PieChart>
-          <RNText
+          <Text
             style={{
-              ...theme.fontConfig.regular,
+              ...theme.fontConfig.semiBold,
               fontSize: 18,
               color: colors.gray.color,
               textAlign: 'center',
@@ -59,41 +29,13 @@ export const GaugeChart = () => {
           >
             {' '}
             Fulfilment Rate
-          </RNText>
+          </Text>
+          <PieChart data={fulfillmentData} value={75} />
         </View>
         <View>
-          <PieChart width={250} height={300}>
-            <Pie
-              data={data2}
-              dataKey="value"
-              startAngle={180}
-              endAngle={0}
-              innerRadius="60%"
-              outerRadius="100%"
-              isAnimationActive={false}
-            >
-              {data2.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
-              ))}
-              <Label
-                value={`${value2}%`}
-                position="center"
-                style={{ fontSize: '24px' }}
-              />
-            </Pie>
-            <Text
-              x={200}
-              y={150}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fontSize={24}
-            >
-              {`${value2}%`}
-            </Text>
-          </PieChart>
-          <RNText
+          <Text
             style={{
-              ...theme.fontConfig.regular,
+              ...theme.fontConfig.semiBold,
               fontSize: 18,
               color: colors.gray.color,
               textAlign: 'center',
@@ -101,14 +43,15 @@ export const GaugeChart = () => {
           >
             {' '}
             Bounced Rate
-          </RNText>
+          </Text>
+          <PieChart data={bouncedData} value={24} />
         </View>
       </View>
     );
   };
   return (
     <WrapperChartComponent
-      headerText="Order fullfillment Rate"
+      headerText="Order Fulfillment Rate"
       component={childComponent()}
     />
   );

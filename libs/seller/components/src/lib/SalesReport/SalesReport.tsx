@@ -53,14 +53,13 @@ const SalesReport = () => {
         <div
           style={{
             display: 'grid',
-            gap: 20,
-            gridTemplateColumns: '49% 49%',
+            gap: 16,
+            gridTemplateColumns: '1fr 1fr',
             justifyContent: 'space-between',
             overflowY: 'auto',
             marginTop: 15,
           }}
         >
-          {/* <GaugeChart /> */}
           <OTIFChart />
           <GaugeChart />
           <ReceiveOrderChart />

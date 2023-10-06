@@ -1,5 +1,4 @@
-// import './styles.css';
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   BarChart,
   Bar,
@@ -11,59 +10,53 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { WrapperChartComponent } from './WrapperComponent';
+import { ThemeContext } from '@zonofi/shared';
 
 const data = [
   {
     name: 'Week 1',
-    uv: 4000,
-    pv: 2400,
-    amt: 2400,
+    orders: 2400,
   },
   {
     name: 'Week 2',
-    uv: 3000,
-    pv: 1398,
-    amt: 2210,
+    orders: 1398,
   },
   {
     name: 'Week 3',
-    uv: 2000,
-    pv: 9800,
-    amt: 2290,
+    orders: 9800,
   },
   {
     name: 'Week 4',
-    uv: 2780,
-    pv: 3908,
-    amt: 2000,
-  }
+    orders: 3908,
+  },
 ];
 
 export const ReceiveOrderChart = () => {
+  const { theme } = useContext(ThemeContext);
   return (
     <WrapperChartComponent
       headerText="Received Order"
       component={
         <ResponsiveContainer width={'100%'} height={300} debounce={50}>
-        <BarChart
-          width={500}
-          height={300}
-          data={data}
-          margin={{
-            top: 5,
-            // right: 30,
-            // left: 20,
-            bottom: 5,
-          }}
-        >
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="name" />
-          <YAxis />
-          <Tooltip />
-          <Legend />
-          <Bar barSize={30} dataKey="pv" fill="#00AAE7" />
-          {/* <Bar dataKey="uv" fill="#82ca9d" /> */}
-        </BarChart>
+          <BarChart
+            data={data}
+            margin={{
+              top: 5,
+              bottom: 5,
+            }}
+          >
+            <CartesianGrid vertical={false} />
+            <XAxis
+              dataKey="name"
+              tickLine={false}
+              axisLine={false}
+              style={{ ...theme.fontConfig.regular, fontSize: 12 }}
+            />
+            <YAxis  axisLine={false} tickLine={false} style={{ ...theme.fontConfig.regular, fontSize: 12 }} />
+            <Tooltip />
+            <Legend />
+            <Bar barSize={30} dataKey="orders"  name="Orders" fill="#00AAE7" />
+          </BarChart>
         </ResponsiveContainer>
       }
     />
