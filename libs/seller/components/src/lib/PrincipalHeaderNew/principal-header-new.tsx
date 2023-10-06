@@ -146,6 +146,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
             flexDirection: 'row',
             borderRadius: 4,
             margin: 8,
+            marginBottom: 0,
             padding: 8,
             paddingVertical: 12,
             alignItems: 'center',

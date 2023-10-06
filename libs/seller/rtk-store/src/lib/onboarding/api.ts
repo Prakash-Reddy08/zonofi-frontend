@@ -7,6 +7,8 @@ import {
   InviteViaEmailRequest,
   ERPResponse,
   ERPRequest,
+  ShareInviteResponse,
+  ShareInviteRequest,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -51,6 +53,16 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
+    getShareInvite: builder.query<ShareInviteResponse, ShareInviteRequest>({
+      query(arg) {
+        
+        return {
+          url: `invite/${arg.customerId}`,
+          method: 'GET',
+          params: arg.params
+        };
+      },
+    }),
   }),
 });
 
@@ -59,4 +71,5 @@ export const {
   useInviteViaEmailMutation,
   useLazyGetGSTDetailsQuery,
   useAddErpDetailsMutation,
+  useLazyGetShareInviteQuery,
 } = onboardingApi;

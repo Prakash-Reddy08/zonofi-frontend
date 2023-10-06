@@ -19,6 +19,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
+import TermsAndConditionsModal from '../terms-and-conditions-modal/terms-and-conditions-modal';
 
 /* eslint-disable-next-line */
 export interface OnboardingFormProps {
@@ -38,6 +39,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
   const [isMobile, setIsMobile] = useState(inviteData?.isMobile);
   const [error, setError] = useState('');
   const [locked, setLocked] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
 
   useEffect(() => {
     if (!_.isUndefined(mobileLogin)) {
@@ -66,8 +68,16 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
 
   const onSubmit = () => {
     isMobile
-      ? post({ authChannel: 'mobile', mobile: `091${mobileNumber}`, inviteId: inviteData?.inviteId })
-      : post({ authChannel: 'email', email: email, inviteId: inviteData?.inviteId });
+      ? post({
+          authChannel: 'mobile',
+          mobile: `091${mobileNumber}`,
+          inviteId: inviteData?.inviteId,
+        })
+      : post({
+          authChannel: 'email',
+          email: email,
+          inviteId: inviteData?.inviteId,
+        });
   };
 
   useEffect(() => {
@@ -90,123 +100,129 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
   const enable = checked && !locked;
 
   return (
-    <View style={styles.outerContainer}>
-      <View style={styles.container}>
-        <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackVertical} />
-        </View>
-        <View style={styles.center}>
-          <View style={styles.rowCenter}>
-            <Text style={styles.regular20}>{Strings.HELLO}</Text>
-            <Text style={styles.bold20}>{inviteData?.buyer.name}</Text>
+    <>
+      <View style={styles.outerContainer}>
+        <View style={styles.container}>
+          <View style={styles.center}>
+            <img src={Z_SVGS.PharmarackVertical} alt="" />
+          </View>
+          <View style={styles.center}>
+            <View style={styles.rowCenter}>
+              <Text style={styles.regular20}>{Strings.HELLO}</Text>
+              <Text style={styles.bold20}>{inviteData?.buyer.name}</Text>
+            </View>
+            <View style={styles.rowCenter}>
+              <Text style={styles.regular14}>
+                {Strings.WELCOME_MESSAGE_1.slice(
+                  0,
+                  Strings.WELCOME_MESSAGE_1.indexOf('X')
+                )}
+              </Text>
+              <Text style={styles.bold14}>{Strings.PHARMCONNECT}</Text>
+              <Text style={styles.regular14}>
+                {Strings.WELCOME_MESSAGE_1.slice(
+                  Strings.WELCOME_MESSAGE_1.indexOf('X') + 1
+                )}
+              </Text>
+            </View>
+            <Text style={styles.regular14}>{Strings.WELCOME_MESSAGE_2}</Text>
+          </View>
+          <View style={styles.center}>
+            <View style={styles.rowCenter}>
+              <Text style={styles.regular14Gray}>
+                {Strings.REGISTRATION_MESSAGE.slice(
+                  0,
+                  Strings.REGISTRATION_MESSAGE.indexOf('X')
+                )}
+              </Text>
+              <Text style={styles.bold14}>{inviteData?.seller.shortName}</Text>
+              <Text style={styles.regular14Gray}>
+                {`${Strings.REGISTRATION_MESSAGE.slice(
+                  Strings.REGISTRATION_MESSAGE.indexOf('X') + 1
+                )}${isMobile ? 'mobile no.' : 'email id.'}`}
+              </Text>
+            </View>
+            <Text style={styles.regular24}>
+              {isMobile
+                ? `${Strings.MOBILE_PREFIX} ${mobileNumber.slice(
+                    0,
+                    5
+                  )} ${mobileNumber.slice(5)}`
+                : email}
+            </Text>
+            <Text style={styles.regular12}>
+              {isMobile ? Strings.OTP_STATEMENT : Strings.OTP_STATEMENT_EMAIL}
+            </Text>
           </View>
           <View style={styles.rowCenter}>
-            <Text style={styles.regular14}>
-              {Strings.WELCOME_MESSAGE_1.slice(
-                0,
-                Strings.WELCOME_MESSAGE_1.indexOf('X')
+            <TouchableOpacity
+              onPress={() => setChecked(!checked)}
+              style={{ marginRight: wp(1) }}
+            >
+              {checked ? (
+                <img src={Z_SVGS.CheckSelected} alt="" />
+              ) : (
+                <img src={Z_SVGS.CheckUnselected} alt="" />
               )}
+            </TouchableOpacity>
+            <Text style={styles.regular14}>{`${Strings.I_ACCEPT} `}</Text>
+            <Text
+              style={[styles.regular14, styles.termsAndConditions]}
+              onPress={() => setShowTerms(true)}
+            >
+              {Strings.TERMS_AND_CONDITION}
             </Text>
-            <Text style={styles.bold14}>{Strings.PHARMCONNECT}</Text>
-            <Text style={styles.regular14}>
-              {Strings.WELCOME_MESSAGE_1.slice(
-                Strings.WELCOME_MESSAGE_1.indexOf('X') + 1
-              )}
-            </Text>
+            <Text style={styles.regular14}>{` ${Strings.OF_PHARMARACK}`}</Text>
           </View>
-          <Text style={styles.regular14}>{Strings.WELCOME_MESSAGE_2}</Text>
         </View>
-        <View style={styles.center}>
-          <View style={styles.rowCenter}>
-            <Text style={styles.regular14Gray}>
-              {Strings.REGISTRATION_MESSAGE.slice(
-                0,
-                Strings.REGISTRATION_MESSAGE.indexOf('X')
-              )}
-            </Text>
-            <Text style={styles.bold14}>{inviteData?.seller.shortName}</Text>
-            <Text style={styles.regular14Gray}>
-              {`${Strings.REGISTRATION_MESSAGE.slice(
-                Strings.REGISTRATION_MESSAGE.indexOf('X') + 1
-              )}${isMobile ? 'mobile no.' : 'email id.'}`}
-            </Text>
-          </View>
-          <Text style={styles.regular24}>
-            {isMobile
-              ? `${Strings.MOBILE_PREFIX} ${mobileNumber.slice(
-                0,
-                5
-              )} ${mobileNumber.slice(5)}`
-              : email}
-          </Text>
-          <Text style={styles.regular12}>
-            {isMobile ? Strings.OTP_STATEMENT : Strings.OTP_STATEMENT_EMAIL}
-          </Text>
-        </View>
-        <View style={styles.rowCenter}>
-          <TouchableOpacity
-            onPress={() => setChecked(!checked)}
-            style={{ marginRight: wp(1) }}
-          >
-            {checked ? (
-              <img src={Z_SVGS.CheckSelected} />
+        <Button
+          disabled={!enable}
+          variant={enable ? 'gradient' : 'plain'}
+          gradientColors={Object.values(colors.darkBlueLinearGradient)}
+          plainColor={colors.chineseWhite.primary}
+          text={Strings.GENERATE_OTP}
+          outerStyle={[
+            styles.buttonContainer,
+            !isMobile && {
+              paddingBottom: hp(2),
+            },
+          ]}
+          textStyle={[
+            styles.buttonText,
+            {
+              color: enable ? colors.white.color : colors.gray.primary,
+            },
+          ]}
+          onPress={onSubmit}
+        />
+        {!_.isEmpty(error) && (
+          <View style={[styles.center, { width: wp(20) }]}>
+            {locked ? (
+              <OtpLockMessage
+                error={error}
+                timeLeft={response.data?.timeLeft}
+                uom={response.data?.uom}
+                setError={setError}
+                setLocked={setLocked}
+              />
             ) : (
-              <img src={Z_SVGS.CheckUnselected} />
+              <Text style={styles.error}>{error}</Text>
             )}
-          </TouchableOpacity>
-          <Text style={styles.regular14}>{`${Strings.I_ACCEPT} `}</Text>
-          <Text
-            style={[styles.regular14, styles.termsAndConditions]}
-            onPress={() => { }}
-          >
-            {Strings.TERMS_AND_CONDITION}
-          </Text>
-          <Text style={styles.regular14}>{` ${Strings.OF_PHARMARACK}`}</Text>
-        </View>
+          </View>
+        )}
+        {isMobile && !_.isEmpty(email) && !locked && (
+          <View style={styles.center}>
+            <Text style={styles.bold16Green} onPress={() => setIsMobile(false)}>
+              {Strings.SIGN_UP_WITH_EMAIL}
+            </Text>
+          </View>
+        )}
       </View>
-      <Button
-        disabled={!enable}
-        variant={enable ? 'gradient' : 'plain'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
-        plainColor={colors.chineseWhite.primary}
-        text={Strings.GENERATE_OTP}
-        outerStyle={[
-          styles.buttonContainer,
-          !isMobile && {
-            paddingBottom: hp(2),
-          },
-        ]}
-        textStyle={[
-          styles.buttonText,
-          {
-            color: enable ? colors.white.color : colors.gray.primary,
-          },
-        ]}
-        onPress={onSubmit}
+      <TermsAndConditionsModal
+        show={showTerms}
+        onClose={() => setShowTerms(false)}
       />
-      {!_.isEmpty(error) && (
-        <View style={[styles.center, { width: wp(20) }]}>
-          {locked ? (
-            <OtpLockMessage
-              error={error}
-              timeLeft={response.data?.timeLeft}
-              uom={response.data?.uom}
-              setError={setError}
-              setLocked={setLocked}
-            />
-          ) : (
-            <Text style={styles.error}>{error}</Text>
-          )}
-        </View>
-      )}
-      {isMobile && !_.isEmpty(email) && !locked && (
-        <View style={styles.center}>
-          <Text style={styles.bold16Green} onPress={() => setIsMobile(false)}>
-            {Strings.SIGN_UP_WITH_EMAIL}
-          </Text>
-        </View>
-      )}
-    </View>
+    </>
   );
 };
 

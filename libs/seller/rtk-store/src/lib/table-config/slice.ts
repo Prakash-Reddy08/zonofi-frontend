@@ -3,7 +3,8 @@ import { RootState } from '../root';
 import { ColumnKey, ColumnConfig, TableKey } from '@zonofi/shared';
 import {
   trackPOConfig,
-  InvoicesConfig,
+  invoicesConfig,
+  invoiceDetailsConfig,
   principalSchemeConfig,
   cfaSchemeConfig,
   customerSchemeConfig,
@@ -40,6 +41,7 @@ import {
   returnsDraftConfig,
   divisionConfig,
   supportCustomers,
+  productMappingConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -85,9 +87,11 @@ export const initialTableConfigState: TableConfig = {
     principalTeamInvites: principalTeamInvitesConfig,
     ledger: ledgerConfig,
     returnsDraft: returnsDraftConfig,
-    invoices: InvoicesConfig,
+    invoices: invoicesConfig,
     divisions: divisionConfig,
     supportCustomers: supportCustomers,
+    productsMapping: productMappingConfig,
+    invoiceDetails: invoiceDetailsConfig,
   },
 };
 

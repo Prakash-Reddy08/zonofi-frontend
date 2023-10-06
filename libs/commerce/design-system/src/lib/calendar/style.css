@@ -214,3 +214,7 @@ table.flex-widths.flex-table-aligned thead > tr {
 .darkModeCalenderWrapper .rdrDayToday .rdrDayNumber span:after {
   background: rgb(232, 91, 73) !important;
 }
+
+.lightModeCalenderWrapper {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}

@@ -48,6 +48,7 @@ export interface OtpFormProps {
   navigateToAddMobile?: (val: string) => void;
   navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
   navigateFunc: (path: string) => void;
+  navigateToGetStarted?: () => void;
 }
 
 const TIMEOUT = 30;
@@ -61,6 +62,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigateToAddMobile,
   navigateToTeamInviteAccept,
   navigateFunc,
+  navigateToGetStarted,
 }) => {
   const isFocused = true;
   const [otp, setOtp] = useState('');
@@ -211,6 +213,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               navigateToTeamInviteAccept &&
                 navigateToTeamInviteAccept(response?.[0]);
             } else {
+              // navigateToGetStarted && navigateToGetStarted();
               navigate();
             }
           })
@@ -229,7 +232,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       if (location?.state?.from) {
         navigateToFunc(location?.state?.from);
       } else {
-        navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
+        navigateToFunc(ALL_ROUTES.HOME_PAGE.path, { state: { runTour: true } });
       }
     }
   }, [isAuthenticated]);
@@ -268,7 +271,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackVertical} />
+          <img src={Z_SVGS.PharmarackVertical} alt="" />
         </View>
         <View style={styles.center}>
           <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3} </Text>

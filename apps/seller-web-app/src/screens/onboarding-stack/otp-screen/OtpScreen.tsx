@@ -24,6 +24,10 @@ export const OtpScreen: React.FC = () => {
     });
   };
 
+  const navigateToGetStarted = () => {
+    navigate('/get-started');
+  };
+
   React.useEffect(() => {
     const handleBeforeUnload = (e) => {
       e.preventDefault();
@@ -57,6 +61,7 @@ export const OtpScreen: React.FC = () => {
         navigateToAddMobile={navigateToAddMobile}
         navigateToTeamInviteAccept={navigateToTeamInviteAccept}
         navigateFunc={navigate}
+        navigateToGetStarted={navigateToGetStarted}
       />
     </PatternedBackdrop>
   );

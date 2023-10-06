@@ -31,5 +31,6 @@ export const returnsDraftConfig: Record<ReturnsDraftColumnKey, ColumnConfig> = {
   },
   download: {
     name: '',
+    alignment: 'flex-end',
   },
 };

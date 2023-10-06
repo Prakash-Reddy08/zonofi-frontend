@@ -44,10 +44,11 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
       >
         <Text
           style={[
-            styles.title,
             {
               color: theme.text.primary,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
+              fontSize: 20,
+              marginRight: 8,
             },
           ]}
         >
@@ -60,6 +61,7 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
           src={SVGS.HoverActive}
           onMouseLeave={handlePressOut}
           onClick={() => closeDrawer()}
+          style={{ cursor: 'pointer' }}
           alt=""
         />
       ) : (
@@ -67,6 +69,7 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
           src={SVGS.Default}
           onMouseEnter={handlePressIn}
           onClick={() => closeDrawer()}
+          style={{ cursor: 'pointer' }}
           alt=""
         />
       )}

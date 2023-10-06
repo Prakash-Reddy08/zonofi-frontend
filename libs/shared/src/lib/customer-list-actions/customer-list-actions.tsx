@@ -1,9 +1,11 @@
 import { useLinkTo } from '@react-navigation/native';
-import  React, { useContext } from 'react';
-import { TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
+import React, { useContext } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
 import Popup from 'reactjs-popup';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { colors } from '../colors/colors';
+import { Hoverable } from 'react-native-web-hover';
+import { SHARED_SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 export interface CustomerListActionsProps {
@@ -12,6 +14,8 @@ export interface CustomerListActionsProps {
   fetchCustomerStatus: any;
   setEditGroupModal: any;
   setData: any;
+  alignment: string;
+  setOpenShareLinkModal: any;
 }
 
 export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
@@ -20,6 +24,8 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
   fetchCustomerStatus,
   setEditGroupModal,
   setData,
+  alignment,
+  setOpenShareLinkModal,
 }) => {
   const linkTo = useLinkTo();
 
@@ -28,81 +34,90 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
 
   const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
     return (
-      <div
-        style={{
-          backgroundColor: theme.graphs.header,
-          paddingLeft: 15,
-          paddingRight: 15,
-          paddingBottom: 15,
-          borderRadius: 4,
-          width: 188,
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        <TouchableOpacity
-          onPress={() =>
-            inviteViaEmail && inviteViaEmail({
-              inviteId,
-              senderWorkspaceId,
-              reInviteType: 'EMAIL',
-            })
-          }
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            padding: '8px 0px',
-          }}
-        >
-          <Icon
-            type="antdesign"
-            name="mail"
-            style={{ fontSize: 18, marginRight: 10 }}
-            color={theme.text.primary}
-          />
-          <span
-            style={{
-              fontSize: 14,
-              fontFamily: 'Fira Sans',
-              fontWeight: 'bolder',
-              color: theme.text.primary,
-            }}
-          >
-            Invite with email
-          </span>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() =>
-            inviteViaEmail && inviteViaEmail({
-              inviteId,
-              senderWorkspaceId,
-              reInviteType: 'SMS',
-            })
-          }
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            padding: '8px 0px',
-          }}
-        >
-          <Icon
-            type="antdesign"
-            name="message1"
-            color={'#fff'}
-            style={{ fontSize: 18, marginRight: 10 }}
-          />
-          <span
-            style={{
-              fontSize: 14,
-              fontFamily: 'Fira Sans',
-              fontWeight: 'bolder',
-              color: theme.text.primary,
-            }}
-          >
-            Invite with SMS
-          </span>
-        </TouchableOpacity>
-      </div>
+      <View style={styles.popupContainer}>
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
+              onPress={() =>
+                inviteViaEmail &&
+                inviteViaEmail({
+                  inviteId,
+                  senderWorkspaceId,
+                  reInviteType: 'EMAIL',
+                })
+              }
+              style={[
+                {
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  backgroundColor: hovered ? '#4481B41F' : 'white',
+                },
+                styles.paddingRow,
+              ]}
+            >
+              <Image
+                resizeMode="contain"
+                source={{ uri: SHARED_SVGS.Email }}
+                style={{
+                  height: 16,
+                  width: 16,
+                  marginRight: 10,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 16,
+                  color: theme.text.primary,
+                  ...theme.fontConfig.regular,
+                }}
+              >
+                Invite with email
+              </Text>
+            </TouchableOpacity>
+          )}
+        </Hoverable>
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
+              onPress={() =>
+                inviteViaEmail &&
+                inviteViaEmail({
+                  inviteId,
+                  senderWorkspaceId,
+                  reInviteType: 'SMS',
+                })
+              }
+              style={[
+                {
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  backgroundColor: hovered ? '#4481B41F' : 'white',
+                },
+                styles.paddingRow,
+              ]}
+            >
+              <Image
+                source={{ uri: SHARED_SVGS.Sms }}
+                resizeMode="contain"
+                style={{
+                  height: 16,
+                  width: 16,
+                  marginRight: 10,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 16,
+                  color: theme.text.primary,
+                  ...theme.fontConfig.regular,
+                }}
+              >
+                Invite with SMS
+              </Text>
+            </TouchableOpacity>
+          )}
+        </Hoverable>
+      </View>
     );
   };
 
@@ -110,35 +125,40 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
     return (
       <Popup
         trigger={
-          <div
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              padding: '8px, 0px',
-              zIndex: 2,
-              cursor: 'pointer',
-            }}
-          >
-            <Icon
-              type="feather"
-              name="user-plus"
-              color={theme.text.primary}
-              style={{ fontSize: 15, marginRight: 7 }}
-            />
-            <span
-              style={{
-                fontSize: 14,
-                fontFamily: 'Fira Sans',
-                fontWeight: 'bolder',
-                color: theme.text.primary,
-              }}
-            >
-              Invite
-            </span>
-          </div>
+          <View>
+            <Hoverable>
+              {({ hovered }) => (
+                <View
+                  style={[
+                    {
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      padding: '8px, 0px',
+                      zIndex: 2,
+                      //@ts-ignore
+                      cursor: 'pointer',
+                      backgroundColor: hovered ? '#4481B41F' : 'white',
+                    },
+                    styles.paddingRow,
+                  ]}
+                >
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      ...theme.fontConfig.regular,
+                    }}
+                  >
+                    Invite
+                  </Text>
+                </View>
+              )}
+            </Hoverable>
+          </View>
         }
-        position={['bottom right']}
+        position={['left top']}
         on={['click']}
+        arrow={false}
         closeOnDocumentClick
       >
         {inviteOptions(inviteId, senderWorkspaceId)}
@@ -153,35 +173,40 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
     return (
       <Popup
         trigger={
-          <div
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              padding: '8px, 0px',
-              zIndex: 2,
-              cursor: 'pointer',
-            }}
-          >
-            <Icon
-              type="feather"
-              name="user-plus"
-              color={theme.text.primary}
-              style={{ fontSize: 15, marginRight: 7 }}
-            />
-            <span
-              style={{
-                fontSize: 14,
-                fontFamily: 'Fira Sans',
-                fontWeight: 'bolder',
-                color: theme.text.primary,
-              }}
-            >
-              Re-Invite
-            </span>
-          </div>
+          <View>
+            <Hoverable>
+              {({ hovered }) => (
+                <View
+                  style={[
+                    {
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      padding: '8px, 0px',
+                      zIndex: 2,
+                      //@ts-ignore
+                      cursor: 'pointer',
+                      backgroundColor: hovered ? '#4481B41F' : 'white',
+                    },
+                    styles.paddingRow,
+                  ]}
+                >
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      ...theme.fontConfig.regular,
+                    }}
+                  >
+                    Re-Invite
+                  </Text>
+                </View>
+              )}
+            </Hoverable>
+          </View>
         }
-        position={['bottom right']}
+        position={['left top']}
         on={['click']}
+        arrow={false}
         closeOnDocumentClick
       >
         {inviteOptions(inviteId, senderWorkspaceId)}
@@ -200,138 +225,185 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
     const inviteId = item?.id;
     const isActive = item?.isActive === 1 ? true : false;
     return (
-      <div>
-        <Popup
-          trigger={
-            <span
-              style={{
-                marginLeft: 'auto',
-                color: '#9295a5',
-                fontSize: 24,
-              }}
-            >
-              {' '}
-              &#8942;{' '}
-            </span>
-          }
-          position={['bottom right', 'bottom left', 'bottom center']}
-          on={['hover', 'focus']}
-          closeOnDocumentClick
-          nested
-        >
-          <div
+      <Popup
+        trigger={
+          <span
             style={{
-              backgroundColor: theme.graphs.header,
-              paddingLeft: 15,
-              paddingRight: 15,
-              paddingBottom: 15,
-              paddingTop: 15,
-              borderRadius: 4,
-              width: 188,
+              color: '#9295a5',
+              fontSize: 24,
+              cursor: 'pointer',
             }}
           >
-            <p
-              style={{
+            &#8942;
+          </span>
+        }
+        position={['left top']}
+        on={['hover']}
+        closeOnDocumentClick
+        nested
+      >
+        <View style={styles.popupContainer}>
+          <Text
+            style={[
+              {
                 fontSize: 12,
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                color: '#9295a5',
-                letterSpacing: 1,
-              }}
-            >
-              MORE OPTIONS
-            </p>
-            {item.status === 'N' &&
-              renderInviteOptions(inviteId, senderWorkspaceId)}
-            {item.status === 'P' &&
-              renderReInviteOptions(inviteId, senderWorkspaceId)}
+                color: colors.gray.opacity80,
+              },
+              styles.paddingRow,
+            ]}
+          >
+            More Options
+          </Text>
+          {item.status === 'N' &&
+            renderInviteOptions(inviteId, senderWorkspaceId)}
 
-            <TouchableOpacity
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                height: '32px',
-              }}
-              onPress={() =>
-                fetchCustomerStatus && fetchCustomerStatus({
-                  workspaceId: item?.id,
-                  isActive: !isActive,
-                })
-              }
-            >
-              <p
-                style={{
-                  fontSize: 14,
-                  color: theme.text.primary,
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 'bolder',
-                }}
-              >
-                {item?.isActive === 1 ? `De-active User` : `Active User`}
-              </p>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                height: '32px',
-              }}
-              onPress={() => onNavigationToGroup(item)}
-            >
-              <p
-                style={{
-                  fontSize: 14,
-                  color: theme.text.primary,
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 'bolder',
-                }}
-              >
-                Assign to a Group
-              </p>
-            </TouchableOpacity>
-            {item?.customerGroups && item?.customerGroups?.length > 0 && (
+          {item.status === 'P' &&
+            renderReInviteOptions(inviteId, senderWorkspaceId)}
+          <Hoverable>
+            {({ hovered }) => (
               <TouchableOpacity
-                onPress={() => {
-                  setEditGroupModal(true);
-                  setData(item);
-                }}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                }}
+                style={[
+                  {
+                    backgroundColor: hovered ? '#4481B41F' : 'white',
+                  },
+                  styles.paddingRow,
+                ]}
+                onPress={() =>
+                  fetchCustomerStatus &&
+                  fetchCustomerStatus({
+                    workspaceId: item?.id,
+                    isActive: !isActive,
+                  })
+                }
               >
-                <p
-                  style={{
-                    fontSize: 14,
-                    color: theme.text.primary,
-                    fontFamily: 'Fira Sans',
-                    fontWeight: 'bolder',
-                  }}
+                <Text
+                  style={[
+                    {
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      ...theme.fontConfig.regular,
+                    },
+                  ]}
                 >
-                  Edit Assigned Groups
-                </p>
+                  {item?.isActive === 1 ? `De-active User` : `Active User`}
+                </Text>
               </TouchableOpacity>
             )}
-          </div>
-        </Popup>
-      </div>
+          </Hoverable>
+          <Hoverable>
+            {({ hovered }) => (
+              <TouchableOpacity
+                style={[
+                  {
+                    backgroundColor: hovered ? '#4481B41F' : 'white',
+                  },
+                  styles.paddingRow,
+                ]}
+                onPress={() => onNavigationToGroup(item)}
+              >
+                <Text
+                  style={{
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    ...theme.fontConfig.regular,
+                  }}
+                >
+                  Assign to a Group
+                </Text>
+              </TouchableOpacity>
+            )}
+          </Hoverable>
+          <Hoverable>
+            {({ hovered }) =>
+              item?.customerGroups &&
+              item?.customerGroups?.length > 0 && (
+                <TouchableOpacity
+                  onPress={() => {
+                    setEditGroupModal(true);
+                    setData(item);
+                  }}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    backgroundColor: hovered ? '#4481B41F' : 'white',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      ...theme.fontConfig.regular,
+                    }}
+                  >
+                    Edit Assigned Groups
+                  </Text>
+                </TouchableOpacity>
+              )
+            }
+          </Hoverable>
+          <Hoverable>
+            {({ hovered }) =>
+              item?.isActive && item?.status !== 'N' ? (
+                <TouchableOpacity
+                  style={[
+                    {
+                      backgroundColor: hovered ? '#4481B41F' : 'white',
+                    },
+                    styles.paddingRow,
+                  ]}
+                  onPress={() => {
+                    setData(item);
+                    setOpenShareLinkModal();
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      ...theme.fontConfig.regular,
+                    }}
+                  >
+                    Share Link
+                  </Text>
+                </TouchableOpacity>
+              ) : null
+            }
+          </Hoverable>
+        </View>
+      </Popup>
     );
   };
+
   return (
     <div
       style={{
-        alignItems: 'center',
-        padding: '5px 16px',
-        textAlign: 'center',
-        width: '100%',
         display: 'flex',
         flexDirection: 'row',
-        marginLeft: 30,
+        justifyContent: alignment,
       }}
     >
       {renderPopOver(rowData)}
     </div>
   );
-}
+};
 
 export default CustomerListActions;
+
+const styles = StyleSheet.create({
+  paddingRow: {
+    paddingLeft: 8,
+    paddingVertical: 6,
+    paddingRight: 12,
+  },
+  popupContainer: {
+    shadowColor: colors.black.color,
+    shadowOpacity: 0.29,
+    shadowRadius: 12,
+    shadowOffset: { height: 4, width: 0 },
+    backgroundColor: colors.white.color,
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    borderRadius: 4,
+  },
+});

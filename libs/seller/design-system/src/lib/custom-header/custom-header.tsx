@@ -119,9 +119,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             style={[
               styles.heading,
               {
-                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
                 color: theme.text.primary,
-                fontSize: heading.fontSize ?? 24,
+                fontSize: heading.fontSize ?? 20,
               },
             ]}
           >
@@ -161,9 +161,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ) : !isSearchActive ? (
           <TouchableOpacity
             style={[
-              styles.icon,
-              styles.margin,
               {
+                paddingHorizontal: 5,
                 backgroundColor: iconViewColor,
                 borderColor: iconViewColor,
               },
@@ -172,7 +171,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           >
             <Image
               source={{ uri: Z_SVGS.SearchNew }}
-              style={{ width: 32, height: 32 }}
+              style={{ width: 30, height: 30 }}
             />
           </TouchableOpacity>
         ) : null,
@@ -180,7 +179,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'filter',
       content: filter ? (
-        <View style={styles.margin}>
+        <View
+          style={{
+            paddingHorizontal: 5,
+          }}
+        >
           <SmartFilter
             listInputItemOptions={filter.listInputItemOptions}
             stringInputItemOptions={filter.stringInputItemOptions}
@@ -197,8 +200,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: columnsFilter ? (
         <View
           style={[
-            styles.icon,
-            styles.margin,
             {
               backgroundColor: iconViewColor,
               borderColor: iconViewColor,
@@ -223,8 +224,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: pagination ? (
         <View
           style={[
-            styles.icon,
-            styles.margin,
             {
               backgroundColor: iconViewColor,
               borderColor: iconViewColor,
@@ -310,8 +309,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 10,
-    // paddingHorizontal: 20,
   },
   heading: {
     fontSize: 24,

@@ -1,9 +1,9 @@
 import React, {
   useContext,
   useState,
-  useRef,
   Dispatch,
   SetStateAction,
+  useRef,
 } from 'react';
 import {
   TouchableOpacity,
@@ -23,17 +23,12 @@ import {
 } from '@zonofi/shared';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-// import InvoiceDetailsDrawer from './InvoiceDetailsDrawer';
-import {
-  getWorkspaceId,
-  useLazyDownloadInvoiceDetailsQuery,
-  useAppSelector,
-  Invoice,
-} from '@zonofi/seller-rtk-store';
+import { Invoice } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { CheckboxNavigate } from '@zonofi/shared';
-import { InvoiceDetailsDrawer, Loaders } from './invoiceDetailsDrawer';
-import { AlertMessage } from '../AlertMessage';
+import { Loaders } from './invoiceDetailsDrawer';
+import _ from 'lodash';
+import Popup from 'reactjs-popup';
 
 interface InvoicesListProps {
   invoicesList: Invoice[];
@@ -46,7 +41,6 @@ interface InvoicesListProps {
   handleNavigate: (id: string) => void;
   handleDownload: (id: string, docNumber: string) => void;
   loaders: Loaders;
-  sellerId: string;
 }
 
 enum PaymentCodes {
@@ -139,15 +133,12 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   setSelectedIds,
   handleDownload,
   loaders,
-  sellerId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [downloadInvoiceDetailsPdf] = useLazyDownloadInvoiceDetailsQuery();
-  const [modal, setModal] = useState(false);
   const [toast, setToast] = useState(false);
-  const [toastMessage, setToastMessage] = useState<ToastObj>();
-  const [selectedId, setSelectedId] = useState('');
+  const [openModal, setOpenModal] = useState(false);
+  const popupRef = useRef(null) as any;
 
   const checkboxData = {
     checkboxIcon:
@@ -174,6 +165,90 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       setTimeout(() => setToast(false), 5000);
     }
   }, [toast]);
+
+  const renderOrderNumbers = (orderNumberList: string[]) => {
+    return orderNumberList?.length > 0 ? (
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text
+          style={{
+            fontSize: 14,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            marginRight: 3,
+          }}
+        >
+          {orderNumberList[0]}
+        </Text>
+        {orderNumberList?.length > 1 && (
+          <TouchableOpacity>
+            <Popup
+              ref={popupRef}
+              trigger={
+                <View>
+                  <Text
+                    style={[
+                      styles.extraValue,
+                      {
+                        color: theme.enableEdit
+                          ? colors.manatee.color
+                          : '#4481B4',
+                        textDecorationLine: 'underline',
+                        textDecorationColor: '#4481B4',
+                      },
+                    ]}
+                  >
+                    {`+ ${orderNumberList.length - 1}`}
+                  </Text>
+                </View>
+              }
+              open={openModal}
+              onOpen={() => setOpenModal(true)}
+              on={['focus', 'hover']}
+              onClose={() => setOpenModal(false)}
+              position={['bottom left', 'bottom center']}
+              contentStyle={{ zIndex: 420000 }}
+            >
+              <View
+                style={{
+                  backgroundColor: theme?.menu?.background,
+                  borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+                  height: 'auto',
+                  width: 'auto',
+                  shadowColor: '#00000029',
+                  shadowOffset: {
+                    width: 0,
+                    height: 3,
+                  },
+                  flexDirection: 'column',
+                  shadowOpacity: 0.6,
+                  shadowRadius: 6,
+                  padding: 8,
+                  borderRadius: 8,
+                }}
+              >
+                {orderNumberList?.map((x) => (
+                  <Text
+                    style={[
+                      {
+                        fontSize: 12,
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        marginBottom: 4,
+                      },
+                    ]}
+                  >
+                    {x}
+                  </Text>
+                ))}
+              </View>
+            </Popup>
+          </TouchableOpacity>
+        )}
+      </View>
+    ) : (
+      '-'
+    );
+  };
 
   const getRowCellDataMap = (InvoicesList: Invoice[]) => {
     return InvoicesList.map((item: Invoice) => {
@@ -213,18 +288,21 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
             }
             isHyperLink={true}
             navigate={() => {
-              setSelectedId(item?.id);
-              setModal(true);
+              handleNavigate(item?.id);
             }}
           />
         ),
         invoiceDate: moment(item?.invoiceDate).format('Do MMM, YYYY'),
+        coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
         status: getStatus(item?.invoiceStatus, theme),
-        dueDate: moment(item?.dueDate).format('Do MMM, YYYY'),
+        dueDate: !_.isNull(item?.dueDate)
+          ? moment(item?.dueDate).format('Do MMM, YYYY')
+          : '-',
         invoiceAmount: item?.invoiceAmount,
         amountPaid: item?.paidAmount,
         paymentId:
           item?.payments?.length > 0 ? item.payments[0]?.paymentRefCode : '',
+        orderNumber: renderOrderNumbers(item?.refOrderNumber) ?? '-',
         action: (
           <TouchableOpacity
             onPress={() => handleDownload(item?.id, item?.docNumber)}
@@ -270,25 +348,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         columns={columns}
         data={getRowCellDataMap(invoicesList ?? []) ?? []}
       />
-      <InvoiceDetailsDrawer
-        open={modal}
-        closeDrawer={() => setModal(false)}
-        selectedId={selectedId}
-        handleDownload={handleDownload}
-        inviteId={
-          invoicesList?.find((x) => x.id === selectedId)?.inviteId ?? ''
-        }
-        sellerId={sellerId}
-        loaders={loaders}
-      />
-      <Toast
-        open={toast}
-        setToast={() => setToast(false)}
-        showButton={false}
-        title={toastMessage?.title}
-        description={toastMessage?.message}
-        toastType={toastMessage?.title}
-      />
     </View>
   );
 };
@@ -317,6 +376,12 @@ const styles = StyleSheet.create({
   tagText: {
     fontSize: 12,
     lineHeight: 25,
+    ...fontConfig.default.regular,
+  },
+  extraValue: {
+    color: colors.white.color,
+    fontSize: 13,
+    padding: 3,
     ...fontConfig.default.regular,
   },
 });

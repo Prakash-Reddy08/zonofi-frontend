@@ -1,13 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
 import Icon from 'react-native-easy-icon';
 import { hash } from '@zonofi/seller-utilities';
-import { FastImage } from '@zonofi/shared';
+import { FastImage, ThemeContext } from '@zonofi/shared';
 
 const CustomAvatar = (props) => {
-  const theme = useTheme();
+  const themeOld = useTheme();
+  const { theme } = useContext(ThemeContext);
   const {
     userName,
     style,
@@ -26,30 +27,34 @@ const CustomAvatar = (props) => {
     }
   }, [source]);
   const [uri, setUri] = useState('');
-  const colors = [
+  let colors = [
     //@ts-ignore
-    theme.colors.listItemColor1,
+    themeOld.colors.listItemColor1,
     //@ts-ignore
-    theme.colors.listItemColor2,
+    themeOld.colors.listItemColor2,
     //@ts-ignore
-    theme.colors.listItemColor3,
+    themeOld.colors.listItemColor3,
     //@ts-ignore
-    theme.colors.listItemColor4,
+    themeOld.colors.listItemColor4,
     //@ts-ignore
-    theme.colors.listItemColor5,
+    themeOld.colors.listItemColor5,
     //@ts-ignore
-    theme.colors.listItemColor6,
+    themeOld.colors.listItemColor6,
     //@ts-ignore
-    theme.colors.listItemColor7,
+    themeOld.colors.listItemColor7,
     //@ts-ignore
-    theme.colors.listItemColor8,
+    themeOld.colors.listItemColor8,
     //@ts-ignore
-    theme.colors.listItemColor9,
+    themeOld.colors.listItemColor9,
     //@ts-ignore
-    theme.colors.listItemColor10,
+    themeOld.colors.listItemColor10,
     //@ts-ignore
-    theme.colors.listItemColor11,
+    themeOld.colors.listItemColor11,
   ];
+  if (props.isDark) {
+    //@ts-ignore
+    colors = themeOld.colors.bgInnerColorsList;
+  }
   const downloadMedia = async () => {
     let mediaItem = { ...source };
     if (source.userID) {
@@ -99,15 +104,15 @@ const CustomAvatar = (props) => {
           ) : (
             <Text
               style={[
-                theme.fonts.medium,
-                //@ts-ignore
-                theme.fontSize.h3,
+                theme.fontConfig.light,
+
                 titleStyle,
                 {
                   //@ts-ignore
-                  color: title ? theme.colors.white : bgColor,
+                  color: title ? themeOld.colors.white : bgColor,
                   alignItems: 'center',
                   justifyContent: 'center',
+                  fontSize: 12,
                 },
               ]}
             >
@@ -118,6 +123,6 @@ const CustomAvatar = (props) => {
       );
     }
   };
-  return <View>{renderImage()}</View>;
+  return <View>{renderImage()} </View>;
 };
 export default CustomAvatar;

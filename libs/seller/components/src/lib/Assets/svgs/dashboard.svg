@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <g id="Group_357168" data-name="Group 357168" transform="translate(-3861 10645)">
+    <g id="Rectangle_111826" data-name="Rectangle 111826" transform="translate(3861 -10645)" fill="#f39c26" stroke="#707070" stroke-width="1" opacity="0">
+      <rect width="24" height="24" stroke="none"/>
+      <rect x="0.5" y="0.5" width="23" height="23" fill="none"/>
+    </g>
+    <path id="icons8-dashboard_layout" d="M11.556,11.333H8a2,2,0,0,1-2-2V8A2,2,0,0,1,8,6h3.556a2,2,0,0,1,2,2V9.333A2,2,0,0,1,11.556,11.333Zm0,10.667H8a2,2,0,0,1-2-2V14.222a2,2,0,0,1,2-2h3.556a2,2,0,0,1,2,2V20A2,2,0,0,1,11.556,22ZM20,22H16.444a2,2,0,0,1-2-2V18.667a2,2,0,0,1,2-2H20a2,2,0,0,1,2,2V20A2,2,0,0,1,20,22Zm0-6.222H16.444a2,2,0,0,1-2-2V8a2,2,0,0,1,2-2H20a2,2,0,0,1,2,2v5.778A2,2,0,0,1,20,15.778Z" transform="translate(3859 -10647)" fill="#f39c26" stroke="rgba(0,0,0,0)" stroke-width="1"/>
+  </g>
+</svg>

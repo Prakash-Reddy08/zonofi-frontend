@@ -23,9 +23,9 @@ const Container = (props) => {
     workspaceData?.businessDetails?.isAutoInvoiceComm ?? true
   );
   const [isSaveActive, setIsSaveActive] = useState(false);
-
   const userPreferenceData = useAppSelector(getUserPreferencesState);
   const activeTab = userPreferenceData?.selectedPreferences?.activeTab;
+
 
   const saveFirmDetails = async () => {
     setIsSaveActive(false);
@@ -48,7 +48,7 @@ const Container = (props) => {
   }, [response]);
 
   return (
-    <View style={{width: '83.5%'}}>
+    <View style={{width : '98.6%'}}>
       {isWebPlatform ? (
         <NotificationSettings />
       ) : (

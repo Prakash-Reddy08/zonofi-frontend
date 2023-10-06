@@ -15,7 +15,7 @@ export const principalTeamInvitesConfig: Record<PrincipalTeamInvitesColumnKey, C
     isComponent: true
   },
   status: {
-    name: 'Status',
+    name: 'Invite Status',
     isComponent: true
   }
 };

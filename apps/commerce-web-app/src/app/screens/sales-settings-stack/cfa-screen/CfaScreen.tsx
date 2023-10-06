@@ -201,22 +201,24 @@ export const CfaScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, paddingTop: 20 }}
+      style={{ flex: 1,}}
     >
       <LinearGradientCard
         cardStyle={{
           flex: 1,
           width: '99%',
           height: '97%',
-          borderRadius: 10,
+          borderRadius: 6,
           marginHorizontal: 10,
           marginBottom: 10,
-          marginTop: 5,
+          marginTop: 10,
         }}
       >
         <View
           style={{
             zIndex: 99999,
+            paddingHorizontal: 20,
+            paddingVertical: 10,
           }}
         >
           <CustomHeader
@@ -248,8 +250,8 @@ export const CfaScreen: React.FC = () => {
               isLoading: SearchResponse?.isLoading,
             }}
           />
+          <AppliedSmartFilterView />
         </View>
-        <AppliedSmartFilterView />
         {response?.isLoading ? (
           <View style={{ height: '100vh' }}>
             <View

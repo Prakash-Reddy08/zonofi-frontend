@@ -132,7 +132,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
                       </View>
                     </View>
                   </View>
-                  {downloadFile ? (
+                  {/* {downloadFile ? (
                     <>
                       <Divider
                         style={{
@@ -166,7 +166,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
                         </Text>
                       </TouchableOpacity>
                     </>
-                  ) : null}
+                  ) : null} */}
                 </View>
               }
             />

@@ -92,16 +92,6 @@ export default (props) => {
 
   return (
     <View cardStyle={styles.modalContent}>
-      <Text
-        style={{
-          fontSize: 16,
-          marginTop: isWebPlatform ? 12 : 0,
-          color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
-        }}
-      >
-        Personal Details
-      </Text>
       {isWebPlatform && (
         <RenderImage
           userData={userData}
@@ -173,7 +163,7 @@ export default (props) => {
                 marginLeft: 16,
               }}
             >
-              This mobile is been used for login
+              This mobile is used for login
             </Text>
           )}
         </View>
@@ -212,41 +202,10 @@ export default (props) => {
                 marginLeft: 16,
               }}
             >
-              This email is been used for login
+              This email is used for login
             </Text>
           )}
         </View>
-        {userType === 'distributor' ? (
-          <View style={{ flexDirection: 'column' }}>
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                theme2.fonts.regular,
-                { borderColor: theme.input.border, marginBottom: 0 },
-              ]}
-              placeholderTextstyle={[
-                theme2.fonts.regular,
-                styles.placeholderTextstyle,
-                { color: '#BFC0C2' },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                fontConfig.default.segoeRegular,
-                { color: '#BFC0C2' },
-              ]}
-              title="Distributer Code"
-              // onChangeCountryCode={v => v}
-              value={
-                userDetails?.data?.invite?.inviteDetails?.distributorCode ?? ''
-              }
-              disabled={true}
-              editable={false}
-              onChangeText={(v) => v}
-            />
-          </View>
-        ) : null}
       </View>
       {!isWebPlatform && renderButton()}
     </View>

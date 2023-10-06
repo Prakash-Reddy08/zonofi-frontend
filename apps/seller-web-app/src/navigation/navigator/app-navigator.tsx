@@ -15,12 +15,6 @@ import {
   ChequeBookPartyListLayout,
   ClaimsAppWebView,
   LoginLayout,
-  SalesInvoicesLayout,
-  AppsSubscriptionLayout,
-  LoginScreen,
-  OtpScreen,
-  SuperAdminWebApp,
-  SupportWebApp,
 } from '../../screens';
 import {
   dispatch,
@@ -41,11 +35,10 @@ import {
   getZonoMoneyRoute,
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import BaseLayout from './baseLayout';
+import BaseLayout from './base-layout/base-layout-new';
 
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import {
-  loggedInUserType,
   useGetConnectedPOD,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
@@ -125,16 +118,6 @@ const AppNavigator: React.FC = () => {
     location,
     loggedInUserType
   );
-
-  const shouldSupportAppBeRendered = determineShouldSupportAppBeRendered(
-    loggedInUserType,
-    location
-  );
-
-  const shouldSuperAdminAppBeRendered = determineShouldSuperAdminAppBeRendered(
-    loggedInUserType,
-    location
-  );
   const token = useAppSelector(getToken);
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
@@ -144,17 +127,24 @@ const AppNavigator: React.FC = () => {
 
   useUpdateNavigateMethodsInStore();
   const userRoles = useAppSelector(getUserRoles);
+  useEffect(() => {
+    console.log(location, ' i am the path');
+    if (location.pathname === '/') {
+      navigate(ALL_ROUTES.HOME_PAGE.path);
+    }
+  }, []);
 
   useEffect(() => {
-    console.log(token, 'token is updating');
+    console.log(token, location.pathname, 'token is updating');
+
     if (token && !_.isEmpty(token)) {
       console.log(token, 'token is dispatching');
 
-      // dispatch(
-      //   userApi.endpoints.getUserPermissions.initiate({
-      //     roleSlugs: userRoles || [],
-      //   })
-      // );
+      dispatch(
+        userApi.endpoints.getUserPermissions.initiate({
+          roleSlugs: userRoles || [],
+        })
+      );
       // dispatch(getUserPermissions({ roleSlugs: userRoles || [] }));
     }
   }, [token, userRoles]);
@@ -189,10 +179,6 @@ const AppNavigator: React.FC = () => {
         />
       ) : shouldCommunicationAppBeRendered ? (
         <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
-      ) : shouldSupportAppBeRendered ? (
-        <BaseLayout header={false} component={<SupportWebApp />} />
-      ) : shouldSuperAdminAppBeRendered ? (
-        <BaseLayout header={false} component={<SuperAdminWebApp />} />
       ) : (
         <Routes>
           {connectedPOD.pod === 'pharmConnect' ? (
@@ -206,79 +192,77 @@ const AppNavigator: React.FC = () => {
           ) : (
             <Route path={'/login'} element={<LoginLayout />} />
           )}
-          <Route element={<RequireAuth />}>
-            {settingsRoutes.map((route) => (
-              <Route
-                key={route.value}
-                path={route.value}
-                element={<BaseLayout component={<route.element />} />}
-              />
-            ))}
-            {miscSellerAppRoutes.map((route) => (
-              <Route
-                key={route.value}
-                path={route.value}
-                element={<BaseLayout component={<route.element />} />}
-              />
-            ))}
-            {zonoMoneyRoutes.map((route) => (
-              <Route
-                key={route.value[0]}
-                path={getZonoMoneyRoute(route.value[0], route.value[1])}
-                element={
-                  <BaseLayout header={false} component={<route.element />} />
-                }
-              />
-            ))}
+          {/* <Route element={<RequireAuth />}> */}
+          {settingsRoutes.map((route) => (
+            <Route
+              key={route.value}
+              path={route.value}
+              element={
+                <BaseLayout header={true} component={<route.element />} />
+              }
+            />
+          ))}
+          {miscSellerAppRoutes.map((route) => (
+            <Route
+              key={route.value}
+              path={route.value}
+              element={<BaseLayout component={<route.element />} />}
+            />
+          ))}
+          {zonoMoneyRoutes.map((route) => (
+            <Route
+              key={route.value[0]}
+              path={getZonoMoneyRoute(route.value[0], route.value[1])}
+              element={
+                <BaseLayout header={true} component={<route.element />} />
+              }
+            />
+          ))}
 
-            {/* ZONO APP CASES */}
-            <Route
-              path={ALL_ROUTES.CLAIMS_LIST.path}
-              element={
-                <BaseLayout header={true} component={<ClaimsAppWebView />} />
-              }
-            />
+          {/* ZONO APP CASES */}
+          <Route
+            path={ALL_ROUTES.CLAIMS_LIST.path}
+            element={
+              <BaseLayout header={true} component={<ClaimsAppWebView />} />
+            }
+          />
 
-            <Route
-              path={
-                ALL_ROUTES.COMMERCE_BASE_ROUTE.path +
-                ALL_ROUTES.CHEQUE_BOOK.path
-              }
-              element={
-                <BaseLayout
-                  header={true}
-                  component={<ChequeBookPartyListLayout />}
-                />
-              }
-            />
-            <Route
-              path={ALL_ROUTES.ORDER_LIST.path}
-              element={
-                <BaseLayout header={true} component={<OrdersAppWebView />} />
-              }
-            />
-            <Route
-              path={ALL_ROUTES.INVOICES_LIST.path}
-              element={
-                <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-              }
-            />
-            <Route
-              path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
-              element={
-                <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-              }
-            />
-            <Route
-              path={ALL_ROUTES.INVOICES_LIST_CFA}
-              element={
-                <BaseLayout
-                  header={false}
-                  component={<SalesInvoicesLayout />}
-                />
-              }
-            />
-          </Route>
+          <Route
+            path={
+              ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.CHEQUE_BOOK.path
+            }
+            element={
+              <BaseLayout
+                header={true}
+                component={<ChequeBookPartyListLayout />}
+              />
+            }
+          />
+          <Route
+            path={ALL_ROUTES.ORDER_LIST.path}
+            element={
+              <BaseLayout header={true} component={<OrdersAppWebView />} />
+            }
+          />
+          {/* <Route
+            path={ALL_ROUTES.INVOICES_LIST.path}
+            element={
+              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+            }
+          /> */}
+          {/* <Route
+            path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
+            element={
+              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
+            }
+          /> */}
+          {/* <Route
+            path={ALL_ROUTES.INVOICES_LIST_CFA}
+            element={
+              <BaseLayout header={false} component={<SalesInvoicesLayout />} />
+            }
+          /> */}
+          {/* </Route> */}
         </Routes>
       )}
       <OrdersCart />
@@ -343,9 +327,14 @@ function determineShouldHeaderBeRendered(location, loggedInUserType) {
   // FOR DT CASE
   if (loggedInUserType === 'distributor') {
     if (
-      ['orders', 'ledgers', 'schemes', 'products', 'returns'].includes(
-        location.pathname.split('/').slice(-1)[0]
-      )
+      [
+        'orders',
+        'ledgers',
+        'schemes',
+        'products',
+        'returns',
+        'invoices',
+      ].includes(location.pathname.split('/').slice(-1)[0])
     ) {
       matching = true;
     }
@@ -370,40 +359,6 @@ function determineShouldSettingsHeaderBeRendered(location, loggedInUserType) {
     matching = true;
   }
   return matching;
-}
-
-function determineShouldSupportAppBeRendered(
-  loggedInUserType: loggedInUserType,
-  location
-) {
-  if (
-    loggedInUserType === 'support' &&
-    location.pathname !== ALL_ROUTES.LOGIN.path &&
-    location.pathname !== ALL_ROUTES.OTP.path
-  ) {
-    return true;
-  }
-  return false;
-}
-
-function determineShouldSuperAdminAppBeRendered(
-  loggedInUserType: loggedInUserType,
-  location
-) {
-  console.log(
-    loggedInUserType,
-    location,
-    ALL_ROUTES.LOGIN.path,
-    'locationlocationlocation'
-  );
-  if (
-    loggedInUserType === 'super-admin' &&
-    location.pathname !== ALL_ROUTES.LOGIN.path &&
-    location.pathname !== ALL_ROUTES.OTP.path
-  ) {
-    return true;
-  }
-  return false;
 }
 
 export default AppNavigator;

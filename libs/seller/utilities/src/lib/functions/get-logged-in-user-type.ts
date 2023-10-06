@@ -17,5 +17,7 @@ export const useGetLoggedInUserType = (): loggedInUserType => {
   if (userData.inviteUserType === 'CFA') {
     return 'cfa';
   }
+  if (_.isEmpty(workspaceData)) return 'principal';
+
   return workspaceData.isSeller ? 'principal' : 'distributor';
 };

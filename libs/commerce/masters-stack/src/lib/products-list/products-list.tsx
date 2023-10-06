@@ -198,7 +198,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       ];
 
       if (product.isSpecial) {
-        allOffers = ['isSpecial', ...allOffers];
+        // allOffers = ['isSpecial', ...allOffers];
       }
 
       const additionalOffers = allOffers.slice(2);
@@ -511,19 +511,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   );
 
   return (
-    <View
-      style={{
-        height: '100%',
-      }}
-    >
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(data ?? [])}
-        containerRef={containerRef}
-        currentActiveIndex={currentActiveIndex}
-        listItemRefs={listItemRefs}
-      />
-    </View>
+    <AllInclusiveTable
+      columns={columns}
+      data={getRowCellDataMap(data ?? [])}
+      containerRef={containerRef}
+      currentActiveIndex={currentActiveIndex}
+      listItemRefs={listItemRefs}
+      wrapperClassName="fixActionColumn"
+    />
   );
 };
 const styles = StyleSheet.create({

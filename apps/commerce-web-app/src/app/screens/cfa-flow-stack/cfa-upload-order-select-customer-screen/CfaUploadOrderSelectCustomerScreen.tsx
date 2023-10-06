@@ -334,14 +334,11 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
           borderRadius: 4,
           overflow: 'hidden',
           flex: 1,
-          marginHorizontal: 10,
-          marginBottom: 10,
-          padding: 8,
-          paddingTop: 0,
+          margin: 8,
           height: '100%',
         }}
       >
-        <View style={{ paddingVertical: 10 }}>
+        <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
           <CustomHeader
             left={['heading']}
             right={['search', 'filter', 'break', 'pagination']}

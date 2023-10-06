@@ -16,3 +16,5 @@ export * from './returns-draft-config';
 export * from './invoices-config';
 export * from './division-config';
 export * from './support-customers-config';
+export * from './product-mapping-config';
+export * from './invoice-details-config';

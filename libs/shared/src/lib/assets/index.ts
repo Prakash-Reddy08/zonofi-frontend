@@ -7,8 +7,45 @@ import {
   reportsSideBarIcon,
 } from './svgs/side-bar-icons';
 
+import Email from './svgs/email.svg';
+import SidebarPrincipalsIcon from './svgs/sidebar-principals-icon.svg';
+import SidebarReportsIcon from './svgs/sidebar-reports-icon.svg';
+import SidebarSalesIcon from './svgs/sidebar-sales-icon.svg';
+import SidebarSettingsIcon from './svgs/sidebar-settings-icon.svg';
+import SidebarHomeIcon from './svgs/sidebar-home-icon.svg';
+import sidebarHomeIcon from './svgs/sidebar-apps-and-content-icon.svg';
+import sidebarGstPortalIcon from './svgs/sidebar-gst-portal-icon.svg';
+import sidebarImportIcon from './svgs/sidebar-import-icon.svg';
+import sidebarMyAccountIcon from './svgs/sidebar-my-account-icon.svg';
+import sidebarNotificationIcon from './svgs/sidebar-notification-icon.svg';
+import sidebarPaymentsIcon from './svgs/sidebar-payments-icon.svg';
+import sidebarTeamIcon from './svgs/sidebar-team-icon.svg';
+import sidebarAppsAndConcentIcon from './svgs/sidebar-apps-and-content-icon.svg';
+import sidebarReturnsIcon from './svgs/sidebar-returns-icon.svg';
+import sidebarConfigSettingsIcon from './svgs/sidebar-config-settings.svg';
+import sidebarHomeActiveIcon from './svgs/sidebar-home-active-icon.svg';
+import Sms from './svgs/sms.svg';
+
 export const SHARED_SVGS = {
   CustomColumns,
+  Email,
+  SidebarPrincipalsIcon,
+  SidebarReportsIcon,
+  SidebarSalesIcon,
+  SidebarSettingsIcon,
+  SidebarHomeIcon,
+  sidebarHomeIcon,
+  sidebarHomeActiveIcon,
+  sidebarGstPortalIcon,
+  sidebarImportIcon,
+  sidebarMyAccountIcon,
+  sidebarNotificationIcon,
+  sidebarPaymentsIcon,
+  sidebarTeamIcon,
+  sidebarAppsAndConcentIcon,
+  sidebarReturnsIcon,
+  sidebarConfigSettingsIcon,
+  Sms,
   CustomersSideBarIcon: customersSideBarIcon,
   opsMetricsSideBarIcon: opsMetricsSideBarIcon,
   rolesAndAccessSideBarIcon: rolesAndAccessSideBarIcon,

@@ -1,0 +1,32 @@
+import { ColumnConfig, ProductsMappingColumnKey } from '@zonofi/shared';
+
+export const productMappingConfig: Record<ProductsMappingColumnKey, ColumnConfig> = {
+  skuCode: {
+    name: 'SKU Code',
+    field: 'checkboxNavigate',
+    isCheckboxField: true,
+  },
+  productTitle: {
+    name: 'Product Title',
+  },
+  dtProductTitle: {
+    name: 'DT Product Title',
+  },
+  pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
+  currentStock: {
+    name: 'Current Stock',
+    alignment: 'flex-end',
+    sortField: 'currentStock' 
+  },
+
+orderedQty : {
+    name : 'Ordered Qty',
+    alignment: 'flex-end'
+},
+
+status: {
+    name: 'Status',
+    field: 'component',
+    alignment: 'center'
+}
+};

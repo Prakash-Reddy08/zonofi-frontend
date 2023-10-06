@@ -8,7 +8,7 @@ import {
   KeyboardItemMetaData,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import _ from 'lodash';
+import _, { isNumber } from 'lodash';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
@@ -189,7 +189,8 @@ export const ProductsScreen: React.FC = () => {
     let composition = '';
     if (appliedFilters) {
       composition = appliedFilters?.stringInputItem
-        ? appliedFilters?.stringInputItem[StringInputItemOptions.composition]
+        ? appliedFilters?.stringInputItem[StringInputItemOptions.composition] ||
+          ''
         : '';
       setCompositionKey(composition);
       const skuCode = appliedFilters?.stringInputItem
@@ -209,7 +210,9 @@ export const ProductsScreen: React.FC = () => {
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
       const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
       const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
-      const findCollections = selectedFilters.find((x) => x[0] === 'Category');
+      const findCollections = selectedFilters.find(
+        (x) => x[0] === 'Collections'
+      );
       const findInventories = selectedFilters.find(
         (x) => x[0] === 'CFA Inventory'
       );
@@ -433,6 +436,12 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [selectedTab]);
 
+  useEffect(() => {
+    if (isNumber(location.state?.selectedTab)) {
+      setSelectedTab(location.state?.selectedTab);
+    }
+  }, [location.state]);
+
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -480,25 +489,18 @@ export const ProductsScreen: React.FC = () => {
   return (
     <>
       <LinearGradientCard
-        colors={
-          cfaView
-            ? Object.values(theme.linearGradient)
-            : Object.values(theme.table.linearGradient)
-        }
+        colors={Object.values(theme.table.linearGradient)}
         cardStyle={{
           flex: 1,
           borderRadius: 4,
           overflow: 'hidden',
-          marginHorizontal: 8,
-          marginBottom: 8,
-          padding: cfaView && 8,
-          paddingTop: 0,
+          margin: 8,
           height: '100%',
         }}
       >
-        <View style={{ paddingVertical: 10 }}>
+        <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
           <CustomHeader
-            left={['heading', 'tabs']}
+            left={['heading', userType === 'distributor' ? 'tabs' : null]}
             right={headerRight}
             heading={{ text: 'Products' }}
             pagination={{
@@ -531,14 +533,14 @@ export const ProductsScreen: React.FC = () => {
             filter={{
               stringInputItemOptions: [
                 StringInputItemOptions.skuCode,
-                StringInputItemOptions.composition,
+                // StringInputItemOptions.composition,
               ],
               listInputItemOptions: [
                 ListInputItemOptions.activeStatus,
                 ListInputItemOptions.divisions,
                 ListInputItemOptions.collections,
-                ListInputItemOptions.cfaInventory,
-                ListInputItemOptions.stockLevel,
+                // ListInputItemOptions.cfaInventory,
+                // ListInputItemOptions.stockLevel,
                 ListInputItemOptions.cfa,
                 ListInputItemOptions.schemeType,
               ],

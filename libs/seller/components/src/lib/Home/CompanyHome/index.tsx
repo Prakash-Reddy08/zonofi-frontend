@@ -1,0 +1,211 @@
+import { ThemeContext } from '@zonofi/shared';
+import React, { useContext, useRef } from 'react';
+import { StyleSheet, Text, View, Animated } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { ConsolidatedDataStrip } from './consolidated-data-strip';
+import {
+  DistributorReturnsChart,
+  OTIFChart,
+  SalesReportChart,
+  TopSellingItems,
+} from '../../Dashboards';
+import { TopHeader } from '../DistributorHome/TopHeader';
+const mockDataProducts = [
+  {
+    skuCode: 'ELH45JRBGX',
+    productTitle: 'Azithromycin',
+    saleAmount: '₹ 134.53 Lakh',
+    change: {
+      percent: '1.2%',
+      increase: true,
+    },
+  },
+  {
+    skuCode: 'RR0AQAJTG5',
+    productTitle: 'Cefotaxime',
+    saleAmount: '₹ 130.83 Lakh',
+    change: {
+      percent: '1.0%',
+      increase: true,
+    },
+  },
+  {
+    skuCode: 'WK1614FT52',
+    productTitle: 'Cetirizine',
+    saleAmount: '₹ 128.38 Lakh',
+    change: {
+      percent: '1.8%',
+      increase: true,
+    },
+  },
+  {
+    skuCode: 'N12D76VE38',
+    productTitle: 'Diethylcarbamazine',
+    saleAmount: '₹ 98.38 Lakh',
+    change: {
+      percent: '1.5%',
+      increase: false,
+    },
+  },
+  {
+    skuCode: 'ERRONGRO80',
+    productTitle: 'Paracetamol',
+    saleAmount: '₹ 64.94 Lakh',
+    change: {
+      percent: '2.1%',
+      increase: true,
+    },
+  },
+];
+const mockDataSchemes = [
+  {
+    skuCode: 'D0E8A7',
+    productTitle: 'Summer sale',
+    saleAmount: '₹ 134.53 Lakh',
+    change: {
+      percent: '132%',
+      increase: true,
+    },
+  },
+  {
+    skuCode: 'UEFKQP',
+    productTitle: 'July Month Sale',
+    saleAmount: '₹ 130.83 Lakh',
+    change: {
+      percent: '212%',
+      increase: true,
+    },
+  },
+  {
+    skuCode: 'YNL6AV',
+    productTitle: 'Any product 5% off',
+    saleAmount: '₹ 128.38 Lakh',
+    change: {
+      percent: '98%',
+      increase: true,
+    },
+  },
+  {
+    skuCode: 'TOF8LP',
+    productTitle: 'Diethylcarbamazine',
+    saleAmount: '₹ 98.38 Lakh',
+    change: {
+      percent: '139%',
+      increase: true,
+    },
+  },
+  {
+    skuCode: 'KZIAWW',
+    productTitle: 'Paracetamol',
+    saleAmount: '₹ 64.94 Lakh',
+    change: {
+      percent: '148%',
+      increase: true,
+    },
+  },
+];
+
+const productcolumnConfig = {
+  skuCode: {
+    name: 'SKU',
+    headerColor: '#616976',
+    headerFontSize: 12,
+    isHyperlink: true,
+  },
+  productTitle: {
+    name: 'Product Title',
+    headerFontSize: 12,
+    headerColor: '#616976',
+  },
+  saleAmount: {
+    name: 'Sale Amount',
+    alignment: 'flex-end',
+    headerFontSize: 12,
+    headerColor: '#616976',
+  },
+};
+
+const schemeColumnConfig = {
+  skuCode: {
+    name: 'Scheme Code',
+    headerFontSize: 12,
+    headerColor: '#616976',
+    isHyperlink: true,
+  },
+  productTitle: {
+    headerColor: '#616976',
+    headerFontSize: 12,
+    name: 'Scheme Name',
+  },
+  saleAmount: {
+    name: 'Sale Amount',
+    alignment: 'flex-end',
+    headerFontSize: 12,
+    headerColor: '#616976',
+  },
+};
+
+export const CompanyHome: React.FC = () => {
+  const { theme } = useContext(ThemeContext);
+  const scrollPosition = useRef(new Animated.Value(0)).current;
+
+  return (
+    <LinearGradient
+      colors={Object.values(theme.linearGradient)}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      style={{
+        flex: 1,
+        paddingHorizontal: 15,
+        paddingVertical: 8,
+      }}
+    >
+      <TopHeader scrollPosition={scrollPosition} />
+      <Animated.ScrollView
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
+          { useNativeDriver: false }
+        )}
+        contentInsetAdjustmentBehavior="automatic"
+      >
+        <ConsolidatedDataStrip />
+        <View>
+          <Text
+            style={[
+              theme.fontConfig.bold,
+              { color: theme.text.primary, fontSize: 16, marginVertical: 16 },
+            ]}
+          >
+            Metrics
+          </Text>
+          <View style={styles.gap20}>
+            <View style={[{ flexDirection: 'row' }, styles.gap20]}>
+              <SalesReportChart />
+              <OTIFChart />
+            </View>
+            <View style={[{ flexDirection: 'row' }, styles.gap20]}>
+              <TopSellingItems
+                headerText="Top 5 Moving Products"
+                data={mockDataProducts}
+                columnConfig={productcolumnConfig}
+              />
+              <TopSellingItems
+                headerText="Top 5 Schemes"
+                data={mockDataSchemes}
+                columnConfig={schemeColumnConfig}
+              />
+            </View>
+            <DistributorReturnsChart scrollPosition={scrollPosition} />
+          </View>
+        </View>
+      </Animated.ScrollView>
+    </LinearGradient>
+  );
+};
+
+const styles = StyleSheet.create({
+  gap20: {
+    // @ts-ignore
+    gap: 20,
+  },
+});

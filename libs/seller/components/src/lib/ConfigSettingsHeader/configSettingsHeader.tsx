@@ -8,13 +8,7 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ThemeContext,
 } from '@zonofi/shared';
-import Header from './header';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  dispatch,
-  updateSearchActive,
-  updateSearchKey,
-} from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 export const ConfigSettingsHeader: React.FC = () => {
@@ -22,18 +16,10 @@ export const ConfigSettingsHeader: React.FC = () => {
   const { fonts, fontSize } = theme2;
   // const navigation = useNavigation();
   // const route = useRoute().name;
-  const route = '';
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const navigate = useNavigate();
   const location = useLocation();
-
-  const navigateTo = (screen: string, params = {}) => {
-    // @ts-ignore
-    // navigation.navigate(screen, params);
-    dispatch(updateSearchKey(''));
-    dispatch(updateSearchActive(false));
-  };
 
   const tab = (title, selected, onPress, disabled = false) => {
     const marginLeft = title === 'Workspace' ? '6%' : '14%';
@@ -71,31 +57,19 @@ export const ConfigSettingsHeader: React.FC = () => {
       <View
         style={{
           backgroundColor: theme.header.primary,
-          height: 96,
+          height: 50,
           flexDirection: 'column',
           margin: 10,
+          borderRadius: 4,
         }}
       >
-        <Header
-          title="Config Settings"
-          goBack={
-            () => {
-              navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS);
-            }
-            // navigation.reset({
-            //   // @ts-ignore
-            //   routes: [{ name: 'settings' }],
-            // })
-          }
-        />
         <View
           style={[
             styles.mainView,
             {
               backgroundColor: theme.header.primary,
-              borderBottomLeftRadius: 8,
-              borderBottomRightRadius: 8,
-            },
+              borderRadius: 12
+            }
           ]}
         >
           <Animated.View>

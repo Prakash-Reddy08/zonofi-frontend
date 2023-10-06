@@ -636,12 +636,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
 
     const disableButton =
       _.isEmpty(LRDetails.lrNumber) ||
-      _.isEmpty(LRDetails.noOfBoxes) ||
+      (LRDetails.noOfBoxes === 0 ? false : !LRDetails.noOfBoxes) ||
       _.isEmpty(LRDetails.lrDate) ||
       lrDateError ||
       (isCFA && _.isEmpty(LRDetails.goodsReceivedDate)) ||
       goodsReceivedDateError;
-
+      
     return (
       <View
         style={{
@@ -676,7 +676,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             </Text>
           ) : (
             <Text style={[styles.messageDesc, { ...theme.fontConfig.regular }]}>
-              Help us with lory receipt and vehicle details.
+              Help us with lorry receipt and vehicle details.
             </Text>
           )}
         </View>
@@ -849,12 +849,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           new Set(
             returnLines
               ?.filter((x) => !x.deleted)
-              ?.map((product) => product.selectedBatch)
+              ?.map((product) => product.selectedBatch.batchCode)
           ).size !== 0
             ? new Set(
                 returnLines
                   ?.filter((x) => !x.deleted)
-                  ?.map((product) => product.selectedBatch)
+                  ?.map((product) => product.selectedBatch.batchCode)
               ).size.toString()
             : '-'
         }

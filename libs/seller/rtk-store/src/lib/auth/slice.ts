@@ -29,6 +29,7 @@ export interface UserAuthState {
   userRoles: string[];
   otpPayloadValue: any;
   mappingDataForSupportUser: MappedWorskpaceForSupportResponse;
+  loginTime: number;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -64,6 +65,7 @@ export const initialUserAuthState: UserAuthState = {
     statusCode: 0,
     responseStatus: '',
   },
+  loginTime: 0,
 };
 
 export const userSlice = createSlice({
@@ -146,6 +148,9 @@ export const userSlice = createSlice({
     updateMappingDataForSupportUser(state, action: any) {
       state.mappingDataForSupportUser = action?.payload;
     },
+    updateLoginTime(state, action: PayloadAction<number>) {
+      state.loginTime = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -213,6 +218,7 @@ export const {
   updateUserRoles,
   updateOtpValue,
   updateUserPermissions,
+  updateLoginTime,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -267,4 +273,8 @@ export const getOtpPayloadValue = createSelector(
 export const getMappingDataForSupportUser = createSelector(
   getUserAuthState,
   (state) => state.mappingDataForSupportUser
+);
+export const getLoginTime = createSelector(
+  getUserAuthState,
+  (state) => state.loginTime
 );

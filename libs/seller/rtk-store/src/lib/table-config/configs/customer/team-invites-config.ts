@@ -11,7 +11,7 @@ export const customerTeamInvitesConfig: Record<CustomerTeamInvitesColumnKey, Col
     field: 'role',
   },
   status: {
-    name: 'Status',
+    name: 'Invite Status',
     isComponent: true
   }
 };

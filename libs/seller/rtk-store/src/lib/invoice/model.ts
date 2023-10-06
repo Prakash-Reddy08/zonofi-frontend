@@ -27,7 +27,13 @@ export interface Invoice {
   invoiceDate: string;
   dueDate: string;
   invoiceAmount: number;
+  invoiceAmountWithAdjustment: number;
+  invoiceAmountBase: number;
+  LRNumber: string;
+  LRDate: null | string;
+  lines: InvoiceLine[];
   paidAmount: number;
+  taxApplied: number;
   irn: string;
   customerName: string;
   docType: string;
@@ -45,6 +51,9 @@ export interface Invoice {
   locationId?: string;
   payments: InvPayment[];
   paymentDate?: string;
+  outStandingAmount: number;
+  refOrderNumber: string[];
+  erpOrderNmber?: string;
 }
 
 export interface CustomersEntity {
@@ -347,6 +356,32 @@ export interface InvPayment {
   upiId: string;
   instrumentDate: string;
   instrumentNumber: string;
+}
+
+export interface InvoiceLine {
+  erpOrderNumber: string;
+  refOrderNumber: string;
+  trackPONumber: string;
+  sku: string;
+  invoicedQuantity: number;
+  bouncedQuantity: number;
+  freeQuantity: null | number;
+  listPriceWithTax: number;
+  lineTotalWithTax: number;
+  SGSTAmount: number;
+  CGSTAmount: number;
+  IGSTAmount: number;
+  lineDiscount: number;
+  batchId: string;
+  name: string;
+  skuCode: string;
+  PTR: number;
+  PTS: number;
+  MRP: number;
+  batchCode: string;
+  batchExpiryDate: string;
+  taxApplied: number;
+  orderedQuantity?: number;
 }
 
 export interface CommunicationRequest {

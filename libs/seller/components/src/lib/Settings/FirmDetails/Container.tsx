@@ -61,7 +61,7 @@ const Container = (props) => {
     setSubUrb(physicalAddress?.suburb ?? initialAddress?.suburb ?? '');
     setCity(physicalAddress?.city ?? initialAddress?.city ?? '');
     setState(physicalAddress?.state ?? initialAddress?.state ?? '');
-    setCountry(physicalAddress?.country ?? initialAddress?.country ?? '' );
+    setCountry(physicalAddress?.country ?? initialAddress?.country ?? 'India' );
     setPostCode(physicalAddress?.postcode ?? initialAddress?.postcode ?? '');
     setCurrency(workspaceData?.defaultCurrencyCode ?? '');
     setTimeZone(workspaceData?.timeZone ?? '');
