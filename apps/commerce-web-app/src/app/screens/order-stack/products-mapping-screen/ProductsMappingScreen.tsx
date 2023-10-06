@@ -111,7 +111,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                 unMappedCount={unMappedCount}
                 setUnMappedCount={setUnMappedCount}
               />
-            )}
+             )} 
           </View>
         </View>
       </View>
