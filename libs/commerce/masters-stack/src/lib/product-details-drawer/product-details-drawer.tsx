@@ -256,15 +256,13 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         />
       ),
       tabView: (
-        <View style={{ marginHorizontal: '3%' }}>
-          <ProductCfaList
-            data={
-              productDetails && productDetails?.cfa ? productDetails?.cfa : []
-            }
-            isLoading={false}
-            type={'Product'}
-          />
-        </View>
+        <ProductCfaList
+          data={
+            productDetails && productDetails?.cfa ? productDetails?.cfa : []
+          }
+          isLoading={false}
+          type={'Product'}
+        />
       ),
     },
   ];
@@ -295,8 +293,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                   backgroundColor: theme.drawer.header,
                   flexDirection: 'row',
                   justifyContent: 'space-between',
-                  paddingHorizontal: 20,
-                  paddingTop: 10,
+                  padding: 20,
                 },
               ]}
             >

@@ -87,12 +87,14 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         promotionType: scheme?.promotionType,
         id: scheme?.id,
         packSize: product?.packSize ?? 0,
-        baseUom: product?.baseUom !== '' && product?.baseUom ? product?.baseUom : '-',
+        baseUom:
+          product?.baseUom !== '' && product?.baseUom ? product?.baseUom : '-',
         boxQty: product?.packingInfo ?? '-',
         pts: scheme?.pts ?? '-',
         ptr: product?.PTR ?? 0,
         mrp: product?.MRP ? product?.MRP : '-',
-        upc: product?.upcCode !== '' && product?.upcCode ? product?.upcCode : '-',
+        upc:
+          product?.upcCode !== '' && product?.upcCode ? product?.upcCode : '-',
         cfaDetails: scheme?.cfaDetails ?? [],
         schemeMinQty: scheme?.minimumQty ?? 0,
         schemeMaxQty: scheme?.maximumQty ?? 0,
@@ -154,12 +156,10 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
         />
       ),
       tabView: (
-        <View style={{ marginHorizontal: '2%' }}>
-          <SchemeCfaList
-            data={data && data?.cfaDetails ? data.cfaDetails : []}
-            isLoading={false}
-          />
-        </View>
+        <SchemeCfaList
+          data={data && data?.cfaDetails ? data.cfaDetails : []}
+          isLoading={false}
+        />
       ),
     },
   ];

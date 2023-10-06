@@ -94,7 +94,6 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
         returnOrderNo: [
           <Text
             style={{
-              fontSize: 16,
               color: theme.table.underline,
               ...theme.fontConfig.regular,
               textDecorationLine: 'underline',

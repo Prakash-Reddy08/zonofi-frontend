@@ -162,15 +162,15 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
             <> */}
           <View
             style={{
-              width: wp(33),
               borderWidth: 1,
               height: 35,
               borderColor: '#5281B080',
               flexDirection: 'row',
               borderRadius: 6,
               paddingHorizontal: 10,
-              marginTop: 20,
               alignItems: 'center',
+              marginHorizontal: 20,
+              marginVertical: 15,
             }}
           >
             <Icon

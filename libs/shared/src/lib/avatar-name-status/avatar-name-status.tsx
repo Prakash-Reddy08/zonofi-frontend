@@ -93,13 +93,13 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
             onClick={() =>  props.onClick()}
             style={{
               fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 16,
               whiteSpace: 'nowrap',
               cursor: 'pointer',
               textDecoration: 'underline',
               color: theme.table.underline,
               ...(props.textStyle ? props.textStyle : {}),
             }}
+            id="generic-table-cell-text"
           >
             {props.companyName}
           </span>
@@ -109,7 +109,6 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
               <span
                 style={{
                   fontFamily: theme.fontConfig.regular.fontFamily,
-                  fontSize: 16,
                   overflow: 'hidden',
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
@@ -119,6 +118,7 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
                   ...(props.textStyle ? props.textStyle : {}),
                 }}
                 onClick={() => props.onClick()}
+                id="generic-table-cell-text"
               >
                 {titleTruncate(
                   props.companyName ?? '-',
@@ -149,7 +149,6 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
               <span
                 style={{
                   fontFamily: theme.fontConfig.regular.fontFamily,
-                  fontSize: 16,
                   overflow: 'hidden',
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
@@ -157,6 +156,7 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
                   color: theme.table.underline,
                   ...(props.textStyle ? props.textStyle : {}),
                 }}
+                id="generic-table-cell-text"
               >
                 {props.companyName}
               </span>

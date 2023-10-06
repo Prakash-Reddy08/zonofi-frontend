@@ -27,10 +27,9 @@ interface InvoiceSummaryCardGroupProps {
   LoadingStatus: { loading: boolean; error: string };
 }
 
-export const InvoiceSummaryCardGroup: React.FC<InvoiceSummaryCardGroupProps> = ({
-  SummaryCards,
-  LoadingStatus,
-}) => {
+export const InvoiceSummaryCardGroup: React.FC<
+  InvoiceSummaryCardGroupProps
+> = ({ SummaryCards, LoadingStatus }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -85,8 +84,8 @@ export const InvoiceSummaryCardGroup: React.FC<InvoiceSummaryCardGroupProps> = (
         style={{
           color: theme.text.primary,
           fontFamily: 'Fira Sans',
-          fontSize: 12,
         }}
+        nativeID="summary-card-header-text"
       >
         {getPaymentSummaryCardType(summaryType).text}
       </Text>
@@ -94,10 +93,10 @@ export const InvoiceSummaryCardGroup: React.FC<InvoiceSummaryCardGroupProps> = (
         style={{
           color: getPaymentSummaryCardType(summaryType).color,
           fontFamily: 'Fira Sans',
-          fontSize: 20,
           paddingTop: 3,
           fontWeight: 'bold',
         }}
+        nativeID="summary-card-value-text"
       >
         {currencyFormat.format(Number(amount) ?? 0).replace('₹', '₹ ')}
       </Text>
@@ -114,7 +113,7 @@ export const InvoiceSummaryCardGroup: React.FC<InvoiceSummaryCardGroupProps> = (
           color={'#9295A5'}
           size={'large'}
           style={{
-            height: '9.25vh',
+            height: 80,
             flex: 1,
             justifyContent: 'center',
             alignItems: 'center',
@@ -133,7 +132,7 @@ export const InvoiceSummaryCardGroup: React.FC<InvoiceSummaryCardGroupProps> = (
             return (
               <View
                 key={(Math.random() * 100).toString()}
-                style={{ marginHorizontal: 10 }}
+                style={{ marginLeft: 8 }}
               >
                 {renderSummaryCard(value.id, value.amount)}
               </View>

@@ -201,6 +201,7 @@ export const OrderScreen: React.FC = () => {
           includeProductInfo: true,
           includeCFA: true,
           includeDivision: true,
+          skip: pageNo
         },
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,

@@ -1,6 +1,7 @@
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
+import './summary-card-style.css';
 
 /* eslint-disable-next-line */
 export interface SummaryCardProps {
@@ -33,14 +34,13 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
             color: theme.text.primary,
           },
         ]}
+        nativeID="summary-card-header-text"
       >
         {heading}
       </Text>
       <Text
-        style={[
-          styles.value,
-          { color: color, fontFamily: theme.fontConfig.bold.fontFamily },
-        ]}
+        style={[{ color: color, fontFamily: theme.fontConfig.bold.fontFamily }]}
+        nativeID="summary-card-value-text"
       >
         {value}
       </Text>
@@ -58,11 +58,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
   },
   heading: {
-    fontSize: 12,
     color: '#808285',
-  },
-  value: {
-    fontSize: 20,
   },
 });
 
