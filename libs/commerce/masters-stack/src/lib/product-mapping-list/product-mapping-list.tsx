@@ -71,15 +71,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
-  const [sortDirection, setSortDirection] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
   const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
   const [dummyResponseData, setDummyResponseData] = useState<MappingData[]>(dummyData);
 
-  // useEffect(()=>{setDummyResponseData(dummyData)},[])
-
-  const [sortBy, setSortBy] = useState('');
+  const [sortBy, setSortBy] = useState('pts');
 
   const [selectedIds, setSelectedIds] = useState<UploadOrderFileResponse[]>([]);
   const [selectedRows, setSelectedRows] = useState<UploadOrderFileResponse[]>([]);
@@ -122,7 +120,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   }, [data]);
 
   const getRowCellDataMap = (List: MappingData[]) => {
-    console.log(List, "List")
     return List.map((item: MappingData) => {
       return {
         skuCode: {
@@ -167,7 +164,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         },
         productTitle: item?.principalProductName,
         dtProductTitle: item?.distributorProductName,
-        pts: item.pts ? getFormattedAmount(item.pts) : '-',
+        pts: item.pts ? getFormattedAmount(Number(item.pts)) : '-',
         currentStock: item.currentStock,
         orderedQty: item.orderedQty,
         status: renderCellData(item.isMapped ?? false, 'status', item),
