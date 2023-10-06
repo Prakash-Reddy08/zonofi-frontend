@@ -1,6 +1,8 @@
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { Cfa } from '@zonofi/seller-rtk-store';
+import { Cfa, getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
+  AllInclusiveTable,
   colors,
   LoadingSpinner,
   ReactTable,
@@ -31,6 +33,9 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
   const { theme } = currentTheme;
   const [value, setValue] = useState('');
   const [cfaDetails, setCfaDetails] = useState(data);
+  const [sortDirection, setSortDirection] = useState('');
+  const [sortBy, setSortBy] = useState('');
+
   useEffect(() => {
     if (value !== '') {
       const result = data?.filter(
@@ -47,117 +52,72 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
   useEffect(() => {
     setCfaDetails(data);
   }, [data]);
-  const tableHeader = (headerText: string) => {
-    const renderWidth = () => {
-      switch (headerText) {
-        case 'CFA Name & ID':
-          return '10vw';
-        case 'Current Stock':
-          return '10vw';
-        default:
-          return '5vw';
-      }
-    };
-    const sortByList = ['Current Stock'];
-    const paddingLeft = headerText === 'CFA Name & ID' ? 8 : 0;
-    return (
-      <div
+
+  const columnConfig = useAppSelector(getConfigByTableKey('productsCfa'));
+
+  const columnsSet = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.SortIcon,
+  );
+
+  const getRowCellDataMap = (List: Cfa[]) => {
+    return List.map((item) => {
+      return {
+        cfa : <div
         style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: 'flex-start',
-          width: renderWidth(),
-          paddingLeft: paddingLeft,
+          width: '10vw',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
         }}
       >
         <p
           style={{
+            fontFamily: theme.fontConfig.bold.fontFamily,
             fontSize: 14,
-            color: colors.manatee.color,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            color: theme.text.primary,
+            margin: 0,
+            padding: 0,
+            marginBottom: 3,
           }}
         >
-          {sortByList.includes(headerText) ? (
-            <>
-              {headerText}
-              <img src={SVGS.SortIcon} style={{ marginLeft: 10 }} />
-            </>
-          ) : (
-            <>{headerText}</>
-          )}
+          {item?.supplierName}
         </p>
-      </div>
-    );
+        <p
+          style={{
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontSize: 14,
+            color: colors.metallicSilver.primaryShade,
+            margin: 0,
+            padding: 0,
+            marginBottom: 3,
+          }}
+        >
+          {`#${item?.cfaCode}`}
+        </p>
+      </div>,
+      currentStock:  <div
+      style={{
+        width: '10vw',
+        justifyContent: 'flex-start',
+        flexDirection: 'row',
+      }}
+    >
+      <p
+        style={{
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          fontSize: 14,
+          color: theme.text.primary,
+        }}
+      >
+        {/* {`${item?.mobile.slice(3)}`} */}
+      </p>
+    </div>
+      };
+    });
   };
-
-  const columns = [
-    {
-      id: 'cfa',
-      Header: () => tableHeader('CFA Name & ID'),
-      accessor: (data: Cfa) => {
-        return (
-          <div
-            style={{
-              width: '10vw',
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              paddingLeft: 8,
-            }}
-          >
-            <p
-              style={{
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                fontSize: 14,
-                color: theme.text.primary,
-                margin: 0,
-                padding: 0,
-                marginBottom: 3,
-              }}
-            >
-              {data?.supplierName}
-            </p>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                color: colors.metallicSilver.primaryShade,
-                margin: 0,
-                padding: 0,
-                marginBottom: 3,
-              }}
-            >
-              {`#${data?.cfaCode}`}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'stock',
-      Header: () => tableHeader('Current Stock'),
-      accessor: (data: Cfa) => {
-        return (
-          <div
-            style={{
-              width: '10vw',
-              justifyContent: 'flex-start',
-              flexDirection: 'row',
-            }}
-          >
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                color: theme.text.primary,
-              }}
-            >
-              {/* {`${data?.mobile.slice(3)}`} */}
-            </p>
-          </div>
-        );
-      },
-    },
-  ];
 
   return (
     <View style={{ flex: 1, maxHeight: '85%' }}>
@@ -208,15 +168,16 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               }}
               placeholder={'Search by CFA name or Id'}
             />
-          </View>
+          </View >
           {!_.isEmpty(cfaDetails) ? (
-            <ReactTable
-                columns={columns}
-                data={cfaDetails ?? []}
-                isCustomer={false}
-                navigation={() => {}}
-                padding={6}
-              />
+    
+        <View style={{ marginLeft: 6 }}>
+          <AllInclusiveTable
+              columns={columnsSet}
+              data={getRowCellDataMap(cfaDetails)}
+            />
+        </View>
+
           ) : cfaDetails?.length === 0 && value  ? (
             <View
               style={{

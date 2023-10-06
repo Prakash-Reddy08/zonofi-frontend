@@ -32,7 +32,7 @@ import _ from 'lodash';
 import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const useReactTableCell = (
-  columnConfig: Record<ColumnKey, ColumnConfig>,
+  columnConfig: Record<ColumnKey, ColumnConfig> | undefined,
   setSortBy: (value: string) => void,
   sortDirection: string,
   setSortDirection: (value: string) => void,

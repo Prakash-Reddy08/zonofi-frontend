@@ -17,3 +17,4 @@ export * from './invoices-config';
 export * from './division-config';
 export * from './product-mapping-config';
 export * from './invoice-details-config'
+export * from './products-list-cfa-config'
