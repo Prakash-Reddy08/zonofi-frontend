@@ -4,6 +4,7 @@ import {
   DatePicker,
   DayPickerModal,
   DateFilterOption,
+  SelectDynamicDropDown,
 } from '@zonofi/commerce-design-system';
 import {
   Button,
@@ -231,9 +232,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           type: ErrorVariants.SUCCESS,
         })
       );
-      setUpdatedSettings([])
+      setUpdatedSettings([]);
       onClose();
-
     } else if (configSchemaRes?.isError) {
       dispatch(
         showToast({
@@ -243,7 +243,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           type: ErrorVariants.DANGER,
         })
       );
-      setUpdatedSettings([])
+      setUpdatedSettings([]);
       onClose();
     }
   }, [createConfigSettingsRes]);
@@ -324,7 +324,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         ]}
         onPress={onPress}
       >
-        <Text style={[styles.buttonText2, { color: theme.text.primary }]}>
+        <Text style={[styles.buttonText2, { color: theme.text.primary, fontFamily: theme.fontConfig.semiBold.fontFamily }]}>
           {text}
         </Text>
         <Icon
@@ -394,7 +394,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       <Drawer
         open={open}
         onClose={() => {
-          setUpdatedSettings([])
+          setUpdatedSettings([]);
           onClose();
         }}
         direction="right"
@@ -407,7 +407,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       >
         <TouchableOpacity
           onPress={() => {
-            setUpdatedSettings([])
+            setUpdatedSettings([]);
             onClose();
           }}
           style={[styles.blur, { height: Dimensions.get('screen').height }]}
@@ -416,7 +416,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           header={Strings.MANAGE_SETTINGS}
           subHeader={!_.isEmpty(selectedId) ? details?.title ?? '' : ''}
           onClose={() => {
-            setUpdatedSettings([])
+            setUpdatedSettings([]);
             onClose();
           }}
         />
@@ -450,7 +450,17 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
             <View
               style={{ paddingTop: hierarchy === Hierarchy.WORKSPACE ? 10 : 0 }}
             >
-              <Text style={styles.moduleText}>{`Settings For ${module}`}</Text>
+              <Text
+                style={[
+                  styles.moduleText,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    minHeight: 25,
+                    fontSize: 18,
+                  },
+                ]}
+              >{`Settings For ${module}`}</Text>
             </View>
           </>
           <ScrollView
@@ -505,33 +515,85 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                       style={[
                         styles.settingsContainer,
                         {
-                          backgroundColor: theme.enableEdit
-                            ? colors.gunMetal.opacity50
-                            : theme.linearGradient.secondary,
+                          backgroundColor: theme.enableEdit ? 'trsnsparent' : theme?.menu?.background,
+                          elevation: 4,
+                          shadowColor: '#00000029',
+                          shadowOffset: {
+                            width: 0,
+                            height: 0,
+                          },
+                          shadowOpacity: 0.7,
+                          shadowRadius: 6,
+                          borderWidth: 1,
+                          borderColor: '#00000029',
                         },
                       ]}
                     >
-                      <Text style={[styles.moduleText]}>{x.buttonVarient}</Text>
+                      <Text
+                        style={[
+                          styles.moduleText,
+                          {
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                            color: theme.text.primary,
+                          },
+                        ]}
+                      >
+                        {x.buttonVarient}
+                      </Text>
                       <View style={styles.container2}>
                         <View style={{ width: '49%' }}>
-                          <DropDown
+                          <SelectDynamicDropDown
+                            data={x.settingsNames}
+                            title="Settings Name"
+                            containerStyles={[
+                              styles.selectContainerStyle,
+                              { width: 228.5, paddingRight: 10 },
+                            ]}
+                            dropDownContainerStyles={[
+                              styles.dropDownContainerStyles,
+                              { width: 228.5 },
+                            ]}
+                            selectedValue={x.settingName}
+                            changeSelected={(id) =>
+                              onSetSettingsName(id, x.settingsNames)
+                            }
+                            onOpen={() => {}}
+                          />
+                          {/* <DropDown
                             title={'Settings Name'}
                             optionList={x.settingsNames}
                             initialValue={[x.settingName]}
                             onSelect={(id) =>
                               onSetSettingsName(id, x.settingsNames)
                             }
-                          />
+                          /> */}
                         </View>
                         <View style={{ width: '49%' }}>
-                          <DropDown
+                          <SelectDynamicDropDown
+                            data={x.settingsValues}
+                            title="Settings Value"
+                            containerStyles={[
+                              styles.selectContainerStyle,
+                              { width: 228.5, paddingRight: 10 },
+                            ]}
+                            dropDownContainerStyles={[
+                              styles.dropDownContainerStyles,
+                              { width: 228.5 },
+                            ]}
+                            selectedValue={x.settingValue}
+                            changeSelected={(id) =>
+                              onSetSettingsValue(id, x.settingsValues)
+                            }
+                            onOpen={() => {}}
+                          />
+                          {/* <DropDown
                             title={'Settings Value'}
                             optionList={x.settingsValues}
                             initialValue={[x.settingValue]}
                             onSelect={(id) =>
                               onSetSettingsValue(id, x.settingsValues)
                             }
-                          />
+                          /> */}
                         </View>
                       </View>
                       <View style={styles.container2}>
@@ -637,10 +699,10 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   moduleText: {
-    color: colors.manatee.color,
-    ...fontConfig.default.medium,
-    fontSize: 16,
+    fontSize: 14,
     paddingHorizontal: 3,
+    minHeight: 44,
+    height: 'auto',
   },
   button2: {
     width: '100%',
@@ -657,8 +719,6 @@ const styles = StyleSheet.create({
   },
   buttonText2: {
     fontSize: 14,
-    ...fontConfig.default.medium,
-    color: '#FFFFFF',
     paddingLeft: 4,
   },
   button3: {
@@ -678,6 +738,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     justifyContent: 'space-between',
+  },
+  dropDownContainerStyles: {
+    width: '99%',
+    borderColor: '#29346280',
+    marginRight: 15,
+  },
+  selectContainerStyle: {
+    height: 50,
+    width: '400rem',
+    marginRight: 15,
   },
 });
 

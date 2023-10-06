@@ -4,10 +4,11 @@ import {
   getWorkspace,
   logOut,
   useAppSelector,
+  useLazyGetDocumentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { HoverablePopUp, Tag, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { Divider } from 'react-native-paper';
@@ -29,6 +30,23 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false }) => {
   const user = useAppSelector(getUserData);
   const workspace = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
+  const [getProfile, profileResponse] = useLazyGetDocumentsQuery();
+
+
+
+  const fetchProfile = () => {
+    getProfile({
+      sequenceNo: '1',
+      subType: 'passport_photo',
+      entityId: user.id,
+      workspaceId: workspace.id,
+      documentType: 'customer',
+    });
+  }
+
+  useEffect(() => {
+    fetchProfile()
+  },[])
 
   const getBackgroundColor = (hovered, theme) =>
     hovered
@@ -64,10 +82,10 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false }) => {
   return (
     <HoverablePopUp
       icon={(highlight) =>
-        !_.isEmpty(user.profilePic) ? (
+        !_.isEmpty(profileResponse?.data) ? (
           <Image
-            source={{ uri: user.profilePic, height: 40, width: 40 }}
-            style={styles.icon}
+            source={{ uri: profileResponse?.data[0]?.url, height: 40, width: 40 }}
+            style={[styles.icon, {borderWidth: 0, borderRadius: 24}]}
           />
         ) : (
           <View
