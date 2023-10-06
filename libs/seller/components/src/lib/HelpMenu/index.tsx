@@ -45,7 +45,7 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
                 ? theme.filterButton.selected.borderColor
                 : theme.horizontalLine.primary,
               borderRadius: 8,
-              padding: 4,
+              padding: 8,
             },
           ]}
         >
