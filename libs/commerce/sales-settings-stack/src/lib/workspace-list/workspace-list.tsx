@@ -175,8 +175,8 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
                 fontSize: 14,
                 minWidth: 110,
                 marginRight: 2,
-                color: colors.mayaBlue.color,
-                ...fontConfig.default.semiBold,
+                color: theme.enableEdit? theme.text.primary : theme.secondary,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
               }}
             >
               Manage Settings
@@ -185,7 +185,7 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
               type={'feather'}
               name={'arrow-right-circle'}
               size={20}
-              color={theme.enableEdit ? colors.mayaBlue.color : theme.primary}
+              color={theme.enableEdit? theme.text.primary : theme.secondary}
               style={{ marginLeft: 4 }}
             />
           </div>

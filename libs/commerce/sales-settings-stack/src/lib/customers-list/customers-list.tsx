@@ -191,8 +191,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                 fontSize: 14,
                 minWidth: 110,
                 marginRight: 2,
-                color: colors.mayaBlue.color,
-                ...fontConfig.default.semiBold,
+                color: theme.enableEdit? theme.text.primary : theme.secondary,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
               }}
             >
               Manage Settings
@@ -201,7 +201,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
               type={'feather'}
               name={'arrow-right-circle'}
               size={20}
-              color={colors.mayaBlue.color}
+              color={theme.enableEdit? theme.text.primary : theme.secondary}
               style={{ marginLeft: 4 }}
             />
           </div>
