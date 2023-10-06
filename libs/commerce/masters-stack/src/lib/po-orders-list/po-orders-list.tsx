@@ -82,10 +82,9 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
 
       return {
         poNo: (
-          <TouchableOpacity>
+          <View>
             <Text
               style={{
-                fontSize: 16,
                 color: theme.table.underline,
                 ...theme.fontConfig.regular,
                 padding: 0,
@@ -98,7 +97,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
               {itemNumber}
             </Text>
             <OrderTypeTag type={item.importSource} category="Order" />
-          </TouchableOpacity>
+          </View>
         ),
         orderDate: moment(item.uploadedDate).format('DD/MM/YYYY HH:mm:ss'),
         skuCount: item.skuCount,

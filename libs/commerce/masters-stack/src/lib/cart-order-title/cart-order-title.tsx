@@ -9,7 +9,7 @@ import {
   DetailsItem,
 } from '@zonofi/shared';
 import moment from 'moment';
-import React, { useContext, useMemo, useRef, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -196,6 +196,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   };
 
   const getTags = () => {
+    const isTemplateNotFound = (item: PoFile) =>
+      item?.status === 'PARSING_FAILED' ||
+      item?.status === 'TEMPLATE_NOT_AVAILABLE';
+
     return (
       <View
         style={{
@@ -204,41 +208,37 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           marginLeft: cartType === 'mini' ? -4 : 0,
         }}
       >
-        {(item?.status === 'PARSING_FAILED' ||
-          item?.status === 'TEMPLATE_NOT_AVAILABLE') &&
-          !item?.isMapped && (
-            <Tag
-              style={theme.orderStatusTags.cancelled}
-              label={'TEMPLATE NOT FOUND'}
-              letterSpacing={true}
-              borderless={true}
-            />
-          )}
-        {item?.freshdeskTicketId && item?.isMapped ? (
+        {isTemplateNotFound(item) && !item?.isMapped ? (
           <Tag
-            style={theme.orderStatusTags.submitted}
-            label={'TICKET RESOLVED'}
+            style={theme.orderStatusTags.cancelled}
+            label={'TEMPLATE NOT FOUND'}
             letterSpacing={true}
             borderless={true}
           />
-        ) : (
-          item?.status !== 'PARSING_FAILED' &&
-          item?.status !== 'TEMPLATE_NOT_AVAILABLE' &&
-          item?.freshdeskTicketId && (
+        ) : null}
+        {item?.freshdeskTicketId ? (
+          item?.isMapped ? (
+            <Tag
+              style={theme.orderStatusTags.submitted}
+              label={'TICKET RESOLVED'}
+              letterSpacing={true}
+              borderless={true}
+            />
+          ) : isTemplateNotFound(item) ? (
             <Tag
               style={theme.orderStatusTags.cancelled}
               label={'TICKET CREATED'}
               letterSpacing={true}
               borderless={true}
             />
-          )
-        )}
-        {item?.freshdeskTicketId && (
+          ) : null
+        ) : null}
+        {item?.freshdeskTicketId ? (
           <OrderStatusTags
             orderStatus={`TICKET ID: #${item?.freshdeskTicketId}`}
             inList={true}
           />
-        )}
+        ) : null}
       </View>
     );
   };

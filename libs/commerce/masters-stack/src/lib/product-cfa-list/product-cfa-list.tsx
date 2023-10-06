@@ -167,15 +167,15 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
         <>
           <View
             style={{
-              width: wp(33),
               borderWidth: 1,
               height: 35,
               borderColor: '#5281B080',
               flexDirection: 'row',
               borderRadius: 6,
               paddingHorizontal: 10,
-              marginVertical: 14,
               alignItems: 'center',
+              marginHorizontal: 20,
+              marginVertical: 15,
             }}
           >
             <Icon
@@ -211,13 +211,13 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
           </View>
           {!_.isEmpty(cfaDetails) ? (
             <ReactTable
-                columns={columns}
-                data={cfaDetails ?? []}
-                isCustomer={false}
-                navigation={() => {}}
-                padding={6}
-              />
-          ) : cfaDetails?.length === 0 && value  ? (
+              columns={columns}
+              data={cfaDetails ?? []}
+              isCustomer={false}
+              navigation={() => {}}
+              padding={6}
+            />
+          ) : cfaDetails?.length === 0 && value ? (
             <View
               style={{
                 justifyContent: 'center',
@@ -232,7 +232,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
                 action={{ text: 'Clear search', function: () => setValue('') }}
               />
             </View>
-          ): null}
+          ) : null}
         </>
       )}
     </View>

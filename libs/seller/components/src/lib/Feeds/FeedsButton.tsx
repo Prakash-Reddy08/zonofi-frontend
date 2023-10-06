@@ -57,8 +57,8 @@ export const FeedsButton: React.FC<Props> = ({ showBorder, nativeId }) => {
                   ? SVGS.NotificationUnread
                   : SVGS.Notification
               }
-              height={24}
-              width={24}
+              height={32}
+              width={32}
               colors={{ fill: highlight ? '#4481B4' : '#808285' }}
             />
           </View>

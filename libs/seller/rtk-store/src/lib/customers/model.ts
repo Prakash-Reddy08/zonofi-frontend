@@ -627,7 +627,7 @@ export interface CustomerSearchResponse {
   businessPAN: string;
   distributorCode: string;
   postalCode: string;
-  physicalAddress: { Address1: string; Address2: string };
+  physicalAddress: { address1: string; address2: string };
   token: string;
   cityId: string;
   districtId: string;
@@ -643,6 +643,7 @@ export interface CustomerSearchResponse {
   dlNumber: string;
   dlExpiry: string;
   customerGroups: CustomerGroups[];
+  cfa: CustomerSearchCFA;
   stateDetails?: {
     id: string;
     createdDate: string | null;
@@ -653,6 +654,22 @@ export interface CustomerSearchResponse {
     gstStateCode: string;
   };
 }
+
+export interface CustomerSearchCFA {
+  id: string
+  salesOrg: string
+  cfaCode: string
+  name: string
+  divisions: CustomerSearchDivision[]
+}
+
+export interface CustomerSearchDivision {
+  id: string
+  name: string
+  code: string
+  isActive: boolean
+}
+
 
 export interface Invite {
   id: string;

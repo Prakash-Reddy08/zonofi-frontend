@@ -33,7 +33,6 @@ import {
   useComponentDidUpdate,
   getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   TableKey,
   CFA_COMMERCE_ROUTES_VARIABLES,
 } from '@zonofi/shared';
@@ -177,6 +176,7 @@ export const OrderScreen: React.FC = () => {
           workspaceId: selectedPrincipal.sellerId,
           customerId: selectedPrincipal.inviteId,
           pageNo: pageNo,
+          skip: pageNo,
           pageSize: pageSize,
           sortBy: sortBy,
           sortDirection: sortDirection,
@@ -201,6 +201,7 @@ export const OrderScreen: React.FC = () => {
           includeProductInfo: true,
           includeCFA: true,
           includeDivision: true,
+          skip: pageNo
         },
         dispatchFilters:
           Object.keys(appliedFilters)?.length === 0 ? true : false,

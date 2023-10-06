@@ -663,7 +663,6 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderRadius: 20,
-    minHeight: 85,
   },
   invoiceTable: {
     // backgroundColor: Colors.zonoBlackishShade,

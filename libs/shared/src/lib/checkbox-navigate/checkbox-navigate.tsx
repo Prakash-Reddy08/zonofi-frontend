@@ -35,6 +35,7 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
               }
             : {}),
         }}
+        nativeID="generic-table-cell-text"
       >
         {title}
       </Text>

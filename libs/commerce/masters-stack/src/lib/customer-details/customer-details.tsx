@@ -128,9 +128,9 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 20,
     height: '85vh',
-    paddingTop: '20px',
+    paddingHorizontal: 10,
+    paddingVertical: 20,
   },
   margin: { marginVertical: 25 },
   row: {
