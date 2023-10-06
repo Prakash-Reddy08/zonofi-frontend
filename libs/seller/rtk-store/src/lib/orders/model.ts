@@ -690,7 +690,6 @@ export interface ListOrderRequest {
     sortDirection: string;
     startDate: string;
     endDate: string;
-    skip: number;
     includeSummary?: boolean;
     filterModel?: {
       divisionIds?: string[];
