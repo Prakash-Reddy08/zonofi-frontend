@@ -13,7 +13,6 @@ import { TouchableOpacity } from 'react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { data  as dummyData} from './dummyData';
 import {
   ErrorVariants,
   MappingData,
@@ -75,7 +74,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
   const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
-  const [dummyResponseData, setDummyResponseData] = useState<MappingData[]>(dummyData);
+  const [dummyResponseData, setDummyResponseData] = useState<MappingData[]>([]);
 
   const [sortBy, setSortBy] = useState('pts');
 
