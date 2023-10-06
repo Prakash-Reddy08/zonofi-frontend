@@ -94,10 +94,8 @@ const styles = StyleSheet.create({
   header: {
     justifyContent: 'space-between',
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: '4%',
+    padding: 20,
     width: '100%',
-    paddingHorizontal: '20px',
   },
   title: {
     fontSize: 22,

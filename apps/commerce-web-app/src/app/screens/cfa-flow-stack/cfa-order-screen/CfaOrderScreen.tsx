@@ -123,6 +123,7 @@ export const CfaOrderScreen: React.FC = () => {
           status: getSelectedIds(ListInputItemOptions.orderStatus),
           customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
         },
+        skip: pageNo
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0,
     };
@@ -135,7 +136,7 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   const getWFCOrders = (type?: string) => {
-    const commonOptions = {
+    const commonOptions: ListOrderRequest = {
       params: {
         customerWorkspaceId: selectedPrincipal.customerId,
         workspaceId: selectedPrincipal.sellerId,
@@ -166,6 +167,7 @@ export const CfaOrderScreen: React.FC = () => {
           status: ['SubmittedByCustomer'],
           customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
         },
+        skip: pageNo
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0,
     };
