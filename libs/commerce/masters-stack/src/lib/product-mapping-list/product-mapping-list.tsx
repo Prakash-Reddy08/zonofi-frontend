@@ -160,7 +160,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         dtProductTitle: item?.distributorProductName,
         pts: item.pts ? getFormattedAmount(Number(item.pts)) : '-',
         currentStock: item.currentStock,
-        orderedQty: item.orderedQty,
+        orderedQty: item.unitQuantity,
         status: renderCellData(item),
       };
     });
@@ -247,7 +247,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     });
   };
 
-  const onMappingSuccess = (mappedData: MappingResponseRecord) => {
+  const onMappingSuccess = (
+    mappedData: MappingResponseRecord,
+    selectedProduct: ProductVariants
+  ) => {
     const modifiedResponse = mappedResponse.map((x) => {
       if (x.id === activeMappingRowData?.id) {
         let quantity = Math.max(
@@ -610,7 +613,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         <FindAndMapProduct
           onSelect={() => setActiveMappingRowData(currentRowData)}
           mappingData={currentRowData}
-          setSelectedProduct={setSelectedProduct}
           onMappingSuccess={onMappingSuccess}
           mappedResponse={mappedResponse}
         />

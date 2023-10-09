@@ -35,8 +35,10 @@ export interface FindAndMapProductProps {
   onSelect?: () => void;
   onCancel?: () => void;
   mappingData?: MappingData;
-  onMappingSuccess?: (val: MappingResponseRecord) => void;
-  setSelectedProduct?: (val?: ProductVariants) => void;
+  onMappingSuccess?: (
+    val: MappingResponseRecord,
+    product: ProductVariants
+  ) => void;
   fromCart?: boolean;
   mappedResponse?: MappingData[];
   lines?: POLineData[];
@@ -47,7 +49,6 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   onCancel,
   mappingData,
   onMappingSuccess,
-  setSelectedProduct,
   fromCart = false,
   mappedResponse,
   lines,
@@ -65,6 +66,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
     useManualProductMappingMutation();
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
   const [selectedId, setSelectedId] = useState(0);
+  const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
 
   const [open, setOpen] = useState(false);
   const ref = useRef(undefined) as any;
@@ -122,7 +124,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
     )?.productVariants[0];
 
     if (currentSelectedProduct) {
-      manualMapping({
+      await manualMapping({
         inviteId: selectedPrincipal.inviteId || selectedCustomer?.id,
         body: {
           workspaceId: selectedPrincipal.sellerId,
@@ -141,7 +143,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
       });
 
       if (fromCart) {
-        addToCart({
+        await addToCart({
           sellerWorkspaceId: selectedPrincipal.sellerId,
           body: {
             customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
@@ -158,21 +160,23 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
           },
         });
       }
+      setSelectedProduct(currentSelectedProduct);
     }
-    setSelectedProduct && setSelectedProduct(currentSelectedProduct);
     onCancel && onCancel();
   };
 
   useEffect(() => {
     if (
       manualMappingResponse.isSuccess &&
-      (!fromCart || (fromCart && addToCartResponse.isSuccess))
+      (!fromCart || addToCartResponse.isSuccess)
     ) {
       if (manualMappingResponse?.data?.statusCode === 200) {
         manualMappingResponse?.data?.records.forEach((e) => {
           if (e.status === 'MAPPED') {
             setOpen(false);
-            onMappingSuccess && onMappingSuccess(e);
+            if (onMappingSuccess && selectedProduct) {
+              onMappingSuccess(e, selectedProduct);
+            }
           } else {
             dispatch(
               showToast({
@@ -186,7 +190,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
         });
       }
     }
-  }, [manualMappingResponse, addToCartResponse]);
+  }, [manualMappingResponse, addToCartResponse, selectedProduct]);
 
   return (
     <>
