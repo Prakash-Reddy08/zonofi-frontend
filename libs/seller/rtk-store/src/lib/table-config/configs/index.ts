@@ -16,5 +16,6 @@ export * from './returns-draft-config';
 export * from './invoices-config';
 export * from './division-config';
 export * from './product-mapping-config';
-export * from './invoice-details-config'
-export * from './products-list-cfa-config'
+export * from './invoice-details-config';
+export * from './principal/products-cfa-config';
+export * from './principal/schemes-cfa-config';

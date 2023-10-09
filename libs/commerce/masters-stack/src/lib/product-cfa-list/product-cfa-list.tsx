@@ -4,7 +4,7 @@ import {
   getConfigByTableKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { UseTableConfigSelector, useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   colors,
@@ -57,7 +57,8 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
     setCfaDetails(data);
   }, [data]);
 
-  const columnConfig = useAppSelector(getConfigByTableKey('productsCfa'));
+  const columnConfig =  UseTableConfigSelector('ProductsCfa');
+
 
   const columnsSet = useReactTableCell(
     columnConfig,

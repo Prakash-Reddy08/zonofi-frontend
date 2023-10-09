@@ -7,7 +7,7 @@ import {
   getConfigByTableKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { UseTableConfigSelector, useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   colors,
@@ -18,7 +18,7 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
 import {
@@ -55,7 +55,7 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
     }
   }, [value]);
 
-  const columnConfig = useAppSelector(getConfigByTableKey('productsCfa'));
+  const columnConfig =  UseTableConfigSelector('SchemesCfa');
 
   const columnsSet = useReactTableCell(
     columnConfig,
@@ -66,61 +66,19 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
   );
 
   const getRowCellDataMap = (List: SchemeCfa[]) => {
-    return List.map((item) => {
+    return List?.map((item) => {
       return {
-        cfa: (
-          <div
+        cfa: [
+          item?.supplierName,
+          <Text
             style={{
-              width: '10vw',
-              flexDirection: 'column',
-              alignItems: 'flex-start',
+              color: colors.metallicSilver.primaryShade,
             }}
           >
-            <p
-              style={{
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                fontSize: 14,
-                color: theme.text.primary,
-                margin: 0,
-                padding: 0,
-                marginBottom: 3,
-              }}
-            >
-              {item?.supplierName}
-            </p>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                color: colors.metallicSilver.primaryShade,
-                margin: 0,
-                padding: 0,
-                marginBottom: 3,
-              }}
-            >
-              {`#${item?.fulfillmentLocationCode}`}
-            </p>
-          </div>
-        ),
-        currentStock: (
-          <div
-            style={{
-              width: '10vw',
-              justifyContent: 'flex-start',
-              flexDirection: 'row',
-            }}
-          >
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                color: theme.text.primary,
-              }}
-            >
-              {/* {`${item?.mobile.slice(3)}`} */}
-            </p>
-          </div>
-        ),
+            {`#${item?.fulfillmentLocationCode}`}
+          </Text>,
+        ],
+        currentStock: '-' /* {`${item?.mobile.slice(3)}`} */,
       };
     });
   };
@@ -143,6 +101,7 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
               borderRadius: 6,
               paddingHorizontal: 10,
               marginTop: 20,
+              marginLeft: 15,
               alignItems: 'center',
             }}
           >
@@ -173,10 +132,12 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
               }}
             />
           </View>
+          <View style={{ width: '94%', marginLeft: 15, marginTop: 10 }}>
           <AllInclusiveTable
             columns={columnsSet}
             data={getRowCellDataMap(cfaDetails)}
           />
+          </View>
         </>
         //   ) : (
         //     <View
