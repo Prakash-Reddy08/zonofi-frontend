@@ -187,23 +187,25 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   useEffect(() => {
     if (manualMappingResponse.isSuccess && !fromCart) {
       if (manualMappingResponse?.data?.statusCode === 200) {
-        manualMappingResponse?.data?.records.forEach((e: MappingResponseRecord) => {
-          if (e.status === 'MAPPED') {
-            setOpen(false);
-            if (onMappingSuccess && selectedProduct) {
-              onMappingSuccess(e, selectedProduct);
+        manualMappingResponse?.data?.records.forEach(
+          (e: MappingResponseRecord) => {
+            if (e.status === 'MAPPED') {
+              setOpen(false);
+              if (onMappingSuccess && selectedProduct) {
+                onMappingSuccess(e, selectedProduct);
+              }
+            } else {
+              dispatch(
+                showToast({
+                  canDisplay: true,
+                  message: `Not Mapped`,
+                  responseStatus: 'WARNING',
+                  type: ErrorVariants.WARNING,
+                })
+              );
             }
-          } else {
-            dispatch(
-              showToast({
-                canDisplay: true,
-                message: `Not Mapped`,
-                responseStatus: 'WARNING',
-                type: ErrorVariants.WARNING,
-              })
-            );
           }
-        });
+        );
       }
     }
   }, [manualMappingResponse, addToCartResponse, selectedProduct]);
