@@ -564,7 +564,7 @@ export const ReturnsScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
           {isLoading ? (
-            <View style={{ height: '100vh' }}>
+            <View style={{ flex: 1 }}>
               <LoadingSpinner size={'large'} />
             </View>
           ) : !_.isEmpty(allReturns?.returnOrders) ? (

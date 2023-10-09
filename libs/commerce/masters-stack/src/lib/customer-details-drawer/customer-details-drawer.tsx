@@ -4,26 +4,21 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazySearchCustomerQuery,
-  getWorkspaceId
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
   CustomerListStatusTag,
-  DropDownOptions,
   LoadingSpinner,
   ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
-import { StyleSheet, View, Text, Modal, Image, Dimensions } from 'react-native';
-import ProductCfaList from '../product-cfa-list/product-cfa-list';
+import { StyleSheet, View, Text, Modal } from 'react-native';
 import CustomerCfaList from './customer-cfa-list';
 import CustomerDetails from '../customer-details/customer-details';
-import ProductOtherDetails from '../product-other-details/product-other-details';
-import { flexRender } from '@tanstack/react-table';
 import Icon from 'react-native-easy-icon';
-import { any } from 'prop-types';
 
 export interface CustomerDetailsDrawer {
   open: boolean;
@@ -67,22 +62,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         />
       ),
       tabView: (
-       <View
-          style={[
-            styles.container,
-            {
-              backgroundColor: theme.drawer.background,
-              marginHorizontal: '0.5%', 
-              overflow: 'scroll',
-            },
-          ]}
-        >
-          <CustomerDetails
-            customerDetails={customerDetails}
-            // enableIcon={enableIcon}
-          />
-          {/* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */}
-        </View>
+        <CustomerDetails
+          customerDetails={customerDetails}
+          // enableIcon={enableIcon}
+        />
+        /* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */
       ),
     },
     {
@@ -94,13 +78,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         />
       ),
       tabView: (
-        <View style={{ marginHorizontal: '1%', paddingTop: "1%" }}>
-          <CustomerCfaList
-            data={customerDetails?.cfaDetails}
-            isLoading={false}
-            type={"Customer"}
-          />
-        </View>
+        <CustomerCfaList
+          data={customerDetails?.cfaDetails}
+          isLoading={false}
+          type={'Customer'}
+        />
       ),
     },
   ];
@@ -110,7 +92,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     let requestObject: any = {
       workspaceId: workspaceId,
       inviteId: selectedId,
-      includeInactive:true,
+      includeInactive: true,
       includeCFA: true,
     };
     let response = await getCustomerDetails(requestObject);
@@ -125,8 +107,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         cstNumber: data?.CSTNumber,
         dlNumber: data?.dlNumber,
         dlExpiryDate: data?.dlExpiry,
-        group: data?.['customerGroups'],
-        address: data?.physicalAddress?.Address1,
+        group:
+          data?.['customerGroups']?.length !== 0
+            ? data?.['customerGroups']
+            : '-',
+        address: data?.physicalAddress?.address1,
         pincode: data?.postalCode,
         cityName: data?.cityName,
         state: data?.stateDetails?.name,
@@ -219,54 +204,57 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           </View>
         ) : (
           <>
-            <View style={{ flex: 2 }}></View>
             <View
-              style={[styles.flex, { backgroundColor: theme.drawer.header }]}
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                padding: 20,
+                backgroundColor: theme.drawer.header,
+                alignItems: 'flex-start',
+              }}
             >
-              <View
-                style={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  paddingHorizontal: '3%',
-                  marginTop: '3%',
-                }}
-              >
-                <Text style={{ display: 'flex', flexDirection: 'column' }}>
+              <View>
+                <View
+                  style={[
+                    {
+                      flexDirection: 'row',
+                    },
+                  ]}
+                >
                   <Text
-                    style={[
-                      {
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
-                        fontSize: 22,
-                        display: 'flex',
-                        flexDirection: 'row',
-                      },
-                    ]}
+                    style={{
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                      fontSize: 22,
+                      marginRight: '8px',
+                    }}
                   >
-                    <Text style={{ marginRight: '8px' }}>
-                      {customerDetails.customerName}
-                    </Text>
-                    <CustomerListStatusTag
-                      isActive={customerDetails.isActive}
-                    />
+                    {customerDetails.customerName}
                   </Text>
-                  <Text>{renderStatus(customerDetails.status)} </Text>
-                </Text>
-                {isHovered ? (
-                  <img
-                    src={SVGS.HoverActive}
-                    onMouseLeave={handlePressOut}
-                    onClick={() => closeDrawer()}
-                  />
-                ) : (
-                  <img
-                    src={SVGS.Default}
-                    onMouseEnter={handlePressIn}
-                    onClick={() => closeDrawer()}
-                  />
-                )}
+                  <CustomerListStatusTag isActive={customerDetails.isActive} />
+                </View>
+                <Text>{renderStatus(customerDetails.status)}</Text>
               </View>
+              {isHovered ? (
+                <img
+                  src={SVGS.HoverActive}
+                  onMouseLeave={handlePressOut}
+                  onClick={() => closeDrawer()}
+                  style={{
+                    cursor: 'pointer',
+                  }}
+                />
+              ) : (
+                <img
+                  src={SVGS.Default}
+                  onMouseEnter={handlePressIn}
+                  onClick={() => closeDrawer()}
+                  style={{
+                    cursor: 'pointer',
+                  }}
+                />
+              )}
             </View>
             <TabNavigator
               TabList={salesView ? tabs : tabs.slice(0, 2)}

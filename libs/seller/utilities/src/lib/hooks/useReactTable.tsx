@@ -31,6 +31,7 @@ import {
 } from 'react-native';
 import _ from 'lodash';
 import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
+import './useReactTable.css';
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig>,
@@ -153,7 +154,6 @@ export const useReactTableCell = (
         alignItems: 'center',
       },
       standardHeaderTextStyle: {
-        fontSize: headerConfig.headerFontSize ?? 14,
         color: headerConfig.headerColor ?? colors.manatee.color,
         fontFamily: theme.fontConfig.bold.fontFamily,
         whiteSpace: 'nowrap',
@@ -169,7 +169,10 @@ export const useReactTableCell = (
 
     return (
       <View style={headerStyles.standardHeaderStyle}>
-        <Text style={headerStyles.standardHeaderTextStyle}>
+        <Text
+          style={headerStyles.standardHeaderTextStyle}
+          nativeID="generic-table-header-text"
+        >
           {isCheckboxField && (
             <TouchableOpacity
               onPress={() => {
@@ -222,7 +225,6 @@ export const useReactTableCell = (
         paddingRight: alignment === 'flex-end' ? 0 : 0, //added to offset render from divider line incase of actions
       },
       standardCellTextStyle: {
-        fontSize: 16,
         color,
         ...theme.fontConfig.regular,
         cursor: isHyperlink ? 'pointer' : undefined,
@@ -241,7 +243,6 @@ export const useReactTableCell = (
         marginBlockEnd: '0.5em',
       },
       multiLineCellTextStyle: {
-        fontSize: 16,
         color,
         ...theme.fontConfig.regular,
         cursor: isHyperlink ? 'pointer' : undefined,
@@ -273,7 +274,7 @@ export const useReactTableCell = (
             fetchCustomerStatus={value.fetchCustomerStatus}
             inviteViaEmail={value.inviteViaEmail}
             setEditGroupModal={value.setEditGroupModal}
-            setOpenShareLinkModal={value.setOpenShareLinkModal}
+            shareLinkHandler={value.shareLinkHandler}
             setData={value.setData}
             alignment={alignment || 'flex-end'}
           />
@@ -344,7 +345,11 @@ export const useReactTableCell = (
           <View style={cellStyles.multiLineCellStyle}>
             <View>
               {value.map((line: any, index: number) => (
-                <Text style={cellStyles.multiLineCellTextStyle} key={index}>
+                <Text
+                  style={cellStyles.multiLineCellTextStyle}
+                  key={index}
+                  nativeID="generic-table-cell-text"
+                >
                   {line}
                 </Text>
               ))}
@@ -419,10 +424,10 @@ export const useReactTableCell = (
               style={{
                 width: '100%',
                 color: theme.text.primary,
-                fontSize: 16,
                 ...theme.fontConfig.regular,
                 textAlign: alignment === 'flex-end' ? 'right' : 'left',
               }}
+              nativeID="generic-table-cell-text"
               onBlur={(e) =>
                 value.handleChange &&
                 value.handleChange(e.nativeEvent.text, data?.row.original?.id)
@@ -441,6 +446,7 @@ export const useReactTableCell = (
                   : undefined
               }
               style={cellStyles.standardCellTextStyle}
+              nativeID="generic-table-cell-text"
             >
               {value}
             </Text>
@@ -461,15 +467,19 @@ export const useReactTableCell = (
 
   const columns = Object?.keys(columnConfig)
     ?.filter((item) => {
+      //@ts-ignore
       const permissions = columnConfig[item]?.permissions || [];
       if (
+        //@ts-ignore
         !permissions.some((item) => userPermissions.includes(item)) &&
         permissions.length !== 0
       ) {
         return false;
       }
       return (
+        //@ts-ignore
         columnConfig[item]?.isVisible === undefined ||
+        //@ts-ignore
         columnConfig[item]?.isVisible === true
       );
     })

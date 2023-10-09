@@ -37,6 +37,7 @@ export const TexWithImage: React.FC<TexWithImageProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }),
         }}
+        nativeID="generic-table-cell-text"
       >
         {title}
       </Text>

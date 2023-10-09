@@ -127,7 +127,7 @@ export const TopHeader: React.FC<Props> = ({ scrollPosition }) => {
         <View style={[styles.flexRow, styles.gap10, { alignItems: 'center' }]}>
           <HelpMenu showBorder={scrollValue === 0} />
           <FeedsButton showBorder={scrollValue === 0} nativeId="dt-tour-feed" />
-          <LogoutMenu showBorder={scrollValue === 0} />
+          <LogoutMenu isHome showBorder={scrollValue === 0} />
         </View>
       </Animated.View>
     </Animated.View>

@@ -45,10 +45,11 @@ const config = {
 axios(config)
 .then((response) => {
   console.log(JSON.stringify(response.data));
+  return true
 })
 .catch((error) => {
-  console.log(error);
+  return false;
 });
-
+return true
 
 };

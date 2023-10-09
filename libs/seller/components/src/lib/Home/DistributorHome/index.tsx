@@ -35,6 +35,7 @@ const defaultDateRange = {
   endDate: new Date(moment().format('YYYY-MM-DD')),
 };
 
+
 export const DistributorHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const scrollPosition = useRef(new Animated.Value(0)).current;

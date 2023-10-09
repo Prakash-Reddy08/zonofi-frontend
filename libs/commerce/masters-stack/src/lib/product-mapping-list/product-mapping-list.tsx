@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
-  ReactTable,
   Button,
   colors,
   Modal,
@@ -74,12 +73,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
   const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
-  const [dummyResponseData, setDummyResponseData] = useState<MappingData[]>([]);
 
   const [sortBy, setSortBy] = useState('pts');
 
   const [selectedIds, setSelectedIds] = useState<UploadOrderFileResponse[]>([]);
-  const [selectedRows, setSelectedRows] = useState<UploadOrderFileResponse[]>([]);
+  const [selectedRows, setSelectedRows] = useState<UploadOrderFileResponse[]>(
+    []
+  );
   const [createTicketAPI, createTicketAPIResponse] =
     useCreateTicketForUnmappedMutation();
   const [ticketCreated, setTicketCreated] = useState(false);
@@ -118,55 +118,50 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
   }, [data]);
 
-  const getRowCellDataMap = (List: MappingData[]) => {
-    return List.map((item: MappingData) => {
+  const getRowCellDataMap = (list: MappingData[]) => {
+    return list.map((item: MappingData) => {
       return {
         skuCode: {
           title: item?.principalErpSku ?? '-',
           image: (
             <TouchableOpacity
-            disabled={!item?.isMapped || !item?.unitQuantity}
-            onPress={() => {
-              if (checkedProducts.includes(item)) {
-                setCheckedProducts(
-                  checkedProducts.filter(({ id }) => id !== item.id)
-                );
-              } else {
-                setCheckedProducts([...checkedProducts, item]);
-              }
-            }}
-            style={{
-              paddingRight: 20,
-              paddingLeft: 5,
-            }}
-          >
-            <Image
-              source={{
-                uri:
-                item?.isMapped &&
-                  checkedProducts.includes(item)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck,
+              disabled={!item?.isMapped || !item?.unitQuantity}
+              onPress={() => {
+                if (checkedProducts.includes(item)) {
+                  setCheckedProducts(
+                    checkedProducts.filter(({ id }) => id !== item.id)
+                  );
+                } else {
+                  setCheckedProducts([...checkedProducts, item]);
+                }
               }}
               style={{
-                height: 15,
-                width: 15,
+                paddingRight: 20,
+                paddingLeft: 5,
               }}
-            />
-          </TouchableOpacity>
+            >
+              <Image
+                source={{
+                  uri:
+                    item?.isMapped && checkedProducts.includes(item)
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck,
+                }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
           ),
           isHyperLink: true,
-          // navigate: () => {
-            // setIsOpen(true);
-            // setSelectedId(Number(item?.productVariant?.id));
-          // },
         },
         productTitle: item?.principalProductName,
         dtProductTitle: item?.distributorProductName,
         pts: item.pts ? getFormattedAmount(Number(item.pts)) : '-',
         currentStock: item.currentStock,
-        orderedQty: item.orderedQty,
-        status: renderCellData(item.isMapped ?? false, 'status', item),
+        orderedQty: item.unitQuantity,
+        status: renderCellData(item),
       };
     });
   };
@@ -252,9 +247,21 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     });
   };
 
-  const onMappingSuccess = (mappedData: MappingResponseRecord) => {
+  const onMappingSuccess = (
+    mappedData: MappingResponseRecord,
+    selectedProduct: ProductVariants
+  ) => {
     const modifiedResponse = mappedResponse.map((x) => {
       if (x.id === activeMappingRowData?.id) {
+        let quantity = Math.max(
+          x.unitQuantity || 0,
+          selectedProduct?.minOrderQty || 0
+        );
+
+        quantity =
+          Math.ceil(quantity / (selectedProduct?.packSize || 1)) *
+          (selectedProduct?.packSize || 1);
+
         return {
           ...x,
           isMapped: true,
@@ -264,12 +271,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           principalProductName: selectedProduct?.name ?? '',
           minQty: selectedProduct?.minOrderQty ?? 0,
           currentStock: selectedProduct?.stock ?? 'NA',
-          unitQuantity:
-            x.unitQuantity === 0
-              ? selectedProduct?.minOrderQty
-              : Math.ceil(
-                  (x.unitQuantity ?? 0) / (selectedProduct?.packSize ?? 1)
-                ) * (selectedProduct?.packSize ?? 1),
+          unitQuantity: quantity,
         };
       } else {
         return x;
@@ -544,85 +546,78 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     );
   };
 
-  const renderCellData = (
-    value: boolean | string | number,
-    type: string,
-    currentRowData?: MappingData
-  ) => {
-  
+  const renderCellData = (currentRowData?: MappingData) => {
     const setTextStyle = () => {
-      
-        if (currentRowData?.isMapped) {
-          return {
-            color: theme.status.success,
-            fontFamily: theme.fontConfig.medium.fontFamily,
-            fontSize: 13,
-          }
-        } else {
+      if (currentRowData?.isMapped) {
+        return {
+          color: theme.status.success,
+          fontFamily: theme.fontConfig.medium.fontFamily,
+          fontSize: 13,
+        };
+      } else {
         return {
           color: theme.text.primary,
           fontFamily: theme.fontConfig.regular.fontFamily,
         };
       }
     };
-    
-      if (currentRowData?.isMapped) {
-        return (
-          <div style={styles.tableCellContainerStatus}>
-            <Text style={setTextStyle()}>Mapped</Text>
+
+    if (currentRowData?.isMapped) {
+      return (
+        <div style={styles.tableCellContainerStatus}>
+          <Text style={setTextStyle()}>Mapped</Text>
+          <Icon
+            type="antdesign"
+            name="checkcircle"
+            size={14}
+            style={styles.mappedIcon}
+          />
+        </div>
+      );
+    } else if (ticketCreated) {
+      return (
+        <div style={styles.tableCellContainerStatus}>
+          <Text
+            style={{
+              color: theme.status.success,
+              fontFamily: theme.fontConfig.boldItalic.fontFamily,
+              fontSize: 13,
+            }}
+          >
+            Ticket Created
             <Icon
               type="antdesign"
               name="checkcircle"
               size={14}
               style={styles.mappedIcon}
             />
-          </div>
-        );
-      } else if (ticketCreated) {
-        return (
-          <div style={styles.tableCellContainerStatus}>
+          </Text>
+          {currentRowData?.mappingErrorMessage &&
+          !_.isEmpty(currentRowData?.mappingErrorMessage) ? (
             <Text
               style={{
-                color: theme.status.success,
-                fontFamily: theme.fontConfig.boldItalic.fontFamily,
-                fontSize: 13,
+                color: theme.status.danger,
+                fontSize: 10,
+                ...theme.fontConfig.bold,
+                textAlign: 'right',
               }}
+              numberOfLines={2}
             >
-              Ticket Created
-              <Icon
-                type="antdesign"
-                name="checkcircle"
-                size={14}
-                style={styles.mappedIcon}
-              />
+              {currentRowData?.mappingErrorMessage}
             </Text>
-            {currentRowData?.mappingErrorMessage &&
-            !_.isEmpty(currentRowData?.mappingErrorMessage) ? (
-              <Text
-                style={{
-                  color: theme.status.danger,
-                  fontSize: 10,
-                  ...theme.fontConfig.bold,
-                  textAlign: 'right',
-                }}
-                numberOfLines={2}
-              >
-                {currentRowData?.mappingErrorMessage}
-              </Text>
-            ) : null}
-          </div>
-        );
-      } else {
-        return (
-          <FindAndMapProduct
-            onSelect={() => setActiveMappingRowData(currentRowData)}
-            mappingData={currentRowData}
-            setSelectedProduct={setSelectedProduct}
-            onMappingSuccess={onMappingSuccess}
-            mappedResponse={mappedResponse}
-          />
-        );
-      }
+          ) : null}
+        </div>
+      );
+    } else {
+      return (
+        <FindAndMapProduct
+          onSelect={() => setActiveMappingRowData(currentRowData)}
+          mappingData={currentRowData}
+          onMappingSuccess={onMappingSuccess}
+          mappedResponse={mappedResponse}
+        />
+      );
+    }
   };
 
   const checkboxData = {
@@ -640,40 +635,46 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       if (checkedProducts?.length !== 0) {
         setSelectedIds([]);
         setSelectedRows([]);
-        setCheckedProducts([])
+        setCheckedProducts([]);
       } else {
         setSelectedIds(temp);
         setSelectedRows(tempRow);
-        setCheckedProducts(tempRow)
+        setCheckedProducts(tempRow);
       }
     },
   };
 
   const columnConfig = useAppSelector(getConfigByTableKey('productsMapping'));
 
-  const sorter = (sortBy: string, sortDirection: string, filteredData: MappingData[]) => {
+  const sorter = (
+    sortBy: string,
+    sortDirection: string,
+    filteredData: MappingData[]
+  ) => {
     let sortedData = filteredData;
-    if(sortBy === "pts"){
-    if(sortDirection === "ASC"){
-    sortedData = filteredData.sort((a, b) =>  Number(a.pts) - Number(b.pts))
-    } else {
-    sortedData = filteredData.sort((a, b) =>  Number(b.pts) - Number(a.pts));
+    if (sortBy === 'pts') {
+      if (sortDirection === 'ASC') {
+        sortedData = filteredData.sort((a, b) => Number(a.pts) - Number(b.pts));
+      } else {
+        sortedData = filteredData.sort((a, b) => Number(b.pts) - Number(a.pts));
+      }
+    } else if (sortBy === 'currentStock') {
+      if (sortDirection === 'ASC') {
+        sortedData = filteredData.sort(
+          (a, b) => Number(a.currentStock) - Number(b.currentStock)
+        );
+      } else {
+        sortedData = filteredData.sort(
+          (a, b) => Number(b.currentStock) - Number(a.currentStock)
+        );
+      }
     }
-    } else if(sortBy === "currentStock"){
-    if(sortDirection === "ASC"){
-    sortedData = filteredData.sort((a, b) =>  Number(a.currentStock) - Number(b.currentStock)) 
-    } else {
-    sortedData = filteredData.sort((a, b) =>  Number(b.currentStock) - Number(a.currentStock));
-    }
-    }  
-    return sortedData
-  }
+    return sortedData;
+  };
 
   useEffect(() => {
-    
-    setFilteredData(sorter(sortBy, sortDirection, filteredData))
-
-  }, [sortDirection, sortBy])
+    setFilteredData(sorter(sortBy, sortDirection, filteredData));
+  }, [sortDirection, sortBy]);
 
   const columnsSet = useReactTableCell(
     columnConfig,
@@ -682,7 +683,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     setSortDirection,
     SVGS.SortIcon,
     () => ({}),
-    checkboxData, 
+    checkboxData
   );
 
   useEffect(() => {
@@ -725,7 +726,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       } else if (selectedTab === 1) {
         setFilteredData(mappedProducts);
       } else {
-         setFilteredData(unMappedData);
+        setFilteredData(unMappedData);
       }
     }
   }, [searchTerm, mappedResponse, unMappedData, selectedTab]);
@@ -734,7 +735,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     createTicketAPI({
       sellerWorkspaceId: selectedPrincipal.sellerId,
       body: {
-        poFileId: data[0]?.poFileId,
+        poFileId: data[0]?.poFileId || '',
         poNumber: '',
         importSource: 'upload',
         parserType: 'C2D_ORDER',
@@ -763,12 +764,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           selectedTab: selectedTab,
           tabContent: tabs,
         }}
-        search={{
-          searchData: [],
-          handleKeyEnter: () => {},
-          showSearchCard: false,
-          onCancelSearch: () => {},
-        }}
+        search={{}}
         extraJSXElements={[
           unMappedCount > 0 ? (
             <View

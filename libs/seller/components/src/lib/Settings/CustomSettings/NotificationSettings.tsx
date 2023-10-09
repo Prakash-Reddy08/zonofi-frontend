@@ -142,6 +142,7 @@ export const NotificationSettings: React.FC = () => {
     partyType: PartyType,
     setNotifications: React.Dispatch<React.SetStateAction<Notification_[]>>
   ) => {
+    setNotifications(items);
     const filteredList = items
       ?.filter((x) => x?.appId !== NotificationType.SELECT_ALL_UPDATES)
       .filter((y) => !_.isUndefined(y));
@@ -169,36 +170,10 @@ export const NotificationSettings: React.FC = () => {
     });
 
     try {
-      const response = await updateNotifications({
+      await updateNotifications({
         workspaceId,
         NotificationPreferences: NotificationPreferences,
       });
-      if (
-        // @ts-ignore
-        response?.data?.NotificationPreferences
-      ) {
-        const notificationList = items?.map((x) => {
-          let obj: Notification_;
-          if (!x?.isDisabled) {
-            // @ts-ignore
-            response?.data?.NotificationPreferences?.forEach((y) => {
-              if (y?.appId === x?.appId && y?.partyType === partyType) {
-                obj = {
-                  ...x,
-                  emailSelected: y?.isEmail,
-                  webSelected: y?.isWeb,
-                  smsSelected: y?.isSms,
-                  appSelected: y?.isNative,
-                };
-              }
-            });
-            return !_.isUndefined(obj) ? obj : x;
-          } else {
-            return x;
-          }
-        });
-        setNotifications(notificationList);
-      }
     } catch (e) {
       console.log('error', e);
     }
