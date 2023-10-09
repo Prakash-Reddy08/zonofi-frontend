@@ -15,7 +15,7 @@ export interface CustomerListActionsProps {
   setEditGroupModal: any;
   setData: any;
   alignment: string;
-  setOpenShareLinkModal: any;
+  shareLinkHandler: () => void;
 }
 
 export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
@@ -25,7 +25,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
   setEditGroupModal,
   setData,
   alignment,
-  setOpenShareLinkModal,
+  shareLinkHandler,
 }) => {
   const linkTo = useLinkTo();
 
@@ -354,7 +354,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                   ]}
                   onPress={() => {
                     setData(item);
-                    setOpenShareLinkModal();
+                    shareLinkHandler();
                   }}
                 >
                   <Text
