@@ -17,6 +17,7 @@ import {
   LoginLayout,
   SalesInvoicesLayout,
 } from '../../screens';
+
 import {
   dispatch,
   getIsAuthenticated,
@@ -206,7 +207,7 @@ const AppNavigator: React.FC = () => {
               key={route.value[0]}
               path={getZonoMoneyRoute(route.value[0], route.value[1])}
               element={
-                <BaseLayout header={false} component={<route.element />} />
+                <BaseLayout header={false} salesHeader={true} component={<route.element />} />
               }
             />
           ))}
