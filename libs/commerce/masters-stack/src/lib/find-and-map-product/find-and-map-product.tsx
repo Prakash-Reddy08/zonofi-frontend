@@ -187,7 +187,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   useEffect(() => {
     if (manualMappingResponse.isSuccess && !fromCart) {
       if (manualMappingResponse?.data?.statusCode === 200) {
-        manualMappingResponse?.data?.records.forEach((e) => {
+        manualMappingResponse?.data?.records.forEach((e: MappingResponseRecord) => {
           if (e.status === 'MAPPED') {
             setOpen(false);
             if (onMappingSuccess && selectedProduct) {
