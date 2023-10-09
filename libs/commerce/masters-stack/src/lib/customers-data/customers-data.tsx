@@ -6,6 +6,7 @@ import {
   Modal,
   TextInput,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { GroupOperations } from '../GroupOperations';
@@ -31,7 +32,7 @@ import {
   getNavigateFunctions,
   useLazyGetShareInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Modal as RNModal } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -600,77 +601,97 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           Copy and share the below link with the customer
         </Text>
 
-        <View
-          style={[
-            styles.inputContainer,
-            {
-              backgroundColor: colors.steelBlue.opacity10,
-              borderColor: '#29346200',
-              borderWidth: 1,
-              borderRadius: 8,
-            },
-          ]}
-        >
-          <TextInput
-            style={[styles.linkInput, shareLinkedInputStyle]}
-            value={shareInviteUrllink}
-            editable={false}
+        {shareInviteResponse.isFetching || shareInviteResponse.isLoading ? (
+          <ActivityIndicator size="large" color={colors.steelBlue.color} />
+        ) : shareInviteResponse.isError ? (
+          <EmptyView
+            header={'Error!'}
+            headerStyle={{ color: 'red', textAlign: 'center' }}
+            icon={<Icon type="material" name="error" color="red" size={50} />}
           />
-          <TouchableOpacity
-            onPress={() => copyToClipboard(shareInviteUrllink)}
-            style={{
-              padding: 10,
-              backgroundColor: colors.steelBlue.opacity20,
-              borderBottomEndRadius: 8,
-              borderTopEndRadius: 8,
-            }}
-          >
-            <Image
-              source={{ uri: Z_SVGS.CopyLinkBlue }}
-              style={{
-                width: 16,
-                height: 20,
-              }}
-              resizeMode='contain'
-            />
-          </TouchableOpacity>
-        </View>
-
-        <Text
-          style={[styles.subHeader, { ...theme.fontConfig.bold, fontSize: 12 }]}
-        >
-          Mobile Number (Login Id)
-        </Text>
-        <View style={styles.inputContainer}>
-          <Text style={[styles.dataInput, shareLinkedInputStyle]}>
-            {inviteLinkMobile}
-          </Text>
-          <TouchableOpacity onPress={() => copyToClipboard(inviteLinkMobile)}>
-            <Image
-              resizeMode='contain'
-              source={{ uri: Z_SVGS.CopyLinkGray }}
-              style={{ width: 12, height: 16 }}
-            />
-          </TouchableOpacity>
-        </View>
-
-        <Text
-          style={[styles.subHeader, { ...theme.fontConfig.bold, fontSize: 12 }]}
-        >
-          Email Address (Login Id)
-        </Text>
-        <View style={styles.inputContainer}>
-          <Text style={[styles.dataInput, shareLinkedInputStyle]}>
-            {inviteLinkEmail}
-          </Text>
-          <TouchableOpacity onPress={() => copyToClipboard(inviteLinkEmail)}>
-            <Image
-              resizeMode='contain'
-              source={{ uri: Z_SVGS.CopyLinkGray }}
-              style={{ width: 12, height: 16 }}
-            />
-          </TouchableOpacity>
-        </View>
+        ) : (
+          <>
+            <View
+              style={[
+                styles.inputContainer,
+                {
+                  backgroundColor: colors.steelBlue.opacity10,
+                  borderColor: '#29346200',
+                  borderWidth: 1,
+                  borderRadius: 8,
+                },
+              ]}
+            >
+              <TextInput
+                style={[styles.linkInput, shareLinkedInputStyle]}
+                value={shareInviteUrllink}
+                editable={false}
+              />
+              <TouchableOpacity
+                onPress={() => copyToClipboard(shareInviteUrllink)}
+                style={{
+                  padding: 10,
+                  backgroundColor: colors.steelBlue.opacity20,
+                  borderBottomEndRadius: 8,
+                  borderTopEndRadius: 8,
+                }}
+              >
+                <Image
+                  source={{ uri: Z_SVGS.CopyLinkBlue }}
+                  style={{
+                    width: 16,
+                    height: 20,
+                  }}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
+            </View>
+            <Text
+              style={[
+                styles.subHeader,
+                { ...theme.fontConfig.bold, fontSize: 12 },
+              ]}
+            >
+              Mobile Number (Login Id)
+            </Text>
+            <View style={styles.inputContainer}>
+              <Text style={[styles.dataInput, shareLinkedInputStyle]}>
+                {inviteLinkMobile}
+              </Text>
+              <TouchableOpacity
+                onPress={() => copyToClipboard(inviteLinkMobile)}
+              >
+                <Image
+                  resizeMode="contain"
+                  source={{ uri: Z_SVGS.CopyLinkGray }}
+                  style={{ width: 12, height: 16 }}
+                />
+              </TouchableOpacity>
+            </View>
+            <Text
+              style={[
+                styles.subHeader,
+                { ...theme.fontConfig.bold, fontSize: 12 },
+              ]}
+            >
+              Email Address (Login Id)
+            </Text>
+            <View style={styles.inputContainer}>
+              <Text style={[styles.dataInput, shareLinkedInputStyle]}>
+                {inviteLinkEmail}
+              </Text>
+              <TouchableOpacity
+                onPress={() => copyToClipboard(inviteLinkEmail)}
+              >
+                <Image
+                  resizeMode="contain"
+                  source={{ uri: Z_SVGS.CopyLinkGray }}
+                  style={{ width: 12, height: 16 }}
+                />
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
       </View>
     );
   };
@@ -714,7 +735,7 @@ const styles = StyleSheet.create({
   },
   inputContainer: {
     flexDirection: 'row',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   linkInput: {
     flex: 1,
