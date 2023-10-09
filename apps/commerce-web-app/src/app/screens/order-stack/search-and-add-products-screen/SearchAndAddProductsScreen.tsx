@@ -137,7 +137,8 @@ export const SearchAndAddProductsScreen: React.FC = () => {
           ...filter,
           ...(cfaView ? { customerId: selectedCustomer?.id } : {}),
         },
-        dispatchFilter: _.isEmpty(filter?.divisionIds),
+        dispatchFilter:
+          _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
       });
     } else {
       setProductsData([]);
