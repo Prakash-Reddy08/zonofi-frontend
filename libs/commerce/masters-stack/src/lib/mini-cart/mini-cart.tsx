@@ -142,7 +142,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
       return b.uploadedDate.localeCompare(a.uploadedDate);
     });
   }, [cartData]);
-  
+
   const dterpOrders = useMemo(() => {
     const dterpData = cartData.filter(
       (x) => x.importSource === OrderImportSourceEnum.DTERP
@@ -224,11 +224,11 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         ]}
       >
         <View style={{ backgroundColor: theme.linearGradient.primary }}>
-          <View style={[{ paddingVertical: 17 }, styles.paddingH20]}>
+          <View style={{ padding: 20 }}>
             <CartHeader cartType="mini" />
           </View>
           <Divider style={styles.divider} />
-          <View style={styles.paddingH20}>
+          <View style={{ paddingHorizontal: 10 }}>
             <CartSummary cartType="mini" summary={cartsummary} />
           </View>
           <Divider style={styles.divider} />

@@ -20,6 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import CheckoutButton from '../checkout-button/checkout-button';
 import RecommondedCheckoutButton from '../recommonded-checkout-button/recommonded-checkout-button';
+import './cart-summary.css';
 
 /* eslint-disable-next-line */
 export interface CartSummaryProps {
@@ -64,7 +65,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
       header: Strings.TOTAL_ORDER_VALUE,
       value: getFormattedAmount(summary?.totalOrderValue),
       marked: cartType === 'unified' ? 'left' : undefined,
-      bold: true
+      bold: true,
     },
     {
       id: 'schemeSavings',
@@ -84,13 +85,16 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           ? summary?.totalOrderValue - summary?.totalDiscount
           : 0
       ),
-      bold: true
+      bold: true,
     },
     {
       id: 'taxAdded',
-      header: cartType === 'unified' || isRecommended ? Strings.TAX_ADDED : 'Tax (GST)',
+      header:
+        cartType === 'unified' || isRecommended
+          ? Strings.TAX_ADDED
+          : 'Tax (GST)',
       value: getFormattedAmount(summary?.totalTax),
-      bold: true
+      bold: true,
     },
     {
       id: 'netOrderValue',
@@ -100,8 +104,8 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           : Strings.NET_ORDER_VALUE_EQUALS.slice(4),
       value: getFormattedAmount(
         (summary?.totalOrderValue ?? 0) +
-        (summary?.totalTax ?? 0) -
-        (summary?.totalDiscount ?? 0)
+          (summary?.totalTax ?? 0) -
+          (summary?.totalDiscount ?? 0)
       ),
       bold: true,
       color: colors.mariGold.primary,
@@ -122,11 +126,12 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         key={key}
         heading={header}
         value={value}
-        valueFontSize={20}
+        // valueFontSize={20}
         textColor={color}
         valueFont={
           !_.isUndefined(bold) && bold ? theme.fontConfig.bold : undefined
         }
+        valueTextId={'cart-summary-value-text'}
       />
     );
 
@@ -178,11 +183,12 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text
                 style={[
-                  { fontSize: 20, color: color, marginRight: 4 },
+                  { color: color, marginRight: 4 },
                   !_.isUndefined(bold) && bold
                     ? theme.fontConfig.bold
                     : theme.fontConfig.regular,
                 ]}
+                nativeID="cart-summary-value-text"
               >
                 {value}
               </Text>
@@ -274,16 +280,16 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
     >
       {summaryData.map((item, index) =>
         isRecommended ||
-          cartType === 'unified' ||
-          (cartType === 'mini' && miniCartData.includes(item.id))
+        cartType === 'unified' ||
+        (cartType === 'mini' && miniCartData.includes(item.id))
           ? displayData(
-            index,
-            item.header,
-            item.value,
-            item.color,
-            item.bold,
-            item.marked
-          )
+              index,
+              item.header,
+              item.value,
+              item.color,
+              item.bold,
+              item.marked
+            )
           : null
       )}
       {cartType === 'unified' && (
