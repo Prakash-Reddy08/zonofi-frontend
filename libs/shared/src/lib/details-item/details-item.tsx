@@ -19,6 +19,7 @@ export interface DetailsItemProps {
   headingColor?: string;
   underline?: boolean;
   horizontalLine?: boolean;
+  valueTextId?: string;
 }
 
 export const DetailsItem: React.FC<DetailsItemProps> = ({
@@ -34,6 +35,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   headingColor,
   underline = false,
   horizontalLine = false,
+  valueTextId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -44,7 +46,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
           styles.container,
           {
             marginVertical: padding ? 8 : 16,
-            flex: 1
+            flex: 1,
           },
         ]}
       >
@@ -71,6 +73,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
                 textDecorationLine: underline ? 'underline' : 'none',
               },
             ]}
+            nativeID={valueTextId}
           >
             {value}
           </Text>
