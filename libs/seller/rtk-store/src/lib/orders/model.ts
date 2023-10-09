@@ -1199,8 +1199,10 @@ export interface ManualProductMappingResponse {
 
 export interface MappingResponseRecord {
   distributorErpSku: string;
+  principalErpSku: string;
   distributorProductName: string;
   productVariantId: number;
+  unitQuantity: number;
   isMapped: boolean;
   mappedBy: string;
   manualMappingSync: boolean;
