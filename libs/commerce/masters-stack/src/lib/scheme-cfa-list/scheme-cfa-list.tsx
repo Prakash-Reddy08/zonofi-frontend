@@ -1,6 +1,12 @@
 /* eslint-disable-next-line */
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { Cfa, CustomerData, SchemeCfa, getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  Cfa,
+  CustomerData,
+  SchemeCfa,
+  getConfigByTableKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
@@ -56,65 +62,68 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SVGS.SortIcon
   );
 
   const getRowCellDataMap = (List: SchemeCfa[]) => {
     return List.map((item) => {
       return {
-        cfa : <div
-        style={{
-          width: '10vw',
-          flexDirection: 'column',
-          alignItems: 'flex-start',
-        }}
-      >
-        <p
-          style={{
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            fontSize: 14,
-            color: theme.text.primary,
-            margin: 0,
-            padding: 0,
-            marginBottom: 3,
-          }}
-        >
-          {item?.supplierName}
-        </p>
-        <p
-          style={{
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontSize: 14,
-            color: colors.metallicSilver.primaryShade,
-            margin: 0,
-            padding: 0,
-            marginBottom: 3,
-          }}
-        >
-          {`#${item?.fulfillmentLocationCode}`}
-        </p>
-      </div>,
-      currentStock:  <div
-      style={{
-        width: '10vw',
-        justifyContent: 'flex-start',
-        flexDirection: 'row',
-      }}
-    >
-      <p
-        style={{
-          fontFamily: theme.fontConfig.regular.fontFamily,
-          fontSize: 14,
-          color: theme.text.primary,
-        }}
-      >
-        {/* {`${item?.mobile.slice(3)}`} */}
-      </p>
-    </div>
+        cfa: (
+          <div
+            style={{
+              width: '10vw',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+            }}
+          >
+            <p
+              style={{
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontSize: 14,
+                color: theme.text.primary,
+                margin: 0,
+                padding: 0,
+                marginBottom: 3,
+              }}
+            >
+              {item?.supplierName}
+            </p>
+            <p
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 14,
+                color: colors.metallicSilver.primaryShade,
+                margin: 0,
+                padding: 0,
+                marginBottom: 3,
+              }}
+            >
+              {`#${item?.fulfillmentLocationCode}`}
+            </p>
+          </div>
+        ),
+        currentStock: (
+          <div
+            style={{
+              width: '10vw',
+              justifyContent: 'flex-start',
+              flexDirection: 'row',
+            }}
+          >
+            <p
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 14,
+                color: theme.text.primary,
+              }}
+            >
+              {/* {`${item?.mobile.slice(3)}`} */}
+            </p>
+          </div>
+        ),
       };
     });
   };
-
 
   return (
     <View style={{ flex: 1, maxHeight: '85%' }}>
@@ -164,12 +173,10 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
               }}
             />
           </View>
-          <View style={{ width: '96%', marginLeft: 6, marginTop: 10 }}>
-          <AllInclusiveTable 
+          <AllInclusiveTable
             columns={columnsSet}
             data={getRowCellDataMap(cfaDetails)}
           />
-          </View>
         </>
         //   ) : (
         //     <View
@@ -190,6 +197,6 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
       )}
     </View>
   );
-}
+};
 
 export default SchemeCfaList;

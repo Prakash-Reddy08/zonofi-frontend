@@ -1,5 +1,9 @@
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { Cfa, getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  Cfa,
+  getConfigByTableKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
@@ -10,7 +14,7 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
 import {
@@ -60,67 +64,29 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.SortIcon,
+    SVGS.SortIcon
   );
 
   const getRowCellDataMap = (List: Cfa[]) => {
     return List.map((item) => {
       return {
-        cfa : <div
-        style={{
-          width: '10vw',
-          flexDirection: 'column',
-          alignItems: 'flex-start',
-        }}
-      >
-        <p
-          style={{
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            fontSize: 14,
-            color: theme.text.primary,
-            margin: 0,
-            padding: 0,
-            marginBottom: 3,
-          }}
-        >
-          {item?.supplierName}
-        </p>
-        <p
-          style={{
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontSize: 14,
-            color: colors.metallicSilver.primaryShade,
-            margin: 0,
-            padding: 0,
-            marginBottom: 3,
-          }}
-        >
-          {`#${item?.cfaCode}`}
-        </p>
-      </div>,
-      currentStock:  <div
-      style={{
-        width: '10vw',
-        justifyContent: 'flex-start',
-        flexDirection: 'row',
-      }}
-    >
-      <p
-        style={{
-          fontFamily: theme.fontConfig.regular.fontFamily,
-          fontSize: 14,
-          color: theme.text.primary,
-        }}
-      >
-        {/* {`${item?.mobile.slice(3)}`} */}
-      </p>
-    </div>
+        cfa: [
+          item?.supplierName,
+          <Text
+            style={{
+              color: colors.metallicSilver.primaryShade,
+            }}
+          >
+            {`#${item?.cfaCode}`}
+          </Text>,
+        ],
+        currentStock: '-' /* {`${item?.mobile.slice(3)}`} */,
       };
     });
   };
 
   return (
-    <View style={{ flex: 1, maxHeight: '85%' }}>
+    <View style={{ flex: 1, margin: 20 }}>
       {isLoading ? (
         <LoadingSpinner size={'large'} />
       ) : (
@@ -134,7 +100,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               flexDirection: 'row',
               borderRadius: 6,
               paddingHorizontal: 10,
-              marginVertical: 14,
+              marginBottom: 14,
               alignItems: 'center',
             }}
           >
@@ -168,17 +134,13 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               }}
               placeholder={'Search by CFA name or Id'}
             />
-          </View >
+          </View>
           {!_.isEmpty(cfaDetails) ? (
-    
-        <View style={{ marginLeft: 6 }}>
-          <AllInclusiveTable
+            <AllInclusiveTable
               columns={columnsSet}
               data={getRowCellDataMap(cfaDetails)}
             />
-        </View>
-
-          ) : cfaDetails?.length === 0 && value  ? (
+          ) : cfaDetails?.length === 0 && value ? (
             <View
               style={{
                 justifyContent: 'center',
@@ -193,7 +155,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
                 action={{ text: 'Clear search', function: () => setValue('') }}
               />
             </View>
-          ): null}
+          ) : null}
         </>
       )}
     </View>
