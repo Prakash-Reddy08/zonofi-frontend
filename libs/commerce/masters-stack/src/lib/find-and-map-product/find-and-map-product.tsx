@@ -141,29 +141,47 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
           ],
         },
       });
-
-      if (fromCart) {
-        await addToCart({
-          sellerWorkspaceId: selectedPrincipal.sellerId,
-          body: {
-            customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
-            sellerWorkspaceId: selectedPrincipal?.sellerId,
-            source: mappingData?.source,
-            poFileId: mappingData?.poFileId,
-            lines: [
-              {
-                productVariantId: currentSelectedProduct?.productVariantId,
-                quantity: currentSelectedProduct?.minOrderQty,
-                poFileLineId: mappingData?.id,
-              },
-            ],
-          },
-        });
-      }
       setSelectedProduct(currentSelectedProduct);
     }
     onCancel && onCancel();
   };
+
+  useEffect(() => {
+    if (fromCart && manualMappingResponse.isSuccess && selectedProduct) {
+      let quantity = Math.max(
+        manualMappingResponse.data?.records?.[0]?.unitQuantity || 0,
+        selectedProduct?.minOrderQty || 0
+      );
+
+      quantity =
+        Math.ceil(quantity / (selectedProduct?.packSize || 1)) *
+        (selectedProduct?.packSize || 1);
+
+      addToCart({
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        body: {
+          customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+          sellerWorkspaceId: selectedPrincipal?.sellerId,
+          source: mappingData?.source,
+          poFileId: mappingData?.poFileId,
+          lines: [
+            {
+              productVariantId: selectedProduct?.productVariantId,
+              quantity,
+              poFileLineId: mappingData?.id,
+            },
+          ],
+        },
+      });
+    }
+  }, [
+    fromCart,
+    mappingData,
+    selectedPrincipal,
+    selectedCustomer,
+    selectedProduct,
+    manualMappingResponse,
+  ]);
 
   useEffect(() => {
     if (

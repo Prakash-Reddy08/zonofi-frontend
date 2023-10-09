@@ -298,8 +298,7 @@ export const OrdersCart: React.FC = () => {
               defaultMOQ={line?.product?.MOQ}
             />
           ) : POFile && POFile?.freshdeskTicketId ? (
-            <>
-              {POFile &&
+              POFile &&
               POFile?.freshdeskTicketId &&
               POFile.isMapped &&
               line.status === 'UNMAPPED' ? (
@@ -351,8 +350,7 @@ export const OrdersCart: React.FC = () => {
                     </Text>
                   )}
                 </>
-              )}
-            </>
+              )
           ) : (
             <FindAndMapProduct
               mappingData={{
