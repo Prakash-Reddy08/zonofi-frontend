@@ -13,6 +13,7 @@ import { TextInput } from 'react-native-paper';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import './cart-filters.css';
 
 /* eslint-disable-next-line */
 export interface CartFiltersProps {
@@ -59,7 +60,6 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
             type={'feather'}
             name={'search'}
             size={20}
-            style={{ marginRight: 10 }}
             color={colors.gray.primary}
           />
           <TextInput
@@ -83,6 +83,7 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
             }}
             placeholder={'Search by Product SKU, Product title'}
             placeholderTextColor={'rgba(0,0,0,0.5)'}
+            nativeID="cart-filters-search-text"
           />
         </View>
         <TouchableOpacity onPress={onCancel}>

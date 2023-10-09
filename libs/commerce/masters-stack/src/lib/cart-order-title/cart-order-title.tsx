@@ -21,6 +21,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
+import './cart-order-title.css';
 
 /* eslint-disable-next-line */
 export interface CartOrderTitleProps {
@@ -48,7 +49,6 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const deleteRef = useRef();
 
-  const fontSize = cartType === 'mini' ? 16 : 20;
   const font =
     cartType === 'mini' ? theme.fontConfig.regular : theme.fontConfig.bold;
 
@@ -64,7 +64,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   );
 
   const renderArrow = (id: number, disabled: boolean) => {
-    if (disabled)
+    if (disabled) {
       return (
         <CustomSvg
           svg={SVGS.DownArrow}
@@ -74,7 +74,8 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           }}
         />
       );
-    if (expandedId.includes(id))
+    }
+    if (expandedId.includes(id)) {
       return (
         <img
           src={SVGS.DownArrow}
@@ -82,6 +83,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           alt=""
         />
       );
+    }
     return <img src={SVGS.DownArrow} alt="" />;
   };
 
@@ -106,31 +108,29 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
       <CustomPopUp
         popupRef={deleteRef}
         icon={
-          <View
-            style={[
-              {
-                marginHorizontal: 20,
+          <CustomSvg
+            svg={SVGS.ThreeDotsHorizontal}
+            colors={{
+              fill: openOptions
+                ? theme.filterButton.selected.borderColor
+                : theme.filter.text,
+            }}
+          />
+        }
+        iconStyles={
+          openOptions
+            ? {
                 borderRadius: 4,
-                height: 35,
-                width: 35,
-              },
-              openOptions && {
-                ...theme.filterButton.selected,
+                padding: 5,
+                width: 36,
                 borderWidth: 1,
-              },
-            ]}
-          >
-            <View style={{ padding: 8 }}>
-              <CustomSvg
-                svg={SVGS.ThreeDotsHorizontal}
-                colors={{
-                  fill: openOptions
-                    ? theme.filterButton.selected.borderColor
-                    : theme.filter.text,
-                }}
-              />
-            </View>
-          </View>
+                ...theme.filterButton.selected,
+              }
+            : {
+                borderRadius: 4,
+                padding: 5,
+                width: 36,
+              }
         }
         event="click"
         onOpen={() => setOpenOptions(true)}
@@ -214,6 +214,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             label={'TEMPLATE NOT FOUND'}
             letterSpacing={true}
             borderless={true}
+            fontSize={cartType === 'mini' ? 10 : 12}
           />
         ) : null}
         {item?.freshdeskTicketId ? (
@@ -223,13 +224,17 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
               label={'TICKET RESOLVED'}
               letterSpacing={true}
               borderless={true}
+              fontSize={cartType === 'mini' ? 10 : 12}
             />
-          ) : isTemplateNotFound(item) ? (
+          ) : !isTemplateNotFound(item) &&
+            item?.freshdeskTicketId &&
+            !item?.isMapped ? (
             <Tag
               style={theme.orderStatusTags.cancelled}
               label={'TICKET CREATED'}
               letterSpacing={true}
               borderless={true}
+              fontSize={cartType === 'mini' ? 10 : 12}
             />
           ) : null
         ) : null}
@@ -237,6 +242,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           <OrderStatusTags
             orderStatus={`TICKET ID: #${item?.freshdeskTicketId}`}
             inList={true}
+            fontSize={cartType === 'mini' ? 10 : 12}
           />
         ) : null}
       </View>
@@ -275,14 +281,17 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             paddingHorizontal: 24,
           }}
         >
-          <View>
+          <View style={{ flex: 1 }}>
             <Text
               style={[
                 { color: theme.text.primary, ...theme.fontConfig.bold },
-                cartType === 'mini'
-                  ? { fontSize: 16, lineHeight: 21 }
-                  : { fontSize: 20, lineHeight: 27 },
+                cartType === 'mini' ? { lineHeight: 21 } : { lineHeight: 27 },
               ]}
+              nativeID={
+                cartType === 'mini'
+                  ? 'cart-order-title-heading-mini-text'
+                  : 'cart-order-title-heading-extended-text'
+              }
             >
               {!isNullOrUndefined(item?.number)
                 ? `PO #${item?.number}`
@@ -295,8 +304,9 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                     color: theme.disabledButton.text,
                     ...theme.fontConfig.regular,
                   },
-                  { fontSize: 14, lineHeight: 20 },
+                  { lineHeight: 20 },
                 ]}
+                nativeID="cart-order-title-date-text"
               >
                 {`Created on ${moment(item?.uploadedDate).format(
                   cartType === 'mini' ? 'DD/MM/YYYY' : 'DD/MM/YYYY, hh:mm A'
@@ -319,10 +329,16 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             </View>
             {cartType === 'mini' && getTags()}
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              flex: 1,
+              justifyContent: 'flex-end',
+            }}
+          >
             <View
               style={{
-                marginHorizontal: 6,
                 minWidth: cartType === 'mini' ? 80 : 111,
               }}
             >
@@ -334,8 +350,12 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                   ).length ?? 0
                 }/${item?.skuCount ?? 0}`}
                 textColor={colors.steelBlue.color}
-                valueFontSize={fontSize}
                 headingFont={font}
+                valueTextId={
+                  cartType === 'mini'
+                    ? 'cart-order-title-info-mini-text'
+                    : 'cart-order-title-info-extended-text'
+                }
               />
             </View>
             <View
@@ -354,19 +374,31 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                       )
                     : '-'
                 }
-                valueFontSize={fontSize}
                 headingFont={font}
+                valueTextId={
+                  cartType === 'mini'
+                    ? 'cart-order-title-info-mini-text'
+                    : 'cart-order-title-info-extended-text'
+                }
               />
             </View>
-            {deletePopup()}
-            {renderArrow(
-              id,
-              _.isUndefined(item.lines) ||
-                _.isEmpty(item.lines) ||
-                !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
-                  item.status
-                )
-            )}
+            <View
+              style={{
+                marginHorizontal: 10,
+              }}
+            >
+              {deletePopup()}
+            </View>
+            <View>
+              {renderArrow(
+                id,
+                _.isUndefined(item.lines) ||
+                  _.isEmpty(item.lines) ||
+                  !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
+                    item.status
+                  )
+              )}
+            </View>
           </View>
         </View>
       </View>
