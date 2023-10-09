@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Text, View, TouchableOpacity, Image, Linking } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -48,16 +48,18 @@ export default (props) => {
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
 
+
   const pickImage = async () => {
     const media = await pickImagesWeb();
     if (setContentType) {
       setContentType(`${media[0]?.mime}`);
     }
+    await handleDeleteProfile()
     setImages(media);
     onUpload(media);
   };
 
-  React.useEffect(() => {
+  const fetchProfile = () => {
     getProfile({
       sequenceNo: '1',
       subType: 'passport_photo',
@@ -65,6 +67,10 @@ export default (props) => {
       workspaceId,
       documentType: 'customer',
     });
+  }
+
+  React.useEffect(() => {
+    fetchProfile()
   }, []);
 
   const onUploadProgress = (e: any) => {
@@ -83,8 +89,20 @@ export default (props) => {
 
   const handleDeleteProfile = () => {
     if (deleteProfileResponse?.data?.length > 0) {
-      deleteProfileResponse?.data?.forEach((x) => {
-        RemoveFromS3(x?.url);
+      deleteProfileResponse?.data?.forEach(async (x) => {
+        try {
+         const res = await RemoveFromS3(x?.url);
+         setTimeout(() => {
+          if (res) {
+            fetchProfile()
+            setImages([])
+           }
+         },1000)
+        } catch (e) {
+          setImages([])
+          console.log('error', e)
+        }
+        
       });
     }
     setOpenWarningModal(false);
@@ -96,7 +114,8 @@ export default (props) => {
     </Text>
   );
 
-  const renderAlterPopup = (icon) => (
+  const renderAlterPopup = (icon) => {
+    return (
     <CustomPopUp
       popupRef={deleteRef}
       icon={icon}
@@ -123,44 +142,6 @@ export default (props) => {
             },
           ]}
         >
-          {profileResponse?.data?.length > 0 && (
-            <TouchableOpacity
-              style={[
-                styles.subContainer,
-                {
-                  backgroundColor:
-                    actionType === ActionType.DELETE
-                      ? theme.enableEdit
-                        ? theme.input.label
-                        : '#4481B41A'
-                      : 'transparent',
-                },
-              ]}
-              onPress={async () => {
-                setWarningMessage('Are you sure, want to delete profile');
-                setActionType(ActionType.DELETE);
-                await onDelete();
-                setProfileModal(false);
-                setOpenWarningModal(true);
-              }}
-            >
-              <Text
-                style={{
-                  color:
-                    actionType === ActionType.DELETE
-                      ? theme.enableEdit
-                        ? '#fff'
-                        : '#4481B4'
-                      : theme.enableEdit
-                      ? theme.input.label
-                      : '#1D1D22',
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-              >
-                Delete Profile
-              </Text>
-            </TouchableOpacity>
-          )}
           <TouchableOpacity
             style={[
               styles.subContainer,
@@ -177,7 +158,7 @@ export default (props) => {
               setActionType(ActionType.UPDATE);
               if (profileResponse?.data?.length > 0) {
                 setOpenWarningModal(true);
-                setWarningMessage('Are you sure, want to change profile');
+                setWarningMessage('Are you sure, want to Re Upload');
               } else {
                 pickImage();
               }
@@ -200,13 +181,52 @@ export default (props) => {
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              Update Profile
+              {profileResponse?.data?.length > 0 ? 'Re Upload' : 'Upload Profile Photo'}
             </Text>
           </TouchableOpacity>
+          {profileResponse?.data?.length > 0 && (
+            <TouchableOpacity
+              style={[
+                styles.subContainer,
+                {
+                  backgroundColor:
+                    actionType === ActionType.DELETE
+                      ? theme.enableEdit
+                        ? theme.input.label
+                        : '#4481B41A'
+                      : 'transparent',
+                },
+              ]}
+              onPress={async () => {
+                setWarningMessage('Are you sure, want to remove profile');
+                await onDelete();
+                setActionType(ActionType.DELETE);
+                setProfileModal(false);
+                setOpenWarningModal(true);
+              }}
+            >
+              <Text
+                style={{
+                  color:
+                    actionType === ActionType.DELETE
+                      ? theme.enableEdit
+                        ? '#fff'
+                        : '#4481B4'
+                      : theme.enableEdit
+                      ? theme.input.label
+                      : '#1D1D22',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+              >
+                Remove
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       }
     />
-  );
+  )
+};
 
   const onUpload = async (media) => {
     const response = await upload({
@@ -229,7 +249,13 @@ export default (props) => {
       uri: media[0]?.path,
       type: media[0]?.mime,
     };
-    await UploadToS3(presignedUrl, { ...mediaItem }, onUploadProgress);
+    try {
+      await UploadToS3(presignedUrl, { ...mediaItem }, onUploadProgress);
+      fetchProfile()
+    } catch(e) {
+      console.log('error', e)
+    }
+
     setOpenWarningModal(false);
   };
 
@@ -262,13 +288,14 @@ export default (props) => {
         ) : (
           <View>
             {(
-              profileResponse?.data
+              profileResponse?.data?.length > 0
                 ? profileResponse?.data[0]?.url.length > 0
                 : false
             ) ? (
               <View
                 style={[isWeb() ? styles.imageStyle : styles.imageMobileStyle]}
               >
+
                 <Image
                   style={[
                     styles.imageView,
@@ -343,12 +370,12 @@ export default (props) => {
         warningText={actionType === ActionType.UPDATE ? '' : undefined}
         warningMessage={renderWarningMessage}
         buttonText={
-          actionType === ActionType.DELETE ? 'delete' : 'change profile'
+          actionType === ActionType.DELETE ? 'Remove' : 'Re Upload'
         }
         onClose={() => setOpenWarningModal(false)}
         deleteHandler={() => {
-          handleDeleteProfile();
-          actionType !== ActionType.DELETE && pickImage();
+          actionType === ActionType.DELETE ? handleDeleteProfile() : pickImage()
+
         }}
       />
     </View>

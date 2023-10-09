@@ -185,7 +185,6 @@ export const OrdersCart: React.FC = () => {
           cartType === 'mini' ? (
             <Text
               style={{
-                fontSize: 16,
                 color: theme.text.primary,
                 ...theme.fontConfig.bold,
                 marginBottom: 3,
@@ -200,7 +199,6 @@ export const OrdersCart: React.FC = () => {
               icon={
                 <p
                   style={{
-                    fontSize: 16,
                     color: theme.text.primary,
                     fontFamily: theme.fontConfig.regular.fontFamily,
                     padding: 0,
@@ -218,7 +216,6 @@ export const OrdersCart: React.FC = () => {
                 <span
                   style={{
                     color: colors.white.color,
-                    fontSize: 16,
                     ...theme.fontConfig.regular,
                   }}
                 >

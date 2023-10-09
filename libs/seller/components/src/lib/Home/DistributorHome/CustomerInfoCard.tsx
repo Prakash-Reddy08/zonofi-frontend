@@ -35,6 +35,8 @@ export const CustomerInfoCard: React.FC = () => {
     formattedDatetime = moment(lastLoginTime).format('DD MMM YY, hh:mm A');
   }
 
+  
+
   return (
     <View
       style={[

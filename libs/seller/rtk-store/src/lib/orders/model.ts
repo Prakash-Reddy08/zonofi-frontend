@@ -706,6 +706,7 @@ export interface ListOrderRequest {
     includeCFA?: boolean;
     includeDivision?: boolean;
     includeStatus?: boolean;
+    skip?: boolean;
   };
   dispatchFilters?: boolean;
 }
@@ -1037,7 +1038,7 @@ export interface POLineData {
   CFAId: string;
   modeOfOrder: string;
   schemeType: string;
-  discountedUnitPrice: number,
+  discountedUnitPrice: number;
   taxCategory?: string;
   errorMessage?: string;
 }
@@ -1198,8 +1199,10 @@ export interface ManualProductMappingResponse {
 
 export interface MappingResponseRecord {
   distributorErpSku: string;
+  principalErpSku: string;
   distributorProductName: string;
   productVariantId: number;
+  unitQuantity: number;
   isMapped: boolean;
   mappedBy: string;
   manualMappingSync: boolean;
@@ -1302,10 +1305,9 @@ export interface MappingData {
   productTitle?: string;
   dtProductTitle?: string;
   orderedQty?: string;
-  moq?: string,
-  offer_free?: string,
-  status?: string,
-
+  moq?: string;
+  offer_free?: string;
+  status?: string;
 }
 
 export interface DeletePoFileRequest {
@@ -1346,7 +1348,7 @@ export interface CartPOFileDisplayData {
 
 export interface DownloadOrderInvoiceRequest {
   invoiceIds: string[];
-  includePayment?:boolean;
+  includePayment?: boolean;
   downloadType: string;
   downloadFormat: string;
   startDate: string;

@@ -96,47 +96,6 @@ export const AppHeader = ({ selectedSidebarKey }) => {
       <View style={[styles.flexRow, styles.gap10, { alignItems: 'center' }]}>
         <HelpMenu />
         <FeedsButton />
-        {loggedInUserType === 'principal' && (
-          <Popup
-            trigger={
-              <Icon
-                type={'entypo'}
-                name={'dots-three-vertical'}
-                color={'#9295A5'}
-                size={24}
-              />
-            }
-            on={['click']}
-            position={['bottom center', 'top center']}
-            closeOnDocumentClick
-            arrowStyle={{ color: theme.highlight.secondary }}
-            closeOnEscape
-          >
-            <View
-              style={{
-                backgroundColor: theme.highlight.secondary,
-                paddingHorizontal: 20,
-              }}
-            >
-              <TouchableOpacity
-                onPress={() => {
-                  navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS);
-                  ref.current && ref?.current?.close();
-                }}
-              >
-                <Text
-                  style={{
-                    color: theme.text.primary,
-                    fontSize: 14,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  }}
-                >
-                  Settings
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </Popup>
-        )}
         <LogoutMenu />
       </View>
     );

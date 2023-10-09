@@ -2,9 +2,7 @@ import { SVGS } from '@zonofi/seller-components';
 import {
   ALL_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
-  CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  getZonoMoneyRoute,
   PERMISSIONS_LIST,
   SHARED_SVGS,
 } from '@zonofi/shared';
@@ -81,7 +79,7 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
   {
     displayText: 'Config Settings',
     permissions: [],
-    icon:  SHARED_SVGS.sidebarConfigSettingsIcon,
+    icon: SHARED_SVGS.sidebarConfigSettingsIcon,
     path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
   },
 ];
@@ -90,19 +88,26 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
   sales: mapValueForPrinipalsAndHome,
   home: mapValueForPrinipalsAndHome,
   principals: [],
-  reports: [  {
-    displayText: 'OTIP',
-    permissions: [],
-    icon: SVGS.OtipIcon,
-    path: ALL_ROUTES.REPORTS_PAGE.path,
-  }, 
-  {
-    displayText: 'Stock & Sales',
-    permissions: [],
-    icon: SVGS.StocksIcon,
-    path: '',
-  }
-],
+  reports: [
+    {
+      displayText: 'Dashboard',
+      permissions: [],
+      icon: SVGS.Dashboard,
+      path: ALL_ROUTES.REPORTS_PAGE.path,
+    },
+    {
+      displayText: 'OTIF',
+      permissions: [],
+      icon: SVGS.OtipIcon,
+      path: '',
+    },
+    {
+      displayText: 'Stock & Sales',
+      permissions: [],
+      icon: SVGS.StocksIcon,
+      path: '',
+    },
+  ],
   settings: [
     {
       displayText: 'Account',

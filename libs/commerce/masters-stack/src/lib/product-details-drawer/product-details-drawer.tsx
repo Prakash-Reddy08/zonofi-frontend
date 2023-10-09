@@ -293,8 +293,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                   backgroundColor: theme.drawer.header,
                   flexDirection: 'row',
                   justifyContent: 'space-between',
-                  paddingHorizontal: 20,
-                  paddingTop: 10,
+                  padding: 20,
                 },
               ]}
             >

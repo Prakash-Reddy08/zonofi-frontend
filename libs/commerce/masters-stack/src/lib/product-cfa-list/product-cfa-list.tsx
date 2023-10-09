@@ -94,7 +94,6 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
         <>
           <View
             style={{
-              width: wp(33),
               borderWidth: 1,
               height: 35,
               borderColor: '#5281B080',
@@ -103,6 +102,8 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               paddingHorizontal: 10,
               marginBottom: 14,
               alignItems: 'center',
+              marginHorizontal: 20,
+              marginVertical: 15,
             }}
           >
             <Icon
