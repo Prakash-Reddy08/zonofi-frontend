@@ -613,7 +613,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         <FindAndMapProduct
           onSelect={() => setActiveMappingRowData(currentRowData)}
           mappingData={currentRowData}
-          setSelectedProduct={setSelectedProduct}
           onMappingSuccess={onMappingSuccess}
           mappedResponse={mappedResponse}
         />
