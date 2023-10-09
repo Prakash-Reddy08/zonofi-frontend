@@ -141,6 +141,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
           ],
         },
       });
+
       setSelectedProduct(currentSelectedProduct);
     }
     onCancel && onCancel();
@@ -184,10 +185,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   ]);
 
   useEffect(() => {
-    if (
-      manualMappingResponse.isSuccess &&
-      (!fromCart || addToCartResponse.isSuccess)
-    ) {
+    if (manualMappingResponse.isSuccess && !fromCart) {
       if (manualMappingResponse?.data?.statusCode === 200) {
         manualMappingResponse?.data?.records.forEach((e) => {
           if (e.status === 'MAPPED') {
