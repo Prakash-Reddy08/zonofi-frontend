@@ -79,7 +79,9 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
   );
   const widthAndHeightValue = isHome ? 40 : 32;
   return (
-    <span style={{ padding: isHome ? 0 : 8 }}>
+    <span
+    // style={{ padding: isHome ? 0 : 8 }}
+    >
       <HoverablePopUp
         icon={(highlight) =>
           !_.isEmpty(profileResponse?.data) ? (
@@ -94,8 +96,10 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
                 {
                   width: widthAndHeightValue,
                   height: widthAndHeightValue,
+                  padding: isHome ? 0 : 8,
                   borderWidth: 0,
                   borderRadius: 8,
+                  marginHorizontal: isHome ? 0 : 8,
                 },
               ]}
             />
@@ -104,8 +108,8 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
               style={[
                 showBorder && styles.icon,
                 {
-                  width: widthAndHeightValue,
-                  height: widthAndHeightValue,
+                  width: 40,
+                  height: 40,
                   backgroundColor: highlight
                     ? theme.filterButton.selected.backgroundColor
                     : theme.primary,
@@ -113,7 +117,10 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
                     ? theme.filterButton.selected.borderColor
                     : theme.horizontalLine.primary,
                   borderRadius: 8,
-                  padding: 4,
+                  alignItems: 'center',
+                  display: 'flex',
+                  paddingTop: 4,
+                  // padding: isHome ? 0 : 8,
                 },
               ]}
             >
