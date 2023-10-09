@@ -39,7 +39,6 @@ export interface FindAndMapProductProps {
     val: MappingResponseRecord,
     product: ProductVariants
   ) => void;
-  setSelectedProduct?: (val?: ProductVariants) => void;
   fromCart?: boolean;
   mappedResponse?: MappingData[];
   lines?: POLineData[];
@@ -50,7 +49,6 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   onCancel,
   mappingData,
   onMappingSuccess,
-  // setSelectedProduct,
   fromCart = false,
   mappedResponse,
   lines,
