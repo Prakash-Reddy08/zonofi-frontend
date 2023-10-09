@@ -108,10 +108,10 @@ const AppNavigator: React.FC = () => {
             );
           }
         } else {
-          navigate(ALL_ROUTES.HOME_PAGE.path);
+          // navigate(ALL_ROUTES.HOME_PAGE.path);
         }
       } else {
-        navigate(ALL_ROUTES.HOME_PAGE.path);
+        // navigate(ALL_ROUTES.HOME_PAGE.path);
       }
     }
   }
@@ -237,18 +237,18 @@ const AppNavigator: React.FC = () => {
               <BaseLayout header={true} component={<OrdersAppWebView />} />
             }
           />
-          {/* <Route
-            path={ALL_ROUTES.INVOICES_LIST.path}
+          <Route
+            path={ALL_ROUTES.INVOICE_LIST.path}
             element={
               <BaseLayout header={true} component={<SalesInvoicesLayout />} />
             }
-          /> */}
-          {/* <Route
-            path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
+          />
+          <Route
+            path={ALL_ROUTES.INVOICE_LIST_COMMERCE.path}
             element={
               <BaseLayout header={true} component={<SalesInvoicesLayout />} />
             }
-          /> */}
+          />
           {/* <Route
             path={ALL_ROUTES.INVOICES_LIST_CFA}
             element={
