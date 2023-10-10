@@ -53,14 +53,36 @@ const AppNavigator: React.FC = () => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
-  const CommerceWebApp = lazy(() => import('../../screens').then(({ CommerceWebApp }) => ({ default: CommerceWebApp })));
-  const CommunicationWebAppScreen = lazy(() => import('../../screens').then(({ CommunicationWebAppScreen }) => ({ default: CommunicationWebAppScreen })));
-  const LoginLayout = lazy(() => import('../../screens').then(({ LoginLayout }) => ({ default: LoginLayout })));
-  const ClaimsAppWebView = lazy(() => import('../../screens').then(({ ClaimsAppWebView }) => ({ default: ClaimsAppWebView })));
-  const OrdersAppWebView = lazy(() => import('../../screens').then(({ OrdersAppWebView }) => ({ default: OrdersAppWebView })));
-  const ChequeBookPartyListLayout = lazy(() => import('../../screens').then(({ ChequeBookPartyListLayout }) => ({ default: ChequeBookPartyListLayout })));
-
-
+  const CommerceWebApp = lazy(() =>
+    import('../../screens').then(({ CommerceWebApp }) => ({
+      default: CommerceWebApp,
+    }))
+  );
+  const CommunicationWebAppScreen = lazy(() =>
+    import('../../screens').then(({ CommunicationWebAppScreen }) => ({
+      default: CommunicationWebAppScreen,
+    }))
+  );
+  const LoginLayout = lazy(() =>
+    import('../../screens').then(({ LoginLayout }) => ({
+      default: LoginLayout,
+    }))
+  );
+  const ClaimsAppWebView = lazy(() =>
+    import('../../screens').then(({ ClaimsAppWebView }) => ({
+      default: ClaimsAppWebView,
+    }))
+  );
+  const OrdersAppWebView = lazy(() =>
+    import('../../screens').then(({ OrdersAppWebView }) => ({
+      default: OrdersAppWebView,
+    }))
+  );
+  const ChequeBookPartyListLayout = lazy(() =>
+    import('../../screens').then(({ ChequeBookPartyListLayout }) => ({
+      default: ChequeBookPartyListLayout,
+    }))
+  );
 
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
@@ -246,7 +268,6 @@ const AppNavigator: React.FC = () => {
               <BaseLayout header={true} component={<OrdersAppWebView />} />
             }
           />
-
         </Routes>
       )}
       <OrdersCart />
