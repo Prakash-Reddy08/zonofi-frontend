@@ -7,6 +7,7 @@ import { AllReturnTypes, CategoryEnum } from '../types';
 import { colors } from '../styles';
 
 interface ReturnLineDetailsProps {
+  isMapped?: boolean;
   pts?: number;
   quantity?: number;
   expiryDate?: string;
@@ -16,6 +17,7 @@ interface ReturnLineDetailsProps {
 }
 
 export const ReturnLineDetails: React.FC<ReturnLineDetailsProps> = ({
+  isMapped,
   pts,
   quantity,
   expiryDate,
@@ -24,23 +26,23 @@ export const ReturnLineDetails: React.FC<ReturnLineDetailsProps> = ({
   invoiceNumber,
 }) => {
   const detailsLine1 = [
-    { header: Strings.PTS, value: getFormattedAmount(pts) },
+    { header: Strings.PTS, value: getFormattedAmount(isMapped ? pts : 0) },
     { header: Strings.RETURN_QTY, value: quantity.toString() },
     {
       header: Strings.EXPIRY_DATE,
-      value: moment(expiryDate).format('DD/MM/YYYY'),
+      value: isMapped ? moment(expiryDate).format('DD/MM/YYYY') : '-',
     },
   ];
   const detailsLine2 = [
     {
       header: Strings.CATEGORY,
-      value: category
+      value: isMapped
         ? Object.entries(CategoryEnum)
             .find((x) => x[1] === category)[0]
             .replace(/([a-z])([A-Z])/g, '$1 $2')
         : '-',
       valueColor:
-        category === CategoryEnum.Expired
+        isMapped && category === CategoryEnum.Expired
           ? colors['lightTheme'].cherryRed
           : colors['lightTheme'].textSecondary,
     },

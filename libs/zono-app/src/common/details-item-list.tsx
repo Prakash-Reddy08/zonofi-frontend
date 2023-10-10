@@ -30,7 +30,7 @@ export const DetailsItemList: React.FC<DetailsItemListProps> = ({
                 globalStyles.poppinBold10,
                 globalStyles.pH8,
                 {
-                  color: valueColor,
+                  color: headerColor,
                 },
               ]}
             >

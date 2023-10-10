@@ -10,8 +10,10 @@ import {
   SearchModal,
   Strings,
   colors,
+  getSelectedFilterIds,
   downloadCSVFile,
   globalStyles,
+  useGetFilteredData,
   useGetSearchedData,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -137,6 +139,44 @@ export const ReturnDetailsScreen: React.FC<
 
   const { searchedData } = useGetSearchedData(initialSearchData, searchKey);
 
+  const selectedFilters = {
+    category: getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.batchCategory
+    ),
+    returnType: getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.returnType
+    ),
+    lineStatus: getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.returnLineStatus
+    ),
+  };
+
+  const isFilterApplied = Object.values(selectedFilters).some(
+    (filterIds) => filterIds?.length !== 0
+  );
+
+  const mappedLines = response?.data?.lines?.filter(
+    (line) => !_.isEmpty(line?.batchId)
+  );
+
+  const { filteredData } = useGetFilteredData(mappedLines, [
+    {
+      key: 'category',
+      value: selectedFilters?.category,
+    },
+    {
+      key: 'returnType',
+      value: selectedFilters?.returnType,
+    },
+    {
+      key: 'status',
+      value: selectedFilters?.lineStatus,
+    },
+  ]);
+
   const downloadReturnSummary = () => {
     downloadSummary({
       principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
@@ -215,9 +255,11 @@ export const ReturnDetailsScreen: React.FC<
           </View>
         </View>
         <Divider style={[globalStyles.divider]} />
-        {response?.data?.lines?.map((item) => (
-          <ReturnBatchItem item={item} />
-        ))}
+        {(isFilterApplied ? filteredData : response?.data?.lines)?.map(
+          (item) => (
+            <ReturnBatchItem item={item} />
+          )
+        )}
       </View>
       <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}
