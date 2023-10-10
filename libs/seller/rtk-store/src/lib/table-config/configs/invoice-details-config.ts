@@ -3,7 +3,8 @@ import { ColumnConfig, InvoiceDetailsColumnKey } from '@zonofi/shared';
 export const invoiceDetailsConfig: Record<InvoiceDetailsColumnKey, ColumnConfig> = {
   skuCode: {
     name: 'SKU Code',
-    isHyperlink: true
+    isHyperlink: true,
+    isComponent: true,
   },
   productTitle: {
     name: 'Product Title',

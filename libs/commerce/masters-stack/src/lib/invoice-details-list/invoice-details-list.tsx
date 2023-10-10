@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import {
   ThemeContext,
   AllInclusiveTable,
@@ -9,31 +9,37 @@ import {
 } from '@zonofi/shared';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { InvoiceLine } from '@zonofi/seller-rtk-store';
+import { CustomerInviteResponse, InvoiceLine } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { InvoiceDetailsDrawer } from '../invoice-details-drawer/invoice-details-drawer';
 
 interface InvoiceDetailsListProps {
   invoiceLineData: InvoiceLine[];
+  invoiceId: string;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
-  handleNavigate: (id: string) => void;
-  handleDownload: (id: string) => void;
+  handleDownload: () => void;
+  paymentData: CustomerInviteResponse;
+  isDownloading?: boolean;
 }
 
 export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
   invoiceLineData,
+  invoiceId,
   columnConfig,
   setSortBy,
   sortDirection,
   setSortDirection,
-  handleNavigate,
   handleDownload,
+  paymentData,
+  isDownloading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [toast, setToast] = useState(false);
+  const [isOpenDrawer, setOpenDrawer] = useState(false);
 
   React.useEffect(() => {
     if (toast) {
@@ -57,7 +63,21 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
   const getRowCellDataMap = (invoiceLineData: InvoiceLine[]) => {
     return invoiceLineData.map((item: InvoiceLine) => {
       return {
-        skuCode: item?.skuCode ?? '-',
+        skuCode: (
+          <TouchableOpacity onPress={() => setOpenDrawer(true)}>
+            <Text
+              style={{
+                color: theme.enableEdit ? theme.text.primary : theme.secondary,
+                textDecorationLine: 'underline',
+                textDecorationColor: theme.secondary,
+                fontSize: 16,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {item?.skuCode ?? '-'}
+            </Text>
+          </TouchableOpacity>
+        ),
         productTitle: (
           <View style={{ flexDirection: 'column', alignItems: 'center' }}>
             <Text
@@ -118,7 +138,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
     sortDirection,
     setSortDirection,
     Z_SVGS.SortIcon,
-    handleNavigate
+    () => {}
   );
 
   return (
@@ -126,6 +146,14 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(invoiceLineData ?? []) ?? []}
+      />
+      <InvoiceDetailsDrawer
+        open={isOpenDrawer}
+        closeDrawer={() => setOpenDrawer(false)}
+        invoiceId={invoiceId}
+        paymentData={paymentData}
+        handleDownload={handleDownload}
+        isDownloading={isDownloading}
       />
     </View>
   );
