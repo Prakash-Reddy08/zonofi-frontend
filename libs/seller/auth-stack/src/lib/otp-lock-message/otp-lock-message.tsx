@@ -5,7 +5,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { colors, fontConfig } from '@zonofi/shared';
+import { Strings, colors, fontConfig } from '@zonofi/shared';
 import { View } from 'react-native';
 
 /* eslint-disable-next-line */
@@ -24,13 +24,12 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
   timeLeft = 0,
   uom = 'minutes',
 }) => {
-
-  const index = error.indexOf(timeLeft.toString());
   const reqTime = uom === 'minutes' ? timeLeft * 60 : timeLeft;
+ const errorMessageArr = error.split('\n');
   return (
-    <View style={{ flexDirection: 'row' }}>
+    <View>
       <Text style={styles.error}>
-        {error.slice(0, index)}
+       {Strings.LOCK_SCREEN_MESSAGE}{' '}
         <CountDown
           until={reqTime}
           digitStyle={styles.digitBackgroundStyle}
@@ -46,6 +45,7 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
         />
         {` minutes.`}
       </Text>
+      <Text style={styles.error}>{errorMessageArr?.[1] ?? ''}</Text>
     </View>
   );
 };
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     ...fontConfig.default.segoeBold,
     textAlign: 'center',
     lineHeight: 16,
-    paddingVertical: hp(1),
+    // paddingVertical: hp(1),
   },
 });
 
