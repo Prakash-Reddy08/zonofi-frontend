@@ -69,12 +69,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
+  
   const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('pts');
+
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
   const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
-
-  const [sortBy, setSortBy] = useState('pts');
 
   const [selectedIds, setSelectedIds] = useState<UploadOrderFileResponse[]>([]);
   const [selectedRows, setSelectedRows] = useState<UploadOrderFileResponse[]>(
@@ -229,7 +230,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   const addItemsToCart = () => {
-    const lines: any = [];
+    const lines: any = [];  
     checkedProducts?.forEach((element: any) => {
       if (element?.isMapped && element?.unitQuantity !== 0) {
         lines.push({
@@ -677,8 +678,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   useEffect(() => {
-    setFilteredData(sorter(sortBy, sortDirection, filteredData));
-  }, [sortDirection, sortBy]);
+    setFilteredData(sorter(sortBy, sortDirection, filteredData))
+  }, [sortDirection, sortBy])
 
   const columnsSet = useReactTableCell(
     columnConfig,
