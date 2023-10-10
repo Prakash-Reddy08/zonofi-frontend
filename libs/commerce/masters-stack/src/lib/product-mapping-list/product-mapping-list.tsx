@@ -122,7 +122,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     return list.map((item: MappingData) => {
       return {
         skuCode: {
-          title: item?.principalErpSku ?? '-',
+          title: item?.principalErpSku && item?.isMapped ? item?.principalErpSku : "",
           image: (
             <TouchableOpacity
               disabled={!item?.isMapped || !item?.unitQuantity}
@@ -156,11 +156,15 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           ),
           isHyperLink: true,
         },
-        productTitle: item?.principalProductName,
-        dtProductTitle: item?.distributorProductName,
-        pts: item.pts ? getFormattedAmount(Number(item.pts)) : '-',
-        currentStock: item.currentStock,
-        orderedQty: item.unitQuantity,
+        productTitle: item.principalProductName && item.isMapped ? item?.principalProductName : '-',
+        dtProductTitle: item?.distributorProductName ? item?.distributorProductName : "-",
+        pts: item?.isMapped
+        ? item?.pts !== 0
+          ? `\u20B9 ${item?.pts}`
+          : '-'
+        : '-',
+        currentStock: item?.isMapped ? (item?.currentStock !== 0 ? item?.currentStock : '-') : '-',
+        orderedQty: item.unitQuantity ? item.unitQuantity : "-",
         status: renderCellData(item),
       };
     });
