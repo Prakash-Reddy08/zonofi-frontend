@@ -10,56 +10,16 @@ import { Provider as ThemeProvider } from 'react-native-paper';
 import _ from 'lodash';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { store } from '@zonofi/seller-rtk-store';
-// import { PubNubProvider } from 'pubnub-react';
-// import PubNub from 'pubnub';
-// import messaging from '@react-native-firebase/messaging';
-// import { NativeModules } from 'react-native';
-// import {
-//   notificationForegroundEvent,
-//   notificationAppOpenedListener,
-//   displayNotifications,
-// } from '@zonofi/seller-utilities';
-
-// const pubNubClient = new PubNub({
-//   publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
-//   subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
-//   secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
-//   uuid: _.uniqueId(),
-// });
+import { SplashScreen } from './SplashScreen';
 
 const App = () => {
-  // //SUBSCRIBE TO FIREBASE
-  // React.useEffect(() => {
-  //   NativeModules.InAppUpdate.checkUpdate();
-  //   const unsubscribe = messaging().onMessage(displayNotifications);
-  //   return () => {
-  //     unsubscribe();
-  //   };
-  // }, []);
-
-  // //FOREGROUND EVENT
-  // //WHEN APP OPEN ->
-  // React.useEffect(() => {
-  //   const unsubscribe = notificationForegroundEvent();
-  //   return () => {
-  //     unsubscribe();
-  //   };
-  // }, []);
-
-  // React.useEffect(() => {
-  //   messaging()
-  //     .getInitialNotification()
-  //     .then((remoteMessage) => {
-  //       notificationAppOpenedListener(remoteMessage);
-  //     });
-  // }, []);
-
   return (
     <Provider store={store}>
       {/* <PersistGate loading={null} persistor={persistor}> */}
       <GestureHandlerRootView style={{ flex: 1 }}>
         <ThemeProvider>
           {/* <PubNubProvider client={pubNubClient}> */}
+          <SplashScreen />
           <RootNavigator />
 
           {/* </PubNubProvider> */}

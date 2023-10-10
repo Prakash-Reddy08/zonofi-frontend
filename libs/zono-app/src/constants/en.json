@@ -262,6 +262,7 @@
   "MY_ACC": "MyAccount",
   "HELP": "Help",
   "RAISE_TICKET": "RaiseTicket",
+  "LOGOUT": "LogOut",
   "GET_REC_PRODUCTS": "Get Recommended Products",
   "X_MULT": "x Multiplier",
   "SEL_CFA": "Select CFA",
