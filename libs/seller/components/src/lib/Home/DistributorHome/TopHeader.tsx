@@ -12,6 +12,7 @@ import {
   getUserData,
   updateHomePageLastRefreshedDateTime,
   useAppSelector,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { FeedDrawer } from '../../Feeds/FeedDrawer';
 import moment from 'moment';
@@ -29,6 +30,7 @@ interface Props {
 export const TopHeader: React.FC<Props> = ({ scrollPosition }) => {
   const { theme } = useContext(ThemeContext);
   const userData = useAppSelector(getUserData);
+  const workspaceDetails = useAppSelector(getWorkspace);
   const [isOpen, setIsOpen] = useState(false);
   const onOpenFeed = () => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
@@ -109,7 +111,7 @@ export const TopHeader: React.FC<Props> = ({ scrollPosition }) => {
             }}
           >
             {`${scrollValue === 0 ? `Hello, ` : ''}${_.startCase(
-              _.camelCase(userData?.firstName)
+              _.camelCase(workspaceDetails?.spaceName)
             )}`}
           </Animated.Text>
           {scrollValue === 0 && (

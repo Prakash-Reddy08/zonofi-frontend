@@ -101,7 +101,9 @@ export const PrincipalCard = (props: principalCardProps) => {
       case 'Orders':
         navigate &&
           navigate(
-            CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(principalName)
+            connectedPod.pod === 'pharmConnect'
+              ? CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(principalName)
+              : ALL_ROUTES.ORDER_LIST.method(principalName)
           );
         break;
       case 'Schemes':
@@ -124,7 +126,7 @@ export const PrincipalCard = (props: principalCardProps) => {
           );
         break;
       case 'Claims':
-        // linkTo('/admin/principal/claims');
+        navigate && navigate(ALL_ROUTES.CLAIMS_LIST.method(principalName));
         break;
       case 'Returns':
         navigate &&
@@ -134,7 +136,11 @@ export const PrincipalCard = (props: principalCardProps) => {
         break;
       case 'Invoices':
         navigate &&
-          navigate(ALL_ROUTES.INVOICES_LIST_COMMERCE.method(principalName));
+        navigate(
+          connectedPod.pod === 'pharmConnect'
+            ? ALL_ROUTES.INVOICES_LIST_COMMERCE.method(principalName)
+            : ALL_ROUTES.INVOICE_LIST_COMMERCE.method(principalName)
+        );
         break;
       default:
         break;

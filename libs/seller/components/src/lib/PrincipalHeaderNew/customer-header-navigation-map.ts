@@ -29,7 +29,10 @@ export const customerHeaderNavigationMap = (connectedPOD) => [
   },
   {
     text: 'Invoices',
-    navigationProps: ALL_ROUTES.INVOICES_LIST_COMMERCE,
+    navigationProps:
+      connectedPOD === 'pharmConnect'
+        ? ALL_ROUTES.INVOICES_LIST_COMMERCE
+        : ALL_ROUTES.INVOICE_LIST_COMMERCE,
   },
   // {
   //   text: 'Cheque Book',
