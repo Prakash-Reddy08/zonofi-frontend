@@ -173,6 +173,13 @@ export enum ClaimStatus {
   IN_REVIEW = 'InReview',
 }
 
+export enum InvoiceStatusEnum {
+  PAYMENT_PENDING = 'P',
+  CANCELLED = 'C',
+  PAID = 'PD',
+  PARTIALLY_PAID = 'PP',
+}
+
 export enum ErrorVariants {
   DANGER = 'DANGER',
   SUCCESS = 'SUCCESS',

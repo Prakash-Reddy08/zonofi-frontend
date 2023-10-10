@@ -19,5 +19,6 @@ export * from './use-events-pagination';
 export * from './get-typed-arg';
 export * from './usePagination';
 export * from './get-logged-in-user-type';
+export * from './get-invoice-status';
 export * from './use-get-filtered-data';
 export * from './use-pager-scroll-handler';

@@ -45,6 +45,9 @@ export interface Invoice {
   locationId?: string;
   payments: InvPayment[];
   paymentDate?: string;
+  distributorCode: string;
+  refOrderNumber: string[];
+  erpOrderNmber: string;
 }
 
 export interface CustomersEntity {
@@ -272,7 +275,6 @@ export interface Customer {
   totalInvoices: number;
   customerCode: string;
 }
-
 
 export interface DueInvoice {
   id: string;

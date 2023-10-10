@@ -5,12 +5,13 @@ import React, { useEffect } from 'react';
 import { LatestInvoiceCard } from './latest-invoice-card';
 import { LatestReturnCard } from './latest-return-card';
 import { ScrollCarousel } from '../common';
-import { ACTUAL_WIDTH } from '../constants';
+import { ACTUAL_WIDTH, SortDirection } from '../constants';
 import { LatestOrderCard } from './latest-order-card';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,
   useGetReturnsMutation,
+  useLazyGetInvoiceListQuery,
   useLazyGetLatestOrderQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -39,6 +40,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
     useLazyGetLatestOrderQuery();
   const [fetchLatestReturn, fetchLatestReturnResponse] =
     useGetReturnsMutation();
+  const [fetchInvoice, invoiceResponse] = useLazyGetInvoiceListQuery();
 
   const cfaView = loggedInUserType === 'cfa';
   const x = useSharedValue(0);
@@ -86,6 +88,20 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       body: body,
       workSpaceId: selectedPrincipal.principalWorkspaceId,
     });
+    fetchInvoice({
+      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      inviteId: selectedPrincipal?.inviteId,
+      pageNo: 1,
+      pageSize: 1,
+      sortBy: 'invoiceDate',
+      sortDirection: SortDirection.DESCENDING,
+      startDate: `${moment(dateSelectionRange?.startDate?.toString()).format(
+        'YYYY-MM-DD'
+      )} 00:00:00`,
+      endDate: `${moment(dateSelectionRange?.endDate?.toString()).format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
+    });
   }, [selectedPrincipal]);
 
   return (
@@ -122,8 +138,12 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
               fetchLatestReturnResponse?.data?.returnOrders[0]
             }
             onLatestPress={navigateToReturns}
+            isLoading={fetchLatestReturnResponse?.isLoading}
           />
-          <LatestInvoiceCard />
+          <LatestInvoiceCard
+            invoiceItem={invoiceResponse?.data?.invoices[0]}
+            isLoading={invoiceResponse?.isFetching}
+          />
         </View>
 
         <View

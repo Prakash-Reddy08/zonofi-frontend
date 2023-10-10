@@ -1,20 +1,14 @@
-import React, { useEffect } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import React from 'react';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { HeaderWithSub } from './header-with-sub';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import moment from 'moment';
-import {
-  ReturnOrder,
-  getSelectedPrincipalAccount,
-  useAppSelector,
-  useDownloadReturnOrderMutation,
-} from '@zonofi/seller-rtk-store';
+import { ReturnOrder } from '@zonofi/seller-rtk-store';
 import {
   FileTypeEnum,
-  downloadCSVFile,
   getFormattedAmount,
   getImportSource,
   getReturnStatus,
@@ -28,6 +22,7 @@ interface LatestReturnCardProps {
   item?: ReturnOrder;
   onPress?: (id: number) => void;
   onLatestPress?: () => void;
+  isLoading?: boolean;
   onDownloadPress?: () => void;
 }
 
@@ -38,13 +33,28 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
   item,
   onPress,
   onLatestPress,
+  isLoading,
   onDownloadPress,
 }) => {
   const importSource = getImportSource(item?.importSource, FileTypeEnum.RETURN);
   const showDownload =
     !_.isEmpty(item?.refOrderNumber) && item?.lines?.length !== 0;
 
-  return (
+  return isLoading ? (
+    <View
+      style={[
+        globalStyles.pH12,
+        globalStyles.pV16,
+        globalStyles.mV12,
+        globalStyles.borderRd8,
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+        },
+      ]}
+    >
+      <ActivityIndicator />
+    </View>
+  ) : (
     <ThreeVerticalSectionsCard
       onPress={() => {
         !_.isUndefined(onPress) && onPress(item?.id);
