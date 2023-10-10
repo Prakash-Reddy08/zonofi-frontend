@@ -33,7 +33,7 @@ import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
 import './useReactTable.css';
 
 export const useReactTableCell = (
-  columnConfig: Record<ColumnKey, ColumnConfig>,
+  columnConfig: Record<ColumnKey, ColumnConfig> | undefined,
   setSortBy: (value: string) => void,
   sortDirection: string,
   setSortDirection: (value: string) => void,
