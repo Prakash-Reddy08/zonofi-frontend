@@ -30,6 +30,7 @@ import {
 const zonoMoneyRoutes = [
   {
     value: [
+      
       ALL_ROUTES.DAYBOOK_BASE_ROUTE.path,
       ALL_ROUTES.DAYBOOK_DETAILS.path,
     ],

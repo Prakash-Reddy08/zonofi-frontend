@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { useReduxDevToolsExtension } from '@react-navigation/devtools';
 import {
   NavigationService,
+  useGetConnectedPOD,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 
@@ -19,6 +20,8 @@ function Routes() {
   const workspaceData = useAppSelector(getWorkspace);
   const navigatorRef = React.useRef();
   const loggedInUserType = useGetLoggedInUserType();
+  const connectedPOD = useGetConnectedPOD();
+  
 
   useReduxDevToolsExtension(navigatorRef);
 
@@ -51,7 +54,7 @@ function Routes() {
 
   console.log(loggedInUserType, 'I am the logged in user type');
 
-  return <AppNavigator />;
+  return connectedPOD.pod === 'pharmConnect' ? <AppNavigator /> : <AppNavigatorOld />;
 }
 
 export default Routes;
