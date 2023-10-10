@@ -30,6 +30,7 @@ export const usePagination = () => {
         } else {
           const updated = {
             ...config,
+            loading: false,
             paginatedLoading: false,
             noMoreData: true,
           };

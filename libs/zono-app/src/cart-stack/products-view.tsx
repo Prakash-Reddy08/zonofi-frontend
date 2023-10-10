@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
 import { EmptyStateView, SearchView } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
 import { globalStyles } from '../styles';
@@ -8,8 +8,8 @@ import { SVGS } from '../assets';
 import {
   ProductVariants,
   RecentSearchTypes,
-  getAppliedFilters,
   getSearchKey,
+  getSortField,
   useAppSelector,
   useGetProductsList,
   useGetProductsListMutation,
@@ -19,21 +19,27 @@ import { usePagination } from '../helpers';
 
 interface ProductsViewProps {
   navigation: any;
-  sortField: any;
   searchView?: boolean;
 }
 
 export const ProductsView: React.FC<ProductsViewProps> = ({
   navigation,
-  sortField,
   searchView = false,
 }) => {
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const searchKey = useAppSelector(getSearchKey);
-  const appliedFilters = useAppSelector(getAppliedFilters);
-
+  const sortField = useAppSelector(getSortField);
   const { config, paginate, pageNo, nextPage, stopPagination, resetPageNo } =
     usePagination();
 
@@ -46,8 +52,14 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     resetPageNo: resetPageNo,
   });
 
+  useEffect(() => {
+    if (refreshing) {
+      resetPageNo();
+    }
+  }, [refreshing]);
+
   const handleEndReached = () => {
-    if (!_.isEmpty(fetchProductsResponse?.data) && searchKey === '') {
+    if (!_.isEmpty(fetchProductsResponse?.data?.products) && searchKey === '') {
       nextPage();
     }
   };
@@ -58,11 +70,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       !config.paginatedLoading &&
       fetchProductsResponse?.data
     ) {
-      if (
-        searchKey !== '' ||
-        pageNo === 1 ||
-        Object.keys(appliedFilters)?.length !== 0
-      ) {
+      if (searchKey !== '' || pageNo === 1) {
         setProductsList(productsData);
       } else {
         setProductsList((prevData) => [...prevData, ...productsData]);
@@ -98,12 +106,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     );
   }
 
-  return productsList?.length === 0 && !config.loading ? (
-    <EmptyStateView
-      icon={<SVGS.NoProduct />}
-      headerText={"Sorry! We coundn't find any product"}
-    />
-  ) : config.loading ? (
+  return config.loading ? (
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
     <FlatList
@@ -125,6 +128,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       onEndReachedThreshold={0.0001}
       ListFooterComponent={
         config.paginatedLoading && <ActivityIndicator size={'large'} />
+      }
+      ListEmptyComponent={() => (
+        <EmptyStateView
+          icon={<SVGS.NoProduct />}
+          headerText={"Sorry! We coundn't find any product"}
+        />
+      )}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     />
   );

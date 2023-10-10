@@ -1,4 +1,4 @@
-import { FlatList, TouchableOpacity, View } from 'react-native';
+import { FlatList, RefreshControl, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { CheckBox, EmptyStateView } from '../common';
 import React, { useMemo } from 'react';
@@ -15,6 +15,8 @@ interface EmailOrderViewProps {
   cartData: PoFile[];
   selectedPos: string[];
   setSelectedPos: (val: string[]) => void;
+  refreshing: boolean;
+  setRefreshing: (state: boolean) => void;
 }
 
 export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
@@ -22,7 +24,16 @@ export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
   onPressNavigation,
   selectedPos,
   setSelectedPos,
+  refreshing,
+  setRefreshing,
 }) => {
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
   const emailOrders = useMemo(() => {
     if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
       const emailData = cartData?.filter(
@@ -49,6 +60,9 @@ export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
       data={emailOrders}
       ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
       contentContainerStyle={[globalStyles.pH12]}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
       ListEmptyComponent={() => (
         <EmptyStateView
           headerText={Strings.EMPTY_CART}

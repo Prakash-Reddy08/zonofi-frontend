@@ -35,6 +35,7 @@ interface TabViewProps {
   };
   onTabSliderChange?: <T>(arg: T) => void;
   renderScene: (route: Route) => React.ReactNode;
+  bottomInsets?: number;
 }
 
 interface TabBarRefObject {
@@ -47,6 +48,7 @@ export const TabView: React.FC<TabViewProps> = ({
   tabBarConfig,
   onTabSliderChange,
   renderScene,
+  bottomInsets = 0,
 }) => {
   const scrollAnimatedSharedValue = useSharedValue(0);
   const navigation = useNavigation();
@@ -89,6 +91,7 @@ export const TabView: React.FC<TabViewProps> = ({
         globalStyles.flex1,
         {
           backgroundColor: colors['lightTheme'].tertiary,
+          marginBottom: bottomInsets,
         },
       ]}
     >

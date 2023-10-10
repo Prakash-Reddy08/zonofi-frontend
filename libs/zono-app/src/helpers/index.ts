@@ -17,6 +17,7 @@ export * from './use-search-debounce';
 export * from './download-file';
 export * from './use-events-pagination';
 export * from './get-typed-arg';
+export * from './get-scheme-status-config';
 export * from './usePagination';
 export * from './get-logged-in-user-type';
 export * from './get-invoice-status';

@@ -82,11 +82,13 @@ export const AnimatedTextInput = forwardRef(
     };
 
     const onBlur = () => {
-      animatedShared.value = withTiming(0, {
-        duration: 250,
-        easing: Easing.linear,
-      });
-      textRef.current.blur();
+      if (!textRef?.current?.props?.value && !text) {
+        animatedShared.value = withTiming(0, {
+          duration: 250,
+          easing: Easing.linear,
+        });
+        textRef.current.blur();
+      }
     };
 
     const animatedStyle = {

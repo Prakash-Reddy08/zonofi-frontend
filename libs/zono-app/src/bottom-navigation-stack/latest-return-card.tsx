@@ -65,9 +65,9 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
               <Text
                 style={[
-                  globalStyles.poppinBold16,
+                  globalStyles.poppinBlack16,
                   {
-                    color: colors['lightTheme'].textPrimary,
+                    color: colors['lightTheme'].black,
                   },
                 ]}
               >
@@ -92,6 +92,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
                   name="right"
                   color={colors['lightTheme'].brandiesBlue}
                   size={12}
+                  style={[ globalStyles.mL4]}
                 />
               </TouchableOpacity>
             </View>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <g id="Group_356861" data-name="Group 356861" transform="translate(-173 -284)">
+    <rect id="Rectangle_113923" data-name="Rectangle 113923" width="48" height="48" transform="translate(173 284)" fill="#fff"/>
+    <g id="Group_356860" data-name="Group 356860" transform="translate(-1 -8)">
+      <path id="icons8-clear_search" d="M24.486,14.979a1.5,1.5,0,0,0-1.047.461L20.5,18.379l-2.939-2.939a1.5,1.5,0,1,0-2.121,2.121L18.379,20.5l-2.939,2.939a1.5,1.5,0,1,0,2.121,2.121l2.939-2.94,2.939,2.939a1.5,1.5,0,1,0,2.121-2.121L22.621,20.5l2.939-2.939a1.5,1.5,0,0,0-1.074-2.582Z" transform="translate(173.44 291.438)" fill="#f39c26"/>
+      <path id="icons8-clear_search-2" data-name="icons8-clear_search" d="M22.111,6A16.111,16.111,0,1,0,32.254,34.611l10.9,10.9a1.667,1.667,0,1,0,2.357-2.357l-10.9-10.9A16.1,16.1,0,0,0,22.111,6Zm0,3.333a12.779,12.779,0,0,1,9.212,21.634,1.667,1.667,0,0,0-.356.356A12.779,12.779,0,0,1,9.333,22.111a12.914,12.914,0,0,1,4.488-9.737A12.521,12.521,0,0,1,22.111,9.333Z" transform="translate(172 290)"/>
+    </g>
+  </g>
+</svg>

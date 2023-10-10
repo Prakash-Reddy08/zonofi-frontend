@@ -12,6 +12,7 @@ import {
   AddToCart,
   ACTUAL_HEIGHT,
   Toast,
+  ScrollCarouselRef,
 } from '@zonofi/zono-app';
 import {
   SafeAreaView,
@@ -36,13 +37,9 @@ export const ProductDetailsScreen: React.FC<
 
   const x = useSharedValue(0);
 
-  const sliderRef = React.useRef(null);
+  const sliderRef = React.useRef<ScrollCarouselRef>(null);
   const onNextClick = (index: number) => {
-    sliderRef?.current?.scrollTo({
-      x: ACTUAL_WIDTH * index,
-      y: 0,
-      animated: true,
-    });
+    sliderRef?.current?.scrollToIndex(index);
   };
   const sd = useSafeAreaInsets();
 

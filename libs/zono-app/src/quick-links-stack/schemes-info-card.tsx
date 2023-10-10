@@ -6,9 +6,10 @@ import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { Scheme } from '@zonofi/seller-rtk-store';
 import { SchemeTypes } from '../types';
-import { getSchemeStartEndDates } from '../helpers';
-import { AddToCart } from '../common';
+import { getSchemeStartEndDates, getSchemeStatusConfig } from '../helpers';
+import { AddToCart, Tag } from '../common';
 import moment from 'moment';
+import { PromotionTag } from '../cart-stack';
 
 interface SchemesInfoCardProps {
   schemeItem: Scheme;
@@ -23,6 +24,11 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
     schemeItem?.startsAt,
     schemeItem?.endsAt
   );
+  const {
+    status: statusText,
+    color: statusColor,
+    backgroundColor: statusBackgroundColor,
+  } = getSchemeStatusConfig(schemeItem?.startsAt, schemeItem?.endsAt);
 
   const promotionType = schemeItem.promotionType;
 
@@ -64,6 +70,19 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                 ? schemeItem.sku
                 : '-'}
             </Text>
+            <Tag
+              containerStyle={[globalStyles.mH4]}
+              text={statusText}
+              backgroundColor={statusBackgroundColor}
+              textColor={statusColor}
+              variant="small"
+            />
+            <PromotionTag
+              promotionType={schemeItem?.promotionType}
+              baseQty={Number(schemeItem?.minimumQty)}
+              freeQty={Number(schemeItem?.qtyY)}
+              discount={Number(schemeItem?.discountPercentage)}
+            />
           </View>
           <Text
             style={[

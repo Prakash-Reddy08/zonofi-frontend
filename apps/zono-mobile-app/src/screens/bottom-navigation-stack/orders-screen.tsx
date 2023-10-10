@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import {
   ListInputItemOptions,
@@ -24,6 +24,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   clearAppliedFilter,
   dispatch,
+  updateSortField,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
@@ -35,14 +36,13 @@ const SAFE_MARGINS = SLIDER_MARGIN * 2;
 export const OrdersScreen: React.FC<
   BottomNavigationStackNavProps<'OrdersScreen'>
 > = ({ navigation, route }) => {
-  const [sortField, setSortField] = useState<{
-    field: string;
-    direction: SortDirection;
-  }>({
-    field: 'orderDate',
-    direction: SortDirection.DESCENDING,
-  });
-
+  const initialSortField = useMemo(
+    () => ({
+      field: 'orderDate',
+      direction: SortDirection.DESCENDING,
+    }),
+    []
+  );
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -56,9 +56,16 @@ export const OrdersScreen: React.FC<
 
   useFocusEffect(
     useCallback(() => {
+      dispatch(updateSortField(initialSortField));
+    }, [])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
         dispatch(updateSearchKey(''));
+        dispatch(updateSortField(initialSortField));
       };
     }, [])
   );
@@ -99,13 +106,9 @@ export const OrdersScreen: React.FC<
     );
   };
 
-  const FirstRoute = () => (
-    <OrdersView sortField={sortField} navigate={navigateToOrderDetails} />
-  );
+  const FirstRoute = () => <OrdersView navigate={navigateToOrderDetails} />;
 
-  const SecondRoute = () => (
-    <TrackPOView sortField={sortField} navigate={navigateToPODetails} />
-  );
+  const SecondRoute = () => <TrackPOView navigate={navigateToPODetails} />;
 
   const renderScene = SceneMap({
     first: FirstRoute,
@@ -132,10 +135,10 @@ export const OrdersScreen: React.FC<
           belowTabBarComponent: belowTabBarComponent,
           showBack: true,
         }}
+        bottomInsets={route?.params?.bottomInsets}
       />
       <OrdersScreenSearchModal
         ref={ordersScreenSearchFilterBottomSheetModalRef}
-        sortField={sortField}
       />
       <RNSmartFilter
         ref={bottomSheetModalRef}
@@ -144,14 +147,13 @@ export const OrdersScreen: React.FC<
           ListInputItemOptions.divisions,
           ListInputItemOptions.orderStatus,
         ]}
-        toggleSort={setSortField}
-        sortField={sortField}
         sortFilters={[
           orderDateFilter,
           skuCountFilter,
           orderAmountFilter,
           orderSavingsFilter,
         ]}
+        initialSortField={initialSortField}
       />
     </React.Fragment>
   );

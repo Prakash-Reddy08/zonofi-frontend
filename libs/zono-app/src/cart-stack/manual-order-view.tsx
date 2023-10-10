@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { RefreshControl, ScrollView, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { View } from 'react-native';
 import { POLineData, PoFile } from '@zonofi/seller-rtk-store';
@@ -14,12 +14,23 @@ import { SVGS } from '../assets';
 interface ManualOrderViewProps {
   cartData: PoFile[];
   onDeletePress: (val: POLineData[]) => void;
+  refreshing: boolean;
+  setRefreshing: (state: boolean) => void;
 }
 
 export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   cartData,
   onDeletePress,
+  refreshing,
+  setRefreshing,
 }) => {
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
   const manualOrders = useMemo(() => {
     if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
       const manualData = cartData?.find(
@@ -34,7 +45,12 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   }, [cartData]);
 
   return (
-    <ScrollView contentContainerStyle={[globalStyles.mH12, globalStyles.mT10]}>
+    <ScrollView
+      contentContainerStyle={[globalStyles.mH12, globalStyles.mT10]}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+    >
       <View
         style={[
           globalStyles.borderRd8,

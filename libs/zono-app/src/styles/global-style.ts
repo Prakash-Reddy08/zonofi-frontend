@@ -157,6 +157,9 @@ export const globalStyles = StyleSheet.create({
   mB18: {
     marginBottom: 18,
   },
+  mB2: {
+    marginBottom: 2,
+  },
   mB3: {
     marginBottom: 3,
   },
@@ -198,6 +201,9 @@ export const globalStyles = StyleSheet.create({
   },
   mL10: {
     marginLeft: 10,
+  },
+  mR6: {
+    marginRight: 6,
   },
   mR8: {
     marginRight: 8,
@@ -392,6 +398,9 @@ export const globalStyles = StyleSheet.create({
   pB10: {
     paddingBottom: 10,
   },
+  pB14: {
+    paddingBottom: 14,
+  },
   pB20: {
     paddingBottom: 20,
   },
@@ -413,8 +422,14 @@ export const globalStyles = StyleSheet.create({
   pV20: {
     paddingVertical: 20,
   },
+  /* --- Gap --- */
+  gap24: {
+    gap: 24,
+  },
+  gap36: {
+    gap: 36,
+  },
   /*  ---  Borders --- */
-
   borderRd3: {
     borderRadius: 3,
   },
@@ -552,6 +567,18 @@ export const globalStyles = StyleSheet.create({
     fontSize: 20,
     ...fonts.poppinsBold,
   },
+  poppinExtraBold16: {
+    fontSize: 16,
+    ...fonts.poppinsExtraBold,
+  },
+  poppinBlack16: {
+    fontSize: 16,
+    ...fonts.poppinsBlack,
+  },
+  segoeUIBold10: {
+    fontSize: 10,
+    ...fonts.segoeUIBold,
+  },
   /* --- Divider --- */
   divider: {
     backgroundColor: colors['lightTheme'].chineseWhite,
@@ -602,6 +629,9 @@ export const globalStyles = StyleSheet.create({
   textAlignCenter: {
     textAlign: 'center',
   },
+  textAlignVerticalBottom: {
+    textAlignVertical: 'bottom',
+  },
   textAlignRight: { textAlign: 'right' },
   elevatedBackdrop: {
     elevation: 5, // Android elevation for shadow
@@ -623,4 +653,6 @@ export const globalStyles = StyleSheet.create({
     elevation: 23,
   },
   textUnderline: { textDecorationLine: 'underline' },
+  /* --- Letter Spacing --- */
+  letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
 });

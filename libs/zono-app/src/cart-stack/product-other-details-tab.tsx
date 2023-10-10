@@ -1,9 +1,11 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from 'react-native';
 import { Strings } from '../constants';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
+import Icon from 'react-native-easy-icon';
+import { ZinsTooltipContent } from './zins-tooltip-content';
 
 interface ProductOtherDetailsTabProps {
   productDetails?: ProductVariants;
@@ -12,6 +14,7 @@ interface ProductOtherDetailsTabProps {
 export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
   productDetails,
 }) => {
+
   return (
     <ScrollView style={[globalStyles.mH12]}>
       <View
@@ -134,12 +137,22 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
           />
           <HeaderWithSub
             header={Strings.ZINS}
-            sub={productDetails?.ZINS?.toString()}
+            sub={productDetails?.ZINS ? Strings.APPLIED : Strings.NOT_APPLIED}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subPositionEnd={false}
             subColor={colors['lightTheme'].cherryRed}
             containerStyle={[globalStyles.flex1]}
+            isToolTip={true}
+            toolTipContent={<ZinsTooltipContent zins={productDetails?.ZINS}/>}
+            toolTipIcon={
+              <Icon
+                type="antdesign"
+                name="infocirlce"
+                size={20}
+                color={colors['lightTheme'].grey50Opacity}
+              />
+            }
           />
         </View>
         <HeaderWithSub

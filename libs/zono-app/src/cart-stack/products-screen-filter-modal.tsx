@@ -9,7 +9,6 @@ import {
 import { Ref, forwardRef } from 'react';
 import { RNSmartFilter } from '../smart-filter';
 import {
-  SortField,
   discountSchemesFilter,
   freeQtySchemesFilter,
   ptsProductsFilter,
@@ -17,12 +16,12 @@ import {
 } from '../constants';
 
 interface ProductsScreenFilterModalProps {
-  toggleSort: (sortField: SortField) => void;
+  
 }
+
 export const ProductsScreenFilterModal = forwardRef(
   (props: ProductsScreenFilterModalProps, ref: Ref<BottomSheetModal>) => {
     const currentIndex = useAppSelector(getTabsCurrentIndex);
-    const { toggleSort } = props;
 
     return (
       <RNSmartFilter
@@ -50,7 +49,6 @@ export const ProductsScreenFilterModal = forwardRef(
             ? [ptsSchemesFilter, discountSchemesFilter, freeQtySchemesFilter]
             : [ptsProductsFilter]
         }
-        toggleSort={toggleSort}
       />
     );
   }

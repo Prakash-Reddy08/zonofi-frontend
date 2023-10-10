@@ -52,7 +52,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const [isEdit, setIsEdit] = useState(false);
 
   const product = useMemo(() => {
-    const selectedOrderId = selectedOrder.id || selectedOrder.product?.sku;
+    const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
     const filteredProduct = orderLines?.find((line: POLineData) => {
       const isMatching =
         line?.productVariantId === selectedOrderId ||
@@ -62,12 +62,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       if (variant === 'cart') {
         return (
           isMatching &&
-          (line.orderLineId === selectedOrder.orderLineId ||
-            line.id === selectedOrder.poFileLineId ||
-            line.id === selectedOrder.orderLineId)
+          (line?.orderLineId === selectedOrder?.orderLineId ||
+            line?.id === selectedOrder?.poFileLineId ||
+            line?.id === selectedOrder?.orderLineId)
         );
       } else {
-        return isMatching && line.modeOfOrder === ImportSourceEnum.MANUAL;
+        return isMatching && line?.modeOfOrder === ImportSourceEnum.MANUAL;
       }
     });
 

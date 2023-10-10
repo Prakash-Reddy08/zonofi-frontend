@@ -70,9 +70,9 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
             <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
               <Text
                 style={[
-                  globalStyles.poppinBold16,
+                  globalStyles.poppinBlack16,
                   {
-                    color: colors['lightTheme'].textPrimary,
+                    color: colors['lightTheme'].black,
                   },
                 ]}
               >
@@ -97,6 +97,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                   name="right"
                   color={colors['lightTheme'].brandiesBlue}
                   size={ICON_SIZE}
+                  style={[globalStyles.mL4]}
                 />
               </TouchableOpacity>
             </View>

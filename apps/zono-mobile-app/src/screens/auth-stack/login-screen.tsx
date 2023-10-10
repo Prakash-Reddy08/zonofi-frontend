@@ -270,6 +270,18 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
             </View>
           ))}
       </View>
+      <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
+        <Text
+          style={[
+            globalStyles.poppinBold10,
+            globalStyles.mR6,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {Strings.POWERED_BY}
+        </Text>
+        <SVGS.PharmarackHorizontal height={80} width={80} />
+      </View>
     </KeyboardAvoidingView>
   );
 };

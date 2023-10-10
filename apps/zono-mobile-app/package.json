@@ -81,6 +81,8 @@
     "lottie-react-native": "*",
     "react-native-blob-util": "*",
     "victory-native": "*",
+    "@rneui/base": "*",
+    "@rneui/themed": "*",
     "react-native-pager-view": "*"
   }
 }

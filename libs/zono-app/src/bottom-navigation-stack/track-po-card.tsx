@@ -75,7 +75,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
           </View>
           <HeaderWithSub
             header={Strings.SKU_COUNT}
-            sub={item.skuCount.toString()}
+            sub={item.skuCount?.toString()}
           />
         </View>
       }
@@ -85,7 +85,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
         >
           <HeaderWithSub
             header={Strings.INVOICE_QTY}
-            sub={item.invoice.totalQty.toString()}
+            sub={item.invoice?.totalQty?.toString()}
             subPositionEnd={false}
           />
           <HeaderWithSub

@@ -13,7 +13,7 @@ import _ from 'lodash';
 import { SchemesListItem } from './schemes-list-item';
 import { PromotionTag } from './promotion-tag';
 import { DetailsAccordian } from './details-accordian';
-import { ExpandableText } from '../common';
+import { ExpandableText, NewTag } from '../common';
 
 interface ProductDetailsTabProps {
   productDetails?: ProductVariants;
@@ -47,12 +47,16 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           >
             {productDetails?.sku}
           </Text>
+          {productDetails?.collections?.includes(Strings.NEW.toLowerCase()) && (
+            <NewTag />
+          )}
           {productDetails?.promotions?.map((item) => (
             <PromotionTag
               promotionType={item?.promotionType}
               baseQty={item?.minQtyASC}
               freeQty={item?.freeQtyASC}
               discount={Number(item?.discount)}
+              containerStyle={[globalStyles.mL4]}
             />
           ))}
         </View>
@@ -174,7 +178,13 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           </View>
         </View>
         <Divider style={[globalStyles.divider, globalStyles.mT12]} />
-        <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
+        <View
+          style={[
+            globalStyles.flexRowAlCenter,
+            globalStyles.gap24,
+            globalStyles.mT16,
+          ]}
+        >
           <HeaderWithSub
             header={Strings.PTR}
             sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}

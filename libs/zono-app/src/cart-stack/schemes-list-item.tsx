@@ -53,7 +53,7 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({
         />
       </View>
       <View style={[globalStyles.flexRowAlCenter, globalStyles.mV5]}>
-        <Text style={[globalStyles.poppinBold10, { color: color }]}>
+        <Text style={[globalStyles.mB3, globalStyles.poppinBold10, { color: color }]}>
           {status}
         </Text>
         <Icon

@@ -8,23 +8,47 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Strings } from '../constants';
 import {
   dispatch,
+  getBottomTabBarHeight,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   updateSelectedPrincipal,
   useAppSelector,
+  useLazyGetCustomerSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../common';
 import _ from 'lodash';
+import { SVGS } from '../assets';
+import React from 'react';
 
 interface SideDrawerProps {
   props: DrawerContentComponentProps;
 }
 
 export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
+  const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
+  const bottomInsets = React.useMemo(
+    () => bottomTabBarHeight,
+    [bottomTabBarHeight]
+  );
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchCustomerSummary, customerSummaryResponse] =
+    useLazyGetCustomerSummaryQuery();
+
+  React.useEffect(() => {
+    fetchCustomerSummary({
+      customerWorkspaceId: workspaceId,
+      principalWorkspaceId:
+        selectedPrincipalAccount?.principalWorkspaceId ?? '',
+    });
+  }, []);
+
   return (
-    <SafeAreaView style={[globalStyles.flex1]}>
+    <SafeAreaView
+      style={[globalStyles.flex1, { marginBottom: bottomInsets + 10 }]}
+    >
       <DrawerContentScrollView {...props} stickyHeaderIndices={[0]}>
         <View
           style={[
@@ -84,10 +108,39 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
               >
                 {_.startCase(workspace.spaceName)}
               </Text>
+              <Text
+                style={[
+                  globalStyles.poppinMedium12,
+                  { color: colors['lightTheme'].grey87Opacity },
+                ]}
+              >
+                {customerSummaryResponse.data?.find(
+                  (x) => x?.workspaceId === workspace?.principalWorkspaceId
+                )?.distributerCode ?? ''}
+              </Text>
             </View>
           </TouchableOpacity>
         ))}
       </DrawerContentScrollView>
+      <View
+        style={[
+          globalStyles.flexRow,
+          globalStyles.alignItemsCenter,
+          globalStyles.mH16,
+          globalStyles.mB8,
+        ]}
+      >
+        <Text
+          style={[
+            globalStyles.poppinMedium10,
+            globalStyles.mR6,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {Strings.POWERED_BY}
+        </Text>
+        <SVGS.PharmarackHorizontal />
+      </View>
     </SafeAreaView>
   );
 };

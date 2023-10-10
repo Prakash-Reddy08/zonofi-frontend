@@ -1,6 +1,6 @@
 export enum ListInputItemOptions {
   customers = 'customers',
-  status = 'status',
+  status = 'Status',
   routes = 'Routes',
   products = 'products',
   teamMembers = 'teamMembers',
@@ -288,3 +288,12 @@ export enum RecentSearchTypes {
   CART = 'cart',
   RETURNS = 'returns',
 }
+
+export enum SortDirection {
+  ASCENDING = 'ASC',
+  DESCENDING = 'DESC',
+}
+export interface SortField {
+  field: string;
+  direction: SortDirection
+};

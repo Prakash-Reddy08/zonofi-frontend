@@ -31,6 +31,7 @@ export const colors = {
     lightGreyOpacity50: '#DFE0E080',
     grey50Opacity: '#BFC0C2',
     grey75Opacity: '#9295A5',
+    grey87Opacity: '#808285DE',
     red: 'rgba(255, 0, 0, 1)',
     red10Opacity: 'rgba(255, 0, 0, 0.1)',
     steelBlueOpacity20: '#4481B433',
@@ -78,6 +79,10 @@ export const colors = {
     mulberry: '#D554AF',
     mediumAquamarineOpacity10: '#64E6BA1A',
     munsellGreen: '#00C17F',
+    darkGreen: '#689C49',
+    lightMint: '#E1F9DC',
+    navyBlue: '#244091',
+    blue10Opacity: '#D4DEF6',
     champagnePinkDark: '#F1D5D6',
   },
 };

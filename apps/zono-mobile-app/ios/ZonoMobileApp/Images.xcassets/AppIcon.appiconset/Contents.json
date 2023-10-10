@@ -3,46 +3,55 @@
     {
       "idiom": "iphone",
       "scale": "2x",
+      "filename" : "App_Icon@2x4040.png",
       "size": "20x20"
     },
     {
       "idiom": "iphone",
       "scale": "3x",
+      "filename" : "App_Icon@2x5858.png",
       "size": "20x20"
     },
     {
       "idiom": "iphone",
       "scale": "2x",
+      "filename" : "App_Icon@2x7676.png",
       "size": "29x29"
     },
     {
       "idiom": "iphone",
       "scale": "3x",
+      "filename" : "App_Icon@2x8080.png",
       "size": "29x29"
     },
     {
       "idiom": "iphone",
       "scale": "2x",
+      "filename" : "App_Icon@2x120120.png",
       "size": "40x40"
     },
     {
       "idiom": "iphone",
       "scale": "3x",
+      "filename" : "App_Icon@2x128128.png",
       "size": "40x40"
     },
     {
       "idiom": "iphone",
       "scale": "2x",
+      "filename" : "App_Icon@2x136136.png",
       "size": "60x60"
     },
     {
       "idiom": "iphone",
       "scale": "3x",
+      "filename" : "App_Icon@2x152152.png",
       "size": "60x60"
     },
     {
       "idiom": "ios-marketing",
       "scale": "1x",
+      "filename" : "App_Icon@2x167167.png",
       "size": "1024x1024"
     }
   ],

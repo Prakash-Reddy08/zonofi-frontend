@@ -5,6 +5,7 @@ import { getFormattedAmount } from '../helpers';
 import moment from 'moment';
 import { AllReturnTypes, CategoryEnum } from '../types';
 import { colors } from '../styles';
+import _ from 'lodash';
 
 interface ReturnLineDetailsProps {
   isMapped?: boolean;
@@ -36,11 +37,12 @@ export const ReturnLineDetails: React.FC<ReturnLineDetailsProps> = ({
   const detailsLine2 = [
     {
       header: Strings.CATEGORY,
-      value: isMapped
-        ? Object.entries(CategoryEnum)
-            .find((x) => x[1] === category)[0]
-            .replace(/([a-z])([A-Z])/g, '$1 $2')
-        : '-',
+      value:
+        isMapped && category
+          ? Object.entries(CategoryEnum)
+              .find((x) => x[1] === category)[0]
+              .replace(/([a-z])([A-Z])/g, '$1 $2')
+          : '-',
       valueColor:
         isMapped && category === CategoryEnum.Expired
           ? colors['lightTheme'].cherryRed

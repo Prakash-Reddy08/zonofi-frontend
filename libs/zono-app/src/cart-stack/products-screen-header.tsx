@@ -1,13 +1,10 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Animated, {
-  SharedValue,
-  SlideInLeft,
-  SlideOutRight,
-} from 'react-native-reanimated';
+import { SharedValue } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { SectionSliderAll } from '../bottom-navigation-stack';
 import { Strings } from '../constants';
+import { SVGS } from '../assets';
 
 interface ProductsScreenHeaderProps {
   goBack: () => void;
@@ -33,10 +30,7 @@ export const ProductsScreenHeader: React.FC<ProductsScreenHeaderProps> = ({
   refProp,
 }) => {
   return (
-    <Animated.View
-      entering={SlideInLeft.springify().duration(300)}
-      exiting={SlideOutRight.springify().duration(300)}
-    >
+    <View>
       <View style={[globalStyles.flexRowAlCenterJcCenter]}>
         <TouchableOpacity style={styles.back} onPress={goBack}>
           <Icon
@@ -69,23 +63,24 @@ export const ProductsScreenHeader: React.FC<ProductsScreenHeaderProps> = ({
           style={[
             globalStyles.flex1,
             globalStyles.flexRowAlCenter,
-            globalStyles.pV12,
+            globalStyles.pT12,
+            globalStyles.pB10,
             globalStyles.mL12,
             globalStyles.borderRd8,
             { backgroundColor: colors['lightTheme'].secondary },
           ]}
           onPress={onPressSearchBar}
         >
-          <Icon
-            type="evilicon"
-            name="search"
-            size={25}
-            style={[globalStyles.mH12]}
-          />
+          <View style={[globalStyles.mH12, globalStyles.mB2]}>
+            <SVGS.SearchIcon />
+          </View>
           <Text
             style={[
               globalStyles.poppinMedium14,
-              { color: colors['lightTheme'].grey },
+              globalStyles.textAlignVerticalBottom,
+              {
+                color: colors['lightTheme'].grey,
+              },
             ]}
           >
             {selectedTab === 0
@@ -103,7 +98,7 @@ export const ProductsScreenHeader: React.FC<ProductsScreenHeaderProps> = ({
           />
         </TouchableOpacity>
       </View>
-    </Animated.View>
+    </View>
   );
 };
 

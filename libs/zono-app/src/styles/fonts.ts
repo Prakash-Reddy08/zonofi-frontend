@@ -31,4 +31,8 @@ export const fonts = {
     fontFamily: 'Poppins-Black',
     fontWeight: '900' as const,
   },
+  segoeUIBold: {
+    fontFamily:'Segoe UI',
+    fontWeight: '700' as const
+  }
 };

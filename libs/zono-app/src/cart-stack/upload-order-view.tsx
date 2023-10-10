@@ -1,4 +1,4 @@
-import { FlatList, TouchableOpacity, View } from 'react-native';
+import { FlatList, RefreshControl, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { CheckBox, EmptyStateView } from '../common';
 import React, { useMemo } from 'react';
@@ -16,6 +16,8 @@ interface UploadOrderViewProps {
   cartData: PoFile[];
   selectedPos: string[];
   setSelectedPos: (val: string[]) => void;
+  refreshing: boolean;
+  setRefreshing: (state: boolean) => void;
 }
 
 export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
@@ -23,7 +25,16 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   cartData,
   selectedPos,
   setSelectedPos,
+  refreshing,
+  setRefreshing,
 }) => {
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
   const uploadOrders = useMemo(() => {
     if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
       const uploadData = cartData?.filter(
@@ -49,6 +60,9 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
     <FlatList
       data={uploadOrders}
       ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
       ListEmptyComponent={() => (
         <EmptyStateView
           headerText={Strings.EMPTY_CART}

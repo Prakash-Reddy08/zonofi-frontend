@@ -21,5 +21,6 @@ export * from './promotion-item';
 export * from './products-view';
 export * from './schemes-view';
 export * from './suggested-products-view';
+export * from './zins-tooltip-content';
 export * from './products-screen-filter-modal';
 export * from './products-screen-search-modal';

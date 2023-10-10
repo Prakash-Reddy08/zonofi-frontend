@@ -28,7 +28,7 @@ export const ThreeVerticalSectionsCard: React.FC<
       style={[
         globalStyles.pH12,
         globalStyles.pV16,
-        globalStyles.mV12,
+        globalStyles.mV8,
         globalStyles.borderRd8,
         {
           backgroundColor: colors['lightTheme'].secondary,

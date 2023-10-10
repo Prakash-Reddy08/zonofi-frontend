@@ -14,6 +14,8 @@ interface LatestInvoiceCardProps {
   isLoading?: boolean;
 }
 
+const ICON_SIZE = 12;
+
 export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
   invoiceItem,
   isLoading,
@@ -39,9 +41,9 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
           <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
             <Text
               style={[
-                globalStyles.poppinBold16,
+                globalStyles.poppinBlack16,
                 {
-                  color: colors['lightTheme'].textPrimary,
+                  color: colors['lightTheme'].black,
                 },
               ]}
             >
@@ -63,6 +65,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 name="right"
                 color={colors['lightTheme'].brandiesBlue}
                 size={12}
+                style={[globalStyles.mL4]}
               />
             </TouchableOpacity>
           </View>
@@ -120,7 +123,14 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
         <View
           style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
         >
-          <View style={[globalStyles.flexRow]}>
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Icon
+              size={ICON_SIZE}
+              type="font-awesome"
+              name="circle"
+              color={colors['lightTheme'].metallicSunburst}
+              style={globalStyles.mR4}
+            />
             <Text
               style={[
                 globalStyles.poppinMedium14,

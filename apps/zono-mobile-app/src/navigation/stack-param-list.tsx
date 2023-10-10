@@ -112,7 +112,9 @@ export type BottomNavigationStackNavProps<
  * @property HomeScreen - Represents the Home screen with no navigation parameters.
  */
 export type PrincipalSideBarStackParamList = {
-  HomeScreen: undefined;
+  HomeScreen: {
+    bottomInsets: number;
+  };
 };
 
 /**

@@ -9,6 +9,7 @@ import {
   getAppliedFilters,
   getPaginationKey,
   getSearchKey,
+  getSortField,
 } from '../../filter';
 import { useFocusEffect } from '@react-navigation/native';
 import moment from 'moment';
@@ -36,6 +37,7 @@ export const useGetSchemesList = ({
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedSortField = useAppSelector(getSortField);
   const pagination = useAppSelector(getPaginationKey);
   const orderLines = useAppSelector(getActivePOOrderLines);
 
@@ -59,9 +61,9 @@ export const useGetSchemesList = ({
     startDate?: Date,
     endDate?: Date
   ) => {
-    if (sortBy === 'freeQty') {
+    if (selectedSortField.field === 'freeQty') {
       filter.promotionType = 'buy_x_get_y_free';
-    } else if (sortBy === 'discount') {
+    } else if (selectedSortField.field === 'discount') {
       filter.promotionType = 'product_discount';
     }
     fetchSchemes({
@@ -70,8 +72,10 @@ export const useGetSchemesList = ({
         pageNo: pageNo,
         pageSize: pageSize || 0,
         skuCode: skuCode,
-        sortDirection: sortBy ? sortDirection : '',
-        sortBy: sortBy,
+        sortDirection: selectedSortField.field
+          ? selectedSortField.direction
+          : '',
+        sortBy: selectedSortField.field,
         startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
         endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
         dispatchFilters:

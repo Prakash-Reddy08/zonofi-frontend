@@ -1,5 +1,14 @@
-import { StyleProp, Text, TextStyle, View, ViewStyle } from 'react-native';
+import React from 'react';
+import {
+  StyleProp,
+  Text,
+  TextStyle,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { Tooltip } from '@rneui/themed';
 
 interface HeaderWithSubProps {
   header: string;
@@ -10,6 +19,9 @@ interface HeaderWithSubProps {
   headerFontStyle?: StyleProp<TextStyle>;
   subFontStyle?: StyleProp<TextStyle>;
   containerStyle?: StyleProp<ViewStyle>;
+  isToolTip?: boolean;
+  toolTipContent?: React.ReactNode;
+  toolTipIcon?: React.ReactNode;
 }
 export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
   header,
@@ -20,7 +32,11 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
   headerFontStyle = globalStyles.poppinMedium12,
   subFontStyle = globalStyles.poppinMedium16,
   containerStyle,
+  toolTipIcon,
+  toolTipContent,
+  isToolTip,
 }) => {
+  const [tooltipOpen, setTooltipOpen] = React.useState(false);
   return (
     <View style={[globalStyles.flexColumn, containerStyle]}>
       <Text
@@ -33,20 +49,40 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
       >
         {header}
       </Text>
-      <Text
-        style={[
-          subFontStyle,
-          globalStyles.mT2,
-          {
-            alignSelf: subPositionEnd ? 'flex-end' : 'flex-start',
-          },
-          {
-            color: subColor,
-          },
-        ]}
-      >
-        {sub}
-      </Text>
+      <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+        <Text
+          style={[
+            subFontStyle,
+            globalStyles.mT2,
+            {
+              alignSelf: subPositionEnd ? 'flex-end' : 'flex-start',
+            },
+            {
+              color: subColor,
+            },
+          ]}
+        >
+          {sub}
+        </Text>
+        {isToolTip && (
+          <View style={[globalStyles.flexRow, globalStyles.mL4]}>
+            <Tooltip
+              visible={tooltipOpen}
+              onOpen={() => {
+                setTooltipOpen(true);
+              }}
+              onClose={() => {
+                setTooltipOpen(false);
+              }}
+              skipAndroidStatusBar={true}
+              // @ts-ignore
+              popover={toolTipContent}
+            >
+             {toolTipIcon}
+          </Tooltip>
+          </View>
+        )}
+      </View>
     </View>
   );
 };

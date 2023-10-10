@@ -5,7 +5,8 @@ import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
-import { AddToCart } from '../common';
+import { AddToCart, NewTag } from '../common';
+import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '../helpers';
 
 interface ProductsInfoCardProps {
@@ -30,6 +31,18 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
             >
               {item.sku}
             </Text>
+            {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
+              <NewTag />
+            )}
+            {item?.promotions?.map((item) => (
+              <PromotionTag
+                promotionType={item?.promotionType}
+                baseQty={item?.minQtyASC}
+                freeQty={item?.freeQtyASC}
+                discount={Number(item?.discount)}
+                containerStyle={[globalStyles.mL4]}
+              />
+            ))}
           </View>
           <Text
             style={[

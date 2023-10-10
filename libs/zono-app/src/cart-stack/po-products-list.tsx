@@ -27,23 +27,23 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
         list={val.subRows}
         renderListItem={(item) => (
           <PoDetailsProductListItem
-            name={item.product.description}
-            code={item.product.sku}
+            name={item?.product?.description}
+            code={item?.product?.sku}
             gstPercent={
               item?.taxCategory?.includes('-')
-                ? item.taxCategory.split('-')[1]
+                ? item?.taxCategory.split('-')[1]
                 : ''
             }
-            gstPrice={Number(item.linePriceWithTax) - Number(item.linePrice)}
-            orderedAmt={Number(item.proratedLinePriceWithTax)}
-            pts={Number(item.unitPrice)}
-            tag={item.divisionName}
-            promotionId={item.promotionId}
-            promotionPrice={Number(item.discountedLinePrice)}
+            gstPrice={Number(item?.linePriceWithTax) - Number(item?.linePrice)}
+            orderedAmt={Number(item?.proratedLinePriceWithTax)}
+            pts={Number(item?.unitPrice)}
+            tag={item?.divisionName}
+            promotionId={item?.promotionId}
+            promotionPrice={Number(item?.discountedLinePrice)}
             selectedOrder={{
               id: item?.product?.productVariantId,
-              orderLineId: item.orderLineId,
-              poFileLineId: item.id,
+              orderLineId: item?.orderLineId,
+              poFileLineId: item?.id,
               poFileId: poFileId,
               minOrderQty: item?.product?.MOQ,
               packSize: item?.product?.packSize,

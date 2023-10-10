@@ -4,6 +4,7 @@ import {
   getAppliedFilters,
   getPaginationKey,
   getSearchKey,
+  getSortField,
   StringInputItem,
   StringInputItemOptions,
 } from '../../filter';
@@ -31,6 +32,7 @@ export const useGetProductsList = ({
 }: useGetProductsListProps) => {
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedSortField = useAppSelector(getSortField);
   const pagination = useAppSelector(getPaginationKey);
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -64,8 +66,8 @@ export const useGetProductsList = ({
         includeDivisions: true,
         includeCfas: true,
         skuCode: skuCode,
-        sortDirection: sortDirection,
-        sortBy: sortBy,
+        sortDirection: selectedSortField.direction,
+        sortBy: selectedSortField.field,
         ...filter,
       },
       dispatchFilter:

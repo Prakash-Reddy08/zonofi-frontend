@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback } from 'react';
 import { CartStackNavProps } from '../../navigation';
 import { Text, TouchableOpacity, View } from 'react-native';
 import {
@@ -7,7 +7,6 @@ import {
   SceneMap,
   SchemesView,
   SortDirection,
-  SortField,
   Strings,
   SuggestedProductsView,
   Toast,
@@ -16,7 +15,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { useAppSelector, getTabsCurrentIndex } from '@zonofi/seller-rtk-store';
+import { useAppSelector, getTabsCurrentIndex, updateSortField, dispatch } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Icon from 'react-native-easy-icon';
@@ -24,6 +23,7 @@ import {
   ProductsScreenFilterModal,
   ProductsScreenSearchFilterModal,
 } from '@zonofi/zono-app';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   navigation,
@@ -34,20 +34,12 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   const productsScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
 
-  const [sortField, setSortField] = useState<{
-    field: string;
-    direction: SortDirection;
-  }>({
-    field: '',
-    direction: SortDirection.ASCENDING,
-  });
-
   const FirstRoute = () => (
-    <ProductsView navigation={navigation} sortField={sortField} />
+    <ProductsView navigation={navigation}/>
   );
 
   const SecondRoute = () => (
-    <SchemesView navigation={navigation} sortField={sortField} />
+    <SchemesView navigation={navigation}/>
   );
   const ThirdRoute = () => (
     <SuggestedProductsView
@@ -60,14 +52,11 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
     />
   );
 
-  const toggleSort = (sortField: SortField) => {
-    setSortField(sortField);
-  };
   const handlePresentModalPress = React.useCallback(() => {
     productsScreenFilterBottomSheetModalRef.current?.present();
   }, []);
 
-  const belowTabBarComponent = () => {
+  const BelowTabBarComponent = () => {
     const currentIndex = useAppSelector(getTabsCurrentIndex);
     return (
       <View style={[globalStyles.flexRowAlCenter, globalStyles.pV12]}>
@@ -125,6 +114,21 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
       title: Strings.RECOMMEND,
     },
   ];
+
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(
+          updateSortField({
+            field: '',
+            direction: SortDirection.ASCENDING,
+          })
+        );
+      };
+    }, [])
+  );
+
   return (
     <React.Fragment>
       <TabView
@@ -139,18 +143,16 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
           tabSliderBackgroundColor: colors['lightTheme'].crayolaBlue,
           tabContainerStyle: [globalStyles.mV12],
           tabViewTextColor: colors['lightTheme'].grey,
-          belowTabBarComponent: belowTabBarComponent,
+          belowTabBarComponent: BelowTabBarComponent,
           showBack: true,
         }}
       />
       <ProductsScreenFilterModal
         ref={productsScreenFilterBottomSheetModalRef}
-        toggleSort={toggleSort}
       />
       <ProductsScreenSearchFilterModal
         ref={productsScreenSearchFilterBottomSheetModalRef}
         navigation={navigation}
-        sortField={sortField}
       />
       <Toast />
     </React.Fragment>

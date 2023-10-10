@@ -1,12 +1,12 @@
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
+import { SVGS } from '../assets';
 
 export interface SearchEmptyViewProps {}
 
-const ICON_SIZE = 70;
 export const SearchEmptyView: React.FC<SearchEmptyViewProps> = () => {
   return (
     <View
@@ -19,11 +19,7 @@ export const SearchEmptyView: React.FC<SearchEmptyViewProps> = () => {
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
-      <Icon
-        name="magnify-remove-outline"
-        type="material-community"
-        size={ICON_SIZE}
-      />
+      <SVGS.Search/>
       <Text
         style={[
           globalStyles.poppinSemiBold16,

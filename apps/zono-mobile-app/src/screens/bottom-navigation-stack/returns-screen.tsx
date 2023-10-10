@@ -1,6 +1,12 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import { Platform, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Platform,
+  RefreshControl,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   EmptyStateView,
   InvoiceDownloadModal,
@@ -9,7 +15,6 @@ import {
   SVGS,
   SearchBar,
   SortDirection,
-  SortField,
   Strings,
   ZONOAPPROUTES,
   batchCountFilter,
@@ -20,6 +25,7 @@ import {
   getSelectedFilterValues,
   globalStyles,
   returnAmountFilter,
+  usePagination,
 } from '@zonofi/zono-app';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-easy-icon';
@@ -32,6 +38,8 @@ import {
   getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
+  getSortField,
+  updateSortField,
   updateSearchKey,
   useAppSelector,
   useDownloadReturnOrderMutation,
@@ -47,23 +55,35 @@ const ICON_SIZE = 28;
 export const ReturnsScreen: React.FC<
   BottomNavigationStackNavProps<'ReturnsScreen'>
 > = ({ navigation, route }) => {
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
   const [fetch, response] = useGetReturnsMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchTerm = useAppSelector(getSearchKey);
+
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+
   const cfaView = false;
   const customerView = true;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [downloadSummary, downloadSummaryResponse] =
     useDownloadReturnOrderMutation();
 
-  const [page, setPage] = useState(1);
-  const [sortField, setSortField] = useState<{
-    field: string;
-    direction: SortDirection;
-  }>({
-    field: 'date',
-    direction: SortDirection.DESCENDING,
-  });
+  const sortField = useAppSelector(getSortField);
+  const initialSortField = useMemo(
+    () => ({
+      field: 'date',
+      direction: SortDirection.ASCENDING,
+    }),
+    []
+  );
   const [selectedReturn, setSelectedReturn] = useState<{
     id: string;
     refNumber: string;
@@ -77,8 +97,8 @@ export const ReturnsScreen: React.FC<
     ),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
+
   const [list, setList] = useState<ReturnOrder[]>([]);
-  const [stopFetching, setStopFetching] = useState(false);
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
@@ -88,6 +108,46 @@ export const ReturnsScreen: React.FC<
     bottomSheetModalRef.current?.present();
   }, []);
 
+  useEffect(() => {
+    if (!config.loading && !config.paginatedLoading && response?.data) {
+      if (pageNo === 1) {
+        setList(response?.data?.returnOrders);
+      } else {
+        setList((prevData) => [
+          ...prevData,
+          ...(response?.data?.returnOrders || []),
+        ]);
+      }
+    }
+  }, [response, config]);
+
+  useEffect(() => {
+    paginate(response, response?.data?.returnOrders, () => {});
+  }, [response]);
+
+  const handleEndReached = () => {
+    if (!_.isEmpty(response?.data?.returnOrders)) {
+      nextPage();
+    }
+  };
+
+  useEffect(() => {
+    if (refreshing) {
+      resetPageNo();
+    }
+  }, [refreshing]);
+
+  useEffect(() => {
+    if (pageNo !== 1) {
+      resetPageNo();
+    }
+  }, [appliedFilters, sortField]);
+
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(updateSortField(initialSortField));
+    }, [])
+  );
   const showInvoiceDownloadModal = React.useCallback(() => {
     downloadInvoiceModalRef?.current?.present();
   }, []);
@@ -116,15 +176,9 @@ export const ReturnsScreen: React.FC<
     }
   }, [downloadSummaryResponse]);
 
-  const toggleSort = (sortField: SortField) => {
-    setSortField(sortField);
-  };
-
   useEffect(() => {
     if (searchTerm.length > 2) {
-      setPage(1);
-      setList([]);
-      setStopFetching(true);
+      resetPageNo();
     }
   }, [selectedPrincipal, appliedFilters, dateSelectionRange, searchTerm]);
 
@@ -157,7 +211,7 @@ export const ReturnsScreen: React.FC<
           includeImportSources: true,
           includeStatus: true,
           includecfaIds: true,
-          pageNo: page,
+          pageNo: pageNo,
           pageSize: 20,
           searchKeyword: searchTerm,
           sortBy: sortField?.field,
@@ -181,12 +235,10 @@ export const ReturnsScreen: React.FC<
         }
       };
 
-      if (!stopFetching) {
-        handleSearchAndReturns();
-      }
+      handleSearchAndReturns();
     }, [
       sortField,
-      page,
+      pageNo,
       searchTerm,
       selectedPrincipal,
       dateSelectionRange,
@@ -204,19 +256,18 @@ export const ReturnsScreen: React.FC<
     }, [])
   );
 
-  useEffect(() => {
-    if (response.isSuccess) {
-      if (!_.isEmpty(response.data.returnOrders))
-        setList([...list, ...response.data.returnOrders]);
-      else setStopFetching(true);
-    }
-  }, [response]);
-
-  const onListEnd = () => {
-    if (!stopFetching) {
-      setPage(page + 1);
-    }
-  };
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(
+          updateSortField({
+            field: '',
+            direction: SortDirection.ASCENDING,
+          })
+        );
+      };
+    }, [])
+  );
 
   const onDownloadPress = (item: ReturnOrder) => {
     setSelectedReturn({
@@ -284,17 +335,11 @@ export const ReturnsScreen: React.FC<
         </View>
       </View>
 
-      {page === 1 && response.isLoading ? (
+      {pageNo === 1 && config.loading ? (
         <ActivityIndicator
           size={'large'}
           color={colors['lightTheme'].grey75Opacity}
           style={globalStyles.height100}
-        />
-      ) : response.data?.returnOrders &&
-        response.data.returnOrders.length === 0 ? (
-        <EmptyStateView
-          icon={<SVGS.NoProduct />}
-          headerText="No Returns Found"
         />
       ) : (
         <FlatList
@@ -317,7 +362,16 @@ export const ReturnsScreen: React.FC<
             />
           )}
           onEndReachedThreshold={0.001}
-          onEndReached={onListEnd}
+          onEndReached={handleEndReached}
+          ListEmptyComponent={() => (
+            <EmptyStateView
+              icon={<SVGS.NoProduct />}
+              headerText={"Sorry! We coundn't find any returns"}
+            />
+          )}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
         />
       )}
       <RNSmartFilter
@@ -326,9 +380,8 @@ export const ReturnsScreen: React.FC<
           ListInputItemOptions.returnStatus,
           ListInputItemOptions.returnType,
         ]}
-        toggleSort={toggleSort}
-        sortField={sortField}
         sortFilters={[dateFilter, batchCountFilter, returnAmountFilter]}
+        initialSortField={initialSortField}
       />
       <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}

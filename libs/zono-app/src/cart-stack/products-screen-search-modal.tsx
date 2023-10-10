@@ -16,13 +16,12 @@ import { SchemesView } from './schemes-view';
 import { ProductsView } from './products-view';
 interface ProductsScreenSearchFilterModalProps {
   navigation: any;
-  sortField: any;
 }
 
 export const ProductsScreenSearchFilterModal = forwardRef(
   (props: ProductsScreenSearchFilterModalProps, ref: Ref<BottomSheetModal>) => {
     const snapPoints = React.useMemo(() => ['97%'], []);
-    const { navigation, sortField } = props;
+    const { navigation } = props;
     const currentIndex = useAppSelector(getTabsCurrentIndex);
     return (
       <BottomSheetModal
@@ -57,13 +56,11 @@ export const ProductsScreenSearchFilterModal = forwardRef(
         {currentIndex === 1 ? (
           <SchemesView
             navigation={navigation}
-            sortField={sortField}
             searchView={true}
           />
         ) : (
           <ProductsView
             navigation={navigation}
-            sortField={sortField}
             searchView={true}
           />
         )}

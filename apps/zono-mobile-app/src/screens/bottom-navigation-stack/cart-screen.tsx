@@ -53,7 +53,8 @@ enum VIEWS {
 export const CartScreen: React.FC<
   BottomNavigationStackNavProps<'CartScreen'>
 > = ({ navigation, route }) => {
-  const x = useSharedValue(0);
+  const [refreshing, setRefreshing] = React.useState(false);
+
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const { productsData } = useGetProductsList({
@@ -125,6 +126,12 @@ export const CartScreen: React.FC<
       });
     }
   };
+
+  React.useEffect(() => {
+    if (refreshing) {
+      getCartList();
+    }
+  }, [refreshing]);
 
   React.useEffect(() => {
     getCartList();
@@ -227,7 +234,12 @@ export const CartScreen: React.FC<
     response.isFetching ? (
       <ActivityIndicator />
     ) : (
-      <ManualOrderView cartData={cartData} onDeletePress={onDeletePress} />
+      <ManualOrderView
+        cartData={cartData}
+        onDeletePress={onDeletePress}
+        refreshing={refreshing}
+        setRefreshing={setRefreshing}
+      />
     );
 
   const SecondRoute = () =>
@@ -239,6 +251,8 @@ export const CartScreen: React.FC<
         onPressNavigation={onNavigationToPoDetails}
         selectedPos={selectedPos}
         setSelectedPos={setSelectedPos}
+        refreshing={refreshing}
+        setRefreshing={setRefreshing}
       />
     );
 
@@ -251,6 +265,8 @@ export const CartScreen: React.FC<
         onPressNavigation={onNavigationToPoDetails}
         selectedPos={selectedPos}
         setSelectedPos={setSelectedPos}
+        refreshing={refreshing}
+        setRefreshing={setRefreshing}
       />
     );
 
@@ -284,6 +300,7 @@ export const CartScreen: React.FC<
           belowTabBarComponent,
           tabContainerStyle: [globalStyles.mV12],
         }}
+        bottomInsets={route?.params?.bottomInsets}
       />
       <CheckoutModal
         isVisible={modalVisibility?.visible}

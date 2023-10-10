@@ -2,6 +2,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   RecentSearchTypes,
   dispatch,
+  getSortField,
   getTabsCurrentIndex,
   updateSearchKey,
   useAppSelector,
@@ -16,13 +17,11 @@ import { OrdersView } from './orders-view';
 import { TrackPOView } from './track-po-view';
 
 interface OrdersScreenSearchModalProps {
-  sortField: any;
 }
 
 export const OrdersScreenSearchModal = forwardRef(
   (props: OrdersScreenSearchModalProps, ref: Ref<BottomSheetModal>) => {
     const snapPoints = React.useMemo(() => ['97%'], []);
-    const { sortField } = props;
     const currentIndex = useAppSelector(getTabsCurrentIndex);
     return (
       <BottomSheetModal
@@ -51,9 +50,9 @@ export const OrdersScreenSearchModal = forwardRef(
         </View>
 
         {currentIndex === 0 ? (
-          <OrdersView sortField={sortField} searchView={true} />
+          <OrdersView searchView={true} />
         ) : (
-          <TrackPOView sortField={sortField} searchView={true} />
+          <TrackPOView searchView={true} />
         )}
       </BottomSheetModal>
     );

@@ -4,6 +4,7 @@ import Icon from 'react-native-easy-icon';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import React from 'react';
+import { SVGS } from '../assets';
 
 interface SearchBarProps {
   placeholder: string;
@@ -41,17 +42,15 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
-        <Icon
-          type="evilicon"
-          name="search"
-          size={25}
-          style={[globalStyles.mH8]}
-        />
+        <View style={[globalStyles.mL12, globalStyles.mR8]}>
+          <SVGS.SearchIcon />
+        </View>
         <TextInput
+          numberOfLines={1}
           ref={textInputRef}
           defaultValue={value}
           placeholder={placeholder}
-          style={[placeHolderStyle, globalStyles.pV2]}
+          style={[placeHolderStyle, globalStyles.flex1, globalStyles.mT2]}
           onChangeText={(text) => {
             dispatch(updateSearchKey(text));
             if (!_.isUndefined(onChangeText)) {

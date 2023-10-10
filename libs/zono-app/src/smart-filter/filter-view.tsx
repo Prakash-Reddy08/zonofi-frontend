@@ -55,9 +55,7 @@ export const FilterView: React.FC<FilterViewProps> = ({
   const title = () => {
     if (selectedInput.string) {
       return selectedInput.string.toUpperCase();
-    } else if (selectedInput.sort) {
-      return Strings.SORT.toUpperCase();
-    } else {
+    } else if (selectedInput.list) {
       return selectedInput.list.toUpperCase();
     }
   };
@@ -70,15 +68,17 @@ export const FilterView: React.FC<FilterViewProps> = ({
         globalStyles.pH20,
       ]}
     >
-      <Text
-        style={[
-          globalStyles.poppinMedium14,
-          globalStyles.mT20,
-          { color: colors['lightTheme'].grey },
-        ]}
-      >
-        {title()}
-      </Text>
+      {!selectedInput.sort && (
+        <Text
+          style={[
+            globalStyles.poppinMedium14,
+            globalStyles.mT20,
+            { color: colors['lightTheme'].grey },
+          ]}
+        >
+          {title()}
+        </Text>
+      )}
       {conditions()}
     </View>
   );
