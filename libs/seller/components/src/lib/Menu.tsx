@@ -13,6 +13,8 @@ import {
   useAppSelector,
   useLogoutMutation,
   useLazyGetHierarchyListQuery,
+  useLazyGetUserQuery,
+  getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted, useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { ThemeContext, colors, ALL_ROUTES } from '@zonofi/shared';
@@ -31,8 +33,11 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
   const { fonts, fontSize } = theme1;
   const navigate = useNavigate();
   const user = useAppSelector(getUserData);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const userRole = user?.role;
-  const userfirstName = user?.firstName;
+  const [fetchUser, userDetails] = useLazyGetUserQuery();
+
+  const userfirstName = userDetails?.data?.firstName ? userDetails?.data?.firstName : user?.firstName;
   const mobile = user?.mobile;
   const workspaceTitle = workspaceData?.spaceName || '';
   const hierarchyList = getHierarchyItems();
@@ -41,6 +46,13 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+
+  React.useEffect(() => {
+    fetchUser({
+      includeCFA: true,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+    });
+  },[])
 
   React.useEffect(() => {
     if (workspaceData) {

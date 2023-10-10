@@ -1,9 +1,11 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import {
   getLoginTime,
+  getSelectedPrincipal,
   getUserData,
   useAppSelector,
+  useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
 import { Avatar, ThemeContext, colors } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
@@ -27,6 +29,9 @@ export const CustomerInfoCard: React.FC = () => {
   const navigate = useNavigate();
   const fontSize = useMemo(() => handleResize(), [window.innerWidth]);
   const lastLoginTime = moment(useAppSelector(getLoginTime));
+  const [fetchUser, userDetails] = useLazyGetUserQuery();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
   let formattedDatetime;
 
   if (moment().isSame(moment(lastLoginTime), 'day')) {
@@ -35,8 +40,14 @@ export const CustomerInfoCard: React.FC = () => {
     formattedDatetime = moment(lastLoginTime).format('DD MMM YY, hh:mm A');
   }
 
-  
+  React.useEffect(() => {
+    fetchUser({
+      includeCFA: true,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+    });
+  },[])
 
+  
   return (
     <View
       style={[
@@ -82,6 +93,7 @@ export const CustomerInfoCard: React.FC = () => {
               />
             }
             text={
+              userDetails?.data?.firstName ? _.startCase(_.camelCase(userDetails?.data?.firstName)) :
               userData?.firstName
                 ? _.startCase(_.camelCase(userData.firstName))
                 : 'N/A'
