@@ -126,12 +126,12 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         key={key}
         heading={header}
         value={value}
-        // valueFontSize={20}
         textColor={color}
         valueFont={
           !_.isUndefined(bold) && bold ? theme.fontConfig.bold : undefined
         }
         valueTextId={'cart-summary-value-text'}
+        padding={true}
       />
     );
 
@@ -179,6 +179,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         <DetailsItem
           key={key}
           heading={header}
+          padding={true}
           list={
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text

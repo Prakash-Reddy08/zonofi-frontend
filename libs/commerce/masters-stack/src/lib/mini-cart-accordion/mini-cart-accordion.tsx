@@ -118,32 +118,28 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
         />
       </View>
     )
+  ) : selectedTab === OrderImportSourceEnum.MANUAL ? (
+    <EmptyView
+      image={SVGS.EmptyCart}
+      header="Your cart is empty"
+      subHeader="Search products from the above search bar and add items to the cart"
+      action={{
+        text: 'Search Products',
+        function: () => filterRef?.current?.focus(),
+      }}
+    />
   ) : (
-    <View style={{ height: 400 }}>
-      {selectedTab === OrderImportSourceEnum.MANUAL ? (
-        <EmptyView
-          image={SVGS.EmptyCart}
-          header="Your cart is empty"
-          subHeader="Search products from the above search bar and add items to the cart"
-          action={{
-            text: 'Search Products',
-            function: () => filterRef?.current?.focus(),
-          }}
-        />
-      ) : (
-        <EmptyView
-          image={SVGS.EmptyCart}
-          header="Your cart is empty"
-          subHeader={`You don't have any ${
-            selectedTab === OrderImportSourceEnum.UPLOAD
-              ? 'Upload Orders'
-              : selectedTab === OrderImportSourceEnum.EMAIL
-              ? 'Email Orders'
-              : 'DT-ERP'
-          }`}
-        />
-      )}
-    </View>
+    <EmptyView
+      image={SVGS.EmptyCart}
+      header="Your cart is empty"
+      subHeader={`You don't have any ${
+        selectedTab === OrderImportSourceEnum.UPLOAD
+          ? 'Upload Orders'
+          : selectedTab === OrderImportSourceEnum.EMAIL
+          ? 'Email Orders'
+          : 'DT-ERP'
+      }`}
+    />
   );
 };
 

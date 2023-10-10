@@ -24,5 +24,6 @@ export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
   action: {
     name: 'Ordered Qty',
     field: 'component',
+    alignment: 'flex-end',
   },
 };

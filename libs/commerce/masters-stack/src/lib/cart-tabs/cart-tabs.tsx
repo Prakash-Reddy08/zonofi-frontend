@@ -100,14 +100,7 @@ export const CartTabs: React.FC<CartTabsProps> = ({
         onPress={() => onChangeTab(id)}
         style={{ flex: 1 }}
       >
-        <View
-          style={[
-            styles.tab,
-            variant === 'separated' && {
-              paddingHorizontal: 28,
-            },
-          ]}
-        >
+        <View style={[styles.tab]}>
           <CustomSvg svg={icon} colors={{ fill: textColor }} />
           <Text
             style={[
@@ -176,10 +169,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.royalOrange.color,
     height: 4,
     borderRadius: 8,
+    width: '90%',
+    alignSelf: 'center',
   },
   separatedContainer: {
-    paddingHorizontal: 8,
-    paddingVertical: 12,
+    paddingHorizontal: 20,
+    paddingTop: 20,
     borderTopRightRadius: 8,
     borderTopLeftRadius: 8,
     borderBottomColor: colors.chineseWhite.color,

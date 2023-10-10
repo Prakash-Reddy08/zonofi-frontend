@@ -262,6 +262,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           nestedScrollEnabled={true}
           scrollEnabled={true}
           bounces={false}
+          contentContainerStyle={{ flex: 1 }}
         >
           <MiniCartAccordion
             orderData={
