@@ -29,6 +29,23 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
   const isBuyXGetY = promotionType === SchemeTypes.BUYXGETY;
   const isProductDiscount = promotionType === SchemeTypes.PRODUCTDISCOUNT;
 
+  const cartProduct = {
+    id: Number(
+      JSON.parse(
+        isBuyXGetY
+          ? schemeItem.variantIdsX ?? '[0]'
+          : schemeItem.productVariantIds ?? '[0]'
+      )[0]
+    ),
+    baseUom: schemeItem.baseUom ? schemeItem.baseUom : '-',
+    minOrderQty: isBuyXGetY
+      ? Number(schemeItem.qtyXFrom)
+      : schemeItem.minimumQty ?? 1,
+    maxOrderQty: isBuyXGetY
+      ? Number(schemeItem.qtyXTo)
+      : schemeItem.maximumQty ?? 100,
+    packSize: schemeItem?.packSize ?? '1',
+  };
   return (
     <ThreeVerticalSectionsCard
       onPress={() => onPress(schemeItem?.id)}
@@ -143,23 +160,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
             </Text>
           </View>
           <AddToCart
-            selectedOrder={{
-              id: Number(
-                JSON.parse(
-                  isBuyXGetY
-                    ? schemeItem.variantIdsX ?? '[0]'
-                    : schemeItem.productVariantIds ?? '[0]'
-                )[0]
-              ),
-              baseUom: schemeItem.baseUom ? schemeItem.baseUom : '-',
-              minOrderQty: isBuyXGetY
-                ? Number(schemeItem.qtyXFrom)
-                : schemeItem.minimumQty ?? 1,
-              maxOrderQty: isBuyXGetY
-                ? Number(schemeItem.qtyXTo)
-                : schemeItem.maximumQty ?? 100,
-              packSize: schemeItem?.packSize ?? '1',
-            }}
+            selectedOrder={cartProduct}
             isDisabled={
               moment(schemeItem.endsAt).isBefore(moment()) ||
               moment(schemeItem.startsAt).isAfter(moment())

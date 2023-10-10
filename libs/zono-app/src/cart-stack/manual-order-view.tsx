@@ -8,6 +8,8 @@ import { Divider } from 'react-native-paper';
 import { PoProductsList } from './po-products-list';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
+import { EmptyStateView } from '../common';
+import { SVGS } from '../assets';
 
 interface ManualOrderViewProps {
   cartData: PoFile[];
@@ -50,13 +52,21 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
           </Text>
         </View>
         <Divider style={[globalStyles.divider]} />
-        <View style={[globalStyles.mH8]}>
-          <PoProductsList
-            data={manualOrders?.lines}
-            poFileId={''}
-            onDeletePress={onDeletePress}
+        {_.isEmpty(manualOrders?.lines) ? (
+          <EmptyStateView
+            headerText={Strings.EMPTY_MANUAL_CART}
+            icon={<SVGS.EmptyCart />}
+            subHeaderText={Strings.SEARCH_AND_ADD_TO_CART}
           />
-        </View>
+        ) : (
+          <View style={[globalStyles.mH8]}>
+            <PoProductsList
+              data={manualOrders?.lines}
+              poFileId={''}
+              onDeletePress={onDeletePress}
+            />
+          </View>
+        )}
       </View>
     </ScrollView>
   );

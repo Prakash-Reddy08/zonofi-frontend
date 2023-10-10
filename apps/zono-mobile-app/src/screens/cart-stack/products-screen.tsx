@@ -10,6 +10,7 @@ import {
   SortField,
   Strings,
   SuggestedProductsView,
+  Toast,
   TabView,
   ZONOAPPROUTES,
   colors,
@@ -151,6 +152,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
         navigation={navigation}
         sortField={sortField}
       />
+      <Toast />
     </React.Fragment>
   );
 };

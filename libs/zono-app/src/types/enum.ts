@@ -172,3 +172,10 @@ export enum ClaimStatus {
   REJECTED = 'Rejected',
   IN_REVIEW = 'InReview',
 }
+
+export enum ErrorVariants {
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  WARNING = 'WARNING',
+  NEUTRAL = 'NEUTRAL',
+}

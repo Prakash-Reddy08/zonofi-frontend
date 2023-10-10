@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import { ActivityIndicator, View } from 'react-native';
 import {
@@ -12,24 +12,20 @@ import {
   ImportSourceEnum,
   ManualOrderView,
   OrderDetailsCheckoutModal,
-  PoFileTemplateStatus,
   ProductsInfoCard,
   Route,
   SceneMap,
-  ScrollCarousel,
   SearchView,
-  SectionSliderAll,
   SortDirection,
   Strings,
+  Toast,
   TabView,
   UploadOrderView,
   ZONOAPPROUTES,
   colors,
-  getSliderSelectedWidth,
   globalStyles,
 } from '@zonofi/zono-app';
-import { useSharedValue, withSpring } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSharedValue } from 'react-native-reanimated';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   POLineData,
@@ -40,10 +36,10 @@ import {
   updateSearchKey,
   useAppSelector,
   useCheckoutOrdersMutation,
+  useDeleteFromActiveOrderMutation,
   useGetProductsList,
   useGetProductsListMutation,
   useLazyListCartQuery,
-  useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
@@ -66,15 +62,16 @@ export const CartScreen: React.FC<
     pageNo: 1,
     sortBy: '',
     sortDirection: SortDirection.ASCENDING,
+    resetPageNo: () => {},
   });
   const [fetch, response] = useLazyListCartQuery();
   const [deleteManualOrder, manualOrderDeleteResponse] =
-    useUpdateActiveOrderItemMutation();
+    useDeleteFromActiveOrderMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
 
   const [selectedTab, setSelectedTab] = React.useState(0);
   const [swap, setSwap] = React.useState(VIEWS.MAIN);
-  const [modalVisibility, setModalVisiblity] = useState({
+  const [modalVisibility, setModalVisiblity] = React.useState({
     visible: false,
     deleteModal: false,
   });
@@ -177,15 +174,11 @@ export const CartScreen: React.FC<
   const onManualDelete = () => {
     deleteManualOrder({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-      body: {
-        customerId: selectedPrincipal?.inviteId,
-        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-        source: ImportSourceEnum.MANUAL,
-        lines: deleteLines?.flatMap((x) => ({
-          productVariantId: x?.productVariantId,
-          quantity: 0,
-        })),
-      },
+      customerId: selectedPrincipal?.inviteId,
+      lines: deleteLines?.map((x) => ({
+        orderId: x?.orderId,
+        orderLineId: x?.orderLineId,
+      })),
     });
   };
 
@@ -253,7 +246,7 @@ export const CartScreen: React.FC<
     response.isFetching ? (
       <ActivityIndicator />
     ) : (
-      <UploadOrderView
+      <EmailOrderView
         cartData={cartData}
         onPressNavigation={onNavigationToPoDetails}
         selectedPos={selectedPos}
@@ -378,6 +371,7 @@ export const CartScreen: React.FC<
           }}
         />
       </BottomSheetModal>
+      <Toast />
     </React.Fragment>
   );
 };

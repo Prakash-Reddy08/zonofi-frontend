@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { CartStackNavProps } from '../../navigation';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   ScrollCarousel,
@@ -9,9 +9,9 @@ import {
   globalStyles,
   ProductDetailsTab,
   ProductOtherDetailsTab,
-  Strings,
   AddToCart,
   ACTUAL_HEIGHT,
+  Toast,
 } from '@zonofi/zono-app';
 import {
   SafeAreaView,
@@ -128,6 +128,7 @@ export const ProductDetailsScreen: React.FC<
           <AddToCart selectedOrder={product} variant="details" />
         </View>
       </View>
+      <Toast />
     </SafeAreaView>
   );
 };

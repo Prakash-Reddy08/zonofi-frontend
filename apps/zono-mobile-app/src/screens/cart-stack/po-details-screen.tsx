@@ -10,11 +10,11 @@ import {
   CheckoutModal,
   PoDetailsPrimaryInfo,
   PoProductsList,
-  Strings,
+  Toast,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartStackNavProps } from '../../navigation';
@@ -23,7 +23,7 @@ import { Divider } from 'react-native-paper';
 
 export const PoDetailsScreen: React.FC<
   CartStackNavProps<'PoDetailsScreen'>
-> = ({ navigation, route }) => {
+> = ({ route }) => {
   const poDetails = useAppSelector(getActivePoOrderFiles);
   let foundPoDetail: PoFile;
   if (route?.params?.id) {
@@ -96,6 +96,7 @@ export const PoDetailsScreen: React.FC<
         skuCount={deleteLines?.length}
         isLoading={poDeleteResponse?.isLoading}
       />
+      <Toast />
     </SafeAreaView>
   );
 };

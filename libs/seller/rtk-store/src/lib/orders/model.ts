@@ -1344,3 +1344,14 @@ export interface DownloadOrderRequest {
   orderId: number;
   downloadContentType: string;
 }
+
+export interface DeleteLinesRequest {
+  customerId: string;
+  sellerWorkspaceId: string;
+  lines: DeletedLine[];
+}
+
+export interface DeletedLine {
+  orderId: number;
+  orderLineId: number;
+}

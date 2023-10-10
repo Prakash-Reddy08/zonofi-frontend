@@ -27,6 +27,8 @@ import PharmarackHorizontal from './pharmarackHorizontal.svg';
 import PharmarackVertical from './pharmarackVertical.svg';
 import Verified from './verified.svg';
 import CheckMark from './checkmark.svg';
+import Warning from './warning.svg';
+import EmptyCart from './empty_cart.svg';
 import AddingItems from './notifications/adding-items.svg';
 import Billed from './notifications/billed.svg';
 import Cancelled from './notifications/cancelled.svg';
@@ -90,6 +92,8 @@ export const SVGS = {
   WaitingForCNF: WaitingForCNF,
   InReview: InReview,
   Invoice: Invoice,
+  Warning: Warning,
+  EmptyCart: EmptyCart,
   HomeInActive: HomeInActive,
   CartInActive: CartInActive,
   ReturnInActive: ReturnInActive,

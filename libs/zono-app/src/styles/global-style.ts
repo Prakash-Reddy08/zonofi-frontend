@@ -433,6 +433,9 @@ export const globalStyles = StyleSheet.create({
   borderR42: {
     borderRadius: 42,
   },
+  borderR45: {
+    borderRadius: 45,
+  },
   bottomBorderR8: {
     borderBottomLeftRadius: 8,
     borderBottomRightRadius: 8,
@@ -569,6 +572,9 @@ export const globalStyles = StyleSheet.create({
   },
   posBottom0: {
     bottom: 0,
+  },
+  posBottom20: {
+    bottom: 20,
   },
   posRight0: {
     right: 0,

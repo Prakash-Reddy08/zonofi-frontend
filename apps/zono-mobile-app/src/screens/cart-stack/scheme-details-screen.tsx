@@ -1,12 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CartStackNavProps } from '../../navigation';
-import {
-  ActivityIndicator,
-  SafeAreaView,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { SafeAreaView, ScrollView, Text, View } from 'react-native';
 import {
   colors,
   globalStyles,
@@ -20,6 +14,7 @@ import {
   ACTUAL_HEIGHT,
   AddToCart,
   SchemeTypes,
+  Toast,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import {
@@ -415,6 +410,7 @@ export const SchemeDetailsScreen: React.FC<
           />
         </View>
       </View>
+      <Toast />
     </SafeAreaView>
   );
 };

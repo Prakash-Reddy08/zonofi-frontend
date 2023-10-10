@@ -1,6 +1,6 @@
 import { FlatList, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { CheckBox } from '../common';
+import { CheckBox, EmptyStateView } from '../common';
 import React, { useMemo } from 'react';
 import Icon from 'react-native-easy-icon';
 import { PoDetailsPrimaryInfo } from './po-details-primary-info';
@@ -8,6 +8,8 @@ import { PoFile } from '@zonofi/seller-rtk-store';
 import { PoFileTemplateStatus } from '../types';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
+import { Strings } from '../constants';
+import { SVGS } from '../assets';
 
 interface UploadOrderViewProps {
   onPressNavigation: (id: string) => void;
@@ -47,8 +49,18 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
     <FlatList
       data={uploadOrders}
       ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
-      contentContainerStyle={[globalStyles.pH12, globalStyles.mT10]}
-      renderItem={({ item, index }) => (
+      ListEmptyComponent={() => (
+        <EmptyStateView
+          headerText={Strings.EMPTY_CART}
+          icon={<SVGS.EmptyCart />}
+          subHeaderText={Strings.YOU_DONT_HAVE_ORDERS.replace(
+            'X',
+            Strings.UPLOAD
+          )}
+        />
+      )}
+      contentContainerStyle={[globalStyles.pH12]}
+      renderItem={({ item }) => (
         <View
           style={[
             globalStyles.flexRowAlFlexStartJcSpaceBetn,

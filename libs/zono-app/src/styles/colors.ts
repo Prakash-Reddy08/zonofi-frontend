@@ -49,6 +49,7 @@ export const colors = {
     milkChocolateOpacity20: '#8D532F33',
     antiqueWhite: '#F9E9D4',
     palmLeaf: '#7AA049',
+    lightNyanza: '#E1F9DC',
     nyanza: '#EFFBDA',
     darkRed: '#C93532',
     darkRed15Opacity: 'rgba(201, 53, 50, 0.15)',
@@ -76,5 +77,6 @@ export const colors = {
     mulberry: '#D554AF',
     mediumAquamarineOpacity10: '#64E6BA1A',
     munsellGreen: '#00C17F',
+    champagnePinkDark: '#F1D5D6',
   },
 };

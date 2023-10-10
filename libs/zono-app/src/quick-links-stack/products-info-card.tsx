@@ -1,4 +1,3 @@
-/* eslint-disable no-extra-boolean-cast */
 import { StyleSheet, Text, View } from 'react-native';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
@@ -6,30 +5,9 @@ import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
 import { AddToCart } from '../common';
+import { getFormattedAmount } from '../helpers';
 
-const currencyFormat = Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  minimumFractionDigits: 2,
-});
-const roundedCurrencyFormat = Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  minimumFractionDigits: 0,
-});
-
-const getFormattedAmount = (amt?: number | null) => {
-  if (!_.isUndefined(amt) && !_.isNull(amt) && _.isFinite(amt)) {
-    if (!Number.isInteger(amt)) {
-      return currencyFormat.format(amt);
-    } else {
-      return roundedCurrencyFormat.format(amt);
-    }
-  }
-  return '₹ X'.replace('X', '0');
-};
 interface ProductsInfoCardProps {
   item: ProductVariants;
   onPress: (id: number) => void;

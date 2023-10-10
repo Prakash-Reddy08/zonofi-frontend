@@ -60,8 +60,10 @@ export const PoDetailsProductListItem: React.FC<
 
   return (
     <View style={[globalStyles.pV16]}>
-      <View style={[globalStyles.flexRowAlFlexStartJcSpaceBetn]}>
-        <View>
+      <View
+        style={[globalStyles.flexRowAlFlexStartJcSpaceBetn, globalStyles.flex1]}
+      >
+        <View style={[globalStyles.flex1]}>
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text
               style={[
@@ -96,7 +98,7 @@ export const PoDetailsProductListItem: React.FC<
           >
             <View style={[globalStyles.flexColumn]}>
               {!_.isNil(promotionId) && promotionId !== 0 && (
-                <View style={[globalStyles.flexRowAlCenter]}>
+                <View style={[globalStyles.flexRow]}>
                   <Icon name="dot-single" type="entypo" color="black" />
                   <PromotionItem
                     scheme={schemeResponse?.data}
@@ -140,7 +142,7 @@ export const PoDetailsProductListItem: React.FC<
             </View>
           </View>
         </View>
-        <View style={[globalStyles.pT20]}>
+        <View style={[globalStyles.pT20, globalStyles.flex1]}>
           <CartActionButton
             status={lineStatus}
             selectedOrder={selectedOrder}

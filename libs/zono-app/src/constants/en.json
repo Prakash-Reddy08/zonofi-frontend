@@ -110,12 +110,12 @@
   "INVD_ITEMS": "Invoiced Items:",
   "INVD_AMT": "Invoiced Amount:",
   "X_FREE": "X Free",
-  "PRODUCTS_EARNED_WRTH": "products earned worth",
+  "PRODUCTS_EARNED_WRTH": " products earned worth ",
   "QTY": "QTY",
   "GST_X_INC_COST_Y": "GST X% Included ₹Y",
   "GST_X_INC": "GST X% Included: ",
   "X_PERCENT_DISC": "X% discount",
-  "EARNED_ON_ORDER_WRTH": "earned on order worth",
+  "EARNED_ON_ORDER_WRTH": " earned on order worth ",
   "NO_OF_ORDERS": "Number of Orders",
   "VIEW_ORDERS": "View Orders",
   "CFA": "CFA:",
@@ -268,5 +268,12 @@
   "SEL_DIV": "Select Division",
   "GENERATE": "Generate",
   "TOT_SALES": "Total Sales",
-  "R_QTY": "R.Qty"
+  "R_QTY": "R.Qty",
+  "MIN_PCK_SIZE_ERR": "Minimum pack size is X.",
+  "PRODUCT_ADDED": "Product added to cart",
+  "PRODUCT_REMOVED": "Product removed from the cart",
+  "EMPTY_MANUAL_CART": "Your manual cart is empty",
+  "EMPTY_CART": "Your cart is empty",
+  "SEARCH_AND_ADD_TO_CART": "Search products from the above search bar and add items to the cart",
+  "YOU_DONT_HAVE_ORDERS": "You don't have any X Orders"
 }

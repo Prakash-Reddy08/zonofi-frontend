@@ -52,24 +52,18 @@ export const PromotionItem: React.FC<PromotionItemProps> = ({
           globalStyles.poppinSemiBold10,
           { color: colors['lightTheme'].middleGreen },
         ]}
+        numberOfLines={2}
       >
         {promotion?.offer}
-      </Text>
-      <Text
-        style={[
-          globalStyles.poppinMedium10,
-          globalStyles.mH4,
-          { color: colors['lightTheme'].grey },
-        ]}
-      >
-        {promotion?.order}
-      </Text>
-      <Text
-        style={[
-          globalStyles.poppinSemiBold10,
-          { color: colors['lightTheme'].middleGreen },
-        ]}
-      >
+        <Text
+          style={[
+            globalStyles.poppinMedium10,
+            globalStyles.mH4,
+            { color: colors['lightTheme'].grey },
+          ]}
+        >
+          {promotion?.order}
+        </Text>
         {promotion?.savings}
       </Text>
     </View>
