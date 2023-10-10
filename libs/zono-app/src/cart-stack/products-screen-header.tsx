@@ -16,6 +16,8 @@ interface ProductsScreenHeaderProps {
   onPressSearchBar: () => void;
   onPressFilter: () => void;
   selectedTab: number;
+  slider: SharedValue<number>;
+  refProp: any;
 }
 const ICON_SIZE = 25;
 const ICON_SIZE_1 = 28;
@@ -27,6 +29,8 @@ export const ProductsScreenHeader: React.FC<ProductsScreenHeaderProps> = ({
   onPressSearchBar,
   onPressFilter,
   selectedTab,
+  slider,
+  refProp,
 }) => {
   return (
     <Animated.View
@@ -44,6 +48,7 @@ export const ProductsScreenHeader: React.FC<ProductsScreenHeaderProps> = ({
         </TouchableOpacity>
         <View style={[globalStyles.alignSelfCenter]}>
           <SectionSliderAll
+            refProp={refProp}
             sharedValue={x}
             sideEffects={onNextClick}
             height={32}
@@ -55,6 +60,7 @@ export const ProductsScreenHeader: React.FC<ProductsScreenHeaderProps> = ({
             sliderBackgroundColor={colors['lightTheme'].crayolaBlue}
             selectedTab={selectedTab}
             containerStyle={[globalStyles.mV12]}
+            slider={slider}
           />
         </View>
       </View>

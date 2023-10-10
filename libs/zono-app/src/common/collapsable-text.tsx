@@ -35,14 +35,6 @@ export const CollapsableText: React.FC<CollapsableTextProps> = () => {
       const lastVisibleLine2 = lines[1].text;
       const lastVisibleLine3 = lines[1].descender;
 
-      console.log(
-        lastVisibleLine,
-        lastVisibleLine1,
-        lastVisibleLine2,
-        lastVisibleLine3,
-        lines.length,
-        'LAST'
-      );
       // const lastVisibleCharacterIndex =
       //   lastVisibleLine.index + lastVisibleLine.length;
       // const charactersPerLine = lastVisibleCharacterIndex / MAX_LINES;

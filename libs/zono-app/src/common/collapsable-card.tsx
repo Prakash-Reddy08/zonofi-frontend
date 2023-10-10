@@ -19,7 +19,6 @@ export const CollapsableCard: React.FC<CollapsableCardProps> = () => {
     textB: { height: 0, width: 0 },
   });
   const toggleV = () => {
-    console.log('sds');
     toggle.value = withTiming(1, { duration: 300, easing: Easing.linear });
   };
   const animatedStyle = {

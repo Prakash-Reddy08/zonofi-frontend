@@ -23,3 +23,5 @@ export * from './slider-selected-width';
 export * from './checkbox';
 export * from './search-modal';
 export * from './expandable-text';
+export * from './tab-view';
+export * from './scene-map';

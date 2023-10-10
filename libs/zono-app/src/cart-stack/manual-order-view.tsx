@@ -32,7 +32,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   }, [cartData]);
 
   return (
-    <ScrollView contentContainerStyle={[globalStyles.mH12]}>
+    <ScrollView contentContainerStyle={[globalStyles.mH12, globalStyles.mT10]}>
       <View
         style={[
           globalStyles.borderRd8,

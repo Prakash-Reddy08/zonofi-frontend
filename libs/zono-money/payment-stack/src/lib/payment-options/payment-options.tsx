@@ -285,7 +285,6 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
             createPaymentWithoutTokenResponse.data.paymentSessionId;
           //@ts-ignore
           const cf = new window.Cashfree(paymentSessionId);
-          console.log(cf, 'CFF');
           cf.redirect();
         }
       }

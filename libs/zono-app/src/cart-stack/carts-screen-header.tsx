@@ -13,8 +13,8 @@ export const CartsScreenHeader: React.FC<CartsScreenHeaderProps> = ({
 }) => {
   return (
     <Animated.View
-      entering={SlideInLeft.springify().duration(300)}
-      exiting={SlideOutRight.springify().duration(300)}
+      entering={SlideInLeft.duration(300)}
+      exiting={SlideOutRight.duration(300)}
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pV12,

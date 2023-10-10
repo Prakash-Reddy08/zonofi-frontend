@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Platform, Text, TouchableOpacity, View } from 'react-native';
 import {
   EmptyStateView,
   LatestReturnCard,
@@ -231,7 +231,10 @@ export const ReturnsScreen: React.FC<
             globalStyles.mR12,
           ]}
         >
-          <SearchBar placeholder={Strings.SEARCH_RETURNS} />
+          <SearchBar
+            placeholder={Strings.SEARCH_RETURNS}
+            containerStyle={Platform.OS === 'ios' ? [globalStyles.p12] : []}
+          />
         </View>
       </View>
 

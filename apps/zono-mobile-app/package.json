@@ -80,6 +80,7 @@
     "react-native-countdown-component": "*",
     "lottie-react-native": "*",
     "react-native-blob-util": "*",
-    "victory-native": "*"
+    "victory-native": "*",
+    "react-native-pager-view": "*"
   }
 }
