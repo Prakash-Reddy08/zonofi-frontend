@@ -4,6 +4,9 @@ const webpack = require('webpack');
 const withModuleFederation = require('@nrwl/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
 const packageJson = require('../../package.json');
+const TerserPlugin = require('terser-webpack-plugin');
+const BundleAnalyzerPlugin =
+  require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 
 // const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
 // const smp = new SpeedMeasurePlugin();
@@ -74,6 +77,23 @@ module.exports = new Promise((resolve) => {
             exclude: /node_modules/,
           })
         );
+        config.plugins.push(
+          new BundleAnalyzerPlugin({
+            analyzerMode: 'static', // Generates a static HTML file for the report
+            reportFilename: 'report.html', // Name of the report file
+            openAnalyzer: false, // Don't open the report automatically in the browser
+            // ... other options
+          })
+        );
+        config.optimization.minimizer = [
+          new TerserPlugin({
+            terserOptions: {
+              compress: {
+                drop_console: true,
+              },
+            },
+          }),
+        ];
 
         config.module.rules.push(
           {
@@ -84,6 +104,35 @@ module.exports = new Promise((resolve) => {
               name: 'static/media/[path][name].[ext]',
             },
           },
+          // {
+          //   test: /\.(gif|png|jpe?g|svg)$/i,
+          //   use: [
+          //     'file-loader', // This loader resolves the image file path
+          //     {
+          //       loader: 'image-webpack-loader',
+          //       options: {
+          //         // disable: process.env.NODE_ENV !== 'production', // Disable during development
+          //         mozjpeg: {
+          //           progressive: true,
+          //           quality: 65,
+          //         },
+          //         optipng: {
+          //           enabled: false,
+          //         },
+          //         pngquant: {
+          //           quality: [0.65, 0.9],
+          //           speed: 4,
+          //         },
+          //         gifsicle: {
+          //           interlaced: false,
+          //         },
+          //         webp: {
+          //           quality: 75,
+          //         },
+          //       },
+          //     },
+          //   ],
+          // },
           {
             test: /\.otf$/,
             loader: require.resolve('file-loader'),

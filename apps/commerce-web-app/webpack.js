@@ -1,5 +1,6 @@
 const withModuleFederation = require('@nrwl/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
+const TerserPlugin = require('terser-webpack-plugin');
 
 const federatedWebpack = withModuleFederation({
   ...moduleFederationConfig,
@@ -24,6 +25,46 @@ module.exports = new Promise((resolve) => {
         config.resolve.extensions.unshift('.ts');
         config.resolve.extensions.unshift('.tsx');
 
+        const isProduction = config.mode === 'production';
+
+        const babelPlugins = [
+          [
+            'module-resolver',
+            {
+              alias: {
+                '^react-native$': 'react-native-web',
+                'react-native-linear-gradient':
+                  'react-native-web-linear-gradient',
+                'react-native-localization': 'react-localization',
+                'react-native-maps': 'react-native-web-maps',
+                'victory-native': 'victory',
+              },
+            },
+          ],
+          ['@babel/plugin-proposal-private-methods', { loose: true }],
+          [
+            '@babel/plugin-proposal-private-property-in-object',
+            { loose: true },
+          ],
+          ['@babel/plugin-proposal-class-properties', { loose: true }],
+          ['@babel/plugin-transform-react-jsx', { loose: true }],
+          ['@babel/plugin-proposal-export-default-from', { loose: true }],
+        ];
+
+        if (isProduction) {
+          babelPlugins.push(['transform-remove-console']);
+        }
+
+        config.optimization.minimizer = [
+          new TerserPlugin({
+            terserOptions: {
+              compress: {
+                drop_console: true,
+              },
+            },
+          }),
+        ];
+
         (config.experiments = { outputModule: true }),
           (config.externalsType = 'import'),
           (config.output.environment = { module: true, dynamicImport: true });
@@ -36,6 +77,7 @@ module.exports = new Promise((resolve) => {
               name: 'static/media/[path][name].[ext]',
             },
           },
+
           {
             test: /\.otf$/,
             loader: require.resolve('file-loader'),
@@ -95,11 +137,11 @@ module.exports = new Promise((resolve) => {
                         loose: true,
                         decorators: {
                           decoratorsBeforeExport: true,
-                          legacy: false
+                          legacy: false,
                         },
                         classProperties: {
-                          loose: false
-                        }
+                          loose: false,
+                        },
                       },
                     ],
                     [
@@ -108,7 +150,7 @@ module.exports = new Promise((resolve) => {
                         useBuiltIns: 'entry',
                         loose: true,
                         shippedProposals: true,
-                        corejs: 3
+                        corejs: 3,
                       },
                     ],
                     '@babel/preset-react',
@@ -128,9 +170,7 @@ module.exports = new Promise((resolve) => {
                         },
                       },
                     ],
-                    ['@babel/plugin-proposal-private-methods',
-                      { loose: true }
-                    ],
+                    ['@babel/plugin-proposal-private-methods', { loose: true }],
                     [
                       '@babel/plugin-proposal-private-property-in-object',
                       { loose: true },
@@ -147,7 +187,7 @@ module.exports = new Promise((resolve) => {
                   ],
                 },
               },
-            ]
+            ],
           }
         );
       }
