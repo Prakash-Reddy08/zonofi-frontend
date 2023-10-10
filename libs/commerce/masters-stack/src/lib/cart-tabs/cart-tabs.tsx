@@ -10,6 +10,7 @@ import _ from 'lodash';
 import React, { useContext } from 'react';
 import { StyleSheet } from 'react-native';
 import { Text, TouchableOpacity, View } from 'react-native';
+import './cart-tabs.css';
 
 /* eslint-disable-next-line */
 export interface CartTabsProps {
@@ -111,6 +112,11 @@ export const CartTabs: React.FC<CartTabsProps> = ({
                 ? styles.tabTextSeparated
                 : styles.tabTextContinuous,
             ]}
+            nativeID={
+              variant === 'separated'
+                ? 'cart-tabs-title-extended-text'
+                : 'cart-tabs-title-mini-text'
+            }
           >
             {title}
           </Text>
@@ -154,8 +160,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexDirection: 'row',
   },
-  tabTextSeparated: { fontSize: 20, lineHeight: 27, marginHorizontal: 8 },
-  tabTextContinuous: { fontSize: 16, lineHeight: 21, marginHorizontal: 6 },
+  tabTextSeparated: { lineHeight: 27, marginHorizontal: 8 },
+  tabTextContinuous: { lineHeight: 21, marginHorizontal: 6 },
   selectedHighlight: {
     backgroundColor: colors.royalOrange.color,
     height: 4,

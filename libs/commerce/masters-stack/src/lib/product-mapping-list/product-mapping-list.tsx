@@ -69,12 +69,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
+  
   const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('pts');
+
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
   const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
-
-  const [sortBy, setSortBy] = useState('pts');
 
   const [selectedIds, setSelectedIds] = useState<UploadOrderFileResponse[]>([]);
   const [selectedRows, setSelectedRows] = useState<UploadOrderFileResponse[]>(
@@ -122,7 +123,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     return list.map((item: MappingData) => {
       return {
         skuCode: {
-          title: item?.principalErpSku ?? '-',
+          title: item?.principalErpSku && item?.isMapped ? item?.principalErpSku : "",
           image: (
             <TouchableOpacity
               disabled={!item?.isMapped || !item?.unitQuantity}
@@ -156,11 +157,15 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           ),
           isHyperLink: true,
         },
-        productTitle: item?.principalProductName,
-        dtProductTitle: item?.distributorProductName,
-        pts: item.pts ? getFormattedAmount(Number(item.pts)) : '-',
-        currentStock: item.currentStock,
-        orderedQty: item.unitQuantity,
+        productTitle: item.principalProductName && item.isMapped ? item?.principalProductName : '-',
+        dtProductTitle: item?.distributorProductName ? item?.distributorProductName : "-",
+        pts: item?.isMapped
+        ? item?.pts !== 0
+          ? `\u20B9 ${item?.pts}`
+          : '-'
+        : '-',
+        currentStock: item?.isMapped ? (item?.currentStock !== 0 ? item?.currentStock : '-') : '-',
+        orderedQty: item.unitQuantity ? item.unitQuantity : "-",
         status: renderCellData(item),
       };
     });
@@ -225,7 +230,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   const addItemsToCart = () => {
-    const lines: any = [];
+    const lines: any = [];  
     checkedProducts?.forEach((element: any) => {
       if (element?.isMapped && element?.unitQuantity !== 0) {
         lines.push({
@@ -673,8 +678,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   useEffect(() => {
-    setFilteredData(sorter(sortBy, sortDirection, filteredData));
-  }, [sortDirection, sortBy]);
+    setFilteredData(sorter(sortBy, sortDirection, filteredData))
+  }, [sortDirection, sortBy])
 
   const columnsSet = useReactTableCell(
     columnConfig,
