@@ -224,7 +224,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/principal/:principal/orders',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/orders`,
-    permissions: [],
+    permissions: ['order_read'],
   },
 
   ORDERS_VIEW_DETAILS: {
