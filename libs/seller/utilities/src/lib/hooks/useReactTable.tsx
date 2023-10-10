@@ -158,6 +158,9 @@ export const useReactTableCell = (
         whiteSpace: 'nowrap',
         marginBlockStart: '1em',
         marginBlockEnd: '1em',
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
       },
       sortIcon: {
         width: 10,
@@ -167,7 +170,7 @@ export const useReactTableCell = (
     });
 
     return (
-      <View style={headerStyles.standardHeaderStyle}>
+      <View style={headerStyles.standardHeaderStyle} nativeID='aalllaaa'>
         <Text
           style={headerStyles.standardHeaderTextStyle}
           nativeID="generic-table-header-text"
@@ -192,7 +195,7 @@ export const useReactTableCell = (
             </TouchableOpacity>
           )}
           {headerText}
-          {extraElement && <Text> {headerExtras(extraElement)}</Text>}
+          {extraElement && headerExtras(extraElement)}
           {isSortable && (
             <TouchableOpacity onPress={handleSort}>
               <Image style={headerStyles.sortIcon} source={{ uri: sortIcon }} />
