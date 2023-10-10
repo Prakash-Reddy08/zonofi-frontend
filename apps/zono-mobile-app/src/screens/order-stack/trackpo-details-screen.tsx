@@ -5,6 +5,7 @@ import {
   ACTUAL_WIDTH,
   HeaderWithSub,
   IconButtonGroup,
+  InvoiceDownloadModal,
   InvoiceLedgerAccordion,
   ListInputItemOptions,
   OrderLedgerDetails,
@@ -13,13 +14,14 @@ import {
   SearchBar,
   Strings,
   colors,
+  downloadCSVFile,
   getSelectedFilterIds,
   globalStyles,
   useGetSearchedData,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import {
   clearAppliedFilter,
@@ -30,6 +32,7 @@ import {
   updateSearchKey,
   useAppSelector,
   useGetTrackPODetailsMutation,
+  useLazyDownloadPODetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useFocusEffect } from '@react-navigation/native';
@@ -44,6 +47,17 @@ export const TrackPODetailsScreen: React.FC<
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
+  const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
+  const [downloadSummary, downloadSummaryResponse] =
+    useLazyDownloadPODetailsQuery();
+
+  const showInvoiceDownloadModal = React.useCallback(() => {
+    downloadInvoiceModalRef?.current?.present();
+  }, []);
+
+  const hideInvoiceDownloadModal = React.useCallback(() => {
+    downloadInvoiceModalRef?.current?.close();
+  }, []);
 
   const workspaceId = selectedPrincipal?.principalWorkspaceId;
   const [sortDirection, setSortDirection] = useState('DESC');
@@ -125,6 +139,22 @@ export const TrackPODetailsScreen: React.FC<
   const showFilterModal = React.useCallback(() => {
     filterModalRef.current?.present();
   }, []);
+
+  const downloadOrderSummary = () => {
+    downloadSummary({
+      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      poFileId: poFileId,
+    });
+  };
+
+  useEffect(() => {
+    if (downloadSummaryResponse?.isSuccess && downloadSummaryResponse?.data) {
+      downloadCSVFile(
+        `${response?.data?.poNumber}`,
+        downloadSummaryResponse?.data
+      );
+    }
+  }, [downloadSummaryResponse]);
 
   return (
     <View style={[globalStyles.flex1]}>
@@ -251,19 +281,25 @@ export const TrackPODetailsScreen: React.FC<
             source={response?.data?.importSource}
           />
         </View>
-        <IconButtonGroup />
+        <IconButtonGroup onSecondItemPress={showInvoiceDownloadModal} />
         <View
           style={[
             globalStyles.borderRd8,
             globalStyles.mH12,
             globalStyles.pV16,
-            globalStyles.pH12,
             globalStyles.mV12,
             { backgroundColor: colors['lightTheme'].secondary },
           ]}
         >
-          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-            <Text style={[globalStyles.poppinBold16]}>
+          <View
+            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH12]}
+          >
+            <Text
+              style={[
+                globalStyles.poppinBold16,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
               {Strings.PURCHASE_ORDER_DETAILS}
             </Text>
             <View style={[globalStyles.flexRowAlCenter]}>
@@ -290,7 +326,7 @@ export const TrackPODetailsScreen: React.FC<
               </TouchableOpacity>
             </View>
           </View>
-          <Divider style={[globalStyles.divider]} />
+          <Divider style={[globalStyles.dividerBlack]} />
           <PoLinesList data={response?.data?.lines} />
         </View>
       </ScrollView>
@@ -350,13 +386,22 @@ export const TrackPODetailsScreen: React.FC<
                   { backgroundColor: colors['lightTheme'].black },
                 ]}
               />
-              <View style={[globalStyles.mH8]}>
-                <PoLinesList data={searchedData} />
-              </View>
+            </View>
+            <View>
+              <PoLinesList data={searchedData} />
             </View>
           </ScrollView>
         </Animated.View>
       )}
+      <InvoiceDownloadModal
+        ref={downloadInvoiceModalRef}
+        onClose={hideInvoiceDownloadModal}
+        invoices={response?.data?.invoiceSummary?.invoices}
+        orderNo={`PO ${response?.data?.poNumber}`}
+        downloadOrderSummary={downloadOrderSummary}
+        orderSummaryLoading={downloadSummaryResponse?.isFetching}
+        summaryFileName={response?.data?.pofileId}
+      />
       <RNSmartFilter
         ref={filterModalRef}
         listInputItemOptions={[

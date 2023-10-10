@@ -141,6 +141,9 @@ export const globalStyles = StyleSheet.create({
   alignSelfCenter: {
     alignSelf: 'center',
   },
+  alignSelfFlexEnd: {
+    alignSelf: 'flex-end',
+  },
   alignSelfStretch: {
     alignSelf: 'stretch',
   },

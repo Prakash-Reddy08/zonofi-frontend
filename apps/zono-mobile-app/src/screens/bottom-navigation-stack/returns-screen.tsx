@@ -3,6 +3,7 @@ import { BottomNavigationStackNavProps } from '../../navigation';
 import { Platform, Text, TouchableOpacity, View } from 'react-native';
 import {
   EmptyStateView,
+  InvoiceDownloadModal,
   LatestReturnCard,
   RNSmartFilter,
   SVGS,
@@ -14,6 +15,7 @@ import {
   batchCountFilter,
   colors,
   dateFilter,
+  downloadCSVFile,
   getSelectedFilterIds,
   getSelectedFilterValues,
   globalStyles,
@@ -32,6 +34,7 @@ import {
   getSelectedPrincipalAccount,
   updateSearchKey,
   useAppSelector,
+  useDownloadReturnOrderMutation,
   useGetReturnsMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -50,6 +53,8 @@ export const ReturnsScreen: React.FC<
   const cfaView = false;
   const customerView = true;
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const [downloadSummary, downloadSummaryResponse] =
+    useDownloadReturnOrderMutation();
 
   const [page, setPage] = useState(1);
   const [sortField, setSortField] = useState<{
@@ -59,6 +64,10 @@ export const ReturnsScreen: React.FC<
     field: 'date',
     direction: SortDirection.DESCENDING,
   });
+  const [selectedReturn, setSelectedReturn] = useState<{
+    id: string;
+    refNumber: string;
+  }>();
 
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(
@@ -72,11 +81,40 @@ export const ReturnsScreen: React.FC<
   const [stopFetching, setStopFetching] = useState(false);
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
 
   // callbacks
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+
+  const showInvoiceDownloadModal = React.useCallback(() => {
+    downloadInvoiceModalRef?.current?.present();
+  }, []);
+
+  const hideInvoiceDownloadModal = React.useCallback(() => {
+    downloadInvoiceModalRef?.current?.close();
+  }, []);
+
+  const downloadReturnSummary = () => {
+    downloadSummary({
+      principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      body: {
+        customerId: selectedPrincipal?.inviteId,
+        includeProduct: true,
+        includeInvoice: true,
+        downloadContentType: 'csv',
+        includeComments: true,
+        returnOrderId: selectedReturn?.id?.toString(),
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (downloadSummaryResponse?.isSuccess && downloadSummaryResponse?.data) {
+      downloadCSVFile(selectedReturn?.refNumber, downloadSummaryResponse?.data);
+    }
+  }, [downloadSummaryResponse]);
 
   const toggleSort = (sortField: SortField) => {
     setSortField(sortField);
@@ -180,6 +218,14 @@ export const ReturnsScreen: React.FC<
     }
   };
 
+  const onDownloadPress = (item: ReturnOrder) => {
+    setSelectedReturn({
+      id: item?.id?.toString(),
+      refNumber: item?.refOrderNumber,
+    });
+    showInvoiceDownloadModal();
+  };
+
   return (
     <SafeAreaView
       style={[
@@ -267,6 +313,7 @@ export const ReturnsScreen: React.FC<
                   params: { id: id },
                 });
               }}
+              onDownloadPress={() => onDownloadPress(item)}
             />
           )}
           onEndReachedThreshold={0.001}
@@ -282,6 +329,14 @@ export const ReturnsScreen: React.FC<
         toggleSort={toggleSort}
         sortField={sortField}
         sortFilters={[dateFilter, batchCountFilter, returnAmountFilter]}
+      />
+      <InvoiceDownloadModal
+        ref={downloadInvoiceModalRef}
+        onClose={hideInvoiceDownloadModal}
+        invoices={[]}
+        orderNo={selectedReturn?.refNumber}
+        downloadOrderSummary={downloadReturnSummary}
+        orderSummaryLoading={downloadSummaryResponse?.isLoading}
       />
     </SafeAreaView>
   );

@@ -3,13 +3,14 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
-// import ReactNativeBlobUtil from 'react-native-blob-util';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 interface InvoiceItemProps {
   invoiceNo: string;
   onDownload: () => void;
   isLoading?: boolean;
   disabled?: boolean;
+  fileName?: string;
 }
 
 export const InvoiceItem: React.FC<InvoiceItemProps> = ({
@@ -17,39 +18,47 @@ export const InvoiceItem: React.FC<InvoiceItemProps> = ({
   onDownload,
   isLoading = false,
   disabled = false,
+  fileName,
 }) => {
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
-  // const filePath = `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/${invoiceNo}.csv`;
-  // const checkFileExists = async () => {
-  //   const fileExists = await ReactNativeBlobUtil.fs.exists(filePath);
-  //   setIsFileExists(fileExists);
-  // };
+  const filename = `${(fileName || invoiceNo).replace(/\//g, '_')}.csv`;
 
-  // const onPressViewDocument = () => {
-  //   if (isFileExists) {
-  //     ReactNativeBlobUtil.android.actionViewIntent(filePath, 'text/csv');
-  //   } else {
-  //     onDownload();
-  //   }
-  // };
+  const filePath = `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/${filename}`;
+  const checkFileExists = async () => {
+    const fileExists = await ReactNativeBlobUtil.fs.exists(filePath);
+    setIsFileExists(fileExists);
+  };
 
-  // useEffect(() => {
-  //   checkFileExists();
-  // }, [invoiceNo, isLoading]);
+  const onPressViewDocument = () => {
+    if (isFileExists) {
+      ReactNativeBlobUtil.android.actionViewIntent(filePath, 'text/csv');
+    } else {
+      onDownload();
+    }
+  };
+
+  useEffect(() => {
+    checkFileExists();
+  }, [invoiceNo, isLoading]);
 
   return (
     <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV6]}>
       <Text
         style={[
           globalStyles.poppinMedium16,
-          { color: colors['lightTheme'].textPrimary },
+          {
+            color: disabled
+              ? colors['lightTheme'].textSecondary
+              : colors['lightTheme'].textPrimary,
+          },
         ]}
       >
         {invoiceNo}
       </Text>
       <TouchableOpacity
-        // onPress={onPressViewDocument}
-        disabled={disabled && isLoading}
+        onPress={onPressViewDocument}
+        disabled={disabled || isLoading}
+        style={[globalStyles.pH4]}
       >
         {isLoading ? (
           <ActivityIndicator
@@ -61,7 +70,11 @@ export const InvoiceItem: React.FC<InvoiceItemProps> = ({
             type="feather"
             name={isFileExists ? 'eye' : 'download'}
             size={22}
-            color={colors['lightTheme'].brandiesBlue}
+            color={
+              disabled
+                ? colors['lightTheme'].textSecondary
+                : colors['lightTheme'].brandiesBlue
+            }
           />
         )}
       </TouchableOpacity>

@@ -1,10 +1,10 @@
-import { View } from 'react-native';
+import { StyleProp, View, ViewStyle } from 'react-native';
 import { SharedValue, measure, runOnUI } from 'react-native-reanimated';
 import { TouchableOpacity } from 'react-native';
 
 interface AccordionTouchableProps {
   children: React.ReactNode;
-  touchableStyle: Object[];
+  touchableStyle: StyleProp<ViewStyle>;
   height: SharedValue<number>;
   open: SharedValue<boolean>;
   animatedRef: React.RefObject<View>;

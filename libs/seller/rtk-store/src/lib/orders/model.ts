@@ -44,11 +44,11 @@ export interface OrderInvoiceSummary {
 export interface OrderInvoice {
   id: string;
   totalQty: number;
-  totalAmount: string;
+  totalAmount: string | number;
   invoiceNumber: string;
   invoiceId: string;
-  discount: string;
-  taxAmount: string;
+  discount: string | number;
+  taxAmount: string | number;
 }
 
 export enum OrderedUserType {
@@ -138,41 +138,6 @@ export interface ActiveOrderSummary {
 export interface ShippingAddress {}
 
 export interface BillingAddress {}
-
-// export interface OrderLine {
-//   createdAt: string;
-//   updatedAt: string;
-//   initialListPrice: any;
-//   listPrice: number;
-//   listPriceIncludesTax: boolean;
-//   quantity: number;
-//   cancelledQuantity: number;
-//   orderId: number;
-//   unitPrice: string;
-//   unitPriceWithTax: string;
-//   discountedUnitPrice: string;
-//   discountedUnitPriceWithTax: string;
-//   proratedUnitPrice: string;
-//   proratedUnitPriceWithTax: number;
-//   linePrice: string;
-//   linePriceWithTax: string;
-//   discountedLinePrice: string;
-//   discountedLinePriceWithTax: string;
-//   lineTax: string;
-//   proratedLinePrice: string;
-//   proratedLinePriceWithTax: string;
-//   proratedLineTax: string;
-//   isDeleted: boolean;
-//   id: number;
-//   refundId: any;
-//   customFields: CustomFieldDetails;
-//   productVariant: ProductVariant;
-//   items: any[];
-//   orderLineToTaxRates: any[];
-//   unitPriceWithTaxChangeSinceAdded: number;
-//   totalLi: number;
-//   discounts: any[];
-// }
 
 export interface CustomFieldDetails {
   perItemPrice: any;
@@ -464,7 +429,7 @@ export interface OrderData {
     customerId?: string;
     customerName?: string;
   };
-  invoiceSummary: InvoiceRootSummary[];
+  invoiceSummary: InvoiceRootSummary;
 }
 
 export interface LineData {
@@ -550,7 +515,7 @@ export interface InvoiceRootSummary {
   totalQty: number;
   totalAmount: string;
   invoicedItem: number;
-  invoices: IOrderInvoices[];
+  invoices: OrderInvoice[];
   invoiceLines: any[];
 }
 
@@ -572,7 +537,7 @@ export interface OrderLineToTaxRate {
 export interface InvoiceData {
   totalQty: number;
   totalAmount: number;
-  invoices: Invoice2[];
+  invoices?: OrderInvoice[];
 }
 
 export interface Invoice2 {
@@ -605,7 +570,7 @@ export interface OrderMetaData {
   id?: string;
   orderId?: string;
   suggestedOrderNumber?: string;
-  refOrderNumber?: number;
+  refOrderNumber?: string;
   erpOrderNumber?: string;
   erpOrderDate?: string;
   generationType?: string;
@@ -675,6 +640,7 @@ export interface ListOrderRequest {
     workspaceId: string;
     customerId: string;
     pageNo?: number;
+    skip?: number;
     pageSize?: number;
     sortBy: string;
     sortDirection: string;
@@ -996,6 +962,7 @@ export interface InvoiceData {
   taxAmount?: number;
   totalWithTax?: number;
   totalItems: number;
+  invoices?: OrderInvoice[];
 }
 
 export interface POLineData {
@@ -1248,15 +1215,7 @@ export interface POInvoice {
   discount: string;
   taxAmount: string;
   totalItems: number;
-  invoices: {
-    totalAmount: number;
-    totalQty: number;
-    discount: number;
-    taxAmount: number;
-    invoiceId: string;
-    invoiceNumber: string;
-    id: string;
-  }[];
+  invoices: OrderInvoice[];
 }
 
 export interface MappingData {

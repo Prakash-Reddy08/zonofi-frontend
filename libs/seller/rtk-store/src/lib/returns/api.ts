@@ -250,6 +250,7 @@ export const returnsApi = Api.injectEndpoints({
         url: `/claims/return-orders/download/${args.principalWorkspaceId}`,
         method: 'POST',
         body: args.body,
+        responseHandler: (response) => response.text(),
       }),
     }),
   }),

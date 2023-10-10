@@ -13,16 +13,22 @@ import {
   getOrderStatus,
 } from '../helpers';
 import Icon from 'react-native-easy-icon';
-import { ImportSourceEnum } from '../types';
+import { ImportSourceEnum, OrderStatus } from '../types';
+import { DownloadButton } from '../common';
 
 interface TrackPOCardProps {
   onPress?: (id: string) => void;
   item?: PoFile;
+  onDownloadPress?: () => void;
 }
 
 const ICON_SIZE = 12;
 
-export const TrackPOCard: React.FC<TrackPOCardProps> = ({ onPress, item }) => {
+export const TrackPOCard: React.FC<TrackPOCardProps> = ({
+  onPress,
+  item,
+  onDownloadPress,
+}) => {
   const poNumber = item.number
     ? `PO ${item.number}`
     : item.importSource === ImportSourceEnum.UPLOAD ||
@@ -31,6 +37,8 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({ onPress, item }) => {
     : Strings.MANUAL_ORDER_TYPE;
 
   const importSource = getImportSource(item?.importSource, FileTypeEnum.ORDER);
+
+  const showDownload = item?.orderState === OrderStatus.BILLED;
 
   return (
     <ThreeVerticalSectionsCard
@@ -129,6 +137,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({ onPress, item }) => {
               {getOrderStatus(item?.orderState)}
             </Text>
           </View>
+          {showDownload && <DownloadButton onPressDownload={onDownloadPress} />}
         </View>
       }
     />

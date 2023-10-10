@@ -28,6 +28,7 @@ export const colors = {
     brightGrayOpacity70: 'rgba(234, 234, 234, 0.7)',
     grey: '#808285',
     grey25Opacity: '#DFE0E0',
+    lightGreyOpacity50: '#DFE0E080',
     grey50Opacity: '#BFC0C2',
     grey75Opacity: '#9295A5',
     red: 'rgba(255, 0, 0, 1)',

@@ -11,6 +11,7 @@ import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { Text } from 'react-native';
 import { Divider } from 'react-native-paper';
+import { BlurBackground } from '../common';
 
 interface CongratulationsCartModalProps {
   ordersCount?: number;
@@ -38,6 +39,7 @@ export const CongratulationsCartModal = forwardRef(
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
         onDismiss={navigateToOrders}
+        backdropComponent={() => <BlurBackground />}
       >
         <BottomSheetView
           onLayout={handleContentLayout}

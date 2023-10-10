@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
@@ -6,16 +6,21 @@ import { Strings } from '../constants';
 import { HeaderWithSub } from './header-with-sub';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import moment from 'moment';
-import { ReturnOrder } from '@zonofi/seller-rtk-store';
+import {
+  ReturnOrder,
+  getSelectedPrincipalAccount,
+  useAppSelector,
+  useDownloadReturnOrderMutation,
+} from '@zonofi/seller-rtk-store';
 import {
   FileTypeEnum,
+  downloadCSVFile,
   getFormattedAmount,
   getImportSource,
   getReturnStatus,
   titleTruncate,
 } from '../helpers';
 import { Avatar, DownloadButton } from '../common';
-import { ReturnStatusEnum } from '../types';
 import _ from 'lodash';
 
 interface LatestReturnCardProps {
@@ -23,6 +28,7 @@ interface LatestReturnCardProps {
   item?: ReturnOrder;
   onPress?: (id: number) => void;
   onLatestPress?: () => void;
+  onDownloadPress?: () => void;
 }
 
 const ICON_SIZE = 12;
@@ -32,8 +38,11 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
   item,
   onPress,
   onLatestPress,
+  onDownloadPress,
 }) => {
   const importSource = getImportSource(item?.importSource, FileTypeEnum.RETURN);
+  const showDownload =
+    !_.isEmpty(item?.refOrderNumber) && item?.lines?.length !== 0;
 
   return (
     <ThreeVerticalSectionsCard
@@ -105,7 +114,9 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
                   },
                 ]}
               >
-                {item?.refOrderNumber}
+                {item?.refOrderNumber
+                  ? item?.refOrderNumber
+                  : Strings.NOT_AVAILABLE}
               </Text>
             </View>
             <HeaderWithSub
@@ -172,9 +183,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
               {getReturnStatus(item?.status)}
             </Text>
           </View>
-          {item?.status !== ReturnStatusEnum.DRAFT && (
-            <DownloadButton onPressDownload={() => {}} />
-          )}
+          {showDownload && <DownloadButton onPressDownload={onDownloadPress} />}
         </View>
       }
     />

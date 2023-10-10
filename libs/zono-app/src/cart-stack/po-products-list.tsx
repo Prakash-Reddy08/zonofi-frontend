@@ -24,7 +24,8 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
       <CfaDivisionListItem
         activeOrder={true}
         splitId={val.splitBy}
-        list={val.subRows.map((item) => (
+        list={val.subRows}
+        renderListItem={(item) => (
           <PoDetailsProductListItem
             name={item.product.description}
             code={item.product.sku}
@@ -50,7 +51,7 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
             freshDeskTicketId={freshDeskTicketId}
             lineStatus={item?.status}
           />
-        ))}
+        )}
         showDelete={true}
         showStatus={false}
         name={val.name}
