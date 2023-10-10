@@ -46,6 +46,7 @@ import Settings from './settings.svg';
 import MyAccount from './my-account.svg';
 import Help from './help.svg';
 import RaiseTicket from './raise-ticket.svg';
+import TotalCredit from './total-credit.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -99,4 +100,5 @@ export const SVGS = {
   MyAccount: MyAccount,
   Help: Help,
   RaiseTicket: RaiseTicket,
+  TotalCredit: TotalCredit,
 };

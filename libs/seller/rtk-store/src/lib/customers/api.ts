@@ -44,6 +44,7 @@ import {
   updateMessageHistory,
 } from './slice';
 import { getQueryParams } from '../helpers';
+import { Platform } from 'react-native';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -290,7 +291,7 @@ export const customersApi = Api.injectEndpoints({
           url: `invoiceservice/partyaccountbook/list/download`,
           method: 'GET',
           params: params,
-          body: { responseType: 'arraybuffer' },
+          responseHandler: (response) => response.arrayBuffer(),
         };
       },
     }),

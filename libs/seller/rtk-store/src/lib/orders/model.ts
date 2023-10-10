@@ -675,6 +675,7 @@ export interface ListOrderRequest {
     workspaceId: string;
     customerId: string;
     pageNo?: number;
+    skip?: number;
     pageSize?: number;
     sortBy: string;
     sortDirection: string;

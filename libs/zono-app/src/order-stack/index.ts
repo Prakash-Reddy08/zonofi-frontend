@@ -8,4 +8,4 @@ export * from './order-information-details-card';
 export * from './stepper-svg-element';
 export * from './po-lines-list';
 export * from './invoice-download-modal';
-export * from './invoice-item';
+export * from '../common/download-item';

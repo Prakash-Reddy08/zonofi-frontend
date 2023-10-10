@@ -115,6 +115,7 @@ export const OrdersScreen: React.FC<
             workspaceId: selectedPrincipal.principalWorkspaceId,
             customerId: selectedPrincipal.inviteId,
             pageNo: pageNo.orders,
+            skip: pageNo.orders,
             pageSize: pageSize,
             sortBy: sortField.field,
             sortDirection: sortField.direction,

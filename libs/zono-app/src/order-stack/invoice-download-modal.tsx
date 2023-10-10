@@ -6,7 +6,6 @@ import {
 } from '@gorhom/bottom-sheet';
 import React from 'react';
 import { colors, globalStyles } from '../styles';
-import { InvoiceItem } from './invoice-item';
 import {
   OrderInvoice,
   getSelectedPrincipalAccount,
@@ -20,7 +19,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { BlurBackground } from '../common';
+import { BlurBackground, DownloadItem } from '../common';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
@@ -170,8 +169,8 @@ export const InvoiceDownloadModal = forwardRef(
                   <FlatList
                     data={invoices}
                     renderItem={({ item }) => (
-                      <InvoiceItem
-                        invoiceNo={item?.invoiceNumber}
+                      <DownloadItem
+                        fileName={item?.invoiceNumber}
                         onDownload={() => {
                           setSelectedInvoice(item);
                           downloadInvoiceFile([item?.invoiceId], false);
@@ -182,6 +181,7 @@ export const InvoiceDownloadModal = forwardRef(
                           downloadInvoiceReponse?.isLoading
                         }
                         disabled={downloadInvoiceReponse?.isLoading}
+                        format="csv"
                       />
                     )}
                     ItemSeparatorComponent={() => (
@@ -204,10 +204,11 @@ export const InvoiceDownloadModal = forwardRef(
               >
                 {Strings.ORDER_FILE}
               </Text>
-              <InvoiceItem
-                invoiceNo={orderNo}
+              <DownloadItem
+                fileName={orderNo}
                 onDownload={downloadOrderSummary}
                 isLoading={orderSummaryLoading}
+                format="csv"
               />
             </View>
           </View>

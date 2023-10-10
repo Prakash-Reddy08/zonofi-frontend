@@ -128,7 +128,16 @@ export const HomeScreen: React.FC<
               Icon={<SVGS.ShoppingBag />}
               text={Strings.ZONO_MONEY}
             />
-            <IconTextBox Icon={<SVGS.LedgerBook />} text={Strings.LEDGER} />
+            <IconTextBox
+              Icon={<SVGS.LedgerBook />}
+              text={Strings.LEDGER}
+              onPress={() => {
+                navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+                  // @ts-ignore
+                  screen: ZONOAPPROUTES.LEDGER_SCREEN,
+                });
+              }}
+            />
             <IconTextBox Icon={<SVGS.Chat />} text={Strings.CHANNELS} />
           </View>
         </View>

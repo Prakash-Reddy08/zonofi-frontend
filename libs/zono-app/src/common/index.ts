@@ -23,3 +23,4 @@ export * from './slider-selected-width';
 export * from './checkbox';
 export * from './search-modal';
 export * from './expandable-text';
+export * from './download-item';

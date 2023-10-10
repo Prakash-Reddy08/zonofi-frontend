@@ -268,5 +268,14 @@
   "SEL_DIV": "Select Division",
   "GENERATE": "Generate",
   "TOT_SALES": "Total Sales",
-  "R_QTY": "R.Qty"
+  "R_QTY": "R.Qty",
+  "CREDIT": "Credit",
+  "DEBIT": "Debit",
+  "CREDIT_ON_X": "Credit on X",
+  "DEBIT_ON_X": "Debit on X",
+  "TOTAL_CREDIT": "Total Credit",
+  "TOTAL_DEBIT": "Total Debit",
+  "DATE_RANGE_X": "Date Range: X",
+  "CHANGE_DATE": "Change Date",
+  "DOWNLOAD_LEDGER": "Download Ledger Report"
 }

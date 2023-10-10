@@ -1,0 +1,97 @@
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { PartyAccountBook } from '@zonofi/seller-rtk-store';
+import { Strings } from '../constants';
+import { getFormattedAmount } from '../helpers';
+import { Text } from 'react-native';
+import moment from 'moment';
+
+interface LedgerInfoCardProps {
+  item: PartyAccountBook;
+}
+
+export const LedgerInfoCard: React.FC<LedgerInfoCardProps> = ({ item }) => {
+  const formattedTransaction = useMemo(() => {
+    const isCredit = item.debitAmount === 0;
+    const isDebit = item.creditAmount === 0;
+
+    if (isCredit) {
+      return {
+        leftText: Strings.CREDIT_ON_X.replace(
+          'X',
+          moment(item?.transactionDate).format('DD MMMM h:mm A')
+        ),
+        rightText: Strings.CREDIT,
+        textColor: colors['lightTheme'].cherryRed,
+        amount: item.creditAmount,
+      };
+    } else if (isDebit) {
+      return {
+        leftText: Strings.DEBIT_ON_X.replace(
+          'X',
+          moment(item?.transactionDate).format('DD MMMM h:mm A')
+        ),
+        rightText: Strings.DEBIT,
+        textColor: colors['lightTheme'].cashyGreen,
+        amount: item.debitAmount,
+      };
+    } else {
+      return {
+        leftText: '',
+        rightText: '',
+        textColor: colors['lightTheme'].textPrimary,
+        amount: 0,
+      };
+    }
+  }, [item]);
+
+  return (
+    <View
+      style={[
+        { backgroundColor: colors['lightTheme'].secondary },
+        globalStyles.pH12,
+        globalStyles.pV15,
+        globalStyles.borderRd8,
+        globalStyles.mV6,
+      ]}
+    >
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV1]}>
+        <Text
+          style={[
+            globalStyles.poppinMedium12,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
+        >
+          {formattedTransaction.leftText}
+        </Text>
+        <Text
+          style={[
+            globalStyles.poppinMedium12,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
+        >
+          {formattedTransaction.rightText}
+        </Text>
+      </View>
+      <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV1]}>
+        <Text
+          style={[
+            globalStyles.poppinMedium16,
+            { color: colors['lightTheme'].crayolaBlue },
+          ]}
+        >
+          {item?.docNumber}
+        </Text>
+        <Text
+          style={[
+            globalStyles.poppinMedium16,
+            { color: formattedTransaction.textColor },
+          ]}
+        >
+          {getFormattedAmount(formattedTransaction.amount)}
+        </Text>
+      </View>
+    </View>
+  );
+};

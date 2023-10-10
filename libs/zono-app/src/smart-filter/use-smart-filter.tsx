@@ -79,21 +79,35 @@ export const useSmartFilter = () => {
         { id: 'Available', value: 'Available', eitherOr: true },
       ],
       [ListInputItemOptions.invoice]: [
-        { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
+        { id: 'invoiced', value: 'Invoiced', eitherOr: true },
         {
           id: 'notInvoiced',
           value: 'Not Invoiced',
-          selected: false,
+
           eitherOr: true,
         },
       ],
       [ListInputItemOptions.scheme]: [
-        { id: 'Applied', value: 'Applied', selected: false, eitherOr: true },
+        { id: 'Applied', value: 'Applied', eitherOr: true },
         {
           id: 'NotApplied',
           value: 'Not Applied',
-          selected: false,
           eitherOr: true,
+        },
+      ],
+      [ListInputItemOptions.ledgerTransactionType]: [
+        { id: 'INV', value: 'Purchase Invoice' },
+        {
+          id: 'PYMNT',
+          value: 'Payment Transaction',
+        },
+        {
+          id: 'CN',
+          value: 'Credit Note',
+        },
+        {
+          id: 'DN',
+          value: 'Debit Note',
         },
       ],
     };
