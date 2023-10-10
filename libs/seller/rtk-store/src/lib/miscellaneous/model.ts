@@ -47,6 +47,7 @@ export interface Miscellaneous {
   selectedCartTab: OrderImportSourceEnum;
   activeKeyboardHandler: any;
   bottomTabBarHeight: number;
+  tabsCurrentIndex: number;
 }
 
 export interface AppParams {

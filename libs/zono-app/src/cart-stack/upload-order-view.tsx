@@ -47,7 +47,7 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
     <FlatList
       data={uploadOrders}
       ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
-      contentContainerStyle={[globalStyles.pH12]}
+      contentContainerStyle={[globalStyles.pH12, globalStyles.mT10]}
       renderItem={({ item, index }) => (
         <View
           style={[

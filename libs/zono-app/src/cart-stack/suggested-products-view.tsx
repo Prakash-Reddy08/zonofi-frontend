@@ -167,7 +167,6 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
   const handleChangeText = (text) => {
     // Regular expression to match integers and decimal numbers
     const numberPattern = /^-?\d+(\.\d*)?$/;
-    console.log(parseFloat(text), text, 'EER');
     if (numberPattern.test(text) || text === '') {
       setRecommendedProducts({
         ...recommendedProducts,
@@ -453,7 +452,6 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
               ]}
               disabled={checkMultiplierIsEmpty}
               onPress={() => {
-                console.log(recommendedProducts, 'RECOMM');
                 fetchProducts({
                   workspaceId: selectedPrincipal?.principalWorkspaceId,
                   body: {

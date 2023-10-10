@@ -1,6 +1,6 @@
 import {
+  LayoutChangeEvent,
   Pressable,
-  PressableProps,
   StyleProp,
   StyleSheet,
   Text,
@@ -8,36 +8,23 @@ import {
   ViewStyle,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import {
-  PanGestureHandler,
-  TapGestureHandler,
-} from 'react-native-gesture-handler';
+import { PanGestureHandler } from 'react-native-gesture-handler';
 import Animated, {
   SharedValue,
   runOnJS,
   useAnimatedGestureHandler,
   withSpring,
   useAnimatedStyle,
-  FadeIn,
   Easing,
-  FadeOut,
-  withTiming,
   interpolate,
-  Extrapolation,
-  useSharedValue,
-  useDerivedValue,
-  useAnimatedReaction,
-  withSequence,
-  useFrameCallback,
   SlideInLeft,
-  SlideOutLeft,
   SlideOutRight,
-  RollInLeft,
-  RollOutRight,
-  diffClamp,
+  Extrapolate,
+  scrollTo,
 } from 'react-native-reanimated';
-import React from 'react';
+import React, { Ref, forwardRef } from 'react';
 import { getSliderSelectedWidth } from '../common';
+import _ from 'lodash';
 import { ACTUAL_WIDTH } from '../constants';
 
 interface SectionSliderAllProps {
@@ -52,332 +39,269 @@ interface SectionSliderAllProps {
   slideBackgroundColor?: string;
   selectedTab?: number;
   containerStyle?: StyleProp<ViewStyle>;
+  slider: SharedValue<number>;
+  paddingHorizontal?: number;
+  refProp: any;
 }
 
-export const SectionSliderAll: React.FC<SectionSliderAllProps> = ({
-  texts,
-  sideEffects,
-  sharedValue,
-  height = 45,
-  safeMargins = 16,
-  slideTextColor = colors['lightTheme'].grey,
-  sliderTextColor = colors['lightTheme'].textPrimary,
-  sliderBackgroundColor = colors['lightTheme'].secondary,
-  slideBackgroundColor = colors['lightTheme'].brightGrayOpacity70,
-  selectedTab,
-  containerStyle = [],
-}) => {
-  const measurements = getSliderSelectedWidth(safeMargins, texts.length);
-  const pressableRef = React.useRef<View>(null);
-  const [text, setText] = React.useState(texts[0]);
-  const [currIndex, setcurrIndex] = React.useState(0);
-  const widthOfButton = useSharedValue(0);
-  const [textXCoordinates, setTextXCoordinates] = React.useState(
-    texts.map((val) => {
-      return { x: 0, width: 0 };
-    })
-  );
-  const [inBetween, setinBetween] = React.useState(false);
+interface SectionSliderAllRefObject {
+  getXCoordinates: () => number[];
+}
+export const SectionSliderAll = forwardRef(
+  (props: SectionSliderAllProps, ref: Ref<SectionSliderAllRefObject>) => {
+    const {
+      texts,
+      sideEffects,
+      sharedValue,
+      height = 45,
+      safeMargins = 16,
+      slideTextColor = colors['lightTheme'].grey,
+      sliderTextColor = colors['lightTheme'].textPrimary,
+      sliderBackgroundColor = colors['lightTheme'].secondary,
+      slideBackgroundColor = colors['lightTheme'].brightGrayOpacity70,
+      selectedTab,
+      containerStyle = [],
+      slider,
+      paddingHorizontal = 5,
+      refProp,
+    } = props;
 
-  const clamp = (value: number, lowerBound: number, upperBound: number) => {
-    'worklet';
-    return Math.min(Math.max(lowerBound, value), upperBound);
-  };
+    React.useImperativeHandle(ref, () => ({ getXCoordinates }));
 
-  const setTheIndex = (index: number) => {
-    setcurrIndex(index);
-    sideEffects(index);
-    if (inBetween === true) {
-      setinBetween(false);
-    }
-  };
-
-  const updateInBetween = () => {
-    if (inBetween === false) {
-      setinBetween(true);
-    }
-  };
-
-  const animatedGestureHandler = useAnimatedGestureHandler(
-    {
-      onActive: (ev) => {
-        const val = clamp(
-          ev.translationX,
-          textXCoordinates[0].x,
-          textXCoordinates[textXCoordinates.length - 1].x
-        );
-
-        sharedValue.value = val;
-
-        // Calculate the average gap between buttons
-        const numButtons = textXCoordinates.length;
-        const totalWidth =
-          textXCoordinates[numButtons - 1].x - textXCoordinates[0].x;
-        const averageGap = totalWidth / (numButtons - 1);
-
-        // Calculate the tolerance as half of the average gap
-        const tolerance = averageGap / 2;
-
-        for (let i = 0; i < textXCoordinates.length; i++) {
-          const x = textXCoordinates[i].x;
-          if (
-            ev.translationX >= x - tolerance &&
-            ev.translationX <= x + tolerance
-          ) {
-            console.log('Index:', i);
-            runOnJS(setTheIndex)(i);
-          } else {
-            console.log('in between');
-            runOnJS(updateInBetween)();
-          }
-        }
-      },
-      onEnd: (ev) => {
-        // Calculate the tolerance as before (if needed)
-        const numButtons = textXCoordinates.length;
-        const totalWidth =
-          textXCoordinates[numButtons - 1].x - textXCoordinates[0].x;
-        const averageGap = totalWidth / (numButtons - 1);
-        const tolerance = averageGap / 2;
-
-        for (let i = 0; i < textXCoordinates.length; i++) {
-          const x = textXCoordinates[i].x;
-          if (
-            ev.translationX >= x - tolerance &&
-            ev.translationX <= x + tolerance
-          ) {
-            sharedValue.value = withSpring(x);
-            runOnJS(setTheIndex)(i);
-          }
-        }
-      },
-    },
-    [textXCoordinates, inBetween]
-  );
-
-  const animatedStyle = {
-    //@ts-ignore
-    swipe: useAnimatedStyle(() => {
-      return {
-        transform: [{ translateX: sharedValue.value }],
-      };
-    }),
-  };
-
-  const generateInBetweenValuesWithOriginal = (
-    arr: number[],
-    desiredLength: number
-  ): number[] => {
-    if (arr.length >= desiredLength) {
-      // If the array already has the desired length or more, return it as is
-      return arr.slice(0, desiredLength);
-    }
-
-    const inBetweenValues = [];
-    const numInBetween = desiredLength - arr.length + 1;
-    const step = (arr[arr.length - 1] - arr[0]) / (numInBetween - 1);
-
-    for (let i = 0; i < arr.length - 1; i++) {
-      inBetweenValues.push(arr[i]);
-      const segmentStep = (arr[i + 1] - arr[i]) / numInBetween;
-      for (let j = 1; j < numInBetween; j++) {
-        const valueToAdd = arr[i] + j * segmentStep;
-        inBetweenValues.push(valueToAdd);
-      }
-    }
-
-    inBetweenValues.push(arr[arr.length - 1]); // Include the last value
-
-    return inBetweenValues;
-  };
-
-  const widthAB = useAnimatedStyle(() => {
-    const inputRange = textXCoordinates.map((val) => val.x);
-    const outputRange = textXCoordinates.map((val) => val.width + 12);
-    function generateInBetweenValuesWithOriginal(arr, desiredLength) {
-      if (arr.length >= desiredLength) {
-        return arr.slice(0, desiredLength);
-      }
-
-      const inBetweenValues: number[] = [];
-      const numInBetween = desiredLength - arr.length + 1;
-
-      for (let i = 0; i < arr.length - 1; i++) {
-        inBetweenValues.push(arr[i]);
-        const segmentStep = (arr[i + 1] - arr[i]) / numInBetween;
-        for (let j = 1; j < numInBetween; j++) {
-          const valueToAdd = arr[i] + j * segmentStep;
-          inBetweenValues.push(valueToAdd);
-        }
-      }
-
-      inBetweenValues.push(arr[arr.length - 1]); // Include the last value
-
-      return inBetweenValues;
-    }
-    const inp = generateInBetweenValuesWithOriginal(inputRange, 10);
-    const outp = generateInBetweenValuesWithOriginal(outputRange, 10);
-
-    return {
-      width: interpolate(sharedValue.value, inp, outp),
+    const getXCoordinates = () => {
+      const xCoordinates = textXCoordinates.map((val) => val.x);
+      return xCoordinates;
     };
-  }, [textXCoordinates]);
 
-  return (
-    <View
-      style={[
-        globalStyles.borderR42,
-        globalStyles.flexRowAlCenterJcSpaceAr,
-        globalStyles.mT10,
-        containerStyle,
-        {
-          backgroundColor: slideBackgroundColor,
-          height: height,
-          width: measurements.width,
+    const measurements = getSliderSelectedWidth(safeMargins, texts.length);
+    const pressableRef = React.useRef<View>(null);
+    const [currIndex, setcurrIndex] = React.useState(0);
+    const [textXCoordinates, setTextXCoordinates] = React.useState(
+      texts.map((val) => {
+        return { x: 0, width: 12 };
+      })
+    );
+
+    const clamp = (value: number, lowerBound: number, upperBound: number) => {
+      'worklet';
+      return Math.min(Math.max(lowerBound, value), upperBound);
+    };
+
+    const setTheIndex = (index: number) => {
+      if (index !== currIndex) {
+        setcurrIndex(index);
+        sideEffects(index);
+      }
+    };
+
+    const calculateTolerance = (divisor: number) => {
+      const numButtons = textXCoordinates.length;
+      const totalWidth =
+        textXCoordinates[numButtons - 1].x - textXCoordinates[0].x;
+      const averageGap = totalWidth / (numButtons - 1);
+
+      // Calculate the tolerance as divisor of the average gap
+      const tolerance = averageGap / divisor;
+      return tolerance;
+    };
+
+    const animatedGestureHandler = useAnimatedGestureHandler(
+      {
+        onStart: (_, ctx) => {
+          ctx.x = sharedValue.value;
         },
-      ]}
-    >
-      {texts.map((val, index) => (
-        <Pressable
-          ref={pressableRef}
-          key={Math.random() * index}
-          onLayout={(event) => {
-            if (event.nativeEvent.layout.x !== textXCoordinates[index].x) {
-              const temp = textXCoordinates;
-              if (index === 0) {
-                temp[0] = {
-                  x: 0,
-                  width: event.nativeEvent.layout.width,
-                };
-              } else {
-                temp[index] = {
-                  x: event.nativeEvent.layout.x,
-                  width: event.nativeEvent.layout.width,
-                };
-              }
-              setTextXCoordinates([...temp]);
+        onActive: (ev, ctx) => {
+          const val = clamp(
+            ev.translationX + ctx.x,
+            textXCoordinates[0].x,
+            textXCoordinates[textXCoordinates.length - 1].x
+          );
+          sharedValue.value = val;
+          for (let i = 0; i < textXCoordinates.length; i++) {
+            const x = textXCoordinates[i].x;
+            if (val >= x - 20 && val <= x + 20) {
+              runOnJS(setTheIndex)(i);
             }
-          }}
-          onPress={() => {
-            const xCoordinates = textXCoordinates.map((val) => val.x);
-            const xCoordinateValues = generateInBetweenValuesWithOriginal(
+          }
+        },
+        onEnd: (ev, ctx) => {
+          for (let i = 0; i < textXCoordinates.length; i++) {
+            const x = textXCoordinates[i].x;
+            const val = clamp(
+              ev.translationX + ctx.x,
+              textXCoordinates[0].x,
+              textXCoordinates[textXCoordinates.length - 1].x
+            );
+            if (val >= x - 20 && val <= x + 20) {
+              sharedValue.value = withSpring(x);
+              runOnJS(setTheIndex)(i);
+            }
+          }
+        },
+      },
+      [textXCoordinates, sharedValue.value]
+    );
+
+    const onLayout = (event: LayoutChangeEvent, index: number) => {
+      if (event.nativeEvent.layout.x !== textXCoordinates[index].x) {
+        const temp = textXCoordinates;
+        if (index === 0) {
+          temp[0] = {
+            x: 0,
+            width: event.nativeEvent.layout.width + textXCoordinates[0].width,
+          };
+        } else {
+          temp[index] = {
+            x: event.nativeEvent.layout.x,
+            width:
+              event.nativeEvent.layout.width + textXCoordinates[index].width,
+          };
+        }
+        setTextXCoordinates([...temp]);
+      }
+    };
+
+    const animatedStyle = {
+      //@ts-ignore
+      swipe: useAnimatedStyle(() => {
+        return {
+          transform: [{ translateX: sharedValue.value }],
+        };
+      }),
+    };
+
+    const sliderWidth = useAnimatedStyle(() => {
+      const xCoordinates = textXCoordinates.map((val) => val.x);
+      const textWidthMeasurements = textXCoordinates.map((val) => val.width);
+      return {
+        width: interpolate(
+          sharedValue.value,
+          xCoordinates,
+          textWidthMeasurements,
+          Extrapolate.CLAMP
+        ),
+      };
+    }, [textXCoordinates]);
+
+    const sliderWidthAndXCoordinateOnScroll = useAnimatedStyle(() => {
+      const sliders = [0, ACTUAL_WIDTH, ACTUAL_WIDTH * 2];
+      const xCoordinates = textXCoordinates.map((val) => val.x);
+
+      const textWidthMeasurements = textXCoordinates.map((val) => val.width);
+      return {
+        transform: [
+          {
+            translateX: interpolate(
+              slider.value,
+              sliders,
               xCoordinates,
-              10
-            );
-            let xCoordinateValuesForSeq: number[] = [];
-            const elementTheSliderToTransit = xCoordinates[index];
-            const elementTheSliderCurrAt = xCoordinates[currIndex];
-            const indexOfCurrElementInArray = xCoordinateValues.findIndex(
-              (val) => val === elementTheSliderCurrAt
-            );
-            const indexOfTransitElementInArray = xCoordinateValues.findIndex(
-              (val) => val === elementTheSliderToTransit
-            );
+              Extrapolate.CLAMP
+            ),
+          },
+        ],
+        width: interpolate(
+          slider.value,
+          sliders,
+          textWidthMeasurements,
+          Extrapolate.CLAMP
+        ),
+      };
+    }, [slider.value, textXCoordinates]);
 
-            if (elementTheSliderCurrAt < elementTheSliderToTransit) {
-              xCoordinateValuesForSeq = xCoordinateValues.slice(
-                indexOfCurrElementInArray,
-                indexOfTransitElementInArray + 1
-              );
-            } else {
-              xCoordinateValuesForSeq = xCoordinateValues
-                .slice(
-                  indexOfTransitElementInArray,
-                  indexOfCurrElementInArray + 1
-                )
-                .reverse();
-            }
+    const opacity = useAnimatedStyle(() => {
+      const xCoordinates = textXCoordinates.map((val) => val.x);
+      const textWidthMeasurements = textXCoordinates.map((val) => val.width);
+      return {
+        opacity: interpolate(
+          sharedValue.value,
+          xCoordinates,
+          textWidthMeasurements,
+          Extrapolate.CLAMP
+        ),
+      };
+    }, [textXCoordinates]);
 
-            const timingAnimations = xCoordinateValuesForSeq?.map(
-              (value, corrIndex) => {
-                if (corrIndex === xCoordinateValuesForSeq.length - 1) {
-                  return withSpring(value, null, (finished) => {
-                    if (finished) {
-                      runOnJS(sideEffects)(index);
-                    }
-                  });
-                } else {
-                  return withTiming(value, {
-                    easing: Easing.bezier(0.12, 0, 0.39, 0),
-                    duration: 10,
-                  });
-                }
-              }
-            );
+    const animateTheSliderToDestinationTab = (index: number) => {
+      const xCoordinate = textXCoordinates[index].x;
+      sharedValue.value = withSpring(xCoordinate, null, (finished) => {
+        if (finished) {
+          runOnJS(sideEffects)(index);
+        }
+      });
+      const sliders = [0, ACTUAL_WIDTH, ACTUAL_WIDTH * 2];
+      scrollTo(refProp, sliders[index], 0, true);
+      setcurrIndex(index);
+    };
 
-            sharedValue.value = withSequence(...timingAnimations);
-            setcurrIndex(index);
-          }}
-        >
-          <Text
-            style={[{ color: slideTextColor }, globalStyles.poppinSemiBold14]}
+    return (
+      <View
+        style={[
+          globalStyles.borderR42,
+          globalStyles.flexRowAlCenterJcSpaceAr,
+          globalStyles.mT10,
+          containerStyle,
+          {
+            backgroundColor: slideBackgroundColor,
+            height: height,
+            width: measurements.width,
+          },
+        ]}
+      >
+        {texts.map((val, index) => (
+          <Pressable
+            ref={pressableRef}
+            key={Math.random() * index}
+            onLayout={(event) => {
+              onLayout(event, index);
+            }}
+            onPress={() => {
+              animateTheSliderToDestinationTab(index);
+            }}
           >
-            {val}
-          </Text>
-        </Pressable>
-      ))}
-      <PanGestureHandler onGestureEvent={animatedGestureHandler}>
-        <Animated.View
-          style={[
-            animatedStyle.swipe,
-            widthAB,
-            {
-              paddingHorizontal: 5,
-
-              height: height,
-              backgroundColor: sliderBackgroundColor,
-            },
-            styles.slider,
-            globalStyles.borderR42,
-          ]}
-        >
-          <Animated.Text
-            entering={FadeIn}
-            exiting={FadeOut}
+            <Text
+              style={[{ color: slideTextColor }, globalStyles.poppinSemiBold14]}
+            >
+              {val}
+            </Text>
+          </Pressable>
+        ))}
+        <PanGestureHandler onGestureEvent={animatedGestureHandler}>
+          <Animated.View
             style={[
+              animatedStyle.swipe,
+              sliderWidth,
+              sliderWidthAndXCoordinateOnScroll,
               {
-                color: sliderTextColor,
+                paddingHorizontal: paddingHorizontal,
+
+                height: height,
+                backgroundColor: sliderBackgroundColor,
               },
-              globalStyles.pT5,
-              globalStyles.alignSelfCenter,
-              globalStyles.poppinSemiBold14,
+              styles.slider,
+
+              globalStyles.borderR42,
             ]}
           >
-            {inBetween ? '' : texts[currIndex]}
-          </Animated.Text>
-        </Animated.View>
-      </PanGestureHandler>
-    </View>
-  );
-};
+            <Animated.Text
+              style={[
+                opacity,
+                {
+                  color: sliderTextColor,
+                },
+                globalStyles.pT5,
+                globalStyles.alignSelfCenter,
+                globalStyles.poppinSemiBold14,
+              ]}
+            >
+              {texts[currIndex]}
+            </Animated.Text>
+          </Animated.View>
+        </PanGestureHandler>
+      </View>
+    );
+  }
+);
 
 const styles = StyleSheet.create({
   slider: { position: 'absolute', left: 0 },
 });
-
-interface SliderTextProps {
-  text: string;
-  sliderTextColor: string;
-}
-
-export const SliderText: React.FC<SliderTextProps> = ({
-  text,
-  sliderTextColor,
-}) => {
-  return (
-    <Animated.Text
-      entering={SlideInLeft.easing(Easing.linear).duration(100)}
-      exiting={SlideOutRight.easing(Easing.linear).duration(100)}
-      style={[
-        {
-          color: sliderTextColor,
-        },
-        globalStyles.pT5,
-        globalStyles.alignSelfCenter,
-        globalStyles.poppinSemiBold14,
-      ]}
-    >
-      {text}
-    </Animated.Text>
-  );
-};

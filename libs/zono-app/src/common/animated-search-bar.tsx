@@ -48,8 +48,8 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         globalStyles.mR12,
         globalStyles.mV12,
       ]}
-      entering={SlideInLeft.springify().duration(300)}
-      exiting={SlideOutRight.springify().duration(300)}
+      entering={SlideInLeft.duration(300)}
+      exiting={SlideOutRight.duration(300)}
     >
       <TouchableOpacity onPress={onPress} style={[globalStyles.mH4]}>
         <Icon

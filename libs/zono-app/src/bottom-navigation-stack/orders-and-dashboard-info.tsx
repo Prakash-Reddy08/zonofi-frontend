@@ -17,6 +17,7 @@ import moment from 'moment';
 import { useGetLoggedInUserType } from '../helpers';
 import { SalesBarChart } from './sales-bar-chart';
 import { ProductsPieChart } from './products-pie-chart';
+import { ScrollCarouselRef } from '../types';
 
 const SAFE_MARGINS = 32;
 const WIDTH = Dimensions.get('screen').width - SAFE_MARGINS;
@@ -41,13 +42,9 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
 
   const cfaView = loggedInUserType === 'cfa';
   const x = useSharedValue(0);
-  const sliderRef = React.useRef(null);
+  const sliderRef = React.useRef<ScrollCarouselRef>(null);
   const onNextClick = (index: number) => {
-    sliderRef?.current?.scrollTo({
-      x: ACTUAL_WIDTH * index,
-      y: 0,
-      animated: true,
-    });
+    sliderRef?.current?.scrollToIndex(index);
   };
 
   useEffect(() => {
