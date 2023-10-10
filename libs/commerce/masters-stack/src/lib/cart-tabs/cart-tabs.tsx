@@ -95,12 +95,16 @@ export const CartTabs: React.FC<CartTabsProps> = ({
     const textColor =
       id === selectedTab ? theme.text.primary : colors.gray.primary;
     return (
-      <TouchableOpacity key={id} onPress={() => onChangeTab(id)}>
+      <TouchableOpacity
+        key={id}
+        onPress={() => onChangeTab(id)}
+        style={{ flex: 1 }}
+      >
         <View
           style={[
             styles.tab,
-            {
-              paddingHorizontal: variant === 'separated' ? 28 : 12,
+            variant === 'separated' && {
+              paddingHorizontal: 28,
             },
           ]}
         >
@@ -155,13 +159,19 @@ const styles = StyleSheet.create({
   },
   badgeText: { fontSize: 12, lineHeight: 18 },
   tab: {
-    paddingVertical: 16,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
+    paddingBottom: 15,
   },
-  tabTextSeparated: { lineHeight: 27, marginHorizontal: 8 },
-  tabTextContinuous: { lineHeight: 21, marginHorizontal: 6 },
+  tabTextSeparated: {
+    lineHeight: 27,
+    marginHorizontal: 8,
+  },
+  tabTextContinuous: {
+    lineHeight: 21,
+    marginHorizontal: 6,
+  },
   selectedHighlight: {
     backgroundColor: colors.royalOrange.color,
     height: 4,
@@ -180,9 +190,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   continuousContainer: {
-    justifyContent: 'space-between',
-    paddingVertical: 10,
+    // justifyContent: 'space-between',
     paddingHorizontal: 20,
+    paddingTop: 20,
   },
 });
 

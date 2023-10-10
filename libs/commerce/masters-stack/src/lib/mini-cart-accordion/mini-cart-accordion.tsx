@@ -48,10 +48,8 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
       disabled:
-        (_.isUndefined(item.lines) ||
-          _.isEmpty(item.lines)) && !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
-            item.status
-          ),
+        (_.isUndefined(item.lines) || _.isEmpty(item.lines)) &&
+        !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(item.status),
       title: (
         <CartOrderTitle
           expandedId={expandedId}
@@ -106,13 +104,19 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
         </View>
       </View>
     ) : (
-      <CustomAccordianList
-        activeItem={expandedId}
-        setActiveItem={setExpandedId}
-        data={displayData}
-        verticalSpacing={6}
-        horizontalSpacing={16}
-      />
+      <View
+        style={{
+          marginVertical: 14,
+        }}
+      >
+        <CustomAccordianList
+          activeItem={expandedId}
+          setActiveItem={setExpandedId}
+          data={displayData}
+          verticalSpacing={6}
+          horizontalSpacing={20}
+        />
+      </View>
     )
   ) : (
     <View style={{ height: 400 }}>
@@ -133,7 +137,9 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
           subHeader={`You don't have any ${
             selectedTab === OrderImportSourceEnum.UPLOAD
               ? 'Upload Orders'
-              : selectedTab === OrderImportSourceEnum.EMAIL ? 'Email Orders' : 'DT-ERP'
+              : selectedTab === OrderImportSourceEnum.EMAIL
+              ? 'Email Orders'
+              : 'DT-ERP'
           }`}
         />
       )}

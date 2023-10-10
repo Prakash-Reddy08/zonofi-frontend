@@ -53,7 +53,10 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
           </Text>
         )}
         <TouchableOpacity style={styles.marginL} onPress={closeCart}>
-          <CustomSvg svg={SVGS.CloseIcon} colors={{ fill: theme.closeIcon }} />
+          <CustomSvg
+            svg={SVGS.CloseIcon}
+            colors={{ fill: theme.closeIcon }}
+          />
         </TouchableOpacity>
       </View>
     </View>
