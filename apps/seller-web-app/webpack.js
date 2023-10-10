@@ -41,11 +41,8 @@ module.exports = new Promise((resolve) => {
         ['@babel/plugin-proposal-class-properties', { loose: true }],
         ['@babel/plugin-transform-react-jsx', { loose: true }],
         ['@babel/plugin-proposal-export-default-from', { loose: true }],
+        ['transform-remove-console'],
       ];
-
-      if (isProduction) {
-        babelPlugins.push(['transform-remove-console']);
-      }
 
       if (!isProduction || isProduction) {
         config.resolve.alias = {
