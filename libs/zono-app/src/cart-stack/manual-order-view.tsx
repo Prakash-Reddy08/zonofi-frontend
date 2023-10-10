@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { RefreshControl, ScrollView, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { View } from 'react-native';
 import { POLineData, PoFile } from '@zonofi/seller-rtk-store';
@@ -8,16 +8,29 @@ import { Divider } from 'react-native-paper';
 import { PoProductsList } from './po-products-list';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
+import { EmptyStateView } from '../common';
+import { SVGS } from '../assets';
 
 interface ManualOrderViewProps {
   cartData: PoFile[];
   onDeletePress: (val: POLineData[]) => void;
+  refreshing: boolean;
+  setRefreshing: (state: boolean) => void;
 }
 
 export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   cartData,
   onDeletePress,
+  refreshing,
+  setRefreshing,
 }) => {
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
   const manualOrders = useMemo(() => {
     if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
       const manualData = cartData?.find(
@@ -32,7 +45,12 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   }, [cartData]);
 
   return (
-    <ScrollView contentContainerStyle={[globalStyles.mH12]}>
+    <ScrollView
+      contentContainerStyle={[globalStyles.mH12, globalStyles.mT10]}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+    >
       <View
         style={[
           globalStyles.borderRd8,
@@ -50,13 +68,21 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
           </Text>
         </View>
         <Divider style={[globalStyles.divider]} />
-        <View style={[globalStyles.mH8]}>
-          <PoProductsList
-            data={manualOrders?.lines}
-            poFileId={''}
-            onDeletePress={onDeletePress}
+        {_.isEmpty(manualOrders?.lines) ? (
+          <EmptyStateView
+            headerText={Strings.EMPTY_MANUAL_CART}
+            icon={<SVGS.EmptyCart />}
+            subHeaderText={Strings.SEARCH_AND_ADD_TO_CART}
           />
-        </View>
+        ) : (
+          <View style={[globalStyles.mH8]}>
+            <PoProductsList
+              data={manualOrders?.lines}
+              poFileId={''}
+              onDeletePress={onDeletePress}
+            />
+          </View>
+        )}
       </View>
     </ScrollView>
   );

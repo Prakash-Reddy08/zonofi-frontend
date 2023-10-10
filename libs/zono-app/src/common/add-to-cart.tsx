@@ -1,9 +1,12 @@
 import {
   POLineData,
+  dispatch,
   getActivePOOrderLines,
   getSelectedCustomerDetails,
   getSelectedPrincipalAccount,
+  showToast,
   useAppSelector,
+  useDeleteFromActiveOrderMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -18,7 +21,12 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
-import { CartAction, ImportSourceEnum, InputKeyboardType } from '../types';
+import {
+  CartAction,
+  ErrorVariants,
+  ImportSourceEnum,
+  InputKeyboardType,
+} from '../types';
 
 interface AddToCartProps {
   selectedOrder: any;
@@ -34,6 +42,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   variant = 'list',
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
+  const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -44,30 +53,49 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
-    const filteredProduct = orderLines?.find(
-      (line: POLineData) =>
-        (line?.productVariantId === selectedOrderId ||
-          line.product.sku === selectedOrderId ||
-          line?.product?.productVariantId === selectedOrderId) &&
-        (variant === 'cart'
-          ? line.orderLineId === selectedOrder?.orderLineId ||
-            line.id === selectedOrder?.poFileLineId ||
-            line.id === selectedOrder?.orderLineId
-          : true)
-    );
+    const filteredProduct = orderLines?.find((line: POLineData) => {
+      const isMatching =
+        line?.productVariantId === selectedOrderId ||
+        line.product?.sku === selectedOrderId ||
+        line?.product?.productVariantId === selectedOrderId;
+
+      if (variant === 'cart') {
+        return (
+          isMatching &&
+          (line?.orderLineId === selectedOrder?.orderLineId ||
+            line?.id === selectedOrder?.poFileLineId ||
+            line?.id === selectedOrder?.orderLineId)
+        );
+      } else {
+        return isMatching && line?.modeOfOrder === ImportSourceEnum.MANUAL;
+      }
+    });
+
     setLoader(false);
-    return {
-      quantity: filteredProduct?.quantity || 0,
-      importSource:
-        variant === 'cart'
-          ? filteredProduct?.modeOfOrder || ImportSourceEnum.MANUAL
-          : ImportSourceEnum.MANUAL,
-    };
+
+    if (filteredProduct) {
+      const { quantity, modeOfOrder, orderId, orderLineId } = filteredProduct;
+      return {
+        quantity,
+        importSource:
+          variant === 'cart' ? modeOfOrder : ImportSourceEnum.MANUAL,
+        orderId,
+        orderLineId,
+      };
+    } else {
+      return {
+        quantity: 0,
+        importSource: ImportSourceEnum.MANUAL,
+      };
+    }
   }, [variant, orderLines, selectedOrder]);
 
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
 
-  const isLoading = useMemo(() => response.isLoading, [response]);
+  const isLoading = useMemo(
+    () => response.isLoading || deleteResponse?.isLoading,
+    [response, deleteResponse]
+  );
 
   const sendPostRequest = useCallback(
     (quantity: number) => {
@@ -101,6 +129,18 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       selectedCustomer,
     ]
   );
+
+  const deleteRequest = useCallback(() => {
+    setLoader(true);
+    !isLoading &&
+      deleteLine({
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+        lines: [
+          { orderId: product?.orderId, orderLineId: product?.orderLineId },
+        ],
+      });
+  }, [deleteLine, isLoading, selectedPrincipal, product, selectedCustomer]);
 
   const getDefaultValueIfNotExists = (
     value: number | undefined,
@@ -145,20 +185,67 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const changeQuantityToCart = useCallback(
     (action: CartAction) => {
       const quantity = getQuantity(action);
-      if (action !== CartAction.remove && quantity < minOrderQty) {
+      if (action === CartAction.remove) {
+        deleteRequest();
+      } else if (quantity < minOrderQty) {
         setMoqError(true);
       } else {
         sendPostRequest(quantity);
       }
     },
-    [getQuantity, minOrderQty, sendPostRequest]
+    [deleteRequest, getQuantity, minOrderQty, sendPostRequest]
   );
+
+  const displayToast = (message, variant) => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message,
+        responseStatus: '',
+        type: variant,
+      })
+    );
+  };
 
   useEffect(() => {
     if (moqError) {
       setTimeout(() => setMoqError(false), 2300);
+      displayToast(
+        Strings.MIN_PCK_SIZE_ERR.replace('X', minOrderQty?.toString()),
+        ErrorVariants.DANGER
+      );
     }
   }, [moqError]);
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      if (response.data.errors && !_.isEmpty(response.data.errors)) {
+        displayToast(response.data.errors[0].msg, ErrorVariants.DANGER);
+      } else if (product.quantity === 0) {
+        displayToast(Strings.PRODUCT_ADDED, ErrorVariants.SUCCESS);
+      }
+    } else if (response.isError) {
+      displayToast(
+        (response.error as any)?.data?.message,
+        ErrorVariants.DANGER
+      );
+    }
+  }, [response, product]);
+
+  useEffect(() => {
+    if (
+      deleteResponse?.isSuccess &&
+      deleteResponse?.data &&
+      !_.isEmpty(deleteResponse?.data?.error)
+    ) {
+      displayToast(`${deleteResponse?.data?.error[0]}`, ErrorVariants.DANGER);
+    } else if (deleteResponse?.isError) {
+      displayToast(
+        `${(deleteResponse?.error as any)?.data?.message}`,
+        ErrorVariants.DANGER
+      );
+    }
+  }, [deleteResponse]);
 
   const updateQuantity = useCallback(
     (value: number) => {

@@ -1,29 +1,49 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
 import { DownloadButton } from '../common';
+import { Invoice } from '@zonofi/seller-rtk-store';
+import { getFormattedAmount, getInvoiceStatus } from '../helpers';
 
-interface LatestInvoiceCardProps {}
-const states = {
-  upload: 'Upload Return',
-  invoiced: 'Invoiced',
-};
+interface LatestInvoiceCardProps {
+  invoiceItem?: Invoice;
+  isLoading?: boolean;
+}
 
-export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
-  return (
+const ICON_SIZE = 12;
+
+export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
+  invoiceItem,
+  isLoading,
+}) => {
+  return isLoading ? (
+    <View
+      style={[
+        globalStyles.pH12,
+        globalStyles.pV16,
+        globalStyles.mV12,
+        globalStyles.borderRd8,
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+        },
+      ]}
+    >
+      <ActivityIndicator />
+    </View>
+  ) : (
     <ThreeVerticalSectionsCard
       firstSection={
         <>
           <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
             <Text
               style={[
-                globalStyles.poppinBold16,
+                globalStyles.poppinBlack16,
                 {
-                  color: colors['lightTheme'].textPrimary,
+                  color: colors['lightTheme'].black,
                 },
               ]}
             >
@@ -45,6 +65,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
                 name="right"
                 color={colors['lightTheme'].brandiesBlue}
                 size={12}
+                style={[globalStyles.mL4]}
               />
             </TouchableOpacity>
           </View>
@@ -71,10 +92,10 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
                   },
                 ]}
               >
-                #SDQTBY85
+                {invoiceItem?.docNumber}
               </Text>
             </View>
-            <HeaderWithSub header={Strings.INVOICE_QTY} sub="50" />
+            <HeaderWithSub header={Strings.INVOICE_QTY} sub={'0'} />
           </View>
         </>
       }
@@ -84,34 +105,39 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
         >
           <HeaderWithSub
             header={Strings.ORDER_NUMBER}
-            sub="#EOPWE323"
+            sub={
+              invoiceItem?.refOrderNumber?.length
+                ? invoiceItem?.refOrderNumber[0]
+                : '-'
+            }
             subPositionEnd={false}
           />
 
-          <HeaderWithSub header={Strings.INVOICE_NUMBER} sub="₹20,854" />
+          <HeaderWithSub
+            header={Strings.INVOICE_AMOUNT}
+            sub={getFormattedAmount(invoiceItem?.invoiceAmount)}
+          />
         </View>
       }
       thirdSection={
         <View
           style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
         >
-          <View style={[globalStyles.flexRow]}>
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Icon
+              size={ICON_SIZE}
+              type="font-awesome"
+              name="circle"
+              color={colors['lightTheme'].metallicSunburst}
+              style={globalStyles.mR4}
+            />
             <Text
               style={[
                 globalStyles.poppinMedium14,
                 { color: colors['lightTheme'].metallicSunburst },
               ]}
             >
-              {states.upload}
-            </Text>
-            <Text
-              style={[
-                globalStyles.poppinMedium14,
-                { color: colors['lightTheme'].persianIndigo },
-                globalStyles.mL12,
-              ]}
-            >
-              {states.invoiced}
+              {getInvoiceStatus(invoiceItem?.status)}
             </Text>
           </View>
           <DownloadButton onPressDownload={() => {}} />

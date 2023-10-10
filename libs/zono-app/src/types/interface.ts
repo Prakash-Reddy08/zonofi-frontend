@@ -1,9 +1,11 @@
+import { SharedValue } from 'react-native-reanimated';
 import {
   ArithmeticOperatorInputOptions,
   ListInputItemOptions,
   Operator,
   StringInputItemOptions,
 } from './enum';
+import { PagerViewProps } from 'react-native-pager-view';
 
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
@@ -64,4 +66,62 @@ export interface InputValueResult {
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
   onBlur: () => void;
+  onFocus: () => void;
+}
+
+export interface ScrollCarouselRef {
+  scrollToIndex: (index: number) => void;
+  getCurrentScrollIndex: () => number;
+}
+
+export type Layout = {
+  width: number;
+  height: number;
+};
+
+export type SceneRendererProps = {
+  layout: Layout;
+  position: SharedValue<number>;
+  jumpTo: (key: string) => void;
+};
+
+export type Route = {
+  key: string;
+  icon?: string;
+  title: string;
+  accessible?: boolean;
+  accessibilityLabel?: string;
+  testID?: string;
+};
+
+export type Listener = (value: number) => void;
+
+export type EventEmitterProps = {
+  addEnterListener: (listener: Listener) => () => void;
+};
+
+export type NavigationState<T extends Route> = {
+  index: number;
+  routes: T[];
+};
+export type PagerProps = Omit<
+  PagerViewProps,
+  | 'initialPage'
+  | 'scrollEnabled'
+  | 'onPageScroll'
+  | 'onPageSelected'
+  | 'onPageScrollStateChanged'
+  | 'keyboardDismissMode'
+  | 'children'
+> & {
+  keyboardDismissMode?: 'none' | 'on-drag' | 'auto';
+  swipeEnabled?: boolean;
+  animationEnabled?: boolean;
+  onSwipeStart?: () => void;
+  onSwipeEnd?: () => void;
+};
+
+export interface TabBarRefObject {
+  getXCoordinates: () => number[];
+  onTabTriggerAction: (index: number) => void;
 }

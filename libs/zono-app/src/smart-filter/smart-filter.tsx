@@ -1,5 +1,5 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useCallback, useState } from 'react';
 import { BlurBackground } from '../common/blur-background';
 import { colors, globalStyles } from '../styles';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -23,6 +23,9 @@ import {
   ArithmeticOperatorInputOptions,
   clearAppliedFilter,
   getSelectedPrincipalAccount,
+  getSortField,
+  updateSortField,
+  SortDirection,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useSmartFilter } from './use-smart-filter';
@@ -35,9 +38,8 @@ interface RNSmartFilterProps {
   booleanInputItemOptions?: BooleanInputItemOptions[];
   arithmeticInputItemOptions?: ArithmeticOperatorInputOptions[];
   salesPage?: boolean;
-  toggleSort?: (field: SortField) => void;
   sortFilters?: SortFilter[];
-  sortField?: SortField;
+  initialSortField?: SortField;
 }
 
 export const RNSmartFilter = forwardRef(
@@ -51,11 +53,11 @@ export const RNSmartFilter = forwardRef(
       stringInputItemOptions,
       arithmeticInputItemOptions,
       salesPage = false,
-      toggleSort,
       sortFilters,
-      sortField,
+      initialSortField,
     } = props;
     const { initalizeAllFilterOptions } = useSmartFilter();
+    const [sortField, setSortField] = useState(useAppSelector(getSortField));
     const [selectedListInput, setSelectedListInput] =
       React.useState<SelectedFilterInput>({
         list: undefined,
@@ -67,6 +69,10 @@ export const RNSmartFilter = forwardRef(
 
     const updateSelectedListInput = (val: SelectedFilterInput) => {
       setSelectedListInput(val);
+    };
+
+    const toggleSort = (sortField: SortField) => {
+      setSortField(sortField);
     };
 
     React.useEffect(() => {
@@ -84,13 +90,16 @@ export const RNSmartFilter = forwardRef(
     const handleCloseModalPress = React.useCallback(() => {
       ref.current?.close();
     }, []);
+
+    const backdropComponent = useCallback(() => <BlurBackground />, []);
+
     return (
       //@ts-ignore
       <BottomSheetModal
         ref={ref}
         index={1}
         snapPoints={snapPoints}
-        backdropComponent={() => <BlurBackground />}
+        backdropComponent={backdropComponent}
       >
         <View style={[globalStyles.flexColumn, globalStyles.flex1]}>
           <View
@@ -115,7 +124,13 @@ export const RNSmartFilter = forwardRef(
             </Text>
             <TouchableOpacity
               onPress={() => {
+                const clearedSortField = initialSortField ?? {
+                  field: '',
+                  direction: SortDirection.ASCENDING,
+                };
                 dispatch(clearAppliedFilter());
+                setSortField(clearedSortField);
+                dispatch(updateSortField(clearedSortField));
               }}
             >
               <Text
@@ -153,6 +168,7 @@ export const RNSmartFilter = forwardRef(
             <TouchableOpacity
               onPress={() => {
                 dispatch(updateAppliedFilters());
+                dispatch(updateSortField(sortField));
                 handleCloseModalPress();
               }}
               style={[

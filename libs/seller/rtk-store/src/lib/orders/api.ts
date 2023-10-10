@@ -30,6 +30,7 @@ import {
   DownloadOrderInvoiceRequest,
   TrackPODetailsRequest,
   DownloadOrderRequest,
+  DeleteLinesRequest,
 } from './model';
 
 export const ordersApi = Api.injectEndpoints({
@@ -354,6 +355,20 @@ export const ordersApi = Api.injectEndpoints({
       }),
       invalidatesTags: ['ActiveOrder'],
     }),
+    deleteFromActiveOrder: builder.mutation<
+      { error: string[]; msg: string },
+      DeleteLinesRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId } = arg;
+        return {
+          url: `commerce-v2/orders/deleteLines/${sellerWorkspaceId}`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+      invalidatesTags: ['ActiveOrder'],
+    }),
     getLatestOrdersDetails: builder.query<
       LatestOrderDetailsResponse,
       LatestOrderDetailsRequest
@@ -603,4 +618,5 @@ export const {
   useLazyDownloadOrderDetailsQuery,
   useDownloadOrderInvoiceMutation,
   useLazyDownloadOrderDataQuery,
+  useDeleteFromActiveOrderMutation,
 } = ordersApi;

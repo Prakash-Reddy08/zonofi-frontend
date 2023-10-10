@@ -4,16 +4,18 @@ import {
   ListInputItemOptions,
   Operator,
   RecentSearchTypes,
+  SortDirection,
+  SortField,
 } from './model';
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { filtersApi } from './api';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
-
 export interface FiltersState {
   filters: FilterInputs;
   appliedFilters: FilterInputs | object;
+  sortField: SortField;
   error: string | null;
   searchKey?: string;
   searchActive?: boolean;
@@ -50,6 +52,10 @@ const initialState: FiltersState = {
     returns: [],
   },
   appliedFilters: {},
+  sortField: {
+    field: '',
+    direction: SortDirection.ASCENDING,
+  },
   error: null,
   searchKey: '',
   searchActive: false,
@@ -272,6 +278,9 @@ export const filtersSlice = createSlice({
         },
       };
     },
+    updateSortField(state, action: PayloadAction<SortField>) {
+      state.sortField = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -447,6 +456,7 @@ export const {
   updateOperationInputItem,
   updatePaginationKey,
   updateRecentSearches,
+  updateSortField,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>
@@ -485,3 +495,8 @@ export const getRecentSearches = createSelector(
   getFiltersSliceState,
   (state) => state?.recentSearches
 );
+
+export const getSortField = createSelector(
+  getFiltersSliceState,
+  (state) => state?.sortField
+)

@@ -38,7 +38,6 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
       tabBar={(props) => <TabBar bottomTabBarProps={props} />}
       screenOptions={{
         headerShown: false,
-
         tabBarActiveTintColor: colors['lightTheme'].secondary,
         tabBarInactiveTintColor: colors['lightTheme'].grey,
         tabBarStyle: [

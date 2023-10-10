@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
@@ -15,7 +15,6 @@ import {
   titleTruncate,
 } from '../helpers';
 import { Avatar, DownloadButton } from '../common';
-import { ReturnStatusEnum } from '../types';
 import _ from 'lodash';
 
 interface LatestReturnCardProps {
@@ -23,6 +22,8 @@ interface LatestReturnCardProps {
   item?: ReturnOrder;
   onPress?: (id: number) => void;
   onLatestPress?: () => void;
+  isLoading?: boolean;
+  onDownloadPress?: () => void;
 }
 
 const ICON_SIZE = 12;
@@ -32,10 +33,28 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
   item,
   onPress,
   onLatestPress,
+  isLoading,
+  onDownloadPress,
 }) => {
   const importSource = getImportSource(item?.importSource, FileTypeEnum.RETURN);
+  const showDownload =
+    !_.isEmpty(item?.refOrderNumber) && item?.lines?.length !== 0;
 
-  return (
+  return isLoading ? (
+    <View
+      style={[
+        globalStyles.pH12,
+        globalStyles.pV16,
+        globalStyles.mV12,
+        globalStyles.borderRd8,
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+        },
+      ]}
+    >
+      <ActivityIndicator />
+    </View>
+  ) : (
     <ThreeVerticalSectionsCard
       onPress={() => {
         !_.isUndefined(onPress) && onPress(item?.id);
@@ -46,9 +65,9 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
               <Text
                 style={[
-                  globalStyles.poppinBold16,
+                  globalStyles.poppinBlack16,
                   {
-                    color: colors['lightTheme'].textPrimary,
+                    color: colors['lightTheme'].black,
                   },
                 ]}
               >
@@ -73,6 +92,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
                   name="right"
                   color={colors['lightTheme'].brandiesBlue}
                   size={12}
+                  style={[ globalStyles.mL4]}
                 />
               </TouchableOpacity>
             </View>
@@ -105,7 +125,9 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
                   },
                 ]}
               >
-                {item?.refOrderNumber}
+                {item?.refOrderNumber
+                  ? item?.refOrderNumber
+                  : Strings.NOT_AVAILABLE}
               </Text>
             </View>
             <HeaderWithSub
@@ -172,9 +194,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
               {getReturnStatus(item?.status)}
             </Text>
           </View>
-          {item?.status !== ReturnStatusEnum.DRAFT && (
-            <DownloadButton onPressDownload={() => {}} />
-          )}
+          {showDownload && <DownloadButton onPressDownload={onDownloadPress} />}
         </View>
       }
     />

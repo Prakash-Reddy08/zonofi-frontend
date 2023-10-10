@@ -75,7 +75,7 @@ export const FilterSelectionSideView: React.FC<
       </TouchableOpacity>
       <Text
         style={[
-          globalStyles.poppinSemiBold12,
+          globalStyles.poppinSemiBold14,
           globalStyles.mT24,
           globalStyles.pH16,
           { color: colors['lightTheme'].grey },

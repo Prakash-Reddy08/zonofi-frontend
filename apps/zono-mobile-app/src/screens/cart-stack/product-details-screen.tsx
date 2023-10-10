@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { CartStackNavProps } from '../../navigation';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   ScrollCarousel,
@@ -9,9 +9,10 @@ import {
   globalStyles,
   ProductDetailsTab,
   ProductOtherDetailsTab,
-  Strings,
   AddToCart,
   ACTUAL_HEIGHT,
+  Toast,
+  ScrollCarouselRef,
 } from '@zonofi/zono-app';
 import {
   SafeAreaView,
@@ -36,13 +37,9 @@ export const ProductDetailsScreen: React.FC<
 
   const x = useSharedValue(0);
 
-  const sliderRef = React.useRef(null);
+  const sliderRef = React.useRef<ScrollCarouselRef>(null);
   const onNextClick = (index: number) => {
-    sliderRef?.current?.scrollTo({
-      x: ACTUAL_WIDTH * index,
-      y: 0,
-      animated: true,
-    });
+    sliderRef?.current?.scrollToIndex(index);
   };
   const sd = useSafeAreaInsets();
 
@@ -128,6 +125,7 @@ export const ProductDetailsScreen: React.FC<
           <AddToCart selectedOrder={product} variant="details" />
         </View>
       </View>
+      <Toast />
     </SafeAreaView>
   );
 };

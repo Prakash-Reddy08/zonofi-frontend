@@ -24,7 +24,7 @@ export const Header: React.FC<HeaderProps> = ({ onPress, title }) => {
       style={[
         globalStyles.bottomBorderR12,
         globalStyles.flexRowAlFlexEndJcFlexStart,
-        globalStyles.pB12,
+        globalStyles.alignItemsCenter,
         {
           height: headerHeight,
           backgroundColor: colors['lightTheme'].midnightBlue,
@@ -42,6 +42,7 @@ export const Header: React.FC<HeaderProps> = ({ onPress, title }) => {
       <Text
         style={[
           globalStyles.poppinSemiBold18,
+          globalStyles.mL12,
           { color: colors['lightTheme'].textTertiary },
         ]}
       >

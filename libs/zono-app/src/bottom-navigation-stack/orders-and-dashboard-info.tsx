@@ -5,18 +5,20 @@ import React, { useEffect } from 'react';
 import { LatestInvoiceCard } from './latest-invoice-card';
 import { LatestReturnCard } from './latest-return-card';
 import { ScrollCarousel } from '../common';
-import { ACTUAL_WIDTH } from '../constants';
+import { ACTUAL_WIDTH, SortDirection } from '../constants';
 import { LatestOrderCard } from './latest-order-card';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,
   useGetReturnsMutation,
+  useLazyGetInvoiceListQuery,
   useLazyGetLatestOrderQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useGetLoggedInUserType } from '../helpers';
 import { SalesBarChart } from './sales-bar-chart';
 import { ProductsPieChart } from './products-pie-chart';
+import { ScrollCarouselRef } from '../types';
 
 const SAFE_MARGINS = 32;
 const WIDTH = Dimensions.get('screen').width - SAFE_MARGINS;
@@ -38,16 +40,13 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
     useLazyGetLatestOrderQuery();
   const [fetchLatestReturn, fetchLatestReturnResponse] =
     useGetReturnsMutation();
+  const [fetchInvoice, invoiceResponse] = useLazyGetInvoiceListQuery();
 
   const cfaView = loggedInUserType === 'cfa';
   const x = useSharedValue(0);
-  const sliderRef = React.useRef(null);
+  const sliderRef = React.useRef<ScrollCarouselRef>(null);
   const onNextClick = (index: number) => {
-    sliderRef?.current?.scrollTo({
-      x: ACTUAL_WIDTH * index,
-      y: 0,
-      animated: true,
-    });
+    sliderRef?.current?.scrollToIndex(index);
   };
 
   useEffect(() => {
@@ -89,6 +88,20 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       body: body,
       workSpaceId: selectedPrincipal.principalWorkspaceId,
     });
+    fetchInvoice({
+      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      inviteId: selectedPrincipal?.inviteId,
+      pageNo: 1,
+      pageSize: 1,
+      sortBy: 'invoiceDate',
+      sortDirection: SortDirection.DESCENDING,
+      startDate: `${moment(dateSelectionRange?.startDate?.toString()).format(
+        'YYYY-MM-DD'
+      )} 00:00:00`,
+      endDate: `${moment(dateSelectionRange?.endDate?.toString()).format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
+    });
   }, [selectedPrincipal]);
 
   return (
@@ -125,8 +138,12 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
               fetchLatestReturnResponse?.data?.returnOrders[0]
             }
             onLatestPress={navigateToReturns}
+            isLoading={fetchLatestReturnResponse?.isLoading}
           />
-          <LatestInvoiceCard />
+          <LatestInvoiceCard
+            invoiceItem={invoiceResponse?.data?.invoices[0]}
+            isLoading={invoiceResponse?.isFetching}
+          />
         </View>
 
         <View

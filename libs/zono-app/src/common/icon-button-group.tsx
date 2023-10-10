@@ -6,11 +6,15 @@ import { IconWithTextButton } from './icon-with-text-button';
 
 interface IconButtonGroupProps {
   onFirstItemPress?: () => void;
+  firstItemDisabled?: boolean;
   onSecondItemPress?: () => void;
+  secondItemDisabled?: boolean;
 }
 export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
   onFirstItemPress,
+  firstItemDisabled = false,
   onSecondItemPress,
+  secondItemDisabled = false,
 }) => {
   return (
     <View
@@ -27,11 +31,16 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
         onPress={onFirstItemPress}
         textColor={colors['lightTheme'].milkChocolate}
         text={Strings.STATUS_HIST}
+        disabled={firstItemDisabled}
         icon={
           <Icon
             type="ionicon"
             name="document-text-outline"
-            color={colors['lightTheme'].milkChocolate}
+            color={
+              firstItemDisabled
+                ? colors['lightTheme'].grey
+                : colors['lightTheme'].milkChocolate
+            }
             size={20}
           />
         }
@@ -41,11 +50,16 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
         onPress={onSecondItemPress}
         textColor={colors['lightTheme'].palmLeaf}
         text={Strings.SAVE_INV}
+        disabled={secondItemDisabled}
         icon={
           <Icon
             type="antdesign"
             name="download"
-            color={colors['lightTheme'].palmLeaf}
+            color={
+              secondItemDisabled
+                ? colors['lightTheme'].grey
+                : colors['lightTheme'].palmLeaf
+            }
             size={20}
           />
         }

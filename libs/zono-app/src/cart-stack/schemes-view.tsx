@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
 import { EmptyStateView, SearchView } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
 import { globalStyles } from '../styles';
@@ -10,6 +10,7 @@ import {
   Scheme,
   getAppliedFilters,
   getSearchKey,
+  getSortField,
   useAppSelector,
   useGetAllSchemesMutation,
   useGetSchemesList,
@@ -19,21 +20,29 @@ import { usePagination } from '../helpers';
 
 interface SchemesViewProps {
   navigation: any;
-  sortField: any;
   searchView?: boolean;
 }
 
 export const SchemesView: React.FC<SchemesViewProps> = ({
   navigation,
-  sortField,
   searchView,
 }) => {
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
   const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
 
   const [schemesList, setSchemesList] = useState<Scheme[]>([]);
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const sortField = useAppSelector(getSortField);
 
   const { config, paginate, pageNo, nextPage, stopPagination, resetPageNo } =
     usePagination();
@@ -47,8 +56,17 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     resetPageNo: resetPageNo,
   });
 
+  useEffect(() => {
+    if (refreshing) {
+      resetPageNo();
+    }
+  }, [refreshing]);
+
   const handleEndReached = () => {
-    if (!_.isEmpty(fetchSchemesResponse?.data) && searchKey === '') {
+    if (
+      !_.isEmpty(fetchSchemesResponse?.data?.promotions) &&
+      searchKey === ''
+    ) {
       nextPage();
     }
   };
@@ -97,12 +115,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     );
   }
 
-  return schemesList?.length === 0 && !config.loading ? (
-    <EmptyStateView
-      icon={<SVGS.NoProduct />}
-      headerText={"Sorry! We coundn't find any schemes"}
-    />
-  ) : config.loading ? (
+  return config.loading ? (
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
     <FlatList
@@ -124,6 +137,15 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
       onEndReachedThreshold={0.001}
       ListFooterComponent={
         config.paginatedLoading && <ActivityIndicator size={'large'} />
+      }
+      ListEmptyComponent={() => (
+        <EmptyStateView
+          icon={<SVGS.NoProduct />}
+          headerText={"Sorry! We coundn't find any schemes"}
+        />
+      )}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     />
   );

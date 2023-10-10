@@ -48,7 +48,11 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
                 ? moment(summary?.documentDate).format('DD/MM/YYYY')
                 : '-'
             )}
-            sub={summary?.refOrderNumber}
+            sub={
+              summary?.refOrderNumber
+                ? summary?.refOrderNumber
+                : Strings.NOT_AVAILABLE
+            }
             subColor={colors['lightTheme'].crayolaBlue}
             subFontStyle={globalStyles.poppinSemiBold16}
             subPositionEnd={false}

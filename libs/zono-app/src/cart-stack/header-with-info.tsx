@@ -48,7 +48,6 @@ export const HeaderWithInfo: React.FC<HeaderWithInfoProps> = ({
       <Text
         style={[
           globalStyles.poppinMedium8,
-          globalStyles.mT2,
           { color: colors['lightTheme'].grey },
         ]}
       >

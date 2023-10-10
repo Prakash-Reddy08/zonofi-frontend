@@ -257,18 +257,18 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
       <View style={[globalStyles.flexColAlCenterJcCenter]}>
         <Text
           style={[
-            globalStyles.poppinBold20,
-            { color: colors['lightTheme'].textPrimary },
+            globalStyles.poppinMedium12,
+            { color: colors['lightTheme'].grey87Opacity },
           ]}
         >
           {Strings.WE_SENT_FOUR_DIGIT}
         </Text>
         <Text
           style={[
-            globalStyles.poppinMedium12,
+            globalStyles.poppinRegular24,
             globalStyles.mT4,
             globalStyles.mB24,
-            { color: colors['lightTheme'].grey },
+            { color: colors['lightTheme'].textPrimary },
           ]}
         >
           {isMobile ? `${Strings.MOBILE_NUM_PREFIX} ${inputValue}` : inputValue}
@@ -442,6 +442,12 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
           )}
         </LinearGradient>
       </TouchableOpacity>
+      <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
+        <Text style={[globalStyles.poppinBold10, globalStyles.mR6]}>
+          {Strings.POWERED_BY}
+        </Text>
+        <SVGS.PharmarackHorizontal height={80} width={80} />
+      </View>
     </View>
   );
 };

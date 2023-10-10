@@ -1,12 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CartStackNavProps } from '../../navigation';
-import {
-  ActivityIndicator,
-  SafeAreaView,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { SafeAreaView, ScrollView, Text, View } from 'react-native';
 import {
   colors,
   globalStyles,
@@ -17,9 +11,12 @@ import {
   getFormattedAmount,
   HeaderWithInfo,
   ACTUAL_WIDTH,
+  PromotionTag,
   ACTUAL_HEIGHT,
   AddToCart,
   SchemeTypes,
+  NewTag,
+  Toast,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import {
@@ -137,29 +134,7 @@ export const SchemeDetailsScreen: React.FC<
               >
                 {schemeDetails?.sku}
               </Text>
-              <View
-                style={[
-                  globalStyles.flexRowAlCenterJcCenter,
-                  globalStyles.p4,
-                  globalStyles.borderRd4,
-                  globalStyles.mL10,
-                  {
-                    backgroundColor:
-                      colors['lightTheme'].magentaViolet10Opacity,
-                  },
-                ]}
-              >
-                <Icon name="pricetag-outline" type="ionicon" size={8} />
-                <Text
-                  style={[
-                    globalStyles.poppinSemiBold10,
-                    globalStyles.mL4,
-                    { color: colors['lightTheme'].magentaViolet },
-                  ]}
-                >
-                  {Strings.NEW}
-                </Text>
-              </View>
+              <NewTag />
             </View>
             <Text
               style={[
@@ -246,6 +221,13 @@ export const SchemeDetailsScreen: React.FC<
                 {Strings.SCHEME_AUTO_APPLIED}
               </Text>
             </View>
+            <PromotionTag
+              containerStyle={[globalStyles.mH4]}
+              promotionType={schemeDetails?.promotionType}
+              baseQty={Number(schemeDetails?.minimumQty)}
+              freeQty={Number(schemeDetails?.qtyY)}
+              discount={Number(schemeDetails?.discountPercentage)}
+            />
           </View>
 
           <View
@@ -415,6 +397,7 @@ export const SchemeDetailsScreen: React.FC<
           />
         </View>
       </View>
+      <Toast />
     </SafeAreaView>
   );
 };

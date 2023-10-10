@@ -74,16 +74,19 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({ item }) => {
           </>
         )}
       </View>
-      <Text
-        style={[
-          globalStyles.poppinSemiBold16,
-          globalStyles.mV5,
-          { color: colors['lightTheme'].crayolaBlue },
-        ]}
-      >
-        {item?.productVariant?.name}
-      </Text>
+      {item?.productVariant?.name && (
+        <Text
+          style={[
+            globalStyles.poppinSemiBold16,
+            globalStyles.mV5,
+            { color: colors['lightTheme'].crayolaBlue },
+          ]}
+        >
+          {item?.productVariant?.name}
+        </Text>
+      )}
       <ReturnLineDetails
+        isMapped={!_.isEmpty(item?.batchId)}
         pts={Number(item?.unitPrice)}
         quantity={item?.quantity}
         expiryDate={item?.expiryDate}

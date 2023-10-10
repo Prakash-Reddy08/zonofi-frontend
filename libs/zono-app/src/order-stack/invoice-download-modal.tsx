@@ -32,6 +32,7 @@ interface InvoiceDownloadModal {
   invoices: OrderInvoice[];
   downloadOrderSummary: () => void;
   orderSummaryLoading?: boolean;
+  summaryFileName?: string;
 }
 
 export const InvoiceDownloadModal = forwardRef(
@@ -42,6 +43,7 @@ export const InvoiceDownloadModal = forwardRef(
       orderNo,
       downloadOrderSummary,
       orderSummaryLoading = false,
+      summaryFileName,
     } = props;
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
@@ -72,12 +74,12 @@ export const InvoiceDownloadModal = forwardRef(
 
     useEffect(() => {
       if (downloadInvoiceReponse?.isSuccess && downloadInvoiceReponse?.data) {
-        downloadCSVFile(
+        const filename = (
           !downloadInvoiceReponse?.originalArgs?.allInvoices
-            ? `${selectedInvoice?.invoiceNumber}`
-            : `${orderNo}_all_invoices.csv`,
-          downloadInvoiceReponse?.data
-        );
+            ? selectedInvoice?.invoiceNumber || ''
+            : `${orderNo}_all_invoices`
+        ).replace(/\//g, '_');
+        downloadCSVFile(filename, downloadInvoiceReponse?.data);
       }
     }, [downloadInvoiceReponse]);
 
@@ -135,22 +137,23 @@ export const InvoiceDownloadModal = forwardRef(
                 }}
                 disabled={downloadInvoiceReponse?.isLoading}
               >
-                {downloadInvoiceReponse?.originalArgs?.allInvoices &&
-                downloadInvoiceReponse?.isLoading ? (
-                  <ActivityIndicator
-                    size={'small'}
-                    color={colors['lightTheme'].brandiesBlue}
-                  />
-                ) : (
-                  <Text
-                    style={[
-                      globalStyles.poppinSemiBold14,
-                      { color: colors['lightTheme'].brandiesBlue },
-                    ]}
-                  >
-                    {Strings.SAVE_ALL}
-                  </Text>
-                )}
+                {!_.isEmpty(invoices) &&
+                  (downloadInvoiceReponse?.originalArgs?.allInvoices &&
+                  downloadInvoiceReponse?.isLoading ? (
+                    <ActivityIndicator
+                      size={'small'}
+                      color={colors['lightTheme'].brandiesBlue}
+                    />
+                  ) : (
+                    <Text
+                      style={[
+                        globalStyles.poppinSemiBold14,
+                        { color: colors['lightTheme'].brandiesBlue },
+                      ]}
+                    >
+                      {Strings.SAVE_ALL}
+                    </Text>
+                  ))}
               </TouchableOpacity>
             </View>
             <Divider style={[globalStyles.divider]} />

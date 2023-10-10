@@ -1,5 +1,5 @@
 import { Text, TouchableOpacity, View } from 'react-native';
-import { globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 
 interface IconWithTextButtonProps {
   text: string;
@@ -7,6 +7,7 @@ interface IconWithTextButtonProps {
   icon: React.ReactNode;
   iconBackgroundColor: string;
   onPress?: () => void;
+  disabled?: boolean;
 }
 export const IconWithTextButton: React.FC<IconWithTextButtonProps> = ({
   text,
@@ -14,18 +15,22 @@ export const IconWithTextButton: React.FC<IconWithTextButtonProps> = ({
   icon,
   iconBackgroundColor,
   onPress,
+  disabled,
 }) => {
   return (
     <TouchableOpacity
       style={[globalStyles.flexColumnAlCenter]}
       onPress={onPress}
+      disabled={disabled}
     >
       <View
         style={[
           globalStyles.borderRd20,
           globalStyles.p10,
           {
-            backgroundColor: iconBackgroundColor,
+            backgroundColor: disabled
+              ? colors['lightTheme'].grey25Opacity
+              : iconBackgroundColor,
           },
         ]}
       >
@@ -35,7 +40,7 @@ export const IconWithTextButton: React.FC<IconWithTextButtonProps> = ({
         style={[
           globalStyles.poppinMedium12,
           globalStyles.mT4,
-          { color: textColor },
+          { color: disabled ? colors['lightTheme'].grey : textColor },
         ]}
       >
         {text}

@@ -1,6 +1,6 @@
-import { FlatList, TouchableOpacity, View } from 'react-native';
+import { FlatList, RefreshControl, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { CheckBox } from '../common';
+import { CheckBox, EmptyStateView } from '../common';
 import React, { useMemo } from 'react';
 import Icon from 'react-native-easy-icon';
 import { PoDetailsPrimaryInfo } from './po-details-primary-info';
@@ -8,12 +8,16 @@ import { PoFile } from '@zonofi/seller-rtk-store';
 import { PoFileTemplateStatus } from '../types';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
+import { Strings } from '../constants';
+import { SVGS } from '../assets';
 
 interface UploadOrderViewProps {
   onPressNavigation: (id: string) => void;
   cartData: PoFile[];
   selectedPos: string[];
   setSelectedPos: (val: string[]) => void;
+  refreshing: boolean;
+  setRefreshing: (state: boolean) => void;
 }
 
 export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
@@ -21,7 +25,16 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   cartData,
   selectedPos,
   setSelectedPos,
+  refreshing,
+  setRefreshing,
 }) => {
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
   const uploadOrders = useMemo(() => {
     if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
       const uploadData = cartData?.filter(
@@ -47,8 +60,21 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
     <FlatList
       data={uploadOrders}
       ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+      ListEmptyComponent={() => (
+        <EmptyStateView
+          headerText={Strings.EMPTY_CART}
+          icon={<SVGS.EmptyCart />}
+          subHeaderText={Strings.YOU_DONT_HAVE_ORDERS.replace(
+            'X',
+            Strings.UPLOAD
+          )}
+        />
+      )}
       contentContainerStyle={[globalStyles.pH12]}
-      renderItem={({ item, index }) => (
+      renderItem={({ item }) => (
         <View
           style={[
             globalStyles.flexRowAlFlexStartJcSpaceBetn,

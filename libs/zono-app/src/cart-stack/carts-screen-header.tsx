@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import Animated, { SlideInLeft, SlideOutRight } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
@@ -12,9 +12,9 @@ export const CartsScreenHeader: React.FC<CartsScreenHeaderProps> = ({
   onPressSearch,
 }) => {
   return (
-    <Animated.View
-      entering={SlideInLeft.springify().duration(300)}
-      exiting={SlideOutRight.springify().duration(300)}
+    <View
+      // entering={SlideInLeft.duration(300)}
+      // exiting={SlideOutRight.duration(300)}
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pV12,
@@ -39,6 +39,6 @@ export const CartsScreenHeader: React.FC<CartsScreenHeaderProps> = ({
           color={colors['lightTheme'].secondary}
         />
       </TouchableOpacity>
-    </Animated.View>
+    </View>
   );
 };

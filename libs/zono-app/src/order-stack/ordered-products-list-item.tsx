@@ -120,18 +120,28 @@ export const OrderedProductsListItem: React.FC<
           )}
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
             <Icon name="dot-single" type="entypo" color="black" />
-            <Text style={[globalStyles.poppinMedium10]}>
+            <Text
+              style={[
+                globalStyles.poppinMedium10,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
               {Strings.INVD_ITEMS}
-              <Text style={[{ color: colors['lightTheme'].grey }]}>
+              <Text style={[{ color: colors['lightTheme'].textSecondary }]}>
                 {` ${invoicedItems}`}
               </Text>
             </Text>
           </View>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
             <Icon name="dot-single" type="entypo" color="black" />
-            <Text style={[globalStyles.poppinMedium10]}>
+            <Text
+              style={[
+                globalStyles.poppinMedium10,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
               {Strings.INVD_AMT}
-              <Text style={[{ color: colors['lightTheme'].grey }]}>
+              <Text style={[{ color: colors['lightTheme'].textSecondary }]}>
                 {` ${getFormattedAmount(invoicedAmt)}`}
               </Text>
             </Text>
@@ -175,7 +185,11 @@ export const OrderedProductsListItem: React.FC<
             </Text>
           </View>
           <Text
-            style={[globalStyles.poppinSemiBold16, { alignSelf: 'flex-end' }]}
+            style={[
+              globalStyles.poppinSemiBold16,
+              globalStyles.alignSelfFlexEnd,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
           >
             {getFormattedAmount(orderedAmt)}
           </Text>
@@ -192,7 +206,6 @@ export const OrderedProductsListItem: React.FC<
           </Text>
         </View>
       </View>
-      <View style={[globalStyles.divider]} />
     </View>
   );
 };

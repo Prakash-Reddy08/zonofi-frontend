@@ -14,6 +14,8 @@ import {
   getImportSource,
   getOrderStatus,
 } from '../helpers';
+import { DownloadButton } from '../common';
+import { OrderStatus } from '../types';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
@@ -22,6 +24,7 @@ interface LatestOrderCardProps {
   onPress?: (id: number) => void;
   onLatestPress?: () => void;
   isLoading?: boolean;
+  onDownloadPress?: () => void;
 }
 
 const ICON_SIZE = 12;
@@ -32,11 +35,16 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
   onPress,
   onLatestPress,
   isLoading,
+  onDownloadPress,
 }) => {
   const importSource = getImportSource(
     orderItem?.poFile?.importSource,
     FileTypeEnum.ORDER
   );
+
+  const showDownload =
+    latestOrderItem?.status === OrderStatus.BILLED ||
+    orderItem?.status === OrderStatus.BILLED;
 
   return isLoading ? (
     <View
@@ -62,9 +70,9 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
             <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
               <Text
                 style={[
-                  globalStyles.poppinBold16,
+                  globalStyles.poppinBlack16,
                   {
-                    color: colors['lightTheme'].textPrimary,
+                    color: colors['lightTheme'].black,
                   },
                 ]}
               >
@@ -89,6 +97,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                   name="right"
                   color={colors['lightTheme'].brandiesBlue}
                   size={ICON_SIZE}
+                  style={[globalStyles.mL4]}
                 />
               </TouchableOpacity>
             </View>
@@ -211,6 +220,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
               )}
             </Text>
           </View>
+          {showDownload && <DownloadButton onPressDownload={onDownloadPress} />}
         </View>
       }
     />

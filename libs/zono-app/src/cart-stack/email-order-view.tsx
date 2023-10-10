@@ -1,18 +1,22 @@
-import { FlatList, TouchableOpacity, View } from 'react-native';
+import { FlatList, RefreshControl, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { CheckBox } from '../common';
+import { CheckBox, EmptyStateView } from '../common';
 import React, { useMemo } from 'react';
 import Icon from 'react-native-easy-icon';
 import { PoDetailsPrimaryInfo } from './po-details-primary-info';
 import { PoFile } from '@zonofi/seller-rtk-store';
 import { ImportSourceEnum, PoFileTemplateStatus } from '../types';
 import _ from 'lodash';
+import { SVGS } from '../assets';
+import { Strings } from '../constants';
 
 interface EmailOrderViewProps {
   onPressNavigation: (id: string) => void;
   cartData: PoFile[];
   selectedPos: string[];
   setSelectedPos: (val: string[]) => void;
+  refreshing: boolean;
+  setRefreshing: (state: boolean) => void;
 }
 
 export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
@@ -20,7 +24,16 @@ export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
   onPressNavigation,
   selectedPos,
   setSelectedPos,
+  refreshing,
+  setRefreshing,
 }) => {
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
   const emailOrders = useMemo(() => {
     if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
       const emailData = cartData?.filter(
@@ -47,7 +60,20 @@ export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
       data={emailOrders}
       ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
       contentContainerStyle={[globalStyles.pH12]}
-      renderItem={({ item, index }) => (
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+      ListEmptyComponent={() => (
+        <EmptyStateView
+          headerText={Strings.EMPTY_CART}
+          icon={<SVGS.EmptyCart />}
+          subHeaderText={Strings.YOU_DONT_HAVE_ORDERS.replace(
+            'X',
+            Strings.EMAIL
+          )}
+        />
+      )}
+      renderItem={({ item }) => (
         <View
           style={[
             globalStyles.flexRowAlFlexStartJcSpaceBetn,

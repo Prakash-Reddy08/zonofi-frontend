@@ -27,6 +27,8 @@ import PharmarackHorizontal from './pharmarackHorizontal.svg';
 import PharmarackVertical from './pharmarackVertical.svg';
 import Verified from './verified.svg';
 import CheckMark from './checkmark.svg';
+import Warning from './warning.svg';
+import EmptyCart from './empty_cart.svg';
 import AddingItems from './notifications/adding-items.svg';
 import Billed from './notifications/billed.svg';
 import Cancelled from './notifications/cancelled.svg';
@@ -37,6 +39,8 @@ import Shipped from './notifications/shipped.svg';
 import WaitingForCNF from './notifications/waiting-for-cnf.svg';
 import Invoice from './notifications/invoice.svg';
 import InReview from './notifications/in-review.svg';
+import Search from './search.svg';
+import New from './new.svg';
 import HomeInActive from './home_inactive.svg';
 import ReturnInActive from './return_inactive.svg';
 import CartInActive from './cart_inactive.svg';
@@ -47,6 +51,10 @@ import MyAccount from './my-account.svg';
 import Help from './help.svg';
 import RaiseTicket from './raise-ticket.svg';
 import TotalCredit from './total-credit.svg';
+import SearchIcon from './search-icon.svg';
+import PharmLogoSplashBlur from './pharm_logo_splash_blur.svg';
+import LogOut from './logout-icon.svg';
+import ZonoMoneyIcon from './zono_money.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -91,6 +99,10 @@ export const SVGS = {
   WaitingForCNF: WaitingForCNF,
   InReview: InReview,
   Invoice: Invoice,
+  Search: Search,
+  New: New,
+  Warning: Warning,
+  EmptyCart: EmptyCart,
   HomeInActive: HomeInActive,
   CartInActive: CartInActive,
   ReturnInActive: ReturnInActive,
@@ -101,4 +113,8 @@ export const SVGS = {
   Help: Help,
   RaiseTicket: RaiseTicket,
   TotalCredit: TotalCredit,
+  SearchIcon: SearchIcon,
+  PharmLogoSplashBlur: PharmLogoSplashBlur,
+  LogOut: LogOut,
+  ZonoMoneyIcon: ZonoMoneyIcon,
 };

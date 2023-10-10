@@ -11,7 +11,9 @@ import { Text, View } from 'react-native';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import {
+  dispatch,
   getBottomTabBarHeight,
+  logOut,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -26,6 +28,7 @@ const MoreOptionsTypes = {
   MYACCOUNT: Strings.MY_ACC,
   HELP: Strings.HELP,
   RAISE_TICKET: Strings.RAISE_TICKET,
+  LOG_OUT: Strings.LOGOUT,
 };
 
 export const MoreOptionBottomSheetModal = forwardRef(
@@ -55,6 +58,16 @@ export const MoreOptionBottomSheetModal = forwardRef(
       return {
         icon: SVGS[val],
         label: val.replace(/([A-Z])/g, ' $1').trim(),
+        onPress: () => {
+          switch (val) {
+            case Strings.LOGOUT:
+              dispatch(logOut());
+              break;
+
+            default:
+              break;
+          }
+        },
       };
     });
 
@@ -89,6 +102,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
                     globalStyles.alignItemsCenter,
                     globalStyles.justifyContentCenter,
                   ]}
+                  onPress={val.onPress}
                 >
                   {<val.icon />}
                   <Text style={[globalStyles.poppinMedium10]}>{val.label}</Text>

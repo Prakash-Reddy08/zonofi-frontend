@@ -1,15 +1,19 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ReturnStackNavProps } from '../../navigation';
 import { ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import {
   IconButtonGroup,
+  InvoiceDownloadModal,
   RNSmartFilter,
   ReturnBatchItem,
   ReturnDetailsSummary,
   SearchModal,
   Strings,
   colors,
+  getSelectedFilterIds,
+  downloadCSVFile,
   globalStyles,
+  useGetFilteredData,
   useGetSearchedData,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -22,10 +26,12 @@ import {
   getSelectedPrincipalAccount,
   updateSearchKey,
   useAppSelector,
+  useDownloadReturnOrderMutation,
   useGetReturnDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
+import _ from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
 
 export const ReturnDetailsScreen: React.FC<
@@ -36,6 +42,7 @@ export const ReturnDetailsScreen: React.FC<
 
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
   const searchModalRef = React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -53,6 +60,14 @@ export const ReturnDetailsScreen: React.FC<
     console.log('handleSheetChanges', index);
   }, []);
 
+  const showInvoiceDownloadModal = React.useCallback(() => {
+    downloadInvoiceModalRef?.current?.present();
+  }, []);
+
+  const hideInvoiceDownloadModal = React.useCallback(() => {
+    downloadInvoiceModalRef?.current?.close();
+  }, []);
+
   const showSearchModal = () => {
     searchModalRef?.current?.present();
   };
@@ -67,6 +82,8 @@ export const ReturnDetailsScreen: React.FC<
   const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [fetch, response] = useGetReturnDetailsMutation();
+  const [downloadSummary, downloadSummaryResponse] =
+    useDownloadReturnOrderMutation();
 
   const [sortDirection, setSortDirection] = useState('DESC');
   const [sortBy, setSortBy] = useState('pts');
@@ -122,6 +139,67 @@ export const ReturnDetailsScreen: React.FC<
 
   const { searchedData } = useGetSearchedData(initialSearchData, searchKey);
 
+  const selectedFilters = {
+    category: getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.batchCategory
+    ),
+    returnType: getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.returnType
+    ),
+    lineStatus: getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.returnLineStatus
+    ),
+  };
+
+  const isFilterApplied = Object.values(selectedFilters).some(
+    (filterIds) => filterIds?.length !== 0
+  );
+
+  const mappedLines = response?.data?.lines?.filter(
+    (line) => !_.isEmpty(line?.batchId)
+  );
+
+  const { filteredData } = useGetFilteredData(mappedLines, [
+    {
+      key: 'category',
+      value: selectedFilters?.category,
+    },
+    {
+      key: 'returnType',
+      value: selectedFilters?.returnType,
+    },
+    {
+      key: 'status',
+      value: selectedFilters?.lineStatus,
+    },
+  ]);
+
+  const downloadReturnSummary = () => {
+    downloadSummary({
+      principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      body: {
+        customerId: selectedPrincipal?.inviteId,
+        includeProduct: true,
+        includeInvoice: true,
+        downloadContentType: 'csv',
+        includeComments: true,
+        returnOrderId: returnId?.toString(),
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (downloadSummaryResponse?.isSuccess && downloadSummaryResponse?.data) {
+      downloadCSVFile(
+        `${response?.data?.refOrderNumber}`,
+        downloadSummaryResponse?.data
+      );
+    }
+  }, [downloadSummaryResponse]);
+
   return (
     <ScrollView
       style={[
@@ -130,7 +208,11 @@ export const ReturnDetailsScreen: React.FC<
       ]}
     >
       <ReturnDetailsSummary summary={response?.data} />
-      <IconButtonGroup onFirstItemPress={handlePresentModalPress} />
+      <IconButtonGroup
+        onFirstItemPress={handlePresentModalPress}
+        onSecondItemPress={showInvoiceDownloadModal}
+        secondItemDisabled={_.isEmpty(response?.data?.refOrderNumber)}
+      />
       <View
         style={[
           globalStyles.borderRd8,
@@ -173,10 +255,20 @@ export const ReturnDetailsScreen: React.FC<
           </View>
         </View>
         <Divider style={[globalStyles.divider]} />
-        {response?.data?.lines?.map((item) => (
-          <ReturnBatchItem item={item} />
-        ))}
+        {(isFilterApplied ? filteredData : response?.data?.lines)?.map(
+          (item) => (
+            <ReturnBatchItem item={item} />
+          )
+        )}
       </View>
+      <InvoiceDownloadModal
+        ref={downloadInvoiceModalRef}
+        onClose={hideInvoiceDownloadModal}
+        invoices={[]}
+        orderNo={response?.data?.refOrderNumber}
+        downloadOrderSummary={downloadReturnSummary}
+        orderSummaryLoading={downloadSummaryResponse?.isLoading}
+      />
       <SearchModal
         ref={searchModalRef}
         onSearchClose={() => {

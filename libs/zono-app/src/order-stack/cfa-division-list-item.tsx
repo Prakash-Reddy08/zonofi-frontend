@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Text, TouchableOpacity, View } from 'react-native';
 import { AccordionT, AccordionTouchable, Tag } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
@@ -18,7 +18,8 @@ import { getOrderStatus, getOrderStyle } from '../helpers';
 import { Divider } from 'react-native-paper';
 
 interface CfaDivisionListItemProps {
-  list: any;
+  list: any[];
+  renderListItem: (item: any) => JSX.Element;
   name: string;
   skuCount: number;
   orderId?: number;
@@ -31,6 +32,7 @@ interface CfaDivisionListItemProps {
 }
 export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
   list,
+  renderListItem,
   name,
   orderId,
   skuCount,
@@ -81,12 +83,15 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
         touchableStyle={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pV20,
+          !more && { backgroundColor: colors['lightTheme'].lightGreyOpacity50 },
         ]}
         sideEffects={() => {
           setMore(!more);
         }}
       >
-        <View style={[globalStyles.flexColAlFlexStartJcCenter]}>
+        <View
+          style={[globalStyles.flexColAlFlexStartJcCenter, globalStyles.pH12]}
+        >
           <View style={[globalStyles.flexRow]}>
             <Text
               style={[
@@ -167,7 +172,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
               />
             </TouchableOpacity>
           )}
-          <Animated.View style={[animatedStyle.icon]}>
+          <Animated.View style={[animatedStyle.icon, globalStyles.pH12]}>
             <Icon
               name="chevron-thin-down"
               type="entypo"
@@ -178,9 +183,19 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
         </View>
       </AccordionTouchable>
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
-        {list}
+        <View style={[globalStyles.pH12]}>
+          <FlatList
+            data={list}
+            renderItem={renderListItem}
+            ItemSeparatorComponent={() => (
+              <View style={[globalStyles.divider]} />
+            )}
+          />
+        </View>
       </AccordionT>
-      <Divider style={[globalStyles.divider]} />
+      <Divider
+        style={[more ? globalStyles.divider : globalStyles.dividerBlack]}
+      />
     </>
   );
 };

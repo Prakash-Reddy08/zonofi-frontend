@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { Strings } from '../constants';
 import { colors } from '../styles';
 import { ReturnStatusEnum } from '../types';
@@ -13,7 +14,7 @@ export const getReturnStatus = (status: string) => {
     case ReturnStatusEnum.DRAFT:
       return Strings.DRAFT;
     default:
-      return status;
+      return _.startCase(_.camelCase(status?.replace(/_/g, ' ')));
   }
 };
 
