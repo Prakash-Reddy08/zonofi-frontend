@@ -1,12 +1,10 @@
 import {
   dispatch,
-  getSelectedPrincipal,
   getUserData,
   getWorkspace,
   logOut,
   useAppSelector,
   useLazyGetDocumentsQuery,
-  useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
 import { HoverablePopUp, Tag, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
@@ -29,15 +27,11 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme, toggleTheme } = currentTheme;
   const navigate = useNavigate();
-  const [fetchUser, userDetails] = useLazyGetUserQuery();
 
   const user = useAppSelector(getUserData);
   const workspace = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
   const [getProfile, profileResponse] = useLazyGetDocumentsQuery();
-
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-
 
   const fetchProfile = () => {
     getProfile({
@@ -48,14 +42,6 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
       documentType: 'customer',
     });
   };
-
-  useEffect(() => {
-    fetchProfile();
-    fetchUser({
-      includeCFA: true,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-    });
-  }, []);
 
   const getBackgroundColor = (hovered, theme) =>
     hovered
@@ -174,7 +160,7 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
                 ]}
               >
                 {_.startCase(
-                  _.camelCase(userDetails?.data?.firstName || user?.firstName || workspace?.spaceName)
+                  _.camelCase(user?.firstName || workspace?.spaceName)
                 )}
               </Text>
               <Text

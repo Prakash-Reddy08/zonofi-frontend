@@ -2,7 +2,6 @@ import React, { useContext, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import {
   getLoginTime,
-  getSelectedPrincipal,
   getUserData,
   useAppSelector,
   useLazyGetUserQuery,
@@ -29,8 +28,6 @@ export const CustomerInfoCard: React.FC = () => {
   const navigate = useNavigate();
   const fontSize = useMemo(() => handleResize(), [window.innerWidth]);
   const lastLoginTime = moment(useAppSelector(getLoginTime));
-  const [fetchUser, userDetails] = useLazyGetUserQuery();
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   let formattedDatetime;
 
@@ -39,13 +36,6 @@ export const CustomerInfoCard: React.FC = () => {
   } else {
     formattedDatetime = moment(lastLoginTime).format('DD MMM YY, hh:mm A');
   }
-
-  React.useEffect(() => {
-    fetchUser({
-      includeCFA: true,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-    });
-  },[])
 
   
   return (
@@ -93,7 +83,6 @@ export const CustomerInfoCard: React.FC = () => {
               />
             }
             text={
-              userDetails?.data?.firstName ? _.startCase(_.camelCase(userDetails?.data?.firstName)) :
               userData?.firstName
                 ? _.startCase(_.camelCase(userData.firstName))
                 : 'N/A'
