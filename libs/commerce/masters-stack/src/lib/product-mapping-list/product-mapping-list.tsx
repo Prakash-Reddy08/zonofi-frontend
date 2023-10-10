@@ -166,6 +166,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         : '-',
         currentStock: item?.isMapped ? (item?.currentStock !== 0 ? item?.currentStock : '-') : '-',
         orderedQty: item.unitQuantity ? item.unitQuantity : "-",
+        packSize: item?.packing && item?.isMapped ? item?.packing : "-",  
         status: renderCellData(item),
       };
     });

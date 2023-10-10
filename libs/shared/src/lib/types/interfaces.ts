@@ -359,7 +359,8 @@ export type CustomerProductColumnKey =
   | 'pts'
   | 'currentStock'
   | 'orderedQty'
-  | 'status';  
+  | 'packSize'
+  | 'status';
 
   export type ProductsCfaColumnKey = 
   | 'cfa'
