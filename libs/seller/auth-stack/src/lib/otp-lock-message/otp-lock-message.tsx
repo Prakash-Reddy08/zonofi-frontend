@@ -25,11 +25,11 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
   uom = 'minutes',
 }) => {
   const reqTime = uom === 'minutes' ? timeLeft * 60 : timeLeft;
- const errorMessageArr = error.split('\n');
+  const errorMessageArr = error.split('\n');
   return (
     <View>
       <Text style={styles.error}>
-       {Strings.LOCK_SCREEN_MESSAGE}{' '}
+        {Strings.LOCK_SCREEN_MESSAGE}{' '}
         <CountDown
           until={reqTime}
           digitStyle={styles.digitBackgroundStyle}
@@ -45,7 +45,9 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
         />
         {` minutes.`}
       </Text>
-      <Text style={styles.error}>{errorMessageArr?.[1] ?? ''}</Text>
+      {errorMessageArr?.[1] && (
+        <Text style={styles.error}>{errorMessageArr?.[1]}</Text>
+      )}
     </View>
   );
 };
@@ -62,7 +64,7 @@ const styles = StyleSheet.create({
     ...fontConfig.default.segoeBold,
     textAlign: 'center',
     lineHeight: 16,
-    // paddingVertical: hp(1),
+    paddingVertical: hp(1),
   },
 });
 
