@@ -46,11 +46,11 @@
     "build-communication-web-app:qa": "npx env-cmd -f .env.seller.qa nx build communication-web-app",
     "build-seller-web-app:prod": "npx env-cmd -f .env.seller.prod nx build seller-web-app",
     "publish-seller-web-app:qa": "aws s3 cp dist/apps/seller-web-app/ s3://stage.app.zonoapp.com --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id EUVQ44K5A4G19 --paths /index.html",
-    "publish-commerce-web-app:qa": "aws s3 cp dist/apps/commerce-web-app/ s3://stage.app.zonoapp.com/apps/commerce/ --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2JX4UXDM3BUP4 --paths \"/*\"",
-    "publish-communication-web-app:qa": "aws s3 cp dist/apps/communication-web-app/ s3://stage.app.zonoapp.com/apps/communication/ --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E3TX4YYDQVT0BP --paths \"/*\"",
-    "publish-seller-web-app:prod": "aws s3 cp dist/apps/commerce-web-app/ s3://stagev2.app.zonoapp.com --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E1SIYFYKBW3N58 --paths /index.html",
-    "publish-seller-web-app-pharma:qa": "aws s3 cp dist/apps/seller-web-app/ s3://app-qa.beta.pharmconnect.com --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E195SA12VR93Z2 --paths /index.html",
-    "publish-seller-web-app-pharma:uat": "aws s3 cp dist/apps/seller-web-app/ s3://app-uat.beta.pharmconnect.com --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2A47XSXT3Q3ZU --paths \"/*\""
+    "publish-commerce-web-app:qa": "aws s3 cp dist/apps/commerce-web-app/ s3://stage.app.zonoapp.com/apps/commerce/ --cache-control max-age=2592000 --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2JX4UXDM3BUP4 --paths \"/*\"",
+    "publish-communication-web-app:qa": "aws s3 cp dist/apps/communication-web-app/ s3://stage.app.zonoapp.com/apps/communication/ --cache-control max-age=2592000 --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E3TX4YYDQVT0BP --paths \"/*\"",
+    "publish-seller-web-app:prod": "aws s3 cp dist/apps/commerce-web-app/ s3://stagev2.app.zonoapp.com --cache-control max-age=2592000 --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E1SIYFYKBW3N58 --paths /index.html",
+    "publish-seller-web-app-pharma:qa": "aws s3 cp dist/apps/seller-web-app/ s3://app-qa.beta.pharmconnect.com --cache-control max-age=2592000 --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E195SA12VR93Z2 --paths \"/*\"",
+    "publish-seller-web-app-pharma:uat": "aws s3 cp dist/apps/seller-web-app/ s3://app-uat.beta.pharmconnect.com --cache-control max-age=2592000 --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2A47XSXT3Q3ZU --paths \"/*\""
   },
   "private": true,
   "dependencies": {
@@ -266,6 +266,7 @@
     "eslint-plugin-jsx-a11y": "6.6.1",
     "eslint-plugin-react": "7.31.10",
     "eslint-plugin-react-hooks": "4.6.0",
+    "image-webpack-loader": "^8.1.0",
     "jest": "28.1.1",
     "jest-circus": "29.2.2",
     "jest-environment-jsdom": "28.1.1",
@@ -284,12 +285,14 @@
     "react-native-svg-transformer": "1.0.0",
     "react-test-renderer": "18.2.0",
     "speed-measure-webpack-plugin": "^1.5.0",
+    "terser-webpack-plugin": "^5.3.9",
     "thread-loader": "^4.0.2",
     "ts-jest": "28.0.5",
     "ts-node": "10.9.1",
     "typescript": "4.8.4",
     "url-loader": "^4.1.1",
-    "webpack": "5.75.0"
+    "webpack": "5.75.0",
+    "webpack-bundle-analyzer": "^4.9.1"
   },
   "resolutions": {
     "react-native-gesture-handler": "2.8.0",
