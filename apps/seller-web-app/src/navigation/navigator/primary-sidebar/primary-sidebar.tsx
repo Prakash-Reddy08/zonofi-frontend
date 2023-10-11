@@ -1,6 +1,4 @@
-import React, { MutableRefObject } from 'react';
-import SideBarLeft from '../sidebar-left/sidebar-left';
-import SidebarRight from '../sidebar-right/sidebar-right';
+import React, { Suspense, lazy } from 'react';
 import {
   DtTourSidebarLeftRefs,
   DtTourSidebarRightRefs,
@@ -15,10 +13,24 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   leftSidebarTourRefs,
   rightSidebarTourRefs,
 }) => {
+  const LazySideBarLeft = lazy(() =>
+    import('../sidebar-left/sidebar-left').then(({ SideBarLeft }) => ({
+      default: SideBarLeft,
+    }))
+  );
+
+  const LazySideBarRight = lazy(() =>
+    import('../sidebar-right/sidebar-right').then(({ SidebarRight }) => ({
+      default: SidebarRight,
+    }))
+  );
   return (
-    <>
-      <SideBarLeft tourRefs={leftSidebarTourRefs} />
-      <SidebarRight tourRefs={rightSidebarTourRefs} />
-    </>
+
+    <Suspense fallback={<div>Loading...</div>}>
+      <LazySideBarLeft tourRefs={leftSidebarTourRefs} />
+      <LazySideBarRight tourRefs={rightSidebarTourRefs} />
+    </Suspense>
+
+
   );
 };

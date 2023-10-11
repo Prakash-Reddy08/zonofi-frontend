@@ -179,16 +179,18 @@ export default (props) => {
             placeholderTextstyle={[
               theme2.fonts.regular,
               styles.placeholderTextstyle,
-              { color: theme.input.placeHolder },
+              {  color: '#BFC0C2'  },
             ]}
             titleActiveColor="#9295a5"
             titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
               fontConfig.default.segoeRegular,
-              { color: theme.text.primary },
+              { color: '#BFC0C2' },
             ]}
             title="Email Id*"
+            disabled={true}
+            editable={false}
             value={emailId}
             onChangeText={(v) => onChangeText(v, setEmailId)}
           />

@@ -93,7 +93,7 @@ const WorkspaceList = () => {
   );
 };
 
-const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
+export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
   const { theme } = useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
@@ -107,7 +107,7 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
     const sideBarList = sideBarLeft(loggedInUser, tourRefs);
 
     const handleSideBarEntityClick = (prop) => {
-      if ( !prop.disable && prop?.dynamicPath) {
+      if (!prop.disable && prop?.dynamicPath) {
         navigate(prop.dynamicPath(selectedPrincipalName))
       } else if (!prop.disable) {
         navigate(prop.path);
@@ -210,7 +210,7 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
                   style={{
                     marginTop: displayText === '' ? 8 : 0,
                     marginBottom: displayText === '' ? 3 : 0,
-                   }}
+                  }}
                 >
                   <Image
                     source={{
@@ -284,7 +284,7 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
               dynamicIconHighlightPaths: prop.dynamicIconHighlightPaths,
               ref: prop.tourRef,
             })}
-            // permissions={prop.permissions}
+          // permissions={prop.permissions}
           ></ProtectedTouchableOpacity>
         </>
       );
@@ -316,7 +316,6 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
   );
 };
 
-export default SideBarLeft;
 
 const styles = StyleSheet.create({
   sideBar: {
