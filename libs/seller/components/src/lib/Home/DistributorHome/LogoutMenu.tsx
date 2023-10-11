@@ -43,6 +43,10 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
     });
   };
 
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+
   const getBackgroundColor = (hovered, theme) =>
     hovered
       ? theme.enableEdit
