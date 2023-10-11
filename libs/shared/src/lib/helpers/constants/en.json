@@ -741,5 +741,6 @@
   "DT_TOUR_INTRO_STEP_5": "Manage your platform settings such as Teams Creation, Notifications etc., from this section.",
   "DT_TOUR_INTRO_STEP_6": "Manage your multiple principals in single platform. Simply choose your principal from the dropdown menu and get started.",
   "DT_TOUR_INTRO_STEP_7": "Your dynamic information hub keep you updated and informed about your real time distribution business activities.",
-  "DT_TOUR_INTRO_STEP_8": "A quick preview and actionable card with Principal related details."
+  "DT_TOUR_INTRO_STEP_8": "A quick preview and actionable card with Principal related details.",
+  "LOCK_SCREEN_MESSAGE": "Your account has been locked due to maximum number of incorrect attempts. Kindly retry after"
 }

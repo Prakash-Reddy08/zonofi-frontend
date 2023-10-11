@@ -35,6 +35,7 @@ export interface UploadOptionProps {
   isFileUploded?: boolean;
   docType?: string;
   edit?: boolean;
+  onDelete?: () => void;
 }
 
 const ALLOWED_MIME_TYPES = [
@@ -68,6 +69,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   isFileUploded,
   docType,
   edit = false,
+  onDelete,
 }) => {
   const [fileUploaded, setFileuploaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -287,7 +289,11 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   />
                 </TouchableOpacity>
                 {edit && (
-                  <TouchableOpacity onPress={() => setFileuploaded(false)}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      onDelete && onDelete();
+                    }}
+                  >
                     <Icon
                       type={'material'}
                       name={'delete-outline'}

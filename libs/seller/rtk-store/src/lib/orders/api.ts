@@ -122,11 +122,25 @@ export const ordersApi = Api.injectEndpoints({
                   key: ListInputItemOptions.cfaCustomers,
                 })
               );
+
+              const getStatus = (status: string) => {
+                switch (status) {
+                  case 'SubmittedByCustomer':
+                    return 'Submitted';
+                  case 'Approved':
+                    return 'Acknowledged by CFA';
+                  case 'WaitingForCNF':
+                    return 'Waiting For CNF';
+                  default:
+                    return status;
+                }
+              };
+
               const statuses = response.data.status;
               const statusInputItems = statuses.map((value) => {
                 return {
                   id: value?.status,
-                  value: value?.status,
+                  value: getStatus(value?.status),
                   selected: false,
                 };
               });
