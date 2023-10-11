@@ -36,9 +36,9 @@ module.exports = {
         'moment',
       ].includes(libraryName)
     ) {
-      return { ...libraryConfig, eager: true };
+      return { ...libraryConfig, eager: true, requiredVersion: false };
     } else {
-      return { ...libraryConfig, eager: true };
+      return { ...libraryConfig, eager: true, requiredVersion: false };
     }
   },
   //   additionalShared: ['react'],

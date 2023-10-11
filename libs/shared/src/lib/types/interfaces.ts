@@ -361,6 +361,14 @@ export type ProductsMappingColumnKey =
   | 'orderedQty'
   | 'status';
 
+  export type ProductsCfaColumnKey = 
+  | 'cfa'
+  | 'currentStock'
+
+  export type SchemesCfaColumnKey = 
+  | 'cfa'
+  | 'currentStock'
+
 export type CfaProductColumnKey =
   | 'skuCode'
   | 'status'
@@ -500,7 +508,9 @@ export type TableKey =
   | 'divisions'
   | 'supportCustomers'
   | 'productsMapping'
-  | 'invoiceDetails';
+  | 'invoiceDetails'
+  | 'principalProductsCfa'
+  | 'principalSchemesCfa';
 
 export type BankAccountColumnKey =
   | 'bankName'

@@ -93,7 +93,7 @@ const WorkspaceList = () => {
   );
 };
 
-const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
+export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
   const { theme } = useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
@@ -316,8 +316,6 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
     </View>
   );
 };
-
-export default SideBarLeft;
 
 const styles = StyleSheet.create({
   sideBar: {

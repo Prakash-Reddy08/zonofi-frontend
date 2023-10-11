@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { lazy, useEffect } from 'react';
 import {
   Route,
   Routes,
@@ -8,16 +8,8 @@ import {
   Outlet,
   useNavigate,
 } from 'react-router-dom';
-import {
-  CommerceWebApp,
-  CommunicationWebAppScreen,
-  OrdersAppWebView,
-  ChequeBookPartyListLayout,
-  ClaimsAppWebView,
-  LoginLayout,
-  SupportWebApp,
-  SuperAdminWebApp,
-} from '../../screens';
+import { SupportWebApp, SuperAdminWebApp } from '../../screens';
+
 import {
   dispatch,
   getIsAuthenticated,
@@ -62,6 +54,37 @@ const AppNavigator: React.FC = () => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+
+  const CommerceWebApp = lazy(() =>
+    import('../../screens').then(({ CommerceWebApp }) => ({
+      default: CommerceWebApp,
+    }))
+  );
+  const CommunicationWebAppScreen = lazy(() =>
+    import('../../screens').then(({ CommunicationWebAppScreen }) => ({
+      default: CommunicationWebAppScreen,
+    }))
+  );
+  const LoginLayout = lazy(() =>
+    import('../../screens').then(({ LoginLayout }) => ({
+      default: LoginLayout,
+    }))
+  );
+  const ClaimsAppWebView = lazy(() =>
+    import('../../screens').then(({ ClaimsAppWebView }) => ({
+      default: ClaimsAppWebView,
+    }))
+  );
+  const OrdersAppWebView = lazy(() =>
+    import('../../screens').then(({ OrdersAppWebView }) => ({
+      default: OrdersAppWebView,
+    }))
+  );
+  const ChequeBookPartyListLayout = lazy(() =>
+    import('../../screens').then(({ ChequeBookPartyListLayout }) => ({
+      default: ChequeBookPartyListLayout,
+    }))
+  );
 
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
@@ -261,25 +284,6 @@ const AppNavigator: React.FC = () => {
               <BaseLayout header={true} component={<OrdersAppWebView />} />
             }
           />
-          {/* <Route
-            path={ALL_ROUTES.INVOICES_LIST.path}
-            element={
-              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-            }
-          /> */}
-          {/* <Route
-            path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
-            element={
-              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-            }
-          /> */}
-          {/* <Route
-            path={ALL_ROUTES.INVOICES_LIST_CFA}
-            element={
-              <BaseLayout header={false} component={<SalesInvoicesLayout />} />
-            }
-          /> */}
-          {/* </Route> */}
         </Routes>
       )}
       <OrdersCart />

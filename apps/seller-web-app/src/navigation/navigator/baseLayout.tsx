@@ -35,6 +35,7 @@ import {
   ProtectedTouchableOpacity,
   SalesSettingsHeader,
   Tooltip,
+  SalesHeader,
 } from '@zonofi/seller-components';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -46,6 +47,7 @@ import Icon from 'react-native-easy-icon';
 export interface BaseLayoutProps {
   component: any;
   header?: boolean;
+  salesHeader?: boolean;
   settingsHeader?: boolean;
   configSettingsHeader?: boolean;
 }
@@ -235,6 +237,7 @@ const RenderAppSidebar = (navigate) => {
 const BaseLayout: React.FC<BaseLayoutProps> = ({
   component,
   header,
+  salesHeader,
   settingsHeader,
   configSettingsHeader,
 }) => {
@@ -337,6 +340,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
       </View>
       <View style={{ flex: 1 }}>
         {header && !configSettingsHeader && <PrincipalHeaderNew />}
+        {salesHeader && !configSettingsHeader && null}
         {settingsHeader && !configSettingsHeader && <SalesSettingsHeader />}
         {configSettingsHeader && <ConfigSettingsHeader />}
         {component}

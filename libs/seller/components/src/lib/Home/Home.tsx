@@ -557,25 +557,28 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            <View
-              style={[
-                styles.videoContainer,
-                { backgroundColor: theme.dropDown.background },
-              ]}
-            >
-              <ReactPlayer
-                url="https://www.youtube.com/watch?v=vFf99cUZT_U"
-                height={'22vh'}
-                width={'28vw'}
-                style={{
-                  paddingTop: '15px',
-                  alignSelf: 'center',
-                }}
-              />
-              <Text style={[{ color: theme.text.primary }, styles.videoText]}>
-                Product Demo Video
-              </Text>
-            </View>
+            {connectedPOD.pod !== 'Zono' && (
+              <View
+                style={[
+                  styles.videoContainer,
+                  { backgroundColor: theme.dropDown.background },
+                ]}
+              >
+                <ReactPlayer
+                  url="https://www.youtube.com/watch?v=vFf99cUZT_U"
+                  height={'22vh'}
+                  width={'28vw'}
+                  style={{
+                    paddingTop: '15px',
+                    alignSelf: 'center',
+                  }}
+                />
+                <Text style={[{ color: theme.text.primary }, styles.videoText]}>
+                  Product Demo Video
+                </Text>
+              </View>
+            )}
+
             <TimeLine
               tourRef={tour3}
               workSpaceId={workspace?.id}

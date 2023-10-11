@@ -42,6 +42,8 @@ import {
   divisionConfig,
   supportCustomers,
   productMappingConfig,
+  productsCfaConfig,
+  schemesCfaConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -92,6 +94,8 @@ export const initialTableConfigState: TableConfig = {
     supportCustomers: supportCustomers,
     productsMapping: productMappingConfig,
     invoiceDetails: invoiceDetailsConfig,
+    principalProductsCfa: productsCfaConfig,
+    principalSchemesCfa: schemesCfaConfig,
   },
 };
 

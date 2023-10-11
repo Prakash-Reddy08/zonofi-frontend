@@ -26,6 +26,7 @@ import {
   getKycStatus,
 } from '@zonofi/seller-rtk-store';
 import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 const Daybook = () => {
   const currentTheme = useContext(ThemeContext);
@@ -37,6 +38,7 @@ const Daybook = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const kycStatus = useAppSelector(getKycStatus);
   const isApproved = kycStatus === 'APPROVED';
+  const connectedPOD = useGetConnectedPOD();
 
   const updateDaybookFilterInfo = (startDate, endDate, selectedId) => {
     updateDateFilters(
@@ -88,10 +90,10 @@ const Daybook = () => {
         height: '100%',
       }}
     >
-      {isApproved ? (
+      {isApproved || connectedPOD.pod === 'Zono'  ? (
         <>
           <View style={styles.header}>
-            <ZonoMoneyHeader />
+          {connectedPOD.pod === 'Zono' && <ZonoMoneyHeader />}
             <Header
               getDateSelectedId={(dateSelectedId) => {
                 getDateFilter(

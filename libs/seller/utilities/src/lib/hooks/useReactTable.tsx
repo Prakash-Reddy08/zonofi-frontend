@@ -34,7 +34,7 @@ import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
 import './useReactTable.css';
 
 export const useReactTableCell = (
-  columnConfig: Record<ColumnKey, ColumnConfig>,
+  columnConfig: Record<ColumnKey, ColumnConfig> | undefined,
   setSortBy?: (value: string) => void,
   sortDirection?: string,
   setSortDirection?: (value: string) => void,
@@ -159,6 +159,9 @@ export const useReactTableCell = (
         whiteSpace: 'nowrap',
         marginBlockStart: '1em',
         marginBlockEnd: '1em',
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
       },
       sortIcon: {
         width: 10,
@@ -168,7 +171,7 @@ export const useReactTableCell = (
     });
 
     return (
-      <View style={headerStyles.standardHeaderStyle}>
+      <View style={headerStyles.standardHeaderStyle} nativeID="aalllaaa">
         <Text
           style={headerStyles.standardHeaderTextStyle}
           nativeID="generic-table-header-text"
@@ -193,7 +196,7 @@ export const useReactTableCell = (
             </TouchableOpacity>
           )}
           {headerText}
-          {extraElement && <Text> {headerExtras(extraElement)}</Text>}
+          {extraElement && headerExtras(extraElement)}
           {isSortable && (
             <TouchableOpacity onPress={handleSort}>
               <Image style={headerStyles.sortIcon} source={{ uri: sortIcon }} />

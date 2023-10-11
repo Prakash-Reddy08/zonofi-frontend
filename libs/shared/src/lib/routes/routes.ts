@@ -189,6 +189,11 @@ export const ALL_ROUTES: any = {
     permissions: ['claim_read'],
   },
   INVOICES_LIST: { path: '/admin/sales/invoices', permissions: ['order_read'] },
+  INVOICE_LIST: {path: '/admin/sales/invoice', permissions: ['order_read']},
+  INVOICE_LIST_COMMERCE: { path: '/admin/principal/:principal/invoice/',
+  method: (principalName: string) =>
+    `/admin/principal/${principalName.split(' ').join('-')}/invoice`,
+  permissions: ['order_read'],},
   INVOICES_LIST_COMMERCE: {
     path: '/admin/principal/:principal/invoices/',
     method: (principalName: string) =>

@@ -166,7 +166,6 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
           alignItems: 'center',
           borderTopLeftRadius: 4,
           borderTopRightRadius: 4,
-          width: 'fit-content',
           marginTop: 5,
         },
         !expanded && { borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },

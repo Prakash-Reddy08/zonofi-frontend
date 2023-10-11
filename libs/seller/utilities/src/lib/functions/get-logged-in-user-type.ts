@@ -18,6 +18,6 @@ export const useGetLoggedInUserType = (): loggedInUserType => {
     return 'cfa';
   }
   if (_.isEmpty(workspaceData)) return 'principal';
-
+  if ( workspaceData.isSeller && workspaceData.isBuyer ) return 'distributor' ;
   return workspaceData.isSeller ? 'principal' : 'distributor';
 };

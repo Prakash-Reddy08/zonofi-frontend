@@ -192,6 +192,12 @@ export const userSlice = createSlice({
       }
     );
     builder.addMatcher(
+      userApi.endpoints.getUser.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.updateUser(state, action);
+      }
+    );
+    builder.addMatcher(
       userApi.endpoints.getMappedWorkspacesForSupportUser.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.updateMappingDataForSupportUser(state, action);

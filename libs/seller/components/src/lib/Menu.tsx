@@ -35,6 +35,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
   const navigate = useNavigate();
   const user = useAppSelector(getUserData);
   const userRole = user?.role;
+
   const userfirstName = user?.firstName;
   const mobile = user?.mobile;
   const workspaceTitle = workspaceData?.spaceName || '';

@@ -1,0 +1,11 @@
+@media screen and (max-width: 1440px) {
+  #cart-summary-value-text {
+    font-size: 18px !important;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  #cart-summary-value-text {
+    font-size: 20px !important;
+  }
+}

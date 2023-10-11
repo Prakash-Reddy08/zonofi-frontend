@@ -339,7 +339,7 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
           flex: 1,
         }}
       >
-        {data.map((item) => (
+        {data?.map((item) => (
           <SchemeDetailsSection
             heading={item.heading}
             value={item.value}
