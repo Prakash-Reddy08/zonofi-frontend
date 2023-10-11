@@ -7,6 +7,7 @@ import {
   colors,
   Tag,
   DetailsItem,
+  OrderStatusEnum,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useRef, useState } from 'react';
@@ -197,8 +198,18 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const getTags = () => {
     const isTemplateNotFound = (item: PoFile) =>
-      item?.status === 'PARSING_FAILED' ||
-      item?.status === 'TEMPLATE_NOT_AVAILABLE';
+      item?.status === OrderStatusEnum.PARSING_FAILED ||
+      item?.status === OrderStatusEnum.TEMPLATE_NOT_AVAILABLE;
+
+    const isTicketCreatedManually = (item: PoFile) =>
+      item?.status === OrderStatusEnum.MAPPING_FAILED &&
+      item?.freshdeskTicketId;
+
+    const isTicketResolved = (item: PoFile) =>
+      item?.status !== OrderStatusEnum.MAPPING_FAILED &&
+      item?.status !== OrderStatusEnum.PARSING_FAILED &&
+      item?.status !== OrderStatusEnum.TEMPLATE_NOT_AVAILABLE &&
+      item?.freshdeskTicketId;
 
     return (
       <View
@@ -208,7 +219,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           marginLeft: cartType === 'mini' ? -4 : 0,
         }}
       >
-        {isTemplateNotFound(item) && !item?.isMapped ? (
+        {isTemplateNotFound(item) ? (
           <Tag
             style={theme.orderStatusTags.cancelled}
             label={'TEMPLATE NOT FOUND'}
@@ -217,27 +228,25 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             fontSize={cartType === 'mini' ? 10 : 12}
           />
         ) : null}
-        {item?.freshdeskTicketId ? (
-          item?.isMapped ? (
-            <Tag
-              style={theme.orderStatusTags.submitted}
-              label={'TICKET RESOLVED'}
-              letterSpacing={true}
-              borderless={true}
-              fontSize={cartType === 'mini' ? 10 : 12}
-            />
-          ) : !isTemplateNotFound(item) &&
-            item?.freshdeskTicketId &&
-            !item?.isMapped ? (
-            <Tag
-              style={theme.orderStatusTags.cancelled}
-              label={'TICKET CREATED'}
-              letterSpacing={true}
-              borderless={true}
-              fontSize={cartType === 'mini' ? 10 : 12}
-            />
-          ) : null
+        {isTicketCreatedManually(item) ? (
+          <Tag
+            style={theme.orderStatusTags.cancelled}
+            label={'TICKET CREATED'}
+            letterSpacing={true}
+            borderless={true}
+            fontSize={cartType === 'mini' ? 10 : 12}
+          />
         ) : null}
+        {isTicketResolved(item) ? (
+          <Tag
+            style={theme.orderStatusTags.submitted}
+            label={'TICKET RESOLVED'}
+            letterSpacing={true}
+            borderless={true}
+            fontSize={cartType === 'mini' ? 10 : 12}
+          />
+        ) : null}
+
         {item?.freshdeskTicketId ? (
           <OrderStatusTags
             orderStatus={`TICKET ID: #${item?.freshdeskTicketId}`}
@@ -394,9 +403,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
                 id,
                 _.isUndefined(item.lines) ||
                   _.isEmpty(item.lines) ||
-                  !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
-                    item.status
-                  )
+                  ![
+                    ...OrderStatusEnum.TEMPLATE_NOT_AVAILABLE,
+                    ...OrderStatusEnum.PARSING_FAILED,
+                  ].includes(item.status)
               )}
             </View>
           </View>

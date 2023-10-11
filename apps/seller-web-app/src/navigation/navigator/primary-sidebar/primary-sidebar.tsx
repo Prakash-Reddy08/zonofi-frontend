@@ -3,6 +3,8 @@ import {
   DtTourSidebarLeftRefs,
   DtTourSidebarRightRefs,
 } from '../base-layout/base-layout-new';
+import { SideBarLeft } from '../sidebar-left/sidebar-left';
+import { SidebarRight } from '../sidebar-right/sidebar-right';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;
@@ -13,22 +15,22 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   leftSidebarTourRefs,
   rightSidebarTourRefs,
 }) => {
-  const LazySideBarLeft = lazy(() =>
-    import('../sidebar-left/sidebar-left').then(({ SideBarLeft }) => ({
-      default: SideBarLeft,
-    }))
-  );
+  // const LazySideBarLeft = lazy(() =>
+  //   import('../sidebar-left/sidebar-left').then(({ SideBarLeft }) => ({
+  //     default: SideBarLeft,
+  //   }))
+  // );
 
-  const LazySideBarRight = lazy(() =>
-    import('../sidebar-right/sidebar-right').then(({ SidebarRight }) => ({
-      default: SidebarRight,
-    }))
-  );
+  // const LazySideBarRight = lazy(() =>
+  //   import('../sidebar-right/sidebar-right').then(({ SidebarRight }) => ({
+  //     default: SidebarRight,
+  //   }))
+  // );
   return (
 
     <Suspense fallback={<div>Loading...</div>}>
-      <LazySideBarLeft tourRefs={leftSidebarTourRefs} />
-      <LazySideBarRight tourRefs={rightSidebarTourRefs} />
+      <SideBarLeft tourRefs={leftSidebarTourRefs} />
+      <SidebarRight tourRefs={rightSidebarTourRefs} />
     </Suspense>
 
 
