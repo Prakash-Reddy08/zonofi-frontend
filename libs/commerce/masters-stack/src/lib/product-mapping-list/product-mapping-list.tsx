@@ -69,7 +69,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
-  
+
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('pts');
 
@@ -124,7 +124,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     return list.map((item: MappingData) => {
       return {
         skuCode: {
-          title: item?.principalErpSku && item?.isMapped ? item?.principalErpSku : "",
+          title:
+            item?.principalErpSku && item?.isMapped
+              ? item?.principalErpSku
+              : '',
           image: (
             <TouchableOpacity
               disabled={!item?.isMapped || !item?.unitQuantity}
@@ -158,16 +161,25 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           ),
           isHyperLink: true,
         },
-        productTitle: item.principalProductName && item.isMapped ? item?.principalProductName : '-',
-        dtProductTitle: item?.distributorProductName ? item?.distributorProductName : "-",
+        productTitle:
+          item.principalProductName && item.isMapped
+            ? item?.principalProductName
+            : '-',
+        dtProductTitle: item?.distributorProductName
+          ? item?.distributorProductName
+          : '-',
         pts: item?.isMapped
-        ? item?.pts !== 0
-          ? `\u20B9 ${item?.pts}`
-          : '-'
-        : '-',
-        currentStock: item?.isMapped ? (item?.currentStock !== 0 ? item?.currentStock : '-') : '-',
-        orderedQty: item.unitQuantity ? item.unitQuantity : "-",
-        packSize: item?.packing ? item?.packing : "-",
+          ? item?.pts !== 0
+            ? `\u20B9 ${item?.pts}`
+            : '-'
+          : '-',
+        currentStock: item?.isMapped
+          ? item?.currentStock !== 0
+            ? item?.currentStock
+            : '-'
+          : '-',
+        orderedQty: item.unitQuantity ? item.unitQuantity : '-',
+        packSize: item?.packing ? item?.packing : '-',
         status: renderCellData(item),
       };
     });
@@ -232,7 +244,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   const addItemsToCart = () => {
-    const lines: any = [];  
+    const lines: any = [];
     checkedProducts?.forEach((element: any) => {
       if (element?.isMapped && element?.unitQuantity !== 0) {
         lines.push({
@@ -279,6 +291,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           minQty: selectedProduct?.minOrderQty ?? 0,
           currentStock: selectedProduct?.stock ?? 'NA',
           unitQuantity: quantity,
+          packing: selectedProduct?.packSize?.toString(),
         };
       } else {
         return x;
@@ -680,10 +693,11 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   useEffect(() => {
-    setFilteredData(sorter(sortBy, sortDirection, filteredData))
-  }, [sortDirection, sortBy])
+    setFilteredData(sorter(sortBy, sortDirection, filteredData));
+  }, [sortDirection, sortBy]);
 
-  const disableCheckbox = filteredData?.filter((item) => item?.isMapped)?.length === 0;
+  const disableCheckbox =
+    filteredData?.filter((item) => item?.isMapped)?.length === 0;
 
   const columnsSet = useReactTableCell(
     columnConfig,
@@ -695,7 +709,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     checkboxData,
     '',
     '',
-    disableCheckbox,
+    disableCheckbox
   );
 
   useEffect(() => {
@@ -906,7 +920,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               color: colors.white.color,
             },
           ]}
-          outerStyle={{...styles.addToCartOuterStyle, opacity: !checkedProducts.length ? 0.5 : 1}}
+          outerStyle={{
+            ...styles.addToCartOuterStyle,
+            opacity: !checkedProducts.length ? 0.5 : 1,
+          }}
         />
       </View>
     </>
