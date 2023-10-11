@@ -13,7 +13,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import React, { Ref, forwardRef } from 'react';
 import _ from 'lodash';
-import { ACTUAL_WIDTH } from '../constants';
 
 interface TabSliderProps {
   texts: string[];
@@ -25,10 +24,7 @@ interface TabSliderProps {
   sliderTextColor?: string;
   sliderBackgroundColor?: string;
   slider: SharedValue<number>;
-  paddingHorizontal?: number;
   onTabSlideEvent?: (index: number) => void;
-  scrollListener?: SharedValue<boolean>;
-  safeMargins?: number;
 }
 
 interface TabSliderRefObject {
@@ -47,25 +43,9 @@ export const TabSlider = forwardRef(
       sliderBackgroundColor = colors['lightTheme'].secondary,
       slider,
       onTabSlideEvent,
-      safeMargins = 90,
     } = props;
 
     React.useImperativeHandle(ref, () => ({ getXCoordinates }));
-
-    const [coords, setCoords] = React.useState(0);
-
-    React.useEffect(() => {
-      console.log(safeMargins, 'SAFE MARGINS');
-      if (xCoordinatesAndWidths[xCoordinatesAndWidths.length - 1].width !== 0) {
-        let add = 0;
-        const w = ACTUAL_WIDTH - safeMargins;
-        xCoordinatesAndWidths.forEach((val) => {
-          add = add + val.width;
-        });
-        const internalPadding = (w - add) / xCoordinatesAndWidths.length;
-        setCoords(Math.ceil(internalPadding));
-      }
-    }, [xCoordinatesAndWidths]);
 
     const getXCoordinates = () => {
       const xCoordinates = xCoordinatesAndWidths.map((val) => val.x);
@@ -86,7 +66,7 @@ export const TabSlider = forwardRef(
 
     const animatedGestureHandler = useAnimatedGestureHandler(
       {
-        onStart: (_, ctx) => {
+        onStart: (_, ctx: { x: number }) => {
           ctx.x = sharedValue.value;
         },
 
@@ -146,10 +126,8 @@ export const TabSlider = forwardRef(
 
     const sliderWidth = useAnimatedStyle(() => {
       const xCoordinates = xCoordinatesAndWidths.map((val) => val.x);
-      const textWidthMeasurements = xCoordinatesAndWidths.map((val, index) =>
-        index === 0 || index === xCoordinatesAndWidths.length - 1
-          ? val.width + coords
-          : val.width + coords / 2
+      const textWidthMeasurements = xCoordinatesAndWidths.map(
+        (val, index) => val.width
       );
       return {
         width: interpolate(
@@ -159,16 +137,14 @@ export const TabSlider = forwardRef(
           Extrapolate.CLAMP
         ),
       };
-    }, [xCoordinatesAndWidths, coords]);
+    }, [xCoordinatesAndWidths]);
 
     const sliderWidthAndXCoordinateOnScroll = useAnimatedStyle(() => {
       const sliders = texts.map((val, index) => index);
       const xCoordinates = xCoordinatesAndWidths.map((val) => val.x);
 
-      const textWidthMeasurements = xCoordinatesAndWidths.map((val, index) =>
-        index === 0 || index === xCoordinatesAndWidths.length - 1
-          ? val.width + coords
-          : val.width + coords / 2
+      const textWidthMeasurements = xCoordinatesAndWidths.map(
+        (val, index) => val.width
       );
 
       return {
@@ -189,7 +165,7 @@ export const TabSlider = forwardRef(
           Extrapolate.CLAMP
         ),
       };
-    }, [slider.value, xCoordinatesAndWidths, coords]);
+    }, [slider.value, xCoordinatesAndWidths]);
 
     return (
       <PanGestureHandler onGestureEvent={animatedGestureHandler}>
@@ -203,7 +179,6 @@ export const TabSlider = forwardRef(
               backgroundColor: sliderBackgroundColor,
             },
             styles.slider,
-
             globalStyles.borderR42,
           ]}
         >

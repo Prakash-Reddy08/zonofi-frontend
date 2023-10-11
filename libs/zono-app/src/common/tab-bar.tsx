@@ -12,11 +12,12 @@ import {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import React, { Ref, forwardRef } from 'react';
+import React, { Ref, forwardRef, useEffect } from 'react';
 import { getSliderSelectedWidth } from '../common';
 import _ from 'lodash';
 import { TabSlider } from './tab-slider';
 import { dispatch, updateTabsCurrentIndex } from '@zonofi/seller-rtk-store';
+import { ACTUAL_WIDTH } from '../constants';
 
 interface TabBarProps {
   texts: string[];
@@ -31,7 +32,6 @@ interface TabBarProps {
   slider: SharedValue<number>;
   paddingHorizontal?: number;
   onTabSlidingIndex?: (index: number) => void;
-  scrollListener?: SharedValue<boolean>;
 }
 
 interface TabBarRefObject {
@@ -51,7 +51,6 @@ export const TabBar = forwardRef(
       containerStyle = [],
       slider,
       onTabSlidingIndex,
-      scrollListener,
     } = props;
     const sharedValue = useSharedValue(0);
 
@@ -70,7 +69,7 @@ export const TabBar = forwardRef(
 
     const [currentIndex, setCurrentIndex] = React.useState(0);
     const [textXCoordinates, setTextXCoordinates] = React.useState(
-      texts.map((val) => {
+      texts.map(() => {
         return { x: 1, width: 0 };
       })
     );
@@ -82,17 +81,10 @@ export const TabBar = forwardRef(
     const onLayout = (event: LayoutChangeEvent, index: number) => {
       let temp = textXCoordinates;
       if (event.nativeEvent.layout.x !== textXCoordinates[index].x) {
-        if (index === 0) {
-          temp[0] = {
-            x: 0,
-            width: event.nativeEvent.layout.width,
-          };
-        } else {
-          temp[index] = {
-            x: event.nativeEvent.layout.x,
-            width: event.nativeEvent.layout.width,
-          };
-        }
+        temp[index] = {
+          x: event.nativeEvent.layout.x,
+          width: event.nativeEvent.layout.width + 5,
+        };
         setTextXCoordinates([...temp]);
       }
     };
@@ -116,15 +108,13 @@ export const TabBar = forwardRef(
         style={[
           globalStyles.borderR42,
           globalStyles.flexRowAlCenterJcSpaceEve,
-
           globalStyles.mT10,
-          containerStyle,
-
           {
             backgroundColor: slideBackgroundColor,
             height: height,
             width: measurements.width,
           },
+          containerStyle,
         ]}
       >
         {texts.map((val, index) => (
@@ -137,6 +127,11 @@ export const TabBar = forwardRef(
             onPress={() => {
               onTabPressAnimate(index);
             }}
+            style={[
+              globalStyles.flex1,
+              globalStyles.alignItemsCenter,
+              globalStyles.justifyContentCenter,
+            ]}
           >
             <Text
               style={[{ color: slideTextColor }, globalStyles.poppinSemiBold14]}
@@ -155,12 +150,9 @@ export const TabBar = forwardRef(
           sliderBackgroundColor={sliderBackgroundColor}
           sliderTextColor={sliderTextColor}
           height={height}
-          paddingHorizontal={6}
           onTabSlideEvent={(index) => {
             onTabSlidingIndex?.(index);
           }}
-          scrollListener={scrollListener}
-          safeMargins={safeMargins}
         />
       </View>
     );

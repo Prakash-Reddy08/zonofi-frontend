@@ -132,7 +132,6 @@ export const TabView: React.FC<TabViewProps> = ({
               onTabSlidingIndex={(index) => {
                 pagerRef?.current?.setPage(index);
               }}
-              scrollListener={scrollListener}
             />
           </View>
         </View>
