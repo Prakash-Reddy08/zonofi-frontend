@@ -7,12 +7,13 @@ import {
   View,
   StyleSheet,
   Text,
+  TextInput,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { TextInput } from 'react-native-paper';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import './cart-filters.css';
 
 /* eslint-disable-next-line */
 export interface CartFiltersProps {
@@ -59,40 +60,36 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
             type={'feather'}
             name={'search'}
             size={20}
-            style={{ marginRight: 10 }}
             color={colors.gray.primary}
           />
           <TextInput
             ref={filterRef}
-            style={{ width: '90%' }}
-            theme={{
-              colors: {
-                primary: colors.transparent.color,
-                text: theme.text.primary,
-                accent: colors.transparent.color,
-                background: colors.transparent.color,
-              },
-              fonts: {
-                regular: { fontFamily: theme.fontConfig.semiBold.fontFamily },
-              },
-            }}
-            underlineColor={colors.transparent.color}
             value={text}
             onChangeText={(txt) => {
               setText(txt);
             }}
             placeholder={'Search by Product SKU, Product title'}
             placeholderTextColor={'rgba(0,0,0,0.5)'}
+            nativeID="cart-filters-search-text"
+            style={[
+              {
+                paddingLeft: 5,
+                ...theme.fontConfig.semiBold,
+                flex: 1,
+              },
+            ]}
           />
         </View>
-        <TouchableOpacity onPress={onCancel}>
-          <Icon
-            type={'antdesign'}
-            name={'close'}
-            color={theme.text.primary}
-            size={20}
-          />
-        </TouchableOpacity>
+        {!_.isEmpty(text) && (
+          <TouchableOpacity onPress={onCancel}>
+            <Icon
+              type={'antdesign'}
+              name={'close'}
+              color={theme.text.primary}
+              size={20}
+            />
+          </TouchableOpacity>
+        )}
       </View>
       {renderSearchCard && !_.isUndefined(text) && !_.isEmpty(text) && (
         <View
@@ -164,13 +161,12 @@ const styles = StyleSheet.create({
   },
   inputBox: {
     flexDirection: 'row',
-    justifyContent: 'center',
     alignItems: 'center',
-    width: '95%',
+    flex: 1,
   },
   searchDropDown: {
     position: 'absolute',
-    marginTop: 40,
+    top: 42,
     borderRadius: 6,
     shadowColor: '#000000',
     shadowOffset: {

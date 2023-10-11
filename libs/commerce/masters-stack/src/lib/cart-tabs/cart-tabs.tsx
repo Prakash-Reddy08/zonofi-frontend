@@ -10,6 +10,7 @@ import _ from 'lodash';
 import React, { useContext } from 'react';
 import { StyleSheet } from 'react-native';
 import { Text, TouchableOpacity, View } from 'react-native';
+import './cart-tabs.css';
 
 /* eslint-disable-next-line */
 export interface CartTabsProps {
@@ -94,15 +95,12 @@ export const CartTabs: React.FC<CartTabsProps> = ({
     const textColor =
       id === selectedTab ? theme.text.primary : colors.gray.primary;
     return (
-      <TouchableOpacity key={id} onPress={() => onChangeTab(id)}>
-        <View
-          style={[
-            styles.tab,
-            {
-              paddingHorizontal: variant === 'separated' ? 28 : 12,
-            },
-          ]}
-        >
+      <TouchableOpacity
+        key={id}
+        onPress={() => onChangeTab(id)}
+        style={{ flex: 1 }}
+      >
+        <View style={[styles.tab]}>
           <CustomSvg svg={icon} colors={{ fill: textColor }} />
           <Text
             style={[
@@ -111,6 +109,11 @@ export const CartTabs: React.FC<CartTabsProps> = ({
                 ? styles.tabTextSeparated
                 : styles.tabTextContinuous,
             ]}
+            nativeID={
+              variant === 'separated'
+                ? 'cart-tabs-title-extended-text'
+                : 'cart-tabs-title-mini-text'
+            }
           >
             {title}
           </Text>
@@ -149,21 +152,29 @@ const styles = StyleSheet.create({
   },
   badgeText: { fontSize: 12, lineHeight: 18 },
   tab: {
-    paddingVertical: 16,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
+    paddingBottom: 15,
   },
-  tabTextSeparated: { fontSize: 20, lineHeight: 27, marginHorizontal: 8 },
-  tabTextContinuous: { fontSize: 16, lineHeight: 21, marginHorizontal: 6 },
+  tabTextSeparated: {
+    lineHeight: 27,
+    marginHorizontal: 8,
+  },
+  tabTextContinuous: {
+    lineHeight: 21,
+    marginHorizontal: 6,
+  },
   selectedHighlight: {
     backgroundColor: colors.royalOrange.color,
     height: 4,
     borderRadius: 8,
+    width: '90%',
+    alignSelf: 'center',
   },
   separatedContainer: {
-    paddingHorizontal: 8,
-    paddingVertical: 12,
+    paddingHorizontal: 20,
+    paddingTop: 20,
     borderTopRightRadius: 8,
     borderTopLeftRadius: 8,
     borderBottomColor: colors.chineseWhite.color,
@@ -174,9 +185,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   continuousContainer: {
-    justifyContent: 'space-between',
-    paddingVertical: 10,
+    // justifyContent: 'space-between',
     paddingHorizontal: 20,
+    paddingTop: 20,
   },
 });
 

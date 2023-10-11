@@ -83,7 +83,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     isError: false,
   });
   const [emailError, setEmailError] = useState('');
-
+  const [isDisable, setIsDisable] = useState(true);
   const [updateTeamMember, updateTeamMemberResponse] =
     useUpdateTeamMemberInviteMutation();
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
@@ -113,6 +113,9 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     'team_member_write',
   ]);
 
+  const getGradientColors = () => {
+    return isDisable ? ['#999', '#999'] : ['#4481B4', '#22415A'];
+  };
   React.useEffect(() => {
     if (!_.isEmpty(emailStatus?.message)) {
       const emailTimerId = setTimeout(
@@ -181,6 +184,125 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     }
   }, [updateMobileResponse]);
 
+  const validateEmail = (email) => {
+    const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
+    return emailPattern.test(email);
+  };
+
+  const hasTwoAlphabets = (inputString) => {
+    let alphabetCount = 0;
+    for (let i = 0; i < inputString.length; i++) {
+        if (/[a-zA-Z]/.test(inputString[i])) {
+            alphabetCount++;
+            if (alphabetCount >= 2) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+  const handleEmailValidation = () => {
+    if (validateEmail(teamDetails.emailAdress)) {
+      return true;
+    } else {
+      Alert.alert('Invalid Email', 'Please enter a valid email.');
+      return false;
+    }
+  };
+
+  const getEditStyles = (confirm) => (
+    <TouchableOpacity
+      onPress={() => confirm()}
+      style={{
+        flexDirection: 'column',
+        alignItems: 'center',
+        marginTop: 5,
+      }}
+    >
+      <Icon
+        name="checkcircle"
+        type="antdesign"
+        size={20}
+        color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
+        style={{ marginLeft: 0 }}
+      />
+      <Text
+        style={{
+          color: theme?.enableEdit ? colors?.manatee.color : '#4481B4',
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          fontSize: 12,
+          marginTop: 1,
+        }}
+      >
+        Confirm
+      </Text>
+    </TouchableOpacity>
+  );
+
+  React.useEffect(() => {
+    const obj = rolesResponse?.data?.roles
+      ?.filter(
+        (x) => x?.title?.toLowerCase() === teamMember?.userRole?.toLowerCase()
+      )
+      .map((y) => y.id);
+    setRoles(obj);
+  }, [rolesResponse]);
+
+  const comapareArrays = (arr1, arr2) => {
+    if (arr1.length !== arr2.length) {
+      return false;
+    }
+    for (let i = 0; i < arr1.length; i++) {
+      if (arr1[i] !== arr2[i]) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  React.useEffect(() => {
+    if (
+      teamDetails?.fullName?.length > 1 &&
+      !_.isEmpty(teamDetails?.roles) &&
+      !_.isEmpty(teamDetails?.type)
+    ) {
+      setSaveActive(true);
+    } else {
+      setSaveActive(false);
+    }
+    if (
+      (teamMember?.name === teamDetails?.fullName &&
+        comapareArrays(
+          teamMember?.teamMemberRole
+            ?.map((x) => x?.title)
+            ?.filter((y) => y?.length > 0),
+          teamDetails?.roles
+        ) &&
+        teamMember?.userType === teamDetails?.type) ||
+      teamDetails?.roles?.length === 0 ||
+      !hasTwoAlphabets(teamDetails?.fullName)
+    ) {
+      setIsDisable(true);
+    }
+  }, [teamDetails]);
+
+  React.useEffect(() => {
+    getRoles({});
+  }, []);
+
+  const updateEmailId = () => {
+    if (handleEmailValidation()) {
+      updateEmail({
+        workspaceId,
+        inviteId: teamMember?.id,
+        newEmail: teamDetails?.emailAdress,
+      });
+    } else {
+      setEmailError('Please enter a valid email.');
+    }
+  };
+
   const updateMobileNumber = () => {
     if (teamDetails?.mobileNumber?.length === 10) {
       updateMobile({
@@ -198,57 +320,6 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     }
   };
 
-  const validateEmail = (email) => {
-    const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
-    return emailPattern.test(email);
-  };
-
-  const handleEmailValidation = () => {
-    if (validateEmail(teamDetails.emailAdress)) {
-      return true;
-    } else {
-      Alert.alert('Invalid Email', 'Please enter a valid email.');
-      return false;
-    }
-  };
-
-  const updateEmailId = () => {
-    if (handleEmailValidation()) {
-      updateEmail({
-        workspaceId,
-        inviteId: teamMember?.id,
-        newEmail: teamDetails?.emailAdress,
-      });
-    } else {
-      setEmailError('Please enter a valid email.');
-    }
-  };
-
-  React.useEffect(() => {
-    const obj = rolesResponse?.data?.roles
-      ?.filter(
-        (x) => x?.title?.toLowerCase() === teamMember?.userRole?.toLowerCase()
-      )
-      .map((y) => y.id);
-    setRoles(obj);
-  }, [rolesResponse]);
-
-  React.useEffect(() => {
-    if (
-      teamDetails?.fullName?.length > 1 &&
-      !_.isEmpty(teamDetails?.roles) &&
-      !_.isEmpty(teamDetails?.type)
-    ) {
-      setSaveActive(true);
-    } else {
-      setSaveActive(false);
-    }
-  }, [teamDetails]);
-
-  React.useEffect(() => {
-    getRoles({});
-  }, []);
-
   const saveChanges = () => {
     if (saveActive) {
       updateTeamMember({
@@ -260,6 +331,15 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           employeeName: teamDetails?.fullName,
         },
       });
+      if (teamDetails?.emailAdress !== teamMember?.email) {
+        updateEmailId();
+      }
+      if (
+        teamDetails?.mobileNumber !==
+        teamMember?.mobile.slice(3, teamMember?.mobile?.length)
+      ) {
+        updateMobileNumber();
+      }
     }
   };
 
@@ -338,7 +418,182 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
         <Text
           style={{
             fontSize: 16,
-            marginTop: 12,
+            marginTop: 10,
+            marginBottom: 3,
+            color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+          }}
+        >
+          User Login ID
+        </Text>
+        <View style={styles.flexColumn}>
+          <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                {
+                  width: '89%',
+                  borderColor: isMobileEdit
+                    ? theme.input.border
+                    : 'transparent',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
+              ]}
+              placeholderTextstyle={[
+                styles.placeholderTextstyle,
+                {
+                  color: isMobileEdit ? theme.input.placeHolder : '#808285',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                { color: theme.text.primary },
+              ]}
+              // placeHolderText="Enter Mobile Number"
+              title="Mobile Number*"
+              isMobileNumber
+              countryCode={'+91 '}
+              isCopy
+              disabled={!isMobileEdit}
+              editable={true}
+              keyboardType="numeric"
+              value={teamDetails?.mobileNumber ?? ''}
+              onChangeText={(v) => {
+                setPhoneStatus({ message: '', isError: false });
+                const phone = v.match(/\d+/g) || [];
+                let number = phone[0] || '';
+                if (number.length >= 10) {
+                  number = number.substring(0, 10);
+                }
+                setTeamDetails({ ...teamDetails, mobileNumber: number });
+              }}
+              titleActiveSize={14}
+              titleInActiveSize={18}
+            />
+            {isUserAllowedToUpdateTeamMember &&
+              teamMember?.id !== inviteId &&
+              teamMember.inviteType !== 'teamowner' &&
+              (isMobileEdit ? (
+                getEditStyles(updateMobileNumber)
+              ) : (
+                <TouchableOpacity
+                  onPress={() => {
+                    setPhoneStatus({ message: '', isError: false });
+                    !_.isUndefined(phoneTimeId) && clearTimeout(phoneTimeId);
+                    setIsMobileEdit(true);
+                  }}
+                >
+                  <Z_SVGS.PencilIcon />
+                </TouchableOpacity>
+              ))}
+          </View>
+          {!_.isEmpty(phoneStatus.message) && (
+            <Text
+              style={[
+                styles.errorMessage,
+                {
+                  color: phoneStatus.isError
+                    ? colors.redLinearGradient.firstColor
+                    : '#6BBE4D',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  marginLeft: phoneStatus.isError ? 0 : 15,
+                  marginTop: phoneStatus.isError ? -5 : -15,
+                },
+              ]}
+            >
+              {phoneStatus.message}
+            </Text>
+          )}
+        </View>
+        <View style={styles.flexColumn}>
+          <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                {
+                  width: '89%',
+                  borderColor: isEmailEdit ? theme.input.border : 'transparent',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
+              ]}
+              placeholderTextstyle={[
+                styles.placeholderTextstyle,
+                {
+                  color: isEmailEdit ? theme.input.placeHolder : '#808285',
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                { color: theme.text.primary },
+              ]}
+              // placeHolderText="Enter Email Address"
+              title="Email Address"
+              isCopy
+              value={teamDetails?.emailAdress ?? ''}
+              setErrorMessage={setEmailError}
+              isEmail
+              disabled={!isEmailEdit}
+              onChangeText={(v) => {
+                setEmailError('');
+                setEmailStatus({ message: '', isError: false });
+                setTeamDetails({ ...teamDetails, emailAdress: v });
+              }}
+              titleActiveSize={14}
+              titleInActiveSize={18}
+            />
+            {isUserAllowedToUpdateTeamMember &&
+              teamMember?.id !== inviteId &&
+              teamMember.inviteType !== 'teamowner' &&
+              (isEmailEdit ? (
+                getEditStyles(updateEmailId)
+              ) : (
+                <TouchableOpacity
+                  onPress={() => {
+                    setEmailStatus({ message: '', isError: false });
+                    !_.isUndefined(emailTimeId) && clearTimeout(emailTimeId);
+                    setIsEmailEdit(true);
+                  }}
+                >
+                  <Z_SVGS.PencilIcon />
+                </TouchableOpacity>
+              ))}
+          </View>
+          <Text
+            style={[
+              styles.errorMessage,
+              {
+                color:
+                  emailStatus.isError || emailError.length > 0
+                    ? colors.redLinearGradient.firstColor
+                    : '#6BBE4D',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                marginLeft:
+                  emailStatus.isError || emailError.length > 0 ? 0 : 15,
+                marginTop:
+                  emailStatus.isError || emailError.length > 0 ? -5 : -15,
+              },
+            ]}
+          >
+            {emailError.length > 0 ? emailError : emailStatus.message}
+          </Text>
+        </View>
+        <View
+          style={{
+            width: '100%',
+            height: 1,
+            backgroundColor: theme.filter.divider,
+            marginVertical: 20,
+          }}
+        />
+        <Text
+          style={{
+            fontSize: 16,
             marginBottom: 3,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -370,7 +625,10 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
           // placeHolderText="Enter Full Name"
           title="Full Name"
           value={teamDetails?.fullName ?? ''}
-          onChangeText={(v) => setTeamDetails({ ...teamDetails, fullName: v })}
+          onChangeText={(v) => {
+            setIsDisable(false);
+            setTeamDetails({ ...teamDetails, fullName: v });
+          }}
           titleActiveSize={14}
           titleInActiveSize={18}
           disabled={!isEdit}
@@ -424,6 +682,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               iconStyles={{ marginLeft: -10 }}
               multiOption
               changeSelectedOptions={(v) => {
+                setIsDisable(false);
                 const list = rolesResponse?.data?.roles
                   ?.filter((x) => v.includes(x?.title))
                   .map((y) => y.id);
@@ -453,207 +712,12 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
                 color: isEdit ? theme.input.placeHolder : '#808285',
               }}
               changeSelected={(v: UserType) => {
+                setIsDisable(false);
                 setTeamDetails({ ...teamDetails, type: v });
               }}
               onOpen={() => {}}
             />
           </View>
-        </View>
-        <View
-          style={{
-            width: '100%',
-            height: 1,
-            backgroundColor: theme.filter.divider,
-            marginVertical: 10,
-          }}
-        />
-        <Text
-          style={{
-            fontSize: 16,
-            marginTop: 12,
-            marginBottom: 3,
-            color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-          }}
-        >
-          User Login ID
-        </Text>
-        <View style={styles.flexColumn}>
-          <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                {
-                  width: '90%',
-                  borderColor: isMobileEdit
-                    ? theme.input.border
-                    : 'transparent',
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-              placeholderTextstyle={[
-                styles.placeholderTextstyle,
-                {
-                  color: isMobileEdit ? theme.input.placeHolder : '#808285',
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                { color: theme.text.primary },
-              ]}
-              // placeHolderText="Enter Mobile Number"
-              title="Mobile Number*"
-              isMobileNumber
-              countryCode={'+91 '}
-              isCopy
-              disabled={!isMobileEdit}
-              editable={true}
-              keyboardType="numeric"
-              value={teamDetails?.mobileNumber ?? ''}
-              onChangeText={(v) => {
-                setPhoneStatus({ message: '', isError: false });
-                const phone = v.match(/\d+/g) || [];
-                let number = phone[0] || '';
-                if (number.length >= 10) {
-                  number = number.substring(0, 10);
-                }
-                setTeamDetails({ ...teamDetails, mobileNumber: number });
-              }}
-              titleActiveSize={14}
-              titleInActiveSize={18}
-            />
-            {isUserAllowedToUpdateTeamMember &&
-              teamMember?.id !== inviteId &&
-              teamMember.inviteType !== 'teamowner' &&
-              (isMobileEdit ? (
-                <TouchableOpacity onPress={() => updateMobileNumber()}>
-                  <Icon
-                    name="checkcircle"
-                    type="antdesign"
-                    size={20}
-                    color={
-                      theme?.enableEdit ? colors?.manatee.color : '#4481B4'
-                    }
-                    style={{ marginLeft: 0 }}
-                  />
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  onPress={() => {
-                    setPhoneStatus({ message: '', isError: false });
-                    !_.isUndefined(phoneTimeId) && clearTimeout(phoneTimeId);
-                    setIsMobileEdit(true);
-                  }}
-                >
-                  <Z_SVGS.PencilIcon />
-                </TouchableOpacity>
-              ))}
-          </View>
-          {!_.isEmpty(phoneStatus.message) && (
-            <Text
-              style={[
-                styles.errorMessage,
-                {
-                  color: phoneStatus.isError
-                    ? colors.redLinearGradient.firstColor
-                    : '#6BBE4D',
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  marginLeft: phoneStatus.isError ? 0 : 15,
-                  marginTop: phoneStatus.isError ? -5 : -15,
-                },
-              ]}
-            >
-              {phoneStatus.message}
-            </Text>
-          )}
-        </View>
-        <View style={styles.flexColumn}>
-          <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                {
-                  width: '90%',
-                  borderColor: isEmailEdit ? theme.input.border : 'transparent',
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-              placeholderTextstyle={[
-                styles.placeholderTextstyle,
-                {
-                  color: isEmailEdit ? theme.input.placeHolder : '#808285',
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                { color: theme.text.primary },
-              ]}
-              // placeHolderText="Enter Email Address"
-              title="Email Address"
-              isCopy
-              value={teamDetails?.emailAdress ?? ''}
-              setErrorMessage={setEmailError}
-              isEmail
-              disabled={!isEmailEdit}
-              onChangeText={(v) => {
-                setEmailError('');
-                setEmailStatus({ message: '', isError: false });
-                setTeamDetails({ ...teamDetails, emailAdress: v });
-              }}
-              titleActiveSize={14}
-              titleInActiveSize={18}
-            />
-            {isUserAllowedToUpdateTeamMember &&
-              teamMember?.id !== inviteId &&
-              teamMember.inviteType !== 'teamowner' &&
-              (isEmailEdit ? (
-                <TouchableOpacity onPress={() => updateEmailId()}>
-                  <Icon
-                    name="checkcircle"
-                    type="antdesign"
-                    size={20}
-                    color={
-                      theme?.enableEdit ? colors?.manatee.color : '#4481B4'
-                    }
-                    style={{ marginLeft: 0 }}
-                  />
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  onPress={() => {
-                    setEmailStatus({ message: '', isError: false });
-                    !_.isUndefined(emailTimeId) && clearTimeout(emailTimeId);
-                    setIsEmailEdit(true);
-                  }}
-                >
-                  <Z_SVGS.PencilIcon />
-                </TouchableOpacity>
-              ))}
-          </View>
-          <Text
-            style={[
-              styles.errorMessage,
-              {
-                color:
-                  emailStatus.isError || emailError.length > 0
-                    ? colors.redLinearGradient.firstColor
-                    : '#6BBE4D',
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                marginLeft:
-                  emailStatus.isError || emailError.length > 0 ? 0 : 15,
-                marginTop:
-                  emailStatus.isError || emailError.length > 0 ? -5 : -15,
-              },
-            ]}
-          >
-            {emailError.length > 0 ? emailError : emailStatus.message}
-          </Text>
         </View>
       </View>
       {isUserAllowedToUpdateTeamMember &&
@@ -666,7 +730,12 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               onPress={() => {
                 !isEdit ? setIsEdit(true) : saveChanges();
               }}
-              gradientColors={Object.values(theme.gradientButton)}
+              disabled={isEdit ? isDisable : false}
+              gradientColors={
+                isEdit
+                  ? getGradientColors()
+                  : Object.values(theme.gradientButton)
+              }
               textStyle={[
                 styles.buttonText,
                 { fontFamily: theme.fontConfig.regular.fontFamily },

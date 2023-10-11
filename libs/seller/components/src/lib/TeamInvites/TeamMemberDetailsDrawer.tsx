@@ -1,8 +1,6 @@
-import {
-  DrawerHeader,
-  DrawerTab,
-  TabNavigator,
-} from '@zonofi/commerce-design-system';
+import { TabNavigator } from './Tabnavigator';
+import { DrawerHeader } from './DrawerHeader';
+import { DrawerTab } from './DrawerTab';
 import { Strings, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
@@ -170,7 +168,6 @@ export const TeamMemberDetailsDrawer: React.FC<
     userType === 'distributor' || teamMember?.userType === UserType.MEMBER
       ? [tabs[0], tabs[2]]
       : tabsList;
-
 
   return (
     <Modal visible={open} transparent animationType="fade">

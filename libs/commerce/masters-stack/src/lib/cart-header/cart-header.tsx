@@ -10,6 +10,7 @@ import { CustomSvg, Strings, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import './cart-header.css';
 
 /* eslint-disable-next-line */
 export interface CartHeaderProps {
@@ -32,8 +33,8 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
           ...theme.fontConfig.bold,
           color: theme.text.primary,
           textTransform: 'capitalize',
-          fontSize: 22,
         }}
+        nativeID="cart-header-text"
       >
         {`${
           !_.isEmpty(selectedCustomer.name) ? selectedCustomer.name : 'Your'
@@ -51,7 +52,15 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
             {Strings.CLOSE_CART}
           </Text>
         )}
-        <TouchableOpacity style={styles.marginL} onPress={closeCart}>
+        <TouchableOpacity
+          style={[
+            styles.marginL,
+            {
+              height: 26,
+            },
+          ]}
+          onPress={closeCart}
+        >
           <CustomSvg svg={SVGS.CloseIcon} colors={{ fill: theme.closeIcon }} />
         </TouchableOpacity>
       </View>

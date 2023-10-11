@@ -237,7 +237,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       ...columnConfig,
       action: {
         ...columnConfig?.action,
-        alignment: 'space-between',
         headerExtra: {
           type: 'kababMenu',
           title: '...',

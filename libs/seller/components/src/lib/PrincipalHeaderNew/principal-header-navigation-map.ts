@@ -57,8 +57,8 @@ export const principalHeaderNavigationMap = [
   {
     text: 'Invoices',
     navigationProps: {
-      path: ALL_ROUTES.INVOICES_LIST.path,
-      permissions: ALL_ROUTES.INVOICES_LIST.permissions,
+      path: ALL_ROUTES.INVOICE_LIST.path,
+      permissions: ALL_ROUTES.INVOICE_LIST.permissions,
       method: () => {},
     },
   },

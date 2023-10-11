@@ -1,0 +1,17 @@
+@media screen and (max-width: 1440px) {
+  #cart-tabs-title-mini-text {
+    font-size: 14px !important;
+  }
+  #cart-tabs-title-extended-text {
+    font-size: 18px !important;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  #cart-tabs-title-mini-text {
+    font-size: 16px !important;
+  }
+  #cart-tabs-title-extended-text {
+    font-size: 20px !important;
+  }
+}
