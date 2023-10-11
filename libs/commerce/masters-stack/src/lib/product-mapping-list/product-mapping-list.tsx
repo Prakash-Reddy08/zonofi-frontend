@@ -113,6 +113,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             currentStock: x.currentStock ?? 0,
             minQty: x.minQty ?? 0,
             mappingErrorMessage: x?.errorMessage,
+            packing: x?.packing,
           };
         })
       );
@@ -900,7 +901,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               color: colors.white.color,
             },
           ]}
-          outerStyle={styles.addToCartOuterStyle}
+          outerStyle={{...styles.addToCartOuterStyle, opacity: !checkedProducts.length ? 0.5 : 1}}
         />
       </View>
     </>
