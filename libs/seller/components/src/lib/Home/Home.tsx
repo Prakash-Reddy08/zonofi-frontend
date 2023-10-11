@@ -402,15 +402,15 @@ const Home = () => {
         />
       ) : null}
       <View style={styles.container}>
-        <AppHeader selectedSidebarKey={'sales'} />
-        {/* <DropdownHeader
+        {/* <AppHeader selectedSidebarKey={'sales'} /> */}
+        <DropdownHeader
           linkedWorkSpaces={linkedWorkSpaces}
           selectedLinkedWorkSpace={selectedLinkedWorkSpace}
           disableDropDown={_.isEmpty(linkedWorkSpaces)}
           customerName={workspace?.spaceName}
           tourRefPrincipal={tour1}
           tourRefCart={tour5}
-        /> */}
+        />
         <View style={styles.scrollContainer}>
           <ScrollView
             style={[
@@ -467,7 +467,7 @@ const Home = () => {
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                     }}
                   >
-                    Ledger
+                   Principal Ledger
                   </Text>
                 </View>
                 <View style={styles.ledger}>
