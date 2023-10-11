@@ -53,7 +53,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
     fetchLatestOrder({
       sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
       customerId: selectedPrincipal.inviteId,
-      workspaceId: '1',
+      workspaceId: selectedPrincipal.workspaceId,
     });
 
     const dateSelectionRange = {

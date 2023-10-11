@@ -28,9 +28,9 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
 
   const toggleBottomSheetModal = () => {
     if (bottomSheetIndex === -1) {
-      bottomSheetModalRef.current.expand();
+      bottomSheetModalRef?.current?.expand();
     } else {
-      bottomSheetModalRef.current.close();
+      bottomSheetModalRef?.current?.close();
     }
   };
 
@@ -67,6 +67,10 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
               ? options.title
               : route.name;
           const onTabItemPress = () => {
+            if (bottomSheetIndex !== -1) {
+              bottomSheetModalRef?.current?.close();
+            }
+
             const event = navigation.emit({
               type: 'tabPress',
               target: route.key,
