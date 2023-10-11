@@ -23,7 +23,10 @@ orderedQty : {
     name : 'Ordered Qty',
     alignment: 'flex-end'
 },
-
+packSize: {
+  name: 'Pack Size',
+  alignment: 'flex-end',
+},
 status: {
     name: 'Status',
     field: 'component',

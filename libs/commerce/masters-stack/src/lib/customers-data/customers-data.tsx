@@ -31,6 +31,8 @@ import {
   useAppSelector,
   getNavigateFunctions,
   useLazyGetShareInviteQuery,
+  updateSearchKey,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -534,6 +536,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ),
           isHyperLink: true,
           navigate: () => {
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
             dispatch(
               updateSelectedCustomerDetails({
                 id: item.id,
