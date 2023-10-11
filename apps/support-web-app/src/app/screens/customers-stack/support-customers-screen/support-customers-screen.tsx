@@ -21,7 +21,7 @@ const Customers: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
-      <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
+      <View style={{ paddingVertical: 10, paddingHorizontal: 4 }}>
         <CustomHeader
           left={['heading']}
           right={[]}

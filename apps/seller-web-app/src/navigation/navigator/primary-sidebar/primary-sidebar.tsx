@@ -14,6 +14,7 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   leftSidebarTourRefs,
   rightSidebarTourRefs,
 }) => {
+  const loggedInUserType = useGetLoggedInUserType();
   const LazySideBarLeft = lazy(() =>
     import('../sidebar-left/sidebar-left').then(({ SideBarLeft }) => ({
       default: SideBarLeft,

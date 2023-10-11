@@ -5,7 +5,7 @@ export const supportSidebarList = [
   {
     // path: ALL_ROUTES.SUPPORT_HOME_PAGE.path,
     name: 'Home',
-    icon: SVGS.HomeIcon,
+    icon: SHARED_SVGS.SidebarHomeIcon,
     layout: '/admin',
     disabled: true,
   },

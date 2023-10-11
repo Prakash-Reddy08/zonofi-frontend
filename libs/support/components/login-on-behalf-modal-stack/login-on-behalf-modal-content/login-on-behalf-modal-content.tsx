@@ -50,7 +50,7 @@ export const LoginOnBehalfContent: React.FC<Props> = ({
               <Avatar
                 title={selectedUserData?.workspace?.spaceName}
                 cfa={true}
-                profileUrl={profilePic}
+                profileUrl={null}
                 size={48}
               />
             </span>

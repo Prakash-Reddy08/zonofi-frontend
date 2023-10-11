@@ -109,7 +109,7 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
       return {
         customerName: {
           companyName: workspaceRole.workspace.spaceName,
-          profilePic: dummyImageData[index % 4],
+          profilePic: null,
         },
         customerCode: workspaceRole.workspace.code,
         role: workspaceRole.workspaceRole.title,
