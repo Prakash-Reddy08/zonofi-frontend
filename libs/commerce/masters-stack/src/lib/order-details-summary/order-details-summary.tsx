@@ -7,7 +7,7 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import _, { isFinite } from 'lodash';
 import DetailsSummaryWrapper from '../details-summary-wrapper/details-summary-wrapper';
@@ -67,7 +67,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
     {
       id: 'orderVia',
       header: 'Import Source',
-      value: summary?.poFile?.importSource ?? 'manual',
+      value: summary?.poFile?.importSource ?? '-',
     },
     {
       id: 'skuCount',
@@ -166,14 +166,18 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
           <DetailsItem
             heading={item.header}
             list={
-              <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-                <OrderTypeTag
-                  type={item.value}
-                  category="Order"
-                  fileDateTime={summary?.documentDate}
-                  downloadFile={onDownload}
-                />
-              </View>
+              item.value === '-' ? (
+                <Text>-</Text>
+              ) : (
+                <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
+                  <OrderTypeTag
+                    type={item.value}
+                    category="Order"
+                    fileDateTime={summary?.documentDate}
+                    downloadFile={onDownload}
+                  />
+                </View>
+              )
             }
             padding={false}
             headingFont={theme.fontConfig.bold}
