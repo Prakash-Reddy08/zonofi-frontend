@@ -4,6 +4,8 @@ import {
   DtTourSidebarRightRefs,
 } from '../base-layout/base-layout-new';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { SideBarLeft } from '../sidebar-left/sidebar-left';
+import { SidebarRight } from '../sidebar-right/sidebar-right';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;
@@ -15,23 +17,24 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   rightSidebarTourRefs,
 }) => {
   const loggedInUserType = useGetLoggedInUserType();
-  const LazySideBarLeft = lazy(() =>
-    import('../sidebar-left/sidebar-left').then(({ SideBarLeft }) => ({
-      default: SideBarLeft,
-    }))
-  );
 
-  const LazySideBarRight = lazy(() =>
-    import('../sidebar-right/sidebar-right').then(({ SidebarRight }) => ({
-      default: SidebarRight,
-    }))
-  );
+  // const LazySideBarLeft = lazy(() =>
+  //   import('../sidebar-left/sidebar-left').then(({ SideBarLeft }) => ({
+  //     default: SideBarLeft,
+  //   }))
+  // );
+
+  // const LazySideBarRight = lazy(() =>
+  //   import('../sidebar-right/sidebar-right').then(({ SidebarRight }) => ({
+  //     default: SidebarRight,
+  //   }))
+  // );
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <LazySideBarLeft tourRefs={leftSidebarTourRefs} />
       {loggedInUserType !== 'support' && (
-        <LazySideBarRight tourRefs={rightSidebarTourRefs} />
+        <SideBarLeft tourRefs={leftSidebarTourRefs} />
       )}
+      <SidebarRight tourRefs={rightSidebarTourRefs} />
     </Suspense>
   );
 };

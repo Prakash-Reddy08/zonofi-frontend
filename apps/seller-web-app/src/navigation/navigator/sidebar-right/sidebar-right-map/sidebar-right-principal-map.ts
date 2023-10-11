@@ -76,12 +76,6 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     displayText: 'Divisions',
     icon: SVGS.DivisionsTabIcon,
   },
-  {
-    displayText: 'Config Settings',
-    permissions: [],
-    icon: SHARED_SVGS.sidebarConfigSettingsIcon,
-    path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
-  },
 ];
 
 export const sidebarRightPrincipalMap: SidebarRightMap = {
@@ -144,6 +138,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       permissions: [],
       icon: SHARED_SVGS.sidebarAppsAndConcentIcon,
       path: ALL_ROUTES.CONFIGURATIONS.path,
+    },
+    {
+      displayText: 'Config Settings',
+      permissions: [],
+      icon: SHARED_SVGS.sidebarConfigSettingsIcon,
+      path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
     },
     {
       displayText: 'Import History',

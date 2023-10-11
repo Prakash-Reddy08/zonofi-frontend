@@ -359,15 +359,12 @@ export type ProductsMappingColumnKey =
   | 'pts'
   | 'currentStock'
   | 'orderedQty'
+  | 'packSize'
   | 'status';
 
-  export type ProductsCfaColumnKey = 
-  | 'cfa'
-  | 'currentStock'
+export type ProductsCfaColumnKey = 'cfa' | 'currentStock';
 
-  export type SchemesCfaColumnKey = 
-  | 'cfa'
-  | 'currentStock'
+export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
 
 export type CfaProductColumnKey =
   | 'skuCode'

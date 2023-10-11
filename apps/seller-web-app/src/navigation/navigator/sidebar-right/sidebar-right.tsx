@@ -65,14 +65,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     const obj = sidebarRightMap(loggedInUser);
 
     const settings = getFilteredSideBarKey(obj?.settings);
-    const sales =
-      loggedInUser === 'cfa'
-        ? obj?.sales?.filter(
-          (x) =>
-            x.displayText !== 'CFA' && x.displayText !== 'Config Settings'
-        )
-        : obj?.sales;
-    const filteredObj = { ...obj, sales, settings };
+    const filteredObj = { ...obj, settings };
 
     const sideBarList = filteredObj[selectedSidebarKey];
     const handleSideBarEntityClick = (prop) => {

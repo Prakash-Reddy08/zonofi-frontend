@@ -13,9 +13,12 @@ import {
   getWorkspaceId,
   useAppSelector,
   useUploadWorkspaceDocumentsMutation,
+  useLazyDeleteDocumentQuery,
   useLazyGetDocumentsQuery,
   getWorkspace,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
+import { WarningModal } from '../warningModal';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import {
@@ -25,6 +28,7 @@ import {
   isWeb,
   UploadOption,
   downloadFile,
+  RemoveFromS3,
 } from '@zonofi/shared';
 import {
   stateOptions,
@@ -64,6 +68,9 @@ export default (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [modal, setModal] = useState<boolean>(false);
+  const user = useAppSelector(getUserData)
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [warningMessage, setWarningMessage] = useState('');
 
   const userType = useGetLoggedInUserType();
   const {
@@ -108,11 +115,20 @@ export default (props) => {
   const [showRoutesHierarchy, setShowRoutesHierarchy] = useState(false);
   const [showState, setShowState] = useState(false);
   const [upload] = useUploadWorkspaceDocumentsMutation();
+  const [deleteDocument, deleteDocumentResponse] = useLazyDeleteDocumentQuery();
   const [fileUploaded, setFileUploaded] = useState({
     [DocumentSubType.DRUG_LICENSE]: false,
     [DocumentSubType.GST]: false,
   });
+  const [selectedDoc, setSelectedDoc] = useState<DocumentSubType>()
   const workspaceData = useAppSelector(getWorkspace);
+
+  const renderWarningMessage = (
+    <Text>
+      <strong>{warningMessage}</strong>
+    </Text>
+  );
+
 
   useEffect(() => {
     const payload = {
@@ -176,6 +192,51 @@ export default (props) => {
     }).unwrap();
     return response.presignedUrl;
   };
+
+  const onDelete = async (
+    type: DocumentSubType,
+    entityId: string,
+  ) => {
+    deleteDocument({
+      documentType: 'customer',
+      entityId,
+      subType: type,
+      sequenceNo: '1',
+      workspaceId,
+    });
+  }
+
+  const handleDeleteDocument = () => {
+    if (deleteDocumentResponse?.data?.length > 0) {
+      deleteDocumentResponse?.data?.forEach(async (x) => {
+        try {
+         const res = await RemoveFromS3(x?.url);
+         setTimeout(() => {
+          if (res) {
+            if (selectedDoc === DocumentSubType.DRUG_LICENSE) {
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.DRUG_LICENSE]: false,
+              })
+            } else if (selectedDoc === DocumentSubType.GST) {
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.GST]: false,
+              })
+            }
+           }
+         },1000)
+        } catch (e) {
+          setImages([])
+          console.log('error', e)
+        }
+        
+      });
+    }
+    setOpenWarningModal(false);
+  };
+
+
 
   const onDownload = async (type: DocumentSubType, getDocument) => {
     const response = await getDocument({
@@ -406,32 +467,44 @@ export default (props) => {
               value={spaceName}
               onChangeText={(v) => onChangeText(v, setSpaceName)}
             />
-            <UploadOption
-              label={'GST Document'}
-              getPresignedUrl={(mimeType: string) =>
-                onUpload(
+            {user.workspaceRoles?.includes('adm') && (
+               <UploadOption
+               label={'GST Document'}
+               getPresignedUrl={(mimeType: string) =>
+                 onUpload(
+                   DocumentSubType.GST,
+                   `${DocumentSubType.GST}-${workspaceId}`,
+                   mimeType
+                 )
+               }
+               
+               docIcon={Z_SVGS.Document}
+               isFileUploded={fileUploaded.gst}
+               checkUpload={(value) =>
+                 setFileUploaded({
+                   ...fileUploaded,
+                   [DocumentSubType.GST]: value,
+                 })
+               }
+               docType={'GST_doc.pdf'}
+               input={true}
+               edit={
+                 user.workspaceRoles?.includes('adm')
+                   ? true
+                   : false
+               }
+               onDelete={() => {
+                setWarningMessage('Are you sure, want to remove gst document');
+                onDelete(
                   DocumentSubType.GST,
                   `${DocumentSubType.GST}-${workspaceId}`,
-                  mimeType
                 )
-              }
-              docIcon={Z_SVGS.Document}
-              isFileUploded={fileUploaded.gst}
-              checkUpload={(value) =>
-                setFileUploaded({
-                  ...fileUploaded,
-                  [DocumentSubType.GST]: value,
-                })
-              }
-              docType={'GST_doc.pdf'}
-              input={true}
-              edit={
-                workspaceData?.role === 'member' && userType === 'cfa'
-                  ? false
-                  : true
-              }
-              onDownload={() => onDownload(DocumentSubType.GST, gstDocument)}
-            />
+                setSelectedDoc(DocumentSubType.GST)
+                setOpenWarningModal(true)
+               }}
+               onDownload={() => onDownload(DocumentSubType.GST, gstDocument)}
+             />
+            )}
           </View>
         </View>
         <View>
@@ -563,7 +636,7 @@ export default (props) => {
             </View>
           </View>
         </View>
-        {userType === 'distributor' && (
+        {userType === 'distributor' && user.workspaceRoles?.includes('adm') && (
           <View>
             <Text
               style={{
@@ -648,8 +721,21 @@ export default (props) => {
                     [DocumentSubType.DRUG_LICENSE]: value,
                   })
                 }
+                edit={user.workspaceRoles?.includes('adm')
+                ? true
+                : false}
                 docType={'drug_license.pdf'}
                 input={true}
+                onDelete={() => {
+                  setWarningMessage('Are you sure, want to remove DL document');
+                  onDelete(
+                    DocumentSubType.DRUG_LICENSE,
+                    `${DocumentSubType.DRUG_LICENSE}-${workspaceId}`,
+                  )
+                  setSelectedDoc(DocumentSubType.DRUG_LICENSE)
+                  setOpenWarningModal(true)
+                 }}
+              
                 onDownload={() =>
                   onDownload(DocumentSubType.DRUG_LICENSE, dlDocument)
                 }
@@ -778,6 +864,16 @@ export default (props) => {
         </View>
         {renderButton()}
       </ScrollView>
+      <WarningModal
+        open={openWarningModal}
+        warningText={''}
+        warningMessage={renderWarningMessage}
+        buttonText={'Remove'}
+        onClose={() => setOpenWarningModal(false)}
+        deleteHandler={() => {
+          handleDeleteDocument()
+        }}
+      />
     </LinearGradientCard>
   );
 };

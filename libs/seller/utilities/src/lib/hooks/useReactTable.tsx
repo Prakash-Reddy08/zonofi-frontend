@@ -42,7 +42,8 @@ export const useReactTableCell = (
   handleNavigate?: any,
   checkboxData?: { checkboxIcon: string; handleCheckboxClick: () => void },
   headerIcon?: any,
-  SVGS?: any
+  SVGS?: any,
+  disableCheckbox?: boolean,
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -181,6 +182,7 @@ export const useReactTableCell = (
               onPress={() => {
                 handleCheckboxClick && handleCheckboxClick();
               }}
+              disabled={disableCheckbox}
               style={{
                 paddingRight: 20,
                 paddingLeft: 5,

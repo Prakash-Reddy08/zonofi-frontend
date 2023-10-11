@@ -67,6 +67,7 @@ const WorkspaceList = () => {
               dispatch(clearSession());
               dispatch(removeEvents());
             }}
+            disabled={workspaces.length < 2}
           >
             <CustomAvatar
               style={{
