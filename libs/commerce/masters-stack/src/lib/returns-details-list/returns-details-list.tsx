@@ -97,9 +97,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             ? [item?.selectedBatch?.batchCode]
             : [
                 item?.selectedBatch?.batchCode,
-                item?.selectedBatch?.id !== ''
-                  ? getLineStatus(item?.status || '')
-                  : '',
+                getLineStatus(item?.status || ''),
               ],
         title: [
           item?.productVariant?.name ?? '-',
