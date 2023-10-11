@@ -13,8 +13,6 @@ import {
   useAppSelector,
   useLogoutMutation,
   useLazyGetHierarchyListQuery,
-  useLazyGetUserQuery,
-  getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted, useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { ThemeContext, colors, ALL_ROUTES } from '@zonofi/shared';
@@ -33,7 +31,6 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
   const { fonts, fontSize } = theme1;
   const navigate = useNavigate();
   const user = useAppSelector(getUserData);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const userRole = user?.role;
 
   const userfirstName = user?.firstName;

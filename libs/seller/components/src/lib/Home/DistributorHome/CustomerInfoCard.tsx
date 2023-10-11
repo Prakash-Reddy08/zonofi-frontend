@@ -1,10 +1,9 @@
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import {
   getLoginTime,
   getUserData,
   useAppSelector,
-  useLazyGetUserQuery,
 } from '@zonofi/seller-rtk-store';
 import { Avatar, ThemeContext, colors } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
