@@ -52,8 +52,6 @@ module.exports = new Promise((resolve) => {
           ['transform-remove-console'],
         ];
 
-        babelPlugins.push(['transform-remove-console']);
-
         config.optimization.minimizer = [
           new TerserPlugin({
             terserOptions: {
