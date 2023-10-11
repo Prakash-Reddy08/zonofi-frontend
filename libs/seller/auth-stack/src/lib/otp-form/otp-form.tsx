@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
     borderColor: colors.lavenderGray.color,
     fontSize: 28,
     lineHeight: 68,
-    ...fontConfig.default.barlowSemiBold,
+    ...fontConfig.default.segoeBold,
   },
   focusCell: {
     borderColor: colors.indigo.color,

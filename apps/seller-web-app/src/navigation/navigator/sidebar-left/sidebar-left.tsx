@@ -107,8 +107,8 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
     const sideBarList = sideBarLeft(loggedInUser, tourRefs);
 
     const handleSideBarEntityClick = (prop) => {
-      if ( !prop.disable && prop?.dynamicPath) {
-        navigate(prop.dynamicPath(selectedPrincipalName))
+      if (!prop.disable && prop?.dynamicPath) {
+        navigate(prop.dynamicPath(selectedPrincipalName));
       } else if (!prop.disable) {
         navigate(prop.path);
       }
@@ -153,7 +153,8 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       if (displayText === '' && location.pathname?.includes('home')) {
         isHighlighted = true;
       }
-      const isHome = path?.includes('home') && displayText !== 'Principals' && isHighlighted;
+      const isHome =
+        path?.includes('home') && displayText !== 'Principals' && isHighlighted;
 
       return (
         <View
@@ -210,7 +211,7 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
                   style={{
                     marginTop: displayText === '' ? 8 : 0,
                     marginBottom: displayText === '' ? 3 : 0,
-                   }}
+                  }}
                 >
                   <Image
                     source={{

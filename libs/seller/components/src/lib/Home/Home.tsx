@@ -109,16 +109,6 @@ const Home = () => {
   const tour4 = useRef(null);
   const tour5 = useRef(null);
 
-  useEffect(() => {
-    if (!response?.isUninitialized) {
-      if (response?.isSuccess) {
-        !_.isEmpty(linkedWorkSpaces) &&
-          !response?.data?.id &&
-          !response?.isError
-      }
-    }
-  }, [response, linkedWorkSpaces]);
-
   const [tourSteps, setTourSteps] = useState<Step[]>();
 
   useEffect(() => {

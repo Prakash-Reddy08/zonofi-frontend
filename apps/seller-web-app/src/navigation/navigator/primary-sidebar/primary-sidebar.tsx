@@ -5,6 +5,7 @@ import {
   DtTourSidebarLeftRefs,
   DtTourSidebarRightRefs,
 } from '../base-layout/base-layout-new';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;
@@ -15,10 +16,14 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   leftSidebarTourRefs,
   rightSidebarTourRefs,
 }) => {
+  const loggedInUserType = useGetLoggedInUserType();
   return (
     <>
       <SideBarLeft tourRefs={leftSidebarTourRefs} />
-      <SidebarRight tourRefs={rightSidebarTourRefs} />
+
+      {loggedInUserType !== 'support' && (
+        <SidebarRight tourRefs={rightSidebarTourRefs} />
+      )}
     </>
   );
 };

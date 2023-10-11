@@ -29,6 +29,7 @@ const sidebarKeyDisplayTextMap = {
   sales: 'Sales Account',
   settings: 'Platform Settings',
   reports: 'Reports',
+  customers: 'Support User',
 };
 
 const renderHeaderTitle = (
@@ -94,8 +95,14 @@ export const AppHeader = ({ selectedSidebarKey }) => {
   const renderHeaderRight = () => {
     return (
       <View style={[styles.flexRow, styles.gap10, { alignItems: 'center' }]}>
-        <HelpMenu />
-        <FeedsButton />
+        {loggedInUserType !== 'support' && (
+          <>
+            {' '}
+            <HelpMenu />
+            <FeedsButton />
+          </>
+        )}
+
         <LogoutMenu />
       </View>
     );

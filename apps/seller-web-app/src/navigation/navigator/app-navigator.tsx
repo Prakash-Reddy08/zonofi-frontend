@@ -15,6 +15,8 @@ import {
   ChequeBookPartyListLayout,
   ClaimsAppWebView,
   LoginLayout,
+  SupportWebApp,
+  SuperAdminWebApp,
 } from '../../screens';
 import {
   dispatch,
@@ -41,6 +43,7 @@ import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
+  loggedInUserType,
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
@@ -61,6 +64,16 @@ const AppNavigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
+    loggedInUserType,
+    location
+  );
+
+  const shouldSupportAppBeRendered = determineShouldSupportAppBeRendered(
+    loggedInUserType,
+    location
+  );
+
+  const shouldSuperAdminAppBeRendered = determineShouldSuperAdminAppBeRendered(
     loggedInUserType,
     location
   );
@@ -179,6 +192,10 @@ const AppNavigator: React.FC = () => {
         />
       ) : shouldCommunicationAppBeRendered ? (
         <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+      ) : shouldSupportAppBeRendered ? (
+        <BaseLayout header={true} component={<SupportWebApp />} />
+      ) : shouldSuperAdminAppBeRendered ? (
+        <BaseLayout header={false} component={<SuperAdminWebApp />} />
       ) : (
         <Routes>
           {connectedPOD.pod === 'pharmConnect' ? (
@@ -359,6 +376,40 @@ function determineShouldSettingsHeaderBeRendered(location, loggedInUserType) {
     matching = true;
   }
   return matching;
+}
+
+function determineShouldSupportAppBeRendered(
+  loggedInUserType: loggedInUserType,
+  location
+) {
+  if (
+    loggedInUserType === 'support' &&
+    location.pathname !== ALL_ROUTES.LOGIN.path &&
+    location.pathname !== ALL_ROUTES.OTP.path
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function determineShouldSuperAdminAppBeRendered(
+  loggedInUserType: loggedInUserType,
+  location
+) {
+  console.log(
+    loggedInUserType,
+    location,
+    ALL_ROUTES.LOGIN.path,
+    'locationlocationlocation'
+  );
+  if (
+    loggedInUserType === 'super-admin' &&
+    location.pathname !== ALL_ROUTES.LOGIN.path &&
+    location.pathname !== ALL_ROUTES.OTP.path
+  ) {
+    return true;
+  }
+  return false;
 }
 
 export default AppNavigator;

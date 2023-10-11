@@ -51,7 +51,7 @@ export function AvatarName(props: AvatarNameProps) {
               fontSize: 16,
               width: '12rem',
               whiteSpace: 'nowrap',
-              textDecoration: 'underline',
+              // textDecoration: 'underline',
               color: theme.table.underline,
               ...(props.textStyle ? props.textStyle : {}),
             }}

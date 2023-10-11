@@ -16,10 +16,14 @@ import {
 } from 'react-native-responsive-screen';
 import { dummyData } from './../../support-customers-stack/support-customers-list/dummyData';
 import { default as profilePic } from './../../support-customers-stack/support-customers-list/company-images/1.png';
+import { WorkspaceRoleEntry } from '@zonofi/seller-rtk-store';
 
-type Props = { onConfirm: () => void };
+type Props = { onConfirm: () => void; selectedUserData: WorkspaceRoleEntry };
 
-export const LoginOnBehalfContent: React.FC<Props> = ({ onConfirm }) => {
+export const LoginOnBehalfContent: React.FC<Props> = ({
+  onConfirm,
+  selectedUserData,
+}) => {
   const { theme } = useContext(ThemeContext);
   return (
     <View style={styles.outerContainer}>
@@ -44,7 +48,7 @@ export const LoginOnBehalfContent: React.FC<Props> = ({ onConfirm }) => {
           >
             <span style={{ textDecoration: 'none', marginRight: 12 }}>
               <Avatar
-                title={dummyData[1].companyName}
+                title={selectedUserData?.workspace?.spaceName}
                 cfa={true}
                 profileUrl={profilePic}
                 size={48}
@@ -66,7 +70,7 @@ export const LoginOnBehalfContent: React.FC<Props> = ({ onConfirm }) => {
                   color: theme.table.underline,
                 }}
               >
-                {dummyData[1].companyName}
+                {selectedUserData?.workspace?.spaceName}
               </span>
             </div>
           </div>

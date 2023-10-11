@@ -145,6 +145,7 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
         }
         modalOpen={modalOpen}
         setModalOpen={setModalOpen}
+        selectedUserData={selectedUserData}
       />
     </>
   );

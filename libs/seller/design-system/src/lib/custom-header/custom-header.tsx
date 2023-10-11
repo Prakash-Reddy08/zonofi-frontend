@@ -133,7 +133,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 styles.subHeading,
                 {
                   color: theme.text.primary,
-                  fontSize: 16,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  fontSize: 14,
                 },
               ]}
             >
