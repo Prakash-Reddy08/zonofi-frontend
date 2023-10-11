@@ -7,7 +7,6 @@
     "build": {
       "executor": "@nrwl/webpack:webpack",
       "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
       "options": {
         "compiler": "babel",
         "outputPath": "dist/apps/commerce-web-app",
@@ -19,22 +18,9 @@
         "assets": [
           "apps/commerce-web-app/src/favicon.ico",
           "apps/commerce-web-app/src/assets"
-        ],
-        "styles": [],
-        "scripts": [],
-        "webpackConfig": "apps/commerce-web-app/webpack.js"
+        ]
       },
       "configurations": {
-        "development": {
-          "extractLicenses": false,
-          "optimization": {
-            "scripts": false,
-            "styles": false
-          },
-          "sourceMap": true,
-          "vendorChunk": true,
-          "outputHashing": "none"
-        },
         "production": {
           "fileReplacements": [
             {
@@ -42,33 +28,37 @@
               "with": "apps/commerce-web-app/src/environments/environment.prod.ts"
             }
           ],
-          "optimization": {
-            "scripts": false,
-            "styles": false
-          },
+          "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
           "extractLicenses": true,
-          "vendorChunk": false
+          "vendorChunk": false,
+          "webpackConfig": "apps/commerce-web-app/webpack.config.prod.js"
+        },
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true,
+          "outputHashing": "none",
+          "webpackConfig": "apps/commerce-web-app/webpack.config.dev.js"
         }
       }
     },
     "serve": {
       "executor": "@nrwl/react:module-federation-dev-server",
-      "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce-web-app:build",
         "hmr": false,
-        "host": "https://d1ikh6xygnjws8.cloudfront.net",
-        "port": 443
+        "port": 4203
       },
       "configurations": {
-        "development": {
-          "buildTarget": "commerce-web-app:build:development"
-        },
         "production": {
           "buildTarget": "commerce-web-app:build:production"
+        },
+        "development": {
+          "buildTarget": "commerce-web-app:build:development"
         }
       }
     },
@@ -89,11 +79,9 @@
     },
     "serve-static": {
       "executor": "@nrwl/web:file-server",
-      "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "host": "https://d1ikh6xygnjws8.cloudfront.net",
-        "port": 443
+        "port": 4203
       },
       "configurations": {
         "development": {
