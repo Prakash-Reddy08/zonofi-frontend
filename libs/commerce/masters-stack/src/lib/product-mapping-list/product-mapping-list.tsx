@@ -30,6 +30,7 @@ import {
   useAppSelector,
   useCreateTicketForUnmappedMutation,
   useUpdateActiveOrderItemMutation,
+  useDeletePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import { CustomHeader } from '@zonofi/seller-design-system';
@@ -69,13 +70,15 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
-  
+
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('pts');
 
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
   const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
+
+  const [deleteProducts, deleteProductsResponse] = useDeletePoFileMutation();
 
   const [selectedIds, setSelectedIds] = useState<UploadOrderFileResponse[]>([]);
   const [selectedRows, setSelectedRows] = useState<UploadOrderFileResponse[]>(
@@ -124,7 +127,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     return list.map((item: MappingData) => {
       return {
         skuCode: {
-          title: item?.principalErpSku && item?.isMapped ? item?.principalErpSku : "",
+          title:
+            item?.principalErpSku && item?.isMapped
+              ? item?.principalErpSku
+              : '',
           image: (
             <TouchableOpacity
               disabled={!item?.isMapped || !item?.unitQuantity}
@@ -158,16 +164,25 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           ),
           isHyperLink: true,
         },
-        productTitle: item.principalProductName && item.isMapped ? item?.principalProductName : '-',
-        dtProductTitle: item?.distributorProductName ? item?.distributorProductName : "-",
+        productTitle:
+          item.principalProductName && item.isMapped
+            ? item?.principalProductName
+            : '-',
+        dtProductTitle: item?.distributorProductName
+          ? item?.distributorProductName
+          : '-',
         pts: item?.isMapped
-        ? item?.pts !== 0
-          ? `\u20B9 ${item?.pts}`
-          : '-'
-        : '-',
-        currentStock: item?.isMapped ? (item?.currentStock !== 0 ? item?.currentStock : '-') : '-',
-        orderedQty: item.unitQuantity ? item.unitQuantity : "-",
-        packSize: item?.packing ? item?.packing : "-",
+          ? item?.pts !== 0
+            ? `\u20B9 ${item?.pts}`
+            : '-'
+          : '-',
+        currentStock: item?.isMapped
+          ? item?.currentStock !== 0
+            ? item?.currentStock
+            : '-'
+          : '-',
+        orderedQty: item.unitQuantity ? item.unitQuantity : '-',
+        packSize: item?.packing ? item?.packing : '-',
         status: renderCellData(item),
       };
     });
@@ -213,6 +228,24 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
   }, [addToCartAPIResponse]);
 
+  const handleDeleteProducts = () => {
+    const poFileLineIds: any = [];
+    checkedProducts?.forEach((element: MappingData) => {
+      if (element?.isMapped && element?.unitQuantity !== 0) {
+        poFileLineIds.push(element?.id);
+      }
+    });
+    if (data?.length !== 0) {
+      deleteProducts({
+        workspaceId: selectedPrincipal.sellerId,
+        customerId: selectedPrincipal?.inviteId || selectedCustomer.id,
+        //@ts-ignore
+        poFileId: data[0]?.poFileId,
+        poFileLineIds: poFileLineIds,
+      });
+    }
+  };
+
   const addToCartButton = (checkUnmapped: boolean) => {
     if (checkUnmapped && unMappedCount > 0 && !ticketCreated) {
       setProceedToCartWarningModal(!proceedToCartWarningModal);
@@ -232,7 +265,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   const addItemsToCart = () => {
-    const lines: any = [];  
+    const lines: any = [];
     checkedProducts?.forEach((element: any) => {
       if (element?.isMapped && element?.unitQuantity !== 0) {
         lines.push({
@@ -279,6 +312,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           minQty: selectedProduct?.minOrderQty ?? 0,
           currentStock: selectedProduct?.stock ?? 'NA',
           unitQuantity: quantity,
+          packSize: selectedProduct?.packSize.toString() ?? '',
         };
       } else {
         return x;
@@ -680,8 +714,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   useEffect(() => {
-    setFilteredData(sorter(sortBy, sortDirection, filteredData))
-  }, [sortDirection, sortBy])
+    setFilteredData(sorter(sortBy, sortDirection, filteredData));
+  }, [sortDirection, sortBy]);
 
   const columnsSet = useReactTableCell(
     columnConfig,
@@ -857,7 +891,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         }}
       />
       <View style={[styles.buttons]}>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           style={[
             styles.ticketButton,
             {
@@ -886,7 +920,26 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               ? 'Please wait...'
               : 'Create Ticket for Unmapped Products'}
           </Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
+
+        <Button
+          variant="plain"
+          text={'Delete Selected Products'}
+          outerStyle={[
+            styles.ticketButton,
+            { opacity: !checkedProducts.length ? 0.5 : 1 },
+          ]}
+          textStyle={[
+            {
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              color: colors.white.color,
+            },
+          ]}
+          plainColor={theme.status.danger}
+          onPress={handleDeleteProducts}
+          isLoading={false}
+          disabled={!checkedProducts.length}
+        />
         <Button
           variant={'gradient'}
           disabled={!checkedProducts.length}
@@ -901,7 +954,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               color: colors.white.color,
             },
           ]}
-          outerStyle={{...styles.addToCartOuterStyle, opacity: !checkedProducts.length ? 0.5 : 1}}
+          outerStyle={{
+            ...styles.addToCartOuterStyle,
+            opacity: !checkedProducts.length ? 0.5 : 1,
+          }}
         />
       </View>
     </>
@@ -927,9 +983,9 @@ const styles = StyleSheet.create({
   ticketButton: {
     width: '25%',
     marginRight: '1%',
-    paddingVertical: '1%',
-    border: '1px solid #5281B0',
-    borderRadius: 10,
+    // paddingVertical: '1%',
+    // border: '1px solid #5281B0',
+    // borderRadius: 10,
   },
   ticketButtonText: {
     color: '#5281B0',

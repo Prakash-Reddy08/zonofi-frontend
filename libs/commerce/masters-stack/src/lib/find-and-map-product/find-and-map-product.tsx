@@ -212,29 +212,29 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
 
   return (
     <>
-      <TouchableOpacity
-        ref={ref}
-        style={styles.container}
-        onPress={() => {
-          onSelect && onSelect();
-          toggleSearch();
-        }}
-      >
+      <View ref={ref} style={styles.container}>
         {manualMappingResponse.isLoading && addToCartResponse.isLoading ? (
           <LoadingSpinner size={'small'} />
         ) : (
           <>
             <View>
-              <Text
-                style={{
-                  color: colors.steelBlue.color,
-                  fontSize: 14,
-                  ...theme.fontConfig.medium,
-                  textAlign: 'right',
+              <TouchableOpacity
+                onPress={() => {
+                  onSelect && onSelect();
+                  toggleSearch();
                 }}
               >
-                Find Product
-              </Text>
+                <Text
+                  style={{
+                    color: colors.steelBlue.color,
+                    fontSize: 14,
+                    ...theme.fontConfig.medium,
+                    textAlign: 'right',
+                  }}
+                >
+                  Find Product
+                </Text>
+              </TouchableOpacity>
               {mappingData?.mappingErrorMessage &&
               !_.isEmpty(mappingData?.mappingErrorMessage) ? (
                 <Text
@@ -261,7 +261,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
             />
           </>
         )}
-      </TouchableOpacity>
+      </View>
       <Modal
         show={open}
         onHide={() => setOpen(false)}
@@ -401,8 +401,7 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 5,
     paddingVertical: 7,
-    cursor: 'pointer',
-    alignItems: 'flex-start',
+    alignItems: 'baseline',
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },
