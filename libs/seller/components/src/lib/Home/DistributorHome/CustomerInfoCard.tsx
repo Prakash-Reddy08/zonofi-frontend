@@ -27,6 +27,7 @@ export const CustomerInfoCard: React.FC = () => {
   const navigate = useNavigate();
   const fontSize = useMemo(() => handleResize(), [window.innerWidth]);
   const lastLoginTime = moment(useAppSelector(getLoginTime));
+
   let formattedDatetime;
 
   if (moment().isSame(moment(lastLoginTime), 'day')) {
@@ -36,7 +37,6 @@ export const CustomerInfoCard: React.FC = () => {
   }
 
   
-
   return (
     <View
       style={[

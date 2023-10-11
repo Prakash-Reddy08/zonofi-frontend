@@ -192,6 +192,7 @@ const PrincipalSelectionDropDownButton = ({
               alignItems: 'center',
               paddingTop: 8,
               paddingBottom: 8,
+              paddingLeft: 9,
               display: 'flex',
               flexDirection: 'row',
               cursor: 'pointer',
@@ -205,7 +206,7 @@ const PrincipalSelectionDropDownButton = ({
               title={imageTitle(selectedLinkedWorkSpace?.customerName, 1)}
               isDark
             />
-            {/* <Icon type="antdesign" color={'#fff'} size={10} name="right" /> */}
+            <Icon type="antdesign" color={'#fff'} size={10} name="right" />
           </div>
           {/* )}
           </Hoverable> */}

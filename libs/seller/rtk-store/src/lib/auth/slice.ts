@@ -170,6 +170,12 @@ export const userSlice = createSlice({
         userSlice.caseReducers.updateUserPermissions(state, action);
       }
     );
+    builder.addMatcher(
+      userApi.endpoints.getUser.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.updateUser(state, action);
+      }
+    );
   },
 });
 
