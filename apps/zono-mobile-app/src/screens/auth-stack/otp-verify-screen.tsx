@@ -215,6 +215,8 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
           (x) => x.clientWorkspaceId === workspace.id
         );
         const isCfa = verifyUserResponse.data.inviteUserType === 'CFA';
+        const isPrincipal =
+          _.isEmpty(workspace) || (workspace.isSeller && !workspace.isBuyer);
 
         if (!_.isEmpty(linkedWorkSpaces)) {
           dispatch(
@@ -229,7 +231,19 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
             })
           );
         }
-        dispatch(authenticate());
+        // const route = {
+        //   errorState: {
+        //     errorString: 'Permission Denied',
+        //     disabled: false,
+        //   },
+        //   mobileNumber: verifyUserResponse.data.mobile.slice(3),
+        // }
+
+        if (isCfa || isPrincipal) {
+          navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
+        } else {
+          dispatch(authenticate());
+        }
       }
     }
   }, [workspaces]);
