@@ -31,7 +31,13 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
     return sub;
   };
   return (
-    <View style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.pH24]}>
+    <View
+      style={[
+        globalStyles.flexRowAlCenterJcFlexStart,
+        globalStyles.pH24,
+        styles.container,
+      ]}
+    >
       <View
         style={[globalStyles.p4, globalStyles.borderRd8, globalStyles.mR16]}
       >
@@ -84,4 +90,19 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
 
 const styles = StyleSheet.create({
   dot: { position: 'absolute', right: -6, top: -6 },
+  container: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 8,
+    shadowColor: 'rgba(0, 0, 0, 0.1)',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+      // height: 2,
+    },
+    shadowOpacity: 1,
+    shadowRadius: 10,
+    elevation: 5, // For Android shadow effect
+    marginHorizontal: 20,
+    paddingVertical: 12,
+  },
 });
