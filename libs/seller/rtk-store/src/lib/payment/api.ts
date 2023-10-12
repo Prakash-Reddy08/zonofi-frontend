@@ -266,7 +266,7 @@ export const paymentApi = Api.injectEndpoints({
         return {
           url: `${getConfigValue(
             'API_ENDPOINT_INTEGRATION'
-          )}api/reports/get-daily-transanctions-by-paymentmode-test`,
+          )}api/reports/get-daily-transanctions-by-paymentmode`,
           method: 'GET',
           params: params,
         };
@@ -280,7 +280,7 @@ export const paymentApi = Api.injectEndpoints({
         return {
           url: `${getConfigValue(
             'API_ENDPOINT_INTEGRATION'
-          )}api/reports/get-daily-transanctions-by-customer-test`,
+          )}api/reports/get-daily-transanctions-by-customer`,
           method: 'GET',
           params: params,
         };
