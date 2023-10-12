@@ -43,7 +43,7 @@ export const useReactTableCell = (
   checkboxData?: { checkboxIcon: string; handleCheckboxClick: () => void },
   headerIcon?: any,
   SVGS?: any,
-  disableCheckbox?: boolean,
+  disableCheckbox?: boolean
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -172,7 +172,7 @@ export const useReactTableCell = (
     });
 
     return (
-      <View style={headerStyles.standardHeaderStyle} nativeID="aalllaaa">
+      <View style={headerStyles.standardHeaderStyle}>
         <Text
           style={headerStyles.standardHeaderTextStyle}
           nativeID="generic-table-header-text"
