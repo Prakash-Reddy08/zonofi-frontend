@@ -68,7 +68,7 @@ export default (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [modal, setModal] = useState<boolean>(false);
-  const user = useAppSelector(getUserData)
+  const user = useAppSelector(getUserData);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
 
@@ -120,7 +120,7 @@ export default (props) => {
     [DocumentSubType.DRUG_LICENSE]: false,
     [DocumentSubType.GST]: false,
   });
-  const [selectedDoc, setSelectedDoc] = useState<DocumentSubType>()
+  const [selectedDoc, setSelectedDoc] = useState<DocumentSubType>();
   const workspaceData = useAppSelector(getWorkspace);
 
   const renderWarningMessage = (
@@ -129,6 +129,13 @@ export default (props) => {
     </Text>
   );
 
+  const placeHolderColor = user?.workspaceRoles?.includes('adm')
+    ? theme.input.placeHolder
+    : '#BFC0C2';
+  const textColor = user?.workspaceRoles?.includes('adm')
+    ? theme.text.primary
+    : '#BFC0C2';
+  const isDisabled = !user?.workspaceRoles?.includes('adm');
 
   useEffect(() => {
     const payload = {
@@ -193,10 +200,7 @@ export default (props) => {
     return response.presignedUrl;
   };
 
-  const onDelete = async (
-    type: DocumentSubType,
-    entityId: string,
-  ) => {
+  const onDelete = async (type: DocumentSubType, entityId: string) => {
     deleteDocument({
       documentType: 'customer',
       entityId,
@@ -204,39 +208,36 @@ export default (props) => {
       sequenceNo: '1',
       workspaceId,
     });
-  }
+  };
 
   const handleDeleteDocument = () => {
     if (deleteDocumentResponse?.data?.length > 0) {
       deleteDocumentResponse?.data?.forEach(async (x) => {
         try {
-         const res = await RemoveFromS3(x?.url);
-         setTimeout(() => {
-          if (res) {
-            if (selectedDoc === DocumentSubType.DRUG_LICENSE) {
-              setFileUploaded({
-                ...fileUploaded,
-                [DocumentSubType.DRUG_LICENSE]: false,
-              })
-            } else if (selectedDoc === DocumentSubType.GST) {
-              setFileUploaded({
-                ...fileUploaded,
-                [DocumentSubType.GST]: false,
-              })
+          const res = await RemoveFromS3(x?.url);
+          setTimeout(() => {
+            if (res) {
+              if (selectedDoc === DocumentSubType.DRUG_LICENSE) {
+                setFileUploaded({
+                  ...fileUploaded,
+                  [DocumentSubType.DRUG_LICENSE]: false,
+                });
+              } else if (selectedDoc === DocumentSubType.GST) {
+                setFileUploaded({
+                  ...fileUploaded,
+                  [DocumentSubType.GST]: false,
+                });
+              }
             }
-           }
-         },1000)
+          }, 1000);
         } catch (e) {
-          setImages([])
-          console.log('error', e)
+          setImages([]);
+          console.log('error', e);
         }
-        
       });
     }
     setOpenWarningModal(false);
   };
-
-
 
   const onDownload = async (type: DocumentSubType, getDocument) => {
     const response = await getDocument({
@@ -385,17 +386,18 @@ export default (props) => {
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
-                { color: theme.input.placeHolder },
+                { color: placeHolderColor },
               ]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
-                { color: theme.text.primary },
+                { color: textColor },
               ]}
               title="GST Number"
               value={gst}
+              disabled={isDisabled}
               onChangeText={(v) => onChangeText(v, setGst)}
             />
 
@@ -408,16 +410,17 @@ export default (props) => {
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
-                { color: theme.input.placeHolder },
+                { color: placeHolderColor },
               ]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
-                { color: theme.text.primary },
+                { color: textColor },
               ]}
               title="Firm Email Id"
+              disabled={isDisabled}
               value={firmEmail}
               onChangeText={(v) => onChangeText(v, setFirmEmail)}
             />
@@ -431,16 +434,17 @@ export default (props) => {
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
-                { color: theme.input.placeHolder },
+                { color: placeHolderColor },
               ]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
-                { color: theme.text.primary },
+                { color: textColor },
               ]}
               title="Firm Name"
+              disabled={isDisabled}
               value={name}
               onChangeText={(v) => onChangeText(v, setName)}
             />
@@ -454,56 +458,55 @@ export default (props) => {
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
-                { color: theme.input.placeHolder },
+                { color: placeHolderColor },
               ]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
-                { color: theme.text.primary },
+                { color: textColor },
               ]}
               title="Short Name"
+              disabled={isDisabled}
               value={spaceName}
               onChangeText={(v) => onChangeText(v, setSpaceName)}
             />
             {user.workspaceRoles?.includes('adm') && (
-               <UploadOption
-               label={'GST Document'}
-               getPresignedUrl={(mimeType: string) =>
-                 onUpload(
-                   DocumentSubType.GST,
-                   `${DocumentSubType.GST}-${workspaceId}`,
-                   mimeType
-                 )
-               }
-               
-               docIcon={Z_SVGS.Document}
-               isFileUploded={fileUploaded.gst}
-               checkUpload={(value) =>
-                 setFileUploaded({
-                   ...fileUploaded,
-                   [DocumentSubType.GST]: value,
-                 })
-               }
-               docType={'GST_doc.pdf'}
-               input={true}
-               edit={
-                 user.workspaceRoles?.includes('adm')
-                   ? true
-                   : false
-               }
-               onDelete={() => {
-                setWarningMessage('Are you sure, want to remove gst document');
-                onDelete(
-                  DocumentSubType.GST,
-                  `${DocumentSubType.GST}-${workspaceId}`,
-                )
-                setSelectedDoc(DocumentSubType.GST)
-                setOpenWarningModal(true)
-               }}
-               onDownload={() => onDownload(DocumentSubType.GST, gstDocument)}
-             />
+              <UploadOption
+                label={'GST Document'}
+                getPresignedUrl={(mimeType: string) =>
+                  onUpload(
+                    DocumentSubType.GST,
+                    `${DocumentSubType.GST}-${workspaceId}`,
+                    mimeType
+                  )
+                }
+                docIcon={Z_SVGS.Document}
+                isFileUploded={fileUploaded.gst}
+                checkUpload={(value) =>
+                  setFileUploaded({
+                    ...fileUploaded,
+                    [DocumentSubType.GST]: value,
+                  })
+                }
+                docType={'GST_doc.pdf'}
+                input={true}
+                customDownload
+                edit={user.workspaceRoles?.includes('adm') ? true : false}
+                onDelete={() => {
+                  setWarningMessage(
+                    'Are you sure, want to remove gst document'
+                  );
+                  onDelete(
+                    DocumentSubType.GST,
+                    `${DocumentSubType.GST}-${workspaceId}`
+                  );
+                  setSelectedDoc(DocumentSubType.GST);
+                  setOpenWarningModal(true);
+                }}
+                onDownload={() => onDownload(DocumentSubType.GST, gstDocument)}
+              />
             )}
           </View>
         </View>
@@ -528,17 +531,18 @@ export default (props) => {
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
-                { color: theme.input.placeHolder },
+                { color: placeHolderColor },
               ]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
-                { color: theme.text.primary },
+                { color: textColor },
               ]}
               title="Address*"
               value={apartment}
+              disabled={isDisabled}
               onChangeText={(v) => onChangeText(v, setApartment)}
             />
             <FloatingTextInput
@@ -551,17 +555,18 @@ export default (props) => {
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
-                { color: theme.input.placeHolder },
+                { color: placeHolderColor},
               ]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
-                { color: theme.text.primary },
+                { color: textColor },
               ]}
               title="Pincode*"
               value={postcode}
+              disabled={isDisabled}
               onChangeText={(v) => onChangeText(v, setPostCode)}
             />
             <FloatingTextInput
@@ -573,17 +578,18 @@ export default (props) => {
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
-                { color: theme.input.placeHolder },
+                { color: placeHolderColor },
               ]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
-                { color: theme.text.primary },
+                { color: textColor },
               ]}
               title="City*"
               value={city}
+              disabled={isDisabled}
               onChangeText={(v) => onChangeText(v, setCity)}
             />
 
@@ -600,9 +606,12 @@ export default (props) => {
                   styles.dropDownContainerStyles,
                   { width: 192.5 },
                 ]}
+                textStyles={{ color: textColor }}
+                labelStyles={{ color: placeHolderColor }}
                 setShowDropdown={setShowState}
                 selectedValue={state}
                 changeSelected={(v) => onChangeText(v, setState)}
+                disabled={isDisabled}
                 onOpen={() => {
                   setShowCurrency(false);
                   setShowHierarchy(false);
@@ -721,21 +730,19 @@ export default (props) => {
                     [DocumentSubType.DRUG_LICENSE]: value,
                   })
                 }
-                edit={user.workspaceRoles?.includes('adm')
-                ? true
-                : false}
+                customDownload
+                edit={user.workspaceRoles?.includes('adm') ? true : false}
                 docType={'drug_license.pdf'}
                 input={true}
                 onDelete={() => {
                   setWarningMessage('Are you sure, want to remove DL document');
                   onDelete(
                     DocumentSubType.DRUG_LICENSE,
-                    `${DocumentSubType.DRUG_LICENSE}-${workspaceId}`,
-                  )
-                  setSelectedDoc(DocumentSubType.DRUG_LICENSE)
-                  setOpenWarningModal(true)
-                 }}
-              
+                    `${DocumentSubType.DRUG_LICENSE}-${workspaceId}`
+                  );
+                  setSelectedDoc(DocumentSubType.DRUG_LICENSE);
+                  setOpenWarningModal(true);
+                }}
                 onDownload={() =>
                   onDownload(DocumentSubType.DRUG_LICENSE, dlDocument)
                 }
@@ -871,7 +878,7 @@ export default (props) => {
         buttonText={'Remove'}
         onClose={() => setOpenWarningModal(false)}
         deleteHandler={() => {
-          handleDeleteDocument()
+          handleDeleteDocument();
         }}
       />
     </LinearGradientCard>
