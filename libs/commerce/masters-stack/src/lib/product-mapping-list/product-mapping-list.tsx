@@ -717,6 +717,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     setFilteredData(sorter(sortBy, sortDirection, filteredData));
   }, [sortDirection, sortBy]);
 
+  const disableCheckbox =
+    filteredData?.filter((item) => item?.isMapped)?.length === 0;
+
   const columnsSet = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -724,7 +727,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     setSortDirection,
     SVGS.SortIcon,
     () => ({}),
-    checkboxData
+    checkboxData,
+    '',
+    '',
+    disableCheckbox
   );
 
   useEffect(() => {

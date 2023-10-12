@@ -13,6 +13,7 @@ import {
   Avatar,
   Button,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  CustomSvg,
   Theme,
   ThemeContext,
   colors,
@@ -26,6 +27,7 @@ import { IconType } from 'react-native-easy-icon/src/Icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
+import { SVGS } from '../../Assets';
 interface Props {
   principal: Principal;
   customerSummary: CustomerSummaryResponse;
@@ -72,6 +74,19 @@ const MiniCard: React.FC<MiniCard> = ({
     cursor: 'pointer',
   };
 
+  const getSVG = (name) => {
+     switch(name) {
+      case "Order Placed":
+        return SVGS.OrderPlaced
+      case "Credit Notes Issued":
+        return SVGS.CreditNote
+      case "Active Schemes":
+        return SVGS.Discount
+      default:
+        return ''
+     }
+  }
+
   return (
     <div
       key={key}
@@ -96,12 +111,12 @@ const MiniCard: React.FC<MiniCard> = ({
           {name}
         </Text>
       </View>
-      <Icon
-        type={'antdesign'}
-        name={'filetext1'}
-        color={isHovered ? '#F39C26' : colors.grey.color}
-        size={20}
-      />
+          <CustomSvg
+            svg={getSVG(name)}
+            colors={{
+              fill: isHovered ? '#F39C26' : colors.grey.color,
+            }}
+          />
     </div>
   );
 };
