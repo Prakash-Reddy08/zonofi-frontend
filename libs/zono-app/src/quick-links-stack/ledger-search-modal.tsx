@@ -11,7 +11,12 @@ import {
 import { Strings } from '../constants';
 import { LedgerView } from './ledger-view';
 
-interface LedgerSearchModalProps {}
+interface LedgerSearchModalProps {
+  dateRange: {
+    startDate: string;
+    endDate: string;
+  };
+}
 
 export const LedgerSearchModal: React.FC = forwardRef(
   (props: LedgerSearchModalProps, ref: Ref<BottomSheetModal>) => {
@@ -43,7 +48,7 @@ export const LedgerSearchModal: React.FC = forwardRef(
             placeholder={Strings.SEARCH_BY_DOC_NUMBER}
           />
         </View>
-        <LedgerView searchView={true} />
+        <LedgerView searchView={true} dateRange={props.dateRange} />
       </BottomSheetModal>
     );
   }

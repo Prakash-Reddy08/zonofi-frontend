@@ -24,14 +24,14 @@ import {
   useGetCustomerLedgerMutation,
 } from '@zonofi/seller-rtk-store';
 import { getSelectedFilterIds, usePagination } from '../helpers';
-import moment, { Moment } from 'moment';
+import moment from 'moment';
 import _ from 'lodash';
 
 interface LedgerViewProps {
   searchView?: boolean;
   dateRange: {
-    startDate: Moment;
-    endDate: Moment;
+    startDate: string;
+    endDate: string;
   };
 }
 

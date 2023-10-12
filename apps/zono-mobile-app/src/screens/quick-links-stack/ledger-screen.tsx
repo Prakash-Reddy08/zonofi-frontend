@@ -21,7 +21,7 @@ import {
   useLazyDownloadLedgerQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
-import moment, { Moment } from 'moment';
+import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DatePickerModal } from 'react-native-paper-dates';
@@ -37,11 +37,11 @@ export const LedgerScreen: React.FC<
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [dateRange, setDateRange] = useState<{
-    startDate: Moment;
-    endDate: Moment;
+    startDate: string;
+    endDate: string;
   }>({
-    startDate: moment().subtract(30, 'days'),
-    endDate: moment(),
+    startDate: moment().subtract(30, 'days').toString(),
+    endDate: moment().toString(),
   });
   const [openDateRange, setOpenDateRange] = useState(false);
 
@@ -229,7 +229,7 @@ export const LedgerScreen: React.FC<
         />
       </View>
       <LedgerView dateRange={dateRange} />
-      <LedgerSearchModal ref={searchRef} />
+      <LedgerSearchModal ref={searchRef} dateRange={dateRange} />
       <RNSmartFilter
         ref={filterRef}
         listInputItemOptions={[ListInputItemOptions.ledgerTransactionType]}
