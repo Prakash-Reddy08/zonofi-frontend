@@ -1,8 +1,4 @@
-import ReactNativeBlobUtil, {
-  ReactNativeBlobUtilFetchPolyfill,
-  ReactNativeBlobUtilFile,
-} from 'react-native-blob-util';
-import { TextDecoder } from 'util';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export const downloadCSVFile = async (filename: string, data: string) => {
   try {

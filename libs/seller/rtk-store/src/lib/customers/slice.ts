@@ -125,7 +125,6 @@ export const customersSlice = createSlice({
 
       //@ts-ignore
       state.outStandingCustomers = updatedCustomers;
-      console.log('outStandingCustomers', state.outStandingCustomers);
     },
     addRemindersData(state, action: PayloadAction<ReminderRecord[]>) {
       const data = action.payload;
@@ -330,8 +329,8 @@ export const customersSlice = createSlice({
       });
     },
     setDivisionSortDirection(state, action: PayloadAction<string>) {
-      state.divsionSortDirection = action.payload
-    }
+      state.divsionSortDirection = action.payload;
+    },
   },
 });
 
@@ -389,7 +388,7 @@ export const getOutStandingCustomers = createSelector(
   (state) => state.outStandingCustomers
 );
 
-export const getDivisionSortDirection =  createSelector(
+export const getDivisionSortDirection = createSelector(
   getCustomersSliceState,
   (state) => state.divsionSortDirection
 );

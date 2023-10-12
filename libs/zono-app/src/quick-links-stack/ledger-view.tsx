@@ -29,10 +29,15 @@ import _ from 'lodash';
 
 interface LedgerViewProps {
   searchView?: boolean;
+  dateRange: {
+    startDate: Moment;
+    endDate: Moment;
+  };
 }
 
 export const LedgerView: React.FC<LedgerViewProps> = ({
   searchView = false,
+  dateRange,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
@@ -58,13 +63,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     []
   );
 
-  const [dateRange, setDateRange] = useState<{
-    startDate: Moment;
-    endDate: Moment;
-  }>({
-    startDate: moment().subtract(30, 'days'),
-    endDate: moment(),
-  });
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
 
   useEffect(() => {
@@ -79,8 +77,8 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     fetch({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
       inviteId: selectedPrincipal?.inviteId,
-      startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
-      endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+      startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+      endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
       filter:
         searchKey === '' && transactionTypeFilter.length > 0
           ? JSON.stringify({

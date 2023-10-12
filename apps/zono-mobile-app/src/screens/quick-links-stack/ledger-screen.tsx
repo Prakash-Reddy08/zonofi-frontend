@@ -24,6 +24,7 @@ import React, { useEffect, useState } from 'react';
 import moment, { Moment } from 'moment';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { DatePickerModal } from 'react-native-paper-dates';
 
 const ICON_SIZE = 22;
 
@@ -42,6 +43,7 @@ export const LedgerScreen: React.FC<
     startDate: moment().subtract(30, 'days'),
     endDate: moment(),
   });
+  const [openDateRange, setOpenDateRange] = useState(true);
 
   const searchRef = React.useRef<BottomSheetModal>(null);
   const filterRef = React.useRef<BottomSheetModal>(null);
@@ -61,6 +63,18 @@ export const LedgerScreen: React.FC<
   const hideDownloadModal = React.useCallback(() => {
     downloadRef.current?.close();
   }, []);
+
+  const onDismiss = React.useCallback(() => {
+    setOpenDateRange(false);
+  }, [setOpenDateRange]);
+
+  const onConfirm = React.useCallback(
+    ({ startDate, endDate }) => {
+      setOpenDateRange(false);
+      setDateRange({ startDate: startDate, endDate: endDate });
+    },
+    [setOpenDateRange, setDateRange]
+  );
 
   const transactionTypeFilter = getSelectedFilterIds(
     appliedFilters,
@@ -195,7 +209,7 @@ export const LedgerScreen: React.FC<
             ).format('D MMM')}`
           )}
         </Text>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => setOpenDateRange(true)}>
           <Text
             style={[
               globalStyles.poppinSemiBold14,
@@ -214,7 +228,7 @@ export const LedgerScreen: React.FC<
           isLoading={summaryResponse?.isLoading}
         />
       </View>
-      <LedgerView />
+      <LedgerView dateRange={dateRange} />
       <LedgerSearchModal ref={searchRef} />
       <RNSmartFilter
         ref={filterRef}
@@ -225,6 +239,16 @@ export const LedgerScreen: React.FC<
         onClose={hideDownloadModal}
         onDownload={onDownload}
         isLoading={downloadResponse?.isLoading}
+      />
+      <DatePickerModal
+        locale="en"
+        mode="range"
+        visible={openDateRange}
+        onDismiss={onDismiss}
+        startDate={moment(dateRange.startDate).toDate()}
+        endDate={moment(dateRange.endDate).toDate()}
+        onConfirm={onConfirm}
+        saveLabel="save"
       />
     </SafeAreaView>
   );
