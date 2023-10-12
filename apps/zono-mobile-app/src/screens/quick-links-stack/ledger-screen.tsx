@@ -43,7 +43,7 @@ export const LedgerScreen: React.FC<
     startDate: moment().subtract(30, 'days'),
     endDate: moment(),
   });
-  const [openDateRange, setOpenDateRange] = useState(true);
+  const [openDateRange, setOpenDateRange] = useState(false);
 
   const searchRef = React.useRef<BottomSheetModal>(null);
   const filterRef = React.useRef<BottomSheetModal>(null);
