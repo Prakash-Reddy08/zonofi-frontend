@@ -228,25 +228,24 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
               spaceName: linkedWorkSpaces[0].spaceName,
               workspaceId: linkedWorkSpaces[0].clientWorkspaceId,
               referenceNumber: 0,
+              profilePic: linkedWorkSpaces[0].profilePic,
             })
           );
         }
-        // const route = {
-        //   errorState: {
-        //     errorString: 'Permission Denied',
-        //     disabled: false,
-        //   },
-        //   mobileNumber: verifyUserResponse.data.mobile.slice(3),
-        // }
 
         if (isCfa || isPrincipal) {
-          navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
+          navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
+            errorState: {
+              errorString: 'Permission Restricted!',
+            },
+          });
         } else {
           dispatch(authenticate());
         }
       }
     }
   }, [workspaces]);
+
   return (
     <View
       style={[
@@ -324,7 +323,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text
               style={[
-                globalStyles.poppinRegular12,
+                globalStyles.poppinRegular10,
                 { color: colors['lightTheme'].grey },
               ]}
             >
@@ -457,8 +456,13 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
         </LinearGradient>
       </TouchableOpacity>
       <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
-        <Text style={[globalStyles.poppinBold10, globalStyles.mR6]}>
-          {Strings.POWERED_BY}
+        <Text
+          style={[
+            globalStyles.poppinRegular10,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {Strings.POWERED_BY}{' '}
         </Text>
         <SVGS.PharmarackHorizontal height={80} width={80} />
       </View>

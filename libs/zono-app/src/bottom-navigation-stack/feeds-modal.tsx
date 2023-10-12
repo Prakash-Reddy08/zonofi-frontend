@@ -78,6 +78,7 @@ export const FeedsModal = forwardRef(
                   type="antdesign"
                   color={colors['lightTheme'].grey}
                   size={CLOSE_ICON_SIZE}
+                  style={globalStyles.mB4}
                 />
               </TouchableOpacity>
             </View>

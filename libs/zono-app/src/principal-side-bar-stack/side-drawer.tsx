@@ -90,6 +90,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
                     principalWorkspaceId: workspace?.principalWorkspaceId,
                     spaceName: workspace?.spaceName,
                     workspaceId: workspace?.clientWorkspaceId,
+                    profilePic: workspace?.profilePic
                   })
                 );
               }

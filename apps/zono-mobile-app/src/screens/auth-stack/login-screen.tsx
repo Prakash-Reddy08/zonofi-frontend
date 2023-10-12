@@ -27,8 +27,18 @@ import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
 
+interface ErrorState {
+  errorString: string;
+  disabled?: boolean;
+  locked?: {
+    timeLeft: number;
+    uom: string;
+  }
+}
+
 const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
+
 const errorInitialState = {
   errorString: '',
   disabled: false,
@@ -36,12 +46,12 @@ const errorInitialState = {
 };
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
+  route,
 }) => {
   const [inputIsMobileNumber, setInputIsMobileNumber] = React.useState(false);
-  const [error, setError] = React.useState(errorInitialState);
+  const [error, setError] = React.useState<ErrorState>(errorInitialState);
   const [isValid, setIsValid] = React.useState(false);
   const [post, response] = useSendOTPMutation();
-
   const inputRef = React.useRef<AnimatedTextInputRef>();
 
   const internetState: NetInfoState = useNetInfo();
@@ -96,6 +106,12 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       });
     }
   }, [internetState]);
+
+  React.useEffect(() => {
+    if (route.params?.errorState) {
+      setError(route.params?.errorState);
+    }
+  }, [route.params?.errorState]);
 
   const onSubmit = () => {
     if (inputRef.current.getTextValue()) {
@@ -230,7 +246,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
 
       <View>
         {error.errorString &&
-          (error.locked.timeLeft ? (
+          (error.locked?.timeLeft ? (
             <OtpLockMessage
               timeLeft={error.locked.timeLeft}
               uom={response.data?.uom}
@@ -273,12 +289,11 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
         <Text
           style={[
-            globalStyles.poppinBold10,
-            globalStyles.mR6,
+            globalStyles.poppinRegular10,
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.POWERED_BY}
+          {Strings.POWERED_BY}{' '}
         </Text>
         <SVGS.PharmarackHorizontal height={80} width={80} />
       </View>

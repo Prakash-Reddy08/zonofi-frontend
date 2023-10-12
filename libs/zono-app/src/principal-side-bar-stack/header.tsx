@@ -50,7 +50,10 @@ export const PrincipalSideBarStackHeader: React.FC<
         style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}
         onPress={openDrawer}
       >
-        <Avatar title={selectedPrincipalAccount.spaceName} />
+        <Avatar
+          profileUrl={selectedPrincipalAccount.profilePic}
+          title={selectedPrincipalAccount.spaceName}
+        />
         <View style={[globalStyles.flexColumn]}>
           <Text
             style={[
