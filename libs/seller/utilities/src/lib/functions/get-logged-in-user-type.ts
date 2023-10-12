@@ -5,14 +5,15 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-
-export type loggedInUserType = 'principal' | 'distributor' | 'cfa';
+import { loggedInUserType } from '../types';
 
 export const useGetLoggedInUserType = (): loggedInUserType => {
   const userData = useAppSelector(getUserData);
   const workspaceData = useAppSelector(getWorkspace);
-  // console.log(workspaceData, userData, 'logged in user type');
-
+  // return 'super-admin';
+  if (!workspaceData.id && userData.role === 'support') {
+    return 'support';
+  }
   if (userData.inviteUserType === 'CFA') {
     return 'cfa';
   }

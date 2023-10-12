@@ -20,7 +20,7 @@ export const TexWithImage: React.FC<TexWithImageProps> = ({
   const { theme } = currentTheme;
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
       <Text
         onPress={() => navigate && navigate()}
         style={{

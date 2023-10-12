@@ -1,5 +1,13 @@
 import _ from 'lodash';
 
+export const SUPPORT_USER_ROUTES: any = {
+  CUSTOMERS_LIST: '/support/customers',
+};
+
+export const SUPER_ADMIN_ROUTES: any = {
+  ROLES_LIST: '/admin/roles',
+};
+
 export type allRoutesType = {
   [key: string]: { path: string; permissions: Array<permissions> };
 };
@@ -60,9 +68,13 @@ export type permissions =
   | '';
 
 export const ALL_ROUTES: any = {
+  HOME_PAGE: { path: '/admin/home', permissions: [] },
+  SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
+  SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
+  SUPPORT_REPORTS_LIST: { path: '/support/reports', permissions: [] },
+
   LOGIN: { path: '/login' }, // Onboarding Route
   OTP: { path: '/otp' }, // Onboarding Route
-  HOME_PAGE: { path: '/admin/home', permissions: ['po_write'] },
   REPORTS_PAGE: { path: '/admin/reports', permissions: [] },
   SELECT_PRINCIPAL_PAGE: {
     path: '/admin/principal/select-principal',

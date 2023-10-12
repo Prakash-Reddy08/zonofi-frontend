@@ -4,3 +4,4 @@ export type CustomerLeftSidebarKeys =
   | 'sales'
   | 'reports'
   | 'settings';
+export type SupportLeftSidebarKeys = 'home' | 'customers';
