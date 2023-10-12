@@ -1,7 +1,7 @@
 /* eslint-disable-next-line */
 import React from 'react';
 import { SearchCard } from '@zonofi/seller-design-system';
-import { ThemeContext, colors, highlight } from '@zonofi/shared';
+import { ThemeContext, colors, getFormattedAmount, highlight } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -56,7 +56,7 @@ export const ReturnorderSearchCard: React.FC<ReturnorderSearchCardProps> = ({
                 color: theme.text.primary,
               }}
             >
-              {`Return Ord No: ${orderNo} | ERP Ord No: ${erpOrderNo} | Date: ${date} | `}
+              {`Return Order No: ${orderNo} | Return CO No: ${erpOrderNo} | Date: ${date} | `}
             </Text>
             <OrderStatusTags orderStatus={status} inList={true} />
           </View>
@@ -66,7 +66,8 @@ export const ReturnorderSearchCard: React.FC<ReturnorderSearchCardProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
               color: theme.text.primary,
             }}
-          >{`SKU Count: ${skuCount} | Return Goods Value: ₹  ${returnAmt} | CFA Name : ${cfaName}`}</Text>
+          >{`SKU Count: ${skuCount} | Return Goods Value: ₹  ${getFormattedAmount(
+            Number(returnAmt))} | CFA Name : ${cfaName}`}</Text>
         </View>
       }
       right={

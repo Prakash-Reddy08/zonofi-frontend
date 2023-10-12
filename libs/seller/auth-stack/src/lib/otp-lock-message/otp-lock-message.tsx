@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import CountDown from 'react-native-countdown-component';
 import { Text, StyleSheet } from 'react-native';
 import {
@@ -7,6 +7,7 @@ import {
 } from 'react-native-responsive-screen';
 import { Strings, colors, fontConfig } from '@zonofi/shared';
 import { View } from 'react-native';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface OtpLockMessageProps {
@@ -24,8 +25,13 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
   timeLeft = 0,
   uom = 'minutes',
 }) => {
+
   const reqTime = uom === 'minutes' ? timeLeft * 60 : timeLeft;
   const errorMessageArr = error.split('\n');
+
+  const location = useLocation();
+  const navigate = useNavigate();
+
   return (
     <View>
       <Text style={styles.error}>
@@ -37,6 +43,9 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
           onFinish={() => {
             setError('');
             setLocked(false);
+            if(location.pathname === "/otp"){
+             navigate("/login")
+            }
           }}
           separatorStyle={styles.error}
           timeToShow={['M', 'S']}
