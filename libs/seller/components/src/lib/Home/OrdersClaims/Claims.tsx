@@ -581,8 +581,9 @@ export const Claims: React.FC<ClaimsProps> = ({
           appId: `CLMAPP01`,
           mode: `new`,
         };
+        
         navigate({
-          pathname: ALL_ROUTES.CLAIMS_LIST.method(selectedPrincipal.spaceName),
+          pathname: ALL_ROUTES.CLAIM_DETAILS_SCREEN,
           search: `?${createSearchParams(params)}`,
         });
       }}

@@ -38,7 +38,7 @@ const ClaimsAppWebView = (props) => {
   const webviewRef = useRef(null);
   const [webviewRoute, setWebviewRoute] = useState('/');
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
     (x) => x.id === selectedPrincipal?.id
   );
   const tokens = getAllTokens(store.getState());
