@@ -30,6 +30,7 @@ import {
   useAppSelector,
   useCreateTicketForUnmappedMutation,
   useUpdateActiveOrderItemMutation,
+  useDeletePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import { CustomHeader } from '@zonofi/seller-design-system';
@@ -56,9 +57,11 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [ticketModal, setTicketModal] = useState(false);
-  const [proceedToCartWarningModal, setProceedToCartWarningModal] =
+  const [showProceedToCartWarningModal, setProceedToCartWarningModal] =
     useState(false);
-  const [duplicateProductsModal, setDuplicateProductsModal] = useState(false);
+  const [showDuplicateProductsModal, setDuplicateProductsModal] =
+    useState(false);
+  const [showDeleteConfirmModal, setDeleteConfirmModal] = useState(false);
   const [activeMappingRowData, setActiveMappingRowData] =
     useState<MappingData>();
   const [selectedTab, setSelectedTab] = useState(0);
@@ -76,6 +79,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
   const [checkedProducts, setCheckedProducts] = useState<MappingData[]>([]);
+
+  const [deleteProducts, deleteProductsResponse] = useDeletePoFileMutation();
 
   const [selectedIds, setSelectedIds] = useState<UploadOrderFileResponse[]>([]);
   const [selectedRows, setSelectedRows] = useState<UploadOrderFileResponse[]>(
@@ -130,7 +135,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               : '',
           image: (
             <TouchableOpacity
-              disabled={!item?.isMapped || !item?.unitQuantity}
+              disabled={!item?.unitQuantity}
               onPress={() => {
                 if (checkedProducts.includes(item)) {
                   setCheckedProducts(
@@ -147,10 +152,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             >
               <Image
                 source={{
-                  uri:
-                    item?.isMapped && checkedProducts.includes(item)
-                      ? SVGS.Checked
-                      : SVGS.DefaultCheck,
+                  uri: checkedProducts.includes(item)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
                 }}
                 style={{
                   height: 15,
@@ -225,9 +229,33 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
   }, [addToCartAPIResponse]);
 
+  const handleDeleteProducts = () => {
+    let poFileLineIds: any = [];
+    checkedProducts?.forEach((element: MappingData) => {
+      poFileLineIds.push(element?.id);
+    });
+    setDeleteConfirmModal(true);
+    // setModalContent(renderDeleteConfirmModal);
+  };
+
+  const deleteSelectedProducts = () => {
+    let poFileLineIds: any = [];
+    checkedProducts?.forEach((element: MappingData) => {
+      poFileLineIds.push(element?.id);
+    });
+    deleteProducts({
+      workspaceId: selectedPrincipal.sellerId,
+      customerId: selectedPrincipal?.inviteId || selectedCustomer.id,
+      //@ts-ignore
+      poFileId: data[0]?.poFileId,
+      poFileLineIds: poFileLineIds,
+    });
+  };
+
   const addToCartButton = (checkUnmapped: boolean) => {
     if (checkUnmapped && unMappedCount > 0 && !ticketCreated) {
-      setProceedToCartWarningModal(!proceedToCartWarningModal);
+      setProceedToCartWarningModal(true);
+      // setModalContent(renderAddToCartModal);
       return;
     }
     const PVIds: any = [];
@@ -238,6 +266,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     });
     if (new Set(PVIds).size !== PVIds.length) {
       setDuplicateProductsModal(true);
+      // setModalContent(renderDuplicateProductsModal);
       return;
     }
     addItemsToCart();
@@ -291,13 +320,35 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           minQty: selectedProduct?.minOrderQty ?? 0,
           currentStock: selectedProduct?.stock ?? 'NA',
           unitQuantity: quantity,
-          packing: selectedProduct?.packSize?.toString(),
+          packSize: selectedProduct?.packSize.toString() ?? '',
         };
       } else {
         return x;
       } // Return x instead of e
     });
     setMappedResponse(modifiedResponse);
+  };
+
+  const onDeletionSuccess = () => {
+    const deletedProducts: MappingData[] = [];
+    checkedProducts?.forEach((element: MappingData) => {
+      if (element?.unitQuantity !== 0) {
+        deletedProducts.push(element);
+      }
+    });
+    dispatch(
+      showToast({
+        message: 'Product(s) deleted successfully!',
+        type: ErrorVariants.SUCCESS,
+        canDisplay: true,
+        responseStatus: 'success',
+      })
+    );
+    setMappedResponse(
+      mappedResponse.filter((item) => !deletedProducts.includes(item))
+    );
+    setCheckedProducts([]);
+    setDeleteConfirmModal(false);
   };
 
   const renderTicketModal = () => {
@@ -449,7 +500,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           <TouchableOpacity
             style={[styles.warningModalReturnButton]}
             onPress={() => {
-              setProceedToCartWarningModal(!proceedToCartWarningModal);
+              setProceedToCartWarningModal(false);
             }}
           >
             <Text
@@ -530,7 +581,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           <TouchableOpacity
             style={[styles.warningModalReturnButton]}
             onPress={() => {
-              setDuplicateProductsModal(!duplicateProductsModal);
+              setDuplicateProductsModal(false);
             }}
           >
             <Text
@@ -564,6 +615,98 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         </View>
       </View>
     );
+  };
+  const renderDeleteConfirmModal = () => {
+    return (
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
+            <Image
+              source={{ uri: SVGS.WarningSymbol }}
+              style={{
+                height: 100,
+                width: 100,
+              }}
+            />
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Warning!
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {`Are you sure you want to delete the selected products?`}
+            </Text>
+          </View>
+        </View>
+        <View style={[styles.warningModalButtonContainer]}>
+          <TouchableOpacity
+            style={[styles.warningModalReturnButton]}
+            onPress={() => setDeleteConfirmModal(false)}
+          >
+            <Text
+              style={[
+                styles.ticketButtonText,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Cancel
+            </Text>
+          </TouchableOpacity>
+          <Button
+            variant="plain"
+            text={
+              deleteProductsResponse?.isLoading ? 'Please Wait...' : 'Confirm'
+            }
+            outerStyle={[
+              styles.warningModalButtonOuterStyle,
+              { opacity: !checkedProducts.length ? 0.5 : 1 },
+            ]}
+            textStyle={[
+              {
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                color: colors.white.color,
+              },
+            ]}
+            plainColor={theme.status.danger}
+            onPress={deleteSelectedProducts}
+            isLoading={false}
+            disabled={!checkedProducts.length}
+          />
+        </View>
+      </View>
+    );
+  };
+
+  const getModalContent = () => {
+    if (showProceedToCartWarningModal) {
+      return renderAddToCartModal();
+    } else if (showDuplicateProductsModal) {
+      return renderDuplicateProductsModal();
+    } else if (showDeleteConfirmModal) {
+      return renderDeleteConfirmModal();
+    }
+    return <></>;
   };
 
   const renderCellData = (currentRowData?: MappingData) => {
@@ -640,29 +783,31 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
   };
 
-  const checkboxData = {
-    checkboxIcon:
-      checkedProducts?.length > 0
-        ? checkedProducts?.length === filteredData?.length
-          ? SVGS.Checked
-          : SVGS.Neutral
-        : SVGS.DefaultCheck,
-    handleCheckboxClick: () => {
-      const temp = filteredData
-        ?.filter((x: any) => x?.id)
-        ?.map((x: any) => x?.id);
-      const tempRow = filteredData?.filter((x: any) => x?.id);
-      if (checkedProducts?.length !== 0) {
-        setSelectedIds([]);
-        setSelectedRows([]);
-        setCheckedProducts([]);
-      } else {
-        setSelectedIds(temp);
-        setSelectedRows(tempRow);
-        setCheckedProducts(tempRow);
-      }
-    },
-  };
+  const checkboxData = useMemo(() => {
+    return {
+      checkboxIcon:
+        checkedProducts?.length > 0
+          ? checkedProducts?.length === filteredData?.length
+            ? SVGS.Checked
+            : SVGS.Neutral
+          : SVGS.DefaultCheck,
+      handleCheckboxClick: () => {
+        const temp = filteredData
+          ?.filter((x: any) => x?.id)
+          ?.map((x: any) => x?.id);
+        const tempRow = filteredData?.filter((x: any) => x?.id);
+        if (checkedProducts?.length !== 0) {
+          setSelectedIds([]);
+          setSelectedRows([]);
+          setCheckedProducts([]);
+        } else {
+          setSelectedIds(temp);
+          setSelectedRows(tempRow);
+          setCheckedProducts(tempRow);
+        }
+      },
+    };
+  }, [checkedProducts, selectedTab]);
 
   const columnConfig = useAppSelector(getConfigByTableKey('productsMapping'));
 
@@ -696,9 +841,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     setFilteredData(sorter(sortBy, sortDirection, filteredData));
   }, [sortDirection, sortBy]);
 
-  const disableCheckbox =
-    filteredData?.filter((item) => item?.isMapped)?.length === 0;
-
   const columnsSet = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -706,10 +848,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     setSortDirection,
     SVGS.SortIcon,
     () => ({}),
-    checkboxData,
-    '',
-    '',
-    disableCheckbox
+    checkboxData
   );
 
   useEffect(() => {
@@ -748,10 +887,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       }
     } else {
       if (selectedTab === 0) {
+        setCheckedProducts([]);
         setFilteredData(mappedResponse);
       } else if (selectedTab === 1) {
+        setCheckedProducts([]);
         setFilteredData(mappedProducts);
       } else {
+        setCheckedProducts([]);
         setFilteredData(unMappedData);
       }
     }
@@ -779,6 +921,24 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       }
     }
   }, [createTicketAPIResponse]);
+
+  useEffect(() => {
+    if (deleteProductsResponse?.error) {
+      dispatch(
+        showToast({
+          message: `Something went wrong! Products deletion failed`,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    } else if (
+      deleteProductsResponse?.data &&
+      deleteProductsResponse?.data?.success
+    ) {
+      onDeletionSuccess();
+    }
+  }, [deleteProductsResponse]);
 
   return (
     <>
@@ -851,22 +1011,21 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       </View>
       <Modal
         open={
-          ticketModal || proceedToCartWarningModal || duplicateProductsModal
+          ticketModal ||
+          showDuplicateProductsModal ||
+          showProceedToCartWarningModal ||
+          showDeleteConfirmModal
         }
         onClickClose={() =>
           ticketModal
             ? setTicketModal(!ticketModal)
-            : duplicateProductsModal
-            ? setDuplicateProductsModal(!duplicateProductsModal)
-            : setProceedToCartWarningModal(!proceedToCartWarningModal)
+            : showDuplicateProductsModal
+            ? setDuplicateProductsModal(!showDuplicateProductsModal)
+            : showProceedToCartWarningModal
+            ? setProceedToCartWarningModal(!showProceedToCartWarningModal)
+            : setDeleteConfirmModal(!showDeleteConfirmModal)
         }
-        modalContent={
-          ticketModal
-            ? renderTicketModal()
-            : duplicateProductsModal
-            ? renderDuplicateProductsModal()
-            : renderAddToCartModal()
-        }
+        modalContent={getModalContent()}
         customModalStyle={{
           width: '30%',
           padding: '2%',
@@ -876,7 +1035,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         }}
       />
       <View style={[styles.buttons]}>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           style={[
             styles.ticketButton,
             {
@@ -905,7 +1064,30 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               ? 'Please wait...'
               : 'Create Ticket for Unmapped Products'}
           </Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
+
+        <Button
+          variant="plain"
+          text={
+            deleteProductsResponse?.isLoading
+              ? 'Please Wait...'
+              : 'Delete Selected Products'
+          }
+          outerStyle={[
+            styles.ticketButton,
+            { opacity: !checkedProducts.length ? 0.5 : 1 },
+          ]}
+          textStyle={[
+            {
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              color: colors.white.color,
+            },
+          ]}
+          plainColor={theme.status.danger}
+          onPress={handleDeleteProducts}
+          isLoading={false}
+          disabled={!checkedProducts.length}
+        />
         <Button
           variant={'gradient'}
           disabled={!checkedProducts.length}
@@ -949,9 +1131,9 @@ const styles = StyleSheet.create({
   ticketButton: {
     width: '25%',
     marginRight: '1%',
-    paddingVertical: '1%',
-    border: '1px solid #5281B0',
-    borderRadius: 10,
+    // paddingVertical: '1%',
+    // border: '1px solid #5281B0',
+    // borderRadius: 10,
   },
   ticketButtonText: {
     color: '#5281B0',
