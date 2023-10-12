@@ -81,7 +81,6 @@ export type CustomerReturnsAllColumnKey =
 
 export type ReturnsDraftColumnKey =
   | 'returnOrderNo'
-  | 'erpOrderNumber'
   | 'returnCoNo'
   | 'status'
   | 'returnAmt'
@@ -89,7 +88,8 @@ export type ReturnsDraftColumnKey =
   | 'cfaName'
   | 'headDivisionName'
   | 'download'
-  | 'createdDate';
+  | 'createdDate'
+  | 'debitNote';
 
 export type CfaReturnsAllColumnKey =
   | 'returnOrderNo'
