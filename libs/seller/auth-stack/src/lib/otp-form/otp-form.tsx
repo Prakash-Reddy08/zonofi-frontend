@@ -1,4 +1,9 @@
-import { ALL_ROUTES, Strings } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  Strings,
+  SUPER_ADMIN_ROUTES,
+  SUPPORT_USER_ROUTES,
+} from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
@@ -42,6 +47,7 @@ export interface OtpFormProps {
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
   navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
+  navigateFunc: (path: string) => void;
   navigateToGetStarted?: () => void;
 }
 
@@ -55,6 +61,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigateToLogin,
   navigateToAddMobile,
   navigateToTeamInviteAccept,
+  navigateFunc,
   navigateToGetStarted,
 }) => {
   const isFocused = true;
@@ -134,6 +141,12 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       } else {
         if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
+        } else if (verifyUserResponse.data.role === 'support') {
+          dispatch(authenticate());
+          navigateFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+        } else if (verifyUserResponse.data.role === 'admin') {
+          dispatch(authenticate());
+          navigateFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           fetchWorkspaces();
         }
@@ -476,7 +489,7 @@ const styles = StyleSheet.create({
     borderColor: colors.lavenderGray.color,
     fontSize: 28,
     lineHeight: 68,
-    ...fontConfig.default.barlowSemiBold,
+    ...fontConfig.default.segoeBold,
   },
   focusCell: {
     borderColor: colors.indigo.color,

@@ -141,7 +141,8 @@ export interface FCMTokenResponse {
 }
 
 export interface loginOnBehalfRequest {
-  mobile: string;
+  mobile?: string;
+  workspaceId?: string;
 }
 
 export interface UserSendOtpRequest {
@@ -186,4 +187,65 @@ export interface SubscriptionResponse {
   appId: string;
   channelName: any;
   configs: any;
+}
+
+interface Address {
+  formatted: string;
+  state: string;
+  country: string;
+  city: string;
+  postcode: string;
+}
+
+interface Workspace {
+  id: string;
+  spaceName: string;
+  code: string | null;
+  location: [number, number] | null;
+  address: Address | null;
+  userId: string;
+  createdDate: string;
+  updatedDate: string;
+  updatedBy: string | null;
+  profilePic: string | null;
+  timeZone: string;
+  isBuyer: boolean;
+  isSeller: boolean;
+  defaultCurrencyCode: string;
+  isoLanguageCode: string | null;
+  isoCountryCode: string;
+}
+
+interface WorkspaceRole {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  title: string;
+  slug: string;
+  isActive: boolean;
+  description: string;
+  isSeller: boolean;
+  isBuyer: boolean;
+  parentRoleId: string | null;
+}
+
+export interface WorkspaceRoleEntry {
+  startDate: string;
+  endDate: string;
+  cfaId: string | null;
+  userType: string;
+  workspace: Workspace;
+  workspaceRole: WorkspaceRole;
+}
+
+export interface MappedWorskpaceForSupportResponse {
+  id: string;
+  firstName: string;
+  lastName: string | null;
+  email: string;
+  mobile: string;
+  role: string;
+  workspaceRoles: WorkspaceRoleEntry[];
+  statusCode: number;
+  responseStatus: string;
 }

@@ -138,9 +138,11 @@ import DivisionsIcon from './svgs/divisionsIcon.svg';
 import ConfigureIcon from './svgs/ConfigureIcon.svg';
 import HierarchyIcon from './svgs/HierarchyIcon.svg';
 import SchemesIcon from './svgs/SchemesIcon.svg';
+import CustomersSideBarIcon from './svgs/CustomersSideBarIcon.svg';
+import ReportsSideBarIcon from './svgs/ReportsSideBarIcon.svg';
 import Help from './svgs/Help.svg';
 import AccountIcon from './svgs/Account.svg';
-import NotificationActiveIcon from  './svgs/NotificationActive.svg';
+import NotificationActiveIcon from './svgs/NotificationActive.svg';
 import OtipIcon from './svgs/otip.svg';
 import StocksIcon from './svgs/stocks.svg';
 import Dashboard from './svgs/dashboard.svg';
@@ -294,7 +296,9 @@ export const SVGS = {
   SchemesIcon: SchemesIcon,
   ConfigureIcon: ConfigureIcon,
   HierarchyIcon: HierarchyIcon,
-  Help : Help,
+  CustomersSideBarIcon: CustomersSideBarIcon,
+  ReportsSideBarIcon: ReportsSideBarIcon,
+  Help: Help,
   NotificationActiveIcon: NotificationActiveIcon,
   AccountIcon: AccountIcon,
   OtipIcon: OtipIcon,

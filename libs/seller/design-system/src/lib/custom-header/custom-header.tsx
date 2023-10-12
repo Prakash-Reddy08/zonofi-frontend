@@ -40,6 +40,7 @@ export interface CustomHeaderProps {
   left: HeaderFeatures[];
   right: HeaderFeatures[];
   heading?: { text: string; fontSize?: number };
+  subHeading?: { text: string; fontSize?: number };
   tabs?: {
     tabContent: string[];
     setSelectedTab: (id: number) => void;
@@ -94,6 +95,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   left,
   right,
   heading,
+  subHeading,
   tabs,
   search,
   filter,
@@ -112,18 +114,34 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'heading',
       content: heading ? (
-        <Text
-          style={[
-            styles.heading,
-            {
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-              color: theme.text.primary,
-              fontSize: heading.fontSize ?? 20,
-            },
-          ]}
-        >
-          {heading.text}
-        </Text>
+        <View>
+          <Text
+            style={[
+              styles.heading,
+              {
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                color: theme.text.primary,
+                fontSize: heading.fontSize ?? 20,
+              },
+            ]}
+          >
+            {heading.text}
+          </Text>
+          {subHeading?.text ?? (
+            <Text
+              style={[
+                styles.subHeading,
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  fontSize: 14,
+                },
+              ]}
+            >
+              {subHeading?.text}
+            </Text>
+          )}
+        </View>
       ) : null,
     },
     {
@@ -244,8 +262,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
   ];
 
+  const containerHeight = subHeading ? '100' : '50';
+
   return (
-    <View style={styles.container}>
+    <View style={{ ...styles.container, ...{ height: containerHeight } }}>
       <View style={styles.left}>
         {search && !search.custom && isSearchActive ? (
           <CustomSearchBar
@@ -286,7 +306,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: 50,
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -294,6 +313,10 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 24,
+    marginRight: 10,
+  },
+  subHeading: {
+    fontSize: 16,
     marginRight: 10,
   },
   icon: {

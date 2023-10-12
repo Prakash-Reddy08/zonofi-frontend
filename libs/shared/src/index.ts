@@ -70,3 +70,6 @@ export * from './lib/product-delete-pop-up/product-delete-pop-up';
 export * from './lib/routes/index';
 export * from './lib/text-input-component/text-input-component';
 export * from './lib/assets';
+export * from './lib/listing-page-base-layout/listing-page-base-layout';
+export * from './lib/listing-page-body-base-layout/listing-page-body-base-layout';
+export * from './lib/avatar-name/avatar-name';

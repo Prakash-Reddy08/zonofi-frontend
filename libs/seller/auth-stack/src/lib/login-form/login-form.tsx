@@ -10,6 +10,7 @@ import {
   fontConfig,
   mobileNumberValidate,
   valueRequired,
+  SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
@@ -26,6 +27,8 @@ export interface LoginFormProps {
 }
 
 const MASK_PATTERN = '9999999999';
+
+console.log('support: ', SUPPORT_USER_ROUTES);
 
 export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
