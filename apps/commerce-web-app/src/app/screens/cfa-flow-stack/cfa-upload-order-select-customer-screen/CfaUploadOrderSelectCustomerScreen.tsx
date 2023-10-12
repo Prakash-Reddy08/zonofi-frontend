@@ -284,6 +284,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
         status={item?.status ?? '-'}
         cityName={item?.cityName ?? '-'}
         isActive={item?.isActive === 1 ? true : false}
+        showViewDetail={false}
       />
     );
   };

@@ -1,19 +1,23 @@
 /* eslint-disable-next-line */
 import React from 'react';
 import { SearchCard } from '@zonofi/seller-design-system';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
 export interface CustomerSearchCardProps {
   companyName?: string;
   customerCode?: string;
-  mobile?: number;
-  status?: boolean;
+  mobile?: string;
+  status?: string;
   enableDivider?: boolean;
   cityName?: string;
   isActive?: boolean;
+  setSelectedId?: (selectedId: string) => void;
+  setIsCustomerDetailsDrawerOpen?: (value: boolean) => void;
+  customerId?: string;
+  showViewDetail?: boolean;
 }
 
 export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
@@ -24,6 +28,10 @@ export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
   cityName,
   enableDivider,
   isActive,
+  setSelectedId,
+  setIsCustomerDetailsDrawerOpen,
+  customerId,
+  showViewDetail,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -95,6 +103,35 @@ export const CustomerSearchCard: React.FC<CustomerSearchCardProps> = ({
             }}
           >{`${customerCode} | Mobile: ${mobile} | City: ${cityName}`}</Text>
         </View>
+      }
+      right={
+        showViewDetail ? (
+          <TouchableOpacity
+            style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
+            onPress={() => {
+              customerId && setSelectedId && setSelectedId(customerId);
+              setIsCustomerDetailsDrawerOpen &&
+                setIsCustomerDetailsDrawerOpen(true);
+            }}
+          >
+            <Text
+              style={{
+                color: colors.steelBlue.color,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                fontSize: 12,
+              }}
+            >
+              View Details
+            </Text>
+            <Icon
+              type={'font-awesome'}
+              name={'arrow-circle-right'}
+              color={colors.steelBlue.color}
+              size={12}
+              style={{ marginLeft: 8, marginTop: 3 }}
+            />
+          </TouchableOpacity>
+        ) : undefined
       }
       enableDivider={enableDivider}
     />
