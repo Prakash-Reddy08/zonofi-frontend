@@ -23,6 +23,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
     const snapPoints = React.useMemo(() => ['97%'], []);
     const { navigation } = props;
     const currentIndex = useAppSelector(getTabsCurrentIndex);
+    const activeOffsetY = [-250, 250];
     return (
       <BottomSheetModal
         ref={ref}
@@ -31,6 +32,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
         enablePanDownToClose={false}
         backdropComponent={() => <BlurBackground />}
         handleComponent={null}
+        activeOffsetY={activeOffsetY}
       >
         <View
           style={[
@@ -54,15 +56,9 @@ export const ProductsScreenSearchFilterModal = forwardRef(
         </View>
 
         {currentIndex === 1 ? (
-          <SchemesView
-            navigation={navigation}
-            searchView={true}
-          />
+          <SchemesView navigation={navigation} searchView={true} />
         ) : (
-          <ProductsView
-            navigation={navigation}
-            searchView={true}
-          />
+          <ProductsView navigation={navigation} searchView={true} />
         )}
       </BottomSheetModal>
     );

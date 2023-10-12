@@ -31,6 +31,7 @@ export interface CustomerLedgerRequest {
   searchKey?: string;
   sortBy?: string;
   sortDirection?: string;
+  filter?: string;
 }
 
 export interface CustomerLedgerResponse {

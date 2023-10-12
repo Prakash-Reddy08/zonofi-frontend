@@ -1,56 +1,39 @@
-import {
-  ActivityIndicator,
-  FlatList,
-  SafeAreaView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
 import {
   DownloadLedgerModal,
-  EmptyStateView,
-  LedgerInfoCard,
+  LedgerSearchModal,
   LedgerSummary,
+  LedgerView,
   ListInputItemOptions,
   RNSmartFilter,
-  SVGS,
-  SortDirection,
-  SortField,
   Strings,
   colors,
   downloadFile,
   getSelectedFilterIds,
   globalStyles,
-  usePagination,
 } from '@zonofi/zono-app';
 import {
-  PartyAccountBook,
   getAppliedFilters,
-  getSearchKey,
   getSelectedPrincipalAccount,
   useAppSelector,
   useGetCustomerInvoicesMutation,
-  useGetCustomerLedgerMutation,
   useLazyDownloadLedgerQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import moment, { Moment } from 'moment';
-import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
-const ICON_SIZE = 28;
+const ICON_SIZE = 22;
 
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
 > = ({ navigation }) => {
-  const [fetch, response] = useGetCustomerLedgerMutation();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const [downloadLedger, downloadResponse] = useLazyDownloadLedgerQuery();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const searchKey = useAppSelector(getSearchKey);
 
   const [dateRange, setDateRange] = useState<{
     startDate: Moment;
@@ -59,17 +42,17 @@ export const LedgerScreen: React.FC<
     startDate: moment().subtract(30, 'days'),
     endDate: moment(),
   });
-  const [sortField, setSortField] = useState<SortField>({
-    field: 'transactionDate',
-    direction: SortDirection.DESCENDING,
-  });
-  const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
 
+  const searchRef = React.useRef<BottomSheetModal>(null);
   const filterRef = React.useRef<BottomSheetModal>(null);
   const downloadRef = React.useRef<BottomSheetModal>(null);
 
   const showFilter = React.useCallback(() => {
     filterRef.current?.present();
+  }, []);
+
+  const showSearchModal = React.useCallback(() => {
+    searchRef.current?.present();
   }, []);
 
   const showDownloadModal = React.useCallback(() => {
@@ -79,39 +62,26 @@ export const LedgerScreen: React.FC<
     downloadRef.current?.close();
   }, []);
 
-  const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
-
   const transactionTypeFilter = getSelectedFilterIds(
     appliedFilters,
     ListInputItemOptions.ledgerTransactionType
   );
-  const payload = {
-    sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-    inviteId: selectedPrincipal?.inviteId,
-    startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
-    endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
-    filter:
-      transactionTypeFilter.length > 0
-        ? JSON.stringify({
-            transactionType: transactionTypeFilter,
-          })
-        : '',
-  };
 
   useEffect(() => {
-    fetchSummary({ ...payload, includeOpeningBalance: true });
-  }, [dateRange, appliedFilters]);
-
-  useEffect(() => {
-    fetch({
-      ...payload,
-      pageNo: pageNo,
-      pageSize: 20,
-      sortBy: sortField?.field,
-      sortDirection: sortField?.direction,
-      searchKey: '',
+    fetchSummary({
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      inviteId: selectedPrincipal?.inviteId,
+      startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
+      endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+      filter:
+        transactionTypeFilter.length > 0
+          ? JSON.stringify({
+              transactionType: transactionTypeFilter,
+            })
+          : '',
+      includeOpeningBalance: true,
     });
-  }, [pageNo, sortField, dateRange, appliedFilters]);
+  }, [dateRange, appliedFilters]);
 
   const onDownload = (type: string) => {
     downloadLedger({
@@ -132,37 +102,6 @@ export const LedgerScreen: React.FC<
       );
     }
   }, [downloadResponse]);
-
-  useEffect(() => {
-    resetPageNo();
-  }, [sortField, dateRange, appliedFilters, searchKey]);
-
-  useEffect(() => {
-    paginate(response, response?.data?.partyAccountBook, () => {});
-  }, [response]);
-
-  const handleEndReached = () => {
-    if (!_.isEmpty(response?.data?.partyAccountBook)) {
-      nextPage();
-    }
-  };
-
-  useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      !_.isUndefined(response?.data)
-    ) {
-      if (pageNo === 1) {
-        setLedgerList(response?.data?.partyAccountBook);
-      } else {
-        setLedgerList((prevData) => [
-          ...prevData,
-          ...(response?.data?.partyAccountBook || []),
-        ]);
-      }
-    }
-  }, [response, config]);
 
   const summaryData = summaryResponse?.data?.customers[0];
 
@@ -210,7 +149,7 @@ export const LedgerScreen: React.FC<
             </Text>
           </View>
           <View style={[globalStyles.flexRowAlCenter]}>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={showSearchModal}>
               <Icon
                 type="feather"
                 name="search"
@@ -275,32 +214,8 @@ export const LedgerScreen: React.FC<
           isLoading={summaryResponse?.isLoading}
         />
       </View>
-      {ledgerList?.length === 0 && config.loading ? (
-        <View
-          style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}
-        >
-          <ActivityIndicator size={'large'} />
-        </View>
-      ) : (
-        <FlatList
-          data={ledgerList}
-          renderItem={({ item }) => <LedgerInfoCard item={item} />}
-          keyExtractor={(item) => item.id}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.0001}
-          ListFooterComponent={
-            config.paginatedLoading && <ActivityIndicator size={'large'} />
-          }
-          showsVerticalScrollIndicator={false}
-          style={[globalStyles.mH12]}
-          ListEmptyComponent={() => (
-            <EmptyStateView
-              icon={<SVGS.NoProduct />}
-              headerText="No Transactions Found"
-            />
-          )}
-        />
-      )}
+      <LedgerView />
+      <LedgerSearchModal ref={searchRef} />
       <RNSmartFilter
         ref={filterRef}
         listInputItemOptions={[ListInputItemOptions.ledgerTransactionType]}

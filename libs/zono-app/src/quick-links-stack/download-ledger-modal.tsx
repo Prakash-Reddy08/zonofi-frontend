@@ -1,4 +1,4 @@
-import React, { Ref, forwardRef } from 'react';
+import React, { Ref, forwardRef, useState } from 'react';
 import { BlurBackground, DownloadItem } from '../common';
 import {
   BottomSheetModal,
@@ -27,6 +27,13 @@ export const DownloadLedgerModal: React.FC = forwardRef(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
+
+    const [downloadFormat, setDownloadFormat] = useState('');
+
+    const onPressDownload = (type: string) => {
+      onDownload(type);
+      setDownloadFormat(type);
+    };
 
     return (
       <BottomSheetModal
@@ -81,15 +88,15 @@ export const DownloadLedgerModal: React.FC = forwardRef(
               <DownloadItem
                 displayText="as PDF"
                 fileName={'ledger_report'}
-                onDownload={() => onDownload('pdf')}
-                isLoading={isLoading}
+                onDownload={() => onPressDownload('pdf')}
+                isLoading={downloadFormat === 'pdf' && isLoading}
                 format="pdf"
               />
               <DownloadItem
                 displayText="as CSV"
                 fileName={'ledger_report'}
-                onDownload={() => onDownload('csv')}
-                isLoading={isLoading}
+                onDownload={() => onPressDownload('csv')}
+                isLoading={downloadFormat === 'csv' && isLoading}
                 format="csv"
               />
             </View>

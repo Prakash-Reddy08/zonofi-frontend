@@ -285,6 +285,7 @@ export enum RecentSearchTypes {
   TRACKPOS = 'trackPos',
   CART = 'cart',
   RETURNS = 'returns',
+  LEDGER = 'ledger',
 }
 
 export enum SortDirection {
@@ -293,5 +294,5 @@ export enum SortDirection {
 }
 export interface SortField {
   field: string;
-  direction: SortDirection
-};
+  direction: SortDirection;
+}

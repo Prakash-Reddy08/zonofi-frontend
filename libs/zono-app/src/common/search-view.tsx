@@ -13,6 +13,7 @@ import {
 import { SearchEmptyView } from './search-empty-view';
 import SearchListItem from './search-list-item';
 import React, { PropsWithChildren } from 'react';
+import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 
 interface SearchViewProps<T> {
   recentSearchType: RecentSearchTypes;
@@ -39,7 +40,10 @@ export const SearchView = <T,>({
     <Animated.View
       entering={SlideInDown.duration(300)}
       exiting={SlideOutDown.duration(300)}
-      style={[globalStyles.flex1]}
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].tertiary },
+      ]}
     >
       <View
         style={[
@@ -68,7 +72,7 @@ export const SearchView = <T,>({
         ) : searchedKey !== '' && searchedResponseItems?.length === 0 ? (
           <SearchEmptyView />
         ) : (
-          <FlatList
+          <BottomSheetFlatList
             data={getFlatListData()}
             showsVerticalScrollIndicator={false}
             renderItem={SearchListItem({
@@ -76,9 +80,6 @@ export const SearchView = <T,>({
               searchListElement,
               searchedResponseItems,
             })}
-            ItemSeparatorComponent={() =>
-              searchedKey !== '' && <Divider style={[globalStyles.divider]} />
-            }
           />
         )}
       </View>

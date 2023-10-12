@@ -94,7 +94,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   );
 
   useEffect(() => {
-    if (!config.loading && !config.paginatedLoading && ordersResponse?.data) {
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      ordersResponse?.data &&
+      searchTerm === ''
+    ) {
       if (pageNo === 1) {
         setOrdersData(ordersResponse?.data?.order);
       } else {
@@ -204,19 +209,21 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   }, [downloadOrderSummaryResponse]);
 
   if (searchView) {
-    <SearchView<OrderData>
-      recentSearchType={RecentSearchTypes.ORDERS}
-      searchedResponseItems={ordersResponse?.data?.order}
-      isLoading={ordersResponse?.isLoading}
-      searchListElement={(item: OrderData) => (
-        <LatestOrderCard
-          orderItem={item}
-          onPress={navigate}
-          isLatest={false}
-          onDownloadPress={() => onOrderDownload(item)}
-        />
-      )}
-    />;
+    return (
+      <SearchView<OrderData>
+        recentSearchType={RecentSearchTypes.ORDERS}
+        searchedResponseItems={ordersResponse?.data?.order}
+        isLoading={ordersResponse?.isLoading}
+        searchListElement={(item: OrderData) => (
+          <LatestOrderCard
+            orderItem={item}
+            onPress={navigate}
+            isLatest={false}
+            onDownloadPress={() => onOrderDownload(item)}
+          />
+        )}
+      />
+    );
   }
 
   return pageNo === 1 && config?.loading ? (

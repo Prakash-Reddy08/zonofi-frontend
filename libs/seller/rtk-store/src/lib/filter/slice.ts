@@ -28,6 +28,7 @@ export interface FiltersState {
     trackPos: string[];
     cart: string[];
     returns: string[];
+    ledger: string[];
   };
 }
 
@@ -50,6 +51,7 @@ const initialState: FiltersState = {
     trackPos: [],
     cart: [],
     returns: [],
+    ledger: [],
   },
   appliedFilters: {},
   sortField: {
@@ -499,4 +501,4 @@ export const getRecentSearches = createSelector(
 export const getSortField = createSelector(
   getFiltersSliceState,
   (state) => state?.sortField
-)
+);

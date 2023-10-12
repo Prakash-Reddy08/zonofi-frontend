@@ -95,7 +95,12 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
   );
 
   useEffect(() => {
-    if (!config.loading && !config.paginatedLoading && poResponse?.data) {
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      poResponse?.data &&
+      searchTerm === ''
+    ) {
       if (pageNo === 1) {
         setPoData(poResponse?.data?.files);
       } else {
@@ -156,37 +161,39 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
 
   useFocusEffect(
     useCallback(() => {
-      fetchPo({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
-        body: {
-          customerId: selectedPrincipal?.inviteId,
-          pageNo: pageNo,
-          pageSize: pageSize,
-          sortDirection: sortField.direction,
-          sortBy: sortField.field,
-          includeSummary: true,
-          searchKey: searchTerm,
-          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
-          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
-          orderStates: getSelectedFilterIds(
-            appliedFilters,
-            ListInputItemOptions.orderStatus
-          ),
-          filterParams: [
-            ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
-            ...getSelectedFilterIds(
-              appliedFilters,
-              ListInputItemOptions.divisions
+      if (!_.isEmpty(sortField.field)) {
+        fetchPo({
+          workspaceId: selectedPrincipal?.principalWorkspaceId,
+          body: {
+            customerId: selectedPrincipal?.inviteId,
+            pageNo: pageNo,
+            pageSize: pageSize,
+            sortDirection: sortField.direction,
+            sortBy: sortField.field,
+            includeSummary: true,
+            searchKey: searchTerm,
+            startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+              'YYYY-MM-DD'
             ),
-          ],
-        },
-        dispatchFilters:
-          Object.keys(appliedFilters)?.length === 0 ? true : false,
-      });
+            endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+              'YYYY-MM-DD'
+            ),
+            orderStates: getSelectedFilterIds(
+              appliedFilters,
+              ListInputItemOptions.orderStatus
+            ),
+            filterParams: [
+              ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
+              ...getSelectedFilterIds(
+                appliedFilters,
+                ListInputItemOptions.divisions
+              ),
+            ],
+          },
+          dispatchFilters:
+            Object.keys(appliedFilters)?.length === 0 ? true : false,
+        });
+      }
     }, [appliedFilters, selectedPrincipal, pageNo, searchTerm, sortField])
   );
 
