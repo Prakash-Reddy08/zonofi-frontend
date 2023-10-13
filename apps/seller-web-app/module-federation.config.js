@@ -1,6 +1,11 @@
 module.exports = {
   name: 'seller-web-app',
-  remotes: ['commerce-web-app', 'communication-web-app'],
+  remotes: [
+    'commerce-web-app',
+    'communication-web-app',
+    // 'super-admin-web-app',
+    'support-web-app',
+  ],
   shared: (libraryName, libraryConfig) => {
     if (
       [
@@ -31,9 +36,9 @@ module.exports = {
         'moment',
       ].includes(libraryName)
     ) {
-      return { ...libraryConfig, eager: true };
+      return { ...libraryConfig, eager: true, requiredVersion: false };
     } else {
-      return { ...libraryConfig, eager: true };
+      return { ...libraryConfig, eager: true, requiredVersion: false };
     }
   },
   //   additionalShared: ['react'],

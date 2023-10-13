@@ -12,12 +12,13 @@ import {
   updateSearchKey,
   useAppSelector,
   useLazyDownloadOrderDetailsQuery,
-  updateDefaultSelectOrderItems
+  updateDefaultSelectOrderItems,
 } from '@zonofi/seller-rtk-store';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import Parser from 'html-react-parser';
 import { ActivityIndicator } from 'react-native';
 import { v4 as uuid } from 'uuid';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface OrderSearchCardProps {
   id: string;
@@ -50,12 +51,13 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
   handleNavigate,
   orderId,
   refOrderNumber,
-  customerId
+  customerId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+  const loggedInUserType = useGetLoggedInUserType();
   const [downloadOrderDetails, downloadOrderDetailsResponse] =
     useLazyDownloadOrderDetailsQuery();
 
@@ -122,32 +124,34 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
       }
       right={
         <View style={styles.right}>
-          <TouchableOpacity
-            style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
-            onPress={() => {
-              handleNavigate(Number(id));
-              dispatch(updateSearchActive(false));
-              dispatch(updateSearchKey(''));
-              dispatch(updateDefaultSelectOrderItems(true));
-            }}
-          >
-            <Text
-              style={{
-                color: colors.steelBlue.color,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                fontSize: 12,
+          {loggedInUserType !== 'principal' && (
+            <TouchableOpacity
+              style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
+              onPress={() => {
+                handleNavigate(Number(id));
+                dispatch(updateSearchActive(false));
+                dispatch(updateSearchKey(''));
+                dispatch(updateDefaultSelectOrderItems(true));
               }}
             >
-              Re-Order
-            </Text>
-            <Icon
-              type={'material-community'}
-              name={'card-plus'}
-              color={colors.steelBlue.color}
-              size={14}
-              style={{ marginLeft: 8, marginTop: 3 }}
-            />
-          </TouchableOpacity>
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  fontSize: 12,
+                }}
+              >
+                Re-Order
+              </Text>
+              <Icon
+                type={'material-community'}
+                name={'card-plus'}
+                color={colors.steelBlue.color}
+                size={14}
+                style={{ marginLeft: 8, marginTop: 3 }}
+              />
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             style={{ flexDirection: 'row', height: 20, alignItems: 'center' }}
             onPress={() => {
@@ -183,7 +187,7 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
               downloadOrderDetails({
                 workspaceId: selectedPrincipal?.sellerId,
                 orderId,
-                customerId: customerId || selectedPrincipal?.inviteId
+                customerId: customerId || selectedPrincipal?.inviteId,
               });
             }}
           >

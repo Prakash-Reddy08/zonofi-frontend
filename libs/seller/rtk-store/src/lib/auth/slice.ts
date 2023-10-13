@@ -7,6 +7,7 @@ import {
   UserTokens,
   User,
   UserPermissionsResponse,
+  MappedWorskpaceForSupportResponse,
 } from './model';
 import { RootState } from '../root';
 import { CreateUserResponse } from '../onboarding';
@@ -27,6 +28,7 @@ export interface UserAuthState {
   userPermissions: string[];
   userRoles: string[];
   otpPayloadValue: any;
+  mappingDataForSupportUser: MappedWorskpaceForSupportResponse;
   loginTime: number;
 }
 
@@ -52,6 +54,17 @@ export const initialUserAuthState: UserAuthState = {
   userPermissions: [],
   userRoles: [],
   otpPayloadValue: {}, // for accept invite cfa case
+  mappingDataForSupportUser: {
+    id: '',
+    firstName: '',
+    lastName: null,
+    email: '',
+    mobile: '',
+    role: '',
+    workspaceRoles: [],
+    statusCode: 0,
+    responseStatus: '',
+  },
   loginTime: 0,
 };
 
@@ -62,7 +75,12 @@ export const userSlice = createSlice({
     updateToken(state, action: PayloadAction<string>) {
       state.token = action.payload;
     },
+    updateRefreshToken(state, action: PayloadAction<string>) {
+      state.refreshToken = action.payload;
+    },
     onAuthSuccess(state, action: PayloadAction<User>) {
+      console.log('auth success is happening on login on behalf', action);
+      console.log(action);
       state.userData = {
         ...action.payload,
         inviteUserType:
@@ -127,6 +145,9 @@ export const userSlice = createSlice({
         item?.permissions?.map((permission) => permission.slug)
       );
     },
+    updateMappingDataForSupportUser(state, action: any) {
+      state.mappingDataForSupportUser = action?.payload;
+    },
     updateLoginTime(state, action: PayloadAction<number>) {
       state.loginTime = action.payload;
     },
@@ -150,10 +171,10 @@ export const userSlice = createSlice({
     //     userSlice.caseReducers.onAuthSuccess(state, action);
     //   }
     // );
-    builder.addMatcher(
-      userApi.endpoints.loginOnBehalf.matchFulfilled,
-      (state, action) => userSlice.caseReducers.onAuthSuccess(state, action)
-    );
+    // builder.addMatcher(
+    // userApi.endpoints.loginOnBehalf.matchFulfilled,
+    // (state, action) => userSlice.caseReducers.onAuthSuccess(state, action)
+    // );
     builder.addMatcher(
       userApi.endpoints.regenerateToken.matchFulfilled,
       (state, action) => userSlice.caseReducers.onRefreshToken(state, action)
@@ -170,6 +191,18 @@ export const userSlice = createSlice({
         userSlice.caseReducers.updateUserPermissions(state, action);
       }
     );
+    builder.addMatcher(
+      userApi.endpoints.getUser.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.updateUser(state, action);
+      }
+    );
+    builder.addMatcher(
+      userApi.endpoints.getMappedWorkspacesForSupportUser.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.updateMappingDataForSupportUser(state, action);
+      }
+    );
   },
 });
 
@@ -184,11 +217,13 @@ export const {
   updateLastMessageTimeToken,
   storeFCMToken,
   updateToken,
+  updateRefreshToken,
   addToken,
   updateUser,
   updateIsInvite,
   updateUserRoles,
   updateOtpValue,
+  updateUserPermissions,
   updateLoginTime,
 } = userSlice.actions;
 
@@ -241,6 +276,10 @@ export const getOtpPayloadValue = createSelector(
   (state) => state.otpPayloadValue
 );
 
+export const getMappingDataForSupportUser = createSelector(
+  getUserAuthState,
+  (state) => state.mappingDataForSupportUser
+);
 export const getLoginTime = createSelector(
   getUserAuthState,
   (state) => state.loginTime

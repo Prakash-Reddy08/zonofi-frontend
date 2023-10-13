@@ -670,6 +670,7 @@
   "FIRM_DETAILS_EDIT_NOTE": "Please Note: Any changes made by you will only be used by Pharmarack Internal Team and does not edit the Company Master Records.",
   "UPLOAD": "Upload",
   "UPLOAD_FORMAT_LIMIT": "xls, xlsx, csv, txt, xlsb & pdf file of maximum 5 mb size is supported.",
+  "UPLOAD_PDF_FORMAT": "pdf* file of maximum 5 mb size is supported",
   "ERP_NAME": "ERP Name",
   "ERP_VERSION": "ERP Version",
   "VERIFY_MOBILE_SEAMLESS_LOGIN": "For a seamless login experience and to stay updated, kindly verify your mobile number.",
@@ -741,5 +742,6 @@
   "DT_TOUR_INTRO_STEP_5": "Manage your platform settings such as Teams Creation, Notifications etc., from this section.",
   "DT_TOUR_INTRO_STEP_6": "Manage your multiple principals in single platform. Simply choose your principal from the dropdown menu and get started.",
   "DT_TOUR_INTRO_STEP_7": "Your dynamic information hub keep you updated and informed about your real time distribution business activities.",
-  "DT_TOUR_INTRO_STEP_8": "A quick preview and actionable card with Principal related details."
+  "DT_TOUR_INTRO_STEP_8": "A quick preview and actionable card with Principal related details.",
+  "LOCK_SCREEN_MESSAGE": "Your account has been locked due to maximum number of incorrect attempts. Kindly retry after"
 }

@@ -87,7 +87,8 @@ module.exports = new Promise((resolve) => {
                   poolParallelJobs: 200,
                   workerNodeArgs: ['--max-old-space-size=16384'],
                 },
-              }, {
+              },
+              {
                 loader: require.resolve('babel-loader'),
                 options: {
                   presets: [
@@ -105,7 +106,7 @@ module.exports = new Promise((resolve) => {
                         useBuiltIns: 'entry',
                         loose: true,
                         shippedProposals: true,
-                        corejs: 3
+                        corejs: 3,
                       },
                     ],
                     '@babel/preset-react',
@@ -125,9 +126,7 @@ module.exports = new Promise((resolve) => {
                         },
                       },
                     ],
-                    ['@babel/plugin-proposal-private-methods',
-                      { loose: true }
-                    ],
+                    ['@babel/plugin-proposal-private-methods', { loose: true }],
                     [
                       '@babel/plugin-proposal-private-property-in-object',
                       { loose: true },
@@ -143,7 +142,8 @@ module.exports = new Promise((resolve) => {
                     ],
                   ],
                 },
-              }],
+              },
+            ],
           }
         );
       }

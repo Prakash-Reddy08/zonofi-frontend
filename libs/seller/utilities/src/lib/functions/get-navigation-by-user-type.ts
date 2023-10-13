@@ -4,11 +4,12 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import { useCallback } from 'react';
+import { loggedInUserType } from '../types';
 
 export const useNavigateByUserType = () => {
   const navigateByUserType = useCallback(
     (
-      loggedInUserType: 'principal' | 'distributor' | 'cfa',
+      loggedInUserType: loggedInUserType,
       params: any[],
       location: any,
       routeKey: string

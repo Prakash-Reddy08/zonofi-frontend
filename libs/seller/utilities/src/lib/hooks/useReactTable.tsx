@@ -17,6 +17,7 @@ import {
   ProductDeletePopUp,
   SearchDropDown,
   TextInputComponent,
+  AvatarName,
 } from '@zonofi/shared';
 import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
@@ -34,14 +35,15 @@ import './useReactTable.css';
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig> | undefined,
-  setSortBy: (value: string) => void,
-  sortDirection: string,
-  setSortDirection: (value: string) => void,
-  sortIcon: any,
+  setSortBy?: (value: string) => void,
+  sortDirection?: string,
+  setSortDirection?: (value: string) => void,
+  sortIcon?: any,
   handleNavigate?: any,
   checkboxData?: { checkboxIcon: string; handleCheckboxClick: () => void },
   headerIcon?: any,
-  SVGS?: any
+  SVGS?: any,
+  disableCheckbox?: boolean
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -170,7 +172,7 @@ export const useReactTableCell = (
     });
 
     return (
-      <View style={headerStyles.standardHeaderStyle} nativeID='aalllaaa'>
+      <View style={headerStyles.standardHeaderStyle}>
         <Text
           style={headerStyles.standardHeaderTextStyle}
           nativeID="generic-table-header-text"
@@ -180,6 +182,7 @@ export const useReactTableCell = (
               onPress={() => {
                 handleCheckboxClick && handleCheckboxClick();
               }}
+              disabled={disableCheckbox}
               style={{
                 paddingRight: 20,
                 paddingLeft: 5,
@@ -291,6 +294,16 @@ export const useReactTableCell = (
             companyName={value.companyName}
             profilePic={value.profilePic}
             status={value.status}
+            onClick={value.onClick}
+            textStyle={value?.textStyle}
+            textOverflowLimit={value?.textOverflowLimit}
+          />
+        );
+      case 'avatarName':
+        return (
+          <AvatarName
+            companyName={value.companyName}
+            profilePic={value.profilePic}
             onClick={value.onClick}
             textStyle={value?.textStyle}
             textOverflowLimit={value?.textOverflowLimit}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { Suspense, useEffect, useRef } from 'react';
 import { useReduxDevToolsExtension } from '@react-navigation/devtools';
 import {
   NavigationService,
@@ -13,15 +13,17 @@ import {
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import AppNavigator from '../navigator/app-navigator';
-import AppNavigatorOld from '../navigator/app-navigator-old';
 
 function Routes() {
   const workspaceData = useAppSelector(getWorkspace);
   const navigatorRef = React.useRef();
   const loggedInUserType = useGetLoggedInUserType();
   const connectedPOD = useGetConnectedPOD();
-  
+
+
+  const AppNavigator = React.lazy(() => import('../navigator/app-navigator'));
+  const AppNavigatorOld = React.lazy(() => import('../navigator/app-navigator-old'));
+
 
   useReduxDevToolsExtension(navigatorRef);
 
@@ -54,7 +56,11 @@ function Routes() {
 
   console.log(loggedInUserType, 'I am the logged in user type');
 
-  return connectedPOD.pod === 'pharmConnect' ? <AppNavigator /> : <AppNavigatorOld />;
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      {connectedPOD.pod === 'pharmConnect' ? <AppNavigator /> : <AppNavigatorOld />}
+    </Suspense>
+  );
 }
 
 export default Routes;

@@ -67,7 +67,30 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
                   orderStatus={getStatus(item?.romdUploadStatus)}
                   inList={true}
                 />,
-                item?.freshdeskTicketId !== -1 ? (
+                <OrderStatusTags
+                  orderStatus={getStatus(
+                    `TICKET ID: #${item?.freshdeskTicketId}`
+                  )}
+                  inList={true}
+                  outerStyle={{
+                    marginTop: 5,
+                  }}
+                />,
+              ]
+            : item?.freshdeskTicketId
+            ? [
+                <OrderStatusTags
+                  orderStatus={getStatus(item?.status)}
+                  inList={true}
+                />,
+                <>
+                  <OrderStatusTags
+                    orderStatus={OrderStatusEnum.TICKET_RESOLVED}
+                    inList={true}
+                    outerStyle={{
+                      marginRight: 5,
+                    }}
+                  />
                   <OrderStatusTags
                     orderStatus={getStatus(
                       `TICKET ID: #${item?.freshdeskTicketId}`
@@ -77,7 +100,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
                       marginTop: 5,
                     }}
                   />
-                ) : null,
+                </>,
               ]
             : [
                 <OrderStatusTags
@@ -141,7 +164,7 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
             textDecoration: 'none',
             color: theme.text.primary,
           },
-          textOverflowLimit: 40
+          textOverflowLimit: 40,
         },
         download: (
           <ReturnOrderDownLoadComponent

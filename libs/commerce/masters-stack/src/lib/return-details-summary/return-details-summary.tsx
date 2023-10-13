@@ -59,7 +59,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   debitNote,
   createdByName,
   createdAt,
-  source = 'manual',
+  source,
   returnAmt,
   skuCount,
   cfaName,
@@ -451,15 +451,17 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
     {
       id: 'mode',
       header: 'Import Source',
-      value: (
+      value: source ? (
         <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
           <OrderTypeTag
-            type={source ?? 'manual'}
+            type={source}
             category="Return"
             fileDateTime={createdAt}
             showInfo={!_.isEmpty(createdAt)}
           />
         </View>
+      ) : (
+        <Text>-</Text>
       ),
     },
   ];

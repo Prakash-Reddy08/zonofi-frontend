@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { lazy, useEffect } from 'react';
 import {
   Route,
   Routes,
@@ -8,14 +8,8 @@ import {
   Outlet,
   useNavigate,
 } from 'react-router-dom';
-import {
-  CommerceWebApp,
-  CommunicationWebAppScreen,
-  OrdersAppWebView,
-  ChequeBookPartyListLayout,
-  ClaimsAppWebView,
-  LoginLayout,
-} from '../../screens';
+import { SupportWebApp, SuperAdminWebApp } from '../../screens';
+
 import {
   dispatch,
   getIsAuthenticated,
@@ -41,6 +35,7 @@ import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
+  loggedInUserType,
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
@@ -60,7 +55,48 @@ const AppNavigator: React.FC = () => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
+  const CommerceWebApp = lazy(() =>
+    import('../../screens').then(({ CommerceWebApp }) => ({
+      default: CommerceWebApp,
+    }))
+  );
+  const CommunicationWebAppScreen = lazy(() =>
+    import('../../screens').then(({ CommunicationWebAppScreen }) => ({
+      default: CommunicationWebAppScreen,
+    }))
+  );
+  const LoginLayout = lazy(() =>
+    import('../../screens').then(({ LoginLayout }) => ({
+      default: LoginLayout,
+    }))
+  );
+  const ClaimsAppWebView = lazy(() =>
+    import('../../screens').then(({ ClaimsAppWebView }) => ({
+      default: ClaimsAppWebView,
+    }))
+  );
+  const OrdersAppWebView = lazy(() =>
+    import('../../screens').then(({ OrdersAppWebView }) => ({
+      default: OrdersAppWebView,
+    }))
+  );
+  const ChequeBookPartyListLayout = lazy(() =>
+    import('../../screens').then(({ ChequeBookPartyListLayout }) => ({
+      default: ChequeBookPartyListLayout,
+    }))
+  );
+
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
+    loggedInUserType,
+    location
+  );
+
+  const shouldSupportAppBeRendered = determineShouldSupportAppBeRendered(
+    loggedInUserType,
+    location
+  );
+
+  const shouldSuperAdminAppBeRendered = determineShouldSuperAdminAppBeRendered(
     loggedInUserType,
     location
   );
@@ -179,6 +215,10 @@ const AppNavigator: React.FC = () => {
         />
       ) : shouldCommunicationAppBeRendered ? (
         <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+      ) : shouldSupportAppBeRendered ? (
+        <BaseLayout header={true} component={<SupportWebApp />} />
+      ) : shouldSuperAdminAppBeRendered ? (
+        <BaseLayout header={false} component={<SuperAdminWebApp />} />
       ) : (
         <Routes>
           {connectedPOD.pod === 'pharmConnect' ? (
@@ -244,25 +284,6 @@ const AppNavigator: React.FC = () => {
               <BaseLayout header={true} component={<OrdersAppWebView />} />
             }
           />
-          {/* <Route
-            path={ALL_ROUTES.INVOICES_LIST.path}
-            element={
-              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-            }
-          /> */}
-          {/* <Route
-            path={ALL_ROUTES.INVOICES_LIST_COMMERCE.path}
-            element={
-              <BaseLayout header={true} component={<SalesInvoicesLayout />} />
-            }
-          /> */}
-          {/* <Route
-            path={ALL_ROUTES.INVOICES_LIST_CFA}
-            element={
-              <BaseLayout header={false} component={<SalesInvoicesLayout />} />
-            }
-          /> */}
-          {/* </Route> */}
         </Routes>
       )}
       <OrdersCart />
@@ -359,6 +380,40 @@ function determineShouldSettingsHeaderBeRendered(location, loggedInUserType) {
     matching = true;
   }
   return matching;
+}
+
+function determineShouldSupportAppBeRendered(
+  loggedInUserType: loggedInUserType,
+  location
+) {
+  if (
+    loggedInUserType === 'support' &&
+    location.pathname !== ALL_ROUTES.LOGIN.path &&
+    location.pathname !== ALL_ROUTES.OTP.path
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function determineShouldSuperAdminAppBeRendered(
+  loggedInUserType: loggedInUserType,
+  location
+) {
+  console.log(
+    loggedInUserType,
+    location,
+    ALL_ROUTES.LOGIN.path,
+    'locationlocationlocation'
+  );
+  if (
+    loggedInUserType === 'super-admin' &&
+    location.pathname !== ALL_ROUTES.LOGIN.path &&
+    location.pathname !== ALL_ROUTES.OTP.path
+  ) {
+    return true;
+  }
+  return false;
 }
 
 export default AppNavigator;

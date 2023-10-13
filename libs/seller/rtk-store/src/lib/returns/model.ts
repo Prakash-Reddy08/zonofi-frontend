@@ -434,7 +434,9 @@ export interface InvoiceLineSummary {
 export interface DownloadReturnOrderBody {
   returnOrderId: string;
   customerId: string;
-  includeProduct: string;
-  includeInvoice: string;
+  includeProduct: boolean;
+  includeInvoice: boolean;
+  includeComments: boolean;
   downloadContentType: string;
+  sortDirection: string;
 }

@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import CountDown from 'react-native-countdown-component';
 import { Text, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { colors, fontConfig } from '@zonofi/shared';
+import { Strings, colors, fontConfig } from '@zonofi/shared';
 import { View } from 'react-native';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface OtpLockMessageProps {
@@ -25,12 +26,16 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
   uom = 'minutes',
 }) => {
 
-  const index = error.indexOf(timeLeft.toString());
   const reqTime = uom === 'minutes' ? timeLeft * 60 : timeLeft;
+  const errorMessageArr = error.split('\n');
+
+  const location = useLocation();
+  const navigate = useNavigate();
+
   return (
-    <View style={{ flexDirection: 'row' }}>
+    <View>
       <Text style={styles.error}>
-        {error.slice(0, index)}
+        {Strings.LOCK_SCREEN_MESSAGE}{' '}
         <CountDown
           until={reqTime}
           digitStyle={styles.digitBackgroundStyle}
@@ -38,6 +43,9 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
           onFinish={() => {
             setError('');
             setLocked(false);
+            if(location.pathname === "/otp"){
+             navigate("/login")
+            }
           }}
           separatorStyle={styles.error}
           timeToShow={['M', 'S']}
@@ -46,6 +54,9 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
         />
         {` minutes.`}
       </Text>
+      {errorMessageArr?.[1] && (
+        <Text style={styles.error}>{errorMessageArr?.[1]}</Text>
+      )}
     </View>
   );
 };

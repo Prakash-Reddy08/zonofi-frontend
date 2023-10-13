@@ -14,7 +14,10 @@ import {
   useLogoutMutation,
   useLazyGetHierarchyListQuery,
 } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import { ThemeContext, colors, ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import ProtectedTouchableOpacity from './ProtectedTouchableOpacity/protected-touchable-opacity';
@@ -32,6 +35,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
   const navigate = useNavigate();
   const user = useAppSelector(getUserData);
   const userRole = user?.role;
+
   const userfirstName = user?.firstName;
   const mobile = user?.mobile;
   const workspaceTitle = workspaceData?.spaceName || '';
@@ -145,7 +149,7 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
                 : user?.workspaceRoles?.length > 0 &&
                   user.workspaceRoles[0] === 'adm'
                 ? 'Admin'
-                : user.workspaceRoles[0]}
+                : user?.workspaceRoles?.[0]}
             </Text>
           </View>
         </View>

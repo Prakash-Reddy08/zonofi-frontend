@@ -1,4 +1,4 @@
-import { getToken, store } from '@zonofi/seller-rtk-store';
+import { DownloadReturnOrderBody, getToken, store } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/shared';
 
 export const downloadReturnOrder = async ({
@@ -14,13 +14,14 @@ export const downloadReturnOrder = async ({
 }) => {
   const accessToken = getToken(store.getState());
   const baseUrl = getConfigValue('API_ENDPOINT');
-  const body = {
+  const body: DownloadReturnOrderBody = {
     returnOrderId,
     customerId,
     includeProduct: true,
     includeInvoice: true,
     downloadContentType: 'csv',
     includeComments: true,
+    sortDirection: 'DESC',
   };
 
   fetch(`${baseUrl}claims/return-orders/download/${workspaceId}`, {
