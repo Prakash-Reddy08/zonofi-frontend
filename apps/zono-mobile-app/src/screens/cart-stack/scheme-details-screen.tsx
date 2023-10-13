@@ -221,13 +221,6 @@ export const SchemeDetailsScreen: React.FC<
                 {Strings.SCHEME_AUTO_APPLIED}
               </Text>
             </View>
-            <PromotionTag
-              containerStyle={[globalStyles.mH4]}
-              promotionType={schemeDetails?.promotionType}
-              baseQty={Number(schemeDetails?.minimumQty)}
-              freeQty={Number(schemeDetails?.qtyY)}
-              discount={Number(schemeDetails?.discountPercentage)}
-            />
           </View>
 
           <View

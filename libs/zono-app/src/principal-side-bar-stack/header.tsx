@@ -5,10 +5,9 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Avatar } from '../common';
 import { SVGS } from '../assets';
 import {
+  getCustomerSummary,
   getSelectedPrincipalAccount,
-  getWorkspaceId,
   useAppSelector,
-  useLazyGetCustomerSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
@@ -20,23 +19,12 @@ export const PrincipalSideBarStackHeader: React.FC<
   PrincipalSideBarStackHeaderProps
 > = ({ openDrawer, navigateToFeeds }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetchCustomerSummary, customerSummaryResponse] =
-    useLazyGetCustomerSummaryQuery();
-
+  const customerSummary = useAppSelector(getCustomerSummary);
   const selectedCustomerSummary = React.useMemo(() => {
-    return customerSummaryResponse?.data?.find(
+    return customerSummary?.find(
       (x) => x?.workspaceId === selectedPrincipalAccount?.principalWorkspaceId
     );
-  }, [customerSummaryResponse, selectedPrincipalAccount]);
-
-  React.useEffect(() => {
-    fetchCustomerSummary({
-      customerWorkspaceId: workspaceId,
-      principalWorkspaceId:
-        selectedPrincipalAccount?.principalWorkspaceId ?? '',
-    });
-  }, []);
+  }, [customerSummary, selectedPrincipalAccount]);
 
   return (
     <SafeAreaView
@@ -64,14 +52,16 @@ export const PrincipalSideBarStackHeader: React.FC<
           >
             {_.startCase(selectedPrincipalAccount?.spaceName)}
           </Text>
-          <Text
-            style={[
-              globalStyles.poppinMedium12,
-              { color: colors['lightTheme'].white60Opacity },
-            ]}
-          >
-            {selectedCustomerSummary?.distributerCode ?? ''}
-          </Text>
+          {selectedCustomerSummary?.distributerCode && (
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                { color: colors['lightTheme'].white60Opacity },
+              ]}
+            >
+              {selectedCustomerSummary?.distributerCode}
+            </Text>
+          )}
         </View>
       </TouchableOpacity>
       <TouchableOpacity
