@@ -73,8 +73,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
 
-  const [sortDirection, setSortDirection] = useState('ASC');
-  const [sortBy, setSortBy] = useState('pts');
+  const [sortDirection, setSortDirection] = useState('DESC');
+  const [sortBy, setSortBy] = useState('');
 
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
@@ -838,7 +838,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   useEffect(() => {
-    setFilteredData(sorter(sortBy, sortDirection, filteredData));
+      setFilteredData(sorter(sortBy, sortDirection, filteredData));
   }, [sortDirection, sortBy]);
 
   const columnsSet = useReactTableCell(
