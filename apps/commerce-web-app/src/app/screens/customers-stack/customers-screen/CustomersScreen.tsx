@@ -333,6 +333,7 @@ const Customers: React.FC = () => {
         setSelectedId={setSelectedId}
         setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
         customerId={item?.id}
+        showViewDetail={true}
       />
     );
   };
