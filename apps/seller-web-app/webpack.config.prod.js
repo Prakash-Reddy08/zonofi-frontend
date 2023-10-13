@@ -7,6 +7,7 @@ const packageJson = require('../../package.json');
 const TerserPlugin = require('terser-webpack-plugin');
 // const BundleAnalyzerPlugin =
 //   require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
+const LodashModuleReplacementPlugin = require('lodash-webpack-plugin');
 
 // const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
 // const smp = new SpeedMeasurePlugin();
@@ -83,11 +84,25 @@ module.exports = new Promise((resolve) => {
         })
       );
 
+      config.plugins.push(
+        new LodashModuleReplacementPlugin({
+          collections: true,
+          paths: true,
+        })
+      );
+
+      config.plugins.push(
+        new webpack.IgnorePlugin({
+          resourceRegExp: /^\.\/locale$/,
+          contextRegExp: /moment$/,
+        })
+      );
+
       // config.plugins.push(
       //   new BundleAnalyzerPlugin({
       //     analyzerMode: 'static', // Generates a static HTML file for the report
       //     reportFilename: 'report.html', // Name of the report file
-      //     openAnalyzer: false, // Don't open the report automatically in the browser
+      //     openAnalyzer: true, // Don't open the report automatically in the browser
       //     // ... other options
       //   })
       // );
@@ -107,15 +122,7 @@ module.exports = new Promise((resolve) => {
 
       config.module.rules.push(
         {
-          test: /\.ttf$/,
-          loader: require.resolve('file-loader'),
-          options: {
-            esModule: false,
-            name: 'static/media/[path][name].[ext]',
-          },
-        },
-        {
-          test: /\.otf$/,
+          test: /\.(png|jpe?g|gif|ttf|otf)$/i,
           loader: require.resolve('file-loader'),
           options: {
             esModule: false,

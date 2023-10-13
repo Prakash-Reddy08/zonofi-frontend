@@ -2,8 +2,8 @@ const withModuleFederation = require('@nrwl/react/module-federation');
 const webpack = require('webpack');
 const moduleFederationConfig = require('./module-federation.config');
 const TerserPlugin = require('terser-webpack-plugin');
-const BundleAnalyzerPlugin =
-  require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
+// const BundleAnalyzerPlugin =
+//   require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 const LodashModuleReplacementPlugin = require('lodash-webpack-plugin');
 
 const federatedWebpack = withModuleFederation({
@@ -33,14 +33,14 @@ module.exports = new Promise((resolve) => {
         (config.externalsType = 'import'),
         (config.output.environment = { module: true, dynamicImport: true });
 
-      config.plugins.push(
-        new BundleAnalyzerPlugin({
-          analyzerMode: 'static', // Generates a static HTML file for the report
-          reportFilename: 'report.html', // Name of the report file
-          openAnalyzer: true, // Don't open the report automatically in the browser
-          // ... other options
-        })
-      );
+      // config.plugins.push(
+      //   new BundleAnalyzerPlugin({
+      //     analyzerMode: 'static', // Generates a static HTML file for the report
+      //     reportFilename: 'report.html', // Name of the report file
+      //     openAnalyzer: true, // Don't open the report automatically in the browser
+      //     // ... other options
+      //   })
+      // );
 
       config.plugins.push(
         new LodashModuleReplacementPlugin({
@@ -71,15 +71,7 @@ module.exports = new Promise((resolve) => {
 
       config.module.rules.push(
         {
-          test: /\.ttf$/,
-          loader: require.resolve('file-loader'),
-          options: {
-            esModule: false,
-            name: 'static/media/[path][name].[ext]',
-          },
-        },
-        {
-          test: /\.otf$/,
+          test: /\.(png|jpe?g|gif|ttf|otf)$/i,
           loader: require.resolve('file-loader'),
           options: {
             esModule: false,

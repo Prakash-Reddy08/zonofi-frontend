@@ -60,11 +60,11 @@ const AppNavigator: React.FC = () => {
       default: CommerceWebApp,
     }))
   );
-  const CommunicationWebAppScreen = lazy(() =>
-    import('../../screens').then(({ CommunicationWebAppScreen }) => ({
-      default: CommunicationWebAppScreen,
-    }))
-  );
+  // const CommunicationWebAppScreen = lazy(() =>
+  //   import('../../screens').then(({ CommunicationWebAppScreen }) => ({
+  //     default: CommunicationWebAppScreen,
+  //   }))
+  // );
   const LoginLayout = lazy(() =>
     import('../../screens').then(({ LoginLayout }) => ({
       default: LoginLayout,
@@ -213,9 +213,11 @@ const AppNavigator: React.FC = () => {
           ].includes(location.pathname)}
           component={<CommerceWebApp />}
         />
-      ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
-      ) : shouldSupportAppBeRendered ? (
+      ) 
+      // : shouldCommunicationAppBeRendered ? (
+      //   <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+      // )
+       : shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
         <BaseLayout header={false} component={<SuperAdminWebApp />} />

@@ -3,7 +3,12 @@ import { TouchableOpacity, StyleProp, ViewStyle } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
-import { titleTruncate } from '../helpers';
+
+const titleTruncate = (title: string, total: number) => {
+  return title && title.length > total
+    ? `${title.substring(0, total - 5)}...`
+    : title;
+};
 
 interface CustomEllipsisProps {
   content: string;
