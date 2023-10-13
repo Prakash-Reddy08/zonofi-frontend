@@ -130,67 +130,61 @@ export const LedgerScreen: React.FC<
         style={[
           { backgroundColor: colors['lightTheme'].midnightBlue },
           globalStyles.bottomBorderR12,
-          globalStyles.pT10,
-          globalStyles.mB12,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.pH12,
+          globalStyles.pV12,
         ]}
       >
-        <View
-          style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.mH12,
-            globalStyles.mV12,
-          ]}
-        >
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <TouchableOpacity
-              onPress={() => navigation.goBack()}
-              style={[globalStyles.mH4]}
-            >
-              <Icon
-                name="left"
-                type="antdesign"
-                size={ICON_SIZE}
-                color={colors['lightTheme'].secondary}
-              />
-            </TouchableOpacity>
-            <Text
-              style={[
-                globalStyles.poppinSemiBold18,
-                { color: colors['lightTheme'].textTertiary },
-              ]}
-            >
-              {Strings.LEDGER}
-            </Text>
-          </View>
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <TouchableOpacity onPress={showSearchModal}>
-              <Icon
-                type="feather"
-                name="search"
-                size={ICON_SIZE}
-                color={colors['lightTheme'].secondary}
-                style={[globalStyles.mH12]}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={showFilter}>
-              <Icon
-                name="sliders"
-                type="font-awesome"
-                size={ICON_SIZE}
-                color={colors['lightTheme'].secondary}
-                style={[globalStyles.mH12]}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={showDownloadModal}>
-              <Icon
-                name="download"
-                type="feather"
-                size={ICON_SIZE}
-                color={colors['lightTheme'].secondary}
-                style={[globalStyles.mH12]}
-              />
-            </TouchableOpacity>
-          </View>
+        <View style={[globalStyles.flexRowAlCenter]}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={[globalStyles.mH4]}
+          >
+            <Icon
+              name="left"
+              type="antdesign"
+              size={ICON_SIZE}
+              color={colors['lightTheme'].secondary}
+            />
+          </TouchableOpacity>
+          <Text
+            style={[
+              globalStyles.poppinSemiBold18,
+              globalStyles.mL2,
+              { color: colors['lightTheme'].textTertiary },
+            ]}
+          >
+            {Strings.LEDGER}
+          </Text>
+        </View>
+        <View style={[globalStyles.flexRowAlCenter]}>
+          <TouchableOpacity onPress={showSearchModal}>
+            <Icon
+              type="feather"
+              name="search"
+              size={ICON_SIZE}
+              color={colors['lightTheme'].secondary}
+              style={[globalStyles.mH12]}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={showFilter}>
+            <Icon
+              name="sliders"
+              type="font-awesome"
+              size={ICON_SIZE}
+              color={colors['lightTheme'].secondary}
+              style={[globalStyles.mH12]}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={showDownloadModal}>
+            <Icon
+              name="download"
+              type="feather"
+              size={ICON_SIZE}
+              color={colors['lightTheme'].secondary}
+              style={[globalStyles.mH12]}
+            />
+          </TouchableOpacity>
         </View>
       </View>
       <View
