@@ -1,4 +1,11 @@
 {
   "name": "ZonoMobileApp",
-  "displayName": "PharmConnect"
+  "displayName": "PharmConnect",
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "2475b6b8-050d-4b5f-8119-483f7367726c"
+      }
+    }
+  }
 }
