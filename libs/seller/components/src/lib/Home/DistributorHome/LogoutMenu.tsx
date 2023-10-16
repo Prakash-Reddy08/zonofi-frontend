@@ -5,6 +5,7 @@ import {
   logOut,
   useAppSelector,
   useLazyGetDocumentsQuery,
+  useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 import { HoverablePopUp, Tag, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
@@ -32,6 +33,7 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
   const workspace = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
   const [getProfile, profileResponse] = useLazyGetDocumentsQuery();
+  const [logout] = useLogoutMutation();
 
   const fetchProfile = () => {
     getProfile({
@@ -230,6 +232,7 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
               }
               text={'Logout'}
               onPress={() => {
+                logout();
                 dispatch(logOut());
                 navigate('/login');
               }}
