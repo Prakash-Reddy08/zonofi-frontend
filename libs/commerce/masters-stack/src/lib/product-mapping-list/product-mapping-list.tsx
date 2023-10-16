@@ -99,10 +99,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     [mappedResponse]
   );
 
-  const getSequence = (
-    sequenceNumber: any,
-    array: UploadOrderFileResponse[]
-  ) => {
+  const getSequence = (sequenceNumber: any, array: MappingData[]) => {
     const sequence = Number(sequenceNumber);
     const isZero = array.find((item: any) => item.sequence === 0);
     if (isZero) {
@@ -130,9 +127,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             minQty: x.minQty ?? 0,
             mappingErrorMessage: x?.errorMessage,
             packing: x?.packing,
-            sequence: x?.sequence?.toString()
-              ? getSequence(x?.sequence, data)
-              : '-',
+            sequence: x?.sequence,
           };
         })
       );
@@ -142,7 +137,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const getRowCellDataMap = (list: MappingData[]) => {
     return list.map((item: MappingData) => {
       return {
-        sequence: item?.sequence?.toString() ? Number(item?.sequence) + 1 : '-',
+        sequence: item?.sequence?.toString()
+          ? getSequence(item?.sequence, list)
+          : '-',
         skuCode: {
           title:
             item?.principalErpSku && item?.isMapped
