@@ -370,8 +370,7 @@ export const LatestSummaryClaimsCard: React.FC<
   const bottomCardData = getBottomCardData(response?.data?.status ?? '');
 
   return (
-    <>
-      {response?.isFetching ? (
+   response?.isFetching ? (
         <LoadingSpinner size={'large'} containerStyle={styles.loadingSpinner} />
       ) : (
         <EmptyCheckWrapper
@@ -463,8 +462,7 @@ export const LatestSummaryClaimsCard: React.FC<
             </View>
           }
         />
-      )}
-    </>
+      )
   );
 };
 

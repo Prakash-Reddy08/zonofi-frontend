@@ -29,6 +29,7 @@ import { useNavigate } from 'react-router-dom';
 
 const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
+
 const ClaimsAppWebView = (props) => {
   // const linkTo = useLinkTo();
   // const isFocused = useIsFocused();
@@ -38,7 +39,7 @@ const ClaimsAppWebView = (props) => {
   const webviewRef = useRef(null);
   const [webviewRoute, setWebviewRoute] = useState('/');
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
     (x) => x.id === selectedPrincipal?.id
   );
   const tokens = getAllTokens(store.getState());
@@ -126,7 +127,8 @@ const ClaimsAppWebView = (props) => {
       if (props?.navigation) {
         window.history.back();
       } else {
-        navigate(`/admin/channels/chat?channelID=${data.id}`);
+        // navigate(`/admin/communication/channels?channelID=${data.id}`);
+        window.history.back();
       }
       setShow(true);
     }
