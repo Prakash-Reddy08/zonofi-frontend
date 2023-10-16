@@ -1,10 +1,6 @@
-import React, { useEffect } from 'react';
-import CountDown from 'react-native-countdown-component';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Text, StyleSheet } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { Strings, colors, fontConfig } from '@zonofi/shared';
 import { View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -25,8 +21,39 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
   timeLeft = 0,
   uom = 'minutes',
 }) => {
+  const reqTime = useMemo(
+    () => (uom === 'minutes' ? timeLeft * 60 : timeLeft),
+    [timeLeft, uom]
+  );
+  const [time, setTime] = useState(reqTime);
+  const formatTime = useMemo(() => {
+    const minutes = Math.floor(time / 60);
+    const remainingSeconds = time % 60;
+    return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
+  }, [time]);
 
-  const reqTime = uom === 'minutes' ? timeLeft * 60 : timeLeft;
+  useEffect(() => {
+    if (time > 0) {
+      const timer = setInterval(() => {
+        setTime(time - 1);
+      }, 1000);
+
+      return () => {
+        clearInterval(timer);
+      };
+    } else {
+      setError('');
+      setLocked(false);
+      if (location.pathname === '/otp') {
+        navigate('/login');
+      }
+      return () => {};
+    }
+  }, [time]);
+
+  useEffect(() => {
+    setTime(reqTime);
+  }, [reqTime]);
   const errorMessageArr = error.split('\n');
 
   const location = useLocation();
@@ -35,24 +62,7 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
   return (
     <View>
       <Text style={styles.error}>
-        {Strings.LOCK_SCREEN_MESSAGE}{' '}
-        <CountDown
-          until={reqTime}
-          digitStyle={styles.digitBackgroundStyle}
-          digitTxtStyle={styles.error}
-          onFinish={() => {
-            setError('');
-            setLocked(false);
-            if(location.pathname === "/otp"){
-             navigate("/login")
-            }
-          }}
-          separatorStyle={styles.error}
-          timeToShow={['M', 'S']}
-          showSeparator
-          timeLabels={{ m: '', s: '' }}
-        />
-        {` minutes.`}
+        {`${Strings.LOCK_SCREEN_MESSAGE} ${formatTime} minutes.`}
       </Text>
       {errorMessageArr?.[1] && (
         <Text style={styles.error}>{errorMessageArr?.[1]}</Text>
