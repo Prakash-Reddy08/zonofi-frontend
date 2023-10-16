@@ -15,7 +15,12 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { useAppSelector, getTabsCurrentIndex, updateSortField, dispatch } from '@zonofi/seller-rtk-store';
+import {
+  useAppSelector,
+  getTabsCurrentIndex,
+  updateSortField,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Icon from 'react-native-easy-icon';
@@ -34,13 +39,9 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   const productsScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
 
-  const FirstRoute = () => (
-    <ProductsView navigation={navigation}/>
-  );
+  const FirstRoute = () => <ProductsView navigation={navigation} />;
 
-  const SecondRoute = () => (
-    <SchemesView navigation={navigation}/>
-  );
+  const SecondRoute = () => <SchemesView navigation={navigation} />;
   const ThirdRoute = () => (
     <SuggestedProductsView
       navigateToOrder={() =>
@@ -114,7 +115,6 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
       title: Strings.RECOMMEND,
     },
   ];
-
 
   useFocusEffect(
     useCallback(() => {
