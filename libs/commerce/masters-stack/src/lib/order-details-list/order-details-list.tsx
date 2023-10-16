@@ -11,7 +11,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
-import { LineData } from '@zonofi/seller-rtk-store';
+import { LineData, OrderData } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
@@ -20,6 +20,7 @@ import Popup from 'reactjs-popup';
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
   data: LineData[];
+  response: any;
   selectedIds: number[];
   setSelectedIds: (ids: number[]) => void;
   setSelectedId: (id: number) => void;
@@ -34,6 +35,7 @@ export interface OrderDetailsListProps {
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   data,
+  response,
   selectedIds,
   setSelectedIds,
   setSelectedId,
@@ -172,6 +174,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             setSelectedId(Number(item?.productVariant?.id));
           },
         },
+        sequence: item?.sequence?.toString() ? Number(item?.sequence) + 1 : '-',
         productTitle: {
           text: item?.productVariant?.translations[0]?.name,
           // <>
@@ -247,8 +250,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           Number(item?.invoiceLineSummary?.totalAmount)
         ),
         erpOrderNumber: item?.erpOrderNumber,
-        bouncedOrderQuantity:
-          item?.quantity - (item?.invoiceLineSummary?.totalQty || 0),
+        bouncedOrderQuantity: response?.status?.toLowerCase() === "billed" ?
+          item?.quantity - (item?.invoiceLineSummary?.totalQty || 0) : "-",
         recommendedOrderValue: '-',
         scheme: '-',
         CO: item?.erpOrderNumber,
@@ -256,14 +259,15 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         headerDivision: item?.orderLineMetaData?.headDivisonName,
         cfaName: item?.orderLineMetaData?.cfa,
         actualNumberOfPlacedItems: item?.quantity || '-',
+        actualValueOfPlacedItems: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
         invoiceNumber: renderinvoiceNumbers(
           item?.invoiceLineSummary?.invoiceLines?.map((x) => x.invoiceNumber),
           item?.id?.toString()
         ),
         numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
-        numberOfBouncedItems:
-          item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0),
-        valueOfBouncedItems: getFormattedAmount(Number(item?.linePriceWithTax)),
+        numberOfBouncedItems: response?.status?.toLowerCase() === "billed" ?
+          item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0) : "-",
+        valueOfBouncedItems: response?.status?.toLowerCase() === "billed" ? getFormattedAmount(Number(item?.unitPrice) * Number((item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0)))) : "-",
       };
     });
   };

@@ -71,7 +71,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           <Text style={{ color: colors.middleGreen.color, ...textStyle }}>
             {' '}
             {getFormattedAmount(
-              isSales ? ledger?.debitAmount : ledger?.creditAmount
+              isSales ? ledger?.creditAmount : ledger?.debitAmount
             )}
           </Text>
         ),
@@ -83,7 +83,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
             }}
           >
             {getFormattedAmount(
-              isSales ? ledger?.creditAmount : ledger?.debitAmount
+              isSales ? ledger?.debitAmount : ledger?.creditAmount
             )}
           </Text>
         ),

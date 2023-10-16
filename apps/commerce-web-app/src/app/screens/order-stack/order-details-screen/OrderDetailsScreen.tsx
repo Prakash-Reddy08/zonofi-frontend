@@ -117,8 +117,8 @@ export const OrderDetailsScreen: React.FC = () => {
   ];
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-
-  const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
+  const columnConfig = useAppSelector(getConfigByTableKey(response?.data?.poFile?.importSource === "upload" ? 'uploadOrderDetails' : 
+  'orderDetails'));
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -546,6 +546,7 @@ export const OrderDetailsScreen: React.FC = () => {
               ) : !_.isEmpty(filteredData) ? (
                 <OrderDetailsList
                   data={filteredData}
+                  response={response}
                   setSelectedId={setSelectedId}
                   selectedIds={selectedIds}
                   setSelectedIds={setSelectedIds}

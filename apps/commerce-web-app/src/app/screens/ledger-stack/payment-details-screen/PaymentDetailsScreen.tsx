@@ -38,6 +38,7 @@ export const PaymentDetailsScreen: React.FC = () => {
       paymentId: paymentId,
       includeSettlement: true,
       workspaceId: principalWorkspaceDetails.customerId,
+      sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
     });
   }, []);
 
