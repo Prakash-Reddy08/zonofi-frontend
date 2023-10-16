@@ -103,7 +103,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
           </View>
         </View>
       ),
-      divider: true,
+      divider: false,
     },
   ];
   return (
