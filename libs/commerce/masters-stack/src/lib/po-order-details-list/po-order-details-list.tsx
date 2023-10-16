@@ -49,10 +49,21 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     handleNavigate
   );
 
+  const getSequence = (sequenceNumber: any, array: POLines[]) => {
+    const sequence = Number(sequenceNumber);
+    const isZero = array.find((item: any) => item.sequence === 0);
+    if (isZero) {
+      return sequence + 1;
+    }
+    return sequence;
+  };
+
   const getRowCellDataMap = (orderItems: POLines[]) => {
     return orderItems.map((item) => {
       return {
-        sequence: item?.sequence?.toString() ? Number(item?.sequence) + 1 : '-',
+        sequence: item?.sequence?.toString()
+          ? getSequence(item?.sequence, orderItems)
+          : '-',
         skuCode: {
           title: item?.productVariant?.sku,
           isHyperLink: true,
@@ -130,7 +141,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         pts: getFormattedAmount(Number(item?.unitPrice)),
 
         orderedQty: item?.quantity,
-        orderedAmt: getFormattedAmount(Number(item?.discountedLinePriceWithTax ?? '0')),
+        orderedAmt: getFormattedAmount(
+          Number(item?.discountedLinePriceWithTax ?? '0')
+        ),
         tax: getFormattedAmount(
           Number(item?.linePriceWithTax) - Number(item?.linePrice) ?? 0
         ),
