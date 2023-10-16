@@ -16,7 +16,7 @@ import React, {
   useCallback,
 } from 'react';
 import { LedgerList } from '@zonofi/commerce-ledger-stack';
-import { isEmpty } from 'lodash';
+import { cloneDeep, isEmpty } from 'lodash';
 import {
   CustomerRecordsEntity,
   dispatch,
@@ -445,7 +445,18 @@ export const LedgerScreen: React.FC = () => {
       });
     }
   }, [summaryResponse]);
-
+  
+  const getModifiedConfig = (ledgerColumnConfig) => {
+    const newLedgerConfig = cloneDeep(ledgerColumnConfig);
+    newLedgerConfig.credited.headerExtra.details = isCfaOrPrincipalView
+      ? 'Credited amount: Invoice & Debit Note Transaction'
+      : 'Credited amount: Payment & Credit Note Transaction';
+    newLedgerConfig.debited.headerExtra.details = isCfaOrPrincipalView
+      ? 'Debited amount: Payment & Credit Note Transaction'
+      : 'Debited amount: Invoice & Debit Note Transaction';
+    return newLedgerConfig;
+  };
+  
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
       <SummaryCardHeader heading={'Ledger'} cards={cards} />
@@ -526,7 +537,7 @@ export const LedgerScreen: React.FC = () => {
             setSortBy={setSortBy}
             sortDirection={sortDirection}
             setSortDirection={setSortDirection}
-            columnConfig={ledgerColumnConfig}
+            columnConfig={getModifiedConfig(ledgerColumnConfig)}
             handleNavigate={navigateToPaymentDetails}
           />
         ) : (
