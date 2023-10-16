@@ -140,6 +140,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.CONFIGURATIONS.path,
     },
     {
+      displayText: 'Customer Hierarchy',
+      permissions: [],
+      icon: SVGS.Hierarchy,
+      path: ALL_ROUTES.HIERARCHY_LIST.path,
+    },
+    {
       displayText: 'Config Settings',
       permissions: [],
       icon: SHARED_SVGS.sidebarConfigSettingsIcon,
