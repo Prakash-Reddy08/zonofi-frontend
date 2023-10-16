@@ -52,6 +52,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   const getRowCellDataMap = (orderItems: POLines[]) => {
     return orderItems.map((item) => {
       return {
+        sequence: item?.sequence?.toString() ? Number(item?.sequence) + 1 : '-',
         skuCode: {
           title: item?.productVariant?.sku,
           isHyperLink: true,
