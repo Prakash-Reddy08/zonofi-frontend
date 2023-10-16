@@ -39,7 +39,7 @@ const HierarchyList = (props) => {
 
   return (
     <View style={{ flex: 1 }}>
-      <Header title="Customer Segments" goBack={() => navigate(-1)} />
+      {/* <Header title="Customer Segments" goBack={() => navigate(-1)} /> */}
       <LinearGradientCard
         cardStyle={{
           width: '99%',
@@ -48,9 +48,24 @@ const HierarchyList = (props) => {
           marginHorizontal: 10,
           position: 'relative',
           zIndex: 0,
-          marginTop: 20,
+          marginTop: 10,
         }}
       >
+        <Text
+          style={[
+            {
+              fontSize: 16,
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              paddingTop: 20,
+              paddingLeft: 20,
+              paddingBottom: 10
+            },
+          ]}
+        >
+          Customer Hierarchy
+        </Text>
+
         <FlatList
           style={{ marginTop: 10 }}
           data={hierarchyList}
