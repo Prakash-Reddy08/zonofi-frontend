@@ -84,7 +84,7 @@ export const invoiceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          console.log('success')
+          console.log('success');
           dispatch(getOutstandingCustomerList(data));
         } catch (err) {
           console.log(err, 'dispatchErr');
@@ -149,7 +149,7 @@ export const invoiceApi = Api.injectEndpoints({
         return {
           url: `invoiceservice/invoice/${inviteId}?includePayment=true`,
           method: 'GET',
-          params: params
+          params: params,
         };
       },
     }),

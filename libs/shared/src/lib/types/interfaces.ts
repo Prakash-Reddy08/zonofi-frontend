@@ -81,7 +81,6 @@ export type CustomerReturnsAllColumnKey =
 
 export type ReturnsDraftColumnKey =
   | 'returnOrderNo'
-  | 'erpOrderNumber'
   | 'returnCoNo'
   | 'status'
   | 'returnAmt'
@@ -89,7 +88,8 @@ export type ReturnsDraftColumnKey =
   | 'cfaName'
   | 'headDivisionName'
   | 'download'
-  | 'createdDate';
+  | 'createdDate'
+  | 'debitNote';
 
 export type CfaReturnsAllColumnKey =
   | 'returnOrderNo'
@@ -352,22 +352,19 @@ export type CustomerProductColumnKey =
   | 'packSize'
   | 'addToCart';
 
-  export type ProductsMappingColumnKey =
+export type ProductsMappingColumnKey =
   | 'skuCode'
   | 'productTitle'
   | 'dtProductTitle'
   | 'pts'
   | 'currentStock'
   | 'orderedQty'
-  | 'status';  
+  | 'packSize'
+  | 'status';
 
-  export type ProductsCfaColumnKey = 
-  | 'cfa'
-  | 'currentStock'
+export type ProductsCfaColumnKey = 'cfa' | 'currentStock';
 
-  export type SchemesCfaColumnKey = 
-  | 'cfa'
-  | 'currentStock'
+export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
 
 export type CfaProductColumnKey =
   | 'skuCode'
@@ -451,7 +448,7 @@ export type InvoicesColumnKey =
   | 'orderNumber'
   | 'coNumber';
 
-  export type InvoiceDetailsColumnKey =
+export type InvoiceDetailsColumnKey =
   | 'skuCode'
   | 'productTitle'
   | 'batchAndExpiryDate'
@@ -466,8 +463,7 @@ export type InvoicesColumnKey =
   | 'coNo'
   | 'mrp'
   | 'freeQuantity'
-  | 'bouncedQuantity'
-  ; 
+  | 'bouncedQuantity';
 
 export type TableKey =
   | 'trackPO'
@@ -507,6 +503,7 @@ export type TableKey =
   | 'returnsDraft'
   | 'invoices'
   | 'divisions'
+  | 'supportCustomers'
   | 'productsMapping'
   | 'invoiceDetails'
   | 'principalProductsCfa'
@@ -525,6 +522,12 @@ export type UPIIdColumnKey =
   | 'phoneNumber'
   | 'UPIAccountHolderName'
   | 'settings';
+
+export type SupportCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'select'
+  | 'role';
 
 export interface ColumnConfig {
   name: string;

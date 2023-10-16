@@ -64,23 +64,27 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     setIsSearchEnter(true);
   };
 
-  const teamsList = isSearchEnter
-    ? filteredTeamMember
-    : teamMembersResponse?.data;
+
+
+
 
   const getSortedList = () => {
-    const teamOwner = teamsList?.find((x) => x?.inviteType === 'teamowner');
-    const filteredList = teamsList?.filter(
+    const teamOwner = teamMembersResponse?.data?.find((x) => x?.inviteType === 'teamowner');
+    const filteredList = teamMembersResponse?.data?.filter(
       (x) => x?.inviteType !== 'teamowner'
     );
     if (teamOwner?.id === inviteId) {
-      return teamsList?.length > 0 ? [teamOwner, ...filteredList] : [];
+      return teamMembersResponse?.data?.length > 0 ? [teamOwner, ...filteredList] : [];
     } else {
-      const user = teamsList?.find((x) => x?.id === inviteId);
-      const remainingList = filteredList?.filter((x) => x.id !== inviteId);
-      return teamsList?.length > 0 ? [teamOwner, user, ...remainingList] : [];
+      const user = teamMembersResponse?.data?.find((x) => x?.id === inviteId);
+      const remainingList = teamMembersResponse?.data?.filter((x) => x.id !== inviteId);
+      return teamMembersResponse?.data?.length > 0 ? [teamOwner, user, ...remainingList] : [];
     }
   };
+
+  const teamsList = isSearchEnter
+  ? filteredTeamMember
+  : getSortedList();
 
   return (
     <LinearGradient
@@ -160,7 +164,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
             ) : (
               <View style={{ height: '80vh', marginHorizontal: 10 }}>
                 <TeamInvitesList
-                  teamInvitesList={getSortedList() ?? []}
+                  teamInvitesList={teamsList ?? []}
                   columnConfig={columnConfig}
                   fetchTeams={fetchTeams}
                 />

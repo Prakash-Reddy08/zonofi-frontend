@@ -24,27 +24,24 @@ export const ProductDeletePopUp: React.FC<ProductDeletePopUpProps> = ({
         <View
           style={[
             {
-              marginHorizontal: 20,
               borderRadius: 4,
-              height: 40,
-              width: 40,
+              marginLeft: 10,
+              borderWidth: 1,
+              borderColor: 'transparent',
             },
             openOptions && {
               ...theme.filterButton.selected,
-              borderWidth: 1,
             },
           ]}
         >
-          <View style={{ padding: 8 }}>
-            <CustomSvg
-              svg={SVGS.ThreeDotsHorizontal}
-              colors={{
-                fill: openOptions
-                  ? theme.filterButton.selected.borderColor
-                  : theme.filter.text,
-              }}
-            />
-          </View>
+          <CustomSvg
+            svg={SVGS.ThreeDotsHorizontal}
+            colors={{
+              fill: openOptions
+                ? theme.filterButton.selected.borderColor
+                : theme.filter.text,
+            }}
+          />
         </View>
       }
       event="click"

@@ -109,16 +109,6 @@ const Home = () => {
   const tour4 = useRef(null);
   const tour5 = useRef(null);
 
-  useEffect(() => {
-    if (!response?.isUninitialized) {
-      if (response?.isSuccess) {
-        !_.isEmpty(linkedWorkSpaces) &&
-          !response?.data?.id &&
-          !response?.isError
-      }
-    }
-  }, [response, linkedWorkSpaces]);
-
   const [tourSteps, setTourSteps] = useState<Step[]>();
 
   useEffect(() => {
@@ -402,15 +392,15 @@ const Home = () => {
         />
       ) : null}
       <View style={styles.container}>
-        <AppHeader selectedSidebarKey={'sales'} />
-        {/* <DropdownHeader
+        {/* <AppHeader selectedSidebarKey={'sales'} /> */}
+        <DropdownHeader
           linkedWorkSpaces={linkedWorkSpaces}
           selectedLinkedWorkSpace={selectedLinkedWorkSpace}
           disableDropDown={_.isEmpty(linkedWorkSpaces)}
           customerName={workspace?.spaceName}
           tourRefPrincipal={tour1}
           tourRefCart={tour5}
-        /> */}
+        />
         <View style={styles.scrollContainer}>
           <ScrollView
             style={[
@@ -467,7 +457,7 @@ const Home = () => {
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                     }}
                   >
-                    Ledger
+                   Principal Ledger
                   </Text>
                 </View>
                 <View style={styles.ledger}>
@@ -491,9 +481,10 @@ const Home = () => {
                 <View style={styles.OrdersClaims}>
                   <Orders
                     latestOrderResponse={
-                      connectedPOD.pod === 'pharmConnect'
-                        ? response
-                        : latestOrderResponse
+                      // connectedPOD.pod === 'pharmConnect'
+                      //   ? response
+                      //   : 
+                        latestOrderResponse
                     }
                     workspaceId={workspace.id}
                     selectedPrincipal={selectedLinkedWorkSpace}

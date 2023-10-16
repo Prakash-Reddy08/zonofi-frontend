@@ -132,12 +132,6 @@ export const sidebarRightCustomerMap: SidebarRightMap = {
       path: ALL_ROUTES.NOTIFICATIONS.path,
     },
     {
-      displayText: 'Apps & Concent',
-      permissions: [],
-      icon: SHARED_SVGS.sidebarAppsAndConcentIcon,
-      path: ALL_ROUTES.CONFIGURATIONS.path,
-    },
-    {
       displayText: 'Import History',
       permissions: [],
       icon: SHARED_SVGS.sidebarImportIcon,

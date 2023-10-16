@@ -348,6 +348,7 @@ export enum OrderStatusEnum {
   BILLED_ = 'BILLED',
   DISPATCHED = 'DISPATCHED',
   PARSING_FAILED = 'PARSING_FAILED',
+  MAPPING_FAILED = 'MAPPING_FAILED',
 }
 
 export enum HeadDivisionsEnum {

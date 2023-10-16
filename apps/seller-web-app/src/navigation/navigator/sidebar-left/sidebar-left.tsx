@@ -21,15 +21,17 @@ import {
 } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { imageTitle, ThemeContext } from '@zonofi/shared';
+import { colors, imageTitle, ThemeContext } from '@zonofi/shared';
 import { truncate } from 'fs/promises';
-import React, { MutableRefObject, useContext } from 'react';
+import React, { MutableRefObject, useContext, useState } from 'react';
 import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
 import { sideBarLeft } from './sidebar-left-list/sidebar-left';
 import { DtTourSidebarLeftRefs } from '../base-layout/base-layout-new';
+import { sideBar } from '../sidebar/sideBar';
+import _ from 'lodash';
 
 interface SideBarLeftProps {
   tourRefs: DtTourSidebarLeftRefs;
@@ -65,6 +67,7 @@ const WorkspaceList = () => {
               dispatch(clearSession());
               dispatch(removeEvents());
             }}
+            disabled={workspaces.length < 2}
           >
             <CustomAvatar
               style={{
@@ -93,7 +96,7 @@ const WorkspaceList = () => {
   );
 };
 
-const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
+export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
   const { theme } = useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
@@ -107,8 +110,8 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
     const sideBarList = sideBarLeft(loggedInUser, tourRefs);
 
     const handleSideBarEntityClick = (prop) => {
-      if ( !prop.disable && prop?.dynamicPath) {
-        navigate(prop.dynamicPath(selectedPrincipalName))
+      if (!prop.disable && prop?.dynamicPath) {
+        navigate(prop.dynamicPath(selectedPrincipalName));
       } else if (!prop.disable) {
         navigate(prop.path);
       }
@@ -153,7 +156,9 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       if (displayText === '' && location.pathname?.includes('home')) {
         isHighlighted = true;
       }
-      const isHome = path?.includes('home') && displayText !== 'Principals' && isHighlighted;
+
+      const isHome =
+        path?.includes('home') && displayText !== 'Principals' && isHighlighted;
 
       return (
         <View
@@ -210,7 +215,7 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
                   style={{
                     marginTop: displayText === '' ? 8 : 0,
                     marginBottom: displayText === '' ? 3 : 0,
-                   }}
+                  }}
                 >
                   <Image
                     source={{
@@ -290,6 +295,114 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       );
     });
   };
+  const currentTheme = useContext(ThemeContext);
+  const currPath = location.pathname;
+
+  const [currentPath, setCurrentPath] = useState(currPath);
+
+  const screensList = sideBar(loggedInUser, 'pharmconnect');
+
+  const renderAppSidebarOld = () => {
+    const { theme } = currentTheme;
+
+    let currPath = window.location.pathname;
+    if (currPath === '/login' || !!_.isUndefined(currPath)) {
+      currPath = 'home';
+    }
+
+    const renderSideBarButton = (
+      path: string,
+      name: string,
+      icon: string,
+      sideHighlightPathKey?: string
+    ) => {
+      return (
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'row',
+            flex: 1,
+          }}
+        >
+          <View
+            style={[
+              {
+                width: 60,
+                backgroundColor:
+                  currentPath.includes(path) ||
+                  currentPath.includes(sideHighlightPathKey)
+                    ? theme.sideBar.foreground
+                    : 'transparent',
+                justifyContent: 'center',
+                alignItems: 'center',
+                paddingVertical: 8,
+              },
+            ]}
+          >
+            <View>
+              <Image
+                source={{ uri: icon }}
+                style={{
+                  alignSelf: 'center',
+                  padding: 3,
+                  height: 24,
+                  width: 24,
+                }}
+              />
+              <Text
+                style={[
+                  {
+                    color: theme.opacity.primary,
+                    textAlign: 'center',
+                  },
+
+                  { fontSize: 10, ...theme.fontConfig.bold },
+                ]}
+              >
+                {name}
+              </Text>
+            </View>
+          </View>
+          {currentPath.includes(path) && (
+            <View
+              style={{
+                width: 4,
+                backgroundColor: colors.royalOrange.color,
+                height: '100%',
+              }}
+            />
+          )}
+        </View>
+      );
+    };
+
+    const handleSideBarEntityClick = (prop) => {
+      if (!prop.disable) {
+        navigate(prop.path);
+      }
+      dispatch(clearAppliedFilter());
+      dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
+    };
+
+    return screensList.map((prop, key) => {
+      return (
+        <ProtectedTouchableOpacity
+          key={key}
+          style={{ marginHorizontal: 0, marginTop: 8 }}
+          onPress={() => handleSideBarEntityClick(prop)}
+          children={renderSideBarButton(
+            prop.path,
+            prop.name,
+            prop.icon,
+            prop.sideHighlightPathKey
+          )}
+          permissions={prop.permissions}
+        ></ProtectedTouchableOpacity>
+      );
+    });
+  };
 
   return (
     <View
@@ -297,8 +410,8 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
         styles.sideBar,
         {
           backgroundColor: theme.sideBar.background,
-          minWidth: 48,
-          maxWidth: 48,
+          minWidth: loggedInUser === 'support' ? 65 : 48,
+          maxWidth: loggedInUser === 'support' ? 65 : 48,
         },
       ]}
     >
@@ -306,7 +419,9 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
         style={{ height: '75%' }}
         showsVerticalScrollIndicator={false}
       >
-        {renderAppSideBar()}
+        {loggedInUser === 'support'
+          ? renderAppSidebarOld()
+          : renderAppSideBar()}
       </ScrollView>
 
       <View style={styles.sideBarBottom}>
@@ -315,8 +430,6 @@ const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
     </View>
   );
 };
-
-export default SideBarLeft;
 
 const styles = StyleSheet.create({
   sideBar: {

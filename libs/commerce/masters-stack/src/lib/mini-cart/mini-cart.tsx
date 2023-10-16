@@ -224,7 +224,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         ]}
       >
         <View style={{ backgroundColor: theme.linearGradient.primary }}>
-          <View style={{ padding: 20 }}>
+          <View style={{ paddingHorizontal: 20, paddingVertical: 10 }}>
             <CartHeader cartType="mini" />
           </View>
           <Divider style={styles.divider} />
@@ -262,6 +262,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           nestedScrollEnabled={true}
           scrollEnabled={true}
           bounces={false}
+          contentContainerStyle={{ flex: 1 }}
         >
           <MiniCartAccordion
             orderData={

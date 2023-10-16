@@ -2,7 +2,7 @@ import { ColumnConfig, ReturnsDraftColumnKey } from '@zonofi/shared';
 
 export const returnsDraftConfig: Record<ReturnsDraftColumnKey, ColumnConfig> = {
   returnOrderNo: { name: 'Return Order No.', field: 'multiLine' },
-  erpOrderNumber: { name: 'Return ERP No.' },
+  debitNote: { name: 'Debit Note' },
   returnCoNo: { name: 'Return CO No.' },
   createdDate: {
     name: 'Created Date',

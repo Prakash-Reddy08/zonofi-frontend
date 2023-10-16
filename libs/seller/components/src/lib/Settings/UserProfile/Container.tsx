@@ -1,13 +1,32 @@
-
 import React, { useState, useEffect } from 'react';
 import UserProfile from './UserProfile';
-import { getUserData, useAppSelector, useLazyGetUserQuery, getSelectedPrincipal } from '@zonofi/seller-rtk-store';
+import {
+  getUserData,
+  useAppSelector,
+  useLazyGetUserV2Query,
+  getLinkedWorkspaces,
+  getPrincipalWorkspaceDetails,
+  getWorkspace,
+} from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 const Container = (props) => {
   const [isSaveActive, setIsSaveActive] = useState(false);
   const userData = useAppSelector(getUserData);
-  const [fetchUser, userDetails] = useLazyGetUserQuery();
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const [fetchUser, userDetails] = useLazyGetUserV2Query();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceData = useAppSelector(getWorkspace);
+
+  const loggedInUserType = useGetLoggedInUserType();
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
+    (x) => x.id === selectedPrincipal?.id
+  );
+
+  const sellerId = ['principal', 'cfa'].includes(loggedInUserType)
+    ? workspaceData?.id
+    : linkedWorkspace?.principalWorkspaceId;
+
+
   const {
     setIsLoading,
     updateUserToServer,
@@ -19,25 +38,22 @@ const Container = (props) => {
     setContentType,
   } = props;
 
-
   React.useEffect(() => {
     fetchUser({
       includeCFA: true,
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      sellerWorkspaceId: sellerId,
     });
-  },[])
+  }, []);
 
   React.useEffect(() => {
     setUsername(userDetails?.data?.firstName ?? '');
-    setEmailId(userDetails?.data?.email ?? '');
-  },[userDetails])
-
+    setEmailId(userDetails?.data?.email ?? userDetails?.data?.inviteDetails?.inviteDetails?.email ?? '');
+  }, [userDetails]);
 
   useEffect(() => {
     setIsSaveActive(false);
     setIsLoading(false);
   }, [userData]);
-
 
   return (
     <UserProfile

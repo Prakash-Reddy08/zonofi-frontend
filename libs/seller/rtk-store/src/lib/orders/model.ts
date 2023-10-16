@@ -1308,6 +1308,7 @@ export interface MappingData {
   moq?: string;
   offer_free?: string;
   status?: string;
+  packing?: string;
 }
 
 export interface DeletePoFileRequest {

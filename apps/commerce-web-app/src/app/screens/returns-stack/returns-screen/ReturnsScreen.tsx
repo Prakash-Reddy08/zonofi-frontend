@@ -557,7 +557,7 @@ export const ReturnsScreen: React.FC = () => {
               handleKeyEnter: handleKeyEnter,
               showSearchCard: showSearchCard,
               placeholderText:
-                'Search by Return Order Number and ERP Order Number',
+                'Search by Return Order Number, Debit Note and Return CO Number',
             }}
           />
           <AppliedSmartFilterView />

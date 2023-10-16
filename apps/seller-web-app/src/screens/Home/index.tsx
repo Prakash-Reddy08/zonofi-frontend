@@ -1,24 +1,40 @@
-import React, { useContext } from 'react';
-import LinearGradient from 'react-native-linear-gradient';
-import { Home, DistributorHome, CompanyHome } from '@zonofi/seller-components';
-import { ThemeContext } from '@zonofi/shared';
-import {
-  useGetConnectedPOD,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-utilities';
+import React, { Suspense, lazy } from 'react';
+import { useGetConnectedPOD, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+
+const LazyLoadedDistributorHome = lazy(() =>
+  import('@zonofi/seller-components').then(({ DistributorHome }) => ({
+    default: DistributorHome,
+  }))
+);
+const LazyLoadedCompanyHome = lazy(() =>
+  import('@zonofi/seller-components').then(({ CompanyHome }) => ({
+    default: CompanyHome,
+  }))
+);
+
+const LazyLoadedHome = lazy(() => 
+  import('@zonofi/seller-components').then(({ Home }) => ({
+    default: Home,
+  }))
+)
+
 
 export const HomeLayout = () => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
+
   const userType = useGetLoggedInUserType();
   const connectedPOD = useGetConnectedPOD();
-  return connectedPOD.pod === 'pharmConnect' ? (
-    userType === 'distributor' ? (
-      <DistributorHome />
-    ) : (
-      <CompanyHome />
-    )
-  ) : (
-    <Home />
+
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      {connectedPOD.pod === 'pharmConnect' ? (
+        userType === 'distributor' ? (
+          <LazyLoadedDistributorHome />
+        ) : (
+          <LazyLoadedCompanyHome />
+        )
+      ) : (
+        <LazyLoadedHome />
+      )}
+    </Suspense>
   );
 };

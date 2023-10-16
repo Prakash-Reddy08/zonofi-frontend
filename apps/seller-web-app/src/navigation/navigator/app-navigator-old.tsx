@@ -16,6 +16,7 @@ import {
   ClaimsAppWebView,
   LoginLayout,
   SalesInvoicesLayout,
+  ClaimsDetailsAppWebView
 } from '../../screens';
 
 import {
@@ -36,6 +37,7 @@ import {
   ALL_ROUTES,
   getZonoMoneyRoute,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  COMMUNICATION_WEB_APP_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './baseLayout';
 
@@ -248,6 +250,18 @@ const AppNavigator: React.FC = () => {
             element={
               <BaseLayout header={true} component={<SalesInvoicesLayout />} />
             }
+          />
+          <Route 
+          path={ALL_ROUTES.CLAIM_DETAILS_SCREEN.path} 
+           element={
+             <BaseLayout header={false} component={<ClaimsDetailsAppWebView />} />
+          } 
+          />
+           <Route 
+          path={COMMUNICATION_WEB_APP_ROUTES.ORDER_DETAILS_SCREEN} 
+           element={
+             <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+          } 
           />
           {/* <Route
             path={ALL_ROUTES.INVOICES_LIST_CFA}

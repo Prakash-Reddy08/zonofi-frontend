@@ -32,7 +32,7 @@ interface SideBarRightProps {
   tourRefs: DtTourSidebarRightRefs;
 }
 
-const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
+export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   const { theme } = useContext(ThemeContext);
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
@@ -65,14 +65,7 @@ const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     const obj = sidebarRightMap(loggedInUser);
 
     const settings = getFilteredSideBarKey(obj?.settings);
-    const sales =
-      loggedInUser === 'cfa'
-        ? obj?.sales?.filter(
-            (x) =>
-              x.displayText !== 'CFA' && x.displayText !== 'Config Settings'
-          )
-        : obj?.sales;
-    const filteredObj = { ...obj, sales, settings };
+    const filteredObj = { ...obj, settings };
 
     const sideBarList = filteredObj[selectedSidebarKey];
     const handleSideBarEntityClick = (prop) => {
@@ -196,7 +189,7 @@ const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
             style={{ marginHorizontal: 0, marginTop: 0 }}
             onPress={() => handleSideBarEntityClick(prop)}
             children={renderSideBarButton(prop, isPrincipalsSelected)}
-            // permissions={prop.permissions}
+          // permissions={prop.permissions}
           ></ProtectedTouchableOpacity>
         </>
       );
@@ -226,7 +219,6 @@ const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   );
 };
 
-export default SidebarRight;
 
 const styles = StyleSheet.create({
   sideBar: {

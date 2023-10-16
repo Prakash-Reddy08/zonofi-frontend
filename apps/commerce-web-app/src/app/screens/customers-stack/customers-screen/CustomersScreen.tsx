@@ -37,6 +37,7 @@ import {
   updateHeaderVisible,
   updateSearchKey,
   updateSearchActive,
+  CustomerData,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
@@ -320,7 +321,7 @@ const Customers: React.FC = () => {
     getCustomerSearchList('searchTerm');
   }, [searchText]);
 
-  const renderSearchCard = (item: any, searchKey: string) => {
+  const renderSearchCard = (item: CustomerData, searchKey: string) => {
     return (
       <CustomerSearchCard
         companyName={item?.companyName ?? '-'}
@@ -329,6 +330,10 @@ const Customers: React.FC = () => {
         status={item?.status ?? '-'}
         cityName={item?.cityName ?? '-'}
         isActive={item?.isActive === 1 ? true : false}
+        setSelectedId={setSelectedId}
+        setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
+        customerId={item?.id}
+        showViewDetail={true}
       />
     );
   };

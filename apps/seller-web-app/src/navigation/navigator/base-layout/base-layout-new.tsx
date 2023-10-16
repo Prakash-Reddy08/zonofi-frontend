@@ -125,7 +125,9 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
                 textAlign: 'left',
               }}
             >
-              Welcome, {workspace?.spaceName}
+             Welcome, {_.startCase(
+              _.camelCase(workspace?.spaceName)
+            )}
             </Text>
             <Text
               style={{
