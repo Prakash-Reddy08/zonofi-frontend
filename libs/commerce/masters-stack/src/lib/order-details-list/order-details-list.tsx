@@ -260,10 +260,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           Number(item?.invoiceLineSummary?.totalAmount)
         ),
         erpOrderNumber: item?.erpOrderNumber,
-        bouncedOrderQuantity:
-          response?.status?.toLowerCase() === 'billed'
-            ? item?.quantity - (item?.invoiceLineSummary?.totalQty || 0)
-            : '-',
+        bouncedOrderQuantity: response?.data?.status?.toLowerCase() === "billed" ?
+          item?.quantity - (item?.invoiceLineSummary?.totalQty || 0) : "-",
+        bouncedOrderValue: response?.data?.status?.toLowerCase() === "billed" ?
+        getFormattedAmount((item?.quantity - (item?.invoiceLineSummary?.totalQty || 0)) * Number(item?.unitPrice)) : "-",
         recommendedOrderValue: '-',
         scheme: '-',
         CO: item?.erpOrderNumber,
@@ -271,28 +271,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         headerDivision: item?.orderLineMetaData?.headDivisonName,
         cfaName: item?.orderLineMetaData?.cfa,
         actualNumberOfPlacedItems: item?.quantity || '-',
-        actualValueOfPlacedItems: getFormattedAmount(
-          Number(item?.proratedLinePriceWithTax)
-        ),
+        actualValueOfPlacedItems: getFormattedAmount(Number(item?.quantity) * Number(item?.unitPrice)),
         invoiceNumber: renderinvoiceNumbers(
           item?.invoiceLineSummary?.invoiceLines?.map((x) => x.invoiceNumber),
           item?.id?.toString()
         ),
         numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
-        numberOfBouncedItems:
-          response?.status?.toLowerCase() === 'billed'
-            ? item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0)
-            : '-',
-        valueOfBouncedItems:
-          response?.status?.toLowerCase() === 'billed'
-            ? getFormattedAmount(
-                Number(item?.unitPrice) *
-                  Number(
-                    item?.quantity -
-                      (item?.invoiceLineSummary?.invoicedItem || 0)
-                  )
-              )
-            : '-',
+        numberOfBouncedItems: response?.data?.status?.toLowerCase() === "billed" ?
+          item?.quantity - (item?.invoiceLineSummary?.totalQty || 0) : "-",
+        valueOfBouncedItems: response?.data?.status?.toLowerCase() === "billed" ?
+        getFormattedAmount((item?.quantity - (item?.invoiceLineSummary?.totalQty || 0)) * Number(item?.unitPrice))
+          : "-",
       };
     });
   };
