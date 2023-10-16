@@ -29,6 +29,7 @@ import { useNavigate } from 'react-router-dom';
 
 const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
 
+
 const ClaimsAppWebView = (props) => {
   // const linkTo = useLinkTo();
   // const isFocused = useIsFocused();
@@ -126,7 +127,8 @@ const ClaimsAppWebView = (props) => {
       if (props?.navigation) {
         window.history.back();
       } else {
-        navigate(`/admin/channels/chat?channelID=${data.id}`);
+        // navigate(`/admin/communication/channels?channelID=${data.id}`);
+        window.history.back();
       }
       setShow(true);
     }

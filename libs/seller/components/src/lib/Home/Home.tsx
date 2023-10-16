@@ -491,9 +491,10 @@ const Home = () => {
                 <View style={styles.OrdersClaims}>
                   <Orders
                     latestOrderResponse={
-                      connectedPOD.pod === 'pharmConnect'
-                        ? response
-                        : latestOrderResponse
+                      // connectedPOD.pod === 'pharmConnect'
+                      //   ? response
+                      //   : 
+                        latestOrderResponse
                     }
                     workspaceId={workspace.id}
                     selectedPrincipal={selectedLinkedWorkSpace}

@@ -583,7 +583,7 @@ export const Claims: React.FC<ClaimsProps> = ({
         };
         
         navigate({
-          pathname: ALL_ROUTES.CLAIM_DETAILS_SCREEN,
+          pathname: ALL_ROUTES.CLAIM_DETAILS_SCREEN?.path,
           search: `?${createSearchParams(params)}`,
         });
       }}

@@ -26,7 +26,6 @@ const Container = (props) => {
     ? workspaceData?.id
     : linkedWorkspace?.principalWorkspaceId;
 
-  console.log('sellerId', sellerId)  
 
   const {
     setIsLoading,
