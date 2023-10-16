@@ -10,13 +10,8 @@ import {
 } from 'react-native';
 import React, { useContext, useState } from 'react';
 import { Divider } from 'react-native-paper';
-import {
-  colors,
-  DetailsItem,
-  currencyFormat,
-  ThemeContext,
-} from '@zonofi/shared';
-import { Invoice, CustomerInviteResponse } from '@zonofi/seller-rtk-store';
+import { colors, DetailsItem, ThemeContext } from '@zonofi/shared';
+import { CustomerInviteResponse, InvoiceLine } from '@zonofi/seller-rtk-store';
 import InvoiceDetailsSection from '../invoice-details-section/invoice-details-section';
 import moment from 'moment';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -24,21 +19,14 @@ import Icon from 'react-native-easy-icon';
 import { Loaders } from '../invoice-details-drawer/invoice-details-drawer';
 
 export interface InvoiceDetailsProps {
-  invoiceDetails: Invoice | undefined;
-  paymentData: CustomerInviteResponse | undefined;
-  handleDownload: () => void;
-  isDownloading?: boolean;
+  invoiceLine: InvoiceLine | undefined;
 }
 
 export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
-  invoiceDetails,
-  paymentData,
-  handleDownload,
-  isDownloading,
+  invoiceLine,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [extended, setIsExtended] = useState(false);
 
   function formatDate(dateString: any) {
     const date = new Date(dateString);
@@ -54,213 +42,68 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
 
   const data = [
     {
-      heading: 'Invoice Details',
+      heading: 'Order Details',
+      value: (
+        <View style={styles.column}>
+          <View style={[styles.row, { justifyContent: 'flex-start' }]}>
+            <DetailsItem
+              heading={'Product Title'}
+              value={invoiceLine?.name ?? '-'}
+            />
+            <DetailsItem
+              heading={'CO Number'}
+              value={invoiceLine?.erpOrderNumber ?? '-'}
+            />
+          </View>
+          <View style={[styles.row]}>
+            <DetailsItem
+              heading={'Invoiced Quantity'}
+              value={invoiceLine?.invoicedQuantity ?? '-'}
+            />
+            <DetailsItem
+              heading={'Ordered Qty'}
+              value={invoiceLine?.orderedQuantity ?? '-'}
+            />
+          </View>
+          <View style={[styles.row]}>
+            <DetailsItem
+              heading={'Ordred Date'}
+              value={
+                invoiceLine?.orderedDate
+                  ? moment(invoiceLine?.orderedDate).format('Do MMM, YYYY')
+                  : '-'
+              }
+            />
+          </View>
+        </View>
+      ),
+      divider: true,
+    },
+
+    {
+      heading: 'Pricing & Tax',
       value: (
         <View style={styles.column}>
           <View style={styles.row}>
-            <DetailsItem
-              heading={'Invoice Amount'}
-              value={invoiceDetails?.invoiceAmount}
-            />
-            <DetailsItem
-              heading={'Received Amount'}
-              value={
-                currencyFormat.format(Number(invoiceDetails?.paidAmount)) ?? 0
-              }
-            />
-            <DetailsItem
-              heading={'Balance Amount'}
-              value={currencyFormat.format(
-                Number(invoiceDetails?.invoiceAmount) -
-                  Number(invoiceDetails?.paidAmount) ?? 0
-              )}
-            />
+            <DetailsItem heading={'PTS'} value={invoiceLine?.PTS ?? '-'} />
+            <DetailsItem heading={'PTR'} value={invoiceLine?.PTR ?? '-'} />
+            <DetailsItem heading={'MRP'} value={invoiceLine?.MRP ?? '-'} />
           </View>
           <View style={[styles.row, { justifyContent: 'flex-start' }]}>
-            <View style={{ width: '37.5%' }}>
+            <View style={{ width: '33.3%' }}>
               <DetailsItem
-                heading={'Invoice Date'}
-                value={invoiceDetails?.invoiceDate ? moment(invoiceDetails?.invoiceDate).format(
-                  'Do MMM, YYYY' 
-                ) : '-'}
+                heading={'Scheme Savings'}
+                value={invoiceLine?.lineDiscount ?? '-'}
               />
             </View>
             <DetailsItem
-              heading={'Due Date'}
-              value={invoiceDetails?.dueDate ? moment(invoiceDetails?.dueDate).format('Do MMM, YYYY') : '-'}
+              heading={'Tax Amount'}
+              value={invoiceLine?.taxApplied ?? '-'}
             />
           </View>
         </View>
       ),
       divider: true,
-    },
-
-    {
-      heading: '',
-      value: (
-        <View style={[styles.row, { justifyContent: 'space-between' }]}>
-          <View style={[styles.column]}>
-            <Text
-              style={{
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                opacity: 0.5,
-                marginLeft: 10,
-              }}
-            >
-              From
-            </Text>
-            <DetailsItem
-              heading={paymentData?.seller?.name ?? '-'}
-              value={paymentData?.seller?.phone}
-            />
-          </View>
-          <View style={styles.column}>
-            <Text
-              style={{
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                opacity: 0.5,
-                marginLeft: 10,
-              }}
-            >
-              Billed
-            </Text>
-            <DetailsItem
-              heading={paymentData?.buyer?.name ?? '-'}
-              value={paymentData?.buyer?.phone}
-            />
-          </View>
-        </View>
-      ),
-      divider: true,
-    },
-    {
-      heading: 'Payment History',
-      value: (
-        <View
-          style={[
-            styles.border,
-            { borderColor: extended ? '#4481B4' : '#E8E8E8', marginTop: 3 },
-          ]}
-        >
-          <View style={[styles.row]}>
-            <DetailsItem
-              heading={invoiceDetails?.docNumber ?? '-'}
-              value={
-                invoiceDetails?.invoiceStatus === 'PD'
-                  ? invoiceDetails?.payments?.length > 0
-                    ? `Paid on ${formatDate(
-                        invoiceDetails?.payments[
-                          invoiceDetails?.payments?.length - 1
-                        ].paymenDate
-                      )}`
-                    : `Paid on ${formatDate(invoiceDetails?.invoiceDate)}`
-                  : ''
-              }
-            />
-            <DetailsItem
-              heading={invoiceDetails?.invoiceAmount.toString() ?? '-'}
-              value={'-'}
-            />
-          </View>
-
-          <Divider
-            style={{
-              backgroundColor: '#DFE0E0',
-              height: 1,
-              width: '100%',
-              marginVertical: 4,
-            }}
-          />
-
-          {extended && (
-            <View style={styles.column}>
-              <View style={[styles.row, { justifyContent: 'space-between' }]}>
-                <DetailsItem
-                  heading={'Customer Name'}
-                  value={paymentData?.seller?.name}
-                />
-                <DetailsItem
-                  heading={'Collected By'}
-                  value={paymentData?.buyer?.name}
-                />
-              </View>
-              <DetailsItem heading={'Notes'} value={'-'} />
-            </View>
-          )}
-          <View style={[styles.row, { paddingHorizontal: 10 }]}>
-            <TouchableOpacity
-              onPress={() => setIsExtended(!extended)}
-              style={{ flexDirection: 'row', alignItems: 'center' }}
-            >
-              <Text
-                style={{
-                  color: theme?.enableEdit ? colors?.manatee.color : '#4481B4',
-                  fontSize: 16,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  marginRight: 2,
-                }}
-              >
-                {extended ? 'Hide Details' : 'Show Details'}
-              </Text>
-              <Icon
-                name={extended ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
-                type="material"
-                color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
-                size={18}
-                style={{ width: 18, height: 14 }}
-              />
-            </TouchableOpacity>
-            <Divider
-              style={{
-                backgroundColor: '#DFE0E0',
-                height: 24,
-                width: 1,
-                marginVertical: 2,
-                marginHorizontal: 6,
-              }}
-            />
-            <TouchableOpacity
-              onPress={() => invoiceDetails?.id && invoiceDetails?.docNumber && handleDownload()}
-              style={{ flexDirection: 'row', alignItems: 'center' }}
-            >
-              {isDownloading ? (
-                <ActivityIndicator
-                  color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
-                  size={'small'}
-                  style={{
-                    flex: 1,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    marginRight: 4,
-                  }}
-                />
-              ) : (
-                <Image
-                  resizeMode="contain"
-                  source={{ uri: Z_SVGS.DownloadGrey }}
-                  style={{
-                    width: 16,
-                    height: 16,
-                    marginRight: 4,
-                  }}
-                />
-              )}
-              <Text
-                style={{
-                  color: theme.enableEdit ? theme.text.primary : '#4481B4',
-                  fontSize: 16,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-              >
-                Download Transaction
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      ),
-      divider: false,
     },
   ];
   return (

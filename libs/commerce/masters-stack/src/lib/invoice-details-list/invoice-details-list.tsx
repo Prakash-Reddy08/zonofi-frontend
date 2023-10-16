@@ -5,9 +5,8 @@ import {
   AllInclusiveTable,
   ColumnKey,
   ColumnConfig,
-  colors,
 } from '@zonofi/shared';
-import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { CustomerInviteResponse, InvoiceLine } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -40,6 +39,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
   const { theme } = currentTheme;
   const [toast, setToast] = useState(false);
   const [isOpenDrawer, setOpenDrawer] = useState(false);
+  const [selectedLine, setSelectedLine] = useState<InvoiceLine>()
 
   React.useEffect(() => {
     if (toast) {
@@ -64,7 +64,10 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
     return invoiceLineData.map((item: InvoiceLine) => {
       return {
         skuCode: (
-          <TouchableOpacity onPress={() => setOpenDrawer(true)}>
+          <TouchableOpacity onPress={() => {
+            setSelectedLine(item)
+            setOpenDrawer(true)
+            }}>
             <Text
               style={{
                 color: theme.enableEdit ? theme.text.primary : theme.secondary,
@@ -74,7 +77,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {item?.skuCode ?? '-'}
+              {!_.isEmpty(item?.skuCode) ? item?.skuCode : item?.sku ?? '-'}
             </Text>
           </TouchableOpacity>
         ),
@@ -150,6 +153,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
       <InvoiceDetailsDrawer
         open={isOpenDrawer}
         closeDrawer={() => setOpenDrawer(false)}
+        lineData={selectedLine}
         invoiceId={invoiceId}
         paymentData={paymentData}
         handleDownload={handleDownload}

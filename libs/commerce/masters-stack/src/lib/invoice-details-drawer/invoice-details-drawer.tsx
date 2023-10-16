@@ -6,19 +6,16 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   CustomerInviteResponse,
+  InvoiceLine,
 } from '@zonofi/seller-rtk-store';
-import {
-  colors,
-  LoadingSpinner,
-  ThemeContext,
-} from '@zonofi/shared';
-import { getStatus } from '../invoices-list/invoices-list'; 
+import { colors, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import { StyleSheet, View, Text, Modal } from 'react-native';
 import InvoiceDetails from '../invoice-details/invoice-details';
+import _ from 'lodash';
 
-export interface Loaders  {
+export interface Loaders {
   pdf: boolean;
   message: boolean;
   id: string;
@@ -27,6 +24,7 @@ export interface Loaders  {
 export interface InvoiceDetailsDrawer {
   open: boolean;
   closeDrawer: () => void;
+  lineData: InvoiceLine | undefined;
   invoiceId: string;
   handleDownload: () => void;
   isDownloading?: boolean;
@@ -39,20 +37,25 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
   invoiceId,
   handleDownload,
   isDownloading,
-  paymentData
+  paymentData,
+  lineData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [getPaymentInvoiceById, response ] = useLazyGetInvoiceDetailsQuery();
-  const [getInviteDetails, inviteResponse] = useLazyGetCustomerInviteDetailsQuery();
+  const [getPaymentInvoiceById, response] = useLazyGetInvoiceDetailsQuery();
+  const [getInviteDetails, inviteResponse] =
+    useLazyGetCustomerInviteDetailsQuery();
   const [isHovered, setIsHovered] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   React.useEffect(() => {
     if (invoiceId?.length > 0) {
-      getPaymentInvoiceById({workspaceId: selectedPrincipal.sellerId, inviteId: invoiceId})
+      getPaymentInvoiceById({
+        workspaceId: selectedPrincipal.sellerId,
+        inviteId: invoiceId,
+      });
     }
-  },[invoiceId])
+  }, [invoiceId]);
 
   const handlePressIn = () => {
     setIsHovered(true);
@@ -82,51 +85,50 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
+          <View style={[styles.flex, { backgroundColor: theme.drawer.header }]}>
             <View
-              style={[styles.flex, { backgroundColor: theme.drawer.header }]}
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                paddingHorizontal: '3%',
+                marginVertical: '3%',
+              }}
             >
-              <View
-                style={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  paddingHorizontal: '3%',
-                  marginTop: '3%',
-                }}
+              <Text
+                style={[
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    fontSize: 22,
+                    display: 'flex',
+                    flexDirection: 'row',
+                  },
+                ]}
               >
-                  <Text
-                    style={[
-                      {
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
-                        fontSize: 22,
-                        display: 'flex',
-                        flexDirection: 'row',
-                      },
-                    ]}
-                  >
-                    <Text style={{ marginRight: '8px' }}>
-                      {response.data?.docNumber ?? ''}
-                    </Text>
-                    {getStatus(response?.data?.invoiceStatus ?? '', theme)}
-                  </Text>
-                {isHovered ? (
-                  <img
-                    src={SVGS.HoverActive}
-                    onMouseLeave={handlePressOut}
-                    onClick={() => closeDrawer()}
-                    alt=""
-                  />
-                ) : (
-                  <img
-                    src={SVGS.Default}
-                    onMouseEnter={handlePressIn}
-                    onClick={() => closeDrawer()}
-                    alt=''
-                  />
-                )}
-              </View>
+                {`${
+                  !_.isEmpty(lineData?.skuCode)
+                    ? lineData?.skuCode + ' - SKU Code'
+                    : lineData?.sku + ' - SKU Code' ?? '-'
+                }`}
+              </Text>
+              {isHovered ? (
+                <img
+                  src={SVGS.HoverActive}
+                  onMouseLeave={handlePressOut}
+                  onClick={() => closeDrawer()}
+                  alt=""
+                />
+              ) : (
+                <img
+                  src={SVGS.Default}
+                  onMouseEnter={handlePressIn}
+                  onClick={() => closeDrawer()}
+                  alt=""
+                />
+              )}
             </View>
+          </View>
         )}
         <View
           style={[
@@ -136,12 +138,7 @@ export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
             },
           ]}
         >
-          <InvoiceDetails
-            invoiceDetails={response?.data }
-            paymentData={paymentData}
-            handleDownload={handleDownload}
-            isDownloading={isDownloading}
-          />
+          <InvoiceDetails invoiceLine={lineData} />
         </View>
       </Drawer>
     </Modal>

@@ -381,6 +381,7 @@ export interface InvoiceLine {
   batchCode: string;
   batchExpiryDate: string;
   taxApplied: number;
+  orderedDate: string;
   orderedQuantity?: number;
 }
 
