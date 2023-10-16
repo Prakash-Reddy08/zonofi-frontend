@@ -9,7 +9,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import React from 'react';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import {
   CodeField,
   Cursor,
@@ -72,13 +72,14 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
 
   React.useEffect(() => {
     const codearr = otp?.split('');
+
     if (codearr.length === 4) {
       setError({
         ...error,
         errorString: '',
         disabled: false,
       });
-    } else {
+    } else if (!error.locked && codearr.length >= 1) {
       setError({
         ...error,
         errorString: Strings.OTP_VALIDATION,
@@ -113,6 +114,8 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
             userId: userId,
           })
       : sendOtp({ authChannel: 'email', email: inputValue });
+
+    setError({ ...error, resendCode: false });
   };
 
   React.useEffect(() => {
@@ -200,7 +203,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
     } else if (response.isError) {
       setError({
         ...error,
-        disabled: false,
+        disabled: true,
         // @ts-ignore
         errorString: verifyUserResponse.error?.data?.message,
       });

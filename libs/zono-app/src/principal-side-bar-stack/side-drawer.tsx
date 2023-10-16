@@ -47,7 +47,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
             selectedPrincipalAccount?.principalWorkspaceId ?? '',
         });
       }
-    }, [])
+    }, [workspaceId])
   );
 
   return (
