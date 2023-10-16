@@ -106,7 +106,17 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
           isHighlighted = true;
         }
       }
-
+       if (displayText === 'Customer Hierarchy') {
+        const isIncludes = [
+          ALL_ROUTES.HIERARCHY_CREATE.path,
+          ALL_ROUTES.HIERARCHY_GROUP.path,
+          ALL_ROUTES.HIERARCHY_GROUP_CREATE.path,
+          ALL_ROUTES.HIERARCHY_SEGMENTATION.path,
+        ].includes(currentPath);
+        if (isIncludes) {
+          isHighlighted = true;
+        }
+       }
       if (path && currentPath.includes(path)) {
         isHighlighted = true;
       }
