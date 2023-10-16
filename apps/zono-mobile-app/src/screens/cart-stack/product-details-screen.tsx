@@ -76,7 +76,7 @@ export const ProductDetailsScreen: React.FC<
       <View
         style={[
           globalStyles.flexColAlCenterJcSpaceBetn,
-          { height: ACTUAL_HEIGHT * 0.78 },
+          { height: ACTUAL_HEIGHT * 0.76 },
         ]}
       >
         <View style={[globalStyles.flexColumnAlCenter]}>
