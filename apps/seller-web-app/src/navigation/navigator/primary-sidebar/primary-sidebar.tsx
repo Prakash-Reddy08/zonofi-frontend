@@ -32,7 +32,7 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <SideBarLeft tourRefs={leftSidebarTourRefs} />
-      {loggedInUserType !== 'support' && (
+      {loggedInUserType !== 'support' && loggedInUserType !== 'super-admin' && (
         <SidebarRight tourRefs={rightSidebarTourRefs} />
       )}
     </Suspense>

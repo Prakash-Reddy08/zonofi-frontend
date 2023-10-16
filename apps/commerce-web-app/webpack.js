@@ -1,6 +1,6 @@
 const withModuleFederation = require('@nrwl/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
-const TerserPlugin = require('terser-webpack-plugin');
+// const TerserPlugin = require('terser-webpack-plugin');
 
 const federatedWebpack = withModuleFederation({
   ...moduleFederationConfig,
@@ -52,15 +52,15 @@ module.exports = new Promise((resolve) => {
           ['transform-remove-console'],
         ];
 
-        config.optimization.minimizer = [
-          new TerserPlugin({
-            terserOptions: {
-              compress: {
-                drop_console: true,
-              },
-            },
-          }),
-        ];
+        // config.optimization.minimizer = [
+        //   new TerserPlugin({
+        //     terserOptions: {
+        //       compress: {
+        //         drop_console: true,
+        //       },
+        //     },
+        //   }),
+        // ];
 
         (config.experiments = { outputModule: true }),
           (config.externalsType = 'import'),

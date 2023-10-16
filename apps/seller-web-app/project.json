@@ -32,8 +32,8 @@
             }
           ],
           "optimization": {
-            "scripts": true,
-            "styles": true
+            "scripts": false,
+            "styles": false
           },
           "outputHashing": "all",
           "sourceMap": false,
@@ -103,9 +103,5 @@
     }
   },
   "tags": [],
-  "implicitDependencies": [
-    "communication-web-app",
-    "commerce-web-app",
-    "support-web-app"
-  ]
+  "implicitDependencies": ["support-web-app", "super-admin-web-app"]
 }

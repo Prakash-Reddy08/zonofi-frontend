@@ -4,9 +4,9 @@ const webpack = require('webpack');
 const withModuleFederation = require('@nrwl/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
 const packageJson = require('../../package.json');
-const TerserPlugin = require('terser-webpack-plugin');
-const BundleAnalyzerPlugin =
-  require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
+// const TerserPlugin = require('terser-webpack-plugin');
+// const BundleAnalyzerPlugin =
+//   require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 
 // const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
 // const smp = new SpeedMeasurePlugin();
@@ -74,23 +74,23 @@ module.exports = new Promise((resolve) => {
             exclude: /node_modules/,
           })
         );
-        config.plugins.push(
-          new BundleAnalyzerPlugin({
-            analyzerMode: 'static', // Generates a static HTML file for the report
-            reportFilename: 'report.html', // Name of the report file
-            openAnalyzer: false, // Don't open the report automatically in the browser
-            // ... other options
-          })
-        );
-        config.optimization.minimizer = [
-          new TerserPlugin({
-            terserOptions: {
-              compress: {
-                drop_console: true,
-              },
-            },
-          }),
-        ];
+        // config.plugins.push(
+        //   new BundleAnalyzerPlugin({
+        //     analyzerMode: 'static', // Generates a static HTML file for the report
+        //     reportFilename: 'report.html', // Name of the report file
+        //     openAnalyzer: false, // Don't open the report automatically in the browser
+        //     // ... other options
+        //   })
+        // );
+        // config.optimization.minimizer = [
+        //   new TerserPlugin({
+        //     terserOptions: {
+        //       compress: {
+        //         drop_console: true,
+        //       },
+        //     },
+        //   }),
+        // ];
 
         config.module.rules.push(
           {

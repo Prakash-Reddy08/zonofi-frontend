@@ -5,7 +5,7 @@ export const superAdminSideBarList = [
   {
     path: 'sdsd',
     name: 'Home',
-    icon: SVGS.HomeIcon,
+    icon: SHARED_SVGS.SidebarHomeIcon,
     disabled: true,
   },
   {

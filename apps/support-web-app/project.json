@@ -38,7 +38,7 @@
               "with": "apps/support-web-app/src/environments/environment.prod.ts"
             }
           ],
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -54,8 +54,7 @@
       "options": {
         "buildTarget": "support-web-app:build",
         "hmr": false,
-        "host": "https://d154v5l99r0g82.cloudfront.net",
-        "port": 443
+        "port": 4209
       },
       "configurations": {
         "development": {
@@ -87,8 +86,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
-        "host": "https://d154v5l99r0g82.cloudfront.net",
-        "port": 443
+        "port": 4209
       },
       "configurations": {
         "development": {

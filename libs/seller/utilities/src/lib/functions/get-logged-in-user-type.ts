@@ -10,7 +10,7 @@ import { loggedInUserType } from '../types';
 export const useGetLoggedInUserType = (): loggedInUserType => {
   const userData = useAppSelector(getUserData);
   const workspaceData = useAppSelector(getWorkspace);
-  // return 'super-admin';
+  return 'super-admin';
   if (!workspaceData.id && userData.role === 'support') {
     return 'support';
   }
@@ -18,6 +18,6 @@ export const useGetLoggedInUserType = (): loggedInUserType => {
     return 'cfa';
   }
   if (_.isEmpty(workspaceData)) return 'principal';
-  if ( workspaceData.isSeller && workspaceData.isBuyer ) return 'distributor' ;
+  if (workspaceData.isSeller && workspaceData.isBuyer) return 'distributor';
   return workspaceData.isSeller ? 'principal' : 'distributor';
 };

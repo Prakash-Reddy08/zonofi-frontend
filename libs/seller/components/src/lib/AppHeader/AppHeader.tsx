@@ -13,11 +13,11 @@ import {
 import {
   ThemeContext,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
+  SUPER_ADMIN_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
 import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
@@ -32,12 +32,17 @@ const sidebarKeyDisplayTextMap = {
   customers: 'Support User',
 };
 
+const sidebarKeyDisplayTextMapForSuperAdmin = {
+  [SUPER_ADMIN_ROUTES.ROLES_LIST]: 'Roles & Access',
+};
+
 const renderHeaderTitle = (
   selectedSidebarKey,
   loggedInUserType,
   theme,
   selectedPrincipalName,
-  workspace
+  workspace,
+  location
 ) => {
   let displayText =
     selectedSidebarKey === 'principals'
@@ -45,6 +50,9 @@ const renderHeaderTitle = (
       : sidebarKeyDisplayTextMap[selectedSidebarKey];
   if (loggedInUserType !== 'distributor' && selectedSidebarKey === 'sales') {
     displayText = workspace;
+  }
+  if (loggedInUserType === 'super-admin') {
+    displayText = sidebarKeyDisplayTextMapForSuperAdmin[location.pathname];
   }
   return (
     <Text
@@ -60,6 +68,8 @@ const renderHeaderTitle = (
 };
 
 export const AppHeader = ({ selectedSidebarKey }) => {
+  const location = useLocation();
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const ref = useRef(null);
@@ -135,7 +145,8 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             loggedInUserType,
             theme,
             selectedPrincipalName,
-            workspace.spaceName
+            workspace.spaceName,
+            location
           )}
         </View>
 
