@@ -138,6 +138,14 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         '-'
       );
     };
+    const getSequence = (sequenceNumber: any, array: LineData[]) => {
+      const sequence = Number(sequenceNumber);
+      const isZero = array.find((item: any) => item.sequence === 0);
+      if (isZero) {
+        return sequence + 1;
+      }
+      return sequence;
+    };
 
     return orderItems.map((item) => {
       return {
@@ -174,7 +182,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             setSelectedId(Number(item?.productVariant?.id));
           },
         },
-        sequence: item?.sequence?.toString() ? Number(item?.sequence) + 1 : '-',
+        sequence: item?.sequence?.toString()
+          ? getSequence(item?.sequence, orderItems)
+          : '-',
         productTitle: {
           text: item?.productVariant?.translations[0]?.name,
           // <>
@@ -250,8 +260,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           Number(item?.invoiceLineSummary?.totalAmount)
         ),
         erpOrderNumber: item?.erpOrderNumber,
-        bouncedOrderQuantity: response?.status?.toLowerCase() === "billed" ?
-          item?.quantity - (item?.invoiceLineSummary?.totalQty || 0) : "-",
+        bouncedOrderQuantity:
+          response?.status?.toLowerCase() === 'billed'
+            ? item?.quantity - (item?.invoiceLineSummary?.totalQty || 0)
+            : '-',
         recommendedOrderValue: '-',
         scheme: '-',
         CO: item?.erpOrderNumber,
@@ -259,15 +271,28 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         headerDivision: item?.orderLineMetaData?.headDivisonName,
         cfaName: item?.orderLineMetaData?.cfa,
         actualNumberOfPlacedItems: item?.quantity || '-',
-        actualValueOfPlacedItems: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
+        actualValueOfPlacedItems: getFormattedAmount(
+          Number(item?.proratedLinePriceWithTax)
+        ),
         invoiceNumber: renderinvoiceNumbers(
           item?.invoiceLineSummary?.invoiceLines?.map((x) => x.invoiceNumber),
           item?.id?.toString()
         ),
         numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
-        numberOfBouncedItems: response?.status?.toLowerCase() === "billed" ?
-          item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0) : "-",
-        valueOfBouncedItems: response?.status?.toLowerCase() === "billed" ? getFormattedAmount(Number(item?.unitPrice) * Number((item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0)))) : "-",
+        numberOfBouncedItems:
+          response?.status?.toLowerCase() === 'billed'
+            ? item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0)
+            : '-',
+        valueOfBouncedItems:
+          response?.status?.toLowerCase() === 'billed'
+            ? getFormattedAmount(
+                Number(item?.unitPrice) *
+                  Number(
+                    item?.quantity -
+                      (item?.invoiceLineSummary?.invoicedItem || 0)
+                  )
+              )
+            : '-',
       };
     });
   };

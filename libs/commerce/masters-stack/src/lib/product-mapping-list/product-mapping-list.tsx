@@ -99,6 +99,17 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     [mappedResponse]
   );
 
+  const getSequence = (
+    sequenceNumber: any,
+    array: UploadOrderFileResponse[]
+  ) => {
+    const sequence = Number(sequenceNumber);
+    const isZero = array.find((item: any) => item.sequence === 0);
+    if (isZero) {
+      return sequence + 1;
+    }
+    return sequence;
+  };
   useEffect(() => {
     if (data) {
       setMappedResponse(
@@ -119,7 +130,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             minQty: x.minQty ?? 0,
             mappingErrorMessage: x?.errorMessage,
             packing: x?.packing,
-            sequence: x?.sequence,
+            sequence: x?.sequence?.toString()
+              ? getSequence(x?.sequence, data)
+              : '-',
           };
         })
       );
@@ -840,7 +853,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   useEffect(() => {
-      setFilteredData(sorter(sortBy, sortDirection, filteredData));
+    setFilteredData(sorter(sortBy, sortDirection, filteredData));
   }, [sortDirection, sortBy]);
 
   const columnsSet = useReactTableCell(
