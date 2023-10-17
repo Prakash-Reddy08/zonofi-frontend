@@ -105,9 +105,9 @@ export const DistributorHome: React.FC = () => {
   const calculateAmount = (amount) => {
     let value;
     let sign;
-    if (amount <= 1000) {
-      value = amount / 1000;
-      sign = 'K';
+    if (amount < 1000) {
+      value = amount ;
+      sign = '';
     } else if (amount <= 1000000) {
       value = amount / 1000;
       sign = 'K';
