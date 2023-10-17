@@ -145,6 +145,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                     : '-'
                   : '-'
               }
+              headerPositionEnd={'flex-end'}
             />
           </View>
         </>
@@ -154,12 +155,9 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
         >
           <HeaderWithSub
-            header={Strings.INVOICE_NUMBER}
-            sub={
-              orderItem?.invoice?.invoiceLines?.[0]?.invoiceNumber?.toString() ??
-              '-'
-            }
-            subPositionEnd={false}
+            header={Strings.ERP_NUMBER}
+            sub={orderItem?.erpOrderNumber?.toString() ?? '-'}
+            subPositionEnd={'flex-start'}
           />
           <HeaderWithSub
             header={Strings.SKU_COUNT}
@@ -168,7 +166,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                 ? latestOrderItem?.lineCount?.total.toString()
                 : orderItem?.skucount?.toString()
             }
-            subPositionEnd={false}
+            subPositionEnd={'center'}
           />
           <HeaderWithSub
             header={Strings.ORDER_AMOUNT}
@@ -182,7 +180,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
       }
       thirdSection={
         <View
-          style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
+          style={[globalStyles.mT16, globalStyles.flexRowAlCenterJcSpaceBetn]}
         >
           <View style={[globalStyles.flexRowAlCenter]}>
             <Icon
@@ -198,6 +196,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                 {
                   color: importSource.color,
                 },
+                globalStyles.mT2,
               ]}
             >
               {importSource.text}
@@ -212,6 +211,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
             <Text
               style={[
                 globalStyles.poppinMedium14,
+                globalStyles.mT2,
                 { color: colors['lightTheme'].persianIndigo },
               ]}
             >

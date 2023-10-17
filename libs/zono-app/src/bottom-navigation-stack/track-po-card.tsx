@@ -85,13 +85,13 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
         >
           <HeaderWithSub
             header={Strings.INVOICE_QTY}
-            sub={item.invoice?.totalQty?.toString()}
-            subPositionEnd={false}
+            subPositionEnd={'flex-start'}
+            sub={item.invoice.totalQty.toString()}
           />
           <HeaderWithSub
-            header={Strings.INVD_AMT}
+            header={Strings.INV_AMT_LABEL}
+            subPositionEnd={'flex-start'}
             sub={getFormattedAmount(Number(item.invoice?.totalAmount))}
-            subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.ORDER_AMOUNT}
@@ -103,13 +103,13 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
         <View
           style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
         >
-          <View style={[globalStyles.flexRowAlCenter]}>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
             <Icon
               size={ICON_SIZE}
               type="font-awesome"
               name="circle"
               color={importSource.color}
-              style={globalStyles.mR4}
+              style={[globalStyles.mR4, globalStyles.mB2]}
             />
             <Text
               style={[
@@ -126,7 +126,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
               type="font-awesome"
               name="circle"
               color={colors['lightTheme'].persianIndigo}
-              style={[globalStyles.mR4, globalStyles.mL12]}
+              style={[globalStyles.mR4, globalStyles.mL12, globalStyles.mB2]}
             />
             <Text
               style={[

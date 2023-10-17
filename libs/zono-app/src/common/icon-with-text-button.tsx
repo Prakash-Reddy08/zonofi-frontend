@@ -19,7 +19,7 @@ export const IconWithTextButton: React.FC<IconWithTextButtonProps> = ({
 }) => {
   return (
     <TouchableOpacity
-      style={[globalStyles.flexColumnAlCenter]}
+      style={[globalStyles.flexColumnAlCenter, { opacity: disabled ? 0.3 : 1 }]}
       onPress={onPress}
       disabled={disabled}
     >

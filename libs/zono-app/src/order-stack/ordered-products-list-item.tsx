@@ -25,6 +25,7 @@ interface OrderedProductsListItemProps {
   gstPrice: number;
   invoicedItems?: number;
   orderedAmt?: number;
+  showDivider?: boolean;
 }
 
 export const OrderedProductsListItem: React.FC<
@@ -42,6 +43,7 @@ export const OrderedProductsListItem: React.FC<
   promotionId,
   invoicedItems,
   orderedAmt,
+  showDivider,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
@@ -196,6 +198,7 @@ export const OrderedProductsListItem: React.FC<
           <Text
             style={[
               globalStyles.poppinMedium8,
+              globalStyles.alignSelfFlexEnd,
               { color: colors['lightTheme'].grey },
             ]}
           >

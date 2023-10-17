@@ -124,9 +124,9 @@ export const DetailsAccordian: React.FC<DetailsAccordianProps> = ({
               <HeaderWithSub
                 header={item.header}
                 sub={item.value}
+                subPositionEnd={'flex-start'}
                 headerFontStyle={globalStyles.poppinMedium10}
                 subFontStyle={globalStyles.poppinRegular14}
-                subPositionEnd={false}
               />
             </View>
           ))}

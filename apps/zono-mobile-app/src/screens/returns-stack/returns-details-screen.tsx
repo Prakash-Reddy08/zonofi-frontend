@@ -78,6 +78,11 @@ export const ReturnDetailsScreen: React.FC<
     filterModalRef.current?.present();
   }, []);
 
+  const handleInnerFilter = () => {
+    searchModalRef?.current?.dismiss();
+    filterModalRef.current?.present();
+  }
+
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -223,7 +228,7 @@ export const ReturnDetailsScreen: React.FC<
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
-        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pB8]}>
           <Text
             style={[
               globalStyles.poppinBold16,
@@ -275,6 +280,7 @@ export const ReturnDetailsScreen: React.FC<
           hideSearchModal();
           dispatch(updateSearchKey(''));
         }}
+        handleFilter={handleInnerFilter}
         searchPlaceholder={Strings.SEARCH_SKU_PROD_TITLE}
         searchList={searchedData?.map((item) => (
           <ReturnBatchItem item={item} />
@@ -287,6 +293,7 @@ export const ReturnDetailsScreen: React.FC<
           ListInputItemOptions.returnType,
           ListInputItemOptions.returnLineStatus,
         ]}
+        hideSort={true}
       />
     </ScrollView>
   );

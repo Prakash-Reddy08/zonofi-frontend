@@ -10,11 +10,12 @@ interface SearchModalProps {
   searchPlaceholder: string;
   onSearchClose: () => void;
   searchList: JSX.Element | JSX.Element[];
+  handleFilter?: () => void;
 }
 
 export const SearchModal = forwardRef(
   (props: SearchModalProps, ref: Ref<BottomSheetModal>) => {
-    const { onSearchClose, searchList, searchPlaceholder } = props;
+    const { onSearchClose, searchList, searchPlaceholder , handleFilter} = props;
     const snapPoints = React.useMemo(() => ['93%'], []);
 
     return (
@@ -55,7 +56,7 @@ export const SearchModal = forwardRef(
                 ]}
                 placeHolderStyle={[globalStyles.poppinMedium10]}
               />
-              <TouchableOpacity style={[globalStyles.mH8]}>
+              <TouchableOpacity style={[globalStyles.mH8]} onPress={() => handleFilter && handleFilter()}>
                 <Icon
                   name="sliders"
                   type="font-awesome"

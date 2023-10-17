@@ -4,8 +4,6 @@ import { CfaDivisionListItem } from './cfa-division-list-item';
 import { OrderedProductsListItem } from './ordered-products-list-item';
 import _ from 'lodash';
 import { titleTruncate, useGroupPoData } from '../helpers';
-import { View } from 'react-native';
-import { globalStyles } from '../styles';
 
 interface PoLinesListProps {
   data: POLines[];

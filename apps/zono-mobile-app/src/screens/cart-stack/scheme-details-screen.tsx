@@ -258,14 +258,14 @@ export const SchemeDetailsScreen: React.FC<
                   sub={productDetails?.upcCode || '-'}
                   headerFontStyle={globalStyles.poppinMedium10}
                   subFontStyle={globalStyles.poppinRegular14}
-                  subPositionEnd={false}
+                  subPositionEnd={'flex-start'}
                 />
                 <HeaderWithSub
                   header={Strings.CATEGORY}
                   sub={'-'}
                   headerFontStyle={globalStyles.poppinMedium10}
                   subFontStyle={globalStyles.poppinRegular14}
-                  subPositionEnd={false}
+                  subPositionEnd={'flex-start'}
                 />
               </View>
               <View style={[globalStyles.flexColumnAlFlexStart]}>
@@ -274,7 +274,7 @@ export const SchemeDetailsScreen: React.FC<
                   sub={productDetails?.hsnCode || '-'}
                   headerFontStyle={globalStyles.poppinMedium10}
                   subFontStyle={globalStyles.poppinRegular14}
-                  subPositionEnd={false}
+                  subPositionEnd={'flex-start'}
                 />
                 <View>
                   <Text
@@ -318,7 +318,7 @@ export const SchemeDetailsScreen: React.FC<
                 sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
                 headerFontStyle={globalStyles.poppinMedium10}
                 subFontStyle={globalStyles.poppinRegular14}
-                subPositionEnd={false}
+                subPositionEnd={'flex-start'}
                 containerStyle={[globalStyles.mL40]}
               />
             </View>
@@ -353,7 +353,7 @@ export const SchemeDetailsScreen: React.FC<
                 sub={productDetails?.baseUom || '-'}
                 headerFontStyle={globalStyles.poppinMedium10}
                 subFontStyle={globalStyles.poppinRegular14}
-                subPositionEnd={false}
+                subPositionEnd={'flex-start'}
               />
               <HeaderWithSub
                 header={Strings.PACK_SIZE.replace(':', '')}
@@ -363,7 +363,7 @@ export const SchemeDetailsScreen: React.FC<
                 )}
                 headerFontStyle={globalStyles.poppinMedium10}
                 subFontStyle={globalStyles.poppinRegular14}
-                subPositionEnd={false}
+                subPositionEnd={'flex-start'}
               />
               <HeaderWithSub
                 header={Strings.BOX_QTY}
@@ -374,7 +374,7 @@ export const SchemeDetailsScreen: React.FC<
                 }
                 headerFontStyle={globalStyles.poppinMedium10}
                 subFontStyle={globalStyles.poppinRegular14}
-                subPositionEnd={false}
+                subPositionEnd={'flex-start'}
               />
             </View>
           </View>
