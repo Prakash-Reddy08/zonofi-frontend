@@ -127,26 +127,26 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
             <HeaderWithSub
               header={Strings.UPC}
+              subPositionEnd={'flex-start'}
               sub={productDetails?.upcCode || '-'}
               headerFontStyle={globalStyles.poppinMedium10}
               subFontStyle={globalStyles.poppinRegular14}
-              subPositionEnd={false}
             />
             <HeaderWithSub
               header={Strings.CATEGORY}
               sub={'-'}
+              subPositionEnd={'flex-start'}
               headerFontStyle={globalStyles.poppinMedium10}
               subFontStyle={globalStyles.poppinRegular14}
-              subPositionEnd={false}
             />
           </View>
           <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
             <HeaderWithSub
               header={Strings.HSN_CODE}
+              subPositionEnd={'flex-start'}
               sub={productDetails?.hsnCode || '-'}
               headerFontStyle={globalStyles.poppinMedium10}
               subFontStyle={globalStyles.poppinRegular14}
-              subPositionEnd={false}
             />
             <View>
               <Text
@@ -199,7 +199,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
             containerStyle={[]}
           />
             </View>
@@ -282,10 +281,10 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         >
           <HeaderWithSub
             header={Strings.BASE_UOM}
+            subPositionEnd={'flex-start'}
             sub={productDetails?.baseUom || '-'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.PACK_SIZE.replace(':', '')}
@@ -293,12 +292,13 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               'X',
               productDetails?.packSize?.toString()
             )}
+            subPositionEnd={'flex-start'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.BOX_QTY}
+            subPositionEnd={'flex-start'}
             sub={
               productDetails?.packingInfo
                 ? Strings.BOX_X.replace('X', productDetails?.packingInfo)
@@ -306,7 +306,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             }
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
           />
         </View>
       </View>

@@ -193,6 +193,9 @@ export const globalStyles = StyleSheet.create({
   m8: {
     margin: 8,
   },
+  mL3: {
+    marginLeft: 3,
+  },
   mL4: {
     marginLeft: 4,
   },
@@ -211,6 +214,9 @@ export const globalStyles = StyleSheet.create({
   /**
    * margin right - 4
    */
+  mR3: {
+    marginRight: 3,
+  },
   mR4: {
     marginRight: 4,
   },
@@ -240,6 +246,7 @@ export const globalStyles = StyleSheet.create({
     marginVertical: 8,
   },
   mT12: { marginTop: 12 },
+  mT14: { marginTop: 14 },
   mT16: { marginTop: 16 },
   mT20: { marginTop: 20 },
   mT24: { marginTop: 24 },
@@ -264,6 +271,7 @@ export const globalStyles = StyleSheet.create({
   mH10: { marginHorizontal: 10 },
   mH8: { marginHorizontal: 8 },
   mH16: { marginHorizontal: 16 },
+  mH18: { marginHorizontal: 18 },
   mH60: { marginHorizontal: 60 },
   /*  ---  Paddings --- */
   padding0: {
@@ -395,8 +403,20 @@ export const globalStyles = StyleSheet.create({
   pT5: {
     paddingTop: 5,
   },
+  pT8: {
+    paddingTop: 8,
+  },
   pT10: {
     paddingTop: 10,
+  },
+  pB2: {
+    paddingBottom: 2,
+  },
+  pB4: {
+    paddingBottom: 4,
+  },
+  pB8: {
+    paddingBottom: 8,
   },
   pB10: {
     paddingBottom: 10,
@@ -409,6 +429,9 @@ export const globalStyles = StyleSheet.create({
   },
   pB40: {
     paddingBottom: 40,
+  },
+  pB100: {
+    paddingBottom: 100,
   },
   pT12: {
     paddingTop: 12,
@@ -436,6 +459,9 @@ export const globalStyles = StyleSheet.create({
     gap: 60,
   },
   /*  ---  Borders --- */
+  borderRd2: {
+    borderRadius: 2,
+  },
   borderRd3: {
     borderRadius: 3,
   },
@@ -573,6 +599,14 @@ export const globalStyles = StyleSheet.create({
     fontSize: 20,
     ...fonts.poppinsBold,
   },
+  sfProMedium10: {
+    fontSize: 10,
+    ...fonts.sfProMedium,
+  },
+  sfProMedium14: {
+    fontSize: 14,
+    ...fonts.sfProMedium,
+  },
   poppinExtraBold16: {
     fontSize: 16,
     ...fonts.poppinsExtraBold,
@@ -627,6 +661,9 @@ export const globalStyles = StyleSheet.create({
   height32: {
     height: 32,
   },
+  maxW205: {
+    maxWidth: 205,
+  },
   /* --- Background --- */
   transparentBG: {
     backgroundColor: 'rgba(0, 0, 0, 0.1)',
@@ -655,7 +692,6 @@ export const globalStyles = StyleSheet.create({
     },
     shadowOpacity: 0.57,
     shadowRadius: 15.19,
-
     elevation: 23,
   },
   textUnderline: { textDecorationLine: 'underline' },

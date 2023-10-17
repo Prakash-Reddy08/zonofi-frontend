@@ -18,6 +18,7 @@ import moment from 'moment';
 import { useGetLoggedInUserType } from '../helpers';
 import { SalesBarChart } from './sales-bar-chart';
 import { ProductsPieChart } from './products-pie-chart';
+import { globalStyles } from '../styles';
 import { ScrollCarouselRef } from '../types';
 
 const SAFE_MARGINS = 32;
@@ -124,7 +125,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
           }
         }}
       >
-        <View style={{ width: ACTUAL_WIDTH - 32 }}>
+        <View style={{ width: ACTUAL_WIDTH - 32, ...globalStyles.pB100 }}>
           <LatestOrderCard
             latestOrderItem={fetchLatestOrderResponse?.data}
             isLatest={true}

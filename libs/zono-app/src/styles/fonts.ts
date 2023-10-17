@@ -31,8 +31,12 @@ export const fonts = {
     fontFamily: 'Poppins-Black',
     fontWeight: '900' as const,
   },
+  sfProMedium: {
+    fontFamily: 'SFProDisplay-Medium',
+    fontWeight: '500' as const,
+  },
   segoeUIBold: {
-    fontFamily:'Segoe UI',
-    fontWeight: '700' as const
-  }
+    fontFamily: 'Segoe-UI-Bold',
+    fontWeight: '700' as const,
+  },
 };
