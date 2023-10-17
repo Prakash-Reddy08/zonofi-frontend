@@ -1,14 +1,18 @@
 import { ColumnConfig, ProductsMappingColumnKey } from '@zonofi/shared';
 
 export const productMappingConfig: Record<ProductsMappingColumnKey, ColumnConfig> = {
-  skuCode: {
-    name: 'SKU Code',
-    field: 'checkboxNavigate',
-    isCheckboxField: true,
-  },
+
   sequence: {
     name: 'Sequence',
-  },
+    field: 'checkboxText',
+    isCheckboxField: true,
+    sortField: 'sequence'
+   },
+  skuCode: {
+    name: 'SKU Code',
+    isHyperlink: true,
+    field: 'NavigateLink'
+  }, 
   productTitle: {
     name: 'Product Title',
   },

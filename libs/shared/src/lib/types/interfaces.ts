@@ -540,9 +540,8 @@ export type TableKey =
   | 'productsMapping'
   | 'invoiceDetails'
   | 'principalProductsCfa'
-  | 'principalSchemesCfa'
-  | 'uploadOrderDetails';
-
+  | 'principalSchemesCfa';
+  
 export type BankAccountColumnKey =
   | 'bankName'
   | 'accountNumber'
