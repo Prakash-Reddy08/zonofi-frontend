@@ -6,8 +6,10 @@ import { Avatar } from '../common';
 import { SVGS } from '../assets';
 import {
   getCustomerSummary,
+  SelectedPrincipal,
   getSelectedPrincipalAccount,
   useAppSelector,
+  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
@@ -64,16 +66,55 @@ export const PrincipalSideBarStackHeader: React.FC<
           )}
         </View>
       </TouchableOpacity>
-      <TouchableOpacity
+      <NofiticationBell
         onPress={navigateToFeeds}
-        style={[
-          globalStyles.p8,
-          globalStyles.borderRd20,
-          { backgroundColor: colors['lightTheme'].secondary },
-        ]}
-      >
-        <SVGS.Bell />
-      </TouchableOpacity>
+        selectedPrincipalAccount={selectedPrincipalAccount}
+      />
     </SafeAreaView>
+  );
+};
+
+interface NofiticationBell {
+  onPress: () => void;
+  selectedPrincipalAccount: SelectedPrincipal;
+}
+
+const NofiticationBell: React.FC<NofiticationBell> = ({
+  onPress,
+  selectedPrincipalAccount,
+}) => {
+  const [fetch] = useLazyListCartQuery();
+
+  const getCartList = () => {
+    if (
+      !_.isNull(selectedPrincipalAccount?.inviteId) &&
+      !_.isEmpty(selectedPrincipalAccount?.inviteId)
+    ) {
+      fetch({
+        workspaceId: selectedPrincipalAccount?.principalWorkspaceId,
+        body: {
+          customerId: selectedPrincipalAccount?.inviteId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
+  };
+
+  React.useEffect(() => {
+    getCartList();
+  }, [selectedPrincipalAccount]);
+
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={[
+        globalStyles.p8,
+        globalStyles.borderRd20,
+        { backgroundColor: colors['lightTheme'].secondary },
+      ]}
+    >
+      <SVGS.Bell />
+    </TouchableOpacity>
   );
 };

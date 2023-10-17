@@ -28,7 +28,7 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
     return num === 0;
   };
   return (
-    <View style={[globalStyles.flex1, globalStyles.pH12, globalStyles.pV16]}>
+    <View style={[globalStyles.flex1, globalStyles.pH12]}>
       <Text
         style={[
           globalStyles.poppinSemiBold16,

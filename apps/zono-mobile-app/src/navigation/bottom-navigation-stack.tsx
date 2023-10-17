@@ -17,7 +17,6 @@ import {
 import { PrincipalSideBarStack } from './principal-sidebar-stack';
 import { StyleSheet } from 'react-native';
 import {
-  getActivePOOrderLines,
   getBottomTabBarHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -27,7 +26,6 @@ const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type TabProps = {};
 
 export const BottomNavigationStack: React.FC<TabProps> = () => {
-  const cartCount = useAppSelector(getActivePOOrderLines)?.length;
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
@@ -70,7 +68,6 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
         options={{
           tabBarLabel: Strings.CART,
           tabBarIcon: ({ focused }) => <SVGS.Cart />,
-          ...(cartCount > 0 ? { tabBarBadge: cartCount } : {}),
         }}
       />
       <Tab.Screen

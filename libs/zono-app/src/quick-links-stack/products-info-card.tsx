@@ -8,12 +8,13 @@ import { ProductVariants } from '@zonofi/seller-rtk-store';
 import { AddToCart, NewTag } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '../helpers';
+import React from 'react';
 
 interface ProductsInfoCardProps {
   item: ProductVariants;
   onPress: (id: number) => void;
 }
-export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
+const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
   onPress,
 }) => {
@@ -157,6 +158,8 @@ export const ProductsInfoCard: React.FC<ProductsInfoCardProps> = ({
     />
   );
 };
+
+export const ProductsInfoCard = React.memo(ProductsInfoCardView);
 
 const styles = StyleSheet.create({
   percentText: {
