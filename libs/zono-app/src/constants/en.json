@@ -288,5 +288,7 @@
   "EMPTY_MANUAL_CART": "Your manual cart is empty",
   "EMPTY_CART": "Your cart is empty",
   "SEARCH_AND_ADD_TO_CART": "Search products from the above search bar and add items to the cart",
-  "YOU_DONT_HAVE_ORDERS": "You don't have any X Orders"
+  "YOU_DONT_HAVE_ORDERS": "You don't have any X Orders",
+  "LOCK_SCREEN_MESSAGE": "You have exceeded the maximum limit for verification.\n Please try again after",
+  "MINUTES": "minutes."
 }

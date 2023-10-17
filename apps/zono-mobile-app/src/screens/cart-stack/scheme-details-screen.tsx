@@ -111,7 +111,7 @@ export const SchemeDetailsScreen: React.FC<
       <View
         style={[
           globalStyles.flexColAlCenterJcSpaceBetn,
-          { height: ACTUAL_HEIGHT * 0.87 },
+          { height: ACTUAL_HEIGHT * 0.84 },
         ]}
       >
         <ScrollView style={[{ width: ACTUAL_WIDTH }, globalStyles.pH12]}>
@@ -183,7 +183,8 @@ export const SchemeDetailsScreen: React.FC<
             <Text
               style={[
                 globalStyles.poppinSemiBold16,
-                globalStyles.p12,
+                 globalStyles.pT12,
+                 globalStyles.pH12,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
@@ -221,13 +222,6 @@ export const SchemeDetailsScreen: React.FC<
                 {Strings.SCHEME_AUTO_APPLIED}
               </Text>
             </View>
-            <PromotionTag
-              containerStyle={[globalStyles.mH4]}
-              promotionType={schemeDetails?.promotionType}
-              baseQty={Number(schemeDetails?.minimumQty)}
-              freeQty={Number(schemeDetails?.qtyY)}
-              discount={Number(schemeDetails?.discountPercentage)}
-            />
           </View>
 
           <View

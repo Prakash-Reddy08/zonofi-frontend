@@ -208,6 +208,7 @@ export const AnimatedTextInput = forwardRef(
               globalStyles.poppinRegular12,
               globalStyles.alignSelfCenter,
               globalStyles.mT8,
+              globalStyles.textAlignCenter,
               { color: colors['lightTheme'].red },
             ]}
           >

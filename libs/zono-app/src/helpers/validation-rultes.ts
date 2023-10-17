@@ -23,6 +23,14 @@ export const valueRequired: ValidationRule = (
   return { success: false, error };
 };
 
+export const emailOrMobileValueRequired: ValidationRule = (
+  value: string,
+  error = 'This is a mandatory field.\n Please enter a valid email id or 10 digit mobile number.'
+): ValidationResult => {
+  if (value) return { success: true };
+  return { success: false, error };
+};
+
 export const mobileNumberValidate: ValidationRule = (
   value: string,
   error = 'Please enter a valid 10 digit number'
@@ -42,6 +50,20 @@ export const emailValidate: ValidationRule = (
   const reg = /^\w[\w.]*@\w[\w.]+[.][\w]+$/;
   if (value) {
     if (reg.test(value) === false) {
+      return { success: false, error };
+    }
+  }
+  return { success: true };
+};
+
+export const emailOrMobileValidate: ValidationRule = (
+  value: string,
+  error = 'Invalid mobile number / email Id'
+): ValidationResult => {
+  const emailReg = /^\w[\w.]*@\w[\w.]+[.][\w]+$/;
+  const mobileReg = /^[0-9]{10}$/;
+  if (value) {
+    if (!emailReg.test(value) && !mobileReg.test(value)) {
       return { success: false, error };
     }
   }

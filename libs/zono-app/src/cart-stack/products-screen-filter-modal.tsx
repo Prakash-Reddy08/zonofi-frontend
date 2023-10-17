@@ -35,11 +35,8 @@ export const ProductsScreenFilterModal = forwardRef(
                 ListInputItemOptions.schemeType,
               ]
             : [
-                ListInputItemOptions.status,
                 ListInputItemOptions.divisions,
                 ListInputItemOptions.collections,
-                ListInputItemOptions.cfaInventory,
-                ListInputItemOptions.stockLevel,
                 ListInputItemOptions.cfa,
                 ListInputItemOptions.schemeType,
               ]
