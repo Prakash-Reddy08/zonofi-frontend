@@ -11,8 +11,7 @@ import { useLazyGetEventsQuery, EntityType } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '../../Assets';
-import { TimelineItem } from './TimelineItem';
-
+import {TimelineItem} from './TimelineItem'
 export interface TimeLineProps {
   getEvents?: any;
   workSpaceId: string;
@@ -101,7 +100,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       ref={tourRef}
     >
       <Text style={[styles.headingText, { color: theme.text.primary }]}>
-        Your feed
+        live feed
       </Text>
       <Divider style={[styles.divider, { borderColor: '#ddd' }]} />
 
@@ -114,7 +113,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
         <FlatList
           data={data}
           renderItem={({ item }) => (
-            <TimelineItem item={item} selectedPrincipal={selectedPrincipal} />
+            <TimelineItem item={item} selectedPrincipal={selectedPrincipal}  />
           )}
           onEndReached={onFetchNewData}
           extraData={data}

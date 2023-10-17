@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.43",
+  "version": "0.0.44",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
@@ -51,7 +51,9 @@
     "publish-seller-web-app:prod": "aws s3 cp dist/apps/commerce-web-app/ s3://stagev2.app.zonoapp.com --cache-control max-age=2592000 --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E1SIYFYKBW3N58 --paths /index.html",
     "publish-seller-web-app-pharma:qa": "aws s3 cp dist/apps/seller-web-app/ s3://app-qa.beta.pharmconnect.com --cache-control max-age=2592000 --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E195SA12VR93Z2 --paths \"/*\"",
     "publish-seller-web-app-pharma:uat": "aws s3 cp dist/apps/seller-web-app/ s3://app-uat.beta.pharmconnect.com --cache-control max-age=2592000 --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2A47XSXT3Q3ZU --paths \"/*\"",
-    "publish-support-web-app:qa": "aws s3 cp dist/apps/support-web-app/ s3://stage.app.zonoapp.com/apps/commerce/support/ --cache-control max-age=2592000 --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2JX4UXDM3BUP4 --paths \"/*\""
+    "publish-support-web-app:qa": "aws s3 cp dist/apps/support-web-app/ s3://stage.app.zonoapp.com/apps/commerce/support --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2JX4UXDM3BUP4 --paths \"/*\"",
+    "publish-commerce-web-app-pharma:qa": "aws s3 cp dist/apps/commerce-web-app/ s3://app-qa.beta.pharmconnect.com/apps/commerce --cache-control max-age=2592000 --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E1SULSG8UYZ1XY --paths \"/*\"",
+    "publish-commerce-web-app-pharma:uat": "aws s3 cp dist/apps/commerce-web-app/ s3://app-uat.beta.pharmconnect.com/apps/commerce --cache-control max-age=2592000 --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id EG32TW9BZY2LK --paths \"/*\""
   },
   "private": true,
   "dependencies": {

@@ -11,7 +11,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
-import { LineData } from '@zonofi/seller-rtk-store';
+import { LineData, OrderData } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
@@ -20,6 +20,7 @@ import Popup from 'reactjs-popup';
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
   data: LineData[];
+  response: any;
   selectedIds: number[];
   setSelectedIds: (ids: number[]) => void;
   setSelectedId: (id: number) => void;
@@ -34,6 +35,7 @@ export interface OrderDetailsListProps {
 
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   data,
+  response,
   selectedIds,
   setSelectedIds,
   setSelectedId,
@@ -136,6 +138,14 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         '-'
       );
     };
+    const getSequence = (sequenceNumber: any, array: LineData[]) => {
+      const sequence = Number(sequenceNumber);
+      const isZero = array.find((item: any) => item.sequence === 0);
+      if (isZero) {
+        return sequence + 1;
+      }
+      return sequence;
+    };
 
     return orderItems.map((item) => {
       return {
@@ -172,6 +182,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             setSelectedId(Number(item?.productVariant?.id));
           },
         },
+        sequence: item?.sequence?.toString()
+          ? getSequence(item?.sequence, orderItems)
+          : '-',
         productTitle: {
           text: item?.productVariant?.translations[0]?.name,
           // <>
@@ -247,8 +260,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           Number(item?.invoiceLineSummary?.totalAmount)
         ),
         erpOrderNumber: item?.erpOrderNumber,
-        bouncedOrderQuantity:
-          item?.quantity - (item?.invoiceLineSummary?.totalQty || 0),
+        bouncedOrderQuantity: response?.data?.status?.toLowerCase() === "billed" ?
+          item?.quantity - (item?.invoiceLineSummary?.totalQty || 0) : "-",
+        bouncedOrderValue: response?.data?.status?.toLowerCase() === "billed" ?
+        getFormattedAmount((item?.quantity - (item?.invoiceLineSummary?.totalQty || 0)) * Number(item?.unitPrice)) : "-",
         recommendedOrderValue: '-',
         scheme: '-',
         CO: item?.erpOrderNumber,
@@ -256,14 +271,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         headerDivision: item?.orderLineMetaData?.headDivisonName,
         cfaName: item?.orderLineMetaData?.cfa,
         actualNumberOfPlacedItems: item?.quantity || '-',
+        actualValueOfPlacedItems: getFormattedAmount(Number(item?.quantity) * Number(item?.unitPrice)),
         invoiceNumber: renderinvoiceNumbers(
           item?.invoiceLineSummary?.invoiceLines?.map((x) => x.invoiceNumber),
           item?.id?.toString()
         ),
         numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
-        numberOfBouncedItems:
-          item?.quantity - (item?.invoiceLineSummary?.invoicedItem || 0),
-        valueOfBouncedItems: getFormattedAmount(Number(item?.linePriceWithTax)),
+        numberOfBouncedItems: response?.data?.status?.toLowerCase() === "billed" ?
+          item?.quantity - (item?.invoiceLineSummary?.totalQty || 0) : "-",
+        valueOfBouncedItems: response?.data?.status?.toLowerCase() === "billed" ?
+        getFormattedAmount((item?.quantity - (item?.invoiceLineSummary?.totalQty || 0)) * Number(item?.unitPrice))
+          : "-",
       };
     });
   };

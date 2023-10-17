@@ -119,7 +119,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
     }
   }, [searchParams]);
 
-  const navigateDetailPage = () => {};
 
   return (
     <LinearGradient
@@ -197,8 +196,10 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
           sortDirection={sortDirection}
           setSortDirection={setSortDirection}
           setSortBy={setSortBy}
-          handleNavigate={navigateDetailPage}
-          handleDownload={() => {}}
+          paymentData={inviteResponse?.data}
+          handleDownload={onDownload}
+          isDownloading={isDownLoading}
+          invoiceId={response?.data?.id ?? ''}
         />
       </LinearGradient>
     </LinearGradient>

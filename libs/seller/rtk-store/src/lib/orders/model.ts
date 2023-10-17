@@ -1286,6 +1286,7 @@ export interface POInvoice {
 
 export interface MappingData {
   id?: string;
+  sequence?: any;
   distributorErpSku?: string;
   principalErpSku?: string;
   principalProductName?: string;

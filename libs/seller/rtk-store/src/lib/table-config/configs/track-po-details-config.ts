@@ -9,6 +9,9 @@ export const trackPODetailsConfig: Record<
     field: 'textWithImage',
     isHyperlink: true,
   },
+  sequence: {
+    name: 'Sequence',
+   },
   coNo: {
     name: 'Co No.',
   },

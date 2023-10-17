@@ -1,0 +1,161 @@
+import {
+  dispatch,
+  getSelectedChannel,
+  getToken,
+  getWorkspaceId,
+  updateChannelNavigation,
+} from '@zonofi/seller-rtk-store';
+
+import { useAppSelector } from '@zonofi/seller-utilities';
+import React, { useState } from 'react';
+import IframeComm from 'react-iframe-comm';
+import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
+import { useSearchParams } from 'react-router-dom';
+import _ from 'lodash';
+import { StatusBar, StyleSheet, View } from 'react-native';
+import { useNavigate } from 'react-router-dom';
+import { COMMUNICATION_WEB_APP_ROUTES, getConfigValue } from '@zonofi/shared';
+interface ClaimsListPayload {
+  workspaceId: string;
+  userWorkspaceId: string;
+  inviteId: string;
+  token: string;
+}
+
+interface ClaimsDetailsPayload {
+  workspaceId: string;
+  claimId: string;
+  token: string;
+  inviteId: string;
+  userWorkspaceId: string;
+  view: string;
+}
+
+export const ClaimsDetailsAppWebView: React.FC = () => {
+  const token = useAppSelector(getToken);
+  const [queryParameters] = useSearchParams();
+  const claimId = queryParameters.get('claimId');
+  const navigate = useNavigate();
+  const selectedChannel = useAppSelector(getSelectedChannel);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [queryParams, setQueryParams] = useState('');
+
+  React.useEffect(() => {
+    if (selectedPrincipal && token) {
+      const customerGroupChannel = selectedPrincipal.channels?.find(
+        (x) =>
+          x.linkedWorkspaceId === selectedPrincipal?.id &&
+          x.appId === 'CLMAPP01'
+      );
+
+
+
+      const channelType =
+        customerGroupChannel?.linkedWorkspaceId === '' ? 'C' : 'P';
+
+      const sellerWorkspaceId =
+        channelType === 'P'
+          ? selectedPrincipal?.principalWorkspaceId
+          : workspaceId;
+
+
+      if (!_.isUndefined(claimId)) {
+        const payload: ClaimsDetailsPayload = {
+          token: token,
+          claimId: claimId,
+          inviteId: selectedPrincipal.inviteId,
+          view: 'activities',
+          workspaceId: selectedPrincipal.principalWorkspaceId,
+          userWorkspaceId: selectedPrincipal.clientWorkspaceId,
+        };
+        setQueryParams(getQueryParams(payload));
+      } else {
+        const payload: ClaimsListPayload = {
+          workspaceId: sellerWorkspaceId,
+          userWorkspaceId: workspaceId,
+          inviteId: selectedPrincipal.inviteId,
+          token: token,
+        };
+        setQueryParams(getQueryParams(payload));
+      }
+    }
+  }, [selectedPrincipal, claimId]);
+
+  const getQueryParams = (payload: any) => {
+    return Object.keys(payload)
+      .map(
+        (key) =>
+          `${encodeURIComponent(key)}=${encodeURIComponent(payload[key])}`
+      )
+      .join('&');
+  };
+
+  // const webviewUrl = `http://localhost:3000/apps/claims/index.html?${queryParams}&isWeb=true`;
+
+  const webviewUrl = `${getConfigValue(
+    'APPS_ENDPOINT'
+  )}claims/index.html?${queryParams}&isWeb=true`;
+
+  const attributes = {
+    src: `${webviewUrl}`,
+    width: '100%',
+    height: '100%',
+    frameBorder: 0,
+  };
+
+  const onReceiveMessage = (receivedMsg: any) => {
+    if (receivedMsg?.data?.goBack) {
+      navigate(
+        `${COMMUNICATION_WEB_APP_ROUTES.CONVERSATION_SCREEN}?channelId=${selectedChannel?.id}`
+      );
+      dispatch(updateChannelNavigation(''));
+    }
+  };
+
+  //TODO
+  // const downloadFile = (fileUrl: any, fileName: any) => {
+  //   const { config, fs } = RNFetchBlob;
+  //   const RootDir = fs.dirs.PictureDir;
+  //   const options = {
+  //     fileCache: true,
+  //     addAndroidDownloads: {
+  //       path: RootDir + '/' + fileName,
+  //       description: 'downloading file...',
+  //       notification: true,
+  //       // useDownloadManager works with Android only
+  //       useDownloadManager: true,
+  //     },
+  //   };
+  //   config(options)
+  //     .fetch('GET', fileUrl)
+  //     .then((res: any) => {
+  //       // console.log('res -> ', JSON.stringify(res));
+  //     });
+  // };
+  return (
+    <View style={styles.containerBox}>
+      <IframeComm
+        attributes={attributes}
+        handleReceiveMessage={onReceiveMessage}
+      />
+    </View>
+  );
+};
+
+export default ClaimsDetailsAppWebView
+
+const styles = StyleSheet.create({
+  webview: {
+    backgroundColor: '#0e0f0f',
+  },
+  containerBox: {
+    flex: 1,
+    marginTop: StatusBar.currentHeight,
+  },
+  container: {
+    alignContent: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.1)',
+  },
+});

@@ -6,6 +6,9 @@ export const productMappingConfig: Record<ProductsMappingColumnKey, ColumnConfig
     field: 'checkboxNavigate',
     isCheckboxField: true,
   },
+  sequence: {
+    name: 'Sequence',
+  },
   productTitle: {
     name: 'Product Title',
   },

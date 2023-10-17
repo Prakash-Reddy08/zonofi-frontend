@@ -73,8 +73,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
 
-  const [sortDirection, setSortDirection] = useState('ASC');
-  const [sortBy, setSortBy] = useState('pts');
+  const [sortDirection, setSortDirection] = useState('DESC');
+  const [sortBy, setSortBy] = useState('');
 
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] = useState<MappingData[]>([]);
@@ -99,6 +99,14 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     [mappedResponse]
   );
 
+  const getSequence = (sequenceNumber: any, array: MappingData[]) => {
+    const sequence = Number(sequenceNumber);
+    const isZero = array.find((item: any) => item.sequence === 0);
+    if (isZero) {
+      return sequence + 1;
+    }
+    return sequence;
+  };
   useEffect(() => {
     if (data) {
       setMappedResponse(
@@ -119,6 +127,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             minQty: x.minQty ?? 0,
             mappingErrorMessage: x?.errorMessage,
             packing: x?.packing,
+            sequence: x?.sequence,
           };
         })
       );
@@ -128,6 +137,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const getRowCellDataMap = (list: MappingData[]) => {
     return list.map((item: MappingData) => {
       return {
+        sequence: item?.sequence?.toString()
+          ? getSequence(item?.sequence, list)
+          : '-',
         skuCode: {
           title:
             item?.principalErpSku && item?.isMapped

@@ -150,6 +150,7 @@ import Cfa from './svgs/Cfa.svg';
 import OrderPlaced from './svgs/orderplaced.svg';
 import CreditNote from './svgs/creditnote.svg';
 import Discount from "./svgs/discount.svg";
+import Hierarchy from './svgs/Hierarchy.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -308,4 +309,5 @@ export const SVGS = {
   OrderPlaced: OrderPlaced,
   CreditNote: CreditNote,
   Discount: Discount,
+  Hierarchy: Hierarchy,
 };

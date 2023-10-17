@@ -65,7 +65,7 @@ const OrdersAppWebView = () => {
   );
 
   const channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
-  const linkedWorkspace = useAppSelector(getLinkedWorkspaces).find(
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
     (x) => x.id === selectedPrincipal?.id
   );
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -75,6 +75,7 @@ const OrdersAppWebView = () => {
   const accessToken = getToken(store.getState());
   const [post, response] = useRegenerateTokenMutation();
   const [download] = useLazyDownloadOrderDataQuery();
+
 
   useEffect(() => {
     if (selectedPrincipal) {
