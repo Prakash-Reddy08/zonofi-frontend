@@ -118,8 +118,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 error={error}
                 timeLeft={response.data?.timeLeft}
                 uom={response.data?.uom}
-                setError={setError}
-                setLocked={setLocked}
+                onFinish={()=>{
+                  setError('');
+                  setLocked(false);            
+                }}
               />
             ) : (
               <Text style={styles.error}>{error}</Text>

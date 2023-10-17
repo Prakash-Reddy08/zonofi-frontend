@@ -344,8 +344,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               error={error}
               timeLeft={timeLeft.time}
               uom={timeLeft.uom}
-              setError={setError}
-              setLocked={setLocked}
+              onFinish={()=> {
+                setError('');
+                setLocked(false);
+                setResendCodeEnabled(true)          
+              }}
             />
           ) : !_.isEmpty(error) ? (
             <Text style={styles.error}>{error}</Text>
