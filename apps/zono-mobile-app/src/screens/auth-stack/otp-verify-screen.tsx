@@ -352,10 +352,13 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
                   }
                   setOtp('');
                 }}
-                separatorStyle={{
-                  color: colors['lightTheme'].grey,
-                  marginTop: -4,
-                }}
+                separatorStyle={[
+                  globalStyles.poppinRegular12,
+                  {
+                    color: colors['lightTheme'].grey,
+                    marginTop: -4,
+                  },
+                ]}
                 timeToShow={['M', 'S']}
                 showSeparator
                 timeLabels={{ m: '', s: '' }}
