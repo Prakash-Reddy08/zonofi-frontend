@@ -31,7 +31,10 @@ export const Header: React.FC<HeaderProps> = ({ onPress, title }) => {
         },
       ]}
     >
-      <TouchableOpacity onPress={onPress} style={[globalStyles.mH4]}>
+      <TouchableOpacity
+        onPress={onPress}
+        style={[globalStyles.mH4, globalStyles.pL8, globalStyles.pB4]}
+      >
         <Icon
           name="left"
           type="antdesign"

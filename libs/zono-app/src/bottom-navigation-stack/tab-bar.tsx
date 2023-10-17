@@ -1,21 +1,14 @@
 import React from 'react';
-import {
-  BottomTabBarProps,
-  useBottomTabBarHeight,
-} from '@react-navigation/bottom-tabs';
+import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ZONOAPPROUTES } from '../constants';
-import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 import { MoreOptionsTabBarItem } from './more-options-tab-bar-item';
 import { TabBarItem } from './tab-bar-item';
 import { MoreOptionBottomSheetModal } from './more-options-bottom-sheet-modal';
-import {
-  dispatch,
-  getBottomTabBarHeight,
-  updateBottomTabBarHeight,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, updateBottomTabBarHeight } from '@zonofi/seller-rtk-store';
+import { CartTabBarItem } from './cart-tab-bar-item';
 
 interface TabBarProps {
   bottomTabBarProps: BottomTabBarProps;
@@ -77,6 +70,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
               navigation.navigate(route.name);
               bottomSheetModalRef?.current?.close();
             }
+            bottomSheetModalRef?.current?.close();
           };
           const onTabItemLongPress = () => {
             navigation.emit({
@@ -91,9 +85,17 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
               label={label}
               isFocused={bottomSheetIndex !== -1}
             />
+          ) : route.name === ZONOAPPROUTES.CART_SCREEN ? (
+            <CartTabBarItem
+              isFocused={isFocused && bottomSheetIndex === -1}
+              label={label}
+              options={options}
+              onPress={onTabItemPress}
+              onLongPress={onTabItemLongPress}
+            />
           ) : (
             <TabBarItem
-              isFocused={isFocused}
+              isFocused={isFocused && bottomSheetIndex === -1}
               label={label}
               options={options}
               routeName={route.name}

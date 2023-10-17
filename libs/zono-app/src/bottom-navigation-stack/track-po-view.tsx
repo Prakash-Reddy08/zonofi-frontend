@@ -10,6 +10,7 @@ import {
   getSearchKey,
   getSelectedPrincipalAccount,
   getSortField,
+  getTabsCurrentIndex,
   updateSortField,
   useAppSelector,
   useLazyDownloadPODetailsQuery,
@@ -54,6 +55,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [downloadPoSummary, downloadPoSummaryResponse] =
     useLazyDownloadPODetailsQuery();
+  const currentIndex = useAppSelector(getTabsCurrentIndex);
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
@@ -161,7 +163,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
 
   useFocusEffect(
     useCallback(() => {
-      if (!_.isEmpty(sortField.field)) {
+      if (!_.isEmpty(sortField.field) && currentIndex === 1) {
         fetchPo({
           workspaceId: selectedPrincipal?.principalWorkspaceId,
           body: {
@@ -194,7 +196,14 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
             Object.keys(appliedFilters)?.length === 0 ? true : false,
         });
       }
-    }, [appliedFilters, selectedPrincipal, pageNo, searchTerm, sortField])
+    }, [
+      appliedFilters,
+      selectedPrincipal,
+      pageNo,
+      searchTerm,
+      sortField,
+      currentIndex,
+    ])
   );
 
   if (searchView) {

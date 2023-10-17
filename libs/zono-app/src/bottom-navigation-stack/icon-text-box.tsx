@@ -26,6 +26,7 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
         {
           backgroundColor: colors['lightTheme'].secondary,
         },
+        globalStyles.shadowLight,
       ]}
     >
       {Icon}

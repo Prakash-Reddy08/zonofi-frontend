@@ -111,6 +111,7 @@
   "ORDERED_PRODUCTS": "Ordered Products",
   "INVD_ITEMS": "Invoiced Items:",
   "INVD_AMT": "Invoiced Amount:",
+  "INV_AMT_LABEL": "Invoiced Amount",
   "X_FREE": "X Free",
   "PRODUCTS_EARNED_WRTH": " products earned worth ",
   "QTY": "QTY",
@@ -145,6 +146,7 @@
   "ORDER_BY": "Order by",
   "RETURN_BY": "Return by",
   "FILTERS_SORT": "Filter & Sort",
+  "FILTER": "Filter",
   "CLEAR_ALL": "Clear All",
   "NOT_AVAILABLE": "<Not Available>",
   "SUBMITTED": "Submitted",
@@ -296,5 +298,7 @@
   "EMPTY_MANUAL_CART": "Your manual cart is empty",
   "EMPTY_CART": "Your cart is empty",
   "SEARCH_AND_ADD_TO_CART": "Search products from the above search bar and add items to the cart",
-  "YOU_DONT_HAVE_ORDERS": "You don't have any X Orders"
+  "YOU_DONT_HAVE_ORDERS": "You don't have any X Orders",
+  "LOCK_SCREEN_MESSAGE": "You have exceeded the maximum limit for verification.\n Please try again after",
+  "MINUTES": "minutes."
 }

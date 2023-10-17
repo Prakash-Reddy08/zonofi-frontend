@@ -29,6 +29,7 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
     >
       <IconWithTextButton
         onPress={onFirstItemPress}
+        disable={true}
         textColor={colors['lightTheme'].milkChocolate}
         text={Strings.STATUS_HIST}
         disabled={firstItemDisabled}

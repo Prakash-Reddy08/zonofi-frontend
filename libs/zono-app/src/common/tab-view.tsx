@@ -150,7 +150,9 @@ export const TabView: React.FC<TabViewProps> = ({
       >
         {SceneList.map((route, i) => {
           return (
-            <SceneView key={route.key}>{() => renderScene(route)}</SceneView>
+            <SceneView index={i} key={route.key}>
+              {() => renderScene(route)}
+            </SceneView>
           );
         })}
       </AnimatedPagerView>

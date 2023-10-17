@@ -62,8 +62,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
     </View>
   ) : (
     <ThreeVerticalSectionsCard
-      disabled={isLatest}
-      onPress={() => onPress(orderItem?.id)}
+      onPress={() => onPress(isLatest ? latestOrderItem?.id : orderItem?.id)}
       firstSection={
         <>
           {isLatest && (
@@ -145,6 +144,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                     : '-'
                   : '-'
               }
+              alignContents="flex-end"
             />
           </View>
         </>
@@ -154,12 +154,9 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
         >
           <HeaderWithSub
-            header={Strings.INVOICE_NUMBER}
-            sub={
-              orderItem?.invoice?.invoiceLines?.[0]?.invoiceNumber?.toString() ??
-              '-'
-            }
-            subPositionEnd={false}
+            header={Strings.ERP_NUMBER}
+            sub={orderItem?.erpOrderNumber?.toString() ?? '-'}
+            alignContents="flex-start"
           />
           <HeaderWithSub
             header={Strings.SKU_COUNT}
@@ -168,7 +165,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                 ? latestOrderItem?.lineCount?.total.toString()
                 : orderItem?.skucount?.toString()
             }
-            subPositionEnd={false}
+            alignContents="center"
           />
           <HeaderWithSub
             header={Strings.ORDER_AMOUNT}
@@ -177,12 +174,13 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                 ? getFormattedAmount(parseFloat(latestOrderItem?.totalWithTax))
                 : getFormattedAmount(parseFloat(orderItem?.totalWithTax))
             }
+            alignContents="flex-end"
           />
         </View>
       }
       thirdSection={
         <View
-          style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
+          style={[globalStyles.mT16, globalStyles.flexRowAlCenterJcSpaceBetn]}
         >
           <View style={[globalStyles.flexRowAlCenter]}>
             <Icon
@@ -198,6 +196,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                 {
                   color: importSource.color,
                 },
+                globalStyles.mT2,
               ]}
             >
               {importSource.text}
@@ -212,6 +211,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
             <Text
               style={[
                 globalStyles.poppinMedium14,
+                globalStyles.mT2,
                 { color: colors['lightTheme'].persianIndigo },
               ]}
             >

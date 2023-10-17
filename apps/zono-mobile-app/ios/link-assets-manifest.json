@@ -72,6 +72,14 @@
     {
       "path": "src/assets/fonts/Poppins-ThinItalic.ttf",
       "sha1": "fb8fccca21550e71135f92bbaf8a2e8a12c90465"
+    },
+    {
+      "path": "src/assets/fonts/SFProDisplay-Medium.ttf",
+      "sha1": "063378dbd1b8b0b03263d86714a455ae11afb743"
+    },
+    {
+      "path": "src/assets/fonts/Segoe-UI-Bold.ttf",
+      "sha1": "b2b26ea5a35f7c2f107d358f584985aa14218c4d"
     }
   ]
 }

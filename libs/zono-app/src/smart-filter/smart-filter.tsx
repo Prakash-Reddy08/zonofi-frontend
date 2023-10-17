@@ -39,6 +39,7 @@ interface RNSmartFilterProps {
   arithmeticInputItemOptions?: ArithmeticOperatorInputOptions[];
   salesPage?: boolean;
   sortFilters?: SortFilter[];
+  hideSort?: boolean;
   initialSortField?: SortField;
 }
 
@@ -54,16 +55,23 @@ export const RNSmartFilter = forwardRef(
       arithmeticInputItemOptions,
       salesPage = false,
       sortFilters,
+      hideSort = false,
       initialSortField,
     } = props;
+
+    const initialState = {
+      list:
+        hideSort && listInputItemOptions[0]
+          ? listInputItemOptions[0]
+          : undefined,
+      string: undefined,
+      sort: !hideSort,
+    };
+
     const { initalizeAllFilterOptions } = useSmartFilter();
     const [sortField, setSortField] = useState(useAppSelector(getSortField));
     const [selectedListInput, setSelectedListInput] =
-      React.useState<SelectedFilterInput>({
-        list: undefined,
-        string: undefined,
-        sort: true,
-      });
+      React.useState<SelectedFilterInput>(initialState);
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
     const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -117,10 +125,13 @@ export const RNSmartFilter = forwardRef(
             <Text
               style={[
                 globalStyles.poppinSemiBold18,
-                { color: colors['lightTheme'].textPrimary },
+                {
+                  color: colors['lightTheme'].textPrimary,
+                  marginLeft: hideSort ? 28 : 0,
+                },
               ]}
             >
-              {Strings.FILTERS_SORT}
+              {hideSort ? Strings.FILTER : Strings.FILTERS_SORT}
             </Text>
             <TouchableOpacity
               onPress={() => {
@@ -150,6 +161,7 @@ export const RNSmartFilter = forwardRef(
               updateSelectedListInput={updateSelectedListInput}
               listInputItemOptions={listInputItemOptions}
               stringInputItemOptions={stringInputItemOptions}
+              hideSort={hideSort}
             />
             <Divider style={[{ height: ACTUAL_HEIGHT * 0.9, width: 1 }]} />
             <FilterView

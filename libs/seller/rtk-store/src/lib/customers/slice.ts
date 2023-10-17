@@ -12,11 +12,13 @@ import {
   CustomerPaymentInvoices,
   Visits,
   MessageHistory,
+  CustomerSummaryResponse,
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
 import moment from 'moment-timezone';
 import _ from 'lodash';
+import { customersApi } from './api';
 
 export const CUSTOMER_FEATURE_KEY = 'customerData';
 
@@ -35,6 +37,7 @@ export enum CustomerState {
 export interface CustomersState {
   isAllCustomersTab: boolean;
   customers: Customers;
+  customerSummary: CustomerSummaryResponse[];
   remindersData: ReminderRecord[];
   reminderPayload: ReminderPayload | null;
   outStandingCustomers: OutStandingCustomers;
@@ -58,6 +61,7 @@ export interface CustomersState {
 export const initialCustomerState: CustomersState = {
   reminderPayload: null,
   customers: {},
+  customerSummary: [],
   filterCustomerData: {},
   filterSearchedCustomer: {},
   remindersData: [],
@@ -331,6 +335,20 @@ export const customersSlice = createSlice({
     setDivisionSortDirection(state, action: PayloadAction<string>) {
       state.divsionSortDirection = action.payload;
     },
+    updateCustomerSummary(
+      state,
+      action: PayloadAction<CustomerSummaryResponse[]>
+    ) {
+      state.customerSummary = action.payload;
+    },
+  },
+  extraReducers: (builder) => {
+    builder.addMatcher(
+      customersApi.endpoints.getCustomerSummary.matchFulfilled,
+      (state, action) => {
+        customersSlice.caseReducers.updateCustomerSummary(state, action);
+      }
+    );
   },
 });
 
@@ -391,4 +409,9 @@ export const getOutStandingCustomers = createSelector(
 export const getDivisionSortDirection = createSelector(
   getCustomersSliceState,
   (state) => state.divsionSortDirection
+);
+
+export const getCustomerSummary = createSelector(
+  getCustomersSliceState,
+  (state) => state.customerSummary
 );

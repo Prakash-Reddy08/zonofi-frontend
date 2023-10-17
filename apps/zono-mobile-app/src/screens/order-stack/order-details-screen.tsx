@@ -93,7 +93,7 @@ const svgPaths = [
 
 export const OrderDetailsScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
-> = ({ route }) => {
+> = ({ route, navigation }) => {
   const orderId = route?.params?.id;
 
   // ref
@@ -132,6 +132,11 @@ export const OrderDetailsScreen: React.FC<
     searchModalRef?.current?.present();
   };
   const hideSearchModal = () => {
+    searchModalRef?.current?.dismiss();
+  };
+
+  const handleInnerFilter = () => {
+    filterModalRef.current?.present();
     searchModalRef?.current?.dismiss();
   };
 
@@ -260,24 +265,36 @@ export const OrderDetailsScreen: React.FC<
         { backgroundColor: colors['lightTheme'].brightGray },
       ]}
     >
-      <OrderInformationDetailsCard summary={response?.data} />
+      <OrderInformationDetailsCard
+        summary={response?.data}
+        navigation={navigation}
+      />
       <IconButtonGroup
+        firstItemDisabled={true}
         onFirstItemPress={handlePresentModalPress}
         onSecondItemPress={showInvoiceDownloadModal}
       />
-      {
+      <View
+        style={[
+          globalStyles.borderRd8,
+          globalStyles.mH12,
+          globalStyles.pV16,
+          globalStyles.mV12,
+          { backgroundColor: colors['lightTheme'].secondary },
+        ]}
+      >
         <View
-          style={[
-            globalStyles.borderRd8,
-            globalStyles.mH12,
-            globalStyles.pV16,
-            globalStyles.pH12,
-            globalStyles.mV12,
-            { backgroundColor: colors['lightTheme'].secondary },
-          ]}
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH12]}
         >
-          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
-            <Text style={[globalStyles.poppinBold16]}>
+          <View
+            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pB8]}
+          >
+            <Text
+              style={[
+                globalStyles.poppinBold16,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
               {Strings.ORDERED_PRODUCTS}
             </Text>
             <View style={[globalStyles.flexRowAlCenter]}>
@@ -302,8 +319,10 @@ export const OrderDetailsScreen: React.FC<
               </TouchableOpacity>
             </View>
           </View>
-          <Divider style={[globalStyles.divider]} />
-          {response?.data?.lines?.map((item) => (
+        </View>
+        <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+        <View style={[globalStyles.pH12]}>
+          {response?.data?.lines?.map((item, index) => (
             <OrderedProductsListItem
               code={item.productVariant?.sku}
               gstPercent={
@@ -324,10 +343,11 @@ export const OrderDetailsScreen: React.FC<
               promotionId={item.promotionIds}
               promotionPrice={Number(item.discountedLinePrice)}
               invoicedItems={item?.invoiceLineSummary?.totalQty}
+              showDivider={index !== response?.data?.lines?.length - 1}
             />
           ))}
         </View>
-      }
+      </View>
       <BottomSheetModal
         ref={bottomSheetModalRef}
         index={1}
@@ -392,6 +412,7 @@ export const OrderDetailsScreen: React.FC<
           hideSearchModal();
           dispatch(updateSearchKey(''));
         }}
+        handleFilter={handleInnerFilter}
         searchPlaceholder={Strings.SEARCH_SKU_PROD_TITLE}
         searchList={searchedData?.map((item) => (
           <OrderedProductsListItem
@@ -424,6 +445,7 @@ export const OrderDetailsScreen: React.FC<
           ListInputItemOptions.invoice,
           ListInputItemOptions.scheme,
         ]}
+        hideSort={true}
       />
     </ScrollView>
   );

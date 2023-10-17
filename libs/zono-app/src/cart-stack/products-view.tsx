@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
+import { ActivityIndicator, RefreshControl } from 'react-native';
 import { EmptyStateView, SearchView } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
-import { globalStyles } from '../styles';
 import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
@@ -10,12 +9,14 @@ import {
   RecentSearchTypes,
   getSearchKey,
   getSortField,
+  getTabsCurrentIndex,
   useAppSelector,
   useGetProductsList,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePagination } from '../helpers';
+import { FlashList } from '@shopify/flash-list';
 
 interface ProductsViewProps {
   navigation: any;
@@ -36,12 +37,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   }, []);
 
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
-
+  const currentIndex = useAppSelector(getTabsCurrentIndex);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const searchKey = useAppSelector(getSearchKey);
   const sortField = useAppSelector(getSortField);
-  const { config, paginate, pageNo, nextPage, stopPagination, resetPageNo } =
-    usePagination();
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   const { productsData } = useGetProductsList({
     fetchProducts,
@@ -50,6 +50,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     sortBy: sortField.field,
     sortDirection: sortField.direction,
     resetPageNo: resetPageNo,
+    isFetch: currentIndex === 0,
   });
 
   useEffect(() => {
@@ -106,24 +107,29 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     );
   }
 
+  const renderItem = React.useCallback(
+    ({ item }) => (
+      <ProductsInfoCard
+        onPress={(id) => {
+          navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN, {
+            id: id,
+          });
+        }}
+        item={item}
+      />
+    ),
+    []
+  );
+
   return config.loading ? (
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
-    <FlatList
+    <FlashList
       data={productsList}
-      style={[globalStyles.mH12]}
+      estimatedItemSize={180}
+      contentContainerStyle={{ paddingHorizontal: 12 }}
       showsVerticalScrollIndicator={false}
-      renderItem={({ item }) => (
-        <ProductsInfoCard
-          onPress={(id) => {
-            navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN, {
-              id: id,
-            });
-          }}
-          item={item}
-        />
-      )}
-      keyExtractor={(item, index) => index.toString()}
+      renderItem={renderItem}
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.0001}
       ListFooterComponent={

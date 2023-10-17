@@ -71,6 +71,8 @@ export const InvoiceLedgerAccordion: React.FC<InvoiceLedgerAccordionProps> = ({
           backgroundColor={importSource.backgroundColor}
           textColor={importSource.color}
           text={importSource.text}
+          font={globalStyles.sfProMedium14}
+          containerStyle={[globalStyles.pV2, globalStyles.borderRd3]}
         />
         <AccordionTouchable
           animatedRef={animatedRef}
@@ -84,19 +86,19 @@ export const InvoiceLedgerAccordion: React.FC<InvoiceLedgerAccordionProps> = ({
           <Text
             style={[
               globalStyles.poppinSemiBold12,
-              { color: colors['lightTheme'].crayolaBlue },
+              { color: colors['lightTheme'].brandiesBlue },
+              globalStyles.mT2,
             ]}
           >
             {more ? 'More' : 'Less'}
           </Text>
-          <Animated.View style={[animatedStyle.icon]}>
-            <Icon
-              name="down"
-              type="antdesign"
-              color={colors['lightTheme'].crayolaBlue}
-              size={12}
-            />
-          </Animated.View>
+          <Icon
+            name={more ? 'down' : 'up'}
+            type="antdesign"
+            color={colors['lightTheme'].brandiesBlue}
+            size={12}
+            style={[globalStyles.pL4, globalStyles.mT2]}
+          />
         </AccordionTouchable>
       </View>
     </>

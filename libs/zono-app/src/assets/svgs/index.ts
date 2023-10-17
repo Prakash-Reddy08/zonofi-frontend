@@ -55,6 +55,8 @@ import SearchIcon from './search-icon.svg';
 import PharmLogoSplashBlur from './pharm_logo_splash_blur.svg';
 import LogOut from './logout-icon.svg';
 import ZonoMoneyIcon from './zono_money.svg';
+import LeftArrow from './leftArrow.svg';
+import TopArrow from './topArrow.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -117,4 +119,6 @@ export const SVGS = {
   PharmLogoSplashBlur: PharmLogoSplashBlur,
   LogOut: LogOut,
   ZonoMoneyIcon: ZonoMoneyIcon,
+  LeftArrow: LeftArrow,
+  TopArrow: TopArrow,
 };

@@ -24,6 +24,7 @@ interface useGetSchemesListProps {
   sortBy: string;
   sortDirection: string;
   resetPageNo: () => void;
+  isFetch?: boolean;
 }
 export const useGetSchemesList = ({
   fetchSchemes,
@@ -32,22 +33,21 @@ export const useGetSchemesList = ({
   sortBy,
   sortDirection,
   resetPageNo,
+  isFetch = true,
 }: useGetSchemesListProps) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSortField = useAppSelector(getSortField);
-  const pagination = useAppSelector(getPaginationKey);
-  const orderLines = useAppSelector(getActivePOOrderLines);
 
-  const [pageSize, setPageSize] = useState(pagination);
+  const pageSize = 20;
   const [schemesData, setSchemesData] = useState<Scheme[]>([]);
 
-  const [dateSelectionRange, setDateSelectionRange] = useState({
+  const dateSelectionRange = {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
-  });
+  };
 
   const getData = (
     filter: {
@@ -57,7 +57,6 @@ export const useGetSchemesList = ({
     divisionFilter: [],
     cfaFilter: [],
     skuCode: string,
-    dispatchFilters?: boolean,
     startDate?: Date,
     endDate?: Date
   ) => {
@@ -135,14 +134,13 @@ export const useGetSchemesList = ({
       : '';
 
     if (!listInputItem || (!stringInputItem && !skuCode)) {
-      getData(filterResult, [], [], skuCode, true, startDate, endDate);
+      getData(filterResult, [], [], skuCode, startDate, endDate);
     } else {
       getData(
         filterResult,
         selectedDivisions || [],
         selectedCFAs || [],
         skuCode,
-        true,
         startDate,
         endDate
       );
@@ -161,29 +159,22 @@ export const useGetSchemesList = ({
   };
 
   useEffect(() => {
-    if (pageNo === 1) {
-      setSchemeFilters();
-    } else {
+    if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [
-    appliedFilters,
-    appliedFilters.listInputItem,
-    appliedFilters.stringInputItem,
-    appliedFilters.searchInputItem,
-  ]);
+  }, [appliedFilters, sortBy, sortDirection]);
 
   useFocusEffect(
     useCallback(() => {
-      setSchemeFilters();
-    }, [pageNo, sortBy, sortDirection])
+      if (isFetch) {
+        if (searchKey === '') {
+          setSchemeFilters();
+        } else {
+          getSearchedSchemes();
+        }
+      }
+    }, [pageNo, sortBy, sortDirection, searchKey, appliedFilters, isFetch])
   );
-
-  useEffect(() => {
-    if (searchKey !== '') {
-      getSearchedSchemes();
-    }
-  }, [searchKey]);
 
   useEffect(() => {
     if (fetchSchemesResponse?.data && fetchSchemesResponse?.data?.promotions) {

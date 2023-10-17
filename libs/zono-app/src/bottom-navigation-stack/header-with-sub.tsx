@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  FlexAlignType,
   StyleProp,
   Text,
   TextStyle,
@@ -15,12 +16,12 @@ interface HeaderWithSubProps {
   sub: string;
   headerColor?: string;
   subColor?: string;
-  subPositionEnd?: boolean;
+  alignContents?: FlexAlignType;
   headerFontStyle?: StyleProp<TextStyle>;
   subFontStyle?: StyleProp<TextStyle>;
   containerStyle?: StyleProp<ViewStyle>;
   isToolTip?: boolean;
-  toolTipContent?: React.ReactNode;
+  toolTipContent?: JSX.Element;
   toolTipIcon?: React.ReactNode;
 }
 export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
@@ -28,35 +29,39 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
   sub,
   headerColor = colors['lightTheme'].textSecondary,
   subColor = colors['lightTheme'].textPrimary,
-  subPositionEnd = true,
   headerFontStyle = globalStyles.poppinMedium12,
   subFontStyle = globalStyles.poppinMedium16,
   containerStyle,
   toolTipIcon,
   toolTipContent,
   isToolTip,
+  alignContents = 'flex-start',
 }) => {
   const [tooltipOpen, setTooltipOpen] = React.useState(false);
   return (
-    <View style={[globalStyles.flexColumn, containerStyle]}>
+    <View
+      style={[
+        globalStyles.flexColumn,
+        containerStyle,
+        { alignItems: alignContents },
+      ]}
+    >
       <Text
         style={[
           headerFontStyle,
           {
             color: headerColor,
+            textAlign: 'right',
           },
         ]}
       >
         {header}
       </Text>
-      <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+      <View style={[globalStyles.flexRowAlCenter]}>
         <Text
           style={[
             subFontStyle,
             globalStyles.mT2,
-            {
-              alignSelf: subPositionEnd ? 'flex-end' : 'flex-start',
-            },
             {
               color: subColor,
             },
@@ -65,7 +70,7 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
           {sub}
         </Text>
         {isToolTip && (
-          <View style={[globalStyles.flexRow, globalStyles.mL4]}>
+          <View style={[globalStyles.mL4]}>
             <Tooltip
               visible={tooltipOpen}
               onOpen={() => {
@@ -75,11 +80,10 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
                 setTooltipOpen(false);
               }}
               skipAndroidStatusBar={true}
-              // @ts-ignore
               popover={toolTipContent}
             >
-             {toolTipIcon}
-          </Tooltip>
+              {toolTipIcon}
+            </Tooltip>
           </View>
         )}
       </View>

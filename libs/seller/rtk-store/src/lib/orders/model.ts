@@ -396,6 +396,7 @@ export interface CFACustomers {
   customerName?: string;
 }
 export interface OrderData {
+  erpOrderNumber: number;
   id: number;
   documentDate: string;
   customerId?: string;

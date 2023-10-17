@@ -5,10 +5,11 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Avatar } from '../common';
 import { SVGS } from '../assets';
 import {
+  getCustomerSummary,
+  SelectedPrincipal,
   getSelectedPrincipalAccount,
-  getWorkspaceId,
   useAppSelector,
-  useLazyGetCustomerSummaryQuery,
+  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
@@ -20,23 +21,12 @@ export const PrincipalSideBarStackHeader: React.FC<
   PrincipalSideBarStackHeaderProps
 > = ({ openDrawer, navigateToFeeds }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetchCustomerSummary, customerSummaryResponse] =
-    useLazyGetCustomerSummaryQuery();
-
+  const customerSummary = useAppSelector(getCustomerSummary);
   const selectedCustomerSummary = React.useMemo(() => {
-    return customerSummaryResponse?.data?.find(
+    return customerSummary?.find(
       (x) => x?.workspaceId === selectedPrincipalAccount?.principalWorkspaceId
     );
-  }, [customerSummaryResponse, selectedPrincipalAccount]);
-
-  React.useEffect(() => {
-    fetchCustomerSummary({
-      customerWorkspaceId: workspaceId,
-      principalWorkspaceId:
-        selectedPrincipalAccount?.principalWorkspaceId ?? '',
-    });
-  }, []);
+  }, [customerSummary, selectedPrincipalAccount]);
 
   return (
     <SafeAreaView
@@ -50,7 +40,10 @@ export const PrincipalSideBarStackHeader: React.FC<
         style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}
         onPress={openDrawer}
       >
-        <Avatar title={selectedPrincipalAccount.spaceName} />
+        <Avatar
+          profileUrl={selectedPrincipalAccount.profilePic}
+          title={selectedPrincipalAccount.spaceName}
+        />
         <View style={[globalStyles.flexColumn]}>
           <Text
             style={[
@@ -61,26 +54,67 @@ export const PrincipalSideBarStackHeader: React.FC<
           >
             {_.startCase(selectedPrincipalAccount?.spaceName)}
           </Text>
-          <Text
-            style={[
-              globalStyles.poppinMedium12,
-              { color: colors['lightTheme'].white60Opacity },
-            ]}
-          >
-            {selectedCustomerSummary?.distributerCode ?? ''}
-          </Text>
+          {selectedCustomerSummary?.distributerCode && (
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                { color: colors['lightTheme'].white60Opacity },
+              ]}
+            >
+              {selectedCustomerSummary?.distributerCode}
+            </Text>
+          )}
         </View>
       </TouchableOpacity>
-      <TouchableOpacity
+      <NofiticationBell
         onPress={navigateToFeeds}
-        style={[
-          globalStyles.p8,
-          globalStyles.borderRd20,
-          { backgroundColor: colors['lightTheme'].secondary },
-        ]}
-      >
-        <SVGS.Bell />
-      </TouchableOpacity>
+        selectedPrincipalAccount={selectedPrincipalAccount}
+      />
     </SafeAreaView>
+  );
+};
+
+interface NofiticationBell {
+  onPress: () => void;
+  selectedPrincipalAccount: SelectedPrincipal;
+}
+
+const NofiticationBell: React.FC<NofiticationBell> = ({
+  onPress,
+  selectedPrincipalAccount,
+}) => {
+  const [fetch] = useLazyListCartQuery();
+
+  const getCartList = () => {
+    if (
+      !_.isNull(selectedPrincipalAccount?.inviteId) &&
+      !_.isEmpty(selectedPrincipalAccount?.inviteId)
+    ) {
+      fetch({
+        workspaceId: selectedPrincipalAccount?.principalWorkspaceId,
+        body: {
+          customerId: selectedPrincipalAccount?.inviteId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
+  };
+
+  React.useEffect(() => {
+    getCartList();
+  }, [selectedPrincipalAccount]);
+
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={[
+        globalStyles.p8,
+        globalStyles.borderRd20,
+        { backgroundColor: colors['lightTheme'].secondary },
+      ]}
+    >
+      <SVGS.Bell />
+    </TouchableOpacity>
   );
 };

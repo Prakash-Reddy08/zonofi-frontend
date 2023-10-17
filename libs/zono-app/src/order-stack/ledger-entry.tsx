@@ -35,7 +35,7 @@ export const LedgerEntry: React.FC<LedgerEntryProps> = ({
           },
         ]}
       >
-        {`${credit ? '-' : equal ? '=' : ''} ${amt[0]}`}
+        {`${credit ? '- ' : equal ? '=' : ''} ${amt[0]}`}
         <Text style={[globalStyles.poppinSemiBold10]}>
           {amt[1] ? `.${amt[1]}` : Strings.DECIMAL}
         </Text>

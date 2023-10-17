@@ -113,7 +113,7 @@ export interface Principal {
   principalWorkspaceId: string;
   clientWorkspaceId: string;
   spaceName: string;
-  profilePic: string;
+  profilePic: string | null;
   address: string;
   createdDate: string;
   updatedDate: string;

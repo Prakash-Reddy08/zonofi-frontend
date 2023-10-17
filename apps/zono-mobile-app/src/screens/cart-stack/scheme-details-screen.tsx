@@ -111,7 +111,7 @@ export const SchemeDetailsScreen: React.FC<
       <View
         style={[
           globalStyles.flexColAlCenterJcSpaceBetn,
-          { height: ACTUAL_HEIGHT * 0.87 },
+          { height: ACTUAL_HEIGHT * 0.84 },
         ]}
       >
         <ScrollView style={[{ width: ACTUAL_WIDTH }, globalStyles.pH12]}>
@@ -183,7 +183,8 @@ export const SchemeDetailsScreen: React.FC<
             <Text
               style={[
                 globalStyles.poppinSemiBold16,
-                globalStyles.p12,
+                 globalStyles.pT12,
+                 globalStyles.pH12,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
@@ -221,13 +222,6 @@ export const SchemeDetailsScreen: React.FC<
                 {Strings.SCHEME_AUTO_APPLIED}
               </Text>
             </View>
-            <PromotionTag
-              containerStyle={[globalStyles.mH4]}
-              promotionType={schemeDetails?.promotionType}
-              baseQty={Number(schemeDetails?.minimumQty)}
-              freeQty={Number(schemeDetails?.qtyY)}
-              discount={Number(schemeDetails?.discountPercentage)}
-            />
           </View>
 
           <View
@@ -258,14 +252,12 @@ export const SchemeDetailsScreen: React.FC<
                   sub={productDetails?.upcCode || '-'}
                   headerFontStyle={globalStyles.poppinMedium10}
                   subFontStyle={globalStyles.poppinRegular14}
-                  subPositionEnd={false}
                 />
                 <HeaderWithSub
                   header={Strings.CATEGORY}
                   sub={'-'}
                   headerFontStyle={globalStyles.poppinMedium10}
                   subFontStyle={globalStyles.poppinRegular14}
-                  subPositionEnd={false}
                 />
               </View>
               <View style={[globalStyles.flexColumnAlFlexStart]}>
@@ -274,7 +266,6 @@ export const SchemeDetailsScreen: React.FC<
                   sub={productDetails?.hsnCode || '-'}
                   headerFontStyle={globalStyles.poppinMedium10}
                   subFontStyle={globalStyles.poppinRegular14}
-                  subPositionEnd={false}
                 />
                 <View>
                   <Text
@@ -306,7 +297,12 @@ export const SchemeDetailsScreen: React.FC<
               </View>
             </View>
             <Divider style={[globalStyles.divider, globalStyles.mT12]} />
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.mT16,
+              ]}
+            >
               <HeaderWithSub
                 header={Strings.PTR}
                 sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
@@ -318,7 +314,6 @@ export const SchemeDetailsScreen: React.FC<
                 sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
                 headerFontStyle={globalStyles.poppinMedium10}
                 subFontStyle={globalStyles.poppinRegular14}
-                subPositionEnd={false}
                 containerStyle={[globalStyles.mL40]}
               />
             </View>
@@ -353,7 +348,6 @@ export const SchemeDetailsScreen: React.FC<
                 sub={productDetails?.baseUom || '-'}
                 headerFontStyle={globalStyles.poppinMedium10}
                 subFontStyle={globalStyles.poppinRegular14}
-                subPositionEnd={false}
               />
               <HeaderWithSub
                 header={Strings.PACK_SIZE.replace(':', '')}
@@ -363,7 +357,6 @@ export const SchemeDetailsScreen: React.FC<
                 )}
                 headerFontStyle={globalStyles.poppinMedium10}
                 subFontStyle={globalStyles.poppinRegular14}
-                subPositionEnd={false}
               />
               <HeaderWithSub
                 header={Strings.BOX_QTY}
@@ -374,7 +367,6 @@ export const SchemeDetailsScreen: React.FC<
                 }
                 headerFontStyle={globalStyles.poppinMedium10}
                 subFontStyle={globalStyles.poppinRegular14}
-                subPositionEnd={false}
               />
             </View>
           </View>

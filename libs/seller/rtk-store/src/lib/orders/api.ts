@@ -216,6 +216,9 @@ export const ordersApi = Api.injectEndpoints({
         params: args.body,
       }),
       providesTags: ['ActiveOrder'],
+      forceRefetch({ currentArg, previousArg }) {
+        return currentArg?.workspaceId !== previousArg?.workspaceId;
+      },
     }),
     getOrderDetail: builder.query<
       CreateOrderResponse,

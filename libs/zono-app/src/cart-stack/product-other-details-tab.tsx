@@ -14,7 +14,6 @@ interface ProductOtherDetailsTabProps {
 export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
   productDetails,
 }) => {
-
   return (
     <ScrollView style={[globalStyles.mH12]}>
       <View
@@ -42,21 +41,18 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subColor={colors['lightTheme'].cashyGreen}
-            subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.SALES_30_DAYS}
             sub={productDetails?.sales?.toString() ?? '-'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.INV_DAYS}
             sub={'-'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
           />
         </View>
         <View style={[globalStyles.mT16]}>
@@ -66,7 +62,6 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             subColor={colors['lightTheme'].cashyGreen}
-            subPositionEnd={false}
           />
         </View>
       </View>
@@ -92,7 +87,6 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             sub={productDetails?.sortOrder.toString()}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
             containerStyle={[globalStyles.flex1]}
           />
           <HeaderWithSub
@@ -103,7 +97,6 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             )}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
             containerStyle={[globalStyles.flex1]}
           />
           <HeaderWithSub
@@ -114,7 +107,6 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             )}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
             containerStyle={[globalStyles.flex1]}
           />
         </View>
@@ -124,7 +116,6 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             sub={productDetails?.qtyMultiplier.toString()}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
             containerStyle={[globalStyles.flex1]}
           />
           <HeaderWithSub
@@ -132,7 +123,6 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             sub={'-'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
             containerStyle={[globalStyles.flex1]}
           />
           <HeaderWithSub
@@ -140,11 +130,10 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             sub={productDetails?.ZINS ? Strings.APPLIED : Strings.NOT_APPLIED}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
             subColor={colors['lightTheme'].cherryRed}
             containerStyle={[globalStyles.flex1]}
             isToolTip={true}
-            toolTipContent={<ZinsTooltipContent zins={productDetails?.ZINS}/>}
+            toolTipContent={<ZinsTooltipContent zins={productDetails?.ZINS} />}
             toolTipIcon={
               <Icon
                 type="antdesign"
@@ -160,7 +149,6 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
           sub={'None'}
           headerFontStyle={globalStyles.poppinMedium10}
           subFontStyle={globalStyles.poppinRegular14}
-          subPositionEnd={false}
           containerStyle={[globalStyles.flex1, globalStyles.mT16]}
         />
       </View>
@@ -190,7 +178,6 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             )}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
             containerStyle={[globalStyles.flex1]}
           />
           <HeaderWithSub
@@ -201,7 +188,6 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             )}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
             containerStyle={[globalStyles.flex1]}
           />
           <HeaderWithSub
@@ -209,7 +195,6 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             sub={productDetails?.volume?.toString()}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            subPositionEnd={false}
             containerStyle={[globalStyles.flex1]}
           />
         </View>

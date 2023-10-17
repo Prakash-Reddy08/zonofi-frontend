@@ -1,8 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { Ref, forwardRef, useMemo } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import {
-  ACTUAL_WIDTH,
   AnimatedSearchBar,
   BlurBackground,
   CartsScreenHeader,
@@ -25,53 +24,42 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { useSharedValue } from 'react-native-reanimated';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   POLineData,
   ProductVariants,
   RecentSearchTypes,
   dispatch,
+  getActivePoOrderFiles,
+  getActivePoOrderSummary,
   getSelectedPrincipalAccount,
+  getTabsCurrentIndex,
+  store,
   updateSearchKey,
   useAppSelector,
   useCheckoutOrdersMutation,
   useDeleteFromActiveOrderMutation,
   useGetProductsList,
   useGetProductsListMutation,
-  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
 
 const SAFE_MARGINS = 24;
-const WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
-enum VIEWS {
-  MAIN = 'main',
-  SEARCH = 'search',
-}
+
 export const CartScreen: React.FC<
   BottomNavigationStackNavProps<'CartScreen'>
 > = ({ navigation, route }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
-  const { productsData } = useGetProductsList({
-    fetchProducts,
-    fetchProductsResponse,
-    pageNo: 1,
-    sortBy: '',
-    sortDirection: SortDirection.ASCENDING,
-    resetPageNo: () => {},
-  });
-  const [fetch, response] = useLazyListCartQuery();
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const cartData = getActivePoOrderFiles(store.getState());
+  const cartSummary = getActivePoOrderSummary(store.getState());
   const [deleteManualOrder, manualOrderDeleteResponse] =
     useDeleteFromActiveOrderMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+  const selectedTab = useAppSelector(getTabsCurrentIndex);
 
-  const [selectedTab, setSelectedTab] = React.useState(0);
-  const [swap, setSwap] = React.useState(VIEWS.MAIN);
   const [modalVisibility, setModalVisiblity] = React.useState({
     visible: false,
     deleteModal: false,
@@ -99,43 +87,11 @@ export const CartScreen: React.FC<
     searchModalRef?.current?.present();
   };
 
-  const closeSearchModal = () => {
-    searchModalRef?.current?.close();
-  };
-
-  const sliderRef = React.useRef(null);
   const orderType = {
     [ImportSourceEnum.MANUAL]: Strings.MANUAL_ORDER,
     [ImportSourceEnum.UPLOAD]: Strings.UPLOAD_ORDER,
     [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER,
   };
-
-  const getCartList = () => {
-    const customerId = selectedPrincipal?.inviteId;
-    if (
-      !_.isNil(customerId) &&
-      !_.isNil(selectedPrincipal?.principalWorkspaceId)
-    ) {
-      fetch({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
-        body: {
-          customerId,
-          includeActiveOrders: true,
-          includeSummary: true,
-        },
-      });
-    }
-  };
-
-  React.useEffect(() => {
-    if (refreshing) {
-      getCartList();
-    }
-  }, [refreshing]);
-
-  React.useEffect(() => {
-    getCartList();
-  }, [selectedPrincipal]);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -154,13 +110,6 @@ export const CartScreen: React.FC<
   const navigateToOrders = () => {
     navigation.navigate(ZONOAPPROUTES.ORDERS_SCREEN);
     hideCongratulationsCartModal();
-  };
-
-  const cartData = response.currentData?.files;
-
-  const onChangeTab = (index: number) => {
-    setSelectedTab(index);
-    setSelectedPos([]);
   };
 
   const skuCount = useMemo(() => {
@@ -230,45 +179,36 @@ export const CartScreen: React.FC<
     return <CartsScreenHeader onPressSearch={showSearchModal} />;
   };
 
-  const FirstRoute = () =>
-    response.isFetching ? (
-      <ActivityIndicator />
-    ) : (
-      <ManualOrderView
-        cartData={cartData}
-        onDeletePress={onDeletePress}
-        refreshing={refreshing}
-        setRefreshing={setRefreshing}
-      />
-    );
+  const FirstRoute = () => (
+    <ManualOrderView
+      cartData={cartData}
+      onDeletePress={onDeletePress}
+      refreshing={refreshing}
+      setRefreshing={setRefreshing}
+    />
+  );
 
-  const SecondRoute = () =>
-    response.isFetching ? (
-      <ActivityIndicator />
-    ) : (
-      <UploadOrderView
-        cartData={cartData}
-        onPressNavigation={onNavigationToPoDetails}
-        selectedPos={selectedPos}
-        setSelectedPos={setSelectedPos}
-        refreshing={refreshing}
-        setRefreshing={setRefreshing}
-      />
-    );
+  const SecondRoute = () => (
+    <UploadOrderView
+      cartData={cartData}
+      onPressNavigation={onNavigationToPoDetails}
+      selectedPos={selectedPos}
+      setSelectedPos={setSelectedPos}
+      refreshing={refreshing}
+      setRefreshing={setRefreshing}
+    />
+  );
 
-  const ThirdRoute = () =>
-    response.isFetching ? (
-      <ActivityIndicator />
-    ) : (
-      <EmailOrderView
-        cartData={cartData}
-        onPressNavigation={onNavigationToPoDetails}
-        selectedPos={selectedPos}
-        setSelectedPos={setSelectedPos}
-        refreshing={refreshing}
-        setRefreshing={setRefreshing}
-      />
-    );
+  const ThirdRoute = () => (
+    <EmailOrderView
+      cartData={cartData}
+      onPressNavigation={onNavigationToPoDetails}
+      selectedPos={selectedPos}
+      setSelectedPos={setSelectedPos}
+      refreshing={refreshing}
+      setRefreshing={setRefreshing}
+    />
+  );
 
   const renderScene = SceneMap({
     first: FirstRoute,
@@ -281,8 +221,6 @@ export const CartScreen: React.FC<
     { key: 'second', title: Strings.UPLOAD_ORDER },
     { key: 'third', title: Strings.EMAIL_ORDER },
   ];
-
-  const snapPoints = React.useMemo(() => ['97%'], []);
 
   return (
     <React.Fragment>
@@ -300,7 +238,7 @@ export const CartScreen: React.FC<
           belowTabBarComponent,
           tabContainerStyle: [globalStyles.mV12],
         }}
-        bottomInsets={route?.params?.bottomInsets}
+        bottomInsets={route?.params?.bottomInsets + 100}
       />
       <CheckoutModal
         isVisible={modalVisibility?.visible}
@@ -333,7 +271,7 @@ export const CartScreen: React.FC<
         onPress={() => {
           setModalVisiblity({ visible: true, deleteModal: false });
         }}
-        orderSummary={response?.currentData?.summary}
+        orderSummary={cartSummary}
         disableCheckout={
           selectedTab === 0
             ? _.isEmpty(
@@ -344,9 +282,35 @@ export const CartScreen: React.FC<
             : _.isEmpty(selectedPos)
         }
       />
+      <SearchBottomSheetModal />
+      <Toast />
+    </React.Fragment>
+  );
+};
+
+interface SearchBottomSheetModalProps {}
+
+export const SearchBottomSheetModal = forwardRef(
+  (props: SearchBottomSheetModalProps, ref: Ref<BottomSheetModal>) => {
+    const snapPoints = React.useMemo(() => ['97%'], []);
+    const closeSearchModal = () => {
+      ref?.current?.close();
+    };
+
+    const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
+    const { productsData } = useGetProductsList({
+      fetchProducts,
+      fetchProductsResponse,
+      pageNo: 1,
+      sortBy: '',
+      sortDirection: SortDirection.ASCENDING,
+      resetPageNo: () => {},
+    });
+
+    return (
       <BottomSheetModal
         index={0}
-        ref={searchModalRef}
+        ref={ref}
         snapPoints={snapPoints}
         enablePanDownToClose={false}
         backdropComponent={() => <BlurBackground />}
@@ -388,7 +352,6 @@ export const CartScreen: React.FC<
           }}
         />
       </BottomSheetModal>
-      <Toast />
-    </React.Fragment>
-  );
-};
+    );
+  }
+);
