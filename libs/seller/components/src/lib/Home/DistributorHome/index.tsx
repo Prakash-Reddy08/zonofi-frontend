@@ -35,7 +35,6 @@ const defaultDateRange = {
   endDate: new Date(moment().format('YYYY-MM-DD')),
 };
 
-
 export const DistributorHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const scrollPosition = useRef(new Animated.Value(0)).current;
@@ -103,6 +102,28 @@ export const DistributorHome: React.FC = () => {
     });
   }, [returnTimeRange]);
 
+  const calculateAmount = (amount) => {
+    let value;
+    let sign;
+    if (amount <= 1000) {
+      value = amount / 1000;
+      sign = 'K';
+    } else if (amount <= 1000000) {
+      value = amount / 1000;
+      sign = 'K';
+    } else if (amount <= 1000000000) {
+      value = amount / 1000000;
+      sign = 'M';
+    } else if (amount <= 1000000000000) {
+      value = amount / 1000000000;
+      sign = 'B';
+    } else {
+      value = amount / 1000000000000;
+      sign = 'T';
+    }
+    return !_.isUndefined(value) ? value?.toFixed(2) + sign : '0';
+  };
+
   const summary = useMemo(
     () => [
       {
@@ -119,8 +140,11 @@ export const DistributorHome: React.FC = () => {
           {
             key: '1',
             heading: 'Total Orders Amount',
-            value: getFormattedAmount(
-              Number(cumulativeOrdersResponse.data?.totalOrderedAmount ?? 0)
+            value: calculateAmount(
+              parseFloat(cumulativeOrdersResponse.data?.totalOrderedAmount) 
+            ) ?? '0',
+            fullAmount: getFormattedAmount(
+              Number(cumulativeOrdersResponse.data?.totalOrderedAmount) ?? 0
             ),
           },
         ],
@@ -139,8 +163,11 @@ export const DistributorHome: React.FC = () => {
           {
             key: '1',
             heading: 'Total Returns Amount',
-            value: getFormattedAmount(
-              Number(cumulativeReturnsResponse.data?.totalReturnAmount ?? 0)
+            value: calculateAmount(
+              parseFloat(cumulativeReturnsResponse.data?.totalReturnAmount)
+            ) ?? '0',
+            fullAmount: getFormattedAmount(
+              Number(cumulativeReturnsResponse.data?.totalReturnAmount) ?? 0
             ),
           },
         ],
