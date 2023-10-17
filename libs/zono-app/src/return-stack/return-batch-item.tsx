@@ -55,9 +55,23 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({ item }) => {
               {Strings.LINE_SEPARATOR}
             </Text>
             {item?.status === ReturnOrderLineStatusEnum.Accepted ? (
-              <SVGS.AcceptTick />
+                <Text
+                style={[globalStyles.mR3, 
+                  globalStyles.mB3, 
+                ]}
+              >
+              {<SVGS.AcceptTick />}
+              </Text>
+
             ) : (
+              <Text
+              style={[
+                globalStyles.mR3, 
+                  globalStyles.mB3, 
+              ]}
+            >
               <SVGS.RejectCross />
+              </Text>
             )}
             <DetailsItem
               value={

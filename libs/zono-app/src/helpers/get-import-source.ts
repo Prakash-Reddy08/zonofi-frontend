@@ -11,6 +11,8 @@ export const getImportSource = (importSource: string, type: FileTypeEnum) => {
   let text = '';
   let textColor = '';
   let backgroundColor = '';
+  let fontSize;
+  let fontFamily;
   switch (importSource?.toUpperCase()) {
     case LatestOrderCardEnum.UPLOAD:
       text = Strings.UPLOAD;
@@ -31,5 +33,7 @@ export const getImportSource = (importSource: string, type: FileTypeEnum) => {
     backgroundColor: backgroundColor,
     color: textColor,
     text: `${text} ${type}`,
+    fontSize: fontSize,
+    fontFamily: fontFamily
   };
 };

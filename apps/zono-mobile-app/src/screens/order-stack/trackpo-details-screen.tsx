@@ -17,6 +17,7 @@ import {
   downloadCSVFile,
   getSelectedFilterIds,
   globalStyles,
+  titleTruncate,
   useGetSearchedData,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
@@ -140,6 +141,11 @@ export const TrackPODetailsScreen: React.FC<
     filterModalRef.current?.present();
   }, []);
 
+  const handleInnerFilter = () => {
+    setSearchMode(false);
+    filterModalRef.current?.present();
+  };
+
   const downloadOrderSummary = () => {
     downloadSummary({
       workspaceId: selectedPrincipal?.principalWorkspaceId,
@@ -187,7 +193,7 @@ export const TrackPODetailsScreen: React.FC<
                 sub={response?.data?.poNumber || '-'}
                 subColor={colors['lightTheme'].crayolaBlue}
                 subFontStyle={globalStyles.poppinSemiBold16}
-                subPositionEnd={false}
+                subPositionEnd={'flex-start'}
               />
               <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
                 <Text
@@ -208,13 +214,14 @@ export const TrackPODetailsScreen: React.FC<
                       { color: colors['lightTheme'].brandiesBlue },
                     ]}
                   >
-                    {response?.data?.userName || '-'}
+                    {titleTruncate(response?.data?.userName || '-', 17)}
                   </Text>
                   <Icon
                     name="right"
                     type="antdesign"
                     size={10}
                     color={colors['lightTheme'].brandiesBlue}
+                    style={globalStyles.mL2}
                   />
                 </TouchableOpacity>
               </View>
@@ -225,7 +232,7 @@ export const TrackPODetailsScreen: React.FC<
                 header={Strings.NO_OF_ORDERS}
                 sub={response?.data?.skuCount}
                 subFontStyle={globalStyles.poppinMedium16}
-                subPositionEnd={false}
+                subPositionEnd={'flex-start'}
               />
               <TouchableOpacity
                 style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}
@@ -243,6 +250,7 @@ export const TrackPODetailsScreen: React.FC<
                   type="antdesign"
                   size={10}
                   color={colors['lightTheme'].brandiesBlue}
+                  style={globalStyles.mL2}
                 />
               </TouchableOpacity>
             </View>
@@ -281,7 +289,10 @@ export const TrackPODetailsScreen: React.FC<
             source={response?.data?.importSource}
           />
         </View>
-        <IconButtonGroup onSecondItemPress={showInvoiceDownloadModal} />
+        <IconButtonGroup
+          onSecondItemPress={showInvoiceDownloadModal}
+          firstItemDisabled={true}
+        />
         <View
           style={[
             globalStyles.borderRd8,
@@ -371,7 +382,10 @@ export const TrackPODetailsScreen: React.FC<
                   ]}
                   placeHolderStyle={[globalStyles.poppinMedium10]}
                 />
-                <TouchableOpacity style={[globalStyles.mH8]}>
+                <TouchableOpacity
+                  style={[globalStyles.mH8]}
+                  onPress={handleInnerFilter}
+                >
                   <Icon
                     name="sliders"
                     type="font-awesome"
@@ -410,6 +424,7 @@ export const TrackPODetailsScreen: React.FC<
           ListInputItemOptions.invoice,
           ListInputItemOptions.scheme,
         ]}
+        hideSort={true}
       />
     </View>
   );

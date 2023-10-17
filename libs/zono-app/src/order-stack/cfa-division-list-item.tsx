@@ -29,6 +29,7 @@ interface CfaDivisionListItemProps {
   showStatus?: boolean;
   onDeletePress?: () => void;
   activeOrder: boolean;
+  orderedProductCount?: number;
 }
 export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
   list,
@@ -41,6 +42,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
   showDelete = false,
   onDeletePress,
   activeOrder,
+  orderedProductCount,
 }) => {
   const animatedRef = useAnimatedRef<View>();
   const open = useSharedValue(false);

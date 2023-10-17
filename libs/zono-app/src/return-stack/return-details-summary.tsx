@@ -48,6 +48,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
                 ? moment(summary?.documentDate).format('DD/MM/YYYY')
                 : '-'
             )}
+            subPositionEnd={'flex-start'}
             sub={
               summary?.refOrderNumber
                 ? summary?.refOrderNumber
@@ -55,7 +56,6 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             }
             subColor={colors['lightTheme'].crayolaBlue}
             subFontStyle={globalStyles.poppinSemiBold16}
-            subPositionEnd={false}
           />
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
             <Text
@@ -75,13 +75,14 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
                   { color: colors['lightTheme'].brandiesBlue },
                 ]}
               >
-                {summary?.createdByName}
+                {titleTruncate(summary?.createdByName || '-', 17)}
               </Text>
               <Icon
                 name="right"
                 type="antdesign"
                 size={10}
                 color={colors['lightTheme'].brandiesBlue}
+                style={[globalStyles.mL4]}
               />
             </TouchableOpacity>
           </View>
@@ -90,9 +91,9 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           <HeaderWithSub
             header={Strings.ERP_RET_NUM}
             sub={'-'}
+            subPositionEnd={'flex-start'}
             subColor={colors['lightTheme'].crayolaBlue}
             subFontStyle={globalStyles.poppinSemiBold16}
-            subPositionEnd={false}
           />
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
             <Text
@@ -119,6 +120,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
                 type="antdesign"
                 size={10}
                 color={colors['lightTheme'].brandiesBlue}
+                style={[globalStyles.mL4]}
               />
             </TouchableOpacity>
           </View>
@@ -137,21 +139,21 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       >
         <HeaderWithSub
           header={Strings.SKU_COUNT}
+          subPositionEnd={'flex-start'}
           sub={summary?.skucount?.toString() || '-'}
           subFontStyle={globalStyles.poppinMedium16}
-          subPositionEnd={false}
         />
         <HeaderWithSub
           header={Strings.RETURN_AMOUNT}
+          subPositionEnd={'flex-start'}
           sub={getFormattedAmount(summary?.grossTotal)}
           subFontStyle={globalStyles.poppinMedium16}
-          subPositionEnd={false}
         />
         <HeaderWithSub
           header={Strings.RET_TO_CFA}
+          subPositionEnd={'flex-start'}
           sub={titleTruncate(summary?.cfaName, 15)}
           subFontStyle={globalStyles.poppinMedium16}
-          subPositionEnd={false}
         />
       </View>
       <View
@@ -181,17 +183,27 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           </Text>
         </View>
       </View>
-      <View style={[globalStyles.flexRowAlCenter, globalStyles.pH12]}>
+      <View
+        style={[
+          globalStyles.flexRowAlCenter,
+          globalStyles.pH12,
+          globalStyles.pT8,
+        ]}
+      >
         <Tag
           backgroundColor={importSource.backgroundColor}
           textColor={importSource.color}
           text={importSource.text}
+          font={globalStyles.sfProMedium14}
+          containerStyle={[globalStyles.pV2, globalStyles.borderRd3]}
         />
         <View style={[globalStyles.mL4]} />
         <Tag
           backgroundColor={getReturnStyle(summary?.status).backgroundColor}
           textColor={getReturnStyle(summary?.status).text}
           text={Strings.STATUS_X.replace('X', getReturnStatus(summary?.status))}
+          font={globalStyles.sfProMedium14}
+          containerStyle={[globalStyles.pV2, globalStyles.borderRd3]}
         />
       </View>
     </View>

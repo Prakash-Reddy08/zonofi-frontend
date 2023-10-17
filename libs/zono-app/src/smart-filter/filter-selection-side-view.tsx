@@ -15,6 +15,7 @@ interface FilterSelectionSideViewProps {
   stringInputItemOptions?: StringInputItemOptions[];
   selectedListInput: SelectedFilterInput;
   updateSelectedListInput: (val: SelectedFilterInput) => void;
+  hideSort?: boolean;
 }
 export const FilterSelectionSideView: React.FC<
   FilterSelectionSideViewProps
@@ -23,6 +24,7 @@ export const FilterSelectionSideView: React.FC<
   stringInputItemOptions = [],
   selectedListInput,
   updateSelectedListInput,
+  hideSort,
 }) => {
   const totalFilterOptions = [
     ...(stringInputItemOptions ?? []),
@@ -44,35 +46,37 @@ export const FilterSelectionSideView: React.FC<
 
   return (
     <View style={[globalStyles.flexColumn, globalStyles.flex40Percent]}>
-      <TouchableOpacity
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.pV12,
-          globalStyles.pH16,
-          {
-            backgroundColor: selectedListInput.sort
-              ? colors['lightTheme'].brandiesBlue10PercentOpacity
-              : 'transparent',
-          },
-        ]}
-        onPress={() => {
-          updateSelectedListInput({
-            list: undefined,
-            string: undefined,
-            sort: true,
-          });
-        }}
-      >
-        <Text
+      {!hideSort && (
+        <TouchableOpacity
           style={[
-            globalStyles.poppinSemiBold16,
-            { color: colors['lightTheme'].grey },
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.pV12,
+            globalStyles.pH16,
+            {
+              backgroundColor: selectedListInput.sort
+                ? colors['lightTheme'].brandiesBlue10PercentOpacity
+                : 'transparent',
+            },
           ]}
+          onPress={() => {
+            updateSelectedListInput({
+              list: undefined,
+              string: undefined,
+              sort: true,
+            });
+          }}
         >
-          {Strings.SORT}
-        </Text>
-        <Icon name="dot-single" type="entypo" color="red" size={32} />
-      </TouchableOpacity>
+          <Text
+            style={[
+              globalStyles.poppinSemiBold16,
+              { color: colors['lightTheme'].grey },
+            ]}
+          >
+            {Strings.SORT}
+          </Text>
+          <Icon name="dot-single" type="entypo" color="red" size={32} />
+        </TouchableOpacity>
+      )}
       <Text
         style={[
           globalStyles.poppinSemiBold14,

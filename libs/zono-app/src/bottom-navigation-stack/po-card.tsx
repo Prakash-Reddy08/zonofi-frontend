@@ -50,7 +50,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
           <HeaderWithSub
             header={Strings.ORDER_NUMBER}
             sub="#EOPWE323"
-            subPositionEnd={false}
+            subPositionEnd={'flex-start'}
           />
 
           <HeaderWithSub header={Strings.INVOICE_AMOUNT} sub="₹20,854" />

@@ -110,7 +110,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 ? invoiceItem?.refOrderNumber[0]
                 : '-'
             }
-            subPositionEnd={false}
+            subPositionEnd={'flex-start'}
           />
 
           <HeaderWithSub
@@ -134,6 +134,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
             <Text
               style={[
                 globalStyles.poppinMedium14,
+                globalStyles.mT2,
                 { color: colors['lightTheme'].metallicSunburst },
               ]}
             >

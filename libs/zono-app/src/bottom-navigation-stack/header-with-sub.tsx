@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  FlexAlignType,
   StyleProp,
   Text,
   TextStyle,
@@ -15,20 +16,22 @@ interface HeaderWithSubProps {
   sub: string;
   headerColor?: string;
   subColor?: string;
-  subPositionEnd?: boolean;
+  subPositionEnd?: FlexAlignType;
+  headerPositionEnd?: FlexAlignType;
   headerFontStyle?: StyleProp<TextStyle>;
   subFontStyle?: StyleProp<TextStyle>;
   containerStyle?: StyleProp<ViewStyle>;
   isToolTip?: boolean;
-  toolTipContent?: React.ReactNode;
+  toolTipContent?: JSX.Element;
   toolTipIcon?: React.ReactNode;
 }
 export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
   header,
   sub,
   headerColor = colors['lightTheme'].textSecondary,
+  headerPositionEnd = 'flex-start',
   subColor = colors['lightTheme'].textPrimary,
-  subPositionEnd = true,
+  subPositionEnd = 'flex-end',
   headerFontStyle = globalStyles.poppinMedium12,
   subFontStyle = globalStyles.poppinMedium16,
   containerStyle,
@@ -44,6 +47,7 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
           headerFontStyle,
           {
             color: headerColor,
+            alignSelf: headerPositionEnd,
           },
         ]}
       >
@@ -55,10 +59,8 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
             subFontStyle,
             globalStyles.mT2,
             {
-              alignSelf: subPositionEnd ? 'flex-end' : 'flex-start',
-            },
-            {
               color: subColor,
+              alignSelf: subPositionEnd,
             },
           ]}
         >
@@ -75,11 +77,10 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
                 setTooltipOpen(false);
               }}
               skipAndroidStatusBar={true}
-              // @ts-ignore
               popover={toolTipContent}
             >
-             {toolTipIcon}
-          </Tooltip>
+              {toolTipIcon}
+            </Tooltip>
           </View>
         )}
       </View>
