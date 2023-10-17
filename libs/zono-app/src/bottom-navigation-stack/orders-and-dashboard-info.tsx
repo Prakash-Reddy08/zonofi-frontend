@@ -26,7 +26,9 @@ const WIDTH = Dimensions.get('screen').width - SAFE_MARGINS;
 const BUTTON_WIDTH = WIDTH / 2;
 interface OrdersAndDashboardInfoProps {
   navigateToOrders: () => void;
+  navigateToOrderDetails: (id: number) => void;
   navigateToReturns: () => void;
+  navigateToReturnDetails: (id: number) => void;
   navigateToInvoices: () => void;
 }
 
@@ -34,6 +36,8 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   navigateToInvoices,
   navigateToOrders,
   navigateToReturns,
+  navigateToOrderDetails,
+  navigateToReturnDetails,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
@@ -131,6 +135,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             isLatest={true}
             isLoading={fetchLatestOrderResponse?.isLoading}
             onLatestPress={navigateToOrders}
+            onPress={navigateToOrderDetails}
           />
           <LatestReturnCard
             isLatest={true}
@@ -140,6 +145,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             }
             onLatestPress={navigateToReturns}
             isLoading={fetchLatestReturnResponse?.isLoading}
+            onPress={navigateToReturnDetails}
           />
           <LatestInvoiceCard
             invoiceItem={invoiceResponse?.data?.invoices[0]}

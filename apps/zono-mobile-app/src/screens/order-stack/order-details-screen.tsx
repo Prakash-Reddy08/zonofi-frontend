@@ -274,16 +274,17 @@ export const OrderDetailsScreen: React.FC<
         onFirstItemPress={handlePresentModalPress}
         onSecondItemPress={showInvoiceDownloadModal}
       />
-      {
+      <View
+        style={[
+          globalStyles.borderRd8,
+          globalStyles.mH12,
+          globalStyles.pV16,
+          globalStyles.mV12,
+          { backgroundColor: colors['lightTheme'].secondary },
+        ]}
+      >
         <View
-          style={[
-            globalStyles.borderRd8,
-            globalStyles.mH12,
-            globalStyles.pV16,
-            globalStyles.pH12,
-            globalStyles.mV12,
-            { backgroundColor: colors['lightTheme'].secondary },
-          ]}
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH12]}
         >
           <View
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pB8]}
@@ -318,7 +319,9 @@ export const OrderDetailsScreen: React.FC<
               </TouchableOpacity>
             </View>
           </View>
-          <Divider style={[globalStyles.divider]} />
+        </View>
+        <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+        <View style={[globalStyles.pH12]}>
           {response?.data?.lines?.map((item, index) => (
             <OrderedProductsListItem
               code={item.productVariant?.sku}
@@ -334,20 +337,17 @@ export const OrderDetailsScreen: React.FC<
                 item?.productVariant?.translations[0]?.name ?? '-',
                 20
               )}
-              showDivider={
-                response?.data?.lines?.length > 1 &&
-                response?.data?.lines?.length - 1 !== index
-              }
               pts={Number(item.unitPrice)}
               qty={item.quantity}
               tag={item.divisionName}
               promotionId={item.promotionIds}
               promotionPrice={Number(item.discountedLinePrice)}
               invoicedItems={item?.invoiceLineSummary?.totalQty}
+              showDivider={index !== response?.data?.lines?.length - 1}
             />
           ))}
         </View>
-      }
+      </View>
       <BottomSheetModal
         ref={bottomSheetModalRef}
         index={1}

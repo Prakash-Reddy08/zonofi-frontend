@@ -127,7 +127,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
             <HeaderWithSub
               header={Strings.UPC}
-              subPositionEnd={'flex-start'}
               sub={productDetails?.upcCode || '-'}
               headerFontStyle={globalStyles.poppinMedium10}
               subFontStyle={globalStyles.poppinRegular14}
@@ -135,7 +134,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             <HeaderWithSub
               header={Strings.CATEGORY}
               sub={'-'}
-              subPositionEnd={'flex-start'}
               headerFontStyle={globalStyles.poppinMedium10}
               subFontStyle={globalStyles.poppinRegular14}
             />
@@ -143,7 +141,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
             <HeaderWithSub
               header={Strings.HSN_CODE}
-              subPositionEnd={'flex-start'}
               sub={productDetails?.hsnCode || '-'}
               headerFontStyle={globalStyles.poppinMedium10}
               subFontStyle={globalStyles.poppinRegular14}
@@ -281,7 +278,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         >
           <HeaderWithSub
             header={Strings.BASE_UOM}
-            subPositionEnd={'flex-start'}
             sub={productDetails?.baseUom || '-'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
@@ -292,13 +288,11 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               'X',
               productDetails?.packSize?.toString()
             )}
-            subPositionEnd={'flex-start'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
           />
           <HeaderWithSub
             header={Strings.BOX_QTY}
-            subPositionEnd={'flex-start'}
             sub={
               productDetails?.packingInfo
                 ? Strings.BOX_X.replace('X', productDetails?.packingInfo)

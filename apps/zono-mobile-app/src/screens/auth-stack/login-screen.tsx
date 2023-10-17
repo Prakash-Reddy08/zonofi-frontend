@@ -90,7 +90,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   }, [response]);
 
   React.useEffect(() => {
-    if (_.isNil(internetState.isConnected)) {
+    if (!internetState.isConnected) {
       setError({
         ...error,
         errorString: Strings.CONNECTION_ERROR_OTP_FAILED,

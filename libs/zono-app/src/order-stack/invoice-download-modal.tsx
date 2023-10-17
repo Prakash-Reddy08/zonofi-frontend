@@ -157,7 +157,7 @@ export const InvoiceDownloadModal = forwardRef(
                   ))}
               </TouchableOpacity>
             </View>
-            <Divider style={[globalStyles.divider]} />
+            <Divider style={[globalStyles.divider, globalStyles.mT10]} />
             {!_.isEmpty(invoices) && (
               <>
                 <View style={[globalStyles.pH24]}>
@@ -189,7 +189,7 @@ export const InvoiceDownloadModal = forwardRef(
                     )}
                     ItemSeparatorComponent={() => (
                       <Divider
-                        style={[globalStyles.divider, globalStyles.mB12]}
+                        style={[globalStyles.divider, globalStyles.mV10]}
                       />
                     )}
                   />

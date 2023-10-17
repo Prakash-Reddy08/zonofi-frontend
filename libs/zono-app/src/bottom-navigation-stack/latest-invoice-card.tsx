@@ -95,7 +95,11 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 {invoiceItem?.docNumber}
               </Text>
             </View>
-            <HeaderWithSub header={Strings.INVOICE_QTY} sub={'0'} />
+            <HeaderWithSub
+              header={Strings.INVOICE_QTY}
+              sub={'0'}
+              alignContents="flex-end"
+            />
           </View>
         </>
       }
@@ -110,12 +114,12 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 ? invoiceItem?.refOrderNumber[0]
                 : '-'
             }
-            subPositionEnd={'flex-start'}
           />
 
           <HeaderWithSub
             header={Strings.INVOICE_AMOUNT}
             sub={getFormattedAmount(invoiceItem?.invoiceAmount)}
+            alignContents="flex-end"
           />
         </View>
       }

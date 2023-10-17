@@ -13,13 +13,21 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { EntityType } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import {
+  EntityType,
+  getBottomTabBarHeight,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'PrincipalSideBarStack'>
 > = ({ navigation, route }) => {
+  const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
+  const bottomInsets = React.useMemo(
+    () => bottomTabBarHeight,
+    [bottomTabBarHeight]
+  );
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
@@ -40,20 +48,30 @@ export const HomeScreen: React.FC<
   const navigateToReturns = () => {
     navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
   };
+  const navigateToOrderDetails = (id: number) => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+      screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+      params: { id: id },
+    });
+  };
+  const navigateToReturnDetails = (id: number) => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.RETURNS_STACK, {
+      screen: ZONOAPPROUTES.RETURN_DETAILS_SCREEN,
+      params: { id: id },
+    });
+  };
 
   return (
     <LinearGradient
       colors={[
         colors['lightTheme'].primary,
         colors['lightTheme'].primaryOpacity80,
-        colors['lightTheme'].secondary,
+        colors['lightTheme'].tertiary,
       ]}
       locations={[0, 0.4, 1]}
-      style={{
-        marginBottom: route?.params?.bottomInsets
-          ? route.params.bottomInsets
-          : 0,
-      }}
+      style={{ marginBottom: bottomInsets }}
     >
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={[globalStyles.mT12]}>
@@ -106,7 +124,9 @@ export const HomeScreen: React.FC<
         </View>
         <OrdersAndDashboardInfo
           navigateToOrders={navigateToOrders}
+          navigateToOrderDetails={navigateToOrderDetails}
           navigateToReturns={navigateToReturns}
+          navigateToReturnDetails={navigateToReturnDetails}
           navigateToInvoices={() => {}}
         />
         <FeedsModal

@@ -73,15 +73,12 @@ export const PoDetailsScreen: React.FC<
             <View>
               <PoDetailsPrimaryInfo item={foundPoDetail} />
             </View>
-            <Divider style={[globalStyles.dividerBlack]} />
-            <View style={[globalStyles.mH8]}>
-              <PoProductsList
-                data={foundPoDetail.lines}
-                poFileId={foundPoDetail?.id}
-                freshDeskTicketId={foundPoDetail?.freshdeskTicketId}
-                onDeletePress={onDeletePress}
-              />
-            </View>
+            <PoProductsList
+              data={foundPoDetail.lines}
+              poFileId={foundPoDetail?.id}
+              freshDeskTicketId={foundPoDetail?.freshdeskTicketId}
+              onDeletePress={onDeletePress}
+            />
           </View>
         )}
       </ScrollView>

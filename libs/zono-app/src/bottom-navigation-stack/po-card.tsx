@@ -47,11 +47,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = () => {
         <View
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
         >
-          <HeaderWithSub
-            header={Strings.ORDER_NUMBER}
-            sub="#EOPWE323"
-            subPositionEnd={'flex-start'}
-          />
+          <HeaderWithSub header={Strings.ORDER_NUMBER} sub="#EOPWE323" />
 
           <HeaderWithSub header={Strings.INVOICE_AMOUNT} sub="₹20,854" />
         </View>

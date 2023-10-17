@@ -156,7 +156,7 @@ export const TrackPODetailsScreen: React.FC<
   useEffect(() => {
     if (downloadSummaryResponse?.isSuccess && downloadSummaryResponse?.data) {
       downloadCSVFile(
-        `${response?.data?.poNumber}`,
+        `${response?.data?.pofileId}`,
         downloadSummaryResponse?.data
       );
     }
@@ -193,7 +193,6 @@ export const TrackPODetailsScreen: React.FC<
                 sub={response?.data?.poNumber || '-'}
                 subColor={colors['lightTheme'].crayolaBlue}
                 subFontStyle={globalStyles.poppinSemiBold16}
-                subPositionEnd={'flex-start'}
               />
               <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
                 <Text
@@ -232,7 +231,6 @@ export const TrackPODetailsScreen: React.FC<
                 header={Strings.NO_OF_ORDERS}
                 sub={response?.data?.skuCount}
                 subFontStyle={globalStyles.poppinMedium16}
-                subPositionEnd={'flex-start'}
               />
               <TouchableOpacity
                 style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}
@@ -303,7 +301,11 @@ export const TrackPODetailsScreen: React.FC<
           ]}
         >
           <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH12]}
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pH12,
+              globalStyles.pB14,
+            ]}
           >
             <Text
               style={[
@@ -337,7 +339,6 @@ export const TrackPODetailsScreen: React.FC<
               </TouchableOpacity>
             </View>
           </View>
-          <Divider style={[globalStyles.dividerBlack]} />
           <PoLinesList data={response?.data?.lines} />
         </View>
       </ScrollView>
@@ -394,12 +395,7 @@ export const TrackPODetailsScreen: React.FC<
                   />
                 </TouchableOpacity>
               </View>
-              <Divider
-                style={[
-                  globalStyles.divider,
-                  { backgroundColor: colors['lightTheme'].black },
-                ]}
-              />
+              <Divider style={[globalStyles.divider, globalStyles.mV12]} />
             </View>
             <View>
               <PoLinesList data={searchedData} />

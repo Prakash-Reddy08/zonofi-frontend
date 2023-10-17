@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity } from 'react-native';
+import { Pressable } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
@@ -22,7 +22,7 @@ export const ThreeVerticalSectionsCard: React.FC<
   disabled = false,
 }) => {
   return (
-    <TouchableOpacity
+    <Pressable
       disabled={disabled ? disabled : _.isUndefined(onPress)}
       onPress={onPress}
       style={[
@@ -33,13 +33,14 @@ export const ThreeVerticalSectionsCard: React.FC<
         {
           backgroundColor: colors['lightTheme'].secondary,
         },
+        globalStyles.shadowLight,
       ]}
     >
       {firstSection}
-      <Divider style={globalStyles.divider} />
+      <Divider style={[globalStyles.divider, globalStyles.mT10]} />
       {secondSection}
-      <Divider style={globalStyles.divider} />
+      <Divider style={[globalStyles.divider, globalStyles.mT10]} />
       {thirdSection}
-    </TouchableOpacity>
+    </Pressable>
   );
 };

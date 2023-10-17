@@ -48,7 +48,6 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
                 ? moment(summary?.documentDate).format('DD/MM/YYYY')
                 : '-'
             )}
-            subPositionEnd={'flex-start'}
             sub={
               summary?.refOrderNumber
                 ? summary?.refOrderNumber
@@ -91,7 +90,6 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           <HeaderWithSub
             header={Strings.ERP_RET_NUM}
             sub={'-'}
-            subPositionEnd={'flex-start'}
             subColor={colors['lightTheme'].crayolaBlue}
             subFontStyle={globalStyles.poppinSemiBold16}
           />
@@ -139,19 +137,16 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
       >
         <HeaderWithSub
           header={Strings.SKU_COUNT}
-          subPositionEnd={'flex-start'}
           sub={summary?.skucount?.toString() || '-'}
           subFontStyle={globalStyles.poppinMedium16}
         />
         <HeaderWithSub
           header={Strings.RETURN_AMOUNT}
-          subPositionEnd={'flex-start'}
           sub={getFormattedAmount(summary?.grossTotal)}
           subFontStyle={globalStyles.poppinMedium16}
         />
         <HeaderWithSub
           header={Strings.RET_TO_CFA}
-          subPositionEnd={'flex-start'}
           sub={titleTruncate(summary?.cfaName, 15)}
           subFontStyle={globalStyles.poppinMedium16}
         />

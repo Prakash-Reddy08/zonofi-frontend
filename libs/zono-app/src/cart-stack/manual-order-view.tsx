@@ -67,7 +67,6 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
             {Strings.MANUAL_ORDER}
           </Text>
         </View>
-        <Divider style={[globalStyles.divider]} />
         {_.isEmpty(manualOrders?.lines) ? (
           <EmptyStateView
             headerText={Strings.EMPTY_MANUAL_CART}
@@ -75,13 +74,11 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
             subHeaderText={Strings.SEARCH_AND_ADD_TO_CART}
           />
         ) : (
-          <View style={[globalStyles.mH8]}>
-            <PoProductsList
-              data={manualOrders?.lines}
-              poFileId={''}
-              onDeletePress={onDeletePress}
-            />
-          </View>
+          <PoProductsList
+            data={manualOrders?.lines}
+            poFileId={''}
+            onDeletePress={onDeletePress}
+          />
         )}
       </View>
     </ScrollView>

@@ -62,8 +62,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
     </View>
   ) : (
     <ThreeVerticalSectionsCard
-      disabled={isLatest}
-      onPress={() => onPress(orderItem?.id)}
+      onPress={() => onPress(isLatest ? latestOrderItem?.id : orderItem?.id)}
       firstSection={
         <>
           {isLatest && (
@@ -145,7 +144,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                     : '-'
                   : '-'
               }
-              headerPositionEnd={'flex-end'}
+              alignContents="flex-end"
             />
           </View>
         </>
@@ -157,7 +156,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
           <HeaderWithSub
             header={Strings.ERP_NUMBER}
             sub={orderItem?.erpOrderNumber?.toString() ?? '-'}
-            subPositionEnd={'flex-start'}
+            alignContents="flex-start"
           />
           <HeaderWithSub
             header={Strings.SKU_COUNT}
@@ -166,7 +165,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                 ? latestOrderItem?.lineCount?.total.toString()
                 : orderItem?.skucount?.toString()
             }
-            subPositionEnd={'center'}
+            alignContents="center"
           />
           <HeaderWithSub
             header={Strings.ORDER_AMOUNT}
@@ -175,6 +174,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                 ? getFormattedAmount(parseFloat(latestOrderItem?.totalWithTax))
                 : getFormattedAmount(parseFloat(orderItem?.totalWithTax))
             }
+            alignContents="flex-end"
           />
         </View>
       }

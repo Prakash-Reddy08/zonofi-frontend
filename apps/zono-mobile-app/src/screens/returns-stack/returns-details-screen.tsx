@@ -15,6 +15,7 @@ import {
   globalStyles,
   useGetFilteredData,
   useGetSearchedData,
+  SortDirection,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
@@ -81,7 +82,7 @@ export const ReturnDetailsScreen: React.FC<
   const handleInnerFilter = () => {
     searchModalRef?.current?.dismiss();
     filterModalRef.current?.present();
-  }
+  };
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchTerm = useAppSelector(getSearchKey);
@@ -192,6 +193,7 @@ export const ReturnDetailsScreen: React.FC<
         downloadContentType: 'csv',
         includeComments: true,
         returnOrderId: returnId?.toString(),
+        sortDirection: SortDirection.DESCENDING,
       },
     });
   };
@@ -223,12 +225,13 @@ export const ReturnDetailsScreen: React.FC<
           globalStyles.borderRd8,
           globalStyles.mH12,
           globalStyles.pV16,
-          globalStyles.pH12,
           globalStyles.mV12,
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
-        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pB8]}>
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pB8]}
+        >
           <Text
             style={[
               globalStyles.poppinBold16,
@@ -259,12 +262,14 @@ export const ReturnDetailsScreen: React.FC<
             </TouchableOpacity>
           </View>
         </View>
-        <Divider style={[globalStyles.divider]} />
-        {(isFilterApplied ? filteredData : response?.data?.lines)?.map(
-          (item) => (
-            <ReturnBatchItem item={item} />
-          )
-        )}
+        <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+        <View style={[globalStyles.pH12]}>
+          {(isFilterApplied ? filteredData : response?.data?.lines)?.map(
+            (item) => (
+              <ReturnBatchItem item={item} />
+            )
+          )}
+        </View>
       </View>
       <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}

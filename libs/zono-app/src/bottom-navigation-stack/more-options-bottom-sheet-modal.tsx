@@ -1,13 +1,12 @@
 import BottomSheet, {
   BottomSheetBackdropProps,
   BottomSheetView,
-  TouchableOpacity,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef, useState } from 'react';
-import { globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { BlurBackground } from '../common';
-import { Text, View } from 'react-native';
+import { Text, View, TouchableOpacity } from 'react-native';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import {
@@ -97,6 +96,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
                 globalStyles.poppinSemiBold14,
                 globalStyles.alignSelfCenter,
                 globalStyles.pB20,
+                { color: colors['lightTheme'].textPrimary },
               ]}
             >
               {Strings.MORE_OPTIONS}
@@ -111,7 +111,14 @@ export const MoreOptionBottomSheetModal = forwardRef(
                   onPress={val.onPress}
                 >
                   {<val.icon />}
-                  <Text style={[globalStyles.poppinMedium10]}>{val.label}</Text>
+                  <Text
+                    style={[
+                      globalStyles.poppinMedium10,
+                      { color: colors['lightTheme'].textPrimary },
+                    ]}
+                  >
+                    {val.label}
+                  </Text>
                 </TouchableOpacity>
               ))}
             </View>

@@ -42,6 +42,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
   const FirstRoute = () => <ProductsView navigation={navigation} />;
 
   const SecondRoute = () => <SchemesView navigation={navigation} />;
+
   const ThirdRoute = () => (
     <SuggestedProductsView
       navigateToOrder={() =>

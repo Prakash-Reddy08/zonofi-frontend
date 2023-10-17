@@ -59,7 +59,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH16,
-          globalStyles.pB12,
+          globalStyles.pB10,
           { width: ACTUAL_WIDTH },
         ]}
       >
@@ -147,12 +147,12 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
         </TouchableOpacity>
       </View>
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
-        <View style={[globalStyles.p12]}>
-          <Divider style={[globalStyles.divider, globalStyles.mV12]} />
+        <View style={[globalStyles.pH12, globalStyles.pB10]}>
+          <Divider style={[globalStyles.divider, globalStyles.mV5]} />
           <LedgerEntry
             amount={getFormattedAmount(legderData.totalOrderValue)}
             entry={Strings.TOTAL_ORDER_VAL}
-            amountStyle={[globalStyles.poppinRegular14]}
+            amountStyle={[globalStyles.poppinMedium14]}
             entryFontStyle={[
               globalStyles.poppinRegular14,
               { color: colors['lightTheme'].textPrimary },
@@ -171,19 +171,18 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
           <LedgerEntry
             amount={getFormattedAmount(legderData.grossOrderValue)}
             entry={Strings.GROSS_ORD_VAL}
-            amountStyle={[globalStyles.poppinRegular14]}
+            amountStyle={[globalStyles.poppinSemiBold14]}
             entryFontStyle={[
               globalStyles.poppinRegular14,
               { color: colors['lightTheme'].textPrimary },
             ]}
             equal
           />
-          <Divider style={[globalStyles.divider, globalStyles.mV12]} />
-
+          <Divider style={[globalStyles.divider, globalStyles.mV5]} />
           <LedgerEntry
             amount={getFormattedAmount(legderData.tax)}
             entry={Strings.TAX}
-            amountStyle={[globalStyles.poppinRegular14]}
+            amountStyle={[globalStyles.poppinMedium14]}
             entryFontStyle={[
               globalStyles.poppinRegular14,
               { color: colors['lightTheme'].textPrimary },
