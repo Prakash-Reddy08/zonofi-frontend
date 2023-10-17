@@ -136,7 +136,7 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
         renderScene={renderScene}
         tabBarConfig={{
           height: 32,
-          safeMargins: 90,
+          safeMargins: 60,
           tabsTextColor: colors['lightTheme'].grey,
           tabSliderTextColor: colors['lightTheme'].textTertiary,
           tabViewBackgroundColor: colors['lightTheme'].secondary,

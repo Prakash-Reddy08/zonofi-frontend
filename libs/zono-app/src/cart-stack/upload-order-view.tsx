@@ -10,6 +10,7 @@ import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
+import { FlashList } from '@shopify/flash-list';
 
 interface UploadOrderViewProps {
   onPressNavigation: (id: string) => void;
@@ -35,16 +36,36 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
     }, 2000);
   }, []);
 
-  const uploadOrders = useMemo(() => {
-    if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
+  const [currPage, setCurrPage] = React.useState(1);
+  const [data, setData] = React.useState<PoFile[]>([]);
+  const itemsPerPage = 20;
+
+  const handleEndReached = () => {
+    console.log('end reachedddd');
+    // Calculate the maximum number of pages
+    const maxPage = Math.ceil(cartData.length / itemsPerPage);
+
+    // If the current page is less than the maximum page, increment the page
+    if (currPage < maxPage) {
+      setCurrPage(currPage + 1);
+    }
+  };
+
+  React.useEffect(() => {
+    if (!_.isNil(cartData) && !_.isEmpty(cartData) && currPage >= 1) {
       const uploadData = cartData?.filter(
         (x) => x.importSource === ImportSourceEnum.UPLOAD
       );
-      return uploadData?.sort((a, b) => {
-        return b.uploadedDate.localeCompare(a.uploadedDate);
-      });
+      // Calculate the start and end indices for the current page
+      const startIndex = (currPage - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      const d = uploadData
+        ?.sort((a, b) => b.uploadedDate.localeCompare(a.uploadedDate))
+        ?.slice(startIndex, endIndex); // Get the items for the current page
+
+      setData((prevData) => [...prevData, ...d]);
     }
-  }, [cartData]);
+  }, [currPage, cartData]);
 
   const onItemPress = (id: string) => {
     const temp = selectedPos;
@@ -56,13 +77,22 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
     }
   };
 
+  const renderItem = React.useCallback(
+    ({ item }) => (
+      <UploadOrderItemMemo
+        onItemPress={onItemPress}
+        onPressNavigation={onPressNavigation}
+        item={item}
+        selectedPos={selectedPos}
+      />
+    ),
+    []
+  );
+
   return (
-    <FlatList
-      data={uploadOrders}
+    <FlashList
+      data={data}
       ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
       ListEmptyComponent={() => (
         <EmptyStateView
           headerText={Strings.EMPTY_CART}
@@ -73,46 +103,69 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
           )}
         />
       )}
-      contentContainerStyle={[globalStyles.pH12]}
-      renderItem={({ item }) => (
-        <View
-          style={[
-            globalStyles.flexRowAlFlexStartJcSpaceBetn,
-            globalStyles.flex1,
-            globalStyles.pV16,
-            globalStyles.pH12,
-            globalStyles.borderRd8,
-            { backgroundColor: colors['lightTheme'].secondary },
-          ]}
-        >
-          <CheckBox
-            disabled={
-              !item.lines?.some(
-                (x) => x.status === PoFileTemplateStatus.ORDER_CREATED
-              )
-            }
-            isSelected={selectedPos.includes(item.id)}
-            onPress={() => onItemPress(item.id)}
-          />
-
-          <PoDetailsPrimaryInfo item={item} />
-
-          <TouchableOpacity
-            onPress={() => {
-              onPressNavigation(item.id);
-            }}
-            style={[globalStyles.alignSelfCenter]}
-          >
-            <Icon
-              name="chevron-thin-right"
-              type="entypo"
-              color={colors['lightTheme'].crayolaBlue}
-              size={30}
-              style={[globalStyles.alignSelfCenter]}
-            />
-          </TouchableOpacity>
-        </View>
-      )}
+      ListHeaderComponent={() => <View style={[globalStyles.mT12]} />}
+      estimatedItemSize={100}
+      renderItem={renderItem}
+      onEndReached={handleEndReached}
+      onEndReachedThreshold={0.2}
     />
   );
 };
+
+interface UploadOrderItemProps {
+  item: PoFile;
+  selectedPos: string[];
+  onItemPress: (id: string) => void;
+  onPressNavigation: (id: string) => void;
+}
+
+const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
+  item,
+  selectedPos,
+  onItemPress,
+  onPressNavigation,
+}) => {
+  return (
+    <View
+      style={[
+        globalStyles.flexRowAlFlexStartJcSpaceBetn,
+        globalStyles.flex1,
+        globalStyles.pV16,
+        globalStyles.pH12,
+        globalStyles.mH12,
+        globalStyles.borderRd8,
+        { backgroundColor: colors['lightTheme'].secondary },
+        globalStyles.shadowEffect,
+      ]}
+    >
+      <CheckBox
+        disabled={
+          !item.lines?.some(
+            (x) => x.status === PoFileTemplateStatus.ORDER_CREATED
+          )
+        }
+        isSelected={selectedPos.includes(item.id)}
+        onPress={() => onItemPress(item.id)}
+      />
+
+      <PoDetailsPrimaryInfo item={item} />
+
+      <TouchableOpacity
+        onPress={() => {
+          onPressNavigation(item.id);
+        }}
+        style={[globalStyles.alignSelfCenter]}
+      >
+        <Icon
+          name="chevron-thin-right"
+          type="entypo"
+          color={colors['lightTheme'].crayolaBlue}
+          size={30}
+          style={[globalStyles.alignSelfCenter]}
+        />
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+const UploadOrderItemMemo = React.memo(UploadOrderItem);
