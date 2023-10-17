@@ -4,8 +4,6 @@ import { CfaDivisionListItem } from './cfa-division-list-item';
 import { OrderedProductsListItem } from './ordered-products-list-item';
 import _ from 'lodash';
 import { titleTruncate, useGroupPoData } from '../helpers';
-import { View } from 'react-native';
-import { globalStyles } from '../styles';
 
 interface PoLinesListProps {
   data: POLines[];
@@ -13,14 +11,13 @@ interface PoLinesListProps {
 
 export const PoLinesList: React.FC<PoLinesListProps> = ({ data }) => {
   const { polines } = useGroupPoData<POLines>(data);
-
   return polines.map((val) => {
     return (
       <CfaDivisionListItem
         activeOrder={false}
         splitId={val.splitBy}
         list={val.subRows}
-        renderListItem={(item: POLines) => (
+        renderListItem={({ item }) => (
           <OrderedProductsListItem
             code={item.productVariant?.sku}
             gstPercent={

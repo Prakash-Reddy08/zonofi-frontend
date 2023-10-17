@@ -11,15 +11,16 @@ export const SalesTag: React.FC<SalesTagProps> = ({ text }) => {
     <View
       style={[
         globalStyles.flexRowAlCenter,
-        globalStyles.borderRd8,
-        globalStyles.p6,
+        globalStyles.borderRd4,
+        globalStyles.pH7,
+        globalStyles.pV4,
         globalStyles.borderSolid,
         {
           borderColor: colors['lightTheme'].grey25Opacity,
         },
       ]}
     >
-      <Icon name="sun" type="octicon" color="red" />
+      <Icon name="sun" type="octicon" color="red" size={8} />
       <Text
         style={[
           globalStyles.poppinSemiBold8,

@@ -20,6 +20,7 @@ import { Avatar } from '../common';
 import _ from 'lodash';
 import { SVGS } from '../assets';
 import React from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface SideDrawerProps {
   props: DrawerContentComponentProps;
@@ -37,13 +38,17 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
   const [fetchCustomerSummary, customerSummaryResponse] =
     useLazyGetCustomerSummaryQuery();
 
-  React.useEffect(() => {
-    fetchCustomerSummary({
-      customerWorkspaceId: workspaceId,
-      principalWorkspaceId:
-        selectedPrincipalAccount?.principalWorkspaceId ?? '',
-    });
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (workspaceId) {
+        fetchCustomerSummary({
+          customerWorkspaceId: workspaceId,
+          principalWorkspaceId:
+            selectedPrincipalAccount?.principalWorkspaceId ?? '',
+        });
+      }
+    }, [workspaceId])
+  );
 
   return (
     <SafeAreaView
@@ -81,6 +86,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
               },
             ]}
             onPress={() => {
+              props.navigation.closeDrawer();
               if (workspace?.id !== selectedPrincipalAccount?.id) {
                 dispatch(
                   updateSelectedPrincipal({
@@ -90,6 +96,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
                     principalWorkspaceId: workspace?.principalWorkspaceId,
                     spaceName: workspace?.spaceName,
                     workspaceId: workspace?.clientWorkspaceId,
+                    profilePic: workspace?.profilePic,
                   })
                 );
               }
@@ -108,16 +115,18 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
               >
                 {_.startCase(workspace.spaceName)}
               </Text>
-              <Text
-                style={[
-                  globalStyles.poppinMedium12,
-                  { color: colors['lightTheme'].grey87Opacity },
-                ]}
-              >
-                {customerSummaryResponse.data?.find(
-                  (x) => x?.workspaceId === workspace?.principalWorkspaceId
-                )?.distributerCode ?? ''}
-              </Text>
+              {customerSummaryResponse.isSuccess && (
+                <Text
+                  style={[
+                    globalStyles.poppinMedium12,
+                    { color: colors['lightTheme'].grey87Opacity },
+                  ]}
+                >
+                  {customerSummaryResponse.data?.find(
+                    (x) => x?.workspaceId === workspace?.principalWorkspaceId
+                  )?.distributerCode ?? ''}
+                </Text>
+              )}
             </View>
           </TouchableOpacity>
         ))}

@@ -390,6 +390,7 @@ export interface DownloadReturnOrderBody {
   includeComments: boolean;
   includeInvoice: boolean;
   downloadContentType: string;
+  sortDirection: string;
 }
 
 export enum AllReturnTypes {

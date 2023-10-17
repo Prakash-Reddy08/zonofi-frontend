@@ -1,13 +1,12 @@
 import BottomSheet, {
   BottomSheetBackdropProps,
   BottomSheetView,
-  TouchableOpacity,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import React, { Ref, forwardRef } from 'react';
-import { globalStyles } from '../styles';
+import React, { Ref, forwardRef, useState } from 'react';
+import { colors, globalStyles } from '../styles';
 import { BlurBackground } from '../common';
-import { Text, View } from 'react-native';
+import { Text, View, TouchableOpacity } from 'react-native';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import {
@@ -34,6 +33,7 @@ const MoreOptionsTypes = {
 export const MoreOptionBottomSheetModal = forwardRef(
   (props: MoreOptionBottomSheetModalProps, ref: Ref<BottomSheet>) => {
     const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
+    const [isBlur, setIsBlur] = useState(true);
     const bottomInsets = React.useMemo(
       () => bottomTabBarHeight,
       [bottomTabBarHeight]
@@ -49,10 +49,15 @@ export const MoreOptionBottomSheetModal = forwardRef(
 
     const Blur = React.useCallback(
       (props: BottomSheetBackdropProps) => {
-        return activeIndex !== -1 && <BlurBackground />;
+        return activeIndex !== -1 && isBlur && <BlurBackground />;
       },
-      [activeIndex]
+      [activeIndex, isBlur]
     );
+
+    const logOutHandler = async () => {
+      await setIsBlur(false);
+      dispatch(logOut());
+    };
 
     const moreOptionsConfig = Object.values(MoreOptionsTypes).map((val) => {
       return {
@@ -60,10 +65,10 @@ export const MoreOptionBottomSheetModal = forwardRef(
         label: val.replace(/([A-Z])/g, ' $1').trim(),
         onPress: () => {
           switch (val) {
-            case Strings.LOGOUT:
-              dispatch(logOut());
+            case Strings.LOGOUT: {
+              logOutHandler();
               break;
-
+            }
             default:
               break;
           }
@@ -91,6 +96,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
                 globalStyles.poppinSemiBold14,
                 globalStyles.alignSelfCenter,
                 globalStyles.pB20,
+                { color: colors['lightTheme'].textPrimary },
               ]}
             >
               {Strings.MORE_OPTIONS}
@@ -105,7 +111,14 @@ export const MoreOptionBottomSheetModal = forwardRef(
                   onPress={val.onPress}
                 >
                   {<val.icon />}
-                  <Text style={[globalStyles.poppinMedium10]}>{val.label}</Text>
+                  <Text
+                    style={[
+                      globalStyles.poppinMedium10,
+                      { color: colors['lightTheme'].textPrimary },
+                    ]}
+                  >
+                    {val.label}
+                  </Text>
                 </TouchableOpacity>
               ))}
             </View>

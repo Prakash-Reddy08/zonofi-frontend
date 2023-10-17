@@ -33,8 +33,10 @@ import {
   getActivePoOrderFiles,
   getActivePoOrderSummary,
   getSelectedPrincipalAccount,
+  getTabsCurrentIndex,
   store,
   updateSearchKey,
+  useAppSelector,
   useCheckoutOrdersMutation,
   useDeleteFromActiveOrderMutation,
   useGetProductsList,
@@ -55,8 +57,8 @@ export const CartScreen: React.FC<
   const [deleteManualOrder, manualOrderDeleteResponse] =
     useDeleteFromActiveOrderMutation();
   const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
+  const selectedTab = useAppSelector(getTabsCurrentIndex);
 
-  const [selectedTab, setSelectedTab] = React.useState(0);
   const [modalVisibility, setModalVisiblity] = React.useState({
     visible: false,
     deleteModal: false,
@@ -235,7 +237,7 @@ export const CartScreen: React.FC<
           belowTabBarComponent,
           tabContainerStyle: [globalStyles.mV12],
         }}
-        bottomInsets={route?.params?.bottomInsets}
+        bottomInsets={route?.params?.bottomInsets + 100}
       />
       <CheckoutModal
         isVisible={modalVisibility?.visible}

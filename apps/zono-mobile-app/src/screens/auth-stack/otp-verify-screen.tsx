@@ -9,7 +9,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import React from 'react';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import {
   CodeField,
   Cursor,
@@ -72,13 +72,14 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
 
   React.useEffect(() => {
     const codearr = otp?.split('');
+
     if (codearr.length === 4) {
       setError({
         ...error,
         errorString: '',
         disabled: false,
       });
-    } else {
+    } else if (!error.locked && codearr.length >= 1) {
       setError({
         ...error,
         errorString: Strings.OTP_VALIDATION,
@@ -113,6 +114,8 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
             userId: userId,
           })
       : sendOtp({ authChannel: 'email', email: inputValue });
+
+    setError({ ...error, resendCode: false });
   };
 
   React.useEffect(() => {
@@ -200,7 +203,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
     } else if (response.isError) {
       setError({
         ...error,
-        disabled: false,
+        disabled: true,
         // @ts-ignore
         errorString: verifyUserResponse.error?.data?.message,
       });
@@ -215,6 +218,8 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
           (x) => x.clientWorkspaceId === workspace.id
         );
         const isCfa = verifyUserResponse.data.inviteUserType === 'CFA';
+        const isPrincipal =
+          _.isEmpty(workspace) || (workspace.isSeller && !workspace.isBuyer);
 
         if (!_.isEmpty(linkedWorkSpaces)) {
           dispatch(
@@ -226,13 +231,24 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
               spaceName: linkedWorkSpaces[0].spaceName,
               workspaceId: linkedWorkSpaces[0].clientWorkspaceId,
               referenceNumber: 0,
+              profilePic: linkedWorkSpaces[0].profilePic,
             })
           );
         }
-        dispatch(authenticate());
+
+        if (isCfa || isPrincipal) {
+          navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
+            errorState: {
+              errorString: 'Permission Restricted!',
+            },
+          });
+        } else {
+          dispatch(authenticate());
+        }
       }
     }
   }, [workspaces]);
+
   return (
     <View
       style={[
@@ -310,7 +326,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text
               style={[
-                globalStyles.poppinRegular12,
+                globalStyles.poppinRegular10,
                 { color: colors['lightTheme'].grey },
               ]}
             >
@@ -336,10 +352,13 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
                   }
                   setOtp('');
                 }}
-                separatorStyle={{
-                  color: colors['lightTheme'].grey,
-                  marginTop: -4,
-                }}
+                separatorStyle={[
+                  globalStyles.poppinRegular12,
+                  {
+                    color: colors['lightTheme'].grey,
+                    marginTop: -4,
+                  },
+                ]}
                 timeToShow={['M', 'S']}
                 showSeparator
                 timeLabels={{ m: '', s: '' }}
@@ -443,8 +462,13 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
         </LinearGradient>
       </TouchableOpacity>
       <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
-        <Text style={[globalStyles.poppinBold10, globalStyles.mR6]}>
-          {Strings.POWERED_BY}
+        <Text
+          style={[
+            globalStyles.poppinRegular10,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {Strings.POWERED_BY}{' '}
         </Text>
         <SVGS.PharmarackHorizontal height={80} width={80} />
       </View>

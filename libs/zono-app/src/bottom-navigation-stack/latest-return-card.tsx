@@ -92,13 +92,13 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
                   name="right"
                   color={colors['lightTheme'].brandiesBlue}
                   size={12}
-                  style={[ globalStyles.mL4]}
+                  style={[globalStyles.mL4]}
                 />
               </TouchableOpacity>
             </View>
           )}
           <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
+            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT4]}
           >
             <View>
               <Text
@@ -133,6 +133,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             <HeaderWithSub
               header={Strings.BATCH_CNT}
               sub={item?.skucount.toString()}
+              alignContents="flex-end"
             />
           </View>
         </>
@@ -146,13 +147,12 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             <HeaderWithSub
               header={Strings.RETURN_X.replace('X', 'CFA')}
               sub={titleTruncate(item?.cfaName, 16)}
-              subPositionEnd={false}
             />
           </View>
-
           <HeaderWithSub
             header={Strings.RETURN_AMOUNT}
             sub={getFormattedAmount(item?.grossTotal)}
+            alignContents="flex-end"
           />
         </View>
       }
@@ -160,13 +160,13 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
         <View
           style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
         >
-          <View style={[globalStyles.flexRowAlCenter]}>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
             <Icon
               size={ICON_SIZE}
               type="font-awesome"
               name="circle"
               color={importSource.color}
-              style={globalStyles.mR4}
+              style={[globalStyles.mR4, globalStyles.mB2]}
             />
             <Text
               style={[
@@ -183,7 +183,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
               type="font-awesome"
               name="circle"
               color={colors['lightTheme'].persianIndigo}
-              style={[globalStyles.mR4, globalStyles.mL12]}
+              style={[globalStyles.mR4, globalStyles.mL12, globalStyles.mB2]}
             />
             <Text
               style={[

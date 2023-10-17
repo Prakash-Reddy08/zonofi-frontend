@@ -80,7 +80,7 @@ export const ReturnsScreen: React.FC<
   const initialSortField = useMemo(
     () => ({
       field: 'date',
-      direction: SortDirection.ASCENDING,
+      direction: SortDirection.DESCENDING,
     }),
     []
   );
@@ -141,13 +141,8 @@ export const ReturnsScreen: React.FC<
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters, sortField]);
+  }, [appliedFilters, sortField, searchTerm]);
 
-  useFocusEffect(
-    useCallback(() => {
-      dispatch(updateSortField(initialSortField));
-    }, [])
-  );
   const showInvoiceDownloadModal = React.useCallback(() => {
     downloadInvoiceModalRef?.current?.present();
   }, []);
@@ -166,9 +161,18 @@ export const ReturnsScreen: React.FC<
         downloadContentType: 'csv',
         includeComments: true,
         returnOrderId: selectedReturn?.id?.toString(),
+        sortDirection: SortDirection.DESCENDING,
       },
     });
   };
+
+  useEffect(() => {
+    return () => {
+      dispatch(clearAppliedFilter());
+      dispatch(updateSearchKey(''));
+      dispatch(updateSortField(initialSortField));
+    };
+  }, []);
 
   useEffect(() => {
     if (downloadSummaryResponse?.isSuccess && downloadSummaryResponse?.data) {
@@ -184,58 +188,55 @@ export const ReturnsScreen: React.FC<
 
   useFocusEffect(
     useCallback(() => {
-      const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-      const getSelectedValues = (key) =>
-        getSelectedFilterValues(appliedFilters, key);
+      const selectedImportSources = getSelectedFilterValues(
+        appliedFilters,
+        ListInputItemOptions.returnType
+      );
+      const selectedCfa = getSelectedFilterIds(
+        appliedFilters,
+        ListInputItemOptions.cfa
+      );
+      const selectedStatus = getSelectedFilterValues(
+        appliedFilters,
+        ListInputItemOptions.returnStatus
+      );
 
-      const handleSearchAndReturns = () => {
-        const selectedImportSources = getSelectedValues(
-          ListInputItemOptions.returnType
-        );
-        const selectedCfa = getSelectedIds(ListInputItemOptions.cfa);
-        const selectedStatus = getSelectedValues(
-          ListInputItemOptions.returnStatus
-        );
-
-        const filters = {
-          ...(selectedImportSources.length > 0
-            ? { importSources: selectedImportSources }
-            : {}),
-          ...(selectedCfa.length > 0 ? { cfaIds: selectedCfa } : {}),
-          ...(selectedStatus.length > 0 ? { status: selectedStatus } : {}),
-        };
-
-        const body = {
-          includeProduct: false,
-          includeSummary: true,
-          includeImportSources: true,
-          includeStatus: true,
-          includecfaIds: true,
-          pageNo: pageNo,
-          pageSize: 20,
-          searchKeyword: searchTerm,
-          sortBy: sortField?.field,
-          sortDirection: sortField?.direction,
-          customerId: selectedPrincipal.inviteId,
-          userType: cfaView ? 'CFA' : customerView ? 'C' : '',
-          filters: filters,
-          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
-          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
-        };
-        if (searchTerm.length === 0 || searchTerm.length > 2) {
-          fetch({
-            workSpaceId: selectedPrincipal.principalWorkspaceId,
-            body: body,
-            dispatchFilters: Object.keys(appliedFilters)?.length === 0,
-          });
-        }
+      const filters = {
+        ...(selectedImportSources.length > 0
+          ? { importSources: selectedImportSources }
+          : {}),
+        ...(selectedCfa.length > 0 ? { cfaIds: selectedCfa } : {}),
+        ...(selectedStatus.length > 0 ? { status: selectedStatus } : {}),
       };
 
-      handleSearchAndReturns();
+      const body = {
+        includeProduct: false,
+        includeSummary: true,
+        includeImportSources: true,
+        includeStatus: true,
+        includecfaIds: true,
+        pageNo: pageNo,
+        pageSize: 20,
+        searchKeyword: searchTerm,
+        sortBy: sortField?.field,
+        sortDirection: sortField?.direction,
+        customerId: selectedPrincipal.inviteId,
+        userType: cfaView ? 'CFA' : customerView ? 'C' : '',
+        filters: filters,
+        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
+      };
+      if (searchTerm.length === 0 || searchTerm.length > 2) {
+        fetch({
+          workSpaceId: selectedPrincipal.principalWorkspaceId,
+          body: body,
+          dispatchFilters: Object.keys(appliedFilters)?.length === 0,
+        });
+      }
     }, [
       sortField,
       pageNo,
@@ -245,28 +246,6 @@ export const ReturnsScreen: React.FC<
       appliedFilters,
       cfaView,
     ])
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-        dispatch(updateSearchKey(''));
-      };
-    }, [])
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(
-          updateSortField({
-            field: '',
-            direction: SortDirection.ASCENDING,
-          })
-        );
-      };
-    }, [])
   );
 
   const onDownloadPress = (item: ReturnOrder) => {

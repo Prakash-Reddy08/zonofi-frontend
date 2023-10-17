@@ -7,6 +7,7 @@ import { Strings } from '../constants';
 import { useMemo } from 'react';
 import { ImportSourceEnum } from '../types';
 import { ActivityIndicator } from 'react-native-paper';
+import { BlurBackground } from '../common';
 
 interface CheckoutModalProps {
   isVisible: boolean;
@@ -83,16 +84,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   return (
     <Modal transparent={true} animationType="fade" visible={isVisible}>
-      <BlurView
-        style={[
-          globalStyles.flex1,
-          globalStyles.justifyContentCenter,
-          globalStyles.alignItemsCenter,
-        ]}
-        blurAmount={10}
-        blurType="light"
-        reducedTransparencyFallbackColor="white"
-      >
+      <BlurBackground />
+      <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
         <View
           style={[
             globalStyles.flexColAlCenterJcCenter,
@@ -216,7 +209,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </TouchableOpacity>
           </View>
         </View>
-      </BlurView>
+      </View>
     </Modal>
   );
 };

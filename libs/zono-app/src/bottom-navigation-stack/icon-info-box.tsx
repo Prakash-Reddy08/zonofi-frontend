@@ -1,8 +1,6 @@
 import React from 'react';
-
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { colors, fonts, globalStyles } from '../styles';
-import { SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 export interface IconInfoBoxProps {
@@ -21,7 +19,13 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
   isLoading,
 }) => {
   return (
-    <View style={[globalStyles.flexColumn, styles.container]}>
+    <View
+      style={[
+        globalStyles.flexColumn,
+        styles.container,
+        globalStyles.shadowLight,
+      ]}
+    >
       <View
         style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mB18]}
       >

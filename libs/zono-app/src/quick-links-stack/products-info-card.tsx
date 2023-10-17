@@ -27,6 +27,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
             <Text
               style={[
                 globalStyles.poppinMedium10,
+                globalStyles.pT4,
                 { color: colors['lightTheme'].grey },
               ]}
             >

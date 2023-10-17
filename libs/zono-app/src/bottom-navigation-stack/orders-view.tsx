@@ -9,6 +9,7 @@ import {
   getSearchKey,
   getSelectedPrincipalAccount,
   getSortField,
+  getTabsCurrentIndex,
   updateSortField,
   useAppSelector,
   useLazyDownloadOrderDetailsQuery,
@@ -57,6 +58,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
+  const currentIndex = useAppSelector(getTabsCurrentIndex);
   const searchTerm = useAppSelector(getSearchKey);
   const sortField = useAppSelector(getSortField);
   const initialSortField = useMemo(
@@ -128,51 +130,63 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     }
   }, [appliedFilters, sortField]);
 
-  useEffect(() => {
-    fetchOrders({
-      params: {
-        customerWorkspaceId: selectedPrincipal.workspaceId,
-        workspaceId: selectedPrincipal.principalWorkspaceId,
-      },
-      body: {
-        workspaceId: selectedPrincipal.principalWorkspaceId,
-        customerId: selectedPrincipal.inviteId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        skip: pageNo,
-        sortBy: sortField.field,
-        sortDirection: sortField.direction,
-        includeSummary: true,
-        includeInvoice: true,
-        includeProductInfo: true,
-        includeCFA: true,
-        includeDivision: true,
-        includeStatus: true,
-        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        filterModel: {
-          divisionIds: getSelectedFilterIds(
-            appliedFilters,
-            ListInputItemOptions.divisions
-          ),
-          cfaIds: getSelectedFilterIds(
-            appliedFilters,
-            ListInputItemOptions.cfa
-          ),
-          status: getSelectedFilterIds(
-            appliedFilters,
-            ListInputItemOptions.orderStatus
-          ),
-        },
-        searchKeyword: searchTerm,
-      },
-      dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
-    });
-  }, [appliedFilters, selectedPrincipal, pageNo, searchTerm, sortField]);
+  useFocusEffect(
+    useCallback(() => {
+      if (currentIndex === 0) {
+        fetchOrders({
+          params: {
+            customerWorkspaceId: selectedPrincipal.workspaceId,
+            workspaceId: selectedPrincipal.principalWorkspaceId,
+          },
+          body: {
+            workspaceId: selectedPrincipal.principalWorkspaceId,
+            customerId: selectedPrincipal.inviteId,
+            pageNo: pageNo,
+            pageSize: pageSize,
+            skip: pageNo,
+            sortBy: sortField.field,
+            sortDirection: sortField.direction,
+            includeSummary: true,
+            includeInvoice: true,
+            includeProductInfo: true,
+            includeCFA: true,
+            includeDivision: true,
+            includeStatus: true,
+            startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+              'YYYY-MM-DD'
+            ),
+            endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+              'YYYY-MM-DD'
+            ),
+            filterModel: {
+              divisionIds: getSelectedFilterIds(
+                appliedFilters,
+                ListInputItemOptions.divisions
+              ),
+              cfaIds: getSelectedFilterIds(
+                appliedFilters,
+                ListInputItemOptions.cfa
+              ),
+              status: getSelectedFilterIds(
+                appliedFilters,
+                ListInputItemOptions.orderStatus
+              ),
+            },
+            searchKeyword: searchTerm,
+          },
+          dispatchFilters:
+            Object.keys(appliedFilters)?.length === 0 ? true : false,
+        });
+      }
+    }, [
+      appliedFilters,
+      selectedPrincipal,
+      pageNo,
+      searchTerm,
+      sortField,
+      currentIndex,
+    ])
+  );
 
   const onOrderDownload = (item: OrderData) => {
     setSelectedOrder({

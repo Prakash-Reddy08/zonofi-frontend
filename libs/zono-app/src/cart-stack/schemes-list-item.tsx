@@ -13,11 +13,7 @@ interface SchemesListItemProps {
   dataLength: number;
 }
 
-export const SchemesListItem: React.FC<SchemesListItemProps> = ({
-  item,
-  index,
-  dataLength,
-}) => {
+export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
   const offer =
     item?.promotionType === SchemeTypes.BUYXGETY
       ? item?.freeQtyASC
@@ -53,7 +49,13 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({
         />
       </View>
       <View style={[globalStyles.flexRowAlCenter, globalStyles.mV5]}>
-        <Text style={[globalStyles.mB3, globalStyles.poppinBold10, { color: color }]}>
+        <Text
+          style={[
+            globalStyles.mB3,
+            globalStyles.poppinBold10,
+            { color: color },
+          ]}
+        >
           {status}
         </Text>
         <Icon
@@ -91,11 +93,6 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({
       >
         {''}
       </Text>
-      {!(index === dataLength - 1) && (
-        <Divider
-          style={[globalStyles.divider, globalStyles.mT16, globalStyles.mB16]}
-        />
-      )}
     </View>
   );
 };

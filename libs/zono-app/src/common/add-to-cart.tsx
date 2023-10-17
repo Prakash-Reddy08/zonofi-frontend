@@ -222,7 +222,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     if (response.isSuccess && response.data) {
       if (response.data.errors && !_.isEmpty(response.data.errors)) {
         displayToast(response.data.errors[0].msg, ErrorVariants.DANGER);
-      } else if (product.quantity === 0) {
+      } else if (response.originalArgs?.body?.lines?.[0]?.quantity === 1) {
         displayToast(Strings.PRODUCT_ADDED, ErrorVariants.SUCCESS);
       }
     } else if (response.isError) {
@@ -237,14 +237,9 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     if (
       deleteResponse?.isSuccess &&
       deleteResponse?.data &&
-      !_.isEmpty(deleteResponse?.data?.error)
+      !_.isEmpty(deleteResponse?.data?.msg)
     ) {
-      displayToast(`${deleteResponse?.data?.error[0]}`, ErrorVariants.DANGER);
-    } else if (deleteResponse?.isError) {
-      displayToast(
-        `${(deleteResponse?.error as any)?.data?.message}`,
-        ErrorVariants.DANGER
-      );
+      displayToast(`${deleteResponse?.data?.msg}`, ErrorVariants.DANGER);
     }
   }, [deleteResponse]);
 

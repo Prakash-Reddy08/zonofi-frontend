@@ -2,7 +2,7 @@ import { Scheme } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { SchemeTypes } from '../types';
 import { Strings } from '../constants';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 
 interface PromotionItemProps {
@@ -46,7 +46,7 @@ export const PromotionItem: React.FC<PromotionItemProps> = ({
   const promotion = getPromotionText();
 
   return (
-    <View style={[globalStyles.flexRowAlCenter]}>
+    <Text style={[globalStyles.flexRowAlCenter, globalStyles.maxW205]}>
       <Text
         style={[
           globalStyles.poppinSemiBold10,
@@ -66,6 +66,6 @@ export const PromotionItem: React.FC<PromotionItemProps> = ({
         </Text>
         {promotion?.savings}
       </Text>
-    </View>
+    </Text>
   );
 };

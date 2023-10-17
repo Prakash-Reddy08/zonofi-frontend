@@ -18,6 +18,7 @@ import moment from 'moment';
 import { useGetLoggedInUserType } from '../helpers';
 import { SalesBarChart } from './sales-bar-chart';
 import { ProductsPieChart } from './products-pie-chart';
+import { globalStyles } from '../styles';
 import { ScrollCarouselRef } from '../types';
 
 const SAFE_MARGINS = 32;
@@ -25,7 +26,9 @@ const WIDTH = Dimensions.get('screen').width - SAFE_MARGINS;
 const BUTTON_WIDTH = WIDTH / 2;
 interface OrdersAndDashboardInfoProps {
   navigateToOrders: () => void;
+  navigateToOrderDetails: (id: number) => void;
   navigateToReturns: () => void;
+  navigateToReturnDetails: (id: number) => void;
   navigateToInvoices: () => void;
 }
 
@@ -33,6 +36,8 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   navigateToInvoices,
   navigateToOrders,
   navigateToReturns,
+  navigateToOrderDetails,
+  navigateToReturnDetails,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
@@ -124,12 +129,13 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
           }
         }}
       >
-        <View style={{ width: ACTUAL_WIDTH - 32 }}>
+        <View style={{ width: ACTUAL_WIDTH - 32, ...globalStyles.pB100 }}>
           <LatestOrderCard
             latestOrderItem={fetchLatestOrderResponse?.data}
             isLatest={true}
             isLoading={fetchLatestOrderResponse?.isLoading}
             onLatestPress={navigateToOrders}
+            onPress={navigateToOrderDetails}
           />
           <LatestReturnCard
             isLatest={true}
@@ -139,6 +145,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             }
             onLatestPress={navigateToReturns}
             isLoading={fetchLatestReturnResponse?.isLoading}
+            onPress={navigateToReturnDetails}
           />
           <LatestInvoiceCard
             invoiceItem={invoiceResponse?.data?.invoices[0]}

@@ -86,7 +86,7 @@ export const CongratulationsCartModal = forwardRef(
             </Text>
           </View>
           <View>
-            <Divider style={[globalStyles.divider]} />
+            <Divider style={[globalStyles.divider, globalStyles.mT10]} />
             <TouchableOpacity
               onPress={navigateToOrders}
               style={[globalStyles.pV12]}

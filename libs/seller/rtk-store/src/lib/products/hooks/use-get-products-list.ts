@@ -1,16 +1,14 @@
 import _ from 'lodash';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   getAppliedFilters,
-  getPaginationKey,
   getSearchKey,
   getSortField,
   StringInputItem,
   StringInputItemOptions,
 } from '../../filter';
-import { getActivePOOrderLines, POLineData } from '../../orders';
 import { useAppSelector } from '../../root';
-import { FetchProductsParams, Products, ProductVariants } from '../model';
+import { FetchProductsParams, ProductVariants } from '../model';
 import { useFocusEffect } from '@react-navigation/native';
 import { getSelectedPrincipalAccount } from '../../user-preference';
 
@@ -20,7 +18,8 @@ interface useGetProductsListProps {
   pageNo: number;
   sortBy: string;
   sortDirection: string;
-  resetPageNo: any;
+  resetPageNo: () => void;
+  isFetch?: boolean;
 }
 export const useGetProductsList = ({
   fetchProducts,
@@ -29,15 +28,14 @@ export const useGetProductsList = ({
   sortBy,
   sortDirection,
   resetPageNo,
+  isFetch = true,
 }: useGetProductsListProps) => {
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSortField = useAppSelector(getSortField);
-  const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [skuCode, setSkuCode] = useState('');
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
-  const [activeResponse, setActiveResponse] = useState<Products>();
 
   const getData = (
     filter: {
@@ -50,26 +48,28 @@ export const useGetProductsList = ({
     },
     composition: string
   ) => {
-    fetchProducts({
-      workspaceId: selectedPrincipal.principalWorkspaceId || '',
-      params: {
-        pageNo: pageNo,
-        pageSize: 20,
-        customerId: selectedPrincipal.inviteId || '',
-      },
-      body: {
-        searchKey: searchKey,
-        includeFacets: true,
-        includeDivisions: true,
-        includeCfas: true,
-        skuCode: skuCode,
-        sortDirection: selectedSortField.direction,
-        sortBy: selectedSortField.field,
-        ...filter,
-      },
-      dispatchFilter:
-        _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
-    });
+    if (_.isUndefined(searchKey) || searchKey === '' || searchKey.length > 2) {
+      fetchProducts({
+        workspaceId: selectedPrincipal.principalWorkspaceId || '',
+        params: {
+          pageNo: pageNo,
+          pageSize: 20,
+          customerId: selectedPrincipal.inviteId || '',
+        },
+        body: {
+          searchKey: searchKey,
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          skuCode: skuCode,
+          sortDirection: selectedSortField.direction,
+          sortBy: selectedSortField.field,
+          ...filter,
+        },
+        dispatchFilter:
+          _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
+      });
+    }
   };
 
   const getProducts = () => {
@@ -195,27 +195,21 @@ export const useGetProductsList = ({
         return { ...object, id: object.id };
       });
       setProductsData(data);
-      setActiveResponse(res?.data);
     }
   };
 
   useEffect(() => {
-    if (pageNo === 1) {
-      getProducts();
-    } else {
+    if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [
-    appliedFilters,
-    appliedFilters.listInputItem,
-    appliedFilters.stringInputItem,
-    appliedFilters.searchInputItem,
-  ]);
+  }, [appliedFilters, sortBy, sortDirection]);
 
   useFocusEffect(
     useCallback(() => {
-      getProducts();
-    }, [pageNo, sortBy, sortDirection, skuCode])
+      if (isFetch) {
+        getProducts();
+      }
+    }, [pageNo, sortBy, sortDirection, appliedFilters, isFetch])
   );
 
   useEffect(() => {

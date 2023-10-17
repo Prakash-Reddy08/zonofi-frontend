@@ -3,7 +3,7 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { HeaderWithSub } from '../bottom-navigation-stack';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { OrderLedgerAccordion } from './order-ledger-accordion';
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -12,16 +12,16 @@ import { getFormattedAmount, titleTruncate } from '../helpers';
 
 interface OrderInformationDetailsCardProps {
   summary?: CreateOrderResponse;
+  navigation?: any;
 }
 export const OrderInformationDetailsCard: React.FC<
   OrderInformationDetailsCardProps
-> = ({ summary }) => {
+> = ({ summary, navigation }) => {
   const orderedUserTypeLookup: { [key: string]: string } = {
     C: Strings.CUSTOMER,
     CFA: Strings.CFA,
     Sales: Strings.SALES,
   };
-
   return (
     <View
       style={[
@@ -45,7 +45,6 @@ export const OrderInformationDetailsCard: React.FC<
             sub={summary?.refOrderNumber}
             subColor={colors['lightTheme'].crayolaBlue}
             subFontStyle={globalStyles.poppinSemiBold16}
-            subPositionEnd={false}
           />
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
             <Text
@@ -77,6 +76,7 @@ export const OrderInformationDetailsCard: React.FC<
                 name="right"
                 type="antdesign"
                 size={10}
+                style={[globalStyles.mL2]}
                 color={colors['lightTheme'].brandiesBlue}
               />
             </TouchableOpacity>
@@ -87,31 +87,38 @@ export const OrderInformationDetailsCard: React.FC<
           <HeaderWithSub
             header={Strings.PO_NUMBER}
             sub={
-              summary?.poFile && !_.isEmpty(summary?.poFile)
+              summary?.poFile?.poNumber && !_.isEmpty(summary?.poFile)
                 ? summary?.poFile.poNumber
                 : '-'
             }
             subFontStyle={globalStyles.poppinMedium16}
-            subPositionEnd={false}
           />
-          <TouchableOpacity
-            style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}
-          >
-            <Text
-              style={[
-                globalStyles.poppinSemiBold10,
-                { color: colors['lightTheme'].brandiesBlue },
-              ]}
+          {summary?.poFile?.id && (
+            <TouchableOpacity
+              style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}
+              onPress={() => {
+                navigation.navigate(ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN, {
+                  id: summary?.poFile?.id,
+                });
+              }}
             >
-              {Strings.VIEW_PO_DETAILS}
-            </Text>
-            <Icon
-              name="right"
-              type="antdesign"
-              size={10}
-              color={colors['lightTheme'].brandiesBlue}
-            />
-          </TouchableOpacity>
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold10,
+                  { color: colors['lightTheme'].brandiesBlue },
+                ]}
+              >
+                {Strings.VIEW_PO_DETAILS}
+              </Text>
+              <Icon
+                name="right"
+                type="antdesign"
+                size={10}
+                style={[globalStyles.mL2]}
+                color={colors['lightTheme'].brandiesBlue}
+              />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
       <Divider
@@ -123,7 +130,6 @@ export const OrderInformationDetailsCard: React.FC<
             header={Strings.CO_NUM}
             sub="-"
             subFontStyle={globalStyles.poppinMedium16}
-            subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.INVOICE_NUMBER}
@@ -133,7 +139,7 @@ export const OrderInformationDetailsCard: React.FC<
                 : '-'
             }
             subFontStyle={globalStyles.poppinMedium16}
-            subPositionEnd={false}
+            containerStyle={[globalStyles.mT20]}
           />
         </View>
         <View style={[globalStyles.flexColumnAlFlexStart]}>
@@ -141,13 +147,12 @@ export const OrderInformationDetailsCard: React.FC<
             header={Strings.SKU_COUNT}
             sub={summary?.skucount?.toString() || '-'}
             subFontStyle={globalStyles.poppinMedium16}
-            subPositionEnd={false}
           />
           <HeaderWithSub
             header={Strings.INVD_SKUS}
             sub={summary?.invoiceSummary?.invoicedItem.toString() || '0'}
             subFontStyle={globalStyles.poppinMedium16}
-            subPositionEnd={false}
+            containerStyle={[globalStyles.mT20]}
           />
         </View>
         <View style={[globalStyles.flexColumnAlFlexStart]}>
@@ -155,15 +160,14 @@ export const OrderInformationDetailsCard: React.FC<
             header={Strings.NET_ORDER_AMT}
             sub={getFormattedAmount(Number(summary?.subTotalWithTax))}
             subFontStyle={globalStyles.poppinMedium16}
-            subPositionEnd={false}
           />
           <HeaderWithSub
-            header={Strings.INVD_AMT}
+            header={Strings.INV_AMT_LABEL}
             sub={getFormattedAmount(
               Number(summary?.invoiceSummary?.totalAmount)
             )}
             subFontStyle={globalStyles.poppinMedium16}
-            subPositionEnd={false}
+            containerStyle={[globalStyles.mT20]}
           />
         </View>
       </View>

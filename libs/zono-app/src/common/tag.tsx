@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleProp, ViewStyle } from 'react-native';
+import { View, Text, StyleProp, ViewStyle, TextStyle } from 'react-native';
 import { globalStyles } from '../styles';
 
 interface TagProps {
@@ -10,6 +10,7 @@ interface TagProps {
   iconRight?: JSX.Element;
   variant?: 'small' | 'default';
   containerStyle?: StyleProp<ViewStyle>;
+  font?: StyleProp<TextStyle>;
 }
 
 export const Tag: React.FC<TagProps> = ({
@@ -20,13 +21,15 @@ export const Tag: React.FC<TagProps> = ({
   iconRight,
   variant = 'default',
   containerStyle = [],
+  font,
 }) => {
+  
   return (
     <View
       style={[
         ...(variant === 'small'
           ? [globalStyles.pV1, globalStyles.borderRd4]
-          : [globalStyles.pV4, globalStyles.borderRd8]),
+          : [globalStyles.pV2, globalStyles.borderRd8]),
         globalStyles.pH4,
         globalStyles.flexRowAlCenter,
         { backgroundColor: backgroundColor },
@@ -35,12 +38,13 @@ export const Tag: React.FC<TagProps> = ({
     >
       {iconLeft && iconLeft}
       <Text
-        style={[
+        style={[ font ? font : 
           variant === 'small'
             ? globalStyles.poppinMedium10
             : globalStyles.poppinMedium14,
           {
             color: textColor,
+            letterSpacing: 0,
           },
         ]}
       >

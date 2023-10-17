@@ -14,6 +14,7 @@ import { colors, globalStyles } from '../styles';
 import { mix } from '@shopify/react-native-skia';
 import Icon from 'react-native-easy-icon';
 import { HeaderWithSub } from '../bottom-navigation-stack';
+import { SVGS } from '../assets';
 
 interface DetailsAccordianProps {
   title: string;
@@ -27,22 +28,7 @@ export const DetailsAccordian: React.FC<DetailsAccordianProps> = ({
   const animatedRef = useAnimatedRef<View>();
   const open = useSharedValue(false);
   const [expanded, setExpanded] = useState(false);
-  const progress = useDerivedValue(() =>
-    open.value
-      ? withSpring(1)
-      : withTiming(0, { duration: 400, easing: Easing.linear })
-  );
   const height = useSharedValue(0);
-  const animatedStyle = {
-    //@ts-ignore
-    icon: useAnimatedStyle(() => {
-      return {
-        transform: [
-          { rotateZ: `${mix(progress.value, -Math.PI / 2, Math.PI)}rad` },
-        ],
-      };
-    }),
-  };
 
   return (
     <React.Fragment>
@@ -67,20 +53,13 @@ export const DetailsAccordian: React.FC<DetailsAccordianProps> = ({
             {title}
           </Text>
           <AccordionTouchable
-            touchableStyle={[]}
+            touchableStyle={[globalStyles.p10]}
             height={height}
             open={open}
             animatedRef={animatedRef}
             sideEffects={() => setExpanded(!expanded)}
           >
-            <Animated.View style={[animatedStyle.icon]}>
-              <Icon
-                name="chevron-thin-down"
-                type="entypo"
-                color={colors['lightTheme'].crayolaBlue}
-                size={20}
-              />
-            </Animated.View>
+            {expanded ? <SVGS.TopArrow /> : <SVGS.LeftArrow />}
           </AccordionTouchable>
         </View>
         {!expanded && (
@@ -126,7 +105,6 @@ export const DetailsAccordian: React.FC<DetailsAccordianProps> = ({
                 sub={item.value}
                 headerFontStyle={globalStyles.poppinMedium10}
                 subFontStyle={globalStyles.poppinRegular14}
-                subPositionEnd={false}
               />
             </View>
           ))}
