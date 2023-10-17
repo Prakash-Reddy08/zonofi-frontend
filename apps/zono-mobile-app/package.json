@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "open:ios": "open ./ios/*.xcworkspace",
-    "eas-build-pre-install": "cd ../../ && cp yarn.lock ./apps/zono-mobile-app/",
+    "eas-build-pre-install": "cd ../../ && node update-dependencies.js && cp yarn.lock ./apps/zono-mobile-app/",
     "postinstall": "cd ../../ && yarn && npx nx sync-deps zono-mobile-app && npx nx ensure-symlink zono-mobile-app"
   },
   "dependencies": {
