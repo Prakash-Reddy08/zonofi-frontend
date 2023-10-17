@@ -188,6 +188,10 @@ export const getActivePoOrderFiles = createSelector(
   getOrdersSliceState,
   (state) => state?.activePOOrder?.files
 );
+export const getActivePoOrderSummary = createSelector(
+  getOrdersSliceState,
+  (state) => state?.activePOOrder?.summary
+);
 
 export const getOrder = createSelector(
   [getOrdersSliceState, (filter) => filter],

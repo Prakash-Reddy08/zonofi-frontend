@@ -16,6 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePagination } from '../helpers';
+import { FlashList } from '@shopify/flash-list';
 
 interface ProductsViewProps {
   navigation: any;
@@ -106,24 +107,29 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     );
   }
 
+  const renderItem = React.useCallback(
+    ({ item }) => (
+      <ProductsInfoCard
+        onPress={(id) => {
+          navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN, {
+            id: id,
+          });
+        }}
+        item={item}
+      />
+    ),
+    []
+  );
+
   return config.loading ? (
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
-    <FlatList
+    <FlashList
       data={productsList}
-      style={[globalStyles.mH12]}
+      estimatedItemSize={180}
+      contentContainerStyle={{ paddingHorizontal: 12 }}
       showsVerticalScrollIndicator={false}
-      renderItem={({ item }) => (
-        <ProductsInfoCard
-          onPress={(id) => {
-            navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN, {
-              id: id,
-            });
-          }}
-          item={item}
-        />
-      )}
-      keyExtractor={(item, index) => index.toString()}
+      renderItem={renderItem}
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.0001}
       ListFooterComponent={

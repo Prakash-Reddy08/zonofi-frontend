@@ -1,10 +1,12 @@
 import {
   POLineData,
+  RootState,
   dispatch,
   getActivePOOrderLines,
   getSelectedCustomerDetails,
   getSelectedPrincipalAccount,
   showToast,
+  store,
   useAppSelector,
   useDeleteFromActiveOrderMutation,
   useUpdateActiveOrderItemMutation,
@@ -35,21 +37,27 @@ interface AddToCartProps {
   variant?: 'cart' | 'list' | 'details';
 }
 
-export const AddToCart: React.FC<AddToCartProps> = ({
+export const AddToCartView: React.FC<AddToCartProps> = ({
   selectedOrder,
   defaultMOQ = 1,
   isDisabled = false,
   variant = 'list',
 }) => {
+  const lastItemId = React.useRef(selectedOrder?.id);
+
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
   const orderLines = useAppSelector(getActivePOOrderLines);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
   const [loader, setLoader] = useState(false);
   const [moqError, setMoqError] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
+
+  if (selectedOrder?.id !== lastItemId.current) {
+    lastItemId.current = selectedOrder?.id;
+    setLoader(false);
+  }
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder?.id || selectedOrder?.product?.sku;
@@ -70,8 +78,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         return isMatching && line?.modeOfOrder === ImportSourceEnum.MANUAL;
       }
     });
-
-    setLoader(false);
 
     if (filteredProduct) {
       const { quantity, modeOfOrder, orderId, orderLineId } = filteredProduct;
@@ -100,11 +106,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const sendPostRequest = useCallback(
     (quantity: number) => {
       setLoader(true);
-      !isLoading &&
+      if (!isLoading) {
         post({
           sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
           body: {
-            customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
+            customerId: selectedPrincipal?.inviteId,
             sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
             poFileId: selectedOrder.poFileId,
             source: product.importSource,
@@ -119,28 +125,23 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             ],
           },
         });
+      }
     },
-    [
-      isLoading,
-      post,
-      selectedPrincipal,
-      selectedOrder,
-      product,
-      selectedCustomer,
-    ]
+    [isLoading, post, selectedPrincipal, selectedOrder, product]
   );
 
   const deleteRequest = useCallback(() => {
     setLoader(true);
-    !isLoading &&
+    if (!isLoading) {
       deleteLine({
         sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-        customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+        customerId: selectedPrincipal?.inviteId,
         lines: [
           { orderId: product?.orderId, orderLineId: product?.orderLineId },
         ],
       });
-  }, [deleteLine, isLoading, selectedPrincipal, product, selectedCustomer]);
+    }
+  }, [deleteLine, isLoading, selectedPrincipal, product]);
 
   const getDefaultValueIfNotExists = (
     value: number | undefined,
@@ -196,7 +197,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     [deleteRequest, getQuantity, minOrderQty, sendPostRequest]
   );
 
-  const displayToast = (message, variant) => {
+  const displayToast = (message: string, variant: ErrorVariants) => {
     dispatch(
       showToast({
         canDisplay: true,
@@ -215,7 +216,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         ErrorVariants.DANGER
       );
     }
-  }, [moqError]);
+  }, [moqError, minOrderQty]);
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
@@ -230,7 +231,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         ErrorVariants.DANGER
       );
     }
-  }, [response, product]);
+  }, [response]);
 
   useEffect(() => {
     if (
@@ -291,39 +292,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     );
   };
 
-  const QuantityButton = ({ type }) => {
-    return (
-      <TouchableOpacity
-        style={[
-          globalStyles.padding7,
-          globalStyles.borderRd3,
-          globalStyles.alignItemsCenter,
-          variant === 'details' && globalStyles.flex1,
-          {
-            backgroundColor: moqError
-              ? colors['lightTheme'].grey25Opacity
-              : colors['lightTheme'].crayolaBlue,
-          },
-        ]}
-        disabled={isLoading}
-        onPress={() =>
-          changeQuantityToCart(
-            type === 'minus' ? CartAction.delete : CartAction.add
-          )
-        }
-      >
-        <Icon
-          name={type}
-          type="antdesign"
-          color={
-            moqError ? colors['lightTheme'].grey : colors['lightTheme'].white
-          }
-          size={22}
-        />
-      </TouchableOpacity>
-    );
-  };
-
   return product.quantity === 0 ? (
     loader ? (
       <ActivityIndicator
@@ -377,7 +345,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             },
           ]}
         >
-          <QuantityButton type={'minus'} />
+          <QuantityButton
+            type={'minus'}
+            moqError={moqError}
+            isLoading={isLoading}
+            onPress={() => changeQuantityToCart(CartAction.delete)}
+          />
           <View
             style={[
               globalStyles.pH13,
@@ -390,7 +363,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 setQuantity(Number(value));
               }}
               editable={!isLoading}
-              value={isEdit ? quantity : product.quantity.toString()}
+              value={isEdit ? quantity.toString() : product.quantity.toString()}
               style={[
                 globalStyles.poppinBold14,
                 globalStyles.padding0,
@@ -408,10 +381,55 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               keyboardType={InputKeyboardType.NUMBER}
             />
           </View>
-          <QuantityButton type={'plus'} />
+          <QuantityButton
+            type={'plus'}
+            moqError={moqError}
+            isLoading={isLoading}
+            onPress={() => changeQuantityToCart(CartAction.add)}
+          />
         </View>
       </View>
       {variant !== 'cart' && <DeleteButton />}
     </View>
   );
 };
+
+interface QuantityButtonProps {
+  type: 'minus' | 'plus';
+  moqError: boolean;
+  isLoading: boolean;
+  onPress: () => void;
+}
+
+const QuantityButton: React.FC<QuantityButtonProps> = ({
+  type,
+  moqError,
+  isLoading,
+  onPress,
+}) => {
+  return (
+    <TouchableOpacity
+      style={[
+        globalStyles.padding7,
+        globalStyles.borderRd3,
+        globalStyles.alignItemsCenter,
+        moqError
+          ? { backgroundColor: colors['lightTheme'].grey25Opacity }
+          : { backgroundColor: colors['lightTheme'].crayolaBlue },
+      ]}
+      disabled={isLoading}
+      onPress={onPress}
+    >
+      <Icon
+        name={type}
+        type="antdesign"
+        color={
+          moqError ? colors['lightTheme'].grey : colors['lightTheme'].white
+        }
+        size={22}
+      />
+    </TouchableOpacity>
+  );
+};
+
+export const AddToCart = React.memo(AddToCartView);

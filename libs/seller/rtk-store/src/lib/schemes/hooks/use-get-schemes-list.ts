@@ -39,7 +39,6 @@ export const useGetSchemesList = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSortField = useAppSelector(getSortField);
   const pagination = useAppSelector(getPaginationKey);
-  const orderLines = useAppSelector(getActivePOOrderLines);
 
   const [pageSize, setPageSize] = useState(pagination);
   const [schemesData, setSchemesData] = useState<Scheme[]>([]);

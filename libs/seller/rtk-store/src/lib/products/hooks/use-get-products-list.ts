@@ -34,11 +34,8 @@ export const useGetProductsList = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSortField = useAppSelector(getSortField);
   const pagination = useAppSelector(getPaginationKey);
-  const orderLines = useAppSelector(getActivePOOrderLines);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [compositionKey, setCompositionKey] = useState('');
   const [skuCode, setSkuCode] = useState('');
-  const [pageSize, setPageSize] = useState(pagination);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
   const [activeResponse, setActiveResponse] = useState<Products>();
 
@@ -57,7 +54,7 @@ export const useGetProductsList = ({
       workspaceId: selectedPrincipal.principalWorkspaceId || '',
       params: {
         pageNo: pageNo,
-        pageSize: pageSize,
+        pageSize: 20,
         customerId: selectedPrincipal.inviteId || '',
       },
       body: {
@@ -86,7 +83,6 @@ export const useGetProductsList = ({
             StringInputItemOptions.composition
           ]
         : '';
-      setCompositionKey(composition);
       const skuCode = appliedFilters?.stringInputItem
         ? (appliedFilters?.stringInputItem as StringInputItem)[
             StringInputItemOptions.skuCode
@@ -196,12 +192,7 @@ export const useGetProductsList = ({
         : [];
 
       const data = stateList?.map((object) => {
-        const productInCart =
-          orderLines.find(
-            (x: POLineData) =>
-              x?.productVariantId === (object?.id || object?.productVariantId)
-          )?.quantity || 0;
-        return { ...object, id: object.id, productInCart };
+        return { ...object, id: object.id };
       });
       setProductsData(data);
       setActiveResponse(res?.data);
