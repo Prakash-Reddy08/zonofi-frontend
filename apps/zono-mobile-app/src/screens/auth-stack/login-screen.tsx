@@ -1,5 +1,4 @@
 import {
-  Button,
   KeyboardAvoidingView,
   Text,
   TouchableOpacity,
@@ -15,10 +14,9 @@ import {
   Strings,
   ZONOAPPROUTES,
   colors,
-  emailValidate,
+  emailOrMobileValidate,
+  emailOrMobileValueRequired,
   globalStyles,
-  mobileNumberValidate,
-  valueRequired,
 } from '@zonofi/zono-app';
 import React from 'react';
 import _ from 'lodash';
@@ -33,7 +31,7 @@ interface ErrorState {
   locked?: {
     timeLeft: number;
     uom: string;
-  }
+  };
 }
 
 const MASK_NUM = '9999999999';
@@ -180,10 +178,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
               setIsValid(valid);
             }
           }}
-          validationRules={[
-            valueRequired,
-            inputIsMobileNumber ? mobileNumberValidate : emailValidate,
-          ]}
+          validationRules={[emailOrMobileValueRequired, emailOrMobileValidate]}
           mask={inputIsMobileNumber ? { mask: MASK_NUM } : undefined}
           maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
           prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
