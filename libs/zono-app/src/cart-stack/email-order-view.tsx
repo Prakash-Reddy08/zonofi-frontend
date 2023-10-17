@@ -135,7 +135,7 @@ const EmailOrderItem: React.FC<EmailOrderItemProps> = ({
         globalStyles.pH12,
         globalStyles.borderRd8,
         { backgroundColor: colors['lightTheme'].secondary },
-        globalStyles.shadowEffect,
+        globalStyles.shadowLight,
       ]}
     >
       <CheckBox

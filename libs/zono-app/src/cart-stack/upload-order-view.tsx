@@ -135,7 +135,7 @@ const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
         globalStyles.mH12,
         globalStyles.borderRd8,
         { backgroundColor: colors['lightTheme'].secondary },
-        globalStyles.shadowEffect,
+        globalStyles.shadowLight,
       ]}
     >
       <CheckBox
