@@ -156,7 +156,8 @@ export const FilterSelectionSideView: React.FC<
                 {item}
               </Text>
               {isFilterSelected(
-                selectedListInput.list === item ? 'list' : 'string',
+                /*  @ts-ignore */
+                stringInputItemOptions?.includes(item) ? 'string' : 'list',
                 item
               ) && (
                 <Icon name="dot-single" type="entypo" color="red" size={32} />
