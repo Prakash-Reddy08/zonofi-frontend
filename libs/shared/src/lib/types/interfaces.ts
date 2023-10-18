@@ -312,7 +312,7 @@ export type OrderDetailsColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
-  export type UploadOrderDetailsColumnKey =
+export type UploadOrderDetailsColumnKey =
   | 'sequence'
   | 'skuCode'
   | 'productTitle'
@@ -726,6 +726,7 @@ export interface TooltipStyle {
 export interface Theme {
   primary: string;
   secondary: string;
+  teritiary: string;
   linearGradient: {
     primary: string;
     secondary: string;

@@ -1,0 +1,8 @@
+.roleListItem:hover {
+  background-color: #4481b41f;
+  color: #4481b4 !important;
+  cursor: pointer;
+}
+.addNewRoleInput::placeholder {
+  color: '#BFC0C2';
+}

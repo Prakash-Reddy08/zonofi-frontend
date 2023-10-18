@@ -26,14 +26,26 @@ export const RolesScreen: React.FC = () => {
           theme.table.linearGradient.secondary,
         ])}
       >
-        <span style={{ display: 'flex', flexDirection: 'row' }}>
-          <span style={{ flex: 0.3 }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            height: '100%',
+            width: '100%',
+          }}
+        >
+          <div
+            style={{
+              flex: 0.3,
+              borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
+            }}
+          >
             <RolesLeftContent />
-          </span>
-          <span style={{ flex: 0.7 }}>
+          </div>
+          <div style={{ flex: 0.7 }}>
             <RolesRightContent />
-          </span>
-        </span>
+          </div>
+        </div>
         {/* <ListingPageBodyBaseLayout>test</ListingPageBodyBaseLayout> */}
       </ListingPageBaseLayout>
     </>

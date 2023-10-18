@@ -9,7 +9,7 @@ export interface HoverablePopUpProps {
   maxWidth: number;
   onClickEvent?: () => void;
   onClickContent?: JSX.Element;
-  onHoverContent: JSX.Element;
+  onHoverContent?: JSX.Element;
 }
 
 export const HoverablePopUp: React.FC<HoverablePopUpProps> = ({
