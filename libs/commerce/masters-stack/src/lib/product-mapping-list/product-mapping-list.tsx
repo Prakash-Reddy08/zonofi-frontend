@@ -139,8 +139,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       return {
         sequence: {
           title: item?.sequence?.toString()
-          ? getSequence(item?.sequence, list)
-          : '-',
+            ? getSequence(item?.sequence, list)
+            : '-',
           image: (
             <TouchableOpacity
               disabled={!item?.unitQuantity}
@@ -170,7 +170,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                 }}
               />
             </TouchableOpacity>
-          ), 
+          ),
         },
         skuCode: {
           title:
@@ -741,15 +741,29 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
     if (currentRowData?.isMapped) {
       return (
-        <div style={styles.tableCellContainerStatus}>
-          <Text style={setTextStyle()}>Mapped</Text>
-          <Icon
-            type="antdesign"
-            name="checkcircle"
-            size={14}
-            style={styles.mappedIcon}
+        <View style={{ flexDirection: 'column' }}>
+          <View
+            style={[
+              styles.tableCellContainerStatus,
+              { flexDirection: 'row', marginBottom: -13 },
+            ]}
+          >
+            <Text style={setTextStyle()}>Mapped</Text>
+            <Icon
+              type="antdesign"
+              name="checkcircle"
+              size={14}
+              style={styles.mappedIcon}
+            />
+          </View>
+          <FindAndMapProduct
+            onSelect={() => setActiveMappingRowData(currentRowData)}
+            mappingData={currentRowData}
+            isMapped={currentRowData?.isMapped}
+            onMappingSuccess={onMappingSuccess}
+            mappedResponse={mappedResponse}
           />
-        </div>
+        </View>
       );
     } else if (ticketCreated) {
       return (
@@ -1223,6 +1237,7 @@ const styles = StyleSheet.create({
     paddingTop: '7%',
     paddingBottom: '7%',
     textAlign: 'right',
+    minWidth: 90,
   },
   tableCellContainerOffer: {
     paddingLeft: '5%',
