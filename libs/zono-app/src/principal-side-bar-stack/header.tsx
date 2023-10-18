@@ -1,7 +1,7 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../styles';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Avatar } from '../common';
 import { SVGS } from '../assets';
 import {
@@ -10,8 +10,12 @@ import {
   getSelectedPrincipalAccount,
   useAppSelector,
   useLazyListCartQuery,
+  getHomePageLastRefreshedDateTime,
+  store,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import Icon from 'react-native-easy-icon';
+import moment from 'moment';
 
 interface PrincipalSideBarStackHeaderProps {
   openDrawer: () => void;
@@ -115,6 +119,34 @@ const NofiticationBell: React.FC<NofiticationBell> = ({
       ]}
     >
       <SVGS.Bell />
+      <NotificationIcon />
     </TouchableOpacity>
   );
 };
+
+interface NotificationIconProps {}
+
+const NotificationIcon: React.FC<NotificationIconProps> = () => {
+  const lastRefreshedDateTime = useAppSelector(
+    getHomePageLastRefreshedDateTime
+  );
+  const isRead = moment(lastRefreshedDateTime).diff(moment()) > 0;
+  return (
+    isRead && (
+      <Icon
+        name="dot-single"
+        type="entypo"
+        color="red"
+        size={30}
+        style={[globalStyles.posAbsolute, styles.absolute]}
+      />
+    )
+  );
+};
+
+const styles = StyleSheet.create({
+  absolute: {
+    top: -10,
+    right: -1,
+  },
+});

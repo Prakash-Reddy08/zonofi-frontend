@@ -29,6 +29,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   activeKeyboardHandler: null,
   bottomTabBarHeight: 0,
   tabsCurrentIndex: 0,
+  selectedPos: [],
 };
 
 export const miscellaneousSlice = createSlice({
@@ -129,6 +130,12 @@ export const miscellaneousSlice = createSlice({
         state.tabsCurrentIndex = action.payload;
       }
     },
+    updateSelectedPos(state, action: PayloadAction<string>) {
+      state.selectedPos = [...state.selectedPos, action.payload];
+    },
+    clearSelectedPos(state) {
+      state.selectedPos = [];
+    },
   },
 });
 
@@ -154,6 +161,8 @@ export const {
   updateActiveKeyboardHandler,
   updateBottomTabBarHeight,
   updateTabsCurrentIndex,
+  updateSelectedPos,
+  clearSelectedPos,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -239,4 +248,9 @@ export const getBottomTabBarHeight = createSelector(
 export const getTabsCurrentIndex = createSelector(
   getMiscellaneousSliceState,
   (state) => state.tabsCurrentIndex
+);
+
+export const getSelectedPos = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.selectedPos
 );
