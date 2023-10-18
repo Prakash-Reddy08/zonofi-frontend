@@ -752,7 +752,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
            <View
             style={[
               styles.tableCellContainerStatus,
-              { flexDirection: 'row', marginBottom: -13 },
+              { flexDirection: 'row', marginTop: -13 },
             ]}
           >
             <Text style={setTextStyle()}>Mapped</Text>
