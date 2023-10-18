@@ -85,7 +85,6 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
                 style={{
                   color: theme.text.primary,
                   fontSize: 14,
-                  textDecorationLine: 'underline',
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   marginRight: 4,
                 }}
@@ -109,7 +108,7 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
                 style={{
                   color: theme.text.primary,
                   fontSize: 14,
-                  textDecorationLine: 'underline',
+
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
