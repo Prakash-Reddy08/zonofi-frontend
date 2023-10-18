@@ -15,10 +15,10 @@ export const HeaderWithInfo: React.FC<HeaderWithInfoProps> = ({
   amount,
   firstSub,
   secondSub,
-  amountColor,
+  amountColor = colors['lightTheme'].textPrimary,
   stock = false,
 }) => {
-  const amountText = getFormattedAmount(amount).split('.');
+  const amountText = getFormattedAmount(Number(amount)).split('.');
   return (
     <View style={[globalStyles.flexColumn]}>
       <Text
@@ -28,9 +28,7 @@ export const HeaderWithInfo: React.FC<HeaderWithInfoProps> = ({
           {
             color: stock
               ? colors['lightTheme'].cashyGreen
-              : amountColor
-              ? amountColor
-              : colors['lightTheme'].textPrimary,
+              : amountColor,
           },
         ]}
       >
