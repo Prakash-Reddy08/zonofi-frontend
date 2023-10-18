@@ -61,8 +61,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [isOpen, setIsOpen] = React.useState(false);
 
   const workspaceId = principalWorkspaceDetails?.sellerId;
-  const [sortDirection, setSortDirection] = useState('DESC');
-  const [sortBy, setSortBy] = useState('pts');
+  const [sortDirection, setSortDirection] = useState('ASC');
+  const [sortBy, setSortBy] = useState('sequence');
 
   const columnConfig = useAppSelector(getConfigByTableKey('trackPODetails'));
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;

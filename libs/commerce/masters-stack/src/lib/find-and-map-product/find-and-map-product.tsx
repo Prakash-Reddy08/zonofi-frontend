@@ -42,6 +42,7 @@ export interface FindAndMapProductProps {
   fromCart?: boolean;
   mappedResponse?: MappingData[];
   lines?: POLineData[];
+  isMapped?: boolean;
 }
 
 export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
@@ -52,6 +53,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   fromCart = false,
   mappedResponse,
   lines,
+  isMapped,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -232,11 +234,11 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                     textAlign: 'right',
                   }}
                 >
-                  Find Product
+                  {isMapped ? 'Re-Map' : 'Find Product'}
                 </Text>
               </TouchableOpacity>
               {mappingData?.mappingErrorMessage &&
-              !_.isEmpty(mappingData?.mappingErrorMessage) ? (
+              !_.isEmpty(mappingData?.mappingErrorMessage) && !isMapped ? (
                 <Text
                   style={{
                     color: theme.status.danger,
