@@ -73,7 +73,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
 
-  const [sortDirection, setSortDirection] = useState('DESC');
+  const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
 
   const searchTerm = useAppSelector(getSearchKey);
@@ -137,14 +137,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const getRowCellDataMap = (list: MappingData[]) => {
     return list.map((item: MappingData) => {
       return {
-        sequence: item?.sequence?.toString()
+        sequence: {
+          title: item?.sequence?.toString()
           ? getSequence(item?.sequence, list)
           : '-',
-        skuCode: {
-          title:
-            item?.principalErpSku && item?.isMapped
-              ? item?.principalErpSku
-              : '',
           image: (
             <TouchableOpacity
               disabled={!item?.unitQuantity}
@@ -174,7 +170,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                 }}
               />
             </TouchableOpacity>
-          ),
+          ), 
+        },
+        skuCode: {
+          title:
+            item?.principalErpSku && item?.isMapped
+              ? item?.principalErpSku
+              : '',
           isHyperLink: true,
         },
         productTitle:
@@ -843,6 +845,16 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       } else {
         sortedData = filteredData.sort(
           (a, b) => Number(b.currentStock) - Number(a.currentStock)
+        );
+      }
+    } else if (sortBy === 'sequence') {
+      if (sortDirection === 'ASC') {
+        sortedData = filteredData.sort(
+          (a, b) => Number(a.sequence) - Number(b.sequence)
+        );
+      } else {
+        sortedData = filteredData.sort(
+          (a, b) => Number(b.sequence) - Number(a.sequence)
         );
       }
     }

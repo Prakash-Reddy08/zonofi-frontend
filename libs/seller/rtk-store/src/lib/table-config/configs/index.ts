@@ -20,4 +20,3 @@ export * from './product-mapping-config';
 export * from './invoice-details-config';
 export * from './principal/products-cfa-config';
 export * from './principal/schemes-cfa-config';
-export * from './upload-order-details-config';
