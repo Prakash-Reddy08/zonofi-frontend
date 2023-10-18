@@ -34,7 +34,7 @@ export const sidebarLeftPrincipalList: SidebarItem[] = [
     icon: SHARED_SVGS.SidebarSalesIcon,
     iconHighlightPaths: [
       ...Object.values(CFA_COMMERCE_APP_ROUTES),
-      ...ALL_ROUTES.HOME_PAGE.path,
+      // ...ALL_ROUTES.HOME_PAGE.path,
     ],
     key: 'sales',
     path: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,

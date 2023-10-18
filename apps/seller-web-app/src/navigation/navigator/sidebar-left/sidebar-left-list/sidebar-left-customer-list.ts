@@ -40,7 +40,6 @@ export const getSidebarLeftCustomerList = (tourRefs: DtTourSidebarLeftRefs) => {
         CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_LIST.method,
         CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.method,
       ],
-      iconHighlightPaths: [ALL_ROUTES.HOME_PAGE.path],
       dynamicPath: CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method,
       key: 'principals',
       tourRef: tourRefs?.dt_principals,

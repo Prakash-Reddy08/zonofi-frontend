@@ -15,8 +15,8 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { ALL_ROUTES, colors, CustomSvg, ThemeContext } from '@zonofi/shared';
-import React, { useContext } from 'react';
-import { Image, StyleSheet, View, Text } from 'react-native';
+import React, { useContext, useRef, useEffect } from 'react';
+import { Image, StyleSheet, View, Text, Animated } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { SvgUri } from 'react-native-svg';
 import { Hoverable } from 'react-native-web-hover';
@@ -42,10 +42,19 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   ).spaceName;
   const selectedSidebarKey = useGetSelectedSidebarKey();
   const workspace = useAppSelector(getWorkspace);
+  const slideAnim = useRef(new Animated.Value(0)).current;
 
   const kycStatus = useAppSelector(getKycStatus);
   const connectedPOD = useGetConnectedPOD();
   const isApproved = kycStatus === 'APPROVED';
+
+  useEffect(() => {
+    Animated.timing(slideAnim, {
+      toValue: -100, // Slide to the left by 100 units
+      duration: 1000, // Duration of the animation (1000 milliseconds = 1 second)
+      useNativeDriver: true, // Improves performance
+    }).start();
+  }, []);
 
   const getFilteredSideBarKey = (settings: SidebarRightItem[]) => {
     return settings?.filter((item) => {
@@ -106,7 +115,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
           isHighlighted = true;
         }
       }
-       if (displayText === 'Customer Hierarchy') {
+      if (displayText === 'Customer Hierarchy') {
         const isIncludes = [
           ALL_ROUTES.HIERARCHY_CREATE.path,
           ALL_ROUTES.HIERARCHY_GROUP.path,
@@ -116,7 +125,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         if (isIncludes) {
           isHighlighted = true;
         }
-       }
+      }
       if (path && currentPath.includes(path)) {
         isHighlighted = true;
       }
@@ -199,7 +208,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
             style={{ marginHorizontal: 0, marginTop: 0 }}
             onPress={() => handleSideBarEntityClick(prop)}
             children={renderSideBarButton(prop, isPrincipalsSelected)}
-          // permissions={prop.permissions}
+            // permissions={prop.permissions}
           ></ProtectedTouchableOpacity>
         </>
       );
@@ -207,10 +216,11 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   };
 
   return (
-    <View
+    <Animated.View
       style={[
         styles.sideBar,
         {
+          transform: [{ translateX: slideAnim }],
           backgroundColor: theme.sideBar.background2,
           minWidth: 70,
           maxWidth: 70,
@@ -225,10 +235,9 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       >
         {renderAppSideBar()}
       </ScrollView>
-    </View>
+    </Animated.View>
   );
 };
-
 
 const styles = StyleSheet.create({
   sideBar: {

@@ -1,0 +1,13 @@
+.sidebar-right {
+    transition: opacity 0.5s, transform 10s; /* Increased transition time for sliding */
+  }
+  
+  .sidebar-right-exit {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  
+  .sidebar-right-exit-active {
+    opacity: 0;
+    transform: translateX(-100%); /* Slide out to the left */
+  }
