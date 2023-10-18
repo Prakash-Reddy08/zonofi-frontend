@@ -218,14 +218,14 @@ export const useReactTableCell = (
     index?: number
   ) => {
     const original = data?.row.original;
-    const { field, alignment, isHyperlink } = columnConfig[columnKey];
+    const { field, alignment, isHyperlink, flexDirection } = columnConfig[columnKey];
 
     const value: any = original[columnKey];
 
     const cellStyles = StyleSheet.create({
       standardCellStyle: {
         display: 'flex',
-        flexDirection: 'row',
+        flexDirection: flexDirection ? flexDirection : 'row',
         justifyContent: alignment ? alignment : 'flex-start',
         paddingLeft: index === 0 ? 10 : 0,
         alignItems: 'center',

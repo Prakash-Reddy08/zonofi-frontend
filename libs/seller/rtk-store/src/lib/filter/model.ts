@@ -223,6 +223,7 @@ export interface TeamMember {
   teamMemberRole: TeamMemberRole[];
   cfas: Cfas[];
   divisions: Division_[];
+  assignedCustomers?: string;
 }
 
 interface CustomerGroup {

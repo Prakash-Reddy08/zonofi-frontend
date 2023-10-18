@@ -8,6 +8,12 @@ export const SUPER_ADMIN_ROUTES: any = {
   ROLES_LIST: '/admin/roles',
 };
 
+export const USERS_LIST: any = {
+  USERS: '/support/users'
+}; 
+
+
+
 export type allRoutesType = {
   [key: string]: { path: string; permissions: Array<permissions> };
 };
@@ -204,7 +210,6 @@ export const ALL_ROUTES: any = {
     permissions: ['order_read'],
   },
   INVOICES_LIST_CFA: '/admin/invoices',
-
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
