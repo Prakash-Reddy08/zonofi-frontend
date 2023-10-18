@@ -742,7 +742,14 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     if (currentRowData?.isMapped) {
       return (
         <View style={{ flexDirection: 'column' }}>
-          <View
+          <FindAndMapProduct
+            onSelect={() => setActiveMappingRowData(currentRowData)}
+            mappingData={currentRowData}
+            isMapped={currentRowData?.isMapped}
+            onMappingSuccess={onMappingSuccess}
+            mappedResponse={mappedResponse}
+          />
+           <View
             style={[
               styles.tableCellContainerStatus,
               { flexDirection: 'row', marginBottom: -13 },
@@ -756,13 +763,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               style={styles.mappedIcon}
             />
           </View>
-          <FindAndMapProduct
-            onSelect={() => setActiveMappingRowData(currentRowData)}
-            mappingData={currentRowData}
-            isMapped={currentRowData?.isMapped}
-            onMappingSuccess={onMappingSuccess}
-            mappedResponse={mappedResponse}
-          />
         </View>
       );
     } else if (ticketCreated) {

@@ -234,7 +234,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                     textAlign: 'right',
                   }}
                 >
-                  Find Product
+                  {isMapped ? 'Re-Map' : 'Find Product'}
                 </Text>
               </TouchableOpacity>
               {mappingData?.mappingErrorMessage &&
