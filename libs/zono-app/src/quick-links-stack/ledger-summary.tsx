@@ -27,9 +27,7 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({
     >
       <IconInfoBox
         Icon={<SVGS.LendMoney />}
-        headerText={
-          creditAmount > debitAmount ? Strings.TO_PAY : Strings.TO_RECEIVE
-        }
+        headerText={closingBalance > 0 ? Strings.TO_PAY : Strings.TO_RECEIVE}
         subText={getFormattedAmount(closingBalance)}
         subTextColor={colors['lightTheme'].cherryRed}
         isLoading={isLoading}

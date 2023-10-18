@@ -275,7 +275,8 @@ export interface Customer {
   closingBalance: number;
   lastPaidInvoice: any;
   totalInvoices: number;
-  customerCode: string;
+  creditLimit: number;
+  creditDays: number;
 }
 
 export interface DueInvoice {
