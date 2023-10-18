@@ -11,6 +11,7 @@ interface InvoiceItemProps {
   isLoading?: boolean;
   disabled?: boolean;
   fileName?: string;
+  isDownloadComplete?: boolean;
 }
 
 export const InvoiceItem: React.FC<InvoiceItemProps> = ({
@@ -19,10 +20,10 @@ export const InvoiceItem: React.FC<InvoiceItemProps> = ({
   isLoading = false,
   disabled = false,
   fileName,
+  isDownloadComplete,
 }) => {
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
   const filename = `${(fileName || invoiceNo).replace(/\//g, '_')}.csv`;
-
   const filePath = `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/${filename}`;
   const checkFileExists = async () => {
     const fileExists = await ReactNativeBlobUtil.fs.exists(filePath);
@@ -34,12 +35,13 @@ export const InvoiceItem: React.FC<InvoiceItemProps> = ({
       ReactNativeBlobUtil.android.actionViewIntent(filePath, 'text/csv');
     } else {
       onDownload();
+      checkFileExists();
     }
   };
 
   useEffect(() => {
     checkFileExists();
-  }, [invoiceNo, isLoading, fileName]);
+  }, [filename, isLoading, isDownloadComplete]);
 
   return (
     <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV6]}>

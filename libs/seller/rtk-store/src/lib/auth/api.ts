@@ -89,6 +89,11 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    logout: build.mutation<any, void>({
+      query() {
+        return { url: 'logout', method: 'PUT' };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -103,4 +108,5 @@ export const {
   useUpdateUserMutation,
   useRegenerateTokenMutation,
   useUserSendOtpMutation,
+  useLogoutMutation,
 } = userApi;

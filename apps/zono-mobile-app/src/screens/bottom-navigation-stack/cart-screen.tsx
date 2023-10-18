@@ -21,10 +21,10 @@ import {
   getActivePoOrderFiles,
   store,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
 
 const SAFE_MARGINS = 24;
+
 export const CartScreen: React.FC<
   BottomNavigationStackNavProps<'CartScreen'>
 > = ({ navigation, route }) => {
@@ -103,7 +103,7 @@ export const CartScreen: React.FC<
           belowTabBarComponent,
           tabContainerStyle: [globalStyles.mV12],
         }}
-        bottomInsets={route?.params?.bottomInsets}
+        bottomInsets={route?.params?.bottomInsets + 100}
       />
       <CartScreenModalGroup
         ref={cartScreenModalGroupRef}

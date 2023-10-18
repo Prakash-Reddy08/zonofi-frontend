@@ -183,8 +183,8 @@ export const SchemeDetailsScreen: React.FC<
             <Text
               style={[
                 globalStyles.poppinSemiBold16,
-                 globalStyles.pT12,
-                 globalStyles.pH12,
+                globalStyles.pT12,
+                globalStyles.pH12,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >

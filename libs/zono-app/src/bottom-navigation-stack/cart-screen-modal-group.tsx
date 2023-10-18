@@ -143,8 +143,8 @@ export const CartScreenModalGroup = forwardRef(
               ? manualOrderDeleteResponse?.isLoading
               : checkoutResponse?.isLoading
           }
+          deleteLinesCount={deleteLines?.length}
         />
-
         <CongratulationsCartModal
           ordersCount={checkoutResponse?.data?.orders?.length}
           ref={congratulationsCartModalRef}

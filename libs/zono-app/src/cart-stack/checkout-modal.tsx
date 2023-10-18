@@ -1,4 +1,3 @@
-import { BlurView } from '@react-native-community/blur';
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
@@ -22,12 +21,8 @@ interface CheckoutModalProps {
   primaryButtonOnPress?: () => void;
   cancelButtonOnPress?: () => void;
   isLoading?: boolean;
+  deleteLinesCount?: number;
 }
-const orderType = {
-  [ImportSourceEnum.MANUAL]: Strings.MANUAL_ORDER,
-  [ImportSourceEnum.UPLOAD]: Strings.UPLOAD_ORDER,
-  [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER,
-};
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   cartData,
@@ -36,6 +31,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   cancelButtonOnPress,
   primaryButtonOnPress,
   isLoading,
+  deleteLinesCount,
 }) => {
   const successColors = [
     colors['lightTheme'].jordyBlue,
@@ -82,8 +78,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             importSource === ImportSourceEnum?.MANUAL
               ? orderType[importSource]
               : `${selectedPos?.length} ${orderType[importSource]}${
-                  selectedPos?.length === 0 ? '' : 's'
-                } `,
+                  selectedPos?.length <= 1 ? '' : 's'
+                }`,
         },
         {
           highlight: false,
@@ -106,11 +102,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         },
         {
           highlight: true,
-          text: Strings.X_SKUS.replace('X', skuCount.toString()),
+          text: Strings.X_SKUS.replace('X', deleteLinesCount?.toString()),
         },
       ];
     }
-  }, [variant, importSource, selectedPos, skuCount]);
+  }, [variant, importSource, selectedPos, skuCount, deleteLinesCount]);
 
   return (
     <Modal transparent={true} animationType="fade" visible={isVisible}>

@@ -4,7 +4,6 @@ import { colors, globalStyles } from '../styles';
 import { View } from 'react-native';
 import { POLineData, PoFile } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
-import { Divider } from 'react-native-paper';
 import { PoProductsList } from './po-products-list';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
@@ -31,14 +30,11 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
 
   const manualOrders = useMemo(() => {
     if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
-      const manualData = cartData?.find(
+      const manualData = cartData?.filter(
         (x) => x.importSource === ImportSourceEnum.MANUAL
       );
-      if (manualData) {
-        const lines = [...(manualData?.lines || [])]?.reverse();
-        manualData.lines = lines;
-      }
-      return manualData;
+      const lines = [...(manualData.flatMap((x) => x.lines) || [])]?.reverse();
+      return lines;
     }
   }, [cartData]);
 
@@ -65,7 +61,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
             {Strings.MANUAL_ORDER}
           </Text>
         </View>
-        {_.isEmpty(manualOrders?.lines) ? (
+        {_.isEmpty(manualOrders) ? (
           <EmptyStateView
             headerText={Strings.EMPTY_MANUAL_CART}
             icon={<SVGS.EmptyCart />}
@@ -73,7 +69,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
           />
         ) : (
           <PoProductsList
-            data={manualOrders?.lines}
+            data={manualOrders}
             poFileId={''}
             onDeletePress={onDeletePress}
           />

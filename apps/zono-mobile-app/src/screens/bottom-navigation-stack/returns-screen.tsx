@@ -169,7 +169,7 @@ export const ReturnsScreen: React.FC<
         appliedFilters,
         ListInputItemOptions.cfa
       );
-      const selectedStatus = getSelectedFilterValues(
+      const selectedStatus = getSelectedFilterIds(
         appliedFilters,
         ListInputItemOptions.returnStatus
       );

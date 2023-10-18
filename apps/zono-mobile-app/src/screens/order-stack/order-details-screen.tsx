@@ -400,11 +400,11 @@ export const OrderDetailsScreen: React.FC<
       </BottomSheetModal>
       <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}
-        onClose={hideInvoiceDownloadModal}
         invoices={response?.data?.invoiceSummary?.invoices}
         orderNo={response?.data?.refOrderNumber}
-        downloadOrderSummary={downloadOrderSummary}
-        orderSummaryLoading={downloadSummaryResponse?.isFetching}
+        summaryFileName={response?.data?.refOrderNumber}
+        variant="order"
+        selectedId={response?.data?.id?.toString()}
       />
       <SearchModal
         ref={searchModalRef}
