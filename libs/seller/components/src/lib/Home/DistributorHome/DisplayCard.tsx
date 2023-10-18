@@ -80,6 +80,7 @@ export const DisplayCard: React.FC<DisplayCard> = ({ cardInfo, key }) => {
           key={cardInfo.details[0].key}
           heading={cardInfo.details[0].heading}
           value={cardInfo.details[0].value}
+          fullAmount={cardInfo.details[0].fullAmount}
           headingFontSize={fontSize.sm}
           valueFontSize={fontSize.xl}
           textColor={theme.text.primary}
@@ -145,6 +146,7 @@ export const DisplayCard: React.FC<DisplayCard> = ({ cardInfo, key }) => {
           key={cardInfo.details[1].key}
           heading={cardInfo.details[1].heading}
           value={cardInfo.details[1].value}
+          fullAmount={cardInfo.details[1].fullAmount}
           headingFontSize={fontSize.sm}
           valueFontSize={fontSize.xl}
           textColor={theme.text.primary}

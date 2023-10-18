@@ -59,6 +59,22 @@ export const LedgerList: React.FC<LedgerListProps> = ({
     fontFamily: theme.fontConfig.regular.fontFamily,
   };
 
+  const getCreditAmount = (ledger:any, isSales: boolean, debitAmt: number, creditAmt: number) => {
+   if(isSales){
+    return ledger?.creditAmount
+   } else if(!isSales){
+    return ledger?.debitAmount
+  }
+  }
+
+  const getDebitAmount = (ledger:any, isSales: boolean, debitAmt: number, creditAmt: number) => {
+    if(isSales){
+      return ledger?.debitAmount
+    } else if(!isSales){
+    return ledger?.creditAmount
+   }
+   }
+
   const getRowCellDataMap = (ledgers: PartyAccountBook[]) => {
     return ledgers?.map((ledger) => {
       return {
@@ -70,13 +86,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         credited: (
           <Text style={{ color: colors.middleGreen.color, ...textStyle }}>
             {' '}
-            {getFormattedAmount(
-              isSales
-                ? ledger?.transactionType === 'INV'
-                  ? ledger?.creditAmount
-                  : ledger?.debitAmount
-                : ledger?.debitAmount
-            )}
+            {getFormattedAmount(getCreditAmount(ledger, isSales, ledger?.debitAmount, ledger?.creditAmount))}
           </Text>
         ),
         debited: (
@@ -86,15 +96,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
               ...textStyle,
             }}
           >
-            {getFormattedAmount(
-              isSales
-                ? ledger?.transactionType === 'INV'
-                  ? ledger?.debitAmount
-                  : ledger?.creditAmount
-                : ledger?.transactionType === 'INV'
-                ? ledger?.creditAmount
-                : ledger?.debitAmount
-            )}
+          {getFormattedAmount(getDebitAmount(ledger, isSales, ledger?.debitAmount, ledger?.creditAmount))}
           </Text>
         ),
         balance: (

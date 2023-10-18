@@ -73,7 +73,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
 
-  const [sortDirection, setSortDirection] = useState('DESC');
+  const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
 
   const searchTerm = useAppSelector(getSearchKey);
@@ -137,14 +137,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const getRowCellDataMap = (list: MappingData[]) => {
     return list.map((item: MappingData) => {
       return {
-        sequence: item?.sequence?.toString()
-          ? getSequence(item?.sequence, list)
-          : '-',
-        skuCode: {
-          title:
-            item?.principalErpSku && item?.isMapped
-              ? item?.principalErpSku
-              : '',
+        sequence: {
+          title: item?.sequence?.toString()
+            ? getSequence(item?.sequence, list)
+            : '-',
           image: (
             <TouchableOpacity
               disabled={!item?.unitQuantity}
@@ -175,6 +171,12 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               />
             </TouchableOpacity>
           ),
+        },
+        skuCode: {
+          title:
+            item?.principalErpSku && item?.isMapped
+              ? item?.principalErpSku
+              : '',
           isHyperLink: true,
         },
         productTitle:
@@ -727,7 +729,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         return {
           color: theme.status.success,
           fontFamily: theme.fontConfig.medium.fontFamily,
-          fontSize: 13,
+          fontSize: 10,
         };
       } else {
         return {
@@ -739,15 +741,29 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
     if (currentRowData?.isMapped) {
       return (
-        <div style={styles.tableCellContainerStatus}>
-          <Text style={setTextStyle()}>Mapped</Text>
-          <Icon
-            type="antdesign"
-            name="checkcircle"
-            size={14}
-            style={styles.mappedIcon}
+        <View style={{ flexDirection: 'column' }}>
+          <FindAndMapProduct
+            onSelect={() => setActiveMappingRowData(currentRowData)}
+            mappingData={currentRowData}
+            isMapped={currentRowData?.isMapped}
+            onMappingSuccess={onMappingSuccess}
+            mappedResponse={mappedResponse}
           />
-        </div>
+           <View
+            style={[
+              styles.tableCellContainerStatus,
+              { flexDirection: 'row', marginTop: -13 },
+            ]}
+          >
+            <Text style={setTextStyle()}>Mapped</Text>
+            <Icon
+              type="antdesign"
+              name="checkcircle"
+              size={12}
+              style={styles.mappedIcon}
+            />
+          </View>
+        </View>
       );
     } else if (ticketCreated) {
       return (
@@ -843,6 +859,16 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       } else {
         sortedData = filteredData.sort(
           (a, b) => Number(b.currentStock) - Number(a.currentStock)
+        );
+      }
+    } else if (sortBy === 'sequence') {
+      if (sortDirection === 'ASC') {
+        sortedData = filteredData.sort(
+          (a, b) => Number(a.sequence) - Number(b.sequence)
+        );
+      } else {
+        sortedData = filteredData.sort(
+          (a, b) => Number(b.sequence) - Number(a.sequence)
         );
       }
     }
@@ -1211,6 +1237,7 @@ const styles = StyleSheet.create({
     paddingTop: '7%',
     paddingBottom: '7%',
     textAlign: 'right',
+    minWidth: 90,
   },
   tableCellContainerOffer: {
     paddingLeft: '5%',
