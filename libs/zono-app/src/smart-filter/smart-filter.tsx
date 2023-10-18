@@ -82,8 +82,8 @@ export const RNSmartFilter = forwardRef(
     const isFiltersActive = useMemo(() => {
       const isListFiltersActive = Object.values(
         filterState.listInputItem as ListInputItem
-      ).some((listItems: InputItem[]) =>
-        listItems.some((listItem: InputItem) => listItem.selected)
+      )?.some?.((listItems: InputItem[]) =>
+        listItems?.some?.((listItem: InputItem) => listItem?.selected)
       );
 
       const isStringFiltersActive = Object.values(filterState.stringInputItem).some(
