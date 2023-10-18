@@ -76,6 +76,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const cfaView = principalWorkspaceDetails.isCfa;
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
+  const [getOrderDetailsSummary, OrderDetailsSummaryRes] = useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -166,10 +167,10 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  
 
-  useEffect(() => {
-    if (workspaceId && orderId) {
-      const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
+  const getPayload = () => {
+    const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
       const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
       const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
 
@@ -191,17 +192,31 @@ export const OrderDetailsScreen: React.FC = () => {
         customerId: customerId || selectedPrincipal?.inviteId,
       };
 
-      const fetchOptions = {
+      const payload = {
         workspaceId,
         orderId,
         dispatchFilters: Object.keys(appliedFilters).length === 0,
         body,
       };
-      fetch(fetchOptions);
+    return payload
+  }
+
+  useEffect(() => {
+    if (workspaceId && orderId) {
+      fetch(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
     }
   }, [workspaceId, orderId, appliedFilters, sortBy, sortDirection]);
+
+  useEffect(() => {
+    if (workspaceId && orderId) {
+      getOrderDetailsSummary(getPayload())
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
+    }
+
+  }, [workspaceId, orderId, appliedFilters,])
 
   useEffect(() => {
     dispatch(
@@ -447,15 +462,15 @@ export const OrderDetailsScreen: React.FC = () => {
       style={{ flex: 1, marginHorizontal: 10 }}
     >
       <OrderDetailsHeader
-        value={response?.data?.refOrderNumber}
+        value={OrderDetailsSummaryRes?.data?.refOrderNumber}
         goBack={goBack}
-        status={getStatus(response?.data?.status)}
+        status={getStatus(OrderDetailsSummaryRes?.data?.status)}
         tagRequired={true}
         isCfaView={cfaView}
         onSubmit={onSubmitOrder}
         onDownload={onDownloadOrder}
         invoices={
-          response?.data?.invoiceSummary?.invoices?.map((x) => ({
+          OrderDetailsSummaryRes?.data?.invoiceSummary?.invoices?.map((x) => ({
             id: x.invoiceId,
             invoiceNumber: x.invoiceNumber,
           })) ?? []
@@ -491,7 +506,7 @@ export const OrderDetailsScreen: React.FC = () => {
         ]}
       />
       <OrderDetailsSummary
-        summary={response?.data}
+        summary={OrderDetailsSummaryRes?.data}
         isCfaView={cfaView}
         onDownload={onDownloadOrder}
       />
