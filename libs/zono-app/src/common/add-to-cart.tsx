@@ -222,7 +222,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     if (response.isSuccess && response.data) {
       if (response.data.errors && !_.isEmpty(response.data.errors)) {
         displayToast(response.data.errors[0].msg, ErrorVariants.DANGER);
-      } else if (response.originalArgs?.body?.lines?.[0]?.quantity === 1) {
+      } else if (response.originalArgs?.body?.lines?.[0]?.quantity === minOrderQty) {
         displayToast(Strings.PRODUCT_ADDED, ErrorVariants.SUCCESS);
       }
     } else if (response.isError) {

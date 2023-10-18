@@ -217,6 +217,7 @@ export const ReturnDetailsScreen: React.FC<
       <ReturnDetailsSummary summary={response?.data} />
       <IconButtonGroup
         onFirstItemPress={handlePresentModalPress}
+        firstItemDisabled={true}
         onSecondItemPress={showInvoiceDownloadModal}
         secondItemDisabled={_.isEmpty(response?.data?.refOrderNumber)}
       />
