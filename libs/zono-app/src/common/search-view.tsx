@@ -3,7 +3,6 @@ import { colors, globalStyles } from '../styles';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { Strings } from '../constants';
 import { FlatList } from 'react-native';
-import { Divider } from 'react-native-paper';
 import {
   RecentSearchTypes,
   getRecentSearches,
@@ -13,7 +12,6 @@ import {
 import { SearchEmptyView } from './search-empty-view';
 import SearchListItem from './search-list-item';
 import React, { PropsWithChildren } from 'react';
-import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 
 interface SearchViewProps<T> {
   recentSearchType: RecentSearchTypes;
@@ -29,13 +27,14 @@ export const SearchView = <T,>({
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
   const recentSearches = useAppSelector(getRecentSearches);
-  const getFlatListData = () => {
+  const flatListData = React.useMemo(() => {
     return searchedKey !== '' &&
       searchedResponseItems &&
       searchedResponseItems?.length !== 0
       ? searchedResponseItems
       : recentSearches[recentSearchType];
-  };
+  }, [searchedKey, recentSearches, searchedResponseItems]);
+
   return (
     <Animated.View
       entering={SlideInDown.duration(300)}
@@ -72,8 +71,8 @@ export const SearchView = <T,>({
         ) : searchedKey !== '' && searchedResponseItems?.length === 0 ? (
           <SearchEmptyView />
         ) : (
-          <BottomSheetFlatList
-            data={getFlatListData()}
+          <FlatList
+            data={flatListData}
             showsVerticalScrollIndicator={false}
             renderItem={SearchListItem({
               searchedKey,

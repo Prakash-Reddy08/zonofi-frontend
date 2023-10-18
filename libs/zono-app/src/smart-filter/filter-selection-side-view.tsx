@@ -4,7 +4,9 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import {
+  FilterInputs,
   ListInputItemOptions,
+  SortField,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -16,6 +18,8 @@ interface FilterSelectionSideViewProps {
   selectedListInput: SelectedFilterInput;
   updateSelectedListInput: (val: SelectedFilterInput) => void;
   hideSort?: boolean;
+  sortField: SortField;
+  filterState: FilterInputs;
 }
 export const FilterSelectionSideView: React.FC<
   FilterSelectionSideViewProps
@@ -25,6 +29,8 @@ export const FilterSelectionSideView: React.FC<
   selectedListInput,
   updateSelectedListInput,
   hideSort,
+  sortField,
+  filterState,
 }) => {
   const totalFilterOptions = [
     ...(stringInputItemOptions ?? []),
@@ -44,6 +50,18 @@ export const FilterSelectionSideView: React.FC<
     (ListInputItemOptions | StringInputItemOptions)[]
   >([]);
 
+  const isFilterSelected = (
+    isFilterType: string,
+    filterName: ListInputItemOptions | StringInputItemOptions
+  ) => {
+    if (isFilterType === 'list') {
+      return filterState.listInputItem?.[filterName]?.some(
+        (item) => item?.selected
+      );
+    } else if (isFilterType === 'string') {
+      return Boolean(filterState.stringInputItem?.[filterName]);
+    }
+  };
   return (
     <View style={[globalStyles.flexColumn, globalStyles.flex40Percent]}>
       {!hideSort && (
@@ -74,7 +92,9 @@ export const FilterSelectionSideView: React.FC<
           >
             {Strings.SORT}
           </Text>
-          <Icon name="dot-single" type="entypo" color="red" size={32} />
+          {sortField.field && (
+            <Icon name="dot-single" type="entypo" color="red" size={32} />
+          )}
         </TouchableOpacity>
       )}
       <Text
@@ -135,7 +155,11 @@ export const FilterSelectionSideView: React.FC<
               >
                 {item}
               </Text>
-              {viewedFilters.includes(item) && (
+              {isFilterSelected(
+                /*  @ts-ignore */
+                stringInputItemOptions?.includes(item) ? 'string' : 'list',
+                item
+              ) && (
                 <Icon name="dot-single" type="entypo" color="red" size={32} />
               )}
             </TouchableOpacity>

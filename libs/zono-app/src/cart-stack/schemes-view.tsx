@@ -103,7 +103,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     return (
       <SearchView<Scheme>
         isLoading={config.loading}
-        searchedResponseItems={schemesList}
+        searchedResponseItems={fetchSchemesResponse?.data?.promotions || []}
         recentSearchType={RecentSearchTypes.SCHEMES}
         searchListElement={(item) => (
           <SchemesInfoCard

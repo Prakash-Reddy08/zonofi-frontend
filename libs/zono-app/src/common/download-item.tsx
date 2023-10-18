@@ -12,6 +12,7 @@ interface DownloadItemProps {
   isLoading?: boolean;
   disabled?: boolean;
   format: string;
+  isDownloadComplete?: boolean;
 }
 
 const mimeMap = {
@@ -26,6 +27,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   isLoading = false,
   disabled = false,
   format,
+  isDownloadComplete,
 }) => {
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
   const filename = `${fileName.replace(/\//g, '_')}.${format}`;
@@ -41,12 +43,13 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
       ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeMap[format]);
     } else {
       onDownload();
+      checkFileExists();
     }
   };
 
   useEffect(() => {
     checkFileExists();
-  }, [fileName, isLoading]);
+  }, [filename, isLoading, isDownloadComplete]);
 
   return (
     <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV6]}>

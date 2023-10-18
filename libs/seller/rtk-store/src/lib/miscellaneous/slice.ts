@@ -4,6 +4,7 @@ import { AppParams, Miscellaneous, ChannelType } from './model';
 import { EventType, Notification } from '@notifee/react-native';
 import moment from 'moment';
 import { OrderImportSourceEnum } from '../helpers';
+import _ from 'lodash';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';
 
@@ -29,6 +30,7 @@ export const initialMiscellaneousState: Miscellaneous = {
   activeKeyboardHandler: null,
   bottomTabBarHeight: 0,
   tabsCurrentIndex: 0,
+  selectedPos: [],
 };
 
 export const miscellaneousSlice = createSlice({
@@ -129,6 +131,16 @@ export const miscellaneousSlice = createSlice({
         state.tabsCurrentIndex = action.payload;
       }
     },
+    updateSelectedPos(state, action: PayloadAction<string | string[]>) {
+      if (_.isArray(action.payload)) {
+        state.selectedPos = action.payload;
+      } else {
+        state.selectedPos = [...state.selectedPos, action.payload];
+      }
+    },
+    clearSelectedPos(state) {
+      state.selectedPos = [];
+    },
   },
 });
 
@@ -154,6 +166,8 @@ export const {
   updateActiveKeyboardHandler,
   updateBottomTabBarHeight,
   updateTabsCurrentIndex,
+  updateSelectedPos,
+  clearSelectedPos,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -239,4 +253,9 @@ export const getBottomTabBarHeight = createSelector(
 export const getTabsCurrentIndex = createSelector(
   getMiscellaneousSliceState,
   (state) => state.tabsCurrentIndex
+);
+
+export const getSelectedPos = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.selectedPos
 );

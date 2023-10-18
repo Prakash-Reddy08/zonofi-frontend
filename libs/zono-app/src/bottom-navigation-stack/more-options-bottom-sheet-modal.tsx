@@ -14,6 +14,7 @@ import {
   getBottomTabBarHeight,
   logOut,
   useAppSelector,
+  useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 
 interface MoreOptionBottomSheetModalProps {
@@ -33,6 +34,7 @@ const MoreOptionsTypes = {
 export const MoreOptionBottomSheetModal = forwardRef(
   (props: MoreOptionBottomSheetModalProps, ref: Ref<BottomSheet>) => {
     const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
+    const [logout] = useLogoutMutation();
     const [isBlur, setIsBlur] = useState(true);
     const bottomInsets = React.useMemo(
       () => bottomTabBarHeight,
@@ -49,13 +51,17 @@ export const MoreOptionBottomSheetModal = forwardRef(
 
     const Blur = React.useCallback(
       (props: BottomSheetBackdropProps) => {
-        return activeIndex !== -1 && isBlur && <BlurBackground />;
+        return (
+          activeIndex !== -1 &&
+          isBlur && <BlurBackground onPress={() => ref?.current?.close()} />
+        );
       },
       [activeIndex, isBlur]
     );
 
     const logOutHandler = async () => {
       await setIsBlur(false);
+      await logOut();
       dispatch(logOut());
     };
 

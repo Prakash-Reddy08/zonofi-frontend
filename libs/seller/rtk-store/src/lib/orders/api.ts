@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { Api, ListInputItemOptions, addListInputItems } from '../../lib';
 import {
   CreateOrderRequest,
@@ -122,7 +123,7 @@ export const ordersApi = Api.injectEndpoints({
               const statusObject = response.data.status;
               const statusInputItems = statusObject.map((value) => ({
                 id: value.status,
-                value: value.status,
+                value: _.startCase(_.camelCase(value.status)),
                 selected: false,
               }));
               dispatch(

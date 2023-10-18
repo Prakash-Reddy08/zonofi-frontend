@@ -6,6 +6,7 @@ import {
   StringInputItemOptions,
 } from './enum';
 import { PagerViewProps } from 'react-native-pager-view';
+import { POLineData } from '@zonofi/seller-rtk-store';
 
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
@@ -124,4 +125,10 @@ export type PagerProps = Omit<
 export interface TabBarRefObject {
   getXCoordinates: () => number[];
   onTabTriggerAction: (index: number) => void;
+}
+
+export interface CartScreenModalGroupRefObject {
+  onDeletePress: (data: POLineData[]) => void;
+  showOrderDetailsCheckOutModal: () => void;
+  showSearchModal: () => void;
 }

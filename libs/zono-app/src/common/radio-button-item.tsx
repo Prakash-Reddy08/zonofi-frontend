@@ -17,9 +17,6 @@ export const RadioButtonItem: React.FC<RadioButtonItemProps> = ({
   const [checked, setChecked] = React.useState<boolean>(false);
 
   const handleCheckboxPress = () => {
-    setChecked((prev) => {
-      return !prev;
-    });
     onPress();
   };
 

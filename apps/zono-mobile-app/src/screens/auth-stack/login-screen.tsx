@@ -24,6 +24,7 @@ import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 interface ErrorState {
   errorString: string;
@@ -51,7 +52,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   const [isValid, setIsValid] = React.useState(false);
   const [post, response] = useSendOTPMutation();
   const inputRef = React.useRef<AnimatedTextInputRef>();
-
+  const [inputText, setInputText] = React.useState('');
   const internetState: NetInfoState = useNetInfo();
 
   React.useEffect(() => {
@@ -125,14 +126,27 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
     }
   };
 
+  React.useEffect(() => {
+    const emailResponseText = response.originalArgs?.email;
+    const mobileResponseText = response.originalArgs?.mobile;
+    if (
+      error.locked &&
+      response.isSuccess &&
+      inputText &&
+      (mobileResponseText !== `${'091'}${inputText}` ||
+        emailResponseText !== inputText)
+    ) {
+      setError(errorInitialState);
+    }
+  }, [response, inputText]);
+
   return (
-    <KeyboardAvoidingView
+    <KeyboardAwareScrollView
       style={[
-        globalStyles.flex1,
-        globalStyles.flexColAlCenterJcSpaceArnd,
         globalStyles.pH16,
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
+      contentContainerStyle={[globalStyles.flexColAlCenterJcSpaceArnd]}
     >
       <View style={[globalStyles.flexColAlCenterJcCenter]}>
         <SVGS.PharmarackVertical />
@@ -183,6 +197,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
           maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
           prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
           containerStyle={[globalStyles.width100]}
+          setInputText={setInputText}
           keyboardType={
             inputIsMobileNumber
               ? InputKeyboardType.PHONE
@@ -292,6 +307,6 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         </Text>
         <SVGS.PharmarackHorizontal height={80} width={80} />
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScrollView>
   );
 };

@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
@@ -30,7 +30,7 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
   );
 
   return (
-    <View>
+    <ScrollView horizontal>
       <View style={[globalStyles.flexRowAlCenter]}>
         <Text
           style={[
@@ -93,6 +93,6 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
       >
         {''}
       </Text>
-    </View>
+    </ScrollView>
   );
 };

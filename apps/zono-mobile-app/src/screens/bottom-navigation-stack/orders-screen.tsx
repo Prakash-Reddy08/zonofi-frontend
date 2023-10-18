@@ -86,15 +86,6 @@ export const OrdersScreen: React.FC<
     });
   };
 
-  // useEffect(() => {
-  //   dispatch(updateSearchKey(''));
-  //   dispatch(clearAppliedFilter());
-  //   setSortField({
-  //     field: 'orderDate',
-  //     direction: SortDirection.DESCENDING,
-  //   });
-  // }, []);
-
   const belowTabBarComponent = () => {
     return (
       <OrdersScreenHeader
@@ -140,7 +131,7 @@ export const OrdersScreen: React.FC<
       <OrdersScreenSearchModal
         ref={ordersScreenSearchFilterBottomSheetModalRef}
         navigateToOrderDetails={navigateToOrderDetails}
-        navigateToPODetails={navigateToPODetails}
+        navigateToPoDetails={navigateToPODetails}
       />
       <RNSmartFilter
         ref={bottomSheetModalRef}

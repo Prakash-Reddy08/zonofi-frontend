@@ -1,21 +1,18 @@
 import React, { Ref, forwardRef } from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../styles';
-import { Divider } from 'react-native-paper';
 import { SearchBar } from './search-bar';
-import Icon from 'react-native-easy-icon';
 
 interface SearchModalProps {
   searchPlaceholder: string;
   onSearchClose: () => void;
   searchList: JSX.Element | JSX.Element[];
-  handleFilter?: () => void;
 }
 
 export const SearchModal = forwardRef(
   (props: SearchModalProps, ref: Ref<BottomSheetModal>) => {
-    const { onSearchClose, searchList, searchPlaceholder , handleFilter} = props;
+    const { onSearchClose, searchList, searchPlaceholder } = props;
     const snapPoints = React.useMemo(() => ['93%'], []);
 
     return (
@@ -39,9 +36,6 @@ export const SearchModal = forwardRef(
           <View
             style={[
               globalStyles.borderRd8,
-              globalStyles.mH12,
-              globalStyles.pV16,
-              globalStyles.mT8,
               { backgroundColor: colors['lightTheme'].secondary },
             ]}
           >
@@ -50,27 +44,10 @@ export const SearchModal = forwardRef(
                 placeholder={searchPlaceholder}
                 crossIcon
                 onCrossIconPress={onSearchClose}
-                containerStyle={[
-                  globalStyles.p12,
-                  globalStyles.elevatedBackdrop,
-                ]}
+                containerStyle={[globalStyles.elevatedBackdrop]}
                 placeHolderStyle={[globalStyles.poppinMedium10]}
               />
-              <TouchableOpacity style={[globalStyles.mH8]} onPress={() => handleFilter && handleFilter()}>
-                <Icon
-                  name="sliders"
-                  type="font-awesome"
-                  size={25}
-                  color={colors['lightTheme'].grey}
-                />
-              </TouchableOpacity>
             </View>
-            <Divider
-              style={[
-                globalStyles.divider,
-                { backgroundColor: colors['lightTheme'].black },
-              ]}
-            />
             <View style={[globalStyles.mH8]}>{searchList}</View>
           </View>
         </ScrollView>

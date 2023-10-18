@@ -67,7 +67,7 @@ export const returnsApi = Api.injectEndpoints({
               const allStatusInputItems = response?.data?.allStatus?.map(
                 (x, i) => {
                   return {
-                    id: i,
+                    id: x.status,
                     value: convertToTitleCase(x.status),
                     selected: false,
                   };

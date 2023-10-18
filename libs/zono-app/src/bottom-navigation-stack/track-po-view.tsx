@@ -53,8 +53,6 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
   const [fetchPo, poResponse] = useListPoOrdersMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const [downloadPoSummary, downloadPoSummaryResponse] =
-    useLazyDownloadPODetailsQuery();
   const currentIndex = useAppSelector(getTabsCurrentIndex);
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
@@ -84,10 +82,6 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
   const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
   const showInvoiceDownloadModal = React.useCallback(() => {
     downloadInvoiceModalRef?.current?.present();
-  }, []);
-
-  const hideInvoiceDownloadModal = React.useCallback(() => {
-    downloadInvoiceModalRef?.current?.close();
   }, []);
 
   useFocusEffect(
@@ -144,22 +138,6 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
     });
     showInvoiceDownloadModal();
   };
-
-  const downloadSummary = () => {
-    downloadPoSummary({
-      workspaceId: selectedPrincipal?.principalWorkspaceId,
-      poFileId: selectedOrder?.id,
-    });
-  };
-
-  useEffect(() => {
-    if (
-      downloadPoSummaryResponse?.isSuccess &&
-      downloadPoSummaryResponse?.data
-    ) {
-      downloadCSVFile(selectedOrder?.id, downloadPoSummaryResponse?.data);
-    }
-  }, [downloadPoSummaryResponse]);
 
   useFocusEffect(
     useCallback(() => {
@@ -256,11 +234,10 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
       />
       <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}
-        onClose={hideInvoiceDownloadModal}
         invoices={selectedOrder?.invoices}
         orderNo={`PO ${selectedOrder?.refNumber}`}
-        downloadOrderSummary={downloadSummary}
-        orderSummaryLoading={downloadPoSummaryResponse?.isLoading}
+        selectedId={selectedOrder?.id}
+        variant="po"
         summaryFileName={selectedOrder?.id}
       />
     </React.Fragment>

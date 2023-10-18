@@ -73,8 +73,6 @@ export const ReturnsScreen: React.FC<
   const cfaView = false;
   const customerView = true;
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const [downloadSummary, downloadSummaryResponse] =
-    useDownloadReturnOrderMutation();
 
   const sortField = useAppSelector(getSortField);
   const initialSortField = useMemo(
@@ -147,25 +145,6 @@ export const ReturnsScreen: React.FC<
     downloadInvoiceModalRef?.current?.present();
   }, []);
 
-  const hideInvoiceDownloadModal = React.useCallback(() => {
-    downloadInvoiceModalRef?.current?.close();
-  }, []);
-
-  const downloadReturnSummary = () => {
-    downloadSummary({
-      principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-      body: {
-        customerId: selectedPrincipal?.inviteId,
-        includeProduct: true,
-        includeInvoice: true,
-        downloadContentType: 'csv',
-        includeComments: true,
-        returnOrderId: selectedReturn?.id?.toString(),
-        sortDirection: SortDirection.DESCENDING,
-      },
-    });
-  };
-
   useEffect(() => {
     return () => {
       dispatch(clearAppliedFilter());
@@ -173,12 +152,6 @@ export const ReturnsScreen: React.FC<
       dispatch(updateSortField(initialSortField));
     };
   }, []);
-
-  useEffect(() => {
-    if (downloadSummaryResponse?.isSuccess && downloadSummaryResponse?.data) {
-      downloadCSVFile(selectedReturn?.refNumber, downloadSummaryResponse?.data);
-    }
-  }, [downloadSummaryResponse]);
 
   useEffect(() => {
     if (searchTerm.length > 2) {
@@ -196,7 +169,7 @@ export const ReturnsScreen: React.FC<
         appliedFilters,
         ListInputItemOptions.cfa
       );
-      const selectedStatus = getSelectedFilterValues(
+      const selectedStatus = getSelectedFilterIds(
         appliedFilters,
         ListInputItemOptions.returnStatus
       );
@@ -310,6 +283,10 @@ export const ReturnsScreen: React.FC<
           <SearchBar
             placeholder={Strings.SEARCH_RETURNS}
             containerStyle={Platform.OS === 'ios' ? [globalStyles.p12] : []}
+            crossIcon={Boolean(searchTerm)}
+            onCrossIconPress={() => {
+              dispatch(updateSearchKey(''));
+            }}
           />
         </View>
       </View>
@@ -364,11 +341,11 @@ export const ReturnsScreen: React.FC<
       />
       <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}
-        onClose={hideInvoiceDownloadModal}
         invoices={[]}
         orderNo={selectedReturn?.refNumber}
-        downloadOrderSummary={downloadReturnSummary}
-        orderSummaryLoading={downloadSummaryResponse?.isLoading}
+        selectedId={selectedReturn?.id}
+        summaryFileName={selectedReturn?.refNumber}
+        variant="return"
       />
     </SafeAreaView>
   );
