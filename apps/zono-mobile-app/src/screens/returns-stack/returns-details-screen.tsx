@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { ReturnStackNavProps } from '../../navigation';
 import { ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import {
@@ -25,6 +25,7 @@ import {
   getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
+  getSortField,
   updateSearchKey,
   useAppSelector,
   useDownloadReturnOrderMutation,
@@ -42,25 +43,11 @@ export const ReturnDetailsScreen: React.FC<
   const searchKey = useAppSelector(getSearchKey);
 
   // ref
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
   const searchModalRef = React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
 
-  // variables
-  const snapPoints = React.useMemo(() => ['50%', '90%'], []);
-
   // callbacks
-  const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
-  }, []);
-  const handleCloseModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.close();
-  }, []);
-  const handleSheetChanges = React.useCallback((index: number) => {
-    console.log('handleSheetChanges', index);
-  }, []);
-
   const showInvoiceDownloadModal = React.useCallback(() => {
     downloadInvoiceModalRef?.current?.present();
   }, []);
@@ -85,14 +72,12 @@ export const ReturnDetailsScreen: React.FC<
   };
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const sortField = useAppSelector(getSortField);
   const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [fetch, response] = useGetReturnDetailsMutation();
   const [downloadSummary, downloadSummaryResponse] =
     useDownloadReturnOrderMutation();
-
-  const [sortDirection, setSortDirection] = useState('DESC');
-  const [sortBy, setSortBy] = useState('pts');
 
   const getReturnDetails = () => {
     if (selectedPrincipal) {
@@ -100,8 +85,8 @@ export const ReturnDetailsScreen: React.FC<
         returnOrderId: returnId.toString(),
         includeProduct: true,
         customerId: selectedPrincipal.inviteId,
-        sortBy: sortBy,
-        sortDirection: sortDirection,
+        sortBy: sortField?.field,
+        sortDirection: sortField?.direction,
         includeComments: true,
       };
       if (searchTerm && searchTerm.length > 2) {
@@ -110,7 +95,7 @@ export const ReturnDetailsScreen: React.FC<
       fetch({
         workSpaceId: selectedPrincipal?.principalWorkspaceId,
         body,
-        dispatchFilters: Object.keys(appliedFilters).length === 0,
+        dispatchFilters: true,
       });
     }
   };
@@ -118,7 +103,7 @@ export const ReturnDetailsScreen: React.FC<
   useFocusEffect(
     useCallback(() => {
       getReturnDetails();
-    }, [selectedPrincipal, returnId, sortBy, sortDirection])
+    }, [selectedPrincipal, returnId, sortField])
   );
 
   useFocusEffect(
@@ -216,7 +201,6 @@ export const ReturnDetailsScreen: React.FC<
     >
       <ReturnDetailsSummary summary={response?.data} />
       <IconButtonGroup
-        onFirstItemPress={handlePresentModalPress}
         firstItemDisabled={true}
         onSecondItemPress={showInvoiceDownloadModal}
         secondItemDisabled={_.isEmpty(response?.data?.refOrderNumber)}
@@ -234,7 +218,7 @@ export const ReturnDetailsScreen: React.FC<
           style={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
             globalStyles.pB8,
-            globalStyles.mH12,
+            globalStyles.pH12,
           ]}
         >
           <Text
@@ -278,11 +262,11 @@ export const ReturnDetailsScreen: React.FC<
       </View>
       <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}
-        onClose={hideInvoiceDownloadModal}
         invoices={[]}
         orderNo={response?.data?.refOrderNumber}
-        downloadOrderSummary={downloadReturnSummary}
-        orderSummaryLoading={downloadSummaryResponse?.isLoading}
+        summaryFileName={response?.data?.refOrderNumber}
+        selectedId={response?.data?.id?.toString()}
+        variant="return"
       />
       <SearchModal
         ref={searchModalRef}

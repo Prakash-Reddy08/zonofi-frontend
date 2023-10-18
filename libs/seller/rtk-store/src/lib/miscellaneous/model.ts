@@ -48,6 +48,7 @@ export interface Miscellaneous {
   activeKeyboardHandler: any;
   bottomTabBarHeight: number;
   tabsCurrentIndex: number;
+  selectedPos: string[];
 }
 
 export interface AppParams {

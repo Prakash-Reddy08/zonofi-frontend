@@ -28,13 +28,13 @@ export const SearchView = <T,>({
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
   const recentSearches = useAppSelector(getRecentSearches);
-  const getFlatListData = () => {
+  const flatListData = React.useMemo(() => {
     return searchedKey !== '' &&
       searchedResponseItems &&
       searchedResponseItems?.length !== 0
       ? searchedResponseItems
       : recentSearches[recentSearchType];
-  };
+  }, [searchedKey, recentSearches, searchedResponseItems]);
   return (
     <Animated.View
       entering={SlideInDown.duration(300)}
@@ -69,7 +69,7 @@ export const SearchView = <T,>({
           <SearchEmptyView />
         ) : (
           <FlatList
-            data={getFlatListData()}
+            data={flatListData}
             showsVerticalScrollIndicator={false}
             renderItem={SearchListItem({
               searchedKey,

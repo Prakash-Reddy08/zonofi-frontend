@@ -24,6 +24,7 @@ import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 interface ErrorState {
   errorString: string;
@@ -140,13 +141,12 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   }, [response, inputText]);
 
   return (
-    <KeyboardAvoidingView
+    <KeyboardAwareScrollView
       style={[
-        globalStyles.flex1,
-        globalStyles.flexColAlCenterJcSpaceArnd,
         globalStyles.pH16,
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
+      contentContainerStyle={[globalStyles.flexColAlCenterJcSpaceArnd]}
     >
       <View style={[globalStyles.flexColAlCenterJcCenter]}>
         <SVGS.PharmarackVertical />
@@ -307,6 +307,6 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         </Text>
         <SVGS.PharmarackHorizontal height={80} width={80} />
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScrollView>
   );
 };

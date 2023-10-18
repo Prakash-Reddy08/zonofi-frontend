@@ -405,12 +405,11 @@ export const TrackPODetailsScreen: React.FC<
       )}
       <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}
-        onClose={hideInvoiceDownloadModal}
         invoices={response?.data?.invoiceSummary?.invoices}
         orderNo={`PO ${response?.data?.poNumber}`}
-        downloadOrderSummary={downloadOrderSummary}
-        orderSummaryLoading={downloadSummaryResponse?.isFetching}
         summaryFileName={response?.data?.pofileId}
+        variant="po"
+        selectedId={response?.data?.pofileId}
       />
       <RNSmartFilter
         ref={filterModalRef}
