@@ -41,6 +41,7 @@ interface AnimatedTextInputProps {
   displayError?: boolean;
   onSubmitEditing?: () => void;
   containerStyle?: StyleProp<ViewStyle>[];
+  setInputText?: (text: string) => void;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -64,6 +65,7 @@ export const AnimatedTextInput = forwardRef(
       displayError = true,
       onSubmitEditing,
       containerStyle = [],
+      setInputText,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -176,6 +178,7 @@ export const AnimatedTextInput = forwardRef(
               if (!_.isUndefined(onChangeText)) {
                 onChangeText(text);
               }
+              setInputText && setInputText?.(text);
               checkValue(
                 text,
                 mask,

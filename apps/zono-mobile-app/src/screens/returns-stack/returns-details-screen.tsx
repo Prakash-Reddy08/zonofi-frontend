@@ -201,6 +201,7 @@ export const ReturnDetailsScreen: React.FC<
     >
       <ReturnDetailsSummary summary={response?.data} />
       <IconButtonGroup
+        firstItemDisabled={true}
         onSecondItemPress={showInvoiceDownloadModal}
         secondItemDisabled={_.isEmpty(response?.data?.refOrderNumber)}
       />
@@ -273,7 +274,6 @@ export const ReturnDetailsScreen: React.FC<
           hideSearchModal();
           dispatch(updateSearchKey(''));
         }}
-        handleFilter={handleInnerFilter}
         searchPlaceholder={Strings.SEARCH_SKU_PROD_TITLE}
         searchList={searchedData?.map((item) => (
           <ReturnBatchItem item={item} />

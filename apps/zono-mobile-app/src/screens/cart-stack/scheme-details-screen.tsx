@@ -191,13 +191,18 @@ export const SchemeDetailsScreen: React.FC<
               {Strings.SCHEMES}
             </Text>
             <View style={[globalStyles.p12]}>
-              {productDetails?.promotions?.map((item, index) => (
-                <SchemesListItem
-                  item={item}
-                  dataLength={productDetails?.promotions?.length}
-                  index={index}
-                />
-              ))}
+              {productDetails?.promotions
+                ?.filter(
+                  (promotion) =>
+                    promotion?.promotionCode === schemeDetails.promotionCode
+                )
+                ?.map((item, index) => (
+                  <SchemesListItem
+                    item={item}
+                    dataLength={productDetails?.promotions?.length}
+                    index={index}
+                  />
+                ))}
             </View>
             <View
               style={[

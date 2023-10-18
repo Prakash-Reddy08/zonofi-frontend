@@ -52,7 +52,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   const [isValid, setIsValid] = React.useState(false);
   const [post, response] = useSendOTPMutation();
   const inputRef = React.useRef<AnimatedTextInputRef>();
-
+  const [inputText, setInputText] = React.useState('');
   const internetState: NetInfoState = useNetInfo();
 
   React.useEffect(() => {
@@ -126,6 +126,20 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
     }
   };
 
+  React.useEffect(() => {
+    const emailResponseText = response.originalArgs?.email;
+    const mobileResponseText = response.originalArgs?.mobile;
+    if (
+      error.locked &&
+      response.isSuccess &&
+      inputText &&
+      (mobileResponseText !== `${'091'}${inputText}` ||
+        emailResponseText !== inputText)
+    ) {
+      setError(errorInitialState);
+    }
+  }, [response, inputText]);
+
   return (
     <KeyboardAwareScrollView
       style={[
@@ -183,6 +197,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
           maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
           prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
           containerStyle={[globalStyles.width100]}
+          setInputText={setInputText}
           keyboardType={
             inputIsMobileNumber
               ? InputKeyboardType.PHONE

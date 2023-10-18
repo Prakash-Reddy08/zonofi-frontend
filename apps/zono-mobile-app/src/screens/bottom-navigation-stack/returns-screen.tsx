@@ -283,6 +283,10 @@ export const ReturnsScreen: React.FC<
           <SearchBar
             placeholder={Strings.SEARCH_RETURNS}
             containerStyle={Platform.OS === 'ios' ? [globalStyles.p12] : []}
+            crossIcon={Boolean(searchTerm)}
+            onCrossIconPress={() => {
+              dispatch(updateSearchKey(''));
+            }}
           />
         </View>
       </View>
