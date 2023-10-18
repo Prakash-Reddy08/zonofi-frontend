@@ -1,4 +1,3 @@
-import _ from 'lodash';
 import React, { useContext } from 'react';
 import { Text, View, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Switch } from 'react-native-paper';
@@ -38,158 +37,77 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     (x) => x?.notificationType === notificationType
   );
 
-  const renderNotification = (type: string) => {
-    switch (type) {
-      case Notifications.EMAIL:
-        return renderCheckBox(
-          Notifications.EMAIL,
-          notification?.emailSelected,
-          notification?.isDisabled,
-          (selected: boolean) => {
-            const updatedList = notificationList.map((x) => {
-              if (
-                !notification?.webSelected &&
-                !notification?.smsSelected &&
-                !notification?.appSelected &&
-                !selected
-              ) {
-                return { ...x, isSelected: false, isDisabled: true };
-              } else {
-                return { ...x, isSelected: true, isDisabled: false };
-              }
-            });
-            return setNotification(
-              updatedList?.map((x) =>
-                x?.notificationType === notificationType
-                  ? { ...x, emailSelected: selected }
-                  : x
-              )
-            );
-          }
-        );
-      case Notifications.WEB:
-        return renderCheckBox(
-          Notifications.WEB,
-          notification?.webSelected,
-          notification?.isDisabled,
-          (selected: boolean) => {
-            const updatedList = notificationList.map((x) => {
-              if (
-                !notification?.emailSelected &&
-                !notification?.smsSelected &&
-                !notification?.appSelected &&
-                !selected
-              ) {
-                return { ...x, isSelected: false, isDisabled: true };
-              } else {
-                return { ...x, isSelected: true, isDisabled: false };
-              }
-            });
-            return setNotification(
-              updatedList?.map((x) =>
-                x?.notificationType === notificationType
-                  ? { ...x, webSelected: selected }
-                  : x
-              )
-            );
-          }
-        );
-      case Notifications.SMS:
-        return renderCheckBox(
-          Notifications.SMS,
-          notification?.smsSelected,
-          notification?.isDisabled,
-          (selected: boolean) => {
-            const updatedList = notificationList.map((x) => {
-              if (
-                !notification?.emailSelected &&
-                !notification?.appSelected &&
-                !notification?.webSelected &&
-                !selected
-              ) {
-                return { ...x, isSelected: false, isDisabled: true };
-              } else {
-                return { ...x, isSelected: true, isDisabled: false };
-              }
-            });
-            return setNotification(
-              updatedList?.map((x) =>
-                x?.notificationType === notificationType
-                  ? { ...x, smsSelected: selected }
-                  : x
-              )
-            );
-          }
-        );
-      case Notifications.APP:
-        return renderCheckBox(
-          Notifications.APP,
-          notification?.appSelected,
-          notification?.isDisabled,
-          (selected: boolean) => {
-            const updatedList = notificationList.map((x) => {
-              if (
-                !notification?.emailSelected &&
-                !notification?.smsSelected &&
-                !notification?.webSelected &&
-                !selected
-              ) {
-                return { ...x, isSelected: false, isDisabled: true };
-              } else {
-                return { ...x, isSelected: true, isDisabled: false };
-              }
-            });
-            return setNotification(
-              updatedList?.map((x) =>
-                x?.notificationType === notificationType
-                  ? { ...x, appSelected: selected }
-                  : x
-              )
-            );
-          }
-        );
-      default:
-        return null;
-    }
+  const renderCheckBox = (type, selected, isDisabled, onChange) => (
+    <View style={styles.row}>
+      <TouchableOpacity
+        onPress={() => onChange(!selected)}
+        disabled={isDisabled}
+      >
+        <Image
+          source={{
+            uri:
+              isDisabled && selected
+                ? SVGS.ChechBoxGreySVG
+                : selected
+                ? SVGS.CheckBoxBlueSVG
+                : SVGS.CheckBox,
+          }}
+          style={styles.checkBox}
+        />
+      </TouchableOpacity>
+
+      <Text
+        style={[
+          styles.text,
+          {
+            color: theme.enableEdit ? theme.input.label : '#808285',
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          },
+        ]}
+      >
+        {type}
+      </Text>
+    </View>
+  );
+
+  const handleSelectionChange = (selectedKey, newValue) => {
+    const updatedList = notificationList.map((x) => {
+      if (x?.notificationType === notificationType) {
+        const isSelectedKey = x[selectedKey];
+        if (
+          !x.emailSelected &&
+          !x.webSelected &&
+          !x.smsSelected &&
+          !x.appSelected &&
+          !newValue
+        ) {
+          return { ...x, isSelected: false, isDisabled: true };
+        } else {
+          return {
+            ...x,
+            isSelected: true,
+            isDisabled: false,
+            [selectedKey]: newValue,
+          };
+        }
+      } else return x;
+    });
+    return setNotification(
+      updatedList.map((x) =>
+        x?.notificationType === notificationType
+          ? { ...x, [selectedKey]: newValue }
+          : x
+      )
+    );
   };
 
-  const renderCheckBox = (
-    type: string,
-    selected: boolean,
-    isDisabled: boolean,
-    onChange: (selected: boolean) => void
-  ) => {
-    return (
-      <View style={styles.row}>
-        <TouchableOpacity
-          onPress={() => onChange(!selected)}
-          disabled={isDisabled}
-        >
-          <Image
-            source={{
-              uri:
-                isDisabled && selected
-                  ? SVGS.ChechBoxGreySVG
-                  : selected
-                  ? SVGS.CheckBoxBlueSVG
-                  : SVGS.CheckBox,
-            }}
-            style={styles.checkBox}
-          />
-        </TouchableOpacity>
+  const renderNotification = (type) => {
+    const selectedKey = `${type.toLowerCase()}Selected`;
+    const isSelected = notification?.[selectedKey];
+    const isDisabled = notification?.isDisabled;
 
-        <Text
-          style={[
-            styles.text,
-            {
-              color: theme.enableEdit ? theme.input.label : '#808285',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            },
-          ]}
-        >
-          {type}
-        </Text>
-      </View>
+    return renderCheckBox(type, isSelected, isDisabled, (selected) =>
+      handleSelectionChange(selectedKey, selected)
     );
   };
 
@@ -206,6 +124,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       };
     });
   };
+
   const getObj_ = () => {
     const updatedList = notificationList.map((x) => {
       if (x?.notificationType === notificationType) {
@@ -269,47 +188,42 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
             styles.switch,
             {
               backgroundColor: notification?.isSelected ? '#4481B4' : '#808285',
-
             },
           ]}
           color="#fff"
           trackColor={{ false: '#808285', true: '#4481B4' }}
           thumbColor={theme.enableEdit ? '#ededed' : '#fff'}
         />
-        <View style={{flexDirection: 'column', width: '100%'}}>
-        <Text
-          style={[
-            styles.notificationType,
-            {
-              color: theme.enableEdit ? '#ededed' : theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            }
-                
-          ]}
-        >
-          {notificationType}
-        </Text>
-        <Text
-          style={[
-            styles.notificationType,
-            {
-              color: theme.enableEdit ? '#ededed' : 'rgb(128, 130, 133)',
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              width: '100%',
-              fontSize: 12,
-            }
-                
-          ]}
-        >
-          {notificationDescription}
-        </Text>
-
+        <View style={{ flexDirection: 'column', width: '100%' }}>
+          <Text
+            style={[
+              styles.notificationType,
+              {
+                color: theme.enableEdit ? '#ededed' : theme.text.primary,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              },
+            ]}
+          >
+            {notificationType}
+          </Text>
+          <Text
+            style={[
+              styles.notificationType,
+              {
+                color: theme.enableEdit ? '#ededed' : 'rgb(128, 130, 133)',
+                width: '100%',
+                fontSize: 12,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+          >
+            {notificationDescription}
+          </Text>
         </View>
-        
       </View>
       <View style={styles.container2}>
         {notificationType !== NotificationType.SELECT_ALL_UPDATES &&
-          notifications?.map((type) => renderNotification(type))}
+          notifications.map((type) => renderNotification(type))}
       </View>
     </View>
   );
