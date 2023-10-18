@@ -547,8 +547,7 @@ export type TableKey =
   | 'invoiceDetails'
   | 'principalProductsCfa'
   | 'principalSchemesCfa'
-  | 'uploadOrderDetails'
-  | 'supportUser'
+  | 'supportUser';
 
 export type BankAccountColumnKey =
   | 'bankName'

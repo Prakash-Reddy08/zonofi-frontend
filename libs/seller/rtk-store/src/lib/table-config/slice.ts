@@ -44,7 +44,6 @@ import {
   productMappingConfig,
   productsCfaConfig,
   schemesCfaConfig,
-  uploadOrderDetailsConfig,
   supportUserConfig,
 } from './configs';
 
@@ -98,7 +97,6 @@ export const initialTableConfigState: TableConfig = {
     invoiceDetails: invoiceDetailsConfig,
     principalProductsCfa: productsCfaConfig,
     principalSchemesCfa: schemesCfaConfig,
-    uploadOrderDetails: uploadOrderDetailsConfig,
     supportUser: supportUserConfig,
   },
 };
