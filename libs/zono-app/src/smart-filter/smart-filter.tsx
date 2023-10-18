@@ -77,21 +77,21 @@ export const RNSmartFilter = forwardRef(
       React.useState<SelectedFilterInput>(initialState);
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
     const workspaceId = useAppSelector(getWorkspaceId);
-    const filters = useAppSelector(getFilters);
+    const filterState = useAppSelector(getFilters);
 
     const isFiltersActive = useMemo(() => {
       const isListFiltersActive = Object.values(
-        filters.listInputItem as ListInputItem
+        filterState.listInputItem as ListInputItem
       ).some((listItems: InputItem[]) =>
         listItems.some((listItem: InputItem) => listItem.selected)
       );
 
-      const isStringFiltersActive = Object.values(filters.stringInputItem).some(
+      const isStringFiltersActive = Object.values(filterState.stringInputItem).some(
         (filteralue: string) => Boolean(filteralue)
       );
 
       return isListFiltersActive || isStringFiltersActive;
-    }, [filters]);
+    }, [filterState]);
 
     const updateSelectedListInput = (val: SelectedFilterInput) => {
       setSelectedListInput(val);
@@ -185,6 +185,8 @@ export const RNSmartFilter = forwardRef(
               listInputItemOptions={listInputItemOptions}
               stringInputItemOptions={stringInputItemOptions}
               hideSort={hideSort}
+              sortField={sortField}
+              filterState={filterState}
             />
             <Divider style={[{ height: ACTUAL_HEIGHT * 0.9, width: 1 }]} />
             <FilterView
