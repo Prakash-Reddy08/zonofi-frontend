@@ -2,35 +2,26 @@ import {
   ListInputItemOptions,
   OrderData,
   OrderInvoice,
-  RecentSearchTypes,
   SortDirection,
-  dispatch,
   getAppliedFilters,
-  getSearchKey,
   getSelectedPrincipalAccount,
   getSortField,
-  getTabsCurrentIndex,
-  updateSortField,
+  store,
   useAppSelector,
-  useLazyDownloadOrderDetailsQuery,
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  downloadCSVFile,
-  getSelectedFilterIds,
-  usePagination,
-} from '../helpers';
-import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { getSelectedFilterIds, usePagination } from '../helpers';
+import { ActivityIndicator, RefreshControl } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { LatestOrderCard } from './latest-order-card';
 import _ from 'lodash';
-import { EmptyStateView, SearchView } from '../common';
+import { EmptyStateView } from '../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
-import { useFocusEffect } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list';
 
 interface OrdersViewProps {
   searchView?: boolean;
@@ -51,15 +42,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   }, []);
 
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const [downloadOrderSummary, downloadOrderSummaryResponse] =
-    useLazyDownloadOrderDetailsQuery();
-
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-
-  const currentIndex = useAppSelector(getTabsCurrentIndex);
-  const searchTerm = useAppSelector(getSearchKey);
   const sortField = useAppSelector(getSortField);
   const initialSortField = useMemo(
     () => ({
@@ -85,15 +70,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     downloadInvoiceModalRef?.current?.present();
   }, []);
 
-  const hideInvoiceDownloadModal = React.useCallback(() => {
-    downloadInvoiceModalRef?.current?.close();
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      dispatch(updateSortField(initialSortField));
-    }, [])
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     dispatch(updateSortField(initialSortField));
+  //   }, [])
+  // );
 
   useEffect(() => {
     if (!config.loading && !config.paginatedLoading && ordersResponse?.data) {
@@ -130,63 +111,50 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     }
   }, [appliedFilters, sortField]);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (currentIndex === 0) {
-        fetchOrders({
-          params: {
-            customerWorkspaceId: selectedPrincipal.workspaceId,
-            workspaceId: selectedPrincipal.principalWorkspaceId,
-          },
-          body: {
-            workspaceId: selectedPrincipal.principalWorkspaceId,
-            customerId: selectedPrincipal.inviteId,
-            pageNo: pageNo,
-            pageSize: pageSize,
-            skip: pageNo,
-            sortBy: sortField.field,
-            sortDirection: sortField.direction,
-            includeSummary: true,
-            includeInvoice: true,
-            includeProductInfo: true,
-            includeCFA: true,
-            includeDivision: true,
-            includeStatus: true,
-            startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-              'YYYY-MM-DD'
-            ),
-            endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-              'YYYY-MM-DD'
-            ),
-            filterModel: {
-              divisionIds: getSelectedFilterIds(
-                appliedFilters,
-                ListInputItemOptions.divisions
-              ),
-              cfaIds: getSelectedFilterIds(
-                appliedFilters,
-                ListInputItemOptions.cfa
-              ),
-              status: getSelectedFilterIds(
-                appliedFilters,
-                ListInputItemOptions.orderStatus
-              ),
-            },
-            searchKeyword: searchTerm,
-          },
-          dispatchFilters:
-            Object.keys(appliedFilters)?.length === 0 ? true : false,
-        });
-      }
-    }, [
-      appliedFilters,
-      selectedPrincipal,
-      pageNo,
-      searchTerm,
-      sortField,
-      currentIndex,
-    ])
-  );
+  React.useEffect(() => {
+    fetchOrders({
+      params: {
+        customerWorkspaceId: selectedPrincipal.workspaceId,
+        workspaceId: selectedPrincipal.principalWorkspaceId,
+      },
+      body: {
+        workspaceId: selectedPrincipal.principalWorkspaceId,
+        customerId: selectedPrincipal.inviteId,
+        pageNo: pageNo,
+        pageSize: pageSize,
+        skip: pageNo,
+        sortBy: sortField.field,
+        sortDirection: sortField.direction,
+        includeSummary: true,
+        includeInvoice: true,
+        includeProductInfo: true,
+        includeCFA: true,
+        includeDivision: true,
+        includeStatus: true,
+        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+          'YYYY-MM-DD'
+        ),
+        filterModel: {
+          divisionIds: getSelectedFilterIds(
+            appliedFilters,
+            ListInputItemOptions.divisions
+          ),
+          cfaIds: getSelectedFilterIds(
+            appliedFilters,
+            ListInputItemOptions.cfa
+          ),
+          status: getSelectedFilterIds(
+            appliedFilters,
+            ListInputItemOptions.orderStatus
+          ),
+        },
+      },
+      dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
+    });
+  }, [appliedFilters, pageNo, sortField]);
 
   const onOrderDownload = (item: OrderData) => {
     setSelectedOrder({
@@ -197,41 +165,16 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     showInvoiceDownloadModal();
   };
 
-  const downloadSummary = () => {
-    downloadOrderSummary({
-      workspaceId: selectedPrincipal?.principalWorkspaceId,
-      orderId: selectedOrder?.id,
-      customerId: selectedPrincipal?.inviteId,
-    });
-  };
-
-  useEffect(() => {
-    if (
-      downloadOrderSummaryResponse?.isSuccess &&
-      downloadOrderSummaryResponse?.data
-    ) {
-      downloadCSVFile(
-        selectedOrder?.refNumber,
-        downloadOrderSummaryResponse?.data
-      );
-    }
-  }, [downloadOrderSummaryResponse]);
-
-  if (searchView) {
-    <SearchView<OrderData>
-      recentSearchType={RecentSearchTypes.ORDERS}
-      searchedResponseItems={ordersResponse?.data?.order}
-      isLoading={ordersResponse?.isLoading}
-      searchListElement={(item: OrderData) => (
-        <LatestOrderCard
-          orderItem={item}
-          onPress={navigate}
-          isLatest={false}
-          onDownloadPress={() => onOrderDownload(item)}
-        />
-      )}
-    />;
-  }
+  const renderItem = React.useCallback(({ item }) => {
+    return (
+      <LatestOrderCard
+        orderItem={item}
+        onPress={navigate}
+        isLatest={false}
+        onDownloadPress={() => onOrderDownload(item)}
+      />
+    );
+  }, []);
 
   return pageNo === 1 && config?.loading ? (
     <ActivityIndicator
@@ -241,20 +184,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     />
   ) : (
     <React.Fragment>
-      <FlatList
+      <FlashList
         data={ordersData}
-        style={[globalStyles.mH12]}
+        estimatedItemSize={200}
+        contentContainerStyle={{ paddingHorizontal: 12 }}
         showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => (
-          <LatestOrderCard
-            orderItem={item}
-            onPress={navigate}
-            isLatest={false}
-            onDownloadPress={() => onOrderDownload(item)}
-          />
-        )}
-        onEndReached={() => handleEndReached()}
-        onEndReachedThreshold={0.0001}
+        renderItem={renderItem}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.2}
         ListEmptyComponent={() => (
           <EmptyStateView
             icon={<SVGS.NoProduct />}
@@ -267,11 +204,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       />
       <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}
-        onClose={hideInvoiceDownloadModal}
         invoices={selectedOrder?.invoices}
         orderNo={selectedOrder?.refNumber}
-        downloadOrderSummary={downloadSummary}
-        orderSummaryLoading={downloadOrderSummaryResponse?.isLoading}
+        variant={'order'}
+        selectedId={selectedOrder?.id}
         summaryFileName={selectedOrder?.refNumber}
       />
     </React.Fragment>
