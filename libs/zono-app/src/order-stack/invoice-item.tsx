@@ -39,7 +39,7 @@ export const InvoiceItem: React.FC<InvoiceItemProps> = ({
 
   useEffect(() => {
     checkFileExists();
-  }, [invoiceNo, isLoading]);
+  }, [invoiceNo, isLoading, fileName]);
 
   return (
     <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV6]}>

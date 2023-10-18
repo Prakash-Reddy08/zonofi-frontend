@@ -139,6 +139,8 @@ export const OrdersScreen: React.FC<
       />
       <OrdersScreenSearchModal
         ref={ordersScreenSearchFilterBottomSheetModalRef}
+        navigateToOrderDetails={navigateToOrderDetails}
+        navigateToPoDetails={navigateToPODetails}
       />
       <RNSmartFilter
         ref={bottomSheetModalRef}

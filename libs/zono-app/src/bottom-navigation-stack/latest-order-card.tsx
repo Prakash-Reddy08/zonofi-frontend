@@ -25,17 +25,19 @@ interface LatestOrderCardProps {
   onLatestPress?: () => void;
   isLoading?: boolean;
   onDownloadPress?: () => void;
+  showDownloadButton?: boolean;
 }
 
 const ICON_SIZE = 12;
-export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
+const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   orderItem,
   latestOrderItem,
   isLatest = true,
   onPress,
   onLatestPress,
-  isLoading,
+  isLoading = false,
   onDownloadPress,
+  showDownloadButton = true,
 }) => {
   const importSource = getImportSource(
     orderItem?.poFile?.importSource,
@@ -220,9 +222,13 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
               )}
             </Text>
           </View>
-          {showDownload && <DownloadButton onPressDownload={onDownloadPress} />}
+          {showDownload && showDownloadButton && (
+            <DownloadButton onPressDownload={onDownloadPress} />
+          )}
         </View>
       }
     />
   );
 };
+
+export const LatestOrderCard = React.memo(LatestOrderCardView);
