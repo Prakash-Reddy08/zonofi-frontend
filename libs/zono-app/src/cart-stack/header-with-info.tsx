@@ -8,12 +8,14 @@ interface HeaderWithInfoProps {
   firstSub: string;
   secondSub: string;
   stock?: boolean;
+  amountColor?: string;
 }
 
 export const HeaderWithInfo: React.FC<HeaderWithInfoProps> = ({
   amount,
   firstSub,
   secondSub,
+  amountColor,
   stock = false,
 }) => {
   const amountText = getFormattedAmount(amount).split('.');
@@ -26,6 +28,8 @@ export const HeaderWithInfo: React.FC<HeaderWithInfoProps> = ({
           {
             color: stock
               ? colors['lightTheme'].cashyGreen
+              : amountColor
+              ? amountColor
               : colors['lightTheme'].textPrimary,
           },
         ]}

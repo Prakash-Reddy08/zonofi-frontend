@@ -231,7 +231,11 @@ export const ReturnDetailsScreen: React.FC<
         ]}
       >
         <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pB8]}
+          style={[
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.pB8,
+            globalStyles.mH12,
+          ]}
         >
           <Text
             style={[
@@ -286,7 +290,6 @@ export const ReturnDetailsScreen: React.FC<
           hideSearchModal();
           dispatch(updateSearchKey(''));
         }}
-        handleFilter={handleInnerFilter}
         searchPlaceholder={Strings.SEARCH_SKU_PROD_TITLE}
         searchList={searchedData?.map((item) => (
           <ReturnBatchItem item={item} />

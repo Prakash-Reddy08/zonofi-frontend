@@ -93,6 +93,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             }
             firstSub={Strings.YOUR_MARGIN}
             secondSub={Strings.X_PERCENT.replace('X', productDetails?.margin)}
+            amountColor={colors['lightTheme'].magentaViolet}
           />
           <HeaderWithInfo
             amount={productDetails?.stock}
