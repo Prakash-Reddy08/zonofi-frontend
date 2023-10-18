@@ -14,16 +14,14 @@ import { SVGS } from '../assets';
 interface ManualOrderViewProps {
   cartData: PoFile[];
   onDeletePress: (val: POLineData[]) => void;
-  refreshing: boolean;
-  setRefreshing: (state: boolean) => void;
 }
 
 export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   cartData,
   onDeletePress,
-  refreshing,
-  setRefreshing,
 }) => {
+  const [refreshing, setRefreshing] = React.useState(false);
+
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {

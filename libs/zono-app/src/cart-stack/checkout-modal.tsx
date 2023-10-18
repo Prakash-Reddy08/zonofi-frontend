@@ -8,26 +8,33 @@ import { useMemo } from 'react';
 import { ImportSourceEnum } from '../types';
 import { ActivityIndicator } from 'react-native-paper';
 import { BlurBackground } from '../common';
+import {
+  PoFile,
+  getSelectedPos,
+  getTabsCurrentIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface CheckoutModalProps {
+  cartData: PoFile[];
   isVisible: boolean;
   variant?: 'success' | 'delete';
   primaryButtonOnPress?: () => void;
   cancelButtonOnPress?: () => void;
-  importSource?: string;
-  skuCount?: number;
-  selectedOrdersCount?: number;
   isLoading?: boolean;
 }
+const orderType = {
+  [ImportSourceEnum.MANUAL]: Strings.MANUAL_ORDER,
+  [ImportSourceEnum.UPLOAD]: Strings.UPLOAD_ORDER,
+  [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER,
+};
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
+  cartData,
   isVisible,
   variant = 'success',
   cancelButtonOnPress,
   primaryButtonOnPress,
-  skuCount = 0,
-  selectedOrdersCount = 0,
-  importSource = ImportSourceEnum.MANUAL,
   isLoading,
 }) => {
   const successColors = [
@@ -45,6 +52,27 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER,
   };
 
+  const currentTabIndex = useAppSelector(getTabsCurrentIndex);
+
+  const selectedPos = useAppSelector(getSelectedPos);
+
+  const importSource = Object.keys(orderType)[currentTabIndex];
+
+  const skuCount = useMemo(() => {
+    if (currentTabIndex === 0) {
+      return cartData?.find((x) => x.importSource === ImportSourceEnum.MANUAL)
+        ?.lines?.length;
+    } else {
+      return cartData
+        ?.filter((x) => selectedPos.includes(x.id))
+        ?.reduce(
+          (count, item) =>
+            count + item?.lines?.filter((line) => line.quantity > 0)?.length,
+          0
+        );
+    }
+  }, [cartData, selectedPos, currentTabIndex]);
+
   const subTexts = useMemo(() => {
     if (variant === 'success') {
       return [
@@ -53,7 +81,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           text:
             importSource === ImportSourceEnum?.MANUAL
               ? orderType[importSource]
-              : `${selectedOrdersCount} ${orderType[importSource]}s`,
+              : `${selectedPos?.length} ${orderType[importSource]}${
+                  selectedPos?.length === 0 ? '' : 's'
+                } `,
         },
         {
           highlight: false,
@@ -80,7 +110,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         },
       ];
     }
-  }, [variant, importSource, selectedOrdersCount, skuCount]);
+  }, [variant, importSource, selectedPos, skuCount]);
 
   return (
     <Modal transparent={true} animationType="fade" visible={isVisible}>

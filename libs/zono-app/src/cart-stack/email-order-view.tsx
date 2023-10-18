@@ -4,7 +4,13 @@ import { CheckBox, EmptyStateView } from '../common';
 import React, { useMemo } from 'react';
 import Icon from 'react-native-easy-icon';
 import { PoDetailsPrimaryInfo } from './po-details-primary-info';
-import { PoFile } from '@zonofi/seller-rtk-store';
+import {
+  PoFile,
+  dispatch,
+  getSelectedPos,
+  updateSelectedPos,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { ImportSourceEnum, PoFileTemplateStatus } from '../types';
 import _ from 'lodash';
 import { SVGS } from '../assets';
@@ -14,27 +20,16 @@ import { FlashList } from '@shopify/flash-list';
 interface EmailOrderViewProps {
   onPressNavigation: (id: string) => void;
   cartData: PoFile[];
-  selectedPos: string[];
-  setSelectedPos: (val: string[]) => void;
-  refreshing: boolean;
-  setRefreshing: (state: boolean) => void;
 }
 
 export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
   cartData,
   onPressNavigation,
-  selectedPos,
-  setSelectedPos,
-  refreshing,
-  setRefreshing,
 }) => {
-  const onRefresh = React.useCallback(() => {
-    setRefreshing(true);
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 2000);
-  }, []);
-
+  const selectedPos = useAppSelector(getSelectedPos);
+  const setSelectedPos = (poId: string) => {
+    dispatch(updateSelectedPos(poId));
+  };
   const [currPage, setCurrPage] = React.useState(1);
   const [data, setData] = React.useState<PoFile[]>([]);
   const itemsPerPage = 20;
@@ -64,20 +59,10 @@ export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
     }
   }, [currPage, cartData]);
 
-  const onItemPress = (id: string) => {
-    const temp = selectedPos;
-    if (!temp.includes(id)) {
-      temp.push(id);
-      setSelectedPos([...temp]);
-    } else {
-      setSelectedPos(temp.filter((x) => x !== id));
-    }
-  };
-
   const renderItem = React.useCallback(
     ({ item }) => (
       <EmailOrderItemMemo
-        onItemPress={onItemPress}
+        onItemPress={setSelectedPos}
         onPressNavigation={onPressNavigation}
         item={item}
         selectedPos={selectedPos}
@@ -89,12 +74,9 @@ export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
   return (
     <FlashList
       data={data}
-      estimatedItemSize={100}
+      estimatedItemSize={150}
       ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
       contentContainerStyle={{ paddingHorizontal: 12 }}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
       ListEmptyComponent={() => (
         <EmptyStateView
           headerText={Strings.EMPTY_CART}
@@ -135,7 +117,7 @@ const EmailOrderItem: React.FC<EmailOrderItemProps> = ({
         globalStyles.pH12,
         globalStyles.borderRd8,
         { backgroundColor: colors['lightTheme'].secondary },
-        globalStyles.shadowEffect,
+        globalStyles.shadowLight,
       ]}
     >
       <CheckBox
