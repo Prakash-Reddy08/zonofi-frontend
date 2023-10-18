@@ -16,7 +16,7 @@ export function RolesLeftContent(props: RolesLeftContentProps) {
       <div>
         <RolesListLeftHeader />
       </div>
-      <div style={{ flexGrow: 2 }}>
+      <div>
         <RolesListLeftBody />
       </div>
     </div>

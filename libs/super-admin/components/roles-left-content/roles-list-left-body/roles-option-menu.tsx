@@ -1,11 +1,15 @@
 import React, { useContext } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { HoverablePopUp, ThemeContext } from '@zonofi/shared';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { HoverablePopUp, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Hoverable } from 'react-native-web-hover';
 
-type Props = {};
+type Props = {
+  setRolesOptionMenuOpen?: (param: boolean) => void;
+  rolesOptionMenuOpen: boolean;
+};
 
 const RolesOptionMenu = (props: Props) => {
+  const { setRolesOptionMenuOpen, rolesOptionMenuOpen } = props;
   const { theme } = useContext(ThemeContext);
 
   const getBackgroundColor = (hovered, theme) =>
@@ -45,29 +49,39 @@ const RolesOptionMenu = (props: Props) => {
   );
   return (
     <HoverablePopUp
-      icon={(highlight) => <>Test</>}
+      icon={(highlight) => (
+        <Image
+          resizeMode="contain"
+          source={{ uri: SHARED_SVGS.KebabMenuIcon }}
+          style={{
+            height: 24,
+            width: 24,
+          }}
+        />
+      )}
+      onClickEvent={() => {
+        setRolesOptionMenuOpen(true);
+      }}
+      onClose={() => setRolesOptionMenuOpen(false)}
       maxWidth={250}
-      //   onHoverContent={
-      //     <View
-      //       style={{
-      //         paddingHorizontal: 8,
-      //         paddingVertical: 2,
-      //       }}
-      //     >
-      //       <Text
-      //         style={[
-      //           theme.fontConfig.regular,
-      //           { color: theme.text.primary, fontSize: 14 },
-      //         ]}
-      //       >
-      //         Profile
-      //       </Text>
-      //     </View>
-      //   }
       onClickContent={
         <>
-          <Item icon={<></>} text={'Rename Role'} onPress={() => {}} />
-          <Item icon={<></>} text={'Delete Role'} onPress={() => {}} />
+          <Item
+            icon={<></>}
+            text={'Rename Role'}
+            onPress={() => {
+              if (rolesOptionMenuOpen) {
+                setRolesOptionMenuOpen(false);
+              }
+            }}
+          />
+          <Item
+            icon={<></>}
+            text={'Delete Role'}
+            onPress={() => {
+              if (rolesOptionMenuOpen) setRolesOptionMenuOpen(false);
+            }}
+          />
         </>
       }
     />

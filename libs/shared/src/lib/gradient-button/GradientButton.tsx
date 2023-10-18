@@ -1,0 +1,47 @@
+import React, { useContext } from 'react';
+import { View, Text } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { ThemeContext } from '../contexts/ThemeContext';
+
+type GradientButtonProps = {
+  text: string;
+};
+
+export const GradientButton: React.FC<GradientButtonProps> = ({ text }) => {
+  const { theme } = useContext(ThemeContext);
+  return (
+    <LinearGradient
+      colors={['#4481B4', '#22415A']}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 0.0, x: 1.0 }}
+      style={[
+        {
+          borderRadius: 6,
+          justifyContent: 'center',
+          alignItems: 'center',
+        },
+        { height: 36, width: 135 },
+      ]}
+    >
+      <View
+        style={{
+          borderRadius: 6,
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <Text
+          style={{
+            color: '#fff',
+            letterSpacing: 0,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+
+            fontSize: 14,
+          }}
+        >
+          {text}
+        </Text>
+      </View>
+    </LinearGradient>
+  );
+};

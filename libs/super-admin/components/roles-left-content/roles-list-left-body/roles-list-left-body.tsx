@@ -1,7 +1,8 @@
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import './styles.css';
 import RolesOptionMenu from './roles-option-menu';
+import { Image } from 'react-native';
 
 type Props = {};
 
@@ -10,8 +11,11 @@ const dummyData = ['Admin', 'Manager', 'Operator', 'User'];
 const RolesListLeftBody = (props: Props) => {
   const { theme } = useContext(ThemeContext);
   const [showAddNewRoleInput, setShowAddNewRoleInput] = useState(false);
+  const [selectedRoleItemIndex, setSelectedRoleItemIndex] = useState(-1);
+  const [rolesOptionsMenuOpen, setRolesOptionMenuOpen] = useState(false);
 
   const itemRender = (item, index) => {
+    const isSelected = selectedRoleItemIndex === index;
     return (
       <div
         key={index}
@@ -19,8 +23,10 @@ const RolesListLeftBody = (props: Props) => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          cursor: 'pointer',
         }}
-        className="roleListItem"
+        onClick={() => setSelectedRoleItemIndex(index)}
+        className={isSelected ? 'roleListItemSelected' : 'roleListItem'}
       >
         <span
           style={{
@@ -31,20 +37,21 @@ const RolesListLeftBody = (props: Props) => {
         >
           {item}
         </span>{' '}
-        <span
-          style={{
-            marginRight: '12px',
-            alignItems: 'center',
-            width: 32,
-            height: 32,
-            border: `1px solid #4481B480`,
-            borderRadius: 4,
-            display: 'flex',
-            justifyContent: 'center',
-          }}
-        >
-          <RolesOptionMenu />
-        </span>
+        {isSelected && (
+          <span
+            style={
+              rolesOptionsMenuOpen
+                ? { borderColor: 'rgba(68, 129, 180, 0.5)' }
+                : {}
+            }
+            className="optionsIconHoverStyle"
+          >
+            <RolesOptionMenu
+              rolesOptionMenuOpen={rolesOptionsMenuOpen}
+              setRolesOptionMenuOpen={setRolesOptionMenuOpen}
+            />
+          </span>
+        )}
       </div>
     );
   };
@@ -80,7 +87,7 @@ const RolesListLeftBody = (props: Props) => {
           flexDirection: 'row',
         }}
       >
-        <div>
+        <div style={{ display: 'flex', alignItems: 'center' }}>
           <input
             className="addNewRoleInput"
             style={{
@@ -91,9 +98,27 @@ const RolesListLeftBody = (props: Props) => {
             placeholder="Enter Role Name"
           />
         </div>
-        <div>
-          <span style={{ marginRight: 14 }}>1</span>
-          <span style={{ marginRight: 14 }}>2</span>
+        <div style={{ display: 'flex', flexDirection: 'row' }}>
+          <div style={{ marginRight: 14 }} className="iconHoverStyle">
+            <Image
+              resizeMode="contain"
+              source={{ uri: SHARED_SVGS.TickIcon }}
+              style={{
+                height: 24,
+                width: 24,
+              }}
+            />
+          </div>
+          <div style={{ marginRight: 14 }} className="iconHoverStyle">
+            <Image
+              resizeMode="contain"
+              source={{ uri: SHARED_SVGS.CrossIcon }}
+              style={{
+                height: 24,
+                width: 24,
+              }}
+            />
+          </div>
         </div>
       </div>
     );

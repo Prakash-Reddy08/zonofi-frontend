@@ -10,6 +10,7 @@ export interface HoverablePopUpProps {
   onClickEvent?: () => void;
   onClickContent?: JSX.Element;
   onHoverContent?: JSX.Element;
+  onClose?: () => void;
 }
 
 export const HoverablePopUp: React.FC<HoverablePopUpProps> = ({
@@ -18,6 +19,7 @@ export const HoverablePopUp: React.FC<HoverablePopUpProps> = ({
   onClickEvent,
   onClickContent,
   onHoverContent,
+  onClose,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -41,7 +43,10 @@ export const HoverablePopUp: React.FC<HoverablePopUpProps> = ({
       onOpen={(event) =>
         setAction({ event: event?.type || '', highlight: true })
       }
-      onClose={() => setAction({ event: '', highlight: false })}
+      onClose={() => {
+        onClose && onClose();
+        setAction({ event: '', highlight: false });
+      }}
       boxShadow={false}
       content={
         <View style={{ width: maxWidth }}>
