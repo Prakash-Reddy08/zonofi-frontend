@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { EmptyStateView, SearchView } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
@@ -7,6 +7,8 @@ import { SVGS } from '../assets';
 import {
   ProductVariants,
   RecentSearchTypes,
+  clearAppliedFilter,
+  dispatch,
   getSearchKey,
   getSortField,
   getTabsCurrentIndex,
@@ -17,6 +19,7 @@ import {
 import _ from 'lodash';
 import { usePagination } from '../helpers';
 import { FlashList } from '@shopify/flash-list';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface ProductsViewProps {
   navigation: any;
@@ -86,6 +89,14 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       () => {}
     );
   }, [fetchProductsResponse]);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
 
   if (searchView) {
     return (
