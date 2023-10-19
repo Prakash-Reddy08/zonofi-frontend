@@ -286,7 +286,6 @@ export const ReturnDetailsScreen: React.FC<
           ListInputItemOptions.returnType,
           ListInputItemOptions.returnLineStatus,
         ]}
-        hideSort={true}
       />
     </ScrollView>
   );

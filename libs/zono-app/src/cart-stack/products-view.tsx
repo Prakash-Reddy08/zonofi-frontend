@@ -10,11 +10,15 @@ import {
   clearAppliedFilter,
   dispatch,
   getSearchKey,
+  getSelectedPrincipalAccount,
   getSortField,
   getTabsCurrentIndex,
+  store,
   useAppSelector,
   useGetProductsList,
   useGetProductsListMutation,
+  useLazyFilterCollectionListQuery,
+  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePagination } from '../helpers';
@@ -34,17 +38,21 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
+    getCartList();
     setTimeout(() => {
       setRefreshing(false);
     }, 2000);
   }, []);
 
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
+  const [fetchCart] = useLazyListCartQuery();
+  const [collectionList] = useLazyFilterCollectionListQuery();
   const currentIndex = useAppSelector(getTabsCurrentIndex);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const searchKey = useAppSelector(getSearchKey);
   const sortField = useAppSelector(getSortField);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
   const { productsData } = useGetProductsList({
     fetchProducts,
@@ -55,6 +63,28 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     resetPageNo: resetPageNo,
     isFetch: currentIndex === 0,
   });
+
+  const getCartList = () => {
+    if (
+      !_.isNull(selectedPrincipal?.inviteId) &&
+      !_.isEmpty(selectedPrincipal?.inviteId)
+    ) {
+      fetchCart({
+        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        body: {
+          customerId: selectedPrincipal?.inviteId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
+  };
+
+  useEffect(() => {
+    collectionList({
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+    });
+  }, []);
 
   useEffect(() => {
     if (refreshing) {

@@ -419,7 +419,6 @@ export const TrackPODetailsScreen: React.FC<
           ListInputItemOptions.invoice,
           ListInputItemOptions.scheme,
         ]}
-        hideSort={true}
       />
     </View>
   );

@@ -440,7 +440,6 @@ export const OrderDetailsScreen: React.FC<
           ListInputItemOptions.invoice,
           ListInputItemOptions.scheme,
         ]}
-        hideSort={true}
       />
     </ScrollView>
   );

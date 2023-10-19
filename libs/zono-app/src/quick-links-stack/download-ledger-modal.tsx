@@ -1,11 +1,6 @@
 import React, { Ref, forwardRef } from 'react';
 import { BlurBackground } from '../common';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import { globalStyles } from '../styles';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DownloadLedgerView } from './download-ledger-view';
 
 interface DownloadLedgerModalProps {
@@ -18,33 +13,20 @@ export const DownloadLedgerModal = forwardRef(
   (props: DownloadLedgerModalProps, ref: Ref<BottomSheetModal>) => {
     const { dateRange } = props;
 
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
+    const snapPoints = React.useMemo(() => ['25%'], []);
 
     return (
       <BottomSheetModal
         ref={ref}
         index={0}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
+        snapPoints={snapPoints}
         handleIndicatorStyle={{ height: 0 }}
         backdropComponent={() => <BlurBackground />}
       >
-        <BottomSheetView
-          style={[globalStyles.flex1]}
-          onLayout={handleContentLayout}
-        >
-          <DownloadLedgerView
-            onClose={() => ref?.current?.close()}
-            dateRange={dateRange}
-          />
-        </BottomSheetView>
+        <DownloadLedgerView
+          onClose={() => ref?.current?.close()}
+          dateRange={dateRange}
+        />
       </BottomSheetModal>
     );
   }

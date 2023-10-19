@@ -43,6 +43,7 @@ const initialState: FiltersState = {
     },
     booleanInputItem: {},
     calendarInputItem: {},
+    sortField: { field: '', direction: SortDirection.ASCENDING },
   },
   recentSearches: {
     products: [],
@@ -169,10 +170,16 @@ export const filtersSlice = createSlice({
       };
     },
     updateAppliedFilters(state) {
-      state.appliedFilters = state.filters;
+      const { sortField, ...filters } = state.filters;
+      state.appliedFilters = filters;
+      state.sortField = sortField;
     },
     clearAppliedFilter(state) {
       state.appliedFilters = {};
+      state.sortField = {
+        field: '',
+        direction: SortDirection.ASCENDING,
+      };
       if (state?.filters?.searchInputItem) {
         state.filters.searchInputItem.searchTerm = '';
         state.filters.searchInputItem.listInputItem = {};
@@ -281,7 +288,7 @@ export const filtersSlice = createSlice({
       };
     },
     updateSortField(state, action: PayloadAction<SortField>) {
-      state.sortField = action.payload;
+      state.filters.sortField = action.payload;
     },
   },
   extraReducers: (builder) => {

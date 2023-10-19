@@ -12,11 +12,14 @@ import {
   dispatch,
   getAppliedFilters,
   getSearchKey,
+  getSelectedPrincipalAccount,
   getSortField,
   getTabsCurrentIndex,
+  store,
   useAppSelector,
   useGetAllSchemesMutation,
   useGetSchemesList,
+  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePagination } from '../helpers';
@@ -35,19 +38,23 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
+    getCartList();
     setTimeout(() => {
       setRefreshing(false);
     }, 2000);
   }, []);
 
   const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
-
+  const [fetchCart] = useLazyListCartQuery();
   const [schemesList, setSchemesList] = useState<Scheme[]>([]);
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const sortField = useAppSelector(getSortField);
   const currentIndex = useAppSelector(getTabsCurrentIndex);
+  const selectedPrincipalAccount = getSelectedPrincipalAccount(
+    store.getState()
+  );
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
@@ -60,6 +67,22 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     resetPageNo: resetPageNo,
     isFetch: currentIndex === 1,
   });
+
+  const getCartList = () => {
+    if (
+      !_.isNull(selectedPrincipalAccount?.inviteId) &&
+      !_.isEmpty(selectedPrincipalAccount?.inviteId)
+    ) {
+      fetchCart({
+        workspaceId: selectedPrincipalAccount?.principalWorkspaceId,
+        body: {
+          customerId: selectedPrincipalAccount?.inviteId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
+  };
 
   useEffect(() => {
     if (refreshing) {
