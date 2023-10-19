@@ -118,40 +118,41 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
         currentStock: '-' /* {`${item?.mobile.slice(3)}`} */,
         moq: item.minOrderQty,
         divisions: (
-          <CustomPopUp
-            icon={
-              <p
-                style={{
-                  fontSize: 14,
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  padding: 0,
-                  margin: 0,
-                  marginBottom: 3,
-                  cursor: 'pointer',
-                }}
-              >
-                {`+ ${divisions.length}`}
-              </p>
-            }
-            event="hover"
-            content={
-              <div
-                style={{
-                  flexDirection: 'row',
-                  display: 'flex',
-                }}
-              >
-                {divisions.map((item, index) => {
-                  return getTag(
-                    item,
-                    item === 'New' ? SVGS.New : SVGS.Folder,
-                    index
-                  );
-                })}
-              </div>
-            }
-          />
+          <></>
+          // <CustomPopUp
+          //   icon={
+          //     <p
+          //       style={{
+          //         fontSize: 14,
+          //         color: theme.text.primary,
+          //         fontFamily: theme.fontConfig.regular.fontFamily,
+          //         padding: 0,
+          //         margin: 0,
+          //         marginBottom: 3,
+          //         cursor: 'pointer',
+          //       }}
+          //     >
+          //       {`+ ${divisions.length}`}
+          //     </p>
+          //   }
+          //   event="hover"
+          //   content={
+          //     <div
+          //       style={{
+          //         flexDirection: 'row',
+          //         display: 'flex',
+          //       }}
+          //     >
+          //       {divisions.map((item, index) => {
+          //         return getTag(
+          //           item,
+          //           item === 'New' ? SVGS.New : SVGS.Folder,
+          //           index
+          //         );
+          //       })}
+          //     </div>
+          //   }
+          // />
         ),
       };
     });
