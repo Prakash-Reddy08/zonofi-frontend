@@ -449,7 +449,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               // setItemList([...itemList, { id: item?.id, [key]: v }]); // uncomment this line for multi cfa/division selection
               setItemList([{ id: item?.id, [key]: v }]); // comment for multi selection
             }
-            // can uncomment code for multi cfa/division selection
+            // uncomment the below code for multi cfa/division selection
             // setSelectedItems(
             //   [...selectedItems, item.id].filter(
             //     (each, index, array) => array.indexOf(each) === index
