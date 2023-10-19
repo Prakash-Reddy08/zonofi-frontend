@@ -312,7 +312,7 @@ export type OrderDetailsColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
-  export type UploadOrderDetailsColumnKey =
+export type UploadOrderDetailsColumnKey =
   | 'sequence'
   | 'skuCode'
   | 'productTitle'
@@ -395,7 +395,7 @@ export type ProductsMappingColumnKey =
   | 'packSize'
   | 'status';
 
-export type ProductsCfaColumnKey = 'cfa' | 'currentStock';
+export type ProductsCfaColumnKey = 'cfa' | 'currentStock' | 'divisions' | 'moq';
 
 export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
 
@@ -541,7 +541,7 @@ export type TableKey =
   | 'invoiceDetails'
   | 'principalProductsCfa'
   | 'principalSchemesCfa';
-  
+
 export type BankAccountColumnKey =
   | 'bankName'
   | 'accountNumber'

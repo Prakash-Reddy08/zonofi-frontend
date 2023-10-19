@@ -4,17 +4,22 @@ import {
   getConfigByTableKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { UseTableConfigSelector, useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   colors,
+  CustomPopUp,
   LoadingSpinner,
   ReactTable,
+  Tag,
   ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
 import {
@@ -27,6 +32,8 @@ export interface ProductCfaListProps {
   isLoading: boolean;
   type: string;
 }
+
+const divisions = ['SENORA', 'Cross Div Pharma', 'MILMET'];
 
 export const ProductCfaList: React.FC<ProductCfaListProps> = ({
   data,
@@ -57,8 +64,7 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
     setCfaDetails(data);
   }, [data]);
 
-  const columnConfig =  UseTableConfigSelector('ProductsCfa');
-
+  const columnConfig = UseTableConfigSelector('ProductsCfa');
 
   const columnsSet = useReactTableCell(
     columnConfig,
@@ -68,8 +74,36 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
     SVGS.SortIcon
   );
 
+  const getTag = (text: string, image: string, index: number) => {
+    return (
+      <Tag
+        key={index}
+        variant="small"
+        style={{
+          text: theme.text.primary,
+          borderColor: theme.disabledButton.background,
+          backgroundColor: theme.primary,
+          borderRadius: 4,
+        }}
+        label={text}
+        iconLeft={
+          <Image
+            source={{ uri: image }}
+            style={{
+              alignSelf: 'center',
+              height: 10,
+              width: 10,
+              padding: 3,
+            }}
+          />
+        }
+      />
+    );
+  };
+
   const getRowCellDataMap = (List: Cfa[]) => {
-    return List.map((item) => {
+    console.log(List, 'cfa data in product details drawer');
+    return List.map((item, i) => {
       return {
         cfa: [
           item?.supplierName,
@@ -82,6 +116,43 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
           </Text>,
         ],
         currentStock: '-' /* {`${item?.mobile.slice(3)}`} */,
+        moq: item.minOrderQty,
+        divisions: (
+          <CustomPopUp
+            icon={
+              <p
+                style={{
+                  fontSize: 14,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  padding: 0,
+                  margin: 0,
+                  marginBottom: 3,
+                  cursor: 'pointer',
+                }}
+              >
+                {`+ ${divisions.length}`}
+              </p>
+            }
+            event="hover"
+            content={
+              <div
+                style={{
+                  flexDirection: 'row',
+                  display: 'flex',
+                }}
+              >
+                {divisions.map((item, index) => {
+                  return getTag(
+                    item,
+                    item === 'New' ? SVGS.New : SVGS.Folder,
+                    index
+                  );
+                })}
+              </div>
+            }
+          />
+        ),
       };
     });
   };

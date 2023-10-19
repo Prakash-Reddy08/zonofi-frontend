@@ -15,15 +15,15 @@ export interface Products {
 }
 
 export interface CfaSummary {
-  cfaCode: string
-  cfaId: string
-  supplierName: string
+  cfaCode: string;
+  cfaId: string;
+  supplierName: string;
 }
 
 export interface ProductDivisionSummary {
-  divisionCode: string
-  divisionId: string
-  name: string
+  divisionCode: string;
+  divisionId: string;
+  name: string;
 }
 
 export interface Facets {
@@ -445,6 +445,7 @@ export interface Cfa {
   state: CfaState;
   email: string;
   cfaCode?: string;
+  minOrderQty: number;
 }
 
 export interface CfaState {
