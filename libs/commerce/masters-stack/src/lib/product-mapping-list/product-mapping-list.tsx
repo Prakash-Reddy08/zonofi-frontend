@@ -729,7 +729,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         return {
           color: theme.status.success,
           fontFamily: theme.fontConfig.medium.fontFamily,
-          fontSize: 13,
+          fontSize: 10,
         };
       } else {
         return {
@@ -759,7 +759,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             <Icon
               type="antdesign"
               name="checkcircle"
-              size={14}
+              size={12}
               style={styles.mappedIcon}
             />
           </View>
