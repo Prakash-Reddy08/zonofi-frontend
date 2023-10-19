@@ -1,4 +1,10 @@
-import { ThemeContext, colors } from '@zonofi/shared';
+import {
+  CustomPopUp,
+  InputField,
+  SelectDropDown,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   View,
@@ -8,13 +14,11 @@ import {
   TouchableOpacity,
   Image,
   Alert,
-  ScrollView,
 } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-import { Button, useTheme } from 'react-native-paper';
-import Popup from 'reactjs-popup';
+import { useTheme } from 'react-native-paper';
 import _ from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
@@ -25,14 +29,18 @@ import {
   getWorkspaceId,
   useAppSelector,
   getWorkspace,
-  getUserData,
 } from '@zonofi/seller-rtk-store';
-
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { FloatingTextInput } from '@zonofi/seller-components';
-import { ToastObj, getTag } from 'libs/seller/components/src/lib/TeamInvites/TeamInviteList';
-import SelectDropDown from 'libs/seller/components/src/lib/Settings/selectDropDown';
+import { ToastObj } from './supportUsersList';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import dayjs from 'dayjs';
+import MuiModal from '@mui/material/Modal';
+import { DateValidationError } from '@mui/x-date-pickers/models';
+import moment from 'moment';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
   userCount: number;
@@ -40,12 +48,12 @@ interface TeamInvitesHeaderProps {
   handleSearchInput: () => void;
   searchInput: string;
 }
-interface TeamDetails {
+interface CreateSupportUser {
   fullName: string;
   mobileNumber: string;
   emailAdress: string;
   roles: string[];
-  type: string;
+  customer: string;
   employeeCode: string;
 }
 
@@ -58,22 +66,20 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const theme2 = useTheme() as any;
-  const [openModal, setOpenModal] = useState(false);
+  const [openModal, setOpenModal] = useState(true);
   const [saveActive, setSaveActive] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspace = useAppSelector(getWorkspace);
-  const userRole = workspace?.role;
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
-  
-  const [teamDetails, setTeamDetails] = useState<TeamDetails>({
+
+  const [teamDetails, setTeamDetails] = useState<CreateSupportUser>({
     fullName: '',
     mobileNumber: '',
     emailAdress: '',
     roles: ['Member'],
-    type: workspace?.isSeller ? '' : 'Member (Default)',
+    customer: '',
     employeeCode: '',
   });
   const [toast, setToast] = useState(false);
@@ -85,7 +91,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [divisionsDropDownShown, setDivisionsDropDownShown] = useState(false);
   const [CFADropDownShown, setCFADropDownShown] = useState(false);
   const [roleDropDownShown, setRoleDropDownShown] = useState(false);
-  const [typeDropDownShown, setTypeDropDownShown] = useState(false);
+  const [customerDropDown, setCustomerDropDown] = useState(false);
   const [selectedDivision, setSelectedDivision] = useState('');
   const [selectedCFA, setSelectedCFA] = useState('');
   const [divisionsList, setDivisionsList] = useState<string[]>([]);
@@ -111,7 +117,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [selectedCFAS, setSelectedCFAS] = useState<string[]>([]);
 
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
-  
 
   useEffect(() => {
     if (rolesResponse?.data?.roles) {
@@ -169,16 +174,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     }
   };
 
-  const validateCFA = () => {
-    const isCfa = teamDetails?.type === 'CFA' ? selectedCFAS?.length > 0 : true;
-    return isCfa;
-  };
-  const validateDivision = () => {
-    const isDivision =
-      teamDetails?.type === 'Sales' ? selectedDivision?.length > 0 : true;
-    return isDivision;
-  };
-
   useEffect(() => {
     if (
       teamDetails?.fullName?.length > 2 &&
@@ -186,9 +181,9 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
       handleEmailValidation() &&
       teamDetails?.employeeCode?.length > 3 &&
       !_.isEmpty(teamDetails?.roles) &&
-      !_.isEmpty(teamDetails?.type) &&
-      validateCFA() &&
-      validateDivision()
+      !_.isEmpty(teamDetails?.customer)
+      // validateCFA() &&
+      // validateDivision()
     ) {
       setSaveActive(true);
     } else {
@@ -199,7 +194,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   useEffect(() => {
     if (
       !roleDropDownShown &&
-      !typeDropDownShown &&
+      !customerDropDown &&
       !divisionsDropDownShown &&
       !CFADropDownShown
     ) {
@@ -207,45 +202,33 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     }
   }, [
     roleDropDownShown,
-    typeDropDownShown,
+    customerDropDown,
     divisionsDropDownShown,
     CFADropDownShown,
   ]);
 
   const saveChanges = () => {
-    if (saveActive) {
-      updateTeamMember({
-        workspaceId,
-        email: teamDetails?.emailAdress,
-        phone: `091${teamDetails?.mobileNumber}`,
-        userType:
-          teamDetails?.type === 'Member (Default)'
-            ? 'Member'
-            : teamDetails?.type,
-        roleIds: roles,
-        divisionIds: teamDetails?.type === 'Sales' ? selectedDivisions : [],
-        CFAIds: teamDetails?.type === 'CFA' ? selectedCFAS : [],
-        teamMemberDetails: {
-          employeeName: teamDetails?.fullName,
-          employeeCode: teamDetails?.employeeCode,
-        },
-      });
-    }
+    // if (saveActive) {
+    //   updateTeamMember({
+    //     workspaceId,
+    //     email: teamDetails?.emailAdress,
+    //     phone: `091${teamDetails?.mobileNumber}`,
+    //     userType:
+    //       teamDetails?.type === 'Member (Default)'
+    //         ? 'Member'
+    //         : teamDetails?.type,
+    //     roleIds: roles,
+    //     divisionIds: teamDetails?.type === 'Sales' ? selectedDivisions : [],
+    //     CFAIds: teamDetails?.type === 'CFA' ? selectedCFAS : [],
+    //     teamMemberDetails: {
+    //       employeeName: teamDetails?.fullName,
+    //       employeeCode: teamDetails?.employeeCode,
+    //     },
+    //   });
+    // }
   };
   const handleCopy = async (text: string) => {
     Clipboard.setString(text);
-  };
-
-  const onDelete = (
-    id: string,
-    itemList,
-    setItemList,
-    selectedItems,
-    setSelectedItems
-  ) => {
-    const itemsList = itemList.filter((x) => x?.id !== id);
-    setItemList(itemsList);
-    setSelectedItems(selectedItems?.filter((x) => x !== id));
   };
 
   React.useEffect(() => {
@@ -319,150 +302,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     );
   };
 
-  const renderCFADivisionSelector = (
-    title,
-    itemList,
-    setItemList,
-    dropDownList_,
-    setDropDownList,
-    key,
-    truncate,
-    type,
-    searchInput,
-    setSearchInput,
-    selectedItem,
-    setSelectedItem,
-    dropDownShown,
-    setDropDownShown,
-    selectedItems,
-    setSelectedItems
-  ) => {
-    const setDropDown = (clear, list) => {
-      const dropDownList =
-        type === 'Division'
-          ? searchInput.length > 0 && !clear
-            ? divisionsResponse?.data?.divisions
-                ?.filter((x) =>
-                  x.name?.toLowerCase().includes(searchInput.toLowerCase())
-                )
-                .map((y) => y?.name)
-            : divisionsResponse?.data?.divisions?.map((y) => y.name)
-          : searchInput.length > 0 && !clear
-          ? CFAResponse?.data?.cfas
-              ?.filter((x) =>
-                x.supplierName
-                  ?.toLowerCase()
-                  .includes(searchInput.toLowerCase())
-              )
-              .map((y) => y?.supplierName)
-          : CFAResponse?.data?.cfas?.map((y) => y.supplierName);
-      const names = clear
-        ? list?.map((x) => x[key])
-        : itemList?.map((x) => x[key]);
-
-      setDropDownList(
-        dropDownList?.map((y) => y).filter((y) => !names.includes(y))
-      );
-    };
-
-    return (
-      <View style={[styles.border, { borderColor: '#29346280' }]}>
-        <Text
-          style={{
-            fontSize: 14,
-            color: theme.text.primary,
-            marginTop: -12,
-            position: 'absolute',
-            backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
-            top: 0,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            paddingHorizontal: 2,
-          }}
-        >
-          {`${title}*`}
-        </Text>
-        <ScrollView
-          showsHorizontalScrollIndicator={true}
-          keyboardShouldPersistTaps="always"
-          contentContainerStyle={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            height: 'auto',
-            maxHeight: 50,
-            width: 414,
-          }}
-          scrollEnabled={true}
-        >
-          {itemList.map((item) =>
-            getTag(item[key], truncate, theme?.enableEdit, true, () =>
-              onDelete(
-                item?.id,
-                itemList,
-                setItemList,
-                selectedItems,
-                setSelectedItems
-              )
-            )
-          )}
-        </ScrollView>
-        <SelectDropDown
-          data={dropDownList_ ?? []}
-          title={''}
-          containerStyles={[
-            styles.selectContainerStyle,
-            {
-              borderColor: 'transparent',
-              width: 414,
-              marginLeft: -14,
-              marginBottom: -26,
-            },
-          ]}
-          disabled={false}
-          isSearchDropdown={true}
-          dropDownContainerStyles={[
-            styles.dropDownContainerStyles,
-            { width: 414, height: 148 },
-          ]}
-          showDropdown={dropDownShown}
-          multiOption
-          setShowDropdown={setDropDownShown}
-          selectedValue={searchInput?.length > 0 ? searchInput : ''}
-          searchText={(x: string) => {
-            setSearchInput(x);
-            setSelectedItem(x);
-            setDropDown(false, []);
-          }}
-          labelStyles={{
-            marginTop: -46,
-            zIndex: 2,
-            top: 0,
-            position: 'absolute',
-          }}
-          changeSelected={(v: string) => {
-            setSelectedItem(v);
-            const item =
-              type === 'Division'
-                ? divisionsResponse?.data?.divisions?.find((x) => x.name === v)
-                : CFAResponse?.data?.cfas?.find((x) => x.supplierName === v);
-            const isValueIncludes = itemList.some((x) => x[key] === v);
-            if (!isValueIncludes) {
-              setItemList([...itemList, { id: item?.id, [key]: v }]);
-            }
-            setSelectedItems(
-              [...selectedItems, item.id].filter(
-                (each, index, array) => array.indexOf(each) === index
-              )
-            );
-            const list = [...itemList, { id: item?.id, [key]: v }];
-            setSearchInput('');
-            setDropDown(true, list);
-          }}
-          onOpen={() => setPopupActive(false)}
-        />
-      </View>
-    );
-  };
-
   const inviteSuccessPopup = () => {
     return (
       <View
@@ -516,31 +355,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     );
   };
 
-  const renderButton = (text: string, height: number, width: number) => {
-    const gradientColor = saveActive
-      ? ['#4481B4', '#22415A']
-      : ['#999', '#999'];
-    return (
-      <LinearGradient
-        colors={gradientColor}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 0.0, x: 1.0 }}
-        style={[styles.linearGradient, { height, width, marginTop: -10 }]}
-      >
-        <Button
-          uppercase={false}
-          style={[styles.button, { height, width, zIndex: 420000 }]}
-          disabled={false}
-          onPress={() => {
-            saveChanges();
-          }}
-        >
-          <Text style={{ color: '#fff', letterSpacing: 0 }}>{text}</Text>
-        </Button>
-      </LinearGradient>
-    );
-  };
-  const renderTeamInvitesPopup = () => {
+  const renderCreateUser = () => {
     return (
       <View
         style={[
@@ -548,336 +363,177 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           {
             backgroundColor: theme?.menu?.background,
             borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-            height:
-              teamDetails?.type === 'CFA' || teamDetails?.type === 'Sales'
-                ? 583
-                : 473,
           },
         ]}
       >
-        <View>
-          <Text
-            style={[
-              {
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-              },
-            ]}
-          >
-            Add Team Member
-          </Text>
-          <Text
-            style={{
-              color: theme.enableEdit ? theme.text.primary : '#808285',
-              fontSize: 12,
-              marginTop: 2,
+        <Text
+          style={{
+            marginBottom: 5,
+            fontSize: 18,
+            ...theme.fontConfig.bold,
+          }}
+        >
+          Create Support User
+        </Text>
+        <Text
+          style={{
+            marginBottom: 12,
+            fontSize: 13,
+            color: colors.manatee.color,
+            ...theme.fontConfig.regular,
+          }}
+        >
+          Get started by entering the support user details you want to create
+        </Text>
+        <View style={{ flexDirection: 'row' }}>
+          <InputField
+            label={'Full Name*'}
+            containerStyle={{
+              flex: 1,
+              marginRight: 10,
             }}
-          >
-            Get started by entering the team details you want to create.
-          </Text>
-          <View
-            style={[
-              styles.flexRow,
-              { marginBottom: phoneError?.length > 0 ? 8 : 0, marginTop: 8 },
-            ]}
-          >
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                {
-                  borderColor: theme.input.border,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  marginRight: 18,
-                },
-              ]}
-              placeholderTextstyle={[
-                styles.placeholderTextstyle,
-                {
-                  color: theme.input.placeHolder,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                { color: theme.text.primary },
-              ]}
-              // placeHolderText="Enter Full Name"
-              title="Full Name*"
-              value={teamDetails?.fullName ?? ''}
-              onChangeText={(v) =>
-                setTeamDetails({ ...teamDetails, fullName: v })
-              }
-              titleActiveSize={14}
-              titleInActiveSize={18}
-            />
-            <View
-              style={[
-                styles.flexColumn,
-                {
-                  height: 'auto',
-                  marginBottom: phoneError?.length > 0 ? -10 : 0,
-                },
-              ]}
-            >
-              <FloatingTextInput
-                containerStyle={[
-                  styles.inputContainerStyle,
-                  {
-                    borderColor: theme.input.border,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
-                placeholderTextstyle={[
-                  styles.placeholderTextstyle,
-                  {
-                    color: theme.input.placeHolder,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
-                titleActiveColor="#9295a5"
-                titleInactiveColor="#9295a5"
-                textInputStyles={[
-                  styles.textInputStyle,
-                  { color: theme.text.primary },
-                ]}
-                // placeHolderText="Enter Mobile Number"
-                isMobileNumber
-                title="Mobile Number*"
-                disabled={false}
-                countryCode={'+91 '}
-                editable={true}
-                keyboardType="numeric"
-                value={teamDetails?.mobileNumber ?? ''}
-                onChangeText={(v) => {
-                  setPhoneError('');
-                  const phone = v.match(/\d+/g) || [];
-                  let number = phone[0] || '';
-                  if (number.length >= 10) {
-                    number = number.substring(0, 10);
-                  }
-                  setTeamDetails({ ...teamDetails, mobileNumber: number });
-                }}
-                titleActiveSize={14}
-                titleInActiveSize={18}
-              />
-              <Text
-                style={[
-                  styles.errorMessage,
-                  {
-                    color: colors.redLinearGradient.firstColor,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    marginTop: -5,
-                  },
-                ]}
-              >
-                {phoneError}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.flexColumn}>
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                {
-                  borderColor: theme.input.border,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  width: 414,
-                },
-              ]}
-              placeholderTextstyle={[
-                styles.placeholderTextstyle,
-                {
-                  color: theme.input.placeHolder,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                theme2.fonts.regular,
-                styles.textInputStyle,
-                { color: theme.text.primary },
-              ]}
-              // placeHolderText="Enter Email Address"
-              title="Email Address*"
-              setErrorMessage={setEmailError}
-              isEmail
-              value={teamDetails?.emailAdress ?? ''}
-              onChangeText={(v) => {
-                setEmailError('');
-                setTeamDetails({ ...teamDetails, emailAdress: v });
-              }}
-              titleActiveSize={14}
-              titleInActiveSize={18}
-            />
-            <Text
-              style={[
-                styles.errorMessage,
-                {
-                  color: colors.redLinearGradient.firstColor,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  marginTop: -5,
-                },
-              ]}
-            >
-              {emailError}
-            </Text>
-          </View>
-
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              {
-                borderColor: theme.input.border,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-            placeholderTextstyle={[
-              styles.placeholderTextstyle,
-              {
-                color: theme.input.placeHolder,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              theme2.fonts.regular,
-              styles.textInputStyle,
-              { color: theme.text.primary },
-            ]}
-            // placeHolderText="Enter Email Address"
-            title="Employee Code*"
-            value={teamDetails?.employeeCode ?? ''}
-            onChangeText={(v) =>
-              setTeamDetails({ ...teamDetails, employeeCode: v })
-            }
-            titleActiveSize={14}
-            titleInActiveSize={18}
-          />
-
-          <Text
-            style={[
-              {
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                marginTop: 16,
-              },
-            ]}
-          >
-            Access
-          </Text>
-          <Text
-            style={{
+            textStyle={{
               fontSize: 14,
-              color: theme.text.primary,
-              width: 40,
-              backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              paddingHorizontal: 2,
-              marginBottom: -20,
-              marginLeft: 12,
-              zIndex: 42000,
+            }}
+            inputHeight={50}
+          />
+          <InputField
+            label={'Mobile Number*'}
+            containerStyle={{
+              flex: 1,
+            }}
+            textStyle={{
+              fontSize: 14,
+            }}
+            inputHeight={50}
+          />
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+          <InputField
+            label={'Email Address*'}
+            containerStyle={{
+              flex: 1,
+              marginRight: 10,
+            }}
+            textStyle={{
+              fontSize: 14,
+            }}
+            inputHeight={50}
+          />
+          <SelectDropDown
+            title={'Customer*'}
+            containerStyle={{
+              flex: 1,
+              paddingVertical: 6,
+            }}
+            textStyle={{
+              borderRadius: 6,
+              fontSize: 14,
+            }}
+            optionList={[]}
+            arrowSize={12}
+            inputHeight={50}
+          />
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+          <SelectDropDown
+            title={'Role*'}
+            containerStyle={{
+              flex: 1,
+              marginRight: 10,
+              paddingVertical: 6,
+            }}
+            textStyle={{
+              borderRadius: 6,
+              fontSize: 14,
+            }}
+            optionList={[]}
+            arrowSize={12}
+            inputHeight={50}
+          />
+          <SelectDropDown
+            title={'Type*'}
+            containerStyle={{
+              flex: 1,
+              paddingVertical: 6,
+            }}
+            textStyle={{
+              borderRadius: 6,
+              fontSize: 14,
+            }}
+            optionList={[]}
+            arrowSize={12}
+            inputHeight={50}
+          />
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+          <SelectDropDown
+            title={'CFA Location*'}
+            containerStyle={{
+              flex: 1,
+              marginRight: 10,
+              paddingVertical: 6,
+            }}
+            textStyle={{
+              borderRadius: 6,
+              fontSize: 14,
+            }}
+            optionList={[]}
+            arrowSize={12}
+            inputHeight={50}
+          />
+          <View
+            style={{
+              flex: 1,
+              paddingVertical: 6,
             }}
           >
-            Role*
-          </Text>
-          <View style={styles.flexRow}>
-            <SelectDropDown
-              data={userRoleOptions}
-              title=""
-              containerStyles={[
-                styles.selectContainerStyle,
-                { marginTop: 20, marginRight: 18 },
-              ]}
-              isEditTM
-              disabled={false}
-              dropDownContainerStyles={[styles.dropDownContainerStyles]}
-              showDropdown={roleDropDownShown}
-              setShowDropdown={setRoleDropDownShown}
-              optionList={teamDetails?.roles}
-              multiSelect={true}
-              iconStyles={{ marginLeft: -10 }}
-              multiOption
-              changeSelectedOptions={(v) => {
-                const list = rolesResponse?.data?.roles
-                  ?.filter((x) => v.includes(x?.title))
-                  .map((y) => y.id);
-                setRoles(list);
-                setTeamDetails({ ...teamDetails, roles: v });
-              }}
-              onOpen={() => setPopupActive(false)}
-            />
-            <SelectDropDown
-              data={workspace?.isSeller ? userTypeOptions : userTypesOpt}
-              title="Type*"
-              containerStyles={[styles.selectContainerStyle, { marginTop: 20 }]}
-              disabled={false}
-              dropDownContainerStyles={[styles.dropDownContainerStyles]}
-              showDropdown={typeDropDownShown}
-              setShowDropdown={setTypeDropDownShown}
-              selectedValue={teamDetails?.type}
-              iconStyles={{ marginLeft: -10 }}
-              changeSelected={(v) => {
-                setTeamDetails({ ...teamDetails, type: v });
-              }}
-              onOpen={() => setPopupActive(false)}
-            />
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
+                disableFuture
+                label={'Expiry Date'}
+                value={null ? dayjs(null) : null}
+                maxDate={dayjs(new Date())}
+                // onError={(newError) => setError(newError)}
+                // slotProps={{
+                //   textField: {
+                //     helperText: errorMessage,
+                //   },
+                // }}
+                onChange={(newValue) => {
+                  // setLRDetails((prevState) => {
+                  //   return {
+                  //     ...prevState,
+                  //     [type]: newValue,
+                  //   };
+                  // });
+                }}
+                format="DD/MM/YYYY"
+                sx={{
+                  width: '100%',
+                  '& .MuiInputLabel-root.Mui-focused': {
+                    color: colors.indigo.opacity50,
+                  }, //styles the label
+                  '& .MuiOutlinedInput-root': {
+                    '&:hover > fieldset': {
+                      borderColor: colors.indigo.opacity50,
+                    },
+                    borderRadius: '8px',
+                    borderWidth: '1px',
+                    fontSize: 14,
+                  },
+                }}
+              />
+            </LocalizationProvider>
           </View>
-          {teamDetails?.type === 'Sales' &&
-            renderCFADivisionSelector(
-              'Select division name',
-              divisions,
-              setDivisions,
-              divisionsList,
-              setDivisionsList,
-              'name',
-              12,
-              'Division',
-              divisionSearchInput,
-              setDivisionSearchInput,
-              selectedDivision,
-              setSelectedDivision,
-              divisionsDropDownShown,
-              setDivisionsDropDownShown,
-              selectedDivisions,
-              setSelectedDivisions
-            )}
-
-          {teamDetails?.type === 'CFA' &&
-            renderCFADivisionSelector(
-              'Select CFA Location',
-              CFA,
-              SetCFA,
-              CFAList,
-              setCFAList,
-              'supplierName',
-              18,
-              'CFA',
-              CFASearchInput,
-              setCFASearchInput,
-              selectedCFA,
-              setSelectedCFA,
-              CFADropDownShown,
-              setCFADropDownShown,
-              selectedCFAS,
-              setSelectedCFAS
-            )}
         </View>
-        <TouchableOpacity style={{ height: 44, width: 414 }}>
-          {renderButton('Create', 44, 414)}
-        </TouchableOpacity>
       </View>
     );
   };
 
   return (
     <View style={styles.container}>
-      <View style={[styles.flexColumn, { marginTop: 15}]}>
+      <View style={[styles.flexColumn]}>
         <Text
           style={[
             styles.text,
@@ -897,12 +553,18 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             {
               color: theme.enableEdit ? theme.text.primary : '#808285',
               fontFamily: theme.fontConfig.bold.fontFamily,
-              paddingVertical: 10
+              paddingTop: 8,
+              paddingBottom: 10,
             },
           ]}
         >{`${userCount} Users`}</Text>
       </View>
-      <View style={styles.flexRow}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'stretch',
+        }}
+      >
         <View style={[styles.searchContainer]}>
           <Icon
             type={'feather'}
@@ -913,7 +575,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           />
           <TextInput
             style={{
-              width: '90%',
               fontSize: 14,
               color: theme.text.primary,
               ...theme.fontConfig.semiBold,
@@ -944,51 +605,30 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           )}
         </View>
         {isUserAllowedToUpdateTeamMember && (
-          <TouchableOpacity>
-            <Popup
-              ref={popupRef}
-              trigger={
-                <View style={{ marginRight: 30 }}>
-                  <LinearGradient
-                    colors={['#4481B4', '#22415A']}
-                    start={{ y: 0.0, x: 0.0 }}
-                    end={{ y: 0.0, x: 1.0 }}
-                    style={[styles.linearGradient, { height: 36, width: 135 }]}
-                  >
-                    <View style={[styles.button2]}>
-                      <Text style={{ color: '#fff', letterSpacing: 0 }}>
-                        + Create User
-                      </Text>
-                    </View>
-                  </LinearGradient>
-                </View>
-              }
-              open={openModal}
-              onOpen={() => setOpenModal(true)}
-              on={['click']}
-              onClose={() => {
-                setOpenModal(false);
-                setEmailError('');
-                setPhoneError('');
-                if (isCreated) {
-                  setIsCreated(false);
-                  setTeamDetails({
-                    fullName: '',
-                    mobileNumber: '',
-                    emailAdress: '',
-                    roles: ['Member'],
-                    type: '',
-                    employeeCode: '',
-                  });
-                }
-              }}
-              closeOnDocumentClick={popupActive}
-              position={['bottom right', 'bottom left', 'top center']}
-              contentStyle={{ zIndex: 420000 }}
-            >
-              {/* {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()} */}
-            </Popup>
-          </TouchableOpacity>
+          <CustomPopUp
+            icon={
+              <LinearGradient
+                colors={['#4481B4', '#22415A']}
+                start={{ y: 0.0, x: 0.0 }}
+                end={{ y: 0.0, x: 1.0 }}
+                style={[
+                  styles.linearGradient,
+                  styles.button2,
+                  { height: 36, width: 135 },
+                ]}
+              >
+                <Text style={{ color: '#fff', letterSpacing: 0 }}>
+                  + Create User
+                </Text>
+              </LinearGradient>
+            }
+            open={openModal}
+            onOpen={() => setOpenModal(true)}
+            onClose={() => setOpenModal(false)}
+            position={['bottom right', 'bottom left', 'top center']}
+            event={'click'}
+            content={isCreated ? inviteSuccessPopup() : renderCreateUser()}
+          />
         )}
       </View>
       <Toast
@@ -1006,9 +646,8 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flexDirection: 'row',
-    marginHorizontal: 5,
   },
   flexColumn: {
     flexDirection: 'column',
@@ -1029,11 +668,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: 6,
     paddingHorizontal: 10,
-    justifyContent: 'space-between',
     alignItems: 'center',
-    width: 284,
-    height: 36,
-    marginRight: 20,
+    marginRight: 10,
   },
   linearGradient: {
     borderRadius: 6,
@@ -1047,10 +683,9 @@ const styles = StyleSheet.create({
   },
   button2: {
     borderRadius: 6,
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: 36,
-    width: 135,
+    cursor: 'pointer',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   modalContainer: {
     elevation: 3, // Android elevation
@@ -1063,31 +698,23 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     borderWidth: 1,
     borderStyle: 'solid',
-    height: 583,
-    width: 460,
     borderRadius: 8,
-    flexDirection: 'column',
-    justifyContent: 'space-between',
     padding: 20,
   },
   placeholderTextstyle: {
     marginTop: -5,
   },
   inputContainerStyle: {
-    borderColor: '#29346280',
-    borderWidth: 1,
     height: 50,
-    borderRadius: 8,
-    marginTop: 12,
-    width: 198,
     zIndex: 0,
+    flex: 1,
   },
   textInputStyle: {
-    fontSize: 16,
+    fontSize: 15,
   },
   selectContainerStyle: {
     height: 50,
-    width: 198,
+    flex: 1,
   },
   dropDownContainerStyles: {
     width: 198,
