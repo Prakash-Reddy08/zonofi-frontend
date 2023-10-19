@@ -1,5 +1,5 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import React, { forwardRef, useCallback, useState } from 'react';
+import React, { forwardRef, useCallback, useMemo, useState } from 'react';
 import { BlurBackground } from '../common/blur-background';
 import { colors, globalStyles } from '../styles';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -26,6 +26,9 @@ import {
   getSortField,
   updateSortField,
   SortDirection,
+  getFilters,
+  ListInputItem,
+  InputItem,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useSmartFilter } from './use-smart-filter';
@@ -74,6 +77,21 @@ export const RNSmartFilter = forwardRef(
       React.useState<SelectedFilterInput>(initialState);
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
     const workspaceId = useAppSelector(getWorkspaceId);
+    const filterState = useAppSelector(getFilters);
+
+    const isFiltersActive = useMemo(() => {
+      const isListFiltersActive = Object.values(
+        filterState.listInputItem as ListInputItem
+      )?.some?.((listItems: InputItem[]) =>
+        listItems?.some?.((listItem: InputItem) => listItem?.selected)
+      );
+
+      const isStringFiltersActive = Object.values(filterState.stringInputItem).some(
+        (filteralue: string) => Boolean(filteralue)
+      );
+
+      return isListFiltersActive || isStringFiltersActive;
+    }, [filterState]);
 
     const updateSelectedListInput = (val: SelectedFilterInput) => {
       setSelectedListInput(val);
@@ -100,6 +118,11 @@ export const RNSmartFilter = forwardRef(
     }, []);
 
     const backdropComponent = useCallback(() => <BlurBackground />, []);
+
+    const isDisableAppliedFilters = React.useMemo(
+      () => !isFiltersActive && !sortField.field,
+      [isFiltersActive, sortField]
+    );
 
     return (
       //@ts-ignore
@@ -162,6 +185,8 @@ export const RNSmartFilter = forwardRef(
               listInputItemOptions={listInputItemOptions}
               stringInputItemOptions={stringInputItemOptions}
               hideSort={hideSort}
+              sortField={sortField}
+              filterState={filterState}
             />
             <Divider style={[{ height: ACTUAL_HEIGHT * 0.9, width: 1 }]} />
             <FilterView
@@ -183,9 +208,14 @@ export const RNSmartFilter = forwardRef(
                 dispatch(updateSortField(sortField));
                 handleCloseModalPress();
               }}
+              disabled={isDisableAppliedFilters}
               style={[
                 globalStyles.borderRd8,
-                { backgroundColor: colors['lightTheme'].crayolaBlue },
+                {
+                  backgroundColor: isDisableAppliedFilters
+                    ? colors['lightTheme'].brightGray
+                    : colors['lightTheme'].crayolaBlue,
+                },
               ]}
             >
               <Text
@@ -193,7 +223,11 @@ export const RNSmartFilter = forwardRef(
                   globalStyles.poppinBold16,
                   globalStyles.pV12,
                   globalStyles.alignSelfCenter,
-                  { color: colors['lightTheme'].textTertiary },
+                  {
+                    color: isDisableAppliedFilters
+                      ? colors['lightTheme'].black
+                      : colors['lightTheme'].textTertiary,
+                  },
                 ]}
               >
                 {Strings.APPLY_FILTER}

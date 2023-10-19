@@ -86,6 +86,8 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
     []
   );
 
+  const [isBlur, setIsBlur] = React.useState(true);
+
   //useEffects
   useFocusEffect(
     useCallback(() => {
@@ -121,9 +123,14 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
   }, [productsResponse]);
 
   React.useEffect(() => {
-    if (addToCartResponse?.isSuccess && addToCartResponse?.data) {
-      showCongratulationsCartModal();
-    }
+    const onSuccessAddToCart = async () => {
+      if (addToCartResponse?.isSuccess && addToCartResponse?.data) {
+        await setIsBlur(false);
+        showCongratulationsCartModal();
+      }
+    };
+
+    onSuccessAddToCart();
   }, [addToCartResponse]);
 
   //refs
@@ -173,7 +180,10 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
     congratulationsCartModalRef?.current?.dismiss();
   };
 
-  const Backdrop = React.useCallback(() => <BlurBackground />, []);
+  const Backdrop = React.useCallback(
+    () => isBlur && <BlurBackground />,
+    [isBlur]
+  );
 
   const handleChangeText = (text) => {
     // Regular expression to match integers and decimal numbers

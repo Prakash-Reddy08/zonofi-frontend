@@ -7,10 +7,6 @@ import {
   SideDrawer,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import {
-  getBottomTabBarHeight,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
 
 const Drawer = createDrawerNavigator<PrincipalSideBarStackParamList>();
 type DrawerProps = {};

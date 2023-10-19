@@ -169,7 +169,7 @@ export const ReturnsScreen: React.FC<
         appliedFilters,
         ListInputItemOptions.cfa
       );
-      const selectedStatus = getSelectedFilterValues(
+      const selectedStatus = getSelectedFilterIds(
         appliedFilters,
         ListInputItemOptions.returnStatus
       );
@@ -283,6 +283,10 @@ export const ReturnsScreen: React.FC<
           <SearchBar
             placeholder={Strings.SEARCH_RETURNS}
             containerStyle={Platform.OS === 'ios' ? [globalStyles.p12] : []}
+            crossIcon={Boolean(searchTerm)}
+            onCrossIconPress={() => {
+              dispatch(updateSearchKey(''));
+            }}
           />
         </View>
       </View>

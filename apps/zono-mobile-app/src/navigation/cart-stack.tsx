@@ -59,7 +59,10 @@ export const CartStack: React.FC<CartStackProps> = () => {
               title={Strings.PO_DETAILS}
               onPress={() => {
                 const nav = props.navigation;
-                nav.canGoBack() && nav.goBack();
+                nav.canGoBack() &&
+                  nav.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+                    screen: ZONOAPPROUTES.CART_SCREEN,
+                  });
               }}
             />
           ),

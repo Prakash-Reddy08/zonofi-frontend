@@ -12,6 +12,7 @@ import {
   getBottomTabBarHeight,
   getSelectedPos,
   getTabsCurrentIndex,
+  updateSelectedPos,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet } from 'react-native';
@@ -33,7 +34,9 @@ export const OrderDetailsCheckoutModal = forwardRef(
 
     const isManualOrdersEmpty = React.useMemo(() => {
       return _.isEmpty(
-        cartData?.find((x) => x.importSource === ImportSourceEnum.MANUAL)?.lines
+        cartData
+          ?.filter((x) => x.importSource === ImportSourceEnum.MANUAL)
+          ?.flatMap((x) => x.lines)
       );
     }, [cartData]);
 
@@ -54,6 +57,11 @@ export const OrderDetailsCheckoutModal = forwardRef(
     React.useEffect(() => {
       if (selectedTab !== 0) {
         dispatch(clearSelectedPos());
+      } else {
+        const manualPos = cartData
+          ?.filter((file) => file.importSource === ImportSourceEnum.MANUAL)
+          ?.map((x) => x.id);
+        dispatch(updateSelectedPos(manualPos));
       }
     }, [selectedTab]);
 

@@ -19,7 +19,6 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartStackNavProps } from '../../navigation';
 import _ from 'lodash';
-import { Divider } from 'react-native-paper';
 
 export const PoDetailsScreen: React.FC<
   CartStackNavProps<'PoDetailsScreen'>
@@ -70,7 +69,7 @@ export const PoDetailsScreen: React.FC<
               { backgroundColor: colors['lightTheme'].secondary },
             ]}
           >
-            <View>
+            <View style={[globalStyles.mV16]}>
               <PoDetailsPrimaryInfo item={foundPoDetail} />
             </View>
             <PoProductsList
@@ -83,15 +82,15 @@ export const PoDetailsScreen: React.FC<
         )}
       </ScrollView>
       <CheckoutModal
+        cartData={[]}
         isVisible={isVisible}
         variant={'delete'}
         cancelButtonOnPress={() => {
           setIsVisible(false);
         }}
         primaryButtonOnPress={onDeletePo}
-        importSource={foundPoDetail?.importSource}
-        skuCount={deleteLines?.length}
         isLoading={poDeleteResponse?.isLoading}
+        deleteLinesCount={deleteLines?.length}
       />
       <Toast />
     </SafeAreaView>

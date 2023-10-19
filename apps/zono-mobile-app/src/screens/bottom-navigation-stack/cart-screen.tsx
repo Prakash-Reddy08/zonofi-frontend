@@ -21,7 +21,6 @@ import {
   getActivePoOrderFiles,
   store,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
 
 const SAFE_MARGINS = 24;

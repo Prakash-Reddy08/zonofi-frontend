@@ -99,6 +99,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
   const [downloadReturnsSummary, downloadReturnsSummaryResponse] =
     useDownloadReturnOrderMutation();
   const [selectedInvoice, setSelectedInvoice] = useState<OrderInvoice>();
+  const [isDownloadComplete, setIsDownloadComplete] = useState(false);
 
   const downloadInvoiceFile = (id: string[], allInvoices = false) => {
     downloadInvoice({
@@ -122,10 +123,12 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
           : `${orderNo}_all_invoices`
       ).replace(/\//g, '_');
       downloadCSVFile(filename, downloadInvoiceReponse?.data);
+      setIsDownloadComplete(true);
     }
   }, [downloadInvoiceReponse]);
 
   const downloadFile = () => {
+    setIsDownloadComplete(false);
     switch (variant) {
       case 'order':
         downloadOrderSummary({
@@ -165,6 +168,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
       downloadReturnsSummaryResponse?.data
     ) {
       downloadCSVFile(summaryFileName, downloadReturnsSummaryResponse?.data);
+      setIsDownloadComplete(true);
     }
   }, [downloadReturnsSummaryResponse]);
 
@@ -174,6 +178,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
       downloadOrderSummaryResponse?.data
     ) {
       downloadCSVFile(summaryFileName, downloadOrderSummaryResponse?.data);
+      setIsDownloadComplete(true);
     }
   }, [downloadOrderSummaryResponse]);
 
@@ -183,6 +188,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
       downloadPoSummaryResponse?.data
     ) {
       downloadCSVFile(summaryFileName, downloadPoSummaryResponse?.data);
+      setIsDownloadComplete(true);
     }
   }, [downloadPoSummaryResponse]);
 
@@ -301,6 +307,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
             downloadOrderSummaryResponse?.isLoading
           }
           disabled={_.isEmpty(orderNo)}
+          isDownloadComplete={isDownloadComplete}
         />
       </View>
     </View>

@@ -34,7 +34,6 @@ export const useGetProductsList = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSortField = useAppSelector(getSortField);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [skuCode, setSkuCode] = useState('');
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
 
   const getData = (
@@ -45,6 +44,7 @@ export const useGetProductsList = ({
       cfaIds?: string[];
       statusFilter: string;
       collectionIds: string[];
+      skuCode: string;
     },
     composition: string
   ) => {
@@ -61,7 +61,6 @@ export const useGetProductsList = ({
           includeFacets: true,
           includeDivisions: true,
           includeCfas: true,
-          skuCode: skuCode,
           sortDirection: selectedSortField.direction,
           sortBy: selectedSortField.field,
           ...filter,
@@ -77,18 +76,18 @@ export const useGetProductsList = ({
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
     let composition = '';
+    let skuCode = '';
     if (appliedFilters) {
       composition = appliedFilters?.stringInputItem
         ? (appliedFilters?.stringInputItem as StringInputItem)[
             StringInputItemOptions.composition
           ]
         : '';
-      const skuCode = appliedFilters?.stringInputItem
+      skuCode = appliedFilters?.stringInputItem
         ? (appliedFilters?.stringInputItem as StringInputItem)[
             StringInputItemOptions.skuCode
           ]
         : '';
-      setSkuCode(skuCode);
     }
     if (selectedFilters) {
       let temp: any[] = [];
@@ -161,7 +160,7 @@ export const useGetProductsList = ({
               return 'product_discount';
             }
           }),
-
+        skuCode,
         collectionIds: finalCollections,
       };
       getData(filterResult, composition);
@@ -174,6 +173,7 @@ export const useGetProductsList = ({
           cfaIds: [],
           statusFilter: '',
           collectionIds: [],
+          skuCode: ''
         },
         composition
       );
