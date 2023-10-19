@@ -1,5 +1,7 @@
 import {
+  Button,
   CustomPopUp,
+  DropDownOptions,
   InputField,
   SelectDropDown,
   ThemeContext,
@@ -52,7 +54,7 @@ interface CreateSupportUser {
   fullName: string;
   mobileNumber: string;
   emailAdress: string;
-  roles: string[];
+  roles: string;
   customer: string;
   employeeCode: string;
 }
@@ -78,7 +80,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     fullName: '',
     mobileNumber: '',
     emailAdress: '',
-    roles: ['Member'],
+    roles: '',
     customer: '',
     employeeCode: '',
   });
@@ -111,7 +113,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [updateTeamMember, updateTeamMemberResponse] =
     useUpdateTeamMemberInviteMutation();
   const [getRoles, rolesResponse] = useLazyGetRolesAndPermissionsQuery();
-  const [roles, setRoles] = useState<string[]>([]);
+  const [roles, setRoles] = useState<DropDownOptions[]>([]);
   const [isCreated, setIsCreated] = useState(false);
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [selectedCFAS, setSelectedCFAS] = useState<string[]>([]);
@@ -120,10 +122,14 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   useEffect(() => {
     if (rolesResponse?.data?.roles) {
-      const id = rolesResponse?.data?.roles?.find((x) =>
-        teamDetails?.roles?.includes(x?.title)
-      ).id;
-      setRoles([id]);
+      setRoles(
+        rolesResponse?.data?.roles?.map((role) => {
+          return {
+            mainText: role?.title,
+            id: role?.id,
+          };
+        })
+      );
     }
   }, [rolesResponse]);
 
@@ -227,8 +233,13 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     //   });
     // }
   };
+
   const handleCopy = async (text: string) => {
     Clipboard.setString(text);
+  };
+
+  const onCreate = () => {
+    return;
   };
 
   React.useEffect(() => {
@@ -350,10 +361,12 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           teamDetails.emailAdress,
           true
         )}
-        {renderContent('Role', teamDetails?.roles.join(', '), false)}
+        {renderContent('Role', teamDetails?.roles, false)}
       </View>
     );
   };
+
+  console.log('roles: ', roles);
 
   const renderCreateUser = () => {
     return (
@@ -440,18 +453,19 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             title={'Role*'}
             containerStyle={{
               flex: 1,
-              marginRight: 10,
+              // marginRight: 10,
               paddingVertical: 6,
             }}
             textStyle={{
               borderRadius: 6,
               fontSize: 14,
             }}
-            optionList={[]}
+            optionList={roles}
             arrowSize={12}
             inputHeight={50}
+            onSelect={() => {}}
           />
-          <SelectDropDown
+          {/* <SelectDropDown
             title={'Type*'}
             containerStyle={{
               flex: 1,
@@ -464,7 +478,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             optionList={[]}
             arrowSize={12}
             inputHeight={50}
-          />
+          /> */}
         </View>
         <View style={{ flexDirection: 'row' }}>
           <SelectDropDown
@@ -526,6 +540,21 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               />
             </LocalizationProvider>
           </View>
+        </View>
+        <View>
+          <Button
+            variant={'gradient'}
+            text={'Create'}
+            onPress={() => onCreate()}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={{
+              ...theme.fontConfig.regular,
+              color: colors.white.color,
+              fontSize: 16,
+              textAlign: 'center',
+            }}
+            outerStyle={{ marginTop: 10 }}
+          />
         </View>
       </View>
     );

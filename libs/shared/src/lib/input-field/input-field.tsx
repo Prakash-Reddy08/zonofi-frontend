@@ -34,7 +34,7 @@ export interface InputFieldProps {
   isPadding?: boolean;
   IconComponent?: React.ReactNode;
   textStyle?: any;
-  borderRadius?: number,
+  borderRadius?: number;
   name?: string;
   multiline?: boolean;
   numberOfLines?: number;
@@ -68,7 +68,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   name,
   multiline,
   numberOfLines,
-  containerStyle
+  containerStyle,
 }) => {
   const [text, setText] = useState(initialValue);
   const [focus, setFocus] = useState(!_.isEmpty(prefix));
@@ -112,8 +112,10 @@ export const InputField: React.FC<InputFieldProps> = ({
               {
                 color:
                   editable && !disabled
-                    ? colors.eerieBlack.teritiary
-                    : colors.eerieBlack.opacity40,
+                    ? colors.grey.tertiary
+                    : // colors.eerieBlack.teritiary
+                      colors.grey.tertiary,
+                // colors.eerieBlack.opacity40,
               },
               labelStyle,
             ]}
@@ -139,11 +141,7 @@ export const InputField: React.FC<InputFieldProps> = ({
           );
         }}
         right={
-          IconComponent ? (
-            <TextInput.Icon
-              name={() =>IconComponent}
-            />
-          ) : null
+          IconComponent ? <TextInput.Icon name={() => IconComponent} /> : null
         }
         mode={editable ? 'outlined' : 'flat'}
         theme={{
@@ -159,7 +157,10 @@ export const InputField: React.FC<InputFieldProps> = ({
         }}
         left={
           !_.isEmpty(prefix) && (
-            <TextInput.Affix text={prefix} textStyle={[styles.text, textStyle]} />
+            <TextInput.Affix
+              text={prefix}
+              textStyle={[styles.text, textStyle]}
+            />
           )
         }
         style={[styles.text, textStyle, { width: width, height: inputHeight }]}
@@ -206,6 +207,7 @@ const styles = StyleSheet.create({
   errorsContainer: { paddingVertical: hp(0.5) },
   label: {
     paddingHorizontal: 4,
+    color: 'rgba(255, 255, 255, 0.5)',
   },
   text: {
     fontSize: 20,
