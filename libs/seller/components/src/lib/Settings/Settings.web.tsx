@@ -35,10 +35,12 @@ export default (props) => {
   } = props;
   const env = getConfigValue('ENV');
 
-  const loggedInUserType = useGetLoggedInUserType();
-  const location = useLocation()
-
   const path = useLocation();
+
+  const state = path.state;
+
+
+  console.log('state47', state)
 
   const renderLogo = () => (
     <Image style={styles.logo} source={{ uri: PNGS.ZonoLogoV2 }} />
@@ -47,11 +49,13 @@ export default (props) => {
   const slideAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.timing(slideAnim, {
-      toValue: 70, // Slide to the right by 70 units
-      duration: 400,
-      useNativeDriver: true,
-    }).start();
+    if (state?.prevRoute?.includes('home')) {
+      Animated.timing(slideAnim, {
+        toValue: 70, // Slide to the right by 70 units
+        duration: 400,
+        useNativeDriver: true,
+      }).start();
+    }
   }, []);
 
   
@@ -70,7 +74,7 @@ export default (props) => {
            <Animated.View
            style={{
              transform: [{ translateX: slideAnim }],
-             marginLeft: -70,
+             marginLeft:  state?.prevRoute?.includes('home') ? -70 : 0,
              width: '100%'
            }}
          >

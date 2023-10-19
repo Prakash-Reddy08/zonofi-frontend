@@ -1,5 +1,11 @@
 import React, { useContext, useEffect, useRef } from 'react';
-import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
+import {
+  TouchableOpacity,
+  View,
+  Text,
+  StyleSheet,
+  Animated,
+} from 'react-native';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -17,7 +23,7 @@ import {
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
 import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
@@ -63,9 +69,22 @@ export const AppHeader = ({ selectedSidebarKey }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const ref = useRef(null);
+  const slideAnim = useRef(new Animated.Value(0)).current;
 
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
+  const location = useLocation();
+  const state = location.state;
+
+  useEffect(() => {
+    if (state?.prevRoute?.includes('home')) {
+      Animated.timing(slideAnim, {
+        toValue: 70, // Slide to the right by 70 units
+        duration: 400,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, []);
 
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -109,74 +128,82 @@ export const AppHeader = ({ selectedSidebarKey }) => {
   };
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 0.0, x: 0.0 }}
+    <Animated.View
+      style={{
+        transform: [{ translateX: slideAnim }],
+        marginLeft: state?.prevRoute?.includes('home') ? -70 : 0,
+        width: '100%',
+      }}
     >
-      <View
-        style={[
-          {
-            flexDirection: 'row',
-            borderRadius: 4,
-            margin: 8,
-            marginBottom: 0,
-            paddingHorizontal: 12,
-            paddingVertical: 8,
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          },
-          { backgroundColor: theme.header.primary },
-        ]}
+      <LinearGradient
+        colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 0.0, x: 0.0 }}
       >
-        <View style={[{ flexDirection: 'row' }]}>
-          {renderHeaderTitle(
-            selectedSidebarKey,
-            loggedInUserType,
-            theme,
-            selectedPrincipalName,
-            workspace.spaceName
-          )}
-        </View>
-
-        <View style={{ display: 'flex', flexDirection: 'row' }}>
-          {renderHeaderRight()}
-          {loggedInUserType === 'distributor' &&
-            selectedSidebarKey === 'principals' && (
-              <>
-                <View
-                  style={{
-                    width: 1,
-                    // height: 40,
-                    marginHorizontal: 10,
-                    backgroundColor: theme.filter.divider,
-                  }}
-                />
-                <View style={{ marginTop: 2 }}>
-                  <CartButton
-                    navigateToUploadOrderFilePath={() =>
-                      navigate(
-                        CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
-                          selectedPrincipalName
-                        )
-                      )
-                    }
-                    navigateToSearchAndOrderPath={() =>
-                      navigate(
-                        CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
-                          selectedPrincipalName
-                        )
-                      )
-                    }
-                    summary={response?.data?.summary}
-                    isLoading={response?.isFetching}
-                  />
-                </View>
-              </>
+        <View
+          style={[
+            {
+              flexDirection: 'row',
+              borderRadius: 4,
+              margin: 8,
+              marginBottom: 0,
+              paddingHorizontal: 12,
+              paddingVertical: 8,
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            },
+            { backgroundColor: theme.header.primary },
+          ]}
+        >
+          <View style={[{ flexDirection: 'row' }]}>
+            {renderHeaderTitle(
+              selectedSidebarKey,
+              loggedInUserType,
+              theme,
+              selectedPrincipalName,
+              workspace.spaceName
             )}
+          </View>
+
+          <View style={{ display: 'flex', flexDirection: 'row' }}>
+            {renderHeaderRight()}
+            {loggedInUserType === 'distributor' &&
+              selectedSidebarKey === 'principals' && (
+                <>
+                  <View
+                    style={{
+                      width: 1,
+                      // height: 40,
+                      marginHorizontal: 10,
+                      backgroundColor: theme.filter.divider,
+                    }}
+                  />
+                  <View style={{ marginTop: 2 }}>
+                    <CartButton
+                      navigateToUploadOrderFilePath={() =>
+                        navigate(
+                          CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
+                            selectedPrincipalName
+                          )
+                        )
+                      }
+                      navigateToSearchAndOrderPath={() =>
+                        navigate(
+                          CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.method(
+                            selectedPrincipalName
+                          )
+                        )
+                      }
+                      summary={response?.data?.summary}
+                      isLoading={response?.isFetching}
+                    />
+                  </View>
+                </>
+              )}
+          </View>
         </View>
-      </View>
-    </LinearGradient>
+      </LinearGradient>
+    </Animated.View>
   );
 };
 

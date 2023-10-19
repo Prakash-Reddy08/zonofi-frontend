@@ -38,6 +38,9 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
   const location = useLocation();
+  const state = location.state;
+
+  console.log('state', state)
   const selectedPrincipalName = useAppSelector(
     getSelectedPrincipalAccount
   ).spaceName;
@@ -64,6 +67,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         useNativeDriver: true, 
       }).start();
     }
+    
   }
   useEffect(() => {
     animations()

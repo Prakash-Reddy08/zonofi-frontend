@@ -113,7 +113,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       if (!prop.disable && prop?.dynamicPath) {
         navigate(prop.dynamicPath(selectedPrincipalName));
       } else if (!prop.disable) {
-        navigate(prop.path);
+        navigate(prop.path, {state: { prevRoute: location.pathname}});
       }
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
@@ -379,7 +379,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
 
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable) {
-        navigate(prop.path);
+        navigate(prop.path, {state: { prevRoute: location.pathname}});
       }
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
