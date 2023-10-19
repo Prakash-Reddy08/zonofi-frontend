@@ -132,3 +132,9 @@ export interface CartScreenModalGroupRefObject {
   showOrderDetailsCheckOutModal: () => void;
   showSearchModal: () => void;
 }
+
+export interface LedgerScreenModalGroupRefObject {
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showDownloadModal: () => void;
+}

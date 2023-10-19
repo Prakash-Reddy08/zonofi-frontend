@@ -1,10 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  RefreshControl,
-  View,
-} from 'react-native';
+import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { globalStyles } from '../styles';
 import { LedgerInfoCard } from './ledger-info-card';
 import { EmptyStateView, SearchView } from '../common';
@@ -16,9 +11,9 @@ import {
   SortDirection,
   dispatch,
   getAppliedFilters,
-  getSearchKey,
   getSelectedPrincipalAccount,
   getSortField,
+  store,
   updateSortField,
   useAppSelector,
   useGetCustomerLedgerMutation,
@@ -26,19 +21,16 @@ import {
 import { getSelectedFilterIds, usePagination } from '../helpers';
 import moment from 'moment';
 import _ from 'lodash';
+import { FlashList } from '@shopify/flash-list';
 
 interface LedgerViewProps {
-  searchView?: boolean;
   dateRange: {
     startDate: string;
     endDate: string;
   };
 }
 
-export const LedgerView: React.FC<LedgerViewProps> = ({
-  searchView = false,
-  dateRange,
-}) => {
+export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
@@ -51,9 +43,8 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
 
   const [fetch, response] = useGetCustomerLedgerMutation();
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const searchKey = useAppSelector(getSearchKey);
   const sortField = useAppSelector(getSortField);
   const initialSortField = useMemo(
     () => ({
@@ -79,23 +70,19 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
       inviteId: selectedPrincipal?.inviteId,
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-      filter:
-        searchKey === '' && transactionTypeFilter.length > 0
-          ? JSON.stringify({
-              transactionType: transactionTypeFilter,
-            })
-          : '',
+      filter: JSON.stringify({
+        transactionType: transactionTypeFilter,
+      }),
       pageNo: pageNo,
       pageSize: 20,
       sortBy: sortField?.field,
       sortDirection: sortField?.direction,
-      searchKey: searchKey,
     });
-  }, [sortField, dateRange, appliedFilters, searchKey, pageNo]);
+  }, [sortField, dateRange, appliedFilters, pageNo]);
 
   useEffect(() => {
     resetPageNo();
-  }, [sortField, dateRange, appliedFilters, searchKey]);
+  }, [sortField, dateRange, appliedFilters]);
 
   useEffect(() => {
     paginate(response, response?.data?.partyAccountBook, () => {});
@@ -108,12 +95,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   };
 
   useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      response?.data &&
-      searchKey === ''
-    ) {
+    if (!config.loading && !config.paginatedLoading && response?.data) {
       if (pageNo === 1) {
         setLedgerList(response?.data?.partyAccountBook);
       } else {
@@ -125,35 +107,26 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     }
   }, [response, config]);
 
-  if (searchView) {
-    return (
-      <SearchView<PartyAccountBook>
-        recentSearchType={RecentSearchTypes.LEDGER}
-        searchedResponseItems={response?.data?.partyAccountBook}
-        isLoading={response?.isLoading}
-        searchListElement={(item: PartyAccountBook) => (
-          <LedgerInfoCard item={item} />
-        )}
-      />
-    );
-  }
+  const renderItem = React.useCallback(({ item }) => {
+    return <LedgerInfoCard item={item} />;
+  }, []);
 
   return ledgerList?.length === 0 && config.loading ? (
     <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
       <ActivityIndicator size={'large'} />
     </View>
   ) : (
-    <FlatList
+    <FlashList
       data={ledgerList}
-      renderItem={({ item }) => <LedgerInfoCard item={item} />}
-      keyExtractor={(item) => item.id}
+      estimatedItemSize={90}
+      renderItem={renderItem}
       onEndReached={handleEndReached}
-      onEndReachedThreshold={0.0001}
+      onEndReachedThreshold={0.2}
       ListFooterComponent={
         config.paginatedLoading && <ActivityIndicator size={'large'} />
       }
       showsVerticalScrollIndicator={false}
-      style={[globalStyles.mH12]}
+      contentContainerStyle={globalStyles.pH12}
       ListEmptyComponent={() => (
         <EmptyStateView
           icon={<SVGS.NoProduct />}

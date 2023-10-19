@@ -1,24 +1,54 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ScrollView } from 'react-native';
 import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { getFormattedAmount } from '../helpers';
+import { getFormattedAmount, getSelectedFilterIds } from '../helpers';
+import {
+  useGetCustomerInvoicesMutation,
+  getSelectedPrincipalAccount,
+  store,
+  useAppSelector,
+  getAppliedFilters,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 interface LedgerSummaryProps {
-  creditAmount: number;
-  debitAmount: number;
-  closingBalance: number;
-  isLoading: boolean;
+  dateRange: {
+    startDate: string;
+    endDate: string;
+  };
 }
 
-export const LedgerSummary: React.FC<LedgerSummaryProps> = ({
-  closingBalance,
-  creditAmount,
-  debitAmount,
-  isLoading,
-}) => {
+export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
+  const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  useEffect(() => {
+    const transactionTypeFilter = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.ledgerTransactionType
+    );
+    fetchSummary({
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      inviteId: selectedPrincipal?.inviteId,
+      startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
+      endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+      filter:
+        transactionTypeFilter.length > 0
+          ? JSON.stringify({
+              transactionType: transactionTypeFilter,
+            })
+          : '',
+      includeOpeningBalance: true,
+    });
+  }, [dateRange, appliedFilters]);
+
+  const summaryData = summaryResponse?.data?.customers[0];
+
   return (
     <ScrollView
       horizontal
@@ -27,24 +57,26 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({
     >
       <IconInfoBox
         Icon={<SVGS.LendMoney />}
-        headerText={closingBalance > 0 ? Strings.TO_PAY : Strings.TO_RECEIVE}
-        subText={getFormattedAmount(closingBalance)}
+        headerText={
+          summaryData?.closingBalance > 0 ? Strings.TO_PAY : Strings.TO_RECEIVE
+        }
+        subText={getFormattedAmount(summaryData?.closingBalance)}
         subTextColor={colors['lightTheme'].cherryRed}
-        isLoading={isLoading}
+        isLoading={summaryResponse?.isLoading}
       />
       <IconInfoBox
         Icon={<SVGS.TotalCredit />}
         headerText={Strings.TOTAL_CREDIT}
-        subText={getFormattedAmount(creditAmount)}
+        subText={getFormattedAmount(summaryData?.totalCredit)}
         subTextColor={colors['lightTheme'].textPrimary}
-        isLoading={isLoading}
+        isLoading={summaryResponse?.isLoading}
       />
       <IconInfoBox
         Icon={<SVGS.DebitCash />}
         headerText={Strings.TOTAL_DEBIT}
-        subText={getFormattedAmount(debitAmount)}
+        subText={getFormattedAmount(summaryData?.totalDebit)}
         subTextColor={colors['lightTheme'].cashyGreen}
-        isLoading={isLoading}
+        isLoading={summaryResponse?.isLoading}
       />
     </ScrollView>
   );

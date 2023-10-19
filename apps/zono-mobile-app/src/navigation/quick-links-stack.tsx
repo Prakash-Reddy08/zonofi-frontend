@@ -1,12 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { QuickLinksStackParamList } from './stack-param-list';
 import React from 'react';
-import {
-  ChannelsScreen,
-  LedgerScreen,
-  ProductsScreen,
-  ZonoMoneyScreen,
-} from '../screens';
+import { ChannelsScreen, LedgerScreen, ZonoMoneyScreen } from '../screens';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 
 const Stack = createNativeStackNavigator<QuickLinksStackParamList>();
