@@ -130,9 +130,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   ) => {
     return _.isUndefined(value) || value === 0 ? defaultValue : value;
   };
-
   const qtyMultiplier = useMemo(
-    () => getDefaultValueIfNotExists(selectedOrder?.packSize, 1),
+    () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1),
     [selectedOrder]
   );
 
