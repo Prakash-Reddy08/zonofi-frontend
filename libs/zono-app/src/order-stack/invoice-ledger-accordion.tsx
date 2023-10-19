@@ -87,18 +87,18 @@ export const InvoiceLedgerAccordion: React.FC<InvoiceLedgerAccordionProps> = ({
             style={[
               globalStyles.poppinSemiBold12,
               { color: colors['lightTheme'].brandiesBlue },
-              globalStyles.mT2
+              globalStyles.mT2,
             ]}
           >
             {more ? 'More' : 'Less'}
           </Text>
           <Icon
-              name={more ? "down" : "up"}
-              type="antdesign"
-              color={colors['lightTheme'].brandiesBlue}
-              size={12}
-              style={[globalStyles.pL4, globalStyles.mT2]}
-            />
+            name={more ? 'down' : 'up'}
+            type="antdesign"
+            color={colors['lightTheme'].brandiesBlue}
+            size={12}
+            style={[globalStyles.pL4, globalStyles.mT2]}
+          />
         </AccordionTouchable>
       </View>
     </>

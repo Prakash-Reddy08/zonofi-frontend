@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import {
   FlatList,
   Text,
@@ -30,14 +30,16 @@ import { Picker } from '@react-native-picker/picker';
 import {
   RecommendedProducts,
   getSelectedPrincipalAccount,
+  getTabsCurrentIndex,
   useAppSelector,
-  useGetUserQuery,
+  useLazyGetUserQuery,
   useRecommendedProductsMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { SuggestedProductsItem } from './suggested-product-item';
-import { ActivityIndicator } from 'react-native-paper';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import { CongratulationsCartModal } from './congratulations-modal';
+import { useFocusEffect } from '@react-navigation/native';
 
 enum ActiveInput {
   DAY = 'day',
@@ -53,12 +55,10 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
 }) => {
   const days = _.range(5, 150, 5);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const currentIndex = useAppSelector(getTabsCurrentIndex);
 
   //Api Calls
-  const { data, isError, isSuccess } = useGetUserQuery({
-    sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-    includeCFA: true,
-  });
+  const [fetchUser, userData] = useLazyGetUserQuery();
 
   const [fetchProducts, productsResponse] = useRecommendedProductsMutation();
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
@@ -86,10 +86,23 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
     []
   );
 
+  const [isBlur, setIsBlur] = React.useState(true);
+
   //useEffects
+  useFocusEffect(
+    useCallback(() => {
+      if (currentIndex === 2) {
+        fetchUser({
+          sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+          includeCFA: true,
+        });
+      }
+    }, [currentIndex])
+  );
+
   React.useEffect(() => {
-    if (!_.isNil(data) && isSuccess) {
-      if (!_.isEmpty(data?.customerCFADivisions)) {
+    if (userData.isSuccess && !_.isNil(userData.data)) {
+      if (!_.isEmpty(userData.data?.customerCFADivisions)) {
         const cfas = getCfaList();
         const divisions = getDivisionsList();
         setListInput({
@@ -101,7 +114,7 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
         });
       }
     }
-  }, [data, isSuccess]);
+  }, [userData]);
 
   React.useEffect(() => {
     if (productsResponse?.isSuccess && productsResponse?.data) {
@@ -110,9 +123,14 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
   }, [productsResponse]);
 
   React.useEffect(() => {
-    if (addToCartResponse?.isSuccess && addToCartResponse?.data) {
-      showCongratulationsCartModal();
-    }
+    const onSuccessAddToCart = async () => {
+      if (addToCartResponse?.isSuccess && addToCartResponse?.data) {
+        await setIsBlur(false);
+        showCongratulationsCartModal();
+      }
+    };
+
+    onSuccessAddToCart();
   }, [addToCartResponse]);
 
   //refs
@@ -162,7 +180,10 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
     congratulationsCartModalRef?.current?.dismiss();
   };
 
-  const Backdrop = React.useCallback(() => <BlurBackground />, []);
+  const Backdrop = React.useCallback(
+    () => isBlur && <BlurBackground />,
+    [isBlur]
+  );
 
   const handleChangeText = (text) => {
     // Regular expression to match integers and decimal numbers
@@ -188,7 +209,7 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
   const checkMultiplierIsEmpty = recommendedProducts.multiplier === '';
 
   const getCfaList = () => {
-    return data?.customerCFADivisions.map((val) => {
+    return userData.data?.customerCFADivisions.map((val) => {
       return {
         id: val.id,
         value: val.name,
@@ -197,7 +218,7 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
   };
 
   const getDivisionsList = () => {
-    return data?.customerCFADivisions
+    return userData.data?.customerCFADivisions
       .flatMap((cfa) => cfa.divisions)
       .map((div) => {
         return {
@@ -500,6 +521,9 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
                       item={item}
                       updateQuantity={updateItemQuantity}
                     />
+                  )}
+                  ItemSeparatorComponent={() => (
+                    <Divider style={[globalStyles.divider]} />
                   )}
                 />
               </View>

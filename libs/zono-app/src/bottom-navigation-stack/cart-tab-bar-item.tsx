@@ -1,0 +1,81 @@
+import { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
+import {
+  getActivePOOrderLines,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import React from 'react';
+import { Pressable, View, Text, StyleSheet } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { SVGS } from '../assets';
+
+interface CartTabBarItemProps {
+  onPress?: () => void;
+  label: string;
+  isFocused: boolean;
+  options: BottomTabNavigationOptions;
+  onLongPress: () => void;
+}
+
+export const CartTabBarItem: React.FC<CartTabBarItemProps> = ({
+  onPress,
+  isFocused,
+  label,
+  options,
+  onLongPress,
+}) => {
+  const cartCount = useAppSelector(getActivePOOrderLines)?.length;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={isFocused ? { selected: true } : {}}
+      accessibilityLabel={options.tabBarAccessibilityLabel}
+      testID={options.tabBarTestID}
+      onPress={onPress}
+      onLongPress={onLongPress}
+    >
+      <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
+        {isFocused ? <SVGS.Cart /> : <SVGS.CartInActive />}
+        <Text
+          style={[
+            globalStyles.poppinMedium10,
+            globalStyles.mT2,
+            {
+              color: isFocused
+                ? colors['lightTheme'].textTertiary
+                : colors['lightTheme'].grey75Opacity,
+            },
+          ]}
+        >
+          {label}
+        </Text>
+        {cartCount > 0 && (
+          <Text
+            style={[
+              styles.badge,
+              globalStyles.textAlignCenter,
+              globalStyles.poppinSemiBold10,
+              {
+                color: colors['lightTheme'].white,
+                backgroundColor: colors['lightTheme'].darkRed,
+              },
+            ]}
+          >
+            {cartCount}
+          </Text>
+        )}
+      </View>
+    </Pressable>
+  );
+};
+
+const styles = StyleSheet.create({
+  badge: {
+    minWidth: 20,
+    paddingHorizontal: 1,
+    borderRadius: 10,
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    flexWrap: 'nowrap',
+  },
+});

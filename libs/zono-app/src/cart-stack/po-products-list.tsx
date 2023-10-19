@@ -19,13 +19,14 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
 }) => {
   const { polines } = useGroupPoData<POLineData>(data);
 
-  return polines.map((val) => {
+  return polines.map((val, index) => {
     return (
       <CfaDivisionListItem
+        key={index}
         activeOrder={true}
         splitId={val.splitBy}
         list={val.subRows}
-        renderListItem={(item) => (
+        renderListItem={({ item }) => (
           <PoDetailsProductListItem
             name={item?.product?.description}
             code={item?.product?.sku}

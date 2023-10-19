@@ -7,28 +7,16 @@ import {
   SideDrawer,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import {
-  getBottomTabBarHeight,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
 
 const Drawer = createDrawerNavigator<PrincipalSideBarStackParamList>();
 type DrawerProps = {};
 
 export const PrincipalSideBarStack: React.FC<DrawerProps> = () => {
-  const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
-  const bottomInsets = React.useMemo(
-    () => bottomTabBarHeight,
-    [bottomTabBarHeight]
-  );
   return (
     <Drawer.Navigator drawerContent={(props) => <SideDrawer props={props} />}>
       <Drawer.Screen
         name={ZONOAPPROUTES.HOME_SCREEN}
         component={HomeScreen}
-        initialParams={{
-          bottomInsets: bottomInsets,
-        }}
         options={{
           header: ({ navigation, route }) => {
             return (

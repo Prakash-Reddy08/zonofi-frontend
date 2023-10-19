@@ -16,123 +16,111 @@ interface ReturnBatchItemProps {
 
 export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({ item }) => {
   return (
-    <View style={[globalStyles.pV16]}>
-      <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
-        {item?.sku && (
-          <>
-            <DetailsItem
-              value={item?.sku}
-              valueStyle={globalStyles.poppinMedium10}
-            />
-            <Text
-              style={[
-                globalStyles.poppinMedium10,
-                globalStyles.pH7,
-                {
-                  color: colors['lightTheme'].textSecondary,
-                },
-              ]}
-            >
-              {Strings.LINE_SEPARATOR}
-            </Text>
-          </>
-        )}
-        <DetailsItem
-          value={item?.batchNumber}
-          valueColor={colors['lightTheme'].textPrimary}
-        />
-        {item?.status && (
-          <>
-            <Text
-              style={[
-                globalStyles.poppinMedium10,
-                globalStyles.pH7,
-                {
-                  color: colors['lightTheme'].textSecondary,
-                },
-              ]}
-            >
-              {Strings.LINE_SEPARATOR}
-            </Text>
-            {item?.status === ReturnOrderLineStatusEnum.Accepted ? (
-                <Text
-                style={[globalStyles.mR3, 
-                  globalStyles.mB3, 
+    <React.Fragment>
+      <View style={[globalStyles.pV16]}>
+        <View style={[globalStyles.flexRowAlCenterJcFlexStart]}>
+          {item?.sku && (
+            <>
+              <DetailsItem
+                value={item?.sku}
+                valueStyle={globalStyles.poppinMedium10}
+              />
+              <Text
+                style={[
+                  globalStyles.poppinMedium10,
+                  globalStyles.pH7,
+                  {
+                    color: colors['lightTheme'].textSecondary,
+                  },
                 ]}
               >
-              {<SVGS.AcceptTick />}
+                {Strings.LINE_SEPARATOR}
               </Text>
-
-            ) : (
+            </>
+          )}
+          <DetailsItem
+            value={item?.batchNumber}
+            valueColor={colors['lightTheme'].textPrimary}
+          />
+          {item?.status && (
+            <>
               <Text
+                style={[
+                  globalStyles.poppinMedium10,
+                  globalStyles.pH7,
+                  {
+                    color: colors['lightTheme'].textSecondary,
+                  },
+                ]}
+              >
+                {Strings.LINE_SEPARATOR}
+              </Text>
+              {item?.status === ReturnOrderLineStatusEnum.Accepted ? (
+                <SVGS.AcceptTick />
+              ) : (
+                <SVGS.RejectCross />
+              )}
+              <DetailsItem
+                value={
+                  Object.entries(ReturnOrderLineStatusEnum).find(
+                    (x) => x[1] === item?.status
+                  )[0]
+                }
+                valueColor={
+                  item?.status === ReturnOrderLineStatusEnum.Accepted
+                    ? colors['lightTheme'].cashyGreen
+                    : colors['lightTheme'].cherryRed
+                }
+              />
+            </>
+          )}
+        </View>
+        {item?.productVariant?.name && (
+          <Text
+            style={[
+              globalStyles.poppinSemiBold16,
+              globalStyles.mV5,
+              { color: colors['lightTheme'].crayolaBlue },
+            ]}
+          >
+            {item?.productVariant?.name}
+          </Text>
+        )}
+        <ReturnLineDetails
+          isMapped={!_.isEmpty(item?.batchId)}
+          pts={Number(item?.unitPrice)}
+          quantity={item?.quantity}
+          expiryDate={item?.expiryDate}
+          category={item?.category}
+          returnType={item?.returnType}
+          invoiceNumber={item?.invoiceNumber}
+        />
+        {!_.isEmpty(item?.remarks) && (
+          <View
+            style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mT12]}
+          >
+            <SVGS.Comment />
+            <Text
               style={[
-                globalStyles.mR3, 
-                  globalStyles.mB3, 
+                globalStyles.poppinSemiBold10,
+                globalStyles.mL4,
+                { color: colors['lightTheme'].burntUmber },
               ]}
             >
-              <SVGS.RejectCross />
-              </Text>
-            )}
-            <DetailsItem
-              value={
-                Object.entries(ReturnOrderLineStatusEnum).find(
-                  (x) => x[1] === item?.status
-                )[0]
-              }
-              valueColor={
-                item?.status === ReturnOrderLineStatusEnum.Accepted
-                  ? colors['lightTheme'].cashyGreen
-                  : colors['lightTheme'].cherryRed
-              }
-            />
-          </>
+              {Strings.CFA_COMMENT}
+            </Text>
+            <Text
+              style={[
+                globalStyles.poppinMedium10,
+                { color: colors['lightTheme'].burntUmber },
+              ]}
+            >
+              {item?.remarks[0]?.comment}
+            </Text>
+          </View>
         )}
       </View>
-      {item?.productVariant?.name && (
-        <Text
-          style={[
-            globalStyles.poppinSemiBold16,
-            globalStyles.mV5,
-            { color: colors['lightTheme'].crayolaBlue },
-          ]}
-        >
-          {item?.productVariant?.name}
-        </Text>
-      )}
-      <ReturnLineDetails
-        isMapped={!_.isEmpty(item?.batchId)}
-        pts={Number(item?.unitPrice)}
-        quantity={item?.quantity}
-        expiryDate={item?.expiryDate}
-        category={item?.category}
-        returnType={item?.returnType}
-        invoiceNumber={item?.invoiceNumber}
-      />
-      {!_.isEmpty(item?.remarks) && (
-        <View
-          style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.mT12]}
-        >
-          <SVGS.Comment />
-          <Text
-            style={[
-              globalStyles.poppinSemiBold10,
-              globalStyles.mL4,
-              { color: colors['lightTheme'].burntUmber },
-            ]}
-          >
-            {Strings.CFA_COMMENT}
-          </Text>
-          <Text
-            style={[
-              globalStyles.poppinMedium10,
-              { color: colors['lightTheme'].burntUmber },
-            ]}
-          >
-            {item?.remarks[0]?.comment}
-          </Text>
-        </View>
-      )}
       <Divider style={[globalStyles.divider]} />
-    </View>
+    </React.Fragment>
   );
 };

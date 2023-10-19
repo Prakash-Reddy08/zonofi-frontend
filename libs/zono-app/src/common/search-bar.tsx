@@ -3,8 +3,9 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { dispatch, updateSearchKey } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { SVGS } from '../assets';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface SearchBarProps {
   placeholder: string;
@@ -16,6 +17,7 @@ interface SearchBarProps {
   value?: string;
 }
 
+const ICON_SIZE = 28;
 export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder,
   placeHolderStyle = [globalStyles.poppinMedium14],
@@ -29,6 +31,15 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   React.useEffect(() => {
     textInputRef?.current?.focus();
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        textInputRef?.current?.clear();
+        dispatch(updateSearchKey(''));
+      };
+    }, [])
+  );
 
   return (
     <View
@@ -58,17 +69,23 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             }
           }}
         />
+        {crossIcon && (
+          <TouchableOpacity
+            onPress={() => {
+              onCrossIconPress();
+              textInputRef?.current?.clear();
+            }}
+          >
+            <Icon
+              type="antdesign"
+              name="closecircle"
+              color={colors['lightTheme'].grey50Opacity}
+              size={ICON_SIZE}
+              style={[globalStyles.mH4, globalStyles.mR3]}
+            />
+          </TouchableOpacity>
+        )}
       </View>
-      {crossIcon && (
-        <TouchableOpacity onPress={onCrossIconPress}>
-          <Icon
-            type="antdesign"
-            name="closecircle"
-            size={18}
-            style={[globalStyles.mH4]}
-          />
-        </TouchableOpacity>
-      )}
     </View>
   );
 };

@@ -1,5 +1,4 @@
 import {
-  Button,
   KeyboardAvoidingView,
   Text,
   TouchableOpacity,
@@ -15,10 +14,9 @@ import {
   Strings,
   ZONOAPPROUTES,
   colors,
-  emailValidate,
+  emailOrMobileValidate,
+  emailOrMobileValueRequired,
   globalStyles,
-  mobileNumberValidate,
-  valueRequired,
 } from '@zonofi/zono-app';
 import React from 'react';
 import _ from 'lodash';
@@ -26,9 +24,20 @@ import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+
+interface ErrorState {
+  errorString: string;
+  disabled?: boolean;
+  locked?: {
+    timeLeft: number;
+    uom: string;
+  };
+}
 
 const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
+
 const errorInitialState = {
   errorString: '',
   disabled: false,
@@ -36,14 +45,14 @@ const errorInitialState = {
 };
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
+  route,
 }) => {
   const [inputIsMobileNumber, setInputIsMobileNumber] = React.useState(false);
-  const [error, setError] = React.useState(errorInitialState);
+  const [error, setError] = React.useState<ErrorState>(errorInitialState);
   const [isValid, setIsValid] = React.useState(false);
   const [post, response] = useSendOTPMutation();
-
   const inputRef = React.useRef<AnimatedTextInputRef>();
-
+  const [inputText, setInputText] = React.useState('');
   const internetState: NetInfoState = useNetInfo();
 
   React.useEffect(() => {
@@ -82,7 +91,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   }, [response]);
 
   React.useEffect(() => {
-    if (_.isNil(internetState.isConnected)) {
+    if (!internetState.isConnected) {
       setError({
         ...error,
         errorString: Strings.CONNECTION_ERROR_OTP_FAILED,
@@ -96,6 +105,12 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       });
     }
   }, [internetState]);
+
+  React.useEffect(() => {
+    if (route.params?.errorState) {
+      setError(route.params?.errorState);
+    }
+  }, [route.params?.errorState]);
 
   const onSubmit = () => {
     if (inputRef.current.getTextValue()) {
@@ -111,14 +126,27 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
     }
   };
 
+  React.useEffect(() => {
+    const emailResponseText = response.originalArgs?.email;
+    const mobileResponseText = response.originalArgs?.mobile;
+    if (
+      error.locked &&
+      response.isSuccess &&
+      inputText &&
+      (mobileResponseText !== `${'091'}${inputText}` ||
+        emailResponseText !== inputText)
+    ) {
+      setError(errorInitialState);
+    }
+  }, [response, inputText]);
+
   return (
-    <KeyboardAvoidingView
+    <KeyboardAwareScrollView
       style={[
-        globalStyles.flex1,
-        globalStyles.flexColAlCenterJcSpaceArnd,
         globalStyles.pH16,
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
+      contentContainerStyle={[globalStyles.flexColAlCenterJcSpaceArnd]}
     >
       <View style={[globalStyles.flexColAlCenterJcCenter]}>
         <SVGS.PharmarackVertical />
@@ -164,14 +192,12 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
               setIsValid(valid);
             }
           }}
-          validationRules={[
-            valueRequired,
-            inputIsMobileNumber ? mobileNumberValidate : emailValidate,
-          ]}
+          validationRules={[emailOrMobileValueRequired, emailOrMobileValidate]}
           mask={inputIsMobileNumber ? { mask: MASK_NUM } : undefined}
           maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
           prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
           containerStyle={[globalStyles.width100]}
+          setInputText={setInputText}
           keyboardType={
             inputIsMobileNumber
               ? InputKeyboardType.PHONE
@@ -230,7 +256,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
 
       <View>
         {error.errorString &&
-          (error.locked.timeLeft ? (
+          (error.locked?.timeLeft ? (
             <OtpLockMessage
               timeLeft={error.locked.timeLeft}
               uom={response.data?.uom}
@@ -273,15 +299,14 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
         <Text
           style={[
-            globalStyles.poppinBold10,
-            globalStyles.mR6,
+            globalStyles.poppinRegular10,
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.POWERED_BY}
+          {Strings.POWERED_BY}{' '}
         </Text>
         <SVGS.PharmarackHorizontal height={80} width={80} />
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScrollView>
   );
 };

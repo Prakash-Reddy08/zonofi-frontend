@@ -295,5 +295,5 @@ export enum SortDirection {
 }
 export interface SortField {
   field: string;
-  direction: SortDirection
-};
+  direction: SortDirection;
+}

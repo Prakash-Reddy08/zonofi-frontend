@@ -133,6 +133,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             <HeaderWithSub
               header={Strings.BATCH_CNT}
               sub={item?.skucount.toString()}
+              alignContents="flex-end"
             />
           </View>
         </>
@@ -146,12 +147,12 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             <HeaderWithSub
               header={Strings.RETURN_X.replace('X', 'CFA')}
               sub={titleTruncate(item?.cfaName, 16)}
-              subPositionEnd={'flex-start'}
             />
           </View>
           <HeaderWithSub
             header={Strings.RETURN_AMOUNT}
             sub={getFormattedAmount(item?.grossTotal)}
+            alignContents="flex-end"
           />
         </View>
       }

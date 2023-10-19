@@ -73,7 +73,7 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
             text={importSource.text}
             font={globalStyles.sfProMedium14}
             containerStyle={[globalStyles.pV2, globalStyles.borderRd3]}
-            />
+          />
           <View style={[globalStyles.mL4]} />
           <Tag
             backgroundColor={getOrderStyle(status).backgroundColor}
@@ -96,18 +96,18 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
             style={[
               globalStyles.poppinSemiBold12,
               { color: colors['lightTheme'].brandiesBlue },
-              globalStyles.mT2
+              globalStyles.mT2,
             ]}
           >
             {more ? 'More' : 'Less'}
           </Text>
-           <Icon
-              name={more ? "down" : "up"}
-              type="antdesign"
-              color={colors['lightTheme'].brandiesBlue}
-              size={12}
-              style={{...globalStyles.pL4, ...globalStyles.mT2}}
-            />
+          <Icon
+            name={more ? 'down' : 'up'}
+            type="antdesign"
+            color={colors['lightTheme'].brandiesBlue}
+            size={12}
+            style={{ ...globalStyles.pL4, ...globalStyles.mT2 }}
+          />
         </AccordionTouchable>
       </View>
     </>

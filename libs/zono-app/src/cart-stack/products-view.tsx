@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
+import { ActivityIndicator, RefreshControl } from 'react-native';
 import { EmptyStateView, SearchView } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
-import { globalStyles } from '../styles';
 import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
@@ -10,6 +9,7 @@ import {
   RecentSearchTypes,
   getSearchKey,
   getSortField,
+  getTabsCurrentIndex,
   useAppSelector,
   useGetProductsList,
   useGetProductsListMutation,
@@ -37,12 +37,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   }, []);
 
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
-
+  const currentIndex = useAppSelector(getTabsCurrentIndex);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const searchKey = useAppSelector(getSearchKey);
   const sortField = useAppSelector(getSortField);
-  const { config, paginate, pageNo, nextPage, stopPagination, resetPageNo } =
-    usePagination();
+  const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   const { productsData } = useGetProductsList({
     fetchProducts,
@@ -51,6 +50,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     sortBy: sortField.field,
     sortDirection: sortField.direction,
     resetPageNo: resetPageNo,
+    isFetch: currentIndex === 0,
   });
 
   useEffect(() => {

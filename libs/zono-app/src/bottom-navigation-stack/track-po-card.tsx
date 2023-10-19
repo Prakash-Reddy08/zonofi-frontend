@@ -85,12 +85,10 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
         >
           <HeaderWithSub
             header={Strings.INVOICE_QTY}
-            subPositionEnd={'flex-start'}
             sub={item.invoice.totalQty.toString()}
           />
           <HeaderWithSub
             header={Strings.INV_AMT_LABEL}
-            subPositionEnd={'flex-start'}
             sub={getFormattedAmount(Number(item.invoice?.totalAmount))}
           />
           <HeaderWithSub

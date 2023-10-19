@@ -93,6 +93,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             }
             firstSub={Strings.YOUR_MARGIN}
             secondSub={Strings.X_PERCENT.replace('X', productDetails?.margin)}
+            amountColor={colors['lightTheme'].magentaViolet}
           />
           <HeaderWithInfo
             amount={productDetails?.stock}
@@ -122,12 +123,11 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           {Strings.PROD_IDF_PRICN}
         </Text>
         <View
-          style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mT16]}
+          style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.mT16]}
         >
-          <View style={[globalStyles.flexColumnAlFlexStart]}>
+          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
             <HeaderWithSub
               header={Strings.UPC}
-              subPositionEnd={'flex-start'}
               sub={productDetails?.upcCode || '-'}
               headerFontStyle={globalStyles.poppinMedium10}
               subFontStyle={globalStyles.poppinRegular14}
@@ -135,15 +135,13 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             <HeaderWithSub
               header={Strings.CATEGORY}
               sub={'-'}
-              subPositionEnd={'flex-start'}
               headerFontStyle={globalStyles.poppinMedium10}
               subFontStyle={globalStyles.poppinRegular14}
             />
           </View>
-          <View style={[globalStyles.flexColumnAlFlexStart]}>
+          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
             <HeaderWithSub
               header={Strings.HSN_CODE}
-              subPositionEnd={'flex-start'}
               sub={productDetails?.hsnCode || '-'}
               headerFontStyle={globalStyles.poppinMedium10}
               subFontStyle={globalStyles.poppinRegular14}
@@ -164,7 +162,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               </View>
             </View>
           </View>
-          <View style={[globalStyles.flexColumnAlFlexStart]}>
+          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
             <HeaderWithSub
               header={Strings.DIVSN}
               sub={
@@ -185,20 +183,26 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             globalStyles.mT16,
           ]}
         >
+          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
           <HeaderWithSub
             header={Strings.PTR}
             sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
           />
+          </View>
+          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
           <HeaderWithSub
             header={Strings.MRP}
-            subPositionEnd={'flex-start'}
             sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
-            containerStyle={[globalStyles.mL40]}
+            containerStyle={[]}
           />
+            </View>
+            <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
+              {/* empty view just added  for  alignment of other sibling items */}
+            </View>
         </View>
       </View>
       {!_.isEmpty(productDetails?.promotions) && (
@@ -275,7 +279,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         >
           <HeaderWithSub
             header={Strings.BASE_UOM}
-            subPositionEnd={'flex-start'}
             sub={productDetails?.baseUom || '-'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
@@ -286,13 +289,11 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               'X',
               productDetails?.packSize?.toString()
             )}
-            subPositionEnd={'flex-start'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
           />
           <HeaderWithSub
             header={Strings.BOX_QTY}
-            subPositionEnd={'flex-start'}
             sub={
               productDetails?.packingInfo
                 ? Strings.BOX_X.replace('X', productDetails?.packingInfo)

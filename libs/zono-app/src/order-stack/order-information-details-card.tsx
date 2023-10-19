@@ -42,7 +42,6 @@ export const OrderInformationDetailsCard: React.FC<
                 ? moment(summary?.documentDate).format('DD/MM/YYYY')
                 : '-'
             )}
-            subPositionEnd={'flex-start'}
             sub={summary?.refOrderNumber}
             subColor={colors['lightTheme'].crayolaBlue}
             subFontStyle={globalStyles.poppinSemiBold16}
@@ -92,33 +91,34 @@ export const OrderInformationDetailsCard: React.FC<
                 ? summary?.poFile.poNumber
                 : '-'
             }
-            subPositionEnd={'flex-start'}
             subFontStyle={globalStyles.poppinMedium16}
           />
-         {summary?.poFile?.id && <TouchableOpacity
-            style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}
-            onPress={() => {
-              navigation.navigate(ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN, {
-                id: summary?.poFile?.id,
-              });
-            }}
-          >
-            <Text
-              style={[
-                globalStyles.poppinSemiBold10,
-                { color: colors['lightTheme'].brandiesBlue },
-              ]}
+          {summary?.poFile?.id && (
+            <TouchableOpacity
+              style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}
+              onPress={() => {
+                navigation.navigate(ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN, {
+                  id: summary?.poFile?.id,
+                });
+              }}
             >
-              {Strings.VIEW_PO_DETAILS}
-            </Text>
-            <Icon
-              name="right"
-              type="antdesign"
-              size={10}
-              style={[globalStyles.mL2]}
-              color={colors['lightTheme'].brandiesBlue}
-            />
-          </TouchableOpacity>}
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold10,
+                  { color: colors['lightTheme'].brandiesBlue },
+                ]}
+              >
+                {Strings.VIEW_PO_DETAILS}
+              </Text>
+              <Icon
+                name="right"
+                type="antdesign"
+                size={10}
+                style={[globalStyles.mL2]}
+                color={colors['lightTheme'].brandiesBlue}
+              />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
       <Divider
@@ -129,7 +129,6 @@ export const OrderInformationDetailsCard: React.FC<
           <HeaderWithSub
             header={Strings.CO_NUM}
             sub="-"
-            subPositionEnd={'flex-start'}
             subFontStyle={globalStyles.poppinMedium16}
           />
           <HeaderWithSub
@@ -139,7 +138,6 @@ export const OrderInformationDetailsCard: React.FC<
                 ? summary?.invoiceSummary?.invoices[0]?.invoiceNumber || '-'
                 : '-'
             }
-            subPositionEnd={'flex-start'}
             subFontStyle={globalStyles.poppinMedium16}
             containerStyle={[globalStyles.mT20]}
           />
@@ -147,13 +145,11 @@ export const OrderInformationDetailsCard: React.FC<
         <View style={[globalStyles.flexColumnAlFlexStart]}>
           <HeaderWithSub
             header={Strings.SKU_COUNT}
-            subPositionEnd={'flex-start'}
             sub={summary?.skucount?.toString() || '-'}
             subFontStyle={globalStyles.poppinMedium16}
           />
           <HeaderWithSub
             header={Strings.INVD_SKUS}
-            subPositionEnd={'flex-start'}
             sub={summary?.invoiceSummary?.invoicedItem.toString() || '0'}
             subFontStyle={globalStyles.poppinMedium16}
             containerStyle={[globalStyles.mT20]}
@@ -161,13 +157,11 @@ export const OrderInformationDetailsCard: React.FC<
         </View>
         <View style={[globalStyles.flexColumnAlFlexStart]}>
           <HeaderWithSub
-            subPositionEnd={'flex-start'}
             header={Strings.NET_ORDER_AMT}
             sub={getFormattedAmount(Number(summary?.subTotalWithTax))}
             subFontStyle={globalStyles.poppinMedium16}
           />
           <HeaderWithSub
-            subPositionEnd={'flex-start'}
             header={Strings.INV_AMT_LABEL}
             sub={getFormattedAmount(
               Number(summary?.invoiceSummary?.totalAmount)

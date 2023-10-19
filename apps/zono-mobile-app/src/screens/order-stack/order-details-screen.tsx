@@ -274,51 +274,50 @@ export const OrderDetailsScreen: React.FC<
         onFirstItemPress={handlePresentModalPress}
         onSecondItemPress={showInvoiceDownloadModal}
       />
-      {
+      <View
+        style={[
+          globalStyles.borderRd8,
+          globalStyles.mH12,
+          globalStyles.pV16,
+          globalStyles.mV12,
+          { backgroundColor: colors['lightTheme'].secondary },
+        ]}
+      >
         <View
-          style={[
-            globalStyles.borderRd8,
-            globalStyles.mH12,
-            globalStyles.pV16,
-            globalStyles.pH12,
-            globalStyles.mV12,
-            { backgroundColor: colors['lightTheme'].secondary },
-          ]}
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mH12]}
         >
-          <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pB8]}
+          <Text
+            style={[
+              globalStyles.poppinBold16,
+              { color: colors['lightTheme'].black },
+            ]}
           >
-            <Text
-              style={[
-                globalStyles.poppinBold16,
-                { color: colors['lightTheme'].black },
-              ]}
+            {Strings.ORDERED_PRODUCTS}
+          </Text>
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <TouchableOpacity
+              style={[globalStyles.mR12]}
+              onPress={showSearchModal}
             >
-              {Strings.ORDERED_PRODUCTS}
-            </Text>
-            <View style={[globalStyles.flexRowAlCenter]}>
-              <TouchableOpacity
-                style={[globalStyles.mR12]}
-                onPress={showSearchModal}
-              >
-                <Icon
-                  type="evilicon"
-                  name="search"
-                  size={28}
-                  color={colors['lightTheme'].grey}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={showFilterModal}>
-                <Icon
-                  name="sliders"
-                  type="font-awesome"
-                  size={25}
-                  color={colors['lightTheme'].grey}
-                />
-              </TouchableOpacity>
-            </View>
+              <Icon
+                type="evilicon"
+                name="search"
+                size={28}
+                color={colors['lightTheme'].grey}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={showFilterModal}>
+              <Icon
+                name="sliders"
+                type="font-awesome"
+                size={25}
+                color={colors['lightTheme'].grey}
+              />
+            </TouchableOpacity>
           </View>
-          <Divider style={[globalStyles.divider]} />
+        </View>
+        <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+        <View style={[globalStyles.pH12]}>
           {response?.data?.lines?.map((item, index) => (
             <OrderedProductsListItem
               code={item.productVariant?.sku}
@@ -334,20 +333,17 @@ export const OrderDetailsScreen: React.FC<
                 item?.productVariant?.translations[0]?.name ?? '-',
                 20
               )}
-              showDivider={
-                response?.data?.lines?.length > 1 &&
-                response?.data?.lines?.length - 1 !== index
-              }
               pts={Number(item.unitPrice)}
               qty={item.quantity}
               tag={item.divisionName}
               promotionId={item.promotionIds}
               promotionPrice={Number(item.discountedLinePrice)}
               invoicedItems={item?.invoiceLineSummary?.totalQty}
+              showDivider={index !== response?.data?.lines?.length - 1}
             />
           ))}
         </View>
-      }
+      </View>
       <BottomSheetModal
         ref={bottomSheetModalRef}
         index={1}
@@ -400,11 +396,11 @@ export const OrderDetailsScreen: React.FC<
       </BottomSheetModal>
       <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}
-        onClose={hideInvoiceDownloadModal}
         invoices={response?.data?.invoiceSummary?.invoices}
         orderNo={response?.data?.refOrderNumber}
-        downloadOrderSummary={downloadOrderSummary}
-        orderSummaryLoading={downloadSummaryResponse?.isFetching}
+        summaryFileName={response?.data?.refOrderNumber}
+        variant="order"
+        selectedId={response?.data?.id?.toString()}
       />
       <SearchModal
         ref={searchModalRef}
@@ -412,7 +408,6 @@ export const OrderDetailsScreen: React.FC<
           hideSearchModal();
           dispatch(updateSearchKey(''));
         }}
-        handleFilter={handleInnerFilter}
         searchPlaceholder={Strings.SEARCH_SKU_PROD_TITLE}
         searchList={searchedData?.map((item) => (
           <OrderedProductsListItem

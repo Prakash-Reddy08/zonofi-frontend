@@ -78,14 +78,21 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
 
   return (
     <>
+      <Divider
+        style={[more ? globalStyles.divider : globalStyles.dividerBlack]}
+      />
       <AccordionTouchable
         animatedRef={animatedRef}
         height={height}
         open={open}
         touchableStyle={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.pV20,
-          !more && { backgroundColor: colors['lightTheme'].lightGreyOpacity50 },
+          globalStyles.pV16,
+          !more && {
+            backgroundColor: colors['lightTheme'].lightGreyOpacity50,
+            borderBottomColor: colors['lightTheme'].chineseWhite,
+            borderBottomWidth: 1,
+          },
         ]}
         sideEffects={() => {
           setMore(!more);
@@ -129,29 +136,19 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
               {Strings.X_SKUS.replace('X', skuCount.toString())}
             </Text>
             {!isUnmapped && orderId && (
-              <>
-                <View
-                  style={[
-                    globalStyles.width2,
-                    globalStyles.mH8,
-                    globalStyles.mV2,
-                    { backgroundColor: colors['lightTheme'].grey },
-                  ]}
-                />
-                <Text
-                  style={[
-                    globalStyles.poppinMedium12,
-                    {
-                      color: colors['lightTheme'].grey,
-                    },
-                  ]}
-                >
-                  {` ${Strings.LINE_SEPARATOR} ${Strings.ORDER_X.replace(
-                    'X',
-                    orderId.toString()
-                  )}`}
-                </Text>
-              </>
+              <Text
+                style={[
+                  globalStyles.poppinMedium12,
+                  {
+                    color: colors['lightTheme'].grey,
+                  },
+                ]}
+              >
+                {` ${Strings.LINE_SEPARATOR} ${Strings.ORDER_X.replace(
+                  'X',
+                  orderId.toString()
+                )}`}
+              </Text>
             )}
           </View>
           {!isUnmapped && status && (
@@ -195,9 +192,6 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
           />
         </View>
       </AccordionT>
-      <Divider
-        style={[more ? globalStyles.divider : globalStyles.dividerBlack]}
-      />
     </>
   );
 };

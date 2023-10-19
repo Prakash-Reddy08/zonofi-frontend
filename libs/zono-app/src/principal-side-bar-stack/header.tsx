@@ -1,18 +1,21 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../styles';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Avatar } from '../common';
 import { SVGS } from '../assets';
 import {
+  getCustomerSummary,
   SelectedPrincipal,
   getSelectedPrincipalAccount,
-  getWorkspaceId,
   useAppSelector,
-  useLazyGetCustomerSummaryQuery,
   useLazyListCartQuery,
+  getHomePageLastRefreshedDateTime,
+  store,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import Icon from 'react-native-easy-icon';
+import moment from 'moment';
 
 interface PrincipalSideBarStackHeaderProps {
   openDrawer: () => void;
@@ -22,23 +25,12 @@ export const PrincipalSideBarStackHeader: React.FC<
   PrincipalSideBarStackHeaderProps
 > = ({ openDrawer, navigateToFeeds }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetchCustomerSummary, customerSummaryResponse] =
-    useLazyGetCustomerSummaryQuery();
-
+  const customerSummary = useAppSelector(getCustomerSummary);
   const selectedCustomerSummary = React.useMemo(() => {
-    return customerSummaryResponse?.data?.find(
+    return customerSummary?.find(
       (x) => x?.workspaceId === selectedPrincipalAccount?.principalWorkspaceId
     );
-  }, [customerSummaryResponse, selectedPrincipalAccount]);
-
-  React.useEffect(() => {
-    fetchCustomerSummary({
-      customerWorkspaceId: workspaceId,
-      principalWorkspaceId:
-        selectedPrincipalAccount?.principalWorkspaceId ?? '',
-    });
-  }, []);
+  }, [customerSummary, selectedPrincipalAccount]);
 
   return (
     <SafeAreaView
@@ -52,7 +44,10 @@ export const PrincipalSideBarStackHeader: React.FC<
         style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}
         onPress={openDrawer}
       >
-        <Avatar title={selectedPrincipalAccount.spaceName} />
+        <Avatar
+          profileUrl={selectedPrincipalAccount.profilePic}
+          title={selectedPrincipalAccount.spaceName}
+        />
         <View style={[globalStyles.flexColumn]}>
           <Text
             style={[
@@ -63,14 +58,16 @@ export const PrincipalSideBarStackHeader: React.FC<
           >
             {_.startCase(selectedPrincipalAccount?.spaceName)}
           </Text>
-          <Text
-            style={[
-              globalStyles.poppinMedium12,
-              { color: colors['lightTheme'].white60Opacity },
-            ]}
-          >
-            {selectedCustomerSummary?.distributerCode ?? ''}
-          </Text>
+          {selectedCustomerSummary?.distributerCode && (
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                { color: colors['lightTheme'].white60Opacity },
+              ]}
+            >
+              {selectedCustomerSummary?.distributerCode}
+            </Text>
+          )}
         </View>
       </TouchableOpacity>
       <NofiticationBell
@@ -122,6 +119,34 @@ const NofiticationBell: React.FC<NofiticationBell> = ({
       ]}
     >
       <SVGS.Bell />
+      <NotificationIcon />
     </TouchableOpacity>
   );
 };
+
+interface NotificationIconProps {}
+
+const NotificationIcon: React.FC<NotificationIconProps> = () => {
+  const lastRefreshedDateTime = useAppSelector(
+    getHomePageLastRefreshedDateTime
+  );
+  const isRead = moment(lastRefreshedDateTime).diff(moment()) > 0;
+  return (
+    isRead && (
+      <Icon
+        name="dot-single"
+        type="entypo"
+        color="red"
+        size={30}
+        style={[globalStyles.posAbsolute, styles.absolute]}
+      />
+    )
+  );
+};
+
+const styles = StyleSheet.create({
+  absolute: {
+    top: -10,
+    right: -1,
+  },
+});

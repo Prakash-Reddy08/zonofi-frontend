@@ -1,10 +1,16 @@
-import { FlatList, RefreshControl, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { CheckBox, EmptyStateView } from '../common';
-import React, { useMemo } from 'react';
+import React from 'react';
 import Icon from 'react-native-easy-icon';
 import { PoDetailsPrimaryInfo } from './po-details-primary-info';
-import { PoFile } from '@zonofi/seller-rtk-store';
+import {
+  PoFile,
+  dispatch,
+  getSelectedPos,
+  updateSelectedPos,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { PoFileTemplateStatus } from '../types';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
@@ -15,28 +21,17 @@ import { FlashList } from '@shopify/flash-list';
 interface UploadOrderViewProps {
   onPressNavigation: (id: string) => void;
   cartData: PoFile[];
-  selectedPos: string[];
-  setSelectedPos: (val: string[]) => void;
-  refreshing: boolean;
-  setRefreshing: (state: boolean) => void;
 }
 
 export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   onPressNavigation,
   cartData,
-  selectedPos,
-  setSelectedPos,
-  refreshing,
-  setRefreshing,
 }) => {
-  const onRefresh = React.useCallback(() => {
-    setRefreshing(true);
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 2000);
-  }, []);
-
   const [currPage, setCurrPage] = React.useState(1);
+  const selectedPos = useAppSelector(getSelectedPos);
+  const setSelectedPos = (poId: string) => {
+    dispatch(updateSelectedPos(poId));
+  };
   const [data, setData] = React.useState<PoFile[]>([]);
   const itemsPerPage = 20;
 
@@ -67,20 +62,10 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
     }
   }, [currPage, cartData]);
 
-  const onItemPress = (id: string) => {
-    const temp = selectedPos;
-    if (!temp.includes(id)) {
-      temp.push(id);
-      setSelectedPos([...temp]);
-    } else {
-      setSelectedPos(temp.filter((x) => x !== id));
-    }
-  };
-
   const renderItem = React.useCallback(
     ({ item }) => (
       <UploadOrderItemMemo
-        onItemPress={onItemPress}
+        onItemPress={setSelectedPos}
         onPressNavigation={onPressNavigation}
         item={item}
         selectedPos={selectedPos}
@@ -135,7 +120,7 @@ const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
         globalStyles.mH12,
         globalStyles.borderRd8,
         { backgroundColor: colors['lightTheme'].secondary },
-        globalStyles.shadowEffect,
+        globalStyles.shadowLight,
       ]}
     >
       <CheckBox

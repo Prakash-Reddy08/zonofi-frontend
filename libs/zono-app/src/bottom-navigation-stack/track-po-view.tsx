@@ -10,6 +10,7 @@ import {
   getSearchKey,
   getSelectedPrincipalAccount,
   getSortField,
+  getTabsCurrentIndex,
   updateSortField,
   useAppSelector,
   useLazyDownloadPODetailsQuery,
@@ -52,8 +53,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
   const [fetchPo, poResponse] = useListPoOrdersMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const [downloadPoSummary, downloadPoSummaryResponse] =
-    useLazyDownloadPODetailsQuery();
+  const currentIndex = useAppSelector(getTabsCurrentIndex);
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
@@ -82,10 +82,6 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
   const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
   const showInvoiceDownloadModal = React.useCallback(() => {
     downloadInvoiceModalRef?.current?.present();
-  }, []);
-
-  const hideInvoiceDownloadModal = React.useCallback(() => {
-    downloadInvoiceModalRef?.current?.close();
   }, []);
 
   useFocusEffect(
@@ -138,56 +134,49 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
     showInvoiceDownloadModal();
   };
 
-  const downloadSummary = () => {
-    downloadPoSummary({
-      workspaceId: selectedPrincipal?.principalWorkspaceId,
-      poFileId: selectedOrder?.id,
-    });
-  };
-
-  useEffect(() => {
-    if (
-      downloadPoSummaryResponse?.isSuccess &&
-      downloadPoSummaryResponse?.data
-    ) {
-      downloadCSVFile(selectedOrder?.id, downloadPoSummaryResponse?.data);
-    }
-  }, [downloadPoSummaryResponse]);
-
   useFocusEffect(
     useCallback(() => {
-      fetchPo({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
-        body: {
-          customerId: selectedPrincipal?.inviteId,
-          pageNo: pageNo,
-          pageSize: pageSize,
-          sortDirection: sortField.direction,
-          sortBy: sortField.field,
-          includeSummary: true,
-          searchKey: searchTerm,
-          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
-          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
-          orderStates: getSelectedFilterIds(
-            appliedFilters,
-            ListInputItemOptions.orderStatus
-          ),
-          filterParams: [
-            ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
-            ...getSelectedFilterIds(
-              appliedFilters,
-              ListInputItemOptions.divisions
+      if (currentIndex === 1) {
+        fetchPo({
+          workspaceId: selectedPrincipal?.principalWorkspaceId,
+          body: {
+            customerId: selectedPrincipal?.inviteId,
+            pageNo: pageNo,
+            pageSize: pageSize,
+            sortDirection: sortField.direction,
+            sortBy: sortField.field,
+            includeSummary: true,
+            searchKey: searchTerm,
+            startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+              'YYYY-MM-DD'
             ),
-          ],
-        },
-        dispatchFilters:
-          Object.keys(appliedFilters)?.length === 0 ? true : false,
-      });
-    }, [appliedFilters, selectedPrincipal, pageNo, searchTerm, sortField])
+            endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+              'YYYY-MM-DD'
+            ),
+            orderStates: getSelectedFilterIds(
+              appliedFilters,
+              ListInputItemOptions.orderStatus
+            ),
+            filterParams: [
+              ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
+              ...getSelectedFilterIds(
+                appliedFilters,
+                ListInputItemOptions.divisions
+              ),
+            ],
+          },
+          dispatchFilters:
+            Object.keys(appliedFilters)?.length === 0 ? true : false,
+        });
+      }
+    }, [
+      appliedFilters,
+      selectedPrincipal,
+      pageNo,
+      searchTerm,
+      sortField,
+      currentIndex,
+    ])
   );
 
   if (searchView) {
@@ -240,11 +229,10 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
       />
       <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}
-        onClose={hideInvoiceDownloadModal}
         invoices={selectedOrder?.invoices}
         orderNo={`PO ${selectedOrder?.refNumber}`}
-        downloadOrderSummary={downloadSummary}
-        orderSummaryLoading={downloadPoSummaryResponse?.isLoading}
+        selectedId={selectedOrder?.id}
+        variant="po"
         summaryFileName={selectedOrder?.id}
       />
     </React.Fragment>

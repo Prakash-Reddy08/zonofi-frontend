@@ -48,8 +48,6 @@
 		B136C949A54D4645A814F599 /* Poppins-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */; };
 		C10C816AA4E9493A9CD26B12 /* Poppins-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5C8D91E5A6CD45C6A4511C21 /* Poppins-ExtraLightItalic.ttf */; };
 		CF23418825A94B9594435FDA /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6B59681FE8534243B7B7A3CC /* Poppins-Regular.ttf */; };
-		875534CA598549E29C179440 /* SFProDisplay-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5FEA7E0C48BC450893645C05 /* SFProDisplay-Medium.ttf */; };
-		64114B6B2F264F59A290723B /* Segoe-UI-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 326B0C0225C942A495B42BA9 /* Segoe-UI-Bold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -114,8 +112,6 @@
 		E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-BlackItalic.ttf"; path = "../src/assets/fonts/Poppins-BlackItalic.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		FE3B2CC97C8949E1BD887458 /* Poppins-BoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-BoldItalic.ttf"; path = "../src/assets/fonts/Poppins-BoldItalic.ttf"; sourceTree = "<group>"; };
-		5FEA7E0C48BC450893645C05 /* SFProDisplay-Medium.ttf */ = {isa = PBXFileReference; name = "SFProDisplay-Medium.ttf"; path = "../src/assets/fonts/SFProDisplay-Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		326B0C0225C942A495B42BA9 /* Segoe-UI-Bold.ttf */ = {isa = PBXFileReference; name = "Segoe-UI-Bold.ttf"; path = "../src/assets/fonts/Segoe-UI-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -255,8 +251,6 @@
 				6355CE2034A64652BB361421 /* Poppins-SemiBoldItalic.ttf */,
 				D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */,
 				08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */,
-				5FEA7E0C48BC450893645C05 /* SFProDisplay-Medium.ttf */,
-				326B0C0225C942A495B42BA9 /* Segoe-UI-Bold.ttf */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -402,8 +396,6 @@
 				705AFC7B2A7B6F9600F2F906 /* Foundation.ttf in Resources */,
 				705AFC742A7B6F9600F2F906 /* Entypo.ttf in Resources */,
 				B136C949A54D4645A814F599 /* Poppins-ThinItalic.ttf in Resources */,
-				875534CA598549E29C179440 /* SFProDisplay-Medium.ttf in Resources */,
-				64114B6B2F264F59A290723B /* Segoe-UI-Bold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

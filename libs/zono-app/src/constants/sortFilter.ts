@@ -3,8 +3,8 @@ import { SortFilter } from './interface';
 // sorting filter related to returns
 const dateFilter: SortFilter = {
   name: 'BY DATE',
-  ascText: 'Newest to Oldest',
-  descText: 'Oldest to Newest',
+  ascText: 'Oldest to Newest',
+  descText: 'Newest to Oldest',
   sortField: 'date',
 };
 

@@ -51,7 +51,7 @@ export const productsApi = Api.injectEndpoints({
 
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.divisionSummary,
-                'id',
+                'divisionId',
                 'name'
               );
               dispatch(
@@ -62,7 +62,7 @@ export const productsApi = Api.injectEndpoints({
               );
               const cfaInputItems = mapDataToInputItems(
                 response?.data?.cfaSummary,
-                'id',
+                'cfaId',
                 'supplierName'
               );
               dispatch(

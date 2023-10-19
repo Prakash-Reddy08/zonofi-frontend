@@ -25,17 +25,19 @@ interface LatestOrderCardProps {
   onLatestPress?: () => void;
   isLoading?: boolean;
   onDownloadPress?: () => void;
+  showDownloadButton?: boolean;
 }
 
 const ICON_SIZE = 12;
-export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
+const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   orderItem,
   latestOrderItem,
   isLatest = true,
   onPress,
   onLatestPress,
-  isLoading,
+  isLoading = false,
   onDownloadPress,
+  showDownloadButton = true,
 }) => {
   const importSource = getImportSource(
     orderItem?.poFile?.importSource,
@@ -62,8 +64,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
     </View>
   ) : (
     <ThreeVerticalSectionsCard
-      disabled={isLatest}
-      onPress={() => onPress(orderItem?.id)}
+      onPress={() => onPress(isLatest ? latestOrderItem?.id : orderItem?.id)}
       firstSection={
         <>
           {isLatest && (
@@ -145,7 +146,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                     : '-'
                   : '-'
               }
-              headerPositionEnd={'flex-end'}
+              alignContents="flex-end"
             />
           </View>
         </>
@@ -157,7 +158,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
           <HeaderWithSub
             header={Strings.ERP_NUMBER}
             sub={orderItem?.erpOrderNumber?.toString() ?? '-'}
-            subPositionEnd={'flex-start'}
+            alignContents="flex-start"
           />
           <HeaderWithSub
             header={Strings.SKU_COUNT}
@@ -166,7 +167,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                 ? latestOrderItem?.lineCount?.total.toString()
                 : orderItem?.skucount?.toString()
             }
-            subPositionEnd={'center'}
+            alignContents="center"
           />
           <HeaderWithSub
             header={Strings.ORDER_AMOUNT}
@@ -175,6 +176,7 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
                 ? getFormattedAmount(parseFloat(latestOrderItem?.totalWithTax))
                 : getFormattedAmount(parseFloat(orderItem?.totalWithTax))
             }
+            alignContents="flex-end"
           />
         </View>
       }
@@ -220,9 +222,13 @@ export const LatestOrderCard: React.FC<LatestOrderCardProps> = ({
               )}
             </Text>
           </View>
-          {showDownload && <DownloadButton onPressDownload={onDownloadPress} />}
+          {showDownload && showDownloadButton && (
+            <DownloadButton onPressDownload={onDownloadPress} />
+          )}
         </View>
       }
     />
   );
 };
+
+export const LatestOrderCard = React.memo(LatestOrderCardView);

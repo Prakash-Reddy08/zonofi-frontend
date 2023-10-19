@@ -1,4 +1,3 @@
-import { BlurView } from '@react-native-community/blur';
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
@@ -7,27 +6,32 @@ import { Strings } from '../constants';
 import { useMemo } from 'react';
 import { ImportSourceEnum } from '../types';
 import { ActivityIndicator } from 'react-native-paper';
+import { BlurBackground } from '../common';
+import {
+  PoFile,
+  getSelectedPos,
+  getTabsCurrentIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface CheckoutModalProps {
+  cartData: PoFile[];
   isVisible: boolean;
   variant?: 'success' | 'delete';
   primaryButtonOnPress?: () => void;
   cancelButtonOnPress?: () => void;
-  importSource?: string;
-  skuCount?: number;
-  selectedOrdersCount?: number;
   isLoading?: boolean;
+  deleteLinesCount?: number;
 }
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
+  cartData,
   isVisible,
   variant = 'success',
   cancelButtonOnPress,
   primaryButtonOnPress,
-  skuCount = 0,
-  selectedOrdersCount = 0,
-  importSource = ImportSourceEnum.MANUAL,
   isLoading,
+  deleteLinesCount,
 }) => {
   const successColors = [
     colors['lightTheme'].jordyBlue,
@@ -44,6 +48,27 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER,
   };
 
+  const currentTabIndex = useAppSelector(getTabsCurrentIndex);
+
+  const selectedPos = useAppSelector(getSelectedPos);
+
+  const importSource = Object.keys(orderType)[currentTabIndex];
+
+  const skuCount = useMemo(() => {
+    if (currentTabIndex === 0) {
+      return cartData?.find((x) => x.importSource === ImportSourceEnum.MANUAL)
+        ?.lines?.length;
+    } else {
+      return cartData
+        ?.filter((x) => selectedPos.includes(x.id))
+        ?.reduce(
+          (count, item) =>
+            count + item?.lines?.filter((line) => line.quantity > 0)?.length,
+          0
+        );
+    }
+  }, [cartData, selectedPos, currentTabIndex]);
+
   const subTexts = useMemo(() => {
     if (variant === 'success') {
       return [
@@ -52,7 +77,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           text:
             importSource === ImportSourceEnum?.MANUAL
               ? orderType[importSource]
-              : `${selectedOrdersCount} ${orderType[importSource]}s`,
+              : `${selectedPos?.length} ${orderType[importSource]}${
+                  selectedPos?.length <= 1 ? '' : 's'
+                }`,
         },
         {
           highlight: false,
@@ -75,24 +102,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         },
         {
           highlight: true,
-          text: Strings.X_SKUS.replace('X', skuCount.toString()),
+          text: Strings.X_SKUS.replace('X', deleteLinesCount?.toString()),
         },
       ];
     }
-  }, [variant, importSource, selectedOrdersCount, skuCount]);
+  }, [variant, importSource, selectedPos, skuCount, deleteLinesCount]);
 
   return (
     <Modal transparent={true} animationType="fade" visible={isVisible}>
-      <BlurView
-        style={[
-          globalStyles.flex1,
-          globalStyles.justifyContentCenter,
-          globalStyles.alignItemsCenter,
-        ]}
-        blurAmount={10}
-        blurType="light"
-        reducedTransparencyFallbackColor="white"
-      >
+      <BlurBackground />
+      <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
         <View
           style={[
             globalStyles.flexColAlCenterJcCenter,
@@ -216,7 +235,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </TouchableOpacity>
           </View>
         </View>
-      </BlurView>
+      </View>
     </Modal>
   );
 };

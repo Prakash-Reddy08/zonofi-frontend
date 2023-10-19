@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleProp, ViewStyle } from 'react-native';
 import { AnimatedCheckbox } from './animated-checkbox';
 import _ from 'lodash';
+import { colors } from '../styles';
 
 interface CheckBoxProps {
   onPress?: (checked: boolean) => void;
@@ -37,7 +38,12 @@ export const CheckBox: React.FC<CheckBoxProps> = ({
       onPress={handleCheckboxPress}
       disabled={disabled}
     >
-      <AnimatedCheckbox checked={checked} />
+      {!disabled && (
+        <AnimatedCheckbox
+          checked={checked}
+          uncheckedBorderColor={colors['lightTheme'].grey75Opacity}
+        />
+      )}
     </Pressable>
   );
 };

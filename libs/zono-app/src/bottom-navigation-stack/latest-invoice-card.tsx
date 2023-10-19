@@ -6,8 +6,17 @@ import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
 import { Strings } from '../constants';
 import { DownloadButton } from '../common';
-import { Invoice } from '@zonofi/seller-rtk-store';
-import { getFormattedAmount, getInvoiceStatus } from '../helpers';
+import {
+  Invoice,
+  getSelectedPrincipalAccount,
+  useAppSelector,
+  useDownloadOrderInvoiceMutation,
+} from '@zonofi/seller-rtk-store';
+import {
+  downloadCSVFile,
+  getFormattedAmount,
+  getInvoiceStatus,
+} from '../helpers';
 
 interface LatestInvoiceCardProps {
   invoiceItem?: Invoice;
@@ -20,6 +29,30 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
   invoiceItem,
   isLoading,
 }) => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const [downloadInvoice, downloadInvoiceReponse] =
+    useDownloadOrderInvoiceMutation();
+
+  const downloadInvoiceFile = () => {
+    downloadInvoice({
+      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      body: {
+        invoiceIds: [invoiceItem?.id],
+        downloadType: 'IL',
+        downloadFormat: 'text/csv',
+        startDate: '',
+        endDate: '',
+      },
+    });
+  };
+
+  React.useEffect(() => {
+    if (downloadInvoiceReponse?.isSuccess && downloadInvoiceReponse?.data) {
+      const filename = (invoiceItem?.docNumber || '').replace(/\//g, '_');
+      downloadCSVFile(filename, downloadInvoiceReponse?.data);
+    }
+  }, [downloadInvoiceReponse]);
+
   return isLoading ? (
     <View
       style={[
@@ -95,7 +128,11 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 {invoiceItem?.docNumber}
               </Text>
             </View>
-            <HeaderWithSub header={Strings.INVOICE_QTY} sub={'0'} />
+            <HeaderWithSub
+              header={Strings.INVOICE_QTY}
+              sub={'0'}
+              alignContents="flex-end"
+            />
           </View>
         </>
       }
@@ -110,12 +147,12 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 ? invoiceItem?.refOrderNumber[0]
                 : '-'
             }
-            subPositionEnd={'flex-start'}
           />
 
           <HeaderWithSub
             header={Strings.INVOICE_AMOUNT}
             sub={getFormattedAmount(invoiceItem?.invoiceAmount)}
+            alignContents="flex-end"
           />
         </View>
       }
@@ -141,7 +178,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
               {getInvoiceStatus(invoiceItem?.status)}
             </Text>
           </View>
-          <DownloadButton onPressDownload={() => {}} />
+          <DownloadButton onPressDownload={downloadInvoiceFile} />
         </View>
       }
     />

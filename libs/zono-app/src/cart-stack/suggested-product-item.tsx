@@ -169,7 +169,6 @@ export const SuggestedProductsItem: React.FC<SuggestedProductsItemProps> = ({
           </View>
         </View>
       </View>
-      <View style={[globalStyles.divider]} />
     </View>
   );
 };

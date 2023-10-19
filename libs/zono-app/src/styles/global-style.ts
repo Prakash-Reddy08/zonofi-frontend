@@ -236,6 +236,9 @@ export const globalStyles = StyleSheet.create({
   mV5: {
     marginVertical: 5,
   },
+  mV10: {
+    marginVertical: 10,
+  },
   mV2: {
     marginVertical: 2,
   },
@@ -397,6 +400,9 @@ export const globalStyles = StyleSheet.create({
   pV16: {
     paddingVertical: 16,
   },
+  pT4: {
+    paddingTop: 4,
+  },
   pT5: {
     paddingTop: 5,
   },
@@ -451,6 +457,9 @@ export const globalStyles = StyleSheet.create({
   },
   gap36: {
     gap: 36,
+  },
+  gap60: {
+    gap: 60,
   },
   /*  ---  Borders --- */
   borderRd2: {
@@ -617,12 +626,10 @@ export const globalStyles = StyleSheet.create({
   divider: {
     backgroundColor: colors['lightTheme'].chineseWhite,
     height: 1,
-    marginTop: 10,
   },
   dividerBlack: {
     backgroundColor: colors['lightTheme'].black,
     height: 1,
-    marginTop: 10,
   },
   /* --- Position --- */
   posAbsolute: {
@@ -687,6 +694,16 @@ export const globalStyles = StyleSheet.create({
     shadowOpacity: 0.57,
     shadowRadius: 15.19,
     elevation: 23,
+  },
+  shadowLight: {
+    shadowColor: colors['lightTheme'].black,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.57,
+    shadowRadius: 15.19,
+    elevation: 1,
   },
   textUnderline: { textDecorationLine: 'underline' },
   /* --- Letter Spacing --- */

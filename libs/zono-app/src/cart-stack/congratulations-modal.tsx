@@ -43,7 +43,7 @@ export const CongratulationsCartModal = forwardRef(
       >
         <BottomSheetView
           onLayout={handleContentLayout}
-          style={[globalStyles.flex1, globalStyles.flexColAlCenterJcSpaceEve]}
+          style={[globalStyles.flex1]}
         >
           <LottieView
             source={LOTTIE.SuccessTick}
@@ -78,7 +78,11 @@ export const CongratulationsCartModal = forwardRef(
               <Text style={[{ color: colors['lightTheme'].textPrimary }]}>
                 {isRecommended
                   ? Strings.X_RECOMM_PROD.replace('X', ordersCount.toString())
-                  : `${ordersCount} ${Strings.ORDERS}`}
+                  : `${ordersCount} ${
+                      ordersCount <= 1
+                        ? Strings.ORDERS.slice(0, 5)
+                        : Strings.ORDERS
+                    } `}
               </Text>
               {isRecommended
                 ? Strings.ADDED_SUCCESSFULLY
@@ -86,10 +90,10 @@ export const CongratulationsCartModal = forwardRef(
             </Text>
           </View>
           <View>
-            <Divider style={[globalStyles.divider]} />
+            <Divider style={[globalStyles.divider, globalStyles.mT10]} />
             <TouchableOpacity
               onPress={navigateToOrders}
-              style={[globalStyles.pV12]}
+              style={[globalStyles.pV12, globalStyles.alignItemsCenter]}
             >
               <Text
                 style={[
