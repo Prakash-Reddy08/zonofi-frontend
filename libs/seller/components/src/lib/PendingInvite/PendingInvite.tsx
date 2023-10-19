@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-import { ThemeContext, Avatar } from '@zonofi/shared';
+import { ThemeContext, Avatar, Strings } from '@zonofi/shared';
 import {
   getPrincipalInvite,
   useAcceptPrincipalInviteMutation,
@@ -82,7 +82,7 @@ export const PendingInvite: React.FC<InviteProps> = ({
             },
           ]}
         >
-          Come be part of their distribution network.
+          {Strings.ACCEPT_PENDING_INVITE}
         </Text>
       </View>
       <TouchableOpacity onPress={() => onAcceptInvite(selectedId)}>
