@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useRef } from 'react';
+import React, { Suspense, lazy, useRef, useState } from 'react';
 import {
   DtTourSidebarLeftRefs,
   DtTourSidebarRightRefs,
@@ -6,7 +6,6 @@ import {
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SideBarLeft } from '../sidebar-left/sidebar-left';
 import { SidebarRight } from '../sidebar-right/sidebar-right';
-import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
 import _ from 'lodash';
 import './index.css';
 
@@ -20,10 +19,6 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   rightSidebarTourRefs,
 }) => {
   const loggedInUserType = useGetLoggedInUserType();
-  const selectedSidebarKey = useGetSelectedSidebarKey();
-  const showSidebarRight =
-    loggedInUserType !== 'support' && !_.isUndefined(selectedSidebarKey);
-
   // const LazySideBarLeft = lazy(() =>
   //   import('../sidebar-left/sidebar-left').then(({ SideBarLeft }) => ({
   //     default: SideBarLeft,
@@ -38,8 +33,8 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <SideBarLeft tourRefs={leftSidebarTourRefs} />
-      {showSidebarRight && (
-          <SidebarRight tourRefs={rightSidebarTourRefs} />
+      {loggedInUserType !== 'support' && (
+        <SidebarRight tourRefs={rightSidebarTourRefs} />
       )}
     </Suspense>
   );

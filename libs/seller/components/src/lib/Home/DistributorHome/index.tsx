@@ -48,6 +48,16 @@ export const DistributorHome: React.FC = () => {
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
   const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>(null);
   const [modalActive, setModalActive] = useState(false);
+  const slideAnim = useRef(new Animated.Value(0)).current;
+
+
+  useEffect(() => {
+    Animated.timing(slideAnim, {
+      toValue: 70, // Slide to the right by 70 units
+      duration: 400,
+      useNativeDriver: true,
+    }).start();
+  }, []);
 
   const [fetchCumulativeOrders, cumulativeOrdersResponse] =
     useGetCumulativeOrdersMutation();
@@ -106,7 +116,7 @@ export const DistributorHome: React.FC = () => {
     let value;
     let sign;
     if (amount < 1000) {
-      value = amount ;
+      value = amount;
       sign = '';
     } else if (amount <= 1000000) {
       value = amount / 1000;
@@ -140,9 +150,10 @@ export const DistributorHome: React.FC = () => {
           {
             key: '1',
             heading: 'Total Orders Amount',
-            value: calculateAmount(
-              parseFloat(cumulativeOrdersResponse.data?.totalOrderedAmount) 
-            ) ?? '0',
+            value:
+              calculateAmount(
+                parseFloat(cumulativeOrdersResponse.data?.totalOrderedAmount)
+              ) ?? '0',
             fullAmount: getFormattedAmount(
               Number(cumulativeOrdersResponse.data?.totalOrderedAmount) ?? 0
             ),
@@ -163,9 +174,10 @@ export const DistributorHome: React.FC = () => {
           {
             key: '1',
             heading: 'Total Returns Amount',
-            value: calculateAmount(
-              parseFloat(cumulativeReturnsResponse.data?.totalReturnAmount)
-            ) ?? '0',
+            value:
+              calculateAmount(
+                parseFloat(cumulativeReturnsResponse.data?.totalReturnAmount)
+              ) ?? '0',
             fullAmount: getFormattedAmount(
               Number(cumulativeReturnsResponse.data?.totalReturnAmount) ?? 0
             ),
@@ -220,140 +232,157 @@ export const DistributorHome: React.FC = () => {
     }
   }, [fetchPrincipalInvitesResponse]);
 
+  useEffect(() => {
+    Animated.timing(slideAnim, {
+      toValue: -70, // Slide to the left by 70 units
+      duration: 400,
+      useNativeDriver: true,
+    }).start();
+  }, []);
+
   return (
-    <LinearGradient
-      colors={Object.values(theme.linearGradient)}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
+    <Animated.View
       style={{
-        flex: 1,
-        paddingHorizontal: 15,
-        paddingVertical: 8,
+        transform: [{ translateX: slideAnim }],
       }}
     >
-      <TopHeader scrollPosition={scrollPosition} />
-      <Animated.ScrollView
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
-          { useNativeDriver: false }
-        )}
-        contentInsetAdjustmentBehavior="automatic"
+      <LinearGradient
+        colors={Object.values(theme.linearGradient)}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
+        style={{
+          flex: 1,
+          paddingHorizontal: 15,
+          paddingVertical: 8,
+          width: '105%'
+        }}
       >
-        <View
-          style={{
-            paddingBottom: 12,
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-          }}
+        <TopHeader scrollPosition={scrollPosition} />
+        <Animated.ScrollView
+          onScroll={Animated.event(
+            [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
+            { useNativeDriver: false }
+          )}
+          contentInsetAdjustmentBehavior="automatic"
         >
-          <CustomerInfoCard />
-          {summary.map((details, index) => {
-            return <DisplayCard cardInfo={details} key={index} />;
-          })}
-        </View>
-        {pendingInvites.length ? (
-          <FlatList
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            data={pendingInvites}
-            style={{ minHeight: 80, maxHeight: 90 }}
-            renderItem={({ item, index }) => {
-              return (
-                <View key={index} style={{ paddingRight: 10 }}>
-                  <PendingInvite
-                    principalName={item?.senderWorkspace?.spaceName}
-                    setInviteVisible={(id) => {
-                      setPendingInvites(
-                        pendingInvites.filter((x) => x.id !== id)
-                      );
-                    }}
-                    selectedId={item.id}
-                    onAcceptInvite={(id) => {
-                      setSelectedInvite(
-                        pendingInvites.find((x) => x.id === id)
-                      );
-                      setModalActive(true);
-                    }}
-                  />
-                </View>
-              );
-            }}
-          />
-        ) : null}{' '}
-        {Number(cumulativeOrdersResponse?.data?.totalOrders) === 0 ? (
           <View
-            style={{ flexDirection: 'row', justifyContent: 'space-between' }}
+            style={{
+              paddingBottom: 12,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}
           >
-            <View style={{ width: '66%' }}>
-              <DistributorDashboard />
-            </View>
-            <View style={{ width: '32%' }}>
-              <PrincipalCard
-                principal={linkedWorkspaces.find(
-                  (x) => x.id === selectedLinkedWorkSpace.id
-                )}
-                customerSummary={customerSummaryResponse?.data?.find(
-                  (x) =>
-                    x?.workspaceId ===
-                    selectedLinkedWorkSpace?.principalWorkspaceId
-                )}
-              />
-              <View
-                style={[
-                  styles.videoContainer,
-                  { backgroundColor: theme.dropDown.background },
-                ]}
-              >
-                <ReactPlayer
-                  url="https://www.youtube.com/watch?v=vFf99cUZT_U"
-                  height={'22vh'}
-                  width={'28vw'}
-                  style={{
-                    paddingTop: '15px',
-                    alignSelf: 'center',
-                  }}
-                />
-                <Text style={[{ color: theme.text.primary }, styles.videoText]}>
-                  Product Demo Video
-                </Text>
-              </View>
-            </View>
+            <CustomerInfoCard />
+            {summary.map((details, index) => {
+              return <DisplayCard cardInfo={details} key={index} />;
+            })}
           </View>
-        ) : (
-          <View>
-            <Text
-              style={[
-                {
-                  ...theme.fontConfig.semiBold,
-                  fontSize: 20,
-                  paddingHorizontal: 20,
-                  paddingBottom: 10,
-                },
-              ]}
+          {pendingInvites.length ? (
+            <FlatList
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              data={pendingInvites}
+              style={{ minHeight: 80, maxHeight: 90 }}
+              renderItem={({ item, index }) => {
+                return (
+                  <View key={index} style={{ paddingRight: 10 }}>
+                    <PendingInvite
+                      principalName={item?.senderWorkspace?.spaceName}
+                      setInviteVisible={(id) => {
+                        setPendingInvites(
+                          pendingInvites.filter((x) => x.id !== id)
+                        );
+                      }}
+                      selectedId={item.id}
+                      onAcceptInvite={(id) => {
+                        setSelectedInvite(
+                          pendingInvites.find((x) => x.id === id)
+                        );
+                        setModalActive(true);
+                      }}
+                    />
+                  </View>
+                );
+              }}
+            />
+          ) : null}{' '}
+          {Number(cumulativeOrdersResponse?.data?.totalOrders) === 0 ? (
+            <View
+              style={{ flexDirection: 'row', justifyContent: 'space-between' }}
             >
-              Connected Principals ({linkedWorkspaces?.length ?? 0}){' '}
-            </Text>
-            <div className={'principalCardContainer'}>
-              {linkedWorkspaces?.map((item) => (
+              <View style={{ width: '66%' }}>
+                <DistributorDashboard />
+              </View>
+              <View style={{ width: '32%' }}>
                 <PrincipalCard
-                  principal={item}
+                  principal={linkedWorkspaces.find(
+                    (x) => x.id === selectedLinkedWorkSpace.id
+                  )}
                   customerSummary={customerSummaryResponse?.data?.find(
-                    (x) => x?.workspaceId === item?.principalWorkspaceId
+                    (x) =>
+                      x?.workspaceId ===
+                      selectedLinkedWorkSpace?.principalWorkspaceId
                   )}
                 />
-              ))}
-            </div>
-          </View>
+                <View
+                  style={[
+                    styles.videoContainer,
+                    { backgroundColor: theme.dropDown.background },
+                  ]}
+                >
+                  <ReactPlayer
+                    url="https://www.youtube.com/watch?v=vFf99cUZT_U"
+                    height={'22vh'}
+                    width={'28vw'}
+                    style={{
+                      paddingTop: '15px',
+                      alignSelf: 'center',
+                    }}
+                  />
+                  <Text
+                    style={[{ color: theme.text.primary }, styles.videoText]}
+                  >
+                    Product Demo Video
+                  </Text>
+                </View>
+              </View>
+            </View>
+          ) : (
+            <View>
+              <Text
+                style={[
+                  {
+                    ...theme.fontConfig.semiBold,
+                    fontSize: 20,
+                    paddingHorizontal: 20,
+                    paddingBottom: 10,
+                  },
+                ]}
+              >
+                Connected Principals ({linkedWorkspaces?.length ?? 0}){' '}
+              </Text>
+              <div className={'principalCardContainer'}>
+                {linkedWorkspaces?.map((item) => (
+                  <PrincipalCard
+                    principal={item}
+                    customerSummary={customerSummaryResponse?.data?.find(
+                      (x) => x?.workspaceId === item?.principalWorkspaceId
+                    )}
+                  />
+                ))}
+              </div>
+            </View>
+          )}
+        </Animated.ScrollView>
+        {modalActive && selectedInvite && (
+          <AcceptInviteModal
+            setModalActive={setModalActive}
+            selectedInvite={selectedInvite}
+            fetchPrincipalInvites={fetchPrincipalInvites}
+          />
         )}
-      </Animated.ScrollView>
-      {modalActive && selectedInvite && (
-        <AcceptInviteModal
-          setModalActive={setModalActive}
-          selectedInvite={selectedInvite}
-          fetchPrincipalInvites={fetchPrincipalInvites}
-        />
-      )}
-    </LinearGradient>
+      </LinearGradient>
+    </Animated.View>
   );
 };
 

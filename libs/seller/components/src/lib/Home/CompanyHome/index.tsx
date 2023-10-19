@@ -1,5 +1,5 @@
 import { ThemeContext } from '@zonofi/shared';
-import React, { useContext, useRef } from 'react';
+import React, { useContext, useRef, useEffect } from 'react';
 import { StyleSheet, Text, View, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ConsolidatedDataStrip } from './consolidated-data-strip';
@@ -148,58 +148,73 @@ const schemeColumnConfig = {
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const scrollPosition = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(slideAnim, {
+      toValue: -70, // Slide to the left by 70 units
+      duration: 400,
+      useNativeDriver: true,
+    }).start();
+  }, []);
 
   return (
-    <LinearGradient
-      colors={Object.values(theme.linearGradient)}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
+    <Animated.View
       style={{
-        flex: 1,
-        paddingHorizontal: 15,
-        paddingVertical: 8,
+        transform: [{ translateX: slideAnim }],
       }}
     >
-      <TopHeader scrollPosition={scrollPosition} />
-      <Animated.ScrollView
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
-          { useNativeDriver: false }
-        )}
-        contentInsetAdjustmentBehavior="automatic"
+      <LinearGradient
+        colors={Object.values(theme.linearGradient)}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
+        style={{
+          flex: 1,
+          paddingHorizontal: 15,
+          paddingVertical: 8,
+        }}
       >
-        <ConsolidatedDataStrip />
-        <View>
-          <Text
-            style={[
-              theme.fontConfig.bold,
-              { color: theme.text.primary, fontSize: 16, marginVertical: 16 },
-            ]}
-          >
-            Metrics
-          </Text>
-          <View style={styles.gap20}>
-            <View style={[{ flexDirection: 'row' }, styles.gap20]}>
-              <SalesReportChart />
-              <OTIFChart />
+        <TopHeader scrollPosition={scrollPosition} />
+        <Animated.ScrollView
+          onScroll={Animated.event(
+            [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
+            { useNativeDriver: false }
+          )}
+          contentInsetAdjustmentBehavior="automatic"
+        >
+          <ConsolidatedDataStrip />
+          <View>
+            <Text
+              style={[
+                theme.fontConfig.bold,
+                { color: theme.text.primary, fontSize: 16, marginVertical: 16 },
+              ]}
+            >
+              Metrics
+            </Text>
+            <View style={styles.gap20}>
+              <View style={[{ flexDirection: 'row' }, styles.gap20]}>
+                <SalesReportChart />
+                <OTIFChart />
+              </View>
+              <View style={[{ flexDirection: 'row' }, styles.gap20]}>
+                <TopSellingItems
+                  headerText="Top 5 Moving Products"
+                  data={mockDataProducts}
+                  columnConfig={productcolumnConfig}
+                />
+                <TopSellingItems
+                  headerText="Top 5 Schemes"
+                  data={mockDataSchemes}
+                  columnConfig={schemeColumnConfig}
+                />
+              </View>
+              <DistributorReturnsChart scrollPosition={scrollPosition} />
             </View>
-            <View style={[{ flexDirection: 'row' }, styles.gap20]}>
-              <TopSellingItems
-                headerText="Top 5 Moving Products"
-                data={mockDataProducts}
-                columnConfig={productcolumnConfig}
-              />
-              <TopSellingItems
-                headerText="Top 5 Schemes"
-                data={mockDataSchemes}
-                columnConfig={schemeColumnConfig}
-              />
-            </View>
-            <DistributorReturnsChart scrollPosition={scrollPosition} />
           </View>
-        </View>
-      </Animated.ScrollView>
-    </LinearGradient>
+        </Animated.ScrollView>
+      </LinearGradient>
+    </Animated.View>
   );
 };
 

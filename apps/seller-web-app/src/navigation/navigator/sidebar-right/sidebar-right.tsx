@@ -15,7 +15,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { ALL_ROUTES, colors, CustomSvg, ThemeContext } from '@zonofi/shared';
-import React, { useContext, useRef, useEffect } from 'react';
+import React, { useContext, useRef, useEffect, useState } from 'react';
 import { Image, StyleSheet, View, Text, Animated } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { SvgUri } from 'react-native-svg';
@@ -27,6 +27,7 @@ import PrincipalSelectionDropDownButton from './sidebar-right-map/principal-sele
 import { SidebarRightItem } from './sidebar-right-map/sidebar-right-customer-map';
 import { sidebarRightMap } from './sidebar-right-map/sidebar-right-map';
 import { DtTourSidebarRightRefs } from '../base-layout/base-layout-new';
+import _ from 'lodash';
 
 interface SideBarRightProps {
   tourRefs: DtTourSidebarRightRefs;
@@ -48,13 +49,25 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   const connectedPOD = useGetConnectedPOD();
   const isApproved = kycStatus === 'APPROVED';
 
+
+  const animations = async () => {
+    if (_.isUndefined(selectedSidebarKey)) {
+      Animated.timing(slideAnim, {
+        toValue: -70, // Slide to the left by 70 units
+        duration: 400, 
+        useNativeDriver: true,
+      }).start();
+    } else {
+      Animated.timing(slideAnim, {
+        toValue: 0, // center
+        duration: 400,
+        useNativeDriver: true, 
+      }).start();
+    }
+  }
   useEffect(() => {
-    Animated.timing(slideAnim, {
-      toValue: -100, // Slide to the left by 100 units
-      duration: 1000, // Duration of the animation (1000 milliseconds = 1 second)
-      useNativeDriver: true, // Improves performance
-    }).start();
-  }, []);
+    animations()
+  }, [selectedSidebarKey]);
 
   const getFilteredSideBarKey = (settings: SidebarRightItem[]) => {
     return settings?.filter((item) => {
@@ -226,6 +239,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
           maxWidth: 70,
           paddingTop: 10,
           paddingBottom: 10,
+          zIndex: -23,
         },
       ]}
     >

@@ -1,5 +1,5 @@
-import React from 'react';
-import { Image, View } from 'react-native';
+import React, {useRef, useEffect, useState } from 'react';
+import { Image, View, Animated } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LoadingOverlay from '../LoadingOverlay';
 import { PNGS } from '../Assets';
@@ -7,7 +7,7 @@ import FirmDetails from './FirmDetails/Container';
 import GSTProfile from './GSTProfile/Container';
 import NotificationSettings from './CustomSettings/Container';
 import { PaymentSettingsWeb } from './CustomSettings/PaymentSettingsWeb';
-import { useLocation } from 'react-router-dom';
+import { useLocation} from 'react-router-dom';
 import { NOTIFICATION_SETTINGS } from './constants';
 import SidebarWeb from './sidebar.web';
 import { SettingHeaderWeb } from './header.web';
@@ -36,12 +36,25 @@ export default (props) => {
   const env = getConfigValue('ENV');
 
   const loggedInUserType = useGetLoggedInUserType();
+  const location = useLocation()
 
   const path = useLocation();
 
   const renderLogo = () => (
     <Image style={styles.logo} source={{ uri: PNGS.ZonoLogoV2 }} />
   );
+
+  const slideAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(slideAnim, {
+      toValue: 70, // Slide to the right by 70 units
+      duration: 400,
+      useNativeDriver: true,
+    }).start();
+  }, []);
+
+  
 
   return (
     <>
@@ -54,7 +67,14 @@ export default (props) => {
       <View style={{ flexDirection: 'row', height: '100%' }}>
         {/* <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} /> */}
         {path?.pathname === ALL_ROUTES.FIRM_DETAILS.path && (
-          <FirmDetails
+           <Animated.View
+           style={{
+             transform: [{ translateX: slideAnim }],
+             marginLeft: -70,
+             width: '100%'
+           }}
+         >
+           <FirmDetails
             setIsLoading={setIsLoading}
             workspaceData={workspaceData}
             workspaceId={workspaceId}
@@ -65,6 +85,9 @@ export default (props) => {
             userData={userData}
             updateUserToServer={updateUserToServer}
           />
+          
+         </Animated.View>
+         
         )}
         {path?.pathname === ALL_ROUTES.PAYMENTS.path && <PaymentSettingsWeb />}
         {path?.pathname === ALL_ROUTES.CREDENTIALS.path && (

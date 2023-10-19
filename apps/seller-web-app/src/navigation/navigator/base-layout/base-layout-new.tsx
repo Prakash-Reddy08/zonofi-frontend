@@ -259,6 +259,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
       style={{ display: 'flex', flexDirection: 'row', flex: 1 }}
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
+      <LinearGradient style={{height: '100%', width: 10, zIndex: 42000}}  colors={[theme.linearGradient.primary, theme.linearGradient.secondary]} />
       <PrimarySideBar
         leftSidebarTourRefs={{
           dt_home: tour1,

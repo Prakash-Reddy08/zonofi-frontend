@@ -439,7 +439,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 4,
     borderBottomLeftRadius: 4,
     marginVertical: 8,
-    marginLeft: 10,
+    // marginLeft: 10,
     flex: 0.07,
   },
   sideBarBottom: {
