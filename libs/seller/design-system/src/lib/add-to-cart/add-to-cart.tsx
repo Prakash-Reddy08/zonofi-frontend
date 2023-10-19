@@ -130,9 +130,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   ) => {
     return _.isUndefined(value) || value === 0 ? defaultValue : value;
   };
-
   const qtyMultiplier = useMemo(
-    () => getDefaultValueIfNotExists(selectedOrder?.packSize, 1),
+    () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1),
     [selectedOrder]
   );
 
@@ -520,7 +519,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             editable={!isLoading}
             onKeyPress={handleKeyPress}
             onFocus={handleClick}
-            value={isEdit ? quantity : product.quantity.toString()}
+            value={
+              isEdit || loader
+                ? quantity
+                : product.quantity.toString()
+            }
             style={[
               styles.inputBox,
               {

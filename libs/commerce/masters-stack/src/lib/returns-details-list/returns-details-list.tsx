@@ -52,6 +52,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
   const [productId, setProductId] = useState(0);
 
   const getLineStatus = (status: string) => {
+    console.log('status47', status);
     let text = isCfa ? '-' : '',
       color = theme.text.primary,
       image = null;
@@ -80,7 +81,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             fontSize: 10,
             color: color,
             lineHeight: 16,
-            marginLeft: 3
+            marginLeft: 3,
           }}
         >
           {text}
@@ -97,7 +98,9 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             ? [item?.selectedBatch?.batchCode]
             : [
                 item?.selectedBatch?.batchCode,
-                getLineStatus(item?.status || ''),
+                !_.isEmpty(item?.selectedBatch?.id)
+                  ? getLineStatus(item?.status || '')
+                  : '',
               ],
         title: [
           item?.productVariant?.name ?? '-',
@@ -188,7 +191,9 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           : '-',
         status: ['DRAFT', 'SUBMITTED'].includes(status || '')
           ? '-'
-          : getLineStatus(item?.status || ''),
+          : !_.isEmpty(item?.selectedBatch?.id)
+          ? getLineStatus(item?.status || '')
+          : '',
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,
