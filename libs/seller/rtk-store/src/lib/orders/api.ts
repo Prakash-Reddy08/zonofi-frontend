@@ -143,7 +143,7 @@ export const ordersApi = Api.injectEndpoints({
                   value: getStatus(value?.status),
                   selected: false,
                 };
-              });
+              }).filter(x => x.id !== 'Submitted');
               dispatch(
                 addListInputItems({
                   inputItems: statusInputItems,
