@@ -61,14 +61,14 @@ export const LedgerList: React.FC<LedgerListProps> = ({
 
   const getCreditAmount = (ledger: any, isSales: boolean) => {
     return isSales
-      ? Math.abs(ledger?.creditAmount)
-      : Math.abs(ledger?.debitAmount);
+      ? ledger?.creditAmount
+      : ledger?.debitAmount;
   };
 
   const getDebitAmount = (ledger: any, isSales: boolean) => {
     return isSales
-      ? Math.abs(ledger?.debitAmount)
-      : Math.abs(ledger?.creditAmount);
+      ? ledger?.debitAmount
+      : ledger?.creditAmount;
   };
 
   const getRowCellDataMap = (ledgers: PartyAccountBook[]) => {
