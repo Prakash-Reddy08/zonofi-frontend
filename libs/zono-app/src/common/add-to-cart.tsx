@@ -231,7 +231,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
       }
     } else if (response.isError) {
       displayToast(
-        'Failed to update the product quantity',
+        Strings.FAILED_TO_UPDATE_PRODUCT,
         ErrorVariants.DANGER
       );
     }
@@ -246,7 +246,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
       displayToast(Strings.PRODUCT_REMOVED, ErrorVariants.DANGER);
     } else if (deleteResponse.isError) {
       displayToast(
-        'Failed to delete the product from cart',
+        Strings.FAILED_TO_DELETE_PRODUCT,
         ErrorVariants.DANGER
       );
     }
