@@ -173,6 +173,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               {
                 productVariantId: selectedOrder?.id,
                 quantity: quantity,
+                operator: quantity > product.quantity ? 'add': 'minus',
                 ...(selectedOrder?.poFileLineId !== undefined && {
                   poFileLineId: selectedOrder.poFileLineId,
                 }),
