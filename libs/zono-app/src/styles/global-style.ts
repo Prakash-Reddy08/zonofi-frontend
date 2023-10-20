@@ -622,6 +622,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 10,
     ...fonts.segoeUIBold,
   },
+  segoeUIBold8: {
+    fontSize: 8,
+    ...fonts.segoeUIBold,
+  },
   /* --- Divider --- */
   divider: {
     backgroundColor: colors['lightTheme'].chineseWhite,
