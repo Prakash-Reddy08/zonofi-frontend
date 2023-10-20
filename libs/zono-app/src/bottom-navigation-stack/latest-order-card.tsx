@@ -28,7 +28,7 @@ interface LatestOrderCardProps {
   showDownloadButton?: boolean;
 }
 
-const ICON_SIZE = 12;
+const ICON_SIZE = 8;
 const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   orderItem,
   latestOrderItem,

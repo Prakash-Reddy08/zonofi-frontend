@@ -30,7 +30,7 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
   );
 
   return (
-    <ScrollView horizontal>
+    <ScrollView horizontal showsHorizontalScrollIndicator persistentScrollbar style={globalStyles.pB4}>
       <View style={[globalStyles.flexRowAlCenter]}>
         <Text
           style={[

@@ -146,9 +146,12 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         globalStyles.pH16,
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
-      contentContainerStyle={[globalStyles.flexColAlCenterJcSpaceArnd]}
+      contentContainerStyle={[
+        globalStyles.flexColAlCenterJcSpaceArnd,
+        globalStyles.gap24,
+      ]}
     >
-      <View style={[globalStyles.flexColAlCenterJcCenter]}>
+      <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT100]}>
         <SVGS.PharmarackVertical />
         <Text
           style={[
@@ -198,11 +201,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
           prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
           containerStyle={[globalStyles.width100]}
           setInputText={setInputText}
-          keyboardType={
-            inputIsMobileNumber
-              ? InputKeyboardType.PHONE
-              : InputKeyboardType.EMAIL
-          }
+          keyboardType={InputKeyboardType.EMAIL}
         />
         <Text
           style={[
@@ -282,16 +281,31 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
               <TouchableOpacity
                 onPress={() => {
                   setError(errorInitialState);
+                  inputRef.current?.onClear();
                 }}
               >
-                <Text
+                <LinearGradient
+                  colors={[
+                    colors['lightTheme'].steelBlue,
+                    colors['lightTheme'].japaneseIndigo,
+                  ]}
+                  start={{ x: 0, y: 1 }}
+                  end={{ x: 1, y: 1 }}
                   style={[
-                    globalStyles.poppinBold14,
-                    { color: colors['lightTheme'].textPrimary },
+                    globalStyles.alignItemsCenter,
+                    globalStyles.borderRd8,
+                    globalStyles.p6,
                   ]}
                 >
-                  {Strings.DISMISS}
-                </Text>
+                  <Text
+                    style={[
+                      globalStyles.poppinBold14,
+                      { color: colors['lightTheme'].textTertiary },
+                    ]}
+                  >
+                    {Strings.DISMISS}
+                  </Text>
+                </LinearGradient>
               </TouchableOpacity>
             </View>
           ))}

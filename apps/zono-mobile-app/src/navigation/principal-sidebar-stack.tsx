@@ -6,6 +6,7 @@ import {
   PrincipalSideBarStackHeader,
   SideDrawer,
   ZONOAPPROUTES,
+  colors,
 } from '@zonofi/zono-app';
 
 const Drawer = createDrawerNavigator<PrincipalSideBarStackParamList>();
@@ -13,7 +14,12 @@ type DrawerProps = {};
 
 export const PrincipalSideBarStack: React.FC<DrawerProps> = () => {
   return (
-    <Drawer.Navigator drawerContent={(props) => <SideDrawer props={props} />}>
+    <Drawer.Navigator
+      screenOptions={{
+        overlayColor: colors['lightTheme'].grey90Opacity,
+      }}
+      drawerContent={(props) => <SideDrawer props={props} />}
+    >
       <Drawer.Screen
         name={ZONOAPPROUTES.HOME_SCREEN}
         component={HomeScreen}

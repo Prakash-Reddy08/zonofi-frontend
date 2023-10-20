@@ -26,7 +26,7 @@ interface LatestReturnCardProps {
   onDownloadPress?: () => void;
 }
 
-const ICON_SIZE = 12;
+const ICON_SIZE = 8;
 
 export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
   isLatest = true,

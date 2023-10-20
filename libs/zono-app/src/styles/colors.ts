@@ -34,6 +34,7 @@ export const colors = {
     grey50Opacity: '#BFC0C2',
     grey75Opacity: '#9295A5',
     grey87Opacity: '#808285DE',
+    grey90Opacity: 'rgba(128, 130, 133, 0.9)',
     red: 'rgba(255, 0, 0, 1)',
     red10Opacity: 'rgba(255, 0, 0, 0.1)',
     steelBlueOpacity20: '#4481B433',

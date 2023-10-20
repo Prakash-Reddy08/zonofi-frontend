@@ -142,11 +142,10 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
         <Text
           style={[
             globalStyles.poppinMedium10,
-            globalStyles.mR6,
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.POWERED_BY}
+          {Strings.POWERED_BY}{' '}
         </Text>
         <SVGS.PharmarackHorizontal />
       </View>
