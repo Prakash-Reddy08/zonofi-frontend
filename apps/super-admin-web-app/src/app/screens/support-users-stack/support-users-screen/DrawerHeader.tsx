@@ -1,0 +1,59 @@
+import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import React, { useContext } from 'react';
+import { Text, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+
+/* eslint-disable-next-line */
+export interface DrawerHeaderProps {
+  header: string;
+  subHeader?: string;
+  onClose: () => void;
+  createProduct?: boolean;
+}
+
+export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
+  header,
+  subHeader,
+  onClose,
+  createProduct,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  return (
+    <View
+      style={{
+        backgroundColor: theme.drawer.header,
+        paddingHorizontal: 20,
+        paddingVertical: createProduct ? '4%' : '2%',
+      }}
+    >
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <Text
+          style={{
+            fontFamily: theme.fontConfig.bold.fontFamily,
+            fontSize: 22,
+            color: theme.text.primary,
+          }}
+        >
+          {header}
+        </Text>
+        <Icon
+          type={'antdesign'}
+          name={'close'}
+          color={colors.manatee.color}
+          size={20}
+          onPress={onClose}
+        />
+      </View>
+    </View>
+  );
+};
+
+export default DrawerHeader;

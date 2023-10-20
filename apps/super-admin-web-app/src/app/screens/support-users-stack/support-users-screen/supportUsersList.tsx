@@ -29,6 +29,7 @@ import {
   getUserData,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { SupportUserDetailsDrawer } from './support-user-details-drawer';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -178,6 +179,8 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
   const [selectedTeamMember, setSelectedMember] = useState<TeamMember>();
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
+  const [toast, setToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState<ToastObj>();
   const inviteId = useAppSelector(getUserData)?.inviteId;
   const optionsRef = useRef() as any;
 
@@ -431,11 +434,10 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
 
   const getRowCellDataMap = (teamInvitesList: TeamMember[]) => {
     return teamInvitesList.map((item: TeamMember) => {
-        console.log(item, "item")
       return {
        user:  <View style={styles.profileContainer}>
        <Avatar
-         title={item?.name}
+         title={item?.firstName}
          cfa={true}
          profileUrl={item?.profilePic}
          size={32}
@@ -458,7 +460,7 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
                  },
                ]}
              >
-               {titleTruncate(item?.name, 16) ?? 'NA'}
+               {titleTruncate(item?.firstName, 16) ?? 'NA'}
              </Text>
            </TouchableOpacity>
            <CustomPopUp
@@ -501,12 +503,10 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
        </View>
      </View>,
        email: item?.email ?? "-",
-       assignedCustomers: (
-        <View>
-          {
-            item?.assignedCustomers ? item?.assignedCustomers : "-"}
-        </View>
-       ),
+       assignedCustomers: {
+        title: item?.assignedCustomers ? item?.assignedCustomers : "-",
+        isHyperLink: true,
+       },
        actions: (
         <View>
         {inviteId !== item?.id &&
@@ -526,6 +526,7 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
   );
 
   return (
+    <>
     <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(teamInvitesList ?? []) ?? []}
@@ -533,6 +534,21 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
         TableStyles={{ border: '2px solid rgba(201, 204, 214, 0.5)',
         borderRadius: '50%',}}
       />
+       <SupportUserDetailsDrawer
+        open={modal}
+        setToast={setToast}
+        setToastMessage={setToastMessage}
+        onClose={() => {
+          setModal(false);
+          setActionType(ActionType.NONE);
+        }}
+        teamInvitesList={teamInvitesList}
+        teamMember={selectedTeamMember}
+        selectedTab={selectedTab}
+        setSelectedTab={setSelectedTab}
+        actionType={actionType}
+      />
+  </>
   );
 };
 

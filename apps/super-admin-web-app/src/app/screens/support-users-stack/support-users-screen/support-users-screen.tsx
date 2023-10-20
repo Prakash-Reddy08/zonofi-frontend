@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   LinearGradientCard,
   ListingPageBaseLayout,
@@ -16,7 +16,7 @@ import { TeamInvitesList } from 'libs/seller/components/src/lib/TeamInvites/Team
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import  {SupportUserList}  from './supportUsersList';
 import LinearGradient from 'react-native-linear-gradient';
-import { getConfigByTableKey, getUserData, getWorkspaceId, useAppSelector, useLazyFilterTeamMembersListQuery } from '@zonofi/seller-rtk-store';
+import { getConfigByTableKey, getUserData, getWorkspaceId, useAppSelector, useLazyFilterTeamMembersListQuery, useLazyGetUserSupportListQuery } from '@zonofi/seller-rtk-store';
 import { xml } from 'd3';
 import { SupportUserHeader } from './support-user-header';
 
@@ -26,9 +26,13 @@ export const SupportUserScreen: React.FC = () => {
   const [searchInput, setSearchInput] = useState('');
   const [filteredTeamMember, setFilteredTeamMembers] = useState([]);
   const [isSearchEnter, setIsSearchEnter] = useState(false);
+  const [supportList, setSupportList] = useState({data: [], isLoading: false});
   const [fetchTeamMembers] =
   useLazyFilterTeamMembersListQuery();
+  const [fetchsupportList, userSupportListResponse] = useLazyGetUserSupportListQuery()
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  
 
   const teamMembersResponse = {data: [
     {
@@ -327,40 +331,37 @@ const fetchTeams = () => {
   fetchTeamMembers({ workspaceId });
 };
 
+useEffect(() => {
+  fetchsupportList('');
+}, [])
+
+
+useEffect(() => {
+  setSupportList({...userSupportListResponse, data : userSupportListResponse?.data && Object.values(userSupportListResponse?.data)?.filter((i) => typeof i === "object")})
+}, [userSupportListResponse])
+
+
 const inviteId = useAppSelector(getUserData)?.inviteId;
 
-const getSortedList = () => {
-  const teamOwner = teamMembersResponse?.data?.find((x) => x?.inviteType === 'teamowner');
-  const filteredList = teamMembersResponse?.data?.filter(
-    (x) => x?.inviteType !== 'teamowner'
-  );
-  if (teamOwner?.id === inviteId) {
-    return teamMembersResponse?.data?.length > 0 ? [teamOwner, ...filteredList] : [];
-  } else {
-    const user = teamMembersResponse?.data?.find((x) => x?.id === inviteId);
-    const remainingList = teamMembersResponse?.data?.filter((x) => x.id !== inviteId);
-    return teamMembersResponse?.data?.length > 0 ? [teamOwner, user, ...remainingList] : [];
-  }
-};
 
 const teamsList = isSearchEnter
 ? filteredTeamMember
-: getSortedList();
+: supportList?.data;
 
   const columnConfig = useAppSelector(getConfigByTableKey('supportUser'));
 
   const handleKeyDown = () => {
-    const filteredList = teamMembersResponse?.data?.filter(
+    const filteredList = supportList?.data?.filter(
       (x) =>
-        x.name
-          .toLowerCase()
-          .includes(searchInput.toLowerCase().replace(' ', '')) ||
-        x.mobile
-          .toLowerCase()
-          .includes(searchInput.toLowerCase().replace(' ', '')) ||
-        x.email    
-          .toLowerCase()
-          .includes(searchInput.toLowerCase().replace(' ', ''))
+        x?.firstName
+          ?.toLowerCase()
+          .includes(searchInput?.toLowerCase()?.replace(' ', '')) ||
+        x?.mobile
+          ?.toLowerCase()
+          .includes(searchInput?.toLowerCase().replace(' ', '')) ||
+        x?.email    
+          ?.toLowerCase()
+          .includes(searchInput?.toLowerCase()?.replace(' ', ''))
     );
     setFilteredTeamMembers(filteredList);
     setIsSearchEnter(true);
@@ -392,7 +393,7 @@ const teamsList = isSearchEnter
       >
            <SupportUserHeader
              setSearchInput={setSearchInput}
-             userCount={teamMembersResponse?.data?.length ?? 0}
+             userCount={supportList?.data?.length ?? 0}
              handleKeyDown={handleKeyDown}
              // temMemberId={}
              handleSearchInput={() => {
@@ -402,7 +403,7 @@ const teamsList = isSearchEnter
              }}
              searchInput={searchInput}
             />
-           {teamMembersResponse?.isLoading ? (
+           {supportList?.isLoading ? (
           <View style={{ flex: 1, height: '100vh' }}>
             {/* <ActivityIndicator
               color={'#9295A5'}
