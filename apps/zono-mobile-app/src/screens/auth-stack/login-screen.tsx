@@ -19,7 +19,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import React from 'react';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
@@ -133,8 +133,9 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       error.locked &&
       response.isSuccess &&
       inputText &&
-      (mobileResponseText !== `${'091'}${inputText}` ||
-        emailResponseText !== inputText)
+      ((!isEmpty(mobileResponseText) &&
+        mobileResponseText !== `${'091'}${inputText}`) ||
+        (!isEmpty(emailResponseText) && emailResponseText !== inputText))
     ) {
       setError(errorInitialState);
     }
