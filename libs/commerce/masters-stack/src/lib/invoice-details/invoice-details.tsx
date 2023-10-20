@@ -67,7 +67,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
           </View>
           <View style={[styles.row]}>
             <DetailsItem
-              heading={'Ordred Date'}
+              heading={'Ordered Date'}
               value={
                 invoiceLine?.orderedDate
                   ? moment(invoiceLine?.orderedDate).format('Do MMM, YYYY')
