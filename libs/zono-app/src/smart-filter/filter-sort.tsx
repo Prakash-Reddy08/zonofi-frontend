@@ -39,7 +39,7 @@ export const FilterSort: React.FC<FilterSortProps> = ({
           <Text
             style={[
               globalStyles.poppinMedium14,
-              globalStyles.mT20,
+              globalStyles.mT12,
               { color: colors['lightTheme'].grey },
             ]}
           >

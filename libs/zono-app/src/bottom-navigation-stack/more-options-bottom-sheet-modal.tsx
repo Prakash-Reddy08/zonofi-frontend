@@ -3,7 +3,7 @@ import BottomSheet, {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import React, { Ref, forwardRef, useState } from 'react';
+import React, { Ref, forwardRef } from 'react';
 import { colors, globalStyles } from '../styles';
 import { BlurBackground } from '../common';
 import { Text, View, TouchableOpacity } from 'react-native';
@@ -35,7 +35,6 @@ export const MoreOptionBottomSheetModal = forwardRef(
   (props: MoreOptionBottomSheetModalProps, ref: Ref<BottomSheet>) => {
     const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
     const [logout] = useLogoutMutation();
-    const [isBlur, setIsBlur] = useState(true);
     const bottomInsets = React.useMemo(
       () => bottomTabBarHeight,
       [bottomTabBarHeight]
@@ -52,16 +51,16 @@ export const MoreOptionBottomSheetModal = forwardRef(
     const Blur = React.useCallback(
       (props: BottomSheetBackdropProps) => {
         return (
-          activeIndex !== -1 &&
-          isBlur && <BlurBackground onPress={() => ref?.current?.close()} />
+          activeIndex !== -1 && <BlurBackground onPress={() => ref?.current?.close()} />
         );
       },
-      [activeIndex, isBlur]
+      [activeIndex]
     );
 
     const logOutHandler = async () => {
-      await setIsBlur(false);
-      await logOut();
+      // @ts-ignore
+      ref?.current?.close();
+      await logout();
       dispatch(logOut());
     };
 

@@ -294,6 +294,8 @@
   "PENDING": "Pending",
   "MIN_PCK_SIZE_ERR": "Minimum pack size is X.",
   "PRODUCT_ADDED": "Product added to cart",
+  "FAILED_TO_UPDATE_PRODUCT": "Failed to update the product quantity",
+  "FAILED_TO_DELETE_PRODUCT": "Failed to delete the product from cart",
   "PRODUCT_REMOVED": "Product removed from the cart",
   "EMPTY_MANUAL_CART": "Your manual cart is empty",
   "EMPTY_CART": "Your cart is empty",
