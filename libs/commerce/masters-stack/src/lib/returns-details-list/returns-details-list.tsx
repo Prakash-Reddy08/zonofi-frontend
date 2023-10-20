@@ -94,13 +94,13 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
     return returns.map((item) => {
       return {
         batchNumber:
-          isCfa || isPrincipal || ['DRAFT', 'SUBMITTED'].includes(status || '')
+          isCfa ||
+          isPrincipal ||
+          ['DRAFT', 'SUBMITTED', 'IN_REVIEW'].includes(status || '')
             ? [item?.selectedBatch?.batchCode]
             : [
                 item?.selectedBatch?.batchCode,
-                !_.isEmpty(item?.selectedBatch?.id)
-                  ? getLineStatus(item?.status || '')
-                  : '',
+                getLineStatus(item?.status || ''),
               ],
         title: [
           item?.productVariant?.name ?? '-',
@@ -191,9 +191,10 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
           : '-',
         status: ['DRAFT', 'SUBMITTED'].includes(status || '')
           ? '-'
-          : !_.isEmpty(item?.selectedBatch?.id)
-          ? getLineStatus(item?.status || '')
-          : '',
+          : ['IN_REVIEW'].includes(status || '') &&
+            item?.selectedBatch?.id === ''
+          ? '-'
+          : getLineStatus(item?.status || ''),
         isParent: item.isParent,
         childCount: item.childCount,
         isChild: item.isChild,
