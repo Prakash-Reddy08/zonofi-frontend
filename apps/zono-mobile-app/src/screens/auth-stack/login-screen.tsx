@@ -151,7 +151,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         globalStyles.gap24,
       ]}
     >
-      <View style={[globalStyles.flexColAlCenterJcCenter, { marginTop: 100 }]}>
+      <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT100]}>
         <SVGS.PharmarackVertical />
         <Text
           style={[
