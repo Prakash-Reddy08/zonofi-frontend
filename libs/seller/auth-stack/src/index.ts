@@ -9,3 +9,4 @@ export * from './lib/otp-form/otp-form';
 export * from './lib/login-form/login-form';
 export * from './lib/seller-auth-stack';
 export * from './lib/team-member-invite-accept-card/team-member-invite-accept-card';
+export * from './lib/dual-otp-form/dual-otp-form';

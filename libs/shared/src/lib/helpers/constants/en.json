@@ -744,5 +744,6 @@
   "DT_TOUR_INTRO_STEP_7": "Your dynamic information hub keep you updated and informed about your real time distribution business activities.",
   "DT_TOUR_INTRO_STEP_8": "A quick preview and actionable card with Principal related details.",
   "LOCK_SCREEN_MESSAGE": "Your account has been locked due to maximum number of incorrect attempts. Kindly retry after",
-  "ACCEPT_PENDING_INVITE": "Accept the invite and join their distribution network."
+  "ACCEPT_PENDING_INVITE": "Accept the invite and join their distribution network.",
+  "MFA_IS_ENABLED": "Your MFA is enabled. We have sent you two codes, one on phone and other on email."
 }

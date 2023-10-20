@@ -1,5 +1,6 @@
 import {
   AddMobileScreen,
+  DualOtpScreen,
   FirmDetailsScreen,
   GetStartedScreen,
   GstValidationScreen,
@@ -18,6 +19,10 @@ const onboardingRoutes = [
   {
     value: '/login',
     element: LoginScreen,
+  },
+  {
+    value: '/mfa-otp',
+    element: DualOtpScreen,
   },
   {
     value: '/otp',
