@@ -14,7 +14,11 @@ import {
   useLazyGetCustomerSummaryQuery,
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, getFormattedAmount } from '@zonofi/shared';
+import {
+  ThemeContext,
+  getCalculatedAmount,
+  getFormattedAmount,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
@@ -102,27 +106,6 @@ export const DistributorHome: React.FC = () => {
     });
   }, [returnTimeRange]);
 
-  const calculateAmount = (amount) => {
-    let value;
-    let sign;
-    if (amount < 1000) {
-      value = amount ;
-      sign = '';
-    } else if (amount <= 1000000) {
-      value = amount / 1000;
-      sign = 'K';
-    } else if (amount <= 1000000000) {
-      value = amount / 1000000;
-      sign = 'M';
-    } else if (amount <= 1000000000000) {
-      value = amount / 1000000000;
-      sign = 'B';
-    } else {
-      value = amount / 1000000000000;
-      sign = 'T';
-    }
-    return !_.isUndefined(value) ? value?.toFixed(2) + sign : '0';
-  };
 
   const summary = useMemo(
     () => [
@@ -140,9 +123,10 @@ export const DistributorHome: React.FC = () => {
           {
             key: '1',
             heading: 'Total Orders Amount',
-            value: calculateAmount(
-              parseFloat(cumulativeOrdersResponse.data?.totalOrderedAmount) 
-            ) ?? '0',
+            value:
+              getCalculatedAmount(
+                cumulativeOrdersResponse.data?.totalOrderedAmount
+              ) ?? '0',
             fullAmount: getFormattedAmount(
               Number(cumulativeOrdersResponse.data?.totalOrderedAmount) ?? 0
             ),
@@ -163,9 +147,10 @@ export const DistributorHome: React.FC = () => {
           {
             key: '1',
             heading: 'Total Returns Amount',
-            value: calculateAmount(
-              parseFloat(cumulativeReturnsResponse.data?.totalReturnAmount)
-            ) ?? '0',
+            value:
+              getCalculatedAmount(
+                cumulativeReturnsResponse.data?.totalReturnAmount
+              ) ?? '0',
             fullAmount: getFormattedAmount(
               Number(cumulativeReturnsResponse.data?.totalReturnAmount) ?? 0
             ),
