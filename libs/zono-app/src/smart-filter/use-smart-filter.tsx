@@ -9,6 +9,7 @@ import {
   addOperationInputItem,
   addStringInputItems,
   dispatch,
+  updateAppliedFilters,
   updateSortField,
 } from '@zonofi/seller-rtk-store';
 import { SortField } from '../constants';
@@ -142,6 +143,11 @@ export const useSmartFilter = () => {
     });
   };
 
+  const initializeSelectedSort = (sortValue: SortField) => {
+    dispatch(updateSortField(sortValue));
+    dispatch(updateAppliedFilters());
+  };
+
   const initalizeAllFilterOptions = (
     listInputItemOptions: ListInputItemOptions[],
     stringInputItemOptions: StringInputItemOptions[],
@@ -157,7 +163,7 @@ export const useSmartFilter = () => {
       intializeArithmeticInputItemOptions(arithmeticInputItemOptions);
     booleanInputItemOptions &&
       initializeBooleanInputItemOptions(booleanInputItemOptions);
-    initialSortField && dispatch(updateSortField(initialSortField));
+    initialSortField && initializeSelectedSort(initialSortField);
   };
 
   return {

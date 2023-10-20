@@ -45,35 +45,37 @@ export const OrdersScreenSearchModal = forwardRef(
     };
 
     React.useEffect(() => {
-      fetchOrders({
-        params: {
-          customerWorkspaceId: selectedPrincipal.workspaceId,
-          workspaceId: selectedPrincipal.principalWorkspaceId,
-        },
-        body: {
-          workspaceId: selectedPrincipal.principalWorkspaceId,
-          customerId: selectedPrincipal.inviteId,
-          pageNo: 1,
-          pageSize: 20,
-          skip: 1,
-          sortBy: sortField.field,
-          sortDirection: sortField.direction,
-          includeSummary: true,
-          includeInvoice: true,
-          includeProductInfo: true,
-          includeCFA: true,
-          includeDivision: true,
-          includeStatus: true,
-          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
-          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
-          searchKeyword: searchTerm,
-        },
-        dispatchFilters: false,
-      });
+      if (searchTerm.length > 2) {
+        fetchOrders({
+          params: {
+            customerWorkspaceId: selectedPrincipal.workspaceId,
+            workspaceId: selectedPrincipal.principalWorkspaceId,
+          },
+          body: {
+            workspaceId: selectedPrincipal.principalWorkspaceId,
+            customerId: selectedPrincipal.inviteId,
+            pageNo: 1,
+            pageSize: 20,
+            skip: 1,
+            sortBy: sortField.field,
+            sortDirection: sortField.direction,
+            includeSummary: true,
+            includeInvoice: true,
+            includeProductInfo: true,
+            includeCFA: true,
+            includeDivision: true,
+            includeStatus: true,
+            startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+              'YYYY-MM-DD'
+            ),
+            endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+              'YYYY-MM-DD'
+            ),
+            searchKeyword: searchTerm,
+          },
+          dispatchFilters: false,
+        });
+      }
     }, []);
 
     return (

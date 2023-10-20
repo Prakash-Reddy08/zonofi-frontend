@@ -54,7 +54,12 @@ const initialState: FiltersState = {
     returns: [],
     ledger: [],
   },
-  appliedFilters: {},
+  appliedFilters: {
+    sortField: {
+      field: '',
+      direction: SortDirection.ASCENDING,
+    },
+  },
   sortField: {
     field: '',
     direction: SortDirection.ASCENDING,
@@ -170,15 +175,14 @@ export const filtersSlice = createSlice({
       };
     },
     updateAppliedFilters(state) {
-      const { sortField, ...filters } = state.filters;
-      state.appliedFilters = filters;
-      state.sortField = sortField;
+      state.appliedFilters = state.filters;
     },
-    clearAppliedFilter(state) {
-      state.appliedFilters = {};
-      state.sortField = {
-        field: '',
-        direction: SortDirection.ASCENDING,
+    clearAppliedFilter(state, action: PayloadAction<undefined | SortField>) {
+      state.appliedFilters = {
+        sortField: action.payload || {
+          field: '',
+          direction: SortDirection.ASCENDING,
+        },
       };
       if (state?.filters?.searchInputItem) {
         state.filters.searchInputItem.searchTerm = '';
@@ -507,5 +511,5 @@ export const getRecentSearches = createSelector(
 
 export const getSortField = createSelector(
   getFiltersSliceState,
-  (state) => state?.sortField
+  (state) => (state?.appliedFilters as FilterInputs)?.sortField
 );

@@ -13,7 +13,6 @@ import {
   getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
-  getSortField,
   getTabsCurrentIndex,
   store,
   useAppSelector,
@@ -50,7 +49,6 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const sortField = useAppSelector(getSortField);
   const currentIndex = useAppSelector(getTabsCurrentIndex);
   const selectedPrincipalAccount = getSelectedPrincipalAccount(
     store.getState()
@@ -62,8 +60,6 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     fetchSchemes,
     fetchSchemesResponse,
     pageNo: pageNo,
-    sortBy: sortField.field,
-    sortDirection: sortField.direction,
     resetPageNo: resetPageNo,
     isFetch: currentIndex === 1,
   });

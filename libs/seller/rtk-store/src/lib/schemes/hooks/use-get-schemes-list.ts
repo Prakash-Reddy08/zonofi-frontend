@@ -1,15 +1,12 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FetchSchemesParams, FetchSchemesSearchParams, Scheme } from '../model';
-import { getActivePOOrderLines } from '../../orders';
 import { useAppSelector } from '../../root';
 import {
   ListInputItemOptions,
   StringInputItem,
   StringInputItemOptions,
   getAppliedFilters,
-  getPaginationKey,
   getSearchKey,
-  getSortField,
 } from '../../filter';
 import { useFocusEffect } from '@react-navigation/native';
 import moment from 'moment';
@@ -21,8 +18,6 @@ interface useGetSchemesListProps {
   ) => void;
   fetchSchemesResponse: any;
   pageNo: number;
-  sortBy: string;
-  sortDirection: string;
   resetPageNo: () => void;
   isFetch?: boolean;
 }
@@ -30,8 +25,6 @@ export const useGetSchemesList = ({
   fetchSchemes,
   fetchSchemesResponse,
   pageNo,
-  sortBy,
-  sortDirection,
   resetPageNo,
   isFetch = true,
 }: useGetSchemesListProps) => {
@@ -39,7 +32,7 @@ export const useGetSchemesList = ({
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const selectedSortField = useAppSelector(getSortField);
+  const selectedSortField = appliedFilters?.sortField;
 
   const pageSize = 20;
   const [schemesData, setSchemesData] = useState<Scheme[]>([]);
@@ -162,7 +155,7 @@ export const useGetSchemesList = ({
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters, sortBy, sortDirection]);
+  }, [appliedFilters, selectedSortField]);
 
   useFocusEffect(
     useCallback(() => {
@@ -173,7 +166,7 @@ export const useGetSchemesList = ({
           getSearchedSchemes();
         }
       }
-    }, [pageNo, sortBy, sortDirection, searchKey, appliedFilters, isFetch])
+    }, [pageNo, selectedSortField, searchKey, appliedFilters, isFetch])
   );
 
   useEffect(() => {

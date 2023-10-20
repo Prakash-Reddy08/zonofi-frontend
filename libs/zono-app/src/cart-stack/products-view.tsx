@@ -11,7 +11,6 @@ import {
   dispatch,
   getSearchKey,
   getSelectedPrincipalAccount,
-  getSortField,
   getTabsCurrentIndex,
   store,
   useAppSelector,
@@ -50,7 +49,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const currentIndex = useAppSelector(getTabsCurrentIndex);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const searchKey = useAppSelector(getSearchKey);
-  const sortField = useAppSelector(getSortField);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
@@ -58,8 +56,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     fetchProducts,
     fetchProductsResponse,
     pageNo: pageNo,
-    sortBy: sortField.field,
-    sortDirection: sortField.direction,
     resetPageNo: resetPageNo,
     isFetch: currentIndex === 0,
   });

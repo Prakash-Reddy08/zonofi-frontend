@@ -3,24 +3,37 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import {
-  ListInputItemOptions,
-  StringInputItemOptions,
+  dispatch,
   getAppliedFilters,
-  getSortField,
+  updateAppliedFilters,
+  updateListInputItem,
+  updateSortField,
+  updateStringInputItems,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import {
+  InitialSortValues,
+  SortDirection,
+  SortField,
+  SortFilters,
+} from '../constants';
+import { ListInputItem, StringInputItem } from '../types';
 
 interface FilterChipProps {
   filterText: string;
+  onClear: () => void;
 }
 
-const FilterChip: React.FC<FilterChipProps> = ({ filterText }) => {
+const FilterChip: React.FC<FilterChipProps> = ({ filterText, onClear }) => {
   return (
     <View
       style={[
-        globalStyles.flexRowAlCenterJcFlexStart,
-        globalStyles.m4,
-        globalStyles.p4,
+        globalStyles.flexRowAlCenterJcCenter,
+        globalStyles.mH4,
+        globalStyles.pV4,
+        globalStyles.pH8,
+        globalStyles.mV8,
         {
           backgroundColor: colors['lightTheme'].crayolaBlueOpacity10,
           borderRadius: 50,
@@ -32,7 +45,7 @@ const FilterChip: React.FC<FilterChipProps> = ({ filterText }) => {
           {
             color: colors['lightTheme'].steelBlue,
           },
-          globalStyles.poppinMedium14,
+          globalStyles.poppinSemiBold14,
           globalStyles.pR4,
         ]}
       >
@@ -40,7 +53,8 @@ const FilterChip: React.FC<FilterChipProps> = ({ filterText }) => {
       </Text>
       <TouchableOpacity
         onPress={() => {
-          console.log('clear applied filter');
+          onClear();
+          dispatch(updateAppliedFilters());
         }}
       >
         <Icon
@@ -54,43 +68,126 @@ const FilterChip: React.FC<FilterChipProps> = ({ filterText }) => {
   );
 };
 
-export const AppliedFilters = () => {
-  const sortField = useAppSelector(getSortField);
+interface AppliedFiltersProps {
+  initialSortValue?: SortField;
+}
+
+export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
+  initialSortValue = InitialSortValues.defaultInitialSort,
+}) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
-  console.log('appliedFilters => ', appliedFilters.listInputItem);
-
-  // const productsFiltersInput = {
-  //   stringInputItemOptions: [StringInputItemOptions.skuCode],
-  //   listInputItemOptions: [
-  //     ListInputItemOptions.divisions,
-  //     ListInputItemOptions.collections,
-  //     ListInputItemOptions.cfa,
-  //     ListInputItemOptions.schemeType,
-  //   ],
-  // };
-
-  const sortText = `Sort by ${sortField.field} : ${
-    sortField.direction === 'ASC' ? 'Oldest To Newest' : 'Newest to Oldest'
-  }`;
-
   return (
-    <ScrollView
-      showsHorizontalScrollIndicator={false}
-      horizontal
+    <View
       style={[
         {
-          maxHeight: 60,
           backgroundColor: colors['lightTheme'].white,
-          borderBottomLeftRadius: 20,
-          borderBottomRightRadius: 20,
         },
         globalStyles.flexRow,
-        globalStyles.pV8,
+        globalStyles.bottomBorderR8,
       ]}
     >
-      {[sortText, 'Order Type', 'Order Status'].map((filterText, index) => (
-        <FilterChip key={index} filterText={filterText} />
-      ))}
-    </ScrollView>
+      <ScrollView showsHorizontalScrollIndicator={false} horizontal>
+        <SortFilterChip
+          sortValue={appliedFilters?.sortField}
+          initialSort={initialSortValue}
+        />
+        <StringFilterChip
+          stringFilter={appliedFilters?.stringInputItem as StringInputItem}
+        />
+        <ListFilterChip
+          listFilter={appliedFilters?.listInputItem as ListInputItem}
+        />
+      </ScrollView>
+    </View>
   );
+};
+
+const SortFilterChip = (props: {
+  sortValue: SortField;
+  initialSort: SortField;
+}) => {
+  const { sortValue, initialSort } = props;
+  if (
+    sortValue &&
+    (sortValue.field !== initialSort.field ||
+      sortValue.direction !== initialSort.direction)
+  ) {
+    const temp = Object.values(SortFilters).find(
+      (sort) => sort.sortField === sortValue.field
+    );
+    if (temp) {
+      const sortText = `Sort ${_.startCase(_.camelCase(temp.name))} : ${
+        sortValue.direction === SortDirection.ASCENDING
+          ? temp.ascText
+          : temp.descText
+      }`;
+      return (
+        <FilterChip
+          filterText={sortText}
+          onClear={() => dispatch(updateSortField(initialSort))}
+        />
+      );
+    }
+  } else return null;
+};
+
+const StringFilterChip = (props: { stringFilter: StringInputItem }) => {
+  const { stringFilter } = props;
+  const stringFilterValues = [];
+  if (stringFilter) {
+    Object.entries(stringFilter)
+      .filter(([_, v]) => v.length > 0)
+      .forEach(([k, v]) => stringFilterValues.push([k, `${k}: ${v}`]));
+
+    if (stringFilterValues.length) {
+      return stringFilterValues?.map(([key, value], i) => (
+        <FilterChip
+          key={i}
+          filterText={value}
+          onClear={() => {
+            dispatch(
+              updateStringInputItems({
+                value: '',
+                key: key,
+              })
+            );
+          }}
+        />
+      ));
+    }
+  }
+  return null;
+};
+
+const ListFilterChip = (props: { listFilter: ListInputItem }) => {
+  const { listFilter } = props;
+
+  if (listFilter) {
+    const listFilterValues = Object.entries(listFilter).filter(([_, v]) =>
+      v.some((s) => s.selected)
+    );
+
+    if (listFilterValues.length) {
+      return listFilterValues?.map(([key, value], i) => (
+        <FilterChip
+          key={i}
+          filterText={key}
+          onClear={() => {
+            const newValue = value.map((item) => ({
+              ...item,
+              selected: false,
+            }));
+            dispatch(
+              updateListInputItem({
+                value: newValue,
+                key: key,
+              })
+            );
+          }}
+        />
+      ));
+    }
+  }
+
+  return null;
 };

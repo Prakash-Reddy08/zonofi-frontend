@@ -131,6 +131,7 @@ export interface CartScreenModalGroupRefObject {
   onDeletePress: (data: POLineData[]) => void;
   showOrderDetailsCheckOutModal: () => void;
   showSearchModal: () => void;
+  onDeletePoFile: (id: string) => void;
 }
 
 export interface LedgerScreenModalGroupRefObject {

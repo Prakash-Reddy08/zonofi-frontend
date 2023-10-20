@@ -2,17 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { globalStyles } from '../styles';
 import { LedgerInfoCard } from './ledger-info-card';
-import { EmptyStateView, SearchView } from '../common';
+import { EmptyStateView } from '../common';
 import { SVGS } from '../assets';
 import {
   ListInputItemOptions,
   PartyAccountBook,
-  RecentSearchTypes,
   SortDirection,
   dispatch,
   getAppliedFilters,
   getSelectedPrincipalAccount,
-  getSortField,
   store,
   updateSortField,
   useAppSelector,
@@ -45,7 +43,8 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
   const [fetch, response] = useGetCustomerLedgerMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const sortField = useAppSelector(getSortField);
+  const sortField = appliedFilters?.sortField;
+
   const initialSortField = useMemo(
     () => ({
       field: 'transactionDate',

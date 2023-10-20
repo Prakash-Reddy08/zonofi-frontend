@@ -8,16 +8,9 @@ import {
 
 import { Ref, forwardRef } from 'react';
 import { RNSmartFilter } from '../smart-filter';
-import {
-  discountSchemesFilter,
-  freeQtySchemesFilter,
-  ptsProductsFilter,
-  ptsSchemesFilter,
-} from '../constants';
+import { SortFilters } from '../constants';
 
-interface ProductsScreenFilterModalProps {
-  
-}
+interface ProductsScreenFilterModalProps {}
 
 export const ProductsScreenFilterModal = forwardRef(
   (props: ProductsScreenFilterModalProps, ref: Ref<BottomSheetModal>) => {
@@ -43,8 +36,12 @@ export const ProductsScreenFilterModal = forwardRef(
         }
         sortFilters={
           currentIndex === 1
-            ? [ptsSchemesFilter, discountSchemesFilter, freeQtySchemesFilter]
-            : [ptsProductsFilter]
+            ? [
+                SortFilters.ptsSchemesFilter,
+                SortFilters.discountSchemesFilter,
+                SortFilters.freeQtySchemesFilter,
+              ]
+            : [SortFilters.ptsProductsFilter]
         }
       />
     );

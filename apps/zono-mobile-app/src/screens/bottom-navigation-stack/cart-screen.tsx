@@ -57,6 +57,10 @@ export const CartScreen: React.FC<
     cartScreenModalGroupRef?.current?.onDeletePress(data);
   };
 
+  const onDeletePoFile = (id: string) => {
+    cartScreenModalGroupRef?.current?.onDeletePoFile(id);
+  };
+
   const FirstRoute = () => (
     <ManualOrderView cartData={cartData} onDeletePress={onDeletePress} />
   );
@@ -65,6 +69,7 @@ export const CartScreen: React.FC<
     <UploadOrderView
       cartData={cartData}
       onPressNavigation={onNavigationToPoDetails}
+      onDeletePress={onDeletePoFile}
     />
   );
 
@@ -72,6 +77,7 @@ export const CartScreen: React.FC<
     <EmailOrderView
       cartData={cartData}
       onPressNavigation={onNavigationToPoDetails}
+      onDeletePress={onDeletePoFile}
     />
   );
 

@@ -1,15 +1,20 @@
 import {
   POLineData,
   PoFile,
+  dispatch,
   getActivePoOrderSummary,
   getSelectedPos,
   getSelectedPrincipalAccount,
+  getTabsCurrentIndex,
+  showToast,
   store,
+  useAppSelector,
   useCheckoutOrdersMutation,
   useDeleteFromActiveOrderMutation,
+  useDeletePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
-import { CartScreenModalGroupRefObject } from '../types';
+import { CartScreenModalGroupRefObject, ErrorVariants } from '../types';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ZONOAPPROUTES } from '../constants';
 import {
@@ -36,11 +41,14 @@ export const CartScreenModalGroup = forwardRef(
       visible: false,
       deleteModal: false,
     });
+    const currentTab = useAppSelector(getTabsCurrentIndex);
 
     const [deleteLines, setDeleteLines] = React.useState<POLineData[]>([]);
+    const [deletePoId, setDeletePoId] = React.useState<string>('');
     const [checkout, checkoutResponse] = useCheckoutOrdersMutation();
     const [deleteManualOrder, manualOrderDeleteResponse] =
       useDeleteFromActiveOrderMutation();
+    const [deletePo, deletePoResponse] = useDeletePoFileMutation();
     const congratulationsCartModalRef = React.useRef<BottomSheetModal>(null);
     const orderDetailsCheckouModalRef = React.useRef<BottomSheet>(null);
     const searchModalRef = React.useRef<BottomSheetModal>(null);
@@ -72,6 +80,7 @@ export const CartScreenModalGroup = forwardRef(
       onDeletePress,
       showOrderDetailsCheckOutModal,
       showSearchModal,
+      onDeletePoFile,
     }));
 
     const onManualDelete = () => {
@@ -85,8 +94,21 @@ export const CartScreenModalGroup = forwardRef(
       });
     };
 
+    const onPoFileDelete = () => {
+      deletePo({
+        workspaceId: selectedPrincipal.principalWorkspaceId,
+        poFileId: deletePoId,
+        customerId: selectedPrincipal.inviteId,
+      });
+    };
+
     const onDeletePress = (data: POLineData[]) => {
       setDeleteLines(data);
+      setModalVisiblity({ visible: true, deleteModal: true });
+    };
+
+    const onDeletePoFile = (id: string) => {
+      setDeletePoId(id);
       setModalVisiblity({ visible: true, deleteModal: true });
     };
 
@@ -123,6 +145,32 @@ export const CartScreenModalGroup = forwardRef(
       }
     }, [manualOrderDeleteResponse]);
 
+    React.useEffect(() => {
+      if (deletePoResponse.isError) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: `Error deleting PO file`,
+            responseStatus: 'WARNING',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      } else if (deletePoResponse.isSuccess) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: deletePoResponse.data.message,
+            responseStatus: 'SUCCESS',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+      }
+      setModalVisiblity((prev) => {
+        return { ...prev, visible: false };
+      });
+      setDeletePoId('');
+    }, [deletePoResponse]);
+
     return (
       <React.Fragment>
         <CheckoutModal
@@ -135,8 +183,10 @@ export const CartScreenModalGroup = forwardRef(
             });
           }}
           primaryButtonOnPress={() => {
-            if (modalVisibility?.deleteModal) onManualDelete();
-            else onCheckout();
+            if (modalVisibility?.deleteModal) {
+              if (currentTab === 0) onManualDelete();
+              else onPoFileDelete();
+            } else onCheckout();
           }}
           isLoading={
             modalVisibility?.deleteModal

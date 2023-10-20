@@ -15,7 +15,7 @@ export const IconInfoBox: React.FC<IconInfoBoxProps> = ({
   headerText,
   Icon,
   subText,
-  subTextColor,
+  subTextColor = colors['lightTheme'].textPrimary,
   isLoading,
 }) => {
   return (

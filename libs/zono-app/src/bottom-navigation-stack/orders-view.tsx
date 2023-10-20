@@ -2,16 +2,14 @@ import {
   ListInputItemOptions,
   OrderData,
   OrderInvoice,
-  SortDirection,
   getAppliedFilters,
   getSelectedPrincipalAccount,
-  getSortField,
   store,
   useAppSelector,
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { getSelectedFilterIds, usePagination } from '../helpers';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { colors, globalStyles } from '../styles';
@@ -24,14 +22,10 @@ import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list';
 
 interface OrdersViewProps {
-  searchView?: boolean;
   navigate: (id: number) => void;
 }
 
-export const OrdersView: React.FC<OrdersViewProps> = ({
-  searchView = false,
-  navigate,
-}) => {
+export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
@@ -45,14 +39,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const appliedFilters = useAppSelector(getAppliedFilters);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-  const sortField = useAppSelector(getSortField);
-  const initialSortField = useMemo(
-    () => ({
-      field: 'orderDate',
-      direction: SortDirection.DESCENDING,
-    }),
-    []
-  );
+  const sortField = appliedFilters?.sortField;
   const pageSize = 20;
   const dateSelectionRange = {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -69,12 +56,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const showInvoiceDownloadModal = React.useCallback(() => {
     downloadInvoiceModalRef?.current?.present();
   }, []);
-
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     dispatch(updateSortField(initialSortField));
-  //   }, [])
-  // );
 
   useEffect(() => {
     if (!config.loading && !config.paginatedLoading && ordersResponse?.data) {
@@ -109,9 +90,22 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters, sortField]);
+  }, [appliedFilters]);
 
   React.useEffect(() => {
+    const divisionIds = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.divisions
+    );
+    const cfaIds = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.cfa
+    );
+    const status = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.orderStatus
+    );
+
     fetchOrders({
       params: {
         customerWorkspaceId: selectedPrincipal.workspaceId,
@@ -137,24 +131,12 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         endDate: moment(dateSelectionRange?.endDate?.toString()).format(
           'YYYY-MM-DD'
         ),
-        filterModel: {
-          divisionIds: getSelectedFilterIds(
-            appliedFilters,
-            ListInputItemOptions.divisions
-          ),
-          cfaIds: getSelectedFilterIds(
-            appliedFilters,
-            ListInputItemOptions.cfa
-          ),
-          status: getSelectedFilterIds(
-            appliedFilters,
-            ListInputItemOptions.orderStatus
-          ),
-        },
+        filterModel: { cfaIds, divisionIds, status },
       },
-      dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
+      dispatchFilters:
+        cfaIds.length === 0 && divisionIds.length === 0 && status.length === 0,
     });
-  }, [appliedFilters, pageNo, sortField]);
+  }, [appliedFilters, pageNo]);
 
   const onOrderDownload = (item: OrderData) => {
     setSelectedOrder({

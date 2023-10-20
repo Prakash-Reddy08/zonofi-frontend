@@ -6,6 +6,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   ACTUAL_HEIGHT,
+  InitialSortValues,
   SelectedFilterInput,
   SortField,
   SortFilter,
@@ -49,8 +50,8 @@ export const RNSmartFilter = forwardRef(
       booleanInputItemOptions,
       stringInputItemOptions,
       arithmeticInputItemOptions,
-      sortFilters,
-      initialSortField,
+      sortFilters = [],
+      initialSortField = InitialSortValues.defaultInitialSort,
     } = props;
 
     const hideSort = sortFilters?.length === 0;
@@ -146,7 +147,7 @@ export const RNSmartFilter = forwardRef(
             </Text>
             <TouchableOpacity
               onPress={() => {
-                dispatch(clearAppliedFilter());
+                dispatch(clearAppliedFilter(initialSortField));
               }}
             >
               <Text

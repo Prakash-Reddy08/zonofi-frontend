@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { ReturnStackNavProps } from '../../navigation';
 import { ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import {
@@ -11,11 +11,9 @@ import {
   Strings,
   colors,
   getSelectedFilterIds,
-  downloadCSVFile,
   globalStyles,
   useGetFilteredData,
   useGetSearchedData,
-  SortDirection,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
@@ -25,10 +23,8 @@ import {
   getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
-  getSortField,
   updateSearchKey,
   useAppSelector,
-  useDownloadReturnOrderMutation,
   useGetReturnDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
@@ -52,10 +48,6 @@ export const ReturnDetailsScreen: React.FC<
     downloadInvoiceModalRef?.current?.present();
   }, []);
 
-  const hideInvoiceDownloadModal = React.useCallback(() => {
-    downloadInvoiceModalRef?.current?.close();
-  }, []);
-
   const showSearchModal = () => {
     searchModalRef?.current?.present();
   };
@@ -66,18 +58,11 @@ export const ReturnDetailsScreen: React.FC<
     filterModalRef.current?.present();
   }, []);
 
-  const handleInnerFilter = () => {
-    searchModalRef?.current?.dismiss();
-    filterModalRef.current?.present();
-  };
-
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const sortField = useAppSelector(getSortField);
   const searchTerm = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const sortField = appliedFilters?.sortField;
   const [fetch, response] = useGetReturnDetailsMutation();
-  const [downloadSummary, downloadSummaryResponse] =
-    useDownloadReturnOrderMutation();
 
   const getReturnDetails = () => {
     if (selectedPrincipal) {
@@ -167,30 +152,6 @@ export const ReturnDetailsScreen: React.FC<
       value: selectedFilters?.lineStatus,
     },
   ]);
-
-  const downloadReturnSummary = () => {
-    downloadSummary({
-      principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-      body: {
-        customerId: selectedPrincipal?.inviteId,
-        includeProduct: true,
-        includeInvoice: true,
-        downloadContentType: 'csv',
-        includeComments: true,
-        returnOrderId: returnId?.toString(),
-        sortDirection: SortDirection.DESCENDING,
-      },
-    });
-  };
-
-  useEffect(() => {
-    if (downloadSummaryResponse?.isSuccess && downloadSummaryResponse?.data) {
-      downloadCSVFile(
-        `${response?.data?.refOrderNumber}`,
-        downloadSummaryResponse?.data
-      );
-    }
-  }, [downloadSummaryResponse]);
 
   return (
     <ScrollView
