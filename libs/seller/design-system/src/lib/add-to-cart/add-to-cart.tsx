@@ -519,11 +519,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             editable={!isLoading}
             onKeyPress={handleKeyPress}
             onFocus={handleClick}
-            value={
-              isEdit || loader
-                ? quantity
-                : product.quantity.toString()
-            }
+            value={isEdit ? quantity : product.quantity.toString()}
             style={[
               styles.inputBox,
               {
