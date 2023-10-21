@@ -24,6 +24,7 @@ import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import { useLocation, useNavigate } from 'react-router-dom';
 /* eslint-disable-next-line */
 export interface CfaCustomerListProps {
   data: CfaCustomerData[];
