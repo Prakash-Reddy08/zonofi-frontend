@@ -114,10 +114,7 @@ export const HomeScreen: React.FC<
                 });
               }}
             />
-            <IconTextBox
-              Icon={<SVGS.ZonoMoneyIcon />}
-              text={Strings.ZONO_MONEY}
-            />
+            <IconTextBox Icon={<SVGS.Payments />} text={Strings.PAYMENTS} />
             <IconTextBox
               Icon={<SVGS.LedgerBook />}
               text={Strings.LEDGER}
