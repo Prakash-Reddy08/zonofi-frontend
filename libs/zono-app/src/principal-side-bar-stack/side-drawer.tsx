@@ -145,7 +145,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
-            {Strings.POWERED_BY}{' '}
+            {Strings.POWERED_BY}
           </Text>
           <SVGS.PharmarackHorizontal />
         </View>

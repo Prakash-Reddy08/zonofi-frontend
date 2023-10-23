@@ -57,6 +57,7 @@ import LogOut from './logout-icon.svg';
 import ZonoMoneyIcon from './zono_money.svg';
 import LeftArrow from './leftArrow.svg';
 import TopArrow from './topArrow.svg';
+import Payments from './payments.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -121,4 +122,5 @@ export const SVGS = {
   ZonoMoneyIcon: ZonoMoneyIcon,
   LeftArrow: LeftArrow,
   TopArrow: TopArrow,
+  Payments: Payments,
 };
