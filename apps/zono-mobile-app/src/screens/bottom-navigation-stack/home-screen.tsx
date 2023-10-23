@@ -115,10 +115,6 @@ export const HomeScreen: React.FC<
               }}
             />
             <IconTextBox
-              Icon={<SVGS.ZonoMoneyIcon />}
-              text={Strings.ZONO_MONEY}
-            />
-            <IconTextBox
               Icon={<SVGS.LedgerBook />}
               text={Strings.LEDGER}
               onPress={() => {
@@ -128,7 +124,6 @@ export const HomeScreen: React.FC<
                 });
               }}
             />
-            <IconTextBox Icon={<SVGS.Chat />} text={Strings.CHANNELS} />
           </View>
         </View>
         <OrdersAndDashboardInfo

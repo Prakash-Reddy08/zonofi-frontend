@@ -456,6 +456,9 @@ export const globalStyles = StyleSheet.create({
     paddingVertical: 20,
   },
   /* --- Gap --- */
+  gap12: {
+    gap: 12,
+  },
   gap24: {
     gap: 24,
   },

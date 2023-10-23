@@ -18,11 +18,12 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
     <TouchableOpacity
       onPress={onPress}
       style={[
-        globalStyles.flexColAlCenterJcCenter,
+        globalStyles.flexRowAlCenter,
         globalStyles.flex1,
         globalStyles.borderRd8,
         globalStyles.mL4,
         globalStyles.p12,
+        globalStyles.gap12,
         {
           backgroundColor: colors['lightTheme'].secondary,
         },
@@ -32,7 +33,8 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
       {Icon}
       <Text
         style={[
-          globalStyles.poppinSemiBold10,
+          globalStyles.poppinSemiBold16,
+          globalStyles.mT4,
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
