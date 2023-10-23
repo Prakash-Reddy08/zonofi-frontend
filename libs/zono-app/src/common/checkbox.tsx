@@ -38,14 +38,16 @@ export const CheckBox: React.FC<CheckBoxProps> = ({
       onPress={handleCheckboxPress}
       disabled={disabled}
     >
-      <AnimatedCheckbox
-        checked={checked}
-        uncheckedBorderColor={
-          disabled
-            ? colors['lightTheme'].grey25Opacity
-            : colors['lightTheme'].brandiesBlue
-        }
-      />
+      {!disabled && (
+        <AnimatedCheckbox
+          checked={checked}
+          uncheckedBorderColor={
+            disabled
+              ? colors['lightTheme'].grey25Opacity
+              : colors['lightTheme'].brandiesBlue
+          }
+        />
+      )}
     </Pressable>
   );
 };

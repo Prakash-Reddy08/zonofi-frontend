@@ -20,7 +20,6 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   onDeletePress,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
-
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
