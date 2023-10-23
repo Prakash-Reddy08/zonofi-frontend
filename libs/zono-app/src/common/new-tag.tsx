@@ -1,10 +1,17 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
 
-export const NewTag: React.FC = () => {
+interface Props {
+  textFontStyle?: StyleProp<TextStyle>;
+  containerStyle?: StyleProp<ViewStyle>;
+}
+export const NewTag: React.FC<Props> = ({
+  textFontStyle = globalStyles.segoeUIBold10,
+  containerStyle,
+}) => {
   return (
     <View
       style={[
@@ -15,12 +22,13 @@ export const NewTag: React.FC = () => {
         {
           backgroundColor: colors['lightTheme'].magentaViolet10Opacity,
         },
+        containerStyle,
       ]}
     >
       <SVGS.New />
       <Text
         style={[
-          globalStyles.segoeUIBold10,
+          textFontStyle,
           globalStyles.mL4,
           { color: colors['lightTheme'].magentaViolet },
         ]}

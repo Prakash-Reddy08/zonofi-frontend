@@ -1,107 +1,32 @@
-import React, { Ref, forwardRef, useState } from 'react';
-import { BlurBackground, DownloadItem } from '../common';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import { colors, globalStyles } from '../styles';
-import { TouchableOpacity, View, Text } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
-import { Divider } from 'react-native-paper';
+import React, { Ref, forwardRef } from 'react';
+import { BlurBackground } from '../common';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { DownloadLedgerView } from './download-ledger-view';
 
 interface DownloadLedgerModalProps {
-  onClose: () => void;
-  onDownload: (type: string) => void;
-  isLoading: boolean;
+  dateRange: {
+    startDate: string;
+    endDate: string;
+  };
 }
-
-export const DownloadLedgerModal: React.FC = forwardRef(
+export const DownloadLedgerModal = forwardRef(
   (props: DownloadLedgerModalProps, ref: Ref<BottomSheetModal>) => {
-    const { onClose, onDownload, isLoading } = props;
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
+    const { dateRange } = props;
 
-    const [downloadFormat, setDownloadFormat] = useState('');
-
-    const onPressDownload = (type: string) => {
-      onDownload(type);
-      setDownloadFormat(type);
-    };
+    const snapPoints = React.useMemo(() => ['25%'], []);
 
     return (
       <BottomSheetModal
         ref={ref}
         index={0}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
+        snapPoints={snapPoints}
         handleIndicatorStyle={{ height: 0 }}
         backdropComponent={() => <BlurBackground />}
       >
-        <BottomSheetView
-          style={[globalStyles.flex1]}
-          onLayout={handleContentLayout}
-        >
-          <View
-            style={[
-              globalStyles.pV12,
-              globalStyles.topBorderR24,
-              {
-                backgroundColor: colors['lightTheme'].secondary,
-              },
-            ]}
-          >
-            <View
-              style={[
-                globalStyles.pH12,
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-              ]}
-            >
-              <TouchableOpacity onPress={onClose}>
-                <Icon
-                  type="antdesign"
-                  name="close"
-                  size={22}
-                  color={colors['lightTheme'].textSecondary}
-                />
-              </TouchableOpacity>
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold18,
-                  globalStyles.textAlignCenter,
-                  { color: colors['lightTheme'].textPrimary },
-                ]}
-              >
-                {Strings.DOWNLOAD_LEDGER}
-              </Text>
-              <View />
-            </View>
-            <Divider style={[globalStyles.divider]} />
-            <View style={[globalStyles.pH24, globalStyles.pV12]}>
-              <DownloadItem
-                displayText="as PDF"
-                fileName={'ledger_report'}
-                onDownload={() => onPressDownload('pdf')}
-                isLoading={downloadFormat === 'pdf' && isLoading}
-                format="pdf"
-              />
-              <DownloadItem
-                displayText="as CSV"
-                fileName={'ledger_report'}
-                onDownload={() => onPressDownload('csv')}
-                isLoading={downloadFormat === 'csv' && isLoading}
-                format="csv"
-              />
-            </View>
-          </View>
-        </BottomSheetView>
+        <DownloadLedgerView
+          onClose={() => ref?.current?.close()}
+          dateRange={dateRange}
+        />
       </BottomSheetModal>
     );
   }

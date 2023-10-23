@@ -9,20 +9,14 @@ import {
   getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
-  getSortField,
   getTabsCurrentIndex,
   updateSortField,
   useAppSelector,
-  useLazyDownloadPODetailsQuery,
   useListPoOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  downloadCSVFile,
-  getSelectedFilterIds,
-  usePagination,
-} from '../helpers';
+import { getSelectedFilterIds, usePagination } from '../helpers';
 import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import _ from 'lodash';
@@ -58,7 +52,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   const searchTerm = useAppSelector(getSearchKey);
-  const sortField = useAppSelector(getSortField);
+  const sortField = appliedFilters?.sortField;
   const initialSortField = useMemo(
     () => ({
       field: 'orderDate',
@@ -142,6 +136,13 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
   useFocusEffect(
     useCallback(() => {
       if (!_.isEmpty(sortField.field) && currentIndex === 1) {
+        const filter = [
+          ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
+          ...getSelectedFilterIds(
+            appliedFilters,
+            ListInputItemOptions.divisions
+          ),
+        ];
         fetchPo({
           workspaceId: selectedPrincipal?.principalWorkspaceId,
           body: {
@@ -162,16 +163,9 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
               appliedFilters,
               ListInputItemOptions.orderStatus
             ),
-            filterParams: [
-              ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
-              ...getSelectedFilterIds(
-                appliedFilters,
-                ListInputItemOptions.divisions
-              ),
-            ],
+            filterParams: filter,
           },
-          dispatchFilters:
-            Object.keys(appliedFilters)?.length === 0 ? true : false,
+          dispatchFilters: filter.length === 0,
         });
       }
     }, [

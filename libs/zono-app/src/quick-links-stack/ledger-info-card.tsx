@@ -11,7 +11,7 @@ interface LedgerInfoCardProps {
   item: PartyAccountBook;
 }
 
-export const LedgerInfoCard: React.FC<LedgerInfoCardProps> = ({ item }) => {
+const LedgerInfoCardView: React.FC<LedgerInfoCardProps> = ({ item }) => {
   const formattedTransaction = useMemo(() => {
     const isCredit = item.debitAmount === 0;
     const isDebit = item.creditAmount === 0;
@@ -95,3 +95,5 @@ export const LedgerInfoCard: React.FC<LedgerInfoCardProps> = ({ item }) => {
     </View>
   );
 };
+
+export const LedgerInfoCard = React.memo(LedgerInfoCardView);

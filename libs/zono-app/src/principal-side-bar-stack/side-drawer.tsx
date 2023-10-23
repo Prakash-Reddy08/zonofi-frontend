@@ -133,22 +133,30 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
       </DrawerContentScrollView>
       <View
         style={[
-          globalStyles.flexRow,
-          globalStyles.alignItemsCenter,
+          globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.mH16,
           globalStyles.mB8,
         ]}
       >
+        <View style={[globalStyles.flexRowAlCenter]}>
+          <Text
+            style={[
+              globalStyles.poppinMedium10,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {Strings.POWERED_BY}{' '}
+          </Text>
+          <SVGS.PharmarackHorizontal />
+        </View>
         <Text
           style={[
-            globalStyles.poppinMedium10,
-            globalStyles.mR6,
+            globalStyles.poppinRegular10,
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.POWERED_BY}
+          V 1.1.0 (UAT)
         </Text>
-        <SVGS.PharmarackHorizontal />
       </View>
     </SafeAreaView>
   );

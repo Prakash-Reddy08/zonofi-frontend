@@ -52,7 +52,7 @@ export const returnsApi = Api.injectEndpoints({
               const importSourcesInputItems =
                 response?.data?.importSources?.map((x, i) => {
                   return {
-                    id: i,
+                    id: x.importSource,
                     value: convertToTitleCase(x.importSource),
                     selected: false,
                   };

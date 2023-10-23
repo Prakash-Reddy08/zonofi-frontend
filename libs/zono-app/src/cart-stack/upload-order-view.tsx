@@ -21,11 +21,13 @@ import { FlashList } from '@shopify/flash-list';
 interface UploadOrderViewProps {
   onPressNavigation: (id: string) => void;
   cartData: PoFile[];
+  onDeletePress: (id: string) => void;
 }
 
 export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   onPressNavigation,
   cartData,
+  onDeletePress,
 }) => {
   const [currPage, setCurrPage] = React.useState(1);
   const selectedPos = useAppSelector(getSelectedPos);
@@ -69,6 +71,7 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
         onPressNavigation={onPressNavigation}
         item={item}
         selectedPos={selectedPos}
+        onDeletePress={onDeletePress}
       />
     ),
     []
@@ -102,6 +105,7 @@ interface UploadOrderItemProps {
   selectedPos: string[];
   onItemPress: (id: string) => void;
   onPressNavigation: (id: string) => void;
+  onDeletePress: (id: string) => void;
 }
 
 const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
@@ -109,6 +113,7 @@ const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
   selectedPos,
   onItemPress,
   onPressNavigation,
+  onDeletePress,
 }) => {
   return (
     <View
@@ -134,6 +139,18 @@ const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
       />
 
       <PoDetailsPrimaryInfo item={item} />
+      <TouchableOpacity
+        onPress={() => onDeletePress(item.id)}
+        style={[globalStyles.alignSelfCenter]}
+      >
+        <Icon
+          name="trash"
+          type="evilicon"
+          color={colors['lightTheme'].grey}
+          size={25}
+          style={[globalStyles.mR16]}
+        />
+      </TouchableOpacity>
 
       <TouchableOpacity
         onPress={() => {

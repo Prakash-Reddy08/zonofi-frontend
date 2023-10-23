@@ -41,8 +41,10 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           <Text
             style={[
               globalStyles.poppinMedium10,
-              globalStyles.mR4,
-              { color: colors['lightTheme'].grey },
+              globalStyles.mT4,
+              {
+                color: colors['lightTheme'].grey,
+              },
             ]}
           >
             {productDetails?.sku}
@@ -125,7 +127,9 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         <View
           style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.mT16]}
         >
-          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
+          <View
+            style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}
+          >
             <HeaderWithSub
               header={Strings.UPC}
               sub={productDetails?.upcCode || '-'}
@@ -139,7 +143,9 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               subFontStyle={globalStyles.poppinRegular14}
             />
           </View>
-          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
+          <View
+            style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}
+          >
             <HeaderWithSub
               header={Strings.HSN_CODE}
               sub={productDetails?.hsnCode || '-'}
@@ -162,7 +168,9 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               </View>
             </View>
           </View>
-          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
+          <View
+            style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}
+          >
             <HeaderWithSub
               header={Strings.DIVSN}
               sub={
@@ -183,26 +191,32 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             globalStyles.mT16,
           ]}
         >
-          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
-          <HeaderWithSub
-            header={Strings.PTR}
-            sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
-            headerFontStyle={globalStyles.poppinMedium10}
-            subFontStyle={globalStyles.poppinRegular14}
-          />
+          <View
+            style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}
+          >
+            <HeaderWithSub
+              header={Strings.PTR}
+              sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
+              headerFontStyle={globalStyles.poppinMedium10}
+              subFontStyle={globalStyles.poppinRegular14}
+            />
           </View>
-          <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
-          <HeaderWithSub
-            header={Strings.MRP}
-            sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
-            headerFontStyle={globalStyles.poppinMedium10}
-            subFontStyle={globalStyles.poppinRegular14}
-            containerStyle={[]}
-          />
-            </View>
-            <View style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}>
-              {/* empty view just added  for  alignment of other sibling items */}
-            </View>
+          <View
+            style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}
+          >
+            <HeaderWithSub
+              header={Strings.MRP}
+              sub={getFormattedAmount(productDetails?.MRP / 100 || 0)}
+              headerFontStyle={globalStyles.poppinMedium10}
+              subFontStyle={globalStyles.poppinRegular14}
+              containerStyle={[]}
+            />
+          </View>
+          <View
+            style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}
+          >
+            {/* empty view just added  for  alignment of other sibling items */}
+          </View>
         </View>
       </View>
       {!_.isEmpty(productDetails?.promotions) && (

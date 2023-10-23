@@ -21,9 +21,12 @@ export enum ListInputItemOptions {
   invoice = 'Invoice',
   scheme = 'Scheme',
   cfaCustomers = 'Customers',
-  importSources = 'Import Sources',
   returnStatus = 'Order Status',
   returnType = 'Order Type',
+  importSources = 'Import Sources',
+  batchNumbers = 'Batch Numbers',
+  batchCategory = 'Return Category',
+  returnLineStatus = 'Return Line Status',
   ledgerTransactionType = 'Transaction Type',
 }
 
@@ -94,6 +97,7 @@ export interface FilterInputs {
   searchInputItem?: ListSearchInputItem;
   stringInputItem?: StringInputItem | object;
   calendarInputItem?: StringInputItem | object;
+  sortField: SortField;
 }
 
 export interface FilterCustomers {

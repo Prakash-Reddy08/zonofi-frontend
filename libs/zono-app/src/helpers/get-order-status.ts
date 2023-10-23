@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { Strings } from '../constants';
 import { colors } from '../styles';
 import { OrderStatusEnum } from '../types';
@@ -31,7 +32,7 @@ export const getOrderStatus = (status: string) => {
     case OrderStatusEnum.TICKET_CREATED:
       return Strings.TICKET_CREATED;
     default:
-      return status?.toUpperCase();
+      return _.startCase(status);
   }
 };
 

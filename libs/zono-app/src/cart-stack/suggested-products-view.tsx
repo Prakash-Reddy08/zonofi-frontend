@@ -394,7 +394,12 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
                       placeholderTextColor={colors['lightTheme'].grey50Opacity}
                     />
                     {recommendedProducts.multiplier !== '' && (
-                      <Text style={[globalStyles.poppinMedium14]}>
+                      <Text
+                        style={[
+                          globalStyles.poppinMedium14,
+                          { color: colors['lightTheme'].grey50Opacity },
+                        ]}
+                      >
                         {Strings.X_MULT}
                       </Text>
                     )}
@@ -589,7 +594,13 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
             onPress={handleCloseModalPress}
           >
             <Text
-              style={[globalStyles.textAlignRight, globalStyles.poppinBold16]}
+              style={[
+                globalStyles.textAlignRight,
+                globalStyles.poppinBold16,
+                {
+                  color: colors['lightTheme'].grey50Opacity,
+                },
+              ]}
             >
               {Strings.DONE}
             </Text>

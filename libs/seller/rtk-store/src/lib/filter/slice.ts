@@ -43,6 +43,7 @@ const initialState: FiltersState = {
     },
     booleanInputItem: {},
     calendarInputItem: {},
+    sortField: { field: '', direction: SortDirection.ASCENDING },
   },
   recentSearches: {
     products: [],
@@ -53,7 +54,12 @@ const initialState: FiltersState = {
     returns: [],
     ledger: [],
   },
-  appliedFilters: {},
+  appliedFilters: {
+    sortField: {
+      field: '',
+      direction: SortDirection.ASCENDING,
+    },
+  },
   sortField: {
     field: '',
     direction: SortDirection.ASCENDING,
@@ -171,8 +177,13 @@ export const filtersSlice = createSlice({
     updateAppliedFilters(state) {
       state.appliedFilters = state.filters;
     },
-    clearAppliedFilter(state) {
-      state.appliedFilters = {};
+    clearAppliedFilter(state, action: PayloadAction<undefined | SortField>) {
+      state.appliedFilters = {
+        sortField: action.payload || {
+          field: '',
+          direction: SortDirection.ASCENDING,
+        },
+      };
       if (state?.filters?.searchInputItem) {
         state.filters.searchInputItem.searchTerm = '';
         state.filters.searchInputItem.listInputItem = {};
@@ -281,7 +292,7 @@ export const filtersSlice = createSlice({
       };
     },
     updateSortField(state, action: PayloadAction<SortField>) {
-      state.sortField = action.payload;
+      state.filters.sortField = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -500,5 +511,5 @@ export const getRecentSearches = createSelector(
 
 export const getSortField = createSelector(
   getFiltersSliceState,
-  (state) => state?.sortField
+  (state) => (state?.appliedFilters as FilterInputs)?.sortField
 );

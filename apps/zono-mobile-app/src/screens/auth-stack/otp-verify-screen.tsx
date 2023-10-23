@@ -444,7 +444,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
             globalStyles.pV16,
           ]}
         >
-          {verifyUserResponse.isLoading ? (
+          {verifyUserResponse.isLoading || workspaces.isFetching ? (
             <ActivityIndicator
               size={'small'}
               color={colors['lightTheme'].white}

@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import {
+  InitialSortValues,
   ListInputItemOptions,
   OrdersScreenHeader,
   OrdersScreenSearchModal,
@@ -9,16 +10,13 @@ import {
   Route,
   SceneMap,
   SortDirection,
+  SortFilters,
   Strings,
   TabView,
   TrackPOView,
   ZONOAPPROUTES,
   colors,
   globalStyles,
-  orderAmountFilter,
-  orderDateFilter,
-  orderSavingsFilter,
-  skuCountFilter,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
@@ -125,6 +123,7 @@ export const OrdersScreen: React.FC<
           tabViewTextColor: colors['lightTheme'].grey,
           belowTabBarComponent: belowTabBarComponent,
           showBack: true,
+          initialSortValue: InitialSortValues.initialOrderSort,
         }}
         bottomInsets={route?.params?.bottomInsets}
       />
@@ -141,12 +140,12 @@ export const OrdersScreen: React.FC<
           ListInputItemOptions.orderStatus,
         ]}
         sortFilters={[
-          orderDateFilter,
-          skuCountFilter,
-          orderAmountFilter,
-          orderSavingsFilter,
+          SortFilters.orderDateFilter,
+          SortFilters.skuCountFilter,
+          SortFilters.orderAmountFilter,
+          SortFilters.orderSavingsFilter,
         ]}
-        initialSortField={initialSortField}
+        initialSortField={InitialSortValues.initialOrderSort}
       />
     </React.Fragment>
   );

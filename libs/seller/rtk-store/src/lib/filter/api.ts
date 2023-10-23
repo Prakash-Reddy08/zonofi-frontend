@@ -94,15 +94,6 @@ export const filtersApi = Api.injectEndpoints({
         };
       },
       transformResponse: (res: any) => {
-        console.log(
-          res?.items?.map(
-            (x: any) =>
-              x?.translations?.map((y: any) => {
-                return { parentId: x?.id, ...y };
-              }),
-            'translations'
-          )
-        );
         return {
           collections: res?.items?.map((x: any) =>
             x?.translations?.map((y: any) => {

@@ -9,25 +9,13 @@ import {
   addOperationInputItem,
   addStringInputItems,
   dispatch,
-  getSelectedPrincipalAccount,
-  useAppSelector,
-  useLazyFilterAllStatesQuery,
-  useLazyFilterCollectionListQuery,
-  useLazyFilterCustomerListQuery,
-  useLazyFilterHierarchyListQuery,
-  useLazyFilterTeamMembersListQuery,
+  updateAppliedFilters,
+  updateSortField,
 } from '@zonofi/seller-rtk-store';
+import { SortField } from '../constants';
 
 export const useSmartFilter = () => {
-  const [customersList] = useLazyFilterCustomerListQuery();
-  const [hierarchyRoutesList] = useLazyFilterHierarchyListQuery();
-  const [teamMemberList] = useLazyFilterTeamMembersListQuery();
-  const [statesList] = useLazyFilterAllStatesQuery();
-  const [collectionList] = useLazyFilterCollectionListQuery();
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
   const initializeListInputItemOptions = (
-    workspaceId: string,
     listInputItemOptions: ListInputItemOptions[]
   ) => {
     // Helper function to add input items
@@ -47,10 +35,6 @@ export const useSmartFilter = () => {
         { id: 'INACTIVE', value: 'Inactive', eitherOr: true },
       ],
       [ListInputItemOptions.cfaStatus]: [
-        { id: 'Unlocked', value: 'Unlocked', eitherOr: true },
-        { id: 'Locked', value: 'Locked', eitherOr: true },
-      ],
-      [ListInputItemOptions.customerStatus]: [
         { id: 'Unlocked', value: 'Unlocked', eitherOr: true },
         { id: 'Locked', value: 'Locked', eitherOr: true },
       ],
@@ -113,33 +97,8 @@ export const useSmartFilter = () => {
     };
 
     listInputItemOptions?.forEach((option) => {
-      switch (option) {
-        case ListInputItemOptions.customers:
-          if (workspaceId) customersList(workspaceId);
-          break;
-        case ListInputItemOptions.groups:
-        case ListInputItemOptions.routes:
-          if (workspaceId) hierarchyRoutesList(workspaceId);
-          break;
-        case ListInputItemOptions.teamMembers:
-          if (workspaceId) teamMemberList(workspaceId);
-          break;
-        case ListInputItemOptions.states:
-          statesList();
-          break;
-        case ListInputItemOptions.collections:
-          if (selectedPrincipal) {
-            collectionList({
-              sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-            });
-          }
-          break;
-        default:
-          // For other options, check if the option exists in the statusOptions
-          if (option in statusOptions) {
-            addInputItems(option, statusOptions[option]);
-          }
-          break;
+      if (option in statusOptions) {
+        addInputItems(option, statusOptions[option]);
       }
     });
   };
@@ -184,21 +143,27 @@ export const useSmartFilter = () => {
     });
   };
 
+  const initializeSelectedSort = (sortValue: SortField) => {
+    dispatch(updateSortField(sortValue));
+    dispatch(updateAppliedFilters());
+  };
+
   const initalizeAllFilterOptions = (
-    workspaceId: string,
     listInputItemOptions: ListInputItemOptions[],
     stringInputItemOptions: StringInputItemOptions[],
     arithmeticInputItemOptions: ArithmeticOperatorInputOptions[],
-    booleanInputItemOptions: BooleanInputItemOptions[]
+    booleanInputItemOptions: BooleanInputItemOptions[],
+    initialSortField: SortField
   ) => {
     listInputItemOptions &&
-      initializeListInputItemOptions(workspaceId, listInputItemOptions);
+      initializeListInputItemOptions(listInputItemOptions);
     stringInputItemOptions &&
       intializeStringInputItemOptions(stringInputItemOptions);
     arithmeticInputItemOptions &&
       intializeArithmeticInputItemOptions(arithmeticInputItemOptions);
     booleanInputItemOptions &&
       initializeBooleanInputItemOptions(booleanInputItemOptions);
+    initialSortField && initializeSelectedSort(initialSortField);
   };
 
   return {

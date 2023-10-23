@@ -23,7 +23,7 @@ interface LatestInvoiceCardProps {
   isLoading?: boolean;
 }
 
-const ICON_SIZE = 12;
+const ICON_SIZE = 8;
 
 export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
   invoiceItem,
