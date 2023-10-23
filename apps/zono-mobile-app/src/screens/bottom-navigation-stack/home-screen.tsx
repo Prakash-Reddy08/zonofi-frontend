@@ -114,7 +114,6 @@ export const HomeScreen: React.FC<
                 });
               }}
             />
-            <IconTextBox Icon={<SVGS.Payments />} text={Strings.PAYMENTS} />
             <IconTextBox
               Icon={<SVGS.LedgerBook />}
               text={Strings.LEDGER}
@@ -125,7 +124,6 @@ export const HomeScreen: React.FC<
                 });
               }}
             />
-            <IconTextBox Icon={<SVGS.Chat />} text={Strings.CHANNELS} />
           </View>
         </View>
         <OrdersAndDashboardInfo
