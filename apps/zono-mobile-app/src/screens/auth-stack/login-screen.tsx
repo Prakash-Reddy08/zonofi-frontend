@@ -133,8 +133,9 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       error.locked &&
       response.isSuccess &&
       inputText &&
-      (mobileResponseText !== `${'091'}${inputText}` ||
-        emailResponseText !== inputText)
+      ((!_.isEmpty(mobileResponseText) &&
+        mobileResponseText !== `${'091'}${inputText}`) ||
+        (!_.isEmpty(emailResponseText) && emailResponseText !== inputText))
     ) {
       setError(errorInitialState);
     }

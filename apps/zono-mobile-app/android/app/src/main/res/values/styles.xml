@@ -6,7 +6,6 @@
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
         <!-- Cursor color for text input should be grey -->
         <item name="android:colorControlActivated">#808285</item>
-        <item name="android:textColorHighlight">#808285</item>
     </style>
 
 </resources>
