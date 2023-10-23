@@ -86,7 +86,7 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
         globalStyles.bottomBorderR8,
       ]}
     >
-      <ScrollView showsHorizontalScrollIndicator={false} horizontal>
+      <ScrollView horizontal showsHorizontalScrollIndicator persistentScrollbar>
         <SortFilterChip
           sortValue={appliedFilters?.sortField}
           initialSort={initialSortValue}
