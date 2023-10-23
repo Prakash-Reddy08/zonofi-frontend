@@ -12,7 +12,7 @@
         "buildConfiguration": "Debug"
       }
     },
-    "internalRelease": {
+    "internalrelease": {
       "distribution": "internal",
       "android": {
         "gradleCommand": ":app:assembleRelease"

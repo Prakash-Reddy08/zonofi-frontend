@@ -61,6 +61,7 @@
       "@zonofi/field-collection-settings-stack": [
         "libs/field-collection/settings-stack/src/index.ts"
       ],
+      "@zonofi/nx-expo": ["libs/nx-expo/src/index.ts"],
       "@zonofi/seller": ["libs/seller/src/index.ts"],
       "@zonofi/seller-apps-web-view": [
         "libs/seller/apps-web-view/src/index.ts"

@@ -87,6 +87,22 @@
           "codeCoverage": true
         }
       }
+    },
+    "eas-build": {
+      "executor": "@zonofi/nx-expo:build",
+      "options": {
+        "profile": "internalrelease",
+        "platform": "android",
+        "message": "Android Build"
+      }
+    },
+    "eas-update": {
+      "executor": "@zonofi/nx-expo:update",
+      "options": {
+        "branch": "internalrelease",
+        "platform": "android",
+        "message": "Android Update"
+      }
     }
   },
   "tags": []

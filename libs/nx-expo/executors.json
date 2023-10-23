@@ -1,0 +1,24 @@
+{
+  "executors": {
+    "update": {
+      "implementation": "./src/executors/update/executor",
+      "schema": "./src/executors/update/schema.json",
+      "description": "update executor"
+    },
+    "sync-deps": {
+      "implementation": "./src/executors/sync-deps/executor",
+      "schema": "./src/executors/sync-deps/schema.json",
+      "description": "sync-deps executor"
+    },
+    "install": {
+      "implementation": "./src/executors/install/executor",
+      "schema": "./src/executors/install/schema.json",
+      "description": "install executor"
+    },
+    "build": {
+      "implementation": "./src/executors/build/executor",
+      "schema": "./src/executors/build/schema.json",
+      "description": "build executor"
+    }
+  }
+}
