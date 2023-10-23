@@ -123,9 +123,9 @@ import SandTimer from './svgs/sandTimer.svg';
 import FileIcon from './svgs/File';
 import UserAccessIcon from './svgs/useAccess';
 import DivisionsIcon from './svgs/divisions';
+import FileGreen from './svgs/FileGreen.svg';
 import DivisionActive from './svgs/divisionsActive.svg';
 import UserAccessActive from './svgs/userAccessActive.svg';
-import FileGreen from './svgs/FileGreen.svg';
 import TeamMemberInviteCardBg from './svgs/TeamMemberInviteCardBg.svg';
 import SortIcon from './svgs/sort.svg';
 import Neutral from './svgs/Neutral.svg';
@@ -154,10 +154,11 @@ import NewReturns from './svgs/returns_new.svg';
 import ShippedOrders from './svgs/shipped_orders.svg';
 import Payments from './svgs/payments.svg';
 import Collections from './svgs/collections.svg';
-import Reconciles from './svgs/reconcile1.svg'
+import Reconciles from './svgs/reconcile1.svg';
 import CopyLinkBlue from './svgs/copyBlue.svg';
 import CopyLinkGray from './svgs/copyGray.svg';
-import People from './svgs/people.svg';
+import PeopleGreen from './svgs/people.svg';
+import People from './svgs/People';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -284,8 +285,8 @@ export const Z_SVGS = {
   DivisionsIcon: DivisionsIcon,
   DivisionActive: DivisionActive,
   UserAccessActive: UserAccessActive,
-  FileGreen: FileGreen,
   Delete: Delete,
+  FileGreen: FileGreen,
   DeleteIcon_: DeleteIcon_,
   TeamMemberInviteCardBg: TeamMemberInviteCardBg,
   SortIcon: SortIcon,
@@ -315,10 +316,11 @@ export const Z_SVGS = {
   DeliveredOrders: DeliveredOrders,
   Payments: Payments,
   Collections: Collections,
-  Reconciles : Reconciles,
+  Reconciles: Reconciles,
   CopyLinkBlue: CopyLinkBlue,
   CopyLinkGray: CopyLinkGray,
-  People: People
+  PeopleGreen: PeopleGreen,
+  People: People,
 };
 export const Z_PNGS = {
   TourIntro: TourIntro,

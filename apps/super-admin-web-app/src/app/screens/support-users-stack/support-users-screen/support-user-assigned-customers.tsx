@@ -59,6 +59,7 @@ import { SelectDynamicDropDown } from '@zonofi/commerce-design-system';
 import MuiModal from '@mui/material/Modal';
 import WarningModal from 'libs/seller/components/src/lib/Settings/warningModal';
 import { SVGS } from '@zonofi/seller-components';
+import { Popper } from '@mui/material';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -214,9 +215,12 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   const [showRole, setShowRole] = useState(false);
   const [timeZone, setTimeZone] = useState('');
   const [showCfa, setShowCfa] = useState(false);
-  const [cfa, setCfa] = useState<DropDownOptions>({mainText: '', id: ''});
-  const [role, setRole] = useState<DropDownOptions>({mainText: '', id: ''});
-  const [customerName, setCustomerName] = useState<DropDownOptions>({mainText: '', id: ''});
+  const [cfa, setCfa] = useState<DropDownOptions>({ mainText: '', id: '' });
+  const [role, setRole] = useState<DropDownOptions>({ mainText: '', id: '' });
+  const [customerName, setCustomerName] = useState<DropDownOptions>({
+    mainText: '',
+    id: '',
+  });
   const [isEdit, setIsEdit] = useState(false);
   const [isDisable, setIsDisable] = useState(true);
   const [updateTeam, updateTeamResponse] = useUpdateTeamMemberInviteMutation();
@@ -229,21 +233,23 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   const cfaList = [
     { mainText: '7412-CFA AIL BENGALURU', id: '1' },
     { mainText: '7412-CFA AIL VIJAYAWADA', id: '2' },
-  ]
+  ];
 
   const rolesList = [
     { mainText: 'CFA', id: '1' },
     { mainText: 'Principal', id: '2' },
-  ]
+  ];
 
-   const customerNameList = [  { mainText: 'Sun Pharma', id: '1' },
-   { mainText: 'Mankind', id: '2' },]
+  const customerNameList = [
+    { mainText: 'Sun Pharma', id: '1' },
+    { mainText: 'Mankind', id: '2' },
+  ];
 
   const optionsRef = useRef() as any;
 
   const onChangeText = (v, callBack, list) => {
-    let val = list?.find((i) => i?.id === v)
-    callBack(val); 
+    let val = list?.find((i) => i?.id === v);
+    callBack(val);
   };
 
   const getGradientColors = () => {
@@ -449,7 +455,11 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
             onPress={() => {
               setSelectedMember(item);
               setActionType(ActionType.DELETE_USER);
-              setWarningMessage(`Do you want to remove ${'Alkem'} customer access for ${item?.name} `);
+              setWarningMessage(
+                `Do you want to remove ${'Alkem'} customer access for ${
+                  item?.name
+                } `
+              );
               setOpenOptionsId('');
               setOpenWarningModal(true);
             }}
@@ -591,20 +601,30 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
             ...theme.fontConfig.bold,
             fontSize: 22,
             color: colors.eerieBlack.teritiary,
-            textAlign: 'center'
+            textAlign: 'center',
           }}
         >
           Edit Customer
         </Text>
-        <View style={{ marginTop: 40, marginLeft: 40, width: '27rem', display: 'flex' }}>
+        <View
+          style={{
+            marginTop: 40,
+            marginLeft: 40,
+            width: '27rem',
+            display: 'flex',
+          }}
+        >
           <View>
-           <SelectDynamicDropDown
+            <SelectDynamicDropDown
               data={customerNameList}
               title="Customer Name*"
+              disabled
               containerStyles={[styles.selectContainerStyle]}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               selectedValue={customerName}
-              changeSelected={(v) => onChangeText(v, setCustomerName, customerNameList)}
+              changeSelected={(v) =>
+                onChangeText(v, setCustomerName, customerNameList)
+              }
               onOpen={() => {}}
             />
             <SelectDynamicDropDown
@@ -633,7 +653,12 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                 value={expiryDate ? dayjs(expiryDate) : null}
                 maxDate={dayjs(new Date())}
                 onError={(newError) => setError(newError)}
-                className=''
+                className=""
+                slots={{
+                  popper: (props) => (
+                    <Popper {...props} sx={{ ...props.sx, zIndex: 14000 }} />
+                  ),
+                }}
                 slotProps={{
                   textField: {
                     helperText: errorMessage,
@@ -652,35 +677,28 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                     borderWidth: '1px',
                     fontSize: 15,
                   },
-                  '& .MuiPickersPopper-root': {
-                    zIndex: 999999999,
-                   },
-                   '& .MuiPopperUnstyled-root': {
-                    zIndex: 999999999,
-                   }
                 }}
               />
-
-          </LocalizationProvider>
+            </LocalizationProvider>
             <View style={styles.button}>
-            <Button
-              variant={'gradient'}
-              text={'Save Changes'}
-              onPress={() => {
-                !isEdit ? setIsEdit(true) : saveChanges();
-              }}
-              disabled={isEdit ? isDisable : false}
-              gradientColors={
-                isEdit
-                  ? getGradientColors()
-                  : Object.values(theme.gradientButton)
-              }
-              textStyle={[
-                styles.buttonText,
-                { fontFamily: theme.fontConfig.regular.fontFamily },
-              ]}
-            />
-          </View>
+              <Button
+                variant={'gradient'}
+                text={'Save Changes'}
+                onPress={() => {
+                  !isEdit ? setIsEdit(true) : saveChanges();
+                }}
+                disabled={isEdit ? isDisable : false}
+                gradientColors={
+                  isEdit
+                    ? getGradientColors()
+                    : Object.values(theme.gradientButton)
+                }
+                textStyle={[
+                  styles.buttonText,
+                  { fontFamily: theme.fontConfig.regular.fontFamily },
+                ]}
+              />
+            </View>
           </View>
         </View>
       </View>
@@ -774,7 +792,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   //   </View>
   //   )
   // }
- 
+
   const columns = useReactTableCell(
     columnConfig,
     () => {},
@@ -791,24 +809,26 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
         data={getRowCellDataMap(teamInvitesList ?? []) ?? []}
         isFixed={true}
       />
-        <MuiModal
+      <MuiModal
         sx={{
           width: 548,
           height: 490,
           top: '20%',
           left: '35%',
-          zIndex:10000,
+          zIndex: 10000,
         }}
         open={modal}
         onClose={() => {
-          setModal(false)
+          setModal(false);
         }}
       >
         {EditContent()}
       </MuiModal>
       <WarningModal
         open={openWarningModal}
-        warningText={actionType === ActionType.DELETE_USER ? 'Are You Sure?' : ''}
+        warningText={
+          actionType === ActionType.DELETE_USER ? 'Are You Sure?' : ''
+        }
         warningMessage={renderWarningMessage}
         buttonText={
           actionType === ActionType.DELETE_USER
@@ -818,10 +838,10 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
             : 'Re Active'
         }
         width="28%"
-        height='502'
+        height="502"
         contentWidth="90%"
         gradient={true}
-        buttonBackground='transparent linear-gradient(90deg, #4481B4 0%, #22415A 100%) 0% 0% no-repeat padding-box'
+        buttonBackground="transparent linear-gradient(90deg, #4481B4 0%, #22415A 100%) 0% 0% no-repeat padding-box"
         onClose={() => setOpenWarningModal(false)}
         deleteHandler={() => {
           actionType === ActionType.SUSPEND_ACCESS
@@ -832,7 +852,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               )
             : updateTeamMember(ActionType.DELETE_USER, selectedTeamMember);
         }}
-      /> 
+      />
     </View>
   );
 };
@@ -1018,6 +1038,6 @@ const styles = StyleSheet.create({
     width: 380,
     marginTop: 15,
     marginBottom: 10,
-    alignSelf: 'center' 
+    alignSelf: 'center',
   },
 });

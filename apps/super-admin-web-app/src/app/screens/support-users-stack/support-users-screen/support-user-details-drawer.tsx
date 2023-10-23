@@ -4,7 +4,12 @@ import React, { useContext } from 'react';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
 import { Modal } from 'react-native';
-import { TeamMember, UserType, getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  TeamMember,
+  UserType,
+  getConfigByTableKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { SupportUserDetails } from './support-user-details';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
@@ -15,7 +20,7 @@ import DrawerTab from './DrawerTab';
 import { SupportUserAssignedCustomers } from './support-user-assigned-customers';
 
 export interface SupportUserDetailsDrawerProps {
-  teamInvitesList: any[];  
+  teamInvitesList: any[];
   open: boolean;
   onClose: () => void;
   teamMember: TeamMember;
@@ -34,9 +39,9 @@ enum ActionType {
 }
 
 export const SupportUserDetailsDrawer: React.FC<
-SupportUserDetailsDrawerProps
+  SupportUserDetailsDrawerProps
 > = ({
-  teamInvitesList,  
+  teamInvitesList,
   open,
   onClose,
   teamMember,
@@ -79,23 +84,21 @@ SupportUserDetailsDrawerProps
       ),
     },
     {
-        tabOption: (focus: boolean) => (
-          <DrawerTab
-            focused={focus}
-            text="Assigned Customers"
-            icon={focus ? <img src={Z_SVGS.FileGreen} /> : <Z_SVGS.FileIcon />}
-          />
-        ),
-        tabView: (
-          <SupportUserAssignedCustomers
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Assigned Customers"
+          icon={focus ? <img src={Z_SVGS.PeopleGreen} /> : <Z_SVGS.People />}
+        />
+      ),
+      tabView: (
+        <SupportUserAssignedCustomers
           teamInvitesList={teamInvitesList}
           columnConfig={columnConfig}
-          />
-        ),
+        />
+      ),
     },
   ];
-
- 
 
   return (
     <Modal visible={open} transparent animationType="fade">
