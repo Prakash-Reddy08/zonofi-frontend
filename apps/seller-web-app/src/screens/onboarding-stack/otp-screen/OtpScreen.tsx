@@ -58,6 +58,7 @@ export const OtpScreen: React.FC = () => {
         isMobile={location?.state?.isMobile}
         fromURL={location?.state?.from}
         mfaStatus={location?.state?.mfaStatus}
+        isPhoneAvailable={location?.state?.isPhoneAvailable}
         isEmailAvailable={location?.state?.isEmailAvailable}
         navigate={navigateToFirmDetails}
         navigateToLogin={navigateToLogin}

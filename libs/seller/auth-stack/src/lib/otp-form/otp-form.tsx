@@ -45,6 +45,7 @@ export interface OtpFormProps {
   isMobile?: boolean;
   fromURL: string;
   mfaStatus: boolean;
+  isPhoneAvailable: boolean;
   isEmailAvailable: boolean;
   navigate: () => void;
   navigateToLogin?: (state?: boolean) => void;
@@ -62,6 +63,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   isMobile = true,
   fromURL,
   mfaStatus,
+  isPhoneAvailable,
   isEmailAvailable,
   navigate,
   navigateToLogin,

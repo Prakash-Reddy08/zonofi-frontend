@@ -14,6 +14,7 @@ import Icon from 'react-native-easy-icon';
 interface EditCodeFieldProps {
   codeFieldProps: any;
   ref: React.MutableRefObject<any>;
+  isMobile: boolean;
   otp: string;
   setOtp: (value: string) => void;
   CELL_COUNT: number;
@@ -29,13 +30,14 @@ interface EditCodeFieldProps {
   key: number;
   setResendCodeEnabled: (value: boolean) => void;
   resendOTPInput: any;
-  verifyUserResponse: any;
+  loginAttemptsLeftmessage: string;
   resendCodeEnabled: boolean;
 }
 
 export const EditCodeField: React.FC<EditCodeFieldProps> = ({
   codeFieldProps,
   ref,
+  isMobile,
   otp,
   setOtp,
   CELL_COUNT,
@@ -51,14 +53,16 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
   key,
   setResendCodeEnabled,
   resendOTPInput,
-  verifyUserResponse,
+  loginAttemptsLeftmessage,
   resendCodeEnabled,
 }) => {
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
       <View>
         <Text style={[styles.regular14]}>
-          {`Sent to: ${Strings.MOBILE_PREFIX} ${contact}`}
+          {isMobile
+            ? `Sent to: ${Strings.MOBILE_PREFIX} ${contact}`
+            : `Sent to: ${contact}`}
         </Text>
         <CodeField
           {...codeFieldProps}
@@ -101,12 +105,7 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
             <Text style={styles.error}>{error}</Text>
           ) : null}
         </View>
-        <View
-          style={[
-            styles.rowCenter,
-            { justifyContent: 'space-between' },
-          ]}
-        >
+        <View style={[styles.rowCenter, { justifyContent: 'space-between' }]}>
           <View style={styles.rowCenter}>
             <Text style={styles.expireText}>
               {`${Strings.RESEND_OTP_IN} `}
@@ -132,9 +131,7 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
             onPress={() => {
               setResendCodeEnabled(false);
               resendOTPInput();
-              setError(
-                verifyUserResponse?.data?.loginAttemptsLeftmessage ?? ''
-              );
+              setError(loginAttemptsLeftmessage ?? '');
             }}
             style={styles.resendCodeAlignment}
             disabled={!resendCodeEnabled}

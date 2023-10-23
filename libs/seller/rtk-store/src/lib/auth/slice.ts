@@ -261,6 +261,8 @@ export const getFCMToken = createSelector(
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
 
+export const getEmailOtp = createSelector(getUserAuthState, (state) => state.emailOtp);
+
 export const getIsAuthenticated = createSelector(
   getUserAuthState,
   (state) => state.isAuthenticated

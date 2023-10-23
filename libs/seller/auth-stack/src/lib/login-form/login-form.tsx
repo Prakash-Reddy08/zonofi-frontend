@@ -27,6 +27,7 @@ export interface LoginFormProps {
     value: string,
     isMobile?: boolean,
     mfaStatus?: boolean,
+    isPhoneAvailable?: boolean,
     isEmailAvailable?: boolean
   ) => void;
 }
@@ -72,6 +73,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             value,
             isMobile,
             response?.data?.mfaStatus,
+            response?.data?.channel?.isPhoneAvailable,
             response?.data?.channel?.isEmailAvailable
           );
         } else if (response?.data?.mobile?.message) {

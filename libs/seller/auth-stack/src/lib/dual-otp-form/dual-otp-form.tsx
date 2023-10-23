@@ -28,6 +28,7 @@ import {
   authenticate,
   dispatch,
   getCustomerInvite,
+  getEmailOtp,
   getOtp,
   useAppSelector,
   useLazyGetWorkspaceQuery,
@@ -61,10 +62,10 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   navigateFunc,
   navigateToGetStarted,
 }) => {
-  value = '4242424242';
+  // value = '4242424242';
   const isFocused = true;
   const [otp, setOtp] = useState('');
-  const [mobileVerified, setMobileVerified] = useState(false);
+  const [firstContactVerified, setFirstContactVerified] = useState(false);
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
@@ -73,13 +74,17 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const [key, setKey] = useState(0);
   const [buttonText, setButtonText] = useState('Continue');
 
-  const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
+  const [verifyFirstContact, verifyFirstContactResponse] =
+    useVerifyOTPMutation();
+  const [verifySecondContact, verifySecondContactResponse] =
+    useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
 
-  const otpFromStore = useAppSelector(getOtp);
   const invite = useAppSelector(getCustomerInvite);
   const customerMobile = invite?.isMobile ?? true;
+  const mobileOtpFromStore = useAppSelector(getOtp);
+  const emailOtpFromStore = useAppSelector(getEmailOtp);
 
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -99,23 +104,59 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   };
 
   const onSubmit = () => {
-    if (!mobileVerified) {
-      isMobile === true
-        ? verifyUser({
-            authChannel: 'mobile',
-            mobile: `091${value}`,
-            otp: otp,
-            mfaStatus: mfaStatus,
-          })
-        : verifyUser({
-            authChannel: 'email',
-            email: value,
-            otp: otp,
-            mfaStatus: mfaStatus,
-          });
-      return;
+    if (!firstContactVerified) {
+      if (isMobile) {
+        verifyFirstContact({
+          authChannel: 'mobile',
+          mobile: `091${value}`,
+          otp: otp,
+          mfaStatus: mfaStatus,
+        });
+      } else {
+        verifyFirstContact({
+          authChannel: 'email',
+          email: value,
+          otp: otp,
+          mfaStatus: mfaStatus,
+        });
+      }
+    } else {
+      // if (verifyFirstContactResponse?.data?.authChannel === 'mobile') {
+      //   verifySecondContact({
+      //     authChannel: 'mobile',
+      //     mobile: `091${verifyFirstContactResponse?.data?.mobile}`,
+      //     otp: otp,
+      //     mfaStatus: mfaStatus,
+      //   });
+      // } else {
+      //   verifySecondContact({
+      //     authChannel: 'email',
+      //     email: verifyFirstContactResponse?.data?.email,
+      //     otp: otp,
+      //     mfaStatus: mfaStatus,
+      //   });
+      // }
+      if (false) {
+        verifySecondContact({
+          authChannel: 'mobile',
+          mobile: `091${verifyFirstContactResponse?.data?.mobile}`,
+          otp: otp,
+          mfaStatus: mfaStatus,
+        });
+      } else {
+        verifySecondContact({
+          authChannel: 'email',
+          email: 'hello@zono.com',
+          otp: otp,
+          mfaStatus: mfaStatus,
+        });
+      }
     }
   };
+
+  useEffect(() => {
+    setOtp(isMobile ? mobileOtpFromStore : emailOtpFromStore);
+  }, [mobileOtpFromStore, emailOtpFromStore]);
 
   useEffect(() => {
     if ((isMobile && !customerMobile) || isFocused) {
@@ -134,21 +175,18 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   }, [otp]);
 
   useEffect(() => {
-    if (otpFromStore) {
-      setOtp(otpFromStore);
-    }
-  }, [otpFromStore]);
-
-  useEffect(() => {
-    if (verifyUserResponse.isSuccess && verifyUserResponse.data) {
-      const attemptsLeft = verifyUserResponse.data.attemptsLeft;
-      const message = verifyUserResponse.data.message;
-      const timeLeft = verifyUserResponse.data.timeLeft;
-      const alertMessage = verifyUserResponse.data.alertMessage;
-      const uom = verifyUserResponse.data.uom ?? 'minutes';
+    if (
+      verifyFirstContactResponse.isSuccess &&
+      verifyFirstContactResponse.data
+    ) {
+      const attemptsLeft = verifyFirstContactResponse.data.attemptsLeft;
+      const message = verifyFirstContactResponse.data.message;
+      const timeLeft = verifyFirstContactResponse.data.timeLeft;
+      const alertMessage = verifyFirstContactResponse.data.alertMessage;
+      const uom = verifyFirstContactResponse.data.uom ?? 'minutes';
       if (message) {
         setError(
-          `${message}\n${verifyUserResponse.data.loginAttemptsLeftmessage}`
+          `${message}\n${verifyFirstContactResponse.data.loginAttemptsLeftmessage}`
         );
         if (attemptsLeft === 0 && timeLeft) {
           setOtp('');
@@ -161,23 +199,60 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         setError(alertMessage);
         setOtp('');
       } else {
-        if (!isMobile && !customerMobile) {
-          navigateToAddMobile && navigateToAddMobile(value);
-        } else if (verifyUserResponse.data.role === 'support') {
+        setFirstContactVerified(true);
+      }
+    } else if (
+      verifyFirstContactResponse.isError &&
+      verifyFirstContactResponse.error
+    ) {
+      // @ts-ignore
+      setError(verifyFirstContactResponse.error?.data?.message ?? '');
+    }
+  }, [verifyFirstContactResponse]);
+
+  useEffect(() => {
+    if (
+      verifySecondContactResponse.isSuccess &&
+      verifySecondContactResponse.data
+    ) {
+      const attemptsLeft = verifySecondContactResponse.data.attemptsLeft;
+      const message = verifySecondContactResponse.data.message;
+      const timeLeft = verifySecondContactResponse.data.timeLeft;
+      const alertMessage = verifySecondContactResponse.data.alertMessage;
+      const uom = verifySecondContactResponse.data.uom ?? 'minutes';
+      if (message) {
+        setError(
+          `${message}\n${verifySecondContactResponse.data.loginAttemptsLeftmessage}`
+        );
+        if (attemptsLeft === 0 && timeLeft) {
+          setOtp('');
+          setResendCodeEnabled(false);
+          setKey(key + 1);
+          setLocked(true);
+          setTimeLeft({ time: timeLeft, uom: uom });
+        }
+      } else if (alertMessage) {
+        setError(alertMessage);
+        setOtp('');
+      } else {
+        if (verifySecondContactResponse.data.role === 'support') {
           dispatch(authenticate());
           navigateFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
-        } else if (verifyUserResponse.data.role === 'admin') {
+        } else if (verifySecondContactResponse.data.role === 'admin') {
           dispatch(authenticate());
           navigateFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
-          //   fetchWorkspaces();
+          fetchWorkspaces();
         }
       }
-    } else if (verifyUserResponse.isError && verifyUserResponse.error) {
+    } else if (
+      verifySecondContactResponse.isError &&
+      verifySecondContactResponse.error
+    ) {
       // @ts-ignore
-      setError(verifyUserResponse.error?.data?.message ?? '');
+      setError(verifySecondContactResponse.error?.data?.message ?? '');
     }
-  }, [verifyUserResponse]);
+  }, [verifySecondContactResponse]);
 
   return (
     <View style={styles.root}>
@@ -196,7 +271,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         </View>
 
         <View style={styles.codeFieldArea}>
-          {mobileVerified ? (
+          {firstContactVerified ? (
             <>
               <VerifiedCodeField
                 codeFieldProps={props}
@@ -206,13 +281,18 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
               />
               <EditCodeField
                 codeFieldProps={props}
+                isMobile={isMobile}
                 ref={ref}
                 otp={otp}
                 setOtp={setOtp}
                 CELL_COUNT={CELL_COUNT}
                 numberRegexCheck={numberRegexCheck}
                 getCellOnLayoutHandler={getCellOnLayoutHandler}
-                contact={value}
+                contact={'hello@zono.com'
+                  // verifyFirstContactResponse?.data?.authChannel === 'mobile'
+                  //   ? verifyFirstContactResponse?.data?.mobile
+                  //   : verifyFirstContactResponse?.data?.email
+                }
                 key={key}
                 error={error}
                 locked={locked}
@@ -222,7 +302,10 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 TIMEOUT={TIMEOUT}
                 setResendCodeEnabled={setResendCodeEnabled}
                 resendOTPInput={resendOTPInput}
-                verifyUserResponse={verifyUserResponse}
+                loginAttemptsLeftmessage={
+                  verifySecondContactResponse?.data?.loginAttemptsLeftmessage ||
+                  ''
+                }
                 resendCodeEnabled={resendCodeEnabled}
               />
             </>
@@ -231,6 +314,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
               <EditCodeField
                 codeFieldProps={props}
                 ref={ref}
+                isMobile={isMobile}
                 otp={otp}
                 setOtp={setOtp}
                 CELL_COUNT={CELL_COUNT}
@@ -246,7 +330,10 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 TIMEOUT={TIMEOUT}
                 setResendCodeEnabled={setResendCodeEnabled}
                 resendOTPInput={resendOTPInput}
-                verifyUserResponse={verifyUserResponse}
+                loginAttemptsLeftmessage={
+                  verifyFirstContactResponse?.data?.loginAttemptsLeftmessage ||
+                  ''
+                }
                 resendCodeEnabled={resendCodeEnabled}
               />
             </>

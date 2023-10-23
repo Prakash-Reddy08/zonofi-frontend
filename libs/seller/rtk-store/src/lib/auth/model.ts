@@ -39,6 +39,7 @@ export interface User {
   inviteId?: string;
   temptoken?: string;
   isOtpValid?: boolean;
+  authChannel?: string;
 }
 export interface ICfaDivision {
   id: string;

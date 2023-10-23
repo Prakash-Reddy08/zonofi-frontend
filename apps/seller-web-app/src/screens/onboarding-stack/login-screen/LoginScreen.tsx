@@ -29,22 +29,24 @@ export const LoginScreen: React.FC = () => {
     value: string,
     isMobile?: boolean,
     mfaStatus?: boolean,
+    isPhoneAvailable?: boolean,
     isEmailAvailable?: boolean
   ) => {
     if (mfaStatus) {
-      navigate(isEmailAvailable ? '/mfa-otp' : '/otp', {
+      navigate(isPhoneAvailable && isEmailAvailable ? '/mfa-otp' : '/otp', {
         state: {
-          userMobileNumber: value,
+          value: value,
           isMobile: isMobile,
           from: location?.state?.refUrl,
           mfaStatus: mfaStatus,
+          isPhoneAvailable: isPhoneAvailable,
           isEmailAvailable: isEmailAvailable,
         },
       });
     } else {
       navigate('/otp', {
         state: {
-          userMobileNumber: value,
+          value: value,
           isMobile: isMobile,
           from: location?.state?.refUrl,
         },
