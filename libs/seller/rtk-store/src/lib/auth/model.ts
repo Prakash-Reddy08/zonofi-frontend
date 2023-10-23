@@ -37,6 +37,8 @@ export interface User {
   customerCFADivisions?: ICfaDivision[];
   inviteDetails?: any;
   inviteId?: string;
+  temptoken?: string;
+  isOtpValid?: boolean;
 }
 export interface ICfaDivision {
   id: string;
@@ -64,6 +66,7 @@ export interface VerifyOTPRequest {
   authChannel?: 'email' | 'mobile';
   email?: string;
   otp: string;
+  mfaStatus: boolean;
 }
 
 export interface UserPermissionsResponse {
@@ -92,19 +95,61 @@ export interface userPermission {
   code: string;
 }
 
+// export interface SendOTPResponse {
+//   resendOtpCount: number;
+//   lastResendAttempt: string;
+//   uom: string;
+//   sendOtp: boolean;
+//   communicationUp: boolean;
+//   message?: string;
+//   timeLeft?: number;
+//   status: string;
+//   attemptsLeft: number;
+//   resendAttemptsLeft: number;
+//   loginAttemptsLeftMessage: string;
+//   otp: number;
+// }
+
 export interface SendOTPResponse {
+  mfaStatus: boolean;
+  channel: OTPResponseChannel;
+  mobile: OTPResponseMobile;
+  email: OTPResponseEmail;
+}
+
+export interface OTPResponseChannel {
+  isEmailAvailable: boolean;
+  isPhoneAvailable: boolean;
+}
+
+export interface OTPResponseMobile {
   resendOtpCount: number;
   lastResendAttempt: string;
+  message: string;
+  attemptsLeft: number;
+  timeLeft: number;
+  resendAttemptsLeft: number;
   uom: string;
   sendOtp: boolean;
-  communicationUp: boolean;
-  message?: string;
-  timeLeft?: number;
-  status: string;
-  attemptsLeft: number;
-  resendAttemptsLeft: number;
-  loginAttemptsLeftMessage: string;
   otp: number;
+  status: string;
+  communicationUp: boolean;
+}
+
+export interface OTPResponseEmail {
+  resendOtpCount: number;
+  lastResendAttempt: string;
+  message: string;
+  attemptsLeft: number;
+  timeLeft: number;
+  resendAttemptsLeft: number;
+  uom: string;
+  email: any;
+  userId: any;
+  sendOtp: boolean;
+  otp: number;
+  status: string;
+  communicationUp: boolean;
 }
 
 export interface UserTokens {

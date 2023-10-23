@@ -58,6 +58,7 @@ export const DualOtpScreen: React.FC = () => {
       <DualOtpForm
         value={location?.state?.value}
         isMobile={location?.state?.isMobile}
+        mfaStatus={location?.state?.mfaStatus}
         navigate={navigateToFirmDetails}
         navigateToLogin={navigateToLogin}
         navigateToAddMobile={navigateToAddMobile}

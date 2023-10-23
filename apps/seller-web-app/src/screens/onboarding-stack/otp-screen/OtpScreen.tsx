@@ -54,8 +54,11 @@ export const OtpScreen: React.FC = () => {
   return (
     <PatternedBackdrop showFooter={true}>
       <OtpForm
-        value={location?.state?.value}
+        value={location?.state?.userMobileNumber}
         isMobile={location?.state?.isMobile}
+        fromURL={location?.state?.from}
+        mfaStatus={location?.state?.mfaStatus}
+        isEmailAvailable={location?.state?.isEmailAvailable}
         navigate={navigateToFirmDetails}
         navigateToLogin={navigateToLogin}
         navigateToAddMobile={navigateToAddMobile}

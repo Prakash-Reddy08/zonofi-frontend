@@ -30,6 +30,7 @@ import {
   getCustomerInvite,
   getOtp,
   useAppSelector,
+  useLazyGetWorkspaceQuery,
   useSendOTPMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
@@ -40,6 +41,7 @@ const CELL_COUNT = 4;
 interface DualOtpForm {
   value: string;
   isMobile?: boolean;
+  mfaStatus: boolean;
   navigate: () => void;
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
@@ -51,6 +53,7 @@ interface DualOtpForm {
 export const DualOtpForm: React.FC<DualOtpForm> = ({
   value,
   isMobile = true,
+  mfaStatus,
   navigate,
   navigateToLogin,
   navigateToAddMobile,
@@ -66,11 +69,13 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
-  const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
-  const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const [error, setError] = useState('');
   const [key, setKey] = useState(0);
   const [buttonText, setButtonText] = useState('Continue');
+
+  const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
+  const [sendOtp, sendOTPResponse] = useSendOTPMutation();
+  const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
 
   const otpFromStore = useAppSelector(getOtp);
   const invite = useAppSelector(getCustomerInvite);
@@ -100,8 +105,14 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
             authChannel: 'mobile',
             mobile: `091${value}`,
             otp: otp,
+            mfaStatus: mfaStatus,
           })
-        : verifyUser({ authChannel: 'email', email: value, otp: otp });
+        : verifyUser({
+            authChannel: 'email',
+            email: value,
+            otp: otp,
+            mfaStatus: mfaStatus,
+          });
       return;
     }
   };

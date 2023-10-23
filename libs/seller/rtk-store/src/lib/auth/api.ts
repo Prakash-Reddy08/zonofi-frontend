@@ -32,7 +32,7 @@ export const userApi = Api.injectEndpoints({
     sendOTP: build.mutation<SendOTPResponse, SendOTPRequest>({
       query: (SendOTPRequest) => {
         return {
-          url: 'sendotp',
+          url: 'sendotp2fa',
           body: SendOTPRequest,
           method: 'POST',
         };
@@ -69,7 +69,7 @@ export const userApi = Api.injectEndpoints({
       query: (VerifyOTPRequest) => {
         dispatch(updateOtpValue(VerifyOTPRequest));
         return {
-          url: 'verifyotp',
+          url: 'verifyotp2fa',
           body: VerifyOTPRequest,
           method: 'POST',
         };

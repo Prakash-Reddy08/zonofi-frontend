@@ -25,14 +25,31 @@ export const LoginScreen: React.FC = () => {
     );
   }
 
-  const navigateToOtpScreen = (value: string, isMobile?: boolean) => {
-    navigate('/otp', {
-      state: {
-        value: value,
-        isMobile: isMobile,
-        from: location?.state?.refUrl,
-      },
-    });
+  const navigateToOtpScreen = (
+    value: string,
+    isMobile?: boolean,
+    mfaStatus?: boolean,
+    isEmailAvailable?: boolean
+  ) => {
+    if (mfaStatus) {
+      navigate(isEmailAvailable ? '/mfa-otp' : '/otp', {
+        state: {
+          userMobileNumber: value,
+          isMobile: isMobile,
+          from: location?.state?.refUrl,
+          mfaStatus: mfaStatus,
+          isEmailAvailable: isEmailAvailable,
+        },
+      });
+    } else {
+      navigate('/otp', {
+        state: {
+          userMobileNumber: value,
+          isMobile: isMobile,
+          from: location?.state?.refUrl,
+        },
+      });
+    }
   };
 
   return (

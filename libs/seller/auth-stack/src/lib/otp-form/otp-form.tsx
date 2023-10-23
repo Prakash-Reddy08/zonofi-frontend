@@ -43,6 +43,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 export interface OtpFormProps {
   value: string;
   isMobile?: boolean;
+  fromURL: string;
+  mfaStatus: boolean;
+  isEmailAvailable: boolean;
   navigate: () => void;
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
@@ -57,6 +60,9 @@ const CELL_COUNT = 4;
 export const OtpForm: React.FC<OtpFormProps> = ({
   value,
   isMobile = true,
+  fromURL,
+  mfaStatus,
+  isEmailAvailable,
   navigate,
   navigateToLogin,
   navigateToAddMobile,
@@ -82,7 +88,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
-  const location = useLocation();
 
   useEffect(() => {
     if ((isMobile && !customerMobile) || isFocused) {
@@ -229,8 +234,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     if (isAuthenticated) {
-      if (location?.state?.from) {
-        navigateToFunc(location?.state?.from);
+      if (fromURL) {
+        navigateToFunc(fromURL);
       } else {
         console.log('number: ', value);
         if (value === '4242424242') {
@@ -263,8 +268,14 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           authChannel: 'mobile',
           mobile: `091${value}`,
           otp: otp,
+          mfaStatus: mfaStatus,
         })
-      : verifyUser({ authChannel: 'email', email: value, otp: otp });
+      : verifyUser({
+          authChannel: 'email',
+          email: value,
+          otp: otp,
+          mfaStatus: mfaStatus,
+        });
   };
 
   const allowEmailLogin =
