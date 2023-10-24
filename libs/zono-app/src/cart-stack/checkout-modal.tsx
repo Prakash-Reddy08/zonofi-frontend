@@ -59,7 +59,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       return cartData
         ?.filter((x) => x.importSource === ImportSourceEnum.MANUAL)
         ?.map((val) => val.lines.length)
-        .reduce((prev, curr) => prev + curr);
+        .reduce((prev, curr) => prev + curr, 0);
     } else {
       return cartData
         ?.filter((x) => selectedPos.includes(x.id))

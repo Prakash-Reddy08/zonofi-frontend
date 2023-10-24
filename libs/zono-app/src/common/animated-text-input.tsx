@@ -6,12 +6,11 @@ import {
   TextInput,
   View,
   ViewStyle,
-  TextProps,
+  Platform,
 } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
-  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -132,12 +131,17 @@ export const AnimatedTextInput = forwardRef(
     const getTextValue = () => {
       return text;
     };
-  
+
     const onClear = () => {
       textRef.current.clear();
-    }
+    };
 
-    React.useImperativeHandle(ref, () => ({ getTextValue, onBlur, onFocus, onClear }));
+    React.useImperativeHandle(ref, () => ({
+      getTextValue,
+      onBlur,
+      onFocus,
+      onClear,
+    }));
     return (
       <View
         onLayout={(event) => {
@@ -152,7 +156,7 @@ export const AnimatedTextInput = forwardRef(
           style={[
             globalStyles.flexRowAlCenter,
             globalStyles.width100,
-            globalStyles.p12,
+            Platform.OS === 'android' ? globalStyles.pH12 : globalStyles.p12,
             globalStyles.borderSolid,
             globalStyles.borderRd8,
             {

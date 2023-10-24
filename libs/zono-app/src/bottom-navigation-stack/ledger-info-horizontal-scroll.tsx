@@ -46,7 +46,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
       endDate: getCurrentFinancialYearDates('YYYY-MM-DD')?.thisFiscalEnd,
       includeOpeningBalance: true,
     });
-  }, []);
+  }, [selectedPrincipal]);
 
   useEffect(() => {
     if (summaryResponse?.isSuccess && summaryResponse?.data) {
