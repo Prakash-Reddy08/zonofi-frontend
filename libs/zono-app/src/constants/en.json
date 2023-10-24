@@ -139,7 +139,7 @@
   "ORDER_DETAILS": "Order Details",
   "PRODUCT_DETAILS": "Product Details",
   "SCHEME_DETAILS": "Scheme Details",
-  "PO_DETAILS": "PO Details",
+  "CART_PO_DETAILS": "Cart - PO Details",
   "VIEW_PO_DETAILS": "View PO Details",
   "CO_NUM": "CO Number",
   "NET_ORDER_AMT": "Net Order Amt",
