@@ -80,7 +80,7 @@ export const RNSmartFilter = forwardRef(
 
       const isStringFiltersActive = Object.values(
         filterState.stringInputItem
-      ).some((filteralue: string) => Boolean(filteralue));
+      )?.some((filteralue: string) => Boolean(filteralue));
 
       return isListFiltersActive || isStringFiltersActive;
     }, [filterState]);

@@ -87,7 +87,11 @@ export const FilterSelectionSideView: React.FC<
           <Text
             style={[
               globalStyles.poppinSemiBold16,
-              { color: colors['lightTheme'].grey },
+              {
+                color: selectedListInput.sort
+                  ? colors['lightTheme'].brandiesBlue
+                  : colors['lightTheme'].grey,
+              },
             ]}
           >
             {Strings.SORT}
