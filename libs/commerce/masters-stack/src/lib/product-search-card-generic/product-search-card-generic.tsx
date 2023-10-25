@@ -12,6 +12,7 @@ import Parser from 'html-react-parser';
 import { CustomPopUp, LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import './product-search-card-generic.css';
 
 export interface ProductSearchCardGenericProps {
   id?: number;
@@ -27,7 +28,8 @@ export interface ProductSearchCardGenericProps {
   buttonLogo?: JSX.Element;
   buttonStyle?: StyleProp<ViewStyle>;
   isLoading?: boolean;
-  selectedId?:number;
+  selectedId?: number;
+  buttonTextId?: string;
 }
 
 export const ProductSearchCardGeneric: React.FC<
@@ -47,6 +49,7 @@ export const ProductSearchCardGeneric: React.FC<
   buttonStyle,
   isLoading,
   selectedId,
+  buttonTextId
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -107,6 +110,7 @@ export const ProductSearchCardGeneric: React.FC<
             fontWeight: '600',
             color: theme.text.primary,
           }}
+          nativeID={'product-search-card-sku-text'}
         >
           {Parser(name ?? '')}
         </Text>
@@ -200,24 +204,26 @@ export const ProductSearchCardGeneric: React.FC<
         </View>
         <Text
           style={{
-            fontSize: 12,
             fontFamily: theme.fontConfig.regular.fontFamily,
             color: theme.text.primary,
           }}
+          nativeID={'product-search-card-sku-detail-text'}
         >
           {Parser(
             `SKU Code: ${sku} | PTS: ₹${pts} | Current Stock: ${currentStock} | MOQ: ${moq}`
           )}
         </Text>
       </View>
-      {(isLoading && selectedId === id) ? (
+      {isLoading && selectedId === id ? (
         <LoadingSpinner size={'small'} />
       ) : (
         <TouchableOpacity
           onPress={() => buttonOnClick && buttonOnClick(id ?? 0)}
           style={buttonStyle}
         >
-          <Text style={buttonTextStyle}>{buttonText}</Text>
+          <Text style={buttonTextStyle} nativeID={buttonTextId}>
+            {buttonText}
+          </Text>
           {buttonLogo}
         </TouchableOpacity>
       )}

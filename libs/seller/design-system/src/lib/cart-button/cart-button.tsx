@@ -178,11 +178,12 @@ export const CartButton: React.FC<CartButtonProps> = ({
                 style={{
                   height: 14,
                   width: 24,
-                  borderRadius: 19,
+                  borderRadius: 10,
                   backgroundColor: colors.royalOrange.color,
                   position: 'absolute',
                   right: 10,
-                  top: 1,
+                  top: -1,
+                  alignItems: 'center',
                 }}
               >
                 <Text
@@ -192,9 +193,11 @@ export const CartButton: React.FC<CartButtonProps> = ({
                     fontSize: 10,
                     textAlign: 'center',
                     lineHeight: 14,
+                    display: 'flex'
                   }}
                 >
-                  {cartCount}
+                  {cartCount > 999 ? `999+` : cartCount}
+                  {/* {cartCount} */}
                 </Text>
               </View>
             </View>
