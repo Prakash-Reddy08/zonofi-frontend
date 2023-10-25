@@ -183,7 +183,7 @@ export const InvoicesScreen: React.FC = () => {
     sortBy,
     sortDirection,
     pageSize,
-    Object.keys(appliedFilters)?.length > 0 ? appliedFilters : undefined,
+    Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 
   const getPaymentAggregationResultsFromServer = async () => {
@@ -338,7 +338,7 @@ export const InvoicesScreen: React.FC = () => {
     setTimeout(() => {
       getPaymentAggregationResultsFromServer();
     }, 200);
-  }, [appliedFilters]);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
     if (_.isEmpty(selectedDateFilters)) {

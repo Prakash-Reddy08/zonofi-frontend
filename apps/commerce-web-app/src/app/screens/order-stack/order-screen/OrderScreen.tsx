@@ -259,7 +259,7 @@ export const OrderScreen: React.FC = () => {
     cartModal,
     searchTerm,
     selectedTab,
-    Object.keys(appliedFilters)?.length > 0 ? appliedFilters : undefined,
+    Object.keys(appliedFilters)?.length && appliedFilters,
     selectedPrincipal,
     ...tabDependencies[selectedTab],
   ]);
@@ -375,7 +375,11 @@ export const OrderScreen: React.FC = () => {
     } else {
       setFilterEmpty(true);
     }
-  }, [appliedFilters, response, responsePo]);
+  }, [
+    Object.keys(appliedFilters)?.length && appliedFilters,
+    response,
+    responsePo,
+  ]);
 
   useEffect(() => {
     if (!_.isEmpty(responsePo?.data?.files)) {
@@ -383,7 +387,7 @@ export const OrderScreen: React.FC = () => {
     } else {
       setFilterEmptyPO(true);
     }
-  }, [responsePo, appliedFilters]);
+  }, [responsePo, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   //clear the applied filters on tab-change & unmount
   useEffect(() => {

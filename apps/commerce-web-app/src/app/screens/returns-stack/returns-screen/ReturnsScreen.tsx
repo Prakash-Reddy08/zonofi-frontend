@@ -367,7 +367,7 @@ export const ReturnsScreen: React.FC = () => {
     selectedTab,
     pageNo,
     pageSize,
-    Object.keys(appliedFilters)?.length > 0 ? appliedFilters : undefined,
+    Object.keys(appliedFilters)?.length && appliedFilters,
     searchTerm,
     selectedPrincipal,
   ]);

@@ -297,7 +297,7 @@ export const ProductsScreen: React.FC = () => {
   }, [
     selectedPrincipal,
     pageNo,
-    Object.keys(appliedFilters)?.length > 0 ? appliedFilters : undefined,
+    Object.keys(appliedFilters)?.length && appliedFilters,
     pageSize,
     skuCode,
     sortBy,

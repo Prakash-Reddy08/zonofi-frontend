@@ -135,12 +135,12 @@ const Customers: React.FC = () => {
   }, [
     pageNo,
     pageSize,
-    Object.keys(appliedFilters)?.length > 0 ? appliedFilters : undefined,
+    Object.keys(appliedFilters)?.length && appliedFilters
   ]);
 
   React.useEffect(() => {
     setPageNo(1);
-  }, [Object.keys(appliedFilters)?.length > 0 ? appliedFilters : undefined]);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   React.useEffect(() => {
     if (response.data?.customers?.length > 0) {

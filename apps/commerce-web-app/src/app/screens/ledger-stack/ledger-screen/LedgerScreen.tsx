@@ -186,7 +186,7 @@ export const LedgerScreen: React.FC = () => {
     params,
     principalWorkspaceDetails,
     selectedCustomerDetails,
-    Object.keys(appliedFilters)?.length > 0 ? appliedFilters : undefined,
+    Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 
   const ledgerDownLoadOptions = useMemo(
@@ -358,7 +358,7 @@ export const LedgerScreen: React.FC = () => {
       searchKey,
       pageNo,
       pageSize,
-      Object.keys(appliedFilters)?.length > 0 ? appliedFilters : undefined,
+      Object.keys(appliedFilters)?.length && appliedFilters,
       sortBy,
       sortDirection,
     ]
@@ -408,7 +408,7 @@ export const LedgerScreen: React.FC = () => {
     principalWorkspaceDetails,
     selectedFilter,
     pageSize,
-    Object.keys(appliedFilters)?.length > 0 ? appliedFilters : undefined,
+    Object.keys(appliedFilters)?.length && appliedFilters,
     sortBy,
     sortDirection,
     searchKey,
