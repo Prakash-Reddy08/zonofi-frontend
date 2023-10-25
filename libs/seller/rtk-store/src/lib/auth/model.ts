@@ -62,6 +62,12 @@ export interface SendOTPRequest {
   email?: string;
   inviteId?: string;
 }
+export interface ResendOTPRequest {
+  mobile?: string;
+  authChannel?: 'email' | 'mobile';
+  email?: string;
+  inviteId?: string;
+}
 
 export interface VerifyOTPRequest {
   mobile?: string;
@@ -97,20 +103,20 @@ export interface userPermission {
   code: string;
 }
 
-// export interface SendOTPResponse {
-//   resendOtpCount: number;
-//   lastResendAttempt: string;
-//   uom: string;
-//   sendOtp: boolean;
-//   communicationUp: boolean;
-//   message?: string;
-//   timeLeft?: number;
-//   status: string;
-//   attemptsLeft: number;
-//   resendAttemptsLeft: number;
-//   loginAttemptsLeftMessage: string;
-//   otp: number;
-// }
+export interface ResendOTPResponse {
+  resendOtpCount: number;
+  lastResendAttempt: string;
+  uom: string;
+  sendOtp: boolean;
+  communicationUp: boolean;
+  message?: string;
+  timeLeft?: number;
+  status: string;
+  attemptsLeft: number;
+  resendAttemptsLeft: number;
+  loginAttemptsLeftMessage: string;
+  otp: number;
+}
 
 export interface SendOTPResponse {
   mfaStatus: boolean;

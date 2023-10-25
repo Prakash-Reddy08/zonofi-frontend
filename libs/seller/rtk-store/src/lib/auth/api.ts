@@ -17,6 +17,8 @@ import {
   UserPermissionsRequest,
   SubscriptionRequest,
   SubscriptionResponse,
+  ResendOTPRequest,
+  ResendOTPResponse,
 } from './model';
 import {
   updateOtpValue,
@@ -34,6 +36,15 @@ export const userApi = Api.injectEndpoints({
         return {
           url: 'sendotp2fa',
           body: SendOTPRequest,
+          method: 'POST',
+        };
+      },
+    }),
+    resendOTP: build.mutation<ResendOTPResponse, ResendOTPRequest>({
+      query: (ResendOTPRequest) => {
+        return {
+          url: 'resendotp',
+          body: ResendOTPRequest,
           method: 'POST',
         };
       },
@@ -255,6 +266,7 @@ export const userApi = Api.injectEndpoints({
 
 export const {
   useSendOTPMutation,
+  useResendOTPMutation,
   useVerifyOTPMutation,
   useVerifyOTPPrincipalInviteMutation,
   useUpdateFCMTokenMutation,

@@ -30,34 +30,35 @@ export const DualOtpScreen: React.FC = () => {
     navigate('/get-started');
   };
 
-  // useEffect(() => {
-  //   const handleBeforeUnload = (e) => {
-  //     e.preventDefault();
-  //     // Set a flag in localStorage to indicate that a refresh is happening
-  //     localStorage.setItem('refreshing', 'true');
-  //   };
-  //   window.addEventListener('beforeunload', handleBeforeUnload);
-  //   return () => {
-  //     window.removeEventListener('beforeunload', handleBeforeUnload);
-  //   };
-  // }, []);
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      // Set a flag in localStorage to indicate that a refresh is happening
+      localStorage.setItem('refreshing', 'true');
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, []);
 
-  // useEffect(() => {
-  //   // Check if a refresh has occurred
-  //   const refreshing = localStorage.getItem('refreshing');
-  //   if (refreshing) {
-  //     // Remove the flag from localStorage
-  //     localStorage.removeItem('refreshing');
-  //     // Redirect to the login screen
-  //     navigateToLogin();
-  //   }
-  // }, [location]);
+  useEffect(() => {
+    // Check if a refresh has occurred
+    const refreshing = localStorage.getItem('refreshing');
+    if (refreshing) {
+      // Remove the flag from localStorage
+      localStorage.removeItem('refreshing');
+      // Redirect to the login screen
+      navigateToLogin();
+    }
+  }, [location]);
 
   return (
     <PatternedBackdrop showFooter={true}>
       <DualOtpForm
         value={location?.state?.value}
         isMobile={location?.state?.isMobile}
+        fromURL={location?.state?.from}
         mfaStatus={location?.state?.mfaStatus}
         navigate={navigateToFirmDetails}
         navigateToLogin={navigateToLogin}

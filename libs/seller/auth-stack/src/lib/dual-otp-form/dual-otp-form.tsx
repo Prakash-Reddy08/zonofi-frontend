@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
+  ALL_ROUTES,
   Button,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
@@ -29,6 +30,7 @@ import {
   dispatch,
   getCustomerInvite,
   getEmailOtp,
+  getIsAuthenticated,
   getOtp,
   useAppSelector,
   useLazyGetTeamInviteQuery,
@@ -36,6 +38,7 @@ import {
   useSendOTPMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
 
 const TIMEOUT = 30;
 const CELL_COUNT = 4;
@@ -43,6 +46,7 @@ const CELL_COUNT = 4;
 interface DualOtpForm {
   value: string;
   isMobile?: boolean;
+  fromURL: string;
   mfaStatus: boolean;
   navigate: () => void;
   navigateToLogin?: (state?: boolean) => void;
@@ -55,6 +59,7 @@ interface DualOtpForm {
 export const DualOtpForm: React.FC<DualOtpForm> = ({
   value,
   isMobile = true,
+  fromURL,
   mfaStatus,
   navigate,
   navigateToLogin,
@@ -83,10 +88,13 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
 
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
   const invite = useAppSelector(getCustomerInvite);
   const customerMobile = invite?.isMobile ?? true;
   const mobileOtpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
+
+  const navigateToFunc = useNavigate();
 
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -271,6 +279,24 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       }
     }
   }, [workspaces]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      if (fromURL) {
+        navigateToFunc(fromURL);
+      } else {
+        console.log('number: ', value);
+        if (value === '4242424242') {
+          console.log('run tour');
+          navigateToFunc(ALL_ROUTES.HOME_PAGE.path, {
+            state: { runTour: true },
+          });
+        } else {
+          navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
+        }
+      }
+    }
+  }, [isAuthenticated]);
 
   console.log('verifyFirstContactResponse: ', verifyFirstContactResponse);
 
