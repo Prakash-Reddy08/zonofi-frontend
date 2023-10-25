@@ -92,6 +92,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                     paddingTop: 3,
                     paddingBottom: 3,
                     paddingLeft: 12,
+                    textAlign: 'left',
                   }}
                 >
                   <AlertTitle
@@ -99,7 +100,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                       textAlign: 'left',
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                       color: theme.status.danger,
-                      fontSize: 18,
+                      fontSize: 14,
                       marginBottom: 0,
                     }}
                   >
@@ -109,7 +110,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                     style={{
                       fontFamily: theme.fontConfig.regular.fontFamily,
                       color: theme.status.danger,
-                      fontSize: 18,
+                      fontSize: 14,
                       margin: 0,
                       padding: 0,
                       marginBottom: 10,
