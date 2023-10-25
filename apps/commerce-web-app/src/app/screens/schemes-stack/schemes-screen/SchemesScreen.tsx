@@ -207,7 +207,13 @@ export const SchemesScreen: React.FC = () => {
 
   useEffect(
     () => {
-      setSchemeFilters();
+      if (searchTerm) {
+        setShowSearchCard(true);
+        handleSearch('searchTerm');
+      }
+      if (searchTerm.length === 0) {
+        setSchemeFilters();
+      }
     },
     [
       pricipalWorkspaceDetails,
@@ -219,6 +225,7 @@ export const SchemesScreen: React.FC = () => {
       sortDirection,
       editIcon,
       tokenValue,
+      searchTerm,
     ] // dependencies
   );
 
@@ -248,16 +255,6 @@ export const SchemesScreen: React.FC = () => {
       console.error('Error occurred during search:', error);
     }
   };
-
-  useEffect(() => {
-    if (searchTerm) {
-      setShowSearchCard(true);
-      handleSearch('searchTerm');
-    }
-    if (searchTerm.length === 0) {
-      setSchemeFilters();
-    }
-  }, [searchTerm]);
 
   useEffect(() => {
     if (searchEnterResponse?.data?.promotions) {

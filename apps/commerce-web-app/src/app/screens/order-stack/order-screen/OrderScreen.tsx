@@ -230,13 +230,21 @@ export const OrderScreen: React.FC = () => {
     ],
   };
   useEffect(() => {
-    if (!cartModal && selectedTab === 0) {
-      getOrders();
+    if (searchTerm) {
+      if (selectedTab === 0) {
+        getOrders('search');
+      } else {
+        fetchPoList('search');
+      }
+    } else {
+      if (!cartModal && selectedTab === 0) {
+        getOrders();
+      }
+      if (!cartModal && selectedTab === 1) {
+        fetchPoList();
+      }
     }
-    if (!cartModal && selectedTab === 1) {
-      fetchPoList();
-    }
-  }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]]);
+  }, [cartModal, searchTerm, selectedTab, appliedFilters, ...tabDependencies[selectedTab]]);
 
   useEffect(() => {
     setFilteredData(orderSearchResponse?.data?.order);
@@ -245,37 +253,6 @@ export const OrderScreen: React.FC = () => {
   useEffect(() => {
     setFilteredData(poOrderSearchResponse?.data?.files);
   }, [poOrderSearchResponse]);
-
-  useEffect(() => {
-    if (selectedTab === 0) {
-      getOrders('search');
-      // let results = [];
-      // results = orderSearchResponse?.data?.order.filter((item) => {
-      //   return (
-      //     item?.orderMetaData?.refOrderNumber
-      //       ?.toLowerCase()
-      //       .includes(searchTerm.toLowerCase()) ||
-      //     item?.poFile?.poNumber?.includes(searchTerm)
-      //   );
-      // });
-      // if (results?.length === 0 || searchTerm?.length === 0) {
-      //   getOrders('search');
-      // } else {
-      //   setFilteredData(results);
-      // }
-    } else {
-      fetchPoList('search');
-      // let results = [];
-      // results = responsePo?.data?.files.filter((item) => {
-      //   return item?.number?.includes(searchTerm);
-      // });
-      // if (results?.length === 0 || searchTerm?.length === 0) {
-      //   fetchPoList('search');
-      // } else {
-      //   setFilteredData(results);
-      // }
-    }
-  }, [searchTerm]);
 
   const fetchPoList = (type?: string) => {
     let params = {
@@ -314,21 +291,6 @@ export const OrderScreen: React.FC = () => {
       fetchPo(params);
     }
   };
-
-  useEffect(() => {
-    if (
-      !cartModal &&
-      appliedFilters &&
-      Object.keys(appliedFilters).length !== 0
-    ) {
-      if (!cartModal && selectedTab === 0) {
-        getOrders();
-      }
-      if (!cartModal && selectedTab === 1) {
-        fetchPoList();
-      }
-    }
-  }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]]);
 
   useEffect(() => {
     const selectedDateFilters = appliedFilters?.calendarInputItem

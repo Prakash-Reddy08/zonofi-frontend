@@ -173,6 +173,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               {
                 productVariantId: selectedOrder?.id,
                 quantity: quantity,
+                operator: quantity > product.quantity ? 'add' : 'minus',
                 ...(selectedOrder?.poFileLineId !== undefined && {
                   poFileLineId: selectedOrder.poFileLineId,
                 }),
@@ -205,9 +206,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const updateQuantity = useCallback(
     (value: number) => {
-      const qty = Math.ceil(value / qtyMultiplier) * qtyMultiplier;
-      setQuantity(qty);
-      sendPostRequest(qty);
+      setQuantity(value);
+      if (value < qtyMultiplier) {
+        setMoqError(true);
+        setIsEdit(false);
+      } else if (value !== product.quantity) {
+        sendPostRequest(value);
+      }
     },
     [sendPostRequest, qtyMultiplier]
   );
@@ -216,11 +221,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     (action: Action) => {
       switch (action) {
         case Action.add:
-          setQuantity(Number(product.quantity) + qtyMultiplier);
-          return Number(product.quantity) + qtyMultiplier;
+          setQuantity(Number(product.quantity) + 1);
+          return Number(product.quantity) + 1;
         case Action.delete:
-          setQuantity(Number(product.quantity) - qtyMultiplier);
-          return Number(product.quantity) - qtyMultiplier;
+          setQuantity(Number(product.quantity) - 1);
+          return Number(product.quantity) - 1;
         case Action.remove:
           setQuantity(0);
           return 0;
