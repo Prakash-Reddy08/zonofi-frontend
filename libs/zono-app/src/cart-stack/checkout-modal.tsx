@@ -85,10 +85,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         },
         {
           highlight: false,
-          text: Strings.X_PRODUCTS_WILL_CHECKOUT.replace(
-            'X',
-            skuCount?.toString()
-          ),
+          text: `${Strings.X_PRODUCTS.replace('X', skuCount?.toString())}${
+            skuCount > 1 ? 's' : ''
+          } ${Strings.WILL_CHECKOUT}`,
         },
       ];
     } else {
@@ -104,7 +103,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         },
         {
           highlight: true,
-          text: Strings.X_SKUS.replace('X', deleteLinesCount?.toString()),
+          text: `${(deleteLinesCount <= 1
+            ? Strings.X_SKUS.slice(0, 5)
+            : Strings.X_SKUS
+          ).replace('X', deleteLinesCount?.toString())}?`,
         },
       ];
     }

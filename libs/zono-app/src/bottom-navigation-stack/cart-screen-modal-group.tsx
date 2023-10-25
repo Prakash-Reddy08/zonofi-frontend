@@ -130,6 +130,18 @@ export const CartScreenModalGroup = forwardRef(
         });
         hideOrderDetailsCheckOutModal();
         showCongratulationsCartModal();
+      } else if (checkoutResponse?.isError) {
+        setModalVisiblity((prev) => {
+          return { ...prev, visible: false };
+        });
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Failed to checkout order',
+            responseStatus: '',
+            type: ErrorVariants.DANGER,
+          })
+        );
       }
     }, [checkoutResponse]);
 
