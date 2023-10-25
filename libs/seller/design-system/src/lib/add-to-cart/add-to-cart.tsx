@@ -21,7 +21,7 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import _ from 'lodash';
+import _, { isFinite } from 'lodash';
 import {
   dispatch,
   getActivePOOrderLines,
@@ -347,6 +347,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       );
     }
     setOpenWarningModal(false);
+
   }, [response]);
 
   useEffect(() => {
@@ -519,7 +520,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             ref={inputRef}
             onChangeText={(value) => {
               setIsEdit(true);
-              setQuantity(Number(value));
+              if (isFinite(Number(value)) && Number(value) >= 0) {
+                setQuantity(Number(value));
+              }
             }}
             editable={!isLoading}
             onKeyPress={handleKeyPress}
