@@ -209,6 +209,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       setQuantity(value);
       if (value < qtyMultiplier) {
         setMoqError(true);
+        setIsEdit(false);
       } else if (value !== product.quantity) {
         sendPostRequest(value);
       }
@@ -310,7 +311,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       keyboardItemMetaData?.keyboardListIndex,
       'blur'
     );
-    setIsEdit(false);
   };
 
   const dispatchToast = (
