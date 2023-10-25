@@ -40,6 +40,7 @@ export interface User {
   temptoken?: string;
   isOtpValid?: boolean;
   authChannel?: string;
+  mfaAuthChannel?: string;
 }
 export interface ICfaDivision {
   id: string;

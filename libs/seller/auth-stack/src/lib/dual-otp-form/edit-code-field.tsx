@@ -20,7 +20,7 @@ interface EditCodeFieldProps {
   CELL_COUNT: number;
   numberRegexCheck: (code: string) => any;
   getCellOnLayoutHandler: any;
-  contact: any;
+  contact: string;
   error: string;
   locked: boolean;
   timeLeft: { time: number; uom: string };
@@ -60,9 +60,10 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
       <View>
         <Text style={[styles.regular14]}>
-          {isMobile
-            ? `Sent to: ${Strings.MOBILE_PREFIX} ${contact}`
-            : `Sent to: ${contact}`}
+          Sent to:
+          <Text style={[styles.regular14SemiBold]}>
+            {isMobile ? Strings.MOBILE_PREFIX + ' ' + contact : contact}
+          </Text>
         </Text>
         <CodeField
           {...codeFieldProps}
@@ -254,11 +255,20 @@ const styles = StyleSheet.create({
     color: colors.eerieBlack.teritiary,
     ...fontConfig.default.segoeRegular,
   },
-  seperatorStyle: { color: colors.eerieBlack.teritiary, marginTop: -4 },
+  seperatorStyle: {
+    color: colors.eerieBlack.teritiary,
+    marginTop: -4,
+  },
   expireText: {
     fontSize: 14,
     color: colors.manatee.color,
     textAlign: 'center',
     ...fontConfig.default.segoeRegular,
+  },
+  regular14SemiBold: {
+    fontSize: 14,
+    lineHeight: 19,
+    ...fontConfig.default.segoeSemiBold,
+    color: colors.black.color,
   },
 });

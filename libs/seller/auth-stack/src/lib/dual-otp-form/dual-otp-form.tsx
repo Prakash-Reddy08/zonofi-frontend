@@ -31,6 +31,7 @@ import {
   getEmailOtp,
   getOtp,
   useAppSelector,
+  useLazyGetTeamInviteQuery,
   useLazyGetWorkspaceQuery,
   useSendOTPMutation,
   useVerifyOTPMutation,
@@ -80,6 +81,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
     useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
+  const [getTeamInvites] = useLazyGetTeamInviteQuery();
 
   const invite = useAppSelector(getCustomerInvite);
   const customerMobile = invite?.isMobile ?? true;
@@ -99,7 +101,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   };
 
   const resendOTPInput = () => {
-    sendOtp({ authChannel: 'mobile', mobile: `091${value}` });
+    // sendOtp({ authChannel: 'mobile', mobile: `091${value}` });
     setOtp('');
   };
 
@@ -121,22 +123,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         });
       }
     } else {
-      // if (verifyFirstContactResponse?.data?.authChannel === 'mobile') {
-      //   verifySecondContact({
-      //     authChannel: 'mobile',
-      //     mobile: `091${verifyFirstContactResponse?.data?.mobile}`,
-      //     otp: otp,
-      //     mfaStatus: mfaStatus,
-      //   });
-      // } else {
-      //   verifySecondContact({
-      //     authChannel: 'email',
-      //     email: verifyFirstContactResponse?.data?.email,
-      //     otp: otp,
-      //     mfaStatus: mfaStatus,
-      //   });
-      // }
-      if (false) {
+      if (verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile') {
         verifySecondContact({
           authChannel: 'mobile',
           mobile: `091${verifyFirstContactResponse?.data?.mobile}`,
@@ -146,7 +133,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       } else {
         verifySecondContact({
           authChannel: 'email',
-          email: 'hello@zono.com',
+          email: verifyFirstContactResponse?.data?.email,
           otp: otp,
           mfaStatus: mfaStatus,
         });
@@ -155,8 +142,16 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   };
 
   useEffect(() => {
-    setOtp(isMobile ? mobileOtpFromStore : emailOtpFromStore);
-  }, [mobileOtpFromStore, emailOtpFromStore]);
+    if (!firstContactVerified) {
+      setOtp(isMobile ? mobileOtpFromStore : emailOtpFromStore);
+    } else {
+      setOtp(
+        verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
+          ? mobileOtpFromStore
+          : emailOtpFromStore
+      );
+    }
+  }, [mobileOtpFromStore, emailOtpFromStore, firstContactVerified]);
 
   useEffect(() => {
     if ((isMobile && !customerMobile) || isFocused) {
@@ -254,6 +249,31 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
     }
   }, [verifySecondContactResponse]);
 
+  useEffect(() => {
+    if (workspaces.isSuccess && workspaces.data) {
+      if (!_.isEmpty(workspaces.data)) {
+        dispatch(authenticate());
+      } else {
+        getTeamInvites()
+          .unwrap()
+          .then((response) => {
+            if (response && !_.isEmpty(response)) {
+              navigateToTeamInviteAccept &&
+                navigateToTeamInviteAccept(response?.[0]);
+            } else {
+              // navigateToGetStarted && navigateToGetStarted();
+              navigate();
+            }
+          })
+          .catch((e) => {
+            navigate();
+          });
+      }
+    }
+  }, [workspaces]);
+
+  console.log('verifyFirstContactResponse: ', verifyFirstContactResponse);
+
   return (
     <View style={styles.root}>
       <View style={styles.container}>
@@ -261,9 +281,9 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
           <img src={Z_SVGS.PharmarackVertical} alt="" />
           <Text
             style={[
-              styles.regular16,
+              styles.regular14,
               styles.textCenter,
-              { flexWrap: 'wrap', paddingTop: hp(2) },
+              { flexWrap: 'wrap', paddingTop: hp(3) },
             ]}
           >
             {Strings.MFA_IS_ENABLED}
@@ -278,20 +298,23 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 CELL_COUNT={CELL_COUNT}
                 contact={value}
                 getCellOnLayoutHandler={getCellOnLayoutHandler}
+                isMobile={isMobile}
               />
               <EditCodeField
                 codeFieldProps={props}
-                isMobile={isMobile}
+                isMobile={
+                  verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
+                }
                 ref={ref}
                 otp={otp}
                 setOtp={setOtp}
                 CELL_COUNT={CELL_COUNT}
                 numberRegexCheck={numberRegexCheck}
                 getCellOnLayoutHandler={getCellOnLayoutHandler}
-                contact={'hello@zono.com'
-                  // verifyFirstContactResponse?.data?.authChannel === 'mobile'
-                  //   ? verifyFirstContactResponse?.data?.mobile
-                  //   : verifyFirstContactResponse?.data?.email
+                contact={
+                  verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
+                    ? verifyFirstContactResponse?.data?.mobile
+                    : verifyFirstContactResponse?.data?.email || ''
                 }
                 key={key}
                 error={error}

@@ -15,16 +15,6 @@ export const LoginScreen: React.FC = () => {
   const location = useLocation();
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
-  if (isAuthenticated) {
-    return (
-      <Navigate
-        to={ALL_ROUTES.HOME_PAGE.path}
-        replace
-        state={{ refUrl: location.pathname + location.search }}
-      />
-    );
-  }
-
   const navigateToOtpScreen = (
     value: string,
     isMobile?: boolean,
@@ -53,6 +43,16 @@ export const LoginScreen: React.FC = () => {
       });
     }
   };
+  
+  if (isAuthenticated) {
+    return (
+      <Navigate
+        to={ALL_ROUTES.HOME_PAGE.path}
+        replace
+        state={{ refUrl: location.pathname + location.search }}
+      />
+    );
+  }
 
   return (
     <PatternedBackdrop showFooter={true}>

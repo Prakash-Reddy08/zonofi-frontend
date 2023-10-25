@@ -13,6 +13,7 @@ interface VerifiedCodeFieldProps {
   CELL_COUNT: number;
   contact: string;
   getCellOnLayoutHandler: any;
+  isMobile: boolean;
 }
 
 export const VerifiedCodeField: React.FC<VerifiedCodeFieldProps> = ({
@@ -20,6 +21,7 @@ export const VerifiedCodeField: React.FC<VerifiedCodeFieldProps> = ({
   CELL_COUNT,
   contact,
   getCellOnLayoutHandler,
+  isMobile,
 }) => {
   const value = '****';
   return (
@@ -27,7 +29,10 @@ export const VerifiedCodeField: React.FC<VerifiedCodeFieldProps> = ({
       <View>
         <View style={styles.flexRow}>
           <Text style={[styles.regular14]}>
-            {`Phone: ${Strings.MOBILE_PREFIX} ${contact}`}
+            {isMobile ? 'Phone: ' : 'Email: '}
+            <Text style={[styles.regular14SemiBold]}>
+              {isMobile ? Strings.MOBILE_PREFIX + ' ' + contact : contact}
+            </Text>
           </Text>
           <Text
             style={[
@@ -78,7 +83,7 @@ const styles = StyleSheet.create({
   cell: {
     borderWidth: 1,
     textAlign: 'center',
-    color: colors.eerieBlack.opacity40,
+    color: colors.budGreen.color,
     borderRadius: 6,
     height: 70,
     width: 70,
@@ -113,5 +118,11 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     ...fontConfig.default.segoeRegular,
     color: colors.manatee.color,
+  },
+  regular14SemiBold: {
+    fontSize: 14,
+    lineHeight: 19,
+    ...fontConfig.default.segoeSemiBold,
+    color: colors.black.color,
   },
 });

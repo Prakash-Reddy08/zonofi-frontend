@@ -89,7 +89,11 @@ export const userSlice = createSlice({
           action.payload.inviteUserType ||
           action.payload?.inviteDetails?.userType, // made a workaround for bug in returnsScreen, need to find rootcause
       };
-      state.token = action.payload.token;
+      if (action.payload.temptoken) {
+        state.token = action.payload.temptoken;
+      } else {
+        state.token = action.payload.token;
+      }
       state.refreshToken = action.payload.refreshToken;
       state.isInvite = false;
     },
@@ -261,7 +265,10 @@ export const getFCMToken = createSelector(
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
 
-export const getEmailOtp = createSelector(getUserAuthState, (state) => state.emailOtp);
+export const getEmailOtp = createSelector(
+  getUserAuthState,
+  (state) => state.emailOtp
+);
 
 export const getIsAuthenticated = createSelector(
   getUserAuthState,
