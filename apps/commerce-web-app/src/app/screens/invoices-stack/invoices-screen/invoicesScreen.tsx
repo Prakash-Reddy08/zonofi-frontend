@@ -109,6 +109,20 @@ export const InvoicesScreen: React.FC = () => {
     { id: any; docNumber: any }[]
   >([]);
 
+  const selectedDateFilters = appliedFilters?.calendarInputItem
+    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+    : [];
+
+  const endDate = `${moment(
+    new Date(moment().format('YYYY-MM-DD')),
+    'DD/MM/YYYY'
+  ).format('YYYY-MM-DD')} 23:59:59`;
+
+  const startDate = `${moment(
+    new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    'DD/MM/YYYY'
+  ).format('YYYY-MM-DD')} 00:00:00`;
+
   const columnConfig = useAppSelector(getConfigByTableKey('invoices'));
 
   const renderSearchCard = (item: Invoice, searchKey: string) => {
@@ -126,12 +140,16 @@ export const InvoicesScreen: React.FC = () => {
 
   const fetchInvoices = () => {
     let requestObject: PaymentInvoicesPayloadProps = {
-      endDate: `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 23:59:59`,
-      startDate: `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD'
-      )} 00:00:00`,
+      endDate: !_.isEmpty(selectedDateFilters)
+        ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
+            'YYYY-MM-DD'
+          )} 23:59:59`
+        : endDate,
+      startDate: !_.isEmpty(selectedDateFilters)
+        ? `${moment(dateSelectionRange?.startDate, 'DD/MM/YYYY').format(
+            'YYYY-MM-DD'
+          )} 00:00:00`
+        : startDate,
       pageNo: pageNo,
       pageSize,
       sortBy: sortBy,
@@ -161,12 +179,11 @@ export const InvoicesScreen: React.FC = () => {
   useEffect(() => {
     fetchInvoices();
   }, [
-    dateSelectionRange,
     pageNo,
     sortBy,
     sortDirection,
     pageSize,
-    appliedFilters,
+    Object.keys(appliedFilters)?.length > 0 ? appliedFilters : undefined,
   ]);
 
   const getPaymentAggregationResultsFromServer = async () => {
@@ -298,9 +315,12 @@ export const InvoicesScreen: React.FC = () => {
   };
 
   React.useEffect(() => {
-    setShowSearchCard(true);
-    getInvoicesSearchList('searchTerm');
-    if (searchText.length === 0) {
+    if (searchText?.length > 2) {
+      setShowSearchCard(true);
+      getInvoicesSearchList('searchTerm');
+    }
+
+    if (searchText?.length === 0) {
       setIsSearchShow(false);
     }
   }, [searchText]);
@@ -321,9 +341,6 @@ export const InvoicesScreen: React.FC = () => {
   }, [appliedFilters]);
 
   useEffect(() => {
-    const selectedDateFilters = appliedFilters?.calendarInputItem
-      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
-      : [];
     if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),

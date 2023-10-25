@@ -15,6 +15,19 @@ export const getFormattedAmount = (amt?: number | null ) => {
   return Strings.AMOUNT_RUPPES.replace('X', '0');
 };
 
+export const getCalculatedAmount = (val: string) => {
+  let amount = parseFloat(val);
+  const units = ['','K','M','B','T'];
+  let i = 0;
+  
+  while(amount >= 1e3 && i < units.length - 1) {
+    amount /= 1e3;
+    i++;
+  }
+
+  return `₹${amount.toFixed(2) + units[i]}`;
+};
+
 export const getFormattedDate = (
   date?: string | Date,
   format?:

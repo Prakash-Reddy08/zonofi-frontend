@@ -752,7 +752,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           <View
             style={[
               styles.tableCellContainerStatus,
-              { flexDirection: 'row', marginTop: -13 },
+              { flexDirection: 'row', marginTop: -13, marginLeft: 55 },
             ]}
           >
             <Text style={setTextStyle()}>Mapped</Text>
@@ -767,7 +767,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       );
     } else if (ticketCreated) {
       return (
-        <div style={styles.tableCellContainerStatus}>
+        <View style={[styles.tableCellContainerStatus, { marginLeft: 55 }]}>
           <Text
             style={{
               color: theme.status.success,
@@ -797,7 +797,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               {currentRowData?.mappingErrorMessage}
             </Text>
           ) : null}
-        </div>
+        </View>
       );
     } else {
       return (
@@ -1239,7 +1239,6 @@ const styles = StyleSheet.create({
     paddingTop: '7%',
     paddingBottom: '7%',
     textAlign: 'right',
-    minWidth: 90,
   },
   tableCellContainerOffer: {
     paddingLeft: '5%',

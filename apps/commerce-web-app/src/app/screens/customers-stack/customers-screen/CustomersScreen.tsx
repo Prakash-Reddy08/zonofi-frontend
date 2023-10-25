@@ -132,11 +132,15 @@ const Customers: React.FC = () => {
 
   React.useEffect(() => {
     buildData();
-  }, [pageNo, pageSize, appliedFilters]);
+  }, [
+    pageNo,
+    pageSize,
+    Object.keys(appliedFilters)?.length > 0 ? appliedFilters : undefined,
+  ]);
 
   React.useEffect(() => {
     setPageNo(1);
-  }, [appliedFilters]);
+  }, [Object.keys(appliedFilters)?.length > 0 ? appliedFilters : undefined]);
 
   React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
@@ -317,8 +321,10 @@ const Customers: React.FC = () => {
   };
 
   React.useEffect(() => {
-    setShowSearchCard(true);
-    getCustomerSearchList('searchTerm');
+    if (searchText?.length > 2) {
+      setShowSearchCard(true);
+      getCustomerSearchList('searchTerm');
+    }
   }, [searchText]);
 
   const renderSearchCard = (item: CustomerData, searchKey: string) => {

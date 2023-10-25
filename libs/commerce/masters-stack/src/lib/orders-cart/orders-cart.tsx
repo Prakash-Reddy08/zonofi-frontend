@@ -278,7 +278,6 @@ export const OrdersCart: React.FC = () => {
       action: (
         <View
           style={{
-            alignItems: 'flex-end',
             paddingRight: 3,
             paddingVertical: 2,
           }}

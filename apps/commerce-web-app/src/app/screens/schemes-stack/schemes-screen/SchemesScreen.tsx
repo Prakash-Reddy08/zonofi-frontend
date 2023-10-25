@@ -218,7 +218,7 @@ export const SchemesScreen: React.FC = () => {
     [
       pricipalWorkspaceDetails,
       pageNo,
-      appliedFilters,
+      Object.keys(appliedFilters)?.length > 0 ? appliedFilters : undefined,
       pageDetails,
       skuCode,
       sortBy,

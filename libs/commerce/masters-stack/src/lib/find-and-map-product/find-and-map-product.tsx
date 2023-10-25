@@ -406,6 +406,7 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
     flexDirection: 'row',
     justifyContent: 'flex-end',
+    marginLeft: 55
   },
   searchProductCard: {
     position: 'absolute',
