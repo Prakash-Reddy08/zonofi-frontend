@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "open:ios": "open ./ios/*.xcworkspace",
-    "eas-build-pre-install": "cd ../../ && cp yarn.lock ./apps/zono-mobile-app/",
-    "postinstall": "cd ../../ && yarn && npx nx sync-deps zono-mobile-app && npx nx ensure-symlink zono-mobile-app"
+    "eas-android": "EAS_LOCAL_BUILD_SKIP_CLEANUP=1 EAS_LOCAL_BUILD_WORKINGDIR=/Users/symplrr/Desktop/tmp/zono-mobile-app-android eas build --platform android --profile internalrelease --local",
+    "eas-build-pre-install": "cd ../../ && node tools/eas-build-pre-install.mjs . apps/zono-mobile-app && cp yarn.lock apps/zono-mobile-app",
+    "eas-build-post-install": "cd ../../ && node tools/eas-build-post-install.mjs . apps/zono-mobile-app"
   },
   "dependencies": {
     "@testing-library/jest-native": "*",
