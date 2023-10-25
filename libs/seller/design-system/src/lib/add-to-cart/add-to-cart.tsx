@@ -348,9 +348,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     }
     setOpenWarningModal(false);
 
-    if(response.isSuccess || response.error) {
-      setIsEdit(false);
-    }
   }, [response]);
 
   useEffect(() => {
