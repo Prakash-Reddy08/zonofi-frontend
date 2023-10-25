@@ -291,7 +291,7 @@ export const ProductsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (selectedTab === 0) {
+    if (selectedTab === 0 && _.isEmpty(searchKey)) {
       getProducts();
     }
   }, [
@@ -303,6 +303,7 @@ export const ProductsScreen: React.FC = () => {
     sortBy,
     sortDirection,
     selectedTab,
+    searchKey,
   ]);
 
   useEffect(() => {
@@ -339,13 +340,7 @@ export const ProductsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (searchKey === '') {
-      getProducts();
-    }
-  }, [searchKey]);
-
-  useEffect(() => {
-    if (searchKey) {
+    if (selectedTab === 0 && searchKey) {
       setShowSearchCard(true);
       salesView
         ? searchKey
