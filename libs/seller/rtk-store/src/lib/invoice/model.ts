@@ -245,6 +245,8 @@ export interface CustomerInvoicesRequest {
   customerGroupIds?: any[];
   mobileNumber?: string;
   outstandingAmount?: string;
+  includeOpeningBalance?: boolean;
+  filter?: string;
 }
 export interface CustomerInvoicesResponse {
   customers: Customer[];
@@ -273,7 +275,8 @@ export interface Customer {
   closingBalance: number;
   lastPaidInvoice: any;
   totalInvoices: number;
-  customerCode: string;
+  creditLimit: number;
+  creditDays: number;
 }
 
 export interface DueInvoice {

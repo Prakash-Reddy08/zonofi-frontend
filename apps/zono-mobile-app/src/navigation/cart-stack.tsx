@@ -56,7 +56,7 @@ export const CartStack: React.FC<CartStackProps> = () => {
         options={{
           header: (props) => (
             <Header
-              title={Strings.PO_DETAILS}
+              title={Strings.CART_PO_DETAILS}
               onPress={() => {
                 const nav = props.navigation;
                 nav.canGoBack() &&

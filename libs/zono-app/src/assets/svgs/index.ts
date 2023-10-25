@@ -50,12 +50,14 @@ import Settings from './settings.svg';
 import MyAccount from './my-account.svg';
 import Help from './help.svg';
 import RaiseTicket from './raise-ticket.svg';
+import TotalCredit from './total-credit.svg';
 import SearchIcon from './search-icon.svg';
 import PharmLogoSplashBlur from './pharm_logo_splash_blur.svg';
 import LogOut from './logout-icon.svg';
 import ZonoMoneyIcon from './zono_money.svg';
 import LeftArrow from './leftArrow.svg';
 import TopArrow from './topArrow.svg';
+import Payments from './payments.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -113,10 +115,12 @@ export const SVGS = {
   MyAccount: MyAccount,
   Help: Help,
   RaiseTicket: RaiseTicket,
+  TotalCredit: TotalCredit,
   SearchIcon: SearchIcon,
   PharmLogoSplashBlur: PharmLogoSplashBlur,
   LogOut: LogOut,
   ZonoMoneyIcon: ZonoMoneyIcon,
   LeftArrow: LeftArrow,
   TopArrow: TopArrow,
+  Payments: Payments,
 };

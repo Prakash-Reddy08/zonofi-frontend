@@ -29,6 +29,9 @@ export interface CustomerLedgerRequest {
   pageNo?: number;
   pageSize?: number;
   searchKey?: string;
+  sortBy?: string;
+  sortDirection?: string;
+  filter?: string;
 }
 
 export interface CustomerLedgerResponse {
@@ -114,7 +117,7 @@ export interface LedgerRecord {
   inviteId: null | string;
   linkedWorkspaceId: string;
   runningTotal: string;
-  title?: string; 
+  title?: string;
 }
 export interface VoucherType {
   voucherType: string;
@@ -154,7 +157,7 @@ export interface LedgerDownloadRequest {
   partyWorkspaceId: string;
   fromDate: string;
   toDate: string;
-  workspaceId: string
+  workspaceId: string;
 }
 
 export interface signedUrlRequest {
@@ -214,7 +217,7 @@ export interface LatestClaimDetailsDataResponse {
   validatedDate?: null;
   irn?: null;
   activitiesCount: ActivitiesCount;
-  remarks?: (null)[] | null;
+  remarks?: null[] | null;
 }
 export interface ActivitiesCount {
   totalActivities: number;

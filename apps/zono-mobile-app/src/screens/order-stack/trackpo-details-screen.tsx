@@ -14,7 +14,6 @@ import {
   SearchBar,
   Strings,
   colors,
-  downloadCSVFile,
   getSelectedFilterIds,
   globalStyles,
   titleTruncate,
@@ -22,7 +21,7 @@ import {
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import {
   clearAppliedFilter,
@@ -33,7 +32,6 @@ import {
   updateSearchKey,
   useAppSelector,
   useGetTrackPODetailsMutation,
-  useLazyDownloadPODetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useFocusEffect } from '@react-navigation/native';
@@ -49,21 +47,12 @@ export const TrackPODetailsScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const searchKey = useAppSelector(getSearchKey);
   const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
-  const [downloadSummary, downloadSummaryResponse] =
-    useLazyDownloadPODetailsQuery();
 
   const showInvoiceDownloadModal = React.useCallback(() => {
     downloadInvoiceModalRef?.current?.present();
   }, []);
 
-  const hideInvoiceDownloadModal = React.useCallback(() => {
-    downloadInvoiceModalRef?.current?.close();
-  }, []);
-
   const workspaceId = selectedPrincipal?.principalWorkspaceId;
-  const [sortDirection, setSortDirection] = useState('DESC');
-  const [sortBy, setSortBy] = useState('pts');
-
   const filterModalRef = React.useRef<BottomSheetModal>(null);
 
   const initialSearchData = useMemo(() => {
@@ -112,20 +101,13 @@ export const TrackPODetailsScreen: React.FC<
                   ListInputItemOptions.invoice
                 )?.[0] ?? '',
             },
-            sortBy,
-            sortDirection,
+            sortBy: 'pts',
+            sortDirection: 'ASC',
           },
           dispatchFilters: Object.keys(appliedFilters)?.length === 0,
         });
       }
-    }, [
-      workspaceId,
-      poFileId,
-      sortDirection,
-      sortBy,
-      appliedFilters,
-      sortDirection,
-    ])
+    }, [workspaceId, poFileId, appliedFilters])
   );
 
   useFocusEffect(
@@ -140,27 +122,6 @@ export const TrackPODetailsScreen: React.FC<
   const showFilterModal = React.useCallback(() => {
     filterModalRef.current?.present();
   }, []);
-
-  const handleInnerFilter = () => {
-    setSearchMode(false);
-    filterModalRef.current?.present();
-  };
-
-  const downloadOrderSummary = () => {
-    downloadSummary({
-      workspaceId: selectedPrincipal?.principalWorkspaceId,
-      poFileId: poFileId,
-    });
-  };
-
-  useEffect(() => {
-    if (downloadSummaryResponse?.isSuccess && downloadSummaryResponse?.data) {
-      downloadCSVFile(
-        `${response?.data?.pofileId}`,
-        downloadSummaryResponse?.data
-      );
-    }
-  }, [downloadSummaryResponse]);
 
   return (
     <View style={[globalStyles.flex1]}>
@@ -383,21 +344,8 @@ export const TrackPODetailsScreen: React.FC<
                   ]}
                   placeHolderStyle={[globalStyles.poppinMedium10]}
                 />
-                <TouchableOpacity
-                  style={[globalStyles.mH8]}
-                  onPress={handleInnerFilter}
-                >
-                  <Icon
-                    name="sliders"
-                    type="font-awesome"
-                    size={25}
-                    color={colors['lightTheme'].grey}
-                  />
-                </TouchableOpacity>
               </View>
               <Divider style={[globalStyles.divider, globalStyles.mV12]} />
-            </View>
-            <View>
               <PoLinesList data={searchedData} />
             </View>
           </ScrollView>
@@ -419,7 +367,6 @@ export const TrackPODetailsScreen: React.FC<
           ListInputItemOptions.invoice,
           ListInputItemOptions.scheme,
         ]}
-        hideSort={true}
       />
     </View>
   );

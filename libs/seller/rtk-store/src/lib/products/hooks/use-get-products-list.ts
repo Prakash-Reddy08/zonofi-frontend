@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   getAppliedFilters,
   getSearchKey,
-  getSortField,
   StringInputItem,
   StringInputItemOptions,
 } from '../../filter';
@@ -16,8 +15,6 @@ interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
   fetchProductsResponse: any;
   pageNo: number;
-  sortBy: string;
-  sortDirection: string;
   resetPageNo: () => void;
   isFetch?: boolean;
 }
@@ -25,14 +22,12 @@ export const useGetProductsList = ({
   fetchProducts,
   fetchProductsResponse,
   pageNo,
-  sortBy,
-  sortDirection,
   resetPageNo,
   isFetch = true,
 }: useGetProductsListProps) => {
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const selectedSortField = useAppSelector(getSortField);
+  const selectedSortField = appliedFilters?.sortField;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
 
@@ -173,7 +168,7 @@ export const useGetProductsList = ({
           cfaIds: [],
           statusFilter: '',
           collectionIds: [],
-          skuCode: ''
+          skuCode: '',
         },
         composition
       );
@@ -202,14 +197,14 @@ export const useGetProductsList = ({
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters, sortBy, sortDirection]);
+  }, [appliedFilters, selectedSortField]);
 
   useFocusEffect(
     useCallback(() => {
       if (isFetch) {
         getProducts();
       }
-    }, [pageNo, sortBy, sortDirection, appliedFilters, isFetch])
+    }, [pageNo, selectedSortField, appliedFilters, isFetch])
   );
 
   useEffect(() => {

@@ -1,7 +1,7 @@
-import { FlatList, RefreshControl, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { CheckBox, EmptyStateView } from '../common';
-import React, { useMemo } from 'react';
+import React from 'react';
 import Icon from 'react-native-easy-icon';
 import { PoDetailsPrimaryInfo } from './po-details-primary-info';
 import {
@@ -20,11 +20,13 @@ import { FlashList } from '@shopify/flash-list';
 interface EmailOrderViewProps {
   onPressNavigation: (id: string) => void;
   cartData: PoFile[];
+  onDeletePress: (id: string) => void;
 }
 
 export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
   cartData,
   onPressNavigation,
+  onDeletePress,
 }) => {
   const selectedPos = useAppSelector(getSelectedPos);
   const setSelectedPos = (poId: string) => {
@@ -66,6 +68,7 @@ export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
         onPressNavigation={onPressNavigation}
         item={item}
         selectedPos={selectedPos}
+        onDeletePress={onDeletePress}
       />
     ),
     []
@@ -100,6 +103,7 @@ interface EmailOrderItemProps {
   selectedPos: string[];
   onItemPress: (id: string) => void;
   onPressNavigation: (id: string) => void;
+  onDeletePress: (id: string) => void;
 }
 
 const EmailOrderItem: React.FC<EmailOrderItemProps> = ({
@@ -107,6 +111,7 @@ const EmailOrderItem: React.FC<EmailOrderItemProps> = ({
   selectedPos,
   onItemPress,
   onPressNavigation,
+  onDeletePress,
 }) => {
   return (
     <View
@@ -131,6 +136,18 @@ const EmailOrderItem: React.FC<EmailOrderItemProps> = ({
       />
 
       <PoDetailsPrimaryInfo item={item} />
+      <TouchableOpacity
+        onPress={() => onDeletePress(item.id)}
+        style={[globalStyles.alignSelfCenter]}
+      >
+        <Icon
+          name="trash"
+          type="evilicon"
+          color={colors['lightTheme'].grey}
+          size={25}
+          style={[globalStyles.mR16]}
+        />
+      </TouchableOpacity>
 
       <TouchableOpacity
         onPress={() => {

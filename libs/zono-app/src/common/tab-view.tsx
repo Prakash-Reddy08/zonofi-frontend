@@ -16,6 +16,8 @@ import { Route } from '../types';
 import { SceneView } from './scene-view';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-easy-icon';
+import { AppliedFilters } from './applied-filters';
+import { SortField } from '../constants';
 
 interface TabViewProps {
   SceneList: Route[];
@@ -32,6 +34,7 @@ interface TabViewProps {
     internalItemPaddingHorizontal?: number;
     belowTabBarComponent?: () => React.ReactNode;
     showBack?: boolean;
+    initialSortValue?: SortField;
   };
   onTabSliderChange?: <T>(arg: T) => void;
   renderScene: (route: Route) => React.ReactNode;
@@ -137,6 +140,7 @@ export const TabView: React.FC<TabViewProps> = ({
         </View>
         <BelowTabBarComponent />
       </View>
+      <AppliedFilters initialSortValue={tabBarConfig?.initialSortValue} />
 
       <AnimatedPagerView
         initialPage={0}

@@ -608,10 +608,11 @@ export interface DownloadLedgerRequest {
   inviteId: string;
   startDate: string;
   endDate: string;
-  searchKey: string;
-  filter: string;
-  pageNo: number;
-  pageSize: number;
+  searchKey?: string;
+  filter?: string;
+  pageNo?: number;
+  pageSize?: number;
+  downloadContentType: string;
 }
 
 export interface CustomerSearchResponse {

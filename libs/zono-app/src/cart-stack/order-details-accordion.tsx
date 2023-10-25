@@ -119,7 +119,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
         <TouchableOpacity
           onPress={onPress}
           style={[
-            globalStyles.pV12,
+            globalStyles.pV20,
             globalStyles.mL4,
             globalStyles.borderRd8,
             globalStyles.alignItemsCenter,
@@ -127,7 +127,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
               backgroundColor: disableCheckout
                 ? colors['lightTheme'].grey25Opacity
                 : colors['lightTheme'].crayolaBlue,
-              width: ACTUAL_WIDTH / 3,
+              width: ACTUAL_WIDTH / 2.5,
             },
           ]}
           disabled={disableCheckout}
@@ -154,7 +154,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
             entry={Strings.TOTAL_ORDER_VAL}
             amountStyle={[globalStyles.poppinMedium14]}
             entryFontStyle={[
-              globalStyles.poppinRegular14,
+              globalStyles.poppinMedium14,
               { color: colors['lightTheme'].textPrimary },
             ]}
           />
@@ -163,7 +163,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
             entry={Strings.SCHEME_SAV}
             amountStyle={[globalStyles.poppinRegular14]}
             entryFontStyle={[
-              globalStyles.poppinRegular14,
+              globalStyles.poppinMedium14,
               { color: colors['lightTheme'].textPrimary },
             ]}
             credit
@@ -173,7 +173,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
             entry={Strings.GROSS_ORD_VAL}
             amountStyle={[globalStyles.poppinSemiBold14]}
             entryFontStyle={[
-              globalStyles.poppinRegular14,
+              globalStyles.poppinMedium14,
               { color: colors['lightTheme'].textPrimary },
             ]}
             equal
@@ -184,7 +184,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
             entry={Strings.TAX}
             amountStyle={[globalStyles.poppinMedium14]}
             entryFontStyle={[
-              globalStyles.poppinRegular14,
+              globalStyles.poppinMedium14,
               { color: colors['lightTheme'].textPrimary },
             ]}
           />

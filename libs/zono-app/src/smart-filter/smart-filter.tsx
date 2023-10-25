@@ -1,11 +1,12 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import React, { forwardRef, useCallback, useMemo, useState } from 'react';
+import React, { forwardRef, useCallback, useMemo } from 'react';
 import { BlurBackground } from '../common/blur-background';
 import { colors, globalStyles } from '../styles';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   ACTUAL_HEIGHT,
+  InitialSortValues,
   SelectedFilterInput,
   SortField,
   SortFilter,
@@ -13,7 +14,6 @@ import {
 } from '../constants';
 import { Divider } from 'react-native-paper';
 import {
-  getWorkspaceId,
   ListInputItemOptions,
   StringInputItemOptions,
   BooleanInputItemOptions,
@@ -22,15 +22,11 @@ import {
   updateAppliedFilters,
   ArithmeticOperatorInputOptions,
   clearAppliedFilter,
-  getSelectedPrincipalAccount,
-  getSortField,
   updateSortField,
-  SortDirection,
   getFilters,
   ListInputItem,
   InputItem,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
 import { useSmartFilter } from './use-smart-filter';
 import { FilterSelectionSideView } from './filter-selection-side-view';
 import { FilterView } from './filter-view';
@@ -40,9 +36,7 @@ interface RNSmartFilterProps {
   stringInputItemOptions?: StringInputItemOptions[];
   booleanInputItemOptions?: BooleanInputItemOptions[];
   arithmeticInputItemOptions?: ArithmeticOperatorInputOptions[];
-  salesPage?: boolean;
   sortFilters?: SortFilter[];
-  hideSort?: boolean;
   initialSortField?: SortField;
 }
 
@@ -56,11 +50,11 @@ export const RNSmartFilter = forwardRef(
       booleanInputItemOptions,
       stringInputItemOptions,
       arithmeticInputItemOptions,
-      salesPage = false,
-      sortFilters,
-      hideSort = false,
-      initialSortField,
+      sortFilters = [],
+      initialSortField = InitialSortValues.defaultInitialSort,
     } = props;
+
+    const hideSort = sortFilters?.length === 0;
 
     const initialState = {
       list:
@@ -72,12 +66,10 @@ export const RNSmartFilter = forwardRef(
     };
 
     const { initalizeAllFilterOptions } = useSmartFilter();
-    const [sortField, setSortField] = useState(useAppSelector(getSortField));
     const [selectedListInput, setSelectedListInput] =
       React.useState<SelectedFilterInput>(initialState);
-    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-    const workspaceId = useAppSelector(getWorkspaceId);
     const filterState = useAppSelector(getFilters);
+    const sortField = filterState.sortField;
 
     const isFiltersActive = useMemo(() => {
       const isListFiltersActive = Object.values(
@@ -86,9 +78,9 @@ export const RNSmartFilter = forwardRef(
         listItems?.some?.((listItem: InputItem) => listItem?.selected)
       );
 
-      const isStringFiltersActive = Object.values(filterState.stringInputItem).some(
-        (filteralue: string) => Boolean(filteralue)
-      );
+      const isStringFiltersActive = Object.values(
+        filterState.stringInputItem
+      )?.some((filteralue: string) => Boolean(filteralue));
 
       return isListFiltersActive || isStringFiltersActive;
     }, [filterState]);
@@ -97,19 +89,16 @@ export const RNSmartFilter = forwardRef(
       setSelectedListInput(val);
     };
 
-    const toggleSort = (sortField: SortField) => {
-      setSortField(sortField);
-    };
-
     React.useEffect(() => {
       initalizeAllFilterOptions(
-        workspaceId,
         listInputItemOptions,
         stringInputItemOptions,
         arithmeticInputItemOptions,
-        booleanInputItemOptions
+        booleanInputItemOptions,
+        initialSortField
       );
-    }, [salesPage, selectedPrincipal, workspaceId]);
+    }, []);
+
     // variables
     const snapPoints = React.useMemo(() => ['50%', '90%'], []);
 
@@ -158,13 +147,7 @@ export const RNSmartFilter = forwardRef(
             </Text>
             <TouchableOpacity
               onPress={() => {
-                const clearedSortField = initialSortField ?? {
-                  field: '',
-                  direction: SortDirection.ASCENDING,
-                };
-                dispatch(clearAppliedFilter());
-                setSortField(clearedSortField);
-                dispatch(updateSortField(clearedSortField));
+                dispatch(clearAppliedFilter(initialSortField));
               }}
             >
               <Text
@@ -191,7 +174,6 @@ export const RNSmartFilter = forwardRef(
             <Divider style={[{ height: ACTUAL_HEIGHT * 0.9, width: 1 }]} />
             <FilterView
               selectedInput={selectedListInput}
-              toggleSort={toggleSort}
               sortFilters={sortFilters}
               sortField={sortField}
             />

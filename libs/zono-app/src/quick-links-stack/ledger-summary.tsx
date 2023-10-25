@@ -1,0 +1,83 @@
+import React, { useEffect } from 'react';
+import { ScrollView } from 'react-native';
+import { IconInfoBox } from '../bottom-navigation-stack';
+import { SVGS } from '../assets';
+import { Strings } from '../constants';
+import { colors, globalStyles } from '../styles';
+import { getFormattedAmount, getSelectedFilterIds } from '../helpers';
+import {
+  useGetCustomerInvoicesMutation,
+  getSelectedPrincipalAccount,
+  store,
+  useAppSelector,
+  getAppliedFilters,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+
+interface LedgerSummaryProps {
+  dateRange: {
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
+  const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  useEffect(() => {
+    const transactionTypeFilter = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.ledgerTransactionType
+    );
+    fetchSummary({
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      inviteId: selectedPrincipal?.inviteId,
+      startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
+      endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+      filter:
+        transactionTypeFilter.length > 0
+          ? JSON.stringify({
+              transactionType: transactionTypeFilter,
+            })
+          : '',
+      includeOpeningBalance: true,
+    });
+  }, [dateRange, appliedFilters]);
+
+  const summaryData = summaryResponse?.data?.customers[0];
+
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={[globalStyles.mR12]}
+    >
+      <IconInfoBox
+        Icon={<SVGS.LendMoney />}
+        headerText={
+          summaryData?.closingBalance > 0 ? Strings.TO_PAY : Strings.TO_RECEIVE
+        }
+        subText={getFormattedAmount(summaryData?.closingBalance)}
+        subTextColor={colors['lightTheme'].cherryRed}
+        isLoading={summaryResponse?.isLoading}
+      />
+      <IconInfoBox
+        Icon={<SVGS.TotalCredit />}
+        headerText={Strings.TOTAL_CREDIT}
+        subText={getFormattedAmount(summaryData?.totalCredit)}
+        subTextColor={colors['lightTheme'].textPrimary}
+        isLoading={summaryResponse?.isLoading}
+      />
+      <IconInfoBox
+        Icon={<SVGS.DebitCash />}
+        headerText={Strings.TOTAL_DEBIT}
+        subText={getFormattedAmount(summaryData?.totalDebit)}
+        subTextColor={colors['lightTheme'].cashyGreen}
+        isLoading={summaryResponse?.isLoading}
+      />
+    </ScrollView>
+  );
+};

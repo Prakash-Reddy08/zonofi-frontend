@@ -6,7 +6,6 @@ import {
 } from '@gorhom/bottom-sheet';
 import React from 'react';
 import { colors, globalStyles } from '../styles';
-import { InvoiceItem } from './invoice-item';
 import {
   OrderInvoice,
   getSelectedPrincipalAccount,
@@ -23,7 +22,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { BlurBackground } from '../common';
+import { BlurBackground, DownloadItem } from '../common';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { SortDirection, Strings } from '../constants';
@@ -119,7 +118,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
     if (downloadInvoiceReponse?.isSuccess && downloadInvoiceReponse?.data) {
       const filename = (
         !downloadInvoiceReponse?.originalArgs?.allInvoices
-          ? selectedInvoice?.invoiceNumber || ''
+          ? selectedInvoice?.invoiceId || ''
           : `${orderNo}_all_invoices`
       ).replace(/\//g, '_');
       downloadCSVFile(filename, downloadInvoiceReponse?.data);
@@ -223,6 +222,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
         </Text>
         <TouchableOpacity
           onPress={() => {
+            setIsDownloadComplete(false);
             downloadInvoiceFile(
               invoices.map(({ invoiceId }) => invoiceId),
               true
@@ -265,8 +265,9 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
             <FlatList
               data={invoices}
               renderItem={({ item }) => (
-                <InvoiceItem
-                  invoiceNo={item?.invoiceNumber}
+                <DownloadItem
+                  fileName={item?.invoiceId}
+                  displayText={item?.invoiceNumber}
                   onDownload={() => {
                     setSelectedInvoice(item);
                     downloadInvoiceFile([item?.invoiceId], false);
@@ -277,6 +278,8 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
                     downloadInvoiceReponse?.isLoading
                   }
                   disabled={downloadInvoiceReponse?.isLoading}
+                  format="csv"
+                  isDownloadComplete={isDownloadComplete}
                 />
               )}
               ItemSeparatorComponent={() => (
@@ -297,9 +300,9 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
         >
           {Strings.ORDER_FILE}
         </Text>
-        <InvoiceItem
+        <DownloadItem
           fileName={summaryFileName}
-          invoiceNo={orderNo || Strings.NOT_AVAILABLE}
+          displayText={orderNo || Strings.NOT_AVAILABLE}
           onDownload={downloadFile}
           isLoading={
             downloadReturnsSummaryResponse?.isLoading ||
@@ -308,6 +311,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
           }
           disabled={_.isEmpty(orderNo)}
           isDownloadComplete={isDownloadComplete}
+          format={'csv'}
         />
       </View>
     </View>

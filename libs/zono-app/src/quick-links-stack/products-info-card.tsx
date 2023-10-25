@@ -34,7 +34,10 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               {item.sku}
             </Text>
             {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
-              <NewTag />
+              <NewTag
+                containerStyle={globalStyles.mL12}
+                textFontStyle={globalStyles.segoeUIBold8}
+              />
             )}
             {item?.promotions?.map((item) => (
               <PromotionTag

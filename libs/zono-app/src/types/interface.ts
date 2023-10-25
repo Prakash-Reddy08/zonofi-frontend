@@ -68,6 +68,7 @@ export interface AnimatedTextInputRef {
   getTextValue: () => string;
   onBlur: () => void;
   onFocus: () => void;
+  onClear: () => void;
 }
 
 export interface ScrollCarouselRef {
@@ -131,4 +132,11 @@ export interface CartScreenModalGroupRefObject {
   onDeletePress: (data: POLineData[]) => void;
   showOrderDetailsCheckOutModal: () => void;
   showSearchModal: () => void;
+  onDeletePoFile: (id: string) => void;
+}
+
+export interface LedgerScreenModalGroupRefObject {
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showDownloadModal: () => void;
 }

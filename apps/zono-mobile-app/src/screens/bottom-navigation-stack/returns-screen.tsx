@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import {
   Platform,
@@ -8,23 +8,21 @@ import {
   View,
 } from 'react-native';
 import {
+  AppliedFilters,
   EmptyStateView,
+  InitialSortValues,
   InvoiceDownloadModal,
   LatestReturnCard,
   RNSmartFilter,
   SVGS,
   SearchBar,
-  SortDirection,
+  SortFilters,
   Strings,
   ZONOAPPROUTES,
-  batchCountFilter,
   colors,
-  dateFilter,
-  downloadCSVFile,
   getSelectedFilterIds,
   getSelectedFilterValues,
   globalStyles,
-  returnAmountFilter,
   usePagination,
 } from '@zonofi/zono-app';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -38,11 +36,8 @@ import {
   getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
-  getSortField,
-  updateSortField,
   updateSearchKey,
   useAppSelector,
-  useDownloadReturnOrderMutation,
   useGetReturnsMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -70,31 +65,17 @@ export const ReturnsScreen: React.FC<
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
-  const cfaView = false;
-  const customerView = true;
   const appliedFilters = useAppSelector(getAppliedFilters);
-
-  const sortField = useAppSelector(getSortField);
-  const initialSortField = useMemo(
-    () => ({
-      field: 'date',
-      direction: SortDirection.DESCENDING,
-    }),
-    []
-  );
+  const sortField = appliedFilters.sortField;
   const [selectedReturn, setSelectedReturn] = useState<{
     id: string;
     refNumber: string;
   }>();
 
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(
-      moment()
-        .subtract(cfaView ? 30 : 90, 'days')
-        .format('YYYY-MM-DD')
-    ),
+  const dateSelectionRange = {
+    startDate: new Date(moment().subtract(90, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
-  });
+  };
 
   const [list, setList] = useState<ReturnOrder[]>([]);
   // ref
@@ -135,12 +116,6 @@ export const ReturnsScreen: React.FC<
     }
   }, [refreshing]);
 
-  useEffect(() => {
-    if (pageNo !== 1) {
-      resetPageNo();
-    }
-  }, [appliedFilters, sortField, searchTerm]);
-
   const showInvoiceDownloadModal = React.useCallback(() => {
     downloadInvoiceModalRef?.current?.present();
   }, []);
@@ -149,15 +124,20 @@ export const ReturnsScreen: React.FC<
     return () => {
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
-      dispatch(updateSortField(initialSortField));
     };
   }, []);
+
+  useEffect(() => {
+    if (pageNo !== 1) {
+      resetPageNo();
+    }
+  }, [appliedFilters]);
 
   useEffect(() => {
     if (searchTerm.length > 2) {
       resetPageNo();
     }
-  }, [selectedPrincipal, appliedFilters, dateSelectionRange, searchTerm]);
+  }, [searchTerm]);
 
   useFocusEffect(
     useCallback(() => {
@@ -194,7 +174,7 @@ export const ReturnsScreen: React.FC<
         sortBy: sortField?.field,
         sortDirection: sortField?.direction,
         customerId: selectedPrincipal.inviteId,
-        userType: cfaView ? 'CFA' : customerView ? 'C' : '',
+        userType: 'C',
         filters: filters,
         startDate: moment(dateSelectionRange?.startDate?.toString()).format(
           'YYYY-MM-DD'
@@ -207,18 +187,10 @@ export const ReturnsScreen: React.FC<
         fetch({
           workSpaceId: selectedPrincipal.principalWorkspaceId,
           body: body,
-          dispatchFilters: Object.keys(appliedFilters)?.length === 0,
+          dispatchFilters: Object.keys(filters)?.length === 0,
         });
       }
-    }, [
-      sortField,
-      pageNo,
-      searchTerm,
-      selectedPrincipal,
-      dateSelectionRange,
-      appliedFilters,
-      cfaView,
-    ])
+    }, [pageNo, searchTerm, appliedFilters])
   );
 
   const onDownloadPress = (item: ReturnOrder) => {
@@ -290,6 +262,7 @@ export const ReturnsScreen: React.FC<
           />
         </View>
       </View>
+      <AppliedFilters initialSortValue={InitialSortValues.initialReturnSort} />
 
       {pageNo === 1 && config.loading ? (
         <ActivityIndicator
@@ -336,8 +309,12 @@ export const ReturnsScreen: React.FC<
           ListInputItemOptions.returnStatus,
           ListInputItemOptions.returnType,
         ]}
-        sortFilters={[dateFilter, batchCountFilter, returnAmountFilter]}
-        initialSortField={initialSortField}
+        sortFilters={[
+          SortFilters.dateFilter,
+          SortFilters.batchCountFilter,
+          SortFilters.returnAmountFilter,
+        ]}
+        initialSortField={InitialSortValues.initialReturnSort}
       />
       <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}

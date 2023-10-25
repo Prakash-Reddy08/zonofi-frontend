@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
 import { EmptyStateView, SearchView } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
@@ -8,16 +8,21 @@ import { SVGS } from '../assets';
 import {
   RecentSearchTypes,
   Scheme,
+  clearAppliedFilter,
+  dispatch,
   getAppliedFilters,
   getSearchKey,
-  getSortField,
+  getSelectedPrincipalAccount,
   getTabsCurrentIndex,
+  store,
   useAppSelector,
   useGetAllSchemesMutation,
   useGetSchemesList,
+  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePagination } from '../helpers';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface SchemesViewProps {
   navigation: any;
@@ -32,19 +37,22 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
 
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
+    getCartList();
     setTimeout(() => {
       setRefreshing(false);
     }, 2000);
   }, []);
 
   const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
-
+  const [fetchCart] = useLazyListCartQuery();
   const [schemesList, setSchemesList] = useState<Scheme[]>([]);
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const sortField = useAppSelector(getSortField);
   const currentIndex = useAppSelector(getTabsCurrentIndex);
+  const selectedPrincipalAccount = getSelectedPrincipalAccount(
+    store.getState()
+  );
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
@@ -52,11 +60,25 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     fetchSchemes,
     fetchSchemesResponse,
     pageNo: pageNo,
-    sortBy: sortField.field,
-    sortDirection: sortField.direction,
     resetPageNo: resetPageNo,
     isFetch: currentIndex === 1,
   });
+
+  const getCartList = () => {
+    if (
+      !_.isNull(selectedPrincipalAccount?.inviteId) &&
+      !_.isEmpty(selectedPrincipalAccount?.inviteId)
+    ) {
+      fetchCart({
+        workspaceId: selectedPrincipalAccount?.principalWorkspaceId,
+        body: {
+          customerId: selectedPrincipalAccount?.inviteId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
+  };
 
   useEffect(() => {
     if (refreshing) {
@@ -98,6 +120,14 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
       () => {}
     );
   }, [fetchSchemesResponse]);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
 
   if (searchView) {
     return (

@@ -3,7 +3,7 @@ import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { ImportSourceEnum } from '../types';
 import { ActivityIndicator } from 'react-native-paper';
 import { BlurBackground } from '../common';
@@ -56,8 +56,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const skuCount = useMemo(() => {
     if (currentTabIndex === 0) {
-      return cartData?.find((x) => x.importSource === ImportSourceEnum.MANUAL)
-        ?.lines?.length;
+      return cartData
+        ?.filter((x) => x.importSource === ImportSourceEnum.MANUAL)
+        ?.map((val) => val.lines.length)
+        .reduce((prev, curr) => prev + curr, 0);
     } else {
       return cartData
         ?.filter((x) => selectedPos.includes(x.id))

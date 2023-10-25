@@ -5,26 +5,34 @@ import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
-interface InvoiceItemProps {
-  invoiceNo: string;
+interface DownloadItemProps {
+  displayText?: string;
+  fileName: string;
   onDownload: () => void;
   isLoading?: boolean;
   disabled?: boolean;
-  fileName?: string;
+  format: string;
   isDownloadComplete?: boolean;
 }
 
-export const InvoiceItem: React.FC<InvoiceItemProps> = ({
-  invoiceNo,
+const mimeMap = {
+  csv: 'text/csv',
+  pdf: 'application/pdf',
+};
+
+export const DownloadItem: React.FC<DownloadItemProps> = ({
+  fileName,
+  displayText,
   onDownload,
   isLoading = false,
   disabled = false,
-  fileName,
+  format,
   isDownloadComplete,
 }) => {
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
-  const filename = `${(fileName || invoiceNo).replace(/\//g, '_')}.csv`;
+  const filename = `${fileName.replace(/\//g, '_')}.${format}`;
   const filePath = `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/${filename}`;
+
   const checkFileExists = async () => {
     const fileExists = await ReactNativeBlobUtil.fs.exists(filePath);
     setIsFileExists(fileExists);
@@ -32,7 +40,7 @@ export const InvoiceItem: React.FC<InvoiceItemProps> = ({
 
   const onPressViewDocument = () => {
     if (isFileExists) {
-      ReactNativeBlobUtil.android.actionViewIntent(filePath, 'text/csv');
+      ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeMap[format]);
     } else {
       onDownload();
       checkFileExists();
@@ -55,7 +63,7 @@ export const InvoiceItem: React.FC<InvoiceItemProps> = ({
           },
         ]}
       >
-        {invoiceNo}
+        {displayText || fileName}
       </Text>
       <TouchableOpacity
         onPress={onPressViewDocument}

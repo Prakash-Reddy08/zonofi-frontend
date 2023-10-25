@@ -236,6 +236,9 @@ export const globalStyles = StyleSheet.create({
   mV5: {
     marginVertical: 5,
   },
+  mV6: {
+    marginVertical: 6,
+  },
   mV10: {
     marginVertical: 10,
   },
@@ -254,6 +257,7 @@ export const globalStyles = StyleSheet.create({
   mT20: { marginTop: 20 },
   mT24: { marginTop: 24 },
   mT40: { marginTop: 40 },
+  mT100: { marginTop: 100 },
   mT2: { marginTop: 2 },
   mT8: {
     marginTop: 8,
@@ -452,6 +456,9 @@ export const globalStyles = StyleSheet.create({
     paddingVertical: 20,
   },
   /* --- Gap --- */
+  gap12: {
+    gap: 12,
+  },
   gap24: {
     gap: 24,
   },
@@ -620,6 +627,10 @@ export const globalStyles = StyleSheet.create({
   },
   segoeUIBold10: {
     fontSize: 10,
+    ...fonts.segoeUIBold,
+  },
+  segoeUIBold8: {
+    fontSize: 8,
     ...fonts.segoeUIBold,
   },
   /* --- Divider --- */

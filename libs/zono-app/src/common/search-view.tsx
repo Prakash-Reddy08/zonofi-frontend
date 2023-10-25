@@ -3,7 +3,6 @@ import { colors, globalStyles } from '../styles';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { Strings } from '../constants';
 import { FlatList } from 'react-native';
-import { Divider } from 'react-native-paper';
 import {
   RecentSearchTypes,
   getRecentSearches,
@@ -35,11 +34,15 @@ export const SearchView = <T,>({
       ? searchedResponseItems
       : recentSearches[recentSearchType];
   }, [searchedKey, recentSearches, searchedResponseItems]);
+
   return (
     <Animated.View
       entering={SlideInDown.duration(300)}
       exiting={SlideOutDown.duration(300)}
-      style={[globalStyles.flex1]}
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].tertiary },
+      ]}
     >
       <View
         style={[
@@ -76,9 +79,6 @@ export const SearchView = <T,>({
               searchListElement,
               searchedResponseItems,
             })}
-            ItemSeparatorComponent={() =>
-              searchedKey !== '' && <Divider style={[globalStyles.divider]} />
-            }
           />
         )}
       </View>

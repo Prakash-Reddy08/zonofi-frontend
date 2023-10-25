@@ -67,33 +67,20 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       workspaceId: '1',
     });
 
-    const dateSelectionRange = {
-      startDate: new Date(
-        moment()
-          .subtract(cfaView ? 30 : 90, 'days')
-          .format('YYYY-MM-DD')
-      ),
-      endDate: new Date(moment().format('YYYY-MM-DD')),
-    };
-
     const body = {
       includeProduct: false,
-      includeSummary: true,
-      includeImportSources: true,
+      includeSummary: false,
+      includeImportSources: false,
       includeStatus: true,
-      includecfaIds: true,
+      includecfaIds: false,
       pageNo: 1,
-      pageSize: 20,
+      pageSize: 1,
       sortBy: 'date',
       sortDirection: 'DESC',
       customerId: selectedPrincipal.inviteId,
-      userType: 'P',
-      startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-        'YYYY-MM-DD'
-      ),
-      endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-        'YYYY-MM-DD'
-      ),
+      userType: 'C',
+      startDate: moment().subtract(90, 'days').format('YYYY-MM-DD'),
+      endDate: moment().format('YYYY-MM-DD'),
     };
     fetchLatestReturn({
       body: body,
@@ -106,12 +93,8 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       pageSize: 1,
       sortBy: 'invoiceDate',
       sortDirection: SortDirection.DESCENDING,
-      startDate: `${moment(dateSelectionRange?.startDate?.toString()).format(
-        'YYYY-MM-DD'
-      )} 00:00:00`,
-      endDate: `${moment(dateSelectionRange?.endDate?.toString()).format(
-        'YYYY-MM-DD'
-      )} 23:59:59`,
+      startDate: `${moment().subtract(30).format('YYYY-MM-DD')} 00:00:00`,
+      endDate: `${moment().format('YYYY-MM-DD')} 23:59:59`,
     });
   }, [selectedPrincipal]);
 

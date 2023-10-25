@@ -29,7 +29,6 @@ export const usePagination = () => {
           parseData();
         } else {
           const updated = {
-            ...config,
             loading: false,
             paginatedLoading: false,
             noMoreData: true,

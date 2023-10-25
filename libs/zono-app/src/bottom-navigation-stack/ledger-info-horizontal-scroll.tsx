@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 
-import { StyleSheet } from 'react-native';
 import { colors } from '../styles';
 import { SVGS } from '../assets';
 import { ScrollView } from 'react-native';
@@ -9,7 +8,7 @@ import { Strings } from '../constants';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,
-  useLazyGetCustomerPartyAccountQuery,
+  useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { currencyFormat, getCurrentFinancialYearDates } from '../helpers';
@@ -24,12 +23,13 @@ interface LedgerSummaryResponse {
   closingBalanceType?: string;
   creditAmount?: number;
   debitAmount?: number;
+  creditLimit?: number;
 }
 
 export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
   const [data, setData] = useState<LedgerSummaryResponse>(null);
   const [fetchLedgerSummary, summaryResponse] =
-    useLazyGetCustomerPartyAccountQuery();
+    useGetCustomerInvoicesMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const getFormattedString = (value: number) => {
@@ -44,8 +44,9 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
       inviteId: selectedPrincipal.inviteId,
       startDate: getCurrentFinancialYearDates('YYYY-MM-DD')?.thisFiscalStart,
       endDate: getCurrentFinancialYearDates('YYYY-MM-DD')?.thisFiscalEnd,
+      includeOpeningBalance: true,
     });
-  }, []);
+  }, [selectedPrincipal]);
 
   useEffect(() => {
     if (summaryResponse?.isSuccess && summaryResponse?.data) {
@@ -55,6 +56,7 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
         creditAmount: customer?.totalCredit,
         debitAmount: customer?.totalDebit,
         closingBalance: customer?.closingBalance,
+        creditLimit: customer?.creditLimit,
       });
     }
   }, [summaryResponse]);
@@ -64,16 +66,14 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
       <IconInfoBox
         Icon={<SVGS.SpeedoMeter />}
         headerText={Strings.CREDIT_LIMIT}
-        subText={'0'}
+        subText={getFormattedString(data?.creditLimit)}
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={summaryResponse?.isLoading}
       />
       <IconInfoBox
         Icon={<SVGS.LendMoney />}
         headerText={
-          data?.creditAmount > data?.debitAmount
-            ? Strings.TO_PAY
-            : Strings.TO_RECEIVE
+          data?.closingBalance >= 0 ? Strings.TO_PAY : Strings.TO_RECEIVE
         }
         subText={getFormattedString(data?.closingBalance)}
         subTextColor={colors['lightTheme'].cherryRed}
@@ -103,5 +103,3 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
     </ScrollView>
   );
 };
-
-const styles = StyleSheet.create({});

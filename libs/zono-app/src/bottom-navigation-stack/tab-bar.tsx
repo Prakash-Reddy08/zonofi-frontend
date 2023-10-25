@@ -68,6 +68,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
 
             if (!isFocused && !event.defaultPrevented) {
               navigation.navigate(route.name);
+              bottomSheetModalRef?.current?.close();
             }
             bottomSheetModalRef?.current?.close();
           };

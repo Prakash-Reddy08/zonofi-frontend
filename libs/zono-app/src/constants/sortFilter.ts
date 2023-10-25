@@ -1,4 +1,5 @@
-import { SortFilter } from './interface';
+import { SortDirection } from './enum';
+import { SortField, SortFilter } from './interface';
 
 // sorting filter related to returns
 const dateFilter: SortFilter = {
@@ -78,7 +79,7 @@ const freeQtySchemesFilter: SortFilter = {
   sortField: 'freeQty',
 };
 
-export {
+export const SortFilters = {
   dateFilter,
   batchCountFilter,
   returnAmountFilter,
@@ -90,4 +91,25 @@ export {
   ptsSchemesFilter,
   discountSchemesFilter,
   freeQtySchemesFilter,
+};
+
+const initialOrderSort: SortField = {
+  field: 'orderDate',
+  direction: SortDirection.DESCENDING,
+};
+
+const initialReturnSort: SortField = {
+  field: 'date',
+  direction: SortDirection.DESCENDING,
+};
+
+const defaultInitialSort: SortField = {
+  field: '',
+  direction: SortDirection.ASCENDING,
+};
+
+export const InitialSortValues = {
+  initialOrderSort,
+  initialReturnSort,
+  defaultInitialSort,
 };
