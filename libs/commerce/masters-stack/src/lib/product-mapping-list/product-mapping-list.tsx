@@ -1130,7 +1130,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           variant={'gradient'}
           disabled={!checkedProducts.length}
           text={
-            addToCartAPIResponse?.isLoading ? 'Please wait...' : 'Add to Cart'
+            addToCartAPIResponse?.isLoading
+              ? 'Please wait...'
+              : 'Proceed to Cart'
           }
           onPress={() => addToCartButton(true)}
           gradientColors={Object.values(theme.gradientButton)}
