@@ -35,6 +35,7 @@ import {
   DeleteLinesRequest,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
+import { updatePOFileLine } from './slice';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -379,7 +380,26 @@ export const ordersApi = Api.injectEndpoints({
     }),
     UpdateActiveOrderItem: builder.mutation<
       AddItemToActiveOrderResponse,
-      { body: AddItemToActiveOrderRequest; sellerWorkspaceId: string }
+      { body: AddItemToActiveOrderRequest; sellerWorkspaceId: string; }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          if (response?.data) {
+            dispatch(updatePOFileLine(response?.data));
+
+          }
+        });
+      },
+
+    }),
+    UpdateActiveOrderItemToRemoveInFuture: builder.mutation<
+      AddItemToActiveOrderResponse,
+      { body: AddItemToActiveOrderRequest; sellerWorkspaceId: string; }
     >({
       query: (args) => ({
         url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
@@ -387,6 +407,7 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
       invalidatesTags: ['ActiveOrder'],
+
     }),
     deleteFromActiveOrder: builder.mutation<
       { error: string[]; msg: string },
@@ -662,4 +683,5 @@ export const {
   useLazyDownloadOrderDataQuery,
   useCreateTicketForUnmappedMutation,
   useDeleteFromActiveOrderMutation,
+  useUpdateActiveOrderItemToRemoveInFutureMutation
 } = ordersApi;

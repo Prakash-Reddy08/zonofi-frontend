@@ -10,6 +10,9 @@ import {
   ActiveOrder,
   OrderLine,
   PoListOrderResponse,
+  AddItemToActiveOrderResponse,
+  PoFile,
+  POLineData,
 } from './model';
 import _ from 'lodash';
 
@@ -30,7 +33,7 @@ interface OrderData {
     name: string;
   };
   deletePOFileId: string | null;
-  defaultSelectOrderItems:boolean;
+  defaultSelectOrderItems: boolean;
 }
 
 export const initialOrderState: OrderData = {
@@ -55,7 +58,7 @@ export const initialOrderState: OrderData = {
     name: '',
   },
   deletePOFileId: null,
-  defaultSelectOrderItems:false
+  defaultSelectOrderItems: false
 };
 
 export const ordersSlice = createSlice({
@@ -102,6 +105,75 @@ export const ordersSlice = createSlice({
     updateDefaultSelectOrderItems(state, action: PayloadAction<boolean>) {
       state.defaultSelectOrderItems = action.payload;
     },
+    updatePOFileLine(state, action: PayloadAction<AddItemToActiveOrderResponse>) {
+      if (action.payload && state.activePOOrder && state.activePOOrder.files) {
+        const updatedOrderLines = action.payload.orders.flatMap(order => order.orderLine);
+
+        if (!state.activePOOrder.files) {
+          state.activePOOrder.files = [];
+        }
+
+        state.activePOOrder.files = state.activePOOrder.files.map(file => {
+          if (file.lines) {
+            file.lines = file.lines.map(poLine => {
+              const matchingOrderLine = updatedOrderLines.find(orderLine => orderLine.id === poLine.orderLineId);
+              if (matchingOrderLine) {
+                // Update existing poLine if a matchingOrderLine is found
+                return {
+                  ...poLine,
+                  description: matchingOrderLine.description,
+                  skuName: matchingOrderLine.skuName,
+                  unitPrice: matchingOrderLine.unitPrice,
+                  // Add or replace more fields to update here as per your requirements
+                };
+              }
+              return poLine; // Return the poLine unchanged if no match is found
+            });
+
+            // Adding new OrderLines to the lines array if they aren't already present
+            updatedOrderLines.forEach(orderLine => {
+              if (file && file.lines && !file?.lines.some(poLine => poLine.orderLineId === orderLine.id)) {
+                const newPOLine: POLineData = {
+                  id: 'NewId',
+                  orderLineId: orderLine.id,
+                  proratedLinePrice: orderLine.proratedLinePrice.toString(),
+                  proratedLinePriceWithTax: orderLine.proratedLinePriceWithTax.toString(),
+                  linePrice: orderLine.linePrice.toString(),
+                  linePriceWithTax: orderLine.linePriceWithTax.toString(),
+                  discountedLinePrice: orderLine.discountedLinePrice.toString(),
+                  discountedLinePriceWithTax: orderLine.discountedLinePriceWithTax.toString(),
+                  unitPrice: orderLine.unitPrice,
+                  quantity: orderLine.quantity,
+                  productVariantId: orderLine.productVariantId,
+                  // Assign other necessary fields with default or appropriate values
+                  divisionName: '',
+                  status: '',
+                  CFA: '',
+                  divisionId: '',
+                  orderId: 0,
+                  promotionId: 0,
+                  refOrderNumber: '',
+                  CFAId: '',
+                  modeOfOrder: 'manual',
+                  schemeType: '',
+                  discountedUnitPrice: 0,
+                };
+                file.lines.push(newPOLine);
+              }
+            });
+
+          } else {
+            // If the file does not have a lines property, simply assign the updatedOrderLines to it
+            //file.lines = updatedOrderLines;
+          }
+
+          return file;
+        });
+      }
+    }
+
+
+
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -149,7 +221,8 @@ export const {
   updateCurrentOrderId,
   updateSelectedCustomerDetails,
   updateDeletePOFileId,
-  updateDefaultSelectOrderItems
+  updateDefaultSelectOrderItems,
+  updatePOFileLine
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>

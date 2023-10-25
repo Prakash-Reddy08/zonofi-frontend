@@ -139,9 +139,9 @@ export interface ActiveOrderSummary {
   totalTaxAmount: number;
 }
 
-export interface ShippingAddress {}
+export interface ShippingAddress { }
 
-export interface BillingAddress {}
+export interface BillingAddress { }
 
 // export interface OrderLine {
 //   createdAt: string;
@@ -312,7 +312,7 @@ export interface FulfillmentLocation {
   state: StateData;
 }
 
-export interface PhysicalAddressData {}
+export interface PhysicalAddressData { }
 
 export interface StateData {
   id: string;
@@ -1031,7 +1031,7 @@ export interface POLineData {
   quantity: number;
   divisionId: string;
   orderId: number;
-  product: PoProduct;
+  product?: PoProduct;
   promotionId: number;
   headDivisionId?: string;
   headDivisionName?: string;
