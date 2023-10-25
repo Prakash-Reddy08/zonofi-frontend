@@ -1,0 +1,29 @@
+@media screen and (max-width: 1440px) {
+  #product-search-card-sku-text {
+    font-size: 14px !important;
+  }
+  #product-search-card-sku-detail-text {
+    font-size: 10px !important;
+  }
+  #product-search-card-btn-text{
+    font-size: 11px !important;
+  }
+  #product-search-card-btn-icon{
+    font-size: 12px !important;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  #product-search-card-sku-text {
+    font-size: 16px !important;
+  }
+  #product-search-card-sku-detail-text {
+    font-size: 12px !important;
+  }
+  #product-search-card-btn-text{
+    font-size: 13px !important;
+  }
+  #product-search-card-btn-icon{
+    font-size: 14px !important;
+  }
+}
