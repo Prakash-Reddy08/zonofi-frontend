@@ -62,7 +62,7 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
         <Text style={[styles.regular14]}>
           Sent to:
           <Text style={[styles.regular14SemiBold]}>
-            {isMobile ? Strings.MOBILE_PREFIX + ' ' + contact : contact}
+            {isMobile ? ` ${Strings.MOBILE_PREFIX} ${contact}` : ` ${contact}`}
           </Text>
         </Text>
         <CodeField

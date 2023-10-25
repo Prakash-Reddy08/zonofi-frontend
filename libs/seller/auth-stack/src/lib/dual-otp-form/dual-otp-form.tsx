@@ -32,9 +32,11 @@ import {
   getEmailOtp,
   getIsAuthenticated,
   getOtp,
+  getResendOtp,
   useAppSelector,
   useLazyGetTeamInviteQuery,
   useLazyGetWorkspaceQuery,
+  useResendOTPMutation,
   useSendOTPMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
@@ -84,10 +86,11 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
     useVerifyOTPMutation();
   const [verifySecondContact, verifySecondContactResponse] =
     useVerifyOTPMutation();
-  const [sendOtp, sendOTPResponse] = useSendOTPMutation();
+  const [resendOtp, resendOTPResponse] = useResendOTPMutation();
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
 
+  const resendOtpValue = useAppSelector(getResendOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const invite = useAppSelector(getCustomerInvite);
   const customerMobile = invite?.isMobile ?? true;
@@ -109,8 +112,26 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   };
 
   const resendOTPInput = () => {
-    // sendOtp({ authChannel: 'mobile', mobile: `091${value}` });
     setOtp('');
+    if (firstContactVerified) {
+      if (verifyFirstContactResponse?.data?.mfaAuthChannel === 'phone') {
+        resendOtp({
+          authChannel: 'mobile',
+          mobile: `091${verifyFirstContactResponse?.data?.mobile}`,
+        });
+      } else {
+        resendOtp({
+          authChannel: 'email',
+          email: verifyFirstContactResponse?.data?.email,
+        });
+      }
+    } else {
+      if (isMobile) {
+        resendOtp({ authChannel: 'mobile', mobile: `091${value}` });
+      } else {
+        resendOtp({ authChannel: 'email', email: value });
+      }
+    }
   };
 
   const onSubmit = () => {
@@ -202,6 +223,10 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         setError(alertMessage);
         setOtp('');
       } else {
+        setLocked(false);
+        setError('');
+        setTimeLeft({ time: 0, uom: 'minutes' });
+        setResendCodeEnabled(false);
         setFirstContactVerified(true);
       }
     } else if (
@@ -298,7 +323,39 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
     }
   }, [isAuthenticated]);
 
-  console.log('verifyFirstContactResponse: ', verifyFirstContactResponse);
+  useEffect(() => {
+    if (resendOtpValue) {
+      setOtp(resendOtpValue);
+    }
+  }, [resendOtpValue]);
+
+  useEffect(() => {
+    if (resendOTPResponse.isSuccess && resendOTPResponse.data) {
+      if (resendOTPResponse.data.sendOtp) {
+        setOtp(resendOTPResponse?.data?.otp.toString());
+        //@ts-ignore
+        setError(resendOTPResponse?.data?.message);
+      } else {
+        const resendAttemptsLeft = resendOTPResponse.data.resendAttemptsLeft;
+        const message = resendOTPResponse.data.message;
+        const timeLeft = resendOTPResponse.data.timeLeft;
+        const uom = resendOTPResponse.data.uom;
+        if (message) {
+          setError(message);
+          if (resendAttemptsLeft === 0 && timeLeft) {
+            setOtp('');
+            setResendCodeEnabled(false);
+            setKey(key + 1);
+            setLocked(true);
+            setTimeLeft({ time: timeLeft, uom: uom });
+          }
+        }
+      }
+    } else if (resendOTPResponse.isError) {
+      //@ts-ignore
+      setError(resendOTPResponse.error.data.message);
+    }
+  }, [resendOTPResponse]);
 
   return (
     <View style={styles.root}>
@@ -327,6 +384,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 isMobile={isMobile}
               />
               <EditCodeField
+                key={567}
                 codeFieldProps={props}
                 isMobile={
                   verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
@@ -342,7 +400,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                     ? verifyFirstContactResponse?.data?.mobile
                     : verifyFirstContactResponse?.data?.email || ''
                 }
-                key={key}
                 error={error}
                 locked={locked}
                 timeLeft={timeLeft}
@@ -361,6 +418,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
           ) : (
             <>
               <EditCodeField
+                key={123}
                 codeFieldProps={props}
                 ref={ref}
                 isMobile={isMobile}
@@ -370,7 +428,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 numberRegexCheck={numberRegexCheck}
                 getCellOnLayoutHandler={getCellOnLayoutHandler}
                 contact={value}
-                key={key}
                 error={error}
                 locked={locked}
                 timeLeft={timeLeft}
