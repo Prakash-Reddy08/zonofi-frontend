@@ -1,7 +1,6 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { AnimatedCheckbox } from './animated-checkbox';
 import { AnimatedRadioButton } from './animated-radio-button';
 
 interface RadioButtonItemProps {
@@ -41,7 +40,11 @@ export const RadioButtonItem: React.FC<RadioButtonItemProps> = ({
         style={[
           globalStyles.poppinMedium16,
           globalStyles.mL10,
-          { color: colors['lightTheme'].grey },
+          {
+            color: isSelected
+              ? colors['lightTheme'].textPrimary
+              : colors['lightTheme'].textSecondary,
+          },
         ]}
       >
         {text}

@@ -80,11 +80,12 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
             name="search"
             size={25}
             style={[globalStyles.mH12]}
+            color={colors['lightTheme'].textSecondary}
           />
           <Text
             style={[
               globalStyles.poppinMedium14,
-              { color: colors['lightTheme'].grey },
+              { color: colors['lightTheme'].textSecondary },
             ]}
           >
             {currentIndex === 1 ? Strings.SCHEMES : Strings.PRODUCTS}
@@ -138,12 +139,12 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
         tabBarConfig={{
           height: 32,
           safeMargins: 60,
-          tabsTextColor: colors['lightTheme'].grey,
-          tabSliderTextColor: colors['lightTheme'].textTertiary,
-          tabViewBackgroundColor: colors['lightTheme'].secondary,
-          tabSliderBackgroundColor: colors['lightTheme'].crayolaBlue,
+          tabsTextColor: colors['lightTheme'].crayolaBlue,
+          tabSliderTextColor: colors['lightTheme'].crayolaBlue,
+          tabViewBackgroundColor: colors['lightTheme'].brightGrayOpacity70,
+          tabSliderBackgroundColor: colors['lightTheme'].secondary,
           tabContainerStyle: [globalStyles.mV12],
-          tabViewTextColor: colors['lightTheme'].grey,
+          tabViewTextColor: colors['lightTheme'].textTertiary,
           belowTabBarComponent: BelowTabBarComponent,
           showBack: true,
         }}

@@ -13,6 +13,7 @@ import {
   RNSmartFilter,
   SearchBar,
   Strings,
+  Toast,
   colors,
   getSelectedFilterIds,
   globalStyles,
@@ -368,6 +369,7 @@ export const TrackPODetailsScreen: React.FC<
           ListInputItemOptions.scheme,
         ]}
       />
+      <Toast />
     </View>
   );
 };

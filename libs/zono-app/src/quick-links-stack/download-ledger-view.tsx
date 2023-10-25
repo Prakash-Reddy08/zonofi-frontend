@@ -6,12 +6,15 @@ import { Strings } from '../constants';
 import { Divider } from 'react-native-paper';
 import { DownloadItem } from '../common';
 import {
+  dispatch,
   getSelectedPrincipalAccount,
+  showToast,
   store,
   useLazyDownloadLedgerQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { downloadFile } from '../helpers';
+import { ErrorVariants } from '../types';
 
 interface DownloadLedgerViewProps {
   onClose: () => void;
@@ -48,6 +51,14 @@ export const DownloadLedgerView: React.FC<DownloadLedgerViewProps> = ({
         fileName,
         downloadResponse?.originalArgs?.downloadContentType,
         downloadResponse?.data
+      );
+      dispatch(
+        showToast({
+          canDisplay: true,
+          responseStatus: '',
+          message: 'Ledger downloaded successfully',
+          type: ErrorVariants.SUCCESS,
+        })
       );
       setIsDownloadComplete(true);
     }

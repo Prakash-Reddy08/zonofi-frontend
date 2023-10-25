@@ -12,7 +12,6 @@ import Animated, {
   useAnimatedReaction,
 } from 'react-native-reanimated';
 import React, { Ref, forwardRef } from 'react';
-import _ from 'lodash';
 
 interface TabSliderProps {
   texts: string[];
@@ -187,9 +186,9 @@ export const TabSlider = forwardRef(
               {
                 color: sliderTextColor,
               },
-              globalStyles.pT5,
+              globalStyles.pT6,
               globalStyles.alignSelfCenter,
-              globalStyles.poppinSemiBold14,
+              globalStyles.poppinSemiBold12,
               { overflow: 'hidden' },
             ]}
           >

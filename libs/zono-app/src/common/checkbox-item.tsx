@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { AnimatedCheckbox } from './animated-checkbox';
 import _ from 'lodash';
@@ -41,7 +41,11 @@ export const CheckBoxItem: React.FC<CheckBoxItemProps> = ({
         style={[
           globalStyles.poppinMedium16,
           globalStyles.mL10,
-          { color: colors['lightTheme'].grey },
+          {
+            color: isSelected
+              ? colors['lightTheme'].textPrimary
+              : colors['lightTheme'].textSecondary,
+          },
         ]}
       >
         {text}

@@ -1,18 +1,11 @@
 import React, { useState } from 'react';
 import { AccordionT, AccordionTouchable } from '../common';
 import Animated, {
-  Easing,
   useAnimatedRef,
-  useAnimatedStyle,
-  useDerivedValue,
   useSharedValue,
-  withSpring,
-  withTiming,
 } from 'react-native-reanimated';
 import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { mix } from '@shopify/react-native-skia';
-import Icon from 'react-native-easy-icon';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
 

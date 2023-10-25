@@ -89,8 +89,8 @@ export const FilterSelectionSideView: React.FC<
               globalStyles.poppinSemiBold16,
               {
                 color: selectedListInput.sort
-                  ? colors['lightTheme'].brandiesBlue
-                  : colors['lightTheme'].grey,
+                  ? colors['lightTheme'].crayolaBlue
+                  : colors['lightTheme'].textSecondary,
               },
             ]}
           >
@@ -103,10 +103,10 @@ export const FilterSelectionSideView: React.FC<
       )}
       <Text
         style={[
-          globalStyles.poppinSemiBold14,
+          globalStyles.poppinSemiBold12,
           globalStyles.mT24,
           globalStyles.pH16,
-          { color: colors['lightTheme'].grey },
+          { color: colors['lightTheme'].textSecondary },
         ]}
       >
         {Strings.FILTERS}
@@ -146,7 +146,7 @@ export const FilterSelectionSideView: React.FC<
                       ? item === selectedListInput.list
                       : item === selectedListInput.string
                   )
-                    ? colors['lightTheme'].brandiesBlue10PercentOpacity
+                    ? colors['lightTheme'].crayolaBlueOpacity10
                     : 'transparent',
                 },
               ]}
@@ -160,8 +160,8 @@ export const FilterSelectionSideView: React.FC<
                         ? item === selectedListInput.list
                         : item === selectedListInput.string
                     )
-                      ? colors['lightTheme'].brandiesBlue
-                      : colors['lightTheme'].grey,
+                      ? colors['lightTheme'].crayolaBlue
+                      : colors['lightTheme'].textSecondary,
                   },
                 ]}
               >

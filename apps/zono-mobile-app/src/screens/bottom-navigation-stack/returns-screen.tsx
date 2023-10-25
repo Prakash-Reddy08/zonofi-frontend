@@ -18,6 +18,7 @@ import {
   SearchBar,
   SortFilters,
   Strings,
+  Toast,
   ZONOAPPROUTES,
   colors,
   getSelectedFilterIds,
@@ -324,6 +325,7 @@ export const ReturnsScreen: React.FC<
         summaryFileName={selectedReturn?.refNumber}
         variant="return"
       />
+      <Toast />
     </SafeAreaView>
   );
 };

@@ -8,7 +8,9 @@ import React from 'react';
 import { colors, globalStyles } from '../styles';
 import {
   OrderInvoice,
+  dispatch,
   getSelectedPrincipalAccount,
+  showToast,
   useAppSelector,
   useDownloadOrderInvoiceMutation,
   useDownloadReturnOrderMutation,
@@ -28,6 +30,7 @@ import Icon from 'react-native-easy-icon';
 import { SortDirection, Strings } from '../constants';
 import _ from 'lodash';
 import { downloadCSVFile } from '../helpers';
+import { ErrorVariants } from '../types';
 
 interface InvoiceDownloadModalProps {
   orderNo: string;
@@ -77,6 +80,7 @@ export const InvoiceDownloadModal = forwardRef(
     );
   }
 );
+
 interface InvoiceDownloadViewProps extends InvoiceDownloadModalProps {
   onClose: () => void;
 }
@@ -121,8 +125,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
           ? selectedInvoice?.invoiceId || ''
           : `${orderNo}_all_invoices`
       ).replace(/\//g, '_');
-      downloadCSVFile(filename, downloadInvoiceReponse?.data);
-      setIsDownloadComplete(true);
+      onDownloadSuccess(filename, downloadInvoiceReponse?.data);
     }
   }, [downloadInvoiceReponse]);
 
@@ -161,13 +164,25 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
     }
   };
 
+  const onDownloadSuccess = (filename: string, fileData: any) => {
+    downloadCSVFile(filename, fileData);
+    dispatch(
+      showToast({
+        canDisplay: true,
+        responseStatus: '',
+        message: `File ${filename} downloaded successfully`,
+        type: ErrorVariants.SUCCESS,
+      })
+    );
+    setIsDownloadComplete(true);
+  };
+
   React.useEffect(() => {
     if (
       downloadReturnsSummaryResponse?.isSuccess &&
       downloadReturnsSummaryResponse?.data
     ) {
-      downloadCSVFile(summaryFileName, downloadReturnsSummaryResponse?.data);
-      setIsDownloadComplete(true);
+      onDownloadSuccess(summaryFileName, downloadReturnsSummaryResponse?.data);
     }
   }, [downloadReturnsSummaryResponse]);
 
@@ -176,8 +191,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
       downloadOrderSummaryResponse?.isSuccess &&
       downloadOrderSummaryResponse?.data
     ) {
-      downloadCSVFile(summaryFileName, downloadOrderSummaryResponse?.data);
-      setIsDownloadComplete(true);
+      onDownloadSuccess(summaryFileName, downloadOrderSummaryResponse?.data);
     }
   }, [downloadOrderSummaryResponse]);
 
@@ -186,8 +200,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
       downloadPoSummaryResponse?.isSuccess &&
       downloadPoSummaryResponse?.data
     ) {
-      downloadCSVFile(summaryFileName, downloadPoSummaryResponse?.data);
-      setIsDownloadComplete(true);
+      onDownloadSuccess(summaryFileName, downloadPoSummaryResponse?.data);
     }
   }, [downloadPoSummaryResponse]);
 

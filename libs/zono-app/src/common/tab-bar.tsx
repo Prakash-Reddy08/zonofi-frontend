@@ -12,12 +12,11 @@ import {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import React, { Ref, forwardRef, useEffect } from 'react';
+import React, { Ref, forwardRef } from 'react';
 import { getSliderSelectedWidth } from '../common';
 import _ from 'lodash';
 import { TabSlider } from './tab-slider';
 import { dispatch, updateTabsCurrentIndex } from '@zonofi/seller-rtk-store';
-import { ACTUAL_WIDTH } from '../constants';
 
 interface TabBarProps {
   texts: string[];
@@ -79,7 +78,7 @@ export const TabBar = forwardRef(
     };
 
     const onLayout = (event: LayoutChangeEvent, index: number) => {
-      let temp = textXCoordinates;
+      const temp = textXCoordinates;
       if (event.nativeEvent.layout.x !== textXCoordinates[index].x) {
         temp[index] = {
           x: event.nativeEvent.layout.x,
@@ -134,7 +133,7 @@ export const TabBar = forwardRef(
             ]}
           >
             <Text
-              style={[{ color: slideTextColor }, globalStyles.poppinSemiBold14]}
+              style={[{ color: slideTextColor }, globalStyles.poppinSemiBold12]}
             >
               {val}
             </Text>

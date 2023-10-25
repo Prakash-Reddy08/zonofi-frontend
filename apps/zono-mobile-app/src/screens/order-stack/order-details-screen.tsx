@@ -18,6 +18,7 @@ import {
   SearchModal,
   Strings,
   SvgStepperElement,
+  Toast,
   colors,
   getSelectedFilterIds,
   globalStyles,
@@ -317,102 +318,100 @@ export const OrderDetailsScreen: React.FC<
             ))}
           </View>
         </View>
-        <BottomSheetModal
-          ref={bottomSheetModalRef}
-          index={1}
-          snapPoints={snapPoints}
-          onChange={handleSheetChanges}
-          backdropComponent={BlurBackground}
-        >
-          <View
-            style={[
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.flex1,
-            ]}
-          >
-            <TouchableOpacity
-              onPress={handleCloseModalPress}
-              style={[globalStyles.flex1, globalStyles.pL20]}
-            >
-              <Icon
-                type="feather"
-                name="x"
-                color={colors['lightTheme'].grey}
-                size={30}
-              />
-            </TouchableOpacity>
-            <View style={[globalStyles.flex1, globalStyles.pR20]} />
-          </View>
-          <View
-            style={[
-              globalStyles.flexColumnAlFlexStart,
-              globalStyles.pH24,
-              globalStyles.mB20,
-            ]}
-          >
-            {svgPaths.map((val, index) => (
-              <Pressable onPress={handleCheckboxPress}>
-                <SvgStepperElement
-                  stepped={checked}
-                  d={val.d}
-                  enabledColor={val.enabledColor}
-                  enabledBackgroundColor={val.enabledBackgroundColor}
-                  showBar={index !== svgPaths.length - 1}
-                  containerHeigthPercentage={0.7}
-                  numberOfElements={svgPaths.length}
-                />
-              </Pressable>
-            ))}
-          </View>
-        </BottomSheetModal>
-        <InvoiceDownloadModal
-          ref={downloadInvoiceModalRef}
-          invoices={response?.data?.invoiceSummary?.invoices}
-          orderNo={response?.data?.refOrderNumber}
-          summaryFileName={response?.data?.refOrderNumber}
-          variant="order"
-          selectedId={response?.data?.id?.toString()}
-        />
-        <SearchModal
-          ref={searchModalRef}
-          onSearchClose={() => {
-            hideSearchModal();
-            dispatch(updateSearchKey(''));
-          }}
-          searchPlaceholder={Strings.SEARCH_SKU_PROD_TITLE}
-          searchList={searchedData?.map((item) => (
-            <OrderedProductsListItem
-              code={item.productVariant?.sku}
-              gstPercent={
-                item.taxLines && !_.isEmpty(item.taxLines)
-                  ? Number(item.taxLines[0]?.taxCategory.split('-')[1])
-                  : 0
-              }
-              gstPrice={Number(item.linePriceWithTax) - Number(item.linePrice)}
-              orderedAmt={Number(item.proratedLinePriceWithTax)}
-              invoicedAmt={Number(item?.invoiceLineSummary?.totalAmount)}
-              name={titleTruncate(
-                item?.productVariant?.translations[0]?.name ?? '-',
-                20
-              )}
-              pts={Number(item.unitPrice)}
-              qty={item.quantity}
-              tag={item.divisionName}
-              promotionId={item.promotionIds}
-              promotionPrice={Number(item.discountedLinePrice)}
-              invoicedItems={item?.invoiceLineSummary?.totalQty}
-            />
-          ))}
-        />
-        <RNSmartFilter
-          ref={filterModalRef}
-          listInputItemOptions={[
-            ListInputItemOptions.divisions,
-            ListInputItemOptions.invoice,
-            ListInputItemOptions.scheme,
-          ]}
-        />
       </ScrollView>
+      <BottomSheetModal
+        ref={bottomSheetModalRef}
+        index={1}
+        snapPoints={snapPoints}
+        onChange={handleSheetChanges}
+        backdropComponent={BlurBackground}
+      >
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.flex1]}
+        >
+          <TouchableOpacity
+            onPress={handleCloseModalPress}
+            style={[globalStyles.flex1, globalStyles.pL20]}
+          >
+            <Icon
+              type="feather"
+              name="x"
+              color={colors['lightTheme'].grey}
+              size={30}
+            />
+          </TouchableOpacity>
+          <View style={[globalStyles.flex1, globalStyles.pR20]} />
+        </View>
+        <View
+          style={[
+            globalStyles.flexColumnAlFlexStart,
+            globalStyles.pH24,
+            globalStyles.mB20,
+          ]}
+        >
+          {svgPaths.map((val, index) => (
+            <Pressable onPress={handleCheckboxPress}>
+              <SvgStepperElement
+                stepped={checked}
+                d={val.d}
+                enabledColor={val.enabledColor}
+                enabledBackgroundColor={val.enabledBackgroundColor}
+                showBar={index !== svgPaths.length - 1}
+                containerHeigthPercentage={0.7}
+                numberOfElements={svgPaths.length}
+              />
+            </Pressable>
+          ))}
+        </View>
+      </BottomSheetModal>
+      <InvoiceDownloadModal
+        ref={downloadInvoiceModalRef}
+        invoices={response?.data?.invoiceSummary?.invoices}
+        orderNo={response?.data?.refOrderNumber}
+        summaryFileName={response?.data?.refOrderNumber}
+        variant="order"
+        selectedId={response?.data?.id?.toString()}
+      />
+      <SearchModal
+        ref={searchModalRef}
+        onSearchClose={() => {
+          hideSearchModal();
+          dispatch(updateSearchKey(''));
+        }}
+        searchPlaceholder={Strings.SEARCH_SKU_PROD_TITLE}
+        searchList={searchedData?.map((item) => (
+          <OrderedProductsListItem
+            code={item.productVariant?.sku}
+            gstPercent={
+              item.taxLines && !_.isEmpty(item.taxLines)
+                ? Number(item.taxLines[0]?.taxCategory.split('-')[1])
+                : 0
+            }
+            gstPrice={Number(item.linePriceWithTax) - Number(item.linePrice)}
+            orderedAmt={Number(item.proratedLinePriceWithTax)}
+            invoicedAmt={Number(item?.invoiceLineSummary?.totalAmount)}
+            name={titleTruncate(
+              item?.productVariant?.translations[0]?.name ?? '-',
+              20
+            )}
+            pts={Number(item.unitPrice)}
+            qty={item.quantity}
+            tag={item.divisionName}
+            promotionId={item.promotionIds}
+            promotionPrice={Number(item.discountedLinePrice)}
+            invoicedItems={item?.invoiceLineSummary?.totalQty}
+          />
+        ))}
+      />
+      <RNSmartFilter
+        ref={filterModalRef}
+        listInputItemOptions={[
+          ListInputItemOptions.divisions,
+          ListInputItemOptions.invoice,
+          ListInputItemOptions.scheme,
+        ]}
+      />
+      <Toast />
     </React.Fragment>
   );
 };

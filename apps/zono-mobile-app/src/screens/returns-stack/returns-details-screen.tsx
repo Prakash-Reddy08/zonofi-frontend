@@ -9,6 +9,7 @@ import {
   ReturnDetailsSummary,
   SearchModal,
   Strings,
+  Toast,
   colors,
   getSelectedFilterIds,
   globalStyles,
@@ -248,6 +249,7 @@ export const ReturnDetailsScreen: React.FC<
           ListInputItemOptions.returnLineStatus,
         ]}
       />
+      <Toast />
     </ScrollView>
   );
 };

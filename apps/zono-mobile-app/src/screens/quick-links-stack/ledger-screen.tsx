@@ -7,6 +7,7 @@ import {
   LedgerSummary,
   LedgerView,
   Strings,
+  Toast,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -104,6 +105,7 @@ export const LedgerScreen: React.FC<
         onConfirm={onConfirm}
         saveLabel="save"
       />
+      <Toast />
     </SafeAreaView>
   );
 };

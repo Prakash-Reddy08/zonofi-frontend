@@ -15,7 +15,7 @@ import { ActivityIndicator, RefreshControl } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { LatestOrderCard } from './latest-order-card';
 import _ from 'lodash';
-import { EmptyStateView } from '../common';
+import { EmptyStateView, Toast } from '../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
@@ -192,6 +192,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
         selectedId={selectedOrder?.id}
         summaryFileName={selectedOrder?.refNumber}
       />
+      <Toast />
     </React.Fragment>
   );
 };
