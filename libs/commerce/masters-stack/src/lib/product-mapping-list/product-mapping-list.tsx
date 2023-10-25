@@ -289,7 +289,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const addItemsToCart = () => {
     const lines: any = [];
     checkedProducts?.forEach((element: any) => {
-      if (element?.isMapped && element?.unitQuantity !== 0) {
+      if (element?.unitQuantity !== 0) {
         lines.push({
           productVariantId: element?.productVariantId,
           quantity: element?.unitQuantity,
@@ -749,7 +749,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             onMappingSuccess={onMappingSuccess}
             mappedResponse={mappedResponse}
           />
-           <View
+          <View
             style={[
               styles.tableCellContainerStatus,
               { flexDirection: 'row', marginTop: -13 },
