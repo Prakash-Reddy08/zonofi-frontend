@@ -37,10 +37,7 @@ export const CartScreenModalGroup = forwardRef(
     const { navigation, cartData } = props;
     const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
     const cartSummary = getActivePoOrderSummary(store.getState());
-    const [modalVisibility, setModalVisiblity] = React.useState({
-      visible: false,
-      deleteModal: false,
-    });
+    const [isDeleteModal, setIsDeleteModal] = React.useState(false);
     const currentTab = useAppSelector(getTabsCurrentIndex);
 
     const [deleteLines, setDeleteLines] = React.useState<POLineData[]>([]);
@@ -50,11 +47,20 @@ export const CartScreenModalGroup = forwardRef(
       useDeleteFromActiveOrderMutation();
     const [deletePo, deletePoResponse] = useDeletePoFileMutation();
     const congratulationsCartModalRef = React.useRef<BottomSheetModal>(null);
-    const orderDetailsCheckouModalRef = React.useRef<BottomSheet>(null);
+    const orderDetailsCheckoutModalRef = React.useRef<BottomSheet>(null);
+    const checkoutModalRef = React.useRef<BottomSheetModal>(null);
     const searchModalRef = React.useRef<BottomSheetModal>(null);
 
+    const showCheckOutModal = () => {
+      checkoutModalRef.current.present();
+    };
+
+    const hideCheckOutModal = () => {
+      checkoutModalRef.current.close();
+    };
+
     const hideOrderDetailsCheckOutModal = () => {
-      orderDetailsCheckouModalRef.current.close();
+      orderDetailsCheckoutModalRef.current.close();
     };
     const showCongratulationsCartModal = () => {
       congratulationsCartModalRef?.current?.present();
@@ -64,7 +70,7 @@ export const CartScreenModalGroup = forwardRef(
     };
 
     const showOrderDetailsCheckOutModal = () => {
-      orderDetailsCheckouModalRef?.current?.expand();
+      orderDetailsCheckoutModalRef?.current?.expand();
     };
 
     const showSearchModal = () => {
@@ -104,12 +110,14 @@ export const CartScreenModalGroup = forwardRef(
 
     const onDeletePress = (data: POLineData[]) => {
       setDeleteLines(data);
-      setModalVisiblity({ visible: true, deleteModal: true });
+      showCheckOutModal();
+      setIsDeleteModal(true);
     };
 
     const onDeletePoFile = (id: string) => {
       setDeletePoId(id);
-      setModalVisiblity({ visible: true, deleteModal: true });
+      showCheckOutModal();
+      setIsDeleteModal(true);
     };
 
     const onCheckout = () => {
@@ -125,15 +133,10 @@ export const CartScreenModalGroup = forwardRef(
 
     React.useEffect(() => {
       if (checkoutResponse?.isSuccess && checkoutResponse.data) {
-        setModalVisiblity((prev) => {
-          return { ...prev, visible: false };
-        });
         hideOrderDetailsCheckOutModal();
+        hideCheckOutModal();
         showCongratulationsCartModal();
       } else if (checkoutResponse?.isError) {
-        setModalVisiblity((prev) => {
-          return { ...prev, visible: false };
-        });
         dispatch(
           showToast({
             canDisplay: true,
@@ -142,6 +145,7 @@ export const CartScreenModalGroup = forwardRef(
             type: ErrorVariants.DANGER,
           })
         );
+        hideCheckOutModal();
       }
     }, [checkoutResponse]);
 
@@ -150,11 +154,19 @@ export const CartScreenModalGroup = forwardRef(
         manualOrderDeleteResponse?.isSuccess &&
         manualOrderDeleteResponse?.data
       ) {
-        setModalVisiblity((prev) => {
-          return { ...prev, visible: false };
-        });
+        hideCheckOutModal();
         setDeleteLines([]);
+      } else if (manualOrderDeleteResponse?.isError) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: `Error deleting manual order`,
+            responseStatus: 'WARNING',
+            type: ErrorVariants.DANGER,
+          })
+        );
       }
+      hideCheckOutModal();
     }, [manualOrderDeleteResponse]);
 
     React.useEffect(() => {
@@ -167,6 +179,7 @@ export const CartScreenModalGroup = forwardRef(
             type: ErrorVariants.DANGER,
           })
         );
+        hideCheckOutModal();
       } else if (deletePoResponse.isSuccess) {
         dispatch(
           showToast({
@@ -176,33 +189,28 @@ export const CartScreenModalGroup = forwardRef(
             type: ErrorVariants.SUCCESS,
           })
         );
+        hideCheckOutModal();
       }
-      setModalVisiblity((prev) => {
-        return { ...prev, visible: false };
-      });
       setDeletePoId('');
     }, [deletePoResponse]);
 
     return (
       <React.Fragment>
         <CheckoutModal
+          ref={checkoutModalRef}
           cartData={cartData}
-          isVisible={modalVisibility?.visible}
-          variant={modalVisibility?.deleteModal ? 'delete' : 'success'}
-          cancelButtonOnPress={() => {
-            setModalVisiblity((prev) => {
-              return { ...prev, visible: false };
-            });
-          }}
+          variant={isDeleteModal ? 'delete' : 'success'}
+          cancelButtonOnPress={hideCheckOutModal}
           primaryButtonOnPress={() => {
-            if (modalVisibility?.deleteModal) {
+            if (isDeleteModal) {
               if (currentTab === 0) onManualDelete();
               else onPoFileDelete();
             } else onCheckout();
           }}
           isLoading={
-            modalVisibility?.deleteModal
-              ? manualOrderDeleteResponse?.isLoading
+            isDeleteModal
+              ? manualOrderDeleteResponse?.isLoading ||
+                deletePoResponse?.isLoading
               : checkoutResponse?.isLoading
           }
           deleteLinesCount={deleteLines?.length}
@@ -213,9 +221,10 @@ export const CartScreenModalGroup = forwardRef(
           navigateToOrders={navigateToOrders}
         />
         <OrderDetailsCheckoutModal
-          ref={orderDetailsCheckouModalRef}
+          ref={orderDetailsCheckoutModalRef}
           onPress={() => {
-            setModalVisiblity({ visible: true, deleteModal: false });
+            showCheckOutModal();
+            setIsDeleteModal(false);
           }}
           orderSummary={cartSummary}
           cartData={cartData}

@@ -1,11 +1,11 @@
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
-import React, { useMemo } from 'react';
+import React, { Ref, forwardRef, useMemo } from 'react';
 import { ImportSourceEnum } from '../types';
-import { ActivityIndicator } from 'react-native-paper';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import { BlurBackground } from '../common';
 import {
   PoFile,
@@ -13,10 +13,14 @@ import {
   getTabsCurrentIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import {
+  BottomSheetModal,
+  BottomSheetView,
+  useBottomSheetDynamicSnapPoints,
+} from '@gorhom/bottom-sheet';
 
 interface CheckoutModalProps {
   cartData: PoFile[];
-  isVisible: boolean;
   variant?: 'success' | 'delete';
   primaryButtonOnPress?: () => void;
   cancelButtonOnPress?: () => void;
@@ -24,213 +28,228 @@ interface CheckoutModalProps {
   deleteLinesCount?: number;
 }
 
-export const CheckoutModal: React.FC<CheckoutModalProps> = ({
-  cartData,
-  isVisible,
-  variant = 'success',
-  cancelButtonOnPress,
-  primaryButtonOnPress,
-  isLoading,
-  deleteLinesCount,
-}) => {
-  const successColors = [
-    colors['lightTheme'].jordyBlue,
-    colors['lightTheme'].cyanAzure,
-  ];
-  const warningColors = [
-    colors['lightTheme'].mellowApricot,
-    colors['lightTheme'].jasperOrange,
-  ];
+export const CheckoutModal = forwardRef(
+  (props: CheckoutModalProps, ref: Ref<BottomSheetModal>) => {
+    const {
+      cartData,
+      variant = 'success',
+      cancelButtonOnPress,
+      primaryButtonOnPress,
+      isLoading,
+      deleteLinesCount,
+    } = props;
 
-  const orderType = {
-    [ImportSourceEnum.MANUAL]: Strings.MANUAL_ORDER,
-    [ImportSourceEnum.UPLOAD]: Strings.UPLOAD_ORDER,
-    [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER,
-  };
+    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const {
+      animatedHandleHeight,
+      animatedSnapPoints,
+      animatedContentHeight,
+      handleContentLayout,
+    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
-  const currentTabIndex = useAppSelector(getTabsCurrentIndex);
+    const successColors = [
+      colors['lightTheme'].jordyBlue,
+      colors['lightTheme'].cyanAzure,
+    ];
+    const warningColors = [
+      colors['lightTheme'].mellowApricot,
+      colors['lightTheme'].jasperOrange,
+    ];
 
-  const selectedPos = useAppSelector(getSelectedPos);
+    const orderType = {
+      [ImportSourceEnum.MANUAL]: Strings.MANUAL_ORDER,
+      [ImportSourceEnum.UPLOAD]: Strings.UPLOAD_ORDER,
+      [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER,
+    };
 
-  const importSource = Object.keys(orderType)[currentTabIndex];
+    const currentTabIndex = useAppSelector(getTabsCurrentIndex);
 
-  const skuCount = useMemo(() => {
-    if (currentTabIndex === 0) {
-      return cartData
-        ?.filter((x) => x.importSource === ImportSourceEnum.MANUAL)
-        ?.map((val) => val.lines.length)
-        .reduce((prev, curr) => prev + curr, 0);
-    } else {
-      return cartData
-        ?.filter((x) => selectedPos.includes(x.id))
-        ?.reduce(
-          (count, item) =>
-            count + item?.lines?.filter((line) => line.quantity > 0)?.length,
-          0
-        );
-    }
-  }, [cartData, selectedPos, currentTabIndex]);
+    const selectedPos = useAppSelector(getSelectedPos);
 
-  const subTexts = useMemo(() => {
-    if (variant === 'success') {
-      return [
-        {
-          highlight: true,
-          text:
-            importSource === ImportSourceEnum?.MANUAL
-              ? orderType[importSource]
-              : `${selectedPos?.length} ${orderType[importSource]}${
-                  selectedPos?.length <= 1 ? '' : 's'
-                }`,
-        },
-        {
-          highlight: false,
-          text: `${Strings.X_PRODUCTS.replace('X', skuCount?.toString())}${
-            skuCount > 1 ? 's' : ''
-          } ${Strings.WILL_CHECKOUT}`,
-        },
-      ];
-    } else {
-      return [
-        {
-          highlight: false,
-          text: Strings.ARE_YOU_SURE_TO_DELETE,
-        },
-        { highlight: true, text: orderType[importSource] },
-        {
-          highlight: false,
-          text: `containing`,
-        },
-        {
-          highlight: true,
-          text: `${(deleteLinesCount <= 1
-            ? Strings.X_SKUS.slice(0, 5)
-            : Strings.X_SKUS
-          ).replace('X', deleteLinesCount?.toString())}?`,
-        },
-      ];
-    }
-  }, [variant, importSource, selectedPos, skuCount, deleteLinesCount]);
+    const importSource = Object.keys(orderType)[currentTabIndex];
 
-  return (
-    <Modal transparent={true} animationType="fade" visible={isVisible}>
-      <BlurBackground />
-      <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
-        <View
+    const skuCount = useMemo(() => {
+      if (currentTabIndex === 0) {
+        return cartData
+          ?.filter((x) => x.importSource === ImportSourceEnum.MANUAL)
+          ?.map((val) => val.lines.length)
+          .reduce((prev, curr) => prev + curr, 0);
+      } else {
+        return cartData
+          ?.filter((x) => selectedPos.includes(x.id))
+          ?.reduce(
+            (count, item) =>
+              count + item?.lines?.filter((line) => line.quantity > 0)?.length,
+            0
+          );
+      }
+    }, [cartData, selectedPos, currentTabIndex]);
+
+    const subTexts = useMemo(() => {
+      if (variant === 'success') {
+        return [
+          {
+            highlight: true,
+            text:
+              importSource === ImportSourceEnum?.MANUAL
+                ? orderType[importSource]
+                : `${selectedPos?.length} ${orderType[importSource]}${
+                    selectedPos?.length <= 1 ? '' : 's'
+                  }`,
+          },
+          {
+            highlight: false,
+            text: `${Strings.X_PRODUCTS.replace('X', skuCount?.toString())}${
+              skuCount > 1 ? 's' : ''
+            } ${Strings.WILL_CHECKOUT}`,
+          },
+        ];
+      } else {
+        return [
+          {
+            highlight: false,
+            text: Strings.ARE_YOU_SURE_TO_DELETE,
+          },
+          { highlight: true, text: orderType[importSource] },
+          {
+            highlight: false,
+            text: `containing`,
+          },
+          {
+            highlight: true,
+            text: `${(deleteLinesCount <= 1
+              ? Strings.X_SKUS.slice(0, 5)
+              : Strings.X_SKUS
+            ).replace('X', deleteLinesCount?.toString())}?`,
+          },
+        ];
+      }
+    }, [variant, importSource, selectedPos, skuCount, deleteLinesCount]);
+
+    return (
+      <BottomSheetModal
+        ref={ref}
+        index={0}
+        snapPoints={animatedSnapPoints}
+        handleHeight={animatedHandleHeight}
+        contentHeight={animatedContentHeight}
+        handleIndicatorStyle={{ height: 0 }}
+        backdropComponent={() => <BlurBackground />}
+      >
+        <BottomSheetView
+          onLayout={handleContentLayout}
           style={[
-            globalStyles.flexColAlCenterJcCenter,
-            globalStyles.mH12,
-            globalStyles.p24,
+            globalStyles.flex1,
+            globalStyles.pV24,
             globalStyles.borderRd16,
             { backgroundColor: colors['lightTheme'].secondary },
           ]}
         >
-          <LinearGradient
-            colors={variant === 'success' ? successColors : warningColors}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            angle={136}
-            style={[
-              styles.gradient,
-              globalStyles.alignItemsCenter,
-              globalStyles.justifyContentCenter,
-            ]}
-          >
-            {variant === 'success' ? (
-              <Icon name="info" type="feather" size={37} color="white" />
-            ) : (
-              <Icon name="warning" type="antdesign" size={37} color="white" />
-            )}
-          </LinearGradient>
           <View
-            style={[
-              globalStyles.flexColAlCenterJcCenter,
-              globalStyles.pH30,
-              globalStyles.pV20,
-            ]}
+            style={[globalStyles.flexColAlCenterJcCenter, globalStyles.pH24]}
           >
-            <Text
+            <LinearGradient
+              colors={variant === 'success' ? successColors : warningColors}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              angle={136}
               style={[
-                globalStyles.poppinBold20,
-                { color: colors['lightTheme'].textPrimary },
+                styles.gradient,
+                globalStyles.alignItemsCenter,
+                globalStyles.justifyContentCenter,
               ]}
             >
-              {variant === 'success' ? Strings.CONFIRMATION : Strings.WARNING}
-            </Text>
-            <Text
+              {variant === 'success' ? (
+                <Icon name="info" type="feather" size={37} color="white" />
+              ) : (
+                <Icon name="warning" type="antdesign" size={37} color="white" />
+              )}
+            </LinearGradient>
+            <View
               style={[
-                globalStyles.poppinMedium14,
-                { color: colors['lightTheme'].grey },
+                globalStyles.flexColAlCenterJcCenter,
+                globalStyles.pH30,
+                globalStyles.pV20,
               ]}
             >
-              {subTexts.map((val) => {
-                if (val.highlight) {
-                  return (
-                    <Text
-                      style={[
-                        {
-                          color: colors['lightTheme'].black,
-                        },
-                      ]}
-                    >
-                      {` ${val.text} `}
-                    </Text>
-                  );
-                } else {
-                  return val.text;
-                }
-              })}
-            </Text>
+              <Text
+                style={[
+                  globalStyles.poppinBold20,
+                  { color: colors['lightTheme'].textPrimary },
+                ]}
+              >
+                {variant === 'success' ? Strings.CONFIRMATION : Strings.WARNING}
+              </Text>
+              <Text
+                style={[
+                  globalStyles.poppinMedium14,
+                  globalStyles.textAlignCenter,
+                  { color: colors['lightTheme'].grey },
+                ]}
+              >
+                {subTexts.map((val) => {
+                  if (val.highlight) {
+                    return (
+                      <Text
+                        style={[
+                          {
+                            color: colors['lightTheme'].black,
+                          },
+                        ]}
+                      >
+                        {` ${val.text} `}
+                      </Text>
+                    );
+                  } else {
+                    return val.text;
+                  }
+                })}
+              </Text>
+            </View>
           </View>
-          <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+          <Divider style={[globalStyles.divider]} />
+          <View style={[globalStyles.flexRowAlCenter]}>
             <TouchableOpacity
               onPress={cancelButtonOnPress}
-              style={[
-                globalStyles.pV12,
-                globalStyles.borderSolid,
-                globalStyles.flex1,
-                globalStyles.alignItemsCenter,
-                globalStyles.borderRd8,
-                { borderColor: colors['lightTheme'].crayolaBlue },
-              ]}
+              style={[globalStyles.flex1, globalStyles.pV20]}
               disabled={isLoading}
             >
               <Text
                 style={[
                   globalStyles.poppinBold16,
-                  { color: colors['lightTheme'].crayolaBlue },
+                  globalStyles.textAlignCenter,
+                  { color: colors['lightTheme'].textSecondary },
                 ]}
               >
                 Cancel
               </Text>
             </TouchableOpacity>
+            <Divider style={[globalStyles.verticalDivider]} />
             <TouchableOpacity
               onPress={primaryButtonOnPress}
-              style={[
-                globalStyles.pV13,
-                globalStyles.flex1,
-                globalStyles.alignItemsCenter,
-                globalStyles.mL12,
-                globalStyles.borderRd8,
-                {
-                  backgroundColor:
-                    variant === 'success'
-                      ? colors['lightTheme'].crayolaBlue
-                      : colors['lightTheme'].red,
-                },
-              ]}
+              style={[globalStyles.flex1, globalStyles.pV20]}
               disabled={isLoading}
             >
               {isLoading ? (
                 <ActivityIndicator
                   size={'small'}
-                  color={colors['lightTheme'].white}
+                  color={
+                    variant === 'success'
+                      ? colors['lightTheme'].crayolaBlue
+                      : colors['lightTheme'].red
+                  }
                 />
               ) : (
                 <Text
                   style={[
                     globalStyles.poppinBold16,
-                    { color: colors['lightTheme'].textTertiary },
+                    globalStyles.textAlignCenter,
+                    {
+                      color:
+                        variant === 'success'
+                          ? colors['lightTheme'].crayolaBlue
+                          : colors['lightTheme'].red,
+                    },
                   ]}
                 >
                   {variant === 'success' ? 'Check Out' : 'Delete'}
@@ -238,11 +257,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               )}
             </TouchableOpacity>
           </View>
-        </View>
-      </View>
-    </Modal>
-  );
-};
+        </BottomSheetView>
+      </BottomSheetModal>
+    );
+  }
+);
 
 const styles = StyleSheet.create({
   gradient: {

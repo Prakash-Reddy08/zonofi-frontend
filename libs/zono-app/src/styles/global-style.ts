@@ -455,6 +455,9 @@ export const globalStyles = StyleSheet.create({
   pV20: {
     paddingVertical: 20,
   },
+  pV24: {
+    paddingVertical: 24,
+  },
   /* --- Gap --- */
   gap12: {
     gap: 12,
@@ -637,6 +640,11 @@ export const globalStyles = StyleSheet.create({
   divider: {
     backgroundColor: colors['lightTheme'].chineseWhite,
     height: 1,
+  },
+  verticalDivider: {
+    backgroundColor: colors['lightTheme'].chineseWhite,
+    width: 1,
+    height: '100%',
   },
   dividerBlack: {
     backgroundColor: colors['lightTheme'].black,

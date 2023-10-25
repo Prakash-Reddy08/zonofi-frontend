@@ -1,8 +1,11 @@
 import {
+  ErrorVariants,
   POLineData,
   PoFile,
+  dispatch,
   getActivePoOrderFiles,
   getSelectedPrincipalAccount,
+  showToast,
   useAppSelector,
   useDeletePoFileMutation,
 } from '@zonofi/seller-rtk-store';
@@ -19,6 +22,7 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartStackNavProps } from '../../navigation';
 import _ from 'lodash';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const PoDetailsScreen: React.FC<
   CartStackNavProps<'PoDetailsScreen'>
@@ -30,12 +34,12 @@ export const PoDetailsScreen: React.FC<
   }
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [deletePo, poDeleteResponse] = useDeletePoFileMutation();
-  const [isVisible, setIsVisible] = React.useState(false);
   const [deleteLines, setDeleteLines] = React.useState<POLineData[]>([]);
+  const checkoutModalRef = React.useRef<BottomSheetModal>(null);
 
   const onDeletePress = (data: POLineData[]) => {
     setDeleteLines(data);
-    setIsVisible(true);
+    checkoutModalRef.current.present();
   };
 
   const onDeletePo = () => {
@@ -49,7 +53,17 @@ export const PoDetailsScreen: React.FC<
 
   useEffect(() => {
     if (poDeleteResponse?.isSuccess) {
-      setIsVisible(false);
+      checkoutModalRef.current.close();
+    } else if (poDeleteResponse?.isError) {
+      checkoutModalRef.current.close();
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Error deleting po lines',
+          responseStatus: '',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   }, [poDeleteResponse]);
 
@@ -82,12 +96,10 @@ export const PoDetailsScreen: React.FC<
         )}
       </ScrollView>
       <CheckoutModal
+        ref={checkoutModalRef}
         cartData={[]}
-        isVisible={isVisible}
         variant={'delete'}
-        cancelButtonOnPress={() => {
-          setIsVisible(false);
-        }}
+        cancelButtonOnPress={() => checkoutModalRef.current.close()}
         primaryButtonOnPress={onDeletePo}
         isLoading={poDeleteResponse?.isLoading}
         deleteLinesCount={deleteLines?.length}
