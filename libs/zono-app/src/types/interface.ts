@@ -68,6 +68,7 @@ export interface AnimatedTextInputRef {
   getTextValue: () => string;
   onBlur: () => void;
   onFocus: () => void;
+  onClear: () => void;
 }
 
 export interface ScrollCarouselRef {
