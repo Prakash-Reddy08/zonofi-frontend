@@ -163,7 +163,7 @@ export const ordersSlice = createSlice({
             promotionId: 0,
             refOrderNumber: '',
             CFAId: order.fullFillmentLocationId,
-            modeOfOrder: 'manual',
+            modeOfOrder: order?.importSource || 'manual',
             schemeType: '',
             discountedUnitPrice: line?.adjustments?.length > 0 ? (line.adjustments?.reduce(
               (count, adjustment) => count + adjustment.lineDiscount,
