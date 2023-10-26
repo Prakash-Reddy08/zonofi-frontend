@@ -1,4 +1,9 @@
-import { ThemeContext } from '@zonofi/shared';
+import {
+  ThemeContext,
+  TogglePopUp,
+  getCalculatedAmount,
+  getFormattedAmount,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import './summary-card-style.css';
@@ -38,12 +43,29 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
       >
         {heading}
       </Text>
-      <Text
-        style={[{ color: color, fontFamily: theme.fontConfig.bold.fontFamily }]}
-        nativeID="summary-card-value-text"
-      >
-        {value}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text
+          style={[
+            {
+              color: color,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              marginRight: 4,
+            },
+          ]}
+          nativeID="summary-card-value-text"
+        >
+          {heading === 'Total Orders' || heading === 'Total Invoiced Qty'
+            ? value
+            : getCalculatedAmount(value)}
+          {heading === 'Total Orders' ||
+            (heading === 'Total Invoiced Qty' ? null : (
+              <TogglePopUp
+                heading={heading}
+                value={getFormattedAmount(Number(value))}
+              />
+            ))}
+        </Text>
+      </View>
     </View>
   );
 };
