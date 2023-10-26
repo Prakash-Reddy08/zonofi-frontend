@@ -13,6 +13,7 @@ import {
   AddItemToActiveOrderResponse,
   PoFile,
   POLineData,
+  cartSummary,
 } from './model';
 import _ from 'lodash';
 
@@ -34,6 +35,7 @@ interface OrderData {
   };
   deletePOFileId: string | null;
   defaultSelectOrderItems: boolean;
+  cartSummary: cartSummary
 }
 
 export const initialOrderState: OrderData = {
@@ -58,7 +60,17 @@ export const initialOrderState: OrderData = {
     name: '',
   },
   deletePOFileId: null,
-  defaultSelectOrderItems: false
+  defaultSelectOrderItems: false,
+  cartSummary: {
+    totalFreeQuantity: 0,
+    totalSKUCount: 0,
+    grossOrderValue: 0,
+    totalDiscount: 0,
+    totalTax: 0,
+    totalItemsCount: 0,
+    totalOrderValue: 0,
+    grossOrderNumber: 0
+  }
 };
 
 export const ordersSlice = createSlice({
@@ -105,74 +117,91 @@ export const ordersSlice = createSlice({
     updateDefaultSelectOrderItems(state, action: PayloadAction<boolean>) {
       state.defaultSelectOrderItems = action.payload;
     },
-    updatePOFileLine(state, action: PayloadAction<AddItemToActiveOrderResponse>) {
-      if (action.payload && state.activePOOrder && state.activePOOrder.files) {
-        const updatedOrderLines = action.payload.orders.flatMap(order => order.orderLine);
+    updateCartSummary(state, action: PayloadAction<cartSummary>) {
+      state.cartSummary = action.payload;
+    },
+    updatePOFileLine(
+      state,
+      action: PayloadAction<{
+        response: AddItemToActiveOrderResponse;
+        variantId: number[];
+      }>
+    ) {
+      const activeOrder: PoListOrderResponse = JSON.parse(JSON.stringify(state.activePOOrder));
 
-        if (!state.activePOOrder.files) {
-          state.activePOOrder.files = [];
-        }
+      if (action.payload && action.payload.response.orders && activeOrder) {
+        action.payload.response.orders.forEach((order) => {
+          const matchingFileIndex = activeOrder.files.findIndex(
+            (file) => file.id === order.pofileId
+          );
+          const updatedLines = order.orderLine.map((line) => ({
+            id: line.id?.toString(),
+            orderLineId: line.id,
+            proratedLinePrice: (line.proratedLinePrice * 100).toString(),
+            proratedLinePriceWithTax: (line.proratedLinePriceWithTax * 100).toString(),
+            linePrice: (line.linePrice * 100).toString(),
+            linePriceWithTax: (line.linePriceWithTax * 100).toString(),
+            discountedLinePrice: (line.discountedLinePrice * 100).toString(),
+            product: {
+              sku: line.sku || line.description,
+              MOQ: 10,
+              description: line.description,
+              name: line.skuName,
+              packSize: 10,
+              productVariantId: line.productVariantId
+            },
+            discountedLinePriceWithTax: (line.discountedLinePriceWithTax * 100).toString(),
+            unitPrice: line.unitPrice,
+            quantity: line.quantity,
+            productVariantId: line.productVariantId,
+            divisionId: line.divisionId,
+            divisionName: line.divisionName,
+            status: 'MAPPED',
+            CFA: order.CFA,
+            headDivisionName: order.headDivisionName,
+            orderId: 0,
+            promotionId: 0,
+            refOrderNumber: '',
+            CFAId: order.fullFillmentLocationId,
+            modeOfOrder: 'manual',
+            schemeType: '',
+            discountedUnitPrice: line?.adjustments?.length > 0 ? (line.adjustments?.reduce(
+              (count, adjustment) => count + adjustment.lineDiscount,
+              0
+            ) / line.quantity) : line.unitPrice
 
-        state.activePOOrder.files = state.activePOOrder.files.map(file => {
-          if (file.lines) {
-            file.lines = file.lines.map(poLine => {
-              const matchingOrderLine = updatedOrderLines.find(orderLine => orderLine.id === poLine.orderLineId);
-              if (matchingOrderLine) {
-                // Update existing poLine if a matchingOrderLine is found
-                return {
-                  ...poLine,
-                  description: matchingOrderLine.description,
-                  skuName: matchingOrderLine.skuName,
-                  unitPrice: matchingOrderLine.unitPrice,
-                  // Add or replace more fields to update here as per your requirements
-                };
-              }
-              return poLine; // Return the poLine unchanged if no match is found
-            });
+          }));
 
-            // Adding new OrderLines to the lines array if they aren't already present
-            updatedOrderLines.forEach(orderLine => {
-              if (file && file.lines && !file?.lines.some(poLine => poLine.orderLineId === orderLine.id)) {
-                const newPOLine: POLineData = {
-                  id: 'NewId',
-                  orderLineId: orderLine.id,
-                  proratedLinePrice: orderLine.proratedLinePrice.toString(),
-                  proratedLinePriceWithTax: orderLine.proratedLinePriceWithTax.toString(),
-                  linePrice: orderLine.linePrice.toString(),
-                  linePriceWithTax: orderLine.linePriceWithTax.toString(),
-                  discountedLinePrice: orderLine.discountedLinePrice.toString(),
-                  discountedLinePriceWithTax: orderLine.discountedLinePriceWithTax.toString(),
-                  unitPrice: orderLine.unitPrice,
-                  quantity: orderLine.quantity,
-                  productVariantId: orderLine.productVariantId,
-                  // Assign other necessary fields with default or appropriate values
-                  divisionName: '',
-                  status: '',
-                  CFA: '',
-                  divisionId: '',
-                  orderId: 0,
-                  promotionId: 0,
-                  refOrderNumber: '',
-                  CFAId: '',
-                  modeOfOrder: 'manual',
-                  schemeType: '',
-                  discountedUnitPrice: 0,
-                };
-                file.lines.push(newPOLine);
-              }
-            });
-
+          if (matchingFileIndex > -1) {
+            activeOrder.files[matchingFileIndex].lines = updatedLines;
+            activeOrder.files[matchingFileIndex].skuCount = updatedLines.length
           } else {
-            // If the file does not have a lines property, simply assign the updatedOrderLines to it
-            //file.lines = updatedOrderLines;
-          }
+            const newFile: PoFile = {
+              id: order.pofileId,
+              number: "2",
+              uploadedDate: new Date().toISOString(),
+              skuCount: updatedLines?.length,
+              totalItemsCount: 0,
+              importSource: 'manual',
+              lines: updatedLines,
 
-          return file;
+              subTotal: '',
+              subTotalWithTax: '',
+              taxAmount: '',
+              discount: '',
+              total: '',
+              totalWithTax: '',
+              proratedPrice: '',
+              status: "",
+              proratedPriceWithTax: 0
+            };
+
+            activeOrder.files.push(newFile);
+          }
         });
       }
+      state.activePOOrder = activeOrder;
     }
-
-
 
   },
   extraReducers: (builder) => {
@@ -207,8 +236,15 @@ export const ordersSlice = createSlice({
         ordersSlice.caseReducers.updateActiveOrder(state, action);
       }
     );
+    // builder.addMatcher(
+    //   ordersApi.endpoints.cartSummary.matchFulfilled,
+    //   (state, action) => {
+    //     ordersSlice.caseReducers.updateCartSummary(state, action);
+    //   }
+    // );
   },
 });
+
 
 export const ordersReducer = ordersSlice.reducer;
 
@@ -222,7 +258,8 @@ export const {
   updateSelectedCustomerDetails,
   updateDeletePOFileId,
   updateDefaultSelectOrderItems,
-  updatePOFileLine
+  updatePOFileLine,
+  updateCartSummary
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -263,10 +300,20 @@ export const getActivePOOrderLines = createSelector(
   getOrdersSliceState,
   (state) => _.flatMap(state?.activePOOrder?.files, 'lines')
 );
+
+export const getCartSummary = createSelector(
+  getOrdersSliceState,
+  (state) => state?.cartSummary
+);
+
+export const getActivePOOrder = createSelector(
+  getOrdersSliceState,
+  (state) => state?.activePOOrder?.files
+);
 export const getDefaultSelectOrderItems = createSelector(
   getOrdersSliceState,
   (state) => state?.defaultSelectOrderItems
-)
+);
 export const getOrder = createSelector(
   [getOrdersSliceState, (filter) => filter],
   (state, id: number) => {

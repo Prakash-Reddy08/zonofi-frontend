@@ -28,8 +28,8 @@
         "development": {
           "extractLicenses": false,
           "optimization": {
-            "scripts": true,
-            "styles": true
+            "scripts": false,
+            "styles": false
           },
           "sourceMap": true,
           "vendorChunk": true,
@@ -43,8 +43,8 @@
             }
           ],
           "optimization": {
-            "scripts": true,
-            "styles": true
+            "scripts": false,
+            "styles": false
           },
           "outputHashing": "all",
           "sourceMap": false,

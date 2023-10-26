@@ -99,9 +99,13 @@ export interface Order {
   suggestedValueWithTax: number;
   taxAmount: string;
   discount: string;
+  pofileId: string;
   fullFillmentLocationId: string;
+  CFA: string,
+  divisionId: string;
   orderLine: OrderLine[];
   createdAt?: string;
+  headDivisionName: string;
 }
 
 export interface OrderLine {
@@ -112,6 +116,8 @@ export interface OrderLine {
   unitPrice: number;
   productVariantId: number;
   quantity: number;
+  divisionName: string,
+  divisionId: string,
   linePrice: number;
   linePriceWithTax: number;
   discountedLinePrice: number;
@@ -128,6 +134,11 @@ export interface OrderLine {
   facets: Facet2[];
   discountedUnitPriceWithTax: string;
   proratedUnitPriceWithTax: string;
+  adjustments: {
+    lineDiscount: number,
+    promotionCode: string,
+    promotionId: number
+  }[]
 }
 
 export interface ActiveOrderSummary {
@@ -994,7 +1005,7 @@ export interface PoFile {
   proratedPrice: string;
   proratedPriceWithTax: number;
   status: string;
-  invoice: InvoiceData;
+  invoice?: InvoiceData;
   lines?: POLineData[];
   orderState?: string;
   createdBy?: string;
@@ -1084,7 +1095,16 @@ export interface CheckoutOrder {
   fullFillmentLocationId: string;
   orderLine: OrderLine[];
 }
-
+export interface cartSummary {
+  totalFreeQuantity: number
+  totalSKUCount: number
+  grossOrderValue: number
+  totalDiscount: number
+  totalTax: number
+  totalItemsCount: number
+  totalOrderValue: number
+  grossOrderNumber: number
+}
 export interface POLines {
   poFileLinesId?: string;
   errorMessage?: string;

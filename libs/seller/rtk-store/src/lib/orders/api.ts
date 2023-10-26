@@ -33,9 +33,10 @@ import {
   CreateTicketRequest,
   CreateTicketResponse,
   DeleteLinesRequest,
+  cartSummary,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
-import { updatePOFileLine } from './slice';
+import { updateCartSummary, updatePOFileLine } from './slice';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -383,14 +384,18 @@ export const ordersApi = Api.injectEndpoints({
       { body: AddItemToActiveOrderRequest; sellerWorkspaceId: string; }
     >({
       query: (args) => ({
-        url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
+        url: `http://localhost:3005/commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
         method: 'POST',
         body: args.body,
       }),
+      invalidatesTags: ['CartSummary'],
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response?.data) {
-            dispatch(updatePOFileLine(response?.data));
+            dispatch(updatePOFileLine({
+              response: response.data,
+              variantId: request.body.lines.map((x) => x.productVariantId)
+            }));
 
           }
         });
@@ -651,6 +656,25 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+
+    cartSummary: builder.query<cartSummary, { sellerWorkspaceId: string, customerId: string }>({
+      query: (args) => ({
+        url: `commerce-v2/poFiles/summary/${args.sellerWorkspaceId}?customerId=${args.customerId}`,
+        method: 'GET',
+      }),
+      providesTags: ['CartSummary'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            dispatch(updateCartSummary(response.data));
+            //dispatch(closeCartModal());
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      }
+    }),
+
   }),
 });
 
@@ -683,5 +707,6 @@ export const {
   useLazyDownloadOrderDataQuery,
   useCreateTicketForUnmappedMutation,
   useDeleteFromActiveOrderMutation,
-  useUpdateActiveOrderItemToRemoveInFutureMutation
+  useUpdateActiveOrderItemToRemoveInFutureMutation,
+  useLazyCartSummaryQuery
 } = ordersApi;
