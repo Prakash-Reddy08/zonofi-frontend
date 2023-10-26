@@ -144,10 +144,8 @@ export const ordersSlice = createSlice({
             discountedLinePrice: (line.discountedLinePrice * 100).toString(),
             product: {
               sku: line.sku || line.description,
-              MOQ: 10,
               description: line.description,
               name: line.skuName,
-              packSize: 10,
               productVariantId: line.productVariantId
             },
             discountedLinePriceWithTax: (line.discountedLinePriceWithTax * 100).toString(),
