@@ -37,6 +37,10 @@ export interface User {
   customerCFADivisions?: ICfaDivision[];
   inviteDetails?: any;
   inviteId?: string;
+  temptoken?: string;
+  isOtpValid?: boolean;
+  authChannel?: string;
+  mfaAuthChannel?: string;
 }
 export interface ICfaDivision {
   id: string;
@@ -58,12 +62,19 @@ export interface SendOTPRequest {
   email?: string;
   inviteId?: string;
 }
+export interface ResendOTPRequest {
+  mobile?: string;
+  authChannel?: 'email' | 'mobile';
+  email?: string;
+  inviteId?: string;
+}
 
 export interface VerifyOTPRequest {
   mobile?: string;
   authChannel?: 'email' | 'mobile';
   email?: string;
   otp: string;
+  mfaStatus: boolean;
 }
 
 export interface UserPermissionsResponse {
@@ -92,7 +103,7 @@ export interface userPermission {
   code: string;
 }
 
-export interface SendOTPResponse {
+export interface ResendOTPResponse {
   resendOtpCount: number;
   lastResendAttempt: string;
   uom: string;
@@ -105,6 +116,61 @@ export interface SendOTPResponse {
   resendAttemptsLeft: number;
   loginAttemptsLeftMessage: string;
   otp: number;
+}
+
+export interface SendOTPResponse {
+  mfaStatus: boolean;
+  channel: OTPResponseChannel;
+  mobile: OTPResponseMobile;
+  email: OTPResponseEmail;
+
+  resendOtpCount?: number;
+  lastResendAttempt?: string;
+  uom?: string;
+  sendOtp?: boolean;
+  communicationUp?: boolean;
+  message?: string;
+  timeLeft?: number;
+  status?: string;
+  attemptsLeft?: number;
+  resendAttemptsLeft?: number;
+  loginAttemptsLeftMessage?: string;
+  otp: number;
+}
+
+export interface OTPResponseChannel {
+  isEmailAvailable: boolean;
+  isPhoneAvailable: boolean;
+}
+
+export interface OTPResponseMobile {
+  resendOtpCount: number;
+  lastResendAttempt: string;
+  message: string;
+  attemptsLeft: number;
+  timeLeft: number;
+  resendAttemptsLeft: number;
+  uom: string;
+  sendOtp: boolean;
+  otp: number;
+  status: string;
+  communicationUp: boolean;
+}
+
+export interface OTPResponseEmail {
+  resendOtpCount: number;
+  lastResendAttempt: string;
+  message: string;
+  attemptsLeft: number;
+  timeLeft: number;
+  resendAttemptsLeft: number;
+  uom: string;
+  email: any;
+  userId: any;
+  sendOtp: boolean;
+  otp: number;
+  status: string;
+  communicationUp: boolean;
 }
 
 export interface UserTokens {
