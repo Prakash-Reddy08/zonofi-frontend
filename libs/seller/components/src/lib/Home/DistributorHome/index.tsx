@@ -54,7 +54,7 @@ export const DistributorHome: React.FC = () => {
   useEffect(() => {
     Animated.timing(slideAnim, {
       toValue: 70, // Slide to the right by 70 units
-      duration: 400,
+      duration: 250,
       useNativeDriver: true,
     }).start();
   }, []);
@@ -211,7 +211,7 @@ export const DistributorHome: React.FC = () => {
   useEffect(() => {
     Animated.timing(slideAnim, {
       toValue: -70, // Slide to the left by 70 units
-      duration: 400,
+      duration: 300,
       useNativeDriver: true,
     }).start();
   }, []);

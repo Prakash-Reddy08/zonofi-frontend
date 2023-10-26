@@ -7,7 +7,7 @@ import FirmDetails from './FirmDetails/Container';
 import GSTProfile from './GSTProfile/Container';
 import NotificationSettings from './CustomSettings/Container';
 import { PaymentSettingsWeb } from './CustomSettings/PaymentSettingsWeb';
-import { useLocation} from 'react-router-dom';
+import { useLocation, useNavigate} from 'react-router-dom';
 import { NOTIFICATION_SETTINGS } from './constants';
 import SidebarWeb from './sidebar.web';
 import { SettingHeaderWeb } from './header.web';
@@ -36,6 +36,7 @@ export default (props) => {
   const env = getConfigValue('ENV');
 
   const path = useLocation();
+  const navigate = useNavigate()
 
   const state = path.state;
 
@@ -50,11 +51,13 @@ export default (props) => {
 
   useEffect(() => {
     if (state?.prevRoute?.includes('home')) {
+      console.log('triggered')
       Animated.timing(slideAnim, {
         toValue: 70, // Slide to the right by 70 units
-        duration: 400,
+        duration: 250,
         useNativeDriver: true,
       }).start();
+      navigate('', {state: { prevRoute: ''}});
     }
   }, []);
 

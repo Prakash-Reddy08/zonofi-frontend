@@ -80,7 +80,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
     if (state?.prevRoute?.includes('home')) {
       Animated.timing(slideAnim, {
         toValue: 70, // Slide to the right by 70 units
-        duration: 400,
+        duration: 250,
         useNativeDriver: true,
       }).start();
     }

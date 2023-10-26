@@ -40,7 +40,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   const location = useLocation();
   const state = location.state;
 
-  console.log('state', state)
+
   const selectedPrincipalName = useAppSelector(
     getSelectedPrincipalAccount
   ).spaceName;
@@ -57,13 +57,13 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     if (_.isUndefined(selectedSidebarKey)) {
       Animated.timing(slideAnim, {
         toValue: -70, // Slide to the left by 70 units
-        duration: 400, 
+        duration: 250, 
         useNativeDriver: true,
       }).start();
     } else {
       Animated.timing(slideAnim, {
         toValue: 0, // center
-        duration: 400,
+        duration: 250,
         useNativeDriver: true, 
       }).start();
     }

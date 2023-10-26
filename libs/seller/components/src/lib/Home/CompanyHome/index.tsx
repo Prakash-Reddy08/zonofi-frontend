@@ -153,7 +153,7 @@ export const CompanyHome: React.FC = () => {
   useEffect(() => {
     Animated.timing(slideAnim, {
       toValue: -70, // Slide to the left by 70 units
-      duration: 400,
+      duration: 250,
       useNativeDriver: true,
     }).start();
   }, []);
