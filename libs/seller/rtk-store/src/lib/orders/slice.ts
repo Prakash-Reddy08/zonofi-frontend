@@ -236,12 +236,12 @@ export const ordersSlice = createSlice({
         ordersSlice.caseReducers.updateActiveOrder(state, action);
       }
     );
-    // builder.addMatcher(
-    //   ordersApi.endpoints.cartSummary.matchFulfilled,
-    //   (state, action) => {
-    //     ordersSlice.caseReducers.updateCartSummary(state, action);
-    //   }
-    // );
+    builder.addMatcher(
+      ordersApi.endpoints.cartSummary.matchFulfilled,
+      (state, action) => {
+        ordersSlice.caseReducers.updateCartSummary(state, action);
+      }
+    );
   },
 });
 

@@ -384,7 +384,7 @@ export const ordersApi = Api.injectEndpoints({
       { body: AddItemToActiveOrderRequest; sellerWorkspaceId: string; }
     >({
       query: (args) => ({
-        url: `http://localhost:3005/commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
+        url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -396,7 +396,12 @@ export const ordersApi = Api.injectEndpoints({
               response: response.data,
               variantId: request.body.lines.map((x) => x.productVariantId)
             }));
-
+            dispatch(
+              ordersApi.endpoints.cartSummary.initiate({
+                sellerWorkspaceId: request.sellerWorkspaceId,
+                customerId: request.body.customerId
+              })
+            );
           }
         });
       },
@@ -662,17 +667,7 @@ export const ordersApi = Api.injectEndpoints({
         url: `commerce-v2/poFiles/summary/${args.sellerWorkspaceId}?customerId=${args.customerId}`,
         method: 'GET',
       }),
-      providesTags: ['CartSummary'],
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled
-          .then((response) => {
-            dispatch(updateCartSummary(response.data));
-            //dispatch(closeCartModal());
-          })
-          .catch((x) => {
-            console.error(x);
-          });
-      }
+
     }),
 
   }),

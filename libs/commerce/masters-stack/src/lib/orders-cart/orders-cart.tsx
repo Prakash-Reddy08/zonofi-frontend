@@ -15,7 +15,8 @@ import {
   CartPOFileDisplayData,
   PoFile,
   getActivePOOrder,
-  useLazyCartSummaryQuery
+  useLazyCartSummaryQuery,
+  getCartSummary
 
 } from '@zonofi/seller-rtk-store';
 import {
@@ -41,11 +42,11 @@ export const OrdersCart: React.FC = () => {
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetch, cartResponse] = useLazyListCartQuery();
-  const [fetchCartSummary] = useLazyCartSummaryQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [fetchDeletePO, responseDeletePO] = useDeletePoFileMutation();
   const deletePOFileId = useAppSelector(getDeletePOFileId);
   const activePOOrder = useAppSelector(getActivePOOrder);
+  const cartSummary = useAppSelector(getCartSummary);
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
@@ -106,11 +107,6 @@ export const OrdersCart: React.FC = () => {
         workspaceId: selectedPrincipal.sellerId,
         body: createFetchBody(customerId),
       });
-
-      fetchCartSummary({
-        sellerWorkspaceId: selectedPrincipal.sellerId,
-        customerId: customerId,
-      })
 
     }
   };
@@ -454,12 +450,12 @@ export const OrdersCart: React.FC = () => {
     <>
       <MiniCart
         cartData={filteredCartData}
-        cartsummary={cartResponse.data?.summary}
+        cartsummary={cartSummary}
         getGroupedLineData={getGroupedData}
       />
       <ExtendedOrdersCart
         cartData={filteredCartData}
-        cartsummary={cartResponse.data?.summary}
+        cartsummary={cartSummary}
         getGroupedLineData={getGroupedData}
       />
       <ProductDetailsDrawer
