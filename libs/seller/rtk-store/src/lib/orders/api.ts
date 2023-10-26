@@ -251,6 +251,21 @@ export const ordersApi = Api.injectEndpoints({
         params: args.body,
       }),
       providesTags: ['ActiveOrder'],
+
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            dispatch(
+              ordersApi.endpoints.cartSummary.initiate({
+                sellerWorkspaceId: request.workspaceId,
+                customerId: request.body.customerId
+              })
+            );
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
     }),
     getOrderDetail: builder.query<
       CreateOrderResponse,
@@ -662,12 +677,11 @@ export const ordersApi = Api.injectEndpoints({
       },
     }),
 
-    cartSummary: builder.query<cartSummary, { sellerWorkspaceId: string, customerId: string }>({
+    cartSummary: builder.mutation<cartSummary, { sellerWorkspaceId: string, customerId: string }>({
       query: (args) => ({
         url: `commerce-v2/poFiles/summary/${args.sellerWorkspaceId}?customerId=${args.customerId}`,
         method: 'GET',
       }),
-
     }),
 
   }),
@@ -703,5 +717,5 @@ export const {
   useCreateTicketForUnmappedMutation,
   useDeleteFromActiveOrderMutation,
   useUpdateActiveOrderItemToRemoveInFutureMutation,
-  useLazyCartSummaryQuery
+  useCartSummaryMutation
 } = ordersApi;

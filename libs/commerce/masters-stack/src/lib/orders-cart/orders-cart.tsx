@@ -15,7 +15,6 @@ import {
   CartPOFileDisplayData,
   PoFile,
   getActivePOOrder,
-  useLazyCartSummaryQuery,
   getCartSummary
 
 } from '@zonofi/seller-rtk-store';
@@ -46,7 +45,7 @@ export const OrdersCart: React.FC = () => {
   const [fetchDeletePO, responseDeletePO] = useDeletePoFileMutation();
   const deletePOFileId = useAppSelector(getDeletePOFileId);
   const activePOOrder = useAppSelector(getActivePOOrder);
-  const cartSummary = useAppSelector(getCartSummary);
+  const cartSummary = useAppSelector(getCartSummary)
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
