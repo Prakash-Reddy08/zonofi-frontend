@@ -810,8 +810,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
   };
 
-  console.log('rendering parent')
-
   const checkboxData = useMemo(() => {
     return {
       checkboxIcon:
@@ -1046,6 +1044,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         <AllInclusiveTable
           columns={columnsSet}
           data={getRowCellDataMap(sorter(sortBy, sortDirection, filteredData))}
+          wrapperClassName="fixActionColumn"
         />
       </View>
       <Modal

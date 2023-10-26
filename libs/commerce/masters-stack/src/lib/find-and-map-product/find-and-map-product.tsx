@@ -401,8 +401,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    // alignItems: 'baseline',
-    // justifyContent: 'flex-end',
+    alignItems: 'flex-end',
   },
   searchProductCard: {
     position: 'absolute',
@@ -427,6 +426,7 @@ const styles = StyleSheet.create({
   },
   flexRow: {
     flexDirection: 'row',
+    alignItems: 'center',
   },
 });
 
