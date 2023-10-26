@@ -1,0 +1,533 @@
+import React, { useEffect, useState } from 'react';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  ALL_ROUTES,
+  Button,
+  SUPER_ADMIN_ROUTES,
+  SUPPORT_USER_ROUTES,
+  Strings,
+  colors,
+  fontConfig,
+} from '@zonofi/shared';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import { StyleSheet, View } from 'react-native';
+import { Text } from 'react-native';
+import {
+  CodeField,
+  Cursor,
+  useBlurOnFulfill,
+  useClearByFocusCell,
+} from 'react-native-confirmation-code-field';
+import _ from 'lodash';
+import { EditCodeField } from './edit-code-field';
+import { VerifiedCodeField } from './verified-code-field';
+import {
+  TeamInvite,
+  authenticate,
+  dispatch,
+  getCustomerInvite,
+  getEmailOtp,
+  getIsAuthenticated,
+  getOtp,
+  getResendOtp,
+  useAppSelector,
+  useLazyGetTeamInviteQuery,
+  useLazyGetWorkspaceQuery,
+  useResendOTPMutation,
+  useSendOTPMutation,
+  useVerifyOTPMutation,
+} from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
+
+const TIMEOUT = 30;
+const CELL_COUNT = 4;
+
+interface DualOtpForm {
+  value: string;
+  isMobile?: boolean;
+  fromURL: string;
+  mfaStatus: boolean;
+  navigate: () => void;
+  navigateToLogin?: (state?: boolean) => void;
+  navigateToAddMobile?: (val: string) => void;
+  navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
+  navigateFunc: (path: string) => void;
+  navigateToGetStarted?: () => void;
+}
+
+export const DualOtpForm: React.FC<DualOtpForm> = ({
+  value,
+  isMobile = true,
+  fromURL,
+  mfaStatus,
+  navigate,
+  navigateToLogin,
+  navigateToAddMobile,
+  navigateToTeamInviteAccept,
+  navigateFunc,
+  navigateToGetStarted,
+}) => {
+  // value = '4242424242';
+  const isFocused = true;
+  const [otp, setOtp] = useState('');
+  const [firstContactVerified, setFirstContactVerified] = useState(false);
+  const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
+  const [locked, setLocked] = useState(false);
+  const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
+  const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
+  const [error, setError] = useState('');
+  const [key, setKey] = useState(0);
+  const [buttonText, setButtonText] = useState('Continue');
+
+  const [verifyFirstContact, verifyFirstContactResponse] =
+    useVerifyOTPMutation();
+  const [verifySecondContact, verifySecondContactResponse] =
+    useVerifyOTPMutation();
+  const [resendOtp, resendOTPResponse] = useResendOTPMutation();
+  const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
+  const [getTeamInvites] = useLazyGetTeamInviteQuery();
+
+  const resendOtpValue = useAppSelector(getResendOtp);
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const invite = useAppSelector(getCustomerInvite);
+  const customerMobile = invite?.isMobile ?? true;
+  const mobileOtpFromStore = useAppSelector(getOtp);
+  const emailOtpFromStore = useAppSelector(getEmailOtp);
+
+  const navigateToFunc = useNavigate();
+
+  const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
+  const [props, getCellOnLayoutHandler] = useClearByFocusCell({
+    value: otp,
+    setValue: () => {},
+  });
+
+  const numberRegexCheck = (otpCode: string) => {
+    const numbers = otpCode.match(/\d+/g);
+    const validCode = Array.isArray(numbers) ? numbers.join('') : '';
+    return validCode;
+  };
+
+  const resendOTPInput = () => {
+    setOtp('');
+    if (firstContactVerified) {
+      if (verifyFirstContactResponse?.data?.mfaAuthChannel === 'phone') {
+        resendOtp({
+          authChannel: 'mobile',
+          mobile: `091${verifyFirstContactResponse?.data?.mobile}`,
+        });
+      } else {
+        resendOtp({
+          authChannel: 'email',
+          email: verifyFirstContactResponse?.data?.email,
+        });
+      }
+    } else {
+      if (isMobile) {
+        resendOtp({ authChannel: 'mobile', mobile: `091${value}` });
+      } else {
+        resendOtp({ authChannel: 'email', email: value });
+      }
+    }
+  };
+
+  const onSubmit = () => {
+    if (!firstContactVerified) {
+      if (isMobile) {
+        verifyFirstContact({
+          authChannel: 'mobile',
+          mobile: `091${value}`,
+          otp: otp,
+          mfaStatus: mfaStatus,
+        });
+      } else {
+        verifyFirstContact({
+          authChannel: 'email',
+          email: value,
+          otp: otp,
+          mfaStatus: mfaStatus,
+        });
+      }
+    } else {
+      if (verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile') {
+        verifySecondContact({
+          authChannel: 'mobile',
+          mobile: `091${verifyFirstContactResponse?.data?.mobile}`,
+          otp: otp,
+          mfaStatus: mfaStatus,
+        });
+      } else {
+        verifySecondContact({
+          authChannel: 'email',
+          email: verifyFirstContactResponse?.data?.email,
+          otp: otp,
+          mfaStatus: mfaStatus,
+        });
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!firstContactVerified) {
+      setOtp(isMobile ? mobileOtpFromStore : emailOtpFromStore);
+    } else {
+      setOtp(
+        verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
+          ? mobileOtpFromStore
+          : emailOtpFromStore
+      );
+    }
+  }, [mobileOtpFromStore, emailOtpFromStore, firstContactVerified]);
+
+  useEffect(() => {
+    if ((isMobile && !customerMobile) || isFocused) {
+      setResendCodeEnabled(false);
+      setKey(key + 1);
+    }
+  }, [isMobile, customerMobile, isFocused]);
+
+  useEffect(() => {
+    const codearr = otp?.split('');
+    if (codearr.length === 4) {
+      setIsOTPInputEmpty(false);
+    } else {
+      setIsOTPInputEmpty(true);
+    }
+  }, [otp]);
+
+  useEffect(() => {
+    if (
+      verifyFirstContactResponse.isSuccess &&
+      verifyFirstContactResponse.data
+    ) {
+      const attemptsLeft = verifyFirstContactResponse.data.attemptsLeft;
+      const message = verifyFirstContactResponse.data.message;
+      const timeLeft = verifyFirstContactResponse.data.timeLeft;
+      const alertMessage = verifyFirstContactResponse.data.alertMessage;
+      const uom = verifyFirstContactResponse.data.uom ?? 'minutes';
+      if (message) {
+        setError(
+          `${message}\n${verifyFirstContactResponse.data.loginAttemptsLeftmessage}`
+        );
+        if (attemptsLeft === 0 && timeLeft) {
+          setOtp('');
+          setResendCodeEnabled(false);
+          setKey(key + 1);
+          setLocked(true);
+          setTimeLeft({ time: timeLeft, uom: uom });
+        }
+      } else if (alertMessage) {
+        setError(alertMessage);
+        setOtp('');
+      } else {
+        setLocked(false);
+        setError('');
+        setTimeLeft({ time: 0, uom: 'minutes' });
+        setResendCodeEnabled(false);
+        setFirstContactVerified(true);
+      }
+    } else if (
+      verifyFirstContactResponse.isError &&
+      verifyFirstContactResponse.error
+    ) {
+      // @ts-ignore
+      setError(verifyFirstContactResponse.error?.data?.message ?? '');
+    }
+  }, [verifyFirstContactResponse]);
+
+  useEffect(() => {
+    if (
+      verifySecondContactResponse.isSuccess &&
+      verifySecondContactResponse.data
+    ) {
+      const attemptsLeft = verifySecondContactResponse.data.attemptsLeft;
+      const message = verifySecondContactResponse.data.message;
+      const timeLeft = verifySecondContactResponse.data.timeLeft;
+      const alertMessage = verifySecondContactResponse.data.alertMessage;
+      const uom = verifySecondContactResponse.data.uom ?? 'minutes';
+      if (message) {
+        setError(
+          `${message}\n${verifySecondContactResponse.data.loginAttemptsLeftmessage}`
+        );
+        if (attemptsLeft === 0 && timeLeft) {
+          setOtp('');
+          setResendCodeEnabled(false);
+          setKey(key + 1);
+          setLocked(true);
+          setTimeLeft({ time: timeLeft, uom: uom });
+        }
+      } else if (alertMessage) {
+        setError(alertMessage);
+        setOtp('');
+      } else {
+        if (verifySecondContactResponse.data.role === 'support') {
+          dispatch(authenticate());
+          navigateFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+        } else if (verifySecondContactResponse.data.role === 'admin') {
+          dispatch(authenticate());
+          navigateFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
+        } else {
+          fetchWorkspaces();
+        }
+      }
+    } else if (
+      verifySecondContactResponse.isError &&
+      verifySecondContactResponse.error
+    ) {
+      // @ts-ignore
+      setError(verifySecondContactResponse.error?.data?.message ?? '');
+    }
+  }, [verifySecondContactResponse]);
+
+  useEffect(() => {
+    if (workspaces.isSuccess && workspaces.data) {
+      if (!_.isEmpty(workspaces.data)) {
+        dispatch(authenticate());
+      } else {
+        getTeamInvites()
+          .unwrap()
+          .then((response) => {
+            if (response && !_.isEmpty(response)) {
+              navigateToTeamInviteAccept &&
+                navigateToTeamInviteAccept(response?.[0]);
+            } else {
+              // navigateToGetStarted && navigateToGetStarted();
+              navigate();
+            }
+          })
+          .catch((e) => {
+            navigate();
+          });
+      }
+    }
+  }, [workspaces]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      if (fromURL) {
+        navigateToFunc(fromURL);
+      } else {
+        console.log('number: ', value);
+        if (value === '4242424242') {
+          console.log('run tour');
+          navigateToFunc(ALL_ROUTES.HOME_PAGE.path, {
+            state: { runTour: true },
+          });
+        } else {
+          navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
+        }
+      }
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (resendOtpValue) {
+      setOtp(resendOtpValue);
+    }
+  }, [resendOtpValue]);
+
+  useEffect(() => {
+    if (resendOTPResponse.isSuccess && resendOTPResponse.data) {
+      if (resendOTPResponse.data.sendOtp) {
+        setOtp(resendOTPResponse?.data?.otp.toString());
+        //@ts-ignore
+        setError(resendOTPResponse?.data?.message);
+      } else {
+        const resendAttemptsLeft = resendOTPResponse.data.resendAttemptsLeft;
+        const message = resendOTPResponse.data.message;
+        const timeLeft = resendOTPResponse.data.timeLeft;
+        const uom = resendOTPResponse.data.uom;
+        if (message) {
+          setError(message);
+          if (resendAttemptsLeft === 0 && timeLeft) {
+            setOtp('');
+            setResendCodeEnabled(false);
+            setKey(key + 1);
+            setLocked(true);
+            setTimeLeft({ time: timeLeft, uom: uom });
+          }
+        }
+      }
+    } else if (resendOTPResponse.isError) {
+      //@ts-ignore
+      setError(resendOTPResponse.error.data.message);
+    }
+  }, [resendOTPResponse]);
+
+  return (
+    <View style={styles.root}>
+      <View style={styles.container}>
+        <View style={styles.alignItemCenter}>
+          <img src={Z_SVGS.PharmarackVertical} alt="" />
+          <Text
+            style={[
+              styles.regular14,
+              styles.textCenter,
+              { flexWrap: 'wrap', paddingTop: hp(3) },
+            ]}
+          >
+            {Strings.MFA_IS_ENABLED}
+          </Text>
+        </View>
+
+        <View style={styles.codeFieldArea}>
+          {firstContactVerified ? (
+            <>
+              <VerifiedCodeField
+                codeFieldProps={props}
+                CELL_COUNT={CELL_COUNT}
+                contact={value}
+                getCellOnLayoutHandler={getCellOnLayoutHandler}
+                isMobile={isMobile}
+              />
+              <EditCodeField
+                key={567}
+                codeFieldProps={props}
+                isMobile={
+                  verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
+                }
+                ref={ref}
+                otp={otp}
+                setOtp={setOtp}
+                CELL_COUNT={CELL_COUNT}
+                numberRegexCheck={numberRegexCheck}
+                getCellOnLayoutHandler={getCellOnLayoutHandler}
+                contact={
+                  verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
+                    ? verifyFirstContactResponse?.data?.mobile
+                    : verifyFirstContactResponse?.data?.email || ''
+                }
+                error={error}
+                locked={locked}
+                timeLeft={timeLeft}
+                setError={setError}
+                setLocked={setLocked}
+                TIMEOUT={TIMEOUT}
+                setResendCodeEnabled={setResendCodeEnabled}
+                resendOTPInput={resendOTPInput}
+                loginAttemptsLeftmessage={
+                  verifySecondContactResponse?.data?.loginAttemptsLeftmessage ||
+                  ''
+                }
+                resendCodeEnabled={resendCodeEnabled}
+              />
+            </>
+          ) : (
+            <>
+              <EditCodeField
+                key={123}
+                codeFieldProps={props}
+                ref={ref}
+                isMobile={isMobile}
+                otp={otp}
+                setOtp={setOtp}
+                CELL_COUNT={CELL_COUNT}
+                numberRegexCheck={numberRegexCheck}
+                getCellOnLayoutHandler={getCellOnLayoutHandler}
+                contact={value}
+                error={error}
+                locked={locked}
+                timeLeft={timeLeft}
+                setError={setError}
+                setLocked={setLocked}
+                TIMEOUT={TIMEOUT}
+                setResendCodeEnabled={setResendCodeEnabled}
+                resendOTPInput={resendOTPInput}
+                loginAttemptsLeftmessage={
+                  verifyFirstContactResponse?.data?.loginAttemptsLeftmessage ||
+                  ''
+                }
+                resendCodeEnabled={resendCodeEnabled}
+              />
+            </>
+          )}
+        </View>
+      </View>
+
+      <Button
+        disabled={isOTPInputEmpty || locked}
+        variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
+        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        text={buttonText}
+        plainColor={colors.chineseWhite.primary}
+        outerStyle={styles.buttonContainer}
+        textStyle={[
+          styles.buttonText,
+          {
+            color:
+              !isOTPInputEmpty && !locked
+                ? colors.white.color
+                : colors.gray.primary,
+          },
+        ]}
+        onPress={onSubmit}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  root: {
+    paddingVertical: hp(4),
+    paddingHorizontal: wp(4),
+    backgroundColor: colors.white.color,
+    borderRadius: 22,
+  },
+  container: {
+    width: 400,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  textCenter: {
+    textAlign: 'center',
+  },
+  alignItemCenter: {
+    alignItems: 'center',
+  },
+  paddingVertical: {
+    paddingVertical: hp(2),
+  },
+  rowCenter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  regular16: {
+    fontSize: 16,
+    lineHeight: 20,
+    color: colors.eerieBlack.teritiary,
+    ...fontConfig.default.segoeRegular,
+  },
+  regular24: {
+    fontSize: 24,
+    lineHeight: 28,
+    ...fontConfig.default.segoeRegular,
+    color: colors.eerieBlack.teritiary,
+  },
+  regular14: {
+    ...fontConfig.default.segoeRegular,
+    fontSize: 14,
+    color: colors.eerieBlack.teritiary,
+    lineHeight: 20,
+  },
+  regular14Light: {
+    fontSize: 14,
+    lineHeight: 19,
+    ...fontConfig.default.segoeRegular,
+    color: colors.manatee.color,
+  },
+  buttonContainer: {
+    paddingTop: hp(2),
+  },
+  buttonText: {
+    ...fontConfig.default.segoeBold,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  codeFieldArea: {
+    minHeight: 320,
+    justifyContent: 'center',
+  },
+});

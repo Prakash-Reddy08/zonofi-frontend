@@ -23,7 +23,13 @@ import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
-  navigateToOtpScreen: (value: string, isMobile?: boolean) => void;
+  navigateToOtpScreen: (
+    value: string,
+    isMobile?: boolean,
+    mfaStatus?: boolean,
+    isPhoneAvailable?: boolean,
+    isEmailAvailable?: boolean
+  ) => void;
 }
 
 const MASK_PATTERN = '9999999999';
@@ -60,12 +66,28 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     if (!isOnline) {
       setError(Strings.CONNECTION_ERROR_OTP_FAILED);
     } else if (response.isSuccess && response.data) {
-      if (response.data.sendOtp) {
-        setError('');
-        navigateToOtpScreen(value, isMobile);
-      } else if (response.data?.message) {
-        setError(response.data.message);
-        setLocked(true);
+      if (response?.data?.mfaStatus) {
+        if (response?.data?.mobile?.sendOtp) {
+          setError('');
+          navigateToOtpScreen(
+            value,
+            isMobile,
+            response?.data?.mfaStatus,
+            response?.data?.channel?.isPhoneAvailable,
+            response?.data?.channel?.isEmailAvailable
+          );
+        } else if (response?.data?.mobile?.message) {
+          setError(response?.data?.mobile?.message);
+          setLocked(true);
+        }
+      } else {
+        if (response?.data?.mobile?.sendOtp) {
+          setError('');
+          navigateToOtpScreen(value, isMobile);
+        } else if (response?.data?.mobile?.message) {
+          setError(response?.data?.mobile?.message);
+          setLocked(true);
+        }
       }
     } else if (response.isError && response.error) {
       // @ts-ignore
@@ -116,8 +138,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             {locked ? (
               <OtpLockMessage
                 error={error}
-                timeLeft={response.data?.timeLeft}
-                uom={response.data?.uom}
+                timeLeft={response.data?.mobile?.timeLeft}
+                uom={response.data?.mobile?.uom}
                 setError={setError}
                 setLocked={setLocked}
               />

@@ -35,6 +35,7 @@ import {
   useVerifyOTPMutation,
   useLazyGetTeamInviteQuery,
   TeamInvite,
+  useResendOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -43,6 +44,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 export interface OtpFormProps {
   value: string;
   isMobile?: boolean;
+  fromURL: string;
+  mfaStatus: boolean;
+  isPhoneAvailable: boolean;
+  isEmailAvailable: boolean;
   navigate: () => void;
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
@@ -57,6 +62,10 @@ const CELL_COUNT = 4;
 export const OtpForm: React.FC<OtpFormProps> = ({
   value,
   isMobile = true,
+  fromURL,
+  mfaStatus,
+  isPhoneAvailable,
+  isEmailAvailable,
   navigate,
   navigateToLogin,
   navigateToAddMobile,
@@ -70,7 +79,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
-  const [sendOtp, sendOTPResponse] = useSendOTPMutation();
+  const [resendOtp, resendOTPResponse] = useResendOTPMutation();
   const otpFromStore = useAppSelector(getOtp);
   const [error, setError] = useState('');
   const [key, setKey] = useState(0);
@@ -82,7 +91,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
-  const location = useLocation();
 
   useEffect(() => {
     if ((isMobile && !customerMobile) || isFocused) {
@@ -160,46 +168,47 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const resendOTPInput = () => {
     isMobile
       ? customerMobile
-        ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
+        ? resendOtp({ authChannel: 'mobile', mobile: `091${value}` })
         : sendUserOtp({
             authChannel: 'mobile',
             mobile: `091${value}`,
             userId: userId,
           })
-      : sendOtp({ authChannel: 'email', email: value });
+      : resendOtp({ authChannel: 'email', email: value });
     setOtp('');
     setKey(key + 1);
   };
 
   useEffect(() => {
-    const handleOTPResponse = (response: any) => {
-      if (response.isSuccess && response.data) {
-        if (response.data.sendOtp) {
-          setError(response.data.message);
-        } else {
-          const resendAttemptsLeft = response.data.resendAttemptsLeft;
-          const message = response.data.message;
-          const timeLeft = response.data.timeLeft;
-          const uom = response.data.uom;
-          if (message) {
-            setError(message);
-            if (resendAttemptsLeft === 0 && timeLeft) {
-              setOtp('');
-              setResendCodeEnabled(false);
-              setKey(key + 1);
-              setLocked(true);
-              setTimeLeft({ time: timeLeft, uom: uom });
-            }
+    if (resendOTPResponse.isSuccess && resendOTPResponse.data) {
+      if (resendOTPResponse.data.sendOtp) {
+        setOtp(resendOTPResponse?.data?.otp.toString());
+        //@ts-ignore
+        setError(resendOTPResponse?.data?.message);
+      } else {
+        const resendAttemptsLeft = resendOTPResponse.data.resendAttemptsLeft;
+        const message = resendOTPResponse.data.message;
+        const timeLeft = resendOTPResponse.data.timeLeft;
+        const uom = resendOTPResponse.data.uom;
+        if (message) {
+          setError(message);
+          if (resendAttemptsLeft === 0 && timeLeft) {
+            setOtp('');
+            setResendCodeEnabled(false);
+            setKey(key + 1);
+            setLocked(true);
+            setTimeLeft({ time: timeLeft, uom: uom });
           }
         }
-      } else if (response.isError) {
-        setError(response.error.data.message);
       }
-    };
+    } else if (resendOTPResponse.isError) {
+      //@ts-ignore
+      setError(resendOTPResponse.error.data.message);
+    }
 
-    handleOTPResponse(sendOTPResponse);
-    handleOTPResponse(sendUserOTPResponse);
-  }, [sendOTPResponse, sendUserOTPResponse]);
+    // handleOTPResponse(resendOTPResponse);
+    // handleOTPResponse(sendUserOTPResponse);
+  }, [resendOTPResponse, sendUserOTPResponse]);
 
   useEffect(() => {
     if (workspaces.isSuccess && workspaces.data) {
@@ -229,8 +238,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     if (isAuthenticated) {
-      if (location?.state?.from) {
-        navigateToFunc(location?.state?.from);
+      if (fromURL) {
+        navigateToFunc(fromURL);
       } else {
         console.log('number: ', value);
         if (value === '4242424242') {
@@ -263,8 +272,14 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           authChannel: 'mobile',
           mobile: `091${value}`,
           otp: otp,
+          mfaStatus: mfaStatus,
         })
-      : verifyUser({ authChannel: 'email', email: value, otp: otp });
+      : verifyUser({
+          authChannel: 'email',
+          email: value,
+          otp: otp,
+          mfaStatus: mfaStatus,
+        });
   };
 
   const allowEmailLogin =
