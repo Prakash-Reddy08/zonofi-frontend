@@ -9,23 +9,23 @@ export const productMappingConfig: Record<ProductsMappingColumnKey, ColumnConfig
     sortField: 'sequence'
    },
   skuCode: {
-    name: 'SKU Code',
+    name: 'SKU',
     isHyperlink: true,
     field: 'NavigateLink'
   }, 
-  productTitle: {
-    name: 'Product Title',
-  },
+
   dtProductTitle: {
     name: 'DT Product Title',
   },
-  pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
-  currentStock: {
-    name: 'Current Stock',
-    alignment: 'flex-end',
-    sortField: 'currentStock' 
+  productTitle: {
+    name: 'Product Title',
   },
-
+  pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
+  // currentStock: {
+  //   name: 'Current Stock',
+  //   alignment: 'flex-end',
+  //   sortField: 'currentStock' 
+  // },
 orderedQty : {
     name : 'Ordered Qty',
     alignment: 'flex-end'
