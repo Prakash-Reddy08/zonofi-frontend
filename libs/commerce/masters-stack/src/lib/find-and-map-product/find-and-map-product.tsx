@@ -33,12 +33,12 @@ import './find-and-map-product.css';
 
 /* eslint-disable-next-line */
 export interface FindAndMapProductProps {
-  onSelect?: () => void;
   onCancel?: () => void;
-  mappingData?: MappingData;
+  mappingData: MappingData;
   onMappingSuccess?: (
     val: MappingResponseRecord,
-    product: ProductVariants
+    product: ProductVariants,
+    activeMappingRowData: MappingData
   ) => void;
   fromCart?: boolean;
   mappedResponse?: MappingData[];
@@ -47,7 +47,6 @@ export interface FindAndMapProductProps {
 }
 
 export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
-  onSelect,
   onCancel,
   mappingData,
   onMappingSuccess,
@@ -75,11 +74,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   const ref = useRef(undefined) as any;
   const [position, setPosition] = useState({ top: 0, left: 0, width: 0 });
 
-  const toggleSearch = (): void => {
-    open ? setOpen(false) : openSearch();
-  };
-
-  const openSearch = (): void => {
+  const openSearch = () => {
     if (ref && ref.current) {
       ref?.current?.measure(
         (
@@ -195,7 +190,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
             if (e.status === 'MAPPED') {
               setOpen(false);
               if (onMappingSuccess && selectedProduct) {
-                onMappingSuccess(e, selectedProduct);
+                onMappingSuccess(e, selectedProduct, mappingData);
               }
             } else {
               dispatch(
@@ -220,49 +215,48 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
           <LoadingSpinner size={'small'} />
         ) : (
           <>
-            <View>
-              <TouchableOpacity
-                onPress={() => {
-                  onSelect && onSelect();
-                  toggleSearch();
-                }}
-              >
-                <Text
-                  style={{
-                    color: colors.steelBlue.color,
-                    ...theme.fontConfig.medium,
-                    textAlign: 'right',
-                  }}
-                  nativeID={'find-product-text'}
-                >
-                  {isMapped ? 'Re-Map' : 'Find Product'}
-                </Text>
-              </TouchableOpacity>
-              {mappingData?.mappingErrorMessage &&
-              !_.isEmpty(mappingData?.mappingErrorMessage) && !isMapped ? (
-                <Text
-                  style={{
-                    color: theme.status.danger,
-                    fontSize: 10,
-                    ...theme.fontConfig.bold,
-                    textAlign: 'right',
-                  }}
-                  numberOfLines={2}
-                  nativeID={'find-product-error-text'}
-                >
-                  {mappingData?.mappingErrorMessage}
-                </Text>
-              ) : null}
-            </View>
-            <Icon
-              type="font-awesome5"
-              name="arrow-circle-right"
-              size={12}
-              style={{
-                marginLeft: 6,
+            <TouchableOpacity
+              onPress={() => {
+                openSearch();
               }}
-              color={colors.steelBlue.color}
-            />
+              style={styles.flexRow}
+            >
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  ...theme.fontConfig.medium,
+                  textAlign: 'right',
+                }}
+                nativeID={'find-product-text'}
+              >
+                {isMapped ? 'Re-Map' : 'Find Product'}
+              </Text>
+              <Icon
+                type="font-awesome5"
+                name="arrow-circle-right"
+                size={12}
+                style={{
+                  marginLeft: 6,
+                }}
+                color={colors.steelBlue.color}
+              />
+            </TouchableOpacity>
+            {mappingData?.mappingErrorMessage &&
+            !_.isEmpty(mappingData?.mappingErrorMessage) &&
+            !isMapped ? (
+              <Text
+                style={{
+                  color: theme.status.danger,
+                  fontSize: 10,
+                  ...theme.fontConfig.bold,
+                  textAlign: 'right',
+                }}
+                numberOfLines={2}
+                nativeID={'find-product-error-text'}
+              >
+                {mappingData?.mappingErrorMessage}
+              </Text>
+            ) : null}
           </>
         )}
       </View>
@@ -303,7 +297,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
               handleKeyEnter={(value) => onSubmitSearch(value)}
               onClickCancel={() => {
                 onCancel && onCancel();
-                toggleSearch();
+                setOpen(false);
               }}
               renderSearchCard={(item: Product, search) => {
                 let buttonText = 'Map Product';
@@ -322,7 +316,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                       marginLeft: 6,
                     }}
                     color={colors.steelBlue.color}
-                    nativeID='product-search-card-btn-icon'
+                    nativeID="product-search-card-btn-icon"
                   />
                 );
                 if (fromCart) {
@@ -343,7 +337,8 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                   mappedResponse?.forEach((mappedItem) => {
                     if (
                       item?.productVariants[0]?.sku ===
-                      mappedItem?.principalErpSku
+                        mappedItem?.principalErpSku &&
+                      mappedItem?.isMapped
                     ) {
                       buttonText = 'Already Mapped';
                       buttonOnClick = async () => {};
@@ -358,7 +353,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                           name="checkcircle"
                           size={14}
                           style={styles.mappedIcon}
-                          nativeID='product-search-card-btn-icon'
+                          nativeID="product-search-card-btn-icon"
                         />
                       );
                       return;
@@ -406,12 +401,8 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 5,
-    paddingVertical: 7,
-    alignItems: 'baseline',
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginLeft: 55
+    // alignItems: 'baseline',
+    // justifyContent: 'flex-end',
   },
   searchProductCard: {
     position: 'absolute',
@@ -433,6 +424,9 @@ const styles = StyleSheet.create({
   mappedIcon: {
     color: '#6BBE4D',
     marginLeft: 6,
+  },
+  flexRow: {
+    flexDirection: 'row',
   },
 });
 
