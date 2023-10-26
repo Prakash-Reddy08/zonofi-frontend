@@ -369,7 +369,7 @@ export const ReturnsScreen: React.FC = () => {
     pageSize,
     Object.keys(appliedFilters)?.length && appliedFilters,
     searchTerm,
-    selectedPrincipal,
+    selectedPrincipal.sellerId,
   ]);
 
   useEffect(() => {

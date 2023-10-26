@@ -405,7 +405,7 @@ export const LedgerScreen: React.FC = () => {
   }, [
     selectedCustomer,
     pageNo,
-    principalWorkspaceDetails,
+    principalWorkspaceDetails.sellerId,
     selectedFilter,
     pageSize,
     Object.keys(appliedFilters)?.length && appliedFilters,

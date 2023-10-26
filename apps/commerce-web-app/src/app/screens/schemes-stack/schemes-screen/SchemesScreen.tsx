@@ -216,7 +216,7 @@ export const SchemesScreen: React.FC = () => {
       }
     },
     [
-      pricipalWorkspaceDetails,
+      pricipalWorkspaceDetails.sellerId,
       pageNo,
       Object.keys(appliedFilters)?.length && appliedFilters,
       pageDetails,
