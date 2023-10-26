@@ -36,6 +36,7 @@ import {
   useLazyGetTeamInviteQuery,
   TeamInvite,
   useResendOTPMutation,
+  getEmailOtp,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -80,7 +81,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
-  const otpFromStore = useAppSelector(getOtp);
   const [error, setError] = useState('');
   const [key, setKey] = useState(0);
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
@@ -91,6 +91,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
+  const otpFromStore = useAppSelector(getOtp);
+  const emailOtpFromStore = useAppSelector(getEmailOtp);
 
   useEffect(() => {
     if ((isMobile && !customerMobile) || isFocused) {
@@ -100,10 +102,12 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [isMobile, customerMobile, isFocused]);
 
   useEffect(() => {
-    if (otpFromStore) {
+    if (otpFromStore !== '') {
       setOtp(otpFromStore);
+    } else if (emailOtpFromStore !== '') {
+      setOtp(emailOtpFromStore);
     }
-  }, [otpFromStore]);
+  }, [otpFromStore, emailOtpFromStore]);
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);

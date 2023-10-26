@@ -1,10 +1,16 @@
 import { LoginForm, OnboardingForm } from '@zonofi/seller-auth-stack';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
+  dispatch,
+  getEmailOtp,
   getIsAuthenticated,
   getIsInvite,
+  getOtp,
+  getToken,
+  logOut,
   useAppSelector,
+  useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ALL_ROUTES } from '@zonofi/shared';
@@ -14,6 +20,18 @@ export const LoginScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+
+  const mobileOtpFromStore = useAppSelector(getOtp);
+  const emailOtpFromStore = useAppSelector(getEmailOtp);
+
+  useEffect(() => {
+    if (
+      !isAuthenticated &&
+      (mobileOtpFromStore !== '' || emailOtpFromStore !== '')
+    ) {
+      dispatch(logOut());
+    }
+  }, []);
 
   const navigateToOtpScreen = (
     value: string,
@@ -43,7 +61,7 @@ export const LoginScreen: React.FC = () => {
       });
     }
   };
-  
+
   if (isAuthenticated) {
     return (
       <Navigate
