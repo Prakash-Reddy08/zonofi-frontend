@@ -453,6 +453,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [product?.quantity]);
 
   useEffect(() => {
+    if (product.quantity !== quantity)
+      setQuantity(product.quantity)
+  }, [product.quantity])
+
+  useEffect(() => {
     if (moqError) {
       setTimeout(() => setMoqError(false), 2300);
     }
