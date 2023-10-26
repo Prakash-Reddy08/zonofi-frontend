@@ -49,18 +49,18 @@ module.exports = new Promise((resolve) => {
           ['@babel/plugin-proposal-class-properties', { loose: true }],
           ['@babel/plugin-transform-react-jsx', { loose: true }],
           ['@babel/plugin-proposal-export-default-from', { loose: true }],
-          // ['transform-remove-console'],
+          ['transform-remove-console'],
         ];
 
-        // config.optimization.minimizer = [
-        //   new TerserPlugin({
-        //     terserOptions: {
-        //       compress: {
-        //         drop_console: true,
-        //       },
-        //     },
-        //   }),
-        // ];
+        config.optimization.minimizer = [
+          new TerserPlugin({
+            terserOptions: {
+              compress: {
+                drop_console: true,
+              },
+            },
+          }),
+        ];
 
         (config.experiments = { outputModule: true }),
           (config.externalsType = 'import'),

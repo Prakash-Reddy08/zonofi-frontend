@@ -28,8 +28,8 @@
         "development": {
           "extractLicenses": false,
           "optimization": {
-            "scripts": false,
-            "styles": false
+            "scripts": true,
+            "styles": true
           },
           "sourceMap": true,
           "vendorChunk": true,
@@ -43,8 +43,8 @@
             }
           ],
           "optimization": {
-            "scripts": false,
-            "styles": false
+            "scripts": true,
+            "styles": true
           },
           "outputHashing": "all",
           "sourceMap": false,
@@ -60,7 +60,8 @@
       "options": {
         "buildTarget": "commerce-web-app:build",
         "hmr": false,
-        "port": 4202
+        "host": "https://d1ocgw3prj5dp2.cloudfront.net",
+        "port": 443
       },
       "configurations": {
         "development": {
@@ -91,7 +92,8 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "port": 4202
+        "host": "https://d1ocgw3prj5dp2.cloudfront.net",
+        "port": 443
       },
       "configurations": {
         "development": {

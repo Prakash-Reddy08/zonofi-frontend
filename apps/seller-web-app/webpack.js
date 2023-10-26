@@ -41,6 +41,7 @@ module.exports = new Promise((resolve) => {
         ['@babel/plugin-proposal-class-properties', { loose: true }],
         ['@babel/plugin-transform-react-jsx', { loose: true }],
         ['@babel/plugin-proposal-export-default-from', { loose: true }],
+        ['transform-remove-console'],
       ];
 
       if (!isProduction || isProduction) {
@@ -73,23 +74,23 @@ module.exports = new Promise((resolve) => {
             exclude: /node_modules/,
           })
         );
-        // config.plugins.push(
-        //   new BundleAnalyzerPlugin({
-        //     analyzerMode: 'static', // Generates a static HTML file for the report
-        //     reportFilename: 'report.html', // Name of the report file
-        //     openAnalyzer: false, // Don't open the report automatically in the browser
-        //     // ... other options
-        //   })
-        // );
-        // config.optimization.minimizer = [
-        //   new TerserPlugin({
-        //     terserOptions: {
-        //       compress: {
-        //         drop_console: true,
-        //       },
-        //     },
-        //   }),
-        // ];
+        config.plugins.push(
+          new BundleAnalyzerPlugin({
+            analyzerMode: 'static', // Generates a static HTML file for the report
+            reportFilename: 'report.html', // Name of the report file
+            openAnalyzer: false, // Don't open the report automatically in the browser
+            // ... other options
+          })
+        );
+        config.optimization.minimizer = [
+          new TerserPlugin({
+            terserOptions: {
+              compress: {
+                drop_console: true,
+              },
+            },
+          }),
+        ];
 
         config.module.rules.push(
           {
