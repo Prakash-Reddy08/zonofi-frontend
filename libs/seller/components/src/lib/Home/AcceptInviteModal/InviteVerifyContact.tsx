@@ -86,6 +86,7 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
       authChannel: 'mobile',
       mobile: `${selectedInvite?.phone}`,
       otp: value,
+      mfaStatus: false
     });
   };
 

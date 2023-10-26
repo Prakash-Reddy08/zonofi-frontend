@@ -44,8 +44,8 @@
         "development": {
           "extractLicenses": false,
           "optimization": {
-            "scripts": false,
-            "styles": false
+            "scripts": true,
+            "styles": true
           },
           "sourceMap": true,
           "vendorChunk": true,
