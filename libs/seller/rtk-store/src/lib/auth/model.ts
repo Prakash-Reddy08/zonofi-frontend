@@ -123,6 +123,19 @@ export interface SendOTPResponse {
   channel: OTPResponseChannel;
   mobile: OTPResponseMobile;
   email: OTPResponseEmail;
+
+  resendOtpCount?: number;
+  lastResendAttempt?: string;
+  uom?: string;
+  sendOtp?: boolean;
+  communicationUp?: boolean;
+  message?: string;
+  timeLeft?: number;
+  status?: string;
+  attemptsLeft?: number;
+  resendAttemptsLeft?: number;
+  loginAttemptsLeftMessage?: string;
+  otp: number;
 }
 
 export interface OTPResponseChannel {

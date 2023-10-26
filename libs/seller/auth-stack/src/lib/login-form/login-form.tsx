@@ -81,12 +81,22 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           setLocked(true);
         }
       } else {
-        if (response?.data?.mobile?.sendOtp) {
-          setError('');
-          navigateToOtpScreen(value, isMobile);
-        } else if (response?.data?.mobile?.message) {
-          setError(response?.data?.mobile?.message);
-          setLocked(true);
+        if (response?.data?.mobile) {
+          if (response?.data?.mobile?.sendOtp) {
+            setError('');
+            navigateToOtpScreen(value, isMobile);
+          } else if (response?.data?.mobile?.message) {
+            setError(response?.data?.mobile?.message);
+            setLocked(true);
+          }
+        } else {
+          if (response?.data?.sendOtp) {
+            setError('');
+            navigateToOtpScreen(value, isMobile);
+          } else if (response?.data?.message) {
+            setError(response?.data?.message);
+            setLocked(true);
+          }
         }
       }
     } else if (response.isError && response.error) {

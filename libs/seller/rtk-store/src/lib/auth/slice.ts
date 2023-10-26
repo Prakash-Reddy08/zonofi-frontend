@@ -116,8 +116,12 @@ export const userSlice = createSlice({
       state.fcmToken = action.payload;
     },
     onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
-      state.otp = action?.payload?.mobile?.otp?.toString();
-      state.emailOtp = action?.payload?.email?.otp?.toString();
+      if (action?.payload?.mobile || action?.payload?.email) {
+        state.otp = action?.payload?.mobile?.otp?.toString();
+        state.emailOtp = action?.payload?.email?.otp?.toString();
+      } else {
+        state.otp = action?.payload?.otp?.toString();
+      }
     },
     onResendOTPSuccess(state, action: PayloadAction<ResendOTPResponse>) {
       state.resendOtp = action?.payload?.otp?.toString();

@@ -90,7 +90,7 @@ export const userApi = Api.injectEndpoints({
           .then((response) => {
             console.log('this is verify otp response', response);
             if (response?.data?.token) {
-              console.log('coming inside: ', response?.data?.token)
+              console.log('coming inside: ', response?.data?.token);
               if (response?.data?.role === 'support') {
                 dispatch(
                   userApi.endpoints.getMappedWorkspacesForSupportUser.initiate({
