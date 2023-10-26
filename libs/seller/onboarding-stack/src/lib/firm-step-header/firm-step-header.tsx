@@ -14,6 +14,7 @@ export interface FirmStepHeaderProps {
   firmDetailsEdit: boolean;
   onBack: () => void;
   onNext: () => void;
+  isHideMapLocationStep: boolean;
 }
 
 export const FirmStepHeader: React.FC<FirmStepHeaderProps> = ({
@@ -21,6 +22,7 @@ export const FirmStepHeader: React.FC<FirmStepHeaderProps> = ({
   firmDetailsEdit,
   onBack,
   onNext,
+  isHideMapLocationStep,
 }) => {
   const customStyles = {
     stepIndicatorSize: wp(22),
@@ -111,7 +113,7 @@ export const FirmStepHeader: React.FC<FirmStepHeaderProps> = ({
         )}
         <StepIndicator
           currentPosition={currentStep}
-          stepCount={3}
+          stepCount={isHideMapLocationStep ? 2 : 3}
           customStyles={customStyles}
           renderStepIndicator={({ position, stepStatus }) =>
             renderStepIndicator(position, stepStatus)
