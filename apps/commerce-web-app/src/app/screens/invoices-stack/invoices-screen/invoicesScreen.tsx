@@ -183,6 +183,7 @@ export const InvoicesScreen: React.FC = () => {
     sortBy,
     sortDirection,
     pageSize,
+    selectedPrincipal.sellerId,
     Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 

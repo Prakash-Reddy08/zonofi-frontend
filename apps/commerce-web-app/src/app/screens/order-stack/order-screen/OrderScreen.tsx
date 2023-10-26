@@ -260,7 +260,7 @@ export const OrderScreen: React.FC = () => {
     searchTerm,
     selectedTab,
     Object.keys(appliedFilters)?.length && appliedFilters,
-    selectedPrincipal,
+    selectedPrincipal.sellerId,
     ...tabDependencies[selectedTab],
   ]);
 
