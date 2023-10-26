@@ -291,18 +291,19 @@ export const ProductsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (selectedTab === 0) {
+    if (selectedTab === 0 && _.isEmpty(searchKey)) {
       getProducts();
     }
   }, [
-    selectedPrincipal,
+    selectedPrincipal.sellerId,
     pageNo,
-    appliedFilters,
+    Object.keys(appliedFilters)?.length && appliedFilters,
     pageSize,
     skuCode,
     sortBy,
     sortDirection,
     selectedTab,
+    searchKey,
   ]);
 
   useEffect(() => {
@@ -339,13 +340,7 @@ export const ProductsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (searchKey === '') {
-      getProducts();
-    }
-  }, [searchKey]);
-
-  useEffect(() => {
-    if (searchKey) {
+    if (selectedTab === 0 && searchKey) {
       setShowSearchCard(true);
       salesView
         ? searchKey

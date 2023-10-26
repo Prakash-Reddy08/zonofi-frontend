@@ -37,6 +37,6 @@ packSize: {
 status: {
     name: 'Status',
     field: 'component',
-    alignment: 'center'
+    alignment: 'flex-end',
 }
 };

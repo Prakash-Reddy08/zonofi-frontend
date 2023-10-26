@@ -446,13 +446,16 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 : CFAResponse?.data?.cfas?.find((x) => x.supplierName === v);
             const isValueIncludes = itemList.some((x) => x[key] === v);
             if (!isValueIncludes) {
-              setItemList([...itemList, { id: item?.id, [key]: v }]);
+              // setItemList([...itemList, { id: item?.id, [key]: v }]); // uncomment this line for multi cfa/division selection
+              setItemList([{ id: item?.id, [key]: v }]); // comment for multi selection
             }
-            setSelectedItems(
-              [...selectedItems, item.id].filter(
-                (each, index, array) => array.indexOf(each) === index
-              )
-            );
+            // uncomment the below code for multi cfa/division selection
+            // setSelectedItems(
+            //   [...selectedItems, item.id].filter(
+            //     (each, index, array) => array.indexOf(each) === index
+            //   )
+            // );
+            setSelectedItems([item.id])  // comment for multi selection
             const list = [...itemList, { id: item?.id, [key]: v }];
             setSearchInput('');
             setDropDown(true, list);

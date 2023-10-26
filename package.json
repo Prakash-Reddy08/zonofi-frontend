@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.44",
+  "version": "0.0.46",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
@@ -40,6 +40,7 @@
     "android:fc:prod-debug": "nx run-android field-collection-native-app --variant=productiondebug",
     "postinstall": "patch-package",
     "build-seller-web-app:qa": "npx env-cmd -f .env.seller.qa nx build seller-web-app",
+    "build-seller-web-app-pharma:dev": "npx env-cmd -f .env.seller.pharma.dev nx build seller-web-app",
     "build-seller-web-app-pharma:qa": "npx env-cmd -f .env.seller.pharma.qa nx build seller-web-app",
     "build-seller-web-app-pharma:uat": "npx env-cmd -f .env.seller.pharma.uat nx build seller-web-app",
     "build-commerce-web-app:qa": "npx env-cmd -f .env.seller.qa nx build commerce-web-app",

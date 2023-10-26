@@ -29,6 +29,7 @@ import {
 import { Modal } from 'react-bootstrap';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import _ from 'lodash';
+import './find-and-map-product.css';
 
 /* eslint-disable-next-line */
 export interface FindAndMapProductProps {
@@ -229,10 +230,10 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                 <Text
                   style={{
                     color: colors.steelBlue.color,
-                    fontSize: 14,
                     ...theme.fontConfig.medium,
                     textAlign: 'right',
                   }}
+                  nativeID={'find-product-text'}
                 >
                   {isMapped ? 'Re-Map' : 'Find Product'}
                 </Text>
@@ -247,6 +248,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                     textAlign: 'right',
                   }}
                   numberOfLines={2}
+                  nativeID={'find-product-error-text'}
                 >
                   {mappingData?.mappingErrorMessage}
                 </Text>
@@ -320,6 +322,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                       marginLeft: 6,
                     }}
                     color={colors.steelBlue.color}
+                    nativeID='product-search-card-btn-icon'
                   />
                 );
                 if (fromCart) {
@@ -355,6 +358,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                           name="checkcircle"
                           size={14}
                           style={styles.mappedIcon}
+                          nativeID='product-search-card-btn-icon'
                         />
                       );
                       return;
@@ -388,6 +392,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                     buttonLogo={buttonLogo}
                     isLoading={manualMappingResponse.isLoading}
                     selectedId={selectedId}
+                    buttonTextId={'product-search-card-btn-text'}
                   />
                 );
               }}
@@ -406,6 +411,7 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
     flexDirection: 'row',
     justifyContent: 'flex-end',
+    marginLeft: 55
   },
   searchProductCard: {
     position: 'absolute',
