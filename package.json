@@ -211,7 +211,7 @@
     "uuid": "^9.0.0",
     "victory": "^36.6.8",
     "victory-native": "^36.6.8",
-    "webpack-bundle-analyzer": "^4.9.1",
+    "webpack-obfuscator": "^3.5.1",
     "yarn": "^1.22.19"
   },
   "devDependencies": {
@@ -277,6 +277,7 @@
     "eslint-plugin-react": "7.31.10",
     "eslint-plugin-react-hooks": "4.6.0",
     "image-webpack-loader": "^8.1.0",
+    "javascript-obfuscator": "^4.1.0",
     "jest": "28.1.1",
     "jest-circus": "29.2.2",
     "jest-environment-jsdom": "28.1.1",
