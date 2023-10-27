@@ -164,6 +164,7 @@ interface selectDynamicDropDownProps {
   iconStyles?: StyleProp<ViewStyle>;
   isEditTM?: boolean | string;
   multiSelectStyle?: StyleProp<ViewStyle>;
+  dropDownShown?: boolean;
 }
 
 export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
@@ -186,7 +187,8 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
   iconStyles,
   multiOption,
   isEditTM,
-  multiSelectStyle
+  multiSelectStyle,
+  dropDownShown = true
 }) => {
   const theme2 = useTheme() as any;
   const { colors, fonts } = theme2;
@@ -197,8 +199,6 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
   const [isFieldActive, setIsFieldActive] = useState<boolean>(false);
   const [showDropdown, setShowDropdown] = useState(false)
  
-  
-
   const [options, setOptions] = useState<string[]>(optionList ? optionList : []);
   
   const handleFocus = () => {
@@ -350,7 +350,7 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
         position={['bottom left', 'bottom right', 'bottom center']}
         contentStyle={{ zIndex: 4250000 }}
       >
-        {showDropdown && !disabled && (
+        {showDropdown && !disabled && dropDownShown &&( 
           <ScrollView
             showsHorizontalScrollIndicator={true}
             keyboardShouldPersistTaps="always"
