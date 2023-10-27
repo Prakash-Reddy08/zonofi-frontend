@@ -49,7 +49,7 @@ export const ProductSearchCardGeneric: React.FC<
   buttonStyle,
   isLoading,
   selectedId,
-  buttonTextId
+  buttonTextId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -215,7 +215,9 @@ export const ProductSearchCardGeneric: React.FC<
         </Text>
       </View>
       {isLoading && selectedId === id ? (
-        <LoadingSpinner size={'small'} />
+        <View style={{ width: 100, alignItems: 'center' }}>
+          <LoadingSpinner size={'small'} />
+        </View>
       ) : (
         <TouchableOpacity
           onPress={() => buttonOnClick && buttonOnClick(id ?? 0)}

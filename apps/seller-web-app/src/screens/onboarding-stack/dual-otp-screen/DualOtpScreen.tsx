@@ -64,7 +64,6 @@ export const DualOtpScreen: React.FC = () => {
         navigateToLogin={navigateToLogin}
         navigateToAddMobile={navigateToAddMobile}
         navigateToTeamInviteAccept={navigateToTeamInviteAccept}
-        navigateFunc={navigate}
         navigateToGetStarted={navigateToGetStarted}
       />
     </PatternedBackdrop>
