@@ -74,7 +74,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     []
   );
   const [moqError, setMoqError] = useState(false);
-
   const [keyboardAddToCart, setKeyboardAddToCart] = useState(
     keyboardItemMetaData?.keyboardAddToCart
   );
@@ -139,7 +138,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     () =>
       Math.ceil(
         getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1) /
-        qtyMultiplier
+          qtyMultiplier
       ) * qtyMultiplier,
     [qtyMultiplier, selectedOrder]
   );
@@ -147,14 +146,15 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const baseUOM = useMemo(
     () =>
       !_.isUndefined(selectedOrder?.baseUom) &&
-        !_.isEmpty(selectedOrder?.baseUom)
+      !_.isEmpty(selectedOrder?.baseUom)
         ? selectedOrder?.baseUom
         : 'Qty',
     [selectedOrder]
   );
 
   const isLoading = useMemo(
-    () => response.isLoading || deleteResponse?.isLoading || response?.isLoading,
+    () =>
+      response.isLoading || deleteResponse?.isLoading || response?.isLoading,
     [response, deleteResponse, response]
   );
 
@@ -181,7 +181,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             ],
           },
         });
-
     },
     [
       isLoading,
@@ -349,7 +348,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       );
     }
     setOpenWarningModal(false);
-
   }, [response]);
 
   useEffect(() => {
@@ -431,9 +429,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [product?.quantity]);
 
   useEffect(() => {
-    if (product.quantity !== quantity)
-      setQuantity(product.quantity)
-  }, [product.quantity])
+    if (product.quantity !== quantity) setQuantity(product.quantity);
+  }, [product.quantity]);
 
   useEffect(() => {
     if (moqError) {
@@ -467,8 +464,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 color: keyboardItemMetaData?.keyboardIsActive
                   ? 'white'
                   : !_.isUndefined(isDisabled) && isDisabled
-                    ? '#808285'
-                    : theme?.table.underline,
+                  ? '#808285'
+                  : theme?.table.underline,
               },
             ]}
           >
@@ -480,8 +477,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 keyboardItemMetaData?.keyboardIsActive
                   ? 'white'
                   : !_.isUndefined(isDisabled) && isDisabled
-                    ? '#808285'
-                    : theme?.table.underline
+                  ? '#808285'
+                  : theme?.table.underline
               }
               size={12}
               style={styles.addToCartIcon}
@@ -523,24 +520,24 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 moqError
                   ? theme.status.danger
                   : isLoading
-                    ? colors.cadetGrey.color
-                    : theme?.table.underline
+                  ? colors.cadetGrey.color
+                  : theme?.table.underline
               }
               size={20}
               style={[
                 styles.incrementButtons,
                 moqError
                   ? {
-                    borderColor: theme.status.danger,
-                    borderWidth: 1,
-                    borderRadius: 6,
-                    backgroundColor: theme.status.background.danger,
-                  }
+                      borderColor: theme.status.danger,
+                      borderWidth: 1,
+                      borderRadius: 6,
+                      backgroundColor: theme.status.background.danger,
+                    }
                   : {
-                    backgroundColor: 'rgba(68, 129, 180, 0.05)',
-                    borderWidth: 1,
-                    borderColor: 'transparent',
-                  },
+                      backgroundColor: 'rgba(68, 129, 180, 0.05)',
+                      borderWidth: 1,
+                      borderColor: 'transparent',
+                    },
               ]}
             />
           </TouchableOpacity>
@@ -577,7 +574,21 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               color={
                 isLoading ? colors.cadetGrey.color : theme?.table.underline
               }
-              style={styles.incrementButtons}
+              style={[
+                styles.incrementButtons,
+                moqError
+                  ? {
+                      borderColor: theme.status.danger,
+                      borderWidth: 1,
+                      borderRadius: 6,
+                      backgroundColor: theme.status.background.danger,
+                    }
+                  : {
+                      backgroundColor: 'rgba(68, 129, 180, 0.05)',
+                      borderWidth: 1,
+                      borderColor: 'transparent',
+                    },
+              ]}
             />
           </TouchableOpacity>
         </View>

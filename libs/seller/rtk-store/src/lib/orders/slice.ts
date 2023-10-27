@@ -35,7 +35,7 @@ interface OrderData {
   };
   deletePOFileId: string | null;
   defaultSelectOrderItems: boolean;
-  cartSummary: cartSummary
+  cartSummary: cartSummary;
 }
 
 export const initialOrderState: OrderData = {
@@ -69,8 +69,8 @@ export const initialOrderState: OrderData = {
     totalTax: 0,
     totalItemsCount: 0,
     totalOrderValue: 0,
-    grossOrderNumber: 0
-  }
+    grossOrderNumber: 0,
+  },
 };
 
 export const ordersSlice = createSlice({
@@ -127,7 +127,9 @@ export const ordersSlice = createSlice({
         variantId: number[];
       }>
     ) {
-      const activeOrder: PoListOrderResponse = JSON.parse(JSON.stringify(state.activePOOrder));
+      const activeOrder: PoListOrderResponse = JSON.parse(
+        JSON.stringify(state.activePOOrder)
+      );
 
       if (action.payload && action.payload.response.orders && activeOrder) {
         action.payload.response.orders.forEach((order) => {
@@ -138,17 +140,21 @@ export const ordersSlice = createSlice({
             id: line.id?.toString(),
             orderLineId: line.id,
             proratedLinePrice: (line.proratedLinePrice * 100).toString(),
-            proratedLinePriceWithTax: (line.proratedLinePriceWithTax * 100).toString(),
+            proratedLinePriceWithTax: (
+              line.proratedLinePriceWithTax * 100
+            ).toString(),
             linePrice: (line.linePrice * 100).toString(),
             linePriceWithTax: (line.linePriceWithTax * 100).toString(),
             discountedLinePrice: (line.discountedLinePrice * 100).toString(),
             product: {
               sku: line.sku || line.description,
-              description: line.description,
+              description: line.description || line.skuName,
               name: line.skuName,
-              productVariantId: line.productVariantId
+              productVariantId: line.productVariantId,
             },
-            discountedLinePriceWithTax: (line.discountedLinePriceWithTax * 100).toString(),
+            discountedLinePriceWithTax: (
+              line.discountedLinePriceWithTax * 100
+            ).toString(),
             unitPrice: line.unitPrice,
             quantity: line.quantity,
             productVariantId: line.productVariantId,
@@ -158,25 +164,27 @@ export const ordersSlice = createSlice({
             CFA: order.CFA,
             headDivisionName: order.headDivisionName,
             orderId: order.id,
-            promotionId: 0,
+            promotionId: line?.adjustments?.[0]?.promotionId ?? 0,
             refOrderNumber: '',
             CFAId: order.fullFillmentLocationId,
             modeOfOrder: order?.importSource || 'manual',
             schemeType: '',
-            discountedUnitPrice: line?.adjustments?.length > 0 ? (line.adjustments?.reduce(
-              (count, adjustment) => count + adjustment.lineDiscount,
-              0
-            ) / line.quantity) : line.unitPrice
-
+            discountedUnitPrice:
+              line?.adjustments?.length > 0
+                ? line.adjustments?.reduce(
+                    (count, adjustment) => count + adjustment.lineDiscount,
+                    0
+                  ) / line.quantity
+                : line.unitPrice,
           }));
 
           if (matchingFileIndex > -1) {
             activeOrder.files[matchingFileIndex].lines = updatedLines;
-            activeOrder.files[matchingFileIndex].skuCount = updatedLines.length
+            activeOrder.files[matchingFileIndex].skuCount = updatedLines.length;
           } else {
             const newFile: PoFile = {
               id: order.pofileId,
-              number: "2",
+              number: '2',
               uploadedDate: new Date().toISOString(),
               skuCount: updatedLines?.length,
               totalItemsCount: 0,
@@ -190,8 +198,8 @@ export const ordersSlice = createSlice({
               total: '',
               totalWithTax: '',
               proratedPrice: '',
-              status: "",
-              proratedPriceWithTax: 0
+              status: '',
+              proratedPriceWithTax: 0,
             };
 
             activeOrder.files.push(newFile);
@@ -199,8 +207,7 @@ export const ordersSlice = createSlice({
         });
       }
       state.activePOOrder = activeOrder;
-    }
-
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -243,7 +250,6 @@ export const ordersSlice = createSlice({
   },
 });
 
-
 export const ordersReducer = ordersSlice.reducer;
 
 export const {
@@ -257,7 +263,7 @@ export const {
   updateDeletePOFileId,
   updateDefaultSelectOrderItems,
   updatePOFileLine,
-  updateCartSummary
+  updateCartSummary,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -297,6 +303,11 @@ export const getActiveOrderLines = createSelector(
 export const getActivePOOrderLines = createSelector(
   getOrdersSliceState,
   (state) => _.flatMap(state?.activePOOrder?.files, 'lines')
+);
+
+export const getActiveManualPOOrderLines = createSelector(
+  getActivePOOrderLines,
+  (lines) => lines.filter((line) => line.modeOfOrder === 'manual')
 );
 
 export const getCartSummary = createSelector(
