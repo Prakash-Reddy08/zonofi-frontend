@@ -1054,6 +1054,7 @@ export interface POLineData {
   discountedUnitPrice: number;
   taxCategory?: string;
   errorMessage?: string;
+  poFileId?: string;
 }
 
 export interface PoProduct {
@@ -1368,6 +1369,7 @@ export interface CartPOFileDisplayData {
   quantity: number;
   action: JSX.Element;
   discountedUnitPrice: string;
+  poFileId?: string;
 }
 
 export interface DownloadOrderInvoiceRequest {

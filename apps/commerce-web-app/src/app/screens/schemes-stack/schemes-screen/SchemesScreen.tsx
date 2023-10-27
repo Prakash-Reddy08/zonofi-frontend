@@ -27,8 +27,8 @@ import {
   getSearchKey,
   getSearchActive,
   useUpdateActiveOrderItemMutation,
-  getActivePOOrderLines,
   POLineData,
+  getActiveManualPOOrderLines,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, StyleSheet, Text } from 'react-native';
@@ -76,7 +76,7 @@ export const SchemesScreen: React.FC = () => {
     useGetAllSchemesMutation();
   const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
-  const orderLines = useAppSelector(getActivePOOrderLines);
+  const orderLines = useAppSelector(getActiveManualPOOrderLines);
 
   // Other Variables
   const currentTheme = useContext(ThemeContext);
@@ -326,11 +326,21 @@ export const SchemesScreen: React.FC = () => {
     if (response || searchEnterResponse) {
       setResponse(isSearchShow ? searchEnterResponse : response);
     }
-  }, [response, searchEnterResponse, isSearchShow]);
+    const tempSelectedIds = selectedIds.filter((promotionId) => {
+      const productInCart = orderLines.find(
+        (x: POLineData) => Number(x?.promotionId) === promotionId
+      )?.quantity;
+      return !productInCart;
+    });
+
+    const tempSelectedRows = selectedRows.filter((row) =>
+      tempSelectedIds.includes(row.id)
+    );
+    setSelectedIds(tempSelectedIds);
+    setSelectedRows(tempSelectedRows);
+  }, [response, searchEnterResponse, isSearchShow, orderLines]);
 
   const postAddToCartItems = () => {
-    console.log('selectedRows', selectedRows);
-
     const lines = selectedRows.map((item) => {
       const promotionType = item.promotionType;
       const isBuyXGetY =

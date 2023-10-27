@@ -313,7 +313,7 @@ export const OrdersCart: React.FC = () => {
                 id: line?.product?.productVariantId,
                 orderLineId: line.orderLineId,
                 poFileLineId: line.id,
-                poFileId: poFileId,
+                poFileId: line?.poFileId ?? poFileId,
                 minOrderQty: line?.product?.MOQ,
                 packSize: line?.product?.packSize,
               }}
