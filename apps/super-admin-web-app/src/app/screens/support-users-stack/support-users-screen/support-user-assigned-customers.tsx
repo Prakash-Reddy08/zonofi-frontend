@@ -511,11 +511,14 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                       {
                         color: '#1D1D22',
                         fontFamily: theme.fontConfig.bold.fontFamily,
-                        fontSize: 16,
+                        fontSize: Number(window.innerWidth) < 1300 ? 14 : 20,
                       },
                     ]}
                   >
-                    {titleTruncate(item?.firstName, 16) ?? 'NA'}
+                    {titleTruncate(
+                      'Murthi Traders GoneCrazy',
+                      Number(window.innerWidth) < 1300 ? 22 : 26
+                    ) ?? 'NA'}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -537,7 +540,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
         ),
         roleAndExpiryDate: (
           <View style={[styles.flexR]}>
-            <View>
+            <View style={[styles.flexRow]}>
               <View style={[styles.flexColumn, { marginLeft: 8 }]}>
                 <View style={styles.flexRow}>
                   <Text
@@ -546,7 +549,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                       {
                         color: '#1D1D22',
                         fontFamily: theme.fontConfig.bold.fontFamily,
-                        fontSize: 16,
+                        fontSize: Number(window.innerWidth) < 1300 ? 14 : 20,
                       },
                     ]}
                   >
@@ -570,15 +573,19 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                   </Text>
                 </View>
               </View>
+              <View style={{ paddingLeft: 45 }}>
+                {inviteId !== item?.id &&
+                  renderCustomPopup(item, item?.userType === 'CFA')}
+              </View>
             </View>
           </View>
         ),
-        actions: (
-          <View>
-            {inviteId !== item?.id &&
-              renderCustomPopup(item, item?.userType === 'CFA')}
-          </View>
-        ),
+        // actions: (
+        //   <View>
+        //     {inviteId !== item?.id &&
+        //       renderCustomPopup(item, item?.userType === 'CFA')}
+        //   </View>
+        // ),
       };
     });
   };
@@ -803,7 +810,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   );
 
   return (
-    <View style={{ flex: 1, margin: 20, marginTop: 0 }}>
+    <View style={{ flex: 1, padding: 12, paddingTop: 0 }}>
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(teamInvitesList ?? []) ?? []}
@@ -837,9 +844,10 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
             ? 'Suspend'
             : 'Re Active'
         }
-        width="28%"
-        height="502"
-        contentWidth="90%"
+        width="548px"
+        height="502px"
+        contentMarginTop="20px"
+        contentWidth="85%"
         gradient={true}
         buttonBackground="transparent linear-gradient(90deg, #4481B4 0%, #22415A 100%) 0% 0% no-repeat padding-box"
         onClose={() => setOpenWarningModal(false)}
@@ -909,7 +917,6 @@ const styles = StyleSheet.create({
   profileContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: 240,
   },
   flexR: {
     flexDirection: 'row',

@@ -205,7 +205,7 @@ export const SupportUserScreen: React.FC = () => {
         userId: '1884e05a-e9f0-48d1-9b22-5f0e6c0cb176',
         userRole: 'member',
         id: 'a12b5ffa-5f44-4dde-b6f9-a2a275cdc7b0',
-        inviteStatus: 'A',
+        inviteStatus: 'S',
         cityName: '',
         profilePic: null,
         address: '',
@@ -302,7 +302,7 @@ export const SupportUserScreen: React.FC = () => {
         userId: '683dfad7-8cbc-4a5d-a860-b56967a282945',
         userRole: 'admin',
         id: 'f6682235-625f-4a8a-84af-a47028f79860b',
-        inviteStatus: 'A',
+        inviteStatus: 'P',
         cityName: '',
         profilePic: null,
         address: '',
@@ -363,8 +363,10 @@ export const SupportUserScreen: React.FC = () => {
 
   const inviteId = useAppSelector(getUserData)?.inviteId;
 
-  const teamsList = isSearchEnter ? filteredTeamMember : supportList?.data;
-  // : teamMembersResponse?.data;
+  const teamsList = isSearchEnter
+    ? filteredTeamMember
+    : // : supportList?.data;
+      teamMembersResponse?.data;
 
   const columnConfig = useAppSelector(getConfigByTableKey('supportUser'));
 

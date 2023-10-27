@@ -40,6 +40,7 @@ enum InviteStatus {
   ACCEPT = 'A',
   PENDING = 'P',
   NOT_INVITED = 'N',
+  SUSPENDED = 'S',
 }
 enum ActionType {
   SUSPEND_ACCESS = 'Suspend Access',
@@ -167,10 +168,9 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
   columnConfig,
 }) => {
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
- 
+
   const [selectedTab, setSelectedTab] = useState(0);
   const userType = useGetLoggedInUserType();
   const [modal, setModal] = useState(false);
@@ -207,6 +207,10 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
             style={{ height: 12, width: 12 }}
           />
         );
+      case InviteStatus.SUSPENDED:
+        return (
+          <Icon name="pausecircle" type="antdesign" color="#C93532" size={12} />
+        );
       default:
         return null;
     }
@@ -216,6 +220,8 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
     switch (inviteStatus) {
       case InviteStatus.ACCEPT:
         return 'Accepted';
+      case InviteStatus.SUSPENDED:
+        return 'Suspended';
       case InviteStatus.NOT_INVITED:
         return 'Not Invited';
       case InviteStatus.PENDING:
@@ -265,254 +271,262 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
       color={theme.primary}
       position={['bottom left']}
       content={
-        <View>
-            In Progress...
+        <View
+          style={[
+            styles.modalContainer,
+            {
+              backgroundColor: theme?.menu?.background,
+              borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
+              height: 144,
+            },
+          ]}
+        >
+          <View
+            style={{
+              width: '100%',
+              height: 1,
+              backgroundColor: theme.filter.divider,
+            }}
+          />
+          <TouchableOpacity
+            style={[
+              styles.subContainer,
+              {
+                backgroundColor:
+                  actionType === ActionType.SUSPEND_ACCESS
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41A'
+                    : 'transparent',
+              },
+            ]}
+            onPress={() => {
+              // setSelectedMember(item);
+              // setActionType(ActionType.SUSPEND_ACCESS);
+              // setWarningMessage(
+              //   item?.isActive
+              //     ? `Are you sure, want to suspend ${item?.name}`
+              //     : `Are you sure, want to Re-Active ${item?.name}`
+              // );
+              // setOpenOptionsId('');
+              // setOpenWarningModal(true);
+            }}
+          >
+            <Text
+              style={{
+                color:
+                  actionType === ActionType.SUSPEND_ACCESS
+                    ? theme.enableEdit
+                      ? '#fff'
+                      : '#4481B4'
+                    : theme.enableEdit
+                    ? theme.input.label
+                    : '#1D1D22',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {'Resend Invite'}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.subContainer,
+              {
+                backgroundColor:
+                  actionType === ActionType.SUSPEND_ACCESS
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41A'
+                    : 'transparent',
+              },
+            ]}
+            onPress={() => {
+              // setSelectedMember(item);
+              // setActionType(ActionType.SUSPEND_ACCESS);
+              // setWarningMessage(
+              //   item?.isActive
+              //     ? `Are you sure, want to suspend ${item?.name}`
+              //     : `Are you sure, want to Re-Active ${item?.name}`
+              // );
+              // setOpenOptionsId('');
+              // setOpenWarningModal(true);
+            }}
+          >
+            <Text
+              style={{
+                color:
+                  actionType === ActionType.SUSPEND_ACCESS
+                    ? theme.enableEdit
+                      ? '#fff'
+                      : '#4481B4'
+                    : theme.enableEdit
+                    ? theme.input.label
+                    : '#1D1D22',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {item?.isActive === false ? 'Re-Active' : 'Suspend Access'}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.subContainer,
+              {
+                backgroundColor:
+                  actionType === ActionType.EDIT_DETAILS
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41A'
+                    : 'transparent',
+              },
+            ]}
+            onPress={() => {
+              // setActionType(ActionType.EDIT_DETAILS);
+              // setSelectedMember(item);
+              // setOpenOptionsId('');
+              // setModal(true);
+            }}
+          >
+            <Text
+              style={{
+                color:
+                  actionType === ActionType.EDIT_DETAILS
+                    ? theme.enableEdit
+                      ? '#fff'
+                      : '#4481B4'
+                    : theme.enableEdit
+                    ? theme.input.label
+                    : '#1D1D22',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              Edit Details
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.subContainer,
+              {
+                backgroundColor:
+                  actionType === ActionType.DELETE_USER
+                    ? theme.enableEdit
+                      ? theme.input.label
+                      : '#4481B41A'
+                    : 'transparent',
+              },
+            ]}
+            onPress={() => {
+              // setSelectedMember(item);
+              // setActionType(ActionType.DELETE_USER);
+              // setWarningMessage(`Are you sure, want to delete ${item?.name}`);
+              // setOpenOptionsId('');
+              // setOpenWarningModal(true);
+            }}
+          >
+            <Text
+              style={{
+                color:
+                  actionType === ActionType.DELETE_USER
+                    ? theme.enableEdit
+                      ? '#fff'
+                      : '#4481B4'
+                    : theme.enableEdit
+                    ? theme.input.label
+                    : '#1D1D22',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              Delete User
+            </Text>
+          </TouchableOpacity>
         </View>
-        // <View
-        //   style={[
-        //     styles.modalContainer,
-        //     {
-        //       backgroundColor: theme?.menu?.background,
-        //       borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-        //       height:
-        //         userType === 'distributor' || item?.userType === UserType.MEMBER
-        //           ? 114
-        //           : 144,
-        //     },
-        //   ]}
-        // >
-        //   {userType === 'distributor' ||
-        //   item?.userType === UserType.MEMBER ? null : (
-        //     <TouchableOpacity
-        //       onPress={() => {
-        //         setSelectedMember(
-        //           teamInvitesList?.filter(
-        //             (x: TeamMember) => x?.id === item?.id
-        //           )[0]
-        //         );
-        //         setSelectedTab(1);
-        //         setOpenOptionsId('');
-        //         setModal(true);
-        //       }}
-        //     >
-        //       <View style={[styles.subContainer, { paddingVertical: 8 }]}>
-        //         <Text
-        //           style={{
-        //             color: theme.enableEdit ? theme.input.label : '#1D1D22',
-        //             fontFamily: theme.fontConfig.regular.fontFamily,
-        //           }}
-        //         >
-        //           {isCFA ? 'Assign CFA' : 'Assign Divisions'}
-        //         </Text>
-        //       </View>
-        //     </TouchableOpacity>
-        //   )}
-
-        //   <View
-        //     style={{
-        //       width: '100%',
-        //       height: 1,
-        //       backgroundColor: theme.filter.divider,
-        //     }}
-        //   />
-        //   <TouchableOpacity
-        //     style={[
-        //       styles.subContainer,
-        //       {
-        //         backgroundColor:
-        //           actionType === ActionType.SUSPEND_ACCESS
-        //             ? theme.enableEdit
-        //               ? theme.input.label
-        //               : '#4481B41A'
-        //             : 'transparent',
-        //       },
-        //     ]}
-        //     onPress={() => {
-        //       setSelectedMember(item);
-        //       setActionType(ActionType.SUSPEND_ACCESS);
-        //       setWarningMessage(
-        //         item?.isActive
-        //           ? `Are you sure, want to suspend ${item?.name}`
-        //           : `Are you sure, want to Re-Active ${item?.name}`
-        //       );
-        //       setOpenOptionsId('');
-        //       setOpenWarningModal(true);
-        //     }}
-        //   >
-        //     <Text
-        //       style={{
-        //         color:
-        //           actionType === ActionType.SUSPEND_ACCESS
-        //             ? theme.enableEdit
-        //               ? '#fff'
-        //               : '#4481B4'
-        //             : theme.enableEdit
-        //             ? theme.input.label
-        //             : '#1D1D22',
-        //         fontFamily: theme.fontConfig.regular.fontFamily,
-        //       }}
-        //     >
-        //       {item?.isActive === false ? 'Re-Active' : 'Suspend Access'}
-        //     </Text>
-        //   </TouchableOpacity>
-        //   <TouchableOpacity
-        //     style={[
-        //       styles.subContainer,
-        //       {
-        //         backgroundColor:
-        //           actionType === ActionType.EDIT_DETAILS
-        //             ? theme.enableEdit
-        //               ? theme.input.label
-        //               : '#4481B41A'
-        //             : 'transparent',
-        //       },
-        //     ]}
-        //     onPress={() => {
-        //       setActionType(ActionType.EDIT_DETAILS);
-        //       setSelectedMember(item);
-        //       setOpenOptionsId('');
-        //       setModal(true);
-        //     }}
-        //   >
-        //     <Text
-        //       style={{
-        //         color:
-        //           actionType === ActionType.EDIT_DETAILS
-        //             ? theme.enableEdit
-        //               ? '#fff'
-        //               : '#4481B4'
-        //             : theme.enableEdit
-        //             ? theme.input.label
-        //             : '#1D1D22',
-        //         fontFamily: theme.fontConfig.regular.fontFamily,
-        //       }}
-        //     >
-        //       Edit Details
-        //     </Text>
-        //   </TouchableOpacity>
-        //   <TouchableOpacity
-        //     style={[
-        //       styles.subContainer,
-        //       {
-        //         backgroundColor:
-        //           actionType === ActionType.DELETE_USER
-        //             ? theme.enableEdit
-        //               ? theme.input.label
-        //               : '#4481B41A'
-        //             : 'transparent',
-        //       },
-        //     ]}
-        //     onPress={() => {
-        //       setSelectedMember(item);
-        //       setActionType(ActionType.DELETE_USER);
-        //       setWarningMessage(`Are you sure, want to delete ${item?.name}`);
-        //       setOpenOptionsId('');
-        //       setOpenWarningModal(true);
-        //     }}
-        //   >
-        //     <Text
-        //       style={{
-        //         color:
-        //           actionType === ActionType.DELETE_USER
-        //             ? theme.enableEdit
-        //               ? '#fff'
-        //               : '#4481B4'
-        //             : theme.enableEdit
-        //             ? theme.input.label
-        //             : '#1D1D22',
-        //         fontFamily: theme.fontConfig.regular.fontFamily,
-        //       }}
-        //     >
-        //       Delete User
-        //     </Text>
-        //   </TouchableOpacity>
-        // </View>
       }
     />
   );
 
-
   const getRowCellDataMap = (teamInvitesList: TeamMember[]) => {
     return teamInvitesList.map((item: TeamMember) => {
       return {
-       user:  <View style={styles.profileContainer}>
-       <Avatar
-         title={item?.firstName}
-         cfa={true}
-         profileUrl={item?.profilePic}
-         size={32}
-       />
-       <View style={[styles.flexColumn, { marginLeft: 4 }]}>
-         <View style={styles.flexRow}>
-           <TouchableOpacity
-             onPress={() => {
-               setSelectedMember(item);
-               setModal(true);
-             }}
-           >
-             <Text
-               style={[
-                 styles.title,
-                 {
-                   color: theme.table.underline,
-                   fontFamily: theme.fontConfig.regular.fontFamily,
-                   textDecorationLine: 'underline',
-                 },
-               ]}
-             >
-               {titleTruncate(item?.firstName, 16) ?? 'NA'}
-             </Text>
-           </TouchableOpacity>
-           <CustomPopUp
-             icon={renderStatus(item?.inviteStatus)}
-             position={['bottom left']}
-             event={'hover'}
-             content={
-               <View style={styles.statusContainer}>
-                 <Text
-                   style={[
-                     styles.statusText,
-                     { fontFamily: theme.fontConfig.regular.fontFamily },
-                   ]}
-                 >
-                   {renderMemberStatus(item?.inviteStatus)}
-                 </Text>
-               </View>
-             }
-           />
-         </View>
-         <View style={styles.flexRow}>
-           <Text
-             style={[
-               styles.text,
-               {
-                 color: theme.enableEdit ? theme.text.primary : '#808285',
-                 fontFamily: theme.fontConfig.regular.fontFamily,
-               },
-             ]}
-           >
-             {`${
-               item?.mobile
-                 ? `+${item?.mobile?.slice(1, 3)}${item?.mobile?.slice(
-                     3
-                   )} `
-                 : ''
-             }`}
-           </Text>
-         </View>
-       </View>
-     </View>,
-       email: item?.email ?? "-",
-       assignedCustomers: {
-        title: item?.assignedCustomers ? item?.assignedCustomers : "-",
-        isHyperLink: true,
-       },
-       actions: (
-        <View>
-        {inviteId !== item?.id &&
-        renderCustomPopup(item, item?.userType === 'CFA')}
-      </View>  
-       ),
+        user: (
+          <View style={styles.profileContainer}>
+            <Avatar
+              title={item?.firstName}
+              cfa={true}
+              profileUrl={item?.profilePic}
+              size={32}
+            />
+            <View style={[styles.flexColumn, { marginLeft: 4 }]}>
+              <View style={styles.flexRow}>
+                <TouchableOpacity
+                  onPress={() => {
+                    setSelectedMember(item);
+                    setModal(true);
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.title,
+                      {
+                        color: theme.table.underline,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        textDecorationLine: 'underline',
+                      },
+                    ]}
+                  >
+                    {titleTruncate(item?.firstName, 16) ?? 'NA'}
+                  </Text>
+                </TouchableOpacity>
+                <CustomPopUp
+                  icon={renderStatus(item?.inviteStatus)}
+                  position={['bottom left']}
+                  event={'hover'}
+                  content={
+                    <View style={styles.statusContainer}>
+                      <Text
+                        style={[
+                          styles.statusText,
+                          { fontFamily: theme.fontConfig.regular.fontFamily },
+                        ]}
+                      >
+                        {renderMemberStatus(item?.inviteStatus)}
+                      </Text>
+                    </View>
+                  }
+                />
+              </View>
+              <View style={styles.flexRow}>
+                <Text
+                  style={[
+                    styles.text,
+                    {
+                      color: theme.enableEdit ? theme.text.primary : '#808285',
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  {`${
+                    item?.mobile
+                      ? `+${item?.mobile?.slice(1, 3)}${item?.mobile?.slice(
+                          3
+                        )} `
+                      : ''
+                  }`}
+                </Text>
+              </View>
+            </View>
+          </View>
+        ),
+        email: item?.email ?? '-',
+        assignedCustomers: {
+          title: item?.assignedCustomers ? item?.assignedCustomers : '-',
+          isHyperLink: true,
+        },
+        actions: (
+          <View>
+            {inviteId !== item?.id &&
+              renderCustomPopup(item, item?.userType === 'CFA')}
+          </View>
+        ),
       };
     });
   };
@@ -527,14 +541,16 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
 
   return (
     <>
-    <AllInclusiveTable
+      <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(teamInvitesList ?? []) ?? []}
         isFixed={true}
-        TableStyles={{ border: '2px solid rgba(201, 204, 214, 0.5)',
-        borderRadius: '50%',}}
+        TableStyles={{
+          border: '2px solid rgba(201, 204, 214, 0.5)',
+          borderRadius: '50%',
+        }}
       />
-       <SupportUserDetailsDrawer
+      <SupportUserDetailsDrawer
         open={modal}
         setToast={setToast}
         setToastMessage={setToastMessage}
@@ -548,7 +564,7 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
         setSelectedTab={setSelectedTab}
         actionType={actionType}
       />
-  </>
+    </>
   );
 };
 

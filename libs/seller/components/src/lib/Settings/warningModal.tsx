@@ -18,7 +18,8 @@ export interface WarningModalProps {
   isLoading?: boolean;
   buttonText?: string;
   warningText?: string | undefined;
-  buttonBackground?: string
+  buttonBackground?: string;
+  contentMarginTop?: string;
 }
 
 export const WarningModal: React.FC<WarningModalProps> = ({
@@ -34,6 +35,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
   buttonText,
   warningText,
   buttonBackground,
+  contentMarginTop,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -50,7 +52,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
         borderRadius: 22,
       }}
       modalContent={
-        <View style={{padding: 20}} >
+        <View style={{ padding: 20, marginTop: contentMarginTop }}>
           <View style={{ alignItems: 'center', justifyContent: 'center' }}>
             <Image
               source={{ uri: SVGS.WarningSymbol }}
@@ -69,7 +71,6 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                   marginBottom: 12,
                 }}
               >
-
                 {warningText ? warningText : 'Warning'}
               </Text>
               <Text
@@ -115,9 +116,11 @@ export const WarningModal: React.FC<WarningModalProps> = ({
             />
             <Button
               variant={gradient ? 'gradient' : 'plain'}
-              text={buttonText ? buttonText : "Delete"}
+              text={buttonText ? buttonText : 'Delete'}
               outerStyle={{ width: '49%' }}
-              gradientColors={gradient ? Object.values(theme.gradientButton) : []}
+              gradientColors={
+                gradient ? Object.values(theme.gradientButton) : []
+              }
               style={{
                 borderRadius: 6,
                 alignItems: 'center',

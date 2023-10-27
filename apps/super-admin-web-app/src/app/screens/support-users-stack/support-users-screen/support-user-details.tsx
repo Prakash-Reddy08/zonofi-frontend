@@ -201,15 +201,15 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
   const hasTwoAlphabets = (inputString) => {
     let alphabetCount = 0;
     for (let i = 0; i < inputString?.length; i++) {
-        if (/[a-zA-Z]/.test(inputString[i])) {
-            alphabetCount++;
-            if (alphabetCount >= 2) {
-                return true;
-            }
+      if (/[a-zA-Z]/.test(inputString[i])) {
+        alphabetCount++;
+        if (alphabetCount >= 2) {
+          return true;
         }
+      }
     }
     return false;
-}
+  };
 
   const handleEmailValidation = () => {
     if (validateEmail(teamDetails.emailAdress)) {
@@ -415,7 +415,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
   return (
     <View style={styles.container}>
       <View style={{ width: '100%' }}>
-      <TouchableOpacity
+        <TouchableOpacity
           style={styles.imageStyle}
           // onPress={() => {
           //   isUserAllowedToUpdateTeamMember && pickImage();
@@ -454,8 +454,8 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               </Text>
             </View>
           )}
-          { isUserAllowedToUpdateTeamMember && (
-              <View
+          {isUserAllowedToUpdateTeamMember && (
+            <View
               style={[
                 styles.addImageStyle,
                 { borderColor: theme.enableEdit ? '#ededed' : '#fff' },
@@ -468,7 +468,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
         <Text
           style={{
             fontSize: 16,
-            marginBottom: 3,
+            marginBottom: 20,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
@@ -510,41 +510,56 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
         <View style={[styles.flexRow, { width: '100%' }]}>
           <View
             style={[
-              { flexDirection: 'column', width: '80%', marginRight: '1%', marginTop: 10 },
+              {
+                flexDirection: 'column',
+                width: '80%',
+                marginRight: '1%',
+                marginTop: 10,
+              },
             ]}
           >
             <View>
-            <Text
-              style={{
-                fontSize: 12,
-                color: '#808285',
-                width: 70,
-                backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                paddingHorizontal: 2,
-                marginBottom: -20,
-                marginLeft: 14,
-                zIndex: 42000,
-              }}
-            >
-              Invitation
-            </Text>
+              <Text
+                style={{
+                  fontSize: 12,
+                  color: '#808285',
+                  width: 70,
+                  backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  paddingHorizontal: 2,
+                  marginBottom: -20,
+                  marginLeft: 14,
+                  zIndex: 42000,
+                }}
+              >
+                Invitation
+              </Text>
             </View>
             <View>
-            <Text
-              style={[
-                     styles.statusText,
-                     { fontFamily: theme.fontConfig.regular.fontFamily, marginTop: 20, marginLeft: 16 },
-                   ]}
-                 >
-                   {renderMemberStatus(teamMember?.inviteStatus ? teamMember?.inviteStatus : 'A')}
-                   <Text style={{marginLeft: 4, marginTop: 4}}>
-                 {renderStatus(teamMember?.inviteStatus ? teamMember?.inviteStatus :  InviteStatus.ACCEPT)}
-                 </Text>
-                 </Text>
-                 </View>   
-        </View>
+              <Text
+                style={[
+                  styles.statusText,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    marginTop: 20,
+                    marginLeft: 16,
+                  },
+                ]}
+              >
+                {renderMemberStatus(
+                  teamMember?.inviteStatus ? teamMember?.inviteStatus : 'A'
+                )}
+                <Text style={{ marginLeft: 4, marginTop: 4 }}>
+                  {renderStatus(
+                    teamMember?.inviteStatus
+                      ? teamMember?.inviteStatus
+                      : InviteStatus.ACCEPT
+                  )}
+                </Text>
+              </Text>
+            </View>
           </View>
+        </View>
         <View
           style={{
             width: '100%',
@@ -557,7 +572,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
           style={{
             fontSize: 16,
             marginTop: 10,
-            marginBottom: 3,
+            marginBottom: 20,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
@@ -575,6 +590,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
                     ? theme.input.border
                     : 'transparent',
                   fontFamily: theme.fontConfig.regular.fontFamily,
+                  marginBottom: 20,
                 },
               ]}
               placeholderTextstyle={[
