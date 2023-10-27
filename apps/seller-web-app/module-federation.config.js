@@ -2,7 +2,7 @@ module.exports = {
   name: 'seller-web-app',
   remotes: [
     'commerce-web-app',
-    // 'communication-web-app',
+    'communication-web-app',
     // 'super-admin-web-app',
     'support-web-app',
   ],

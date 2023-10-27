@@ -5,9 +5,9 @@ const withModuleFederation = require('@nrwl/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
 const packageJson = require('../../package.json');
 const TerserPlugin = require('terser-webpack-plugin');
+const LodashModuleReplacementPlugin = require('lodash-webpack-plugin');
 // const BundleAnalyzerPlugin =
 //   require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
-const LodashModuleReplacementPlugin = require('lodash-webpack-plugin');
 
 // const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
 // const smp = new SpeedMeasurePlugin();
@@ -122,7 +122,7 @@ module.exports = new Promise((resolve) => {
 
       config.module.rules.push(
         {
-          test: /\.(png|jpe?g|gif|ttf|otf)$/i,
+          test: /\.(ttf|otf)$/i,
           loader: require.resolve('file-loader'),
           options: {
             esModule: false,

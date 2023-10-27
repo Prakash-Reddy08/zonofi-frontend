@@ -61,11 +61,11 @@ const AppNavigator: React.FC = () => {
       default: CommerceWebApp,
     }))
   );
-  // const CommunicationWebAppScreen = lazy(() =>
-  //   import('../../screens').then(({ CommunicationWebAppScreen }) => ({
-  //     default: CommunicationWebAppScreen,
-  //   }))
-  // );
+  const CommunicationWebAppScreen = lazy(() =>
+    import('../../screens').then(({ CommunicationWebAppScreen }) => ({
+      default: CommunicationWebAppScreen,
+    }))
+  );
   const LoginLayout = lazy(() =>
     import('../../screens').then(({ LoginLayout }) => ({
       default: LoginLayout,

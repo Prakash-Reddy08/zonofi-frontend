@@ -29,15 +29,7 @@ module.exports = new Promise((resolve) => {
         (config.output.environment = { module: true, dynamicImport: true });
       config.module.rules.push(
         {
-          test: /\.ttf$/,
-          loader: require.resolve('file-loader'),
-          options: {
-            esModule: false,
-            name: 'static/media/[path][name].[ext]',
-          },
-        },
-        {
-          test: /\.otf$/,
+          test: /\.(ttf|otf)$/i,
           loader: require.resolve('file-loader'),
           options: {
             esModule: false,

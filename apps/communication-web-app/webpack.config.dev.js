@@ -5,16 +5,14 @@ const federatedWebpack = withModuleFederation({
   exposes: {
     './Module': './src/remote-entry.ts',
   },
-  // additionalShared: {
-  //   // ...deps,
-  //   react: { singleton: true, eager: true },
-  // },
 });
 
 module.exports = new Promise((resolve) => {
   federatedWebpack.then((fn) => {
     resolve((config) => {
       // const config = getWebpackConfig(webpackConfig);
+
+      console.log('using dev webpack - communication');
 
       config.resolve.alias = {
         'react-native': 'react-native-web',
@@ -33,15 +31,7 @@ module.exports = new Promise((resolve) => {
         (config.output.environment = { module: true, dynamicImport: true });
       config.module.rules.push(
         {
-          test: /\.ttf$/,
-          loader: require.resolve('file-loader'),
-          options: {
-            esModule: false,
-            name: 'static/media/[path][name].[ext]',
-          },
-        },
-        {
-          test: /\.otf$/,
+          test: /\.(ttf|otf)$/i,
           loader: require.resolve('file-loader'),
           options: {
             esModule: false,
