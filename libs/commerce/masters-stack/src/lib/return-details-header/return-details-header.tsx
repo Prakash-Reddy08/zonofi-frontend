@@ -45,7 +45,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { downloadReturnOrder } from '../download-return-order/download-return-order';
 import { useNavigate } from 'react-router-dom';
-import { ProtectedTouchableOpacity } from '@zonofi/seller-components';
+import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface ReturnDetailsHeaderProps {

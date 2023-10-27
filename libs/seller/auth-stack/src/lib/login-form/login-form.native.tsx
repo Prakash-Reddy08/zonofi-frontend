@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { FloatingLabelInput } from '@zonofi/zono-money-design-system';
 import { Button, colors, fontConfig } from '@zonofi/seller-design-system';
 import {
   ErrorVariants,
@@ -13,6 +12,7 @@ import {
 import { Checkbox } from 'react-native-paper';
 import { useDispatch } from 'react-redux';
 import { showToast, useSendOTPMutation } from '@zonofi/seller-rtk-store';
+import { FloatingLabelInput } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
