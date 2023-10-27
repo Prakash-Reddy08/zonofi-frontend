@@ -14,6 +14,9 @@ import {
   POLineData,
   CartPOFileDisplayData,
   PoFile,
+  getActivePOOrder,
+  getCartSummary
+
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -37,10 +40,12 @@ export const OrdersCart: React.FC = () => {
   const { theme } = currentTheme;
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [fetch, response] = useLazyListCartQuery();
+  const [fetch, cartResponse] = useLazyListCartQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [fetchDeletePO, responseDeletePO] = useDeletePoFileMutation();
   const deletePOFileId = useAppSelector(getDeletePOFileId);
+  const activePOOrder = useAppSelector(getActivePOOrder);
+  const cartSummary = useAppSelector(getCartSummary)
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
@@ -58,15 +63,35 @@ export const OrdersCart: React.FC = () => {
   };
 
   useEffect(() => {
-    if (response?.data && response?.isSuccess) {
-      const filteredCartData = response.data?.files?.filter((file) =>
+    if (cartResponse?.data && cartResponse?.isSuccess) {
+      const filteredCartData = cartResponse.data?.files?.filter((file) =>
         !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(file.status)
           ? (file?.lines?.length || 0) > 0
           : true
       );
       setFilteredCartData(filteredCartData);
     }
-  }, [response]);
+  }, [cartResponse]);
+
+
+  useEffect(() => {
+    if (activePOOrder) {
+      const updatedCartData = [...filteredCartData];
+
+      activePOOrder.forEach((activeItem) => {
+        const index = updatedCartData.findIndex((file) => file.id === activeItem.id);
+
+        if (index > -1) {
+          updatedCartData[index] = activeItem;
+        } else {
+          updatedCartData.push(activeItem);
+        }
+      });
+
+      setFilteredCartData(updatedCartData);
+    }
+  }, [activePOOrder]);
+
 
   const createFetchBody = (customerId: string) => ({
     customerId,
@@ -81,6 +106,7 @@ export const OrdersCart: React.FC = () => {
         workspaceId: selectedPrincipal.sellerId,
         body: createFetchBody(customerId),
       });
+
     }
   };
 
@@ -163,8 +189,8 @@ export const OrdersCart: React.FC = () => {
   ) => {
     const discount = Number(line?.linePrice) - Number(line.discountedLinePrice);
     const POlines: POLineData[] =
-      response?.data?.files.find((obj) => obj.id === poFileId)?.lines || [];
-    const POFile = response?.data?.files.find((obj) => obj.id === poFileId);
+      cartResponse?.data?.files.find((obj) => obj.id === poFileId)?.lines || [];
+    const POFile = cartResponse?.data?.files.find((obj) => obj.id === poFileId);
     return {
       poFileLineId: line.id,
       importSource: line.modeOfOrder,
@@ -255,16 +281,15 @@ export const OrdersCart: React.FC = () => {
           : '-',
       tax: `${getFormattedAmount(
         (Number(line.linePriceWithTax) - Number(line.linePrice)) / 100
-      )} ${
-        line?.taxCategory?.includes('-')
-          ? `(${line.taxCategory.split('-')[1]}%)`
-          : ''
-      }`,
+      )} ${line?.taxCategory?.includes('-')
+        ? `(${line.taxCategory.split('-')[1]}%)`
+        : ''
+        }`,
       savings:
         Number(line?.linePrice) - Number(line.discountedLinePrice) > 0
           ? `${getFormattedAmount(
-              (Number(line?.linePrice) - Number(line.discountedLinePrice)) / 100
-            )}`
+            (Number(line?.linePrice) - Number(line.discountedLinePrice)) / 100
+          )}`
           : '-',
       total: line?.proratedLinePriceWithTax
         ? `${getFormattedAmount(Number(line?.proratedLinePriceWithTax) / 100)}`
@@ -297,59 +322,59 @@ export const OrdersCart: React.FC = () => {
               defaultMOQ={line?.product?.MOQ}
             />
           ) : POFile && POFile?.freshdeskTicketId ? (
-              POFile &&
+            POFile &&
               POFile?.freshdeskTicketId &&
               POFile.isMapped &&
               line.status === 'UNMAPPED' ? (
-                <FindAndMapProduct
-                  mappingData={{
-                    id: line.id,
-                    poFileId: poFileId,
-                    distributorErpSku: line.product.sku.toString(),
-                    distributorProductName: line.product.description,
-                    pts: Number(line.unitPrice),
-                    source: line.modeOfOrder,
-                    currentStock: line.quantity,
-                    mappingErrorMessage: line.errorMessage,
+              <FindAndMapProduct
+                mappingData={{
+                  id: line.id,
+                  poFileId: poFileId,
+                  distributorErpSku: line.product.sku.toString(),
+                  distributorProductName: line.product.description,
+                  pts: Number(line.unitPrice),
+                  source: line.modeOfOrder,
+                  currentStock: line.quantity,
+                  mappingErrorMessage: line.errorMessage,
+                }}
+                fromCart={true}
+                lines={POlines}
+              />
+            ) : (
+              <>
+                <Text
+                  style={{
+                    color: theme.status.success,
+                    fontFamily: theme.fontConfig.boldItalic.fontFamily,
+                    fontSize: 12,
                   }}
-                  fromCart={true}
-                  lines={POlines}
-                />
-              ) : (
-                <>
+                >
+                  Ticket Created
+                  <Icon
+                    type="antdesign"
+                    name="checkcircle"
+                    size={14}
+                    style={{
+                      color: '#6BBE4D',
+                      marginLeft: 6,
+                    }}
+                  />
+                </Text>
+                {!_.isEmpty(line?.errorMessage) && (
                   <Text
                     style={{
-                      color: theme.status.success,
-                      fontFamily: theme.fontConfig.boldItalic.fontFamily,
-                      fontSize: 12,
+                      color: theme.status.danger,
+                      fontSize: 10,
+                      ...theme.fontConfig.bold,
+                      textAlign: 'right',
                     }}
+                    numberOfLines={2}
                   >
-                    Ticket Created
-                    <Icon
-                      type="antdesign"
-                      name="checkcircle"
-                      size={14}
-                      style={{
-                        color: '#6BBE4D',
-                        marginLeft: 6,
-                      }}
-                    />
+                    {line?.errorMessage}
                   </Text>
-                  {!_.isEmpty(line?.errorMessage) && (
-                    <Text
-                      style={{
-                        color: theme.status.danger,
-                        fontSize: 10,
-                        ...theme.fontConfig.bold,
-                        textAlign: 'right',
-                      }}
-                      numberOfLines={2}
-                    >
-                      {line?.errorMessage}
-                    </Text>
-                  )}
-                </>
-              )
+                )}
+              </>
+            )
           ) : (
             <FindAndMapProduct
               mappingData={{
@@ -423,12 +448,12 @@ export const OrdersCart: React.FC = () => {
     <>
       <MiniCart
         cartData={filteredCartData}
-        cartsummary={response.data?.summary}
+        cartsummary={cartSummary}
         getGroupedLineData={getGroupedData}
       />
       <ExtendedOrdersCart
         cartData={filteredCartData}
-        cartsummary={response.data?.summary}
+        cartsummary={cartSummary}
         getGroupedLineData={getGroupedData}
       />
       <ProductDetailsDrawer

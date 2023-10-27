@@ -23,7 +23,13 @@ import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
-  navigateToOtpScreen: (value: string, isMobile?: boolean) => void;
+  navigateToOtpScreen: (
+    value: string,
+    isMobile?: boolean,
+    mfaStatus?: boolean,
+    isPhoneAvailable?: boolean,
+    isEmailAvailable?: boolean
+  ) => void;
 }
 
 const MASK_PATTERN = '9999999999';
@@ -41,6 +47,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [post, response] = useSendOTPMutation();
   const [locked, setLocked] = useState(false);
   const [disableBtn, setDisableBtn] = useState(false);
+  const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
+
   const onSubmit = () => {
     isMobile
       ? post({ authChannel: 'mobile', mobile: `091${value}` })
@@ -60,12 +68,89 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     if (!isOnline) {
       setError(Strings.CONNECTION_ERROR_OTP_FAILED);
     } else if (response.isSuccess && response.data) {
-      if (response.data.sendOtp) {
-        setError('');
-        navigateToOtpScreen(value, isMobile);
-      } else if (response.data?.message) {
-        setError(response.data.message);
-        setLocked(true);
+      if (response?.data?.mfaStatus) {
+        if (isMobile) {
+          if (response?.data?.mobile?.sendOtp) {
+            setError('');
+            navigateToOtpScreen(
+              value,
+              isMobile,
+              response?.data?.mfaStatus,
+              response?.data?.channel?.isPhoneAvailable,
+              response?.data?.channel?.isEmailAvailable
+            );
+          } else if (response?.data?.mobile?.message) {
+            setError(response?.data?.mobile?.message);
+            setLocked(true);
+            setTimeLeft({
+              time: response?.data?.mobile?.timeLeft,
+              uom: response?.data?.mobile?.uom,
+            });
+          }
+        } else {
+          if (response?.data?.email?.sendOtp) {
+            setError('');
+            navigateToOtpScreen(
+              value,
+              isMobile,
+              response?.data?.mfaStatus,
+              response?.data?.channel?.isPhoneAvailable,
+              response?.data?.channel?.isEmailAvailable
+            );
+          } else if (response?.data?.email?.message) {
+            setError(response?.data?.email?.message);
+            setLocked(true);
+            setTimeLeft({
+              time: response?.data?.email?.timeLeft,
+              uom: response?.data?.email?.uom,
+            });
+          }
+        }
+      } else {
+        if (
+          isMobile &&
+          !_.isUndefined(response?.data?.mobile) &&
+          Object.keys(response?.data?.mobile)
+        ) {
+          if (response?.data?.mobile?.sendOtp) {
+            setError('');
+            navigateToOtpScreen(value, isMobile);
+          } else if (response?.data?.mobile?.message) {
+            setError(response?.data?.mobile?.message);
+            setLocked(true);
+            setTimeLeft({
+              time: response?.data?.mobile?.timeLeft,
+              uom: response?.data?.mobile?.uom,
+            });
+          }
+        } else if (
+          !_.isUndefined(response?.data?.email) &&
+          Object.keys(response?.data?.email)
+        ) {
+          if (response?.data?.email?.sendOtp) {
+            setError('');
+            navigateToOtpScreen(value, isMobile);
+          } else if (response?.data?.email?.message) {
+            setError(response?.data?.email?.message);
+            setLocked(true);
+            setTimeLeft({
+              time: response?.data?.email?.timeLeft,
+              uom: response?.data?.email?.uom,
+            });
+          }
+        } else {
+          if (response?.data?.sendOtp) {
+            setError('');
+            navigateToOtpScreen(value, isMobile);
+          } else if (response?.data?.message) {
+            setError(response?.data?.message);
+            setLocked(true);
+            setTimeLeft({
+              time: response?.data?.timeLeft || 0,
+              uom: response?.data?.uom || '',
+            });
+          }
+        }
       }
     } else if (response.isError && response.error) {
       // @ts-ignore
@@ -116,8 +201,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             {locked ? (
               <OtpLockMessage
                 error={error}
-                timeLeft={response.data?.timeLeft}
-                uom={response.data?.uom}
+                timeLeft={timeLeft.time}
+                uom={timeLeft.uom}
                 setError={setError}
                 setLocked={setLocked}
               />

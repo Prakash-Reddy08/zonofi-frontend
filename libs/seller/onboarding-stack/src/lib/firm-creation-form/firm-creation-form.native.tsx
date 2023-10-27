@@ -9,7 +9,6 @@ import {
   Strings,
   valueRequired,
 } from '@zonofi/shared';
-import { ZonoLogo } from '@zonofi/zono-money-design-system';
 import _ from 'lodash';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -46,7 +45,7 @@ export const FirmCreationForm: React.FC<FirmCreationFormProps> = ({
         enableOnAndroid={true}
       >
         <View style={styles.center}>
-          <ZonoLogo align="latest" />
+          {/* <ZonoLogo align="latest" /> */}
         </View>
         <View>
           <Text style={styles.heading}>{Strings.NAME_YOUR_FIRM}</Text>

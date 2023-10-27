@@ -31,6 +31,7 @@ import {
   useAppSelector,
   useDeleteFromActiveOrderMutation,
   useUpdateActiveOrderItemMutation,
+  useUpdateActiveOrderItemToRemoveInFutureMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   heightPercentageToDP as hp,
@@ -62,6 +63,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   keyboardItemMetaData,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
+  const [postRemoveInfuture, responseRemoveInfuture] = useUpdateActiveOrderItemToRemoveInFutureMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActivePOOrderLines);
@@ -139,7 +141,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     () =>
       Math.ceil(
         getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1) /
-          qtyMultiplier
+        qtyMultiplier
       ) * qtyMultiplier,
     [qtyMultiplier, selectedOrder]
   );
@@ -147,44 +149,66 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const baseUOM = useMemo(
     () =>
       !_.isUndefined(selectedOrder?.baseUom) &&
-      !_.isEmpty(selectedOrder?.baseUom)
+        !_.isEmpty(selectedOrder?.baseUom)
         ? selectedOrder?.baseUom
         : 'Qty',
     [selectedOrder]
   );
 
   const isLoading = useMemo(
-    () => response.isLoading || deleteResponse?.isLoading,
-    [response, deleteResponse]
+    () => response.isLoading || deleteResponse?.isLoading || responseRemoveInfuture?.isLoading,
+    [response, deleteResponse, responseRemoveInfuture]
   );
 
   const sendPostRequest = useCallback(
     (quantity: number) => {
       setLoader(true);
-      !isLoading &&
-        post({
-          sellerWorkspaceId: selectedPrincipal?.sellerId,
-          body: {
-            customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+      if (!isLoading)
+        if (!fromCart)
+          post({
             sellerWorkspaceId: selectedPrincipal?.sellerId,
-            poFileId: selectedOrder.poFileId,
-            source: product.importSource,
-            lines: [
-              {
-                productVariantId: selectedOrder?.id,
-                quantity: quantity,
-                operator: quantity > product.quantity ? 'add' : 'minus',
-                ...(selectedOrder?.poFileLineId !== undefined && {
-                  poFileLineId: selectedOrder.poFileLineId,
-                }),
-              },
-            ],
-          },
-        });
+            body: {
+              customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+              sellerWorkspaceId: selectedPrincipal?.sellerId,
+              poFileId: selectedOrder.poFileId,
+              source: product.importSource,
+              lines: [
+                {
+                  productVariantId: selectedOrder?.id,
+                  quantity: quantity,
+                  operator: quantity > product.quantity ? 'add' : 'minus',
+                  ...(selectedOrder?.poFileLineId !== undefined && {
+                    poFileLineId: selectedOrder.poFileLineId,
+                  }),
+                },
+              ],
+            },
+          });
+        else
+          postRemoveInfuture({
+            sellerWorkspaceId: selectedPrincipal?.sellerId,
+            body: {
+              customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+              sellerWorkspaceId: selectedPrincipal?.sellerId,
+              poFileId: selectedOrder.poFileId,
+              source: product.importSource,
+              lines: [
+                {
+                  productVariantId: selectedOrder?.id,
+                  quantity: quantity,
+                  operator: quantity > product.quantity ? 'add' : 'minus',
+                  ...(selectedOrder?.poFileLineId !== undefined && {
+                    poFileLineId: selectedOrder.poFileLineId,
+                  }),
+                },
+              ],
+            },
+          });
     },
     [
       isLoading,
       post,
+      postRemoveInfuture,
       selectedPrincipal,
       selectedOrder,
       product,
@@ -351,6 +375,27 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [response]);
 
   useEffect(() => {
+    if (
+      responseRemoveInfuture?.isSuccess &&
+      responseRemoveInfuture?.data?.errors &&
+      !_.isEmpty(responseRemoveInfuture?.data?.errors)
+    ) {
+      dispatchToast(
+        `${responseRemoveInfuture?.data?.errors[0]?.msg}`,
+        'WARNING',
+        ErrorVariants.WARNING
+      );
+    } else if (responseRemoveInfuture?.isError) {
+      dispatchToast(
+        `${(responseRemoveInfuture?.error as any)?.data?.message}`,
+        'WARNING',
+        ErrorVariants.WARNING
+      );
+    }
+    setOpenWarningModal(false);
+  }, [responseRemoveInfuture]);
+
+  useEffect(() => {
     if (deleteResponse?.isSuccess && deleteResponse?.data) {
       if (!_.isEmpty(deleteResponse?.data?.error)) {
         dispatchToast(
@@ -439,8 +484,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 color: keyboardItemMetaData?.keyboardIsActive
                   ? 'white'
                   : !_.isUndefined(isDisabled) && isDisabled
-                  ? '#808285'
-                  : theme?.table.underline,
+                    ? '#808285'
+                    : theme?.table.underline,
               },
             ]}
           >
@@ -452,8 +497,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 keyboardItemMetaData?.keyboardIsActive
                   ? 'white'
                   : !_.isUndefined(isDisabled) && isDisabled
-                  ? '#808285'
-                  : theme?.table.underline
+                    ? '#808285'
+                    : theme?.table.underline
               }
               size={12}
               style={styles.addToCartIcon}
@@ -466,7 +511,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     <>
       <View style={styles.cartContainer}>
         <Text style={[theme.fontConfig.regular, styles.uomText]}>
-          {!response?.isLoading && baseUOM}
+          {(!response?.isLoading || !responseRemoveInfuture.isLoading) && baseUOM}
         </Text>
         {isLoading && !tabInput && (
           <ActivityIndicator
@@ -495,24 +540,24 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 moqError
                   ? theme.status.danger
                   : isLoading
-                  ? colors.cadetGrey.color
-                  : theme?.table.underline
+                    ? colors.cadetGrey.color
+                    : theme?.table.underline
               }
               size={20}
               style={[
                 styles.incrementButtons,
                 moqError
                   ? {
-                      borderColor: theme.status.danger,
-                      borderWidth: 1,
-                      borderRadius: 6,
-                      backgroundColor: theme.status.background.danger,
-                    }
+                    borderColor: theme.status.danger,
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    backgroundColor: theme.status.background.danger,
+                  }
                   : {
-                      backgroundColor: 'rgba(68, 129, 180, 0.05)',
-                      borderWidth: 1,
-                      borderColor: 'transparent',
-                    },
+                    backgroundColor: 'rgba(68, 129, 180, 0.05)',
+                    borderWidth: 1,
+                    borderColor: 'transparent',
+                  },
               ]}
             />
           </TouchableOpacity>

@@ -13,7 +13,6 @@ import {
 import Popup from 'reactjs-popup';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { CircleIcon , CheckCircleIcon} from '@zonofi/seller-components';
 import { isWeb } from '@zonofi/seller-utilities';
 import {
   DropDownOptions,
@@ -25,6 +24,8 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
+import CheckCircleIcon from '../assets/svgs/CheckCircleIcon';
+import CircleIcon from '../assets/svgs/CircleIcon';
 
 const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWeb() ? 12 : 16;

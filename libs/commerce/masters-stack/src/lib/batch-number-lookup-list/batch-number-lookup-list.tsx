@@ -186,7 +186,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   const getRowCellDataMap = (filteredData: ReturnOrderLine[]) => {
     return filteredData.map((item) => {
       let isMapped = false;
-      if (item?.productVariantId !== 0 && item?.batchNumber !== '') {
+      if (item?.batchId !== '' && item?.batchNumber !== '') {
         isMapped = true;
       }
       const itemBatchList: BatchFlatList[] = [];

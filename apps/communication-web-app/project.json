@@ -7,7 +7,6 @@
     "build": {
       "executor": "@nrwl/webpack:webpack",
       "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
       "options": {
         "compiler": "babel",
         "outputPath": "dist/apps/communication-web-app",
@@ -19,18 +18,9 @@
         "assets": [
           "apps/communication-web-app/src/favicon.ico",
           "apps/communication-web-app/src/assets"
-        ],
-        "styles": [],
-        "scripts": [],
-        "webpackConfig": "apps/communication-web-app/webpack.js"
+        ]
       },
       "configurations": {
-        "development": {
-          "extractLicenses": false,
-          "optimization": false,
-          "sourceMap": true,
-          "vendorChunk": true
-        },
         "production": {
           "fileReplacements": [
             {
@@ -43,7 +33,16 @@
           "sourceMap": false,
           "namedChunks": false,
           "extractLicenses": true,
-          "vendorChunk": false
+          "vendorChunk": false,
+          "webpackConfig": "apps/communication-web-app/webpack.config.prod.js"
+        },
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true,
+          "outputHashing": "none",
+          "webpackConfig": "apps/communication-web-app/webpack.config.dev.js"
         }
       }
     },
@@ -52,7 +51,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "communication-web-app:build",
-        "hmr": true,
+        "hmr": false,
         "host": "https://dl0q0x2ypdmdd.cloudfront.net",
         "port": 443
       },
@@ -82,7 +81,6 @@
     },
     "serve-static": {
       "executor": "@nrwl/web:file-server",
-      "defaultConfiguration": "development",
       "options": {
         "buildTarget": "communication-web-app:build",
         "host": "https://dl0q0x2ypdmdd.cloudfront.net",
