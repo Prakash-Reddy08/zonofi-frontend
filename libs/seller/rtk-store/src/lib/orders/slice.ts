@@ -130,7 +130,6 @@ export const ordersSlice = createSlice({
       const activeOrder: PoListOrderResponse = JSON.parse(
         JSON.stringify(state.activePOOrder)
       );
-      console.log('gettingUpdate');
       if (action.payload && action.payload.response.orders && activeOrder) {
         action.payload.response.orders.forEach((order) => {
           const matchingFileIndex = activeOrder.files.findIndex(
@@ -194,7 +193,6 @@ export const ordersSlice = createSlice({
                 ...updatedLines,
                 ...linesWithoutOrderLineId,
               ];
-
             } else {
               activeOrder.files[matchingFileIndex].lines = updatedLines;
             }
