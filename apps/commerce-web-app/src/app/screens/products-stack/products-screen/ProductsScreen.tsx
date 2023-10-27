@@ -403,7 +403,24 @@ export const ProductsScreen: React.FC = () => {
 
   useEffect(() => {
     setResponse(productsResponse);
-  }, [productsResponse]);
+
+    const tempSelectedIds = selectedIds.filter((productVariantId) => {
+      const productInCart = orderLines.find(
+        (x: POLineData) =>
+          x?.productVariantId === productVariantId ||
+          x.product?.productVariantId === productVariantId
+      )?.quantity;
+
+      return !productInCart;
+    });
+
+    const tempSelectedRows = selectedRows.filter((row) =>
+      tempSelectedIds.includes(row.id)
+    );
+
+    setSelectedIds(tempSelectedIds);
+    setSelectedRows(tempSelectedRows);
+  }, [productsResponse, orderLines]);
 
   useEffect(() => {
     selectedIds.length > 0 ? setToast(true) : setToast(false);

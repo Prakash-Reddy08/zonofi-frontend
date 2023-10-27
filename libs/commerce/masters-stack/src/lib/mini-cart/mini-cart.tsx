@@ -116,15 +116,11 @@ export const MiniCart: React.FC<MiniCartProps> = ({
 
   const { width, height } = Dimensions.get('window');
 
-  const manualOrders = useMemo(() => {
-    const manualData = JSON.parse(
-      JSON.stringify(
-        cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL)
-      )
-    );
-    manualData[0]?.lines?.reverse();
-    return manualData;
-  }, [cartData]);
+  const manualOrders = useMemo(
+    () =>
+      cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL),
+    [cartData]
+  );
 
   const uploadOrders = useMemo(() => {
     const uploadData = cartData.filter(
@@ -270,10 +266,10 @@ export const MiniCart: React.FC<MiniCartProps> = ({
               selectedTab === OrderImportSourceEnum.MANUAL
                 ? manualOrders
                 : selectedTab === OrderImportSourceEnum.UPLOAD
-                  ? uploadOrders
-                  : selectedTab === OrderImportSourceEnum.EMAIL
-                    ? emailOrders
-                    : dterpOrders
+                ? uploadOrders
+                : selectedTab === OrderImportSourceEnum.EMAIL
+                ? emailOrders
+                : dterpOrders
             }
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}

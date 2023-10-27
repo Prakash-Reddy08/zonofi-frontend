@@ -94,7 +94,7 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
         </View>
       </View>
       <View style={styles.addToCart}>
-        {data.action}
+        <View style={{ alignSelf: 'flex-end' }}>{data.action}</View>
         <Text
           style={{
             ...theme.fontConfig.regular,
