@@ -6,6 +6,8 @@ const moduleFederationConfig = require('./module-federation.config');
 const packageJson = require('../../package.json');
 const TerserPlugin = require('terser-webpack-plugin');
 const LodashModuleReplacementPlugin = require('lodash-webpack-plugin');
+const WebpackObfuscator = require('webpack-obfuscator');
+
 // const BundleAnalyzerPlugin =
 //   require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 
@@ -95,6 +97,15 @@ module.exports = new Promise((resolve) => {
         new webpack.IgnorePlugin({
           resourceRegExp: /^\.\/locale$/,
           contextRegExp: /moment$/,
+        })
+      );
+
+      config.plugins.push(
+        new WebpackObfuscator({
+          rotateStringArray: true,
+          stringArray: true,
+          // debugProtection: true,
+          disableConsoleOutput: true,
         })
       );
 

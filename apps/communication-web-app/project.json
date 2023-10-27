@@ -13,7 +13,6 @@
         "index": "apps/communication-web-app/src/index.html",
         "baseHref": "/",
         "main": "apps/communication-web-app/src/main.tsx",
-        "polyfills": "apps/communication-web-app/src/polyfills.ts",
         "tsConfig": "apps/communication-web-app/tsconfig.app.json",
         "assets": [
           "apps/communication-web-app/src/favicon.ico",
