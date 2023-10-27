@@ -1371,7 +1371,6 @@ export interface CartPOFileDisplayData {
   action: JSX.Element;
   discountedUnitPrice: string;
   poFileId?: string;
-  cfa?: string;
 }
 
 export interface DownloadOrderInvoiceRequest {
