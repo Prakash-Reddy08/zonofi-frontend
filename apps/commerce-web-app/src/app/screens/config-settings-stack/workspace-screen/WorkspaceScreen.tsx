@@ -103,16 +103,19 @@ export const WorkspaceScreen: React.FC = () => {
       activeSettings: `${activeSettings ?? 0} settings`,
       lastUpdated: '-',
     };
-    const configDetailsRes = getConigDetails({
-      workspaceId: workspaceId,
-      module: module as ConfigModule,
-      rollback: false,
-    });
-    configDetailsRes?.then((x) => {
-      if (x?.data) {
-        workspaceData.lastUpdated = getSelectedDay(x?.data.updatedDate);
-      }
-    });
+
+    if (activeSettings > 0) {
+      const configDetailsRes = getConigDetails({
+        workspaceId: workspaceId,
+        module: module as ConfigModule,
+        rollback: false,
+      });
+      configDetailsRes?.then((x) => {
+        if (x?.data) {
+          workspaceData.lastUpdated = getSelectedDay(x?.data.updatedDate);
+        }
+      });
+    }
     return workspaceData;
   };
 
