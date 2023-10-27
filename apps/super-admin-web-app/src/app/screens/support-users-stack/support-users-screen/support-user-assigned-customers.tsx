@@ -517,7 +517,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                   >
                     {titleTruncate(
                       'Murthi Traders GoneCrazy',
-                      Number(window.innerWidth) < 1300 ? 22 : 26
+                      Number(window.innerWidth) < 1300 ? 22 : 20
                     ) ?? 'NA'}
                   </Text>
                 </TouchableOpacity>
