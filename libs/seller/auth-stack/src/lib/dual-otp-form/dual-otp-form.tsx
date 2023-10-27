@@ -100,7 +100,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
     value: otp,
-    setValue: () => {},
+    setValue: setOtp,
   });
 
   const numberRegexCheck = (otpCode: string) => {
@@ -189,7 +189,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
 
   useEffect(() => {
     const codearr = otp?.split('');
-    if (codearr.length === 4) {
+    if (codearr?.length === 4) {
       setIsOTPInputEmpty(false);
     } else {
       setIsOTPInputEmpty(true);
