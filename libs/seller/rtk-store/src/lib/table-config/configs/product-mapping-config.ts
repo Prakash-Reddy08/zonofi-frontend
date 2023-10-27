@@ -33,7 +33,7 @@ export const productMappingConfig: Record<
     alignment: 'flex-end',
   },
   packSize: {
-    name: 'Pack Size',
+    name: 'MOQ',
     alignment: 'flex-end',
   },
   status: {
