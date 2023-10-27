@@ -14,7 +14,7 @@ import {
   useLazyGetCustomerSummaryQuery,
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, getFormattedAmount } from '@zonofi/shared';
+import { ThemeContext, getFormattedAmount, getCalculatedAmount } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
@@ -34,7 +34,6 @@ const defaultDateRange = {
   startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
   endDate: new Date(moment().format('YYYY-MM-DD')),
 };
-
 
 export const DistributorHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -119,8 +118,11 @@ export const DistributorHome: React.FC = () => {
           {
             key: '1',
             heading: 'Total Orders Amount',
-            value: getFormattedAmount(
-              Number(cumulativeOrdersResponse.data?.totalOrderedAmount ?? 0)
+            value: 
+              getCalculatedAmount(cumulativeOrdersResponse.data?.totalOrderedAmount)
+           ?? '0',
+            fullAmount: getFormattedAmount(
+              Number(cumulativeOrdersResponse.data?.totalOrderedAmount) ?? 0
             ),
           },
         ],
@@ -139,8 +141,11 @@ export const DistributorHome: React.FC = () => {
           {
             key: '1',
             heading: 'Total Returns Amount',
-            value: getFormattedAmount(
-              Number(cumulativeReturnsResponse.data?.totalReturnAmount ?? 0)
+            value:
+              getCalculatedAmount(cumulativeReturnsResponse?.data?.totalReturnAmount)
+            ?? '0',
+            fullAmount: getFormattedAmount(
+              Number(cumulativeReturnsResponse.data?.totalReturnAmount) ?? 0
             ),
           },
         ],

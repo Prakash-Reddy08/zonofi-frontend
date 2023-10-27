@@ -21,7 +21,7 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import _ from 'lodash';
+import _, { isFinite } from 'lodash';
 import {
   dispatch,
   getActivePOOrderLines,
@@ -31,6 +31,7 @@ import {
   useAppSelector,
   useDeleteFromActiveOrderMutation,
   useUpdateActiveOrderItemMutation,
+  useUpdateActiveOrderItemToRemoveInFutureMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   heightPercentageToDP as hp,
@@ -62,6 +63,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   keyboardItemMetaData,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
+  const [postRemoveInfuture, responseRemoveInfuture] = useUpdateActiveOrderItemToRemoveInFutureMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const orderLines = useAppSelector(getActivePOOrderLines);
@@ -130,9 +132,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   ) => {
     return _.isUndefined(value) || value === 0 ? defaultValue : value;
   };
-
   const qtyMultiplier = useMemo(
-    () => getDefaultValueIfNotExists(selectedOrder?.packSize, 1),
+    () => getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1),
     [selectedOrder]
   );
 
@@ -140,7 +141,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     () =>
       Math.ceil(
         getDefaultValueIfNotExists(selectedOrder?.minOrderQty, 1) /
-          qtyMultiplier
+        qtyMultiplier
       ) * qtyMultiplier,
     [qtyMultiplier, selectedOrder]
   );
@@ -148,43 +149,66 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const baseUOM = useMemo(
     () =>
       !_.isUndefined(selectedOrder?.baseUom) &&
-      !_.isEmpty(selectedOrder?.baseUom)
+        !_.isEmpty(selectedOrder?.baseUom)
         ? selectedOrder?.baseUom
         : 'Qty',
     [selectedOrder]
   );
 
   const isLoading = useMemo(
-    () => response.isLoading || deleteResponse?.isLoading,
-    [response, deleteResponse]
+    () => response.isLoading || deleteResponse?.isLoading || responseRemoveInfuture?.isLoading,
+    [response, deleteResponse, responseRemoveInfuture]
   );
 
   const sendPostRequest = useCallback(
     (quantity: number) => {
       setLoader(true);
-      !isLoading &&
-        post({
-          sellerWorkspaceId: selectedPrincipal?.sellerId,
-          body: {
-            customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+      if (!isLoading)
+        if (!fromCart)
+          post({
             sellerWorkspaceId: selectedPrincipal?.sellerId,
-            poFileId: selectedOrder.poFileId,
-            source: product.importSource,
-            lines: [
-              {
-                productVariantId: selectedOrder?.id,
-                quantity: quantity,
-                ...(selectedOrder?.poFileLineId !== undefined && {
-                  poFileLineId: selectedOrder.poFileLineId,
-                }),
-              },
-            ],
-          },
-        });
+            body: {
+              customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+              sellerWorkspaceId: selectedPrincipal?.sellerId,
+              poFileId: selectedOrder.poFileId,
+              source: product.importSource,
+              lines: [
+                {
+                  productVariantId: selectedOrder?.id,
+                  quantity: quantity,
+                  operator: quantity > product.quantity ? 'add' : 'minus',
+                  ...(selectedOrder?.poFileLineId !== undefined && {
+                    poFileLineId: selectedOrder.poFileLineId,
+                  }),
+                },
+              ],
+            },
+          });
+        else
+          postRemoveInfuture({
+            sellerWorkspaceId: selectedPrincipal?.sellerId,
+            body: {
+              customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+              sellerWorkspaceId: selectedPrincipal?.sellerId,
+              poFileId: selectedOrder.poFileId,
+              source: product.importSource,
+              lines: [
+                {
+                  productVariantId: selectedOrder?.id,
+                  quantity: quantity,
+                  operator: quantity > product.quantity ? 'add' : 'minus',
+                  ...(selectedOrder?.poFileLineId !== undefined && {
+                    poFileLineId: selectedOrder.poFileLineId,
+                  }),
+                },
+              ],
+            },
+          });
     },
     [
       isLoading,
       post,
+      postRemoveInfuture,
       selectedPrincipal,
       selectedOrder,
       product,
@@ -206,9 +230,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const updateQuantity = useCallback(
     (value: number) => {
-      const qty = Math.ceil(value / qtyMultiplier) * qtyMultiplier;
-      setQuantity(qty);
-      sendPostRequest(qty);
+      setQuantity(value);
+      if (value < qtyMultiplier) {
+        setMoqError(true);
+        setIsEdit(false);
+      } else if (value !== product.quantity) {
+        sendPostRequest(value);
+      }
     },
     [sendPostRequest, qtyMultiplier]
   );
@@ -217,11 +245,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     (action: Action) => {
       switch (action) {
         case Action.add:
-          setQuantity(Number(product.quantity) + qtyMultiplier);
-          return Number(product.quantity) + qtyMultiplier;
+          setQuantity(Number(product.quantity) + 1);
+          return Number(product.quantity) + 1;
         case Action.delete:
-          setQuantity(Number(product.quantity) - qtyMultiplier);
-          return Number(product.quantity) - qtyMultiplier;
+          setQuantity(Number(product.quantity) - 1);
+          return Number(product.quantity) - 1;
         case Action.remove:
           setQuantity(0);
           return 0;
@@ -343,7 +371,29 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       );
     }
     setOpenWarningModal(false);
+
   }, [response]);
+
+  useEffect(() => {
+    if (
+      responseRemoveInfuture?.isSuccess &&
+      responseRemoveInfuture?.data?.errors &&
+      !_.isEmpty(responseRemoveInfuture?.data?.errors)
+    ) {
+      dispatchToast(
+        `${responseRemoveInfuture?.data?.errors[0]?.msg}`,
+        'WARNING',
+        ErrorVariants.WARNING
+      );
+    } else if (responseRemoveInfuture?.isError) {
+      dispatchToast(
+        `${(responseRemoveInfuture?.error as any)?.data?.message}`,
+        'WARNING',
+        ErrorVariants.WARNING
+      );
+    }
+    setOpenWarningModal(false);
+  }, [responseRemoveInfuture]);
 
   useEffect(() => {
     if (deleteResponse?.isSuccess && deleteResponse?.data) {
@@ -434,8 +484,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 color: keyboardItemMetaData?.keyboardIsActive
                   ? 'white'
                   : !_.isUndefined(isDisabled) && isDisabled
-                  ? '#808285'
-                  : theme?.table.underline,
+                    ? '#808285'
+                    : theme?.table.underline,
               },
             ]}
           >
@@ -447,8 +497,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 keyboardItemMetaData?.keyboardIsActive
                   ? 'white'
                   : !_.isUndefined(isDisabled) && isDisabled
-                  ? '#808285'
-                  : theme?.table.underline
+                    ? '#808285'
+                    : theme?.table.underline
               }
               size={12}
               style={styles.addToCartIcon}
@@ -461,7 +511,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     <>
       <View style={styles.cartContainer}>
         <Text style={[theme.fontConfig.regular, styles.uomText]}>
-          {!response?.isLoading && baseUOM}
+          {(!response?.isLoading || !responseRemoveInfuture.isLoading) && baseUOM}
         </Text>
         {isLoading && !tabInput && (
           <ActivityIndicator
@@ -490,24 +540,24 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 moqError
                   ? theme.status.danger
                   : isLoading
-                  ? colors.cadetGrey.color
-                  : theme?.table.underline
+                    ? colors.cadetGrey.color
+                    : theme?.table.underline
               }
               size={20}
               style={[
                 styles.incrementButtons,
                 moqError
                   ? {
-                      borderColor: theme.status.danger,
-                      borderWidth: 1,
-                      borderRadius: 6,
-                      backgroundColor: theme.status.background.danger,
-                    }
+                    borderColor: theme.status.danger,
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    backgroundColor: theme.status.background.danger,
+                  }
                   : {
-                      backgroundColor: 'rgba(68, 129, 180, 0.05)',
-                      borderWidth: 1,
-                      borderColor: 'transparent',
-                    },
+                    backgroundColor: 'rgba(68, 129, 180, 0.05)',
+                    borderWidth: 1,
+                    borderColor: 'transparent',
+                  },
               ]}
             />
           </TouchableOpacity>
@@ -515,7 +565,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             ref={inputRef}
             onChangeText={(value) => {
               setIsEdit(true);
-              setQuantity(Number(value));
+              if (isFinite(Number(value)) && Number(value) >= 0) {
+                setQuantity(Number(value));
+              }
             }}
             editable={!isLoading}
             onKeyPress={handleKeyPress}

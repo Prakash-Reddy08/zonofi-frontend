@@ -4,6 +4,10 @@ export const trackPODetailsConfig: Record<
   TrackPODetailsColumnKey,
   ColumnConfig
 > = {
+  sequence: {
+    name: 'Sequence',
+    sortField: 'sequence'
+   },
   skuCode: {
     name: 'SKU Code',
     field: 'textWithImage',

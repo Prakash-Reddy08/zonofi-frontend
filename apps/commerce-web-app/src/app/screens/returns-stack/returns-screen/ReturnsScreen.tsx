@@ -107,6 +107,17 @@ export const ReturnsScreen: React.FC = () => {
     getConfigByTableKey('returnsDraft')
   );
 
+  const selectedDateFilters = appliedFilters?.calendarInputItem
+    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+    : [];
+
+  const startDate = moment(
+    new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')).toString()
+  ).format('YYYY-MM-DD');
+  const endDate = moment(
+    new Date(moment().format('YYYY-MM-DD')).toString()
+  ).format('YYYY-MM-DD');
+
   // console.log(returnsAllColumnConfig, returnsDraftConfig, 'testtahbdbad');
   // let columnsConfig;
   // if (selectedTab === 1) {
@@ -222,22 +233,22 @@ export const ReturnsScreen: React.FC = () => {
   const cards = [
     {
       heading: 'Total Submitted',
-      value: getFormattedAmount(response?.data?.totalSubmitted || 0),
+      value: response?.data?.totalSubmitted || 0,
       color: theme.text.primary,
     },
     {
       heading: 'Pending To Approve',
-      value: getFormattedAmount(response?.data?.pendingForApproval || 0),
+      value: response?.data?.pendingForApproval || 0,
       color: '#F39C26',
     },
     {
       heading: 'Pending To Receive',
-      value: getFormattedAmount(response?.data?.pendingToRecieve || 0),
+      value: response?.data?.pendingToRecieve || 0,
       color: '#4481B4',
     },
     {
       heading: 'Credit Received',
-      value: getFormattedAmount(response?.data?.creditRecieved || 0),
+      value: response?.data?.creditRecieved || 0,
       color: '#4F9E52',
     },
   ];
@@ -331,12 +342,14 @@ export const ReturnsScreen: React.FC = () => {
         customerId: selectedPrincipal.inviteId,
         userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
         filters: filters,
-        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
+        startDate: !_.isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange?.startDate?.toString()).format(
+              'YYYY-MM-DD'
+            )
+          : startDate,
+        endDate: !_.isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+          : endDate,
       };
       if (searchTerm.length === 0 || searchTerm.length > 2) {
         fetch({
@@ -354,16 +367,12 @@ export const ReturnsScreen: React.FC = () => {
     selectedTab,
     pageNo,
     pageSize,
-    appliedFilters,
+    Object.keys(appliedFilters)?.length && appliedFilters,
     searchTerm,
-    selectedPrincipal,
-    dateSelectionRange,
+    selectedPrincipal.sellerId,
   ]);
 
   useEffect(() => {
-    const selectedDateFilters = appliedFilters?.calendarInputItem
-      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
-      : [];
     if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
         startDate: new Date(

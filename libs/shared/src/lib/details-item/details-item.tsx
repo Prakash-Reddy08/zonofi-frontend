@@ -1,9 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native';
-import React, { useContext } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import _ from 'lodash';
 import { Font } from '../types';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { Divider } from 'react-native-paper';
+import Popup from 'reactjs-popup';
+import Icon from 'react-native-easy-icon';
+import { colors } from '../colors/colors';
+import { TogglePopUp } from '../toggle-pop-up/toggle-pop-up';
 
 /* eslint-disable-next-line */
 export interface DetailsItemProps {
@@ -20,6 +24,7 @@ export interface DetailsItemProps {
   underline?: boolean;
   horizontalLine?: boolean;
   valueTextId?: string;
+  fullAmount?: string;
 }
 
 export const DetailsItem: React.FC<DetailsItemProps> = ({
@@ -36,9 +41,12 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   underline = false,
   horizontalLine = false,
   valueTextId,
+  fullAmount,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const popupRef = useRef() as any;
+  const [modal, setModal] = useState(false);
   return (
     <>
       <View
@@ -64,19 +72,22 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
           {heading}
         </Text>
         {!_.isNull(value) || !_.isUndefined(value) ? (
-          <Text
-            style={[
-              valueFont ?? theme.fontConfig.regular,
-              {
-                color: textColor ?? theme.text.primary,
-                fontSize: valueFontSize ?? 16,
-                textDecorationLine: underline ? 'underline' : 'none',
-              },
-            ]}
-            nativeID={valueTextId}
-          >
-            {value}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={[
+                valueFont ?? theme.fontConfig.regular,
+                {
+                  color: textColor ?? theme.text.primary,
+                  fontSize: valueFontSize ?? 16,
+                  textDecorationLine: underline ? 'underline' : 'none',
+                },
+              ]}
+              nativeID={valueTextId}
+            >
+              {value}
+            </Text>
+            <TogglePopUp heading={heading} value={fullAmount} />
+          </View>
         ) : null}
         {list && <View>{list}</View>}
       </View>

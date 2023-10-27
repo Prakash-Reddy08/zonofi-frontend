@@ -22,14 +22,12 @@ import {
 import {
   closeCartModal,
   dispatch,
-  getOrder,
   getCartModalState,
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  useLazyGetActiveOrderQuery,
-  useUpdateOrderMutation,
   getActiveOrder,
   useSumbitCartOrderMutation,
+  getCartSummary,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
@@ -40,10 +38,12 @@ enum OperationType {
 }
 
 /* eslint-disable-next-line */
-export interface OrderCartModalProps {}
+export interface OrderCartModalProps { }
 
 export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const activeOrder = useAppSelector(getActiveOrder);
+  const cartSummary = useAppSelector(getCartSummary);
+
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [paymentSummaryModalVisible, setPaymentSummaryModalVisible] =
     useState(false);
@@ -52,23 +52,19 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   React.useEffect(() => {
-    // if (selectedPrincipal?.sellerId && selectedPrincipal?.inviteId)
-    //   fetchActiveOrder({
-    //     sellerWorkspaceId: selectedPrincipal?.sellerId,
-    //     customerInviteId: selectedPrincipal?.inviteId,
-    //   });
-  }, [selectedPrincipal?.sellerId]);
+    console.log(cartSummary, 'cartSummary');
+  }, [cartSummary]);
 
   const cartSummaryItems = [
     {
       title: Strings.TOTAL_SKU_COUNT,
-      amount: activeOrder?.summary?.totalOrder,
+      amount: cartSummary?.totalSKUCount
     },
     {
       title: Strings.TOTAL_ORDER_VALUE,
       amount: Strings.AMOUNT_RUPPES.replace(
         'X',
-        activeOrder?.summary?.totalSubTotalWithTaxAmount?.toLocaleString()
+        cartSummary.totalOrderValue?.toLocaleString()
       ),
     },
 
@@ -76,7 +72,7 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
       title: Strings.NET_ORDER_VALUE,
       amount: Strings.AMOUNT_RUPPES.replace(
         'X',
-        activeOrder?.summary?.totalSubTotal?.toLocaleString()
+        cartSummary?.grossOrderValue?.toLocaleString()
       ),
     },
   ];
@@ -84,22 +80,22 @@ export const OrderCartModal: React.FC<OrderCartModalProps> = () => {
   const paymentSummary = [
     {
       label: Strings.ORDER_VALUE,
-      amount: activeOrder?.summary?.totalSubTotal,
+      amount: cartSummary?.grossOrderValue,
       type: OperationType.NONE,
     },
     {
       label: Strings.DISCOUNT,
-      amount: activeOrder?.summary?.totalTaxAmount,
+      amount: cartSummary.totalDiscount,
       type: OperationType.SUBTRACT,
     },
     {
       label: Strings.TOTAL_ORDER_VALUE,
-      amount: activeOrder?.summary?.totalSubTotalWithTaxAmount,
+      amount: cartSummary?.totalOrderValue,
       type: OperationType.NONE,
     },
     {
       label: Strings.TAX,
-      amount: activeOrder?.summary?.totalTaxAmount,
+      amount: cartSummary?.totalTax,
       type: OperationType.ADD,
     },
   ];

@@ -120,7 +120,11 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         cfa: item.orderMetaData?.cfa,
         invoicedItems: item?.invoice?.invoicedItem,
         invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
-        orderValue: getFormattedAmount(Number(item.totalWithTax)),
+        orderValue: getFormattedAmount(
+
+          Number(item?.subTotal) + Number(item?.discount)
+
+        ),
         divisions: item?.orderMetaData?.divisionName || '-',
         headerDivision: item?.orderMetaData?.headDivisionName || '-',
         bouncedQty: '-',

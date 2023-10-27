@@ -115,6 +115,16 @@ export const OrderScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('orderDate');
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const startDate = moment(
+    new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')).toString()
+  ).format('YYYY-MM-DD');
+  const endDate = moment(
+    new Date(moment().format('YYYY-MM-DD')).toString()
+  ).format('YYYY-MM-DD');
+
+  const selectedDateFilters = appliedFilters?.calendarInputItem
+    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+    : [];
 
   const handleNavigate = (id: number, customerId?: string) => {
     if (loggedInUserType === 'distributor') {
@@ -184,12 +194,16 @@ export const OrderScreen: React.FC = () => {
           includeSummary: true,
           includeInvoice: true,
           includeStatus: true,
-          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
-          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
+          startDate: !_.isEmpty(selectedDateFilters)
+            ? moment(dateSelectionRange?.startDate?.toString()).format(
+                'YYYY-MM-DD'
+              )
+            : startDate,
+          endDate: !_.isEmpty(selectedDateFilters)
+            ? moment(dateSelectionRange?.endDate?.toString()).format(
+                'YYYY-MM-DD'
+              )
+            : endDate,
           searchKeyword:
             type === 'enter' || type === 'search' ? searchTerm : '',
           filterModel: {
@@ -220,23 +234,35 @@ export const OrderScreen: React.FC = () => {
   };
 
   const tabDependencies = {
-    0: [selectedPrincipal, dateSelectionRange, pageNo, pageSize, sortDirection],
-    1: [
-      selectedPrincipal,
-      dateSelectionRange,
-      poPageNo,
-      poPageSize,
-      sortDirection,
-    ],
+    0: [pageNo, pageSize, sortDirection],
+    1: [poPageNo, poPageSize, sortDirection],
+  };
+  const fetchOrders = () => {
+    if (!_.isEmpty(searchTerm)) {
+      if (selectedTab === 0) {
+        getOrders('search');
+      } else {
+        fetchPoList('search');
+      }
+    } else {
+      if (!cartModal && selectedTab === 0) {
+        getOrders();
+      }
+      if (!cartModal && selectedTab === 1) {
+        fetchPoList();
+      }
+    }
   };
   useEffect(() => {
-    if (!cartModal && selectedTab === 0) {
-      getOrders();
-    }
-    if (!cartModal && selectedTab === 1) {
-      fetchPoList();
-    }
-  }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]]);
+    fetchOrders();
+  }, [
+    cartModal,
+    searchTerm,
+    selectedTab,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+    selectedPrincipal.sellerId,
+    ...tabDependencies[selectedTab],
+  ]);
 
   useEffect(() => {
     setFilteredData(orderSearchResponse?.data?.order);
@@ -246,39 +272,8 @@ export const OrderScreen: React.FC = () => {
     setFilteredData(poOrderSearchResponse?.data?.files);
   }, [poOrderSearchResponse]);
 
-  useEffect(() => {
-    if (selectedTab === 0) {
-      getOrders('search');
-      // let results = [];
-      // results = orderSearchResponse?.data?.order.filter((item) => {
-      //   return (
-      //     item?.orderMetaData?.refOrderNumber
-      //       ?.toLowerCase()
-      //       .includes(searchTerm.toLowerCase()) ||
-      //     item?.poFile?.poNumber?.includes(searchTerm)
-      //   );
-      // });
-      // if (results?.length === 0 || searchTerm?.length === 0) {
-      //   getOrders('search');
-      // } else {
-      //   setFilteredData(results);
-      // }
-    } else {
-      fetchPoList('search');
-      // let results = [];
-      // results = responsePo?.data?.files.filter((item) => {
-      //   return item?.number?.includes(searchTerm);
-      // });
-      // if (results?.length === 0 || searchTerm?.length === 0) {
-      //   fetchPoList('search');
-      // } else {
-      //   setFilteredData(results);
-      // }
-    }
-  }, [searchTerm]);
-
   const fetchPoList = (type?: string) => {
-    let params = {
+    const params = {
       workspaceId: selectedPrincipal?.sellerId,
       body: {
         customerId: selectedPrincipal?.inviteId,
@@ -288,12 +283,14 @@ export const OrderScreen: React.FC = () => {
         sortBy: sortBy,
         includeSummary: true,
         searchKey: type === 'enter' || type === 'search' ? searchTerm : '',
-        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
+        startDate: !_.isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange?.startDate?.toString()).format(
+              'YYYY-MM-DD'
+            )
+          : startDate,
+        endDate: !_.isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+          : endDate,
         orderState: getSelectedIds(ListInputItemOptions.orderStatus),
         filterParams: [
           ...getSelectedIds(ListInputItemOptions.cfa),
@@ -316,24 +313,6 @@ export const OrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (
-      !cartModal &&
-      appliedFilters &&
-      Object.keys(appliedFilters).length !== 0
-    ) {
-      if (!cartModal && selectedTab === 0) {
-        getOrders();
-      }
-      if (!cartModal && selectedTab === 1) {
-        fetchPoList();
-      }
-    }
-  }, [cartModal, selectedTab, appliedFilters, ...tabDependencies[selectedTab]]);
-
-  useEffect(() => {
-    const selectedDateFilters = appliedFilters?.calendarInputItem
-      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
-      : [];
     if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -396,7 +375,11 @@ export const OrderScreen: React.FC = () => {
     } else {
       setFilterEmpty(true);
     }
-  }, [appliedFilters, response, responsePo]);
+  }, [
+    Object.keys(appliedFilters)?.length && appliedFilters,
+    response,
+    responsePo,
+  ]);
 
   useEffect(() => {
     if (!_.isEmpty(responsePo?.data?.files)) {
@@ -404,7 +387,7 @@ export const OrderScreen: React.FC = () => {
     } else {
       setFilterEmptyPO(true);
     }
-  }, [responsePo, appliedFilters]);
+  }, [responsePo, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   //clear the applied filters on tab-change & unmount
   useEffect(() => {
@@ -476,20 +459,20 @@ export const OrderScreen: React.FC = () => {
         : responsePo?.data?.totalRecords?.toString() ?? '-',
     totalOrderValue:
       selectedTab === 0 && response?.data?.totalOrderValue
-        ? getFormattedAmount(Number(response?.data?.totalOrderValue))
-        : selectedTab === 1 && responsePo?.data?.summary?.grossOrderValue
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.grossOrderValue))
+        ? response?.data?.totalOrderValue
+        : selectedTab === 1 &&
+          responsePo?.data?.summary?.grossOrderValue.toString()
+        ? responsePo?.data?.summary?.grossOrderValue.toString()
         : '-',
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
-        ? getFormattedAmount(Number(response?.data?.totalAmountSaved))
-        : selectedTab === 1 && responsePo?.data?.summary?.totalDiscount
-        ? getFormattedAmount(Number(responsePo?.data?.summary?.totalDiscount))
+        ? response?.data?.totalAmountSaved
+        : selectedTab === 1 &&
+          responsePo?.data?.summary?.totalDiscount.toString()
+        ? responsePo?.data?.summary?.totalDiscount.toString()
         : '-',
     totalInvoicedValue:
-      selectedTab === 0
-        ? getFormattedAmount(Number(response?.data?.invoicedTotalAmount)) ?? '-'
-        : '-',
+      selectedTab === 0 ? response?.data?.invoicedTotalAmount ?? '-' : '-',
     totalInvoicedQty:
       selectedTab === 0 ? response?.data?.invoicedTotalQuantity ?? '-' : '-',
   };

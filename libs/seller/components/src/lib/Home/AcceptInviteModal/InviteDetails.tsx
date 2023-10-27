@@ -70,11 +70,11 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
   useEffect(() => {
     if (sendOTPResponse?.data) {
       setVerifyContact(true);
-      if (sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG) {
+      if (sendOTPResponse?.data?.mobile?.message === Strings.OTP_MAX_LIMIT_MSG) {
         dispatch(
           showToast({
             canDisplay: true,
-            message: sendOTPResponse?.data?.message,
+            message: sendOTPResponse?.data?.mobile?.message,
             responseStatus: 'Error',
             type: ErrorVariants.WARNING,
           })

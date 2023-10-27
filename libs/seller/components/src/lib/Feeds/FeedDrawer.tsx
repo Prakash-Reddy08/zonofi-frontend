@@ -12,6 +12,7 @@ import { useContext, useState } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { View } from 'react-native';
+import { FeedItem } from './FeedItem';
 import { Divider } from 'react-native-paper';
 import moment from 'moment';
 import {
@@ -23,7 +24,6 @@ import {
   useLazyGetEventsQuery,
 } from '@zonofi/seller-rtk-store';
 import _, { isEmpty } from 'lodash';
-import { TimelineItem } from '../Home/TimeLine';
 import { SVGS } from '../Assets';
 
 interface FeedDrawer {
@@ -132,7 +132,7 @@ export const FeedDrawer: React.FC<FeedDrawer> = ({ open, onCloseDrawer }) => {
             <FlatList
               data={data}
               renderItem={({ item }) => (
-                <TimelineItem
+                <FeedItem
                   item={item}
                   selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
                 />

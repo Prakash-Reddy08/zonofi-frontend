@@ -59,6 +59,18 @@ export const LedgerList: React.FC<LedgerListProps> = ({
     fontFamily: theme.fontConfig.regular.fontFamily,
   };
 
+  const getCreditAmount = (ledger: any, isSales: boolean) => {
+    return isSales
+      ? ledger?.creditAmount
+      : ledger?.debitAmount;
+  };
+
+  const getDebitAmount = (ledger: any, isSales: boolean) => {
+    return isSales
+      ? ledger?.debitAmount
+      : ledger?.creditAmount;
+  };
+
   const getRowCellDataMap = (ledgers: PartyAccountBook[]) => {
     return ledgers?.map((ledger) => {
       return {
@@ -70,9 +82,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         credited: (
           <Text style={{ color: colors.middleGreen.color, ...textStyle }}>
             {' '}
-            {getFormattedAmount(
-              isSales ? ledger?.debitAmount : ledger?.creditAmount
-            )}
+            {getFormattedAmount(getCreditAmount(ledger, isSales))}
           </Text>
         ),
         debited: (
@@ -82,9 +92,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
               ...textStyle,
             }}
           >
-            {getFormattedAmount(
-              isSales ? ledger?.creditAmount : ledger?.debitAmount
-            )}
+            {getFormattedAmount(getDebitAmount(ledger, isSales))}
           </Text>
         ),
         balance: (
@@ -92,22 +100,23 @@ export const LedgerList: React.FC<LedgerListProps> = ({
             {getFormattedAmount(ledger.balance)}
           </Text>
         ),
-        action: ledger.paymentId ? (
-          <TouchableOpacity
-            onPress={() => handleNavigate(ledger.paymentId ?? '')}
-          >
-            <Image
-              resizeMode="contain"
-              source={{ uri: SVGS.RightArrowCircleIcon }}
-              style={{
-                width: 16,
-                height: 16,
-              }}
-            />
-          </TouchableOpacity>
-        ) : (
-          ''
-        ),
+        action:
+          ledger.paymentId && ledger?.transactionType !== 'CN' ? (
+            <TouchableOpacity
+              onPress={() => handleNavigate(ledger.paymentId ?? '')}
+            >
+              <Image
+                resizeMode="contain"
+                source={{ uri: SVGS.RightArrowCircleIcon }}
+                style={{
+                  width: 16,
+                  height: 16,
+                }}
+              />
+            </TouchableOpacity>
+          ) : (
+            ''
+          ),
       };
     });
   };

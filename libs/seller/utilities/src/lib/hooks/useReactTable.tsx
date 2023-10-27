@@ -18,6 +18,8 @@ import {
   SearchDropDown,
   TextInputComponent,
   AvatarName,
+  CheckboxText,
+  NavigateLink,
 } from '@zonofi/shared';
 import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
@@ -265,6 +267,23 @@ export const useReactTableCell = (
             navigate={value?.navigate}
           />
         );
+        case 'checkboxText':
+          return (
+            <CheckboxText
+              title={value?.title}
+              image={value?.image}
+              isHyperLink={value?.isHyperLink}
+              navigate={value?.navigate}
+            />
+          );  
+      case 'NavigateLink':
+        return (
+          <NavigateLink
+          title={value?.title}
+          isHyperLink={value?.isHyperLink}
+          navigate={value?.navigate}
+          />
+        )    
       case 'cfaCustomersListOptions':
         return (
           <CfaCustomersListOptions

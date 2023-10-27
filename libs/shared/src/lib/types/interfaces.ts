@@ -312,7 +312,39 @@ export type OrderDetailsColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
+export type UploadOrderDetailsColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'pts'
+  | 'orderedAmt'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'tax'
+  | 'orderSaving'
+  // | 'invoicedValue'
+  // | 'fulfilledOrderQuantity'
+  // | 'fulFilledOrderValue'
+  | 'bouncedOrderQuantity'
+  | 'bouncedOrderValue'
+  // | 'recommendedOrderValue'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  // | 'cfaName'
+  | 'actualNumberOfPlacedItems'
+  | 'actualValueOfPlacedItems'
+  // | 'numberOfFulfilledItems'
+  // | 'valueOfFulfilledItems'
+  | 'numberOfBouncedItems'
+  | 'valueOfBouncedItems'
+  // | 'erpOrderNumber'
+  | 'invoiceNumber'
+  | 'CO';
+
 export type TrackPODetailsColumnKey =
+  | 'sequence'
   | 'skuCode'
   | 'coNo'
   | 'productTitle'
@@ -353,16 +385,17 @@ export type CustomerProductColumnKey =
   | 'addToCart';
 
 export type ProductsMappingColumnKey =
+  | 'sequence'
   | 'skuCode'
   | 'productTitle'
   | 'dtProductTitle'
   | 'pts'
-  | 'currentStock'
+  // | 'currentStock'
   | 'orderedQty'
   | 'packSize'
   | 'status';
 
-export type ProductsCfaColumnKey = 'cfa' | 'currentStock';
+export type ProductsCfaColumnKey = 'cfa' | 'currentStock' | 'divisions' | 'moq';
 
 export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
 

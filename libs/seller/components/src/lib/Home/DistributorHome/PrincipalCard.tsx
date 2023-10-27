@@ -75,17 +75,17 @@ const MiniCard: React.FC<MiniCard> = ({
   };
 
   const getSVG = (name) => {
-     switch(name) {
-      case "Order Placed":
-        return SVGS.OrderPlaced
-      case "Credit Notes Issued":
-        return SVGS.CreditNote
-      case "Active Schemes":
-        return SVGS.Discount
+    switch (name) {
+      case 'Order Placed':
+        return SVGS.OrderPlaced;
+      case 'Credit Notes Issued':
+        return SVGS.CreditNote;
+      case 'Active Schemes':
+        return SVGS.Discount;
       default:
-        return ''
-     }
-  }
+        return '';
+    }
+  };
 
   return (
     <div
@@ -111,12 +111,12 @@ const MiniCard: React.FC<MiniCard> = ({
           {name}
         </Text>
       </View>
-          <CustomSvg
-            svg={getSVG(name)}
-            colors={{
-              fill: isHovered ? '#F39C26' : colors.grey.color,
-            }}
-          />
+      <CustomSvg
+        svg={getSVG(name)}
+        colors={{
+          fill: isHovered ? '#F39C26' : colors.grey.color,
+        }}
+      />
     </div>
   );
 };
@@ -377,7 +377,7 @@ export const PrincipalCard: React.FC<Props> = ({
     );
   };
   return (
-    <View style={styles.container} nativeID='dt-tour-principal-card'>
+    <View style={styles.container} nativeID="dt-tour-principal-card">
       <View
         style={[
           styles.flexRow,

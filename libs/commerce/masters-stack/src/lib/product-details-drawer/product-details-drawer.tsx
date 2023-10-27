@@ -400,6 +400,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                       }
                       defaultMOQ={
                         submitResponse?.data?.products?.[0]
+                          ?.productVariants?.[0]?.minOrderQty ?? submitResponse?.data?.products?.[0]
                           ?.productVariants?.[0]?.promotions?.[0]?.minQtyASC
                       }
                     />

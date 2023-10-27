@@ -185,7 +185,8 @@ export const CFA: React.FC<CFAProps> = ({
                 );
                 const isValueIncludes = CFA_.some((x) => x?.supplierName === v);
                 if (!isValueIncludes) {
-                  setCFA([...CFA_, { id: CFA?.id, supplierName: v }]);
+                  // setCFA([...CFA_, { id: CFA?.id, supplierName: v }]);  // uncomment this line for multi cfa selection
+                  setCFA([{ id: CFA?.id, supplierName: v }]);  // comment for multi selection
                 }
                 const CFANames = CFA_?.map((x) => x.supplierName);
                 setCFAList(
@@ -193,12 +194,14 @@ export const CFA: React.FC<CFAProps> = ({
                 );
                 const list = [...CFA_, { id: CFA?.id, supplierName: v }];
                 setDropDown(true, list);
-                setSelectedCFAS(
-                  [...selectedCFAS, CFA.id].filter(
-                    (each, index, array) => array.indexOf(each) === index
-                  )
-                );
-                setSearchInput('');
+                // uncomment the below code for multi cfa selection
+                // setSelectedCFAS(
+                //   [...selectedCFAS, CFA.id].filter(
+                //     (each, index, array) => array.indexOf(each) === index
+                //   )
+                // );
+                setSelectedCFAS([ CFA.id]); 
+                setSearchInput('');  // comment for multi selection
               }}
               onOpen={() => {}}
             />

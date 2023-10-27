@@ -1,7 +1,6 @@
 import React, { useContext } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-
-import { ThemeContext, currencyFormat } from '@zonofi/shared';
+import { ThemeContext, TogglePopUp, getCalculatedAmount, getFormattedAmount } from '@zonofi/shared';
 export enum InvoicePaymentSummaryStatus {
   All_Payments = 'Total',
   OverDue = 'Over due',
@@ -71,9 +70,8 @@ export const InvoiceSummaryCardGroup: React.FC<
         flexDirection: 'column',
         alignItems: 'flex-start',
         justifyContent: 'center',
-        width: '15.78vw',
-        height: '5rem',
-        minHeight: '3.5rem',
+        minWidth: 190,
+        height: 80,
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 6,
         paddingLeft: 15,
@@ -89,17 +87,24 @@ export const InvoiceSummaryCardGroup: React.FC<
       >
         {getPaymentSummaryCardType(summaryType).text}
       </Text>
-      <Text
-        style={{
-          color: getPaymentSummaryCardType(summaryType).color,
-          fontFamily: 'Fira Sans',
-          paddingTop: 3,
-          fontWeight: 'bold',
-        }}
-        nativeID="summary-card-value-text"
-      >
-        {currencyFormat.format(Number(amount) ?? 0).replace('₹', '₹ ')}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text
+          style={{
+            color: getPaymentSummaryCardType(summaryType).color,
+            fontFamily: 'Fira Sans',
+            paddingTop: 3,
+            fontWeight: 'bold',
+            marginRight: 4,
+          }}
+          nativeID="summary-card-value-text"
+        >
+          {getCalculatedAmount(amount)}
+        </Text>
+        <TogglePopUp
+          heading={getPaymentSummaryCardType(summaryType).text}
+          value={getFormattedAmount(Number(amount))}
+        />
+      </View>
     </View>
   );
 

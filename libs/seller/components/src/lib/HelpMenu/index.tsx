@@ -10,6 +10,7 @@ import {
   Linking,
 } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
+import Icon from 'react-native-easy-icon';
 
 interface Props {
   showBorder?: boolean;
@@ -80,24 +81,17 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
             >
               Email:
             </Text>
-            <TouchableOpacity
-              onPress={() =>
-                Linking.openURL('support.pharmconnect@pharmarack.com')
-              }
-            >
               <Text
                 style={{
-                  color: theme.table.underline,
+                  color: theme.text.primary,
                   fontSize: 14,
-                  textDecorationLine: 'underline',
                   fontFamily: theme.fontConfig.regular.fontFamily,
-                  textDecorationColor: theme.table.underline,
+                  marginRight: 4,
                 }}
               >
                 support.pharmconnect@pharmarack.com
               </Text>
-            </TouchableOpacity>
-            {renderCopy('support.pharmconnect@pharmarack.com')}
+            {renderCopy('https://support.pharmconnect@pharmarack.com')}
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
@@ -110,7 +104,35 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
             >
               Phone:
             </Text>
-            <TouchableOpacity>
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontSize: 14,
+
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+              >
+                020-67660000
+              </Text>
+            {renderCopy('020-67660000')}
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontSize: 14,
+                ...theme.fontConfig.regular,
+                marginRight: 4,
+              }}
+            >
+              FAQ:
+            </Text>
+            <TouchableOpacity
+              onPress={() =>
+                Linking.openURL('https://pharmconnecttes.freshdesk.com')
+              }
+              style={{ flexDirection: 'row', alignItems: 'center' }}
+            >
               <Text
                 style={{
                   color: theme.table.underline,
@@ -118,12 +140,20 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
                   textDecorationLine: 'underline',
                   fontFamily: theme.fontConfig.regular.fontFamily,
                   textDecorationColor: theme.table.underline,
+                  marginRight: 4,
                 }}
               >
-                020-67660000
+                pharmconnecttes.freshdesk.com
               </Text>
+              <Icon
+                name="external-link"
+                type="font-awesome"
+                color={theme.enableEdit ? theme.text.primary : theme.secondary}
+                size={16}
+                style={{marginTop: 6}}
+              />
             </TouchableOpacity>
-            {renderCopy('020-67660000')}
+            {/* {renderCopy('pharmconnecttes.freshdesk.com')} */}
           </View>
         </View>
       }

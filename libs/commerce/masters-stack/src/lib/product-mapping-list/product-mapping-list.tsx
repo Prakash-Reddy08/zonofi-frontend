@@ -62,8 +62,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [showDuplicateProductsModal, setDuplicateProductsModal] =
     useState(false);
   const [showDeleteConfirmModal, setDeleteConfirmModal] = useState(false);
-  const [activeMappingRowData, setActiveMappingRowData] =
-    useState<MappingData>();
   const [selectedTab, setSelectedTab] = useState(0);
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
@@ -73,7 +71,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
 
-  const [sortDirection, setSortDirection] = useState('DESC');
+  const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
 
   const searchTerm = useAppSelector(getSearchKey);
@@ -99,6 +97,14 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     [mappedResponse]
   );
 
+  const getSequence = (sequenceNumber: any, array: MappingData[]) => {
+    const sequence = Number(sequenceNumber);
+    const isZero = array.find((item: any) => item.sequence === 0);
+    if (isZero) {
+      return sequence + 1;
+    }
+    return sequence;
+  };
   useEffect(() => {
     if (data) {
       setMappedResponse(
@@ -119,6 +125,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             minQty: x.minQty ?? 0,
             mappingErrorMessage: x?.errorMessage,
             packing: x?.packing,
+            sequence: x?.sequence,
           };
         })
       );
@@ -126,13 +133,12 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   }, [data]);
 
   const getRowCellDataMap = (list: MappingData[]) => {
-    return list.map((item: MappingData) => {
+    return list.map((item: MappingData, index: number) => {
       return {
-        skuCode: {
-          title:
-            item?.principalErpSku && item?.isMapped
-              ? item?.principalErpSku
-              : '',
+        sequence: {
+          title: item?.sequence?.toString()
+            ? getSequence(item?.sequence, list)
+            : '-',
           image: (
             <TouchableOpacity
               disabled={!item?.unitQuantity}
@@ -163,6 +169,12 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               />
             </TouchableOpacity>
           ),
+        },
+        skuCode: {
+          title:
+            item?.principalErpSku && item?.isMapped
+              ? item?.principalErpSku
+              : '',
           isHyperLink: true,
         },
         productTitle:
@@ -184,7 +196,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           : '-',
         orderedQty: item.unitQuantity ? item.unitQuantity : '-',
         packSize: item?.packing ? item?.packing : '-',
-        status: renderCellData(item),
+        status: renderCellData(item, index),
       };
     });
   };
@@ -275,7 +287,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const addItemsToCart = () => {
     const lines: any = [];
     checkedProducts?.forEach((element: any) => {
-      if (element?.isMapped && element?.unitQuantity !== 0) {
+      if (element?.unitQuantity !== 0) {
         lines.push({
           productVariantId: element?.productVariantId,
           quantity: element?.unitQuantity,
@@ -297,7 +309,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
   const onMappingSuccess = (
     mappedData: MappingResponseRecord,
-    selectedProduct: ProductVariants
+    selectedProduct: ProductVariants,
+    activeMappingRowData: MappingData
   ) => {
     const modifiedResponse = mappedResponse.map((x) => {
       if (x.id === activeMappingRowData?.id) {
@@ -709,13 +722,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     return <></>;
   };
 
-  const renderCellData = (currentRowData?: MappingData) => {
+  const renderCellData = (currentRowData: MappingData, index: number) => {
     const setTextStyle = () => {
       if (currentRowData?.isMapped) {
         return {
           color: theme.status.success,
           fontFamily: theme.fontConfig.medium.fontFamily,
-          fontSize: 13,
+          fontSize: 10,
         };
       } else {
         return {
@@ -727,19 +740,28 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
     if (currentRowData?.isMapped) {
       return (
-        <div style={styles.tableCellContainerStatus}>
-          <Text style={setTextStyle()}>Mapped</Text>
-          <Icon
-            type="antdesign"
-            name="checkcircle"
-            size={14}
-            style={styles.mappedIcon}
+        <View>
+          <FindAndMapProduct
+            key={index}
+            mappingData={currentRowData}
+            isMapped={currentRowData?.isMapped}
+            onMappingSuccess={onMappingSuccess}
+            mappedResponse={mappedResponse}
           />
-        </div>
+          <View style={[{ flexDirection: 'row', justifyContent: 'flex-end' }]}>
+            <Text style={setTextStyle()}>Mapped</Text>
+            <Icon
+              type="antdesign"
+              name="checkcircle"
+              size={12}
+              style={styles.mappedIcon}
+            />
+          </View>
+        </View>
       );
     } else if (ticketCreated) {
       return (
-        <div style={styles.tableCellContainerStatus}>
+        <View style={[styles.tableCellContainerStatus]}>
           <Text
             style={{
               color: theme.status.success,
@@ -769,12 +791,12 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               {currentRowData?.mappingErrorMessage}
             </Text>
           ) : null}
-        </div>
+        </View>
       );
     } else {
       return (
         <FindAndMapProduct
-          onSelect={() => setActiveMappingRowData(currentRowData)}
+          key={index}
           mappingData={currentRowData}
           onMappingSuccess={onMappingSuccess}
           mappedResponse={mappedResponse}
@@ -833,12 +855,22 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           (a, b) => Number(b.currentStock) - Number(a.currentStock)
         );
       }
+    } else if (sortBy === 'sequence') {
+      if (sortDirection === 'ASC') {
+        sortedData = filteredData.sort(
+          (a, b) => Number(a.sequence) - Number(b.sequence)
+        );
+      } else {
+        sortedData = filteredData.sort(
+          (a, b) => Number(b.sequence) - Number(a.sequence)
+        );
+      }
     }
     return sortedData;
   };
 
   useEffect(() => {
-      setFilteredData(sorter(sortBy, sortDirection, filteredData));
+    setFilteredData(sorter(sortBy, sortDirection, filteredData));
   }, [sortDirection, sortBy]);
 
   const columnsSet = useReactTableCell(
@@ -1007,6 +1039,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         <AllInclusiveTable
           columns={columnsSet}
           data={getRowCellDataMap(sorter(sortBy, sortDirection, filteredData))}
+          wrapperClassName="fixActionColumn"
         />
       </View>
       <Modal
@@ -1092,7 +1125,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           variant={'gradient'}
           disabled={!checkedProducts.length}
           text={
-            addToCartAPIResponse?.isLoading ? 'Please wait...' : 'Add to Cart'
+            addToCartAPIResponse?.isLoading
+              ? 'Please wait...'
+              : 'Proceed to Cart'
           }
           onPress={() => addToCartButton(true)}
           gradientColors={Object.values(theme.gradientButton)}

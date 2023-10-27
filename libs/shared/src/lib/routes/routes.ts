@@ -92,8 +92,6 @@ export const ALL_ROUTES: any = {
   THREAD_DETAILS_SCREEN: { path: '/threads/threadDetails', permissions: [] },
   THREADS_SCREEN: { path: '/threads', permissions: [] },
   CREATE_CHANNEL_SCREEN: { path: '/create-channel', permissions: [] },
-  CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: [] },
-  ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: [] },
   TEAM_INVITES_LIST: { path: '/admin/team/members/list', permissions: [] },
   HIERARCHY_CREATE: { path: '/admin/hierarchy/create', permissions: [] },
   HIERARCHY_LIST: { path: '/admin/hierarchy/list', permissions: [] },
@@ -182,6 +180,11 @@ export const ALL_ROUTES: any = {
       `/admin/principal/${principalName.split(' ').join('-')}/order`,
     permissions: ['order_read'],
   },
+  
+  CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: [] },
+  ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: [] },
+
+
   CLAIMS_LIST: {
     path: '/admin/principal/:principal/claims',
     method: (principalName: string) =>
