@@ -740,7 +740,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
     if (currentRowData?.isMapped) {
       return (
-        <View style={{ flexDirection: 'column' }}>
+        <View>
           <FindAndMapProduct
             key={index}
             mappingData={currentRowData}
@@ -748,12 +748,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             onMappingSuccess={onMappingSuccess}
             mappedResponse={mappedResponse}
           />
-          <View
-            style={[
-              styles.tableCellContainerStatus,
-              { flexDirection: 'row', marginTop: -13 },
-            ]}
-          >
+          <View style={[{ flexDirection: 'row', justifyContent: 'flex-end' }]}>
             <Text style={setTextStyle()}>Mapped</Text>
             <Icon
               type="antdesign"

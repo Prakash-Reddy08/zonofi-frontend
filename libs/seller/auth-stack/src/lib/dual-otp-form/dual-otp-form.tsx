@@ -54,7 +54,6 @@ interface DualOtpForm {
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
   navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
-  navigateFunc: (path: string) => void;
   navigateToGetStarted?: () => void;
 }
 
@@ -67,7 +66,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   navigateToLogin,
   navigateToAddMobile,
   navigateToTeamInviteAccept,
-  navigateFunc,
   navigateToGetStarted,
 }) => {
   // value = '4242424242';
@@ -155,7 +153,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       if (verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile') {
         verifySecondContact({
           authChannel: 'mobile',
-          mobile: `091${verifyFirstContactResponse?.data?.mobile}`,
+          mobile: verifyFirstContactResponse?.data?.mobile,
           otp: otp,
           mfaStatus: mfaStatus,
         });
@@ -265,10 +263,10 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       } else {
         if (verifySecondContactResponse.data.role === 'support') {
           dispatch(authenticate());
-          navigateFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+          navigateToFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
         } else if (verifySecondContactResponse.data.role === 'admin') {
           dispatch(authenticate());
-          navigateFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
+          navigateToFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           fetchWorkspaces();
         }
@@ -357,6 +355,12 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
     }
   }, [resendOTPResponse]);
 
+  useEffect(() => {
+    if (value === undefined || value === '') {
+      navigateToFunc('/login');
+    }
+  }, []);
+
   return (
     <View style={styles.root}>
       <View style={styles.container}>
@@ -397,7 +401,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 getCellOnLayoutHandler={getCellOnLayoutHandler}
                 contact={
                   verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
-                    ? verifyFirstContactResponse?.data?.mobile
+                    ? verifyFirstContactResponse?.data?.mobile?.slice(3)
                     : verifyFirstContactResponse?.data?.email || ''
                 }
                 error={error}

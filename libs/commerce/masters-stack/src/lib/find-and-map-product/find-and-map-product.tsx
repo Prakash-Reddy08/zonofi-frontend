@@ -247,7 +247,6 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
               <Text
                 style={{
                   color: theme.status.danger,
-                  fontSize: 10,
                   ...theme.fontConfig.bold,
                   textAlign: 'right',
                 }}
