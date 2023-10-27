@@ -32,6 +32,11 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
     return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
   }, [time]);
 
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const errorMessageArr = error.split('\n');
+
   useEffect(() => {
     if (time > 0) {
       const timer = setInterval(() => {
@@ -44,7 +49,7 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
     } else {
       setError('');
       setLocked(false);
-      if (location.pathname === '/otp') {
+      if (location.pathname === '/otp' || location.pathname === '/mfa-otp') {
         navigate('/login');
       }
       return () => {};
@@ -54,10 +59,6 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
   useEffect(() => {
     setTime(reqTime);
   }, [reqTime]);
-  const errorMessageArr = error.split('\n');
-
-  const location = useLocation();
-  const navigate = useNavigate();
 
   return (
     <View>

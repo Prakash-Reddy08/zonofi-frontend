@@ -11,22 +11,23 @@ export const productMappingConfig: Record<
     sortField: 'sequence',
   },
   skuCode: {
-    name: 'SKU Code',
+    name: 'SKU',
     isHyperlink: true,
     field: 'NavigateLink',
+  },
+
+  dtProductTitle: {
+    name: 'DT Product Title',
   },
   productTitle: {
     name: 'Product Title',
   },
-  dtProductTitle: {
-    name: 'DT Product Title',
-  },
   pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
-  currentStock: {
-    name: 'Current Stock',
-    alignment: 'flex-end',
-    sortField: 'currentStock',
-  },
+  // currentStock: {
+  //   name: 'Current Stock',
+  //   alignment: 'flex-end',
+  //   sortField: 'currentStock'
+  // },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',

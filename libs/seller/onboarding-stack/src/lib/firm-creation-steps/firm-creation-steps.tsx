@@ -23,10 +23,12 @@ import MapWrapper from '../map-wrapper/map-wrapper';
 /* eslint-disable-next-line */
 export interface FirmCreationStepsProps {
   navigateToSuccess: (id: string) => void;
+  isHideMapLocationStep?: boolean;
 }
 
 export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
   navigateToSuccess,
+  isHideMapLocationStep = false,
 }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [editable, setEditable] = useState(false);
@@ -74,13 +76,13 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
     address: {
       formatted:
         !_.isEmpty(firmDetails?.physicalAddress.address1) &&
-          !_.isEmpty(firmDetails?.physicalAddress.address2)
+        !_.isEmpty(firmDetails?.physicalAddress.address2)
           ? `${firmDetails?.physicalAddress.address1}, ${firmDetails?.physicalAddress.address2}`
           : !_.isEmpty(firmDetails?.physicalAddress.address1)
-            ? firmDetails?.physicalAddress.address1
-            : !_.isEmpty(firmDetails?.physicalAddress.address2)
-              ? firmDetails?.physicalAddress.address2
-              : '',
+          ? firmDetails?.physicalAddress.address1
+          : !_.isEmpty(firmDetails?.physicalAddress.address2)
+          ? firmDetails?.physicalAddress.address2
+          : '',
       state: firmDetails?.state?.name,
       country: 'India',
       city: firmDetails?.cityName ?? '',
@@ -120,8 +122,11 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
           currentStep={currentStep}
           onBack={onBack}
           onNext={
-            currentStep === 2 ? () => navigateToSuccess(workspaceId) : onNext
+            currentStep === (isHideMapLocationStep ? 1 : 2)
+              ? () => navigateToSuccess(workspaceId)
+              : onNext
           }
+          isHideMapLocationStep={isHideMapLocationStep}
         />
       </View>
       <ScrollView style={styles.scrollContainer}>
