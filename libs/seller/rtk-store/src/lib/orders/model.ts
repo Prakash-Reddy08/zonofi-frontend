@@ -106,6 +106,7 @@ export interface Order {
   orderLine: OrderLine[];
   createdAt?: string;
   headDivisionName: string;
+  headDivisionId?: string;
   importSource: string;
 }
 
@@ -1370,6 +1371,7 @@ export interface CartPOFileDisplayData {
   action: JSX.Element;
   discountedUnitPrice: string;
   poFileId?: string;
+  cfa?: string;
 }
 
 export interface DownloadOrderInvoiceRequest {
