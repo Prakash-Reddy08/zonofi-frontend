@@ -68,7 +68,32 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     if (!isOnline) {
       setError(Strings.CONNECTION_ERROR_OTP_FAILED);
     } else if (response.isSuccess && response.data) {
+      // Check if MFA is enabled/exists
       if (response?.data?.mfaStatus) {
+        // MFA is enabled
+
+        // Check if mobile is locked
+        if (response?.data?.mobile?.sendOtp === undefined) {
+          setError(response?.data?.mobile?.message);
+          setLocked(true);
+          setTimeLeft({
+            time: response?.data?.mobile?.timeLeft,
+            uom: response?.data?.mobile?.uom,
+          });
+          return;
+        }
+        // Check if email is locked
+        if (response?.data?.email?.sendOtp === undefined) {
+          setError(response?.data?.email?.message);
+          setLocked(true);
+          setTimeLeft({
+            time: response?.data?.email?.timeLeft,
+            uom: response?.data?.email?.uom,
+          });
+          return;
+        }
+
+        // Check if logged in through mobile or email
         if (isMobile) {
           if (response?.data?.mobile?.sendOtp) {
             setError('');
@@ -107,6 +132,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           }
         }
       } else {
+        // MFA is not enabled
+
+        // Check if logged in through mobile
         if (
           isMobile &&
           !_.isUndefined(response?.data?.mobile) &&
@@ -123,7 +151,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               uom: response?.data?.mobile?.uom,
             });
           }
-        } else if (
+        }
+        // Check if logged in through email
+        else if (
           !_.isUndefined(response?.data?.email) &&
           Object.keys(response?.data?.email)
         ) {
@@ -138,7 +168,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               uom: response?.data?.email?.uom,
             });
           }
-        } else {
+        }
+        // Old sendotp API
+        else {
           if (response?.data?.sendOtp) {
             setError('');
             navigateToOtpScreen(value, isMobile);
