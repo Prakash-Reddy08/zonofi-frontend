@@ -7,6 +7,7 @@ const packageJson = require('../../package.json');
 const TerserPlugin = require('terser-webpack-plugin');
 const BundleAnalyzerPlugin =
   require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
+const WebpackObfuscator = require('webpack-obfuscator');
 
 // const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
 // const smp = new SpeedMeasurePlugin();
@@ -79,7 +80,14 @@ module.exports = new Promise((resolve) => {
             analyzerMode: 'static', // Generates a static HTML file for the report
             reportFilename: 'report.html', // Name of the report file
             openAnalyzer: false, // Don't open the report automatically in the browser
-            // ... other options
+          })
+        );
+        config.plugins.push(
+          new WebpackObfuscator({
+            rotateStringArray: true,
+            stringArray: true,
+            // debugProtection: true,
+            disableConsoleOutput: true,
           })
         );
         config.optimization.minimizer = [
