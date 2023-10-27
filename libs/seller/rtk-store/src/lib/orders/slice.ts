@@ -157,7 +157,7 @@ export const ordersSlice = createSlice({
             status: 'MAPPED',
             CFA: order.CFA,
             headDivisionName: order.headDivisionName,
-            orderId: 0,
+            orderId: order.id,
             promotionId: 0,
             refOrderNumber: '',
             CFAId: order.fullFillmentLocationId,
