@@ -176,7 +176,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           title:
             item?.principalErpSku && item?.isMapped
               ? item?.principalErpSku
-              : '',
+              : '-',
           isHyperLink: true,
         },
         productTitle:
