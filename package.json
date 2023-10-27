@@ -211,7 +211,6 @@
     "uuid": "^9.0.0",
     "victory": "^36.6.8",
     "victory-native": "^36.6.8",
-    "webpack-bundle-analyzer": "^4.9.1",
     "webpack-obfuscator": "^3.5.1",
     "yarn": "^1.22.19"
   },

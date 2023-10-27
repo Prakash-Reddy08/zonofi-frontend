@@ -145,7 +145,7 @@ export const ordersApi = Api.injectEndpoints({
                   value: getStatus(value?.status),
                   selected: false,
                 };
-              }).filter(x => !(x.id === 'Submitted' || x.id  === 'ORDER_SUBMITTED'));
+              }).filter(x => !(x.id === 'Submitted' || x.id === 'ORDER_SUBMITTED'));
               dispatch(
                 addListInputItems({
                   inputItems: statusInputItems,
@@ -422,18 +422,7 @@ export const ordersApi = Api.injectEndpoints({
       },
 
     }),
-    UpdateActiveOrderItemToRemoveInFuture: builder.mutation<
-      AddItemToActiveOrderResponse,
-      { body: AddItemToActiveOrderRequest; sellerWorkspaceId: string; }
-    >({
-      query: (args) => ({
-        url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
-        method: 'POST',
-        body: args.body,
-      }),
-      invalidatesTags: ['ActiveOrder'],
 
-    }),
     deleteFromActiveOrder: builder.mutation<
       { error: string[]; msg: string },
       DeleteLinesRequest
@@ -716,6 +705,5 @@ export const {
   useLazyDownloadOrderDataQuery,
   useCreateTicketForUnmappedMutation,
   useDeleteFromActiveOrderMutation,
-  useUpdateActiveOrderItemToRemoveInFutureMutation,
   useCartSummaryMutation
 } = ordersApi;

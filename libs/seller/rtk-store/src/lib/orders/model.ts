@@ -1058,10 +1058,10 @@ export interface POLineData {
 
 export interface PoProduct {
   sku: string | number;
-  MOQ: number;
-  description: string;
+  MOQ?: number;
+  description?: string;
   name: string;
-  packSize: number;
+  packSize?: number;
   productVariantId?: number;
 }
 
