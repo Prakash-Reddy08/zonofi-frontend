@@ -19,13 +19,12 @@ export const customerOrderConfig: Record<
   coNo: { name: 'CO No.' },
   skuCount: {
     name: 'SKU Count',
-    
+
     sortField: 'skuCount',
     alignment: 'flex-end',
   },
   orderedValue: {
-    name: 'Ordered Amt',
-
+    name: 'Net Order value',
     sortField: 'orderedAmount',
     alignment: 'flex-end',
   },
@@ -72,7 +71,7 @@ export const customerOrderConfig: Record<
     alignment: 'flex-end',
     isVisible: false,
     isAdditional: true,
-  }, 
+  },
   headerDivision: {
     name: 'Header Division',
     isAdditional: true,

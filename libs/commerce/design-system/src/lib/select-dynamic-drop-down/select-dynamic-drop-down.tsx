@@ -13,7 +13,6 @@ import {
 import Popup from 'reactjs-popup';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { CircleIcon , CheckCircleIcon} from '@zonofi/seller-components';
 import { isWeb } from '@zonofi/seller-utilities';
 import {
   DropDownOptions,
@@ -25,6 +24,8 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
+import CheckCircleIcon from '../assets/svgs/CheckCircleIcon';
+import CircleIcon from '../assets/svgs/CircleIcon';
 
 const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWeb() ? 12 : 16;
@@ -164,6 +165,7 @@ interface selectDynamicDropDownProps {
   iconStyles?: StyleProp<ViewStyle>;
   isEditTM?: boolean | string;
   multiSelectStyle?: StyleProp<ViewStyle>;
+  dropDownShown?: boolean;
 }
 
 export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
@@ -186,7 +188,8 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
   iconStyles,
   multiOption,
   isEditTM,
-  multiSelectStyle
+  multiSelectStyle,
+  dropDownShown = true
 }) => {
   const theme2 = useTheme() as any;
   const { colors, fonts } = theme2;
@@ -197,8 +200,6 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
   const [isFieldActive, setIsFieldActive] = useState<boolean>(false);
   const [showDropdown, setShowDropdown] = useState(false)
  
-  
-
   const [options, setOptions] = useState<string[]>(optionList ? optionList : []);
   
   const handleFocus = () => {
@@ -350,7 +351,7 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
         position={['bottom left', 'bottom right', 'bottom center']}
         contentStyle={{ zIndex: 4250000 }}
       >
-        {showDropdown && !disabled && (
+        {showDropdown && !disabled && dropDownShown &&( 
           <ScrollView
             showsHorizontalScrollIndicator={true}
             keyboardShouldPersistTaps="always"

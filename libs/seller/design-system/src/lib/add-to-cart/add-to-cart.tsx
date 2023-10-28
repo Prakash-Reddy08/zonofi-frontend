@@ -74,7 +74,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     []
   );
   const [moqError, setMoqError] = useState(false);
-
   const [keyboardAddToCart, setKeyboardAddToCart] = useState(
     keyboardItemMetaData?.keyboardAddToCart
   );
@@ -154,8 +153,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
   const isLoading = useMemo(
-    () => response.isLoading || deleteResponse?.isLoading,
-    [response, deleteResponse]
+    () =>
+      response.isLoading || deleteResponse?.isLoading || response?.isLoading,
+    [response, deleteResponse, response]
   );
 
   const sendPostRequest = useCallback(
@@ -185,6 +185,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     [
       isLoading,
       post,
+      response,
       selectedPrincipal,
       selectedOrder,
       product,
@@ -347,7 +348,27 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       );
     }
     setOpenWarningModal(false);
+  }, [response]);
 
+  useEffect(() => {
+    if (
+      response?.isSuccess &&
+      response?.data?.errors &&
+      !_.isEmpty(response?.data?.errors)
+    ) {
+      dispatchToast(
+        `${response?.data?.errors[0]?.msg}`,
+        'WARNING',
+        ErrorVariants.WARNING
+      );
+    } else if (response?.isError) {
+      dispatchToast(
+        `${(response?.error as any)?.data?.message}`,
+        'WARNING',
+        ErrorVariants.WARNING
+      );
+    }
+    setOpenWarningModal(false);
   }, [response]);
 
   useEffect(() => {
@@ -408,6 +429,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [product?.quantity]);
 
   useEffect(() => {
+    if (product.quantity !== quantity) setQuantity(product.quantity);
+  }, [product.quantity]);
+
+  useEffect(() => {
     if (moqError) {
       setTimeout(() => setMoqError(false), 2300);
     }
@@ -466,7 +491,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     <>
       <View style={styles.cartContainer}>
         <Text style={[theme.fontConfig.regular, styles.uomText]}>
-          {!response?.isLoading && baseUOM}
+          {(!response?.isLoading || !response.isLoading) && baseUOM}
         </Text>
         {isLoading && !tabInput && (
           <ActivityIndicator
@@ -549,7 +574,21 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               color={
                 isLoading ? colors.cadetGrey.color : theme?.table.underline
               }
-              style={styles.incrementButtons}
+              style={[
+                styles.incrementButtons,
+                moqError
+                  ? {
+                      borderColor: theme.status.danger,
+                      borderWidth: 1,
+                      borderRadius: 6,
+                      backgroundColor: theme.status.background.danger,
+                    }
+                  : {
+                      backgroundColor: 'rgba(68, 129, 180, 0.05)',
+                      borderWidth: 1,
+                      borderColor: 'transparent',
+                    },
+              ]}
             />
           </TouchableOpacity>
         </View>

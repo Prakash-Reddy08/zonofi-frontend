@@ -3,6 +3,7 @@ import {
   POLineData,
   PoFile,
   PoSummary,
+  cartSummary,
   closeCartModal,
   closeExtendedCartModal,
   dispatch,
@@ -37,7 +38,7 @@ import { ToastComponent } from '@zonofi/seller-design-system';
 /* eslint-disable-next-line */
 export interface ExtendedOrdersCartProps {
   cartData: PoFile[];
-  cartsummary?: PoSummary;
+  cartsummary?: cartSummary;
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
@@ -95,7 +96,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       return b.uploadedDate.localeCompare(a.uploadedDate);
     });
   }, [cartData]);
-  
+
   const emailOrders = useMemo(() => {
     const emailData = cartData.filter(
       (x) => x.importSource === OrderImportSourceEnum.EMAIL
@@ -104,7 +105,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       return b.uploadedDate.localeCompare(a.uploadedDate);
     });
   }, [cartData]);
-  
+
   const dterpOrders = useMemo(() => {
     const dterpData = cartData.filter(
       (x) => x.importSource === OrderImportSourceEnum.DTERP
@@ -258,10 +259,10 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
               selectedTab === OrderImportSourceEnum.MANUAL
                 ? manualOrders
                 : selectedTab === OrderImportSourceEnum.UPLOAD
-                ? uploadOrders
-                : selectedTab === OrderImportSourceEnum.EMAIL
-                ? emailOrders
-                : dterpOrders
+                  ? uploadOrders
+                  : selectedTab === OrderImportSourceEnum.EMAIL
+                    ? emailOrders
+                    : dterpOrders
             }
             sort={sort}
             setSort={setSort}

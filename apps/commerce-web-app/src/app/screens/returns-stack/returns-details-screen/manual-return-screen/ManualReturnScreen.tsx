@@ -238,6 +238,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
     const allValues = new Set();
 
+    newPvIds = newPvIds?.filter((pvId) => pvId !== null);
+
     if (newPvIds.length) {
       const response = await search({
         ...payload,

@@ -4,6 +4,7 @@ import {
   POLineData,
   PoFile,
   PoSummary,
+  cartSummary,
   dispatch,
   getCartModalState,
   getPrincipalWorkspaceDetails,
@@ -51,7 +52,7 @@ import { ToastComponent } from '@zonofi/seller-design-system';
 /* eslint-disable-next-line */
 export interface MiniCartProps {
   cartData: PoFile[];
-  cartsummary?: PoSummary;
+  cartsummary?: cartSummary;
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
@@ -115,15 +116,11 @@ export const MiniCart: React.FC<MiniCartProps> = ({
 
   const { width, height } = Dimensions.get('window');
 
-  const manualOrders = useMemo(() => {
-    const manualData = JSON.parse(
-      JSON.stringify(
-        cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL)
-      )
-    );
-    manualData[0]?.lines?.reverse();
-    return manualData;
-  }, [cartData]);
+  const manualOrders = useMemo(
+    () =>
+      cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL),
+    [cartData]
+  );
 
   const uploadOrders = useMemo(() => {
     const uploadData = cartData.filter(

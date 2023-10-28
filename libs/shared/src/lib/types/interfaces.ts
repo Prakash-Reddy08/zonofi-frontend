@@ -390,7 +390,7 @@ export type ProductsMappingColumnKey =
   | 'productTitle'
   | 'dtProductTitle'
   | 'pts'
-  | 'currentStock'
+  // | 'currentStock'
   | 'orderedQty'
   | 'packSize'
   | 'status';

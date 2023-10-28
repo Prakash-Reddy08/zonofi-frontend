@@ -1,4 +1,4 @@
-import { PrincipalSelectionScreen } from '@zonofi/commerce-masters-stack';
+// import { PrincipalSelectionScreen } from '@zonofi/commerce-masters-stack';
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
@@ -15,7 +15,7 @@ export const PrincipalSelectionLayout = (props) => {
         flex: 1,
       }}
     >
-      <PrincipalSelectionScreen {...props} />
+      {/* <PrincipalSelectionScreen {...props} /> */}
     </LinearGradient>
   );
 };

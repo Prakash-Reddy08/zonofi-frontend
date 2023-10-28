@@ -8,7 +8,6 @@ import {
 } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
-import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */

@@ -37,7 +37,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { principalHeaderNavigationMap } from './principal-header-navigation-map';
 import Popup from 'reactjs-popup';
-import ProtectedTouchableOpacity from '../ProtectedTouchableOpacity/protected-touchable-opacity';
+import ProtectedTouchableOpacity from '../../../../design-system/src/lib/ProtectedTouchableOpacity/protected-touchable-opacity';
 
 const PrincipalHeaderNew = ({ disable = false }) => {
   const theme1 = useTheme() as any;
