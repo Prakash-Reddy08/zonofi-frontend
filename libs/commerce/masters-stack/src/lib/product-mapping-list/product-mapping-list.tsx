@@ -62,8 +62,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [showDuplicateProductsModal, setDuplicateProductsModal] =
     useState(false);
   const [showDeleteConfirmModal, setDeleteConfirmModal] = useState(false);
-  const [activeMappingRowData, setActiveMappingRowData] =
-    useState<MappingData>();
   const [selectedTab, setSelectedTab] = useState(0);
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
@@ -135,7 +133,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   }, [data]);
 
   const getRowCellDataMap = (list: MappingData[]) => {
-    return list.map((item: MappingData) => {
+    return list.map((item: MappingData, index: number) => {
       return {
         sequence: {
           title: item?.sequence?.toString()
@@ -176,7 +174,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           title:
             item?.principalErpSku && item?.isMapped
               ? item?.principalErpSku
-              : '',
+              : '-',
           isHyperLink: true,
         },
         productTitle:
@@ -198,7 +196,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           : '-',
         orderedQty: item.unitQuantity ? item.unitQuantity : '-',
         packSize: item?.packing ? item?.packing : '-',
-        status: renderCellData(item),
+        status: renderCellData(item, index),
       };
     });
   };
@@ -311,7 +309,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
   const onMappingSuccess = (
     mappedData: MappingResponseRecord,
-    selectedProduct: ProductVariants
+    selectedProduct: ProductVariants,
+    activeMappingRowData: MappingData
   ) => {
     const modifiedResponse = mappedResponse.map((x) => {
       if (x.id === activeMappingRowData?.id) {
@@ -723,7 +722,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     return <></>;
   };
 
-  const renderCellData = (currentRowData?: MappingData) => {
+  const renderCellData = (currentRowData: MappingData, index: number) => {
     const setTextStyle = () => {
       if (currentRowData?.isMapped) {
         return {
@@ -741,20 +740,15 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
     if (currentRowData?.isMapped) {
       return (
-        <View style={{ flexDirection: 'column' }}>
+        <View>
           <FindAndMapProduct
-            onSelect={() => setActiveMappingRowData(currentRowData)}
+            key={index}
             mappingData={currentRowData}
             isMapped={currentRowData?.isMapped}
             onMappingSuccess={onMappingSuccess}
             mappedResponse={mappedResponse}
           />
-          <View
-            style={[
-              styles.tableCellContainerStatus,
-              { flexDirection: 'row', marginTop: -13, marginLeft: 55 },
-            ]}
-          >
+          <View style={[{ flexDirection: 'row', justifyContent: 'flex-end' }]}>
             <Text style={setTextStyle()}>Mapped</Text>
             <Icon
               type="antdesign"
@@ -767,7 +761,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       );
     } else if (ticketCreated) {
       return (
-        <View style={[styles.tableCellContainerStatus, { marginLeft: 55 }]}>
+        <View style={[styles.tableCellContainerStatus]}>
           <Text
             style={{
               color: theme.status.success,
@@ -802,7 +796,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     } else {
       return (
         <FindAndMapProduct
-          onSelect={() => setActiveMappingRowData(currentRowData)}
+          key={index}
           mappingData={currentRowData}
           onMappingSuccess={onMappingSuccess}
           mappedResponse={mappedResponse}
@@ -1045,6 +1039,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         <AllInclusiveTable
           columns={columnsSet}
           data={getRowCellDataMap(sorter(sortBy, sortDirection, filteredData))}
+          wrapperClassName="fixActionColumn"
         />
       </View>
       <Modal

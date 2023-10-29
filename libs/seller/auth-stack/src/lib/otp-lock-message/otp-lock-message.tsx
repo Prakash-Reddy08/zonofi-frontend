@@ -32,32 +32,47 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
     return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
   }, [time]);
 
-  useEffect(() => {
-    if (time > 0) {
-      const timer = setInterval(() => {
-        setTime(time - 1);
-      }, 1000);
+  const location = useLocation();
+  const navigate = useNavigate();
 
-      return () => {
+  const errorMessageArr = error.split('\n');
+
+  useEffect(() => {
+    let timer: any;
+    let startTime = Date.now();
+    let elapsedTime = 0;
+
+    const updateTime = () => {
+      const currentTime = Date.now();
+      elapsedTime += (currentTime - startTime);
+      startTime = currentTime;
+      const updatedTime = reqTime - Math.floor(elapsedTime / 1000);
+      if (updatedTime > 0) {
+        setTime(updatedTime);
+      } else {
+        setError('');
+        setLocked(false);
+        if (location.pathname === '/otp' || location.pathname === '/mfa-otp') {
+          navigate('/login');
+        }
         clearInterval(timer);
-      };
-    } else {
-      setError('');
-      setLocked(false);
-      if (location.pathname === '/otp') {
-        navigate('/login');
       }
-      return () => {};
-    }
-  }, [time]);
+    };
+
+    timer = setInterval(updateTime, 1000);
+
+    // Initial update
+    updateTime();
+
+    return () => {
+      clearInterval(timer);
+    };
+  }, [reqTime, location.pathname, error]);
+
 
   useEffect(() => {
     setTime(reqTime);
   }, [reqTime]);
-  const errorMessageArr = error.split('\n');
-
-  const location = useLocation();
-  const navigate = useNavigate();
 
   return (
     <View>

@@ -36,6 +36,7 @@ import {
   useLazyGetTeamInviteQuery,
   TeamInvite,
   useResendOTPMutation,
+  getEmailOtp,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -52,7 +53,6 @@ export interface OtpFormProps {
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
   navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
-  navigateFunc: (path: string) => void;
   navigateToGetStarted?: () => void;
 }
 
@@ -70,7 +70,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigateToLogin,
   navigateToAddMobile,
   navigateToTeamInviteAccept,
-  navigateFunc,
   navigateToGetStarted,
 }) => {
   const isFocused = true;
@@ -80,7 +79,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
-  const otpFromStore = useAppSelector(getOtp);
   const [error, setError] = useState('');
   const [key, setKey] = useState(0);
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
@@ -91,19 +89,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
-
-  useEffect(() => {
-    if ((isMobile && !customerMobile) || isFocused) {
-      setResendCodeEnabled(false);
-      setKey(key + 1);
-    }
-  }, [isMobile, customerMobile, isFocused]);
-
-  useEffect(() => {
-    if (otpFromStore) {
-      setOtp(otpFromStore);
-    }
-  }, [otpFromStore]);
+  const otpFromStore = useAppSelector(getOtp);
+  const emailOtpFromStore = useAppSelector(getEmailOtp);
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -118,7 +105,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     const codearr = otp?.split('');
-    if (codearr.length === 4) {
+    if (codearr?.length === 4) {
       setIsOTPInputEmpty(false);
     } else {
       setIsOTPInputEmpty(true);
@@ -151,10 +138,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           navigateToAddMobile && navigateToAddMobile(value);
         } else if (verifyUserResponse.data.role === 'support') {
           dispatch(authenticate());
-          navigateFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+          navigateToFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
         } else if (verifyUserResponse.data.role === 'admin') {
           dispatch(authenticate());
-          navigateFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
+          navigateToFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           fetchWorkspaces();
         }
@@ -282,6 +269,27 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         });
   };
 
+  useEffect(() => {
+    if (value === undefined || value === '') {
+      navigateToFunc('/login');
+    }
+  }, []);
+
+  useEffect(() => {
+    if ((isMobile && !customerMobile) || isFocused) {
+      setResendCodeEnabled(false);
+      setKey(key + 1);
+    }
+  }, [isMobile, customerMobile, isFocused]);
+
+  useEffect(() => {
+    if (isMobile) {
+      setOtp(otpFromStore);
+    } else {
+      setOtp(emailOtpFromStore);
+    }
+  }, [otpFromStore, emailOtpFromStore]);
+
   const allowEmailLogin =
     invite &&
     invite.buyer.email &&
@@ -304,9 +312,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <View style={styles.rowCenter}>
             <Text style={[styles.regular24, { paddingVertical: 10 }]}>
               {isMobile === true
-                ? `${Strings.MOBILE_PREFIX} ${value.slice(0, 5)} ${value.slice(
+                ? `${Strings.MOBILE_PREFIX} ${value?.slice(
+                    0,
                     5
-                  )}`
+                  )} ${value?.slice(5)}`
                 : value}
             </Text>
             {isMobile && !customerMobile && (

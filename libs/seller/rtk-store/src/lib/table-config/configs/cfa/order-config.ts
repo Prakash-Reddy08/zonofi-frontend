@@ -24,7 +24,7 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
     alignment: 'flex-end',
   },
   orderedValue: {
-    name: 'Ordered Amt',
+    name: 'Net Order value',
     sortField: 'orderedAmount',
     alignment: 'flex-end',
   },

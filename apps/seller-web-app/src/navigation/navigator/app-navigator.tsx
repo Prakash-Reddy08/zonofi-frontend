@@ -216,9 +216,11 @@ const AppNavigator: React.FC = () => {
           ].includes(location.pathname)}
           component={<CommerceWebApp />}
         />
-      ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
-      ) : shouldSupportAppBeRendered ? (
+      ) 
+      // : shouldCommunicationAppBeRendered ? (
+      //   <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+      // )
+       : shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
         <BaseLayout header={false} component={<SuperAdminWebApp />} />

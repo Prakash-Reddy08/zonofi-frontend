@@ -32,3 +32,5 @@ export * from './lib/fonts/fonts';
 export * from './lib/assets';
 export * from './lib/toast/toast';
 export * from './lib/multi-toast/multi-toast';
+export * from './lib/ProtectedTouchableOpacity/protected-touchable-opacity';
+export * from './lib/CustomEllipsis/custom-ellipsis';

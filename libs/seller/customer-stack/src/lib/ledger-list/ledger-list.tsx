@@ -9,12 +9,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect } from 'react';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { areNil, Strings } from '@zonofi/shared';
+import { areNil, LoadingSpinner, Strings } from '@zonofi/shared';
 import { View, Text, StyleSheet, FlatList } from 'react-native';
 import CustomerLedgerSummaryCard from '../customer-ledger-summary-card/customer-ledger-summary-card';
 import MonthlyLedgerSummary from '../monthly-ledger-summary/monthly-ledger-summary';
 import { colors } from '@zonofi/seller-design-system';
-import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import LedgerItem from '../ledger-item/ledger-item';
 import { Divider } from 'react-native-paper';
 import {

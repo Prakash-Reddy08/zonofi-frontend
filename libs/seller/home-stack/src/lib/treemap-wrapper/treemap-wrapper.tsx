@@ -11,10 +11,10 @@ import {
 } from '@zonofi/seller-utilities';
 import {
   EmptyCheckWrapper,
+  LoadingSpinner,
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React from 'react';
