@@ -38,23 +38,37 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
   const errorMessageArr = error.split('\n');
 
   useEffect(() => {
-    if (time > 0) {
-      const timer = setInterval(() => {
-        setTime(time - 1);
-      }, 1000);
+    let timer: any;
+    let startTime = Date.now();
+    let elapsedTime = 0;
 
-      return () => {
+    const updateTime = () => {
+      const currentTime = Date.now();
+      elapsedTime += (currentTime - startTime);
+      startTime = currentTime;
+      const updatedTime = reqTime - Math.floor(elapsedTime / 1000);
+      if (updatedTime > 0) {
+        setTime(updatedTime);
+      } else {
+        setError('');
+        setLocked(false);
+        if (location.pathname === '/otp' || location.pathname === '/mfa-otp') {
+          navigate('/login');
+        }
         clearInterval(timer);
-      };
-    } else {
-      setError('');
-      setLocked(false);
-      if (location.pathname === '/otp' || location.pathname === '/mfa-otp') {
-        navigate('/login');
       }
-      return () => {};
-    }
-  }, [time]);
+    };
+
+    timer = setInterval(updateTime, 1000);
+
+    // Initial update
+    updateTime();
+
+    return () => {
+      clearInterval(timer);
+    };
+  }, [reqTime, location.pathname, error]);
+
 
   useEffect(() => {
     setTime(reqTime);
