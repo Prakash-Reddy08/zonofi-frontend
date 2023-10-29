@@ -106,6 +106,7 @@ export interface Order {
   orderLine: OrderLine[];
   createdAt?: string;
   headDivisionName: string;
+  headDivisionId?: string;
   importSource: string;
 }
 
