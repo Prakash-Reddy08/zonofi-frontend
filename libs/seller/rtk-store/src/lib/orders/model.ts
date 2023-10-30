@@ -1012,7 +1012,7 @@ export interface PoFile {
   orderState?: string;
   createdBy?: string;
   isMapped?: boolean;
-  freshdeskTicketId?: number | null;
+  freshdeskTicketId?: number | string | null;
   // orderLines?: POLineData[];
 }
 
