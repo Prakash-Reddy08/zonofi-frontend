@@ -78,6 +78,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
+  const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
   const [error, setError] = useState('');
   const [key, setKey] = useState(0);
@@ -163,6 +164,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           })
       : resendOtp({ authChannel: 'email', email: value });
     setOtp('');
+    setError('');
     setKey(key + 1);
   };
 
@@ -189,13 +191,54 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         }
       }
     } else if (resendOTPResponse.isError) {
+      console.log('resendOTPResponse: ', resendOTPResponse)
       //@ts-ignore
-      setError(resendOTPResponse.error.data.message);
+      if (resendOTPResponse?.error?.status === 404) {
+        isMobile
+          ? customerMobile
+            ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
+            : sendUserOtp({
+                authChannel: 'mobile',
+                mobile: `091${value}`,
+                userId: userId,
+              })
+          : sendOtp({ authChannel: 'email', email: value });
+      } else {
+        //@ts-ignore
+        setError(resendOTPResponse.error.data.message);
+      }
     }
-
     // handleOTPResponse(resendOTPResponse);
     // handleOTPResponse(sendUserOTPResponse);
   }, [resendOTPResponse, sendUserOTPResponse]);
+
+  useEffect(() => {
+    if (sendOTPResponse.isSuccess && sendOTPResponse.data) {
+      if (sendOTPResponse.data.sendOtp) {
+        setOtp(sendOTPResponse?.data?.otp.toString());
+        //@ts-ignore
+        setError(sendOTPResponse?.data?.message);
+      } else {
+        const resendAttemptsLeft = sendOTPResponse.data.resendAttemptsLeft;
+        const message = sendOTPResponse.data.message;
+        const timeLeft = sendOTPResponse.data.timeLeft;
+        const uom = sendOTPResponse.data.uom;
+        if (message) {
+          setError(message);
+          if (resendAttemptsLeft === 0 && timeLeft && uom) {
+            setOtp('');
+            setResendCodeEnabled(false);
+            setKey(key + 1);
+            setLocked(true);
+            setTimeLeft({ time: timeLeft, uom: uom });
+          }
+        }
+      }
+    } else if (sendOTPResponse.isError) {
+      //@ts-ignore
+      setError(sendOTPResponse.error.data.message);
+    }
+  }, [sendOTPResponse]);
 
   useEffect(() => {
     if (workspaces.isSuccess && workspaces.data) {
