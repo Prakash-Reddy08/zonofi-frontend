@@ -111,7 +111,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
 
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable && prop?.dynamicPath) {
-        navigate(prop.dynamicPath(selectedPrincipalName));
+        navigate(prop.dynamicPath(selectedPrincipalName), {state: { prevRoute: location.pathname}});
       } else if (!prop.disable) {
         navigate(prop.path, {state: { prevRoute: location.pathname}});
       }

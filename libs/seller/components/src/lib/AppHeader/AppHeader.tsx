@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   TouchableOpacity,
   View,
@@ -70,6 +70,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
   const { theme } = currentTheme;
   const ref = useRef(null);
   const slideAnim = useRef(new Animated.Value(0)).current;
+  const [marginLeft, setMarginLeft] = useState(0);
 
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
@@ -83,6 +84,9 @@ export const AppHeader = ({ selectedSidebarKey }) => {
         duration: 250,
         useNativeDriver: true,
       }).start();
+      setMarginLeft(-70)
+    } else {
+      setMarginLeft(0)
     }
   }, []);
 
@@ -131,7 +135,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
     <Animated.View
       style={{
         transform: [{ translateX: slideAnim }],
-        marginLeft: state?.prevRoute?.includes('home') ? -70 : 0,
+        marginLeft,
         width: '100%',
       }}
     >

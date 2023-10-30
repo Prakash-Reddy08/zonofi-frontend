@@ -40,7 +40,6 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   const location = useLocation();
   const state = location.state;
 
-
   const selectedPrincipalName = useAppSelector(
     getSelectedPrincipalAccount
   ).spaceName;
@@ -52,25 +51,23 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   const connectedPOD = useGetConnectedPOD();
   const isApproved = kycStatus === 'APPROVED';
 
-
-  const animations = async () => {
-    if (_.isUndefined(selectedSidebarKey)) {
+  const animations = () => {
+    if (_.isUndefined(selectedSidebarKey) || selectedSidebarKey === 'home') {
       Animated.timing(slideAnim, {
         toValue: -70, // Slide to the left by 70 units
-        duration: 250, 
+        duration: 250,
         useNativeDriver: true,
       }).start();
     } else {
       Animated.timing(slideAnim, {
         toValue: 0, // center
         duration: 250,
-        useNativeDriver: true, 
+        useNativeDriver: true,
       }).start();
     }
-    
-  }
+  };
   useEffect(() => {
-    animations()
+    animations();
   }, [selectedSidebarKey]);
 
   const getFilteredSideBarKey = (settings: SidebarRightItem[]) => {
