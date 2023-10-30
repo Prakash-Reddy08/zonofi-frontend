@@ -569,11 +569,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const inviteLinkEmail = React.useMemo(() => data?.email ?? '', [data]);
 
   const shareInviteUrllink = React.useMemo(() => {
-    const host =
-      window.location.hostname === 'localhost'
-        ? 'app-qa.beta.pharmconnect.com'
-        : window.location.hostname;
-    return `https://${host}/onboarding?token=${
+    const protocol =
+      window.location.hostname === 'localhost' ? 'http' : 'https';
+    return `${protocol}://${window.location.host}/onboarding?token=${
       shareInviteResponse?.data?.inviteDetails?.token ?? ''
     }`;
   }, [shareInviteResponse]);
