@@ -65,17 +65,13 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             >
               {Strings.RETURN_BY}
             </Text>
-            <TouchableOpacity
-              style={[globalStyles.flexRowAlCenter, globalStyles.mL4]}
+            <Text
+              style={[
+                globalStyles.poppinSemiBold10,
+                { color: colors['lightTheme'].brandiesBlue },
+              ]}
             >
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold10,
-                  { color: colors['lightTheme'].brandiesBlue },
-                ]}
-              >
-                {titleTruncate(summary?.createdByName || '-', 17)}
-              </Text>
+              {titleTruncate(summary?.createdByName || '-', 17)}
               <Icon
                 name="right"
                 type="antdesign"
@@ -83,7 +79,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
                 color={colors['lightTheme'].brandiesBlue}
                 style={[globalStyles.mL4]}
               />
-            </TouchableOpacity>
+            </Text>
           </View>
         </View>
         <View style={[globalStyles.flex1]}>
@@ -102,17 +98,13 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             >
               {Strings.RET_TO_CFA}
             </Text>
-            <TouchableOpacity
-              style={[globalStyles.flexRowAlCenter, globalStyles.mL4]}
+            <Text
+              style={[
+                globalStyles.poppinSemiBold10,
+                { color: colors['lightTheme'].brandiesBlue },
+              ]}
             >
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold10,
-                  { color: colors['lightTheme'].brandiesBlue },
-                ]}
-              >
-                {titleTruncate(summary?.cfaName, 15)}
-              </Text>
+              {titleTruncate(summary?.cfaName, 15)}
               <Icon
                 name="right"
                 type="antdesign"
@@ -120,7 +112,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
                 color={colors['lightTheme'].brandiesBlue}
                 style={[globalStyles.mL4]}
               />
-            </TouchableOpacity>
+            </Text>
           </View>
         </View>
       </View>
@@ -144,6 +136,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
           header={Strings.RETURN_AMOUNT}
           sub={getFormattedAmount(summary?.grossTotal)}
           subFontStyle={globalStyles.poppinMedium16}
+          isAmount={true}
         />
         <HeaderWithSub
           header={Strings.RET_TO_CFA}

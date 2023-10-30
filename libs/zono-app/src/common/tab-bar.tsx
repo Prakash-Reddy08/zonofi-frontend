@@ -3,6 +3,7 @@ import {
   Pressable,
   StyleProp,
   Text,
+  TextStyle,
   View,
   ViewStyle,
 } from 'react-native';
@@ -28,6 +29,7 @@ interface TabBarProps {
   sliderBackgroundColor?: string;
   slideBackgroundColor?: string;
   containerStyle?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
   slider: SharedValue<number>;
   paddingHorizontal?: number;
   onTabSlidingIndex?: (index: number) => void;
@@ -47,6 +49,7 @@ export const TabBar = forwardRef(
       sliderTextColor = colors['lightTheme'].textPrimary,
       sliderBackgroundColor = colors['lightTheme'].secondary,
       slideBackgroundColor = colors['lightTheme'].brightGrayOpacity70,
+      textStyle = globalStyles.poppinSemiBold12,
       containerStyle = [],
       slider,
       onTabSlidingIndex,
@@ -132,11 +135,7 @@ export const TabBar = forwardRef(
               globalStyles.justifyContentCenter,
             ]}
           >
-            <Text
-              style={[{ color: slideTextColor }, globalStyles.poppinSemiBold12]}
-            >
-              {val}
-            </Text>
+            <Text style={[{ color: slideTextColor }, textStyle]}>{val}</Text>
           </Pressable>
         ))}
         <TabSlider
@@ -148,6 +147,7 @@ export const TabBar = forwardRef(
           xCoordinatesAndWidths={textXCoordinates}
           sliderBackgroundColor={sliderBackgroundColor}
           sliderTextColor={sliderTextColor}
+          textStyle={textStyle}
           height={height}
           onTabSlideEvent={(index) => {
             onTabSlidingIndex?.(index);

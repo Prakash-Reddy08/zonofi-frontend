@@ -23,25 +23,25 @@ export const Tag: React.FC<TagProps> = ({
   containerStyle = [],
   font,
 }) => {
-  
   return (
     <View
       style={[
-        ...(variant === 'small'
+        variant === 'small'
           ? [globalStyles.pV1, globalStyles.borderRd4]
-          : [globalStyles.pV2, globalStyles.borderRd8]),
+          : [globalStyles.pV2, globalStyles.borderRd8],
         globalStyles.pH4,
         globalStyles.flexRowAlCenter,
         { backgroundColor: backgroundColor },
         containerStyle,
       ]}
     >
-      {iconLeft && iconLeft}
+      {iconLeft}
       <Text
-        style={[ font ? font : 
-          variant === 'small'
-            ? globalStyles.poppinMedium10
-            : globalStyles.poppinMedium14,
+        style={[
+          font ||
+            (variant === 'small'
+              ? [globalStyles.poppinMedium10, globalStyles.lineHeight12]
+              : [globalStyles.poppinMedium14, globalStyles.lineHeight16]),
           {
             color: textColor,
             letterSpacing: 0,
@@ -50,7 +50,7 @@ export const Tag: React.FC<TagProps> = ({
       >
         {text}
       </Text>
-      {iconRight && iconRight}
+      {iconRight}
     </View>
   );
 };

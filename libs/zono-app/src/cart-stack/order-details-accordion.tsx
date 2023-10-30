@@ -53,6 +53,8 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
     }),
   };
 
+  const netOrderValue = getFormattedAmount(legderData.netOrderValue).split('.');
+
   return (
     <>
       <View
@@ -81,7 +83,10 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
                   { color: colors['lightTheme'].textPrimary },
                 ]}
               >
-                {getFormattedAmount(legderData.netOrderValue)}
+                {netOrderValue[0]}
+                <Text style={[globalStyles.poppinSemiBold10]}>
+                  {netOrderValue[1] ? `.${netOrderValue[1]}` : Strings.DECIMAL}
+                </Text>
               </Text>
             </Text>
           </View>

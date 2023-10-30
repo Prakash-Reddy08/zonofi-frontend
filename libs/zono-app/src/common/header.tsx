@@ -23,8 +23,7 @@ export const Header: React.FC<HeaderProps> = ({ onPress, title }) => {
     <View
       style={[
         globalStyles.bottomBorderR12,
-        globalStyles.flexRowAlFlexEndJcFlexStart,
-        globalStyles.alignItemsCenter,
+        globalStyles.flexRowAlCenterJcFlexStart,
         {
           height: headerHeight,
           backgroundColor: colors['lightTheme'].midnightBlue,
@@ -33,7 +32,7 @@ export const Header: React.FC<HeaderProps> = ({ onPress, title }) => {
     >
       <TouchableOpacity
         onPress={onPress}
-        style={[globalStyles.mH4, globalStyles.pL8, globalStyles.pB4]}
+        style={[globalStyles.mH4, globalStyles.pB4]}
       >
         <Icon
           name="left"
@@ -45,7 +44,6 @@ export const Header: React.FC<HeaderProps> = ({ onPress, title }) => {
       <Text
         style={[
           globalStyles.poppinSemiBold18,
-          globalStyles.mL12,
           { color: colors['lightTheme'].textTertiary },
         ]}
       >

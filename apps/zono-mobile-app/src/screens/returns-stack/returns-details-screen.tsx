@@ -3,11 +3,13 @@ import { ReturnStackNavProps } from '../../navigation';
 import { ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import {
   IconButtonGroup,
+  InitialSortValues,
   InvoiceDownloadModal,
   RNSmartFilter,
   ReturnBatchItem,
   ReturnDetailsSummary,
   SearchModal,
+  SortFilters,
   Strings,
   Toast,
   colors,
@@ -244,10 +246,16 @@ export const ReturnDetailsScreen: React.FC<
       <RNSmartFilter
         ref={filterModalRef}
         listInputItemOptions={[
+          ListInputItemOptions.returnLineStatus,
           ListInputItemOptions.batchCategory,
           ListInputItemOptions.returnType,
-          ListInputItemOptions.returnLineStatus,
         ]}
+        sortFilters={[
+          SortFilters.expiryDateFilter,
+          SortFilters.returnQuantityFilter,
+          SortFilters.ptsReturnDetailsFilter,
+        ]}
+        initialSortField={InitialSortValues.initialReturnDetailsSort}
       />
       <Toast />
     </ScrollView>

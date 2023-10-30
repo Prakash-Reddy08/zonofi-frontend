@@ -39,6 +39,10 @@ export const globalStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
   },
+  flexRowAlFlexStart: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
   flexRowJcCenter: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -730,4 +734,7 @@ export const globalStyles = StyleSheet.create({
   textUnderline: { textDecorationLine: 'underline' },
   /* --- Letter Spacing --- */
   letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
+  /* --- Line Height --- */
+  lineHeight16: { lineHeight: 16 },
+  lineHeight12: { lineHeight: 12 },
 });

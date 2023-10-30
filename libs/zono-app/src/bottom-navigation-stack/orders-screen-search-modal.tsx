@@ -112,14 +112,23 @@ export const OrdersScreenSearchModal = forwardRef(
             searchListElement={(item: OrderData) => (
               <LatestOrderCard
                 orderItem={item}
-                onPress={navigateToOrderDetails}
+                onPress={(id: number) => {
+                  navigateToOrderDetails(id);
+                  ref.current.close();
+                }}
                 isLatest={false}
                 showDownloadButton={false}
               />
             )}
           />
         ) : (
-          <TrackPOView searchView={true} navigate={navigateToPoDetails} />
+          <TrackPOView
+            searchView={true}
+            navigate={(id: string) => {
+              navigateToPoDetails(id);
+              ref.current.close();
+            }}
+          />
         )}
       </BottomSheetModal>
     );

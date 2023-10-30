@@ -6,6 +6,7 @@ import Icon from 'react-native-easy-icon';
 export interface DetailsItemProps {
   header?: string;
   value: string;
+  icon?: JSX.Element;
   headerColor?: string;
   valueColor?: string;
   headerStyle?: StyleProp<TextStyle>;
@@ -16,6 +17,7 @@ export interface DetailsItemProps {
 export const DetailsItem: React.FC<DetailsItemProps> = ({
   header,
   value,
+  icon,
   headerColor = colors['lightTheme'].textPrimary,
   valueColor = colors['lightTheme'].textSecondary,
   headerStyle = globalStyles.poppinMedium10,
@@ -38,16 +40,19 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
           {header}
         </Text>
       )}
-      <Text
-        style={[
-          valueStyle,
-          {
-            color: valueColor,
-          },
-        ]}
-      >
-        {value}
-      </Text>
+      <View style={[globalStyles.flexRowAlCenter]}>
+        {icon}
+        <Text
+          style={[
+            valueStyle,
+            {
+              color: valueColor,
+            },
+          ]}
+        >
+          {value}
+        </Text>
+      </View>
     </View>
   );
 };

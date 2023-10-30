@@ -17,7 +17,7 @@ interface SearchBarProps {
   value?: string;
 }
 
-const ICON_SIZE = 28;
+const ICON_SIZE = 16;
 export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder,
   placeHolderStyle = [globalStyles.poppinMedium14],
@@ -47,7 +47,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         globalStyles.flex1,
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.borderRd8,
-        globalStyles.mL12,
         { backgroundColor: colors['lightTheme'].secondary },
         ...containerStyle,
       ]}
@@ -81,7 +80,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               name="closecircle"
               color={colors['lightTheme'].grey50Opacity}
               size={ICON_SIZE}
-              style={[globalStyles.mH4, globalStyles.mR3]}
+              style={[globalStyles.mL4, globalStyles.mR8]}
             />
           </TouchableOpacity>
         )}

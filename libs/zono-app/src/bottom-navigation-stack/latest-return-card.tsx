@@ -62,7 +62,12 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
       firstSection={
         <>
           {isLatest && (
-            <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.mB4,
+              ]}
+            >
               <Text
                 style={[
                   globalStyles.poppinBlack16,
@@ -97,9 +102,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
               </TouchableOpacity>
             </View>
           )}
-          <View
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT4]}
-          >
+          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
             <View>
               <Text
                 style={[
@@ -153,6 +156,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             header={Strings.RETURN_AMOUNT}
             sub={getFormattedAmount(item?.grossTotal)}
             alignContents="flex-end"
+            isAmount={true}
           />
         </View>
       }

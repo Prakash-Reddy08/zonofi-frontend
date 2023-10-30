@@ -55,12 +55,18 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({ item }) => {
               >
                 {Strings.LINE_SEPARATOR}
               </Text>
-              {item?.status === ReturnOrderLineStatusEnum.Accepted ? (
-                <SVGS.AcceptTick />
-              ) : (
-                <SVGS.RejectCross />
-              )}
               <DetailsItem
+                icon={
+                  <View style={[globalStyles.pR4, globalStyles.pB2]}>
+                    {item?.status === ReturnOrderLineStatusEnum.Accepted ? (
+                      // @ts-ignore
+                      <SVGS.AcceptTick height={12} width={12} />
+                    ) : (
+                      // @ts-ignore
+                      <SVGS.RejectCross height={12} width={12} />
+                    )}
+                  </View>
+                }
                 value={
                   Object.entries(ReturnOrderLineStatusEnum).find(
                     (x) => x[1] === item?.status

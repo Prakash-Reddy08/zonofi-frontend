@@ -1,6 +1,7 @@
 import {
   StyleProp,
   StyleSheet,
+  TextStyle,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -35,6 +36,7 @@ interface TabViewProps {
     belowTabBarComponent?: () => React.ReactNode;
     showBack?: boolean;
     initialSortValue?: SortField;
+    textStyle?: StyleProp<TextStyle>;
   };
   onTabSliderChange?: <T>(arg: T) => void;
   renderScene: (route: Route) => React.ReactNode;
@@ -132,6 +134,7 @@ export const TabView: React.FC<TabViewProps> = ({
               slideTextColor={tabBarConfig?.tabViewTextColor}
               sliderBackgroundColor={tabBarConfig?.tabSliderBackgroundColor}
               sliderTextColor={tabBarConfig?.tabSliderTextColor}
+              textStyle={tabBarConfig?.textStyle}
               onTabSlidingIndex={(index) => {
                 pagerRef?.current?.setPage(index);
               }}

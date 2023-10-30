@@ -153,6 +153,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
             header={Strings.INVOICE_AMOUNT}
             sub={getFormattedAmount(invoiceItem?.invoiceAmount)}
             alignContents="flex-end"
+            isAmount={true}
           />
         </View>
       }

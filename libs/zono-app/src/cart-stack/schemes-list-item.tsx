@@ -30,7 +30,7 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
   );
 
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator persistentScrollbar style={globalStyles.pB4}>
+    <View style={globalStyles.pB4}>
       <View style={[globalStyles.flexRowAlCenter]}>
         <Text
           style={[
@@ -46,53 +46,56 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
           name="sale"
           color={colors['lightTheme'].burntUmber}
           size={15}
+          style={[globalStyles.mB4]}
         />
       </View>
-      <View style={[globalStyles.flexRowAlCenter, globalStyles.mV5]}>
+      <ScrollView horizontal showsHorizontalScrollIndicator persistentScrollbar>
+        <View style={[globalStyles.flexRowAlCenter, globalStyles.mV5]}>
+          <Text
+            style={[
+              globalStyles.mB3,
+              globalStyles.poppinBold10,
+              { color: color },
+            ]}
+          >
+            {status}
+          </Text>
+          <Icon
+            name="dot-single"
+            type="entypo"
+            color={colors['lightTheme'].textPrimary}
+          />
+          <Text
+            style={[
+              globalStyles.poppinMedium10,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {dates}
+          </Text>
+          <Icon
+            name="dot-single"
+            type="entypo"
+            color={colors['lightTheme'].textPrimary}
+          />
+          <Text
+            style={[
+              globalStyles.poppinMedium10,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {`${Strings.SCHEME_CODE} ${item?.promotionCode}`}
+          </Text>
+        </View>
         <Text
           style={[
-            globalStyles.mB3,
-            globalStyles.poppinBold10,
-            { color: color },
+            globalStyles.poppinRegular12,
+            { color: colors['lightTheme'].grey },
           ]}
         >
-          {status}
+          {''}
         </Text>
-        <Icon
-          name="dot-single"
-          type="entypo"
-          color={colors['lightTheme'].textPrimary}
-        />
-        <Text
-          style={[
-            globalStyles.poppinMedium10,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          {dates}
-        </Text>
-        <Icon
-          name="dot-single"
-          type="entypo"
-          color={colors['lightTheme'].textPrimary}
-        />
-        <Text
-          style={[
-            globalStyles.poppinMedium10,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          {`${Strings.SCHEME_CODE} ${item?.promotionCode}`}
-        </Text>
-      </View>
-      <Text
-        style={[
-          globalStyles.poppinRegular12,
-          { color: colors['lightTheme'].grey },
-        ]}
-      >
-        {''}
-      </Text>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 };

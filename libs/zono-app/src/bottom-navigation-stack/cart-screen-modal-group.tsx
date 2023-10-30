@@ -165,8 +165,8 @@ export const CartScreenModalGroup = forwardRef(
             type: ErrorVariants.DANGER,
           })
         );
+        hideCheckOutModal();
       }
-      hideCheckOutModal();
     }, [manualOrderDeleteResponse]);
 
     React.useEffect(() => {

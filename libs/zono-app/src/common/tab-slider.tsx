@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleProp, StyleSheet, TextStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { PanGestureHandler } from 'react-native-gesture-handler';
 import Animated, {
@@ -24,6 +24,7 @@ interface TabSliderProps {
   sliderBackgroundColor?: string;
   slider: SharedValue<number>;
   onTabSlideEvent?: (index: number) => void;
+  textStyle?: StyleProp<TextStyle>;
 }
 
 interface TabSliderRefObject {
@@ -40,6 +41,7 @@ export const TabSlider = forwardRef(
       height = 45,
       sliderTextColor = colors['lightTheme'].textPrimary,
       sliderBackgroundColor = colors['lightTheme'].secondary,
+      textStyle = globalStyles.poppinSemiBold12,
       slider,
       onTabSlideEvent,
     } = props;
@@ -188,7 +190,7 @@ export const TabSlider = forwardRef(
               },
               globalStyles.pT6,
               globalStyles.alignSelfCenter,
-              globalStyles.poppinSemiBold12,
+              textStyle,
               { overflow: 'hidden' },
             ]}
           >

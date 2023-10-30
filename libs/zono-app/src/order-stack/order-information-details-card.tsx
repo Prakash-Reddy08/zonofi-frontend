@@ -55,23 +55,18 @@ export const OrderInformationDetailsCard: React.FC<
             >
               {Strings.ORDER_BY}
             </Text>
-
-            <TouchableOpacity
-              style={[globalStyles.flexRowAlCenter, globalStyles.mL4]}
+            <Text
+              style={[
+                globalStyles.poppinSemiBold10,
+                { color: colors['lightTheme'].brandiesBlue },
+              ]}
             >
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold10,
-                  { color: colors['lightTheme'].brandiesBlue },
-                ]}
-              >
-                {titleTruncate(
-                  summary?.createdByName ||
-                    orderedUserTypeLookup[summary?.userType || ''] ||
-                    '-',
-                  17
-                )}
-              </Text>
+              {titleTruncate(
+                summary?.createdByName ||
+                  orderedUserTypeLookup[summary?.userType || ''] ||
+                  '-',
+                17
+              )}
               <Icon
                 name="right"
                 type="antdesign"
@@ -79,7 +74,7 @@ export const OrderInformationDetailsCard: React.FC<
                 style={[globalStyles.mL2]}
                 color={colors['lightTheme'].brandiesBlue}
               />
-            </TouchableOpacity>
+            </Text>
           </View>
         </View>
 
@@ -109,14 +104,14 @@ export const OrderInformationDetailsCard: React.FC<
                 ]}
               >
                 {Strings.VIEW_PO_DETAILS}
+                <Icon
+                  name="right"
+                  type="antdesign"
+                  size={10}
+                  style={[globalStyles.mL2]}
+                  color={colors['lightTheme'].brandiesBlue}
+                />
               </Text>
-              <Icon
-                name="right"
-                type="antdesign"
-                size={10}
-                style={[globalStyles.mL2]}
-                color={colors['lightTheme'].brandiesBlue}
-              />
             </TouchableOpacity>
           )}
         </View>
@@ -160,6 +155,7 @@ export const OrderInformationDetailsCard: React.FC<
             header={Strings.NET_ORDER_AMT}
             sub={getFormattedAmount(Number(summary?.subTotalWithTax))}
             subFontStyle={globalStyles.poppinMedium16}
+            isAmount={true}
           />
           <HeaderWithSub
             header={Strings.INV_AMT_LABEL}
@@ -168,6 +164,7 @@ export const OrderInformationDetailsCard: React.FC<
             )}
             subFontStyle={globalStyles.poppinMedium16}
             containerStyle={[globalStyles.mT20]}
+            isAmount={true}
           />
         </View>
       </View>

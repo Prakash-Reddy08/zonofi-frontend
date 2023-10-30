@@ -22,11 +22,11 @@ export enum ListInputItemOptions {
   scheme = 'Scheme',
   cfaCustomers = 'Customers',
   returnStatus = 'Order Status',
-  returnType = 'Order Type',
+  returnType = 'Type',
   importSources = 'Import Sources',
   batchNumbers = 'Batch Numbers',
-  batchCategory = 'Return Category',
-  returnLineStatus = 'Return Line Status',
+  batchCategory = 'Category',
+  returnLineStatus = 'Order Status',
   ledgerTransactionType = 'Transaction Type',
 }
 

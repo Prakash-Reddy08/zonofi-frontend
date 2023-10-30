@@ -74,9 +74,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         {!_.isEmpty(productDetails?.shortDescription) && (
           <ExpandableText text={productDetails?.shortDescription} />
         )}
-        <View
-          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT25]}
-        >
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
           <HeaderWithInfo
             amount={productDetails?.price / 100}
             firstSub={Strings.PTS}
@@ -199,6 +197,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               sub={getFormattedAmount(productDetails?.PTR / 100 || 0)}
               headerFontStyle={globalStyles.poppinMedium10}
               subFontStyle={globalStyles.poppinRegular14}
+              isAmount={true}
             />
           </View>
           <View
@@ -210,6 +209,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               headerFontStyle={globalStyles.poppinMedium10}
               subFontStyle={globalStyles.poppinRegular14}
               containerStyle={[]}
+              isAmount={true}
             />
           </View>
           <View

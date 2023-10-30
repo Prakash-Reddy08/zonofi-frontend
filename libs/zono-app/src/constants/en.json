@@ -140,12 +140,12 @@
   "PRODUCT_DETAILS": "Product Details",
   "SCHEME_DETAILS": "Scheme Details",
   "CART_PO_DETAILS": "Cart - PO Details",
-  "VIEW_PO_DETAILS": "View PO Details",
+  "VIEW_PO_DETAILS": "View PO Details ",
   "CO_NUM": "CO Number",
   "NET_ORDER_AMT": "Net Order Amt",
   "INVD_SKUS": "Invoiced SKU’s",
-  "ORDER_BY": "Order by",
-  "RETURN_BY": "Return by",
+  "ORDER_BY": "Order by ",
+  "RETURN_BY": "Return by ",
   "FILTERS_SORT": "Filter & Sort",
   "FILTER": "Filter",
   "CLEAR_ALL": "Clear All",
@@ -181,7 +181,7 @@
   "DIVISION": "Division",
   "ORDER_DATE": "Order Date X",
   "ERP_RET_NUM": "ERP Return Number",
-  "RET_TO_CFA": "Return to CFA",
+  "RET_TO_CFA": "Return to CFA ",
   "RETURN_DISCLAIMER": "Return amount shown here are subject to change based on GST exemption, actual selling price and principal discretion. This value are exclusive of tax.",
   "RETURN_BATCHES": "Return Batches",
   "LINE_SEPARATOR": "|",
@@ -304,5 +304,6 @@
   "SEARCH_AND_ADD_TO_CART": "Search products from the above search bar and add items to the cart",
   "YOU_DONT_HAVE_ORDERS": "You don't have any X Orders",
   "LOCK_SCREEN_MESSAGE": "You have exceeded the maximum limit for verification.\n Please try again after",
-  "MINUTES": "minutes."
+  "MINUTES": "minutes.",
+  "SEARCH": "Search "
 }

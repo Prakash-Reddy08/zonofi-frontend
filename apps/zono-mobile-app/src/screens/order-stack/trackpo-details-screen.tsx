@@ -9,6 +9,7 @@ import {
   InvoiceLedgerAccordion,
   ListInputItemOptions,
   OrderLedgerDetails,
+  OrderedProductsListItem,
   PoLinesList,
   RNSmartFilter,
   SearchBar,
@@ -37,6 +38,7 @@ import {
 import moment from 'moment';
 import { useFocusEffect } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import _ from 'lodash';
 
 export const TrackPODetailsScreen: React.FC<
   OrderStackNavProps<'TrackPODetailsScreen'>
@@ -325,29 +327,61 @@ export const TrackPODetailsScreen: React.FC<
             <View
               style={[
                 globalStyles.borderRd8,
-                globalStyles.mH12,
                 globalStyles.pV16,
                 globalStyles.mT8,
-                { backgroundColor: colors['lightTheme'].secondary },
               ]}
             >
-              <View style={[globalStyles.flexRowAlCenter]}>
-                <SearchBar
-                  placeholder={Strings.SEARCH_SKU_PROD_TITLE}
-                  crossIcon
-                  onCrossIconPress={() => {
-                    setSearchMode(false);
-                    dispatch(updateSearchKey(''));
-                  }}
-                  containerStyle={[
-                    globalStyles.p12,
-                    globalStyles.elevatedBackdrop,
-                  ]}
-                  placeHolderStyle={[globalStyles.poppinMedium10]}
-                />
-              </View>
+              <SearchBar
+                placeholder={Strings.SEARCH_SKU_PROD_TITLE}
+                crossIcon
+                onCrossIconPress={() => {
+                  setSearchMode(false);
+                  dispatch(updateSearchKey(''));
+                }}
+                containerStyle={[
+                  globalStyles.elevatedBackdrop,
+                  globalStyles.mH12,
+                ]}
+                placeHolderStyle={[globalStyles.poppinMedium10]}
+              />
               <Divider style={[globalStyles.divider, globalStyles.mV12]} />
-              <PoLinesList data={searchedData} />
+              {searchedData?.map((item) => (
+                <View
+                  style={[
+                    {
+                      backgroundColor: colors['lightTheme'].secondary,
+                    },
+                    globalStyles.borderRd8,
+                    globalStyles.mV5,
+                    globalStyles.pH8,
+                    globalStyles.mH12,
+                  ]}
+                >
+                  <OrderedProductsListItem
+                    code={item.productVariant?.sku}
+                    gstPercent={
+                      item.taxLines && !_.isEmpty(item.taxLines)
+                        ? Number(item.taxLines[0]?.taxCategory.split('-')[1])
+                        : 0
+                    }
+                    gstPrice={
+                      Number(item.linePriceWithTax) - Number(item.linePrice)
+                    }
+                    orderedAmt={Number(item.proratedLinePriceWithTax)}
+                    invoicedAmt={Number(item?.invoiceLineSummary?.totalAmount)}
+                    name={titleTruncate(
+                      item?.productVariant?.translations[0]?.name ?? '-',
+                      20
+                    )}
+                    pts={Number(item.unitPrice)}
+                    qty={item.quantity}
+                    tag={item.divisionName}
+                    promotionId={item.promotionIds}
+                    promotionPrice={Number(item.discountedLinePrice)}
+                    invoicedItems={item?.invoiceLineSummary?.totalQty}
+                  />
+                </View>
+              ))}
             </View>
           </ScrollView>
         </Animated.View>

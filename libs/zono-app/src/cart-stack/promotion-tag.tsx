@@ -3,9 +3,9 @@ import { SchemeTypes } from '../types';
 import { getPromotionDetails } from '../helpers';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
-import { colors } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { Tag } from '../common';
-import { StyleProp, ViewStyle } from 'react-native';
+import { StyleProp, View, ViewStyle } from 'react-native';
 
 interface PromotionTagProps {
   promotionType: string;
@@ -20,7 +20,7 @@ export const PromotionTag: React.FC<PromotionTagProps> = ({
   baseQty,
   freeQty,
   discount,
-  containerStyle = []
+  containerStyle = [],
 }) => {
   const offer = promotionType === SchemeTypes.BUYXGETY ? freeQty : discount;
   const { backgroundColor, text, textColor } = getPromotionDetails(
@@ -30,17 +30,25 @@ export const PromotionTag: React.FC<PromotionTagProps> = ({
   );
   const icon =
     promotionType === SchemeTypes.BUYXGETY ? (
-      <SVGS.FreeItem />
+      <View style={globalStyles.pR4}>
+        <SVGS.FreeItem
+          //@ts-ignore
+          height={10}
+          width={10}
+        />
+      </View>
     ) : (
       <Icon
         name="sale"
         type="material-community"
         color={colors['lightTheme'].burntUmber}
+        size={10}
+        style={globalStyles.pR4}
       />
     );
   return (
     <Tag
-      containerStyle={containerStyle}
+      containerStyle={[containerStyle, { paddingVertical: 0 }]}
       backgroundColor={backgroundColor}
       textColor={textColor}
       text={text}

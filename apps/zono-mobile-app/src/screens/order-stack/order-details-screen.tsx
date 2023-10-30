@@ -272,9 +272,9 @@ export const OrderDetailsScreen: React.FC<
                 onPress={showSearchModal}
               >
                 <Icon
-                  type="evilicon"
+                  type="feather"
                   name="search"
-                  size={28}
+                  size={25}
                   color={colors['lightTheme'].grey}
                 />
               </TouchableOpacity>

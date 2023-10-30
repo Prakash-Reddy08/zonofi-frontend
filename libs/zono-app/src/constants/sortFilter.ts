@@ -30,6 +30,20 @@ const orderDateFilter: SortFilter = {
   sortField: 'orderDate',
 };
 
+const expiryDateFilter: SortFilter = {
+  name: 'BY EXPIRY DATE',
+  ascText: 'Oldest to Newest',
+  descText: 'Newest to Oldest',
+  sortField: 'expiryDate',
+};
+
+const returnQuantityFilter: SortFilter = {
+  name: 'BY RETURN QTY',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'quantity',
+};
+
 const skuCountFilter: SortFilter = {
   name: 'BY SKU COUNT',
   ascText: 'Low to High',
@@ -65,6 +79,13 @@ const ptsSchemesFilter: SortFilter = {
   sortField: 'ProductPrice',
 };
 
+const ptsReturnDetailsFilter: SortFilter = {
+  name: 'BY PTS',
+  ascText: 'Low to High',
+  descText: 'High to Low',
+  sortField: 'pts',
+};
+
 const discountSchemesFilter: SortFilter = {
   name: 'BY DISCOUNT',
   ascText: 'Low to High',
@@ -91,6 +112,9 @@ export const SortFilters = {
   ptsSchemesFilter,
   discountSchemesFilter,
   freeQtySchemesFilter,
+  expiryDateFilter,
+  returnQuantityFilter,
+  ptsReturnDetailsFilter,
 };
 
 const initialOrderSort: SortField = {
@@ -103,6 +127,11 @@ const initialReturnSort: SortField = {
   direction: SortDirection.DESCENDING,
 };
 
+const initialReturnDetailsSort: SortField = {
+  field: 'pts',
+  direction: SortDirection.DESCENDING,
+};
+
 const defaultInitialSort: SortField = {
   field: '',
   direction: SortDirection.ASCENDING,
@@ -111,5 +140,6 @@ const defaultInitialSort: SortField = {
 export const InitialSortValues = {
   initialOrderSort,
   initialReturnSort,
+  initialReturnDetailsSort,
   defaultInitialSort,
 };

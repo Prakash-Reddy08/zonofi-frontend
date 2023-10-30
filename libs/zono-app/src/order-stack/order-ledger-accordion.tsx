@@ -2,18 +2,9 @@ import { Text, View } from 'react-native';
 import { AccordionT, AccordionTouchable, Tag } from '../common';
 import { OrderLedgerDetails } from './order-ledger-details';
 import { colors, globalStyles } from '../styles';
-import Animated, {
-  Easing,
-  useAnimatedRef,
-  useAnimatedStyle,
-  useDerivedValue,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import { useAnimatedRef, useSharedValue } from 'react-native-reanimated';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
-import { mix } from '@shopify/react-native-skia';
 import {
   FileTypeEnum,
   getImportSource,
@@ -41,20 +32,7 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
   const animatedRef = useAnimatedRef<View>();
   const open = useSharedValue(false);
   const [more, setMore] = React.useState(true);
-  const progress = useDerivedValue(() =>
-    open.value
-      ? withSpring(1)
-      : withTiming(0, { duration: 400, easing: Easing.linear })
-  );
   const height = useSharedValue(0);
-  const animatedStyle = {
-    //@ts-ignore
-    icon: useAnimatedStyle(() => {
-      return {
-        transform: [{ rotateZ: `${mix(progress.value, 0, Math.PI)}rad` }],
-      };
-    }),
-  };
 
   const importSource = getImportSource(source, FileTypeEnum.ORDER);
 
@@ -72,7 +50,7 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
             textColor={importSource.color}
             text={importSource.text}
             font={globalStyles.sfProMedium14}
-            containerStyle={[globalStyles.pV2, globalStyles.borderRd3]}
+            containerStyle={[globalStyles.borderRd3]}
           />
           <View style={[globalStyles.mL4]} />
           <Tag
@@ -80,7 +58,7 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
             textColor={getOrderStyle(status).text}
             text={getOrderStatus(status)}
             font={globalStyles.sfProMedium14}
-            containerStyle={[globalStyles.pV2, globalStyles.borderRd3]}
+            containerStyle={[globalStyles.borderRd3]}
           />
         </View>
         <AccordionTouchable

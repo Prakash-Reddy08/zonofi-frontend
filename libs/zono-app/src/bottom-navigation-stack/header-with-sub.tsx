@@ -4,12 +4,12 @@ import {
   StyleProp,
   Text,
   TextStyle,
-  TouchableOpacity,
   View,
   ViewStyle,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Tooltip } from '@rneui/themed';
+import { Strings } from '../constants';
 
 interface HeaderWithSubProps {
   header: string;
@@ -19,10 +19,12 @@ interface HeaderWithSubProps {
   alignContents?: FlexAlignType;
   headerFontStyle?: StyleProp<TextStyle>;
   subFontStyle?: StyleProp<TextStyle>;
+  amountFontStyle?: StyleProp<TextStyle>;
   containerStyle?: StyleProp<ViewStyle>;
   isToolTip?: boolean;
   toolTipContent?: JSX.Element;
   toolTipIcon?: React.ReactNode;
+  isAmount?: boolean;
 }
 export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
   header,
@@ -36,8 +38,13 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
   toolTipContent,
   isToolTip,
   alignContents = 'flex-start',
+  isAmount = false,
+  amountFontStyle = globalStyles.poppinMedium12,
 }) => {
   const [tooltipOpen, setTooltipOpen] = React.useState(false);
+
+  const value = isAmount && sub.includes('.') ? sub.split('.') : [];
+
   return (
     <View
       style={[
@@ -67,7 +74,12 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
             },
           ]}
         >
-          {sub}
+          {isAmount && value.length > 0 ? value[0] : sub}
+          {isAmount && value.length > 0 && (
+            <Text style={amountFontStyle}>
+              {value[1] ? `.${value[1]}` : Strings.DECIMAL}
+            </Text>
+          )}
         </Text>
         {isToolTip && (
           <View style={[globalStyles.mL4]}>

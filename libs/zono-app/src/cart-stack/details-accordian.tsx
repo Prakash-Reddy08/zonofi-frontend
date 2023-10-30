@@ -52,7 +52,19 @@ export const DetailsAccordian: React.FC<DetailsAccordianProps> = ({
             animatedRef={animatedRef}
             sideEffects={() => setExpanded(!expanded)}
           >
-            {expanded ? <SVGS.TopArrow /> : <SVGS.LeftArrow />}
+            {expanded ? (
+              <SVGS.TopArrow
+                //@ts-ignore
+                height={8}
+                width={16}
+              />
+            ) : (
+              <SVGS.LeftArrow
+                //@ts-ignore
+                height={16}
+                width={8}
+              />
+            )}
           </AccordionTouchable>
         </View>
         {!expanded && (
@@ -90,7 +102,7 @@ export const DetailsAccordian: React.FC<DetailsAccordianProps> = ({
               key={i}
               style={[
                 globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.p12,
+                globalStyles.pH12,
               ]}
             >
               <HeaderWithSub

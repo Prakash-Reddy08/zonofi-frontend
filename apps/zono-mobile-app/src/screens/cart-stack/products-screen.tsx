@@ -88,7 +88,9 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
               { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            {currentIndex === 1 ? Strings.SCHEMES : Strings.PRODUCTS}
+            {`${Strings.SEARCH} ${
+              currentIndex === 1 ? Strings.SCHEMES : Strings.PRODUCTS
+            }`}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={handlePresentModalPress}>

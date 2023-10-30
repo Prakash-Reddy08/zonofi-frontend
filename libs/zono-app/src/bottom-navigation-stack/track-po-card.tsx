@@ -76,6 +76,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
           <HeaderWithSub
             header={Strings.SKU_COUNT}
             sub={item.skuCount?.toString()}
+            alignContents="flex-end"
           />
         </View>
       }
@@ -90,10 +91,14 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
           <HeaderWithSub
             header={Strings.INV_AMT_LABEL}
             sub={getFormattedAmount(Number(item.invoice?.totalAmount))}
+            alignContents="center"
+            isAmount={true}
           />
           <HeaderWithSub
             header={Strings.ORDER_AMOUNT}
             sub={getFormattedAmount(Math.round(Number(item.totalWithTax)))}
+            alignContents="flex-end"
+            isAmount={true}
           />
         </View>
       }

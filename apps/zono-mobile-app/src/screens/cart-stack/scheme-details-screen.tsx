@@ -169,12 +169,7 @@ export const SchemeDetailsScreen: React.FC<
             >
               {schemeDetails?.name}
             </Text>
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.mT25,
-              ]}
-            >
+            <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
               <HeaderWithInfo
                 amount={Number(schemeDetails?.pts) / 100}
                 firstSub={Strings.PTS}
@@ -346,6 +341,7 @@ export const SchemeDetailsScreen: React.FC<
                 headerFontStyle={globalStyles.poppinMedium10}
                 subFontStyle={globalStyles.poppinRegular14}
                 containerStyle={[globalStyles.flex1]}
+                isAmount={true}
               />
               <HeaderWithSub
                 header={Strings.MRP}
@@ -353,6 +349,7 @@ export const SchemeDetailsScreen: React.FC<
                 headerFontStyle={globalStyles.poppinMedium10}
                 subFontStyle={globalStyles.poppinRegular14}
                 containerStyle={[globalStyles.flex1]}
+                isAmount={true}
               />
               <View style={[globalStyles.flex1]}>
                 {/* empty view just to align siblings */}

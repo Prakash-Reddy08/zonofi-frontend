@@ -11,7 +11,7 @@ interface LedgerHeaderProps {
   showDownloadModal: () => void;
 }
 
-const ICON_SIZE = 22;
+const ICON_SIZE = 25;
 
 export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
   goBack,
@@ -29,7 +29,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
         globalStyles.pV12,
       ]}
     >
-      <View style={[globalStyles.flexRowAlCenter]}>
+      <View style={[globalStyles.flexRowAlFlexStart]}>
         <TouchableOpacity onPress={goBack} style={[globalStyles.mH4]}>
           <Icon
             name="left"

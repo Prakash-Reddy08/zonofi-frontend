@@ -105,6 +105,7 @@ export const CartScreen: React.FC<
           tabSliderTextColor: colors['lightTheme'].textTertiary,
           tabViewBackgroundColor: colors['lightTheme'].secondary,
           tabSliderBackgroundColor: colors['lightTheme'].crayolaBlue,
+          textStyle: globalStyles.poppinSemiBold14,
           showBack: true,
           belowTabBarComponent,
           tabContainerStyle: [globalStyles.mV12],
