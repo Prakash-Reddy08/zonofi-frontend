@@ -196,6 +196,8 @@ enum InviteStatus {
 }
 
 export interface TeamMember {
+  firstName: string;
+  lastName: string;
   userType: UserType;
   mobile: string;
   name: string;

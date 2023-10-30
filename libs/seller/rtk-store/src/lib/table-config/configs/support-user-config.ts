@@ -12,6 +12,7 @@ export const supportUserConfig: Record<SupportUserColumnKey, ColumnConfig> = {
   },
   assignedCustomers: {
     name: 'Assigned Customers',
+    field: 'NavigateLink'
   },
   actions: {
     name: "",

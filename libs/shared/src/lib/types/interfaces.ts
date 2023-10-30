@@ -131,11 +131,13 @@ export type PrincipalTeamInvitesColumnKey =
   | 'divisionsCFALocation'
   | 'status';
 
-  export type SupportUserColumnKey =
+export type SupportUserColumnKey =
   | 'user'
   | 'email'
   | 'assignedCustomers'
   | 'actions';
+
+export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
 export type PrincipalOrdersColumnKey =
   | 'orderNo'
@@ -547,7 +549,8 @@ export type TableKey =
   | 'invoiceDetails'
   | 'principalProductsCfa'
   | 'principalSchemesCfa'
-  | 'supportUser';
+  | 'supportUser'
+  | 'assignedCustomers';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -597,7 +600,7 @@ export interface ColumnConfig {
     details: string;
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
   };
-  flexDirection?: | 'row' | 'row-reverse' | 'column' | 'column-reverse';
+  flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;
   status?: string[];
 }

@@ -902,7 +902,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           ]}
         >{`${userCount} Users`}</Text>
       </View>
-      <View style={styles.flexRow}>
+      <View style={[styles.flexRow]}>
         <View style={[styles.searchContainer]}>
           <Icon
             type={'feather'}
@@ -948,7 +948,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             <Popup
               ref={popupRef}
               trigger={
-                <View style={{ marginRight: 30 }}>
+                <View>
                   <LinearGradient
                     colors={['#4481B4', '#22415A']}
                     start={{ y: 0.0, x: 0.0 }}
@@ -986,7 +986,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               position={['bottom right', 'bottom left', 'top center']}
               contentStyle={{ zIndex: 420000 }}
             >
-              {/* {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()} */}
+              {isCreated ? inviteSuccessPopup() : renderTeamInvitesPopup()}
             </Popup>
           </TouchableOpacity>
         )}
@@ -1004,7 +1004,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
+    width: '99.5%',
     justifyContent: 'space-between',
     alignItems: 'center',
     flexDirection: 'row',
