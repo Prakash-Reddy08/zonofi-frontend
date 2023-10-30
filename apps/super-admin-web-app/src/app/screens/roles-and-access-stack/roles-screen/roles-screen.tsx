@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ListingPageBaseLayout,
-  ListingPageBodyBaseLayout,
+  LoadingSpinner,
   ThemeContext,
 } from '@zonofi/shared';
 import { useContext } from 'react';
@@ -11,11 +11,31 @@ import {
   RolesLeftContent,
   RolesRightContent,
 } from '@zonofi/super-admin-components';
+import {
+  Role,
+  useLazyGetWorkspaceRolesListQuery,
+} from '@zonofi/seller-rtk-store';
 
 export const RolesScreen: React.FC = () => {
+  const [workspaceRolesData, setWorkspaceRolesData] = useState<Role[]>([]);
+  const [selectedRoleData, setSelectedRoleData] = useState<Role>(undefined);
+
   const currentTheme = useContext(ThemeContext);
 
   const { theme } = currentTheme;
+
+  const [fetchWrokspaceRoles, workspaceRolesResponse] =
+    useLazyGetWorkspaceRolesListQuery();
+  useEffect(() => {
+    fetchWrokspaceRoles({ includePermissions: true });
+  }, []);
+
+  useEffect(() => {
+    if (workspaceRolesResponse.isSuccess) {
+      setWorkspaceRolesData(workspaceRolesResponse.data.roles);
+      setSelectedRoleData(workspaceRolesResponse.data.roles[0]);
+    }
+  }, [workspaceRolesResponse]);
 
   return (
     <>
@@ -40,10 +60,15 @@ export const RolesScreen: React.FC = () => {
               borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
             }}
           >
-            <RolesLeftContent />
+            <RolesLeftContent
+              setSelectedRoleData={setSelectedRoleData}
+              workspaceRolesData={workspaceRolesData}
+              selectedRoleData={selectedRoleData}
+              isLoading={workspaceRolesResponse.isLoading}
+            />
           </div>
           <div style={{ flex: 0.7 }}>
-            <RolesRightContent />
+            <RolesRightContent selectedRoleData={selectedRoleData} />
           </div>
         </div>
         {/* <ListingPageBodyBaseLayout>test</ListingPageBodyBaseLayout> */}

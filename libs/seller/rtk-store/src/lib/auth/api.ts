@@ -17,6 +17,7 @@ import {
   UserPermissionsRequest,
   SubscriptionRequest,
   SubscriptionResponse,
+  GetWorkspaceRolesResponse,
 } from './model';
 import {
   updateOtpValue,
@@ -157,6 +158,15 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
+    getWorkspaceRolesList: build.query<GetWorkspaceRolesResponse, any>({
+      query: (args) => {
+        return {
+          url: 'workspaces/roles/permissions',
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
     updateFCMToken: build.mutation<FCMTokenResponse, FCMTokenRequest>({
       query: (FCMTokenRequest) => {
         return {
@@ -267,4 +277,5 @@ export const {
   useGetUserPermissionsMutation,
   useSubscribeAppMutation,
   useGetMappedWorkspacesForSupportUserMutation,
+  useLazyGetWorkspaceRolesListQuery,
 } = userApi;

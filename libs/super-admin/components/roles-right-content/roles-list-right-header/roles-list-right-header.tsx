@@ -1,12 +1,13 @@
+import { Role } from '@zonofi/seller-rtk-store';
 import { ThemeContext, GradientButton } from '@zonofi/shared';
 import React, { useContext } from 'react';
 
 type RolesListRightHeaderProps = {
-  selectedRoleName?: string;
+  selectedRoleData: Role;
 };
 
 const RolesListRightHeader: React.FC<RolesListRightHeaderProps> = (props) => {
-  const { selectedRoleName } = props;
+  const { selectedRoleData } = props;
   const { theme } = useContext(ThemeContext);
 
   return (
@@ -22,7 +23,7 @@ const RolesListRightHeader: React.FC<RolesListRightHeaderProps> = (props) => {
       }}
     >
       <div style={{ alignItems: 'center', display: 'flex' }}>
-        {selectedRoleName || 'Admin'}
+        {selectedRoleData?.title}
       </div>
       <div>
         {' '}

@@ -1,21 +1,31 @@
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { LoadingSpinner, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import './styles.css';
 import RolesOptionMenu from './roles-option-menu';
-import { Image } from 'react-native';
+import { Image, View } from 'react-native';
+import { Role } from '@zonofi/seller-rtk-store';
 
-type Props = {};
-
-const dummyData = ['Admin', 'Manager', 'Operator', 'User'];
+type Props = {
+  workspaceRolesData: Role[];
+  setSelectedRoleData: (data: Role) => void;
+  selectedRoleData: Role;
+  isLoading: boolean;
+};
 
 const RolesListLeftBody = (props: Props) => {
+  const {
+    workspaceRolesData,
+    setSelectedRoleData,
+    selectedRoleData,
+    isLoading,
+  } = props;
   const { theme } = useContext(ThemeContext);
   const [showAddNewRoleInput, setShowAddNewRoleInput] = useState(false);
   const [selectedRoleItemIndex, setSelectedRoleItemIndex] = useState(-1);
   const [rolesOptionsMenuOpen, setRolesOptionMenuOpen] = useState(false);
 
-  const itemRender = (item, index) => {
-    const isSelected = selectedRoleItemIndex === index;
+  const itemRender = (item: Role, index) => {
+    const isSelected = selectedRoleData.id === item.id;
     return (
       <div
         key={index}
@@ -25,7 +35,7 @@ const RolesListLeftBody = (props: Props) => {
           alignItems: 'center',
           cursor: 'pointer',
         }}
-        onClick={() => setSelectedRoleItemIndex(index)}
+        onClick={() => setSelectedRoleData(item)}
         className={isSelected ? 'roleListItemSelected' : 'roleListItem'}
       >
         <span
@@ -35,7 +45,7 @@ const RolesListLeftBody = (props: Props) => {
             padding: '12px 0px 12px 20px',
           }}
         >
-          {item}
+          {item.title}
         </span>{' '}
         {isSelected && (
           <span
@@ -128,10 +138,11 @@ const RolesListLeftBody = (props: Props) => {
     <div
       style={{
         paddingTop: '8px',
+        flex: 1,
       }}
     >
       <span style={{ marginBottom: '12px' }}>
-        {dummyData.map((item, index) => itemRender(item, index))}
+        {workspaceRolesData.map((item, index) => itemRender(item, index))}
       </span>
       {!showAddNewRoleInput && renderAddButton()}
       {showAddNewRoleInput && renderAddInput()}

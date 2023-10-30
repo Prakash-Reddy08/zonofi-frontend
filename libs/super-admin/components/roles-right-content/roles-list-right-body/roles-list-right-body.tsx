@@ -1,32 +1,73 @@
+import { Z_PNGS, Z_SVGS } from '@zonofi/seller-design-system';
+import { Permission, Role, Slug } from '@zonofi/seller-rtk-store';
 import { colors, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useContext } from 'react';
 import { Text, ScrollView, View, Image } from 'react-native';
 
-type RolesRightBodyProps = {};
+type RolesRightBodyProps = {
+  selectedRoleData: Role;
+};
 
-const permissionList = [
-  'Orders',
-  'PO file',
-  'Tax',
-  'Customers',
-  'Claims',
-  'Invoices  ',
-  'Orders',
-  'PO file',
-  'Tax',
-  'Customers',
-  'Claims',
-  'Invoices  ',
-  'Orders',
-  'PO file',
-  'Tax',
-  'Customers',
-  'Claims',
-  'Invoices  ',
-];
+interface AccessCount {
+  readCount: number;
+  writeCount: number;
+  fullAccess: number;
+}
 
-const RolesRightBody: React.FC<RolesRightBodyProps> = () => {
+function doesPermisssionExist(slugs: Slug[], type: 'read' | 'write') {
+  if (
+    slugs[0]?.slug?.split('_').includes(type) ||
+    slugs[1]?.slug?.split('_').includes(type)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+const getAccessCount = (selectedRoleData: Role): AccessCount => {
+  let readCount = 0;
+  let writeCount = 0;
+  let fullAccess = 0;
+
+  selectedRoleData?.permissions.map((item) => {
+    if (
+      item?.slugs[0]?.slug?.split('_').includes('write') ||
+      item?.slugs[1]?.slug?.split('_').includes('write')
+    ) {
+      if (
+        item?.slugs[0]?.slug?.split('_').includes('read') ||
+        item?.slugs[1]?.slug?.split('_').includes('read')
+      ) {
+        fullAccess++;
+      } else {
+        writeCount++;
+      }
+    }
+
+    if (
+      item?.slugs[0]?.slug?.split('_').includes('read') ||
+      item?.slugs[1]?.slug?.split('_').includes('read')
+    ) {
+      if (
+        !(
+          item?.slugs[0]?.slug?.split('_').includes('write') ||
+          item?.slugs[1]?.slug?.split('_').includes('write')
+        )
+      ) {
+        readCount++;
+      }
+    }
+  });
+  return { readCount, writeCount, fullAccess };
+};
+
+const RolesRightBody: React.FC<RolesRightBodyProps> = ({
+  selectedRoleData,
+}) => {
   const { theme } = useContext(ThemeContext);
+
+  const accessCounts = getAccessCount(selectedRoleData);
 
   const renderBodyHeader = () => {
     return (
@@ -55,13 +96,13 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = () => {
             marginTop: 2,
           }}
         >
-          {`${1} Full Access | ${1} Read Access | ${1} Write Access`}
+          {`${accessCounts.fullAccess} Full Access | ${accessCounts.readCount} Read Access | ${accessCounts.writeCount} Write Access`}
         </div>
       </div>
     );
   };
 
-  const renderPermissionItem = (item) => {
+  const renderPermissionItem = (item: Permission) => {
     return (
       <div
         style={{
@@ -79,7 +120,7 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = () => {
               fontSize: 16,
             }}
           >
-            {item}
+            {_.startCase(item.code)}
           </div>
           <div
             style={{
@@ -89,7 +130,7 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = () => {
               marginTop: 2,
             }}
           >
-            {`Grants permissions for ${item}`}
+            {`Grants permissions for ${_.startCase(item.code)}`}
           </div>
         </div>
         <div
@@ -117,7 +158,9 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = () => {
             >
               <Image
                 source={{
-                  uri: SHARED_SVGS.CheckBoxGreenSVG,
+                  uri: doesPermisssionExist(item.slugs, 'read')
+                    ? SHARED_SVGS.CheckBoxGreenSVG
+                    : Z_SVGS.DefaultCheck,
                 }}
                 style={{ height: 16, width: 16, top: '1px' }}
               />
@@ -144,7 +187,9 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = () => {
             >
               <Image
                 source={{
-                  uri: SHARED_SVGS.CheckBoxGreenSVG,
+                  uri: doesPermisssionExist(item.slugs, 'write')
+                    ? SHARED_SVGS.CheckBoxGreenSVG
+                    : Z_SVGS.DefaultCheck,
                 }}
                 style={{ height: 16, width: 16, top: '1px' }}
               />
@@ -163,8 +208,10 @@ const RolesRightBody: React.FC<RolesRightBodyProps> = () => {
   return (
     <div style={{ padding: '0px 24px 0px 24px' }}>
       {renderBodyHeader()}
-      <div style={{ overflowY: 'auto', height: '70vh' }}>
-        {permissionList.map((item) => {
+      <div
+        style={{ overflowY: 'auto', scrollbarWidth: 'thin', height: '70vh' }}
+      >
+        {selectedRoleData?.permissions.map((item) => {
           return renderPermissionItem(item);
         })}
       </div>
