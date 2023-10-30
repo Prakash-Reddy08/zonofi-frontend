@@ -23,9 +23,9 @@ import {
   UnpaidItemInvoice,
   usePagination,
 } from '@zonofi/zono-money-helpers';
-import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import _ from 'lodash';
 import InvoiceItem from '../invoice-item/invoice-item';
+import { LoadingSpinner } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface InvoiceSettlementListProps {

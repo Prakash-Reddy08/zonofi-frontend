@@ -18,6 +18,8 @@ import {
   SubscriptionRequest,
   SubscriptionResponse,
   GetWorkspaceRolesResponse,
+  ResendOTPRequest,
+  ResendOTPResponse,
 } from './model';
 import {
   updateOtpValue,
@@ -35,6 +37,15 @@ export const userApi = Api.injectEndpoints({
         return {
           url: 'sendotp',
           body: SendOTPRequest,
+          method: 'POST',
+        };
+      },
+    }),
+    resendOTP: build.mutation<ResendOTPResponse, ResendOTPRequest>({
+      query: (ResendOTPRequest) => {
+        return {
+          url: 'resend-otp',
+          body: ResendOTPRequest,
           method: 'POST',
         };
       },
@@ -79,39 +90,42 @@ export const userApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             console.log('this is verify otp response', response);
-            if (response?.data?.role === 'support') {
-              dispatch(
-                userApi.endpoints.getMappedWorkspacesForSupportUser.initiate({
-                  supportUserId: response?.data?.id,
-                })
-              );
-            }
-            if (response?.data?.role !== 'support') {
-              dispatch(
-                userApi.endpoints.getUserPermissions.initiate({
-                  roleSlugs: response?.data?.workspaceRoles || [],
-                })
-              );
-            }
+            if (response?.data?.token) {
+              console.log('coming inside: ', response?.data?.token);
+              if (response?.data?.role === 'support') {
+                dispatch(
+                  userApi.endpoints.getMappedWorkspacesForSupportUser.initiate({
+                    supportUserId: response?.data?.id,
+                  })
+                );
+              }
+              if (response?.data?.role !== 'support') {
+                dispatch(
+                  userApi.endpoints.getUserPermissions.initiate({
+                    roleSlugs: response?.data?.workspaceRoles || [],
+                  })
+                );
+              }
 
-            !_.isEmpty(response?.data?.workspaceRoles) &&
-              dispatch(updateUserRoles(response?.data?.workspaceRoles));
-            dispatch(updateLoginTime(moment().valueOf()));
-            // setTimeout(() => {
-            //   if (!_.isEmpty(response?.data?.workspaceRoles)) {
-            //     dispatch(
-            //       userApi.endpoints.getUserPermissions.initiate({
-            //         roleSlugs: response?.data?.workspaceRoles || [],
-            //       })
-            //     );
-            //   } else {
-            //     dispatch(
-            //       userApi.endpoints.getUserPermissions.initiate({
-            //         roleSlugs: response?.data?.workspaceRoles || [],
-            //       })
-            //     );
-            //   }
-            // }, 0);
+              !_.isEmpty(response?.data?.workspaceRoles) &&
+                dispatch(updateUserRoles(response?.data?.workspaceRoles));
+              dispatch(updateLoginTime(moment().valueOf()));
+              // setTimeout(() => {
+              //   if (!_.isEmpty(response?.data?.workspaceRoles)) {
+              //     dispatch(
+              //       userApi.endpoints.getUserPermissions.initiate({
+              //         roleSlugs: response?.data?.workspaceRoles || [],
+              //       })
+              //     );
+              //   } else {
+              //     dispatch(
+              //       userApi.endpoints.getUserPermissions.initiate({
+              //         roleSlugs: response?.data?.workspaceRoles || [],
+              //       })
+              //     );
+              //   }
+              // }, 0);
+            }
           })
           .catch((x) => {
             console.error(x);
@@ -262,6 +276,7 @@ export const userApi = Api.injectEndpoints({
 
 export const {
   useSendOTPMutation,
+  useResendOTPMutation,
   useVerifyOTPMutation,
   useVerifyOTPPrincipalInviteMutation,
   useUpdateFCMTokenMutation,

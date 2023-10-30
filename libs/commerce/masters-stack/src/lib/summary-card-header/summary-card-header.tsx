@@ -6,7 +6,7 @@ import SummaryCard from '../summary-card/summary-card';
 
 interface Cards {
   heading: string;
-  value: string;
+  value: string | number;
   color: string;
 }
 export interface SummaryCardHeaderProps {
@@ -42,7 +42,7 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
           <View style={{ marginLeft: 10 }} key={index}>
             <SummaryCard
               heading={x.heading}
-              value={x.value}
+              value={x.value.toString()}
               color={x.color ?? theme.text.primary}
             />
           </View>

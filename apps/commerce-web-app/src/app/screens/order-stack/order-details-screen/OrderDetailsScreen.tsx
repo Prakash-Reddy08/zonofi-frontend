@@ -76,7 +76,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const cfaView = principalWorkspaceDetails.isCfa;
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
-  const [getOrderDetailsSummary, OrderDetailsSummaryRes] = useGetOrderDetailsMutation();
+  const [getOrderDetailsSummary, OrderDetailsSummaryRes] =
+    useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const loggedInUserType = useGetLoggedInUserType();
 
@@ -167,39 +168,38 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  
 
   const getPayload = () => {
     const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
-      const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
-      const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
+    const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
+    const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
 
-      const filter = {
-        ...(selectedScheme ? { scheme: selectedScheme } : {}),
-        ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
-        divisionIds,
-      };
+    const filter = {
+      ...(selectedScheme ? { scheme: selectedScheme } : {}),
+      ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
+      divisionIds,
+    };
 
-      const body = {
-        filter,
-        searchKey: searchTerm,
-        includeInvoice: true,
-        includeTax: true,
-        ...(cfaView ? { includeCustomer: true } : {}),
-        includePromotions: true,
-        sortBy,
-        sortDirection,
-        customerId: customerId || selectedPrincipal?.inviteId,
-      };
+    const body = {
+      filter,
+      searchKey: searchTerm,
+      includeInvoice: true,
+      includeTax: true,
+      ...(cfaView ? { includeCustomer: true } : {}),
+      includePromotions: true,
+      sortBy,
+      sortDirection,
+      customerId: customerId || selectedPrincipal?.inviteId,
+    };
 
-      const payload = {
-        workspaceId,
-        orderId,
-        dispatchFilters: Object.keys(appliedFilters).length === 0,
-        body,
-      };
-    return payload
-  }
+    const payload = {
+      workspaceId,
+      orderId,
+      dispatchFilters: Object.keys(appliedFilters).length === 0,
+      body,
+    };
+    return payload;
+  };
 
   useEffect(() => {
     if (workspaceId && orderId) {
@@ -207,16 +207,21 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
     }
-  }, [workspaceId, orderId, appliedFilters, sortBy, sortDirection]);
+  }, [
+    workspaceId,
+    orderId,
+    Object.keys(appliedFilters).length && appliedFilters,
+    sortBy,
+    sortDirection,
+  ]);
 
   useEffect(() => {
     if (workspaceId && orderId) {
-      getOrderDetailsSummary(getPayload())
+      getOrderDetailsSummary(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
     }
-
-  }, [workspaceId, orderId, appliedFilters,])
+  }, [workspaceId, orderId, appliedFilters]);
 
   useEffect(() => {
     dispatch(
@@ -276,7 +281,7 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilteredData([]);
       setFilterEmpty(true);
     }
-  }, [response, appliedFilters]);
+  }, [response, Object.keys(appliedFilters).length && appliedFilters]);
 
   // clear the applied filters on unmount
   useEffect(() => {

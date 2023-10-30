@@ -59,23 +59,23 @@ const Container = () => {
       // Todo: Set the status in redux, and display OTP form on basis of state
       setOTPForm(true);
       // Set received OTP if QA instance
-      if (sendOtpResponse?.data?.loginAttemptsLeftMessage) {
-        setLoginAttemptsMessage(
-          sendOtpResponse?.data?.loginAttemptsLeftMessage
+      if (sendOtpResponse?.data?.mobile?.message) {
+        setLoginAttemptsMessage(sendOtpResponse?.data?.mobile?.message);
+        setFailedCounts(sendOtpResponse?.data?.mobile?.attemptsLeft);
+        setResendAttemptsCount(
+          sendOtpResponse?.data?.mobile?.resendAttemptsLeft
         );
-        setFailedCounts(sendOtpResponse?.data?.attemptsLeft);
-        setResendAttemptsCount(sendOtpResponse?.data?.resendAttemptsLeft);
         setErrorMessage('');
         setTimeLeft('');
       }
-      if (sendOtpResponse?.data?.otp) {
-        setReceivedOTP(sendOtpResponse?.data?.otp);
+      if (sendOtpResponse?.data?.mobile?.otp) {
+        setReceivedOTP(sendOtpResponse?.data?.mobile?.otp);
       }
     }
   }, [sendOtpResponse]);
 
   const onOTPSubmit = ({ mobile, otp }) => {
-    onVerifyOTP({ mobile, otp });
+    onVerifyOTP({ mobile, otp, mfaStatus: false });
   };
 
   useEffect(() => {
@@ -143,19 +143,19 @@ const Container = () => {
     // console.log('response', response);
     setLoginType('RESEND');
     if (sendOtpResponse?.isSuccess) {
-      if (sendOtpResponse?.data?.otp) {
-        setReceivedOTP(sendOtpResponse?.data?.otp);
+      if (sendOtpResponse?.data?.mobile?.otp) {
+        setReceivedOTP(sendOtpResponse?.data?.mobile?.otp);
       }
 
-      if (sendOtpResponse?.data?.loginAttemptsLeftMessage) {
-        setLoginAttemptsMessage(
-          sendOtpResponse?.data?.loginAttemptsLeftMessage
+      if (sendOtpResponse?.data?.mobile?.message) {
+        setLoginAttemptsMessage(sendOtpResponse?.data?.mobile?.message);
+        setFailedCounts(sendOtpResponse?.data?.mobile?.attemptsLeft);
+        setResendAttemptsCount(
+          sendOtpResponse?.data?.mobile?.resendAttemptsLeft
         );
-        setFailedCounts(sendOtpResponse?.data?.attemptsLeft);
-        setResendAttemptsCount(sendOtpResponse?.data?.resendAttemptsLeft);
         setErrorMessage('');
         setTimeLeft('');
-        if (sendOtpResponse?.data?.resendAttemptsLeft === 0) {
+        if (sendOtpResponse?.data?.mobile?.resendAttemptsLeft === 0) {
           setLoginType('');
         }
       }

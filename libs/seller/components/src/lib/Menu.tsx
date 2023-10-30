@@ -20,7 +20,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { ThemeContext, colors, ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import ProtectedTouchableOpacity from './ProtectedTouchableOpacity/protected-touchable-opacity';
+import ProtectedTouchableOpacity from '../../../design-system/src/lib/ProtectedTouchableOpacity/protected-touchable-opacity';
 export interface MenuProps {
   disabled?: boolean;
 }

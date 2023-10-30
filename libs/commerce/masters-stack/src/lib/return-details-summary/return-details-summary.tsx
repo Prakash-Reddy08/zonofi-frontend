@@ -15,7 +15,7 @@ import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
-import { CustomEllipsis } from '@zonofi/seller-components';
+import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { SVGS } from '@zonofi/commerce-design-system';
 import DetailsSummaryWrapper from '../details-summary-wrapper/details-summary-wrapper';
 

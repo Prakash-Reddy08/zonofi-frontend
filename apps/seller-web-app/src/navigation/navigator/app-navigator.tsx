@@ -16,6 +16,7 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getToken,
+  getUserData,
   getUserRoles,
   updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
@@ -155,6 +156,8 @@ const AppNavigator: React.FC = () => {
     loggedInUserType
   );
   const token = useAppSelector(getToken);
+  const userData = useAppSelector(getUserData);
+
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
 
@@ -173,7 +176,7 @@ const AppNavigator: React.FC = () => {
   useEffect(() => {
     console.log(token, location.pathname, 'token is updating');
 
-    if (token && !_.isEmpty(token)) {
+    if (token && !_.isEmpty(token) && userData?.isVerified) {
       console.log(token, 'token is dispatching');
 
       dispatch(
@@ -213,9 +216,11 @@ const AppNavigator: React.FC = () => {
           ].includes(location.pathname)}
           component={<CommerceWebApp />}
         />
-      ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
-      ) : shouldSupportAppBeRendered ? (
+      ) 
+      // : shouldCommunicationAppBeRendered ? (
+      //   <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+      // )
+       : shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
         <BaseLayout header={true} component={<SuperAdminWebApp />} />

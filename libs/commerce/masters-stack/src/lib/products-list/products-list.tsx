@@ -472,7 +472,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         addToCart: {
           ...product,
           keyboardItemMetaData: keyboardItemMetaData[index],
-          defaultMOQ: product?.promotions?.[0]?.minQtyASC,
+          defaultMOQ: product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
         },
       };
     });

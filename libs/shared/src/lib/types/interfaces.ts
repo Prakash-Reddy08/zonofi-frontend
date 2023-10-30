@@ -398,12 +398,12 @@ export type ProductsMappingColumnKey =
   | 'productTitle'
   | 'dtProductTitle'
   | 'pts'
-  | 'currentStock'
+  // | 'currentStock'
   | 'orderedQty'
   | 'packSize'
   | 'status';
 
-export type ProductsCfaColumnKey = 'cfa' | 'currentStock';
+export type ProductsCfaColumnKey = 'cfa' | 'currentStock' | 'divisions' | 'moq';
 
 export type SchemesCfaColumnKey = 'cfa' | 'currentStock';
 
