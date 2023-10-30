@@ -105,7 +105,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   //   }
   //   return sequence;
   // };
-  
+
   useEffect(() => {
     if (data) {
       setMappedResponse(
@@ -277,7 +277,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         PVIds.push(element?.productVariantId);
       }
     });
-    if (new Set(PVIds).size !== PVIds.length) {
+    console.log('PVIds: ', PVIds);
+    if (checkUnmapped && new Set(PVIds).size !== PVIds.length) {
       setDuplicateProductsModal(true);
       // setModalContent(renderDuplicateProductsModal);
       return;
