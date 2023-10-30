@@ -361,6 +361,24 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
     }
   }, []);
 
+  useEffect(() => {
+    const submitOnEnter = (event: any) => {
+      if (event.key === 'Enter' && !isOTPInputEmpty && !locked) {
+        onSubmit();
+      }
+    };
+    document.addEventListener('keydown', submitOnEnter);
+    return () => {
+      document.removeEventListener('keydown', submitOnEnter);
+    };
+  }, [
+    isOTPInputEmpty,
+    locked,
+    firstContactVerified,
+    verifyFirstContactResponse,
+    otp,
+  ]);
+
   return (
     <View style={styles.root}>
       <View style={styles.container}>
