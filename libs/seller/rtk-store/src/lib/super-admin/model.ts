@@ -1,0 +1,16 @@
+export interface CreateSupportUserRequest {
+  firstName: string;
+  mobile: string;
+  role: string;
+  email: string;
+  startDate: string;
+  endDate: string;
+  cfaId: string;
+  userType: string;
+  workspaceRoles: WorkspaceRole[];
+}
+
+export interface WorkspaceRole {
+  workspaceId: string;
+  roles: string[];
+}
