@@ -1232,6 +1232,7 @@ export interface MappingResponseRecord {
   manualMappingSync: boolean;
   manualMappingResponse: string;
   status: string;
+  packing: string;
 }
 
 export interface PoOrderDetailsRequest {
