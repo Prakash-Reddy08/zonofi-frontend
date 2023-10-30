@@ -24,7 +24,7 @@ export const customerOrderConfig: Record<
     alignment: 'flex-end',
   },
   orderedValue: {
-    name: 'Net Order value',
+    name: 'Net Order Value',
     sortField: 'orderedAmount',
     alignment: 'flex-end',
   },

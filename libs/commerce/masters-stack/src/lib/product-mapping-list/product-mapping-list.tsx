@@ -334,6 +334,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           currentStock: selectedProduct?.stock ?? 'NA',
           unitQuantity: quantity,
           packSize: selectedProduct?.packSize.toString() ?? '',
+          packing: mappedData?.packing ?? '0',
         };
       } else {
         return x;
