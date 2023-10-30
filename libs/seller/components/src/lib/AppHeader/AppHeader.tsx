@@ -77,18 +77,6 @@ export const AppHeader = ({ selectedSidebarKey }) => {
   const location = useLocation();
   const state = location.state;
 
-  useEffect(() => {
-    if (state?.prevRoute?.includes('home')) {
-      Animated.timing(slideAnim, {
-        toValue: 70, // Slide to the right by 70 units
-        duration: 250,
-        useNativeDriver: true,
-      }).start();
-      setMarginLeft(-70)
-    } else {
-      setMarginLeft(0)
-    }
-  }, []);
 
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -135,7 +123,6 @@ export const AppHeader = ({ selectedSidebarKey }) => {
     <Animated.View
       style={{
         transform: [{ translateX: slideAnim }],
-        marginLeft,
         width: '100%',
       }}
     >

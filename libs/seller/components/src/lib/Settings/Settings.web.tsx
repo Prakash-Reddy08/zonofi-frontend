@@ -47,18 +47,6 @@ export default (props) => {
 
   const slideAnim = useRef(new Animated.Value(0)).current;
 
-  useEffect(() => {
-    if (state?.prevRoute?.includes('home')) {
-      Animated.timing(slideAnim, {
-        toValue: 70, // Slide to the right by 70 units
-        duration: 250,
-        useNativeDriver: true,
-      }).start();
-      setMarginLeft(-70);
-    } else {
-      setMarginLeft(0);
-    }
-  }, []);
 
   return (
     <>
@@ -74,7 +62,6 @@ export default (props) => {
           <Animated.View
             style={{
               transform: [{ translateX: slideAnim }],
-              marginLeft,
               width: '100%',
             }}
           >
