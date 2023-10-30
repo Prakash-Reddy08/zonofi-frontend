@@ -37,7 +37,7 @@ export const ConfigSettingsToggle: React.FC<ConfigSettingsToggleProps> = ({
             {
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               color: theme.text.primary,
-              marginBottom: 5
+              marginBottom: 5,
             },
           ]}
         >

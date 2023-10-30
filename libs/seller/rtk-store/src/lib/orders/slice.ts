@@ -130,13 +130,12 @@ export const ordersSlice = createSlice({
       const activeOrder: PoListOrderResponse = JSON.parse(
         JSON.stringify(state.activePOOrder)
       );
-
       if (action.payload && action.payload.response.orders && activeOrder) {
         action.payload.response.orders.forEach((order) => {
           const matchingFileIndex = activeOrder.files.findIndex(
             (file) => file.id === order.pofileId
           );
-          const updatedLines = order.orderLine.map((line) => ({
+          const updatedLines: POLineData[] = order.orderLine.map((line) => ({
             id: line.id?.toString(),
             orderLineId: line.id,
             proratedLinePrice: (line.proratedLinePrice * 100).toString(),
@@ -160,8 +159,9 @@ export const ordersSlice = createSlice({
             productVariantId: line.productVariantId,
             divisionId: line.divisionId,
             divisionName: line.divisionName,
-            status: 'MAPPED',
+            status: 'ORDER_CREATED',
             CFA: order.CFA,
+            headDivisionId: order?.headDivisionId ?? '',
             headDivisionName: order.headDivisionName,
             orderId: order.id,
             promotionId: line?.adjustments?.[0]?.promotionId ?? 0,
@@ -179,7 +179,23 @@ export const ordersSlice = createSlice({
           }));
 
           if (matchingFileIndex > -1) {
-            activeOrder.files[matchingFileIndex].lines = updatedLines;
+            if (order.importSource !== 'manual') {
+              const linesWithoutOrderLineId =
+                activeOrder.files[matchingFileIndex].lines?.filter(
+                  (line) =>
+                    !updatedLines.some(
+                      (updatedLine) =>
+                        updatedLine.product?.productVariantId ===
+                        line.product?.productVariantId
+                    )
+                ) ?? [];
+              activeOrder.files[matchingFileIndex].lines = [
+                ...updatedLines,
+                ...linesWithoutOrderLineId,
+              ];
+            } else {
+              activeOrder.files[matchingFileIndex].lines = updatedLines;
+            }
             activeOrder.files[matchingFileIndex].skuCount = updatedLines.length;
           } else {
             const newFile: PoFile = {
