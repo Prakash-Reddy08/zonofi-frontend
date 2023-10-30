@@ -205,6 +205,20 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
           }
         );
       }
+    } else if (
+      manualMappingResponse?.isError &&
+      (manualMappingResponse?.error as any)?.status
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `Not Mapped: Status Code: ${
+            (manualMappingResponse?.error as any)?.status
+          }`,
+          responseStatus: 'FAILED',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   }, [manualMappingResponse, addToCartResponse, selectedProduct]);
 

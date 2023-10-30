@@ -97,14 +97,15 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     [mappedResponse]
   );
 
-  const getSequence = (sequenceNumber: any, array: MappingData[]) => {
-    const sequence = Number(sequenceNumber);
-    const isZero = array.find((item: any) => item.sequence === 0);
-    if (isZero) {
-      return sequence + 1;
-    }
-    return sequence;
-  };
+  // const getSequence = (sequenceNumber: any, array: MappingData[]) => {
+  //   const sequence = Number(sequenceNumber);
+  //   const isZero = array.find((item: any) => item.sequence === 0);
+  //   if (isZero) {
+  //     return sequence + 1;
+  //   }
+  //   return sequence;
+  // };
+  
   useEffect(() => {
     if (data) {
       setMappedResponse(
@@ -137,7 +138,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       return {
         sequence: {
           title: item?.sequence?.toString()
-            ? getSequence(item?.sequence, list)
+            ? (item?.sequence + 1).toString()
             : '-',
           image: (
             <TouchableOpacity
