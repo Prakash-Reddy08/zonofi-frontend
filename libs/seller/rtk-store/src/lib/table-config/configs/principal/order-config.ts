@@ -27,7 +27,7 @@ export const principalOrderConfig: Record<
     field: 'avatarNameStatus',
   },
   orderedValue: {
-    name: 'Net Order value',
+    name: 'Net Order Value',
     sortField: 'orderedAmount',
     alignment: 'flex-end',
   },

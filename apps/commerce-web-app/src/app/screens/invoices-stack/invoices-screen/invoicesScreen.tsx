@@ -546,7 +546,7 @@ export const InvoicesScreen: React.FC = () => {
                 isLoading={loaders?.pdf}
               />
             }
-            top={'80%'}
+            top={'70%'}
           />
         )}
       </LinearGradient>

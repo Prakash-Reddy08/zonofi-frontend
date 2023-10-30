@@ -54,7 +54,7 @@
       "options": {
         "buildTarget": "support-web-app:build",
         "hmr": false,
-        "host": "https://d154v5l99r0g82.cloudfront.net",
+        "host": "https://d2ct2suxggqa8s.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -87,7 +87,8 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
-        "host": "https://d154v5l99r0g82.cloudfront.net",
+       "host": "https://d2ct2suxggqa8s.cloudfront.net",
+
         "port": 443
       },
       "configurations": {
