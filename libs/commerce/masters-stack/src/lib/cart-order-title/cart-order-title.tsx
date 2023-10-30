@@ -143,22 +143,30 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           <TouchableOpacity
             style={{ flexDirection: 'row', padding: 16, alignItems: 'center' }}
             onPress={() => setOpenWarningModal(true)}
-            disabled={item?.freshdeskTicketId ? true : false}
+            disabled={
+              item?.freshdeskTicketId !== '' && item?.freshdeskTicketId !== null
+                ? true
+                : false
+            }
           >
             <CustomSvg
               svg={SVGS.DeleteIcon}
               colors={{
-                fill: item?.freshdeskTicketId
-                  ? theme.disabledButton.text
-                  : theme.text.primary,
+                fill:
+                  item?.freshdeskTicketId !== '' &&
+                  item?.freshdeskTicketId !== null
+                    ? theme.disabledButton.text
+                    : theme.text.primary,
               }}
             />
             <Text
               style={[
                 {
-                  color: item?.freshdeskTicketId
-                    ? theme.disabledButton.text
-                    : theme.text.primary,
+                  color:
+                    item?.freshdeskTicketId !== '' &&
+                    item?.freshdeskTicketId !== null
+                      ? theme.disabledButton.text
+                      : theme.text.primary,
                   ...theme.fontConfig.semiBold,
                 },
                 { fontSize: 16, lineHeight: 21, paddingLeft: 8 },
@@ -203,13 +211,15 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
     const isTicketCreatedManually = (item: PoFile) =>
       item?.status === OrderStatusEnum.MAPPING_FAILED &&
-      item?.freshdeskTicketId;
+      item?.freshdeskTicketId !== '' &&
+      item?.freshdeskTicketId !== null;
 
     const isTicketResolved = (item: PoFile) =>
       item?.status !== OrderStatusEnum.MAPPING_FAILED &&
       item?.status !== OrderStatusEnum.PARSING_FAILED &&
       item?.status !== OrderStatusEnum.TEMPLATE_NOT_AVAILABLE &&
-      item?.freshdeskTicketId;
+      item?.freshdeskTicketId !== '' &&
+      item?.freshdeskTicketId !== null;
 
     return (
       <View
@@ -247,7 +257,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           />
         ) : null}
 
-        {item?.freshdeskTicketId ? (
+        {item?.freshdeskTicketId !== '' && item?.freshdeskTicketId !== null ? (
           <OrderStatusTags
             orderStatus={`TICKET ID: #${item?.freshdeskTicketId}`}
             inList={true}
