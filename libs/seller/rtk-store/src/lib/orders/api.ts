@@ -34,6 +34,8 @@ import {
   CreateTicketResponse,
   DeleteLinesRequest,
   cartSummary,
+  OrderSchemeSummaryRepsonse,
+  OrderSchemeSummaryRequest,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { updateCartSummary, updatePOFileLine } from './slice';
@@ -139,13 +141,17 @@ export const ordersApi = Api.injectEndpoints({
               };
 
               const statuses = response.data.status;
-              const statusInputItems = statuses.map((value) => {
-                return {
-                  id: value?.status,
-                  value: getStatus(value?.status),
-                  selected: false,
-                };
-              }).filter(x => !(x.id === 'Submitted' || x.id === 'ORDER_SUBMITTED'));
+              const statusInputItems = statuses
+                .map((value) => {
+                  return {
+                    id: value?.status,
+                    value: getStatus(value?.status),
+                    selected: false,
+                  };
+                })
+                .filter(
+                  (x) => !(x.id === 'Submitted' || x.id === 'ORDER_SUBMITTED')
+                );
               dispatch(
                 addListInputItems({
                   inputItems: statusInputItems,
@@ -258,7 +264,7 @@ export const ordersApi = Api.injectEndpoints({
             dispatch(
               ordersApi.endpoints.cartSummary.initiate({
                 sellerWorkspaceId: request.workspaceId,
-                customerId: request.body.customerId
+                customerId: request.body.customerId,
               })
             );
           })
@@ -396,7 +402,7 @@ export const ordersApi = Api.injectEndpoints({
     }),
     UpdateActiveOrderItem: builder.mutation<
       AddItemToActiveOrderResponse,
-      { body: AddItemToActiveOrderRequest; sellerWorkspaceId: string; }
+      { body: AddItemToActiveOrderRequest; sellerWorkspaceId: string }
     >({
       query: (args) => ({
         url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
@@ -407,20 +413,21 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response?.data) {
-            dispatch(updatePOFileLine({
-              response: response.data,
-              variantId: request.body.lines.map((x) => x.productVariantId)
-            }));
+            dispatch(
+              updatePOFileLine({
+                response: response.data,
+                variantId: request.body.lines.map((x) => x.productVariantId),
+              })
+            );
             dispatch(
               ordersApi.endpoints.cartSummary.initiate({
                 sellerWorkspaceId: request.sellerWorkspaceId,
-                customerId: request.body.customerId
+                customerId: request.body.customerId,
               })
             );
           }
         });
       },
-
     }),
 
     deleteFromActiveOrder: builder.mutation<
@@ -666,13 +673,26 @@ export const ordersApi = Api.injectEndpoints({
       },
     }),
 
-    cartSummary: builder.mutation<cartSummary, { sellerWorkspaceId: string, customerId: string }>({
+    cartSummary: builder.mutation<
+      cartSummary,
+      { sellerWorkspaceId: string; customerId: string }
+    >({
       query: (args) => ({
         url: `commerce-v2/poFiles/summary/${args.sellerWorkspaceId}?customerId=${args.customerId}`,
         method: 'GET',
       }),
     }),
 
+    orderSchemeSummary: builder.mutation<
+      OrderSchemeSummaryRepsonse,
+      OrderSchemeSummaryRequest
+    >({
+      query: (args) => ({
+        url: `/commerce-v2/orders/order-scheme-summary/${args.workspaceId}?inviteId=${args.inviteId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
   }),
 });
 
@@ -705,5 +725,6 @@ export const {
   useLazyDownloadOrderDataQuery,
   useCreateTicketForUnmappedMutation,
   useDeleteFromActiveOrderMutation,
-  useCartSummaryMutation
+  useCartSummaryMutation,
+  useOrderSchemeSummaryMutation,
 } = ordersApi;

@@ -87,7 +87,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const [shareInvite, shareInviteResponse] = useLazyGetShareInviteQuery();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
   const [data, setData] = useState<CustomerData>();
-  console.log(data);
   const [editGroupModal, setEditGroupModal] = useState(false);
   const [openShareLinkModal, setOpenShareLinkModal] = useState(false);
   const [fetchCustomerStatus, customerStatusRes] =
