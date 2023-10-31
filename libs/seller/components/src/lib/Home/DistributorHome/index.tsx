@@ -44,6 +44,7 @@ export const DistributorHome: React.FC = () => {
   const scrollPosition = useRef(new Animated.Value(0)).current;
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
   const [orderTimeRange, setOrderTimeRange] = useState(defaultDateRange);
@@ -79,8 +80,11 @@ export const DistributorHome: React.FC = () => {
     );
 
     fetchCumulativeOrders({
-      customerWorkspaceId: workspaceId,
       principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+      params: {
+        customerWorkspaceId: workspaceId,
+        inviteId: userData.inviteId,
+      },
       body: {
         startDate: formattedStartDate,
         endDate: formattedEndDate,
@@ -97,8 +101,11 @@ export const DistributorHome: React.FC = () => {
     );
 
     fetCumulativeReturns({
-      customerWorkspaceId: workspaceId,
       principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+      params: {
+        customerWorkspaceId: workspaceId,
+        inviteId: userData.inviteId,
+      },
       body: {
         startDate: formattedStartDate,
         endDate: formattedEndDate,
