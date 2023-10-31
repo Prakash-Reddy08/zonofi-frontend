@@ -79,8 +79,10 @@ export const DistributorHome: React.FC = () => {
     );
 
     fetchCumulativeOrders({
-      customerWorkspaceId: workspaceId,
       principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+      params: {
+        customerWorkspaceId: workspaceId,
+      },
       body: {
         startDate: formattedStartDate,
         endDate: formattedEndDate,
@@ -97,8 +99,10 @@ export const DistributorHome: React.FC = () => {
     );
 
     fetCumulativeReturns({
-      customerWorkspaceId: workspaceId,
       principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
+      params: {
+        customerWorkspaceId: workspaceId,
+      },
       body: {
         startDate: formattedStartDate,
         endDate: formattedEndDate,

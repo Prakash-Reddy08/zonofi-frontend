@@ -49,7 +49,16 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
           />
         );
       case 1:
-        return <ErpDetailsForm navigate={onNext} workspaceId={workspaceId} />;
+        return (
+          <ErpDetailsForm
+            navigate={
+              isHideMapLocationStep
+                ? () => navigateToSuccess(workspaceId)
+                : onNext
+            }
+            workspaceId={workspaceId}
+          />
+        );
       case 2:
         return (
           <MapWrapper

@@ -28,7 +28,7 @@ import {
   hash,
   titleTruncate,
 } from '@zonofi/shared';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
@@ -198,8 +198,7 @@ export const OrdersCart: React.FC = () => {
       POFile?.freshdeskTicketId !== '' &&
       POFile?.freshdeskTicketId !== null;
 
-    const ticketPresent = () =>
-      POFile?.freshdeskTicketId !== '' && POFile?.freshdeskTicketId !== null;
+    const ticketPresent = () => !isEmpty(POFile?.freshdeskTicketId);
 
     return {
       poFileLineId: line.id,
@@ -320,7 +319,7 @@ export const OrdersCart: React.FC = () => {
         >
           {ticketPresent() ? (
             isTicketResolved(line) ? (
-              line.status === 'UNMAPPED' ? (
+              line.status === 'UNMAPPED' || line.status === 'LOCKED' ? (
                 <FindAndMapProduct
                   mappingData={{
                     id: line.id,
@@ -385,6 +384,21 @@ export const OrdersCart: React.FC = () => {
                 )}
               </>
             )
+          ) : line.status === 'UNMAPPED' || line.status === 'LOCKED' ? (
+            <FindAndMapProduct
+              mappingData={{
+                id: line.id,
+                poFileId: poFileId,
+                distributorErpSku: line.product.sku.toString(),
+                distributorProductName: line.product.description,
+                pts: Number(line.unitPrice),
+                source: line.modeOfOrder,
+                currentStock: line.quantity,
+                mappingErrorMessage: line.errorMessage,
+              }}
+              fromCart={true}
+              lines={POlines}
+            />
           ) : (
             <AddToCart
               selectedOrder={{

@@ -158,7 +158,7 @@ export const PrincipalCard: React.FC<Props> = ({
 
     fetchOrderSchemeSummary({
       workspaceId: principal?.principalWorkspaceId ?? '',
-      inviteId: principal?.inviteId,
+      customerId: principal?.inviteId,
       body: {
         sellerWorkspaceId: principal.principalWorkspaceId,
         customerWorkspaceId: principal.clientWorkspaceId,
