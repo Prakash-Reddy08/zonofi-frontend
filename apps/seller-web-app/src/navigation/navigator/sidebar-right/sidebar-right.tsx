@@ -59,11 +59,22 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         useNativeDriver: true,
       }).start();
     } else {
-      Animated.timing(slideAnim, {
-        toValue: 0, // center
-        duration: 250,
-        useNativeDriver: true,
-      }).start();
+      if (
+        state?.prevRoute?.includes('home') &&
+        location?.pathname?.includes('products')
+      ) {
+        Animated.timing(slideAnim, {
+          toValue: 70, // center
+          duration: 250,
+          useNativeDriver: true,
+        }).start();
+      } else {
+        Animated.timing(slideAnim, {
+          toValue: 0, // center
+          duration: 250,
+          useNativeDriver: true,
+        }).start();
+      }
     }
   };
   useEffect(() => {
@@ -228,29 +239,50 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       );
     });
   };
+  console.log('state', state?.prevRoute, location?.pathname);
 
   return (
-    <Animated.View
-      style={[
-        styles.sideBar,
-        {
-          transform: [{ translateX: slideAnim }],
-          backgroundColor: theme.sideBar.background2,
-          minWidth: 70,
-          maxWidth: 70,
-          paddingTop: 10,
-          paddingBottom: 10,
-          zIndex: -23,
-        },
-      ]}
-    >
-      <ScrollView
-        style={{ height: '75%' }}
-        showsVerticalScrollIndicator={false}
+    <>
+      <Animated.View
+        style={[
+          styles.sideBar,
+          {
+            transform: [{ translateX: slideAnim }],
+            backgroundColor: theme.sideBar.background2,
+            minWidth: 70,
+            maxWidth: 70,
+            paddingTop: 10,
+            paddingBottom: 10,
+            zIndex: -23,
+            marginLeft:
+              state?.prevRoute?.includes('home') &&
+              location?.pathname?.includes('products')
+                ? -70
+                : 0,
+          },
+        ]}
       >
-        {renderAppSideBar()}
-      </ScrollView>
-    </Animated.View>
+        <ScrollView
+          style={{
+            height: '75%',
+            
+          }}
+          showsVerticalScrollIndicator={false}
+        >
+          {renderAppSideBar()}
+        </ScrollView>
+      </Animated.View>
+      <View
+        style={{
+          width:
+            state?.prevRoute?.includes('home') &&
+            location?.pathname?.includes('products')
+              ? 70
+              : 0,
+          height: '100%',
+        }}
+      />
+    </>
   );
 };
 
