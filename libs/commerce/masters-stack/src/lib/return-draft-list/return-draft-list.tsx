@@ -331,7 +331,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 status:
                   statusLookupTable[categoryEnum]?.[
                     selectedId as ReturnTypeEnum
-                  ] || ReturnOrderLineStatusEnum.Accepted,
+                  ] || x.status,
               });
               return {
                 ...x,
@@ -339,12 +339,15 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 status:
                   statusLookupTable[categoryEnum]?.[
                     selectedId as ReturnTypeEnum
-                  ] || ReturnOrderLineStatusEnum.Accepted,
+                  ] || x.status,
                 error: isDuplicate ? 'Type is duplicate' : '',
               };
             }
             case 'status':
-              isDuplicate = checkDuplicate({ ...x, status: selectedId });
+              isDuplicate = checkDuplicate({
+                ...x,
+                status: selectedId,
+              });
               return {
                 ...x,
                 status: selectedId,
@@ -376,20 +379,20 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     Partial<Record<ReturnTypeEnum, string>>
   > = {
     [CategoryEnum.NotExpired]: {
-      [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.IncorrectProduct]: ReturnOrderLineStatusEnum.Rejected,
       [ReturnTypeEnum.RejectedByPolicy]: ReturnOrderLineStatusEnum.Rejected,
-      [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.NotReceived]: ReturnOrderLineStatusEnum.Rejected,
-      [ReturnTypeEnum.NonDamaged]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.NonDamaged]: ReturnOrderLineStatusEnum.Accepted,
     },
     [CategoryEnum.Expired]: {
-      [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
-      [ReturnTypeEnum.PurchaseReturn]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.PurchaseReturn]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.RejectedByPolicy]: ReturnOrderLineStatusEnum.Rejected,
-      [ReturnTypeEnum.NearExpiry]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.NearExpiry]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.IncorrectProduct]: ReturnOrderLineStatusEnum.Rejected,
-      [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.NotReceived]: ReturnOrderLineStatusEnum.Rejected,
     },
   };
@@ -565,7 +568,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   disable: true,
                   selectedValue:
                     statusList.find((x) => x.id === item.status) ||
-                    statusList[0],
+                    statusList[1],
                   onSelect: (id: number, selectedId: string) =>
                     handleSelect(id, selectedId, 'status'),
                 }
