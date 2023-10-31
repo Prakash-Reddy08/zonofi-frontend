@@ -76,7 +76,7 @@ jobs:
       - name: Publish PharmConnect DEV
         if: github.event.inputs.environment == 'pharmconnect-dev'
         run: |
-          aws s3 cp ./package.json s3://app-dev.beta.pharmconnect.com --recursive --region ap-south-1
+          aws s3 cp ./test/ s3://app-dev.beta.pharmconnect.com --recursive --region ap-south-1
           aws cloudfront create-invalidation --distribution-id E1LA8FTOF4FFD5 --paths /index.html
       
       - name: Publish PharmConnect QA
