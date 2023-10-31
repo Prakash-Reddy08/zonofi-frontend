@@ -319,7 +319,21 @@ export const OrdersCart: React.FC = () => {
         >
           {ticketPresent() ? (
             isTicketResolved(line) ? (
-              line.status === 'UNMAPPED' || line.status === 'LOCKED' ? (
+              line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
+                <AddToCart
+                  selectedOrder={{
+                    id: line?.product?.productVariantId,
+                    orderLineId: line.orderLineId,
+                    poFileLineId: line.id,
+                    poFileId: line?.poFileId ?? poFileId,
+                    minOrderQty: line?.product?.MOQ,
+                    packSize: line?.product?.packSize,
+                  }}
+                  fromCart={true}
+                  minWidth={150}
+                  defaultMOQ={line?.product?.MOQ}
+                />
+              ) : (
                 <FindAndMapProduct
                   mappingData={{
                     id: line.id,
@@ -333,20 +347,6 @@ export const OrdersCart: React.FC = () => {
                   }}
                   fromCart={true}
                   lines={POlines}
-                />
-              ) : (
-                <AddToCart
-                  selectedOrder={{
-                    id: line?.product?.productVariantId,
-                    orderLineId: line.orderLineId,
-                    poFileLineId: line.id,
-                    poFileId: line?.poFileId ?? poFileId,
-                    minOrderQty: line?.product?.MOQ,
-                    packSize: line?.product?.packSize,
-                  }}
-                  fromCart={true}
-                  minWidth={150}
-                  defaultMOQ={line?.product?.MOQ}
                 />
               )
             ) : (
@@ -384,7 +384,21 @@ export const OrdersCart: React.FC = () => {
                 )}
               </>
             )
-          ) : line.status === 'UNMAPPED' || line.status === 'LOCKED' ? (
+          ) : line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
+            <AddToCart
+              selectedOrder={{
+                id: line?.product?.productVariantId,
+                orderLineId: line.orderLineId,
+                poFileLineId: line.id,
+                poFileId: line?.poFileId ?? poFileId,
+                minOrderQty: line?.product?.MOQ,
+                packSize: line?.product?.packSize,
+              }}
+              fromCart={true}
+              minWidth={150}
+              defaultMOQ={line?.product?.MOQ}
+            />
+          ) : (
             <FindAndMapProduct
               mappingData={{
                 id: line.id,
@@ -398,20 +412,6 @@ export const OrdersCart: React.FC = () => {
               }}
               fromCart={true}
               lines={POlines}
-            />
-          ) : (
-            <AddToCart
-              selectedOrder={{
-                id: line?.product?.productVariantId,
-                orderLineId: line.orderLineId,
-                poFileLineId: line.id,
-                poFileId: line?.poFileId ?? poFileId,
-                minOrderQty: line?.product?.MOQ,
-                packSize: line?.product?.packSize,
-              }}
-              fromCart={true}
-              minWidth={150}
-              defaultMOQ={line?.product?.MOQ}
             />
           )}
         </View>
