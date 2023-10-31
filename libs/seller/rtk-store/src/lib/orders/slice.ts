@@ -194,7 +194,17 @@ export const ordersSlice = createSlice({
                 ...linesWithoutOrderLineId,
               ];
             } else {
-              activeOrder.files[matchingFileIndex].lines = updatedLines;
+              // Manual order case:
+              activeOrder.files[matchingFileIndex].lines?.forEach((oldLine) => {
+                if (oldLine?.orderId !== order?.id) {
+                  updatedLines.push(oldLine);
+                }
+              });
+
+              activeOrder.files[matchingFileIndex].lines = updatedLines.sort(
+                (orderLineA, orderLineB) =>
+                  orderLineA?.orderLineId - orderLineB?.orderLineId
+              );
             }
             activeOrder.files[matchingFileIndex].skuCount = updatedLines.length;
           } else {
@@ -318,7 +328,10 @@ export const getActiveOrderLines = createSelector(
 
 export const getActivePOOrderLines = createSelector(
   getOrdersSliceState,
-  (state) => _.flatMap(state?.activePOOrder?.files, 'lines')
+  (state) =>
+    _.flatMap(state?.activePOOrder?.files, 'lines').sort(
+      (line: POLineData) => line?.orderLineId - line?.orderLineId
+    )
 );
 
 export const getActiveManualPOOrderLines = createSelector(
