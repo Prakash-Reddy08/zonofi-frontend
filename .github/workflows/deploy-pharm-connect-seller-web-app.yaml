@@ -63,30 +63,30 @@ jobs:
       - name: Install Dependencies
         run: yarn install
 
-      - name: Build Pharma with environment
-        run: yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx build seller-web-app --configuration=production
+      # - name: Build Pharma with environment
+      #   run: yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx build seller-web-app --configuration=production
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v1
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_RELEASE_AGENT }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
-          aws-region: ap-southeast-1
+          aws-region: ap-south-1
 
       - name: Publish PharmConnect DEV
         if: github.event.inputs.environment == 'pharmconnect-dev'
         run: |
-          aws s3 cp dist/apps/seller-web-app/ s3://app-dev.beta.pharmconnect.com --recursive --region ap-southeast-1
+          aws s3 cp package.json s3://app-dev.beta.pharmconnect.com --recursive --region ap-south-1
           aws cloudfront create-invalidation --distribution-id E1LA8FTOF4FFD5 --paths /index.html
       
       - name: Publish PharmConnect QA
         if: github.event.inputs.environment == 'pharmconnect-qa'
         run: |
-          aws s3 cp dist/apps/seller-web-app/ s3://app-qa.beta.pharmconnect.com --recursive --region ap-southeast-1
+          aws s3 cp dist/apps/seller-web-app/ s3://app-qa.beta.pharmconnect.com --recursive --region ap-south-1
           aws cloudfront create-invalidation --distribution-id E195SA12VR93Z2 --paths /index.html
 
       - name: Publish PharmConnect UAT
         if: github.event.inputs.environment == 'pharmconnect-uat'
         run: |
-          aws s3 cp dist/apps/seller-web-app/ s3://app-uat.beta.pharmconnect.com --recursive --region ap-southeast-1
+          aws s3 cp dist/apps/seller-web-app/ s3://app-uat.beta.pharmconnect.com --recursive --region ap-south-1
           aws cloudfront create-invalidation --distribution-id E2A47XSXT3Q3ZU --paths /index.html
