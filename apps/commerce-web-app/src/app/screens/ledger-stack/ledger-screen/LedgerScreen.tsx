@@ -283,28 +283,26 @@ export const LedgerScreen: React.FC = () => {
   }, [ledgerSummaryData, isCfaOrPrincipalView, theme]);
 
   const cards = [
-    firstCardConfig,
     {
       heading: 'Opening Balance',
       value: ledgerSummaryData?.openingBalance ?? 0,
       color: theme.text.primary,
     },
     {
-      heading: 'Debited',
-      value:
-        (isCfaOrPrincipalView
-          ? ledgerSummaryData?.debitAmount
-          : ledgerSummaryData?.creditAmount) ?? 0,
-      color: colors.mariGold.color,
-    },
-    {
       heading: 'Credited',
       value:
-        (isCfaOrPrincipalView
-          ? ledgerSummaryData?.creditAmount
-          : ledgerSummaryData?.debitAmount) ?? 0,
+        ledgerSummaryData?.creditAmount
+         ?? 0,
       color: colors.middleGreen.color,
     },
+    {
+      heading: 'Debited',
+      value:
+        ledgerSummaryData?.debitAmount,
+
+      color: colors.mariGold.color,
+    },
+    firstCardConfig,
   ];
 
   const renderSearchCard = (item: PartyAccountBook, searchKey: string) => {
