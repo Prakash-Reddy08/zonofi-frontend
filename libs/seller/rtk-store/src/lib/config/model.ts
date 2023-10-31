@@ -85,6 +85,7 @@ export interface ConfigSetting {
     hierarchy: string[];
     required: boolean;
     settingName?: string;
+    default?: string;
 }
 
 export interface ConfigSchema {

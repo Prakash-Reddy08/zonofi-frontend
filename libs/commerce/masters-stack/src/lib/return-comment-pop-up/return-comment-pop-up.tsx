@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  Dimensions,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
@@ -25,7 +26,7 @@ export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const windowHeight = Dimensions.get('window').height;
   const ref = useRef(undefined) as any;
   const inputRef = useRef(null) as any;
 
@@ -48,7 +49,11 @@ export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
           px: number,
           py: number
         ) => {
-          setPosition({ top: py + h - 40, left: px, width: w });
+          if (py + h + 80 < windowHeight) {
+            setPosition({ top: py + h - 40, left: px, width: w });
+          } else {
+            setPosition({ top: py + h - 135, left: px, width: w });
+          }
         }
       );
     }
@@ -56,7 +61,7 @@ export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
   };
 
   const handleKeyDown = (e: any) => {
-    e.native.key === 'Enter' && onSubmit(text);
+    e.native?.key === 'Enter' && onSubmit(text);
   };
 
   return (

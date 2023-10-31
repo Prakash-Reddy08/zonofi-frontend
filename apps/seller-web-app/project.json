@@ -6,22 +6,19 @@
     "build": {
       "executor": "@nrwl/webpack:webpack",
       "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
       "options": {
         "compiler": "babel",
         "outputPath": "dist/apps/seller-web-app",
         "index": "apps/seller-web-app/src/index.html",
         "baseHref": "/",
         "main": "apps/seller-web-app/src/main.tsx",
-        "polyfills": "apps/seller-web-app/src/polyfills.ts",
         "tsConfig": "apps/seller-web-app/tsconfig.app.json",
         "assets": [
           "apps/seller-web-app/src/zono_pod_favicon.ico",
           "apps/seller-web-app/src/pharm_connect_pod_favicon.ico",
           "apps/seller-web-app/src/assets"
         ],
-        "progress": true,
-        "webpackConfig": "apps/seller-web-app/webpack.js"
+        "progress": true
       },
       "configurations": {
         "production": {
@@ -31,25 +28,21 @@
               "with": "apps/seller-web-app/src/environments/environment.prod.ts"
             }
           ],
-          "optimization": {
-            "scripts": true,
-            "styles": true
-          },
+          "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
           "extractLicenses": true,
-          "vendorChunk": false
+          "vendorChunk": false,
+          "webpackConfig": "apps/seller-web-app/webpack.config.prod.js"
         },
         "development": {
           "extractLicenses": false,
-          "optimization": {
-            "scripts": false,
-            "styles": false
-          },
+          "optimization": false,
           "sourceMap": true,
           "vendorChunk": true,
-          "outputHashing": "none"
+          "outputHashing": "none",
+          "webpackConfig": "apps/seller-web-app/webpack.config.dev.js"
         }
       }
     },
@@ -87,7 +80,6 @@
     },
     "serve-static": {
       "executor": "@nrwl/web:file-server",
-      "defaultConfiguration": "development",
       "options": {
         "buildTarget": "seller-web-app:build",
         "port": 4200
@@ -104,8 +96,8 @@
   },
   "tags": [],
   "implicitDependencies": [
-    "communication-web-app",
     "commerce-web-app",
+    "communication-web-app",
     "support-web-app"
   ]
 }

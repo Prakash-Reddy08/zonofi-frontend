@@ -87,7 +87,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const [shareInvite, shareInviteResponse] = useLazyGetShareInviteQuery();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
   const [data, setData] = useState<CustomerData>();
-  console.log(data);
   const [editGroupModal, setEditGroupModal] = useState(false);
   const [openShareLinkModal, setOpenShareLinkModal] = useState(false);
   const [fetchCustomerStatus, customerStatusRes] =
@@ -569,7 +568,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const inviteLinkEmail = React.useMemo(() => data?.email ?? '', [data]);
 
   const shareInviteUrllink = React.useMemo(() => {
-    return `https://app-qa.beta.pharmconnect.com/onboarding?token=${
+    const protocol =
+      window.location.hostname === 'localhost' ? 'http' : 'https';
+    return `${protocol}://${window.location.host}/onboarding?token=${
       shareInviteResponse?.data?.inviteDetails?.token ?? ''
     }`;
   }, [shareInviteResponse]);

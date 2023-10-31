@@ -3,6 +3,7 @@ import { useLazyGetLatestOrderQuery } from '@zonofi/seller-rtk-store';
 import {
   HeaderSubheader,
   heightPercentageToDPBoundsViewPort as hvp,
+  LoadingSpinner,
   titleTruncate,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
@@ -19,7 +20,6 @@ import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
-import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { EmptyCheckWrapper } from '@zonofi/shared';
 import {
   heightPercentageToDP as hp,

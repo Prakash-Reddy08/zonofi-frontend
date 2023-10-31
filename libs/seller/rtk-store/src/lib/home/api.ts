@@ -56,8 +56,9 @@ export const homeApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/orders/cumulative/${arg.principalWorkspaceId}?customerWorkspaceId=${arg.customerWorkspaceId}`,
+          url: `commerce-v2/orders/cumulative/${arg.principalWorkspaceId}`,
           method: 'POST',
+          params: arg.params,
           body: arg.body,
         };
       },
@@ -68,8 +69,9 @@ export const homeApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `claims/return-orders/cumulative/${arg.principalWorkspaceId}?customerWorkspaceId=${arg.customerWorkspaceId}`,
+          url: `claims/return-orders/cumulative/${arg.principalWorkspaceId}`,
           method: 'POST',
+          params: arg.params,
           body: arg.body,
         };
       },

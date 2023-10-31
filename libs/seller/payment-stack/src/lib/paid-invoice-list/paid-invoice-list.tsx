@@ -10,12 +10,6 @@ import {
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { Strings, useAppSelector } from '@zonofi/seller-utilities';
-import { LoadingSpinner } from '@zonofi/zono-money-design-system';
-import {
-  areNil,
-  ErrorVariants,
-  usePagination,
-} from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
@@ -23,6 +17,7 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
 import CustomerPaymentItem from '../customer-payment-item/customer-payment-item';
 import { PaidInvoiceItem } from '../paid-invoice-item/paid-invoice-item';
+import { LoadingSpinner } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface PaidInvoiceListProps {

@@ -58,6 +58,7 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
         dispatch(hideToast());
       }}
     >
+    <>
       {isWebPlatform ? (
         <View style={styles.webContainer}>
           <View style={styles.wrapper}>
@@ -91,6 +92,7 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
           </TouchableOpacity>
         </View>
       )}
+    </>
     </Snackbar>
   );
 };

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import CartOrderTitle from '../cart-order-title/cart-order-title';
 import GroupedDataAccordion from '../grouped-data-accordion/grouped-data-accordion';
 import {
@@ -79,6 +79,14 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
     0
   );
 
+  const manaulOrderLines = useMemo(
+    () =>
+      orderData.flatMap(
+        (x) => x.lines?.map((line) => ({ ...line, poFileId: x.id })) ?? []
+      ),
+    [orderData]
+  );
+
   return !_.isEmpty(orderData) &&
     (orderDataLinesLength ||
       orderData.some((x) =>
@@ -98,7 +106,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
         >
           <GroupedDataAccordion
             poFileId={orderData[0].id}
-            data={orderData.flatMap((x) => x.lines ?? [])}
+            data={manaulOrderLines}
             getGroupedLineData={getGroupedLineData}
           />
         </View>

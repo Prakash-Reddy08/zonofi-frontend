@@ -10,6 +10,7 @@ import {
   checkWebConnectivity,
   colors,
   fontConfig,
+  isNullOrUndefined,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
@@ -84,13 +85,25 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
     if (!isOnline) {
       setError(Strings.CONNECTION_ERROR_OTP_FAILED);
     } else if (response.isSuccess && response.data) {
-      if (response.data.sendOtp) {
-        setError('');
-        navigateToOtpScreen(isMobile ? mobileNumber : email, isMobile);
-      } else if (response.data?.message) {
-        setError(response.data.message);
-        setLocked(true);
+      // Old flow
+      if(!isNullOrUndefined(response.data?.sendOtp)) {
+        if (response.data.sendOtp) {
+          setError('');
+          navigateToOtpScreen(isMobile ? mobileNumber : email, isMobile);
+        } else if (response.data?.message) {
+          setError(response.data.message);
+          setLocked(true);
+        }
+      } else {
+        if (response.data?.mobile?.sendOtp) {
+          setError('');
+          navigateToOtpScreen(isMobile ? mobileNumber : email, isMobile);
+        } else if (response.data?.mobile.message) {
+          setError(response.data.mobile.message);
+          setLocked(true);
+        }
       }
+     
     } else if (response.isError) {
       // @ts-ignore
       setError(response.error.data.message);
@@ -200,8 +213,8 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
             {locked ? (
               <OtpLockMessage
                 error={error}
-                timeLeft={response.data?.timeLeft}
-                uom={response.data?.uom}
+                timeLeft={response.data?.mobile.timeLeft}
+                uom={response.data?.mobile.uom}
                 setError={setError}
                 setLocked={setLocked}
               />

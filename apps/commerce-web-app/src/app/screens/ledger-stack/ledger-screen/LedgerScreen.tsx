@@ -58,6 +58,7 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { LedgerSearchCard } from './LedgerSearchCard';
 import { TouchableOpacity } from 'react-native';
 import { LedgerDownloadAction } from './LedgerDownloadAction';
+import _ from 'lodash';
 
 const defaultDateRange = {
   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -125,6 +126,13 @@ export const LedgerScreen: React.FC = () => {
   const [dateSelectionRange, setDateSelectionRange] = useState(
     location.state?.dateSelectionRange ?? defaultDateRange
   );
+  const startDate = moment(
+    new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')).toString()
+  ).format('YYYY-MM-DD');
+  const endDate = moment(
+    new Date(moment().format('YYYY-MM-DD')).toString()
+  ).format('YYYY-MM-DD');
+
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const ledgerColumnConfig = useAppSelector(getConfigByTableKey('ledger'));
   const isCfaOrPrincipalView = useGetLoggedInUserType() !== 'distributor';
@@ -138,6 +146,10 @@ export const LedgerScreen: React.FC = () => {
     });
   };
 
+  const selectedDateFilters = appliedFilters?.calendarInputItem
+    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+    : [];
+
   const ledgerSummaryData = useMemo(
     () => ledgerBalanceResponse?.data || summaryData,
     [ledgerBalanceResponse, summaryData]
@@ -145,12 +157,12 @@ export const LedgerScreen: React.FC = () => {
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const commonPayload = useMemo(() => {
-    const formattedStartDate = moment(dateSelectionRange.startDate).format(
-      'YYYY-MM-DD'
-    );
-    const formattedEndDate = moment(dateSelectionRange.endDate).format(
-      'YYYY-MM-DD'
-    );
+    const formattedStartDate = !_.isEmpty(selectedDateFilters)
+      ? moment(dateSelectionRange.startDate).format('YYYY-MM-DD')
+      : startDate;
+    const formattedEndDate = !_.isEmpty(selectedDateFilters)
+      ? moment(dateSelectionRange.endDate).format('YYYY-MM-DD')
+      : endDate;
     const inviteId =
       params.id ||
       selectedCustomerDetails.id ||
@@ -171,11 +183,10 @@ export const LedgerScreen: React.FC = () => {
           : '',
     };
   }, [
-    dateSelectionRange,
     params,
     principalWorkspaceDetails,
     selectedCustomerDetails,
-    appliedFilters,
+    Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 
   const ledgerDownLoadOptions = useMemo(
@@ -266,38 +277,32 @@ export const LedgerScreen: React.FC = () => {
 
     return {
       heading,
-      value: getFormattedAmount(
-        Math.abs(ledgerSummaryData?.closingBalance ?? 0)
-      ),
+      value: Math.abs(ledgerSummaryData?.closingBalance ?? 0),
       color,
     };
   }, [ledgerSummaryData, isCfaOrPrincipalView, theme]);
 
   const cards = [
-    firstCardConfig,
     {
       heading: 'Opening Balance',
-      value: getFormattedAmount(ledgerSummaryData?.openingBalance ?? 0),
+      value: ledgerSummaryData?.openingBalance ?? 0,
       color: theme.text.primary,
     },
     {
-      heading: 'Debited',
-      value: getFormattedAmount(
-        (isCfaOrPrincipalView
-          ? ledgerSummaryData?.debitAmount
-          : ledgerSummaryData?.creditAmount) ?? 0
-      ),
-      color: colors.mariGold.color,
-    },
-    {
       heading: 'Credited',
-      value: getFormattedAmount(
-        (isCfaOrPrincipalView
-          ? ledgerSummaryData?.creditAmount
-          : ledgerSummaryData?.debitAmount) ?? 0
-      ),
+      value:
+        ledgerSummaryData?.creditAmount
+         ?? 0,
       color: colors.middleGreen.color,
     },
+    {
+      heading: 'Debited',
+      value:
+        ledgerSummaryData?.debitAmount,
+
+      color: colors.mariGold.color,
+    },
+    firstCardConfig,
   ];
 
   const renderSearchCard = (item: PartyAccountBook, searchKey: string) => {
@@ -351,10 +356,9 @@ export const LedgerScreen: React.FC = () => {
       searchKey,
       pageNo,
       pageSize,
-      appliedFilters,
+      Object.keys(appliedFilters)?.length && appliedFilters,
       sortBy,
       sortDirection,
-      dateSelectionRange,
     ]
   );
 
@@ -398,12 +402,11 @@ export const LedgerScreen: React.FC = () => {
     getLedgerData('fetchData');
   }, [
     selectedCustomer,
-    dateSelectionRange,
     pageNo,
-    principalWorkspaceDetails,
+    principalWorkspaceDetails.sellerId,
     selectedFilter,
     pageSize,
-    appliedFilters,
+    Object.keys(appliedFilters)?.length && appliedFilters,
     sortBy,
     sortDirection,
     searchKey,
@@ -423,9 +426,6 @@ export const LedgerScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const selectedDateFilters = appliedFilters?.calendarInputItem
-      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
-      : [];
     if (isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -445,7 +445,7 @@ export const LedgerScreen: React.FC = () => {
       });
     }
   }, [summaryResponse]);
-  
+
   const getModifiedConfig = (ledgerColumnConfig) => {
     const newLedgerConfig = cloneDeep(ledgerColumnConfig);
     newLedgerConfig.credited.headerExtra.details = isCfaOrPrincipalView
@@ -456,7 +456,7 @@ export const LedgerScreen: React.FC = () => {
       : 'Debited amount: Invoice & Debit Note Transaction';
     return newLedgerConfig;
   };
-  
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
       <SummaryCardHeader heading={'Ledger'} cards={cards} />

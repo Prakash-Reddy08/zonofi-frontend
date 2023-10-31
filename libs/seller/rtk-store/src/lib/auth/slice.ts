@@ -8,6 +8,7 @@ import {
   User,
   UserPermissionsResponse,
   MappedWorskpaceForSupportResponse,
+  ResendOTPResponse,
 } from './model';
 import { RootState } from '../root';
 import { CreateUserResponse } from '../onboarding';
@@ -21,6 +22,8 @@ export interface UserAuthState {
   token?: string;
   refreshToken?: string;
   otp: string;
+  emailOtp: string;
+  resendOtp: string;
   feedsScreenLastVisitedTime: number;
   lastMessageTimeToken: number;
   fcmToken: string;
@@ -47,6 +50,8 @@ export const initialUserAuthState: UserAuthState = {
   },
   isAuthenticated: false,
   otp: '',
+  emailOtp: '',
+  resendOtp: '',
   feedsScreenLastVisitedTime: 0,
   lastMessageTimeToken: 0,
   fcmToken: '',
@@ -87,7 +92,11 @@ export const userSlice = createSlice({
           action.payload.inviteUserType ||
           action.payload?.inviteDetails?.userType, // made a workaround for bug in returnsScreen, need to find rootcause
       };
-      state.token = action.payload.token;
+      if (action.payload.temptoken) {
+        state.token = action.payload.temptoken;
+      } else {
+        state.token = action.payload.token;
+      }
       state.refreshToken = action.payload.refreshToken;
       state.isInvite = false;
     },
@@ -98,6 +107,7 @@ export const userSlice = createSlice({
     logOut(state) {
       state.isAuthenticated = initialUserAuthState.isAuthenticated;
       state.otp = initialUserAuthState.otp;
+      state.emailOtp = initialUserAuthState.emailOtp;
       state.token = initialUserAuthState.token;
       state.refreshToken = initialUserAuthState.refreshToken;
       state.userData = initialUserAuthState.userData;
@@ -107,10 +117,19 @@ export const userSlice = createSlice({
       state.fcmToken = action.payload;
     },
     onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
-      state.otp = action?.payload?.otp?.toString();
+      if (action?.payload?.mobile || action?.payload?.email) {
+        state.otp = action?.payload?.mobile?.otp?.toString();
+        state.emailOtp = action?.payload?.email?.otp?.toString();
+      } else {
+        state.otp = action?.payload?.otp?.toString();
+      }
+    },
+    onResendOTPSuccess(state, action: PayloadAction<ResendOTPResponse>) {
+      state.resendOtp = action?.payload?.otp?.toString();
     },
     onUserSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
-      state.otp = action?.payload?.otp?.toString();
+      state.otp = action?.payload?.mobile?.otp?.toString();
+      state.emailOtp = action?.payload?.email?.otp?.toString();
     },
     authenticate(state) {
       state.isAuthenticated = true;
@@ -157,6 +176,12 @@ export const userSlice = createSlice({
       userApi.endpoints.sendOTP.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.onSendOTPSuccess(state, action);
+      }
+    );
+    builder.addMatcher(
+      userApi.endpoints.resendOTP.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.onResendOTPSuccess(state, action);
       }
     );
     builder.addMatcher(
@@ -256,6 +281,16 @@ export const getFCMToken = createSelector(
 );
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
+
+export const getEmailOtp = createSelector(
+  getUserAuthState,
+  (state) => state.emailOtp
+);
+
+export const getResendOtp = createSelector(
+  getUserAuthState,
+  (state) => state.resendOtp
+);
 
 export const getIsAuthenticated = createSelector(
   getUserAuthState,

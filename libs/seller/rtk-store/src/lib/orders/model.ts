@@ -99,9 +99,15 @@ export interface Order {
   suggestedValueWithTax: number;
   taxAmount: string;
   discount: string;
+  pofileId: string;
   fullFillmentLocationId: string;
+  CFA: string;
+  divisionId: string;
   orderLine: OrderLine[];
   createdAt?: string;
+  headDivisionName: string;
+  headDivisionId?: string;
+  importSource: string;
 }
 
 export interface OrderLine {
@@ -112,6 +118,8 @@ export interface OrderLine {
   unitPrice: number;
   productVariantId: number;
   quantity: number;
+  divisionName: string;
+  divisionId: string;
   linePrice: number;
   linePriceWithTax: number;
   discountedLinePrice: number;
@@ -128,6 +136,11 @@ export interface OrderLine {
   facets: Facet2[];
   discountedUnitPriceWithTax: string;
   proratedUnitPriceWithTax: string;
+  adjustments: {
+    lineDiscount: number;
+    promotionCode: string;
+    promotionId: number;
+  }[];
 }
 
 export interface ActiveOrderSummary {
@@ -898,6 +911,7 @@ export interface Line {
   productVariantId: number;
   quantity: number | string;
   poFileLineId?: string;
+  operator?: string;
 }
 
 export interface AddItemToActiveOrderResponse {
@@ -993,12 +1007,12 @@ export interface PoFile {
   proratedPrice: string;
   proratedPriceWithTax: number;
   status: string;
-  invoice: InvoiceData;
+  invoice?: InvoiceData;
   lines?: POLineData[];
   orderState?: string;
   createdBy?: string;
   isMapped?: boolean;
-  freshdeskTicketId?: number | null;
+  freshdeskTicketId?: number | string | null;
   // orderLines?: POLineData[];
 }
 
@@ -1030,7 +1044,7 @@ export interface POLineData {
   quantity: number;
   divisionId: string;
   orderId: number;
-  product: PoProduct;
+  product?: PoProduct;
   promotionId: number;
   headDivisionId?: string;
   headDivisionName?: string;
@@ -1041,14 +1055,15 @@ export interface POLineData {
   discountedUnitPrice: number;
   taxCategory?: string;
   errorMessage?: string;
+  poFileId?: string;
 }
 
 export interface PoProduct {
   sku: string | number;
-  MOQ: number;
-  description: string;
+  MOQ?: number;
+  description?: string;
   name: string;
-  packSize: number;
+  packSize?: number;
   productVariantId?: number;
 }
 
@@ -1083,7 +1098,16 @@ export interface CheckoutOrder {
   fullFillmentLocationId: string;
   orderLine: OrderLine[];
 }
-
+export interface cartSummary {
+  totalFreeQuantity: number;
+  totalSKUCount: number;
+  grossOrderValue: number;
+  totalDiscount: number;
+  totalTax: number;
+  totalItemsCount: number;
+  totalOrderValue: number;
+  grossOrderNumber: number;
+}
 export interface POLines {
   poFileLinesId?: string;
   errorMessage?: string;
@@ -1208,6 +1232,7 @@ export interface MappingResponseRecord {
   manualMappingSync: boolean;
   manualMappingResponse: string;
   status: string;
+  packing: string;
 }
 
 export interface PoOrderDetailsRequest {
@@ -1346,6 +1371,7 @@ export interface CartPOFileDisplayData {
   quantity: number;
   action: JSX.Element;
   discountedUnitPrice: string;
+  poFileId?: string;
 }
 
 export interface DownloadOrderInvoiceRequest {
@@ -1447,4 +1473,18 @@ export interface DeleteLinesRequest {
 export interface DeletedLine {
   orderId: number;
   orderLineId: number;
+}
+export interface OrderSchemeSummaryRepsonse {
+  workSpaceId: string;
+  code: string;
+  channelId: number;
+  schemeCount: number;
+  totalOrders: string;
+  pendingDeliveryOrders: string;
+}
+
+export interface OrderSchemeSummaryRequest {
+  workspaceId: string;
+  customerId: string;
+  body: { customerWorkspaceId: string; sellerWorkspaceId: string };
 }

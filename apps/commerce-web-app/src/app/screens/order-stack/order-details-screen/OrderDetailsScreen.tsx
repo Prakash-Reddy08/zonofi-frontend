@@ -167,41 +167,51 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+  const getPayload = () => {
+    const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
+    const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
+    const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
+
+    const filter = {
+      ...(selectedScheme ? { scheme: selectedScheme } : {}),
+      ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
+      divisionIds,
+    };
+
+    const body = {
+      filter,
+      searchKey: searchTerm,
+      includeInvoice: true,
+      includeTax: true,
+      ...(cfaView ? { includeCustomer: true } : {}),
+      includePromotions: true,
+      sortBy,
+      sortDirection,
+      customerId: customerId || selectedPrincipal?.inviteId,
+    };
+
+    const payload = {
+      workspaceId,
+      orderId,
+      dispatchFilters: Object.keys(appliedFilters).length === 0,
+      body,
+    };
+    return payload;
+  };
+
   useEffect(() => {
     if (workspaceId && orderId) {
-      const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
-      const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
-      const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
-
-      const filter = {
-        ...(selectedScheme ? { scheme: selectedScheme } : {}),
-        ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
-        divisionIds,
-      };
-
-      const body = {
-        filter,
-        searchKey: searchTerm,
-        includeInvoice: true,
-        includeTax: true,
-        ...(cfaView ? { includeCustomer: true } : {}),
-        includePromotions: true,
-        sortBy,
-        sortDirection,
-        customerId: customerId || selectedPrincipal?.inviteId,
-      };
-
-      const fetchOptions = {
-        workspaceId,
-        orderId,
-        dispatchFilters: Object.keys(appliedFilters).length === 0,
-        body,
-      };
-      fetch(fetchOptions);
+      fetch(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
     }
-  }, [workspaceId, orderId, appliedFilters, sortBy, sortDirection]);
+  }, [
+    workspaceId,
+    orderId,
+    Object.keys(appliedFilters).length && appliedFilters,
+    sortBy,
+    sortDirection,
+  ]);
 
   useEffect(() => {
     dispatch(
@@ -261,7 +271,7 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilteredData([]);
       setFilterEmpty(true);
     }
-  }, [response, appliedFilters]);
+  }, [response, Object.keys(appliedFilters).length && appliedFilters]);
 
   // clear the applied filters on unmount
   useEffect(() => {
