@@ -44,7 +44,6 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   getGroupedLineData,
 }) => {
   const selectedTab = useAppSelector(getSelectedCartTab);
-
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
       disabled:
@@ -82,7 +81,11 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   const manaulOrderLines = useMemo(
     () =>
       orderData.flatMap(
-        (x) => x.lines?.map((line) => ({ ...line, poFileId: x.id })) ?? []
+        (x) =>
+          x.lines
+            ?.map((line) => ({ ...line, poFileId: x.id }))
+            ?.sort((lineA, lineB) => lineA.orderLineId - lineB.orderLineId) ??
+          []
       ),
     [orderData]
   );
