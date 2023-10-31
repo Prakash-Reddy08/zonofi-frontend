@@ -55,7 +55,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     if (_.isUndefined(selectedSidebarKey) || selectedSidebarKey === 'home') {
       Animated.timing(slideAnim, {
         toValue: -70, // Slide to the left by 70 units
-        duration: 250,
+        duration: 200,
         useNativeDriver: true,
       }).start();
     } else {
@@ -71,7 +71,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       } else {
         Animated.timing(slideAnim, {
           toValue: 0, // center
-          duration: 250,
+          duration: 200,
           useNativeDriver: true,
         }).start();
       }
@@ -247,7 +247,13 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         style={[
           styles.sideBar,
           {
-            transform: [{ translateX: slideAnim }],
+            transform: [
+              {
+                translateX: state?.prevRoute?.includes('products')
+                  ? 0
+                  : slideAnim,
+              },
+            ],
             backgroundColor: theme.sideBar.background2,
             minWidth: 70,
             maxWidth: 70,
@@ -263,10 +269,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         ]}
       >
         <ScrollView
-          style={{
-            height: '75%',
-            
-          }}
+          style={{height: '75%'}}
           showsVerticalScrollIndicator={false}
         >
           {renderAppSideBar()}
