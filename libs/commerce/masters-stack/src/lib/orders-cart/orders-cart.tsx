@@ -15,12 +15,12 @@ import {
   CartPOFileDisplayData,
   PoFile,
   getActivePOOrder,
-  getCartSummary
-
+  getCartSummary,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
   ErrorVariants,
+  OrderStatusEnum,
   Tag,
   ThemeContext,
   colors,
@@ -45,7 +45,7 @@ export const OrdersCart: React.FC = () => {
   const [fetchDeletePO, responseDeletePO] = useDeletePoFileMutation();
   const deletePOFileId = useAppSelector(getDeletePOFileId);
   const activePOOrder = useAppSelector(getActivePOOrder);
-  const cartSummary = useAppSelector(getCartSummary)
+  const cartSummary = useAppSelector(getCartSummary);
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
@@ -73,13 +73,14 @@ export const OrdersCart: React.FC = () => {
     }
   }, [cartResponse]);
 
-
   useEffect(() => {
     if (activePOOrder) {
       const updatedCartData = [...filteredCartData];
 
       activePOOrder.forEach((activeItem) => {
-        const index = updatedCartData.findIndex((file) => file.id === activeItem.id);
+        const index = updatedCartData.findIndex(
+          (file) => file.id === activeItem.id
+        );
 
         if (index > -1) {
           updatedCartData[index] = activeItem;
@@ -91,7 +92,6 @@ export const OrdersCart: React.FC = () => {
       setFilteredCartData(updatedCartData);
     }
   }, [activePOOrder]);
-
 
   const createFetchBody = (customerId: string) => ({
     customerId,
@@ -106,7 +106,6 @@ export const OrdersCart: React.FC = () => {
         workspaceId: selectedPrincipal.sellerId,
         body: createFetchBody(customerId),
       });
-
     }
   };
 
@@ -191,6 +190,17 @@ export const OrdersCart: React.FC = () => {
     const POlines: POLineData[] =
       cartResponse?.data?.files.find((obj) => obj.id === poFileId)?.lines || [];
     const POFile = cartResponse?.data?.files.find((obj) => obj.id === poFileId);
+
+    const isTicketResolved = (item: POLineData) =>
+      item?.status !== OrderStatusEnum.MAPPING_FAILED &&
+      item?.status !== OrderStatusEnum.PARSING_FAILED &&
+      item?.status !== OrderStatusEnum.TEMPLATE_NOT_AVAILABLE &&
+      POFile?.freshdeskTicketId !== '' &&
+      POFile?.freshdeskTicketId !== null;
+
+    const ticketPresent = () =>
+      POFile?.freshdeskTicketId !== '' && POFile?.freshdeskTicketId !== null;
+
     return {
       poFileLineId: line.id,
       importSource: line.modeOfOrder,
@@ -281,15 +291,16 @@ export const OrdersCart: React.FC = () => {
           : '-',
       tax: `${getFormattedAmount(
         (Number(line.linePriceWithTax) - Number(line.linePrice)) / 100
-      )} ${line?.taxCategory?.includes('-')
-        ? `(${line.taxCategory.split('-')[1]}%)`
-        : ''
-        }`,
+      )} ${
+        line?.taxCategory?.includes('-')
+          ? `(${line.taxCategory.split('-')[1]}%)`
+          : ''
+      }`,
       savings:
         Number(line?.linePrice) - Number(line.discountedLinePrice) > 0
           ? `${getFormattedAmount(
-            (Number(line?.linePrice) - Number(line.discountedLinePrice)) / 100
-          )}`
+              (Number(line?.linePrice) - Number(line.discountedLinePrice)) / 100
+            )}`
           : '-',
       total: line?.proratedLinePriceWithTax
         ? `${getFormattedAmount(Number(line?.proratedLinePriceWithTax) / 100)}`
@@ -307,39 +318,38 @@ export const OrdersCart: React.FC = () => {
             paddingVertical: 2,
           }}
         >
-          {line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
-            <AddToCart
-              selectedOrder={{
-                id: line?.product?.productVariantId,
-                orderLineId: line.orderLineId,
-                poFileLineId: line.id,
-                poFileId: line?.poFileId ?? poFileId,
-                minOrderQty: line?.product?.MOQ,
-                packSize: line?.product?.packSize,
-              }}
-              fromCart={true}
-              minWidth={150}
-              defaultMOQ={line?.product?.MOQ}
-            />
-          ) : POFile && POFile?.freshdeskTicketId ? (
-            POFile &&
-              POFile?.freshdeskTicketId &&
-              POFile.isMapped &&
+          {ticketPresent() ? (
+            isTicketResolved(line) ? (
               line.status === 'UNMAPPED' ? (
-              <FindAndMapProduct
-                mappingData={{
-                  id: line.id,
-                  poFileId: poFileId,
-                  distributorErpSku: line.product.sku.toString(),
-                  distributorProductName: line.product.description,
-                  pts: Number(line.unitPrice),
-                  source: line.modeOfOrder,
-                  currentStock: line.quantity,
-                  mappingErrorMessage: line.errorMessage,
-                }}
-                fromCart={true}
-                lines={POlines}
-              />
+                <FindAndMapProduct
+                  mappingData={{
+                    id: line.id,
+                    poFileId: poFileId,
+                    distributorErpSku: line.product.sku.toString(),
+                    distributorProductName: line.product.description,
+                    pts: Number(line.unitPrice),
+                    source: line.modeOfOrder,
+                    currentStock: line.quantity,
+                    mappingErrorMessage: line.errorMessage,
+                  }}
+                  fromCart={true}
+                  lines={POlines}
+                />
+              ) : (
+                <AddToCart
+                  selectedOrder={{
+                    id: line?.product?.productVariantId,
+                    orderLineId: line.orderLineId,
+                    poFileLineId: line.id,
+                    poFileId: line?.poFileId ?? poFileId,
+                    minOrderQty: line?.product?.MOQ,
+                    packSize: line?.product?.packSize,
+                  }}
+                  fromCart={true}
+                  minWidth={150}
+                  defaultMOQ={line?.product?.MOQ}
+                />
+              )
             ) : (
               <>
                 <Text
@@ -376,19 +386,18 @@ export const OrdersCart: React.FC = () => {
               </>
             )
           ) : (
-            <FindAndMapProduct
-              mappingData={{
-                id: line.id,
-                poFileId: poFileId,
-                distributorErpSku: line.product.sku.toString(),
-                distributorProductName: line.product.description,
-                pts: Number(line.unitPrice),
-                source: line.modeOfOrder,
-                currentStock: line.quantity,
-                mappingErrorMessage: line.errorMessage,
+            <AddToCart
+              selectedOrder={{
+                id: line?.product?.productVariantId,
+                orderLineId: line.orderLineId,
+                poFileLineId: line.id,
+                poFileId: line?.poFileId ?? poFileId,
+                minOrderQty: line?.product?.MOQ,
+                packSize: line?.product?.packSize,
               }}
               fromCart={true}
-              lines={POlines}
+              minWidth={150}
+              defaultMOQ={line?.product?.MOQ}
             />
           )}
         </View>

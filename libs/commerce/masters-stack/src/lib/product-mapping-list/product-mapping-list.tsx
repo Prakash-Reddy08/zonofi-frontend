@@ -56,12 +56,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [showWarningModal, setShowWarningModal] = useState(false);
+  const [unmappedWarning, setUnmappedWarning] = useState(false);
+  const [duplicateWarning, setDuplicateWarning] = useState(false);
+  const [deleteWarning, setDeleteWarning] = useState(false);
+  const [duplicateCount, setDuplicateCount] = useState(0);
+
   const [ticketModal, setTicketModal] = useState(false);
-  const [showProceedToCartWarningModal, setProceedToCartWarningModal] =
-    useState(false);
-  const [showDuplicateProductsModal, setDuplicateProductsModal] =
-    useState(false);
-  const [showDeleteConfirmModal, setDeleteConfirmModal] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
@@ -69,7 +70,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const [mappedResponse, setMappedResponse] = useState<MappingData[]>([]);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [unMappedData, setUnMappedData] = useState<MappingData[]>([]);
-  const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
 
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
@@ -97,14 +97,15 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     [mappedResponse]
   );
 
-  const getSequence = (sequenceNumber: any, array: MappingData[]) => {
-    const sequence = Number(sequenceNumber);
-    const isZero = array.find((item: any) => item.sequence === 0);
-    if (isZero) {
-      return sequence + 1;
-    }
-    return sequence;
-  };
+  // const getSequence = (sequenceNumber: any, array: MappingData[]) => {
+  //   const sequence = Number(sequenceNumber);
+  //   const isZero = array.find((item: any) => item.sequence === 0);
+  //   if (isZero) {
+  //     return sequence + 1;
+  //   }
+  //   return sequence;
+  // };
+
   useEffect(() => {
     if (data) {
       setMappedResponse(
@@ -137,11 +138,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       return {
         sequence: {
           title: item?.sequence?.toString()
-            ? getSequence(item?.sequence, list)
+            ? (item?.sequence + 1).toString()
             : '-',
           image: (
             <TouchableOpacity
-              disabled={!item?.unitQuantity}
               onPress={() => {
                 if (checkedProducts.includes(item)) {
                   setCheckedProducts(
@@ -228,16 +228,12 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       dispatch(
         showToast({
           canDisplay: true,
-          message:
-            mappedResponse?.length === unMappedCount
-              ? 'There are no mapped products'
-              : !_.isEmpty((addToCartAPIResponse?.error as any)?.data?.message)
-              ? (addToCartAPIResponse?.error as any)?.data?.message
-              : 'Unable to add to cart at the moment',
+          message: 'Something went wrong',
           responseStatus: 'WARNING',
           type: ErrorVariants.WARNING,
         })
       );
+      setShowWarningModal(false);
     }
   }, [addToCartAPIResponse]);
 
@@ -246,8 +242,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     checkedProducts?.forEach((element: MappingData) => {
       poFileLineIds.push(element?.id);
     });
-    setDeleteConfirmModal(true);
-    // setModalContent(renderDeleteConfirmModal);
+    setDeleteWarning(true);
+    setShowWarningModal(true);
   };
 
   const deleteSelectedProducts = () => {
@@ -264,30 +260,33 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     });
   };
 
-  const addToCartButton = (checkUnmapped: boolean) => {
-    if (checkUnmapped && unMappedCount > 0 && !ticketCreated) {
-      setProceedToCartWarningModal(true);
-      // setModalContent(renderAddToCartModal);
-      return;
-    }
+  const addToCartButton = () => {
     const PVIds: any = [];
-    checkedProducts?.forEach((element: any) => {
-      if (element?.isMapped && element?.unitQuantity !== 0) {
-        PVIds.push(element?.productVariantId);
-      }
-    });
+    checkedProducts?.forEach((element: any) =>
+      PVIds.push(element?.productVariantId)
+    );
     if (new Set(PVIds).size !== PVIds.length) {
-      setDuplicateProductsModal(true);
-      // setModalContent(renderDuplicateProductsModal);
-      return;
+      setDuplicateCount(PVIds.length - new Set(PVIds).size);
     }
-    addItemsToCart();
+    if (unMappedCount > 0 && new Set(PVIds).size !== PVIds.length) {
+      setUnmappedWarning(true);
+      setDuplicateWarning(true);
+      setShowWarningModal(true);
+    } else if (unMappedCount > 0) {
+      setUnmappedWarning(true);
+      setShowWarningModal(true);
+    } else if (new Set(PVIds).size !== PVIds.length) {
+      setDuplicateWarning(true);
+      setShowWarningModal(true);
+    } else {
+      addItemsToCart();
+    }
   };
 
   const addItemsToCart = () => {
     const lines: any = [];
-    checkedProducts?.forEach((element: any) => {
-      if (element?.unitQuantity !== 0) {
+    checkedProducts?.forEach((element: MappingData) => {
+      if (element?.isMapped && element?.unitQuantity !== 0) {
         lines.push({
           productVariantId: element?.productVariantId,
           quantity: element?.unitQuantity,
@@ -334,6 +333,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           currentStock: selectedProduct?.stock ?? 'NA',
           unitQuantity: quantity,
           packSize: selectedProduct?.packSize.toString() ?? '',
+          packing: mappedData?.packing ?? '0',
         };
       } else {
         return x;
@@ -343,12 +343,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   const onDeletionSuccess = () => {
-    const deletedProducts: MappingData[] = [];
-    checkedProducts?.forEach((element: MappingData) => {
-      if (element?.unitQuantity !== 0) {
-        deletedProducts.push(element);
-      }
-    });
+    setMappedResponse(
+      mappedResponse.filter((item) => !checkedProducts.includes(item))
+    );
     dispatch(
       showToast({
         message: 'Product(s) deleted successfully!',
@@ -357,119 +354,24 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         responseStatus: 'success',
       })
     );
-    setMappedResponse(
-      mappedResponse.filter((item) => !deletedProducts.includes(item))
-    );
     setCheckedProducts([]);
-    setDeleteConfirmModal(false);
+    closeWarningModal();
   };
 
-  const renderTicketModal = () => {
-    return (
-      <View>
-        <View style={styles.ticketModalContentSectionOne}>
-          <View style={styles.ticketModalIconContainer}>
-            <Image
-              source={{ uri: SVGS.Ticket }}
-              style={{
-                height: 100,
-                width: 100,
-              }}
-            />
-          </View>
-          <View style={[styles.ticketModalTitleContainer]}>
-            <Text
-              style={[
-                styles.ticketModalTitle,
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              Ticket Created!
-            </Text>
-          </View>
-          <View style={[styles.ticketModalDescriptionContainer, {}]}>
-            <Text
-              style={[
-                styles.ticketModalDescription,
-                {
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              We have created a ticket for{' '}
-              <Text
-                style={[
-                  styles.ticketUnmappedNumber,
-                  {
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    color: theme.text.primary,
-                  },
-                ]}
-              >
-                {`${unMappedCount} Unmapped Products.`}
-              </Text>{' '}
-              We will get in touch within 48 hours to resolve this.
-            </Text>
-            <Text
-              style={[
-                styles.ticketModalDescription,
-                {
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              Ticket Id:{' '}
-              <Text
-                style={[
-                  styles.ticketId,
-                  {
-                    color: theme.table.underline,
-                  },
-                ]}
-              >
-                {`#${createTicketAPIResponse?.data?.id}`}
-              </Text>
-            </Text>
-          </View>
-        </View>
-        <TouchableOpacity
-          style={styles.ticketModalButtonContainer}
-          onPress={() => setTicketModal(!ticketModal)}
-        >
-          <Text
-            style={[
-              // styles.button,
-              {
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                color: theme.text.primary,
-              },
-            ]}
-          >
-            Close
-          </Text>
-        </TouchableOpacity>
-        {/* <Button
-            variant={'gradient'}
-            text={'Proceed to Cart with Mapped Products'}
-            onPress={addItemsToCart}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              {
-                fontFamily: theme.fontConfig.medium.fontFamily,
-                color: colors.white.color,
-              },
-              { ...styles.ticketModalButton },
-            ]}
-          /> */}
-      </View>
-    );
+  const closeWarningModal = () => {
+    setUnmappedWarning(false);
+    setDuplicateWarning(false);
+    setDeleteWarning(false);
+    setShowWarningModal(false);
   };
-  const renderAddToCartModal = () => {
+
+  const renderWarningModal = (content: {
+    description: string;
+    btnLeftText: string;
+    btnLeftOnClick: any;
+    btnRightText: string;
+    btnRightOnClick: any;
+  }) => {
     return (
       <View>
         <View style={styles.warningModalContentSectionOne}>
@@ -505,16 +407,14 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                 },
               ]}
             >
-              {`${unMappedCount} products are unmapped. Do you still want to proceed to cart?`}
+              {content.description}
             </Text>
           </View>
         </View>
         <View style={styles.warningModalButtonContainer}>
           <TouchableOpacity
             style={[styles.warningModalReturnButton]}
-            onPress={() => {
-              setProceedToCartWarningModal(false);
-            }}
+            onPress={content.btnLeftOnClick}
           >
             <Text
               style={[
@@ -525,17 +425,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                 },
               ]}
             >
-              Map Products
+              {content.btnLeftText}
             </Text>
           </TouchableOpacity>
           <Button
             variant={'gradient'}
-            text={
-              addToCartAPIResponse?.isLoading
-                ? 'Please wait...'
-                : 'Proceed to Cart'
-            }
-            onPress={() => addToCartButton(false)}
+            text={content.btnRightText}
+            onPress={content.btnRightOnClick}
             gradientColors={Object.values(theme.gradientButton)}
             textStyle={[
               {
@@ -545,166 +441,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               { ...styles.warningModalButton },
             ]}
             outerStyle={styles.warningModalButtonOuterStyle}
-          />
-        </View>
-      </View>
-    );
-  };
-  const renderDuplicateProductsModal = () => {
-    return (
-      <View>
-        <View style={styles.warningModalContentSectionOne}>
-          <View style={styles.warningModalIconContainer}>
-            <Image
-              source={{ uri: SVGS.WarningSymbol }}
-              style={{
-                height: 100,
-                width: 100,
-              }}
-            />
-          </View>
-          <View style={[styles.warningModalTitleContainer]}>
-            <Text
-              style={[
-                styles.warningModalTitle,
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              Warning!
-            </Text>
-          </View>
-          <View style={[styles.warningModalDescriptionContainer, {}]}>
-            <Text
-              style={[
-                styles.warningModalDescription,
-                {
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              {`Duplicate SKU's found. We will be deleting them.`}
-            </Text>
-          </View>
-        </View>
-        <View style={styles.warningModalButtonContainer}>
-          <TouchableOpacity
-            style={[styles.warningModalReturnButton]}
-            onPress={() => {
-              setDuplicateProductsModal(false);
-            }}
-          >
-            <Text
-              style={[
-                styles.ticketButtonText,
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              Cancel
-            </Text>
-          </TouchableOpacity>
-          <Button
-            variant={'gradient'}
-            text={
-              addToCartAPIResponse?.isLoading ? 'Please wait...' : 'Proceed'
-            }
-            onPress={addItemsToCart}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              {
-                fontFamily: theme.fontConfig.medium.fontFamily,
-                color: colors.white.color,
-              },
-              { ...styles.warningModalButton },
-            ]}
-            outerStyle={styles.warningModalButtonOuterStyle}
-          />
-        </View>
-      </View>
-    );
-  };
-  const renderDeleteConfirmModal = () => {
-    return (
-      <View>
-        <View style={styles.warningModalContentSectionOne}>
-          <View style={styles.warningModalIconContainer}>
-            <Image
-              source={{ uri: SVGS.WarningSymbol }}
-              style={{
-                height: 100,
-                width: 100,
-              }}
-            />
-          </View>
-          <View style={[styles.warningModalTitleContainer]}>
-            <Text
-              style={[
-                styles.warningModalTitle,
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              Warning!
-            </Text>
-          </View>
-          <View style={[styles.warningModalDescriptionContainer, {}]}>
-            <Text
-              style={[
-                styles.warningModalDescription,
-                {
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              {`Are you sure you want to delete the selected products?`}
-            </Text>
-          </View>
-        </View>
-        <View style={[styles.warningModalButtonContainer]}>
-          <TouchableOpacity
-            style={[styles.warningModalReturnButton]}
-            onPress={() => setDeleteConfirmModal(false)}
-          >
-            <Text
-              style={[
-                styles.ticketButtonText,
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              Cancel
-            </Text>
-          </TouchableOpacity>
-          <Button
-            variant="plain"
-            text={
-              deleteProductsResponse?.isLoading ? 'Please Wait...' : 'Confirm'
-            }
-            outerStyle={[
-              styles.warningModalButtonOuterStyle,
-              { opacity: !checkedProducts.length ? 0.5 : 1 },
-            ]}
-            textStyle={[
-              {
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                color: colors.white.color,
-              },
-            ]}
-            plainColor={theme.status.danger}
-            onPress={deleteSelectedProducts}
-            isLoading={false}
-            disabled={!checkedProducts.length}
           />
         </View>
       </View>
@@ -712,12 +448,49 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   const getModalContent = () => {
-    if (showProceedToCartWarningModal) {
-      return renderAddToCartModal();
-    } else if (showDuplicateProductsModal) {
-      return renderDuplicateProductsModal();
-    } else if (showDeleteConfirmModal) {
-      return renderDeleteConfirmModal();
+    if (unmappedWarning && duplicateWarning) {
+      return renderWarningModal({
+        description: `Duplicate SKUs & ${unMappedCount} unmapped products are found. Do you still want to proceed?`,
+        btnLeftText: 'Cancel',
+        btnLeftOnClick: closeWarningModal,
+        btnRightText: addToCartAPIResponse?.isLoading
+          ? 'Please wait...'
+          : 'Proceed to Cart',
+        btnRightOnClick: addItemsToCart,
+      });
+    }
+    if (unmappedWarning) {
+      return renderWarningModal({
+        description: `${unMappedCount} products are unmapped. Do you still want to proceed to cart?`,
+        btnLeftText: 'Map Products',
+        btnLeftOnClick: closeWarningModal,
+        btnRightText: addToCartAPIResponse?.isLoading
+          ? 'Please wait...'
+          : 'Proceed to Cart',
+        btnRightOnClick: addItemsToCart,
+      });
+    }
+    if (duplicateWarning) {
+      return renderWarningModal({
+        description: "Duplicate SKU's found. We will be deleting them.",
+        btnLeftText: 'Cancel',
+        btnLeftOnClick: closeWarningModal,
+        btnRightText: addToCartAPIResponse?.isLoading
+          ? 'Please wait...'
+          : 'Proceed',
+        btnRightOnClick: addItemsToCart,
+      });
+    }
+    if (deleteWarning) {
+      return renderWarningModal({
+        description: 'Are you sure you want to delete the selected products?',
+        btnLeftText: 'Cancel',
+        btnLeftOnClick: closeWarningModal,
+        btnRightText: deleteProductsResponse?.isLoading
+          ? 'Please Wait...'
+          : 'Confirm',
+        btnRightOnClick: deleteSelectedProducts,
+      });
     }
     return <></>;
   };
@@ -1043,21 +816,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         />
       </View>
       <Modal
-        open={
-          ticketModal ||
-          showDuplicateProductsModal ||
-          showProceedToCartWarningModal ||
-          showDeleteConfirmModal
-        }
-        onClickClose={() =>
-          ticketModal
-            ? setTicketModal(!ticketModal)
-            : showDuplicateProductsModal
-            ? setDuplicateProductsModal(!showDuplicateProductsModal)
-            : showProceedToCartWarningModal
-            ? setProceedToCartWarningModal(!showProceedToCartWarningModal)
-            : setDeleteConfirmModal(!showDeleteConfirmModal)
-        }
+        open={showWarningModal}
+        onClickClose={closeWarningModal}
         modalContent={getModalContent()}
         customModalStyle={{
           width: '30%',
@@ -1129,7 +889,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               ? 'Please wait...'
               : 'Proceed to Cart'
           }
-          onPress={() => addToCartButton(true)}
+          onPress={addToCartButton}
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
             {

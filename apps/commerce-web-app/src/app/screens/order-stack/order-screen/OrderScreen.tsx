@@ -455,26 +455,26 @@ export const OrderScreen: React.FC = () => {
   const summaryData = {
     totalOrders:
       selectedTab === 0
-        ? response?.data?.totalRecords?.toString() ?? '-'
-        : responsePo?.data?.totalRecords?.toString() ?? '-',
+        ? response?.data?.totalRecords?.toString() ?? 0
+        : responsePo?.data?.totalRecords?.toString() ?? 0,
     totalOrderValue:
       selectedTab === 0 && response?.data?.totalOrderValue
         ? response?.data?.totalOrderValue
         : selectedTab === 1 &&
           responsePo?.data?.summary?.grossOrderValue.toString()
         ? responsePo?.data?.summary?.grossOrderValue.toString()
-        : '-',
+        : 0,
     totalAmountSaved:
       selectedTab === 0 && response?.data?.totalAmountSaved
         ? response?.data?.totalAmountSaved
         : selectedTab === 1 &&
           responsePo?.data?.summary?.totalDiscount.toString()
         ? responsePo?.data?.summary?.totalDiscount.toString()
-        : '-',
+        : 0,
     totalInvoicedValue:
-      selectedTab === 0 ? response?.data?.invoicedTotalAmount ?? '-' : '-',
+      selectedTab === 0 ? response?.data?.invoicedTotalAmount ?? 0 : 0,
     totalInvoicedQty:
-      selectedTab === 0 ? response?.data?.invoicedTotalQuantity ?? '-' : '-',
+      selectedTab === 0 ? response?.data?.invoicedTotalQuantity ?? 0 : 0,
   };
 
   const selectedColumnConfig =

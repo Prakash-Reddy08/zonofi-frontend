@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-// import { Snackbar } from '@zonofi/zono-money-design-system';
+import { Snackbar } from '@zonofi/zono-money-design-system';
 import {
   dispatch,
   getToast,
@@ -49,15 +49,15 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
     }
   };
   return (
-    // <Snackbar
-    //   borderRadius={10}
-    //   colors={variantToColors(toast.type)}
-    //   delay={10000}
-    //   trigger={toast.canDisplay}
-    //   dismiss={() => {
-    //     dispatch(hideToast());
-    //   }}
-    // >
+    <Snackbar
+      borderRadius={10}
+      colors={variantToColors(toast.type)}
+      delay={10000}
+      trigger={toast.canDisplay}
+      dismiss={() => {
+        dispatch(hideToast());
+      }}
+    >
     <>
       {isWebPlatform ? (
         <View style={styles.webContainer}>
@@ -93,7 +93,7 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
         </View>
       )}
     </>
-    // </Snackbar>
+    </Snackbar>
   );
 };
 

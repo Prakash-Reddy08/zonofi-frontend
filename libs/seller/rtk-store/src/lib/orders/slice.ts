@@ -159,7 +159,7 @@ export const ordersSlice = createSlice({
             productVariantId: line.productVariantId,
             divisionId: line.divisionId,
             divisionName: line.divisionName,
-            status: 'MAPPED',
+            status: 'ORDER_CREATED',
             CFA: order.CFA,
             headDivisionId: order?.headDivisionId ?? '',
             headDivisionName: order.headDivisionName,
