@@ -216,9 +216,9 @@ export const NotificationSettings: React.FC = () => {
   const getDescription = (appId) => {
     switch (appId) {
       case AppId.claim:
-        return orderText;
-      case AppId.order:
         return returnText;
+      case AppId.order:
+        return orderText;
       default:
         return '';
         break;

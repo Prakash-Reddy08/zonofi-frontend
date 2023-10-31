@@ -59,18 +59,6 @@ export const LedgerList: React.FC<LedgerListProps> = ({
     fontFamily: theme.fontConfig.regular.fontFamily,
   };
 
-  const getCreditAmount = (ledger: any, isSales: boolean) => {
-    return isSales
-      ? ledger?.creditAmount
-      : ledger?.debitAmount;
-  };
-
-  const getDebitAmount = (ledger: any, isSales: boolean) => {
-    return isSales
-      ? ledger?.debitAmount
-      : ledger?.creditAmount;
-  };
-
   const getRowCellDataMap = (ledgers: PartyAccountBook[]) => {
     return ledgers?.map((ledger) => {
       return {
@@ -82,7 +70,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         credited: (
           <Text style={{ color: colors.middleGreen.color, ...textStyle }}>
             {' '}
-            {getFormattedAmount(getCreditAmount(ledger, isSales))}
+            {getFormattedAmount(ledger?.creditAmount)}
           </Text>
         ),
         debited: (
@@ -92,7 +80,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
               ...textStyle,
             }}
           >
-            {getFormattedAmount(getDebitAmount(ledger, isSales))}
+            {getFormattedAmount(ledger?.debitAmount)}
           </Text>
         ),
         balance: (

@@ -11,7 +11,7 @@ export const ledgerConfig: Record<LedgerColumnKey, ColumnConfig> = {
   },
   date: {
     name: 'Date',
-    sortField: 'transactionDate',
+    // sortField: 'transactionDate',
   },
   documentType: {
     name: 'Document Type',
