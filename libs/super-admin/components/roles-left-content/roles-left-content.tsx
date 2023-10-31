@@ -1,4 +1,8 @@
-import { Role } from '@zonofi/seller-rtk-store';
+import {
+  EntityViewType,
+  RenameRoleRequest,
+  Role,
+} from '@zonofi/seller-rtk-store';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
@@ -10,6 +14,8 @@ export interface RolesLeftContentProps {
   setSelectedRoleData: (data: Role) => void;
   selectedRoleData: Role;
   isLoading: boolean;
+  postRenameRole: (payload: RenameRoleRequest) => void;
+  setViewType: (viewType: EntityViewType) => void;
 }
 
 export function RolesLeftContent(props: RolesLeftContentProps) {
@@ -18,6 +24,8 @@ export function RolesLeftContent(props: RolesLeftContentProps) {
     setSelectedRoleData,
     selectedRoleData,
     isLoading,
+    postRenameRole,
+    setViewType,
   } = props;
   return (
     <div
@@ -40,6 +48,8 @@ export function RolesLeftContent(props: RolesLeftContentProps) {
             workspaceRolesData={workspaceRolesData}
             selectedRoleData={selectedRoleData}
             isLoading={isLoading}
+            postRenameRole={postRenameRole}
+            setViewType={setViewType}
           />
         )}
       </div>

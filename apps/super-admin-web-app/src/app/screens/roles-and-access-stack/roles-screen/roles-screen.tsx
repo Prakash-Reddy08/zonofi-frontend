@@ -12,17 +12,24 @@ import {
   RolesRightContent,
 } from '@zonofi/super-admin-components';
 import {
+  EntityViewType,
+  getRolesList,
   Role,
+  useAppSelector,
   useLazyGetWorkspaceRolesListQuery,
+  useRenameRoleMutation,
 } from '@zonofi/seller-rtk-store';
 
 export const RolesScreen: React.FC = () => {
-  const [workspaceRolesData, setWorkspaceRolesData] = useState<Role[]>([]);
+  const workspaceRolesData = useAppSelector(getRolesList).roles;
   const [selectedRoleData, setSelectedRoleData] = useState<Role>(undefined);
+  const [viewType, setViewType] = useState<EntityViewType>('dataView');
 
   const currentTheme = useContext(ThemeContext);
 
   const { theme } = currentTheme;
+
+  const [postRenameRole, postRenameRoleResponse] = useRenameRoleMutation();
 
   const [fetchWrokspaceRoles, workspaceRolesResponse] =
     useLazyGetWorkspaceRolesListQuery();
@@ -31,11 +38,16 @@ export const RolesScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (workspaceRolesResponse.isSuccess) {
-      setWorkspaceRolesData(workspaceRolesResponse.data.roles);
-      setSelectedRoleData(workspaceRolesResponse.data.roles[0]);
+    if (workspaceRolesResponse.isSuccess && workspaceRolesData.length > 0) {
+      setSelectedRoleData(workspaceRolesData?.[0]);
     }
   }, [workspaceRolesResponse]);
+
+  useEffect(() => {
+    if (postRenameRoleResponse.isSuccess) {
+      fetchWrokspaceRoles({ includePermissions: true });
+    }
+  }, [postRenameRoleResponse]);
 
   return (
     <>
@@ -65,10 +77,15 @@ export const RolesScreen: React.FC = () => {
               workspaceRolesData={workspaceRolesData}
               selectedRoleData={selectedRoleData}
               isLoading={workspaceRolesResponse.isLoading}
+              postRenameRole={postRenameRole}
+              setViewType={setViewType}
             />
           </div>
           <div style={{ flex: 0.7 }}>
-            <RolesRightContent selectedRoleData={selectedRoleData} />
+            <RolesRightContent
+              viewType={viewType}
+              selectedRoleData={selectedRoleData}
+            />
           </div>
         </div>
         {/* <ListingPageBodyBaseLayout>test</ListingPageBodyBaseLayout> */}

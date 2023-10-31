@@ -1,13 +1,14 @@
-import { Role } from '@zonofi/seller-rtk-store';
-import { ThemeContext, GradientButton } from '@zonofi/shared';
+import { EntityViewType, Role } from '@zonofi/seller-rtk-store';
+import { ThemeContext, GradientButton, Button } from '@zonofi/shared';
 import React, { useContext } from 'react';
 
 type RolesListRightHeaderProps = {
   selectedRoleData: Role;
+  viewType: EntityViewType;
 };
 
 const RolesListRightHeader: React.FC<RolesListRightHeaderProps> = (props) => {
-  const { selectedRoleData } = props;
+  const { selectedRoleData, viewType } = props;
   const { theme } = useContext(ThemeContext);
 
   return (
@@ -25,10 +26,12 @@ const RolesListRightHeader: React.FC<RolesListRightHeaderProps> = (props) => {
       <div style={{ alignItems: 'center', display: 'flex' }}>
         {selectedRoleData?.title}
       </div>
-      <div>
-        {' '}
-        <GradientButton text="Save Changes" />{' '}
-      </div>
+      {viewType !== 'dataView' && (
+        <div style={{ display: 'flex', flexDirection: 'row' }}>
+          <CancelButton />
+          <GradientButton text="Save Changes" />{' '}
+        </div>
+      )}
     </div>
   );
 };

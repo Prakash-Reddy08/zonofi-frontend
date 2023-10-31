@@ -3,6 +3,13 @@
   color: #4481b4 !important;
 }
 
+.roleListItem {
+  cursor: pointer;
+}
+.roleListItemDisabled {
+  cursor: not-allowed;
+}
+
 .roleListItemSelected {
   background-color: #4481b41f;
   color: #4481b4 !important;

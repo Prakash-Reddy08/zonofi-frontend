@@ -10,6 +10,11 @@ export interface CreateSupportUserRequest {
   workspaceRoles: WorkspaceRole[];
 }
 
+export interface RenameRoleRequest {
+  title: string;
+  slug: string;
+}
+
 export interface WorkspaceRole {
   workspaceId: string;
   roles: string[];

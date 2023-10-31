@@ -1,5 +1,6 @@
 import { Api } from '../api';
-import { CreateSupportUserRequest } from './model';
+import { GetWorkspaceRolesResponse } from '../auth';
+import { CreateSupportUserRequest, RenameRoleRequest } from './model';
 
 export const superAdminApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -12,6 +13,28 @@ export const superAdminApi = Api.injectEndpoints({
         };
       },
     }),
+    renameRole: builder.mutation<any, RenameRoleRequest>({
+      query(body) {
+        return {
+          url: `admin/role/create`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
+    getWorkspaceRolesList: builder.query<GetWorkspaceRolesResponse, any>({
+      query: (args) => {
+        return {
+          url: 'workspaces/roles/permissions',
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
   }),
 });
-export const { useCreateSupportUserMutation } = superAdminApi;
+export const {
+  useCreateSupportUserMutation,
+  useRenameRoleMutation,
+  useLazyGetWorkspaceRolesListQuery,
+} = superAdminApi;

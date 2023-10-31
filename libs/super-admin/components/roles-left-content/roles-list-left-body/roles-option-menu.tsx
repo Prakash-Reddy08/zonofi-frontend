@@ -6,10 +6,12 @@ import { Hoverable } from 'react-native-web-hover';
 type Props = {
   setRolesOptionMenuOpen?: (param: boolean) => void;
   rolesOptionMenuOpen: boolean;
+  setIsRenameRoleActive: (param: boolean) => void;
 };
 
 const RolesOptionMenu = (props: Props) => {
-  const { setRolesOptionMenuOpen, rolesOptionMenuOpen } = props;
+  const { setRolesOptionMenuOpen, rolesOptionMenuOpen, setIsRenameRoleActive } =
+    props;
   const { theme } = useContext(ThemeContext);
 
   const getBackgroundColor = (hovered, theme) =>
@@ -72,16 +74,17 @@ const RolesOptionMenu = (props: Props) => {
             onPress={() => {
               if (rolesOptionMenuOpen) {
                 setRolesOptionMenuOpen(false);
+                setIsRenameRoleActive(true);
               }
             }}
           />
-          <Item
+          {/* <Item
             icon={<></>}
             text={'Delete Role'}
             onPress={() => {
               if (rolesOptionMenuOpen) setRolesOptionMenuOpen(false);
             }}
-          />
+          /> */}
         </>
       }
     />

@@ -264,6 +264,8 @@ export interface Role {
   permissions: Permission[]; // Assuming permissions is an array of strings
 }
 
+export type EntityViewType = 'dataView' | 'dataCreate' | 'dataEdit';
+
 export interface GetWorkspaceRolesResponse {
   roles: Role[];
 }
