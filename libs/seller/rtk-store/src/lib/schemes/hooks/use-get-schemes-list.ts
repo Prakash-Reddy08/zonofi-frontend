@@ -155,7 +155,7 @@ export const useGetSchemesList = ({
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters, selectedSortField]);
+  }, [appliedFilters]);
 
   useFocusEffect(
     useCallback(() => {
@@ -166,7 +166,7 @@ export const useGetSchemesList = ({
           getSearchedSchemes();
         }
       }
-    }, [pageNo, selectedSortField, searchKey, appliedFilters, isFetch])
+    }, [pageNo, searchKey, appliedFilters, isFetch])
   );
 
   useEffect(() => {

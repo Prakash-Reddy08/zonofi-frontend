@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { CartStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '../../navigation';
 import { View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -28,10 +28,9 @@ import {
 const MARGIN = 12;
 const SAFE_MARGINS = MARGIN * 2;
 const WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
-const HEIGHT = '85%';
 
 export const ProductDetailsScreen: React.FC<
-  CartStackNavProps<'ProductDetailsScreen'>
+  QuickLinksStackNavProps<'ProductDetailsScreen'>
 > = ({ route }) => {
   const pvId = route?.params?.id;
 

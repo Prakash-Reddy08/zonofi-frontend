@@ -101,11 +101,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
       !config.paginatedLoading &&
       fetchSchemesResponse?.data
     ) {
-      if (
-        searchKey !== '' ||
-        pageNo === 1 ||
-        Object.keys(appliedFilters)?.length !== 0
-      ) {
+      if (pageNo === 1) {
         setSchemesList(schemesData);
       } else {
         setSchemesList((prevData) => [...prevData, ...schemesData]);

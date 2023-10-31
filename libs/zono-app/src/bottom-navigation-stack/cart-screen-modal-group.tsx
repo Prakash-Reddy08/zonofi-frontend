@@ -56,7 +56,7 @@ export const CartScreenModalGroup = forwardRef(
     };
 
     const hideCheckOutModal = () => {
-      checkoutModalRef.current.close();
+      checkoutModalRef.current.dismiss();
     };
 
     const hideOrderDetailsCheckOutModal = () => {
@@ -132,11 +132,18 @@ export const CartScreenModalGroup = forwardRef(
     };
 
     React.useEffect(() => {
-      if (checkoutResponse?.isSuccess && checkoutResponse.data) {
+      if (
+        checkoutResponse?.isSuccess &&
+        checkoutResponse.data &&
+        checkoutResponse.data.orders?.length > 0
+      ) {
         hideOrderDetailsCheckOutModal();
         hideCheckOutModal();
         showCongratulationsCartModal();
-      } else if (checkoutResponse?.isError) {
+      } else if (
+        checkoutResponse?.isError ||
+        checkoutResponse?.data?.orders?.length === 0
+      ) {
         dispatch(
           showToast({
             canDisplay: true,

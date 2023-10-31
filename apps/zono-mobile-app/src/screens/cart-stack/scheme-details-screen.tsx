@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CartStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '../../navigation';
 import { SafeAreaView, ScrollView, Text, View } from 'react-native';
 import {
   colors,
@@ -34,7 +34,7 @@ import _ from 'lodash';
 import moment from 'moment';
 
 export const SchemeDetailsScreen: React.FC<
-  CartStackNavProps<'SchemeDetailsScreen'>
+  QuickLinksStackNavProps<'SchemeDetailsScreen'>
 > = ({ route }) => {
   const schemeId = route?.params?.id;
 

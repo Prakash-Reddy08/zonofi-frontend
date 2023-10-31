@@ -72,7 +72,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
 
   React.useEffect(() => {
     const codearr = otp?.split('');
-
+    ref?.current?.focus();
     if (codearr.length === 4) {
       setError({
         ...error,

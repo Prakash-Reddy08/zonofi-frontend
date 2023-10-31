@@ -211,6 +211,7 @@ export const AnimatedTextInput = forwardRef(
             maxLength={maxLength}
             keyboardType={keyboardType}
             editable={editable}
+            cursorColor={colors['lightTheme'].textPrimary}
           />
         </View>
         {displayError && errors.length > 0 && (

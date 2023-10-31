@@ -108,8 +108,8 @@ export const HomeScreen: React.FC<
               Icon={<SVGS.ShoppingBag />}
               text={Strings.PRODUCTS}
               onPress={() => {
-                //@ts-ignore
-                navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+                navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+                  //@ts-ignore
                   screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
                 });
               }}

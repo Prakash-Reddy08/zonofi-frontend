@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { CartStackNavProps } from '../../navigation';
+import { QuickLinksStackNavProps } from '../../navigation';
 import { Text, TouchableOpacity, View } from 'react-native';
 import {
   ProductsView,
@@ -30,9 +30,9 @@ import {
 } from '@zonofi/zono-app';
 import { useFocusEffect } from '@react-navigation/native';
 
-export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
-  navigation,
-}) => {
+export const ProductsScreen: React.FC<
+  QuickLinksStackNavProps<'ProductsScreen'>
+> = ({ navigation }) => {
   const productsScreenFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
 

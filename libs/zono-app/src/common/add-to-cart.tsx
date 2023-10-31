@@ -79,8 +79,6 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
       }
     });
 
-    setLoader(false);
-
     if (filteredProduct) {
       const { quantity, modeOfOrder, orderId, orderLineId } = filteredProduct;
       return {
@@ -230,10 +228,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         displayToast(Strings.PRODUCT_ADDED, ErrorVariants.SUCCESS);
       }
     } else if (response.isError) {
-      displayToast(
-        Strings.FAILED_TO_UPDATE_PRODUCT,
-        ErrorVariants.DANGER
-      );
+      displayToast(Strings.FAILED_TO_UPDATE_PRODUCT, ErrorVariants.DANGER);
     }
   }, [response]);
 
@@ -245,10 +240,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     ) {
       displayToast(Strings.PRODUCT_REMOVED, ErrorVariants.DANGER);
     } else if (deleteResponse.isError) {
-      displayToast(
-        Strings.FAILED_TO_DELETE_PRODUCT,
-        ErrorVariants.DANGER
-      );
+      displayToast(Strings.FAILED_TO_DELETE_PRODUCT, ErrorVariants.DANGER);
     }
   }, [deleteResponse]);
 
@@ -333,7 +325,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
       <View
         style={[styles.alignment, variant === 'details' && globalStyles.flex1]}
       >
-        {(isLoading || loader) && (
+        {isLoading && (
           <ActivityIndicator color={colors['lightTheme'].grey} size={20} />
         )}
         <View
@@ -352,7 +344,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           <QuantityButton
             type={'minus'}
             moqError={moqError}
-            isLoading={isLoading || loader}
+            isLoading={isLoading}
             onPress={() => changeQuantityToCart(CartAction.delete)}
           />
           <View
@@ -367,11 +359,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
                 setQuantity(Number(value));
               }}
               editable={!isLoading}
-              value={
-                isEdit || loader
-                  ? quantity.toString()
-                  : product.quantity.toString()
-              }
+              value={isEdit ? quantity.toString() : product.quantity.toString()}
               style={[
                 globalStyles.poppinBold14,
                 globalStyles.padding0,
@@ -392,7 +380,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           <QuantityButton
             type={'plus'}
             moqError={moqError}
-            isLoading={isLoading || loader}
+            isLoading={isLoading}
             onPress={() => changeQuantityToCart(CartAction.add)}
           />
         </View>

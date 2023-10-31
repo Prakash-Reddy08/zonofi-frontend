@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import { Api, ListInputItemOptions, addListInputItems } from '../../lib';
+import { Api, ListInputItemOptions, addListInputItems, store } from '../../lib';
 import {
   CreateOrderRequest,
   CreateOrderResponse,
@@ -33,6 +33,7 @@ import {
   DownloadOrderRequest,
   DeleteLinesRequest,
 } from './model';
+import { getActivePoOrderFiles, updateActivePOOrderFiles } from './slice';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -357,6 +358,36 @@ export const ordersApi = Api.injectEndpoints({
         method: 'POST',
         body: args.body,
       }),
+      async onQueryStarted(args, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          if (data.orders?.length > 0) {
+            const existingDataMap = new Map(
+              getActivePoOrderFiles(store.getState())?.map((file) => [
+                file.id,
+                file,
+              ])
+            );
+            data.orders.forEach((order) => {
+              const matchingFile = existingDataMap.get(order.pofileId);
+              if (matchingFile) {
+                const lineMap = new Map(
+                  matchingFile.lines.map((line) => [line.orderLineId, line])
+                );
+                order.orderLine?.forEach((orderLine) => {
+                  const matchingLine = lineMap.get(orderLine.id);
+                  if (matchingLine) {
+                    matchingLine.quantity = orderLine.quantity;
+                  }
+                });
+              }
+            });
+            dispatch(updateActivePOOrderFiles([...existingDataMap.values()]));
+          }
+        } catch (err) {
+          console.log(err);
+        }
+      },
       invalidatesTags: ['ActiveOrder'],
     }),
     deleteFromActiveOrder: builder.mutation<

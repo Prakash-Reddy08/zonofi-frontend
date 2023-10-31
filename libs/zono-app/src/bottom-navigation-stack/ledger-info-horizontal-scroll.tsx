@@ -11,7 +11,8 @@ import {
   useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { currencyFormat, getCurrentFinancialYearDates } from '../helpers';
+import { currencyFormat } from '../helpers';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface LedgerInfoScrollProps {}
@@ -42,8 +43,8 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
     fetchLedgerSummary({
       sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
       inviteId: selectedPrincipal.inviteId,
-      startDate: getCurrentFinancialYearDates('YYYY-MM-DD')?.thisFiscalStart,
-      endDate: getCurrentFinancialYearDates('YYYY-MM-DD')?.thisFiscalEnd,
+      startDate: moment().startOf('M').format('YYYY-MM-DD'),
+      endDate: moment().endOf('M').format('YYYY-MM-DD'),
       includeOpeningBalance: true,
     });
   }, [selectedPrincipal]);

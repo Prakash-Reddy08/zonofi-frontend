@@ -27,6 +27,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 export const PoDetailsScreen: React.FC<
   CartStackNavProps<'PoDetailsScreen'>
 > = ({ route }) => {
+  const bottomInsets = route?.params?.bottomInsets;
   const poDetails = useAppSelector(getActivePoOrderFiles);
   let foundPoDetail: PoFile;
   if (route?.params?.id) {
@@ -71,7 +72,10 @@ export const PoDetailsScreen: React.FC<
     <SafeAreaView
       style={[
         globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].tertiary },
+        {
+          backgroundColor: colors['lightTheme'].tertiary,
+          marginBottom: bottomInsets,
+        },
       ]}
     >
       <ScrollView style={[globalStyles.mH12, globalStyles.mV12]}>

@@ -10,8 +10,9 @@ import {
   ActiveOrder,
   OrderLine,
   PoListOrderResponse,
+  PoFile,
 } from './model';
-import _, { identity } from 'lodash';
+import _ from 'lodash';
 
 const SLICE_FEATURE_KEY = 'Orders';
 
@@ -87,6 +88,11 @@ export const ordersSlice = createSlice({
     updateActivePOOrder(state, action: PayloadAction<PoListOrderResponse>) {
       state.activePOOrder = action.payload;
     },
+    updateActivePOOrderFiles(state, action: PayloadAction<PoFile[]>) {
+      if (state.activePOOrder) {
+        state.activePOOrder = { ...state.activePOOrder, files: action.payload };
+      }
+    },
     updateSelectedCustomerDetails(
       state,
       action: PayloadAction<{ id: string; name: string }>
@@ -143,6 +149,7 @@ export const {
   updateCurrentOrderId,
   updateSelectedCustomerDetails,
   updateDeletePOFileId,
+  updateActivePOOrderFiles,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>

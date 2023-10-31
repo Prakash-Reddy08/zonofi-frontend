@@ -45,7 +45,7 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
               id: item?.product?.productVariantId,
               orderLineId: item?.orderLineId,
               poFileLineId: item?.id,
-              poFileId: poFileId,
+              poFileId: poFileId || item?.poFileId,
               minOrderQty: item?.product?.MOQ,
               packSize: item?.product?.packSize,
             }}

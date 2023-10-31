@@ -1,5 +1,5 @@
 import React from 'react';
-import { BottomNavigationStackNavProps } from '../../navigation';
+import { CartStackNavProps } from '../../navigation';
 import {
   CartsScreenHeader,
   EmailOrderView,
@@ -25,9 +25,10 @@ import { useFocusEffect } from '@react-navigation/native';
 
 const SAFE_MARGINS = 24;
 
-export const CartScreen: React.FC<
-  BottomNavigationStackNavProps<'CartScreen'>
-> = ({ navigation, route }) => {
+export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
+  navigation,
+  route,
+}) => {
   const cartData = getActivePoOrderFiles(store.getState());
   const cartScreenModalGroupRef =
     React.useRef<CartScreenModalGroupRefObject>(null);
@@ -61,9 +62,7 @@ export const CartScreen: React.FC<
     cartScreenModalGroupRef?.current?.onDeletePoFile(id);
   };
 
-  const FirstRoute = () => (
-    <ManualOrderView cartData={cartData} onDeletePress={onDeletePress} />
-  );
+  const FirstRoute = () => <ManualOrderView onDeletePress={onDeletePress} />;
 
   const SecondRoute = () => (
     <UploadOrderView

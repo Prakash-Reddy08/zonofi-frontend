@@ -1,18 +1,31 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { QuickLinksStackParamList } from './stack-param-list';
 import React from 'react';
-import { ChannelsScreen, LedgerScreen, ZonoMoneyScreen } from '../screens';
-import { ZONOAPPROUTES } from '@zonofi/zono-app';
+import {
+  ChannelsScreen,
+  LedgerScreen,
+  ProductDetailsScreen,
+  ProductsScreen,
+  SchemeDetailsScreen,
+  ZonoMoneyScreen,
+} from '../screens';
+import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
 
 const Stack = createNativeStackNavigator<QuickLinksStackParamList>();
 type QuickLinkStackProps = {};
 
 export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator>
+      <Stack.Screen
+        name={ZONOAPPROUTES.PRODUCTS_SCREEN}
+        component={ProductsScreen}
+        options={{ headerShown: false }}
+      />
       <Stack.Screen
         name={ZONOAPPROUTES.LEDGER_SCREEN}
         component={LedgerScreen}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.CHANNELS_SCREEN}
@@ -21,6 +34,36 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.ZONO_MONEY_SCREEN}
         component={ZonoMoneyScreen}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN}
+        component={ProductDetailsScreen}
+        options={{
+          header: (props) => (
+            <Header
+              title={Strings.PRODUCT_DETAILS}
+              onPress={() => {
+                const nav = props.navigation;
+                nav.canGoBack() && nav.goBack();
+              }}
+            />
+          ),
+        }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.SCHEME_DETAILS_SCREEN}
+        component={SchemeDetailsScreen}
+        options={{
+          header: (props) => (
+            <Header
+              title={Strings.SCHEME_DETAILS}
+              onPress={() => {
+                const nav = props.navigation;
+                nav.canGoBack() && nav.goBack();
+              }}
+            />
+          ),
+        }}
       />
     </Stack.Navigator>
   );

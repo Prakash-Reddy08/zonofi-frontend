@@ -91,39 +91,39 @@ export interface ActiveOrder {
 export interface Order {
   id: number;
   status: string;
-  suggestedValue: number;
-  suggestedValueWithTax: number;
+  suggestedValue: string;
+  suggestedValueWithTax: string;
   taxAmount: string;
   discount: string;
   fullFillmentLocationId: string;
+  CFA: string;
+  headDivisionName: null;
+  headDivisionId: null;
+  pofileId: string;
+  importSource: string;
   orderLine: OrderLine[];
-  createdAt?: string;
 }
 
 export interface OrderLine {
   id: number;
   sku: string;
   skuName: string;
+  divisionId: string;
   description: string;
-  unitPrice: number;
+  unitPrice: string;
   productVariantId: number;
   quantity: number;
-  linePrice: number;
-  linePriceWithTax: number;
-  discountedLinePrice: number;
-  discountedLinePriceWithTax: number;
-  proratedLinePrice: number;
-  proratedLinePriceWithTax: number;
-  suggestedValue: number;
+  linePrice: string;
+  linePriceWithTax: string;
+  discountedLinePrice: string;
+  discountedLinePriceWithTax: string;
+  proratedLinePrice: string;
+  proratedLinePriceWithTax: string;
+  suggestedValue: string;
   suggestedQuantity: number;
-  changedValue: number;
-  lineTax: string;
-  uom: string;
-  orderLineHistory: any[];
-  productVariantAttribute: any;
-  facets: Facet2[];
-  discountedUnitPriceWithTax: string;
-  proratedUnitPriceWithTax: string;
+  changedValue: string;
+  adjustments: any[];
+  poFileId?: string;
 }
 
 export interface ActiveOrderSummary {
@@ -850,7 +850,7 @@ export interface AddItemToActiveOrderRequest {
 
 export interface Line {
   productVariantId: number;
-  quantity: number | string;
+  quantity: number;
   poFileLineId?: string;
 }
 
@@ -948,7 +948,7 @@ export interface PoFile {
   proratedPriceWithTax: number;
   status: string;
   invoice: InvoiceData;
-  lines?: POLineData[];
+  lines: POLineData[];
   orderState?: string;
   createdBy?: string;
   freshdeskTicketId?: number | null;
@@ -993,6 +993,7 @@ export interface POLineData {
   schemeType: string;
   taxCategory?: string;
   errorMessage?: string;
+  poFileId?: string;
 }
 
 export interface PoProduct {

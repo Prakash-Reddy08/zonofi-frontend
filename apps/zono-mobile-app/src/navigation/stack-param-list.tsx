@@ -16,7 +16,7 @@ export type AuthStackParamList = {
   LoginScreen: {
     errorState?: {
       errorString: string;
-    }
+    };
   };
   OtpScreen: { inputValue: string; isMobile: boolean };
   CustomerMobileOnboardingScreen: { email: string };
@@ -60,9 +60,7 @@ export type BottomNavigationStackParamList = {
   PrincipalSideBarStack: {
     bottomInsets: number;
   };
-  CartScreen: {
-    bottomInsets: number;
-  };
+  CartStack: undefined;
   OrdersScreen: {
     bottomInsets: number;
   };
@@ -167,6 +165,9 @@ export type QuickLinksStackParamList = {
   ZonoMoneyScreen: undefined;
   LedgerScreen: undefined;
   ChannelsScreen: undefined;
+  ProductsScreen: undefined;
+  ProductDetailsScreen: { id: number };
+  SchemeDetailsScreen: { id: number };
 };
 
 /**
@@ -203,10 +204,8 @@ export type QuickLinksStackNavProps<T extends keyof QuickLinksStackParamList> =
  * @docsCategory StackParamList
  */
 export type CartStackParamList = {
-  ProductsScreen: undefined;
-  ProductDetailsScreen: { id: number };
-  SchemeDetailsScreen: { id: number };
-  PoDetailsScreen: { id: string };
+  CartScreen: { bottomInsets: number };
+  PoDetailsScreen: { bottomInsets: number; id: string };
 };
 
 /**

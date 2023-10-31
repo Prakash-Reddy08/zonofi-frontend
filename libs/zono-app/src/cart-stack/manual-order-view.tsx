@@ -2,7 +2,11 @@ import React, { useMemo } from 'react';
 import { RefreshControl, ScrollView, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { View } from 'react-native';
-import { POLineData, PoFile } from '@zonofi/seller-rtk-store';
+import {
+  POLineData,
+  getActivePoOrderFiles,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
 import { PoProductsList } from './po-products-list';
 import _ from 'lodash';
@@ -11,14 +15,13 @@ import { EmptyStateView } from '../common';
 import { SVGS } from '../assets';
 
 interface ManualOrderViewProps {
-  cartData: PoFile[];
   onDeletePress: (val: POLineData[]) => void;
 }
 
 export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
-  cartData,
   onDeletePress,
 }) => {
+  const cartData = useAppSelector(getActivePoOrderFiles);
   const [refreshing, setRefreshing] = React.useState(false);
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
@@ -32,7 +35,11 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
       const manualData = cartData?.filter(
         (x) => x.importSource === ImportSourceEnum.MANUAL
       );
-      const lines = [...(manualData.flatMap((x) => x.lines) || [])]?.reverse();
+      const lines = [
+        ...(manualData.flatMap((x) =>
+          x.lines.map((line) => ({ ...line, poFileId: x.id }))
+        ) || []),
+      ]?.reverse();
       return lines;
     }
   }, [cartData]);

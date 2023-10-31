@@ -85,7 +85,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
               label={label}
               isFocused={bottomSheetIndex !== -1}
             />
-          ) : route.name === ZONOAPPROUTES.CART_SCREEN ? (
+          ) : route.name === ZONOAPPROUTES.CART_STACK ? (
             <CartTabBarItem
               isFocused={isFocused && bottomSheetIndex === -1}
               label={label}

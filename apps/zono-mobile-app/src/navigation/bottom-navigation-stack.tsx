@@ -21,6 +21,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
+import { CartStack } from './cart-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type TabProps = {};
@@ -60,11 +61,8 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
         }}
       />
       <Tab.Screen
-        name={ZONOAPPROUTES.CART_SCREEN}
-        component={CartScreen}
-        initialParams={{
-          bottomInsets: bottomInsets,
-        }}
+        name={ZONOAPPROUTES.CART_STACK}
+        component={CartStack}
         options={{
           tabBarLabel: Strings.CART,
           tabBarIcon: ({ focused }) => <SVGS.Cart />,
