@@ -123,7 +123,6 @@ export interface CumulativeOrderRequest {
   principalWorkspaceId: string;
   params: {
     customerWorkspaceId: string;
-    inviteId: string;
   };
   body: {
     startDate: string;
