@@ -41,9 +41,9 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
         {cards.map((x, index) => (
           <View style={{ marginLeft: 10 }} key={index}>
             <SummaryCard
-              heading={x.heading}
-              value={x.value.toString()}
-              color={x.color ?? theme.text.primary}
+              heading={x?.heading}
+              value={x?.value?.toString()}
+              color={x?.color ?? theme.text.primary}
             />
           </View>
         ))}
