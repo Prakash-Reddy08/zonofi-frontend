@@ -1485,6 +1485,6 @@ export interface OrderSchemeSummaryRepsonse {
 
 export interface OrderSchemeSummaryRequest {
   workspaceId: string;
-  inviteId: string;
+  customerId: string;
   body: { customerWorkspaceId: string; sellerWorkspaceId: string };
 }
