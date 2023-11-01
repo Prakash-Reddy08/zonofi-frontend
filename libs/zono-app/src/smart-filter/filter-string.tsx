@@ -1,9 +1,9 @@
 import {
-  FilterInputs,
-  StringInputItem,
   StringInputItemOptions,
   dispatch,
+  getFilters,
   updateStringInputItems,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
 import { Text, TextInput, View } from 'react-native';
@@ -11,16 +11,14 @@ import { Strings } from '../constants';
 
 interface FilterStringProps {
   stringInputKey: StringInputItemOptions;
-  filterInputs: FilterInputs;
 }
 
 export const FilterString: React.FC<FilterStringProps> = ({
   stringInputKey,
-  filterInputs,
 }) => {
-  const stringInputItem = filterInputs.stringInputItem as StringInputItem;
+  const filterState = useAppSelector(getFilters);
   return (
-    <View>
+    <View style={[globalStyles.mT10]}>
       <Text
         style={[
           globalStyles.poppinRegular12,
@@ -31,7 +29,9 @@ export const FilterString: React.FC<FilterStringProps> = ({
       </Text>
       <TextInput
         value={
-          stringInputItem[stringInputKey] ? stringInputItem[stringInputKey] : ''
+          filterState?.stringInputItem[stringInputKey]
+            ? filterState.stringInputItem[stringInputKey]
+            : ''
         }
         style={[
           globalStyles.p12,

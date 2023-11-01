@@ -1,85 +1,75 @@
-import { getFilters, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+  getFilters,
+  store,
+} from '@zonofi/seller-rtk-store';
 import { FilterString } from './filter-string';
 import { FilterList } from './filter-list';
-import { Text, View } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import {
-  SelectedFilterInput,
-  SortField,
-  SortFilter,
-  Strings,
-} from '../constants';
+import { globalStyles } from '../styles';
+import { SortFilter } from '../constants';
 import { FilterSort } from './filter-sort';
+import PagerView from 'react-native-pager-view';
+import { Ref, forwardRef, useMemo } from 'react';
+import _ from 'lodash';
 
 interface FilterViewProps {
-  selectedInput: SelectedFilterInput;
-  toggleSort: (field: SortField) => void;
+  stringInputItemOptions: StringInputItemOptions[];
+  listInputItemOptions: ListInputItemOptions[];
   sortFilters: SortFilter[];
-  sortField: SortField;
 }
 
-export const FilterView: React.FC<FilterViewProps> = ({
-  selectedInput,
-  toggleSort,
-  sortFilters,
-  sortField,
-}) => {
-  const filterInputs = useAppSelector(getFilters);
+export const FilterView = forwardRef(
+  (props: FilterViewProps, ref: Ref<PagerView>) => {
+    const filterInputs = getFilters(store.getState());
 
-  const conditions = () => {
-    if (selectedInput.string) {
-      return (
-        <FilterString
-          filterInputs={filterInputs}
-          stringInputKey={selectedInput.string}
-        />
-      );
-    } else if (selectedInput.sort) {
-      return (
-        <FilterSort
-          sortFilters={sortFilters}
-          toggleSort={toggleSort}
-          sortField={sortField}
-        />
-      );
-    } else {
-      return (
-        <FilterList
-          listInputKey={selectedInput.list}
-          filterInputs={filterInputs}
-        />
-      );
-    }
-  };
+    const { listInputItemOptions, sortFilters, stringInputItemOptions } = props;
 
-  const title = () => {
-    if (selectedInput.string) {
-      return selectedInput.string.toUpperCase();
-    } else if (selectedInput.list) {
-      return selectedInput.list.toUpperCase();
-    }
-  };
+    const filteredListInputOptions = listInputItemOptions.filter(
+      (val) => !_.isUndefined(filterInputs.listInputItem[val])
+    );
 
-  return (
-    <View
-      style={[
-        globalStyles.flexColumn,
-        globalStyles.flex60Percent,
-        globalStyles.pH20,
-      ]}
-    >
-      {!selectedInput.sort && (
-        <Text
-          style={[
-            globalStyles.poppinMedium14,
-            globalStyles.mT20,
-            { color: colors['lightTheme'].grey },
-          ]}
-        >
-          {title()}
-        </Text>
-      )}
-      {conditions()}
-    </View>
-  );
-};
+    const pages = useMemo(() => {
+      const filters = [];
+
+      if (!_.isEmpty(sortFilters)) {
+        filters.push(<FilterSort sortFilters={sortFilters} />);
+      }
+
+      if (!_.isEmpty(stringInputItemOptions)) {
+        filters.push(
+          ...stringInputItemOptions.map((val) => (
+            <FilterString key={val} stringInputKey={val} />
+          ))
+        );
+      }
+
+      if (!_.isEmpty(filteredListInputOptions)) {
+        filters.push(
+          ...filteredListInputOptions.map((val) => (
+            <FilterList key={val} listInputKey={val} />
+          ))
+        );
+      }
+
+      return filters;
+    }, [
+      listInputItemOptions,
+      stringInputItemOptions,
+      sortFilters,
+      filteredListInputOptions,
+    ]);
+
+    return (
+      <PagerView
+        style={[globalStyles.flex60Percent, globalStyles.mH12]}
+        initialPage={0}
+        ref={ref}
+        orientation="vertical"
+        scrollEnabled={false}
+      >
+        {pages}
+      </PagerView>
+    );
+  }
+);

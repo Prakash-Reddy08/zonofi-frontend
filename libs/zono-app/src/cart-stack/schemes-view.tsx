@@ -10,7 +10,6 @@ import {
   Scheme,
   getAppliedFilters,
   getSearchKey,
-  getSortField,
   getTabsCurrentIndex,
   useAppSelector,
   useGetAllSchemesMutation,
@@ -43,7 +42,6 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const sortField = useAppSelector(getSortField);
   const currentIndex = useAppSelector(getTabsCurrentIndex);
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
@@ -52,8 +50,6 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     fetchSchemes,
     fetchSchemesResponse,
     pageNo: pageNo,
-    sortBy: sortField.field,
-    sortDirection: sortField.direction,
     resetPageNo: resetPageNo,
     isFetch: currentIndex === 1,
   });

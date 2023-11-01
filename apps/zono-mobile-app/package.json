@@ -85,6 +85,7 @@
     "@rneui/themed": "*",
     "react-native-pager-view": "*",
     "react-native-flipper-performance-plugin": "*",
-    "@shopify/flash-list": "*"
+    "@shopify/flash-list": "*",
+    "react-native-keyboard-aware-scroll-view": "*"
   }
 }
