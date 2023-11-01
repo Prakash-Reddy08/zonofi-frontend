@@ -13,7 +13,7 @@ import {
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -196,6 +196,15 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       onSubmit();
     }
   };
+
+  const isBtnDisabled = useMemo(() => {
+    return (
+      response?.isLoading ||
+      locked ||
+      (isMobile ? !mobileNumberRegex.test(value) : !isValid)
+    );
+  }, [response, locked, value, isValid]);
+
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
@@ -247,25 +256,16 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         )}
       </View>
       <Button
-        disabled={
-          locked || (isMobile ? !mobileNumberRegex.test(value) : !isValid)
-        }
-        variant={
-          locked || (isMobile ? !mobileNumberRegex.test(value) : !isValid)
-            ? 'plain'
-            : 'gradient'
-        }
+        disabled={isBtnDisabled}
+        variant={isBtnDisabled ? 'plain' : 'gradient'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         plainColor={colors.chineseWhite.primary}
-        text={Strings.GENERATE_OTP}
+        text={response.isLoading ? 'Sending OTP...' : Strings.GENERATE_OTP}
         outerStyle={styles.buttonContainer}
         textStyle={[
           styles.buttonText,
           {
-            color:
-              locked || (isMobile ? !mobileNumberRegex.test(value) : !isValid)
-                ? colors.gray.primary
-                : colors.white.color,
+            color: isBtnDisabled ? colors.gray.primary : colors.white.color,
           },
         ]}
         onPress={onSubmit}
