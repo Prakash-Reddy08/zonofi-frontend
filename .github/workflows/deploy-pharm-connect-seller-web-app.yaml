@@ -5,7 +5,7 @@ on:
     inputs:
       environment:
         type: choice
-        description: "Environment for deployment"
+        description: 'Environment for deployment'
         required: true
         options:
           - pharmconnect-dev
@@ -14,7 +14,7 @@ on:
         default: pharmconnect-dev
       runner:
         type: choice
-        description: "Runner for s3 deployment"
+        description: 'Runner for s3 deployment'
         required: true
         options:
           - self-hosted
@@ -29,14 +29,14 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v2
-      
+
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v1
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_RELEASE_AGENT }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
           aws-region: ap-south-1
-      
+
       - name: Map environment to correct value
         id: map_environment
         run: |
@@ -75,18 +75,18 @@ jobs:
           restore-keys: |
             cache-nx-${{ hashFiles('yarn.lock') }}-${{ matrix.target }}-${{ matrix.jobIndex }}-
             cache-nx-${{ hashFiles('yarn.lock') }}-
-      
+
       - name: Install and Build Pharma with environment
         run: |
           yarn install
-          yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx build seller-web-app --configuration=production
+          yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx affected -t build seller-web-app --parallel=3 --configuration=production
 
       - name: Publish PharmConnect DEV
         if: github.event.inputs.environment == 'pharmconnect-dev'
         run: |
           aws s3 cp dist/apps/seller-web-app/ s3://app-dev.beta.pharmconnect.com --recursive --region ap-south-1
           aws cloudfront create-invalidation --distribution-id E1LA8FTOF4FFD5 --paths /index.html
-      
+
       - name: Publish PharmConnect QA
         if: github.event.inputs.environment == 'pharmconnect-qa'
         run: |
