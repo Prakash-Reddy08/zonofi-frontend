@@ -109,7 +109,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           belowTabBarComponent,
           tabContainerStyle: [globalStyles.mV12],
         }}
-        bottomInsets={route?.params?.bottomInsets + 100}
+        bottomInsets={route?.params?.bottomInsets}
       />
       <CartScreenModalGroup
         ref={cartScreenModalGroupRef}

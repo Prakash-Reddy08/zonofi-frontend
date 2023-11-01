@@ -1,0 +1,62 @@
+import { View } from 'react-native';
+import { globalStyles } from '../styles';
+import { ACTUAL_HEIGHT, SortField, SortFilter } from '../constants';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
+import { Divider } from 'react-native-paper';
+import { FilterSelectionSideView } from './filter-selection-side-view';
+import { FilterView } from './filter-view';
+import React from 'react';
+import PagerView from 'react-native-pager-view';
+import { ApplyFilterButton } from './apply-fitler-button';
+import { FilterContainerHeader } from './filter-container-header';
+
+interface FilterContainerProps {
+  handleCloseModalPress: () => void;
+  hideSort: boolean;
+  listInputItemOptions: ListInputItemOptions[];
+  stringInputItemOptions: StringInputItemOptions[];
+  sortFilters: SortFilter[];
+  initialSortField?: SortField;
+}
+export const FilterContainer: React.FC<FilterContainerProps> = ({
+  handleCloseModalPress,
+  hideSort,
+  listInputItemOptions,
+  stringInputItemOptions,
+  sortFilters,
+  initialSortField,
+}) => {
+  const pagerView = React.useRef<PagerView>();
+
+  return (
+    <View style={[globalStyles.flexColumn, globalStyles.flex1]}>
+      <FilterContainerHeader
+        handleCloseModalPress={handleCloseModalPress}
+        hideSort={hideSort}
+        initialSortField={initialSortField}
+      />
+      <Divider style={[globalStyles.divider]} />
+      <View style={[globalStyles.flexRow, globalStyles.flex1]}>
+        <FilterSelectionSideView
+          listInputItemOptions={listInputItemOptions}
+          stringInputItemOptions={stringInputItemOptions}
+          hideSort={hideSort}
+          onPressOption={(index) => {
+            pagerView?.current?.setPage(index);
+          }}
+        />
+        <Divider style={[{ height: ACTUAL_HEIGHT * 0.9, width: 1 }]} />
+        <FilterView
+          ref={pagerView}
+          listInputItemOptions={listInputItemOptions}
+          stringInputItemOptions={stringInputItemOptions}
+          sortFilters={sortFilters}
+        />
+      </View>
+      <ApplyFilterButton handleCloseModalPress={handleCloseModalPress} />
+    </View>
+  );
+};

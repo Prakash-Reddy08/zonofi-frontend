@@ -11,7 +11,6 @@ import {
   dispatch,
   getSearchKey,
   getSelectedPrincipalAccount,
-  getTabsCurrentIndex,
   store,
   useAppSelector,
   useGetProductsList,
@@ -46,7 +45,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const [fetchCart] = useLazyListCartQuery();
   const [collectionList] = useLazyFilterCollectionListQuery();
-  const currentIndex = useAppSelector(getTabsCurrentIndex);
+
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const searchKey = useAppSelector(getSearchKey);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
@@ -57,7 +56,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     fetchProductsResponse,
     pageNo: pageNo,
     resetPageNo: resetPageNo,
-    isFetch: currentIndex === 0,
   });
 
   const getCartList = () => {

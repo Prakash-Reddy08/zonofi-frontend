@@ -511,5 +511,5 @@ export const getRecentSearches = createSelector(
 
 export const getSortField = createSelector(
   getFiltersSliceState,
-  (state) => (state?.appliedFilters as FilterInputs)?.sortField
+  (state) => state?.filters?.sortField
 );

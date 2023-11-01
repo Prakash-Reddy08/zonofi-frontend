@@ -3,6 +3,9 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   getAppliedFilters,
   getSearchKey,
+  InputItem,
+  ListInputItem,
+  ListInputItemOptions,
   StringInputItem,
   StringInputItemOptions,
 } from '../../filter';
@@ -16,14 +19,12 @@ interface useGetProductsListProps {
   fetchProductsResponse: any;
   pageNo: number;
   resetPageNo: () => void;
-  isFetch?: boolean;
 }
 export const useGetProductsList = ({
   fetchProducts,
   fetchProductsResponse,
   pageNo,
   resetPageNo,
-  isFetch = true,
 }: useGetProductsListProps) => {
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -35,10 +36,10 @@ export const useGetProductsList = ({
     filter: {
       inventoryFilter: string;
       stockFilter: string;
-      divisionIds: string[];
-      cfaIds?: string[];
+      divisionIds: (string | number)[];
+      cfaIds?: (string | number)[];
       statusFilter: string;
-      collectionIds: string[];
+      collectionIds: (string | number)[];
       skuCode: string;
     },
     composition: string
@@ -66,97 +67,45 @@ export const useGetProductsList = ({
     }
   };
 
-  const getProducts = () => {
-    const selectedFilters =
-      appliedFilters?.listInputItem &&
-      Object.entries(appliedFilters?.listInputItem);
-    let composition = '';
-    let skuCode = '';
-    if (appliedFilters) {
-      composition = appliedFilters?.stringInputItem
-        ? (appliedFilters?.stringInputItem as StringInputItem)[
-            StringInputItemOptions.composition
-          ]
-        : '';
-      skuCode = appliedFilters?.stringInputItem
-        ? (appliedFilters?.stringInputItem as StringInputItem)[
-            StringInputItemOptions.skuCode
-          ]
-        : '';
-    }
-    if (selectedFilters) {
-      let temp: any[] = [];
-      let selectedDivisions: any[] = [];
-      let selectedInventories: any[] = [];
-      let selectedStocks: any[] = [];
-      let selectedCFAs: any[] = [];
-      let selectedSchemes: any[] = [];
-      const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
-      const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
-      const findCollections = selectedFilters.find((x) => x[0] === 'Category');
-      const findInventories = selectedFilters.find(
-        (x) => x[0] === 'CFA Inventory'
-      );
-      const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level');
-      const findSchemes = selectedFilters.find((x) => x[0] === 'Scheme Type');
-      selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
-      selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
-      const selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
-      const selectedCollections = !_.isUndefined(findCollections)
-        ? findCollections[1]
-        : [];
-      selectedInventories = !_.isUndefined(findInventories)
-        ? findInventories[1]
-        : [];
-      selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
-      selectedSchemes = !_.isUndefined(findSchemes) ? findSchemes[1] : [];
-      selectedFilters
-        ?.filter(
-          (x) =>
-            x[0] !== 'Divisions' &&
-            'Status ' &&
-            'Category' &&
-            'CFA Inventory' &&
-            'Stock Level' &&
-            'CFAs'
-        )
-        ?.map((x) => (temp = [...temp, ...x[1]]));
-      const collections = selectedCollections
-        ?.filter((x: { selected: any }) => x.selected)
-        ?.map((x: { id: any }) => x.id);
-      const finalCollections = collections?.map((x: { toString: () => any }) =>
-        x?.toString()
-      );
+  const getSelectedIds = (filter: InputItem[]) =>
+    filter?.filter((item) => item.selected).map((item) => item.id) || [];
 
+  const getSelectedSchemeTypes = (filter: InputItem[]) =>
+    filter
+      ?.filter((item) => item.selected)
+      .map((item) =>
+        item.value === 'Free Product' ? 'buy_x_get_y_free' : 'product_discount'
+      ) || [];
+
+  const getProducts = () => {
+    const stringFilters = appliedFilters?.stringInputItem as StringInputItem;
+    const composition =
+      (stringFilters || {})[StringInputItemOptions.composition] || '';
+    const skuCode = (stringFilters || {})[StringInputItemOptions.skuCode] || '';
+    const listInputItems = appliedFilters?.listInputItem as ListInputItem;
+
+    if (listInputItems) {
       const filterResult = {
-        statusFilter: selectedStatus
-          ?.filter((x: { selected: any }) => x.selected)
-          .map((x: { id: any }) => x.id)
-          .toString(),
-        inventoryFilter: selectedInventories
-          ?.filter((x) => x.selected)
-          .map((x) => x.id)
-          .toString(),
-        stockFilter: selectedStocks
-          ?.filter((x) => x.selected)
-          .map((x) => x.id)
-          .toString(),
-        divisionIds: selectedDivisions
-          ?.filter((x) => x.selected)
-          .map((x) => x.id),
-        cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
-        schemeType: selectedSchemes
-          ?.filter((x) => x.selected)
-          .map((x) => {
-            if (x.value === 'Free Product') {
-              return 'buy_x_get_y_free';
-            } else {
-              return 'product_discount';
-            }
-          }),
-        skuCode,
-        collectionIds: finalCollections,
+        statusFilter: getSelectedIds(
+          listInputItems[ListInputItemOptions.status]
+        ).toString(),
+        inventoryFilter: getSelectedIds(
+          listInputItems[ListInputItemOptions.cfaInventory]
+        ).toString(),
+        stockFilter: getSelectedIds(
+          listInputItems[ListInputItemOptions.stockLevel]
+        ).toString(),
+        divisionIds: getSelectedIds(
+          listInputItems[ListInputItemOptions.divisions]
+        ),
+        cfaIds: getSelectedIds(listInputItems[ListInputItemOptions.cfa]),
+        schemeType: getSelectedSchemeTypes(
+          listInputItems[ListInputItemOptions.schemeType]
+        ),
+        skuCode: skuCode,
+        collectionIds: getSelectedIds(
+          listInputItems[ListInputItemOptions.collections]
+        ).map(String),
       };
       getData(filterResult, composition);
     } else {
@@ -197,14 +146,12 @@ export const useGetProductsList = ({
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters, selectedSortField]);
+  }, [appliedFilters]);
 
   useFocusEffect(
     useCallback(() => {
-      if (isFetch) {
-        getProducts();
-      }
-    }, [pageNo, selectedSortField, appliedFilters, isFetch])
+      getProducts();
+    }, [pageNo, appliedFilters])
   );
 
   useEffect(() => {

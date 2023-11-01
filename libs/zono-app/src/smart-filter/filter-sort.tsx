@@ -2,19 +2,21 @@ import { Text } from 'react-native';
 import { RadioButtonItem } from '../common';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { SortDirection, SortField, SortFilter } from '../constants';
+import { SortDirection, SortFilter } from '../constants';
 import { useCallback } from 'react';
-import { dispatch, updateSortField } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getSortField,
+  updateSortField,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface FilterSortProps {
   sortFilters: SortFilter[];
-  sortField: SortField;
 }
 
-export const FilterSort: React.FC<FilterSortProps> = ({
-  sortFilters,
-  sortField,
-}) => {
+export const FilterSort: React.FC<FilterSortProps> = ({ sortFilters }) => {
+  const sortField = useAppSelector(getSortField);
   const isSelected = useCallback(
     (filter: SortFilter, sortdirection: SortDirection) =>
       sortField?.field === filter?.sortField &&
@@ -22,12 +24,20 @@ export const FilterSort: React.FC<FilterSortProps> = ({
     [sortField.direction, sortField.field]
   );
 
-  const onOptionPress = (filter: SortFilter, direction: SortDirection) => {
+  const onPressRadioButton = (direction: SortDirection, filter: SortFilter) => {
     if (isSelected(filter, direction)) {
-      dispatch(updateSortField({ field: '', direction: direction }));
+      dispatch(
+        updateSortField({
+          field: '',
+          direction: direction,
+        })
+      );
     } else {
       dispatch(
-        updateSortField({ field: filter?.sortField, direction: direction })
+        updateSortField({
+          field: filter.sortField,
+          direction: direction,
+        })
       );
     }
   };
@@ -46,15 +56,19 @@ export const FilterSort: React.FC<FilterSortProps> = ({
             {filter?.name}
           </Text>
           <RadioButtonItem
-            key="ASC"
+            key={SortDirection.ASCENDING}
             isSelected={isSelected(filter, SortDirection.ASCENDING)}
-            onPress={() => onOptionPress(filter, SortDirection.ASCENDING)}
+            onPress={() => {
+              onPressRadioButton(SortDirection.ASCENDING, filter);
+            }}
             text={filter?.ascText}
           />
           <RadioButtonItem
-            key="DESC"
+            key={SortDirection.DESCENDING}
             isSelected={isSelected(filter, SortDirection.DESCENDING)}
-            onPress={() => onOptionPress(filter, SortDirection.DESCENDING)}
+            onPress={() => {
+              onPressRadioButton(SortDirection.DESCENDING, filter);
+            }}
             text={filter?.descText}
           />
         </View>

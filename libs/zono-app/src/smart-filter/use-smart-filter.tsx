@@ -172,5 +172,6 @@ export const useSmartFilter = () => {
     initializeListInputItemOptions,
     intializeStringInputItemOptions,
     intializeArithmeticInputItemOptions,
+    initializeSelectedSort,
   };
 };

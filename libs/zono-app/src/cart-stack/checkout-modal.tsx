@@ -27,6 +27,11 @@ interface CheckoutModalProps {
   isLoading?: boolean;
   deleteLinesCount?: number;
 }
+const orderType = {
+  [ImportSourceEnum.MANUAL]: Strings.MANUAL_ORDER,
+  [ImportSourceEnum.UPLOAD]: Strings.UPLOAD_ORDER,
+  [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER,
+};
 
 export const CheckoutModal = forwardRef(
   (props: CheckoutModalProps, ref: Ref<BottomSheetModal>) => {

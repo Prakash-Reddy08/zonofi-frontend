@@ -10,7 +10,6 @@ import {
   Scheme,
   clearAppliedFilter,
   dispatch,
-  getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
@@ -48,7 +47,6 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
   const [schemesList, setSchemesList] = useState<Scheme[]>([]);
 
   const searchKey = useAppSelector(getSearchKey);
-  const appliedFilters = useAppSelector(getAppliedFilters);
   const currentIndex = useAppSelector(getTabsCurrentIndex);
   const selectedPrincipalAccount = getSelectedPrincipalAccount(
     store.getState()
