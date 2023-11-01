@@ -293,14 +293,13 @@ export const LedgerScreen: React.FC = () => {
       value:
         ledgerSummaryData?.creditAmount
          ?? 0,
-      color: colors.middleGreen.color,
+      color: colors.mariGold.color,
     },
     {
       heading: 'Debited',
       value:
-        ledgerSummaryData?.debitAmount,
-
-      color: colors.mariGold.color,
+        ledgerSummaryData?.debitAmount ?? 0,
+      color: colors.middleGreen.color,
     },
     firstCardConfig,
   ];
