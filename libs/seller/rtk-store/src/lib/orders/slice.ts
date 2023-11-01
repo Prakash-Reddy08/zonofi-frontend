@@ -154,7 +154,7 @@ export const ordersSlice = createSlice({
             discountedLinePriceWithTax: (
               line.discountedLinePriceWithTax * 100
             ).toString(),
-            unitPrice: line.unitPrice,
+            unitPrice: line.unitPrice * 100,
             quantity: line.quantity,
             productVariantId: line.productVariantId,
             divisionId: line.divisionId,
@@ -175,7 +175,7 @@ export const ordersSlice = createSlice({
                     (count, adjustment) => count + adjustment.lineDiscount,
                     0
                   ) / line.quantity
-                : line.unitPrice,
+                : line.unitPrice * 100,
           }));
 
           if (matchingFileIndex > -1) {
@@ -203,7 +203,8 @@ export const ordersSlice = createSlice({
 
               activeOrder.files[matchingFileIndex].lines = updatedLines.sort(
                 (orderLineA, orderLineB) =>
-                  Number(orderLineA?.orderLineId) - Number(orderLineB?.orderLineId)
+                  Number(orderLineA?.orderLineId) -
+                  Number(orderLineB?.orderLineId)
               );
             }
             activeOrder.files[matchingFileIndex].skuCount = updatedLines.length;
