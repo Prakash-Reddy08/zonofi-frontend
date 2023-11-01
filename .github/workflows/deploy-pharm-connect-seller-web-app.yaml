@@ -78,7 +78,6 @@ jobs:
 
       - name: Install and Build Pharma with environment
         run: |
-          # yarn install
           yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx affected -t=build  seller-web-app --exclude=web-app,support-web-app,communication-web-app,support-web-app,super-admin-web-app --parallel=3 --configuration=production
 
       - name: Publish PharmConnect DEV
