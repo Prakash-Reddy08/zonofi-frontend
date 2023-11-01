@@ -63,35 +63,35 @@ export const OrdersCart: React.FC = () => {
   };
 
   useEffect(() => {
-    if (cartResponse?.data && cartResponse?.isSuccess) {
-      const filteredCartData = cartResponse.data?.files?.filter((file) =>
+    if (activePOOrder) {
+      const filteredCartData = activePOOrder?.filter((file) =>
         !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(file.status)
           ? (file?.lines?.length || 0) > 0
           : true
       );
       setFilteredCartData(filteredCartData);
     }
-  }, [cartResponse]);
-
-  useEffect(() => {
-    if (activePOOrder) {
-      const updatedCartData = [...filteredCartData];
-
-      activePOOrder.forEach((activeItem) => {
-        const index = updatedCartData.findIndex(
-          (file) => file.id === activeItem.id
-        );
-
-        if (index > -1) {
-          updatedCartData[index] = activeItem;
-        } else {
-          updatedCartData.push(activeItem);
-        }
-      });
-
-      setFilteredCartData(updatedCartData);
-    }
   }, [activePOOrder]);
+
+  // useEffect(() => {
+  //   if (activePOOrder) {
+  //     const updatedCartData = [...filteredCartData];
+
+  //     activePOOrder.forEach((activeItem) => {
+  //       const index = updatedCartData.findIndex(
+  //         (file) => file.id === activeItem.id
+  //       );
+
+  //       if (index > -1) {
+  //         updatedCartData[index] = activeItem;
+  //       } else {
+  //         updatedCartData.push(activeItem);
+  //       }
+  //     });
+
+  //     setFilteredCartData(updatedCartData);
+  //   }
+  // }, [activePOOrder]);
 
   const createFetchBody = (customerId: string) => ({
     customerId,
