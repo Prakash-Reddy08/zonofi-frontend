@@ -79,7 +79,7 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
     >
       <ScrollView horizontal={true}>
         {width === 0 ? (
-          <LoadingSpinner size={'large'} />
+          <LoadingSpinner size={'small'} containerStyle={{ flex: 1 }} />
         ) : (
           <View>
             {displayRow(data.upper)}

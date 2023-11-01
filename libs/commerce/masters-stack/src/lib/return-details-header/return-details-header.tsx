@@ -834,7 +834,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 const styles = StyleSheet.create({
   container: {
     borderRadius: 4,
-    marginVertical: 10,
+    marginTop: 10,
     paddingVertical: 10,
     paddingHorizontal: 10,
     flexDirection: 'row',

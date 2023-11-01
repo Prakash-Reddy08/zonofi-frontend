@@ -232,7 +232,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     field: string,
     searchResponseBatchItem?: BatchSearchResponse
   ) => {
-    const temp = await Promise.all(
+    let temp = await Promise.all(
       data.map(async (x) => {
         const parentData =
           !_.isUndefined(x.parentIndex) && !_.isNull(x.parentIndex)
@@ -242,7 +242,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           !_.isUndefined(x.parentIndex) &&
           !_.isNull(x.parentIndex) &&
           parentData?.id === id;
-        let isDuplicate = true;
+        // let isDuplicate = true;
         if (x.id === id || (isChildCase && field === 'batch')) {
           switch (field) {
             case 'invoice':
@@ -325,30 +325,33 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 CategoryEnum,
                 x.selectedBatch.category
               );
-              isDuplicate = checkDuplicate({
-                ...x,
-                returnType: selectedId,
-                status:
-                  statusLookupTable[categoryEnum]?.[
-                    selectedId as ReturnTypeEnum
-                  ] || ReturnOrderLineStatusEnum.Accepted,
-              });
+              // isDuplicate = checkDuplicate({
+              //   ...x,
+              //   returnType: selectedId,
+              //   status:
+              //     statusLookupTable[categoryEnum]?.[
+              //       selectedId as ReturnTypeEnum
+              //     ] || x.status,
+              // });
               return {
                 ...x,
                 returnType: selectedId,
                 status:
                   statusLookupTable[categoryEnum]?.[
                     selectedId as ReturnTypeEnum
-                  ] || ReturnOrderLineStatusEnum.Accepted,
-                error: isDuplicate ? 'Type is duplicate' : '',
+                  ] || x.status,
+                // error: isDuplicate ? 'Type is duplicate' : '',
               };
             }
             case 'status':
-              isDuplicate = checkDuplicate({ ...x, status: selectedId });
+              // isDuplicate = checkDuplicate({
+              //   ...x,
+              //   status: selectedId,
+              // });
               return {
                 ...x,
                 status: selectedId,
-                error: isDuplicate ? 'Type is duplicate' : '',
+                // error: isDuplicate ? 'Type is duplicate' : '',
               };
             default:
               return x;
@@ -357,6 +360,37 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
         return x;
       })
     );
+    if (field === 'type' || field === 'status') {
+      let editingBatchItem = temp.filter((x) => x.id === id)[0];
+      // let sameBatches = temp.filter(
+      //   (x) =>
+      //     x.selectedBatch.id === editingBatchItem.selectedBatch.id &&
+      //     x.productVariant.id === editingBatchItem.productVariant.id
+      // );
+      const combinations: string[] = [];
+      temp.forEach((obj) => {
+        if (
+          obj.selectedBatch.id === editingBatchItem.selectedBatch.id &&
+          obj.productVariant.id === editingBatchItem.productVariant.id
+        ) {
+          if (
+            combinations.find(
+              (x) =>
+                x ===
+                `${editingBatchItem.selectedBatch.id}-${editingBatchItem.productVariant.id}-${obj.returnType}-${obj.status}`
+            )
+          ) {
+            obj.error = 'Type is duplicate';
+          } else {
+            obj.error = '';
+            combinations.push(
+              `${editingBatchItem.selectedBatch.id}-${editingBatchItem.productVariant.id}-${obj.returnType}-${obj.status}`
+            );
+          }
+        }
+      });
+      temp = [...temp];
+    }
     setData(temp);
   };
 
@@ -376,20 +410,20 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     Partial<Record<ReturnTypeEnum, string>>
   > = {
     [CategoryEnum.NotExpired]: {
-      [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.IncorrectProduct]: ReturnOrderLineStatusEnum.Rejected,
       [ReturnTypeEnum.RejectedByPolicy]: ReturnOrderLineStatusEnum.Rejected,
-      [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.NotReceived]: ReturnOrderLineStatusEnum.Rejected,
-      [ReturnTypeEnum.NonDamaged]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.NonDamaged]: ReturnOrderLineStatusEnum.Accepted,
     },
     [CategoryEnum.Expired]: {
-      [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
-      [ReturnTypeEnum.PurchaseReturn]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.PurchaseReturn]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.RejectedByPolicy]: ReturnOrderLineStatusEnum.Rejected,
-      [ReturnTypeEnum.NearExpiry]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.NearExpiry]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.IncorrectProduct]: ReturnOrderLineStatusEnum.Rejected,
-      [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
+      // [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.NotReceived]: ReturnOrderLineStatusEnum.Rejected,
     },
   };
@@ -565,7 +599,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   disable: true,
                   selectedValue:
                     statusList.find((x) => x.id === item.status) ||
-                    statusList[0],
+                    statusList[1],
                   onSelect: (id: number, selectedId: string) =>
                     handleSelect(id, selectedId, 'status'),
                 }
