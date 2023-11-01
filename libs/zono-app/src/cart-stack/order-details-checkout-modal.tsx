@@ -10,7 +10,6 @@ import {
   clearSelectedPos,
   dispatch,
   getBottomTabBarHeight,
-  getSelectedPos,
   getTabsCurrentIndex,
   updateSelectedPos,
   useAppSelector,
@@ -30,15 +29,6 @@ export const OrderDetailsCheckoutModal = forwardRef(
   (props: OrderDetailsCheckoutModalProps, ref: Ref<BottomSheet>) => {
     const { onPress, orderSummary, cartData } = props;
     const selectedTab = useAppSelector(getTabsCurrentIndex);
-    const selectedPos = useAppSelector(getSelectedPos);
-
-    const isManualOrdersEmpty = React.useMemo(() => {
-      return _.isEmpty(
-        cartData
-          ?.filter((x) => x.importSource === ImportSourceEnum.MANUAL)
-          ?.flatMap((x) => x.lines)
-      );
-    }, [cartData]);
 
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
@@ -90,9 +80,6 @@ export const OrderDetailsCheckoutModal = forwardRef(
               totalOrderValue: orderSummary?.totalOrderValue,
             }}
             onPress={onPress}
-            disableCheckout={
-              selectedTab === 0 ? isManualOrdersEmpty : _.isEmpty(selectedPos)
-            }
           />
         </BottomSheetView>
       </BottomSheet>

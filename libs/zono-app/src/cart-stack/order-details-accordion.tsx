@@ -11,12 +11,20 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Icon from 'react-native-easy-icon';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { mix } from '@shopify/react-native-skia';
 import { getFormattedAmount } from '../helpers';
 import { LedgerEntry } from '../order-stack';
 import { Divider } from 'react-native-paper';
 import { ACTUAL_WIDTH, Strings } from '../constants';
+import _ from 'lodash';
+import { ImportSourceEnum } from '../types';
+import {
+  getActivePoOrderFiles,
+  getSelectedPos,
+  getTabsCurrentIndex,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface OrderDetailsAccordionProps {
   legderData: {
@@ -27,12 +35,10 @@ interface OrderDetailsAccordionProps {
     tax: number;
   };
   onPress?: () => void;
-  disableCheckout?: boolean;
 }
 
 export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
   legderData,
-  disableCheckout,
   onPress,
 }) => {
   const animatedRef = useAnimatedRef<View>();
@@ -121,35 +127,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
             </Animated.View>
           </AccordionTouchable>
         </View>
-        <TouchableOpacity
-          onPress={onPress}
-          style={[
-            globalStyles.pV20,
-            globalStyles.mL4,
-            globalStyles.borderRd8,
-            globalStyles.alignItemsCenter,
-            {
-              backgroundColor: disableCheckout
-                ? colors['lightTheme'].grey25Opacity
-                : colors['lightTheme'].crayolaBlue,
-              width: ACTUAL_WIDTH / 2.5,
-            },
-          ]}
-          disabled={disableCheckout}
-        >
-          <Text
-            style={[
-              globalStyles.poppinBold16,
-              {
-                color: disableCheckout
-                  ? colors['lightTheme'].grey
-                  : colors['lightTheme'].textTertiary,
-              },
-            ]}
-          >
-            {Strings.CHECK_OUT}
-          </Text>
-        </TouchableOpacity>
+        <CheckoutButton onPress={onPress} />
       </View>
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
         <View style={[globalStyles.pH12, globalStyles.pB10]}>
@@ -196,5 +174,56 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
         </View>
       </AccordionT>
     </>
+  );
+};
+
+interface CheckoutButtonProps {
+  onPress: () => void;
+}
+
+const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
+  const selectedTab = useAppSelector(getTabsCurrentIndex);
+  const selectedPos = useAppSelector(getSelectedPos);
+  const cartData = useAppSelector(getActivePoOrderFiles);
+
+  const disableCheckout = useMemo(() => {
+    const isManualOrdersEmpty = _.isEmpty(
+      cartData
+        ?.filter((x) => x.importSource === ImportSourceEnum.MANUAL)
+        ?.flatMap((x) => x.lines)
+    );
+    return selectedTab === 0 ? isManualOrdersEmpty : _.isEmpty(selectedPos);
+  }, [cartData, selectedPos, selectedTab]);
+
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={[
+        globalStyles.pV20,
+        globalStyles.mL4,
+        globalStyles.borderRd8,
+        globalStyles.alignItemsCenter,
+        {
+          backgroundColor: disableCheckout
+            ? colors['lightTheme'].grey25Opacity
+            : colors['lightTheme'].crayolaBlue,
+          width: ACTUAL_WIDTH / 2.5,
+        },
+      ]}
+      disabled={disableCheckout}
+    >
+      <Text
+        style={[
+          globalStyles.poppinBold16,
+          {
+            color: disableCheckout
+              ? colors['lightTheme'].grey
+              : colors['lightTheme'].textTertiary,
+          },
+        ]}
+      >
+        {Strings.CHECK_OUT}
+      </Text>
+    </TouchableOpacity>
   );
 };
