@@ -293,14 +293,13 @@ export const LedgerScreen: React.FC = () => {
       value:
         ledgerSummaryData?.creditAmount
          ?? 0,
-      color: colors.middleGreen.color,
+      color: colors.mariGold.color,
     },
     {
       heading: 'Debited',
       value:
-        ledgerSummaryData?.debitAmount,
-
-      color: colors.mariGold.color,
+        ledgerSummaryData?.debitAmount ?? 0,
+      color: colors.middleGreen.color,
     },
     firstCardConfig,
   ];
@@ -449,11 +448,11 @@ export const LedgerScreen: React.FC = () => {
   const getModifiedConfig = (ledgerColumnConfig) => {
     const newLedgerConfig = cloneDeep(ledgerColumnConfig);
     newLedgerConfig.credited.headerExtra.details = isCfaOrPrincipalView
-      ? 'Credited amount: Invoice & Debit Note Transaction'
-      : 'Credited amount: Payment & Credit Note Transaction';
+      ? 'Credited amount: Payment & Credit Note Transaction'
+      : 'Credited amount: Invoice & Debit Note Transaction' ;
     newLedgerConfig.debited.headerExtra.details = isCfaOrPrincipalView
-      ? 'Debited amount: Payment & Credit Note Transaction'
-      : 'Debited amount: Invoice & Debit Note Transaction';
+      ?  'Debited amount: Invoice & Debit Note Transaction'
+      : 'Debited amount: Payment & Credit Note Transaction';
     return newLedgerConfig;
   };
 

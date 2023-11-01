@@ -196,14 +196,14 @@ export const ordersSlice = createSlice({
             } else {
               // Manual order case:
               activeOrder.files[matchingFileIndex].lines?.forEach((oldLine) => {
-                if (oldLine?.orderId !== order?.id) {
+                if (String(oldLine?.orderId) !== String(order?.id)) {
                   updatedLines.push(oldLine);
                 }
               });
 
               activeOrder.files[matchingFileIndex].lines = updatedLines.sort(
                 (orderLineA, orderLineB) =>
-                  orderLineA?.orderLineId - orderLineB?.orderLineId
+                  Number(orderLineA?.orderLineId) - Number(orderLineB?.orderLineId)
               );
             }
             activeOrder.files[matchingFileIndex].skuCount = updatedLines.length;
