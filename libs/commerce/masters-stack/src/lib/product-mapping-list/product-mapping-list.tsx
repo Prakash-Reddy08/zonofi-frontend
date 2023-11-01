@@ -313,16 +313,6 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   ) => {
     const modifiedResponse = mappedResponse.map((x) => {
       if (x.id === activeMappingRowData?.id) {
-        let quantity = Math.max(
-          x.unitQuantity || 0,
-          manualMappingResponse.unitQuantity || 0,
-          selectedProduct?.minOrderQty || 0
-        );
-
-        quantity =
-          Math.ceil(quantity / (selectedProduct?.packSize || 1)) *
-          (selectedProduct?.packSize || 1);
-
         return {
           ...x,
           isMapped: true,
@@ -332,7 +322,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           principalProductName: selectedProduct?.name ?? '',
           minQty: selectedProduct?.minOrderQty ?? 0,
           currentStock: selectedProduct?.stock ?? 'NA',
-          unitQuantity: quantity,
+          unitQuantity: manualMappingResponse.unitQuantity,
           packSize: selectedProduct?.packSize.toString() ?? '',
           packing: manualMappingResponse?.packing ?? '0',
         };

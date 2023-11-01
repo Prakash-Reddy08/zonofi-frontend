@@ -34,8 +34,6 @@ export interface LoginFormProps {
 
 const MASK_PATTERN = '9999999999';
 
-console.log('support: ', SUPPORT_USER_ROUTES);
-
 export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
 }) => {
@@ -191,9 +189,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   }, [isOnline, response]);
 
   const onSubmitEditing = () => {
-    onSubmit();
+    if (
+      (isMobile && value.length === 10 && !locked) ||
+      (!isMobile && isValid && !locked)
+    ) {
+      onSubmit();
+    }
   };
-  console.log('disableBtn', disableBtn);
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
