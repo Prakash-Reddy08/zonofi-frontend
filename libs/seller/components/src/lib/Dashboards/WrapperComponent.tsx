@@ -23,6 +23,7 @@ export const WrapperChartComponent: React.FC<Props> = ({
         <Text style={{ ...theme.fontConfig.bold, fontSize: 14 }}>
           {' '}
           {headerText}
+          
         </Text>
         <View style={[styles.headerRightSection]}>
           <View style={{ flexDirection: 'row' }}>
