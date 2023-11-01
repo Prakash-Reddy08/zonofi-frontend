@@ -309,6 +309,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
                 globalStyles.borderRd8,
                 {
                   color: colors['lightTheme'].textPrimary,
+                  paddingTop: 10,
                 },
                 styles.cell,
                 isFocused && { borderColor: colors['lightTheme'].black },
