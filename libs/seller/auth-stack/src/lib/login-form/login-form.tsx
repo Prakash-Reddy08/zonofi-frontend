@@ -188,15 +188,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     }
   }, [isOnline, response]);
 
-  const onSubmitEditing = () => {
-    if (
-      (isMobile && value.length === 10 && !locked) ||
-      (!isMobile && isValid && !locked)
-    ) {
-      onSubmit();
-    }
-  };
-
   const isBtnDisabled = useMemo(() => {
     return (
       response?.isLoading ||
@@ -235,7 +226,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             maxLength={isMobile ? 10 : undefined}
             width={wp(20)}
             displayError={false}
-            onSubmitEditing={onSubmitEditing}
+            onSubmitEditing={isBtnDisabled ? () => {} : onSubmit}
           />
           <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>
         </View>
