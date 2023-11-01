@@ -22,9 +22,11 @@ import {
   getCustomerInvite,
   getOtp,
   getUser,
+  logOut,
   updateSelectedPrincipal,
   useAppSelector,
   useLazyGetWorkspaceQuery,
+  useLogoutMutation,
   useSendOTPMutation,
   useUserSendOtpMutation,
   useVerifyOTPMutation,
@@ -53,6 +55,8 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const [sendUserOtp, sendUserOTPResponse] = useUserSendOtpMutation();
+  const [logout] = useLogoutMutation();
+
   const userId = useAppSelector(getUser).id;
   const customerInvite = useAppSelector(getCustomerInvite);
   const customerInviteIsMobile = customerInvite?.isMobile ?? true;
@@ -242,6 +246,8 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
               errorString: 'Permission Restricted!',
             },
           });
+          logout();
+          dispatch(logOut());
         } else {
           dispatch(authenticate());
         }
