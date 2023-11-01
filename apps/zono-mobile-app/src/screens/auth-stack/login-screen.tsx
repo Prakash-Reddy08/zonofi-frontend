@@ -1,9 +1,4 @@
-import {
-  KeyboardAvoidingView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { AuthStackNavProps } from '../../navigation';
 import {
   AnimatedTextInput,
@@ -20,7 +15,7 @@ import {
 } from '@zonofi/zono-app';
 import React from 'react';
 import _ from 'lodash';
-import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
+import { OTPResponse, useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
@@ -55,30 +50,52 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   const [inputText, setInputText] = React.useState('');
   const internetState: NetInfoState = useNetInfo();
 
+  const onSendOtpSuccess = (otpResponse: OTPResponse) => {
+    if (otpResponse?.sendOtp) {
+      navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
+        inputValue: inputRef.current.getTextValue(),
+        isMobile: inputIsMobileNumber,
+      });
+    } else if (otpResponse?.message) {
+      if (otpResponse?.attemptsLeft === 0 && otpResponse?.timeLeft) {
+        setError({
+          locked: {
+            timeLeft: otpResponse?.timeLeft,
+            uom: otpResponse?.uom,
+          },
+          errorString: otpResponse?.message,
+          disabled: true,
+        });
+      } else {
+        setError({
+          locked: { timeLeft: 0, uom: 'minutes' },
+          errorString: otpResponse?.message,
+          disabled: true,
+        });
+      }
+    }
+  };
+
   React.useEffect(() => {
     if (response.isSuccess && response.data) {
-      if (response.data.sendOtp) {
-        navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
-          inputValue: inputRef.current.getTextValue(),
-          isMobile: inputIsMobileNumber,
-        });
-      } else if (response.data?.message) {
-        if (response.data.attemptsLeft === 0 && response.data.timeLeft) {
-          setError({
-            locked: {
-              timeLeft: response.data.timeLeft,
-              uom: response.data.uom,
-            },
-            errorString: response.data?.message,
-            disabled: true,
-          });
-        } else {
-          setError({
-            locked: { timeLeft: 0, uom: 'minutes' },
-            errorString: response.data?.message,
-            disabled: true,
-          });
+      if (!response?.data?.mfaStatus) {
+        if (
+          inputIsMobileNumber &&
+          !_.isUndefined(response?.data?.mobile) &&
+          Object.keys(response?.data?.mobile)
+        ) {
+          onSendOtpSuccess(response?.data?.mobile);
+        } else if (
+          !_.isUndefined(response?.data?.mobile) &&
+          Object.keys(response?.data?.mobile)
+        ) {
+          onSendOtpSuccess(response?.data?.email);
         }
+      } else {
+        setError({
+          errorString: 'MFA is enabled. You cannot login',
+          disabled: true,
+        });
       }
     } else if (response.isError && response.error) {
       setError({

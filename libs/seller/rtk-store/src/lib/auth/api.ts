@@ -9,7 +9,6 @@ import {
   loginOnBehalfRequest,
   UserTokens,
   UserSendOtpRequest,
-  UserSendOtpResponse,
 } from './model';
 
 export const userApi = Api.injectEndpoints({
