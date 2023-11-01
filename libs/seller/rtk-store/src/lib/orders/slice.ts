@@ -203,7 +203,7 @@ export const ordersSlice = createSlice({
 
               activeOrder.files[matchingFileIndex].lines = updatedLines.sort(
                 (orderLineA, orderLineB) =>
-                  orderLineA?.orderLineId - orderLineB?.orderLineId
+                  Number(orderLineA?.orderLineId) - Number(orderLineB?.orderLineId)
               );
             }
             activeOrder.files[matchingFileIndex].skuCount = updatedLines.length;
