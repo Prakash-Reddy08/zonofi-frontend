@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import DateSelectionOption from '../Home/DateFilter/DateSelectionOption';
-import { DateFilterOption } from '@zonofi/commerce-design-system';
+import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
 
 interface DaySelectionOptionGroupProps {
   getSelectedId: (selectedId: string) => void;
@@ -12,18 +12,10 @@ const DaySelectionOptionGroup: React.FC<DaySelectionOptionGroupProps> = ({
   getSelectedId,
   selectedId,
 }) => {
-  const DateSelectionOptionsArray = [
-    {
-      label: DateFilterOption.Select_Date,
-      dateTime: {
-        startDate: null,
-        endDate: null,
-      },
-    },
-  ];
+
   return (
     <View style={{ flexDirection: 'column' }}>
-      {DateSelectionOptionsArray.map((value) => {
+      {ReportsDateSelectionOptionsArray.map((value) => {
         return (
           <TouchableOpacity
             onPress={() => {
