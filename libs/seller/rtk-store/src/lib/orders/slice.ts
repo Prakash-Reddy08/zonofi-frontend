@@ -196,7 +196,7 @@ export const ordersSlice = createSlice({
             } else {
               // Manual order case:
               activeOrder.files[matchingFileIndex].lines?.forEach((oldLine) => {
-                if (oldLine?.orderId !== order?.id) {
+                if (String(oldLine?.orderId) !== String(order?.id)) {
                   updatedLines.push(oldLine);
                 }
               });
