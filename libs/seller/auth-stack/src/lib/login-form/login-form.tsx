@@ -33,7 +33,7 @@ export interface LoginFormProps {
 }
 
 const MASK_PATTERN = '9999999999';
-
+const mobileNumberRegex = /^[0-9]{10}$/;
 export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
 }) => {
@@ -255,7 +255,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         }
         variant={
           !disableBtn &&
-          ((isValid && !locked) || (isMobile && value.length === 10))
+          ((isValid && !locked) || (isMobile && mobileNumberRegex.test(value)))
             ? 'gradient'
             : 'plain'
         }
