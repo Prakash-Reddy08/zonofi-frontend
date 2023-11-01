@@ -328,6 +328,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               invoiceLines && !_.isEmpty(invoiceLines)
                 ? invoiceLines[0]
                 : undefined,
+            edited: true
           };
 
           if (searchKeys?.includes(batchCode.toLowerCase())) {
