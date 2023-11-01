@@ -44,14 +44,14 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [error, setError] = useState('');
   const [post, response] = useSendOTPMutation();
   const [locked, setLocked] = useState(false);
-  const [disableBtn, setDisableBtn] = useState(false);
+  // const [disableBtn, setDisableBtn] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
 
   const onSubmit = () => {
     isMobile
       ? post({ authChannel: 'mobile', mobile: `091${value}` })
       : post({ authChannel: 'email', email: value });
-    setDisableBtn(true);
+    // setDisableBtn(true);
   };
 
   useEffect(() => {
@@ -221,7 +221,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               setLocked(false);
               setError('');
               setIsValid(isValid);
-              setDisableBtn(false);
+              // setDisableBtn(false);
             }}
             maxLength={isMobile ? 10 : undefined}
             width={wp(20)}
@@ -248,16 +248,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       </View>
       <Button
         disabled={
-          !disableBtn &&
-          ((isValid && !locked) || (isMobile && value.length === 10))
-            ? false
-            : true
+          locked || (isMobile ? !mobileNumberRegex.test(value) : !isValid)
         }
         variant={
-          !disableBtn &&
-          ((isValid && !locked) || (isMobile && mobileNumberRegex.test(value)))
-            ? 'gradient'
-            : 'plain'
+          locked || (isMobile ? !mobileNumberRegex.test(value) : !isValid)
+            ? 'plain'
+            : 'gradient'
         }
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         plainColor={colors.chineseWhite.primary}
@@ -267,9 +263,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           styles.buttonText,
           {
             color:
-              (isValid && !locked) || (isMobile && value.length === 10)
-                ? colors.white.color
-                : colors.gray.primary,
+              locked || (isMobile ? !mobileNumberRegex.test(value) : !isValid)
+                ? colors.gray.primary
+                : colors.white.color,
           },
         ]}
         onPress={onSubmit}
