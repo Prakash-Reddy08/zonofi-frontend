@@ -21,8 +21,6 @@ interface useGetSchemesListProps {
   ) => void;
   fetchSchemesResponse: any;
   pageNo: number;
-  sortBy: string;
-  sortDirection: string;
   resetPageNo: () => void;
   isFetch?: boolean;
 }
@@ -30,8 +28,6 @@ export const useGetSchemesList = ({
   fetchSchemes,
   fetchSchemesResponse,
   pageNo,
-  sortBy,
-  sortDirection,
   resetPageNo,
   isFetch = true,
 }: useGetSchemesListProps) => {
@@ -162,7 +158,7 @@ export const useGetSchemesList = ({
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters, sortBy, sortDirection]);
+  }, [appliedFilters, selectedSortField]);
 
   useFocusEffect(
     useCallback(() => {
@@ -173,7 +169,7 @@ export const useGetSchemesList = ({
           getSearchedSchemes();
         }
       }
-    }, [pageNo, sortBy, sortDirection, searchKey, appliedFilters, isFetch])
+    }, [pageNo, selectedSortField, searchKey, appliedFilters, isFetch])
   );
 
   useEffect(() => {

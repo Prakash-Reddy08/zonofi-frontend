@@ -24,7 +24,6 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 
 const SAFE_MARGINS = 24;
-
 export const CartScreen: React.FC<
   BottomNavigationStackNavProps<'CartScreen'>
 > = ({ navigation, route }) => {
@@ -103,7 +102,7 @@ export const CartScreen: React.FC<
           belowTabBarComponent,
           tabContainerStyle: [globalStyles.mV12],
         }}
-        bottomInsets={route?.params?.bottomInsets + 100}
+        bottomInsets={route?.params?.bottomInsets}
       />
       <CartScreenModalGroup
         ref={cartScreenModalGroupRef}

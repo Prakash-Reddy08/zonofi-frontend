@@ -499,4 +499,4 @@ export const getRecentSearches = createSelector(
 export const getSortField = createSelector(
   getFiltersSliceState,
   (state) => state?.sortField
-)
+);

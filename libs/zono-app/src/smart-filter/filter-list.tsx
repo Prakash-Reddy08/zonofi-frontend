@@ -1,58 +1,52 @@
 import {
-  FilterInputs,
   ListInputItem,
   ListInputItemOptions,
-  dispatch,
-  updateListInputItem,
+  getFilters,
+  store,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
-import { CheckBoxItem } from '../common';
+import React from 'react';
+import _ from 'lodash';
+import { FilterListCheckBoxItem } from './filter-list-checkbox-item';
 
 interface FilterListProps {
   listInputKey: ListInputItemOptions;
-  filterInputs: FilterInputs;
 }
 
-export const FilterList: React.FC<FilterListProps> = ({
-  listInputKey,
-  filterInputs,
-}) => {
+const FilterListView: React.FC<FilterListProps> = ({ listInputKey }) => {
+  const filterInputs = getFilters(store.getState());
+
   const listInputItem = filterInputs.listInputItem as ListInputItem;
   const searchInputItem = filterInputs.searchInputItem
     .listInputItem as ListInputItem;
 
+  const dataToRender =
+    filterInputs.searchInputItem.searchTerm !== '' &&
+    searchInputItem[listInputKey]?.length > 0
+      ? searchInputItem[listInputKey]
+      : listInputItem[listInputKey];
+
+  const renderItem = React.useCallback(
+    ({ item, index }) => {
+      return (
+        <FilterListCheckBoxItem
+          index={index}
+          item={item}
+          listInputKey={listInputKey}
+        />
+      );
+    },
+    [listInputItem]
+  );
+
   return (
     //@ts-ignore
     <BottomSheetFlatList
-      data={
-        filterInputs.searchInputItem.searchTerm !== '' &&
-        searchInputItem[listInputKey]?.length > 0
-          ? searchInputItem[listInputKey]
-          : listInputItem[listInputKey]
-      }
-      extraData={listInputItem[listInputKey]}
-      renderItem={({ item }) => {
-        const foundIndex = listInputItem[listInputKey].findIndex(
-          (val) => val.id === item.id
-        );
-
-        return (
-          <CheckBoxItem
-            key={item.id}
-            text={item.value}
-            isSelected={listInputItem[listInputKey][foundIndex].selected}
-            onPress={(selected) => {
-              listInputItem[listInputKey][foundIndex].selected = !selected;
-              dispatch(
-                updateListInputItem({
-                  value: listInputItem[listInputKey],
-                  key: listInputKey,
-                })
-              );
-            }}
-          />
-        );
-      }}
+      data={dataToRender}
+      renderItem={renderItem}
+      showsVerticalScrollIndicator={false}
     />
   );
 };
+
+export const FilterList = React.memo(FilterListView);

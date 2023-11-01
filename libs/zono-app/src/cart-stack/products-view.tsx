@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { EmptyStateView, SearchView } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
-import { ZONOAPPROUTES } from '../constants';
+import { SortDirection, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
   ProductVariants,
   RecentSearchTypes,
+  getAppliedFilters,
   getSearchKey,
   getSortField,
   getTabsCurrentIndex,
@@ -37,20 +38,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   }, []);
 
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
-  const currentIndex = useAppSelector(getTabsCurrentIndex);
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const searchKey = useAppSelector(getSearchKey);
-  const sortField = useAppSelector(getSortField);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   const { productsData } = useGetProductsList({
     fetchProducts,
     fetchProductsResponse,
     pageNo: pageNo,
-    sortBy: sortField.field,
-    sortDirection: sortField.direction,
     resetPageNo: resetPageNo,
-    isFetch: currentIndex === 0,
   });
 
   useEffect(() => {

@@ -38,17 +38,15 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
   const [fetchCustomerSummary, customerSummaryResponse] =
     useLazyGetCustomerSummaryQuery();
 
-  useFocusEffect(
-    React.useCallback(() => {
-      if (workspaceId) {
-        fetchCustomerSummary({
-          customerWorkspaceId: workspaceId,
-          principalWorkspaceId:
-            selectedPrincipalAccount?.principalWorkspaceId ?? '',
-        });
-      }
-    }, [workspaceId])
-  );
+  React.useEffect(() => {
+    if (workspaceId) {
+      fetchCustomerSummary({
+        customerWorkspaceId: workspaceId,
+        principalWorkspaceId:
+          selectedPrincipalAccount?.principalWorkspaceId ?? '',
+      });
+    }
+  }, [workspaceId]);
 
   return (
     <SafeAreaView

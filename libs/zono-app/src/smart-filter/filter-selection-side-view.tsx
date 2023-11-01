@@ -1,101 +1,81 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import Icon from 'react-native-easy-icon';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import {
-  FilterInputs,
   ListInputItemOptions,
-  SortField,
   StringInputItemOptions,
+  getFilters,
+  store,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { SelectedFilterInput, Strings } from '../constants';
+import { Strings } from '../constants';
+import { FilterSelectionSortItem } from './filter-selection-sort-item';
+import { FilterSelectionItem } from './filter-selection-item';
 
 interface FilterSelectionSideViewProps {
   listInputItemOptions?: ListInputItemOptions[];
   stringInputItemOptions?: StringInputItemOptions[];
-  selectedListInput: SelectedFilterInput;
-  updateSelectedListInput: (val: SelectedFilterInput) => void;
   hideSort?: boolean;
-  sortField: SortField;
-  filterState: FilterInputs;
+  onPressOption: (index: number) => void;
 }
 export const FilterSelectionSideView: React.FC<
   FilterSelectionSideViewProps
 > = ({
   listInputItemOptions,
   stringInputItemOptions = [],
-  selectedListInput,
-  updateSelectedListInput,
-  hideSort,
-  sortField,
-  filterState,
+  hideSort = false,
+  onPressOption,
 }) => {
+  const filterInputs = getFilters(store.getState());
+  const sanitizedListInputOptions = listInputItemOptions?.filter((val) => {
+    return !_.isUndefined(filterInputs.listInputItem[val]);
+  });
   const totalFilterOptions = [
     ...(stringInputItemOptions ?? []),
-    ...(listInputItemOptions ?? []),
+    ...(sanitizedListInputOptions ?? []),
   ];
 
-  React.useEffect(() => {
-    const temp = [...viewedFilters];
-    if (!temp.includes(selectedListInput.list))
-      temp.push(selectedListInput.list);
-    if (!temp.includes(selectedListInput.string))
-      temp.push(selectedListInput.string);
-    setViewedFilters(temp);
-  }, [selectedListInput]);
+  const [selectedFilter, setSelectedFilter] = React.useState(0);
 
-  const [viewedFilters, setViewedFilters] = React.useState<
-    (ListInputItemOptions | StringInputItemOptions)[]
-  >([]);
-
-  const isFilterSelected = (
-    isFilterType: string,
-    filterName: ListInputItemOptions | StringInputItemOptions
-  ) => {
-    if (isFilterType === 'list') {
-      return filterState.listInputItem?.[filterName]?.some(
-        (item) => item?.selected
+  const renderItem = React.useCallback(
+    ({ item, index }) => {
+      return (
+        <FilterSelectionItem
+          hideSort={hideSort}
+          index={index}
+          item={item}
+          onPress={() => {
+            if (hideSort) {
+              onPressOption(index);
+              if (selectedFilter !== index) {
+                setSelectedFilter(index);
+              }
+            } else {
+              onPressOption(index + 1);
+              if (selectedFilter !== index + 1) {
+                setSelectedFilter(index + 1);
+              }
+            }
+          }}
+          selectedFilter={selectedFilter}
+          stringInputItemOptions={stringInputItemOptions}
+        />
       );
-    } else if (isFilterType === 'string') {
-      return Boolean(filterState.stringInputItem?.[filterName]);
-    }
-  };
+    },
+    [selectedFilter]
+  );
+
   return (
     <View style={[globalStyles.flexColumn, globalStyles.flex40Percent]}>
       {!hideSort && (
-        <TouchableOpacity
-          style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.pV12,
-            globalStyles.pH16,
-            {
-              backgroundColor: selectedListInput.sort
-                ? colors['lightTheme'].brandiesBlue10PercentOpacity
-                : 'transparent',
-            },
-          ]}
-          onPress={() => {
-            updateSelectedListInput({
-              list: undefined,
-              string: undefined,
-              sort: true,
-            });
+        <FilterSelectionSortItem
+          onPressOption={onPressOption}
+          selectedFilter={selectedFilter}
+          updateSelectedFilter={() => {
+            setSelectedFilter(0);
           }}
-        >
-          <Text
-            style={[
-              globalStyles.poppinSemiBold16,
-              { color: colors['lightTheme'].grey },
-            ]}
-          >
-            {Strings.SORT}
-          </Text>
-          {sortField.field && (
-            <Icon name="dot-single" type="entypo" color="red" size={32} />
-          )}
-        </TouchableOpacity>
+        />
       )}
       <Text
         style={[
@@ -107,65 +87,7 @@ export const FilterSelectionSideView: React.FC<
       >
         {Strings.FILTERS}
       </Text>
-
-      {
-        //@ts-ignore
-        <BottomSheetFlatList
-          data={totalFilterOptions}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              onPress={() => {
-                //@ts-ignore
-                if (stringInputItemOptions?.includes(item)) {
-                  const stringItem = item as StringInputItemOptions;
-                  updateSelectedListInput({
-                    list: undefined,
-                    string: stringItem,
-                    sort: false,
-                  });
-                } else {
-                  const listItem = item as ListInputItemOptions;
-                  updateSelectedListInput({
-                    string: undefined,
-                    list: listItem,
-                    sort: false,
-                  });
-                }
-              }}
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.pV12,
-                globalStyles.pL16,
-                {
-                  backgroundColor: (
-                    _.isUndefined(selectedListInput.string)
-                      ? item === selectedListInput.list
-                      : item === selectedListInput.string
-                  )
-                    ? colors['lightTheme'].brandiesBlue10PercentOpacity
-                    : 'transparent',
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold16,
-                  { color: colors['lightTheme'].grey },
-                ]}
-              >
-                {item}
-              </Text>
-              {isFilterSelected(
-                /*  @ts-ignore */
-                stringInputItemOptions?.includes(item) ? 'string' : 'list',
-                item
-              ) && (
-                <Icon name="dot-single" type="entypo" color="red" size={32} />
-              )}
-            </TouchableOpacity>
-          )}
-        />
-      }
+      <BottomSheetFlatList data={totalFilterOptions} renderItem={renderItem} />
     </View>
   );
 };
