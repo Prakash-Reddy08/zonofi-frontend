@@ -169,56 +169,65 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
   const onUpdate = (status: string) => {
     console.log('onUpdate', returnLines, 'when updating');
-    const lines = returnLines?.map((item) => {
-      let temp: UpdateReturnLine = {
-        quantity: item?.quantity || 0,
-        returnType:
-          item?.returnType ||
-          (item.selectedBatch.category === 'expired' ? 'IP' : 'NS'),
-        status: ['ACCEPTED', 'REJECTED'].includes(item.status || '')
-          ? item.status || ''
-          : item.selectedBatch.category === 'expired'
-          ? 'ACCEPTED'
-          : 'REJECTED',
-        category:
-          item?.selectedBatch?.category === 'expired'
-            ? CategoryEnum.Expired
-            : CategoryEnum.NotExpired,
-        batchCode: item.selectedBatch?.batchCode,
-        productVariantId: item?.productVariant.id,
-        batchId: item.selectedBatch.id,
-        invoiceNumber: item?.selectedInvoice?.invoiceNumber,
-      };
-      if (item.comments?.length) {
-        temp = { ...temp, comments: item.comments };
-      }
-      if (item.returnOrderLineId) {
-        temp = { ...temp, returnOrderLineId: item.returnOrderLineId };
-      }
-      return temp;
-    });
+    const lines = returnLines
+      ?.filter((x) => x.edited === true)
+      ?.map((item) => {
+        let temp: UpdateReturnLine = {
+          quantity: item?.quantity || 0,
+          returnType:
+            item?.returnType ||
+            (item.selectedBatch.category === 'expired' ? 'IP' : 'NS'),
+          status: ['ACCEPTED', 'REJECTED'].includes(item.status || '')
+            ? item.status || ''
+            : item.selectedBatch.category === 'expired'
+            ? 'ACCEPTED'
+            : 'REJECTED',
+          category:
+            item?.selectedBatch?.category === 'expired'
+              ? CategoryEnum.Expired
+              : CategoryEnum.NotExpired,
+          batchCode: item.selectedBatch?.batchCode,
+          productVariantId: item?.productVariant.id,
+          batchId: item.selectedBatch.id,
+          invoiceNumber: item?.selectedInvoice?.invoiceNumber,
+        };
+        if (item.comments?.length) {
+          temp = { ...temp, comments: item.comments };
+        }
+        if (item.returnOrderLineId) {
+          temp = { ...temp, returnOrderLineId: item.returnOrderLineId };
+        }
+        return temp;
+      });
     const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
 
-    let allLines = [...newLines, ...oldLines];
+    let allEditedLines = [...newLines, ...oldLines];
 
-    if (status === 'APPROVED' || status === 'IN_REVIEW') {
-      allLines = allLines.filter((item) => item.productVariantId !== 0);
+    if (status === 'APPROVED' || allEditedLines.length > 0) {
+      updateReturn({
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        customerId: customerId || selectedCustomer?.id,
+        status: status,
+        returnOrderId: returnId,
+        headDivisionId: headDivisionId,
+        importSource: importSource,
+        lines: allEditedLines,
+        lrNumber: lrNumber,
+        lrDate: lrDate,
+        noOfBoxes: noOfBoxes,
+        vehicleDetails: vehicleDetails,
+        goodsReceivedDate: goodsReceivedDate,
+      });
+    } else {
+      setIsEdit && setIsEdit(false);
+      dispatch(
+        updateSelectedCustomerDetails({
+          id: '',
+          name: '',
+        })
+      );
     }
-    updateReturn({
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
-      customerId: customerId || selectedCustomer?.id,
-      status: status,
-      returnOrderId: returnId,
-      headDivisionId: headDivisionId,
-      importSource: importSource,
-      lines: allLines,
-      lrNumber: lrNumber,
-      lrDate: lrDate,
-      noOfBoxes: noOfBoxes,
-      vehicleDetails: vehicleDetails,
-      goodsReceivedDate: goodsReceivedDate,
-    });
     setLRError && setLRError(false);
   };
 
@@ -317,7 +326,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     ) {
       dispatch(
         showToast({
-          message: `Return ${updateResponse?.data?.returnOrder?.refOrderNumber?.toString()} Approved successfully...`,
+          message: `Return ${updateResponse?.data?.returnOrder?.refOrderNumber?.toString()} approved successfully!`,
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
@@ -327,7 +336,9 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     } else if (updateResponse.isError) {
       if (
         (updateResponse?.error as any)?.data?.message?.error &&
-        (updateResponse?.error as any)?.data?.message?.error?.includes('mandatory')
+        (updateResponse?.error as any)?.data?.message?.error?.includes(
+          'mandatory'
+        )
       ) {
         setIsEdit && setIsEdit(true);
         setLRError && setLRError(true);

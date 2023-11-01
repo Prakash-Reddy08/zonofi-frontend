@@ -248,9 +248,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       </View>
       <Button
         disabled={
-          !disableBtn && isMobile
-            ? !isMobile && value.length === 10
-            : !isValid || locked
+          !disableBtn &&
+          ((isValid && !locked) || (isMobile && value.length === 10))
+            ? false
+            : true
         }
         variant={
           !disableBtn &&
