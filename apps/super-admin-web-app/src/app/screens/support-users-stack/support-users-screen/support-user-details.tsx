@@ -467,10 +467,10 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
         </TouchableOpacity>
         <Text
           style={{
-            fontSize: 16,
-            marginBottom: 20,
+            fontSize: 14,
+            marginBottom: 14,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
           Details
@@ -480,7 +480,8 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
             styles.inputContainerStyle,
             {
               borderColor: isEdit ? theme.input.border : 'transparent',
-              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              fontWeight: 800,
             },
           ]}
           placeholderTextstyle={[
@@ -494,7 +495,11 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
           titleInactiveColor="#9295a5"
           textInputStyles={[
             styles.textInputStyle,
-            { color: theme.text.primary, fontSize: 16 },
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+            },
           ]}
           // placeHolderText="Enter Full Name"
           title="Full Name*"
@@ -525,7 +530,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
                   color: '#808285',
                   width: 70,
                   backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
                   paddingHorizontal: 2,
                   marginBottom: -20,
                   marginLeft: 14,
@@ -543,6 +548,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
                     fontFamily: theme.fontConfig.regular.fontFamily,
                     marginTop: 20,
                     marginLeft: 16,
+                    fontSize: 16,
                   },
                 ]}
               >
@@ -566,15 +572,16 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
             height: 1,
             backgroundColor: theme.filter.divider,
             marginVertical: 20,
+            marginTop: 30,
           }}
         />
         <Text
           style={{
-            fontSize: 16,
-            marginTop: 10,
-            marginBottom: 20,
+            fontSize: 14,
+            marginTop: 8,
+            marginBottom: 14,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            fontFamily: theme.fontConfig.bold.fontFamily,
           }}
         >
           User Login ID
@@ -589,8 +596,8 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
                   borderColor: isMobileEdit
                     ? theme.input.border
                     : 'transparent',
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  marginBottom: 20,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  marginBottom: !_.isEmpty(phoneStatus.message) ? 20 : 15,
                 },
               ]}
               placeholderTextstyle={[
@@ -604,7 +611,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
-                { color: ' #1D1D22', fontSize: 20 },
+                { color: ' #1D1D22', fontSize: 16 },
               ]}
               // placeHolderText="Enter Mobile Number"
               title="Mobile Number*"
@@ -684,7 +691,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
-                { color: ' #1D1D22', fontSize: 20 },
+                { color: ' #1D1D22', fontSize: 16 },
               ]}
               // placeHolderText="Enter Email Address"
               title="Email Address"
@@ -737,30 +744,30 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
             {emailError.length > 0 ? emailError : emailStatus.message}
           </Text>
         </View>
+        {isUserAllowedToUpdateTeamMember &&
+          teamMember?.id !== inviteId &&
+          teamMember.inviteType !== 'teamowner' && (
+            <View style={[styles.button, { marginTop: 100 }]}>
+              <Button
+                variant={'gradient'}
+                text={isEdit ? 'Save Changes' : 'Edit Details'}
+                onPress={() => {
+                  !isEdit ? setIsEdit(true) : saveChanges();
+                }}
+                disabled={isEdit ? isDisable : false}
+                gradientColors={
+                  isEdit
+                    ? getGradientColors()
+                    : Object.values(theme.gradientButton)
+                }
+                textStyle={[
+                  styles.buttonText,
+                  { fontFamily: theme.fontConfig.regular.fontFamily },
+                ]}
+              />
+            </View>
+          )}
       </View>
-      {isUserAllowedToUpdateTeamMember &&
-        teamMember?.id !== inviteId &&
-        teamMember.inviteType !== 'teamowner' && (
-          <View style={styles.button}>
-            <Button
-              variant={'gradient'}
-              text={isEdit ? 'Save Changes' : 'Edit Details'}
-              onPress={() => {
-                !isEdit ? setIsEdit(true) : saveChanges();
-              }}
-              disabled={isEdit ? isDisable : false}
-              gradientColors={
-                isEdit
-                  ? getGradientColors()
-                  : Object.values(theme.gradientButton)
-              }
-              textStyle={[
-                styles.buttonText,
-                { fontFamily: theme.fontConfig.regular.fontFamily },
-              ]}
-            />
-          </View>
-        )}
     </View>
   );
 };

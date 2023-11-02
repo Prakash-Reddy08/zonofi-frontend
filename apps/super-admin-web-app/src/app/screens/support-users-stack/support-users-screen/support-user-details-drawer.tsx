@@ -3,7 +3,7 @@ import _ from 'lodash';
 import React, { useContext } from 'react';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
-import { Modal } from 'react-native';
+import { Modal, ScrollView } from 'react-native';
 import {
   TeamMember,
   UserType,
@@ -72,15 +72,20 @@ export const SupportUserDetailsDrawer: React.FC<
         />
       ),
       tabView: (
-        <SupportUserDetails
-          teamMember={teamMember}
-          setToastMessage={setToastMessage}
-          setToast={setToast}
-          actionType={actionType}
-          closeDrawer={() => {
-            closeDrawer();
-          }}
-        />
+        <ScrollView
+          style={{ height: '84vh' }}
+          contentContainerStyle={{ justifyContent: 'space-between' }}
+        >
+          <SupportUserDetails
+            teamMember={teamMember}
+            setToastMessage={setToastMessage}
+            setToast={setToast}
+            actionType={actionType}
+            closeDrawer={() => {
+              closeDrawer();
+            }}
+          />
+        </ScrollView>
       ),
     },
     {

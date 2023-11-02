@@ -468,8 +468,9 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
                       styles.title,
                       {
                         color: theme.table.underline,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        fontFamily: theme.fontConfig.semiBold.fontFamily,
                         textDecorationLine: 'underline',
+                        fontSize: 16,
                       },
                     ]}
                   >
@@ -501,6 +502,7 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
                     {
                       color: theme.enableEdit ? theme.text.primary : '#808285',
                       fontFamily: theme.fontConfig.regular.fontFamily,
+                      fontSize: 12,
                     },
                   ]}
                 >

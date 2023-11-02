@@ -20,6 +20,8 @@ export interface WarningModalProps {
   warningText?: string | undefined;
   buttonBackground?: string;
   contentMarginTop?: string;
+  warningTextStyles?: any;
+  contentTextStyles?: any;
 }
 
 export const WarningModal: React.FC<WarningModalProps> = ({
@@ -36,6 +38,8 @@ export const WarningModal: React.FC<WarningModalProps> = ({
   warningText,
   buttonBackground,
   contentMarginTop,
+  warningTextStyles,
+  contentTextStyles,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -69,6 +73,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                   color: theme.text.primary,
                   lineHeight: 25,
                   marginBottom: 12,
+                  ...warningTextStyles,
                 }}
               >
                 {warningText ? warningText : 'Warning'}
@@ -80,6 +85,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                   color: theme.text.primary,
                   width: contentWidth ? contentWidth : '90%',
                   textAlign: 'center',
+                  ...contentTextStyles,
                 }}
               >
                 {warningMessage}

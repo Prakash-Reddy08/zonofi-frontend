@@ -568,7 +568,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             styles.text,
             {
               color: '#1D1D22',
-              fontFamily: 'Segoe-UI-Bold',
+              fontFamily: theme.fontConfig.bold.fontFamily,
               fontSize: 20,
               fontWeight: 'bold',
             },
@@ -580,10 +580,11 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           style={[
             styles.text2,
             {
-              color: theme.enableEdit ? theme.text.primary : '#808285',
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              paddingTop: 8,
+              color: 'grey',
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              paddingTop: 6,
               paddingBottom: 10,
+              fontSize: 16,
             },
           ]}
         >{`${userCount} Users`}</Text>
@@ -602,12 +603,14 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               fontSize: 14,
               color: theme.text.primary,
               ...theme.fontConfig.semiBold,
+              width: 274,
+              height: 36,
             }}
             value={searchInput}
             onKeyPress={(e) => e.nativeEvent.key === 'Enter' && handleKeyDown()}
             onChangeText={(text) => setSearchInput(text)}
             ref={inputRef}
-            placeholder={'Search by user, mobile number and emailId'}
+            placeholder={'Search by user, mobile number and email Id'}
             placeholderTextColor={
               theme.enableEdit ? theme.input.placeHolder : '#BFC0C2'
             }
@@ -641,7 +644,13 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                   { height: 36, width: 135 },
                 ]}
               >
-                <Text style={{ color: '#fff', letterSpacing: 0 }}>
+                <Text
+                  style={{
+                    color: '#fff',
+                    letterSpacing: 0,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                  }}
+                >
                   + Create User
                 </Text>
               </LinearGradient>

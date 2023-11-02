@@ -28,7 +28,7 @@ const RolesListRightHeader: React.FC<RolesListRightHeaderProps> = (props) => {
       </div>
       {viewType !== 'dataView' && (
         <div style={{ display: 'flex', flexDirection: 'row' }}>
-          <CancelButton />
+          {/* <CancelButton /> */}
           <GradientButton text="Save Changes" />{' '}
         </div>
       )}

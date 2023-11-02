@@ -7,6 +7,7 @@ import {
   Image,
   ActivityIndicator,
 } from 'react-native';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import {
   ThemeContext,
   Avatar,
@@ -490,7 +491,12 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
     return teamInvitesList.map((item: TeamMember) => {
       return {
         customers: (
-          <View style={[styles.profileContainer]}>
+          <View
+            style={[
+              styles.profileContainer,
+              { width: wp(window.innerWidth < 1500 ? 13 : 16) },
+            ]}
+          >
             <Avatar
               title={item?.firstName}
               cfa={true}
@@ -511,13 +517,13 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                       {
                         color: '#1D1D22',
                         fontFamily: theme.fontConfig.bold.fontFamily,
-                        fontSize: Number(window.innerWidth) < 1300 ? 14 : 20,
+                        fontSize: 16,
                       },
                     ]}
                   >
                     {titleTruncate(
-                      'Murthi Traders GoneCrazy',
-                      Number(window.innerWidth) < 1300 ? 22 : 20
+                      'Meher Distributors Pvt. Ltd.',
+                      window.innerWidth < 1500 ? 24 : 30
                     ) ?? 'NA'}
                   </Text>
                 </TouchableOpacity>
@@ -529,6 +535,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                     {
                       color: theme.enableEdit ? theme.text.primary : '#808285',
                       fontFamily: theme.fontConfig.regular.fontFamily,
+                      fontSize: 14,
                     },
                   ]}
                 >
@@ -549,7 +556,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                       {
                         color: '#1D1D22',
                         fontFamily: theme.fontConfig.bold.fontFamily,
-                        fontSize: Number(window.innerWidth) < 1300 ? 14 : 20,
+                        fontSize: 16,
                       },
                     ]}
                   >
@@ -566,6 +573,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                           ? theme.text.primary
                           : '#808285',
                         fontFamily: theme.fontConfig.regular.fontFamily,
+                        fontSize: 14,
                       },
                     ]}
                   >
@@ -573,7 +581,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                   </Text>
                 </View>
               </View>
-              <View style={{ paddingLeft: 45 }}>
+              <View style={{ paddingLeft: 25 }}>
                 {inviteId !== item?.id &&
                   renderCustomPopup(item, item?.userType === 'CFA')}
               </View>
@@ -594,13 +602,27 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
     return (
       <View style={styles.shareLinkContainer}>
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-          <Icon
-            onPress={() => setModal(false)}
-            type="antdesign"
-            name="closecircleo"
-            size={25}
-            style={{ color: '#9295A5' }}
-          />
+          <div
+            style={{
+              borderRadius: '50%',
+              width: 26,
+              height: 27,
+              backgroundColor: '#D5DBE8',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <Icon
+              onPress={() => setModal(false)}
+              type="antdesign"
+              name="close"
+              size={19}
+              style={{
+                color: '#9295A5',
+              }}
+            />
+          </div>
         </View>
         <Text
           numberOfLines={1}
@@ -626,6 +648,14 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               data={customerNameList}
               title="Customer Name*"
               disabled
+              labelStyles={[
+                {
+                  fontWeight: '800',
+                  color: '#29346280',
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  fontSize: 12,
+                },
+              ]}
               containerStyles={[styles.selectContainerStyle]}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               selectedValue={customerName}
@@ -636,7 +666,14 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
             />
             <SelectDynamicDropDown
               data={rolesList}
-              title="Roles*"
+              title="Role*"
+              labelStyles={[
+                {
+                  fontWeight: '800',
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  fontSize: 12,
+                },
+              ]}
               containerStyles={[styles.selectContainerStyle]}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               selectedValue={role}
@@ -646,6 +683,13 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
             <SelectDynamicDropDown
               data={cfaList}
               title="Select CFA Location"
+              labelStyles={[
+                {
+                  fontWeight: '800',
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  fontSize: 12,
+                },
+              ]}
               containerStyles={[styles.selectContainerStyle]}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               selectedValue={cfa}
@@ -677,11 +721,22 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                 format="DD/MM/YYYY"
                 sx={{
                   width: '100%',
+                  '& .MuiInputLabel-root': {
+                    color: '#1D1D1D',
+                    fontWeight: '800',
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                    fontSize: 12,
+                  },
+                  '& .MuiInputBase-root': {
+                    height: 50,
+                  },
                   '& .MuiInputLabel-root.Mui-focused': { color: '#979797' }, //styles the label
                   '& .MuiOutlinedInput-root': {
-                    '&:hover > fieldset': { borderColor: '#29346280' },
-                    borderRadius: '10px',
-                    borderWidth: '1px',
+                    '&:hover > fieldset': {
+                      borderColor: '#29346280',
+                    },
+                    borderRadius: '5px',
+                    borderWidth: '3px',
                     fontSize: 15,
                   },
                 }}
@@ -810,7 +865,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   );
 
   return (
-    <View style={{ flex: 1, padding: 12, paddingTop: 0 }}>
+    <View style={{ flex: 1, padding: 15, paddingTop: 0 }}>
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(teamInvitesList ?? []) ?? []}
@@ -836,6 +891,16 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
         warningText={
           actionType === ActionType.DELETE_USER ? 'Are You Sure?' : ''
         }
+        warningTextStyles={{
+          fontFamily: theme.fontConfig.bold.fontFamily,
+          fontSize: 22,
+        }}
+        contentTextStyles={{
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          fontSize: 16,
+          color: '#808080',
+          fontWeight: '600',
+        }}
         warningMessage={renderWarningMessage}
         buttonText={
           actionType === ActionType.DELETE_USER
@@ -876,6 +941,7 @@ const styles = StyleSheet.create({
     width: '27rem',
     marginRight: 15,
     marginVertical: 5,
+    fontSize: 12,
   },
   shareLinkContainer: {
     padding: 20,
