@@ -402,7 +402,11 @@ export const ordersApi = Api.injectEndpoints({
     }),
     UpdateActiveOrderItem: builder.mutation<
       AddItemToActiveOrderResponse,
-      { body: AddItemToActiveOrderRequest; sellerWorkspaceId: string }
+      {
+        body: AddItemToActiveOrderRequest;
+        sellerWorkspaceId: string;
+        isDispatchPOFile?: boolean;
+      }
     >({
       query: (args) => ({
         url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
@@ -413,18 +417,36 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response?.data) {
-            dispatch(
-              updatePOFileLine({
-                response: response.data,
-                variantId: request.body.lines.map((x) => x.productVariantId),
-              })
-            );
-            dispatch(
-              ordersApi.endpoints.cartSummary.initiate({
-                sellerWorkspaceId: request.sellerWorkspaceId,
-                customerId: request.body.customerId,
-              })
-            );
+            if (request?.isDispatchPOFile) {
+              dispatch(
+                ordersApi.endpoints.listCart.initiate(
+                  {
+                    workspaceId: request.sellerWorkspaceId ?? '',
+                    body: {
+                      customerId: request?.body.customerId ?? '',
+                      includeActiveOrders: true,
+                      includeSummary: true,
+                    },
+                  },
+                  { forceRefetch: true }
+                )
+              );
+            } else {
+              dispatch(
+                updatePOFileLine({
+                  response: response.data,
+                  variantId: request.body.lines.map((x) => x.productVariantId),
+                })
+              );
+              dispatch(
+                ordersApi.endpoints.cartSummary.initiate({
+                  sellerWorkspaceId: request.sellerWorkspaceId,
+                  customerId: request.body.customerId,
+                })
+              );
+            }
+
+           
           }
         });
       },
