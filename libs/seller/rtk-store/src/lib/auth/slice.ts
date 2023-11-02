@@ -14,6 +14,7 @@ export interface UserAuthState {
   token?: string;
   refreshToken?: string;
   otp: string;
+  emailOtp: string;
   feedsScreenLastVisitedTime: number;
   lastMessageTimeToken: number;
   fcmToken: string;
@@ -35,6 +36,7 @@ export const initialUserAuthState: UserAuthState = {
   },
   isAuthenticated: false,
   otp: '',
+  emailOtp: '',
   feedsScreenLastVisitedTime: 0,
   lastMessageTimeToken: 0,
   fcmToken: '',
@@ -70,10 +72,14 @@ export const userSlice = createSlice({
       state.fcmToken = action.payload;
     },
     onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
-      state.otp = action?.payload?.otp?.toString();
+      if (action?.payload?.mobile || action?.payload?.email) {
+        state.otp = action?.payload?.mobile?.otp?.toString();
+        state.emailOtp = action?.payload?.email?.otp?.toString();
+      }
     },
     onUserSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
-      state.otp = action?.payload?.otp?.toString();
+      state.otp = action?.payload?.mobile?.otp?.toString();
+      state.emailOtp = action?.payload?.email?.otp?.toString();
     },
     authenticate(state) {
       state.isAuthenticated = true;
@@ -176,6 +182,11 @@ export const getFCMToken = createSelector(
 );
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
+
+export const getEmailOtp = createSelector(
+  getUserAuthState,
+  (state) => state.emailOtp
+);
 
 export const getIsAuthenticated = createSelector(
   getUserAuthState,

@@ -66,18 +66,32 @@ export interface VerifyOTPRequest {
 }
 
 export interface SendOTPResponse {
+  mfaStatus: boolean;
+  authChannel: string;
+  channel: OTPResponseChannel;
+  mobile: OTPResponse;
+  email: OTPResponse;
+}
+
+export interface OTPResponseChannel {
+  isEmailAvailable: boolean;
+  isPhoneAvailable: boolean;
+}
+
+export interface OTPResponse {
   resendOtpCount: number;
   lastResendAttempt: string;
-  uom: string;
-  sendOtp: boolean;
-  communicationUp: boolean;
-  message?: string;
-  timeLeft?: number;
-  status: string;
+  message: string;
   attemptsLeft: number;
+  timeLeft: number;
   resendAttemptsLeft: number;
-  loginAttemptsLeftMessage: string;
+  uom: string;
+  email?: string;
+  userId?: string;
+  sendOtp: boolean;
   otp: number;
+  status: string;
+  communicationUp: boolean;
 }
 
 export interface UserTokens {
