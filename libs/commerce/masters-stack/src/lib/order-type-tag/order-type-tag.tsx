@@ -9,6 +9,7 @@ import {
   colors,
   DetailsItem,
 } from '@zonofi/shared';
+import _ from 'lodash';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
@@ -132,7 +133,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
                       </View>
                     </View>
                   </View>
-                  {/* {downloadFile ? (
+                  {!_.isUndefined(downloadFile) ? (
                     <>
                       <Divider
                         style={{
@@ -166,7 +167,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
                         </Text>
                       </TouchableOpacity>
                     </>
-                  ) : null} */}
+                  ) : null}
                 </View>
               }
             />

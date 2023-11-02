@@ -35,6 +35,7 @@ import {
   getDefaultSelectOrderItems,
   updateDefaultSelectOrderItems,
   LineData,
+  useLazyDownloadPODetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -303,7 +304,8 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [downloadOrderDetails, downloadOrderDetailsResponse] =
     useLazyDownloadOrderDetailsQuery();
-
+  const [downloadPoFile, downloadPoFileResponse] =
+    useLazyDownloadPODetailsQuery();
   useEffect(() => {
     if (downloadOrderDetailsResponse?.status === 'fulfilled') {
       const blob = new Blob([downloadOrderDetailsResponse?.data], {
@@ -339,6 +341,13 @@ export const OrderDetailsScreen: React.FC = () => {
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
       customerId: selectedCustomer?.id,
+    });
+  };
+
+  const onDownloadPoFile = () => {
+    downloadPoFile({
+      workspaceId,
+      poFileId: response?.data?.poFile.id,
     });
   };
 
@@ -503,7 +512,11 @@ export const OrderDetailsScreen: React.FC = () => {
       <OrderDetailsSummary
         summary={response?.data}
         isCfaView={cfaView}
-        onDownload={onDownloadOrder}
+        onDownload={
+          response?.data?.poFile?.importSource === 'upload'
+            ? onDownloadPoFile
+            : undefined
+        }
       />
       <LinearGradientCard
         cardStyle={{
