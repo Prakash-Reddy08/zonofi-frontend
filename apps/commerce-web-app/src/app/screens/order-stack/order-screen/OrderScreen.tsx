@@ -673,8 +673,8 @@ export const OrderScreen: React.FC = () => {
                 poOrderSearchResponse?.isLoading,
               placeholderText:
                 selectedTab === 0
-                  ? 'Search by Order Number, PO Number aasdadnd Company Order Number'
-                  : 'Search by PO Numbasdsadadaer',
+                  ? 'Search by Order Number, PO Number aasdaddsdddsdnd Company Order Number'
+                  : 'Search by PO Numbasdsasdadssaadadssadadaer',
             }}
             extraJSXElements={
               useGetLoggedInUserType() === 'distributor' &&
