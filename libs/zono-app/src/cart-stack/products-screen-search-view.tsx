@@ -12,11 +12,13 @@ import { ProductsInfoCard } from '../quick-links-stack';
 import { ZONOAPPROUTES } from '../constants';
 
 interface ProductsScreenSearchViewProps {
-  navigation: any;
+  navigation?: any;
+  closeSearch: () => void;
+  fromCart?: boolean;
 }
 export const ProductsScreenSearchView: React.FC<
   ProductsScreenSearchViewProps
-> = ({ navigation }) => {
+> = ({ navigation, closeSearch, fromCart = false }) => {
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const searchKey = useAppSelector(getSearchKey);
 
@@ -30,15 +32,19 @@ export const ProductsScreenSearchView: React.FC<
 
   return (
     <SearchView<ProductVariants>
-      recentSearchType={RecentSearchTypes.PRODUCTS}
+      recentSearchType={
+        fromCart ? RecentSearchTypes.CART : RecentSearchTypes.PRODUCTS
+      }
       searchedResponseItems={productsData}
       isLoading={fetchProductsResponse?.isLoading}
       searchListElement={(item) => (
         <ProductsInfoCard
           onPress={(id) => {
-            navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN, {
-              id: id,
-            });
+            closeSearch();
+            if (!fromCart)
+              navigation?.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN, {
+                id: id,
+              });
           }}
           item={item}
         />

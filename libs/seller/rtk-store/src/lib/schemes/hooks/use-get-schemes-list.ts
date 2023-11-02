@@ -1,17 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FetchSchemesParams, FetchSchemesSearchParams, Scheme } from '../model';
-import { getActivePOOrderLines } from '../../orders';
 import { useAppSelector } from '../../root';
 import {
   ListInputItemOptions,
   StringInputItem,
   StringInputItemOptions,
   getAppliedFilters,
-  getPaginationKey,
-  getSearchKey,
   getSortField,
 } from '../../filter';
-import { useFocusEffect } from '@react-navigation/native';
 import moment from 'moment';
 import { getSelectedPrincipalAccount } from '../../user-preference';
 
@@ -142,7 +138,6 @@ export const useGetSchemesList = ({
   };
 
   const getSearchedSchemes = (searchKey: string) => {
-    console.log('searchingnnggg');
     fetchSchemes({
       principalWorkspaceId: selectedPrincipal.principalWorkspaceId || '',
       params: {
@@ -158,16 +153,6 @@ export const useGetSchemesList = ({
       resetPageNo();
     }
   }, [appliedFilters, selectedSortField]);
-
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     if (searchKey === '') {
-  //       applySchemeFilters();
-  //     } else {
-  //       getSearchedSchemes();
-  //     }
-  //   }, [pageNo, selectedSortField, searchKey, appliedFilters])
-  // );
 
   useEffect(() => {
     if (searchKey === '') {

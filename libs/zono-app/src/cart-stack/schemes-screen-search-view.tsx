@@ -13,10 +13,11 @@ import { ZONOAPPROUTES } from '../constants';
 
 interface SchemesScreenSearchViewProps {
   navigation: any;
+  closeSearch: () => void;
 }
 export const SchemesScreenSearchView: React.FC<
   SchemesScreenSearchViewProps
-> = ({ navigation }) => {
+> = ({ navigation, closeSearch }) => {
   const [fetchSchemes, fetchSchemesResponse] = useGetAllSchemesMutation();
 
   const searchKey = useAppSelector(getSearchKey);
@@ -37,7 +38,10 @@ export const SchemesScreenSearchView: React.FC<
       searchListElement={(item) => (
         <SchemesInfoCard
           onPress={(id) => {
-            navigation.navigate(ZONOAPPROUTES.SCHEME_DETAILS_SCREEN);
+            closeSearch();
+            navigation.navigate(ZONOAPPROUTES.SCHEME_DETAILS_SCREEN, {
+              id: id,
+            });
           }}
           schemeItem={item}
         />

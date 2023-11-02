@@ -19,6 +19,7 @@ import { DownloadButton } from '../common';
 interface TrackPOCardProps {
   onPress?: (id: string) => void;
   item?: PoFile;
+  showDownloadButton?: boolean;
   onDownloadPress?: () => void;
 }
 
@@ -28,6 +29,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
   onPress,
   item,
   onDownloadPress,
+  showDownloadButton = true,
 }) => {
   const poNumber = item.number
     ? `PO ${item.number}`
@@ -38,7 +40,8 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
 
   const importSource = getImportSource(item?.importSource, FileTypeEnum.ORDER);
 
-  const showDownload = item?.orderState === OrderStatus.BILLED;
+  const showDownload =
+    showDownloadButton && item?.orderState === OrderStatus.BILLED;
 
   return (
     <ThreeVerticalSectionsCard

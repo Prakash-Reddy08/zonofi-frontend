@@ -6,14 +6,11 @@ import {
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
 import { AnimatedSearchBar, BlurBackground } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
-import { SchemesView } from './schemes-view';
-import { ProductsView } from './products-view';
 import { ProductsScreenSearchView } from './products-screen-search-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SchemesScreenSearchView } from './schemes-screen-search-view';
@@ -28,6 +25,10 @@ export const ProductsScreenSearchFilterModal = forwardRef(
     const statusBarHeight = insets.top;
     const { navigation } = props;
     const currentIndex = useAppSelector(getTabsCurrentIndex);
+    const onClose = () => {
+      ref?.current?.close();
+    };
+
     return (
       <BottomSheetModal
         ref={ref}
@@ -61,9 +62,15 @@ export const ProductsScreenSearchFilterModal = forwardRef(
         </View>
 
         {currentIndex === 1 ? (
-          <SchemesScreenSearchView navigation={navigation} />
+          <SchemesScreenSearchView
+            navigation={navigation}
+            closeSearch={onClose}
+          />
         ) : (
-          <ProductsScreenSearchView navigation={navigation} />
+          <ProductsScreenSearchView
+            navigation={navigation}
+            closeSearch={onClose}
+          />
         )}
       </BottomSheetModal>
     );
