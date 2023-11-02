@@ -157,12 +157,8 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         ) : (
           '-'
         ),
-        cfaRemarks: item?.productVariant.id ? (
-          item?.comments?.length ? (
-            <Text numberOfLines={2}>{item?.comments[0]?.comment}</Text>
-          ) : (
-            <Text>-</Text>
-          )
+        cfaRemarks: item?.comments?.length ? (
+          <Text numberOfLines={2}>{item?.comments[0]?.comment}</Text>
         ) : (
           <Text>-</Text>
         ),
