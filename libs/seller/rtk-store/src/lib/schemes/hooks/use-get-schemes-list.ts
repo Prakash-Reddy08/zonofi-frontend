@@ -22,18 +22,16 @@ interface useGetSchemesListProps {
   fetchSchemesResponse: any;
   pageNo: number;
   resetPageNo: () => void;
-  isFetch?: boolean;
+  searchKey?: string;
 }
 export const useGetSchemesList = ({
   fetchSchemes,
   fetchSchemesResponse,
   pageNo,
   resetPageNo,
-  isFetch = true,
+  searchKey = '',
 }: useGetSchemesListProps) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
-  const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSortField = useAppSelector(getSortField);
 
@@ -95,7 +93,7 @@ export const useGetSchemesList = ({
       : [];
   };
 
-  const setSchemeFilters = () => {
+  const applySchemeFilters = () => {
     const { listInputItem, calendarInputItem, stringInputItem } =
       appliedFilters || {};
     const selectedDateFilters = calendarInputItem
@@ -143,7 +141,8 @@ export const useGetSchemesList = ({
     }
   };
 
-  const getSearchedSchemes = () => {
+  const getSearchedSchemes = (searchKey: string) => {
+    console.log('searchingnnggg');
     fetchSchemes({
       principalWorkspaceId: selectedPrincipal.principalWorkspaceId || '',
       params: {
@@ -160,17 +159,23 @@ export const useGetSchemesList = ({
     }
   }, [appliedFilters, selectedSortField]);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (isFetch) {
-        if (searchKey === '') {
-          setSchemeFilters();
-        } else {
-          getSearchedSchemes();
-        }
-      }
-    }, [pageNo, selectedSortField, searchKey, appliedFilters, isFetch])
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     if (searchKey === '') {
+  //       applySchemeFilters();
+  //     } else {
+  //       getSearchedSchemes();
+  //     }
+  //   }, [pageNo, selectedSortField, searchKey, appliedFilters])
+  // );
+
+  useEffect(() => {
+    if (searchKey === '') {
+      applySchemeFilters();
+    } else {
+      getSearchedSchemes(searchKey);
+    }
+  }, [pageNo, selectedSortField, searchKey, appliedFilters]);
 
   useEffect(() => {
     if (fetchSchemesResponse?.data && fetchSchemesResponse?.data?.promotions) {

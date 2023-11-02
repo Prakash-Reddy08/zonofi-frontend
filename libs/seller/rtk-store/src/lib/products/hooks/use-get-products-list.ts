@@ -1,8 +1,7 @@
 import _ from 'lodash';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   getAppliedFilters,
-  getSearchKey,
   getSortField,
   InputItem,
   ListInputItem,
@@ -12,8 +11,8 @@ import {
 } from '../../filter';
 import { useAppSelector } from '../../root';
 import { FetchProductsParams, ProductVariants } from '../model';
-import { useFocusEffect } from '@react-navigation/native';
 import { getSelectedPrincipalAccount } from '../../user-preference';
+import { SortDirection } from '@zonofi/zono-app';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;
@@ -22,6 +21,7 @@ interface useGetProductsListProps {
   sortBy?: string;
   sortDirection?: string;
   resetPageNo: () => void;
+  searchKey?: string;
 }
 export const useGetProductsList = ({
   fetchProducts,
@@ -30,8 +30,8 @@ export const useGetProductsList = ({
   sortBy,
   sortDirection,
   resetPageNo,
+  searchKey = '',
 }: useGetProductsListProps) => {
-  const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSortField = useAppSelector(getSortField);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -49,29 +49,47 @@ export const useGetProductsList = ({
     },
     composition: string
   ) => {
-    if (_.isUndefined(searchKey) || searchKey === '' || searchKey.length > 2) {
-      fetchProducts({
-        workspaceId: selectedPrincipal.principalWorkspaceId || '',
-        params: {
-          pageNo: pageNo,
-          pageSize: 20,
-          customerId: selectedPrincipal.inviteId || '',
-        },
-        body: {
-          searchKey: searchKey,
-          includeFacets: true,
-          includeDivisions: true,
-          includeCfas: true,
-          sortDirection: sortDirection
-            ? sortDirection
-            : selectedSortField.direction,
-          sortBy: sortBy ? sortBy : selectedSortField.field,
-          ...filter,
-        },
-        dispatchFilter:
-          _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
-      });
-    }
+    fetchProducts({
+      workspaceId: selectedPrincipal.principalWorkspaceId || '',
+      params: {
+        pageNo: pageNo,
+        pageSize: 20,
+        customerId: selectedPrincipal.inviteId || '',
+      },
+      body: {
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        sortDirection: sortDirection
+          ? sortDirection
+          : selectedSortField.direction,
+        sortBy: sortBy ? sortBy : selectedSortField.field,
+        ...filter,
+      },
+      dispatchFilter:
+        _.isEmpty(filter?.divisionIds) && _.isEmpty(filter?.cfaIds),
+    });
+  };
+
+  const getSearchedProductsData = (searchKey: string) => {
+    fetchProducts({
+      workspaceId: selectedPrincipal.principalWorkspaceId || '',
+      params: {
+        pageNo: pageNo,
+        pageSize: 20,
+        customerId: selectedPrincipal.inviteId || '',
+      },
+      body: {
+        searchKey: searchKey,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        sortBy: '',
+        sortDirection: SortDirection.ASCENDING,
+        skuCode: '',
+      },
+      dispatchFilter: false,
+    });
   };
 
   const getSelectedIds = (filter: InputItem[]) =>
@@ -155,11 +173,9 @@ export const useGetProductsList = ({
     }
   }, [appliedFilters]);
 
-  useFocusEffect(
-    useCallback(() => {
-      getProducts();
-    }, [pageNo, appliedFilters])
-  );
+  useEffect(() => {
+    getProducts();
+  }, [pageNo, appliedFilters]);
 
   useEffect(() => {
     if (
@@ -167,7 +183,7 @@ export const useGetProductsList = ({
       !_.isUndefined(searchKey) &&
       searchKey?.length >= 3
     ) {
-      getProducts();
+      getSearchedProductsData(searchKey);
     }
   }, [searchKey]);
 
