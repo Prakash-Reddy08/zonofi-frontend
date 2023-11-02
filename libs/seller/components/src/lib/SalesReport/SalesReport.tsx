@@ -9,7 +9,7 @@ const SalesReport = () => {
 
   return (
     <ScrollView>
-      <View style={{ width: '100%', padding: 15 }}>
+      {/* <View style={{ width: '100%', padding: 15 }}>
         <Text
           style={[
             {
@@ -27,7 +27,7 @@ const SalesReport = () => {
           reflect real results. Our team is actively working on this to make
           them available in live mode shortly.
         </Text>
-      </View>
+      </View> */}
       <View
         style={{
           width: '100%',

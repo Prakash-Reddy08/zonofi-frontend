@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   BarChart,
   Bar,
@@ -11,6 +11,8 @@ import {
 } from 'recharts';
 import { WrapperChartComponent } from './WrapperComponent';
 import { ThemeContext } from '@zonofi/shared';
+import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
+import { SelectDateRange } from './DistributorReturnsChart';
 
 const data = [
   {
@@ -33,6 +35,18 @@ const data = [
 
 export const ReceiveOrderChart = () => {
   const { theme } = useContext(ThemeContext);
+  const [selectedDateId, setSelectedDateId] = useState<string>(
+    ReportsDateSelectionOptionsArray[2].label
+  );
+  const [dateSelectionRange, setDateSelectionRange] = useState<SelectDateRange>();
+
+  useEffect(() => {
+    const dateRange = ReportsDateSelectionOptionsArray?.find(
+      (x) => x.label === selectedDateId
+    ).dateTime;
+    setDateSelectionRange(dateRange);
+  }, [selectedDateId]);
+
   return (
     <WrapperChartComponent
       headerText="Received Order"
@@ -59,6 +73,11 @@ export const ReceiveOrderChart = () => {
           </BarChart>
         </ResponsiveContainer>
       }
+      selectedDateId={selectedDateId}
+      getDateSelectedId={(dateId: string) => {
+        setSelectedDateId(dateId)
+      }}
+
     />
   );
 };

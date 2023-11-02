@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
-import { Image, LayoutChangeEvent, StyleSheet, Text } from 'react-native';
+import {
+  Image,
+  LayoutChangeEvent,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+} from 'react-native';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import DayFilterPickerModal from './DayFilterPickerModal';
@@ -21,11 +27,10 @@ export const WrapperChartComponent: React.FC<Props> = ({
   getDateSelectedId,
   selectedDateId,
 }) => {
+  const [popup, setPopup] = useState(false);
   const { theme } = useContext(ThemeContext);
 
   const Header = () => {
-    const [popup, setPopup] = useState(false);
-
     return (
       <View style={[styles.header]}>
         <Text style={{ ...theme.fontConfig.bold, fontSize: 14 }}>
@@ -33,44 +38,68 @@ export const WrapperChartComponent: React.FC<Props> = ({
           {headerText}
         </Text>
         <View style={[styles.headerRightSection]}>
-          <Popup
-            trigger={
-              <View
-                style={{
-                  height: 55,
-                  width: '100%',
-                }}
-              >
-                <View style={{ flexDirection: 'row' }}>
-                  <Text
+          <TouchableOpacity>
+            <Popup
+              trigger={
+                <View
+                  style={{
+                    height: 35,
+                    width: '100%',
+                    minWidth: 110,
+                    borderColor: popup ? '#4481B4' : 'transparent',
+                    borderWidth: 1,
+                    borderStyle: 'solid',
+                    borderRadius: 4,
+                    flexDirection: 'row',
+                    justifyContent: 'center'
+                  }}
+                >
+                  <View
                     style={{
-                      ...theme.fontConfig.semiBold,
-                      fontSize: 14,
-                      color: colors.steelBlue.color,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      height: '100%',
                     }}
                   >
-                    {selectedDateId}
-                  </Text>{' '}
-                  <View style={{ marginLeft: 4 }}>
-                    <Icon
-                      type={'entypo'}
-                      name={'chevron-thin-down'}
-                      size={14}
-                      color={colors.steelBlue.color}
-                    />
+                    <Text
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        fontSize: 14,
+                        color: colors.steelBlue.color,
+                        marginLeft: 4,
+                      }}
+                    >
+                      {selectedDateId}
+                    </Text>{' '}
+                    <View style={{ marginHorizontal: 4 }}>
+                      <Icon
+                        type={'entypo'}
+                        name={popup ? 'chevron-thin-up' : 'chevron-thin-down'}
+                        size={14}
+                        color={colors.steelBlue.color}
+                      />
+                    </View>
                   </View>
                 </View>
-              </View>
-            }
-          >
-            <DayFilterPickerModal
-              getDateSelectedId={(dateSelectedId: string) => {
-                getDateSelectedId(dateSelectedId);
-              }}
-              selectedId={selectedDateId}
-              applyDateRangeFilter={() => {}}
-            />
-          </Popup>
+              }
+              onOpen={() => setPopup(true)}
+              onClose={() => setPopup(false)}
+              open={popup}
+              on={['click']}
+              position={[ 'bottom right', 'bottom center']}
+            >
+              <DayFilterPickerModal
+                getDateSelectedId={(dateSelectedId: string) => {
+                  getDateSelectedId(dateSelectedId);
+                }}
+                selectedId={selectedDateId}
+                applyDateRangeFilter={() => {
+                  setPopup(false)
+                }}
+              />
+            </Popup>
+          </TouchableOpacity>
+
           <Image
             source={{ uri: Z_SVGS.DownloadNew }}
             style={{
@@ -82,6 +111,7 @@ export const WrapperChartComponent: React.FC<Props> = ({
       </View>
     );
   };
+
 
   return (
     <View style={[styles.container]} onLayout={onLayout}>

@@ -1,4 +1,4 @@
-import React, { useContext, useRef } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import DaySelectionOptionGroup from './DaySelectionOptionGroup';
 import { ThemeContext } from '@zonofi/shared';
@@ -7,24 +7,27 @@ import { Button } from '@zonofi/seller-design-system';
 interface DayFilterPickerModalProps {
   getDateSelectedId: (dateSelectedId: string) => void;
   selectedId: string;
-  applyDateRangeFilter: () => void
+  applyDateRangeFilter: () => void;
 }
 
 export const DayFilterPickerModal: React.FC<DayFilterPickerModalProps> = ({
   getDateSelectedId,
   selectedId,
-  applyDateRangeFilter
+  applyDateRangeFilter,
 }) => {
   const ref = useRef() as any;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [id, setId] = useState<string>(
+    selectedId
+  );
 
   return (
     <ScrollView
       style={{
         flex: 1,
         flexDirection: 'column',
-        width: '100%',
+        width: 180,
         backgroundColor: theme.enableEdit ? 'rgb(52, 53, 62)' : theme.primary,
         padding: 12,
         borderWidth: 1,
@@ -34,23 +37,24 @@ export const DayFilterPickerModal: React.FC<DayFilterPickerModalProps> = ({
         shadowOffset: { width: 0, height: 0 },
         shadowRadius: 20,
         borderRadius: 10,
+        marginTop: -8,
+        marginLeft: 5,
       }}
     >
       <DaySelectionOptionGroup
-        getSelectedId={(selectedId) => getDateSelectedId(selectedId)}
-        selectedId={selectedId}
+        getSelectedId={(selectedId) => setId(selectedId)}
+        selectedId={id}
       />
       <View
         style={{
-          paddingHorizontal: 8,
           paddingTop: 15,
-          justifyContent: 'center',
+          alignSelf: 'center',
         }}
       >
         <Button
           variant="gradient"
           gradientColors={Object.values(theme.gradientFilter)}
-          text={'Apply Filter'}
+          text={'Apply'}
           style={{
             height: 36,
             width: 148,
@@ -68,7 +72,8 @@ export const DayFilterPickerModal: React.FC<DayFilterPickerModalProps> = ({
           ]}
           onPress={() => {
             ref?.current?.close();
-            applyDateRangeFilter()
+            getDateSelectedId(id);
+            applyDateRangeFilter();
           }}
         />
       </View>

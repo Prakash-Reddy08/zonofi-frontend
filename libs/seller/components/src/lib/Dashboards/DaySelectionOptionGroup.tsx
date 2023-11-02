@@ -21,7 +21,7 @@ const DaySelectionOptionGroup: React.FC<DaySelectionOptionGroupProps> = ({
             onPress={() => {
               getSelectedId(value.label);
             }}
-            style={{ marginTop: 16 }}
+            style={{ marginTop: 16, marginLeft: 2 }}
           >
             <DateSelectionOption label={value.label} selectedId={selectedId} />
           </TouchableOpacity>

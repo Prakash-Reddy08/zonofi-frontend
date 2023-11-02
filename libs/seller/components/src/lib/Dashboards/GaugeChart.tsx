@@ -1,10 +1,25 @@
 import { View, Text } from 'react-native';
 import { WrapperChartComponent } from './WrapperComponent';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { PieChart } from './PieChart';
+import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
+import { SelectDateRange } from './DistributorReturnsChart';
 export const GaugeChart = () => {
   const { theme } = useContext(ThemeContext);
+  const [selectedDateId, setSelectedDateId] = useState<string>(
+    ReportsDateSelectionOptionsArray[2].label
+  );
+
+  const [dateSelectionRange, setDateSelectionRange] = useState<SelectDateRange>();
+
+  useEffect(() => {
+    const dateRange = ReportsDateSelectionOptionsArray?.find(
+      (x) => x.label === selectedDateId
+    ).dateTime;
+    setDateSelectionRange(dateRange);
+  }, [selectedDateId]);
+
   const fulfillmentData = [
     { value: 75, color: '#ADD219' },
     { value: 25, color: '#F3F4F6' },
@@ -53,6 +68,10 @@ export const GaugeChart = () => {
     <WrapperChartComponent
       headerText="Order Fulfillment Rate"
       component={childComponent()}
+      selectedDateId={selectedDateId}
+      getDateSelectedId={(dateId: string) => {
+        setSelectedDateId(dateId);
+      }}
     />
   );
 };

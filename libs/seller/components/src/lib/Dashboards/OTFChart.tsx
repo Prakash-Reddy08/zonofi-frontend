@@ -1,4 +1,4 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useMemo, useState, useEffect } from 'react';
 import {
   Bar,
   BarChart,
@@ -10,6 +10,9 @@ import {
 } from 'recharts';
 import { WrapperChartComponent } from './WrapperComponent';
 import { ThemeContext } from '@zonofi/shared';
+import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
+import { SelectDateRange } from './DistributorReturnsChart';
+
 
 const data = [
   { name: 'Cart', pv: 1500 },
@@ -19,16 +22,33 @@ const data = [
 ];
 
 export const OTIFChart = () => {
+  const [selectedDateId, setSelectedDateId] = useState<string>(
+    ReportsDateSelectionOptionsArray[2].label
+  );
+  const [dateSelectionRange, setDateSelectionRange] = useState<SelectDateRange>();
+
+  useEffect(() => {
+    const dateRange = ReportsDateSelectionOptionsArray?.find(
+      (x) => x.label === selectedDateId
+    ).dateTime;
+    setDateSelectionRange(dateRange);
+  }, [selectedDateId]);
+
+  console.log('dateSelectionRange', dateSelectionRange)
+
   return (
     <WrapperChartComponent
       headerText="OTIF - Absolute Order"
       component={<SimpleBarChart data={data} xKey="name" yKey="pv" />}
+      selectedDateId={selectedDateId}
+      getDateSelectedId={(dateId: string) => {
+        setSelectedDateId(dateId);
+      }}
     />
   );
 };
 
 const colors = ['#00AAE7', '#ADD219', '#5156D2', '#75E0A3'];
-
 
 let ctx;
 
