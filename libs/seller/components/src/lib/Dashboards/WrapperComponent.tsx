@@ -67,33 +67,106 @@ export const WrapperChartComponent: React.FC<Props> = ({
     return (
       <View style={[styles.header]}>
         <View style={styles.column}>
-          <View style={styles.row}>
-            <Text
-              style={{
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                fontSize: 16,
-                marginRight: 8,
-                color: theme.text.primary,
-              }}
-            >
-              {' '}
-              {headerText}
-            </Text>
-            {showSort && (
-              <View style={styles.row}>
-                {getSortValue(
-                  SortTerm.VALUE,
-                  SortTerm.VALUE === sort,
-                  () => {}
-                )}
-                {getSortValue(
-                  SortTerm.QUANTITY,
-                  SortTerm.QUANTITY === sort,
-                  () => {}
-                )}
-              </View>
-            )}
+          <View style={[styles.row, { justifyContent: 'space-between' }]}>
+            <View style={styles.row}>
+              <Text
+                style={{
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  fontSize: 16,
+                  marginRight: 8,
+                  color: theme.text.primary,
+                }}
+              >
+                {' '}
+                {headerText}
+              </Text>
+              {showSort && (
+                <View style={styles.row}>
+                  {getSortValue(
+                    SortTerm.VALUE,
+                    SortTerm.VALUE === sort,
+                    () => {}
+                  )}
+                  {getSortValue(
+                    SortTerm.QUANTITY,
+                    SortTerm.QUANTITY === sort,
+                    () => {}
+                  )}
+                </View>
+              )}
+            </View>
+
+            <View style={[styles.headerRightSection]}>
+              <TouchableOpacity>
+                <Popup
+                  trigger={
+                    <View
+                      style={[
+                        styles.popupContainer,
+                        {
+                          borderColor: popup ? '#4481B4' : 'transparent',
+                          backgroundColor: popup ? '#4481B41A' : 'transparent',
+                        },
+                      ]}
+                    >
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          height: '100%',
+                        }}
+                      >
+                        <Text
+                          style={{
+                            ...theme.fontConfig.semiBold,
+                            fontSize: 14,
+                            color: colors.steelBlue.color,
+                            marginLeft: 4,
+                          }}
+                        >
+                          {selectedDateId}
+                        </Text>{' '}
+                        <View style={{ marginHorizontal: 4 }}>
+                          <Icon
+                            type={'entypo'}
+                            name={
+                              popup ? 'chevron-thin-up' : 'chevron-thin-down'
+                            }
+                            size={14}
+                            color={colors.steelBlue.color}
+                          />
+                        </View>
+                      </View>
+                    </View>
+                  }
+                  onOpen={() => setPopup(true)}
+                  onClose={() => setPopup(false)}
+                  open={popup}
+                  on={['click']}
+                  position={['bottom right', 'bottom center']}
+                >
+                  <DayFilterPickerModal
+                    getDateSelectedId={(dateSelectedId: string) => {
+                      getDateSelectedId(dateSelectedId);
+                    }}
+                    selectedId={selectedDateId}
+                    applyDateRangeFilter={() => {
+                      setPopup(false);
+                    }}
+                  />
+                </Popup>
+              </TouchableOpacity>
+
+              <Image
+                source={{ uri: Z_SVGS.DownloadNew }}
+                style={{
+                  width: 24,
+                  height: 24,
+                }}
+              />
+            </View>
           </View>
+
           {showSort && (
             <Text
               style={[
@@ -109,74 +182,6 @@ export const WrapperChartComponent: React.FC<Props> = ({
                 : 'Quantities are in Thousands'}
             </Text>
           )}
-        </View>
-
-        <View style={[styles.headerRightSection]}>
-          <TouchableOpacity>
-            <Popup
-              trigger={
-                <View
-                  style={[
-                    styles.popupContainer,
-                    {
-                      borderColor: popup ? '#4481B4' : 'transparent',
-                      backgroundColor: popup ? '#4481B41A' : 'transparent',
-                    },
-                  ]}
-                >
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      height: '100%',
-                    }}
-                  >
-                    <Text
-                      style={{
-                        ...theme.fontConfig.semiBold,
-                        fontSize: 14,
-                        color: colors.steelBlue.color,
-                        marginLeft: 4,
-                      }}
-                    >
-                      {selectedDateId}
-                    </Text>{' '}
-                    <View style={{ marginHorizontal: 4 }}>
-                      <Icon
-                        type={'entypo'}
-                        name={popup ? 'chevron-thin-up' : 'chevron-thin-down'}
-                        size={14}
-                        color={colors.steelBlue.color}
-                      />
-                    </View>
-                  </View>
-                </View>
-              }
-              onOpen={() => setPopup(true)}
-              onClose={() => setPopup(false)}
-              open={popup}
-              on={['click']}
-              position={['bottom right', 'bottom center']}
-            >
-              <DayFilterPickerModal
-                getDateSelectedId={(dateSelectedId: string) => {
-                  getDateSelectedId(dateSelectedId);
-                }}
-                selectedId={selectedDateId}
-                applyDateRangeFilter={() => {
-                  setPopup(false);
-                }}
-              />
-            </Popup>
-          </TouchableOpacity>
-
-          <Image
-            source={{ uri: Z_SVGS.DownloadNew }}
-            style={{
-              width: 24,
-              height: 24,
-            }}
-          />
         </View>
       </View>
     );
@@ -253,7 +258,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#efefef',
   },
   text: {
-    fontSize: 14,
+    fontSize: 12,
   },
   text2: {
     fontSize: 12,
