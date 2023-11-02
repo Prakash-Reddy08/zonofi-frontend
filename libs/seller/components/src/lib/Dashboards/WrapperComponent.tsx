@@ -65,9 +65,8 @@ export const WrapperChartComponent: React.FC<Props> = ({
 
   const Header = () => {
     return (
-      <View style={[styles.header]}>
         <View style={styles.column}>
-          <View style={[styles.row, { justifyContent: 'space-between' }]}>
+          <View style={[styles.row, { justifyContent: 'space-between', width: '100%' }]}>
             <View style={styles.row}>
               <Text
                 style={{
@@ -183,7 +182,6 @@ export const WrapperChartComponent: React.FC<Props> = ({
             </Text>
           )}
         </View>
-      </View>
     );
   };
 
@@ -210,6 +208,8 @@ const styles = StyleSheet.create({
   },
   column: {
     flexDirection: 'column',
+    marginVertical: 10,
+    marginHorizontal: 6
   },
   header: {
     justifyContent: 'space-between',
@@ -220,8 +220,6 @@ const styles = StyleSheet.create({
   headerRightSection: {
     alignItems: 'center',
     flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 10,
   },
   popupContainer: {
     height: 35,
@@ -263,5 +261,7 @@ const styles = StyleSheet.create({
   text2: {
     fontSize: 12,
     marginLeft: 4,
+    lineHeight: 6,
+    marginBottom: 4
   },
 });

@@ -75,6 +75,7 @@ export const SalesReportChart = () => {
   return (
     <WrapperChartComponent
       headerText="Sales Report"
+      showSort={false}
       component={
         <ResponsiveContainer width={'100%'} height={300} debounce={50}>
           <AreaChart

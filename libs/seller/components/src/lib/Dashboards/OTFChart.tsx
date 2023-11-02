@@ -34,8 +34,6 @@ export const OTIFChart = () => {
     setDateSelectionRange(dateRange);
   }, [selectedDateId]);
 
-  console.log('dateSelectionRange', dateSelectionRange)
-
   return (
     <WrapperChartComponent
       headerText="Absolute Order"
