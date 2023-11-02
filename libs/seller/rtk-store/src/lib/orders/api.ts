@@ -656,6 +656,20 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    downloadPOFileDetails: builder.query<
+      string,
+      { poFileId: string; workspaceId: string }
+    >({
+      query(args) {
+        const {workspaceId, ...otherParams} = args
+        return {
+          url: `commerce-v2/po-file/signed-url/${args.workspaceId}`,
+          method: 'GET',
+          params: otherParams,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
     downloadOrderDetails: builder.query<
       string,
       { orderId: string; workspaceId: string; customerId: string }
@@ -747,4 +761,5 @@ export const {
   useDeleteFromActiveOrderMutation,
   useCartSummaryMutation,
   useOrderSchemeSummaryMutation,
+  useLazyDownloadPOFileDetailsQuery,
 } = ordersApi;
