@@ -438,15 +438,13 @@ export const ordersApi = Api.injectEndpoints({
                   variantId: request.body.lines.map((x) => x.productVariantId),
                 })
               );
-              dispatch(
-                ordersApi.endpoints.cartSummary.initiate({
-                  sellerWorkspaceId: request.sellerWorkspaceId,
-                  customerId: request.body.customerId,
-                })
-              );
             }
-
-           
+            dispatch(
+              ordersApi.endpoints.cartSummary.initiate({
+                sellerWorkspaceId: request.sellerWorkspaceId,
+                customerId: request.body.customerId,
+              })
+            );
           }
         });
       },
