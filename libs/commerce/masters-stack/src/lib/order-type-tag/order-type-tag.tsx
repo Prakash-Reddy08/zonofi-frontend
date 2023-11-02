@@ -158,12 +158,12 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
                         <Text
                           style={{
                             color: theme.filter.highlight,
-                            fontSize: 16,
+                            fontSize: 15,
                             ...theme.fontConfig.regular,
                             marginLeft: 5,
                           }}
                         >
-                          Download File
+                         Original Uploded File
                         </Text>
                       </TouchableOpacity>
                     </>
