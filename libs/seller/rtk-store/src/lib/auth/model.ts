@@ -77,6 +77,29 @@ export interface VerifyOTPRequest {
   mfaStatus: boolean;
 }
 
+export interface AddMFAChannelRequest {
+  email: string;
+  mobile: string;
+}
+
+export interface AddMFAChannelResponse {
+  tempToken: string;
+  resendOtpCount: number;
+  lastResendAttempt: string;
+  message: string;
+  attemptsLeft: number;
+  timeLeft: number;
+  resendAttemptsLeft: number;
+  uom: string;
+  email: string;
+  userId: string;
+  phone: string;
+  sendOtp: boolean;
+  otp: number;
+  status: string;
+  communicationUp: boolean;
+}
+
 export interface UserPermissionsResponse {
   id: string;
   createdDate: string;

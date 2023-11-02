@@ -153,6 +153,9 @@ export const userSlice = createSlice({
     updateUserRoles(state, action: any) {
       state.userRoles = action.payload;
     },
+    updateOtp(state, action: any) {
+      state.otp = action.payload;
+    },
     updateOtpValue(state, action: any) {
       state.otpPayloadValue = action.payload;
     },
@@ -250,6 +253,7 @@ export const {
   updateOtpValue,
   updateUserPermissions,
   updateLoginTime,
+  updateOtp,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>

@@ -68,7 +68,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   navigateToTeamInviteAccept,
   navigateToGetStarted,
 }) => {
-  // value = '4242424242';
   const isFocused = true;
   const [otp, setOtp] = useState('');
   const [firstContactVerified, setFirstContactVerified] = useState(false);
@@ -356,7 +355,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   }, [resendOTPResponse]);
 
   useEffect(() => {
-    if (value === undefined || value === '') {
+    if (value === undefined) {
       navigateToFunc('/login');
     }
   }, []);
@@ -383,7 +382,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
     <View style={styles.root}>
       <View style={styles.container}>
         <View style={styles.alignItemCenter}>
-          <img src={Z_SVGS.PharmarackVertical} alt="" />
+          <img src={Z_SVGS.PharmarackVertical} style={styles.svg} alt="" />
           <Text
             style={[
               styles.regular14,
@@ -502,6 +501,11 @@ const styles = StyleSheet.create({
     width: 400,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  svg: {
+    maxWidth: 180,
+    height: 'auto',
+    width: '14vw',
   },
   textCenter: {
     textAlign: 'center',
